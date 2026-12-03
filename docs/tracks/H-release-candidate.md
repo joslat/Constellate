@@ -5,11 +5,13 @@
 Clean `6648b4f` produced a 669-file Windows kit. Both keyless replays,
 23 notice checks, two bounded no-model workspace opens and the direct
 one-row Relate proof passed. The same published App passed 30 Presence,
-keyboard and motion cases. The packaged `543c614` hand-over increment
+keyboard and motion cases, then all 659 cases in one unfiltered App
+invocation with 118 stable input pins. The packaged `543c614` hand-over increment
 passed its separate 32-case scope and native sheet focus at 1100×760.
 The exact `6648b4f` viewer passed the Presence repair at 1440×900.
 The current human repeat, frozen H10 run and platform gates remain open.
 [Current Windows candidate](../reviews/2026-12-03-d9-interaction-rating.md#presence-allowance-card-focus)
+[Full App suite](../reviews/2026-12-03-windows-app-source-suite.md#full-suite-on-the-packaged-windows-keyboard-candidate)
 
 ## 3 December packaged Windows startup candidate
 

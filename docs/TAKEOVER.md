@@ -30,6 +30,9 @@ selection refresh, and Workspace returns to the exact sentence and event
 sources. Both reviewers rated accessibility and resilience 3/4. The
 participant can use the [updated saved-history viewer](acceptance/ui-ux-legend.md).
 [Current keyboard and packaged evidence](reviews/2026-12-03-d9-interaction-rating.md#presence-allowance-card-focus)
+The exact current App passed all 659 cases in a single unfiltered
+Windows invocation with stable runtime and test inputs.
+[Full App suite](reviews/2026-12-03-windows-app-source-suite.md#full-suite-on-the-packaged-windows-keyboard-candidate)
 
 The `353042d` rehearsal kit passed both keyless replays,
 bounded first open and reopen with zero model calls, and the direct Relate
@@ -72,12 +75,13 @@ keyboard Cancel. The native authored replay reached the dashboard and
 closed. The final controlled launch checks cover cancellation, failure
 and cleanup of the original owner.
 [Interactive startup evidence](reviews/2026-12-03-d9-interaction-rating.md#interactive-startup-window)
-Both README keyless commands also passed from the fresh 1,095-file archive
-of `17e39c1` on this Windows SDK host. A read-only Relate query against
-the recorded store clone returned the same proof as the relocated kit.
-The public-content preflight checked candidate plus all 30 current remote
-heads. Final public history and fresh-person setup remain release checks.
-[Public source preflight](reviews/2026-12-03-public-source-preflight.md#refresh-on-the-current-windows-rehearsal-source)
+Both README keyless routes passed from a second fresh extraction of the
+1,095-file `d39254d` archive on this Windows SDK host. The first authored
+run failed on a compiler file lock and is retained. A read-only Relate
+query against the recorded store clone matched the relocated kit. The
+public-content preflight checked the candidate and all 30 remote heads.
+Final public history and fresh-person setup remain release checks.
+[Public source preflight](reviews/2026-12-03-public-source-preflight.md#refresh-after-the-windows-keyboard-and-retention-checks)
 
 Read `AGENTS.md`, `docs/execution-rules.md`, `docs/build-authority.md` and
 `docs/execution-plan.md`. Keep the lean process: the smallest useful fix, affected checks

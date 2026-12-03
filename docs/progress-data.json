@@ -1,10 +1,10 @@
 {
   "schemaVersion": 2,
-  "sourceFingerprint": "357f353488cbcc7a90f110f9cc138299e166263acc23f945f4c83dfe9b4edfc7",
-  "updatedAt": "2026-12-03T12:26:50.2803376+00:00",
+  "sourceFingerprint": "3a9d9ef5d5747028fc3365f93b1c32fb307c668513b23128936df9bf220bfaa7",
+  "updatedAt": "2026-12-03T12:36:00.7428785+00:00",
   "timezone": "Europe/Zurich",
   "headline": "Windows takeover · D9 evidence and release readiness",
-  "summary": "The Windows handover and C: takeover are complete. The 6648b4f kit passed keyless replay and direct Relate proof, native Memory retention and the retained group, checkout and hand-over views. The independent accessibility rating is 3/4. The D9 human walkthrough, frozen live run and platform gates remain open. Overall 77/91.",
+  "summary": "The Windows handover and C: takeover are complete. The 6648b4f kit passed all 659 App cases, keyless replay and direct Relate proof, native retention and the retained group, checkout and hand-over views. The independent accessibility rating is 3/4. The D9 human walkthrough, frozen live run and platform gates remain open. Overall 77/91.",
   "goal": {
     "status": "active",
     "controllerStatus": "active",
@@ -1701,6 +1701,11 @@
     }
   ],
   "activity": [
+    {
+      "date": "2026-12-03",
+      "title": "Passed all 659 Windows App cases on the current packaged build",
+      "detail": "The exact 6648b4f App passed the unfiltered Windows suite in a single invocation with 118 stable input pins. Both README routes also passed from a second clean extraction of the byte-identical d39254d archive. The initial compiler file-lock failure and exact Relate clone witnesses are retained."
+    },
     {
       "date": "2026-12-03",
       "title": "Verified native retention and historical specification views",

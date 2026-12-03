@@ -1,5 +1,15 @@
 # Constellate execution tracker
 
+**3 December full Windows App suite and source rehearsal.** The unfiltered
+suite passed all 659 cases on the exact packaged `6648b4f` App with 118
+stable pins. Both README keyless routes passed from a second fresh
+extraction of the byte-identical `d39254d` archive. The first compiler
+file-lock failure stays recorded. The recorded clone returned the
+packaged proof row. The current private history preflight matched the
+three prior reviewed alerts. Human, freeze and platform gates stay open.
+[Exact Windows App suite](reviews/2026-12-03-windows-app-source-suite.md#full-suite-on-the-packaged-windows-keyboard-candidate) ·
+[Current source rehearsal](reviews/2026-12-03-public-source-preflight.md#refresh-after-the-windows-keyboard-and-retention-checks)
+
 **3 December native retention and historical render refresh.** Native
 Pin and Remove pin ran in an isolated workspace on the packaged `6648b4f`
 App. The pin survived reopen. Two read-only Relate clones verified both

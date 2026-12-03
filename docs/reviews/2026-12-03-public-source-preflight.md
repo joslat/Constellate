@@ -129,3 +129,37 @@ was confirmed in the scanned scopes. This check used the existing private
 remote and fresh local archive. Exact public scope, final snapshot and
 fresh-person replay remain open. Receipts are under
 `.relate/public-release-current-20261203`.
+
+## Refresh after the Windows keyboard and retention checks
+
+The 1,095-file archive of `d39254d9f57f2649a1e2a2cea5afac4b53993911`
+has SHA-256 `20D89FD30FB39FF133BCF59A4C4EF3C9956C9927E26F8DBCBEF1AA2AAD1147D7`.
+The first clean extraction failed at the authored command before the App
+started. CSC reported a locked compile output for `Constellate.Contracts`
+and the command exited 1. The recorded command was never reached. The
+lock owner is unverified and the first receipt is retained.
+
+A second clean extraction of the byte-identical archive on the same
+Windows SDK host passed both README routes with equivalent named
+arguments, exit 0, empty stderr and no UI. The authored preview applied
+21 events. The curated recorded replay applied 22. Both verified 24
+rows, no missing rows and the exact approval sentence. The recorded
+route kept Importer and Proposer separate from Control. Relate had
+exited after both commands.
+
+The read-only Relate queries returned zero authored proof rows and one
+recorded proof row. The recorded output matched the current package
+byte for byte. Both independent reviewers checked the replay, input
+hashes and proof scope. The recorded local rehearsal snapshot SHA-256
+is `6C2D62EBACDAC81D071368DAFF411D34248C4FB0E53C441BCFEAA447FEA09E0D`.
+Both source store inventories and both snapshot hashes stayed unchanged.
+
+The inventory again found 30 remote heads, 13 outside candidate ancestry,
+and zero tags. The candidate has 830 reachable commits and the union has
+843. The redacted Git scan examined 842 commits with changes. Both scans
+exited 1 and matched the
+same three reviewed alerts. The three matching source files are unchanged.
+No production credential was confirmed in these scopes. The existing
+Windows SDK host was used. The fresh-person check, final H4 snapshot and
+public history decision remain open. Private receipts are under
+`.relate/public-release-keyboard-20261203`.

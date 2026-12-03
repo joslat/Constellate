@@ -1,5 +1,33 @@
 # Windows App suites on 3 December
 
+## Full suite on the packaged Windows keyboard candidate
+
+The unfiltered xUnit runner passed **659 of 659** cases against the exact
+packaged `6648b4f` App. One invocation exited 0 with zero failures,
+errors, skips and unrun cases. The stage used ten packaged product
+assemblies, 103 native runtime files, pinned Relate, the packaged App
+symbols and the same test DLL as the current 30-case focused run. All
+118 input pins remained stable. The runner completed in 828.272 seconds
+with provider credentials cleared.
+
+```powershell
+pwsh -NoProfile -File .relate/d9-presence-focus-20261203/Run-ExactFullAppCases.ps1
+```
+
+The XML SHA-256 is `3F03A62B6C1A9B1A497F95F5DCACDCF1B407DC77791496291E686D9C9B2EC30B`.
+The staged App SHA-256 is
+`969C6C27007E0E18904109FE66D9451F74496C5D5BEC53F27C8CEFE56A198BA7`.
+The manifest SHA-256 is
+`EE519C63F15BCFA412C087C566721D1B050B0DB55A130C453DFCA7FD36AD9518`.
+Receipts stay in `.relate/d9-presence-focus-20261203/complete-app-suite`.
+Both independent reviewers checked the raw XML, input hashes and the
+unfiltered invocation.
+The earlier unfiltered 656 of 658 result and both focused retries remain
+in the record. The current result covers the Windows App suite. Full
+release qualification, actual human acceptance and other platforms
+retain separate gates.
+[Packaged focus and motion evidence](2026-12-03-d9-interaction-rating.md#presence-allowance-card-focus)
+
 ## Published interactive startup and motion candidate
 
 The unfiltered Windows App suite staged the exact `353042d` App, ten

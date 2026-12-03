@@ -368,7 +368,7 @@ outside the proposed main's ancestry. Review the
 exact public history as well as the release files. The end-of-day README
 update should name Claude Code with Bitdeer `zai-org/GLM-5.3`, point judges to
 `BITDEER_API_KEY` in their launch process, and link the tested keyless route
-and final inspectable snapshot. [Public source preflight](../reviews/2026-12-03-public-source-preflight.md#refresh-on-the-current-windows-rehearsal-source)
+and final inspectable snapshot. [Public source preflight](../reviews/2026-12-03-public-source-preflight.md#refresh-after-the-windows-keyboard-and-retention-checks)
 
 The first shot should answer which instruction reached the agent that
 wrote the passing file. The change from 23 to 24 recovered rows
