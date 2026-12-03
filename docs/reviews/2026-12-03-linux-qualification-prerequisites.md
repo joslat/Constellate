@@ -45,10 +45,64 @@ The image ID is
 [Upstream Git option](https://git-scm.com/docs/git) ·
 [Upstream Git archive checksums](https://www.kernel.org/pub/software/scm/git/sha256sums.asc)
 
-The complete `d0bdec3` repeat started after the Windows tests exited.
-It passed the Git and Fontconfig preflight and verified pinned Relate.
-The run and native volume identities are recorded in
-`.relate/unix-launch-modes-20261203/linux-qualification/run.json`.
+### Result of the `d0bdec3` repeat
+
+The repeat passed the Git and Fontconfig preflight, verified pinned Relate,
+restored and built the solution. It exited 1 at the test stage. Eight suites
+completed with all tests passing, including Mind Host at 468 of 468. The
+eleven TRX files contain 3,488 results, with 3,482 passing and six explicit
+failures. That count excludes the Hooks cases left without results when the
+test host aborted after five minutes of inactivity. The release kit stage
+never started.
+
+| Reported scope | Observation |
+|---|---|
+| App, 670 of 672 passed | Both allowance-chip cases stopped in live startup preparation. A separate controlled diagnostic recorded `ClientAuthentication IOException` on each keyless launch. The allowance tests now use the existing controlled coding owner and also compare its calls before and after input. Authenticated startup still has its own acceptance check. |
+| Hooks, 567 of 570 reported tests passed | Three capacity tests created a lock with mode `0644` at umask `0022`. The owner-private guard refused it. The fixture now uses the existing private file writer. The runner blamed the incomplete `PrivatePublicationFaultCannotChangeFrozenFailureOrSkipOriginalJoins` case. |
+| Store, 354 of 355 passed | The Git fixture committed an executable index entry while its working file remained `0644`. A native check reproduced the resulting dirty status with `core.filemode=true`. Setting the user's executable bit cleared that status. The fixture now aligns the working file with its existing committed executable entry. |
+
+The source, runner and receipt identities are recorded in
+`.relate/unix-launch-modes-20261203/linux-qualification`. The App diagnostic
+is in `linux-app-readiness` beside it. The Git mode witness and follow-up
+candidate are in `.relate/portable-fixtures-20261203`. Both reviewers checked
+that the two file fixture corrections preserve the original assertions and
+use the production guards without changing them.
+
+### Focused fixtures and a reaping Linux runner
+
+The clean `63e2347` follow-up completed three native Linux test groups at
+umask `0022`. All seven private lock and capacity cases passed. All 16 Git
+artifact proof cases passed, including the Unicode CRLF executable. The
+four App cases passed at the two allowance sizes and on header motion and
+relationship placement. Their TRX files are in the candidate receipts under
+`.relate/portable-fixtures-20261203`. No provider or model ran.
+
+The incomplete bridge case also reproduced in isolation on the original
+`d0bdec3` assemblies. The process named by that run's private bridge-start
+receipt was a zombie reparented to PID 1. The Docker process had no reaping
+init, and the original process exit wait remained pending until the 90-second
+outer bound returned 124. With Docker `--init`, the same assemblies and filter
+passed in 8.4 seconds. The original join and lifecycle assertions still ran.
+The focused TRX SHA-256 is
+`B2A81B5BCBEA4FB610346DA7ED1F6DAF4BAA5C96E7942CFD2EB443722BE6F4BD`.
+The earlier isolation attempts did not reach this boundary. The test assembly
+has its own synthetic CLI entry point, so the focused runner must use VSTest.
+Its `DOTNET_HOST_PATH` also needs the physical SDK executable instead of the
+PATH symlink, which the checked launch rejects.
+
+A new full `63e2347` qualification uses Docker `--init` on a fresh native
+volume with the same pinned SDK, Git and Fontconfig. The revised launch
+and its status are in `.relate/portable-fixtures-20261203/with-init-full`.
+
+The independent Linux x64 package run also built and relocated the clean
+`63e2347` kit. Both keyless routes, all 23 Copilot and Relate notice checks,
+and 21 artifact refusal checks passed. The initial scoped builder invocation
+chose a destination outside its required checkout `.relate` directory and
+stopped before publish.
+The successful repeat built inside `.relate`, then moved the finished copy
+outside the checkout for verification.
+[Linux x64 kit evidence](2026-12-03-copilot-search-notices.md#linux-x64-executable-and-notice-pins)
+
 The existing exact Windows package remains the participant rehearsal build.
 Full portable qualification needs the Linux test and relocated-kit results,
 the remaining Windows confinement checks and a native macOS runner.

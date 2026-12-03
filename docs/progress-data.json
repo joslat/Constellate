@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
-  "sourceFingerprint": "4ece8bb28eab96c2907248e5cc290eed4c3fb8b5c2a2b6a69d2dda0ea777d132",
-  "updatedAt": "2026-12-03T16:17:28.6213332+00:00",
+  "sourceFingerprint": "6e06aff9eba2e40a62a6c37d3d50d331fcf7c253cd933520dafa55e958674aae",
+  "updatedAt": "2026-12-03T16:27:13.7962938+00:00",
   "timezone": "Europe/Zurich",
   "headline": "Windows takeover · D9 evidence and release readiness",
   "summary": "The Windows handover and C: takeover are complete. The development App has a converging shared-memory title route and zoom-aware Navigator labels, verified with recorded Relate evidence at both Windows sizes. The 48220c1 rehearsal kit verified genuine saved history and passed all 672 App cases. Portable qualification, D9 human review and the frozen live run remain open. Saved-workspace switching is the next lifecycle task.",
@@ -1853,6 +1853,16 @@
   "activity": [
     {
       "date": "2026-12-03",
+      "title": "Verified the relocated Linux x64 replay kit and its notices",
+      "detail": "The clean 63e2347 Linux kit contained 648 payload files. Both keyless routes, all 23 Copilot and Relate notice checks, and 21 artifact refusal checks passed. Full native solution qualification continues on the same source."
+    },
+    {
+      "date": "2026-12-03",
+      "title": "Verified Linux fixture fixes and isolated the bridge hang",
+      "detail": "The prior full Linux run reached 3,488 results with 3,482 passing, six explicit failures and a Hooks host abort. The corrected focused groups passed 27 cases. The exact hanging bridge case timed out without a reaping init and passed with Docker --init. The new full qualification is running in a fresh volume."
+    },
+    {
+      "date": "2026-12-03",
       "title": "Polished the Relate title route and Navigator arrow labels",
       "detail": "All 92 affected App cases passed. Eight replay checks and the Less motion check passed at each native Windows size. The browser checks covered four widths and the recorded graph. Midpoint labels clear the detail card and preserve exact selection. D18 workspace switching remains next."
     },
@@ -1864,7 +1874,7 @@
     {
       "date": "2026-12-03",
       "title": "Traced the Linux failures and verified the Unix hand-over fix",
-      "detail": "The original Linux run passed 3,468 of 3,812 tests. All seven focused Linux cases and 22 affected Windows App cases passed after the Unix file-mode correction. The Windows Recorder subset passed 207 of 218, with all 11 failures at symlink creation. The new exact Linux run passed preflight and started qualification."
+      "detail": "The original Linux run passed 3,468 of 3,812 tests. All seven focused Linux cases and 22 affected Windows App cases passed after the Unix file-mode correction. The Windows Recorder subset passed 207 of 218, with all 11 failures at symlink creation. The pinned Linux repeat passed the runner preflight and reached the test stage."
     },
     {
       "date": "2026-12-03",

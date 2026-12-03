@@ -32,6 +32,10 @@ of 3,812 tests. Its receipts separate missing Fontconfig, unsupported
 guarded Git flags and Unix hand-over file permissions. The owner-only
 creation fix and Fontconfig passed all seven focused Linux App tests.
 Full qualification now checks the two runner prerequisites up front.
+The first corrected repeat reached 3,482 passing results and six explicit
+failures before portable qualification stopped. Focused fixture fixes passed.
+The remaining incomplete Hooks case passed on the original binaries with a
+reaping Docker init, and a new full native run uses that setup.
 [Linux qualification evidence](reviews/2026-12-03-linux-qualification-prerequisites.md)
 
 **3 December keyless Linux judge rehearsal.** Both source replay commands

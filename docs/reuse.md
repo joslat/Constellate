@@ -270,3 +270,14 @@ certificate data. The bundled ripgrep differs from both public Windows
 executables under the same comparison. Its exact downstream build and
 complete embedded dependency notice sets remain open. Only notice files
 are copied into Git.
+
+## 3 December Linux x64 Copilot search notices
+
+The Linux x64 profile copies `COPYING`, `LICENSE-MIT` and `UNLICENSE` byte
+for byte from ripgrep's published 15.0.0 Linux x64 musl archive. They retain
+the upstream public-domain and MIT notices. The archive files have different
+line endings from the Windows release files, so the Linux profile pins its
+own copies. The profile uses the same four tagged tgrep notices and two
+PCRE2 10.45 notices listed above. Only these three new notice files are
+copied into Git. [Linux profile](../tools/release/notices/copilot-cli-1.0.109/linux-x64/search-notices.json) ·
+[Official ripgrep release assets](https://github.com/BurntSushi/ripgrep/releases/expanded_assets/15.0.0)
