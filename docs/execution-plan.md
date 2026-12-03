@@ -1,5 +1,15 @@
 # Constellate execution tracker
 
+**3 December publication and D9 evidence refresh.** The pinned `ae4e8df`
+source archive matched all 1,107 tracked files. The redacted scan found
+no delta alerts and the same three reviewed tree alerts. The separate
+public source repository remains an option for the publication decision.
+The D9 specification record links the latest live lifecycle, controlled
+banner motion, allowance and settings evidence. Its specification score
+and actual repeat-user result remain open.
+[Publication evidence](reviews/2026-12-03-public-source-preflight.md#source-publication-boundary-on-the-lifecycle-candidate) ·
+[D9 specification evidence](reviews/2026-12-03-d9-specification-disposition.md#current-evidence-added-after-the-takeover-matrix)
+
 **3 December live lifecycle check.** The exact `c5f97da` Windows App opened
 a fresh workspace and ran two real Claude Code baseline roles with an
 estimated US$0.103575 client total. Timeline showed two ended sessions, two

@@ -149,6 +149,24 @@ The App SHA-256 is `5F4B822A97D74D93B981C4758D305035EAED2FD65D11420B1D64D16FA44C
 Receipts stay under `.relate/d9-memory-focus-20261203`. Give to session,
 Retract, the human walkthrough and the full final gate remain open.
 
+## Current evidence added after the takeover matrix
+
+These additions update the corresponding rows in the
+[takeover matrix](2026-12-02-d9-takeover-evidence.md#independent-specification-dispositions).
+They retain the original observations and approved applicability decisions.
+The new evidence uses `c5f97da` unless the row names an earlier package.
+
+| Row | Added evidence and source | Remaining in this slice |
+| --- | --- | --- |
+| S02 and S11 | The recorded request and answer animated through the real connected reader at both native sizes. The probe never had composer authority. [Connected pending banner](2026-12-03-view-docking-and-walkthrough.md#pending-banner-on-a-connected-relate-feed) | Fresh observed human approval and evidence of the actual user completing the five-task repeat. |
+| S05 and S13 | Two new real Claude sessions, their recorded deliveries and file versions remained visible in native Timeline after close and reopen. [Real lifecycle run](2026-12-03-live-workspace-lifecycle.md) | Positive named-workflow observations beyond the accepted root-scoped sub-agent protocol. |
+| S06 | The earlier native keyboard Pin and Remove pin pass on `cb9845c` retains its scope. [Retention and focus](#keyboard-continuity-on-the-current-package) | Implement and verify Give to session and Retract under the recorded human authority. |
+| S08 | An owned native Bitdeer fixture preserved the unknown vendor allowance and separate controlled local count through rewind and reopen. [Allowance scope](2026-11-18-allowance-windows.md#3-december-native-bitdeer-allowance-and-entered-count) | Positive same-account numbers, age and reset window. |
+| S10 | Native replay showed the settings the retained Claude observations actually report. Rewind restored the earlier unknowns. [Current native settings](2026-12-03-claude-owned-settings.md#settings-replay-on-the-current-packaged-app) | Observations for the remaining settings and harnesses when their sources provide them. |
+
+The fresh lifecycle run did not proceed beyond source review. Across these
+checks no new human usability rating or aggregate D9 score is available.
+
 ### Remaining live delivery and retraction
 
 Two independent source reviews checked the open actions. The owned Claude

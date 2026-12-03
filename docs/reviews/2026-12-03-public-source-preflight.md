@@ -187,3 +187,38 @@ since `d39254d` returned zero new alerts. The scanner reused the verified
 8.30.1 binary. The fresh-person run, final publishable history and
 frozen snapshot retain their separate gates. Private receipts are in
 `.relate/public-walkthrough-20261203`.
+
+## Source publication boundary on the lifecycle candidate
+
+The 1,107-file `ae4e8df10fcb5c40baf07f4cf8fa91bc8582572f` archive has
+SHA-256 `75B2E32C20176CC2AF756ACD8834810F2E14743A6064E0C9F2378825E6F3DBAC`.
+Its extracted file inventory matched the pinned Git tree. The archive
+contained no local runtime folder, Git metadata, machine reference file,
+Relate database or captured video. The reused, digest-verified Gitleaks
+8.30.1 scanner returned exit 0 with no alerts over the five commits since
+`8288c4d`. Its redacted exact-tree scan returned exit 1 with the three
+previously reviewed alerts at the same source locations. The new native
+Timeline image is the separately reviewed fixture capture from the live
+lifecycle check. Raw traces and the source workspace stayed private.
+[Lifecycle evidence](2026-12-03-live-workspace-lifecycle.md)
+
+```powershell
+pwsh -NoProfile -File .relate/public-scope-20261203/Verify-PublicCandidate.ps1
+```
+
+The command exited 0 after comparing the tree alerts with the reviewed
+baseline. The raw redacted scanner logs, archive and SHA-256 receipts are
+in `.relate/public-scope-20261203`. No new fresh-person replay, remote
+inventory, publication or package-rights decision ran in this check.
+
+The official contest rules require a runnable public GitHub repository with
+the GitHub topic `relate`, access through judging and the winner announcement, setup steps,
+a demo, and tool disclosures. They do not require exposing the development
+repository's private branch history. A separate public repository with an
+approved source snapshot would keep the unrelated branch histories out of
+the submission. This is a proposed publication boundary. Confirm the selected
+source tree, reusable code and asset rights, judge setup and provenance after
+the frozen run. The source credential review supplies evidence only for that
+source scope. Both independent reviews retain the separate publication,
+fresh-person and distribution gates.
+[Devpost official rules, sections 3 and 4](https://relate.devpost.com/rules)

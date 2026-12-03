@@ -363,12 +363,14 @@ j11 walkthrough rehearsal passed at both measured Windows sizes.
 Both README verification routes passed from a fresh tracked-source export on
 the Windows SDK host. A read-only query against a clone of the resulting
 recorded store returned the same proof as the relocated Windows kit. The
-credential and history preflight found 30 current remote heads, including 13
-outside the proposed main's ancestry. Review the
-exact public history as well as the release files. The end-of-day README
+credential and history preflight found 30 remote heads, including 13 outside
+the proposed main's ancestry. The later lifecycle candidate archive matched
+its 1,107 tracked files and reported no new credential alerts. A separate
+public source repository is an option to avoid publishing the unrelated
+branch histories. Review the exact public history and release files. The end-of-day README
 update should name Claude Code with Bitdeer `zai-org/GLM-5.3`, point judges to
 `BITDEER_API_KEY` in their launch process, and link the tested keyless route
-and final inspectable snapshot. [Public source preflight](../reviews/2026-12-03-public-source-preflight.md#refresh-after-the-windows-keyboard-and-retention-checks)
+and final inspectable snapshot. [Public source preflight](../reviews/2026-12-03-public-source-preflight.md#source-publication-boundary-on-the-lifecycle-candidate)
 
 The first shot should answer which instruction reached the agent that
 wrote the passing file. The change from 23 to 24 recovered rows
