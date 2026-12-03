@@ -67,6 +67,24 @@ public sealed class SessionlessComposerContractTests
     public void NoneCannotBeBoundToASession(bool approval) =>
         Assert.Throws<MindStoreException>(() => SceneEventValidation.ValidatePayload(Event(approval) with { Session = "invented-session" }));
 
+    [Fact]
+    public void RuleRetentionRequiresItsClosedPayloadAndOwnedCapability()
+    {
+        var payload = new JsonObject { ["ruleRetentionProtocol"] = RuleRetentionEvent.Protocol,
+            ["Revision"] = new JsonObject { ["id"] = "revision" }, ["pinned"] = true };
+        var observed = Event(false) with { SourceId = RuleRetentionEvent.SourcePrefix + "test", Kind = SceneKind.RuleRetentionChanged,
+            Payload = JsonSerializer.SerializeToElement(payload) };
+        Assert.True(SceneEventValidation.ValidatePayload(observed));
+        var authority = new EventContext(observed.Workspace, null, HarnessId.None, RuleRetentionEvent.Owner, Observed.Observed,
+            EventCapabilities.RuleRetention | EventCapabilities.HostIdentity);
+        Assert.True(authority.CanProject(observed));
+        Assert.False((authority with { SourceOwner = "recorder", Capabilities = EventCapabilities.All }).CanProject(observed));
+        Assert.False((authority with { Capabilities = EventCapabilities.HostIdentity }).CanProject(observed));
+        payload["pinned"] = "true";
+        Assert.Throws<MindStoreException>(() => SceneEventValidation.ValidatePayload(observed with { Payload = JsonSerializer.SerializeToElement(payload) }));
+        Assert.Throws<MindStoreException>(() => SceneEventValidation.ValidatePayload(observed with { Harness = HarnessId.Copilot }));
+    }
+
     [Theory]
     [InlineData("unrecognized")]
     [InlineData("agent")]

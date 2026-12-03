@@ -1,5 +1,13 @@
 # Constellate execution tracker
 
+**3 December live Memory retention.** The owned view can pin or remove a
+pin for the exact shown revision. The event and local graph flag commit
+together. The controlled tests exercise keyboard use and imported rule
+reopen, historical read-only state, isolated replay authority and retry
+of an older pin after removal. The independent reviews accepted the
+bounded increment. Native Pin confirmation, Give and Retract remain open.
+[D9 Memory scope](reviews/2026-12-03-d9-specification-disposition.md#memory-actions-in-s06)
+
 **3 December Windows App suite on `2356ece`.** The exact packaged App and
 product modules passed 643 of 646 cases in the unfiltered run. Three
 setup failures remain recorded. All eight selected cases passed on the

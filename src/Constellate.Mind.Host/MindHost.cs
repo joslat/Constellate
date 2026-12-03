@@ -25,6 +25,7 @@ public sealed class MindHost : IAsyncDisposable
     public Uri Address { get; }
     public ComposerService Composer { get; }
     public EnteredResetBalanceService ResetBalances { get; }
+    public RuleRetentionService RuleRetention { get; }
     public HandoffService? Handoffs { get; }
     public HostInteractionMemory? Memory { get; }
     private readonly EvidenceReadObservations evidenceReads;
@@ -33,9 +34,12 @@ public sealed class MindHost : IAsyncDisposable
     /// <summary>Bounded historical MCP response construction facts; no client-receipt or durable-replay claim.</summary>
     public EvidenceReadSnapshot EvidenceReads => evidenceReads.Snapshot();
 
-    private MindHost(WebApplication application, Uri address, ComposerService composer, EnteredResetBalanceService resetBalances, EvidenceReadObservations evidenceReads, ClaudeSubagentObservations subagents, WorktreeObservations worktrees, HandoffService? handoffs, HostInteractionMemory? memory)
+    private MindHost(WebApplication application, Uri address, ComposerService composer, EnteredResetBalanceService resetBalances,
+        RuleRetentionService ruleRetention, EvidenceReadObservations evidenceReads, ClaudeSubagentObservations subagents,
+        WorktreeObservations worktrees, HandoffService? handoffs, HostInteractionMemory? memory)
     {
-        _application = application; Address = address; Composer = composer; ResetBalances = resetBalances; this.evidenceReads = evidenceReads; this.subagents = subagents; this.worktrees = worktrees; Handoffs = handoffs; Memory = memory;
+        _application = application; Address = address; Composer = composer; ResetBalances = resetBalances; RuleRetention = ruleRetention;
+        this.evidenceReads = evidenceReads; this.subagents = subagents; this.worktrees = worktrees; Handoffs = handoffs; Memory = memory;
     }
 
     public static async Task<MindHost> StartAsync(IMindStore store, MindHostOptions options, CancellationToken ct = default)
@@ -169,7 +173,8 @@ public sealed class MindHost : IAsyncDisposable
             memory = options.Memory is null ? null : new HostInteractionMemory(store, options.Workspace, options.Memory);
             ct.ThrowIfCancellationRequested();
             return new MindHost(app, new Uri(addresses.Addresses.Single()), new ComposerService(store, options.Workspace, options.ComposerHarness),
-                new EnteredResetBalanceService(store, options.Workspace), evidenceReads, subagents, worktrees, handoffs, memory);
+                new EnteredResetBalanceService(store, options.Workspace), new RuleRetentionService(store, options.Workspace),
+                evidenceReads, subagents, worktrees, handoffs, memory);
         }
         catch
         {

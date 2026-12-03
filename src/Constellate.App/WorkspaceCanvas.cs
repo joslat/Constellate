@@ -236,6 +236,12 @@ public sealed partial class WorkspaceCanvas(ReplayController controller) : Contr
         var solid = rule.Basis == "user-stated";
         Shape(context, Diamond(x, y, 14), null, brush, highlight ? 2.5 : 1.5, !solid);
         if (solid) context.DrawEllipse(brush, null, new Point(x, y), 3, 3);
+        if (controller.Scene.IsRulePinned(rule.Id))
+        {
+            var retentionRing = new Pen(Night.Text, 1);
+            context.DrawEllipse(null, retentionRing, new Point(x, y), 16, 16);
+            context.DrawEllipse(null, retentionRing, new Point(x, y), 19, 19);
+        }
         MarkOutline(context, rule.Id, x, y, 21);
         Target(new Rect(x - 26, y - 28, 360, 68), rule.Id);
     }

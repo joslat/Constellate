@@ -43,6 +43,9 @@ public sealed partial class RelateMindStore
                 break;
             case SceneKind.ArtifactCommitObserved:
                 return await ProjectArtifactCommitAsync(tx, e, context, ct);
+            case SceneKind.RuleRetentionChanged:
+                await ProjectRuleRetentionAsync(tx, p);
+                break;
             case SceneKind.WorktreeObserved:
                 await ProjectWorktreeAsync(tx, e, context);
                 break;
@@ -105,6 +108,19 @@ public sealed partial class RelateMindStore
                 break;
         }
         return true;
+    }
+
+    private async Task ProjectRuleRetentionAsync(IAsyncQueryRunner tx, JsonElement payload)
+    {
+        var id = Text(payload.GetProperty("Revision"), "id");
+        var owners = await Rows(tx, """
+            MATCH (:Workspace {id:$workspace})-[:HAS_DECISION]->(d:Decision)-[:HEAD]->(:Revision)
+                -[:SUPERSEDES*0..]->(:Revision {id:$id})
+            RETURN DISTINCT d.key AS key
+            """, new { workspace = options.Workspace, id });
+        if (owners.Count == 0) throw Error(MindStoreError.NotFound, "The revision is absent from the workspace rule history.");
+        if (owners.Count != 1) throw Error(MindStoreError.DataIntegrityError, "The revision belongs to more than one workspace rule.");
+        await Run(tx, "MATCH (r:Revision {id:$id}) SET r.pinned=$pinned", new { id, pinned = payload.GetProperty("pinned").GetBoolean() });
     }
 
     private async Task BootstrapAsync(IAsyncQueryRunner tx, SceneEvent e)

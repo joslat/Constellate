@@ -35,8 +35,26 @@ scope. The review resolved the two meanings previously assigned to Pin.
 | **Retract** | Proposes a shared change with the human's exact reason. After human approval and the applicable shared-mind review, future delivery excludes the retracted item. The original revision, prior receipts and historical views stay intact. |
 
 The design review accepted these as separate acts within existing human,
-publication and ledger authority. The open implementation and native
-evidence remain required. The prior G4/D8 bounded live search acceptance
+publication and ledger authority. The owned Memory view now offers **Pin rule**
+and **Remove pin** for the exact visible revision. The local Relate transaction
+records the flag and an applied receipt. An earlier clock shows recorded pin
+state read-only. Imported rules retain their pins on same-workspace reopen.
+The full Relate clone carries the imported graph and local pins together.
+An isolated event replay requires the target revision in its inputs and
+refuses an applied pin when the target is absent.
+
+The Windows Release build passed with zero warnings and errors. The
+focused App runner passed three cases covering the keyboard action,
+hidden superseded revision, same-workspace reopen and isolated replay.
+The Relate test passed the workspace lineage and exact retry checks after
+a newer removal. Contracts passed 425 cases and Mind Host passed 468.
+Both keyless CLI routes
+exited 0, applying 21 authored and 22 recorded events. The final reviews
+checked authority, receipt recovery and the visible target guard. Private
+receipts are in `.relate/d9-rule-retention-20261203`.
+
+Native Pin evidence and the implementations of Give to session and Retract
+remain required. The prior G4/D8 bounded live search acceptance
 covers its separately approved owned connection. The recorded walkthrough
 uses read-only Memory and its unavailable search state. Search hits and
 review actions in replay remain evidence navigation.

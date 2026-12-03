@@ -5,17 +5,22 @@ using Avalonia.Media;
 
 namespace Constellate.App;
 
-/// <summary>Read-only ledger browsing. Ask/search is explicitly unavailable until a provider is connected.</summary>
+/// <summary>Browse rule history and offer retention only in the owned live view.</summary>
 public sealed partial class MemoryView : Grid
 {
     private readonly ReplayController controller;
     private readonly StackPanel content = new() { Spacing = 14 };
     private readonly TextBlock count = new() { Foreground = Night.Secondary, TextWrapping = TextWrapping.Wrap };
+    private readonly Button retention = new() { Name = "RuleRetention", IsVisible = false, FontSize = 12 };
+    private readonly TextBlock retentionNotice = new() { FontSize = 11, Foreground = Night.Secondary, TextWrapping = TextWrapping.Wrap, IsVisible = false };
     private bool showReplaced = true;
     private bool fullDetails;
     private readonly List<(TextBlock Row, string Essential, string Full)> labels = [];
     private readonly List<(Control Control, bool Full)> layouts = [];
     private readonly ScrollViewer scroll = new() { HorizontalScrollBarVisibility = Avalonia.Controls.Primitives.ScrollBarVisibility.Disabled };
+    internal event Action<string, bool>? RetentionRequested;
+    private (bool Owned, bool Busy, string? PendingRevision, bool PendingPin) retentionState;
+    private (string Revision, bool Pinned)? retentionTarget;
     internal bool FullDetails
     {
         get => fullDetails;
@@ -40,15 +45,47 @@ public sealed partial class MemoryView : Grid
         Name = "LedgerMemoryView";
         RowDefinitions = new RowDefinitions("Auto,*,Auto");
         Margin = new Thickness(24,0,24,12);
-        var filters = new Grid { ColumnDefinitions = new ColumnDefinitions("*,Auto"), Margin = new Thickness(0,0,0,10) };
+        var filters = new Grid { ColumnDefinitions = new ColumnDefinitions("*,Auto,Auto"), RowDefinitions = new RowDefinitions("Auto,Auto"),
+            ColumnSpacing = 10, Margin = new Thickness(0,0,0,10) };
         filters.Children.Add(count);
         var replaced = new CheckBox { Name = "ShowReplacedRevisions", Content = "Show replaced", IsChecked = true, FontSize = 12 };
         replaced.IsCheckedChanged += (_, _) => { showReplaced = replaced.IsChecked == true; Refresh(); };
-        Grid.SetColumn(replaced, 1); filters.Children.Add(replaced); Children.Add(filters);
+        Grid.SetColumn(replaced, 1); filters.Children.Add(replaced);
+        retention.Click += (_, _) =>
+        {
+            if (retentionTarget is { } target) RetentionRequested?.Invoke(target.Revision, target.Pinned);
+        };
+        Grid.SetColumn(retention, 2); filters.Children.Add(retention);
+        Grid.SetRow(retentionNotice, 1); Grid.SetColumnSpan(retentionNotice, 3); filters.Children.Add(retentionNotice);
+        Children.Add(filters);
         scroll.Content = content;
         Grid.SetRow(scroll, 1); Children.Add(scroll);
         var ask = CreateSearch();
         Grid.SetRow(ask, 2); Children.Add(ask);
+    }
+
+    internal void SetRetention(bool ownedLive, bool busy, string? pendingRevision, bool pendingPin, string? notice)
+    {
+        retentionState = (ownedLive, busy, pendingRevision, pendingPin);
+        retentionNotice.IsVisible = ownedLive && !string.IsNullOrEmpty(notice);
+        retentionNotice.Text = notice;
+    }
+
+    private void PresentRetention(MemoryDecision? selectedDecision)
+    {
+        var (owned, busy, pendingRevision, pendingPin) = retentionState;
+        retentionTarget = null;
+        var selected = controller.LedgerSelection;
+        var exactCard = selectedDecision?.Revisions.FirstOrDefault(rule => rule.Id == selected && (showReplaced || rule.State != "superseded"));
+        retention.IsVisible = owned && exactCard is not null && controller.Scene.CanRetainRule(exactCard.Id);
+        if (!retention.IsVisible || exactCard is null) return;
+        var retry = pendingRevision == exactCard.Id;
+        var pinned = retry ? pendingPin : !controller.Scene.IsRulePinned(exactCard.Id);
+        var label = pinned ? "Pin rule" : "Remove pin";
+        retention.Content = retry && !busy ? "Retry · " + label : label;
+        retention.IsEnabled = !busy && (pendingRevision is null || retry);
+        retentionTarget = (exactCard.Id, pinned);
+        ToolTip.SetTip(retention, "Change retention for the selected revision of " + ReplayLabels.Rule(exactCard.Key) + ".");
     }
 
     public void Refresh()
@@ -114,6 +151,7 @@ public sealed partial class MemoryView : Grid
         }
         if (decisions.Count == 0) content.Children.Add(Text("No decision observations at this clock position.", 13, Night.Muted));
         var selected = decisions.FirstOrDefault(item => item.Key == selectedKey);
+        PresentRetention(selected);
         if (selected is null) content.Children.Add(Text("Select a decision or an unambiguous recorded path to inspect revision history.", 12, Night.Muted));
         else
         {
@@ -149,7 +187,7 @@ public sealed partial class MemoryView : Grid
                 content.Children.Add(button);
             }
         }
-        content.Children.Add(Text("Recipients, files and checks are recorded associations; they do not prove model use. Shared-mind file path, Git review and pin state are not reported.", 11, Night.Muted));
+        content.Children.Add(Text("Recipients, files and checks are recorded associations; they do not prove model use. Shared-mind file path and Git review are not reported.", 11, Night.Muted));
     }
 
     private Border RevisionCard(ReplayScene scene, RevisionAssociations links)
@@ -163,6 +201,7 @@ public sealed partial class MemoryView : Grid
         var basis = MemoryProjection.Basis(rule, controller.Document.RecordingContext is not null);
         stack.Children.Add(Caption(basis + " · " + (status == "the current head" ? "rule at selected time" : status),
             basis + " · " + status + " · " + ReplayTime.Format(rule.At), 11, Night.Secondary));
+        if (scene.IsRulePinned(rule.Id)) stack.Children.Add(Text("◎ Pinned in this workspace", 11, Night.Text));
         stack.Children.Add(Text(rule.Text ?? "Proposal wording not reported", 12, Night.Text));
         foreach (var older in scene.Predecessors(rule.Id)) stack.Children.Add(Link("Earlier revision", older, "Replaces " + older));
         stack.Children.Add(new Border { Height = 1, Background = Night.Line, Margin = new Thickness(0,4) });

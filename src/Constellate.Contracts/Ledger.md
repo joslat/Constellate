@@ -339,6 +339,20 @@ Historical unrecognized Run payloads and raw-only receipts stay raw-only. The de
 not a reported workflow or immediate-spawner relation; response stops do not establish success.
 Unknown kinds are invalid.
 
+## Working-store rule retention
+
+`RuleRetentionChanged` is a sessionless, observed `Harness.None` event from the owned
+workspace host. It has the closed payload `ruleRetentionProtocol: "rule-retention-v1"`,
+`Revision: { id }` and `pinned: boolean`. The reserved `host:rule-retention:` source,
+`constellate-rule-retention` owner and `RuleRetention` plus `HostIdentity` capabilities
+are required. The workspace decision head or its supersession lineage must contain
+the exact revision. A non-head proposal is ineligible. The host sets only the local
+`Revision.pinned` property and commits the action with its receipt. Retrying the same
+source identity in that store returns the original receipt. No rule, head, delivery, `.mind` publication or approval
+changes. An applied recorded event may restore this effect in an isolated replay whose
+input includes the target revision. Authored and raw-only inputs grant no retention
+authority. A full workspace clone preserves imported rule history and its local pins.
+
 ## Entered Claude reset balances (RB1)
 
 `SettingsChanged` may select the closed `resetBalanceProtocol: "claude-user-reset-v1"`

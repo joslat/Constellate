@@ -343,6 +343,10 @@ public sealed partial class LiveWorkspaceSession : IAsyncDisposable
             try { await originalMutation.ConfigureAwait(false); }
             catch (OperationCanceledException) { }
             catch (Exception error) when (error is not OutOfMemoryException) { failed = true; }
+        if (retentionTask is not null)
+            try { await retentionTask.ConfigureAwait(false); }
+            catch (OperationCanceledException) { }
+            catch (Exception error) when (error is not OutOfMemoryException) { failed = true; }
         foreach (var originalHandover in HandoverTasks())
             try { await originalHandover.ConfigureAwait(false); }
             catch (OperationCanceledException) { }

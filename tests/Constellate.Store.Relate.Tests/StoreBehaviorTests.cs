@@ -20,7 +20,7 @@ public sealed class StoreBehaviorTests(ITestOutputHelper output)
         await fixture.Store.RecordAsync(e, Context(e), default);
     }
 
-    private static async Task RegisterEvidence(TestStore fixture)
+    internal static async Task RegisterEvidence(TestStore fixture)
     {
         var artifact = Event(SceneKind.FileWritten, new { Artifact = new { id = "test-artifact", path = "src/test.cs", digest = "authored-test-digest" } });
         await fixture.Store.RecordAsync(artifact, Context(artifact, EventCapabilities.Files), default);
@@ -29,7 +29,7 @@ public sealed class StoreBehaviorTests(ITestOutputHelper output)
         await fixture.Store.RecordAsync(check, Context(check, EventCapabilities.Checks, "test-runner"), default);
     }
 
-    private static async Task<Revision> Approve(TestStore fixture, string candidate, string interaction, string text)
+    internal static async Task<Revision> Approve(TestStore fixture, string candidate, string interaction, string text)
     {
         var at = DateTimeOffset.UtcNow;
         var words = Event(SceneKind.TurnEnded, new { Interaction = new { id = interaction, author = "you", text, at } }, null, "host:words:" + interaction, at);

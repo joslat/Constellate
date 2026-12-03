@@ -46,6 +46,9 @@ public sealed record EventContext(
     {
         if (!SceneEventValidation.ValidatePayload(observed)) return false;
         if (observed.Harness == HarnessId.None && !Capabilities.HasFlag(EventCapabilities.HostIdentity)) return false;
+        if (observed.Kind == SceneKind.RuleRetentionChanged)
+            return NormalizedHow == Observed.Observed && SourceOwner == RuleRetentionEvent.Owner &&
+                Capabilities.HasFlag(EventCapabilities.RuleRetention | EventCapabilities.HostIdentity);
         if (observed.Kind == SceneKind.ArtifactCommitObserved)
             return NormalizedHow == Observed.Observed && SourceOwner == "constellate-git" &&
                 observed.SourceId.StartsWith(ContractLimits.HostSourceIdPrefix, StringComparison.Ordinal) &&
@@ -144,7 +147,8 @@ public enum EventCapabilities
     EnteredResetBalances = 1 << 14,
     Handovers = 1 << 15,
     ArtifactCommits = 1 << 16,
-    All = (1 << 17) - 1
+    RuleRetention = 1 << 17,
+    All = (1 << 18) - 1
 }
 
 /// <summary>Host-derived identities, never native hook JSON or model-selected authority.</summary>

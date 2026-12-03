@@ -68,6 +68,7 @@ public sealed partial class MainWindow : Window
         _presence.Content = _presenceContent;
         _memory.AskRequested += question => BeginMemoryAction(question, retry: false);
         _memory.RetryRequested += () => BeginMemoryAction(null, retry: true);
+        _memory.RetentionRequested += BeginRuleRetention;
         Width = 1440;
         Height = 900;
         MinWidth = 1100;
@@ -373,6 +374,7 @@ public sealed partial class MainWindow : Window
         _memory.SetSearch(_workspace?.MemorySearch, _workspace?.MemoryIndexStatus,
             !_windowClosed && _workspace is not null && _workspace.MemoryEnabled && _controller.IsConnected &&
             _controller.FollowingLive && _controller.FeedAvailable && _controller.View == ReplayView.Memory, _actionPending || _memoryPending);
+        UpdateRuleRetention();
         _memory.Refresh();
         foreach (var (tab, button) in _tabs)
         {

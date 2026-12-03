@@ -6,6 +6,38 @@ public sealed partial class MainWindow
 {
     private Task _memoryActionTask = Task.CompletedTask;
     private bool _memoryPending;
+    private (string Revision, RuleRetentionStatus Status)? _retentionStatus;
+
+    private void UpdateRuleRetention()
+    {
+        var owned = !_windowClosed && _workspace is not null && !_controller.IsReplay && _controller.View == ReplayView.Memory;
+        var attempt = owned ? _workspace!.UnconfirmedRuleRetention : null;
+        var selection = _controller.LedgerSelection;
+        var notice = _retentionStatus is { } result && result.Revision == selection ? result.Status switch
+        {
+            RuleRetentionStatus.Saved => "Retention change saved.",
+            RuleRetentionStatus.FeedUnavailable when attempt is null => "Retention change saved.",
+            RuleRetentionStatus.FeedUnavailable => "Retention change saved. Waiting for the ledger to refresh.",
+            RuleRetentionStatus.Refused => "The workspace could not apply this retention change. Review the current rule.",
+            _ => null
+        } : null;
+        if (attempt is not null && _controller.FeedAvailable && !_actionPending)
+            notice = attempt.Revision == selection ? "Retention change is unconfirmed. Retry keeps the original action."
+                : "Return to the revision with the unconfirmed retention change to retry.";
+        _memory.SetRetention(owned, _actionPending || _memoryPending || !_controller.FeedAvailable, attempt?.Revision, attempt?.Pinned == true, notice);
+    }
+
+    private void BeginRuleRetention(string revision, bool pinned)
+    {
+        if (_workspace is null || _actionPending || _memoryPending || _controller.View != ReplayView.Memory) return;
+        _retentionStatus = null;
+        BeginLiveAction("Saving rule retention…", async ct =>
+        {
+            var result = await _workspace.SetRuleRetentionAsync(revision, pinned, ct).ConfigureAwait(false);
+            return () => _retentionStatus = (revision, result);
+        });
+    }
+
     private void BeginMemoryAction(string? question, bool retry)
     {
         if (_windowClosed || _actionPending || _memoryPending || _controller.View != ReplayView.Memory || _workspace is null || !_workspace.MemoryEnabled ||

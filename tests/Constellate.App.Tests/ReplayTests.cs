@@ -1,4 +1,6 @@
 using Constellate.Contracts;
+using Constellate.Mind.Host;
+using Constellate.Store.Relate;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using Xunit;
@@ -8,6 +10,35 @@ namespace Constellate.App.Tests;
 public sealed class ReplayTests
 {
     internal static ReplayDocument Story() => ReplayDocument.LoadAuthoredFixture(Path.Combine(AppContext.BaseDirectory, "Story", "checkpoint-story.events.jsonl"));
+
+    [Fact]
+    public async Task IsolatedRetentionReplayRequiresRecordedAuthorityAndExistingRevision()
+    {
+        var ct = TestContext.Current.CancellationToken;
+        using var paths = new LiveWorkspaceTests.Paths();
+        var story = Story();
+        await using var process = await RelateProcess.StartAsync(new(ReplayBinary.Resolve(null), Path.Combine(paths.Root, "replay-store")), ct);
+        await using var store = await RelateMindStore.OpenAsync(process.Driver, new(story.Workspace, Replay: true), ct);
+        var authored = Pin(story.LastSequence + 1, "checkpoint-r2");
+        var saved = await RecordingReplay.LoadAuthoredAsync(store, story.Workspace, [.. story.Events, authored], ct);
+        Assert.Equal(ProjectionDisposition.RawOnly, saved[^1].Metadata.Projection);
+        var retention = Pin(authored.Seq + 1, "checkpoint-r2");
+        Assert.Equal(ProjectionDisposition.Applied,
+            Assert.Single(await RecordingReplay.LoadRecordedAsync(store, story.Workspace, [Recorded(retention)], ct)).Metadata.Projection);
+        var missing = Pin(retention.Seq + 1, "imported-only-revision");
+        var error = await Assert.ThrowsAsync<MindStoreException>(() => RecordingReplay.LoadRecordedAsync(store, story.Workspace, [Recorded(missing)], ct));
+        Assert.Equal(MindStoreError.NotFound, error.Error);
+        var replay = ReplayDocument.FromRecordedEvents(await ReplaySession.ReadCanonicalAsync(store, ct));
+        Assert.Equal(retention.Seq, replay.LastSequence);
+        Assert.False(replay.At(authored.Seq).IsRulePinned("checkpoint-r2"));
+        Assert.True(replay.At(retention.Seq).IsRulePinned("checkpoint-r2"));
+
+        SceneEvent Pin(long seq, string revision) => new(seq, RuleRetentionEvent.SourcePrefix + seq,
+            story.Events[^1].At.AddSeconds(seq), story.Workspace, null, HarnessId.None, SceneKind.RuleRetentionChanged,
+            Observed.Observed, JsonSerializer.SerializeToElement(new { ruleRetentionProtocol = RuleRetentionEvent.Protocol, Revision = new { id = revision }, pinned = true }));
+        static RecordedEvent Recorded(SceneEvent change) => new(change, new("retention-test-" + change.Seq, change.Workspace, change.SourceId, change.Seq),
+            new(ProjectionDisposition.Applied, ExportStatus.NotApplicable, false));
+    }
 
     [Fact]
     public void ThreeMomentsUseOnlyFactsAvailableAtTheClock()

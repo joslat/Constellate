@@ -21,7 +21,7 @@ public sealed class ArtifactCommitContractTests
             Assert.True(SceneEventValidation.ValidatePayload(item)); authority.ValidateScope(item);
             Assert.True(authority.CanProject(item));
             Assert.Equal(1 << 16, (int)EventCapabilities.ArtifactCommits);
-            Assert.Equal((1 << 17) - 1, (int)EventCapabilities.All);
+            Assert.Equal((1 << 18) - 1, (int)EventCapabilities.All);
         }
     }
 

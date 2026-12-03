@@ -19,8 +19,8 @@ public static partial class SceneEventValidation
         if (observed.Payload.ValueKind != JsonValueKind.Object) Invalid("Payload must be an object.");
         SceneEventJson.RejectDuplicateProperties(observed.Payload);
         if (observed.Harness == HarnessId.None && (observed.Session is not null ||
-            observed.Kind is not (SceneKind.TurnEnded or SceneKind.InputAnswered)))
-            Invalid("No-harness observations are limited to sessionless composer words and approval.");
+            observed.Kind is not (SceneKind.TurnEnded or SceneKind.InputAnswered or SceneKind.RuleRetentionChanged)))
+            Invalid("No-harness observations are limited to sessionless human actions.");
     }
 
     /// <returns>True for a defined loop payload; false for a retained raw-only payload.</returns>
@@ -28,6 +28,18 @@ public static partial class SceneEventValidation
     {
         ValidateEnvelope(observed);
         var payload = observed.Payload;
+        if (observed.Kind == SceneKind.RuleRetentionChanged || payload.TryGetProperty("ruleRetentionProtocol", out _))
+        {
+            if (observed.Kind != SceneKind.RuleRetentionChanged || observed.Session is not null || observed.Harness != HarnessId.None ||
+                observed.At == default || observed.How != Observed.Observed || !observed.SourceId.StartsWith(RuleRetentionEvent.SourcePrefix, StringComparison.Ordinal))
+                Invalid("Rule retention requires an observed sessionless host action.");
+            Object(payload, ["ruleRetentionProtocol", "Revision", "pinned"]);
+            OneOf(payload, "ruleRetentionProtocol", RuleRetentionEvent.Protocol);
+            IdObject(payload.GetProperty("Revision"));
+            if (payload.GetProperty("pinned").ValueKind is not (JsonValueKind.True or JsonValueKind.False))
+                Invalid("Rule retention requires an explicit pinned value.");
+            return true;
+        }
         if (observed.Kind == SceneKind.ArtifactCommitObserved || payload.TryGetProperty("artifactCommitProtocol", out _))
             return ArtifactCommitObservation(observed);
         if (payload.TryGetProperty("handoverProtocol", out _)) return Handover(observed);

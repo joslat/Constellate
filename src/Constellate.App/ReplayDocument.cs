@@ -108,8 +108,9 @@ public sealed class ReplayDocument
 
     public IEnumerable<SceneEvent> ProjectedEvents => Events.Where(HasAppliedProjection);
 
-    public bool HasAppliedProjection(SceneEvent item) =>
-        (_projectedSources is null || _projectedSources.Contains(item.SourceId)) && SceneEventValidation.ValidatePayload(item);
+    public bool HasAppliedProjection(SceneEvent item) => IsProjected(item) && SceneEventValidation.ValidatePayload(item);
+
+    private bool IsProjected(SceneEvent item) => _projectedSources?.Contains(item.SourceId) ?? item.Kind != SceneKind.RuleRetentionChanged;
 
     public string OriginLabel => Origin switch
     {
@@ -131,7 +132,7 @@ public sealed class ReplayDocument
     {
         var scene = new ReplayScene(Workspace);
         foreach (var item in Events.TakeWhile(item => item.Seq <= seq))
-            scene.Apply(item, _projectedSources is null || _projectedSources.Contains(item.SourceId));
+            scene.Apply(item, IsProjected(item));
         scene.Runs = ObservedRunProjection.Create(this, scene.Seq);
         scene.Worktrees = WorktreeProjection.Create(this, scene);
         scene.Handovers = ObservedHandovers.At(this, scene.Seq);
@@ -142,7 +143,7 @@ public sealed class ReplayDocument
     internal ReplayScene LiveAtFence()
     {
         var scene = new ReplayScene(Workspace);
-        foreach (var item in Events) scene.Apply(item, _projectedSources is null || _projectedSources.Contains(item.SourceId));
+        foreach (var item in Events) scene.Apply(item, IsProjected(item));
         if (sharedMind is not null) scene.Import(sharedMind, ProjectedEvents.ToArray());
         scene.Runs = ObservedRunProjection.Create(this, scene.Seq);
         scene.Worktrees = WorktreeProjection.Create(this, scene);
@@ -192,6 +193,12 @@ public sealed class ReplayScene(string workspace)
         rule.Proposer is not null && Heads.GetValueOrDefault(rule.Key) != rule.Id && !ResolvedCandidates.Contains(rule.Id));
     private readonly HashSet<Observed> _bases = [];
     private readonly Dictionary<string, IReadOnlyList<string>> predecessors = new(StringComparer.Ordinal);
+    private readonly HashSet<string> pinnedRules = new(StringComparer.Ordinal);
+
+    public bool IsRulePinned(string revision) => pinnedRules.Contains(revision);
+
+    internal bool CanRetainRule(string revision) => Rules.TryGetValue(revision, out var rule) &&
+        Heads.TryGetValue(rule.Key, out var head) && (head == revision || Ancestors(head).Contains(revision));
 
     internal IReadOnlyList<string> Predecessors(string revision) => predecessors.GetValueOrDefault(revision) ?? Array.Empty<string>();
 
@@ -312,6 +319,11 @@ public sealed class ReplayScene(string workspace)
         var p = item.Payload;
         switch (item.Kind)
         {
+            case SceneKind.RuleRetentionChanged:
+                var retained = Required(p.GetProperty("Revision"), "id");
+                if (p.GetProperty("pinned").GetBoolean()) pinnedRules.Add(retained);
+                else pinnedRules.Remove(retained);
+                break;
             case SceneKind.SettingsChanged:
                 if (p.TryGetProperty("Workspace", out var workspace)) WorkspaceName = Required(workspace, "name");
                 if (p.TryGetProperty("Task", out var task)) { Task = Required(task, "id"); Goal = Required(task, "goal"); }

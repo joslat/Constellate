@@ -36,7 +36,10 @@ serial retry. Both runs and the unfiltered failure are retained.
 The exact published App also passed the retained C16 group, WT2 worktree
 and j11 Memory checks. The reviewed scope records which fields the
 observed grouping can report and separates live retention, delivery and
-retraction. [Workflow and Memory decisions](reviews/2026-12-03-d9-specification-disposition.md)
+retraction. Owned Memory now pins and removes a pin on the exact shown
+revision. Controlled keyboard and reopen checks cover the imported rule.
+Native Pin confirmation, Give to session and Retract remain open.
+[Workflow and Memory decisions](reviews/2026-12-03-d9-specification-disposition.md)
 Both README keyless commands also passed from a fresh tracked-source
 archive on Windows. A read-only Relate query against the recorded store
 clone returned the same proof as the relocated kit. The public-content
