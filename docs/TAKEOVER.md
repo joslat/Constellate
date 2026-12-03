@@ -87,11 +87,11 @@ Timeline. One native Windows Bitdeer GLM‑5.3 run created the requested file,
 exited 0 and retained its exact brief, session, model and end receipts through
 reopen. Client estimate US$0.018161.
 [Owned session evidence](reviews/2026-12-03-owned-brief-task-receipt.md#owned-claude-code-launch-on-windows)
-D22 connects the Timeline task receipt to Memory on the same clock. The
-corrected Windows run recorded a Relate rule delivery, a Claude-written file
-version and a matching checkout digest. A separate credential-free process
-reopened all eight events. The native close probe timed out after capturing
-both views. The clean close sequence is the next check.
+D22 passed the owned Claude Code path on Windows. The run recorded a Relate
+rule delivery, a Claude-written file and a matching checkout digest. Two
+credential-free native processes confirmed clean close and reopened all
+eight receipts with the original identity. D23 now moves to explicit task
+completion and session end.
 [D22 evidence](reviews/2026-12-03-owned-task-evidence.md)
 Source `012c28d` gives the shared fade a six-logical-pixel docking motion
 in the original 120 ms. Its 82 affected App cases passed. The current

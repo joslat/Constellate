@@ -1,5 +1,12 @@
 # Constellate execution tracker
 
+**3 December owned task history.** D22 passed the owned Claude Code path on
+Windows with a live rule delivery, file write and digest check. Two
+credential-free native processes confirmed clean window and owner shutdown
+and reopened all eight receipts. The earlier timeout occurred during the
+probe's post-close reopen on its stopped UI thread. D23 covers an explicit task
+outcome and session end. [Verification](reviews/2026-12-03-owned-task-evidence.md)
+
 **3 December workbench header and arrows.** The shared-memory diagram sits
 above the browser workbench and inside the native title bar. Harness routes
 converge at the mind host. A single accent follows the final arrow to Relate

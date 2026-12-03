@@ -119,11 +119,11 @@
 </div>
 <script id="progress-data" type="application/json">{
   "schemaVersion": 2,
-  "sourceFingerprint": "c64078128b05c74830654e01b479b53fe06e5eef0a63c508c0ee3125909a3547",
-  "updatedAt": "2026-12-03T18:09:58.3973918+00:00",
+  "sourceFingerprint": "7f80fd83366d9afcec3b9420cb8170874cf7a889cf19d1a304eb051e43ea87bb",
+  "updatedAt": "2026-12-03T18:15:04.5677624+00:00",
   "timezone": "Europe/Zurich",
   "headline": "Windows takeover · D9 evidence and release readiness",
-  "summary": "The Windows handover and C: takeover are complete. Clean 1b7c4e7 passed all 3,813 Linux tests and both relocated replays. Its Windows kit passed the keyless routes, bounded reopen and native workbench at both sizes. The genuine saved history is ready for the D9 participant. Windows confinement, native macOS, D9 and the frozen live run remain open. An owned Windows Claude task retained a live rule delivery, file and verification check across a separate credential-free reopen. The native close timeout remains under investigation.",
+  "summary": "The Windows handover and C: takeover are complete. Clean 1b7c4e7 passed all 3,813 Linux tests and both relocated replays. Its Windows kit passed the keyless routes, bounded reopen and native workbench at both sizes. The genuine saved history is ready for the D9 participant. Windows confinement, native macOS, D9 and the frozen live run remain open. D22 passed on Windows with a live Claude rule delivery, file and digest check plus a clean native close and reopen. D23 covers explicit task finish and session end.",
   "goal": {
     "status": "active",
     "controllerStatus": "active",
@@ -270,9 +270,9 @@
   ],
   "next": [
     {
-      "title": "Follow the owned task through Timeline",
-      "reason": "The corrected native run linked a real rule delivery, observed file and digest check across Timeline and Memory. A separate credential-free process reopened all eight events. Diagnose the native desktop close timeout.",
-      "task": "D22"
+      "title": "Finish an owned task and end its session explicitly",
+      "reason": "D22 retained eight observed receipts after a clean close and reopen. Record the user's outcome and its evidence, and verify a requested session end separately from the observed process exit.",
+      "task": "D23"
     },
     {
       "title": "Verify the revised UI and run the human repeat",
@@ -1332,8 +1332,8 @@
         {
           "id": "D22",
           "title": "Follow an owned task through Timeline",
-          "status": "active",
-          "detail": "The corrected native Windows run linked an owned task, delivered rule, observed file and digest check through Timeline and Memory. A separate credential-free process reopened all eight events. The native close probe timed out after capture.",
+          "status": "done",
+          "detail": "Native Windows linked an owned task, delivered rule, observed file and digest check through Timeline and Memory. Two credential-free native processes closed cleanly and retained all eight ordered receipts with no Claude restarts.",
           "phase": "workspace-lifecycle",
           "evidence": [
             "reviews/2026-12-03-owned-task-evidence.md",
@@ -1349,7 +1349,7 @@
         {
           "id": "D23",
           "title": "Finish a task and end its session explicitly",
-          "status": "planned",
+          "status": "active",
           "detail": "Record the task outcome and evidence and verify the session end independently. Preserve an unconfirmed stop.",
           "phase": "workspace-lifecycle",
           "evidence": [
@@ -1969,6 +1969,11 @@
     }
   ],
   "activity": [
+    {
+      "date": "2026-12-03",
+      "title": "Verified native close and reopen of the live evidence workspace",
+      "detail": "Both Windows processes closed cleanly. The second retained the original workspace and all eight ordered receipts with zero Claude starts. The earlier timeout was in the probe's post-close UI-thread reopen. D22 passed for the owned Claude route."
+    },
     {
       "date": "2026-12-03",
       "title": "Linked owned task receipts across Timeline and Memory",
@@ -7082,7 +7087,7 @@
       "title": "Priority 3 · Owned workspace lifecycle",
       "state": "active",
       "tracks": "A / B / C / D / F / G",
-      "reason": "D18 workspace switching and D19 owned brief launch passed on Windows. D22 has live rule, file, digest and separate reopen evidence. Resolve the native close timeout, then build finish and archive. Direct session controls precede opt-in Overseer replies.",
+      "reason": "D18 workspace switching, D19 owned brief launch and D22 live history with clean reopen passed on Windows. Build finish and archive, then verify direct session controls before opt-in Overseer replies.",
       "dependsOn": [
         "native-navigator"
       ]

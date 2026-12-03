@@ -24,7 +24,15 @@ On the corrected 1440×900 Windows run, Claude read the controlled imported `pro
 
 The exact Windows run loaded App SHA-256 `025E2311A2CC6B44E7656A385BF1B8A5CA368486742F7AB7B5684635DE5BB669` and Mind Host SHA-256 `505DD91B0E86024F416C8A8E83ACA4F59B39773E4D2CD206644B251F44DA80CC`. On the same build, both credential-free checkpoint replays returned exit 0 with 21 authored events and 22 recorded events respectively.
 
-The private desktop probe reached rewind and captured both views. Its outer process timed out waiting for normal desktop exit. A separate credential-free process then reopened the original checkout and exited 0 after reading events 1–8, including `ToolReturned` for `read_decision`, `FileWritten`, `SessionEnded`, and `CheckRecorded`. The clean desktop close and reopen sequence remains open.
+The first private desktop probe reached rewind and captured both views before its outer process timed out. A separate credential-free process reopened the original checkout and read events 1–8, including `ToolReturned` for `read_decision`, `FileWritten`, `SessionEnded`, and `CheckRecorded`.
+
+## Native close and reopen
+
+An instrumented repeat on a disposable copy showed the window, desktop lifetime, and workspace owner had all closed before the probe attempted to reopen on its stopped UI thread. The probe's synchronous wait there stalled. The product reopens from a fresh process or through the live workspace coordinator.
+
+The corrected probe opened a disposable copy of the real eight-event workspace with the production Windows coordinator. It entered Mixed Memory through the Timeline task link, rewound to event 1, and closed normally. A new process opened the same checkout at event 8, confirmed the same workspace identity and all eight ordered receipt identities, and also closed normally. Both runs exited 0 and started zero Claude sessions. This passed on the rebuilt main source and again with all ten product assemblies from the paid run. The two native pairs produced the same ordered-receipt digest, `30075C3A337D081D7DC99651A8F3272FD3AC1FEADF27B1763E14E0AE7A529F87`. Both independent reviews accepted that scope.
+
+This closes D22 for one owned Claude Code workspace on Windows. The raw stage receipts and zero-cost driver are under `.relate/d22-task-evidence-20261203/close-probe` and the adjacent `close-reopen*.log` files. The original checkout and failed probe receipts were preserved. The D9 participant repeat, frozen run, and platform gates retain their previous status.
 
 Run the affected automated cases from the repository root:
 
