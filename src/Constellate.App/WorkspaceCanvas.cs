@@ -38,7 +38,12 @@ public sealed partial class WorkspaceCanvas(ReplayController controller) : Contr
         _ruleCaptions.Clear(); _checkCaptions.Clear();
         _trayBounds.Clear();
         if (Bounds.Width <= 0 || Bounds.Height <= 0) return;
-        using var scale = context.PushTransform(Matrix.CreateScale(Bounds.Width / SceneWidth, Bounds.Height / SceneHeight));
+        var scaleX = Bounds.Width / SceneWidth;
+        var scaleY = Bounds.Height / SceneHeight;
+        using var scale = context.PushTransform(Matrix.CreateScale(scaleX, scaleY));
+        // Keep the primary captions legible when the Inspector compresses the graph.
+        // Leave the scene coordinates and secondary metadata at their original scale.
+        var primaryLabelScale = Math.Clamp(.82 / Math.Min(scaleX, scaleY), 1, 1.6);
         var scene = controller.Scene;
         if (scene.Rules.Count == 0 && scene.Sessions.Count == 0)
         { Text(context, "No rule or session observations at this clock position.", 70, 110, 14, Night.Muted); return; }
@@ -146,7 +151,9 @@ public sealed partial class WorkspaceCanvas(ReplayController controller) : Contr
             MarkOutline(context, session.Id, x, sessionY, live ? 31 : 20);
             Text(context, HarnessPresentation.Monogram(session.Harness), x - (live ? 9 : 7), sessionY - (live ? 8 : 6), live ? 12 : 9, Night.Text, weight: FontWeight.SemiBold);
             if (stale.Contains(session.Id)) Badge(context, "worked from R1", x + 22, sessionY - 36, Night.Amber);
-            var roleText = FormatText(NodeLabel(session.Id), 12, Night.Secondary, width: 170);
+            var role = NodeLabel(session.Id);
+            var roleText = FormatText(role, 12, Night.Secondary, width: 170);
+            var drawnRole = LargerLabel(role, 12, primaryLabelScale, Night.Secondary, 170) ?? roleText;
             var identityText = FormatText(HarnessPresentation.Name(session.Harness) + (FullDetails ? " · " + session.Id : ""), 10, Night.Text, width: 170, singleLine: true);
             var identityOffset = 29 + roleText.Height + 2;
             var clockText = FormatText(FullDetails ? ReplayTime.Short(session.Started) + (session.Ended is null ? " · end not reported" : " to " + ReplayTime.Short(session.Ended.Value))
@@ -165,7 +172,7 @@ public sealed partial class WorkspaceCanvas(ReplayController controller) : Contr
             var clockY = sessionY + clockOffset + labelOffset;
             var clockBottom = clockY + clockText.Height; clockBottoms[session.Id] = clockBottom;
             Target(new Rect(x - 44, sessionY - 44, 88, 144), session.Id);
-            context.DrawText(roleText, new(x - 75, sessionY + 29 + labelOffset));
+            context.DrawText(drawnRole, new(x - 75, sessionY + 29 + labelOffset + (roleText.Height - drawnRole.Height)));
             context.DrawText(identityText, new(x - 75, sessionY + identityOffset + labelOffset));
             context.DrawText(clockText, new(x - 62, clockY));
             if (clockOffset > 72) Target(new Rect(x - 75, sessionY + 51 + labelOffset, 195, clockBottom - sessionY - 51 - labelOffset), session.Id);
@@ -186,7 +193,10 @@ public sealed partial class WorkspaceCanvas(ReplayController controller) : Contr
                 Line(context, new Point(x, trailStart), new Point(x, 419 + trailOffset), pathBrush, highlighted ? 2 : 1);
                 context.DrawEllipse(Night.Ground, new Pen(pathBrush, 1.5), new Point(x, 427 + trailOffset), 8, 8);
                 MarkOutline(context, artifact.Id, x, 427 + trailOffset, 12);
-                Text(context, NodeLabel(artifact.Id), x + 17, 419 + trailOffset, 10, Night.Secondary, true, width: 180, singleLine: true);
+                var file = NodeLabel(artifact.Id);
+                var fileText = LargerLabel(file, 10, primaryLabelScale, Night.Secondary, 180, mono: true)
+                    ?? FormatText(file, 10, Night.Secondary, mono: true, width: 180, singleLine: true);
+                context.DrawText(fileText, new(x + 17, 419 + trailOffset));
                 Target(new Rect(x - 12, artifactTargetTop, 210, 443 + trailOffset - artifactTargetTop), artifact.Id);
                 foreach (var check in scene.Checks.Values.Where(check => check.Artifact == artifact.Id))
                 {
@@ -196,7 +206,10 @@ public sealed partial class WorkspaceCanvas(ReplayController controller) : Contr
                     Text(context, check.Passed ? "✓" : "×", x - 6, 486 + trailOffset, 15, Night.Text);
                     MarkOutline(context, check.Id, x, 497 + trailOffset, 14);
                     var result = ReplayLabels.Result(check); _checkCaptions.Add(result);
-                    Text(context, result, x + 18, 483 + trailOffset, 12, state, weight: FontWeight.SemiBold);
+                    var largerResult = LargerLabel(result, 12, Math.Min(primaryLabelScale, 1.4), state, 190, weight: FontWeight.SemiBold);
+                    if (largerResult is { Height: <= 21 })
+                        context.DrawText(largerResult, new(x + 18, Math.Min(483, 502 - largerResult.Height) + trailOffset));
+                    else Text(context, result, x + 18, 483 + trailOffset, 12, state, weight: FontWeight.SemiBold);
                     Text(context, (check.FaultRow is null ? "Fault location not reported" : "Stopped at row " + check.FaultRow) +
                         (FullDetails ? " · " + ReplayTime.Short(check.At) : ""), x + 18, 503 + trailOffset, 10, Night.Muted, true);
                     Target(new Rect(x - 16, 481 + trailOffset, 216, 48), check.Id);
@@ -339,6 +352,13 @@ public sealed partial class WorkspaceCanvas(ReplayController controller) : Contr
         { MaxTextWidth = width, MaxTextHeight = 44, Trimming = TextTrimming.CharacterEllipsis };
         if (singleLine) text.MaxLineCount = 1;
         return text;
+    }
+    private static FormattedText? LargerLabel(string value, double size, double scale, IBrush brush,
+        double width, bool mono = false, FontWeight? weight = null)
+    {
+        if (scale <= 1) return null;
+        var text = FormatText(value, size * scale, brush, mono, weight: weight, singleLine: true);
+        return text.Width <= width ? text : null;
     }
     private static void Badge(DrawingContext context, string text, double x, double y, IBrush mark)
     {

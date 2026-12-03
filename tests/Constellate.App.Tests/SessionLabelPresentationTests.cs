@@ -59,6 +59,53 @@ public sealed class SessionLabelPresentationTests
     }
 
     [AvaloniaFact]
+    public void CompactGraphKeepsRoleFileAndResultReadableAtTheirExistingMarks()
+    {
+        var controller = new ReplayController(ReplayTests.Story());
+        controller.ShowMoment(StoryMoment.Passing);
+        var canvas = new WorkspaceCanvas(controller);
+        var window = new Window { Width = 612, Height = 300, Content = canvas };
+        window.Show();
+        try
+        {
+            Settle();
+            using var frame = window.CaptureRenderedFrame();
+            Assert.NotNull(frame);
+            using var stream = new MemoryStream();
+            frame.Save(stream, Avalonia.Media.Imaging.PngBitmapEncoderOptions.Default);
+            using var bitmap = SkiaSharp.SKBitmap.Decode(stream.ToArray());
+            var roleRows = CountInkRows(new Rect(65, 298, 170, 27), PaleInk);
+            var fileRows = CountInkRows(new Rect(157, 411, 180, 31), PaleInk);
+            var resultRows = CountInkRows(new Rect(158, 476, 190, 27), pixel => pixel.Red > 80 && pixel.Red > pixel.Green * 1.5);
+            Assert.True(roleRows >= 7 && fileRows >= 6 && resultRows >= 7,
+                $"Primary caption ink should stay readable at this scale. Role={roleRows}, file={fileRows}, result={resultRows} rows.");
+            Assert.Equal("chat-1", canvas.NodeAt(At(140, 280)));
+            Assert.Equal("ImportBatch.cs@1", canvas.NodeAt(At(140, 427)));
+            Assert.Equal("r1-17-before", canvas.NodeAt(At(140, 497)));
+            Assert.Equal("r2-17-before", canvas.NodeAt(At(800, 497)));
+
+            Point At(double x, double y) => new(x * canvas.Bounds.Width / 1000, y * canvas.Bounds.Height / 550);
+
+            static bool PaleInk(SkiaSharp.SKColor pixel) => pixel.Red > 80 && pixel.Green > 80 && pixel.Blue > 85;
+
+            int CountInkRows(Rect area, Func<SkiaSharp.SKColor, bool> isInk)
+            {
+                var from = canvas.TranslatePoint(At(area.Left, area.Top), window)!.Value;
+                var to = canvas.TranslatePoint(At(area.Right, area.Bottom), window)!.Value;
+                var scale = frame.PixelSize.Width / window.ClientSize.Width;
+                var rows = 0;
+                for (var y = (int)(from.Y * scale); y < (int)(to.Y * scale); y++)
+                {
+                    if (Enumerable.Range((int)(from.X * scale), (int)((to.X - from.X) * scale))
+                        .Any(x => isInk(bitmap.GetPixel(x, y)))) rows++;
+                }
+                return rows;
+            }
+        }
+        finally { window.Close(); }
+    }
+
+    [AvaloniaFact]
     public void ThreeLineLiveRoleInBandKeepsItsClockSnapshotCoreTrailAndTrayIndividuallyVisibleAndSelectable()
     {
         const string role = "A very long reported role with enough words to occupy three wrapped lines";
