@@ -1,10 +1,10 @@
 {
   "schemaVersion": 2,
-  "sourceFingerprint": "150636f47dee4c374ab9bc84f2ee2396a98e2d379efa6322b0db03352e1b85fa",
-  "updatedAt": "2026-12-03T04:32:59.3351381+00:00",
+  "sourceFingerprint": "654516a03607e5721156e080dcac1293409717955a710274733f6b6b22ba83aa",
+  "updatedAt": "2026-12-03T04:41:45.9439759+00:00",
   "timezone": "Europe/Zurich",
   "headline": "Windows takeover · D9 evidence and release readiness",
-  "summary": "The Windows handover and C: takeover are complete. The 658-file Windows replay kit passed both keyless routes after relocation and preserves the pinned QuestPDF dependency notices. The read-only j11 viewer is ready for the human walkthrough. H15 stays 8/8 and overall progress remains 77/91.",
+  "summary": "The Windows handover and C: takeover are complete. The read-only j11 viewer is ready for the human walkthrough, including visible first-Tab focus. The relocated 669-file kit passed both keyless replays and its direct Relate proof from the recorded snapshot. H15 stays 8/8 and overall progress remains 77/91.",
   "goal": {
     "status": "active",
     "controllerStatus": "active",
@@ -1472,10 +1472,11 @@
           "id": "H4",
           "title": "Inspectable snapshot with relate clone",
           "status": "planned",
-          "detail": "Windows A9 rehearsal matched seven read-only result sets across the closed 22-event public replay, its .rl bundle and the restored directory. The final release snapshot remains gated on freeze and H10.",
+          "detail": "Windows A9 rehearsal matched seven read-only result sets across the closed 22-event public replay, its .rl bundle and the restored directory. The packaged proof returned the same complete row in PowerShell and Git Bash against a fresh recorded clone. The authored clone returned zero rows. The final snapshot remains gated on freeze and H10.",
           "phase": "release",
           "evidence": [
-            "reviews/2026-12-03-windows-snapshot-rehearsal.md"
+            "reviews/2026-12-03-windows-snapshot-rehearsal.md",
+            "reviews/2026-12-03-judge-snapshot-proof.md"
           ],
           "dependsOn": [
             "A9",
@@ -1487,14 +1488,15 @@
           "id": "H5",
           "title": "Self-contained Windows / macOS / Linux builds",
           "status": "planned",
-          "detail": "Clean f66ddf2 passed the relocated 668-file Windows kit, both keyless routes, 18 Copilot checks and five Relate checks. The archive preserves 420 notices for 210 crate versions in the tagged source graphs for five targets. Native qualification, complete binary maps, redistribution and final frozen packages remain open.",
+          "detail": "Clean 56e50d2 passed the relocated 669-file Windows kit, both keyless routes, 18 Copilot checks and five Relate checks. It packages the direct snapshot query alongside 420 notices for 210 crate versions in the tagged source graphs for five targets. Native qualification, complete binary maps, redistribution and final frozen packages remain open.",
           "phase": "release",
           "evidence": [
             "reviews/2026-12-03-windows-kit-notices.md",
             "reviews/2026-12-03-questpdf-package-notices.md",
             "reviews/2026-12-03-copilot-archive-audit.md",
             "reviews/2026-12-03-copilot-search-notices.md",
-            "reviews/2026-12-03-relate-source-notices.md"
+            "reviews/2026-12-03-relate-source-notices.md",
+            "reviews/2026-12-03-judge-snapshot-proof.md"
           ],
           "dependsOn": [
             "A1",
@@ -1692,6 +1694,11 @@
     }
   ],
   "activity": [
+    {
+      "date": "2026-12-03",
+      "title": "Packaged the direct Relate proof for the judges",
+      "detail": "Both keyless routes passed in clean relocated 56e50d2. A read-only query returned the same complete row in PowerShell and Git Bash from a new recorded clone, including 23 to 24 rows, earlier-rule recipients, Fixer's tool receipt, the separate Control and the exact approval. The authored clone returned zero rows. Both independent reviews accepted the Windows rehearsal."
+    },
     {
       "date": "2026-12-03",
       "title": "Repaired and verified the first Tab on Windows",

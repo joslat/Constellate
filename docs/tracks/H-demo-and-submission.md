@@ -161,7 +161,7 @@ environment variable `BITDEER_API_KEY` for any live run.
 | 0:30–0:49 | Live proposal with its attached failed check, then the explicit human send | “The agent proposed a change. The developer approved the rule in their own words.” |
 | 0:49–1:09 | Earlier-rule recipients, separate Control, and fresh Fixer's received packet | “Relate connects the old rule to the sessions that received it. A fresh session gets the approved revision by asking the shared mind.” |
 | 1:09–1:32 | 24 of 24, then the selected chain through file, session, packet, revision and human sentence | “The same recovery check now returns all 24 rows. I can follow the recorded path from that result back to the exact approval.” |
-| 1:32–1:50 | Run the short query against the `.rl` file, then show the judge launch and repository | “This is the same graph in an inspectable file. You can run the recorded replay without a key or an attached agent.” |
+| 1:32–1:50 | Run the packaged query directly on the `.rl` file, then show the judge launch and repository | “The snapshot contains that same recorded chain. You can inspect it with Relate and replay the story without a key or an attached agent.” |
 
 The native public replay verified the opening and rewind at 1442×901.
 From **History Passing**, open **Inspect result → recorded sentence**,
@@ -188,25 +188,29 @@ are named `passing-provenance-reference.jpg`,
 The files are rehearsal references for framing, and the live approval
 and fresh Fixer footage still need the accepted frozen run.
 
-The shorter terminal shot can return just the two counts, missing rows,
-Fixer role, file and sentence. This exact projection already ran on the
-[public replay snapshot rehearsal](../reviews/2026-12-03-windows-snapshot-rehearsal.md).
-It returned 23 and `[17]`, 24 and `[]`, `Fixer`, `ImportBatch.cs`, and the
-original approved sentence. Before publishing, repeat it against the final
-public snapshot on the intended judge platform.
+The Windows rehearsal used the kit's packaged proof against a fresh `.rl`
+clone of the public recorded replay. It returned exactly one row with 23
+rows and missing `[17]`, 24 rows and missing `[]`, the two earlier-rule
+recipients, Fixer's recorded tool receipt, the separate Control rule and
+the exact approval. The proof runs directly in Relate. Both PowerShell and
+Git Bash on Windows produced the same output.
+[Judge proof evidence](../reviews/2026-12-03-judge-snapshot-proof.md)
 
 ```powershell
-$snapshot = (Resolve-Path .relate/snapshot-rehearsal-20261203/run-7529f6b0/recorded-replay.rl).Path
-$query = 'MATCH (passing:Check {passed:true})-[:CHECKED_AGAINST]->(file:Artifact)<-[:PRODUCED]-(fixer:Session)-[:RECEIVED]->(packet:Packet)-[:INCLUDES]->(rule:Revision)-[:DERIVED_FROM]->(human:Interaction) MATCH (rule)-[:SUPPORTED_BY]->(failing:Check {passed:false}) WHERE file.path=$path RETURN failing.rowCount AS rowsBefore,failing.missing AS missingBefore,passing.rowCount AS rowsAfter,passing.missing AS missingAfter,fixer.role AS session,file.path AS file,human.text AS approvedInstruction'
-& $relate query $query --database $snapshot --read-only --jsonl --no-agent-mode --param 'path=ImportBatch.cs'
+$proofKit = (Get-Content .relate/judge-proof-20261203/relocated-path.txt -Raw).Trim()
+$proofRelate = Join-Path $proofKit 'relate/relate-windows-amd64.exe'
+$snapshot = Join-Path (Split-Path -Parent $proofKit) 'recorded checkpoint proof.rl'
+& $proofRelate query (Get-Content (Join-Path $proofKit 'relate/checkpoint-proof.cypher') -Raw) --database $snapshot --read-only --jsonl --no-agent-mode --timeout 15s
 ```
 
 For the video close-up, the retained one-row result also reads clearly
 when piped through `ConvertFrom-Json` and
-`Format-List rowsBefore,missingBefore,rowsAfter,missingAfter,session,file,approvedInstruction`.
-The relocated kit's Relate binary repeated the read-only query with exit 0
-and the snapshot SHA256 stayed unchanged. The receipt is `relate-closeup.jsonl`
-beside the reference frames.
+`Format-List rowsBefore,missingBefore,rowsAfter,missingAfter,earlierRuleRecipients,correctedRecipient,approvedInstruction`.
+The kit's `RUN.md` gives the standalone instructions for a judge with
+the published snapshot. Before publishing, repeat them with the final H4
+snapshot from H10 on the intended judge platform. Require one complete
+row. The authored preview and a rehearsal missing Fixer's tool receipt
+both exited 0 with zero rows.
 
 Capture stable native frames at each beat. Pause on the 23 and 24 counts and
 the approval text long enough to read them at video size. Keep the optional

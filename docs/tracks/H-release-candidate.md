@@ -1,5 +1,16 @@
 # Scope/freeze review and release-candidate qualification
 
+## 3 December direct Relate proof
+
+Clean `56e50d2` published a 669-file Windows kit with the read-only
+checkpoint proof in `relate/checkpoint-proof.cypher`. After relocation,
+both keyless replays and all 23 Relate and Copilot notice checks passed.
+The recorded replay's `.rl` clone yielded the same complete proof row in
+PowerShell and Git Bash on Windows. The authored clone yielded zero
+rows. Both independent reviews accepted the rehearsal, with H10, final
+H4, frozen packages and platform qualification still open.
+[Judge proof evidence](../reviews/2026-12-03-judge-snapshot-proof.md)
+
 ## 3 December Relate dependency notices
 
 Clean `f66ddf2` published a 668-file Windows kit with 420 exact

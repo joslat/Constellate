@@ -128,6 +128,11 @@ and truthful observations.
   bundle and after restore. The private rehearsal preserves replay receipts
   and exact provenance. The final snapshot follows the fresh frozen recording.
   See the [snapshot evidence](reviews/2026-12-03-windows-snapshot-rehearsal.md).
+- The 669-file Windows kit packages a read-only Relate query for the judge.
+  From the recorded `.rl` clone, it returned the original failed check, the
+  earlier-rule recipients, the Fixer's tool receipt and passing check, the
+  separate Control rule and the exact approval. Both Windows shells returned
+  the same row. See the [judge proof](reviews/2026-12-03-judge-snapshot-proof.md).
 - Frozen clean qualification, native macOS, final recording, fresh-person acceptance and
   release/submission remain open. The latest hosted macOS attempt ended before setup
   with an account payment or spending-limit annotation. The full `f1de0db` command failed

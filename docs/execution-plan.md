@@ -1,5 +1,13 @@
 # Constellate execution tracker
 
+**3 December direct Relate proof.** Clean `56e50d2` packages the proof
+query in a 669-file Windows replay kit. Both keyless routes passed. The
+recorded `.rl` clone gave PowerShell and Git Bash the same one-row result
+with the earlier-rule recipients, Fixer's tool receipt, separate Control,
+23 to 24 rows and exact approval. Zero rows on the authored clone is
+expected. H4 still needs the final snapshot after H10.
+[Judge proof evidence](reviews/2026-12-03-judge-snapshot-proof.md)
+
 **3 December startup focus.** `7b6032f` gives the selected view visible
 focus on the first Tab when the window has no focused child. The exact
 published App passed 46 affected checks. In the genuine j11 viewer the
@@ -13,8 +21,9 @@ and participant viewer now use this build.
 j11 recording, native desktop Tab and Enter switched Timeline, Memory
 and Workspace with the passing check and event 140 intact. Down and
 Enter on Timeline moved visible focus and inspected an earlier rule.
-The measured route followed initial pointer focus. Initial keyboard
-entry, number-row shortcuts and the human repeat remain open.
+The measured route followed initial pointer focus. The first Tab was
+verified separately above. Native number-row shortcuts and the human
+repeat remain open.
 [Keyboard evidence](reviews/2026-12-03-d9-keyboard-route.md)
 
 **3 December Relate dependency notices.** The exact `f66ddf2` Windows
