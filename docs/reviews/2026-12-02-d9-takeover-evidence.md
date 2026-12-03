@@ -57,8 +57,8 @@ and the [H15 record](2026-11-30-native-joint-acceptance.md).
 | S02 | N08 and historical H15 S05 show the assumption, proposal, human gate and exact-Send promise. The current native outage and reconnect probes show a populated draft during an eligible, borrowed connection. Human editing and submission in the current owned workspace remain unobserved. |
 | S03 | N07 and F06 show the old rule and stale holders. H15 separately records the unchanged exporter. The evidence supports the observed deliveries and comparison. |
 | S04 | F02/F04 and current M02 show the 24-row result and exact words. H15 S10-full shows the entire path. The current 1100×760 replay retains the six linked identities and renders the exact sentence in each view. |
-| S05 | F05/G03 and the native group/member renders show Timeline, the linked Inspector and one child grouped under its recorded root. This is the approved C10/C16/D12 observation scope. Named phases and child task outcomes are unreported by that protocol. Positive named-workflow evidence remains open. On `21863c2`, controlled coincident captions open their own evidence and Timeline has an in-view keyboard route. |
-| S06 | N03/N04 and H15 S11-lineage show basis, revisions and readable words. The narrow read-only Memory shows the approved wording and retains the passing-result Inspector and clock. Search is visibly unavailable. Pin and Retract are inapplicable to the read-only scenario. The original live design still specifies both acts. Live implementation and Pin's working-store versus session-delivery semantics remain open. |
+| S05 | F05/G03 and the native group/member renders show Timeline, the linked Inspector and one child grouped under its recorded root. The reviewed `observed-subagents-v1` boundary applies to those observations. [The December disposition](2026-12-03-d9-specification-disposition.md#observed-workflow-grouping-in-s05-and-s13) records why named workflow fields are out of scope for this protocol. Positive named-workflow evidence remains open. On `21863c2`, controlled coincident captions open their own evidence and Timeline has an in-view keyboard route. |
+| S06 | N03/N04 and H15 S11-lineage show basis, revisions and readable words. The narrow read-only Memory shows the approved wording and retains the passing-result Inspector and clock. Search is visibly unavailable. The [reviewed Memory decision](2026-12-03-d9-specification-disposition.md#memory-actions-in-s06) separates retention Pin, Give to session and Retract. Live implementation and native evidence for the acts remain open. |
 | S07 | N14 shows one known workspace, supported harness rows, age and unknowns. The global home registry was already deferred. |
 | S08 | N15/N16 distinguish unreported Bitdeer allowance from entered reset values. The same-account numerical gauge, age and time window are unobserved. |
 | S09 | N16 shows the unavailable destination explanation. Current C21 read-only Windows captures show the exact historical note at request, context and native receipt confirmation. A current live eligible destination and the actual human Start action remain unverified. |
@@ -871,10 +871,9 @@ Independent specification review cites the
 phase and outcome boundaries. It also verified the earlier one-child group and member
 captures at event 6 and the genuine narrow Memory capture at event 140. Those artifacts
 retain their original App hashes. In S06 the read-only evidence covers browsing. The
-[graph design](../design/graph-visual-language.md) and
-[application design](../design/application.md) describe different Pin effects. An
-explicit reviewed product decision is needed for the live action. Retraction remains
-an explicit act that retains the original record.
+[December specification decision](2026-12-03-d9-specification-disposition.md#memory-actions-in-s06)
+separates working-store retention from session delivery. Retraction remains an
+explicit human act with a reason that retains the original record.
 
 ```powershell
 & $appTests -class Constellate.App.Tests.LiveLedgerTests -class Constellate.App.Tests.FileCandidatePresentationTests -xml $evidence

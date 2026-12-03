@@ -95,6 +95,11 @@ harness/model call is required merely to decorate a capture. Existing deferred/u
 excluded under its approved scope, not silently passed. Broad three-person reading research
 in the visual-language reference remains additional evidence, not a study claimed here.
 
+The [reviewed workflow and Memory decisions](../reviews/2026-12-03-d9-specification-disposition.md)
+record which observations apply to `observed-subagents-v1` and how the live
+Memory acts differ. The specification gate still requires the remaining
+applicable implementation and native evidence.
+
 Five actual user tasks: find the current importer rule; distinguish pending from approved;
 identify the unaffected control and stale work; follow the passing result to its human sentence;
 and move Workspace→Timeline→Memory→Workspace while retaining context. Record where help was

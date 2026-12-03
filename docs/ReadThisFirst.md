@@ -12,6 +12,7 @@ Other useful entry points:
 - [Saved history and the five-task walkthrough](acceptance/ui-ux-legend.md) — launch command and usability tasks.
 - [Current Windows App and replay kit](reviews/2026-12-03-d9-interaction-rating.md#published-windows-candidate) — published keyboard verification, keyless replays and direct Relate proof.
 - [Keyboard focus in the Inspector](reviews/2026-12-03-d9-interaction-rating.md#native-impact-and-sentence-focus) — native finding and paired verification on `main`.
+- [Workflow and Memory specification decisions](reviews/2026-12-03-d9-specification-disposition.md) — what recorded groups can show, and the meaning of live Memory actions.
 - [Claude startup receipt recovery](reviews/2026-12-03-claude-startup-receipt.md) — changed Windows suites and the recorder fix.
 - [Checkbox focus and proposal receipts](reviews/2026-12-03-checkbox-focus-and-receipts.md) — consistent focus and clearer Waiting Inspector wording.
 - [Morning end-to-end run and demo storyboard](tracks/H-demo-and-submission.md#3-december-morning-rehearsal) — the verified Windows setup, human approval step and Relate proof shot.

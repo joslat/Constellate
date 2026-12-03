@@ -29,6 +29,10 @@ including the exact recorded sentence and Inspector focus. The previous
 `3f0c1a5` native baseline is retained. Candidate-native verification and the
 human walkthrough are open.
 [Published App and rehearsal evidence](reviews/2026-12-03-d9-interaction-rating.md#published-windows-candidate)
+The exact published App also passed the retained C16 group, WT2 worktree
+and j11 Memory checks. The reviewed scope records which fields the
+observed grouping can report and separates live retention, delivery and
+retraction. [Workflow and Memory decisions](reviews/2026-12-03-d9-specification-disposition.md)
 
 Read `AGENTS.md`, `docs/execution-rules.md`, `docs/build-authority.md` and
 `docs/execution-plan.md`. Keep the lean process: the smallest useful fix, affected checks

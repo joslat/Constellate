@@ -1,5 +1,13 @@
 # Constellate execution tracker
 
+**3 December D9 workflow and Memory specification.** Both reviewers accepted
+the protocol's field limits for recorded groups. Exact published `2356ece`
+passed the C16 group, WT2 two-checkout and j11 Memory routes. The reviewed
+design gives **Pin rule**, **Give to session** and **Retract** separate
+effects and authority. Live implementation, candidate-native checks and
+the user walkthrough remain open.
+[Specification record](reviews/2026-12-03-d9-specification-disposition.md)
+
 **3 December published Windows Inspector candidate.** Clean `2356ece`
 produced a 669-file kit. Both relocated keyless routes, both startup passes,
 23 notice checks and the read-only Relate proof passed. The exact published

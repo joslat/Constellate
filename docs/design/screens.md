@@ -63,7 +63,7 @@ Most work is one harness on one repository, one session after another. These six
 ![Memory for the workspace: four items with their basis, who holds each and whether a check passed, and below them the two revisions of import.checkpoint side by side](../mockups/25-memory-a-decision.png)
 
 - **Shows.** The rules of the workspace with their basis: said by you, assumed by an agent, or observed by a check. Under the list are the two revisions of the selected rule, side by side: who received each one, what was made with it, and how the check went.
-- **You can.** Correct, pin or retract the rule. An assumption can be confirmed or corrected.
+- **You can.** Correct the rule, use **Pin rule** to retain the selected revision in the working store, or propose retraction with a reason. An assumption can be confirmed or corrected.
 
 ### Presence: harnesses, budgets and workspaces
 
@@ -169,7 +169,7 @@ The thirteen screens below were drawn on 12 November for three harnesses working
 ![Workspace now narrowed to one Claude Code session: what it was given, what it read, what it changed and what it claims](../mockups/06-now-4-session.png)
 
 - **Shows.** One Claude Code session and its neighbourhood in three columns: what it was given, what it read and what it changed. The Inspector gives its worktree, its branch and when it was last seen.
-- **You can.** Hold it, pin an item to it, hand it off, or leave a note for its next stop.
+- **You can.** Hold it, use **Give to session** to preview and confirm a revision delivery, hand it off, or leave a note for its next stop.
 
 ### Replay
 
@@ -208,7 +208,7 @@ The thirteen screens below were drawn on 12 November for three harnesses working
 ![Memory: the list of decisions, facts and tasks with source, basis, deliveries and status, and one decision in the Inspector](../mockups/11-memory-1-list.png)
 
 - **Shows.** Every decision, fact and task in .mind/, with its source, its basis, how many sessions were given it, and its status. The Inspector shows the file path and the deliveries.
-- **You can.** Filter by kind, show superseded items, and correct, pin or retract the selected one.
+- **You can.** Filter by kind, show superseded items, and correct, pin for retention or propose retracting the selected one.
 
 ### Correcting a decision
 

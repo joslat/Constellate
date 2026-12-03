@@ -223,7 +223,8 @@ A team rung is the same mechanism with a shared repository in place of your prof
 
 - **Knowledge is neutral unless marked.** A decision written in a Copilot session is given to Claude Code and Codex like any other. An item can be marked as applying to one harness, for instance an instruction about a tool only that harness has. Then only its sessions receive it.
 - **All harnesses is not a layer.** It is the filter set to All, which is the default.
-- **Moving between rungs is an act.** Promote lifts an item one rung. Pin gives an item to a session. Nothing climbs by itself: the overseer may propose a promotion, and you approve it.
+- **Moving between rungs is an act.** Promote lifts an item one rung. The overseer may propose a promotion for you to approve.
+- **Retention and delivery are separate acts.** Pin rule keeps the selected revision in the workspace's working store. Give to session sends a selected revision to one eligible present session after you confirm the recipient and exact words in the composer.
 
 ### Task and session
 
@@ -337,6 +338,8 @@ Every time a session is given a revision, the ledger records it: which session, 
 | tool returned | The session called `read_decision`, and the mind's tool returned the packet |
 | hook returned | A hook added the packet to a prompt, or to the start of a session |
 | sent by you | You sent it from the composer, as an answer or as a note |
+
+Give to session uses the human composer and records a packet and delivery when the route reports that the session was given the revision. A retention pin records a flag on the selected revision in the working store. Choosing the current head, publishing a shared revision and giving it to a session each use their own authority.
 
 A delivery says what a session was given. It does not say that the model used it. Where a harness's own telemetry shows the packet inside a model request, the Inspector can add "seen in the request". That is later work.
 

@@ -194,9 +194,9 @@ The observatory is a control surface as well as a view. Nine gestures change the
 
 | Act | Gesture | What is written | Reaches |
 | --- | --- | --- | --- |
-| Pin | Menu, Act, Pin | `pinned` on the item, so it never fades or gets pruned. A double ring appears | Your working store |
+| Pin rule | Menu, Act, Pin rule | `pinned` on the selected revision for retention. A double ring appears | Your working store |
 | Correct | Menu, Act, Correct, then type | A new item that `SUPERSEDES` the old one. The old one dims and takes a dashed ring | The shared mind, as a proposal |
-| Retract | Menu, Act, Retract, with a reason | `retracted` and the reason. Agents stop receiving the item | The shared mind, as a proposal |
+| Retract | Menu, Act, Retract, with a reason | A proposal keeps the exact reason. After the approved change, future deliveries exclude the retracted item and the original revision and receipts stay in history | The shared mind, as a proposal |
 | Link | Drag from a node's rim to another node, or draw the line with the pen, then pick the type | One relationship, of a type the graph type allows between those two labels | The shared mind, as a proposal |
 | Merge | Drag one node onto its duplicate and hold | Relationships re-pointed to the survivor, with `MERGED_FROM` | The shared mind, as a proposal |
 | Promote | Drag an item to the edge that names the wider scope | A copy in the wider mind, with `GENERALIZES` back to its source | The workspace mind or your personal mind |
@@ -216,7 +216,7 @@ Rules:
 - **Acts target the present.** A node selected in a replay can be inspected, not acted on.
 - **No act the harness cannot honour.** Where a harness cannot interrupt or hold, the menu says so. It does not show a button that does nothing.
 
-Correct, Pin, Retract and Answer are enough for the hackathon. The rest can wait.
+Correct, Pin rule, Retract and Answer are enough for the hackathon. The rest can wait. **Give to session** uses the composer [delivery preview](application.md#deliveries) for a selected recipient and revision.
 
 ## Animating change
 
