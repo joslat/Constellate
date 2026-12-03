@@ -14,6 +14,7 @@ Other useful entry points:
 - [Memory Navigator graph preview](memory-navigator.html) — explore the recorded Relate graph in Graph, List or Mixed view.
 - [Shared memory header and relationship labels](reviews/2026-12-03-workbench-header-and-relationship-labels.md#converging-header-and-selected-relationship-labels) — current native Windows capture and interaction checks.
 - [Windows walkthrough](walkthrough.html) — launch from source, run the first live task and explore the evidence views.
+- [Full live checkpoint run](reviews/2026-11-30-native-joint-acceptance.md) — four real Claude Code sessions, a human approval, measured row recovery and reopen in Relate.
 - [Owned task evidence](reviews/2026-12-03-owned-task-evidence.md) — shared Timeline and Memory clock, file verification and the latest live result.
 - [Finish Task and End Session](reviews/2026-12-03-owned-task-finish-and-end.md) — saved outcome, linked evidence, requested end, observed exit and reopened history.
 - [Archive and restart recovery](reviews/2026-12-03-task-archive-and-restart-recovery.md) — task archive and restore verification, Git integrity and recovered work.
@@ -26,7 +27,8 @@ Other useful entry points:
 - [Real joint workflow acceptance](acceptance/README.md) — the accepted Windows run, the case template and the remaining human checks.
 - [Saved history and the five-task walkthrough](acceptance/ui-ux-legend.md) — launch command and usability tasks.
 - [Windows freeze rehearsal](acceptance/freeze-rehearsal.md) — operator guide for the five tasks, the frozen live run and release evidence.
-- [Current Windows rehearsal kit](reviews/2026-12-03-workbench-header-and-relationship-labels.md#polished-windows-rehearsal-on-48220c1) — keyless replay, startup, genuine saved history and direct Relate proof.
+- [Current freeze candidate](reviews/2026-12-03-current-freeze-preflight.md) — package, replay, saved history and direct Relate proof on `d97c32e`.
+- [Pinned Windows participant kit](reviews/2026-12-03-workbench-header-and-relationship-labels.md#polished-windows-rehearsal-on-48220c1) — keyless replay, startup, genuine saved history and direct Relate proof.
 - [Native saved-history verification](reviews/2026-12-03-d9-interaction-rating.md#native-j11-at-both-windows-sizes) — exact sentence, view motion and focus at both Windows client sizes.
 - [Exact Windows App suite](reviews/2026-12-03-workbench-header-and-relationship-labels.md#polished-windows-rehearsal-on-48220c1) — all 672 passed on the polished package.
 - [Native Linux qualification](reviews/2026-12-03-linux-qualification-prerequisites.md) — the first result, verified corrections and the pinned repeat.

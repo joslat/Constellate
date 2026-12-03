@@ -24,6 +24,16 @@ also went from brief to task archive on that source. The participant
 and frozen-recording instructions below keep their existing source pins.
 [Live and keyless verification](../reviews/2026-12-03-live-session-through-archive.md)
 
+The current `d97c32e` engineering candidate adds reviewed retraction and
+the scoped Overseer lookup. Its relocated Windows kit passed both keyless
+replays, bounded startup and reopen, the package notices and the direct
+Relate proof. Its companion viewer used the exact packaged product
+assemblies to load the 140 original j11 events and verify the selected
+Timeline positions headlessly. The participant instructions below still
+use the pinned `48220c1` viewer. Pin any alternate before its walkthrough.
+Select the fresh-recording source at the freeze gate.
+[Current candidate preflight](../reviews/2026-12-03-current-freeze-preflight.md)
+
 ## 1. Observe the five-task walkthrough
 
 Give the participant the [launch command and task list](ui-ux-legend.md).

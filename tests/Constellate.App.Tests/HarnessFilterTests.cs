@@ -110,7 +110,8 @@ public sealed class HarnessFilterTests
         {
             var navigation = controller.NavigationVersion;
             Click(window, "HarnessFilterCodex");
-            Assert.Equal(navigation, controller.NavigationVersion);
+            // Invalidate pending Overseer consent while keeping the live clock and selection.
+            Assert.Equal(navigation + 1, controller.NavigationVersion);
             Assert.True(controller.FollowingLive);
             Assert.Equal(document.LastSequence, controller.Scene.Seq);
             var waiting = document.At(14).PendingProposals.Single();

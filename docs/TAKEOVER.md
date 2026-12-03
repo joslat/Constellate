@@ -29,6 +29,15 @@ current Windows package reached source review with two closed sessions and
 retained both in Timeline after reopening at sequence 69. The two sessions
 cost an estimated US$0.103575 in the Claude client.
 [Lifecycle evidence](reviews/2026-12-03-live-workspace-lifecycle.md)
+The full checkpoint demo previously passed live on Windows in run j11.
+Four real Claude Code sessions used Bitdeer GLM‑5.3 and pinned Relate. The
+human composer approval, 23-to-24 row recovery and 140-event reopen are
+recorded. The general lifecycle passed from session start through archive
+in one later live run. The workspace chooser and the bounded Overseer
+lookup passed separately. A continuous seven-step run with the real human
+consent action remains open.
+[Checkpoint run](reviews/2026-11-30-native-joint-acceptance.md) ·
+[Lifecycle run](reviews/2026-12-03-live-session-through-archive.md)
 Workspace and session lifecycle and exploration of all memory scopes are the
 user's product priorities after the desktop frame. The ordered D16–D24 tasks
 are in the [current product brief](tracks/D-workbench-and-lifecycle.md) and in
@@ -70,6 +79,12 @@ Relate proof, and native workbench checks at both sizes.
 [Same-source kits](tracks/H-release-candidate.md#3-december-same-source-windows-rehearsal)
 [Current Windows kit](reviews/2026-12-03-workbench-header-and-relationship-labels.md#polished-windows-rehearsal-on-48220c1)
 [Linux run and correction](reviews/2026-12-03-linux-qualification-prerequisites.md)
+The later `d97c32e` Windows kit passed both keyless routes, startup and
+reopen, notices, artifact refusals and the direct Relate proof. Its exact
+product assemblies loaded the original j11 recording headlessly. The full
+Linux solution passed 3,873 of 3,876 cases. Two App assertions and one Store
+comparison needed test-only corrections. All 12 focused cases passed on
+Windows and native Linux. [Current candidate preflight](reviews/2026-12-03-current-freeze-preflight.md)
 The [freeze rehearsal guide](acceptance/freeze-rehearsal.md) links the uncoached
 walkthrough, a five-task observation sheet and the pinned live launch after
 D9 and freeze. The operator preflight rechecked the viewer, recording and
@@ -122,9 +137,12 @@ The full Windows App suite then passed all 678 cases on `75fed49`.
 
 D21 now shows the earlier packet and approved replacement in an Overseer
 section at the selected clock. A native replay checked those links against
-the public Relate recording. The editable live suggestion and explicit
-opt-in reply retain separate acceptance work.
-[Overseer guidance evidence](reviews/2026-12-03-overseer-guidance.md)
+the public Relate recording. A real scoped Claude turn acknowledged one
+authorized lookup and received the exact revision through Relate. The probe
+used fixture consent and replacement approval. The native permission preview
+tested Escape and focus restoration. Actual human consent stays open.
+[Overseer guidance evidence](reviews/2026-12-03-overseer-guidance.md) ·
+[Live Overseer lookup](reviews/2026-12-03-overseer-rule-read.md)
 
 Source `012c28d` gives the shared fade a six-logical-pixel docking motion
 in the original 120 ms. Its 82 affected App cases passed. The current

@@ -48,6 +48,18 @@ public sealed class CheckpointStoryTests
             Assert.Equal(observed.SourceId, recorded.Receipt.SourceId);
             Assert.Equal("committed", recorded.Receipt.State);
             Assert.Equal(ProjectionDisposition.Applied, recorded.Metadata.Projection);
+
+            // The static seed defines the graph. The replay input defines each file observation's sequence.
+            if (observed.Kind == SceneKind.FileWritten)
+            {
+                var artifacts = observed.Payload.GetProperty("Artifact");
+                foreach (var artifact in artifacts.ValueKind == JsonValueKind.Array ? artifacts.EnumerateArray().ToArray() : [artifacts])
+                {
+                    await baseline.ExecutableQuery("MATCH (a:Artifact {id:$id}) SET a.observedSequence=$sequence")
+                        .WithParameters(new { id = artifact.GetProperty("id").GetString(), sequence = observed.Seq })
+                        .ExecuteAsync();
+                }
+            }
         }
 
         var expectedNodes = await NodesAsync(baseline);

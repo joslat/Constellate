@@ -1,5 +1,14 @@
 # Constellate execution tracker
 
+**3 December current freeze preflight.** Clean `d97c32e` passed the Windows
+replay, package, bounded reopen and direct Relate proof checks. The alternate
+viewer loaded all 140 original j11 events headlessly. The original Linux
+solution passed 3,873 of 3,876 tests. The three test corrections cover the
+harness filter, graph spring and Store seed comparison. All 12 focused cases
+passed on Windows and Linux. Full corrected qualification and the human and
+platform gates remain open.
+[Current candidate preflight](reviews/2026-12-03-current-freeze-preflight.md)
+
 **3 December D21 opt-in rule check.** One real Claude Code session
 acknowledged an authorized follow-up and received the exact replacement
 rule through Relate, then reported a successful turn. The native Windows

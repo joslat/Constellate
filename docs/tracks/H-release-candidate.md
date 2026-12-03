@@ -1,5 +1,17 @@
 # Scope/freeze review and release-candidate qualification
 
+## 3 December current source preflight
+
+Clean `d97c32e` produced a 669-file Windows x64 kit with bounded keyless
+startup and reopen, two relocated replays, 23 notice and 21 artifact checks,
+and the direct Relate proof. Its exact product assemblies reopened the
+original 140-event j11 history headlessly. Windows symlink permission and
+native macOS remain open. The original Linux solution passed 3,873 of 3,876
+cases. Two App checks and one Store comparison needed test-only corrections.
+All 10 affected App and two Store cases then passed on Windows and Linux.
+The full corrected qualification is open.
+[Preflight and test receipts](../reviews/2026-12-03-current-freeze-preflight.md)
+
 ## 3 December same-source Windows rehearsal
 
 Clean `1b7c4e7` built a 669-file Windows x64 kit. The relocated manifest

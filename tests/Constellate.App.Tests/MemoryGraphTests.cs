@@ -390,9 +390,15 @@ public sealed class MemoryGraphTests
             memory.ReducedMotion = false;
             window.MouseDown(origin, MouseButton.Left, RawInputModifiers.None);
             window.MouseMove(origin + new Vector(31, 20), RawInputModifiers.LeftMouseButton);
-            window.MouseUp(origin + new Vector(31, 20), MouseButton.Left, RawInputModifiers.None);
             Settle();
-            Assert.NotEqual(start, canvas.PositionOf(anchor));
+            var dragged = canvas.PositionOf(anchor);
+            Assert.NotEqual(start, dragged);
+            Point? atRelease = null;
+            void CaptureRelease(object? sender, PointerReleasedEventArgs e) => atRelease = canvas.PositionOf(anchor);
+            canvas.AddHandler(InputElement.PointerReleasedEvent, CaptureRelease, RoutingStrategies.Bubble, handledEventsToo: true);
+            window.MouseUp(origin + new Vector(31, 20), MouseButton.Left, RawInputModifiers.None);
+            canvas.RemoveHandler(InputElement.PointerReleasedEvent, CaptureRelease);
+            Assert.Equal(dragged, atRelease);
             await Task.Delay(520);
             Settle();
             Assert.Equal(start, canvas.PositionOf(anchor));
