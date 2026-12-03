@@ -29,6 +29,12 @@ current Windows package reached source review with two closed sessions and
 retained both in Timeline after reopening at sequence 69. The two sessions
 cost an estimated US$0.103575 in the Claude client.
 [Lifecycle evidence](reviews/2026-12-03-live-workspace-lifecycle.md)
+Workspace and session lifecycle and exploration of all memory scopes are the
+user's top product priorities. The development App now browses recorded rule
+packets by Task and Session. Both native Windows sizes verified the clock,
+exact revision words and return to Workspace. Personal memory still needs
+its home store. The existing checkpoint package remains the demo baseline.
+[Memory scope verification](reviews/2026-12-03-memory-scope-navigator.md)
 Source `012c28d` gives the shared fade a six-logical-pixel docking motion
 in the original 120 ms. Its 82 affected App cases passed. The current
 `c5f97da` relocated package also passed 29 exact App cases, both keyless

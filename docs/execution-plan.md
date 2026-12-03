@@ -1,5 +1,18 @@
 # Constellate execution tracker
 
+**3 December product priority update.** The seven-step workspace and session
+lifecycle and memory exploration are the next product priorities. Start with
+an owned Claude workflow that can open a workspace and take a user-entered
+brief. Its recorded history gives Finish, Archive and the Overseer evidence
+to build on. The first App memory slice makes the current workspace's recorded
+rule revisions explorable at Task and Session scope. The personal Relate store,
+cross-project knowledge and harness-subject facts need their own implementation.
+The verified checkpoint candidate remains available for the existing freeze
+and submission process.
+[User priority](build-authority.md#product-priority-update--3-december-2026) ·
+[Implemented Memory navigator](reviews/2026-12-03-memory-scope-navigator.md) ·
+[Full baseline Windows App results](reviews/2026-12-03-windows-app-source-suite.md#full-suite-on-the-packaged-windows-docking-candidate)
+
 **3 December publication and D9 evidence refresh.** The pinned `ae4e8df`
 source archive matched all 1,107 tracked files. The redacted scan found
 no delta alerts and the same three reviewed tree alerts. The separate

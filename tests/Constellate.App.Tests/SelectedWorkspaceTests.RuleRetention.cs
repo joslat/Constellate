@@ -88,6 +88,14 @@ public sealed partial class SelectedWorkspaceTests
 
                 var button = window.GetLogicalDescendants().OfType<Button>().Single(item => item.Name == "RuleRetention");
                 var filter = window.GetLogicalDescendants().OfType<CheckBox>().Single(item => item.Name == "ShowReplacedRevisions");
+                var scope = window.GetLogicalDescendants().OfType<ComboBox>().Single(item => item.Name == "MemoryScopeChoice");
+                scope.SelectedItem = "Session";
+                Assert.False(button.IsEnabled || button.IsEffectivelyVisible);
+                var originalAction = window.ActionCompletion;
+                button.RaiseEvent(new Avalonia.Interactivity.RoutedEventArgs(Button.ClickEvent));
+                Assert.Same(originalAction, window.ActionCompletion);
+                Assert.Equal(fence, controller.Scene.Seq);
+                scope.SelectedItem = "Workspace";
                 Assert.True(button.IsEffectivelyVisible);
                 Assert.Equal(action, button.Content);
                 Assert.True(button.Focus(NavigationMethod.Tab));

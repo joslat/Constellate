@@ -134,6 +134,8 @@ public sealed class WorktreePresentationTests
         var window = App.CreateWindow(controller); window.Show();
         try
         {
+            // Compare the graph at rest. SurfaceMotionTests covers entry and departure separately.
+            window.GetLogicalDescendants().OfType<CheckBox>().Single(control => control.Name == "ReducedMotion").IsChecked = true;
             var canvas = OpenRecordedConnections(window);
             var bounds = canvas.Bounds;
             var before = CanvasDigest(window, canvas); var anchors = controller.Scene.Sessions.Keys.Select(canvas.PositionOf).ToArray();

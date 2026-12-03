@@ -151,18 +151,22 @@
       <article class="card">
         <span class="state ready">Available in the loaded workspace</span><h3>Recorded work and shared rules</h3>
         <dl class="scope-list">
-          <div><dt>Session and task evidence</dt><dd>Observed turns, deliveries, file versions and checks in the workspace's working store. Optional local Ask searches recorded turns. Harness-internal memory is outside this projection.</dd></div>
-          <div><dt>Repository knowledge</dt><dd>Approved rules such as “save each row and its checkpoint together” travel with the repository in <code>.mind/</code>. The working Relate store connects them to the sessions that received them. Memory shows exact revisions and sources.</dd></div>
+          <div><dt>Session and task evidence</dt><dd>Observed turns, deliveries, file versions and checks in the workspace's working store. The new Memory scope picker in development shows exact revisions in recorded packets for a task or session at the selected clock.</dd></div>
+          <div><dt>Repository knowledge</dt><dd>Approved rules such as “save each row and its checkpoint together” travel with the repository in <code>.mind/</code>. The working Relate store connects them to the sessions named in recorded deliveries. Memory shows exact revisions and sources.</dd></div>
         </dl>
       </article>
       <article class="card">
         <span class="state hold">Planned knowledge scopes</span><h3>General habits and lessons across projects</h3>
         <dl class="scope-list">
           <div><dt>Personal and cross-project</dt><dd>A home mind for preferences such as “run the relevant tests before calling work done,” and for lessons promoted from several workspaces after human review.</dd></div>
-          <div><dt>Harness-specific facts</dt><dd>Facts about how a given harness works would be a subject in home memory. Today the chips filter observations by harness. A general memory navigator across those scopes is still planned.</dd></div>
+          <div><dt>Harness-specific facts</dt><dd>Facts about how a given harness works would be a subject in home memory. Today the chips filter observations by harness. The optional Ask feature searches recorded workspace turns.</dd></div>
         </dl>
       </article>
     </div>
+    <figure>
+      <a href="images/walkthrough/memory-task-recorded.png"><img src="images/walkthrough/memory-task-recorded.png" width="1100" height="760" alt="Native Memory view at the minimum Windows size, showing the Task scope with the current importer rule and the superseded revision separately labelled"></a>
+      <figcaption>Development build on Windows with the public recorded replay. Task and Session scope show which versions appear in their rule packets. The Inspector still holds the passing result at the selected time. <a href="reviews/2026-12-03-memory-scope-navigator.md">Memory navigator verification</a></figcaption>
+    </figure>
     <p><a href="design/application.md#knowledge-scopes">Knowledge scopes and storage design</a> · <a href="walkthrough.html#proof">Inspect a Relate snapshot</a></p>
   </section>
 

@@ -1,5 +1,32 @@
 # Windows App suites on 3 December
 
+## Full suite on the packaged Windows docking candidate
+
+The relocated `c5f97da` package ran the full Windows App suite with
+provider credentials cleared. The unfiltered runner passed **659 of 660**
+in 771.278 seconds. It exited 1, with one failed assertion and zero errors,
+skips or unrun cases. All 118 checked inputs stayed unchanged.
+
+The assertion compared canvas pixels in
+`NoAppliedWorktreeObservationKeepsOriginalCanvasPixelsAndAnchors` just after
+opening recorded Connections. The first and second frame digests differed.
+An isolated repeat passed on the original App and test DLL. The original
+failure's cause remains unconfirmed. The newer test explicitly selects
+Less motion before comparing canvas pixels at rest. It retains the exact
+pixel, layout and anchor assertions. Separate tests still check animated
+entry and departure. The revised assertion also passed on the original
+packaged App in a separate test-only stage.
+
+```powershell
+pwsh -NoProfile -File .relate/d9-docking-20261203/Run-ExactFullAppCases.ps1
+```
+
+The original XML SHA-256 is `62BDC51A0DC562E3CB9413A668BE31AC6298E8F5A95D270A962E1FF42D333DF4`.
+The original full result and exact-case repeat stay under
+`.relate/d9-docking-20261203/complete-app-suite`. The two runs supply passing
+evidence for each distinct case across invocations. A single unfiltered
+green result on this exact App remains unobserved. No model call ran.
+
 ## Full suite on the packaged Windows keyboard candidate
 
 The unfiltered xUnit runner passed **659 of 659** cases against the exact

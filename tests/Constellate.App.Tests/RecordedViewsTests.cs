@@ -484,6 +484,87 @@ public sealed class RecordedViewsTests
     }
 
     [AvaloniaFact]
+    public void MemoryScopesShowOnlyTheRuleRevisionsReceivedByTheSelectedTaskOrSession()
+    {
+        var controller = new ReplayController(ReplayTests.Story());
+        controller.ShowMoment(StoryMoment.Passing);
+        controller.SetView(ReplayView.Memory);
+        var window = App.CreateWindow(controller);
+        window.Show();
+        try
+        {
+            var memory = Find<MemoryView>(window, "LedgerMemoryView");
+            var scope = Find<ComboBox>(window, "MemoryScopeChoice");
+            var target = Find<ComboBox>(window, "MemoryScopeTarget");
+            var original = controller.Selection;
+            var old = controller.Scene.Rules["checkpoint-r1"].Text;
+            var approved = controller.Scene.Rules["checkpoint-r2"].Text;
+            var control = controller.Scene.Rules["summary-format-r1"].Text;
+            var ask = Find<Button>(window, "AskMemory");
+            var input = Find<TextBox>(window, "AskMemoryInput");
+            var retry = Find<Button>(window, "RetryMemoryIndex");
+            var searchRequests = 0;
+            memory.AskRequested += _ => searchRequests++;
+            memory.RetryRequested += () => searchRequests++;
+            memory.SetSearch(new(MemorySearchState.Idle, null, null, null, null), null, allowed: true, pending: false);
+            input.Text = "What was recorded?";
+            Assert.True(ask.IsEnabled);
+
+            Choose("Task");
+            Assert.Equal(new[] { approved, old }.AsEnumerable(), Words());
+            Assert.Contains(Labels(memory), text => text.EndsWith("Current rule at this clock", StringComparison.Ordinal));
+            Assert.Contains(Labels(memory), text => text.EndsWith("Superseded revision", StringComparison.Ordinal));
+            Assert.Equal(original, controller.Selection);
+            Assert.False(input.IsEffectivelyVisible);
+            Assert.False(ask.IsEnabled || retry.IsEnabled);
+            ask.RaiseEvent(new Avalonia.Interactivity.RoutedEventArgs(Button.ClickEvent));
+            retry.RaiseEvent(new Avalonia.Interactivity.RoutedEventArgs(Button.ClickEvent));
+            Assert.Equal(0, searchRequests);
+
+            Choose("Session");
+            target.SelectedIndex = 1; Settle(); // Exporter has no recorded task, but is a recorded recipient.
+            Assert.Equal(control, Assert.Single(Words()));
+            var receipt = Assert.Single(memory.GetLogicalDescendants().OfType<Button>(), button => button.Tag is DeliveryNode);
+            Assert.True(receipt.Focus(NavigationMethod.Tab));
+            window.KeyPress(Key.Enter, RawInputModifiers.None, PhysicalKey.Enter, null);
+            window.KeyRelease(Key.Enter, RawInputModifiers.None, PhysicalKey.Enter, null);
+            Settle();
+            Assert.Equal("ctx-summary-01", controller.Selection);
+            Assert.False(controller.CanCompose);
+            var replacement = Assert.Single(memory.GetLogicalDescendants().OfType<Button>(), button => button.Tag is DeliveryNode);
+            Assert.True(replacement.IsFocused);
+            window.KeyPress(Key.Tab, RawInputModifiers.None, PhysicalKey.Tab, null);
+            window.KeyRelease(Key.Tab, RawInputModifiers.None, PhysicalKey.Tab, null);
+            Assert.IsAssignableFrom<Control>(window.FocusManager?.GetFocusedElement());
+            Assert.NotSame(window, window.FocusManager?.GetFocusedElement());
+            Assert.True(replacement.Focus(NavigationMethod.Tab));
+
+            controller.Seek(6); Settle();
+            Assert.Empty(Words());
+            Assert.Null(target.SelectedItem);
+            Assert.True(scope.IsFocused);
+            controller.Seek(21); Settle();
+            Assert.Equal(control, Assert.Single(Words()));
+            controller.SetHarnessFilter(HarnessId.ClaudeCode); Settle();
+            Assert.Empty(Words());
+            controller.SetHarnessFilter(null); Settle();
+            Assert.Equal(control, Assert.Single(Words()));
+
+            Choose("Personal");
+            Assert.Contains(Labels(memory), text => text == "Personal memory is unavailable in this workspace.");
+            Assert.Empty(Words());
+            Choose("Workspace");
+            Assert.True(Find<CheckBox>(window, "ShowReplacedRevisions").IsEffectivelyVisible);
+            Assert.Equal(21, controller.Scene.Seq);
+
+            string?[] Words() => memory.GetLogicalDescendants().OfType<SelectableTextBlock>()
+                .Where(item => item.Name == "ScopedMemoryWords").Select(item => item.Text).ToArray();
+            void Choose(string name) { scope.SelectedItem = name; Settle(); }
+        }
+        finally { window.Close(); }
+    }
+
+    [AvaloniaFact]
     public void DeliveryOverviewAndReplacedFiltersUseTheSamePrefixWithoutChangingSelection()
     {
         var controller = new ReplayController(ReplayTests.Story());

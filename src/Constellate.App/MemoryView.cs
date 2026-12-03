@@ -12,6 +12,8 @@ public sealed partial class MemoryView : Grid
     private readonly ReplayController controller;
     private readonly StackPanel content = new() { Spacing = 14 };
     private readonly TextBlock count = new() { Foreground = Night.Secondary, TextWrapping = TextWrapping.Wrap };
+    private readonly Grid decisionControls;
+    private readonly Control workspaceSearch;
     private readonly CheckBox showReplacedControl = new() { Name = "ShowReplacedRevisions", Content = "Show replaced", IsChecked = true, FontSize = 12 };
     private readonly Button retention = new() { Name = "RuleRetention", IsVisible = false, FontSize = 12 };
     private readonly TextBlock retentionNotice = new() { FontSize = 11, Foreground = Night.Secondary, TextWrapping = TextWrapping.Wrap, IsVisible = false };
@@ -47,22 +49,23 @@ public sealed partial class MemoryView : Grid
         Name = "LedgerMemoryView";
         RowDefinitions = new RowDefinitions("Auto,*,Auto");
         Margin = new Thickness(24,0,24,12);
-        var filters = new Grid { ColumnDefinitions = new ColumnDefinitions("*,Auto,Auto"), RowDefinitions = new RowDefinitions("Auto,Auto"),
+        var filters = decisionControls = new Grid { ColumnDefinitions = new ColumnDefinitions("*,Auto,Auto"), RowDefinitions = new RowDefinitions("Auto,Auto"),
             ColumnSpacing = 10, Margin = new Thickness(0,0,0,10) };
         filters.Children.Add(count);
         showReplacedControl.IsCheckedChanged += (_, _) => { showReplaced = showReplacedControl.IsChecked == true; Refresh(); };
         Grid.SetColumn(showReplacedControl, 1); filters.Children.Add(showReplacedControl);
         retention.Click += (_, _) =>
         {
-            if (retentionTarget is { } target) RetentionRequested?.Invoke(target.Revision, target.Pinned);
+            if (IsWorkspaceScope && retention.IsEnabled && retentionTarget is { } target)
+                RetentionRequested?.Invoke(target.Revision, target.Pinned);
         };
         Grid.SetColumn(retention, 2); filters.Children.Add(retention);
         Grid.SetRow(retentionNotice, 1); Grid.SetColumnSpan(retentionNotice, 3); filters.Children.Add(retentionNotice);
-        Children.Add(filters);
+        Children.Add(new StackPanel { Spacing = 10, Children = { CreateMemoryScopeBar(), filters } });
         scroll.Content = content;
         Grid.SetRow(scroll, 1); Children.Add(scroll);
-        var ask = CreateSearch();
-        Grid.SetRow(ask, 2); Children.Add(ask);
+        workspaceSearch = CreateSearch();
+        Grid.SetRow(workspaceSearch, 2); Children.Add(workspaceSearch);
     }
 
     internal void SetRetention(bool ownedLive, bool busy, string? pendingRevision, bool pendingPin, string? notice)
@@ -95,14 +98,24 @@ public sealed partial class MemoryView : Grid
 
     public void Refresh()
     {
-        RefreshSearch();
         var focusManager = TopLevel.GetTopLevel(this)?.FocusManager;
-        var focusedKey = focusManager?.GetFocusedElement() is Button { Tag: string key, Name: string name } focused &&
+        var focusedControl = focusManager?.GetFocusedElement() as Control;
+        var focusedKey = focusedControl is Button { Tag: string key, Name: string name } focused &&
             content.Children.Contains(focused) && name.StartsWith("MemoryDecision", StringComparison.Ordinal) ? key : null;
         Button? replacement = null;
         content.Children.Clear(); this.labels.Clear(); layouts.Clear();
         var scene = controller.Scene;
         var filter = controller.HarnessFilter;
+        decisionControls.IsVisible = workspaceSearch.IsVisible = IsWorkspaceScope;
+        if (!IsWorkspaceScope)
+        {
+            PresentRetention(null);
+            EnableSearchActions();
+            RenderMemoryScope(scene, filter, focusedControl);
+            return;
+        }
+        scopeTarget.IsVisible = false;
+        RefreshSearch();
         var decisions = MemoryProjection.Decisions(scene, filter);
         var checks = scene.Checks.Values.Count(check => HarnessPresentation.IncludesCheck(scene, filter, check));
         count.Text = $"{decisions.Count} ledger decisions · {scene.Rules.Count} recorded revisions · {checks} {(checks == 1 ? "check" : "checks")}" +
@@ -207,8 +220,7 @@ public sealed partial class MemoryView : Grid
         var rule = links.Revision;
         var stack = new StackPanel { Spacing = 8 };
         var pending = scene.PendingProposals.Any(item => item.Id == rule.Id);
-        var status = pending ? controller.IsReplay ? "pending at the selected time" : "awaiting review"
-            : scene.Heads.GetValueOrDefault(rule.Key) == rule.Id ? "the current head" : rule.State;
+        var status = RuleStatus(scene, rule, pending);
         stack.Children.Add(Link(ReplayLabels.Rule(rule.Key) + " · " + (pending ? "Proposal" : "Revision"), rule.Id, rule.Id));
         var basis = MemoryProjection.Basis(rule, controller.Document.RecordingContext is not null);
         stack.Children.Add(Caption(basis + " · " + (status == "the current head" ? "rule at selected time" : status),
@@ -235,6 +247,10 @@ public sealed partial class MemoryView : Grid
         return new Border { Child = stack, Background = Night.Panel, BorderBrush = pending ? Night.Amber : controller.LedgerSelection == rule.Id ? Night.Text : Night.Strong,
             BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(7), Padding = new Thickness(14) };
     }
+
+    private string RuleStatus(ReplayScene scene, RuleNode rule, bool pending) => pending
+        ? controller.IsReplay ? "pending at the selected time" : "awaiting review"
+        : scene.Heads.GetValueOrDefault(rule.Key) == rule.Id ? "the current head" : rule.State;
 
     private Button Link(string label, string id, string? full = null)
     {

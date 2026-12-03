@@ -129,3 +129,20 @@ work. The active Windows desktop-control session ended when the user pressed
 Escape. Repository changes, local tests and headless qualification continued
 under the same approval. The user later handed the desktop back explicitly
 for continued Constellate verification.
+
+## Product priority update · 3 December 2026
+
+The user made the seven-step workspace and session lifecycle and memory
+exploration the top product priorities. The lifecycle covers creating or
+opening a workspace, starting a session from a brief, driving it, receiving
+Overseer help, reviewing Timeline, finishing the task and archiving it. The
+memory navigator follows the application design: workspace, task, session
+and personal scopes, with harness as a filter and as a possible subject in
+personal memory.
+
+Keep the already verified checkpoint candidate available for the hackathon.
+New product work needs its own observed feature evidence before it can join
+the submission. The fixed dates, actual human composer approval and existing
+acceptance gates still apply.
+[Product lifecycle](what-is-constellate.html#lifecycle) ·
+[Knowledge scope design](design/application.md#knowledge-scopes)
