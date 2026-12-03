@@ -1,4 +1,36 @@
-# Windows App suite on the current source
+# Windows App suites on 3 December
+
+## Compact-label published binary
+
+`0923b59a922b2d9aebeabb9127b91d2e0a0c5572` ran the complete Windows App
+suite with the exact published App and pinned Copilot runtime. The App
+SHA-256 was
+`2CFF3B63A904E2A120BA3E401363880F08CD0FBF54F956CF18546D6562E4C74A`.
+The App test DLL SHA-256 was
+`204455A13620E0C830E6AB4F3BEC7AA22A3AB7172D19058F3F5910D509943AA6`.
+All 103 staged native runtime files matched the verified kit.
+
+The staged `Constellate.App.Tests.exe -xml result.xml` exited 1 with
+639 passes, one failure, zero errors and zero skips. The failed
+`SelectedWorkspaceTests.ActualAppOwnerApprovesAnObservedFileEditWithExactHumanWordsAndSameSourcePublication`
+case reached its controlled approval and source publication. Reopen
+then reported startup stage `Recording (NotReported / Other)`. The
+original failure has no more specific reported cause. The same runner
+with `-method` for that exact case and `-xml reopen-retry.xml` exited 0
+with one pass, zero errors and zero skips. The App, test DLL, runner,
+Relate and native runtime pins stayed unchanged across both invocations.
+This is passing evidence for 640 distinct cases across the two runs.
+
+Private receipts are in `.relate/d9-final-app-suite-20261203`.
+The original result SHA-256 is
+`ABFA41007EC5DDD56CDF35919B9714BEBB8F9662FBFA545CF555534739221A33`.
+The retry result SHA-256 is
+`4CF38DFF10361444AAE9AC576E2D04508D284D95E8F5132154722A19545E2D90`.
+Both runs were keyless and used a controlled test owner. The newer
+checkbox and Inspector changes have a separate 85-case affected run.
+[Latest App scope](2026-12-03-checkbox-focus-and-receipts.md)
+
+## Earlier keyboard candidate
 
 3 December 2026. The test assembly was built in Release from clean
 `7b6032f71c9739fe74e936e60bc6b77243ff9580`. App, test, fixture, build

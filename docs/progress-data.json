@@ -1,10 +1,10 @@
 {
   "schemaVersion": 2,
-  "sourceFingerprint": "627ad36bffcadcc2ad1da53a4c4aabba74edbb0bf6f0c3c01c8184a05e39b9a7",
-  "updatedAt": "2026-12-03T05:26:20.6729974+00:00",
+  "sourceFingerprint": "40bf60273276dc0dbc4d7966c418bcc604f171b0f76f5c2cb7d97f51712f7b76",
+  "updatedAt": "2026-12-03T05:43:58.1003703+00:00",
   "timezone": "Europe/Zurich",
   "headline": "Windows takeover · D9 evidence and release readiness",
-  "summary": "The Windows handover and C: takeover are complete. The current read-only j11 viewer has clearer compact Workspace graph labels and is ready for the human walkthrough. The relocated 669-file kit passed both keyless replays, the direct Relate proof and headless startup and reopen. H15 stays 8/8 and overall progress remains 77/91.",
+  "summary": "The Windows handover and C: takeover are complete. The ready-to-review j11 viewer has consistent checkbox focus and clearer proposal receipt wording. Both reviewers rated visual readability 3/4. The relocated Windows kit passed both keyless replays, direct Relate proof and startup and reopen. Overall progress remains 77/91.",
   "goal": {
     "status": "active",
     "controllerStatus": "active",
@@ -983,7 +983,7 @@
           "id": "D9",
           "title": "Native UI / UX / design acceptance: 85/100 gate",
           "status": "active",
-          "detail": "0923b59 improves compact Workspace graph labels. Paired 1100x760 and default Windows captures and native caption clicks passed, as did all 56 affected cases. Prior 7b6032f evidence covers cold Tab and Shift+Tab, Timeline event 140 to 139 and back, and 638 App cases across two runs. Number-row input, broader settings, live hand-over, human repeat and ratings remain open.",
+          "detail": "9078505 gives checkbox labels room inside the common focus ring and clarifies which rule the Waiting receipts apply to. The Windows candidate passed 85 affected cases and has native default and 1100x760 evidence. Both reviewers rated visual readability 3/4. The overall score, remaining specification and categories, and actual human repeat stay open.",
           "phase": "release",
           "evidence": [
             "reviews/2026-11-30-essential-ui-first-pass.md",
@@ -1490,7 +1490,7 @@
           "id": "H5",
           "title": "Self-contained Windows / macOS / Linux builds",
           "status": "planned",
-          "detail": "Clean 0923b59 passed the relocated 669-file Windows kit, both keyless routes, 18 Copilot checks, five Relate checks and the direct snapshot query. The archive preserves notices for the five tagged source targets. Native qualification, complete binary maps, redistribution and final frozen packages remain open.",
+          "detail": "Clean 9078505 passed the relocated 669-file Windows kit, both keyless routes, 18 Copilot checks, five Relate checks and the direct snapshot query. The archive preserves notices for the five tagged source targets. Native qualification, complete binary maps, redistribution and final frozen packages remain open.",
           "phase": "release",
           "evidence": [
             "reviews/2026-12-03-windows-kit-notices.md",
@@ -1570,14 +1570,14 @@
           "id": "H10",
           "title": "Fresh complete recording from the frozen build",
           "status": "planned",
-          "detail": "Clean Windows kit 0923b59 passed both relocated keyless replays and bounded no-model startup and reopen with pinned Claude Code 2.1.334. The morning command uses that exact kit. Obtain and curate the fresh frozen-build recording after D9 and freeze with actual human approval.",
+          "detail": "Clean Windows kit 9078505 passed both relocated keyless replays and bounded no-model startup and reopen with pinned Claude Code 2.1.334. The morning command uses that exact kit. Obtain and curate the fresh frozen-build recording after D9 and freeze with actual human approval.",
           "phase": "release",
           "evidence": [
             "tracks/H-release-readiness.md",
             "tracks/H-demo-and-submission.md",
             "reviews/2026-12-03-claude-client-limits.md",
             "reviews/2026-12-03-d9-startup-focus.md",
-            "reviews/2026-12-03-compact-workspace-labels.md"
+            "reviews/2026-12-03-checkbox-focus-and-receipts.md"
           ],
           "dependsOn": [
             "H3",
@@ -1701,8 +1701,13 @@
   "activity": [
     {
       "date": "2026-12-03",
+      "title": "Polished Windows focus and proposal receipts",
+      "detail": "All 85 affected Windows cases passed on 9078505. Native screenshots show readable focused captions and unambiguous rule receipts. Both reviewers rated visual readability 3/4. The current kit passed keyless replay, direct Relate proof and bounded startup and reopen. The preceding exact compact-label App had 639 full-suite passes plus one controlled reopen pass on targeted retry, with the original failure retained."
+    },
+    {
+      "date": "2026-12-03",
       "title": "Improved compact Workspace graph readability",
-      "detail": "At 1100x760, larger role, file and result captions fit their existing rows. Native clicks opened the exact Control artifact and both expected outcomes at the same clock. All 56 affected checks and both keyless routes passed. The current 669-file kit also passed the direct Relate proof and startup and reopen without models. The participant viewer and morning runbook use this App."
+      "detail": "At 1100x760, larger role, file and result captions fit their existing rows. Native clicks opened the exact Control artifact and both expected outcomes at the same clock. All 56 affected checks and both keyless routes passed. That 669-file kit also passed the direct Relate proof and startup and reopen without models."
     },
     {
       "date": "2026-12-03",
@@ -6788,7 +6793,7 @@
         {
           "title": "Finish UI specification and usability acceptance",
           "status": "active",
-          "detail": "The frozen R2 source still needs specification and category evidence and an actual five-task human repeat. The required score is 85/100 with all hard gates met.",
+          "detail": "The current R2 source has both visual readability ratings at 3/4. It still needs the other categories, remaining specification dispositions and an actual five-task human repeat. The required score is 85/100 with all hard gates met.",
           "taskIds": [
             "D9",
             "H7",

@@ -93,11 +93,13 @@ and truthful observations.
   Number-row shortcuts remain open.
   See the [desktop resize](reviews/2026-12-02-d9-takeover-evidence.md#desktop-diagonal-resize-and-focused-keyboard-input)
   and [startup focus verification](reviews/2026-12-03-d9-startup-focus.md).
-- Current `0923b59` improves the role, file and result labels in compact
-  Workspace graphs. The exact published App passed the paired 1100×760
-  Windows comparison and 56 affected tests. The participant viewer and
-  morning kit use this App. Both keyless routes, bounded headless startup
-  and reopen passed. [Current Windows evidence](reviews/2026-12-03-compact-workspace-labels.md)
+- Current `9078505` leaves room for the shared checkbox focus ring and
+  distinguishes the rule in effect from a selected pending proposal.
+  All 85 affected Windows cases passed. The participant viewer and
+  morning kit use this App. Both keyless routes, the direct Relate proof
+  and bounded headless startup and reopen passed. Both independent
+  reviewers rated visual readability 3/4. The overall D9 score remains
+  unassessed. [Current Windows evidence](reviews/2026-12-03-checkbox-focus-and-receipts.md)
 - `C21HistoricalView` is a private read-only renderer for historical controlled-Copilot-donor /
   actual-Claude-recipient evidence. Source/build reviews pass. The window closed before its
   recorded note was inspected: original owner 28152 / exec 31710 exited 1,
@@ -116,8 +118,10 @@ and truthful observations.
   comparison both windows closed, with one approval and one capture each. The human
   usability repeat remains open. See [approval readback evidence](reviews/2026-12-02-d9-takeover-evidence.md#rule-approval-readback-after-a-lost-reply).
 - Both current keyless Windows console routes passed with 24 rows and exact provenance.
-  App verification at `7b6032f` covers 638 distinct passing cases across a 636-pass full run
-  and the two exact allowance checks rerun with the required native runtime.
+  The full App suite at `0923b59` passed 639 of 640 cases. The same binaries
+  passed the one controlled reopen case on targeted retry. Its original
+  Recording-stage failure remains in the report. The older `7b6032f`
+  evidence likewise retains its 636 passes and separate two-case retry.
   Full qualification still requires symbolic-link capability and the existing open platform
   and human gates. [Windows App suite](reviews/2026-12-03-windows-app-source-suite.md)
 - The internal Windows x64 kit from clean `bbdfb8c` passed both self-contained

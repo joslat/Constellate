@@ -1,5 +1,14 @@
 # Scope/freeze review and release-candidate qualification
 
+## 3 December shared focus and receipt labels
+
+Clean `9078505` produced the current 669-file Windows kit. Both
+relocated keyless routes, both notice verifiers, the direct Relate proof,
+and the bounded headless startup and reopen passed. All 85 affected App
+cases passed. The updated viewer has default- and minimum-size native
+evidence. Frozen qualification and the human gates remain open.
+[Current candidate evidence](../reviews/2026-12-03-checkbox-focus-and-receipts.md)
+
 ## 3 December compact Workspace candidate
 
 Clean `0923b59` published a 669-file Windows kit. Its paired minimum-size

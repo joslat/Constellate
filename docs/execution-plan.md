@@ -1,5 +1,20 @@
 # Constellate execution tracker
 
+**3 December shared focus and receipt labels.** `9078505` clears the
+checkbox label with the shared focus ring and separates current-rule
+receipts from the selected pending proposal. The four paired checks and
+all 85 affected cases passed. The 669-file Windows kit passed keyless
+replays, notice checks, read-only Relate proof and bounded startup and
+reopen. Both reviewers rated visual readability 3/4. Overall D9 stays
+unscored with the human repeat and remaining review evidence open.
+[Current Windows candidate](reviews/2026-12-03-checkbox-focus-and-receipts.md)
+
+**3 December full Windows App suite at `0923b59`.** The exact published
+App and verified native runtime passed 639 of 640 cases. The controlled
+workspace reopen failed at Recording and passed on one exact retry.
+The original failure and retry are both retained.
+[Windows App suite](reviews/2026-12-03-windows-app-source-suite.md#compact-label-published-binary)
+
 **3 December compact Workspace labels.** Native 1100×760 j11 replay
 reproduced tiny role, file and result labels. `0923b59` enlarges those
 labels where each fits. Paired native views and direct clicks verify the

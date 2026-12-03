@@ -119,11 +119,11 @@
 </div>
 <script id="progress-data" type="application/json">{
   "schemaVersion": 2,
-  "sourceFingerprint": "627ad36bffcadcc2ad1da53a4c4aabba74edbb0bf6f0c3c01c8184a05e39b9a7",
-  "updatedAt": "2026-12-03T05:26:20.6729974+00:00",
+  "sourceFingerprint": "40bf60273276dc0dbc4d7966c418bcc604f171b0f76f5c2cb7d97f51712f7b76",
+  "updatedAt": "2026-12-03T05:43:58.1003703+00:00",
   "timezone": "Europe/Zurich",
   "headline": "Windows takeover · D9 evidence and release readiness",
-  "summary": "The Windows handover and C: takeover are complete. The current read-only j11 viewer has clearer compact Workspace graph labels and is ready for the human walkthrough. The relocated 669-file kit passed both keyless replays, the direct Relate proof and headless startup and reopen. H15 stays 8/8 and overall progress remains 77/91.",
+  "summary": "The Windows handover and C: takeover are complete. The ready-to-review j11 viewer has consistent checkbox focus and clearer proposal receipt wording. Both reviewers rated visual readability 3/4. The relocated Windows kit passed both keyless replays, direct Relate proof and startup and reopen. Overall progress remains 77/91.",
   "goal": {
     "status": "active",
     "controllerStatus": "active",
@@ -1102,7 +1102,7 @@
           "id": "D9",
           "title": "Native UI / UX / design acceptance: 85/100 gate",
           "status": "active",
-          "detail": "0923b59 improves compact Workspace graph labels. Paired 1100x760 and default Windows captures and native caption clicks passed, as did all 56 affected cases. Prior 7b6032f evidence covers cold Tab and Shift+Tab, Timeline event 140 to 139 and back, and 638 App cases across two runs. Number-row input, broader settings, live hand-over, human repeat and ratings remain open.",
+          "detail": "9078505 gives checkbox labels room inside the common focus ring and clarifies which rule the Waiting receipts apply to. The Windows candidate passed 85 affected cases and has native default and 1100x760 evidence. Both reviewers rated visual readability 3/4. The overall score, remaining specification and categories, and actual human repeat stay open.",
           "phase": "release",
           "evidence": [
             "reviews/2026-11-30-essential-ui-first-pass.md",
@@ -1609,7 +1609,7 @@
           "id": "H5",
           "title": "Self-contained Windows / macOS / Linux builds",
           "status": "planned",
-          "detail": "Clean 0923b59 passed the relocated 669-file Windows kit, both keyless routes, 18 Copilot checks, five Relate checks and the direct snapshot query. The archive preserves notices for the five tagged source targets. Native qualification, complete binary maps, redistribution and final frozen packages remain open.",
+          "detail": "Clean 9078505 passed the relocated 669-file Windows kit, both keyless routes, 18 Copilot checks, five Relate checks and the direct snapshot query. The archive preserves notices for the five tagged source targets. Native qualification, complete binary maps, redistribution and final frozen packages remain open.",
           "phase": "release",
           "evidence": [
             "reviews/2026-12-03-windows-kit-notices.md",
@@ -1689,14 +1689,14 @@
           "id": "H10",
           "title": "Fresh complete recording from the frozen build",
           "status": "planned",
-          "detail": "Clean Windows kit 0923b59 passed both relocated keyless replays and bounded no-model startup and reopen with pinned Claude Code 2.1.334. The morning command uses that exact kit. Obtain and curate the fresh frozen-build recording after D9 and freeze with actual human approval.",
+          "detail": "Clean Windows kit 9078505 passed both relocated keyless replays and bounded no-model startup and reopen with pinned Claude Code 2.1.334. The morning command uses that exact kit. Obtain and curate the fresh frozen-build recording after D9 and freeze with actual human approval.",
           "phase": "release",
           "evidence": [
             "tracks/H-release-readiness.md",
             "tracks/H-demo-and-submission.md",
             "reviews/2026-12-03-claude-client-limits.md",
             "reviews/2026-12-03-d9-startup-focus.md",
-            "reviews/2026-12-03-compact-workspace-labels.md"
+            "reviews/2026-12-03-checkbox-focus-and-receipts.md"
           ],
           "dependsOn": [
             "H3",
@@ -1820,8 +1820,13 @@
   "activity": [
     {
       "date": "2026-12-03",
+      "title": "Polished Windows focus and proposal receipts",
+      "detail": "All 85 affected Windows cases passed on 9078505. Native screenshots show readable focused captions and unambiguous rule receipts. Both reviewers rated visual readability 3/4. The current kit passed keyless replay, direct Relate proof and bounded startup and reopen. The preceding exact compact-label App had 639 full-suite passes plus one controlled reopen pass on targeted retry, with the original failure retained."
+    },
+    {
+      "date": "2026-12-03",
       "title": "Improved compact Workspace graph readability",
-      "detail": "At 1100x760, larger role, file and result captions fit their existing rows. Native clicks opened the exact Control artifact and both expected outcomes at the same clock. All 56 affected checks and both keyless routes passed. The current 669-file kit also passed the direct Relate proof and startup and reopen without models. The participant viewer and morning runbook use this App."
+      "detail": "At 1100x760, larger role, file and result captions fit their existing rows. Native clicks opened the exact Control artifact and both expected outcomes at the same clock. All 56 affected checks and both keyless routes passed. That 669-file kit also passed the direct Relate proof and startup and reopen without models."
     },
     {
       "date": "2026-12-03",
@@ -6907,7 +6912,7 @@
         {
           "title": "Finish UI specification and usability acceptance",
           "status": "active",
-          "detail": "The frozen R2 source still needs specification and category evidence and an actual five-task human repeat. The required score is 85/100 with all hard gates met.",
+          "detail": "The current R2 source has both visual readability ratings at 3/4. It still needs the other categories, remaining specification dispositions and an actual five-task human repeat. The required score is 85/100 with all hard gates met.",
           "taskIds": [
             "D9",
             "H7",
@@ -7659,7 +7664,7 @@
   "ratingMax": 4,
   "maximumFixRounds": 2,
   "fixRoundsCompleted": 1,
-  "assessmentSourceRevision": "0923b59a922b2d9aebeabb9127b91d2e0a0c5572",
+  "assessmentSourceRevision": "9078505b3b7677218cc045ea9cbfefef4e0ee912",
   "acceptanceRecord": null,
   "scoreMeaning": "Reported visual-review score, not automated evidence certification or milestone acceptance.",
   "scale": {
@@ -7707,7 +7712,8 @@
         "reviews/2026-12-03-claude-owned-settings.md",
         "reviews/2026-12-03-d9-keyboard-route.md",
         "reviews/2026-12-03-d9-startup-focus.md",
-        "reviews/2026-12-03-compact-workspace-labels.md"
+        "reviews/2026-12-03-compact-workspace-labels.md",
+        "reviews/2026-12-03-checkbox-focus-and-receipts.md"
       ],
       "note": "Independent Windows evidence covers minimum geometry, compact Workspace label readability, first Tab and Shift+Tab without pointer focus, saved-history rail navigation and chart-marker inspection, narrow selection and clock continuity, controlled coincident Timeline labels, historical C21, grouped child/worktrees, ledger recovery, an unconfirmed check, controlled approval acknowledgement recovery, owned Claude settings and controlled shared harness filtering. Number-row shortcuts, broader keyboard and settings coverage, live Memory actions, live hand-over, and current human composer use remain open."
     },
@@ -7775,18 +7781,20 @@
         "Native default and minimum-size captures retain critical content at recorded DPI."
       ],
       "ratings": {
-        "visualA": null,
-        "visualB": null
+        "visualA": 3,
+        "visualB": 3
       },
       "evidence": [
         "reviews/2026-12-01-d9-file-review-context.md",
         "acceptance/evidence/2026-12-01-d9-native.json",
-        "reviews/2026-12-03-compact-workspace-labels.md"
+        "reviews/2026-12-03-compact-workspace-labels.md",
+        "reviews/2026-12-03-d9-visual-readability-rating.md",
+        "reviews/2026-12-03-checkbox-focus-and-receipts.md"
       ],
-      "ratingStage": "Current R2 evidence available; independent final quality ratings pending",
+      "ratingStage": "Both independent reviewers rated this category 3/4 on 9078505",
       "reasoning": {
-        "visualA": "No final numerical rating inferred from engineering/native checks; review current evidence and remaining human/specification limits.",
-        "visualB": "Original failed/partial ratings remain historical. Current candidate awaits independent final category assessment."
+        "visualA": "Roles, rule words and 23-to-24 outcome are legible. The checked and unchecked focus ring clears the label, and the passing result and clock stay visible. Lower lanes require scrolling in narrow Full Detail.",
+        "visualB": "The repaired minimum-size captures keep the selected proposal and recorded receipts distinct. Core words, roles and checks stay readable. Small and abbreviated Full Detail labels still limit the rating."
       }
     },
     {
@@ -7980,11 +7988,19 @@
       "record": "reviews/2026-12-01-d9-file-review-context.md",
       "baselineSourceRevision": "62f69736cac13aa032742e2f5cab7a3c879462e9",
       "reason": "Actual five-task user usability baseline failed; both reviewers accept bounded final-round scope",
-      "sourceRevision": "0923b59a922b2d9aebeabb9127b91d2e0a0c5572",
-      "engineeringReview": "Both independent reviews accepted the compact Workspace label repair. All 56 affected cases passed on the current source. Earlier reports retain the exact 7b6032f keyboard checks and the 638-case App comparison, common focus and motion, and composer acknowledgement verification.",
-      "nativeEvidence": "The latest genuine j11 Windows viewer has paired readable graph role, file and result labels at 1100x760 and a default-size comparison. Native caption clicks open the correct Inspector evidence at the same clock. Earlier native captures verify cold Tab and Shift+Tab, diagonal resize, shared filter, focus and controlled approval recovery. An owned Claude Importer recorded forward settings. Desktop number-row shortcuts and the human assessment remain open.",
+      "sourceRevision": "9078505b3b7677218cc045ea9cbfefef4e0ee912",
+      "engineeringReview": "Both independent reviews accepted the checkbox and Inspector repair. Four focused cases reproduced the issues and passed after the fix. All 85 affected Windows App cases passed. Earlier reports retain the compact graph, common focus and motion, and composer acknowledgement evidence.",
+      "nativeEvidence": "The current genuine j11 viewer shows the result and graph together at default size. At 1100x760 the focus outline clears the checkbox labels and the Waiting Inspector identifies which rule its receipts apply to. Earlier native captures verify cold Tab and Shift+Tab, diagonal resize, shared filter and controlled approval recovery. An owned Claude Importer recorded forward settings. Desktop number-row shortcuts and the human assessment remain open.",
       "next": "Use the current saved-history viewer for the actual human repeat. Complete remaining specification dispositions, independent quality ratings and release gates.",
       "scopeAmendments": [
+        {
+          "date": "2026-12-03",
+          "trigger": "Independent Windows review found the shared checkbox focus ring touching its label and ambiguous current-rule receipt wording beside an unapproved proposal.",
+          "record": "reviews/2026-12-03-checkbox-focus-and-receipts.md",
+          "review": "Both independent reviewers accepted the focus and wording repair and rated visual readability 3/4. Four paired checks and all 85 affected Windows cases passed. Exact native evidence retained at minimum and default sizes.",
+          "status": "implementation_verified",
+          "priorSourcePreserved": "0923b59a922b2d9aebeabb9127b91d2e0a0c5572"
+        },
         {
           "date": "2026-12-03",
           "trigger": "The retained N07 readability issue reproduced in the current 1100x760 Workspace graph with the Inspector open.",
@@ -8162,8 +8178,8 @@
     "scope": "Policy/calculator/tracker only; actual quality unassessed"
   },
   "assessmentRecord": "reviews/2026-12-01-d9-file-review-context.md",
-  "assessmentStatus": "The current R2 App gives the selected view visible focus on the first Tab when the Windows replay starts without a focused control. Subsequent traversal opens Timeline at the same recorded time. Earlier comparisons verify approval readback, common focus and Timeline motion. The human repeat, remaining specification dispositions and category ratings are open.",
-  "candidateSourceRevision": "6ef73ff3538965b93cc0580ed9c03e2b41399c89"
+  "assessmentStatus": "Both independent reviewers rated visual hierarchy and readability 3/4 on the latest R2 App. The remaining five category ratings, specification dispositions and human repeat are open. The overall score remains unassessed.",
+  "candidateSourceRevision": "9078505b3b7677218cc045ea9cbfefef4e0ee912"
 }</script>
 <script>
 (() => {
