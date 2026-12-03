@@ -77,6 +77,17 @@ try {
     $sdk = Invoke-Stage 'sdk' $dotnet @('--version') ([TimeSpan]::FromMinutes(1))
     $summary.Sdk = $sdk.Output.Trim()
     if ($RunSolutionTests) {
+        $guardedGit = Invoke-Stage 'guarded-git' $git @('--no-lazy-fetch','--no-replace-objects','--version') ([TimeSpan]::FromMinutes(1))
+        $summary.Git = $guardedGit.Output.Trim()
+        if ($nativeRid.StartsWith('linux-')) {
+            $stage = 'fontconfig'
+            $fontconfig = [IntPtr]::Zero
+            if (![Runtime.InteropServices.NativeLibrary]::TryLoad('libfontconfig.so.1', [ref]$fontconfig)) {
+                throw 'Linux App tests require libfontconfig.so.1. Install libfontconfig1 on Ubuntu or Debian.'
+            }
+            [Runtime.InteropServices.NativeLibrary]::Free($fontconfig)
+            $summary.Fontconfig = $true
+        }
         $pins = Get-Content -LiteralPath (Join-Path $checkout 'tools/relate/releases.json') -Raw | ConvertFrom-Json -AsHashtable
         $pin = $pins.platforms[$nativeRid]
         if ($null -eq $pin) { throw 'No pinned Relate binary for this native target.' }

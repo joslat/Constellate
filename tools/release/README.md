@@ -3,9 +3,13 @@
 This tooling qualifies an internal replay kit on the OS/architecture where it runs. It does not
 cross-publish, launch a GUI or model, accept another platform, or declare final release readiness.
 
-Use an existing clean checkout of the intended revision. Prerequisites: the SDK pinned by
+Use an existing clean checkout of the intended revision with the SDK pinned by
 `global.json`, PowerShell 7.4+, Git and permission to create local symbolic links for the confinement
-tests. On Windows that normally requires Developer Mode or an appropriately privileged shell.
+tests. Full solution qualification requires Git that accepts
+`git --no-lazy-fetch --no-replace-objects --version`.
+The Linux App tests need Fontconfig (`libfontconfig.so.1`, supplied by the
+`libfontconfig1` package on Ubuntu and Debian). On Windows, local symbolic links normally
+require Developer Mode or an appropriately privileged shell.
 Do not disable antivirus or restore a quarantined file to make a check pass.
 
 For Windows qualification, use short checkout and TEMP/TMP paths (for example a checkout under
@@ -21,8 +25,9 @@ From the checkout, run:
 pwsh -NoProfile -File tools/release/Invoke-ReplayKitQualification.ps1 -RunSolutionTests
 ```
 
-This acquires/checks the pinned Relate binary before tests, temporarily binds its path, restores and
-builds the solution, and runs the existing suite with bounded project overlap and per-test hang checks.
+This checks the Git capability and verifies that the Linux loader can find Fontconfig. It
+acquires the pinned Relate binary, temporarily binds its verified path, restores and builds
+the solution, and runs the existing suite with bounded project overlap and per-test hang checks.
 It reconciles eleven unique current TRX targets, individual outcomes/identities/definitions and counters;
 skipped, partial, duplicate or failing evidence cannot count as complete qualification. Platform-specific
 early returns still do not establish another OS's behavior.
