@@ -331,6 +331,37 @@ along with the harnesses tested. Label the live route as Claude Code with
 Bitdeer `zai-org/GLM-5.3` and the judge's own `BITDEER_API_KEY`.
 [Reuse and third-party inventory](../reuse.md)
 
+### Submission readiness on 3 December
+
+The first tracked commit, `61127d0`, is dated 15 November inside the contest
+period. GitHub currently reports `joslat/Constellate` as private with no
+topics. Registration and submission are through Devpost. The public entry
+needs the `relate` topic through judging and announcement, a runnable README,
+the disclosure and a demo. The planned 1:50 video fits the two-minute limit.
+The internal 10 December target leaves time before the official deadline of
+11 December 18:00 PST, which is 12 December 03:00 in Zürich.
+[Official rules](https://relate.devpost.com/rules)
+
+The current Windows rehearsal kit, original accepted live story, readable
+one-row Relate proof and video rehearsal are ready to use. Finish the work in
+this order:
+
+1. Complete the candidate-native and five-task human review. Close the
+   eligible freeze decisions and record the actual composer approval and
+   fresh Fixer receipt on the frozen build.
+2. Curate the inspectable `.rl` snapshot and prove the documented keyless
+   launch from a clean setup with a fresh person. Report platforms at the
+   scope actually verified. Review the exact public content, notices and
+   reuse before publication.
+3. Put the actual approval, fresh receipt and direct terminal query into
+   the final video. Verify the video and judge launch links without a
+   login, then check the public repository, topic and disclosure in Devpost.
+
+The first shot should answer which instruction reached the agent that
+wrote the passing file. The change from 23 to 24 recovered rows
+shows the consequence. The earlier-rule traversal and the direct query
+from the persistent snapshot let judges check the evidence themselves.
+
 The existing solution verification commands, run by the coordinator from the root, are:
 
 ```powershell
