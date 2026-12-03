@@ -58,10 +58,17 @@ public sealed class SessionLabelPresentationTests
         finally { window.Close(); }
     }
 
-    [AvaloniaFact]
-    public void CompactGraphKeepsRoleFileAndResultReadableAtTheirExistingMarks()
+    [AvaloniaTheory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void CompactGraphKeepsRoleFileAndResultReadableAtTheirExistingMarks(bool multilineRole)
     {
-        var controller = new ReplayController(ReplayTests.Story());
+        var story = ReplayTests.Story();
+        if (multilineRole)
+            story = ReplayDocument.FromAuthoredEvents(story.Events.Select(item => item.Kind == SceneKind.SessionStarted && item.Session == "chat-1"
+                ? item with { Payload = JsonSerializer.SerializeToElement(new { role = "Importer\nRepair", Task = new { id = "resume-import" } }) }
+                : item));
+        var controller = new ReplayController(story);
         controller.ShowMoment(StoryMoment.Passing);
         var canvas = new WorkspaceCanvas(controller);
         var window = new Window { Width = 612, Height = 300, Content = canvas };
@@ -74,10 +81,11 @@ public sealed class SessionLabelPresentationTests
             using var stream = new MemoryStream();
             frame.Save(stream, Avalonia.Media.Imaging.PngBitmapEncoderOptions.Default);
             using var bitmap = SkiaSharp.SKBitmap.Decode(stream.ToArray());
-            var roleRows = CountInkRows(new Rect(65, 298, 170, 27), PaleInk);
+            var roleArea = multilineRole ? new Rect(65, 324, 170, 13) : new Rect(65, 298, 170, 27);
+            var roleRows = CountInkRows(roleArea, PaleInk);
             var fileRows = CountInkRows(new Rect(157, 411, 180, 31), PaleInk);
             var resultRows = CountInkRows(new Rect(158, 476, 190, 27), pixel => pixel.Red > 80 && pixel.Red > pixel.Green * 1.5);
-            Assert.True(roleRows >= 7 && fileRows >= 6 && resultRows >= 7,
+            Assert.True(roleRows >= (multilineRole ? 3 : 7) && fileRows >= 6 && resultRows >= 7,
                 $"Primary caption ink should stay readable at this scale. Role={roleRows}, file={fileRows}, result={resultRows} rows.");
             Assert.Equal("chat-1", canvas.NodeAt(At(140, 280)));
             Assert.Equal("ImportBatch.cs@1", canvas.NodeAt(At(140, 427)));

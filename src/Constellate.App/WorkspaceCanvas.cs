@@ -206,7 +206,7 @@ public sealed partial class WorkspaceCanvas(ReplayController controller) : Contr
                     Text(context, check.Passed ? "✓" : "×", x - 6, 486 + trailOffset, 15, Night.Text);
                     MarkOutline(context, check.Id, x, 497 + trailOffset, 14);
                     var result = ReplayLabels.Result(check); _checkCaptions.Add(result);
-                    var largerResult = LargerLabel(result, 12, Math.Min(primaryLabelScale, 1.4), state, 190, weight: FontWeight.SemiBold);
+                    var largerResult = LargerLabel(result, 12, Math.Min(primaryLabelScale, 1.4), state, 180, weight: FontWeight.SemiBold);
                     if (largerResult is { Height: <= 21 })
                         context.DrawText(largerResult, new(x + 18, Math.Min(483, 502 - largerResult.Height) + trailOffset));
                     else Text(context, result, x + 18, 483 + trailOffset, 12, state, weight: FontWeight.SemiBold);
@@ -356,7 +356,7 @@ public sealed partial class WorkspaceCanvas(ReplayController controller) : Contr
     private static FormattedText? LargerLabel(string value, double size, double scale, IBrush brush,
         double width, bool mono = false, FontWeight? weight = null)
     {
-        if (scale <= 1) return null;
+        if (scale <= 1 || value.AsSpan().IndexOfAny("\r\n\v\f\u0085\u2028\u2029") >= 0) return null;
         var text = FormatText(value, size * scale, brush, mono, weight: weight, singleLine: true);
         return text.Width <= width ? text : null;
     }
