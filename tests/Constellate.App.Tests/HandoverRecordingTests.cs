@@ -26,6 +26,9 @@ public sealed partial class HandoverTests
             // Stage the real sealed helper/configuration path; preparation must not execute a CLI.
             await using var prepared = await ClaudeHandoffRun.PrepareAsync(input.Options, Ct);
             Assert.True(Directory.Exists(prepared.PrivateDirectory));
+            if (!OperatingSystem.IsWindows())
+                foreach (var name in new[] { "settings.json", "mcp.json", "connection.json" })
+                    Assert.Equal(UnixFileMode.UserRead | UnixFileMode.UserWrite, File.GetUnixFileMode(Path.Combine(prepared.PrivateDirectory, name)));
             preparedCount++;
         });
         Assert.Equal(0, preparedCount);

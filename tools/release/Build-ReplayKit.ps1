@@ -303,12 +303,15 @@ try {
     }
     [IO.File]::WriteAllText((Join-Path $stage 'dependency-notices.json'), ($noticeInventory|ConvertTo-Json -Depth 12), $utf8)
     $suffix = if ($RuntimeIdentifier.StartsWith('win-')) { '.exe' } else { '' }
+    $nativePrerequisites = if ($RuntimeIdentifier.StartsWith('linux-')) {
+        "The Linux desktop needs Fontconfig (libfontconfig.so.1, from the libfontconfig1 package on Ubuntu and Debian).$([Environment]::NewLine)"
+    } else { '' }
     $run = @"
 # Constellate qualification replay kit
 
 This is internal qualification output, not a final frozen release or redistribution approval.
 The .NET runtime is included. Native OS libraries, notices, macOS, GUI and clean-person evidence remain separate requirements.
-The optional repository builder/verifier scripts require PowerShell 7.4 or newer.
+$($nativePrerequisites)The optional repository builder/verifier scripts require PowerShell 7.4 or newer.
 Run the native app from this directory; no SDK, harness, account or API key is used by verification.
 Choose a new runtime directory outside this kit and outside any source checkout.
 

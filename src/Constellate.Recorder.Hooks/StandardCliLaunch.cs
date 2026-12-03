@@ -374,7 +374,9 @@ public sealed class StandardCliLaunch
 
     private static async Task WriteAsync(string path, string text, CancellationToken ct)
     {
-        await using var file = new FileStream(path, FileMode.CreateNew, FileAccess.Write, FileShare.None);
+        var options = new FileStreamOptions { Mode = FileMode.CreateNew, Access = FileAccess.Write, Share = FileShare.None };
+        if (!OperatingSystem.IsWindows()) options.UnixCreateMode = UnixFileMode.UserRead | UnixFileMode.UserWrite;
+        await using var file = new FileStream(path, options);
         await file.WriteAsync(Encoding.UTF8.GetBytes(text), ct); await file.FlushAsync(ct);
     }
     private static InvalidDataException Invalid() => new("standard_cli_launch_invalid");
