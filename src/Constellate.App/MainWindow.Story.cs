@@ -33,17 +33,17 @@ public sealed partial class MainWindow
         var workspace = _controller.View == ReplayView.Workspace;
         if (workspace && _lastStoryView is { } previous && previous != ReplayView.Workspace && _controller.Selection is not null) _storyInspecting = true;
         _lastStoryView = _controller.View;
-        var story = workspace && !_fullDetails && !_showConnections;
+        var story = workspace && !BrowsingTasks && !_fullDetails && !_showConnections;
         SetSurfaceVisible(_storyView, story, animate);
-        SetSurfaceVisible(_workspaceScroll, workspace && !story, animate);
+        SetSurfaceVisible(_workspaceScroll, workspace && !story && !BrowsingTasks, animate);
         SetSurfaceVisible(_timeline, _controller.View == ReplayView.Timeline, animate);
         SetSurfaceVisible(_memory, _controller.View == ReplayView.Memory, animate);
         SetSurfaceVisible(_presence, _controller.View == ReplayView.Presence, animate);
-        _connections.IsVisible = workspace && !_fullDetails;
+        _connections.IsVisible = workspace && !BrowsingTasks && !_fullDetails;
         _connections.Content = _showConnections ? "Hide recorded connections" : "Show recorded connections";
-        _footer.IsVisible = workspace && !story;
+        _footer.IsVisible = workspace && !story && !BrowsingTasks;
         _stage.RowDefinitions[2].Height = _footer.IsVisible ? GridLength.Auto : new GridLength(0);
-        var readOnly = _controller.IsReplay || (_workspace?.CheckpointHistoryOnly == true && !ConnectedFileReview);
+        var readOnly = _controller.IsReplay || BrowsingArchive || (_workspace?.CheckpointHistoryOnly == true && !ConnectedFileReview);
         var unconfirmedCheck = _workspace?.BaselineCheckStatus.State == BaselineCheckState.Unconfirmed ||
             _workspace?.FixedCheckStatus.Recovery.State == BaselineCheckState.Unconfirmed;
         var retainedDraft = !readOnly && !_controller.FeedAvailable && !string.IsNullOrEmpty(_input?.Text);
@@ -52,8 +52,8 @@ public sealed partial class MainWindow
         if (_input is not null) _input.IsVisible = !readOnly;
         if (_send is not null) _send.IsVisible = !readOnly;
         if (_dictation is not null) _dictation.IsVisible = !readOnly;
-        _ruleMeaning.IsVisible = !story && _controller.View != ReplayView.Presence && _controller.Scene.Rules.Values.Any(rule => rule.Key == "import.checkpoint");
-        _reviewHandover.IsVisible = _controller.View != ReplayView.Presence && !story;
+        _ruleMeaning.IsVisible = !story && !BrowsingTasks && _controller.View != ReplayView.Presence && _controller.Scene.Rules.Values.Any(rule => rule.Key == "import.checkpoint");
+        _reviewHandover.IsVisible = _controller.View != ReplayView.Presence && !story && !BrowsingArchive;
         if (!_fullDetails && (!workspace || story))
         {
             _subtitle.Text = workspace ? "What happened · what changed · what next" : _controller.View == ReplayView.Timeline

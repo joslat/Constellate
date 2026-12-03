@@ -153,6 +153,7 @@ public sealed partial class MainWindow : Window
         _workspaceScroll = new ScrollViewer { Content = _canvas, HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled, VerticalScrollBarVisibility = ScrollBarVisibility.Disabled };
         _storyView.Content = _storyContent;
         views.Children.Add(_workspaceScroll); views.Children.Add(_timeline); views.Children.Add(_memory); views.Children.Add(_presence); views.Children.Add(_storyView);
+        BuildTaskBrowser(viewTools, views);
         Grid.SetRow(views, 1); stage.Children.Add(views);
         var footer = _footer = new StackPanel { Margin = new Thickness(36,8,24,0), Spacing = 9 };
         var comparison = ActionButton("Explain exporter", () => { RevealInspector(); _showComparison = true; _controller.Select(null, InspectorTab.Inspector); });
@@ -283,7 +284,7 @@ public sealed partial class MainWindow : Window
         var historyBlocked = false;
         var retryAvailable = _live?.CanRetryFileAcknowledgement == true;
         var retryOnly = retryAvailable && !_controller.CanCompose;
-        var enabled = !_windowClosed && !_actionPending && _live is not null && (_controller.CanCompose || retryAvailable) &&
+        var enabled = !_windowClosed && !_actionPending && !BrowsingArchive && _live is not null && (_controller.CanCompose || retryAvailable) &&
             (_workspace is null || _workspace.ComposerReadyForSelection);
         _input.IsEnabled = enabled;
         _input.IsReadOnly = !enabled;
@@ -316,7 +317,12 @@ public sealed partial class MainWindow : Window
             _composerTitle.Text = "COMPOSER · PRESENCE · READ-ONLY";
             _composerState.Text = "Presence is read-only. Open the workspace to answer.";
         }
-        ToolTip.SetTip(_input, historyBlocked && _controller.View != ReplayView.Presence ? _composerState.Text : _controller.ComposerReason);
+        if (BrowsingArchive)
+        {
+            _composerTitle.Text = "COMPOSER · ARCHIVE";
+            _composerState.Text = "Archived task evidence is read-only.";
+        }
+        ToolTip.SetTip(_input, BrowsingArchive || historyBlocked && _controller.View != ReplayView.Presence ? _composerState.Text : _controller.ComposerReason);
     }
 
     private void Refresh(object? sender, EventArgs args)
@@ -377,7 +383,7 @@ public sealed partial class MainWindow : Window
         else if (pendingFile is not null)
             _attentionText.Text = (_controller.IsReplay ? "○  Recorded file edit · read-only · " : "○  File edit · inspect source and permission checks · ") + (pendingFile.Key ?? "rule not reported");
         else _attentionText.Text = "No input to review at this position";
-        SetSurfaceVisible(_attention, pending is not null || pendingFile is not null, animateSurfaces,
+        SetSurfaceVisible(_attention, !BrowsingArchive && (pending is not null || pendingFile is not null), animateSurfaces,
             visible => _center.RowDefinitions[2].Height = new GridLength(visible ? 40 : 0));
         _control.Text = narrative.ControlSummary;
         _workspaceScroll.VerticalScrollBarVisibility = scene.Worktrees.Bands.Count > 0 ? ScrollBarVisibility.Auto : ScrollBarVisibility.Disabled;
@@ -389,7 +395,7 @@ public sealed partial class MainWindow : Window
         RefreshPresence(DateTimeOffset.UtcNow);
         _footer.IsVisible = _controller.View == ReplayView.Workspace;
         _stage.RowDefinitions[0].Height = GridLength.Auto;
-        _stage.RowDefinitions[2].Height = _controller.View == ReplayView.Workspace ? GridLength.Auto : new GridLength(0);
+        _stage.RowDefinitions[2].Height = _footer.IsVisible ? GridLength.Auto : new GridLength(0);
         foreach (var (view, button) in _views)
         {
             button.Background = view == _controller.View ? Night.Raised : Brushes.Transparent;
@@ -461,8 +467,8 @@ public sealed partial class MainWindow : Window
         RenderEnteredResetBalances();
         var scene = _controller.Scene;
         RenderOwnedBriefDetails();
-        if (_controller.View != ReplayView.Timeline || scene.TaskBriefs.Count == 0) RenderLiveWorkflow();
-        var id = _controller.Selection;
+        if (!BrowsingArchive && (_controller.View != ReplayView.Timeline || scene.TaskBriefs.Count == 0)) RenderLiveWorkflow();
+        var id = SelectionMatchesTaskMode() ? _controller.Selection : null;
         if (id is null)
         {
             if (_controller.View == ReplayView.Timeline)
@@ -751,7 +757,14 @@ public sealed partial class MainWindow : Window
     private void WordsLink(string text, string target) => DetailLink(text, target, () => _controller.SelectWords(target));
     private void DetailLink(string text, string target, Action select)
     {
-        var button = ActionButton(text, select);
+        var timelineLink = BrowsingArchive && !TaskModeIncludes(target);
+        if (timelineLink) text += " · Timeline";
+        var button = ActionButton(text, () =>
+        {
+            if (timelineLink) _controller.SetView(ReplayView.Timeline);
+            select();
+            if (timelineLink) _views[ReplayView.Timeline].Focus(NavigationMethod.Tab);
+        });
         button.HorizontalAlignment = HorizontalAlignment.Stretch;
         button.HorizontalContentAlignment = HorizontalAlignment.Left;
         button.Content = new TextBlock { Text = text, TextWrapping = TextWrapping.Wrap };

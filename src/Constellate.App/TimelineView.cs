@@ -65,6 +65,8 @@ public sealed class TimelineView : Grid
         legend.Text = "▭ task request   " +
             (model.Marks.Any(mark => mark.Kind == TimelineMarkKind.TaskFinished) ? "▣ task finished   " : "") +
             (model.Marks.Any(mark => mark.Kind == TimelineMarkKind.SessionEndRequest) ? "◈ end requested   " : "") +
+            (model.Marks.Any(mark => mark.Kind == TimelineMarkKind.TaskArchived) ? "A task archived   " : "") +
+            (model.Marks.Any(mark => mark.Kind == TimelineMarkKind.TaskRestored) ? "R task restored   " : "") +
             "◇ delivery   ○ file observation   □ check   ◎ user words   ● other captured words   ◇ proposal";
         timing.Text = model.TimingNote;
         runLegend.IsVisible = model.Runs.Groups.Count > 0;
@@ -446,6 +448,11 @@ public sealed partial class TimelineCanvas(ReplayController controller, Func<Tim
         if (mark.Kind is TimelineMarkKind.Task or TimelineMarkKind.TaskFinished)
             context.DrawRectangle(mark.Kind == TimelineMarkKind.TaskFinished ? brush : Night.Panel, new Pen(brush, 1.5),
                 new Rect(point.X - 9, point.Y - 5, 18, 10), 5, 5);
+        else if (mark.Kind is TimelineMarkKind.TaskArchived or TimelineMarkKind.TaskRestored)
+        {
+            context.DrawRectangle(Night.Panel, new Pen(brush, 1.5), new Rect(point.X - 7, point.Y - 7, 14, 14), 3, 3);
+            Text(context, mark.Kind == TimelineMarkKind.TaskArchived ? "A" : "R", point.X - 3, point.Y - 7, brush, 10, 12);
+        }
         else if (mark.Kind == TimelineMarkKind.Artifact) context.DrawEllipse(Night.Ground, new Pen(Night.Secondary, 1.5), point, 6, 6);
         else if (mark.Kind == TimelineMarkKind.Check)
         {

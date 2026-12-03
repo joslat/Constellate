@@ -38,7 +38,10 @@ public sealed class MemoryGraphTests
             Row(7, SceneKind.SessionEndRequested, null, new { Task = new { id = task }, Session = new { id = session }, reason = "user-request" }, HarnessId.None),
             Row(8, SceneKind.SessionEnded, session, new { origin = "owned-cli-exit", exitCode = 1 }),
             Row(9, SceneKind.TaskFinished, null, new { Task = new { id = task }, outcome,
-                Evidence = new[] { new { kind = TaskLifecycleEvent.CheckEvidence, id = "test-check" } } }, HarnessId.None)
+                Evidence = new[] { new { kind = TaskLifecycleEvent.CheckEvidence, id = "test-check" } } }, HarnessId.None),
+            Row(10, SceneKind.TaskArchiveChanged, null, new { Task = new { id = task }, archived = true, previous = (string?)null }, HarnessId.None),
+            Row(11, SceneKind.TaskArchiveChanged, null, new { Task = new { id = task }, archived = false,
+                previous = TaskLifecycleEvent.ArchiveSourcePrefix + "10" }, HarnessId.None)
         ]);
         var taskKey = new MemoryGraphKey(MemoryGraphKind.Task, task);
         Assert.Empty(MemoryGraph.At(document.At(1), document, MemoryScope.Task, task, null).Nodes);
@@ -102,10 +105,46 @@ public sealed class MemoryGraphTests
             var completed = MemoryGraph.At(controller.Scene, document, MemoryScope.Task, task, null);
             Assert.Contains(completed.Edges, edge => edge.Type == "COMPLETION_EVIDENCE" && edge.From.Id == task && edge.To.Id == "test-check");
             Assert.Single(TimelineProjection.Create(document, controller.Scene).Marks, mark => mark.Kind == TimelineMarkKind.TaskFinished);
+            controller.Seek(10);
+            Assert.True(controller.Scene.IsArchivedTask(task));
+            Assert.Single(TimelineProjection.Create(document, controller.Scene).Marks, mark => mark.Kind == TimelineMarkKind.TaskArchived);
+            controller.SetView(ReplayView.Workspace);
+            Click(Find<Button>(window, "WorkspaceTasks"));
+            Assert.DoesNotContain(window.GetLogicalDescendants(), node => node is Button { Name: "WorkspaceTaskRow" });
+            Assert.DoesNotContain(window.GetLogicalDescendants(), node => node is TextBlock { Name: "RecordedTaskOutcome" });
+            Click(Find<Button>(window, "WorkspaceArchive"));
+            Click(Find<Button>(window, "WorkspaceTaskRow"));
+            Assert.Equal(outcome, Find<TextBlock>(window, "RecordedTaskOutcome").Text);
+            Assert.Contains("Archived", Find<TextBlock>(window, "RecordedTaskArchiveState").Text, StringComparison.Ordinal);
+            Assert.DoesNotContain(window.GetLogicalDescendants(), node => node is Button { Name: "ArchiveTask" or "RestoreTask" });
+            Click(InspectorLink(session));
+            Click(InspectorLink("test-packet"));
+            Assert.Equal("test-packet", controller.LedgerSelection);
+            Click(InspectorLink("test-revision"));
+            Assert.Equal("test-revision", controller.LedgerSelection);
+            Assert.Equal(ReplayView.Workspace, controller.View);
+            Assert.Equal(10, controller.Scene.Seq);
+            controller.Select("test-packet", InspectorTab.Inspector);
+            Click(Find<Button>(window, "WorkspaceTasks"));
+            Assert.Null(controller.LedgerSelection);
+            Click(Find<Button>(window, "WorkspaceArchive"));
+            Click(Find<Button>(window, "WorkspaceTaskRow"));
+            controller.Seek(11);
+            Assert.False(controller.Scene.IsArchivedTask(task));
+            Assert.DoesNotContain(window.GetLogicalDescendants(), node => node is Button { Name: "WorkspaceTaskRow" });
+            Assert.DoesNotContain(window.GetLogicalDescendants(), node => node is TextBlock { Name: "RecordedTaskOutcome" });
+            Click(Find<Button>(window, "WorkspaceTasks"));
+            Assert.Equal(task, Find<Button>(window, "WorkspaceTaskRow").Tag);
+            Click(Find<Button>(window, "WorkspaceTaskRow"));
+            Assert.Contains("Restored", Find<TextBlock>(window, "RecordedTaskArchiveState").Text, StringComparison.Ordinal);
+            Assert.Single(TimelineProjection.Create(document, controller.Scene).Marks, mark => mark.Kind == TimelineMarkKind.TaskRestored);
             controller.Seek(1);
             Assert.DoesNotContain(window.GetLogicalDescendants(), node => node is TextBlock { Name: "RecordedTaskBrief" });
             controller.ShowMoment(StoryMoment.Passing);
             Assert.Null(controller.Selection);
+
+            Button InspectorLink(string id) => window.GetLogicalDescendants().OfType<Button>()
+                .First(item => Equals(item.Tag, id) && item.IsEffectivelyVisible);
         }
         finally { window.Close(); }
 
@@ -116,6 +155,7 @@ public sealed class MemoryGraphTests
                 SceneKind.TaskCreated => TaskCreationEvent.SourcePrefix,
                 SceneKind.TaskFinished => TaskLifecycleEvent.FinishSourcePrefix,
                 SceneKind.SessionEndRequested => TaskLifecycleEvent.EndRequestSourcePrefix,
+                SceneKind.TaskArchiveChanged => TaskLifecycleEvent.ArchiveSourcePrefix,
                 _ => "controlled:"
             }) + sequence;
             var item = new SceneEvent(sequence, sourceId, start.AddSeconds(sequence), "workspace", caller, harness,

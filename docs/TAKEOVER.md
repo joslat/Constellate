@@ -94,8 +94,16 @@ eight receipts with the original identity.
 [D22 evidence](reviews/2026-12-03-owned-task-evidence.md)
 D23 passed **Finish Task** with attached evidence and **End Session** on
 an owned Claude Code process. Both histories reopened without a model call.
-D24 now moves to Archive and Restore.
 [D23 evidence](reviews/2026-12-03-owned-task-finish-and-end.md)
+D24 passed **Archive Task** and **Restore Task** in the owned Windows workspace.
+Three fresh processes retained the same task, outcome and evidence through
+archive, restore, reopen and historical rewind.
+[Archive verification and restart recovery](reviews/2026-12-03-task-archive-and-restart-recovery.md)
+
+Windows restarted at 19:41 CET. Git integrity verification passed, and the
+earlier saved evidence survived. Three uncommitted D24 files were rebuilt
+from Git and the patch history. Fresh tests replaced the unreadable D24 App
+report. The interrupted broader Windows App suite still needs a clean result.
 Source `012c28d` gives the shared fade a six-logical-pixel docking motion
 in the original 120 ms. Its 82 affected App cases passed. The current
 `c5f97da` relocated package also passed 29 exact App cases, both keyless

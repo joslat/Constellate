@@ -17,7 +17,8 @@ public sealed partial class LiveWorkspaceSession
             if (!CanStartBrief || fileDigestCheck?.IsCompleted == false || pendingFileDigest is { } pending && pending.Version != artifact) return false;
             var scene = Controller.Scene;
             return scene.Artifacts.GetValueOrDefault(artifact.Id) == artifact && SceneEventValidation.IsFullSha256Digest(artifact.Digest) &&
-                scene.Sessions.GetValueOrDefault(artifact.Session)?.Task is { } task && scene.TaskBriefs.ContainsKey(task);
+                scene.Sessions.GetValueOrDefault(artifact.Session)?.Task is { } task && scene.TaskBriefs.ContainsKey(task) &&
+                !scene.IsArchivedTask(task);
         }
     }
 

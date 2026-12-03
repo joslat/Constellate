@@ -116,6 +116,7 @@ $launch = @('--live','--dotnet',$dotnet,'--relate-binary',$relate,
         <li>When Timeline shows a recorded file version, select it and choose <strong>Verify checkout file against this version</strong> in Inspector. The resulting check shows whether the current bytes match the recorded version.</li>
         <li>Choose the task or its session in Timeline. Select <strong>Finish Task…</strong>, write the outcome, and choose which recorded session, file versions, and checks to attach. Reopen the same workspace to see the saved outcome.</li>
         <li>To stop an active owned Claude session, select it in Timeline and choose <strong>End Session</strong>. Inspector shows the end request and records the process exit separately when the recorder observes it.</li>
+        <li>Select a finished task whose linked sessions have recorded exits and choose <strong>Archive Task</strong>. Open <strong>Workspace → Archive</strong> to inspect its saved evidence. Choose <strong>Restore Task</strong> to return it to the Tasks list.</li>
       </ol>
       <p>The verified Windows session launch used Bitdeer GLM‑5.3. The development build also offers Sonnet and Haiku for a configured Claude account. See the latest evidence for which Timeline and file steps have been exercised. <a href="reviews/2026-12-03-owned-brief-task-receipt.md#owned-claude-code-launch-on-windows">Session launch</a> · <a href="reviews/2026-12-03-owned-task-evidence.md">Timeline and Memory verification</a></p>
       <figure>

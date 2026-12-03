@@ -84,7 +84,7 @@ public sealed partial class TimelineCanvas
         paintedScene = controller.Scene;
     }
 
-    private static ObservationId ObservationKey(TimelineMark mark) => new(mark.Id, mark.Lane, mark.Kind);
+    private static ObservationId ObservationKey(TimelineMark mark) => new(mark.ObservationSource ?? mark.Id, mark.Lane, mark.Kind);
     private bool IsNewLiveBatch(long before, long after) => after > before &&
         !controller.Document.Records.Any(record => record.Event.Seq > before && record.Event.Seq <= after &&
             record.Metadata.Projection == ProjectionDisposition.Applied && record.Metadata.Late);

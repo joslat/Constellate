@@ -119,11 +119,11 @@
 </div>
 <script id="progress-data" type="application/json">{
   "schemaVersion": 2,
-  "sourceFingerprint": "6b1bd7252915e48834499005f1164454aa554483ccd68653b490a2f1dbbbbfde",
-  "updatedAt": "2026-12-03T18:32:05.1809119+00:00",
+  "sourceFingerprint": "f1342584f7039aff5932662403cbfae2e2a0fefd4073a498d9bcc9845ff55232",
+  "updatedAt": "2026-12-03T18:54:28.1890597+00:00",
   "timezone": "Europe/Zurich",
   "headline": "Windows takeover · D9 evidence and release readiness",
-  "summary": "The Windows handover and C: takeover are complete. Clean 1b7c4e7 passed all 3,813 Linux tests and both relocated replays. Its Windows kit passed the keyless routes, bounded reopen and native workbench at both sizes. The genuine saved history is ready for the D9 participant. Windows confinement, native macOS, D9 and the frozen live run remain open. The owned Windows Claude route passed Timeline, Finish Task and End Session with native reopen evidence. D24 covers Archive and Restore.",
+  "summary": "The Windows handover and C: takeover are complete. Clean 1b7c4e7 passed all 3,813 Linux tests and both relocated replays. Its Windows kit passed the keyless routes, bounded reopen and native workbench at both sizes. The genuine saved history is ready for the D9 participant. Windows confinement, native macOS, D9 and the frozen live run remain open. The owned Windows Claude task route passed Finish, End, Archive and Restore with native reopen evidence. Git integrity passed after the Windows restart. Three uncommitted files were reconstructed and retested.",
   "goal": {
     "status": "active",
     "controllerStatus": "active",
@@ -270,9 +270,9 @@
   ],
   "next": [
     {
-      "title": "Archive and reopen an owned task",
-      "reason": "D23 verified the task outcome with attached evidence, plus a separate end request and observed process exit. Move finished work out of the active view, browse retained history and explicitly restore it.",
-      "task": "D24"
+      "title": "Drive and interrupt an owned session",
+      "reason": "D24 verified reversible task archiving. Verify direct follow-up and interrupt with original requests and observed receipts before enabling opt-in Overseer replies.",
+      "task": "D20"
     },
     {
       "title": "Verify the revised UI and run the human repeat",
@@ -1303,7 +1303,7 @@
         {
           "id": "D20",
           "title": "Drive and interrupt an owned session",
-          "status": "planned",
+          "status": "active",
           "detail": "Send a follow-up or interrupt after an owned start. Expose the request and verified receipt, preserve drafts and deduplicate retries.",
           "phase": "workspace-lifecycle",
           "evidence": [
@@ -1364,11 +1364,12 @@
         {
           "id": "D24",
           "title": "Archive and reopen the retained history",
-          "status": "active",
-          "detail": "Archive a finished task or workspace, browse retained evidence and explicitly restore it.",
+          "status": "done",
+          "detail": "The Windows owned-task workflow passed Archive, Restore, read-only rewind, and reopen with all 11 receipts and no new model calls. Whole-workspace archive and portable export remain future extensions.",
           "phase": "workspace-lifecycle",
           "evidence": [
-            "tracks/D-workbench-and-lifecycle.md"
+            "tracks/D-workbench-and-lifecycle.md",
+            "reviews/2026-12-03-task-archive-and-restart-recovery.md"
           ],
           "dependsOn": [
             "D23"
@@ -1970,6 +1971,11 @@
     }
   ],
   "activity": [
+    {
+      "date": "2026-12-03",
+      "title": "Recovered the working tree and verified task archive",
+      "detail": "Git integrity passed after the restart and the prior evidence survived. Three uncommitted files were reconstructed. Fresh Windows tests and native archive, restore, and reopen passed with all 11 receipts retained."
+    },
     {
       "date": "2026-12-03",
       "title": "Verified explicit Finish Task and End Session on Windows",
@@ -7093,7 +7099,7 @@
       "title": "Priority 3 · Owned workspace lifecycle",
       "state": "active",
       "tracks": "A / B / C / D / F / G",
-      "reason": "D18 workspace switching, D19 owned brief launch, D22 live history and D23 explicit finish and end passed on Windows. Build archive and restore, then verify direct session controls before opt-in Overseer replies.",
+      "reason": "D18 workspace switching, D19 owned brief launch, D22 live history, D23 finish and end, and D24 task archive and restore passed on Windows. Direct session controls precede opt-in Overseer replies.",
       "dependsOn": [
         "native-navigator"
       ]

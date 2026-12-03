@@ -111,7 +111,8 @@ public sealed class ReplayDocument
     public bool HasAppliedProjection(SceneEvent item) => IsProjected(item) && SceneEventValidation.ValidatePayload(item);
 
     private bool IsProjected(SceneEvent item) => _projectedSources?.Contains(item.SourceId) ??
-        item.Kind is not (SceneKind.RuleRetentionChanged or SceneKind.TaskCreated or SceneKind.TaskFinished or SceneKind.SessionEndRequested);
+        item.Kind is not (SceneKind.RuleRetentionChanged or SceneKind.TaskCreated or SceneKind.TaskFinished or SceneKind.SessionEndRequested or
+            SceneKind.TaskArchiveChanged);
 
     public string OriginLabel => Origin switch
     {
@@ -160,6 +161,7 @@ public sealed record RuleNode(string Id, string Key, string? Text, string? Basis
 public sealed record SessionNode(string Id, string? Role, HarnessId Harness, DateTimeOffset Started,
     DateTimeOffset? Ended = null, string? Task = null);
 internal sealed record TaskCompletion(string Outcome, DateTimeOffset At, IReadOnlyList<TaskEvidenceReference> Evidence);
+internal sealed record TaskArchiveState(bool Archived, string Source, DateTimeOffset At);
 public sealed record DeliveryNode(string Packet, string Session, string Revision, string Basis, DateTimeOffset At);
 public sealed record ArtifactNode(string Id, string Path, string Digest, string Session, string? Commit);
 public sealed record CheckNode(string Id, string Artifact, bool Passed, long? Rows, IReadOnlyList<int>? Missing,
@@ -178,6 +180,8 @@ public sealed class ReplayScene(string workspace)
     public string? Goal { get; private set; }
     internal Dictionary<string, string> TaskBriefs { get; } = new(StringComparer.Ordinal);
     internal Dictionary<string, TaskCompletion> TaskCompletions { get; } = new(StringComparer.Ordinal);
+    internal Dictionary<string, TaskArchiveState> TaskArchives { get; } = new(StringComparer.Ordinal);
+    internal bool IsArchivedTask(string? task) => task is not null && TaskArchives.GetValueOrDefault(task)?.Archived == true;
     internal Dictionary<string, DateTimeOffset> SessionEndRequests { get; } = new(StringComparer.Ordinal);
     public long Seq { get; private set; }
     public DateTimeOffset? At { get; private set; }
@@ -339,6 +343,9 @@ public sealed class ReplayScene(string workspace)
                 break;
             case SceneKind.SessionEndRequested:
                 SessionEndRequests.Add(Required(p.GetProperty("Session"), "id"), item.At);
+                break;
+            case SceneKind.TaskArchiveChanged:
+                TaskArchives[Required(p.GetProperty("Task"), "id")] = new(p.GetProperty("archived").GetBoolean(), item.SourceId, item.At);
                 break;
             case SceneKind.RuleRetentionChanged:
                 var retained = Required(p.GetProperty("Revision"), "id");

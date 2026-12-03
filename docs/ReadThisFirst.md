@@ -16,6 +16,7 @@ Other useful entry points:
 - [Windows walkthrough](walkthrough.html) — launch from source, run the first live task and explore the evidence views.
 - [Owned task evidence](reviews/2026-12-03-owned-task-evidence.md) — shared Timeline and Memory clock, file verification and the latest live result.
 - [Finish Task and End Session](reviews/2026-12-03-owned-task-finish-and-end.md) — saved outcome, linked evidence, requested end, observed exit and reopened history.
+- [Archive and restart recovery](reviews/2026-12-03-task-archive-and-restart-recovery.md) — task archive and restore verification, Git integrity and recovered work.
 - [Execution plan](execution-plan.md) — current state and dependency order.
 - [Real joint workflow acceptance](acceptance/README.md) — the accepted Windows run, the case template and the remaining human checks.
 - [Saved history and the five-task walkthrough](acceptance/ui-ux-legend.md) — launch command and usability tasks.

@@ -79,7 +79,8 @@ internal sealed class MemoryGraph
             {
                 var completion = scene.TaskCompletions.GetValueOrDefault(task);
                 Node(MemoryGraphKind.Task, task, ReplayLabels.TaskBrief(brief), brief, ("Goal source", "Recorded task request"),
-                    ("Finished", Time(completion?.At)), ("Outcome", completion?.Outcome));
+                    ("Finished", Time(completion?.At)), ("Outcome", completion?.Outcome),
+                    ("Archived", scene.IsArchivedTask(task) ? Time(scene.TaskArchives[task].At) : null));
             }
             else
                 Node(MemoryGraphKind.Task, task, goal ?? task, null, ("Goal", goal),

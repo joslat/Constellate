@@ -1,5 +1,12 @@
 # Constellate execution tracker
 
+**3 December task archive and restart recovery.** D24 passed archive, restore,
+and read-only historical browse on the owned Windows task route. The reboot
+interrupted one verification run and damaged three uncommitted files. Git
+integrity passed, the edits were reconstructed, and fresh tests verified
+them. D20 now covers session follow-up and interrupt.
+[Verification](reviews/2026-12-03-task-archive-and-restart-recovery.md)
+
 **3 December owned task completion.** D23 passed **Finish Task** and **End
 Session** on the owned Windows Claude Code route. The retained task outcome
 links the session, exact file version and digest check. A live capped run

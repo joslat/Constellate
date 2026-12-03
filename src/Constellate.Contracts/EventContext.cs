@@ -49,7 +49,7 @@ public sealed record EventContext(
         if (observed.Kind == SceneKind.TaskCreated)
             return NormalizedHow == Observed.Observed && SourceOwner == TaskCreationEvent.Owner &&
                 Capabilities.HasFlag(EventCapabilities.TaskCreation | EventCapabilities.HostIdentity);
-        if (observed.Kind is SceneKind.TaskFinished or SceneKind.SessionEndRequested)
+        if (observed.Kind is SceneKind.TaskFinished or SceneKind.SessionEndRequested or SceneKind.TaskArchiveChanged)
             return NormalizedHow == Observed.Observed && SourceOwner == TaskCreationEvent.Owner &&
                 Capabilities.HasFlag(EventCapabilities.TaskLifecycle | EventCapabilities.HostIdentity);
         if (observed.Kind == SceneKind.RuleRetentionChanged)

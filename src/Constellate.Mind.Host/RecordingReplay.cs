@@ -100,7 +100,8 @@ public static class RecordingReplay
                 context = context with { SourceOwner = RuleRetentionEvent.Owner, Capabilities = capability | EventCapabilities.RuleRetention };
             if (item.Expected == ProjectionDisposition.Applied && observed.Kind == SceneKind.TaskCreated)
                 context = context with { SourceOwner = TaskCreationEvent.Owner, Capabilities = capability | EventCapabilities.TaskCreation };
-            if (item.Expected == ProjectionDisposition.Applied && observed.Kind is (SceneKind.TaskFinished or SceneKind.SessionEndRequested))
+            if (item.Expected == ProjectionDisposition.Applied && observed.Kind is
+                (SceneKind.TaskFinished or SceneKind.SessionEndRequested or SceneKind.TaskArchiveChanged))
                 context = context with { SourceOwner = TaskCreationEvent.Owner, Capabilities = capability | EventCapabilities.TaskLifecycle };
             if (item.Expected == ProjectionDisposition.Applied && IsRun(observed))
                 context = context with { Run = new(observed.Payload.GetProperty("Run").GetProperty("id").GetString()!,

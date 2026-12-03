@@ -30,6 +30,7 @@ public sealed partial class RelateMindStore
                 break;
             case SceneKind.TaskFinished:
             case SceneKind.SessionEndRequested:
+            case SceneKind.TaskArchiveChanged:
                 await ProjectTaskLifecycleAsync(tx, e);
                 break;
             case SceneKind.SessionStarted:
@@ -37,7 +38,7 @@ public sealed partial class RelateMindStore
                 await Absent(tx, "MATCH (s:Session {id:$id}) RETURN s", e.Session!);
                 var harness = HarnessKey(e.Harness);
                 await Require(tx, "MATCH (h:Harness {id:$id}) RETURN h", harness);
-                if (p.TryGetProperty("Task", out var task)) await RequireTask(tx, Text(task, "id"));
+                if (p.TryGetProperty("Task", out var task)) await RequireActiveTask(tx, Text(task, "id"));
                 await Run(tx, "MATCH (h:Harness {id:$harness}) CREATE (s:Session {id:$session,started:datetime($at)}) SET s.role=$role CREATE (s)-[:RUN_ON]->(h)",
                     new { common.session, common.at, harness, role = OptionalText(p, "role") });
                 if (p.TryGetProperty("Task", out task))
@@ -301,8 +302,12 @@ public sealed partial class RelateMindStore
 
     private async Task RequireWorkspace(IAsyncQueryRunner tx) =>
         _ = await Require(tx, "MATCH (w:Workspace {id:$id}) RETURN w", options.Workspace);
-    private async Task RequireTask(IAsyncQueryRunner tx, string id) =>
-        _ = await Require(tx, "MATCH (w:Workspace {id:$workspace})-[:HAS_TASK]->(t:Task {id:$id}) RETURN t", id, options.Workspace);
+    private async Task RequireActiveTask(IAsyncQueryRunner tx, string id)
+    {
+        var task = await Require(tx, "MATCH (w:Workspace {id:$workspace})-[:HAS_TASK]->(t:Task {id:$id}) RETURN t.archived AS archived",
+            id, options.Workspace);
+        if (task["archived"] is true) throw Error(MindStoreError.Conflict, "Restore the task before attaching another session.");
+    }
     private static async Task RequireSession(IAsyncQueryRunner tx, string id, HarnessId harness)
     {
         var rows = await Rows(tx, "MATCH (s:Session {id:$id})-[:RUN_ON]->(h:Harness) RETURN h.id AS harness", new { id });

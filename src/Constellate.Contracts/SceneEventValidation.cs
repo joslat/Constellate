@@ -20,7 +20,7 @@ public static partial class SceneEventValidation
         SceneEventJson.RejectDuplicateProperties(observed.Payload);
         if (observed.Harness == HarnessId.None && (observed.Session is not null ||
             observed.Kind is not (SceneKind.TurnEnded or SceneKind.InputAnswered or SceneKind.RuleRetentionChanged or SceneKind.TaskCreated or
-                SceneKind.TaskFinished or SceneKind.SessionEndRequested)))
+                SceneKind.TaskFinished or SceneKind.SessionEndRequested or SceneKind.TaskArchiveChanged)))
             Invalid("No-harness observations are limited to sessionless human actions.");
     }
 
@@ -41,7 +41,7 @@ public static partial class SceneEventValidation
             Text(task, "goal", ContractLimits.MaxTaskBriefLength);
             return true;
         }
-        if (observed.Kind is SceneKind.TaskFinished or SceneKind.SessionEndRequested)
+        if (observed.Kind is SceneKind.TaskFinished or SceneKind.SessionEndRequested or SceneKind.TaskArchiveChanged)
             return TaskLifecycle(observed);
         if (observed.Kind == SceneKind.RuleRetentionChanged || payload.TryGetProperty("ruleRetentionProtocol", out _))
         {
@@ -350,20 +350,42 @@ public static partial class SceneEventValidation
 
     private static bool TaskLifecycle(SceneEvent observed)
     {
-        var finished = observed.Kind == SceneKind.TaskFinished;
-        var prefix = finished ? TaskLifecycleEvent.FinishSourcePrefix : TaskLifecycleEvent.EndRequestSourcePrefix;
+        var prefix = observed.Kind switch
+        {
+            SceneKind.TaskFinished => TaskLifecycleEvent.FinishSourcePrefix,
+            SceneKind.SessionEndRequested => TaskLifecycleEvent.EndRequestSourcePrefix,
+            _ => TaskLifecycleEvent.ArchiveSourcePrefix
+        };
         if (observed.Session is not null || observed.Harness != HarnessId.None || observed.At == default ||
             observed.How != Observed.Observed || !observed.SourceId.StartsWith(prefix, StringComparison.Ordinal))
             Invalid("Task lifecycle changes require an observed sessionless host action.");
         var payload = observed.Payload;
-        Object(payload, finished ? ["Task", "outcome", "Evidence"] : ["Task", "Session", "reason"]);
-        IdObject(payload.GetProperty("Task"));
-        if (!finished)
+        if (observed.Kind == SceneKind.TaskArchiveChanged)
         {
+            Object(payload, ["Task", "archived", "previous"]);
+            IdObject(payload.GetProperty("Task"));
+            if (payload.GetProperty("archived").ValueKind is not (JsonValueKind.True or JsonValueKind.False))
+                Invalid("Task archive state requires an explicit archived value.");
+            var previous = payload.GetProperty("previous");
+            if (previous.ValueKind != JsonValueKind.Null)
+            {
+                Identifier(payload, "previous");
+                if (!previous.GetString()!.StartsWith(TaskLifecycleEvent.ArchiveSourcePrefix, StringComparison.Ordinal) ||
+                    previous.GetString() == observed.SourceId)
+                    Invalid("Task archive history must identify a previous action.");
+            }
+            return true;
+        }
+        if (observed.Kind == SceneKind.SessionEndRequested)
+        {
+            Object(payload, ["Task", "Session", "reason"]);
+            IdObject(payload.GetProperty("Task"));
             IdObject(payload.GetProperty("Session"));
             OneOf(payload, "reason", "user-request");
             return true;
         }
+        Object(payload, ["Task", "outcome", "Evidence"]);
+        IdObject(payload.GetProperty("Task"));
         Text(payload, "outcome", ContractLimits.MaxTaskBriefLength);
         var evidence = payload.GetProperty("Evidence");
         if (evidence.ValueKind != JsonValueKind.Array || evidence.GetArrayLength() > ContractLimits.MaxEvidenceReferences)

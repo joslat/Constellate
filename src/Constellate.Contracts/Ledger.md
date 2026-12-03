@@ -133,7 +133,7 @@ Other unresolved edits keep publication blocked and retain their disk bytes. See
 
 `HarnessId.None` is an explicit unreported harness, appended after the existing enum values.
 It is valid for recognized sessionless human composer words, file-candidate approval,
-rule retention, workspace task creation and completion, and explicit session end requests. File-candidate approvals require Candidate and forbid PROPOSED_BY/SUPPORTED_BY assertions;
+rule retention, workspace task creation, completion, archive and restore, and explicit session end requests. File-candidate approvals require Candidate and forbid PROPOSED_BY/SUPPORTED_BY assertions;
 the actual operational candidate/head/fresh-result checks remain the store's responsibility.
 None never describes bootstrap, sessions, tools, files, checks, Native or unrecognized raw events.
 It creates no Harness or Session node and grants no capability. Trusted HostIdentity is required
@@ -234,6 +234,7 @@ Check and Artifact properties remain nullable where observations are absent.
 | TaskCreated | Task {id,goal} with the exact submitted brief | none | owned mind host and explicit applied recorded replay: Task and HAS_TASK |
 | TaskFinished | Task id reference, outcome, Evidence [{kind,id}] | none | owned mind host or explicit applied recorded replay: task outcome and links to its recorded evidence |
 | SessionEndRequested | Task id reference, Session id reference, reason = user-request | none | owned mind host or explicit applied recorded replay: end request time on the owned session |
+| TaskArchiveChanged | Task id reference, archived boolean, previous archive action source or null | none | owned mind host or explicit applied recorded replay: retain the task and apply its new archive state |
 | SessionStarted | empty object | role: nonblank string or null; Task id reference; closed Native reference | trusted recorder/replay: Session at envelope At, RUN_ON, explicit WORKS_ON; absent/null role remains not reported |
 | SessionEnded | empty object | origin = owned-delete-ack | trusted recorder/replay: ended = envelope At; supplied origin identifies the observed deletion acknowledgement |
 | ToolReturned decision delivery | tool = read_decision, key, Packet id reference, Revision id reference, basis = tool returned | none | authorized delivery source/replay: Packet, INCLUDES, RECEIVED |
@@ -388,6 +389,16 @@ Only the workspace task host owner with `TaskLifecycle` and `HostIdentity`
 can apply them, including replay of explicitly applied recorded receipts.
 Retrying the same captured action returns the original receipt. Replay
 reproduces the recorded lifecycle and sends no stop signal.
+
+`TaskArchiveChanged` records an explicit archive or restore action. The
+closed payload includes the created `Task: { id }`, an `archived` boolean
+and `previous`, the last archive action source ID or null for a task with no
+archive history. The reserved source prefix is `host:task-archive:`. Relate
+requires a recorded outcome and rejects a stale previous source or a
+repeated state. Archiving requires recorded exits for all linked sessions.
+Each action retains the original task, outcome, evidence and session history.
+The Workspace browser uses the archive state at the selected ledger clock.
+The existing task lifecycle authority also applies to this action.
 
 ## Working-store rule retention
 

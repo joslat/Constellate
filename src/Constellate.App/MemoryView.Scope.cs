@@ -151,7 +151,8 @@ public sealed partial class MemoryView
 
     private ScopeTarget[] TaskTargets(ReplayScene scene, IReadOnlyList<SessionNode> sessions) =>
         sessions.Select(session => session.Task).Append(scene.Task).OfType<string>().Concat(scene.TaskBriefs.Keys).Distinct(StringComparer.Ordinal)
-            .Select(id => new ScopeTarget(id, scene.TaskBriefs.TryGetValue(id, out var brief) ? ReplayLabels.TaskBrief(brief) :
+            .Select(id => new ScopeTarget(id, scene.TaskBriefs.TryGetValue(id, out var brief)
+                ? ReplayLabels.TaskBrief(brief) + (scene.IsArchivedTask(id) ? " · archived" : "") :
                 controller.Document.RecordingContext?.Tasks.FirstOrDefault(task => task.Id == id)?.Goal ?? (id == scene.Task ? scene.Goal : null) ?? id)).ToArray();
 
     private string? TaskOfSelection(ReplayScene scene) => controller.LedgerSelection is { } selected

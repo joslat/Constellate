@@ -74,11 +74,12 @@ public sealed partial class MainWindow
             _resultAction.Content = ReplayLabels.Result(passed) +
                 (HumanSentence(passed) is not null ? " · see result and " + RecordedSentenceCaption.ToLowerInvariant() : " · inspect result · sentence path unavailable");
         else _resultAction.Content = "Passing result unavailable at this position";
-        SetSurfaceVisible(_resultAction, _controller.View == ReplayView.Workspace && passed is not null && (_fullDetails || _showConnections), animate);
+        SetSurfaceVisible(_resultAction, _controller.View == ReplayView.Workspace && !BrowsingTasks && passed is not null && (_fullDetails || _showConnections), animate);
         ToolTip.SetTip(_resultAction, "TYPE: Evidence navigation\nNAME: Inspect passing result\nUSE: Show the measured check first, then its unique recorded human sentence if available. Recorded links do not prove model causality.");
         if (_enteredBalancesHost.Child is not null) _enteredBalancesHost.IsVisible = EnteredBalancesVisible;
         RefreshSelectionLead();
         RefreshStory(animate);
+        RefreshTaskBrowser(animate);
     }
 
     private WordsNode? HumanSentence(CheckNode check)
@@ -113,7 +114,7 @@ public sealed partial class MainWindow
         if (_controller.Selection is not null || _controller.View != ReplayView.Workspace) _showComparison = false;
         var scene = _controller.Scene;
         var ledgerItem = _controller.SelectionKind == ReplaySelectionKind.LedgerItem;
-        _selectionLead.IsVisible = _controller.View != ReplayView.Presence && (_showComparison ||
+        _selectionLead.IsVisible = _controller.View != ReplayView.Presence && !BrowsingTasks && (_showComparison ||
             _controller.Selection is { } id && (ledgerItem && (scene.Checks.GetValueOrDefault(id) is { IsFileDigest: false } || scene.Rules.ContainsKey(id)) ||
                 _controller.SelectionKind == ReplaySelectionKind.RecordedTurn && (_controller.SelectedRecordedTurn is not null || scene.Words.ContainsKey(id))));
         if (!_selectionLead.IsVisible) return;

@@ -13,6 +13,96 @@ namespace Constellate.Mind.Host.Tests;
 public sealed partial class RealLedgerFlowTests
 {
     [Fact]
+    public async Task OwnedTaskArchiveTogglesWithoutDroppingItsOutcomeOrEvidence()
+    {
+        using var deadline = new CancellationTokenSource(TimeSpan.FromMinutes(2));
+        var ct = deadline.Token;
+        var root = RepositoryRoot();
+        var binary = FindBinary(root);
+        await using var repository = await OwnedSourceRepositoryAsync(root, ct);
+        var path = repository.PathFor(".relate/task-archive");
+        var bootstrap = new WorkspaceBootstrap("Archive test", [new(TaskId, "Existing task")],
+            [new(HarnessId.ClaudeCode, "Claude Code")]);
+        IReadOnlyList<RecordedEvent> original;
+        string task;
+        string session;
+        string restoreSource;
+        const string outcome = "  Outcome recorded before archive.  ";
+
+        await using (var process = await RelateProcess.StartAsync(new(binary, path), ct))
+        await using (var store = await RelateMindStore.OpenAsync(process.Driver, new(Workspace, Bootstrap: bootstrap), ct))
+        await using (var host = await MindHost.StartAsync(store, new(Workspace,
+            [new("controlled-archive-token", "controlled-archive-observer", "other-source-session", HarnessId.ClaudeCode, EventCapabilities.Lifecycle)]), ct))
+        {
+            var tasks = host.WorkspaceTasks;
+            var brief = tasks.Capture("Archive the outcome");
+            task = brief.TaskId;
+            using var scope = await host.OpenTaskSessionAsync(brief, ct);
+            session = scope.SessionId;
+            await scope.RecordAsync(Observation("archive-start", SceneKind.SessionStarted, new { Task = new { id = task } }), ct);
+            await Assert.ThrowsAsync<MindStoreException>(() => tasks.SaveLifecycleAsync(tasks.CaptureArchive(task, true, null), ct));
+            await tasks.SaveLifecycleAsync(tasks.CaptureFinish(task, outcome, [new(TaskLifecycleEvent.SessionEvidence, session)]), ct);
+            await Assert.ThrowsAsync<MindStoreException>(() => tasks.SaveLifecycleAsync(tasks.CaptureArchive(task, true, null), ct));
+            await scope.RecordAsync(Observation("archive-exit", SceneKind.SessionEnded, new { origin = "owned-cli-exit", exitCode = 0 }), ct);
+
+            var attempt = tasks.CaptureArchive(task, true, null);
+            using var client = new HttpClient { BaseAddress = host.Address };
+            client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", scope.Token);
+            using (var forged = await client.PostAsJsonAsync("events", attempt.Event, SceneEventJson.Options, ct))
+                Assert.Equal(HttpStatusCode.Forbidden, forged.StatusCode);
+            var archived = await tasks.SaveLifecycleAsync(attempt, ct);
+            Assert.Equal(archived.Receipt, (await tasks.SaveLifecycleAsync(attempt, ct)).Receipt);
+            await RequireArchiveState(process.Driver, true, archived.Event.SourceId);
+            var late = new SceneEvent(0, "archive-delayed-start", DateTimeOffset.UtcNow, Workspace, "session:after-restore",
+                HarnessId.ClaudeCode, SceneKind.SessionStarted, Observed.Observed, JsonSerializer.SerializeToElement(new { Task = new { id = task } }));
+            var lateScope = new EventContext(Workspace, late.Session, late.Harness, "controlled-late-session", Observed.Observed, EventCapabilities.Lifecycle);
+            Assert.Equal(MindStoreError.Conflict, (await Assert.ThrowsAsync<MindStoreException>(() =>
+                store.RecordAsync(late, lateScope, ct))).Error);
+            await Assert.ThrowsAsync<MindStoreException>(() => tasks.SaveLifecycleAsync(tasks.CaptureArchive(task, false, null), ct));
+            var restored = await tasks.SaveLifecycleAsync(tasks.CaptureArchive(task, false, archived.Event.SourceId), ct);
+            restoreSource = restored.Event.SourceId;
+            await RequireArchiveState(process.Driver, false, restoreSource);
+            await Assert.ThrowsAsync<MindStoreException>(() =>
+                tasks.SaveLifecycleAsync(tasks.CaptureArchive(task, true, archived.Event.SourceId), ct));
+            Assert.Equal(ProjectionDisposition.Applied, (await store.RecordAsync(late, lateScope, ct)).Metadata.Projection);
+            original = await AllEventsAsync(store, ct);
+
+            SceneEvent Observation(string id, SceneKind kind, object payload) =>
+                new(0, id, DateTimeOffset.UtcNow, Workspace, session, HarnessId.ClaudeCode, kind, Observed.Observed,
+                    JsonSerializer.SerializeToElement(payload));
+        }
+        Assert.Equal(new[] { true, false }, original.Where(item => item.Event.Kind == SceneKind.TaskArchiveChanged)
+            .Select(item => item.Event.Payload.GetProperty("archived").GetBoolean()));
+
+        await using (var process = await RelateProcess.StartAsync(new(binary, path), ct))
+        await using (var store = await RelateMindStore.OpenAsync(process.Driver, new(Workspace, Bootstrap: bootstrap), ct))
+        {
+            Assert.Equal(original.Select(item => item.Receipt), (await AllEventsAsync(store, ct)).Select(item => item.Receipt));
+            await RequireArchiveState(process.Driver, false, restoreSource);
+        }
+        await using (var process = await RelateProcess.StartAsync(new(binary, repository.PathFor(".relate/archive-replay")), ct))
+        await using (var store = await RelateMindStore.OpenAsync(process.Driver, new(Workspace, Replay: true, Bootstrap: bootstrap), ct))
+        {
+            var restored = await RecordingReplay.LoadRecordedAsync(store, Workspace, original, ct);
+            Assert.Equal(original.Select(item => item.Receipt), restored.Select(item => item.Receipt));
+            await RequireArchiveState(process.Driver, false, restoreSource);
+        }
+
+        async Task RequireArchiveState(IDriver driver, bool expected, string source)
+        {
+            var (rows, _, _) = await driver.ExecutableQuery("""
+                MATCH (t:Task {id:$task})-[:COMPLETION_EVIDENCE]->(s:Session {id:$session})
+                RETURN t.archived AS archived,t.archiveSource AS source,t.outcome AS outcome,s.ended AS ended
+                """).WithParameters(new { task, session }).ExecuteAsync(ct);
+            var row = Assert.Single(rows);
+            Assert.Equal(expected, row["archived"].As<bool>());
+            Assert.Equal(source, row["source"].As<string>());
+            Assert.Equal(outcome, row["outcome"].As<string>());
+            Assert.NotNull(row["ended"]);
+        }
+    }
+
+    [Fact]
     public async Task OwnedTaskFinishAndEndRequestPersistWithBoundEvidenceAndIndependentExit()
     {
         using var deadline = new CancellationTokenSource(TimeSpan.FromMinutes(2));

@@ -24,9 +24,10 @@ public sealed partial class MainWindow
 
     // The window retains its original wait, but the caller still owns the entire workspace.
     // Completion never needs a live dispatcher: queued control updates are guarded after close.
-    private void BeginLiveAction(string notice, Func<CancellationToken, Task<Action?>> operation, bool allowPresence = false)
+    private void BeginLiveAction(string notice, Func<CancellationToken, Task<Action?>> operation, bool allowPresence = false, bool allowArchive = false)
     {
-        if (_windowClosed || _actionPending || _controller.IsReplay || !_controller.FeedAvailable || !allowPresence && _controller.View == ReplayView.Presence) return;
+        if (_windowClosed || _actionPending || _controller.IsReplay || !_controller.FeedAvailable ||
+            !allowPresence && _controller.View == ReplayView.Presence || !allowArchive && BrowsingArchive) return;
         var completion = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
         ActionCompletion = completion.Task;
         _actionPending = true; _actionNotice = notice;
@@ -82,18 +83,19 @@ public sealed partial class MainWindow
         finally { _windowLifetime.Dispose(); }
     }
 
-    private void WorkflowButton(string name, string text, Action action, bool enabled = true, StackPanel? parent = null, bool allowPresence = false)
+    private void WorkflowButton(string name, string text, Action action, bool enabled = true, StackPanel? parent = null,
+        bool allowPresence = false, bool allowArchive = false)
     {
         var button = ActionButton(text, () =>
         {
             if (!_windowClosed && !_actionPending && !_controller.IsReplay && _controller.FeedAvailable && enabled &&
-                (allowPresence || _controller.View != ReplayView.Presence)) action();
+                (allowPresence || _controller.View != ReplayView.Presence) && (allowArchive || !BrowsingArchive)) action();
         });
         button.Name = name;
         button.HorizontalAlignment = HorizontalAlignment.Stretch;
         button.Content = new TextBlock { Text = text, TextWrapping = TextWrapping.Wrap };
         button.IsEnabled = enabled && !_windowClosed && !_actionPending && !_controller.IsReplay && _controller.FeedAvailable &&
-            (allowPresence || _controller.View != ReplayView.Presence);
+            (allowPresence || _controller.View != ReplayView.Presence) && (allowArchive || !BrowsingArchive);
         (parent ?? _details).Children.Add(button);
     }
 

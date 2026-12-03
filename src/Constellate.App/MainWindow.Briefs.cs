@@ -87,7 +87,8 @@ public sealed partial class MainWindow
 
     private void RefreshOwnedBrief(ReplayScene scene)
     {
-        _startBrief.IsVisible = _workspace?.SupportsBriefs == true && _controller.View is ReplayView.Workspace or ReplayView.Timeline;
+        _startBrief.IsVisible = _workspace?.SupportsBriefs == true && !BrowsingArchive &&
+            _controller.View is ReplayView.Workspace or ReplayView.Timeline;
         _startBrief.IsEnabled = !_actionPending && _workspace?.CanStartBrief == true;
         _briefWorkbenchStatus.IsVisible = _startBrief.IsVisible && !_controller.IsReplay && _briefStatus is not null;
         _briefWorkbenchStatus.Text = _briefStatus;

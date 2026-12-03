@@ -19,6 +19,7 @@ public sealed class WorkspaceTaskLifecycleAttempt
     internal WorkspaceTaskLifecycleAttempt(SceneEvent observed) => Event = observed;
     internal SceneEvent Event { get; }
     public string TaskId => Event.Payload.GetProperty("Task").GetProperty("id").GetString()!;
+    public string SourceId => Event.SourceId;
 }
 
 /// <summary>Workspace task commands for the in-process app owner.</summary>
@@ -60,6 +61,14 @@ public sealed class WorkspaceTaskService(IMindStore store, string workspace)
         SceneEventValidation.Identifier(session);
         var payload = JsonSerializer.SerializeToElement(new { Task = new { id = task }, Session = new { id = session }, reason = "user-request" });
         return CaptureLifecycle(SceneKind.SessionEndRequested, MindDispatcher.StableIdentity("session-end-requested", workspace, session), payload);
+    }
+
+    public WorkspaceTaskLifecycleAttempt CaptureArchive(string task, bool archived, string? previous)
+    {
+        SceneEventValidation.Identifier(task);
+        var payload = JsonSerializer.SerializeToElement(new { Task = new { id = task }, archived, previous });
+        return CaptureLifecycle(SceneKind.TaskArchiveChanged,
+            MindDispatcher.StableIdentity("task-archive", workspace, task, Guid.NewGuid().ToString("N")), payload);
     }
 
     private WorkspaceTaskLifecycleAttempt CaptureLifecycle(SceneKind kind, string source, JsonElement payload)

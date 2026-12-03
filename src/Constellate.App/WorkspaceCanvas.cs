@@ -21,7 +21,10 @@ public sealed partial class WorkspaceCanvas(ReplayController controller) : Contr
     internal string NodeIdentity(string id) => ReplayLabels.Tip(controller.Scene, id, FullDetails, controller.Document.RecordingContext is not null);
     private readonly List<Rect> _trayBounds = [];
     private double SceneWidth => controller.Scene.Worktrees.Bands.Count == 0
-        ? Math.Max(1000, 280 + (controller.Scene.Sessions.Values.Count(session => !controller.Scene.Runs.Members.ContainsKey(session.Id)) - 1) * 220) : 1000;
+        ? Math.Max(1000, 280 + (controller.Scene.Sessions.Values.Count(IsActiveSession) - 1) * 220) : 1000;
+
+    private bool IsActiveSession(SessionNode session) => !controller.Scene.IsArchivedTask(session.Task) &&
+        !controller.Scene.Runs.Members.ContainsKey(session.Id);
     private double SceneHeight => ContentHeight;
     public IReadOnlyList<string> VisibleNodeIds => _targets.Select(target => target.Id).ToArray();
     internal IReadOnlyList<string> VisibleRuleCaptions => _ruleCaptions.AsReadOnly();
@@ -45,9 +48,14 @@ public sealed partial class WorkspaceCanvas(ReplayController controller) : Contr
         // Leave the scene coordinates and secondary metadata at their original scale.
         var primaryLabelScale = Math.Clamp(.82 / Math.Min(scaleX, scaleY), 1, 1.6);
         var scene = controller.Scene;
-        if (scene.Rules.Count == 0 && scene.Sessions.Count == 0)
-        { Text(context, "No rule or session observations at this clock position.", 70, 110, 14, Night.Muted); return; }
         var rules = scene.Rules.Values.Where(rule => rule.Key == "import.checkpoint").ToArray();
+        var sessions = scene.Sessions.Values.Where(IsActiveSession).OrderBy(session => session.Started).ToArray();
+        if (rules.Length == 0 && sessions.Length == 0)
+        {
+            Text(context, scene.Sessions.Count == 0 && scene.Rules.Count == 0 ? "No rule or session observations at this clock position."
+                : "No active session observations at this clock position.", 70, 110, 14, Night.Muted);
+            return;
+        }
         var head = scene.Heads.GetValueOrDefault("import.checkpoint") is { } headId ? scene.Rules.GetValueOrDefault(headId) : null;
         var current = scene.PendingProposals.LastOrDefault(rule => rule.Key == "import.checkpoint") ?? head ?? rules.LastOrDefault();
         var previous = current?.Id != head?.Id ? head : current is null ? null : scene.Predecessors(current.Id)
@@ -60,7 +68,6 @@ public sealed partial class WorkspaceCanvas(ReplayController controller) : Contr
         { Text(context, "DECISION", 72, 28, 11, Night.Muted); Text(context, "import.checkpoint", 154, 28, 12, Night.Text, true); }
         else Text(context, "OBSERVED SESSIONS", 72, 28, 11, Night.Muted);
 
-        var sessions = scene.Sessions.Values.Where(session => !scene.Runs.Members.ContainsKey(session.Id)).OrderBy(session => session.Started).ToArray();
         var positions = SessionPositions(context, sessions);
         if (controller.HarnessFilter is { } filter)
         {

@@ -13,10 +13,30 @@ public sealed partial class RelateMindStore
         var targets = await Rows(tx, """
             MATCH (w:Workspace {id:$workspace})-[:HAS_TASK]->(t:Task {id:$task}),
                   (e:SceneEvent {workspace:$workspace,sourceId:$creation,projection:'applied',owner:$owner})
-            RETURN t.finished AS finished
+            RETURN t.finished AS finished,t.archived AS archived,t.archiveSource AS archiveSource
             """, new { workspace = options.Workspace, task, creation, owner = TaskCreationEvent.Owner });
         if (targets.Count != 1)
             throw Error(MindStoreError.NotFound, "An owned user task is required.");
+
+        if (item.Kind == SceneKind.TaskArchiveChanged)
+        {
+            var target = targets[0];
+            var archived = item.Payload.GetProperty("archived").GetBoolean();
+            var previous = item.Payload.GetProperty("previous").GetString();
+            if (target["finished"] is null)
+                throw Error(MindStoreError.Conflict, "The task requires a recorded outcome before archiving.");
+            if (target["archiveSource"].As<string?>() != previous ||
+                (target["archived"] is not null && target["archived"].As<bool>()) == archived)
+                throw Error(MindStoreError.Conflict, "The task archive state has changed.");
+            if (archived && (await Rows(tx, """
+                MATCH (t:Task {id:$task})<-[:WORKS_ON]-(s:Session)
+                WHERE s.ended IS NULL RETURN s.id AS session
+                """, new { task })).Count != 0)
+                throw Error(MindStoreError.Conflict, "A linked session still has an unconfirmed exit.");
+            await Run(tx, "MATCH (t:Task {id:$task}) SET t.archived=$archived,t.archiveSource=$source,t.archiveChanged=datetime($at)",
+                new { task, archived, source = item.SourceId, at });
+            return;
+        }
 
         if (item.Kind == SceneKind.SessionEndRequested)
         {

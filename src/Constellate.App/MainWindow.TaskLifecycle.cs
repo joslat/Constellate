@@ -30,6 +30,7 @@ public sealed partial class MainWindow
                 if (_controller.HarnessFilter is { } filter && EvidenceHarness(scene, evidence) != filter) continue;
                 Link(EvidenceText(scene, evidence), evidence.Id);
             }
+            RenderTaskArchive(task);
             return;
         }
         if (_controller.IsReplay || _workspace is not { } workspace) return;

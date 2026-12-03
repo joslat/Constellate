@@ -2,12 +2,15 @@ using Constellate.Contracts;
 
 namespace Constellate.App;
 
-public enum TimelineMarkKind { Words, Delivery, Artifact, Check, Proposal, Task, TaskFinished, SessionEndRequest }
+public enum TimelineMarkKind { Words, Delivery, Artifact, Check, Proposal, Task, TaskFinished, SessionEndRequest, TaskArchived, TaskRestored }
 public enum TimelineLaneKind { Words, Session, Unattributed }
 public sealed record TimelineLane(string Id, string Label, string? Role, DateTimeOffset? Started, DateTimeOffset? Ended,
     TimelineLaneKind Kind, string? SessionId = null, string? Author = null);
 public sealed record TimelineMark(string Id, string Lane, TimelineMarkKind Kind, DateTimeOffset? At,
-    string Label, IReadOnlyList<string> Revisions, bool? Passed = null);
+    string Label, IReadOnlyList<string> Revisions, bool? Passed = null)
+{
+    internal string? ObservationSource { get; init; }
+}
 public sealed record RevisionSpan(RuleNode Revision, DateTimeOffset? ReplacedAt);
 
 /// <summary>Time placement is an observation, separate from graph association and replay sequence.</summary>
@@ -37,6 +40,13 @@ public sealed record TimelineProjection(IReadOnlyList<TimelineLane> Lanes, IRead
         }
         foreach (var (task, completion) in scene.TaskCompletions)
             marks.Add(new(task, WordsLane("you"), TimelineMarkKind.TaskFinished, completion.At, "Task finished", []));
+        foreach (var change in prefix.Where(item => item.Kind == SceneKind.TaskArchiveChanged))
+        {
+            var task = change.Payload.GetProperty("Task").GetProperty("id").GetString()!;
+            var archived = change.Payload.GetProperty("archived").GetBoolean();
+            marks.Add(new(task, WordsLane("you"), archived ? TimelineMarkKind.TaskArchived : TimelineMarkKind.TaskRestored,
+                change.At, archived ? "Task archived" : "Task restored", []) { ObservationSource = change.SourceId });
+        }
         foreach (var (session, requested) in scene.SessionEndRequests)
             if (filter is null || scene.Sessions.GetValueOrDefault(session)?.Harness == filter)
                 marks.Add(new(session, WordsLane("you"), TimelineMarkKind.SessionEndRequest, requested, "Session end requested", []));

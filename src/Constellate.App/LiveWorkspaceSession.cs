@@ -370,6 +370,9 @@ public sealed partial class LiveWorkspaceSession : IAsyncDisposable
         if (taskFinish is not null)
             try { await taskFinish.ConfigureAwait(false); }
             catch (Exception error) when (error is not OutOfMemoryException) { /* The original save may need receipt readback. */ }
+        if (taskArchive is not null)
+            try { await taskArchive.ConfigureAwait(false); }
+            catch (Exception error) when (error is not OutOfMemoryException) { /* The original save may need receipt readback. */ }
         briefStop?.Dispose();
         if (fileDigestCheck is not null)
             try { await fileDigestCheck.ConfigureAwait(false); }
