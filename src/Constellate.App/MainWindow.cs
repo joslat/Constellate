@@ -3,6 +3,7 @@ using Avalonia.Controls;
 using Avalonia.Controls.Chrome;
 using Avalonia.Controls.Primitives;
 using Avalonia.Input;
+using Avalonia.Interactivity;
 using Avalonia.Layout;
 using Avalonia.Media;
 using Constellate.Contracts;
@@ -209,6 +210,7 @@ public sealed partial class MainWindow : Window
             controller.Changed -= Refresh;
             CloseConnection();
         };
+        AddHandler(KeyDownEvent, FocusSelectedViewOnFirstTab, RoutingStrategies.Tunnel);
         KeyDown += (_, e) =>
         {
             if (e.Key == Key.Escape && WindowState == WindowState.FullScreen)

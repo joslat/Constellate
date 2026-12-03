@@ -7,6 +7,13 @@ namespace Constellate.App;
 
 public sealed partial class MainWindow
 {
+    private void FocusSelectedViewOnFirstTab(object? sender, KeyEventArgs key)
+    {
+        if (key.Key != Key.Tab || key.KeyModifiers is not (KeyModifiers.None or KeyModifiers.Shift) ||
+            FocusManager?.GetFocusedElement() is not (null or TopLevel)) return;
+        key.Handled = _views[_controller.View].Focus(NavigationMethod.Tab, key.KeyModifiers);
+    }
+
     private Button? NavigationActionFocus()
     {
         if (FocusManager?.GetFocusedElement() is not Button button || TopLevel.GetTopLevel(button) != this) return null;

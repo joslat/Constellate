@@ -13,6 +13,48 @@ namespace Constellate.App.Tests;
 public sealed class KeyboardContinuityTests
 {
     [AvaloniaTheory]
+    [InlineData(ReplayView.Workspace, ReplayView.Timeline, RawInputModifiers.None)]
+    [InlineData(ReplayView.Memory, ReplayView.Timeline, RawInputModifiers.Shift)]
+    public void FirstTabEntersTheSelectedViewRailAndContinuesNormalTraversal(
+        ReplayView initialView, ReplayView nextFocus, RawInputModifiers modifiers)
+    {
+        var controller = new ReplayController(ReplayTests.Story());
+        controller.ShowMoment(StoryMoment.Passing);
+        controller.Select("r2-17-before");
+        controller.SetView(initialView);
+        var fence = controller.Scene.Seq;
+        var window = App.CreateWindow(controller);
+        window.Show();
+        Settle();
+        try
+        {
+            var selected = Find<Button>(window, initialView + "ViewButton");
+            NavigationMethod? focusMethod = null;
+            selected.GotFocus += (_, change) => focusMethod = change.NavigationMethod;
+            Assert.False(selected.IsFocused);
+            Tab();
+            Assert.True(selected.IsFocused);
+            Assert.Equal(NavigationMethod.Tab, focusMethod);
+            Tab();
+            Assert.True(Find<Button>(window, nextFocus + "ViewButton").IsFocused);
+            Assert.Equal(initialView, controller.View);
+            Assert.Equal("r2-17-before", controller.Selection);
+            Assert.Equal(fence, controller.Scene.Seq);
+        }
+        finally
+        {
+            window.Close();
+        }
+
+        void Tab()
+        {
+            window.KeyPress(Key.Tab, modifiers, PhysicalKey.Tab, null);
+            window.KeyRelease(Key.Tab, modifiers, PhysicalKey.Tab, null);
+            Settle();
+        }
+    }
+
+    [AvaloniaTheory]
     [InlineData("story")]
     [InlineData("inspector")]
     [InlineData("latest")]
