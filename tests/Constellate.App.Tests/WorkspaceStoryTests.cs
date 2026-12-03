@@ -107,6 +107,43 @@ public sealed class WorkspaceStoryTests
     }
 
     [AvaloniaFact]
+    public void ExactSentenceInspectorRemainsVisibleWhenRecordedConnectionsAreHidden()
+    {
+        var controller = new ReplayController(ReplayTests.Story());
+        controller.ShowMoment(StoryMoment.Passing);
+        var window = App.CreateWindow(controller);
+        window.Show();
+        Settle();
+        try
+        {
+            var inspectorTab = Find<Button>(window, "InspectorTab");
+            var evidence = Find<Border>(window, "SelectedEvidenceFirst");
+            var story = Find<ScrollViewer>(window, "WorkspaceStory");
+            var sequence = controller.Scene.Seq;
+            Assert.False(inspectorTab.IsEffectivelyVisible);
+            Click(window, "ShowConnections");
+            Click(window, "ShowConnections");
+            Assert.False(inspectorTab.IsEffectivelyVisible);
+
+            Click(window, "ShowConnections");
+            Click(window, "InspectResultSentence");
+            Assert.Equal(ReplaySelectionKind.RecordedTurn, controller.SelectionKind);
+            Assert.True(inspectorTab.IsEffectivelyVisible);
+            var sentence = controller.Scene.Words[controller.Selection!].Text;
+            var selection = controller.Selection;
+
+            Click(window, "ShowConnections");
+            Assert.True(story.IsEffectivelyVisible);
+            Assert.True(inspectorTab.IsEffectivelyVisible);
+            Assert.Contains(Text(evidence), line => line.Text == sentence);
+            Assert.Equal(selection, controller.Selection);
+            Assert.Equal(sequence, controller.Scene.Seq);
+            Assert.False(controller.CanCompose);
+        }
+        finally { window.Close(); }
+    }
+
+    [AvaloniaFact]
     public void NarrowStoryKeepsEarlierInstructionActionReadableWithInspectorOpen()
     {
         var controller = new ReplayController(ReplayTests.Story());

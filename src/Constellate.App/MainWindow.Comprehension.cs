@@ -128,7 +128,7 @@ public sealed partial class MainWindow
             {
                 Text(RecordedSentenceCaption.ToUpperInvariant(), true); Text(words.Text);
                 Text("One unique recorded path connects this result to the sentence. Associations and issuance do not prove model causality.");
-                var sentence = ActionButton(PackagedRecording ? "Inspect recorded sentence" : "Inspect your exact sentence", () => _controller.SelectWords(words.Id));
+                var sentence = ActionButton(PackagedRecording ? "Inspect recorded sentence" : "Inspect your exact sentence", () => InspectStory(words.Id, words: true));
                 sentence.Name = "InspectResultSentence"; panel.Children.Add(sentence);
             }
             else Text("A unique path to a human sentence is not reported. No sentence is inferred.");
