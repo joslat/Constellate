@@ -16,6 +16,9 @@ public sealed class GitArtifactCommitProofTests
         await WriteAsync(repo.Checkout, ".gitattributes", "* -text\n"u8.ToArray());
         await WriteAsync(repo.Checkout, path, bytes);
         await WriteAsync(repo.Checkout, "literal/n.txt", "pathspec decoy\n"u8.ToArray());
+        var executable = Path.Combine(repo.Checkout, path);
+        if (!OperatingSystem.IsWindows())
+            File.SetUnixFileMode(executable, File.GetUnixFileMode(executable) | UnixFileMode.UserExecute);
         await repo.GitAsync("add", ".");
         await repo.GitAsync("update-index", "--chmod=+x", "--", path);
         var commit = await CommitAsync(repo);

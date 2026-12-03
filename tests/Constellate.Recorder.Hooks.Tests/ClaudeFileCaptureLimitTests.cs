@@ -14,7 +14,7 @@ public sealed class ClaudeFileCaptureLimitTests(ITestOutputHelper output)
     public async Task ExactRetriesAtCapacityPreserveOriginalsAndRejectTheNextEntry(string edge, int rows, int paths, bool complete)
     {
         using var deadline = new CancellationTokenSource(TimeSpan.FromMinutes(1)); var ct = deadline.Token;
-        var config = CreateFixture();
+        var config = await CreateFixtureAsync(ct);
         await SeedAsync(config, rows, paths, complete, false, ct);
         var before = await ClaudeFileCaptureFiles.ReadRowsAsync(config, ct);
         Assert.Equal(rows, before.Count);
@@ -49,7 +49,7 @@ public sealed class ClaudeFileCaptureLimitTests(ITestOutputHelper output)
     [InlineData(1_048_577, false)]
     public async Task WorkingAndPrivateReadsEnforceTheSameOneMiBBoundaryWithoutChangingBytes(int length, bool accepted)
     {
-        var config = CreateFixture(); var bytes = new byte[length]; Array.Fill(bytes, (byte)'x');
+        var config = await CreateFixtureAsync(); var bytes = new byte[length]; Array.Fill(bytes, (byte)'x');
         var working = Path.Combine(config.Checkout, "size.txt");
         var capture = Path.Combine(config.Directory, "size.bytes");
         await File.WriteAllBytesAsync(working, bytes);
@@ -71,7 +71,7 @@ public sealed class ClaudeFileCaptureLimitTests(ITestOutputHelper output)
     [Fact]
     public async Task InvalidUtf8WorkingBytesAreRefusedWithoutCanonicalizingOrReplacingThem()
     {
-        var config = CreateFixture(); var path = Path.Combine(config.Checkout, "invalid.txt");
+        var config = await CreateFixtureAsync(); var path = Path.Combine(config.Checkout, "invalid.txt");
         byte[] bytes = [0xff, 0xfe, 0xc3, 0x28]; await File.WriteAllBytesAsync(path, bytes);
         await Assert.ThrowsAsync<System.Text.DecoderFallbackException>(() => ClaudeFileCaptureFiles.ReadWorkingAsync(path, default));
         Assert.Equal(bytes, await File.ReadAllBytesAsync(path));
@@ -81,7 +81,7 @@ public sealed class ClaudeFileCaptureLimitTests(ITestOutputHelper output)
     public async Task AggregateBytesAcceptExactLimitAndRefuseOneMoreWithReplayablePaddingCleaned()
     {
         using var deadline = new CancellationTokenSource(TimeSpan.FromMinutes(2)); var ct = deadline.Token;
-        var config = CreateFixture(); var directory = Path.Combine(config.Directory, "boundaries");
+        var config = await CreateFixtureAsync(ct); var directory = Path.Combine(config.Directory, "boundaries");
         try
         {
             await SeedAsync(config, 25, 16, false, true, ct);
@@ -114,12 +114,12 @@ public sealed class ClaudeFileCaptureLimitTests(ITestOutputHelper output)
         }
     }
 
-    private static ClaudeFileHookConfiguration CreateFixture()
+    private static async Task<ClaudeFileHookConfiguration> CreateFixtureAsync(CancellationToken ct = default)
     {
         var root = ClaudeCaptureTests.PrivateRoot(); var checkout = Path.Combine(root, "checkout"); Directory.CreateDirectory(checkout);
         var capture = Path.Combine(root, "capture"); ClaudeSubagentHookFiles.CreateDirectory(capture);
         ClaudeSubagentHookFiles.CreateDirectory(Path.Combine(capture, "boundaries"));
-        File.WriteAllBytes(Path.Combine(capture, "capture.lock"), []);
+        await ClaudeSubagentHookFiles.WriteNewAsync(Path.Combine(capture, "capture.lock"), [], ct);
         return new(1, "standard-cli-" + Guid.NewGuid().ToString("N"), checkout, capture, Path.Combine(capture, "helper"), []);
     }
     private static JsonElement Hook(ClaudeFileHookConfiguration config, ClaudeFileBoundary row) => JsonSerializer.SerializeToElement(new
