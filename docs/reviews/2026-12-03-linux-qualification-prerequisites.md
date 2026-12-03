@@ -27,6 +27,13 @@ and is retained under `.relate/unix-launch-modes-20261203/linux-focus`.
 The Windows App and Recorder projects both built with zero warnings
 and errors. The focused tests use controlled input and pinned local Relate.
 
+On Windows, all 22 affected App hand-over cases passed. The Recorder
+subset passed 207 of 218. Every one of the 11 failures occurred when
+the fixture called `CreateSymbolicLink` and the account lacked the
+required privilege. Both runs held their input hashes. Their TRX files
+and the combined verification are in
+`.relate/unix-launch-modes-20261203/windows-focused`.
+
 Full qualification now checks the guarded Git options before testing and
 verifies the Linux loader can find Fontconfig. The existing protection
 keeps Git object reads local. The Linux runner uses upstream Git 2.56.1
@@ -38,7 +45,10 @@ The image ID is
 [Upstream Git option](https://git-scm.com/docs/git) ·
 [Upstream Git archive checksums](https://www.kernel.org/pub/software/scm/git/sha256sums.asc)
 
-The complete repeat is pinned to `d0bdec3`. The existing exact Windows
-package remains the participant rehearsal build. Full portable
-qualification needs the complete Linux test and relocated-kit results,
+The complete `d0bdec3` repeat started after the Windows tests exited.
+It passed the Git and Fontconfig preflight and verified pinned Relate.
+The run and native volume identities are recorded in
+`.relate/unix-launch-modes-20261203/linux-qualification/run.json`.
+The existing exact Windows package remains the participant rehearsal build.
+Full portable qualification needs the Linux test and relocated-kit results,
 the remaining Windows confinement checks and a native macOS runner.

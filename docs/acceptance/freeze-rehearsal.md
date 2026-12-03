@@ -84,9 +84,9 @@ After H10 and A9, curate and verify the direct `.rl` snapshot (H4). Use the
 [H11 replay-kit tooling](../tracks/H-replay-kit-tooling.md) for the final
 packages (H5). The fresh-person run (H6) uses the H4/H5 payloads after
 portable qualification and hosted-incident disposition. This Windows account
-lacks file and directory symlink privileges. The Linux qualification needs
-its [corrected full repeat](../reviews/2026-12-03-linux-qualification-prerequisites.md),
-and a native macOS runner remains unavailable. The
+lacks file and directory symlink privileges. The
+[corrected full Linux repeat](../reviews/2026-12-03-linux-qualification-prerequisites.md)
+has passed preflight and is in progress. A native macOS runner remains unavailable. The
 [release candidate brief](../tracks/H-release-candidate.md) gives the
 platform criteria.
 Then update the [1:50 video and submission draft](../tracks/H-demo-and-submission.md#offline-rehearsal-and-submission-draft)
