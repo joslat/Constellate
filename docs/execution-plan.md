@@ -10,9 +10,10 @@ human D9 repeat, frozen recording and portable release obligations remain open.
 
 **3 December freeze handover.** All four native historical views passed on
 the polished Windows package. Start the human repeat from the participant
-legend, then use the pinned live recipe after D9 and freeze. The Windows
-account lacks symlink privileges. The pinned Linux check follows the Windows
-suite under a separate lease.
+legend, then use the pinned live recipe after D9 and freeze. All 672 cases
+passed in the exact packaged Windows App suite. The Windows account lacks
+symlink privileges for full-solution qualification. The pinned Linux suite
+started after the Windows suite ended.
 [Operator guide](acceptance/freeze-rehearsal.md) ·
 [Native package refresh](reviews/2026-12-03-d9-specification-disposition.md#polished-candidate-native-refresh)
 

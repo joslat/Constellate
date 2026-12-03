@@ -3,7 +3,8 @@
 The polished Windows kit is built from `48220c1`. It passed both keyless
 replays, console reopen, and a direct Relate query on a fresh clone. The
 read-only viewer verified the original 140-event j11 history at both Windows
-sizes. The [package review](../reviews/2026-12-03-workbench-header-and-relationship-labels.md#polished-windows-rehearsal-on-48220c1)
+sizes, and all 672 packaged Windows App tests passed in one run. The [package
+review](../reviews/2026-12-03-workbench-header-and-relationship-labels.md#polished-windows-rehearsal-on-48220c1)
 records the package hashes and automated test results.
 
 ## 1. Observe the five-task walkthrough
@@ -31,7 +32,7 @@ model only when the operator launches a role in the App.
 
 ```powershell
 Set-Location C:\git\Constellate
-$kit = (Get-Content .relate/freeze-polished-20261203/relocated-path.txt -Raw).Trim()
+$kit = (Resolve-Path .relate/freeze-polished-20261203/kit).Path
 $app = Join-Path $kit 'app/Constellate.App.exe'
 $dotnet = 'C:\Program Files\dotnet\dotnet.exe'
 $relate = Join-Path $kit 'relate/relate-windows-amd64.exe'
@@ -83,8 +84,8 @@ After H10 and A9, curate and verify the direct `.rl` snapshot (H4). Use the
 [H11 replay-kit tooling](../tracks/H-replay-kit-tooling.md) for the final
 packages (H5). The fresh-person run (H6) uses the H4/H5 payloads after
 portable qualification and hosted-incident disposition. This Windows account
-lacks file and directory symlink privileges. Linux has a separate pinned
-native run staged, and a native macOS runner remains unavailable. The
+lacks file and directory symlink privileges. The pinned Linux run is in
+progress, and a native macOS runner remains unavailable. The
 [release candidate brief](../tracks/H-release-candidate.md) gives the
 platform criteria.
 Then update the [1:50 video and submission draft](../tracks/H-demo-and-submission.md#offline-rehearsal-and-submission-draft)

@@ -83,8 +83,9 @@ scope decisions. Do not silently convert them to accepted work.
 
 Use the polished `48220c1` Windows build for the read-only participant
 rehearsal. Both keyless routes, notice and artifact checks, console reopen,
-the direct Relate proof and both native j11 sizes passed. The earlier live
-rehearsal and historical group, checkout, hand-over and retention examples
+the direct Relate proof and both native j11 sizes passed. The exact package
+passed all 672 Windows App cases. The earlier live rehearsal and historical
+group, checkout, hand-over and retention examples
 retain their recorded source pins. D9 still needs its
 applicable specification and actual five-task user review. The fresh
 frozen-build recording still needs the human's exact composer approval.

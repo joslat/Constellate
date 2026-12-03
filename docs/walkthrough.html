@@ -40,7 +40,7 @@ $replay = @('--recording',$recording,'--relate-binary',$relate,
       <summary>Use the prepared Windows package on this PC</summary>
       <p>The polished local package includes the illustrated header, docking motion and native Memory Navigator. These commands open its public recording without a build or model call.</p>
       <pre><code>Set-Location C:\git\Constellate
-$kit = (Get-Content ./.relate/freeze-polished-20261203/relocated-path.txt -Raw).Trim()
+$kit = (Resolve-Path ./.relate/freeze-polished-20261203/kit).Path
 $kitApp = Join-Path $kit 'app/Constellate.App.exe'
 $kitRelate = Join-Path $kit 'relate/relate-windows-amd64.exe'
 $kitStory = Join-Path $kit 'app/Story/recordings/first-live-claude/manifest.json'

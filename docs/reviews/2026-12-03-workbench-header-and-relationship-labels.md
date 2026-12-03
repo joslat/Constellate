@@ -95,6 +95,8 @@ The clean, relocated Windows qualification kit has 669 payload files. Its
 manifest SHA-256 is `DB920A854E489BFBB05467044E06E046C3E01A1D43700712E23A0CDE8E211631`
 and the packaged App SHA-256 is
 `145F092BE86F4C2F32F44043624046DE839C75817FD57B76DCB4ED1C89EBA76C`.
+The repository's retained copy and the relocated copy share this manifest
+and all 669 payload hashes. The walkthrough opens the retained copy.
 Both keyless routes, all 23 notice checks and both no-model startup checks
 passed. Workspace identity survived reopen. The fresh read-only snapshot
 returned the exact known proof row and retained all five original file hashes.
@@ -137,9 +139,20 @@ pins stayed stable. The three failures were the geometry cases described above.
 That run's XML SHA-256 is
 `CC31E6486703F517BFABEC65372F86D664243436B14608040D375555CAD79D75`.
 The original assertions passed among the 91 focused cases on the corrected
-development build. The unfiltered `48220c1` package result remains open.
-The qualification kit remains a Windows rehearsal. The participant repeat,
-frozen live run and final release gates retain their separate evidence.
+development build. The polished exact package then passed **672 of 672**
+unfiltered, including those three original cases. The invocation was the
+staged `Constellate.App.Tests.exe -xml result.xml` against the kit's App,
+product modules, native runtime and Relate. It exited 0 in 1023.059 seconds
+with zero errors, failures, skips or unrun cases. All 118 pins stayed stable.
+The result XML SHA-256 is
+`2293DECDD7645A95FE3FFEA2ECAA6FBB4D23202323BE916F42BB90ABB30A50D4`.
+The raw result, log and input checks are in
+`.relate/freeze-polished-20261203/complete-app-suite`.
+
+The pinned Linux qualification started from the same clean source after the
+Windows process exited. It verified SDK 10.0.403 and a native Linux volume
+before starting the solution qualification. The participant repeat, frozen
+live run, Linux result and final release gates remain open.
 
 The [visual status](../visual-status.html) now shows the actual Navigator
 capture. The [official walkthrough](../walkthrough.html#local-kit) uses this

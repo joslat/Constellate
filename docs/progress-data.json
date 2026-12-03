@@ -1,10 +1,10 @@
 {
   "schemaVersion": 2,
-  "sourceFingerprint": "aa1fac23a2fb64987346402e5fe696f6e055f1712b6b7a1106b1fedd65cf7bc9",
-  "updatedAt": "2026-12-03T15:29:53.8690414+00:00",
+  "sourceFingerprint": "c102fbcf7b02f7adc116198065869fa1bcc972dd1e162a2ff43ff80861200970",
+  "updatedAt": "2026-12-03T15:33:38.6176729+00:00",
   "timezone": "Europe/Zurich",
   "headline": "Windows takeover · D9 evidence and release readiness",
-  "summary": "The Windows handover and C: takeover are complete. The 48220c1 workbench has an illustrated header and native Memory Navigator. Its polished Windows kit verified genuine saved history. The earlier live rehearsal reopened at sequence 69 with both real Claude Code sessions and no further starts. D9 human review and the frozen live run remain open. Saved-workspace switching is the next lifecycle task.",
+  "summary": "The Windows handover and C: takeover are complete. The 48220c1 workbench has an illustrated header and native Memory Navigator. Its Windows kit verified genuine saved history and passed all 672 App cases. Pinned native Linux qualification is running. D9 human review and the frozen live run remain open. Saved-workspace switching is the next lifecycle task.",
   "goal": {
     "status": "active",
     "controllerStatus": "active",
@@ -17,7 +17,7 @@
     "Keep the preserved saved workspace and original evidence intact. Diagnose relocation from a disposable copy. The D9 repeat and any actual composer approval require the human.",
     "Finish each active delivery phase before starting its dependent phase. Keep one implementation package active with its reviews and integration.",
     "Historical capture and qualification failures remain part of the record. H15 is accepted; D9 human and specification acceptance remain open.",
-    "WSL is available for shutdown to free memory. Our Linux jobs are finished; continue on native Windows and do not restart WSL.",
+    "Run Windows first. Start native Linux qualification in a separate filesystem after the owned Windows qualification process exits.",
     "Verified increments do not mean a whole track is complete.",
     "Authored replay, controlled tests and actual harness recordings stay clearly labelled."
   ],
@@ -1849,6 +1849,11 @@
     }
   ],
   "activity": [
+    {
+      "date": "2026-12-03",
+      "title": "Passed all 672 App tests on the polished Windows package",
+      "detail": "The unfiltered 48220c1 App run passed all 672 cases with 118 stable pins, including the three geometry cases that failed on the previous package. After Windows finished, the pinned Linux qualification started on its own native filesystem. The retained and relocated Windows copies match all 669 payload hashes."
+    },
     {
       "date": "2026-12-03",
       "title": "Verified the packaged workbench and repeated the readability review",
