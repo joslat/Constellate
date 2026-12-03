@@ -27,6 +27,7 @@ public sealed partial class LiveWorkspaceSession
         {
             var current = ledger?.Controller;
             if (current is null || current.View != ReplayView.Memory || current.LedgerSelection != rule.Id ||
+                current.Scene.RuleRetractionFor(rule.Id)?.Review is not null ||
                 current.Scene.Rules.GetValueOrDefault(rule.Id) is not { } selected || selected.Text != rule.Text ||
                 string.IsNullOrWhiteSpace(selected.Text) || !current.Scene.CanRetainRule(rule.Id) ||
                 activeBriefSession is null || !current.Scene.Sessions.TryGetValue(activeBriefSession, out var session) ||

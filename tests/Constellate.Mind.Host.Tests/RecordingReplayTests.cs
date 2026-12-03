@@ -7,29 +7,51 @@ namespace Constellate.Mind.Host.Tests;
 public sealed class RecordingReplayTests
 {
     [Fact]
-    public async Task RetractionReplayPreservesRawHistoryAndRejectsAssertedActivationBeforeAppend()
+    public async Task RetractionReplayPreservesRawHistoryAndRestoresOnlyRecordedActivationAuthority()
     {
         var id = Guid.Parse("6b24a68f-84c7-4be5-9fa5-8eb0e584ea02");
         var activation = Event(1, SceneKind.RuleRetractionChanged, new
         {
             Retraction = new { id }, action = RuleRetractionEvent.Activate,
-            Review = new { commit = new string('a', 40), tree = new string('b', 40), noteDigest = "sha256:" + new string('c', 64) }
+            Review = new
+            {
+                commit = new string('a', 40), tree = new string('b', 40), noteDigest = "sha256:" + new string('c', 64),
+                PullRequest = new { repository = "fixture/repo", repositoryId = 75L, branch = "main", number = 7, head = new string('d', 40), reviewId = 100L }
+            }
         }) with
         {
             SourceId = RuleRetractionEvent.Source(id, RuleRetractionEvent.Activate),
             Session = null, Harness = HarnessId.None, How = Observed.Observed
         };
 
-        var rejected = new ReplayPort();
-        await Assert.ThrowsAsync<MindStoreException>(() => RecordingReplay.LoadRecordedAsync(rejected, "workspace",
-            [Record(activation, ProjectionDisposition.Applied)]));
-        Assert.Empty(rejected.Calls);
+        var applied = new ReplayPort();
+        Assert.Equal(ProjectionDisposition.Applied,
+            Assert.Single(await RecordingReplay.LoadRecordedAsync(applied, "workspace", [Record(activation, ProjectionDisposition.Applied)])).Metadata.Projection);
+        var owner = Assert.Single(applied.Calls).Context;
+        Assert.Equal(RuleRetractionEvent.Owner, owner.SourceOwner);
+        Assert.True(owner.Capabilities.HasFlag(EventCapabilities.RuleRetraction));
         var authored = new ReplayPort();
         Assert.Equal(ProjectionDisposition.RawOnly,
             Assert.Single(await RecordingReplay.LoadAuthoredAsync(authored, "workspace", [activation])).Metadata.Projection);
         var recorded = new ReplayPort();
         Assert.Equal(ProjectionDisposition.RawOnly,
             Assert.Single(await RecordingReplay.LoadRecordedAsync(recorded, "workspace", [Record(activation, ProjectionDisposition.RawOnly)])).Metadata.Projection);
+        Assert.False(Assert.Single(authored.Calls).Context.Capabilities.HasFlag(EventCapabilities.RuleRetraction));
+        Assert.False(Assert.Single(recorded.Calls).Context.Capabilities.HasFlag(EventCapabilities.RuleRetraction));
+        var legacy = activation with { Payload = JsonSerializer.SerializeToElement(new
+        {
+            Retraction = new { id }, action = RuleRetractionEvent.Activate,
+            Review = new { commit = new string('a', 40), tree = new string('b', 40), noteDigest = "sha256:" + new string('c', 64) }
+        }) };
+        var legacyReplay = new ReplayPort();
+        var rawLegacy = Assert.Single(await RecordingReplay.LoadRecordedAsync(legacyReplay, "workspace",
+            [Record(legacy, ProjectionDisposition.RawOnly)]));
+        Assert.Equal(ProjectionDisposition.RawOnly, rawLegacy.Metadata.Projection);
+        Assert.Equal(legacy.Payload.GetRawText(), rawLegacy.Event.Payload.GetRawText());
+        var assertedLegacy = new ReplayPort();
+        await Assert.ThrowsAsync<MindStoreException>(() => RecordingReplay.LoadRecordedAsync(assertedLegacy, "workspace",
+            [Record(legacy, ProjectionDisposition.Applied)]));
+        Assert.Empty(assertedLegacy.Calls);
     }
 
     [Fact]

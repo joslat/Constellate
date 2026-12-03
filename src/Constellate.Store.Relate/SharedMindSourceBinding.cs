@@ -12,7 +12,7 @@ using Constellate.Contracts;
 namespace Constellate.Store.Relate;
 
 /// <summary>One positively discovered local source. It never changes Git, executes repository code or approves a rule.</summary>
-public sealed class SharedMindSourceBinding
+public sealed partial class SharedMindSourceBinding
 {
     private readonly GitWorkspaceLocation location;
     private readonly string privateRoot;

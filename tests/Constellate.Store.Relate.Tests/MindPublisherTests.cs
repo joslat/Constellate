@@ -1,3 +1,5 @@
+using System.Net;
+using System.Net.Http.Json;
 using System.Security.Cryptography;
 using System.Text.Json;
 using System.Security.AccessControl;
@@ -60,7 +62,11 @@ public sealed class MindPublisherTests(ITestOutputHelper output)
             var activate = Action(id, RuleRetractionEvent.Activate, new
             {
                 Retraction = new { id }, action = RuleRetractionEvent.Activate,
-                Review = new { commit = new string('a', 40), tree = new string('b', 40), noteDigest = "sha256:" + new string('c', 64) }
+                Review = new
+                {
+                    commit = new string('a', 40), tree = new string('b', 40), noteDigest = "sha256:" + new string('c', 64),
+                    PullRequest = new { repository = "fixture/repo", repositoryId = 75L, branch = "main", number = 7, head = new string('d', 40), reviewId = 100L }
+                }
             });
             await Refused(() => store.RecordAsync(activate, context, ct), MindStoreError.Forbidden);
             var claim = Assert.Single((await source.CaptureAsync(ct)).Observed.Retractions!);
@@ -84,6 +90,189 @@ public sealed class MindPublisherTests(ITestOutputHelper output)
             options.Workspace, null, HarnessId.None, SceneKind.RuleRetractionChanged, Observed.Observed, JsonSerializer.SerializeToElement(data));
         static async Task Refused(Func<Task> send, MindStoreError error) =>
             Assert.Equal(error, (await Assert.ThrowsAsync<MindStoreException>(send)).Error);
+    }
+
+    [Fact]
+    public async Task ReviewedRetractionWithholdsOnlyNewDeliveriesAndKeepsEarlierReceipts()
+    {
+        using var deadline = new CancellationTokenSource(TimeSpan.FromMinutes(2));
+        var ct = deadline.Token;
+        await using var fixture = await TestStore.StartAsync(bootstrapMetadata: new("Checkpoint Lab", [new("resume-import", "Recover rows")],
+            [new(HarnessId.Copilot, "GitHub Copilot"), new(HarnessId.ClaudeCode, "Claude Code")]));
+        await using var repo = await SharedMindSourceTests.SourceRepository.CreateAsync();
+        const string original = "Keep the measured result.";
+        await repo.WriteMindAsync(original);
+        await repo.CommitAsync();
+        await repo.GitAsync("remote", "add", "origin", "https://github.com/fixture/repo.git");
+        var baseCommit = (await repo.GitAsync("rev-parse", "HEAD")).Trim();
+        var source = await repo.BindAsync(fixture.BinaryPath);
+        var options = new RelateStoreOptions("checkpoint-lab", MindDirectory: source.MindDirectory,
+            RelateBinaryPath: fixture.BinaryPath, SharedMind: source);
+        var session = new SessionRef(options.Workspace, "publisher-session");
+        var id = Guid.NewGuid();
+        var context = new EventContext(options.Workspace, null, HarnessId.None, RuleRetractionEvent.Owner,
+            Observed.Observed, EventCapabilities.RuleRetraction | EventCapabilities.HostIdentity);
+        const string ownedTask = "task:retraction-recipient";
+        const string ownedSession = "session:retraction-recipient";
+        const EventCapabilities commandCapabilities = EventCapabilities.TaskLifecycle | EventCapabilities.HostIdentity;
+        var commandId = Guid.NewGuid();
+        var commandContext = new EventContext(options.Workspace, null, HarnessId.None, SessionCommandEvent.Owner, Observed.Observed, commandCapabilities);
+        string activationSource;
+        string earlierPacket;
+        await using (var store = await RelateMindStore.OpenAsync(fixture.Driver, options, ct))
+        {
+            await store.ReconcileMindAsync(await source.CaptureAsync(ct), new(source.Identity, 0), ct);
+            await StartAsync(store);
+            await store.RecordAsync(ReviewAction(RuleRetractionEvent.Propose, new
+            {
+                Retraction = new { id }, action = RuleRetractionEvent.Propose, Revision = new { id = "r1" }, reason = "The policy was withdrawn."
+            }), context, ct);
+            var approval = await store.RecordAsync(ReviewAction(RuleRetractionEvent.Approve,
+                new { Retraction = new { id }, action = RuleRetractionEvent.Approve }), context, ct);
+            Assert.Equal(ExportStatus.Succeeded, approval.Metadata.Export);
+            var note = Assert.Single((await source.CaptureAsync(ct)).Observed.Notes, item => item.Label == "Retraction");
+            var path = ".mind/" + note.RelativePath;
+            await repo.GitAsync("switch", "-c", "review");
+            await repo.CommitAsync();
+            var head = (await repo.GitAsync("rev-parse", "HEAD")).Trim();
+            var blob = (await repo.GitAsync("rev-parse", "HEAD:" + path)).Trim();
+            await repo.GitAsync("switch", "main");
+            await repo.GitAsync("-c", "user.name=Fixture", "-c", "user.email=fixture@example.invalid", "merge", "--no-ff", "--no-edit", "review");
+            var merge = (await repo.GitAsync("rev-parse", "HEAD")).Trim();
+            var mergedAt = DateTimeOffset.UtcNow;
+            using var github = new RetractionGitHubFixture(path, head, merge, blob, baseCommit, mergedAt);
+            using var client = new HttpClient(github);
+            var destination = await store.GetRetractionReviewDestinationAsync(id, client, ct);
+            Assert.Equal(new(new("fixture/repo", "main"), 75L), destination);
+
+            var staleReview = await Assert.ThrowsAsync<MindStoreException>(() => store.ActivateReviewedRetractionAsync(id, destination, 7, client, ct));
+            Assert.Equal(MindStoreError.Conflict, staleReview.Error);
+            github.ReviewCommit = head;
+            github.Permission = "read";
+            var unauthorizedReview = await Assert.ThrowsAsync<MindStoreException>(() => store.ActivateReviewedRetractionAsync(id, destination, 7, client, ct));
+            Assert.Equal(MindStoreError.Conflict, unauthorizedReview.Error);
+            github.Permission = "write";
+            github.RepositoryId = 76L;
+            var differentRepository = await Assert.ThrowsAsync<MindStoreException>(() => store.ActivateReviewedRetractionAsync(id, destination, 7, client, ct));
+            Assert.Equal(MindStoreError.Conflict, differentRepository.Error);
+            github.RepositoryId = 75L;
+            github.LaterAdverseReview = true;
+            var laterAdverseReview = await Assert.ThrowsAsync<MindStoreException>(() => store.ActivateReviewedRetractionAsync(id, destination, 7, client, ct));
+            Assert.Equal(MindStoreError.Conflict, laterAdverseReview.Error);
+            github.LaterAdverseReview = false;
+
+            var earlier = await store.ReadDecisionAsync(session, "rule", ct);
+            Assert.Equal(original, Assert.Single(earlier.Includes).Text);
+            earlierPacket = earlier.Id;
+            var evidence = await ControlledEvidenceAsync(store, repo.Checkout);
+            var creation = Event(SceneKind.TaskCreated, new { Task = new { id = ownedTask, goal = "Controlled delivery recipient" } }) with
+                { SourceId = TaskCreationEvent.Identity(options.Workspace, ownedTask), Harness = HarnessId.None };
+            await store.RecordAsync(creation, new(options.Workspace, null, HarnessId.None, TaskCreationEvent.Owner,
+                Observed.Observed, EventCapabilities.TaskCreation | EventCapabilities.HostIdentity), ct);
+            var start = Event(SceneKind.SessionStarted, new { Task = new { id = ownedTask } }, ownedSession) with
+                { SourceId = $"task-run:{ownedSession}:{SceneKind.SessionStarted}", Harness = HarnessId.ClaudeCode };
+            await store.RecordAsync(start, new(options.Workspace, ownedSession, HarnessId.ClaudeCode, "workspace-task:retraction-recipient",
+                Observed.Observed, EventCapabilities.Lifecycle), ct);
+            var requested = await store.RecordAsync(Give(commandId), commandContext, ct);
+
+            var grafts = Path.Combine(repo.Checkout, ".git", "info", "grafts");
+            Directory.CreateDirectory(Path.GetDirectoryName(grafts)!);
+            await File.WriteAllTextAsync(grafts, merge + "\n", ct);
+            try
+            {
+                var graftRejection = await Assert.ThrowsAsync<MindStoreException>(() =>
+                    store.ActivateReviewedRetractionAsync(id, destination, 7, client, ct));
+                Assert.Equal(MindStoreError.Conflict, graftRejection.Error);
+            }
+            finally { File.Delete(grafts); }
+            var activation = await store.ActivateReviewedRetractionAsync(id, destination, 7, client, ct);
+            Assert.Equal(ProjectionDisposition.Applied, activation.Metadata.Projection);
+            Assert.Equal(merge, activation.Event.Payload.GetProperty("Review").GetProperty("commit").GetString());
+            activationSource = activation.Event.SourceId;
+            var requestCount = github.RequestCount;
+            Assert.Equal(activation.Receipt, (await store.ActivateReviewedRetractionAsync(id, destination, 7, client, ct)).Receipt);
+            Assert.Equal(requestCount, github.RequestCount);
+            Assert.Empty(await store.ListDecisionsAsync(null, ct));
+            Assert.Equal(MindStoreError.NotFound, (await Assert.ThrowsAsync<MindStoreException>(() => store.ReadDecisionAsync(session, "rule", ct))).Error);
+            var recall = Event(SceneKind.ToolReturned, new
+            {
+                tool = "recall", Packet = new { id = "blocked-recall" }, Revision = new[] { new { id = "r1" } }, basis = "hook returned"
+            }, session.Session);
+            Assert.Equal(MindStoreError.NotFound, (await Assert.ThrowsAsync<MindStoreException>(() =>
+                store.RecordAsync(recall, Context(recall, EventCapabilities.HookDelivery), ct))).Error);
+            Assert.Equal(earlierPacket, Assert.Single(await store.FindRecipientsAsync("r1", ct)).Packet);
+            Assert.Equal(requested.Receipt, (await store.RecordAsync(Give(commandId) with { At = requested.Event.At }, commandContext, ct)).Receipt);
+            var nativeContext = commandContext with { Session = ownedSession, Harness = HarnessId.ClaudeCode };
+            await store.RecordAsync(GiveFact(SessionCommandEvent.InputEcho, 2), nativeContext, ct);
+            await store.RecordAsync(GiveFact(SessionCommandEvent.TurnSucceeded, 3), nativeContext, ct);
+            Assert.Equal(MindStoreError.NotFound, (await Assert.ThrowsAsync<MindStoreException>(() =>
+                store.RecordAsync(Give(Guid.NewGuid()), commandContext, ct))).Error);
+            var (admitted, _, _) = await fixture.Driver.ExecutableQuery("MATCH (:Packet {id:$id})-[:INCLUDES]->(r:Revision) RETURN r.id AS id")
+                .WithParameters(new { id = SessionCommandEvent.RulePacket(commandId) }).ExecuteAsync(ct);
+            Assert.Equal("r1", Assert.Single(admitted)["id"].As<string>());
+
+            var candidate = await store.ProposeRevisionAsync(session, "rule", "Successor proposal.", [new(evidence)], ct);
+            var successor = await ApproveAsync(store, candidate.Id, "publisher-successor", "A separate successor rule.", ct);
+            Assert.Equal(successor.Id, Assert.Single(await store.ListDecisionsAsync(null, ct)).Head.Id);
+            Assert.Equal(successor.Text, Assert.Single((await store.ReadDecisionAsync(session, "rule", ct)).Includes).Text);
+        }
+        await using var reopened = await RelateMindStore.OpenAsync(fixture.Driver, options, ct);
+        var records = (await reopened.ReadEventsAsync(0, 100, ct)).Items;
+        Assert.Single(records, row => row.Event.SourceId == activationSource);
+        Assert.Equal(earlierPacket, Assert.Single(await reopened.FindRecipientsAsync("r1", ct)).Packet);
+        Assert.Equal(original, (await source.CaptureAsync(ct)).Observed.Revisions.Single(item => item.Id == "r1").Text);
+
+        SceneEvent ReviewAction(string action, object data) => new(0, RuleRetractionEvent.Source(id, action), DateTimeOffset.UtcNow,
+            options.Workspace, null, HarnessId.None, SceneKind.RuleRetractionChanged, Observed.Observed, JsonSerializer.SerializeToElement(data));
+        SceneEvent Give(Guid command) => Event(SceneKind.SessionCommandRequested, new
+        {
+            Task = new { id = ownedTask }, Session = new { id = ownedSession },
+            Command = new { id = command, action = SessionCommandEvent.FollowUp, text = original, revision = "r1" }
+        }) with { SourceId = SessionCommandEvent.RequestSource(command), Harness = HarnessId.None };
+        SceneEvent GiveFact(string fact, long ordinal) => Event(SceneKind.SessionCommandObserved, new
+        {
+            Command = new { id = commandId, fact },
+            Native = new { session = "review-fixture-native", ordinal, digest = "sha256:" + new string('a', 64) }
+        }, ownedSession) with { SourceId = SessionCommandEvent.ObservationSource(commandId, fact), Harness = HarnessId.ClaudeCode };
+    }
+
+    private sealed class RetractionGitHubFixture(string path, string head, string merge, string blob, string baseCommit, DateTimeOffset mergedAt) : HttpMessageHandler
+    {
+        public string ReviewCommit { get; set; } = baseCommit;
+        public string Permission { get; set; } = "write";
+        public long RepositoryId { get; set; } = 75L;
+        public bool LaterAdverseReview { get; set; }
+        public int RequestCount { get; private set; }
+
+        protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
+        {
+            RequestCount++;
+            Assert.Equal(HttpMethod.Get, request.Method);
+            Assert.Null(request.Headers.Authorization);
+            var uri = request.RequestUri!;
+            Assert.Equal("https://api.github.com", uri.GetLeftPart(UriPartial.Authority));
+            var body = uri.AbsolutePath switch
+            {
+                "/repos/fixture/repo" => (object)new { id = RepositoryId, full_name = "fixture/repo" },
+                "/repos/fixture/repo/pulls/7" => (object)new
+                {
+                    number = 7, merged = true, merged_at = mergedAt, merge_commit_sha = merge,
+                    @base = new { @ref = "main", repo = new { id = RepositoryId, full_name = "fixture/repo", owner = new { id = 20L, type = "Organization" } } },
+                    head = new { sha = head }, user = new { id = 30L }
+                },
+                "/repos/fixture/repo/pulls/7/files" => new[] { new { filename = path, status = "added", sha = blob } },
+                "/repos/fixture/repo/pulls/7/reviews" => LaterAdverseReview
+                    ? new[] { Review(100, "APPROVED", -1), Review(101, "CHANGES_REQUESTED", 1) }
+                    : new[] { Review(100, "APPROVED", -1) },
+                "/repos/fixture/repo/collaborators/reviewer/permission" => new { permission = Permission, user = new { id = 40L } },
+                _ when uri.AbsolutePath == "/repos/fixture/repo/contents/" + path && uri.Query == "?ref=" + head => new { type = "file", path, sha = blob },
+                _ => throw new InvalidOperationException("Unexpected fixture request")
+            };
+            return Task.FromResult(new HttpResponseMessage(HttpStatusCode.OK) { Content = JsonContent.Create(body) });
+
+            object Review(long id, string state, int seconds) => new
+            { id, state, commit_id = ReviewCommit, submitted_at = mergedAt.AddSeconds(seconds), user = new { id = 40L, type = "User", login = "reviewer" } };
+        }
     }
 
     [Fact]

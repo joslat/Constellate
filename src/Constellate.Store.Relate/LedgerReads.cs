@@ -6,7 +6,11 @@ namespace Constellate.Store.Relate;
 
 public sealed partial class RelateMindStore
 {
-    private const string DecisionHeadsQuery = "MATCH (w:Workspace {id:$workspace})-[:HAS_DECISION]->(d:Decision)-[:HEAD]->(r:Revision) RETURN d.key AS key,r ORDER BY key";
+    private const string DecisionHeadsQuery = """
+        MATCH (w:Workspace {id:$workspace})-[:HAS_DECISION]->(d:Decision)-[:HEAD]->(r:Revision)
+        WHERE r.deliveryRetracted IS NULL OR r.deliveryRetracted = false
+        RETURN d.key AS key,r ORDER BY key
+        """;
     public async Task<EventPage> ReadEventsAsync(long afterSeq, int pageSize, CancellationToken ct)
     {
         if (afterSeq < 0 || pageSize < 1 || pageSize > ContractLimits.MaxEventPageSize)

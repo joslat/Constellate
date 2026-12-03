@@ -102,6 +102,9 @@ public sealed partial class RelateMindStore : IMindStore, IAsyncDisposable
     public async Task<RecordedEvent> RecordAsync(SceneEvent observed, EventContext context, CancellationToken ct)
     {
         ValidateContext(observed, context);
+        if (!options.Replay && observed.Kind == SceneKind.RuleRetractionChanged &&
+            Text(observed.Payload, "action") == RuleRetractionEvent.Activate)
+            throw Error(MindStoreError.Forbidden, "Use the verified pull request route for retraction activation.");
         var recorded = await WriteAsync(tx => RecordInTransactionAsync(tx, observed, context, ct), ct);
         if (recorded.Metadata.Export is ExportStatus.Pending or ExportStatus.Conflict) await TryExportAsync(recorded, ct);
         return (await ReadRecordedAsync(recorded.Event.SourceId, ct))!;

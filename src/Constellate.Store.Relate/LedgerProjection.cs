@@ -210,10 +210,14 @@ public sealed partial class RelateMindStore
         await CreateDeliveryAsync(tx, e.Session!, packet, Text(p, "basis"), e.At, revisionIds);
     }
 
-    private async Task RequireDeliveryInputsAsync(IAsyncQueryRunner tx, string packet, IReadOnlyList<string> revisions)
+    private async Task RequireDeliveryInputsAsync(IAsyncQueryRunner tx, string packet, IReadOnlyList<string> revisions, bool alreadyAdmitted = false)
     {
         await Absent(tx, "MATCH (p:Packet {id:$id}) RETURN p", packet);
-        foreach (var id in revisions) await Require(tx, "MATCH (r:Revision {id:$id}) RETURN r", id);
+        foreach (var id in revisions)
+        {
+            var row = await Require(tx, "MATCH (r:Revision {id:$id}) RETURN r", id);
+            if (!alreadyAdmitted) RequireDeliverable(row["r"].As<INode>());
+        }
     }
 
     private async Task CreateDeliveryAsync(IAsyncQueryRunner tx, string session, string packet, string basis, DateTimeOffset time,

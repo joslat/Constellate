@@ -53,8 +53,12 @@ public sealed partial class RelateMindStore
             ? followUps.Count != 0
             : !followUps.Any(row => row["id"].As<string>() == target && row["result"] is null)))
             throw Error(MindStoreError.Conflict, "The interrupt target is outside the active turn history.");
-        if (revision is not null && await WorkspaceRuleTextAsync(tx, revision) != Text(command, "text"))
-            throw Error(MindStoreError.Conflict, "Delivery text must match the selected revision exactly.");
+        if (revision is not null)
+        {
+            if (await WorkspaceRuleTextAsync(tx, revision) != Text(command, "text"))
+                throw Error(MindStoreError.Conflict, "Delivery text must match the selected revision exactly.");
+            await RequireDeliverableAsync(tx, revision);
+        }
 
         await Run(tx, """
             MATCH (s:Session {id:$session})
@@ -126,7 +130,7 @@ public sealed partial class RelateMindStore
         if (fact == SessionCommandEvent.InputEcho && commandState["revision"].As<string?>() is { } revision)
         {
             var packet = SessionCommandEvent.RulePacket(command.GetProperty("id").GetGuid());
-            await RequireDeliveryInputsAsync(tx, packet, [revision]);
+            await RequireDeliveryInputsAsync(tx, packet, [revision], alreadyAdmitted: true);
             await CreateDeliveryAsync(tx, session, packet, "sent by you", item.At, [revision], item.Seq);
         }
     }

@@ -1,5 +1,6 @@
 using Constellate.Contracts;
 using Constellate.Mind.Host;
+using Constellate.Store.Relate;
 
 namespace Constellate.App;
 
@@ -70,6 +71,29 @@ public sealed partial class LiveWorkspaceSession
             {
                 using var cancellation = CancellationTokenSource.CreateLinkedTokenSource(ct, baselineLifetime.Token);
                 var recorded = await store!.RetryRetractionPublicationAsync(approval, cancellation.Token).ConfigureAwait(false);
+                await ledger!.RefreshAsync(cancellation.Token).ConfigureAwait(false);
+                return recorded.Metadata.Export;
+            });
+            return retractionTask;
+        }
+    }
+
+    internal Task<RetractionReviewDestination> GetRetractionReviewDestinationAsync(Guid id, CancellationToken ct) =>
+        store!.GetRetractionReviewDestinationAsync(id, ct);
+
+    internal Task<ExportStatus> ActivateReviewedRetractionAsync(string revision, Guid approval, RetractionReviewDestination destination,
+        int pullRequest, CancellationToken ct)
+    {
+        lock (sync)
+        {
+            ct.ThrowIfCancellationRequested();
+            if (!CanReviewRuleRetraction(revision) || retractionTask?.IsCompleted == false ||
+                Controller.Scene.RuleRetractionFor(revision) is not { Review: null, ApprovalSource: not null } request || request.Id != approval)
+                throw new InvalidOperationException("Select the original retraction approval in live Memory.");
+            retractionTask = Task.Run(async () =>
+            {
+                using var cancellation = CancellationTokenSource.CreateLinkedTokenSource(ct, baselineLifetime.Token);
+                var recorded = await store!.ActivateReviewedRetractionAsync(approval, destination, pullRequest, cancellation.Token).ConfigureAwait(false);
                 await ledger!.RefreshAsync(cancellation.Token).ConfigureAwait(false);
                 return recorded.Metadata.Export;
             });

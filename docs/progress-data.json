@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
-  "sourceFingerprint": "4e9c87b499a3cba5a6c71adfb3ce69cde752e75d42fa81d1eb0c9a11b69f6b83",
-  "updatedAt": "2026-12-03T20:36:07.5482677+00:00",
+  "sourceFingerprint": "64a0b36896da552a8305a3c0b7b5d3861197462b830c807ed3a791a40c782753",
+  "updatedAt": "2026-12-03T20:56:21.1617286+00:00",
   "timezone": "Europe/Zurich",
   "headline": "Windows takeover · D9 evidence and release readiness",
   "summary": "The C: takeover is complete. The restart recovery reconstructed three uncommitted files. The polished kit and all 140 saved events passed Windows verification again. Clean 1b7c4e7 passed all 3,813 Linux tests and the same-source Windows kit passed keyless replay, bounded reopen and native workbench checks. The owned Windows Claude route covers starting, following up, interrupting, finishing, ending, archiving and restoring. D20 kept all 12 receipts through native reopen and passed all 678 Windows App cases. D21 guidance passed 42 focused cases and native replay. Its opt-in reply, D9, the frozen live run, Windows confinement and native macOS remain open.",
@@ -989,13 +989,14 @@
           "id": "D9",
           "title": "Native UI / UX / design acceptance: 85/100 gate",
           "status": "active",
-          "detail": "The polished 48220c1 Windows kit passed all 672 packaged App tests and verifies all 140 genuine j11 events. Give to session passed native preview and Cancel with real Claude. Retract now has a proposal and guarded approval publication. Human Send, actual reviewed activation, the five-task repeat, physical number-row input and remaining live specification evidence are open.",
+          "detail": "The polished 48220c1 Windows kit passed all 672 packaged App tests and verifies all 140 genuine j11 events. Give to session passed native preview and Cancel with real Claude. Retract verifies merged review and future delivery with real Git and Relate using controlled GitHub responses. Human Send, actual shared pull request activation, the five-task repeat, physical number-row input and remaining live specification evidence are open.",
           "phase": "release",
           "evidence": [
             "reviews/2026-11-30-essential-ui-first-pass.md",
             "reviews/2026-12-03-give-rule-to-session.md",
             "reviews/2026-12-03-shared-retraction-foundation.md",
             "reviews/2026-12-03-shared-retraction-actions.md",
+            "reviews/2026-12-03-shared-retraction-activation.md",
             "acceptance/ui-ux-gate.md",
             "acceptance/ui-ux-gate.json",
             "reviews/2026-11-25-ui-ux-gate.md",
@@ -1858,6 +1859,11 @@
     }
   ],
   "activity": [
+    {
+      "date": "2026-12-03",
+      "title": "Verified Retract activation and future delivery",
+      "detail": "Real Git and Relate with controlled GitHub responses verified the confirmed repository, exact note and review, blocked new deliveries, and retained earlier and already-admitted receipts. An actual reviewed pull request and native human activation remain open for D9."
+    },
     {
       "date": "2026-12-03",
       "title": "Added human proposal and approval for Retract",

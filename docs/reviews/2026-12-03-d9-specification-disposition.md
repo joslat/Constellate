@@ -162,7 +162,7 @@ The new evidence uses `c5f97da` unless the row names an earlier package.
 | --- | --- | --- |
 | S02 and S11 | The recorded request and answer animated through the real connected reader at both native sizes. The probe never had composer authority. [Connected pending banner](2026-12-03-view-docking-and-walkthrough.md#pending-banner-on-a-connected-relate-feed) | Fresh observed human approval and evidence of the actual user completing the five-task repeat. |
 | S05 and S13 | Two new real Claude sessions, their recorded deliveries and file versions remained visible in native Timeline after close and reopen. [Real lifecycle run](2026-12-03-live-workspace-lifecycle.md) | Positive named-workflow observations beyond the accepted root-scoped sub-agent protocol. |
-| S06 | Native keyboard Pin and Remove pin passed on `cb9845c`. Give to session has exact acknowledgement. Retract can retain a proposal and write the human-approved note for review. [Retention and focus](#keyboard-continuity-on-the-current-package) · [Live delivery](#live-delivery-to-an-owned-claude-session) · [Retraction actions](2026-12-03-shared-retraction-actions.md) | Human confirmation on the live delivery and retraction routes, verified shared review, activation and enforcement at issuance. |
+| S06 | Native keyboard Pin and Remove pin passed on `cb9845c`. Give to session has exact acknowledgement. Retract verifies the exact reviewed note, and real Relate enforces future delivery with controlled GitHub responses. [Retention and focus](#keyboard-continuity-on-the-current-package) · [Live delivery](#live-delivery-to-an-owned-claude-session) · [Retraction verification](2026-12-03-shared-retraction-activation.md) | Human confirmation on the live delivery and retraction routes and activation from an actual approved and merged shared pull request. |
 | S08 | An owned native Bitdeer fixture preserved the unknown vendor allowance and separate controlled local count through rewind and reopen. [Allowance scope](2026-11-18-allowance-windows.md#3-december-native-bitdeer-allowance-and-entered-count) | Positive same-account numbers, age and reset window. |
 | S10 | Native replay showed the settings the retained Claude observations actually report. Rewind restored the earlier unknowns. [Current native settings](2026-12-03-claude-owned-settings.md#settings-replay-on-the-current-packaged-app) | Observations for the remaining settings and harnesses when their sources provide them. |
 
@@ -205,9 +205,11 @@ local export establishes that the Markdown was written. The current shared
 codec preserves a typed retraction claim against the exact approved or
 superseded revision. Memory can propose it and separately approve writing
 the note. The App reports conflicts and can retry the original receipt.
-The rule remains available while review is pending. Applicable review
-acceptance and checks at new keyed, recall and Give admissions stay open.
-[Retraction actions](2026-12-03-shared-retraction-actions.md)
+The rule remains available while review is pending. The merged-review
+verification and subsequent delivery rules have controlled GitHub and
+real Relate evidence. A live human confirmation with an actual reviewed
+pull request remains open.
+[Retraction verification](2026-12-03-shared-retraction-activation.md)
 [Shared validation](../../src/Constellate.Store.Relate/SharedMindValidation.cs) ·
 [Recall path](../../src/Constellate.Mind.Host/HelperAdapter.cs)
 

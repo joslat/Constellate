@@ -31,6 +31,7 @@ internal sealed record OverseerGuidance(string Title, string Detail, string? Rev
         var replaced = scene.Heads.Select(pair => scene.Rules.GetValueOrDefault(pair.Value))
             .OfType<RuleNode>()
             .Where(rule => rule is { State: "approved", Basis: "user-stated", WordsId: { } words, Text: { } text } &&
+                scene.RuleRetractionFor(rule.Id)?.Review is null &&
                 scene.Words.TryGetValue(words, out var original) && original.Author == "you" && original.Text == text)
             .OrderByDescending(rule => rule.At).ThenBy(rule => rule.Key, StringComparer.Ordinal);
         foreach (var head in replaced)

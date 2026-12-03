@@ -49,7 +49,12 @@ public sealed class RuleRetractionContractTests
 
     private static SceneEvent Activation(string commit, string tree, string noteDigest) => Action(RuleRetractionEvent.Activate, new
     {
-        Retraction = new { id = Retraction }, action = RuleRetractionEvent.Activate, Review = new { commit, tree, noteDigest }
+        Retraction = new { id = Retraction }, action = RuleRetractionEvent.Activate,
+        Review = new
+        {
+            commit, tree, noteDigest,
+            PullRequest = new { repository = "fixture/repo", repositoryId = 75L, branch = "main", number = 7, head = new string('a', 40), reviewId = 100L }
+        }
     });
 
     private static SceneEvent Action(string action, object payload) => new(0, RuleRetractionEvent.Source(Retraction, action),

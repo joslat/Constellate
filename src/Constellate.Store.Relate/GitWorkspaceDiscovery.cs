@@ -81,13 +81,14 @@ public static class GitWorkspaceDiscovery
         return (repository, commit.ToLowerInvariant());
     }
     internal static async Task<(int Exit, byte[] Bytes)> GitAsync(string checkout, IReadOnlyList<string> arguments, CancellationToken ct,
-        int maxBytes = 32768)
+        int maxBytes = 32768, bool ignoreGrafts = false)
     {
         var start = new ProcessStartInfo("git") { UseShellExecute = false, CreateNoWindow = true,
             RedirectStandardOutput = true, RedirectStandardError = true, WorkingDirectory = checkout };
         foreach (var key in start.Environment.Keys.Where(key => key.StartsWith("GIT_", StringComparison.OrdinalIgnoreCase)).ToArray()) start.Environment.Remove(key);
         start.Environment["GIT_CONFIG_NOSYSTEM"] = "1";
         start.Environment["GIT_CONFIG_GLOBAL"] = OperatingSystem.IsWindows() ? "NUL" : "/dev/null";
+        if (ignoreGrafts) start.Environment["GIT_GRAFT_FILE"] = start.Environment["GIT_CONFIG_GLOBAL"];
         foreach (var arg in new[] { "--no-optional-locks", "-c", "core.fsmonitor=false", "-C", checkout }.Concat(arguments)) start.ArgumentList.Add(arg);
         return await ProcessAsync(start, null, maxBytes, TimeSpan.FromSeconds(5), ct, rejectErrors: true).ConfigureAwait(false);
     }

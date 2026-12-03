@@ -383,13 +383,17 @@ file creation and arbitrary commits cannot activate retraction. Unbound
 structural changes are rejected by existing reconciliation. The guarded
 exporter retains approved published notes with their source checkpoint.
 
-Activation binds the exact note and target to the verified commit and
-`.mind` tree of an accepted review. The writer must verify the committed
-bytes through the trusted repository binding and have authority for
-the applicable review. Git object identifiers are evidence of committed
-content. Actual pull request acceptance remains a separate requirement.
-A local confirmation could report that person's acceptance of a specific
-commit. It could not report a verified pull request result.
+Activation binds the exact note to the confirmed GitHub repository ID,
+base branch, reviewed pull request head, merge commit and `.mind` tree.
+An approval pins the supported origin and base when present. The operator
+confirms the GitHub repository ID and PR number in Memory. An earlier
+approval without a recorded destination requires the same explicit
+confirmation in its original bound checkout. The writer verifies a
+pre-merge approval on the exact PR head from a separate account with
+repository authority observed at verification. A later adverse decision
+from that account disqualifies it. Git verifies the note bytes at the
+merge and current base commit. The reviewed merge must be in the base's
+history.
 
 After activation, listings, a keyed read, unkeyed recall and new Give
 admission exclude the exact retracted revision. A retracted head is
@@ -399,9 +403,7 @@ Give at admission as well as in read-side filters. Preserve application
 of earlier receipts, known in-flight deliveries, exact retries, and all
 historical views. A missing note cannot restore a rule.
 
-The wire and portable-note foundation was verified first. The owned
-Memory workflow now applies proposal and approval events. An approval
-with pending or conflicted export remains the same approval. The owner
-can retry publication against its original source and receipt. Imported
-claims alone cannot enter that action path. Activation and the delivery
-policy still require a trusted review adapter.
+An approval with pending or conflicted export remains the same approval.
+The owner can retry publication against its original source and receipt.
+Imported claims never enter the owned approval or verification path.
+The original activation shape remains readable as raw history.

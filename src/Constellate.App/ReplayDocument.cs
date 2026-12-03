@@ -113,8 +113,7 @@ public sealed class ReplayDocument
 
     private bool IsProjected(SceneEvent item)
     {
-        if (item.Kind == SceneKind.RuleRetractionChanged && (Origin == ReplayOrigin.AuthoredFixture ||
-            item.Payload.GetProperty("action").GetString() == RuleRetractionEvent.Activate)) return false;
+        if (item.Kind == SceneKind.RuleRetractionChanged && Origin == ReplayOrigin.AuthoredFixture) return false;
         if (Origin == ReplayOrigin.AuthoredFixture && item.Kind is SceneKind.SessionCommandRequested or SceneKind.SessionCommandObserved)
             return false;
         return _projectedSources?.Contains(item.SourceId) ??
@@ -193,7 +192,9 @@ public sealed record WordsNode(string Id, string Text, string Author, DateTimeOf
 internal sealed record SessionCommandRequest(Guid Id, string Session, string Action, string? Text, Guid? Target,
     string Source, DateTimeOffset At, string? Revision = null);
 internal sealed record SessionCommandFact(Guid Id, string Fact, string Source, DateTimeOffset At);
-internal sealed record RuleRetractionNode(Guid Id, string Revision, string Reason, DateTimeOffset At, long Sequence, string? ApprovalSource = null);
+internal sealed record RuleRetractionNode(Guid Id, string Revision, string Reason, DateTimeOffset At, long Sequence,
+    string? ApprovalSource = null, RuleRetractionReview? Review = null);
+internal sealed record RuleRetractionReview(string Repository, string Branch, long PullRequest, string Commit, long ReviewId);
 
 public sealed class ReplayScene(string workspace)
 {
@@ -402,11 +403,23 @@ public sealed class ReplayScene(string workspace)
                 break;
             case SceneKind.RuleRetractionChanged:
                 var retractionId = p.GetProperty("Retraction").GetProperty("id").GetGuid();
-                if (Required(p, "action") == RuleRetractionEvent.Propose)
+                var retractionAction = Required(p, "action");
+                if (retractionAction == RuleRetractionEvent.Propose)
                     RuleRetractions.Add(retractionId, new(retractionId, Required(p.GetProperty("Revision"), "id"),
                         Required(p, "reason"), item.At, item.Seq));
-                else if (RuleRetractions.TryGetValue(retractionId, out var originalRetraction))
+                else if (retractionAction == RuleRetractionEvent.Approve && RuleRetractions.TryGetValue(retractionId, out var originalRetraction))
                     RuleRetractions[retractionId] = originalRetraction with { ApprovalSource = item.SourceId };
+                else if (retractionAction == RuleRetractionEvent.Activate && RuleRetractions.TryGetValue(retractionId, out var activating) &&
+                    activating.ApprovalSource is not null)
+                {
+                    var review = p.GetProperty("Review");
+                    var pull = review.GetProperty("PullRequest");
+                    RuleRetractions[retractionId] = activating with
+                    {
+                        Review = new(Required(pull, "repository"), Required(pull, "branch"), pull.GetProperty("number").GetInt64(),
+                            Required(review, "commit"), pull.GetProperty("reviewId").GetInt64())
+                    };
+                }
                 break;
             case SceneKind.SettingsChanged:
                 if (p.TryGetProperty("Workspace", out var workspace)) WorkspaceName = Required(workspace, "name");

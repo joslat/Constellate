@@ -246,14 +246,13 @@ and truthful observations.
 
 ## Delivery state
 
-- **Retract can prepare an exact note for shared review.** Live Memory
-  has a proposal and a separate approval action for a published revision.
-  The mind host writes the exact reason through guarded publication and
-  retry retains the original approval. Native Windows reopened the same
-  retraction proposal and verified Cancel without an approval. Committed
-  imported notes remain source claims. Verified review acceptance and
-  future delivery policy stay open.
-  [Retraction actions](reviews/2026-12-03-shared-retraction-actions.md)
+- **Retract can verify the merged review and stop future delivery.** Live
+  Memory keeps the exact proposal and separate human approval. The operator
+  confirms the GitHub repository and pull request against the published note.
+  Controlled GitHub responses with real Git and Relate verified blocked new
+  delivery, retained receipts, and a separately approved successor. A real
+  shared pull request and native human activation remain open for D9.
+  [Retraction verification](reviews/2026-12-03-shared-retraction-activation.md)
 - **Give to session is implemented for owned Claude Code.** The live
   Memory Inspector previews the exact revision and recipient. Relate
   keeps the request and matching acknowledgement, and the new packet

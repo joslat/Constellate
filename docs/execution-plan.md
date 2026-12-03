@@ -1,5 +1,11 @@
 # Constellate execution tracker
 
+**3 December Retract verification and delivery.** Memory can verify the
+merged pull request for an exact published retraction. Real Git and Relate
+with controlled GitHub responses exercised the authority and delivery
+boundaries. A real reviewed pull request and the human D9 repeat remain open.
+[Verification scope](reviews/2026-12-03-shared-retraction-activation.md)
+
 **3 December Retraction actions.** Live Memory can propose and approve
 writing an exact `.mind` note for review. Real Relate verified conflict
 recovery with the original approval receipt. The rule remains available

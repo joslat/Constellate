@@ -29,8 +29,12 @@ public sealed partial class RelateMindStore
     private async Task<bool> ProjectRuleRetractionAsync(IAsyncQueryRunner tx, SceneEvent item, CancellationToken ct)
     {
         var action = Text(item.Payload, "action");
+        var id = Text(item.Payload.GetProperty("Retraction"), "id");
         if (action == RuleRetractionEvent.Activate)
-            throw Error(MindStoreError.Forbidden, "Retraction activation requires verified review authority.");
+        {
+            await ActivateRuleProjectionAsync(tx, id, item.At);
+            return true;
+        }
 
         SourceData? source = null;
         if (!options.Replay)
@@ -41,11 +45,10 @@ public sealed partial class RelateMindStore
             source = await BoundPublicationSourceAsync(tx);
         }
 
-        var retraction = item.Payload.GetProperty("Retraction").GetProperty("id").GetGuid();
+        var retraction = Guid.ParseExact(id, "D");
         if (source?.Published.Retractions?.Any(claim => claim.Id == retraction) == true ||
             source?.Observed.Retractions?.Any(claim => claim.Id == retraction) == true)
             throw Error(MindStoreError.Conflict, "The proposal identity is already in the shared mind.");
-        var id = retraction.ToString("D");
         var workspace = options.Workspace;
         if (action == RuleRetractionEvent.Propose)
         {
@@ -70,9 +73,14 @@ public sealed partial class RelateMindStore
         var target = proposal["revision"].As<string>();
         await RequireSharedRetractionRevisionAsync(tx, source, target);
         await RequireUnapprovedRetractionRevisionAsync(tx, target);
+        var destination = options.Replay ? null : await sharedMind!.ReadReviewTargetAsync(ct);
+        var originalBase = destination is null ? null : await sharedMind!.ReadRetractionBaseAsync(ct);
+        if (destination is not null && originalBase is not null)
+            await sharedMind!.ConfirmRetractionHeadAsync(destination, originalBase, ct);
         await Run(tx, """
-            MATCH (r:RuleRetraction {id:$id,workspace:$workspace}) SET r.approvedAt=datetime($at)
-            """, new { id, workspace, at = item.At.ToString("O") });
+            MATCH (r:RuleRetraction {id:$id,workspace:$workspace})
+            SET r.approvedAt=datetime($at),r.reviewRepository=$repository,r.reviewBranch=$branch,r.reviewBase=$originalBase
+            """, new { id, workspace, at = item.At.ToString("O"), repository = destination?.Repository, branch = destination?.Branch, originalBase });
         return true;
     }
 

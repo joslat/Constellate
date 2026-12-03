@@ -32,7 +32,7 @@ public static partial class SceneEventValidation
             case RuleRetractionEvent.Activate:
                 Object(payload, ["Retraction", "action", "Review"]);
                 var review = payload.GetProperty("Review");
-                Object(review, ["commit", "tree", "noteDigest"]);
+                Object(review, ["commit", "tree", "noteDigest"], ["PullRequest"]);
                 var commit = GitObject(review, "commit");
                 var tree = GitObject(review, "tree");
                 if (commit.Length != tree.Length)
@@ -40,6 +40,16 @@ public static partial class SceneEventValidation
                 Text(review, "noteDigest", 71);
                 if (!IsFullSha256Digest(review.GetProperty("noteDigest").GetString()))
                     Invalid("The review must identify the full SHA-256 of its committed note.");
+                // The earlier envelope remains readable as raw history only.
+                if (!review.TryGetProperty("PullRequest", out var pull)) return false;
+                Object(pull, ["repository", "repositoryId", "branch", "number", "head", "reviewId"]);
+                Identifier(pull, "repository");
+                Identifier(pull, "branch");
+                Integer(pull.GetProperty("repositoryId"), 1);
+                Integer(pull.GetProperty("number"), 1, int.MaxValue);
+                Integer(pull.GetProperty("reviewId"), 1);
+                if (GitObject(pull, "head").Length != commit.Length)
+                    Invalid("The review head and merge commit must use the same Git object format.");
                 break;
         }
         return true;

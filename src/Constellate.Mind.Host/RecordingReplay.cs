@@ -64,9 +64,7 @@ public static class RecordingReplay
             var recognized = SceneEventValidation.ValidatePayload(observed);
             if (observed.Workspace != workspace || observed.Seq <= previous || !sources.Add(observed.SourceId))
                 throw Invalid("Recording workspace, positive sequence order or source identity is invalid.");
-            if (item.Expected == ProjectionDisposition.Applied && (!recognized ||
-                observed.Kind == SceneKind.RuleRetractionChanged &&
-                observed.Payload.GetProperty("action").GetString() == RuleRetractionEvent.Activate))
+            if (item.Expected == ProjectionDisposition.Applied && !recognized)
                 throw Invalid("The current schema cannot restore an asserted applied projection.");
             if (observed.Session is { } session)
             {

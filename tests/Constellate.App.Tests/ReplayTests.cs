@@ -12,7 +12,7 @@ public sealed class ReplayTests
     internal static ReplayDocument Story() => ReplayDocument.LoadAuthoredFixture(Path.Combine(AppContext.BaseDirectory, "Story", "checkpoint-story.events.jsonl"));
 
     [Fact]
-    public async Task IsolatedRetractionReplayKeepsTheExactDraftAndTheOriginalRule()
+    public async Task IsolatedRetractionReplayRequiresApprovalAndKeepsTheOriginalRuleAndDeliveries()
     {
         var ct = TestContext.Current.CancellationToken;
         using var paths = new LiveWorkspaceTests.Paths();
@@ -27,7 +27,19 @@ public sealed class ReplayTests
             Retraction = new { id }, action = RuleRetractionEvent.Propose, Revision = new { id = "checkpoint-r2" }, reason
         });
         var approved = Action(proposed.Seq + 1, RuleRetractionEvent.Approve, new { Retraction = new { id }, action = RuleRetractionEvent.Approve });
-        var restored = await RecordingReplay.LoadRecordedAsync(store, story.Workspace, [Record(proposed), Record(approved)], ct);
+        var activated = Action(approved.Seq + 1, RuleRetractionEvent.Activate, new
+        {
+            Retraction = new { id }, action = RuleRetractionEvent.Activate,
+            Review = new
+            {
+                commit = new string('a', 40), tree = new string('b', 40), noteDigest = "sha256:" + new string('c', 64),
+                PullRequest = new { repository = "fixture/repo", repositoryId = 75L, branch = "main", number = 7, head = new string('d', 40), reviewId = 100L }
+            }
+        });
+        var invalid = await Assert.ThrowsAsync<MindStoreException>(() => RecordingReplay.LoadRecordedAsync(store, story.Workspace,
+            [Record(activated with { Seq = proposed.Seq })], ct));
+        Assert.Equal(MindStoreError.Conflict, invalid.Error);
+        var restored = await RecordingReplay.LoadRecordedAsync(store, story.Workspace, [Record(proposed), Record(approved), Record(activated)], ct);
         Assert.All(restored, row => Assert.Equal(ExportStatus.NotApplicable, row.Metadata.Export));
         var replay = ReplayDocument.FromRecordedEvents(await ReplaySession.ReadCanonicalAsync(store, ct));
         Assert.Empty(replay.At(proposed.Seq - 1).RuleRetractions);
@@ -35,11 +47,14 @@ public sealed class ReplayTests
         Assert.NotNull(draft);
         Assert.Equal(reason, draft.Reason);
         Assert.Null(draft.ApprovalSource);
-        var final = replay.At(approved.Seq);
-        Assert.Equal(approved.SourceId, final.RuleRetractionFor("checkpoint-r2")?.ApprovalSource);
+        var pending = replay.At(approved.Seq).RuleRetractionFor("checkpoint-r2");
+        Assert.Equal(approved.SourceId, pending?.ApprovalSource);
+        Assert.Null(pending?.Review);
+        var final = replay.At(activated.Seq);
+        Assert.Equal("fixture/repo", final.RuleRetractionFor("checkpoint-r2")?.Review?.Repository);
         Assert.Equal("checkpoint-r2", final.Heads["import.checkpoint"]);
         Assert.Contains(final.Deliveries, item => item.Revision == "checkpoint-r2");
-        Assert.Empty(ReplayDocument.FromAuthoredEvents([.. story.Events, proposed, approved]).At(approved.Seq).RuleRetractions);
+        Assert.Empty(ReplayDocument.FromAuthoredEvents([.. story.Events, proposed, approved, activated]).At(activated.Seq).RuleRetractions);
 
         SceneEvent Action(long seq, string action, object data) => new(seq, RuleRetractionEvent.Source(id, action),
             story.Events[^1].At.AddSeconds(seq), story.Workspace, null, HarnessId.None, SceneKind.RuleRetractionChanged,

@@ -511,18 +511,17 @@ identify the reservation `host:rule-retraction:<id>:<action>`.
 | --- | --- | --- |
 | `propose` | `Revision: { id }` and exact human `reason` | Keep a reviewable request for the exact shared revision |
 | `approve` | None | Human approves this immutable proposal for guarded publication |
-| `activate` | `Review: { commit, tree, noteDigest }` | Admit the independently bound review of those exact bytes before changing future issuance |
+| `activate` | `Review: { commit, tree, noteDigest, PullRequest: { repository, repositoryId, branch, number, head, reviewId } }` | Admit the verified review of those exact bytes before changing future issuance |
 
-The review fields are full lowercase Git object identities and the
-SHA-256 of the committed note. Payload evidence cannot grant review
-authority. Imported notes preserve claims and cannot activate the
-workspace by themselves. Authored or raw-only event input has no
-retraction authority. The owned writer appends proposals and approvals
-for the selected published source. Approval requests guarded note export.
-An operator may retry publication of its existing receipt without adding
-another approval. Explicit applied replay can restore those first two
-stages when the input includes their original revision. Activation
-remains unavailable while Git review authority is unwired.
+The receipt records full lowercase Git object identities, the SHA-256 of
+the committed note, and the GitHub repository and review identities. The
+owned writer admits activation through its verification path. Imported
+notes preserve source claims. Authored and raw-only events retain their
+history without applying retraction authority. The original activation
+envelope without `PullRequest` remains readable as raw history. Isolated
+applied replay requires the complete receipt and the earlier proposal and
+approval for the original revision. The operator can retry publication of
+the existing approval and retrieve the accepted activation receipt again.
 [Shared-mind contract](../../docs/contract-decisions-mind-restore.md#s06-retraction-review-and-delivery)
 
 ## Entered Claude reset balances (RB1)
