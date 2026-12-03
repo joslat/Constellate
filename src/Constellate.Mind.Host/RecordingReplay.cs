@@ -54,16 +54,25 @@ public static class RecordingReplay
         if (items.Count == 0) throw Invalid("A recording cannot be empty.");
         long previous = 0;
         var sources = new HashSet<string>(StringComparer.Ordinal);
+        var initializations = new Dictionary<string, OwnedTaskInitialization>(StringComparer.Ordinal);
         // Validate the complete input before the first append. Domain effects still commit per event.
         foreach (var item in items)
         {
             ct.ThrowIfCancellationRequested();
-            if (item.Event is null) throw Invalid("A recording event is missing.");
-            var recognized = SceneEventValidation.ValidatePayload(item.Event);
-            if (item.Event.Workspace != workspace || item.Event.Seq <= previous || !sources.Add(item.Event.SourceId))
+            var observed = item.Event ?? throw Invalid("A recording event is missing.");
+            var recognized = SceneEventValidation.ValidatePayload(observed);
+            if (observed.Workspace != workspace || observed.Seq <= previous || !sources.Add(observed.SourceId))
                 throw Invalid("Recording workspace, positive sequence order or source identity is invalid.");
             if (item.Expected == ProjectionDisposition.Applied && !recognized)
                 throw Invalid("The current schema cannot restore an asserted applied projection.");
+            if (observed.Session is { } session)
+            {
+                if (item.Expected == ProjectionDisposition.RawOnly && OwnedTaskInitialization.From(observed) is { } initialized)
+                    initializations.TryAdd(session, initialized);
+                if (item.Expected == ProjectionDisposition.Applied && observed.Kind == SceneKind.SessionCommandObserved &&
+                    (!initializations.TryGetValue(session, out var original) || !original.Precedes(observed)))
+                    throw Invalid("A recorded command requires the earlier initialization for its original native session.");
+            }
             if (item.Expected == ProjectionDisposition.Applied && IsEnteredResetBalance(item.Event) &&
                 !item.Event.SourceId.StartsWith(ContractLimits.HostSourceIdPrefix, StringComparison.Ordinal))
                 throw Invalid("An applied entered balance requires its recorded reserved host identity.");
@@ -103,6 +112,9 @@ public static class RecordingReplay
             if (item.Expected == ProjectionDisposition.Applied && observed.Kind is
                 (SceneKind.TaskFinished or SceneKind.SessionEndRequested or SceneKind.TaskArchiveChanged))
                 context = context with { SourceOwner = TaskCreationEvent.Owner, Capabilities = capability | EventCapabilities.TaskLifecycle };
+            if (item.Expected == ProjectionDisposition.Applied && observed.Kind is
+                (SceneKind.SessionCommandRequested or SceneKind.SessionCommandObserved))
+                context = context with { SourceOwner = SessionCommandEvent.Owner, Capabilities = capability | EventCapabilities.TaskLifecycle };
             if (item.Expected == ProjectionDisposition.Applied && IsRun(observed))
                 context = context with { Run = new(observed.Payload.GetProperty("Run").GetProperty("id").GetString()!,
                     observed.Kind is SceneKind.RunMemberStarted or SceneKind.RunMemberEnded

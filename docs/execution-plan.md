@@ -1,5 +1,13 @@
 # Constellate execution tracker
 
+**3 December session command persistence.** The mind host and Relate
+preserve independent user requests, turn results and interrupt replies.
+A confirmed skip leaves an audit trail if the target settles before a
+write. This passed 44 Host and 448 Contracts cases, Relate reopen and
+recorded replay, and both keyless checkpoint replays. D20 is active for
+the process owner and desktop route.
+[Receipt verification](reviews/2026-12-03-claude-session-control-qualification.md#relate-receipt-verification)
+
 **3 December session command contract.** D20 can represent a recorded user
 request, the native acknowledgement and the bound turn result separately.
 Both independent reviews accepted the contract and all 447 Windows Contracts

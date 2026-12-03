@@ -113,10 +113,13 @@ restart. All 669 Windows kit manifest entries matched.
 
 D20 transport probes on the pinned Claude route verified follow-up,
 interrupt during a turn, and a successful new turn in the same session
-after interrupt. App controls and Relate command receipts remain open.
+after interrupt. The mind host and Relate now preserve the request,
+turn result, interrupt reply and confirmed skip through reopen and replay.
 [Transport qualification](reviews/2026-12-03-claude-session-control-qualification.md)
-Both reviewers accepted the additive command contract and all 447 Windows
-Contracts tests passed. [Contract review](reviews/2026-12-03-claude-session-control-qualification.md#reviewed-command-contract)
+Both reviewers accepted the persistence scope. All 44 affected Windows
+Host cases, 448 Contracts cases and both keyless checkpoint replays passed.
+The process owner, desktop controls and native end-to-end verification are
+still open. [Receipt verification](reviews/2026-12-03-claude-session-control-qualification.md#relate-receipt-verification)
 
 Source `012c28d` gives the shared fade a six-logical-pixel docking motion
 in the original 120 ms. Its 82 affected App cases passed. The current

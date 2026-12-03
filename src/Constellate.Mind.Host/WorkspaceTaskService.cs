@@ -22,6 +22,24 @@ public sealed class WorkspaceTaskLifecycleAttempt
     public string SourceId => Event.SourceId;
 }
 
+public sealed class WorkspaceSessionCommandAttempt
+{
+    internal WorkspaceSessionCommandAttempt(SceneEvent observed, Guid id, string session, string? text, Guid? target)
+    {
+        Event = observed;
+        Id = id;
+        SessionId = session;
+        Text = text;
+        Target = target;
+    }
+
+    internal SceneEvent Event { get; }
+    public Guid Id { get; }
+    public string SessionId { get; }
+    public string? Text { get; }
+    public Guid? Target { get; }
+}
+
 /// <summary>Workspace task commands for the in-process app owner.</summary>
 public sealed class WorkspaceTaskService(IMindStore store, string workspace)
 {
@@ -90,11 +108,43 @@ public sealed class WorkspaceTaskService(IMindStore store, string workspace)
         return SaveAsync(attempt.Event, EventCapabilities.TaskLifecycle, ct);
     }
 
-    private async Task<RecordedEvent> SaveAsync(SceneEvent original, EventCapabilities capability, CancellationToken ct)
+    public WorkspaceSessionCommandAttempt CaptureFollowUp(string task, string session, string text)
+    {
+        if (string.IsNullOrWhiteSpace(text) || text.Length > ContractLimits.MaxTaskBriefLength)
+            throw new MindStoreException(MindStoreError.InvalidInput, "A nonblank follow-up within the character limit is required.");
+        return CaptureSessionCommand(task, session, text, null);
+    }
+
+    public WorkspaceSessionCommandAttempt CaptureInterrupt(string task, string session, Guid? target) =>
+        CaptureSessionCommand(task, session, null, target);
+
+    public Task<RecordedEvent> SaveSessionCommandAsync(WorkspaceSessionCommandAttempt attempt, CancellationToken ct = default)
+    {
+        ArgumentNullException.ThrowIfNull(attempt);
+        return SaveAsync(attempt.Event, EventCapabilities.TaskLifecycle, ct, SessionCommandEvent.Owner);
+    }
+
+    private WorkspaceSessionCommandAttempt CaptureSessionCommand(string task, string session, string? text, Guid? target)
+    {
+        var id = Guid.NewGuid();
+        object command = text is not null
+            ? new { id, action = SessionCommandEvent.FollowUp, text }
+            : new { id, action = SessionCommandEvent.Interrupt, target };
+        var payload = JsonSerializer.SerializeToElement(new { Task = new { id = task }, Session = new { id = session }, Command = command });
+        if (text is not null && payload.GetProperty("Command").GetProperty("text").GetString() != text)
+            throw new MindStoreException(MindStoreError.InvalidInput, "The follow-up must contain valid Unicode text.");
+        var observed = new SceneEvent(0, SessionCommandEvent.RequestSource(id), DateTimeOffset.UtcNow, workspace, null,
+            HarnessId.None, SceneKind.SessionCommandRequested, Observed.Observed, payload);
+        SceneEventValidation.ValidatePayload(observed);
+        return new(observed, id, session, text, target);
+    }
+
+    private async Task<RecordedEvent> SaveAsync(SceneEvent original, EventCapabilities capability, CancellationToken ct,
+        string owner = TaskCreationEvent.Owner)
     {
         if (original.Workspace != workspace)
             throw new MindStoreException(MindStoreError.Forbidden, "The task belongs to another workspace.");
-        var saved = await store.RecordAsync(original, new(workspace, null, HarnessId.None, TaskCreationEvent.Owner,
+        var saved = await store.RecordAsync(original, new(workspace, null, HarnessId.None, owner,
             Observed.Observed, capability | EventCapabilities.HostIdentity), ct).ConfigureAwait(false);
         if (saved.Metadata is not { Projection: ProjectionDisposition.Applied, Export: ExportStatus.NotApplicable } ||
             saved.Event.Seq <= 0 || saved.Receipt.Seq != saved.Event.Seq || saved.Receipt.SourceId != original.SourceId ||

@@ -47,3 +47,18 @@ dotnet test tests/Constellate.Contracts.Tests -c Release --no-restore -m:1 --log
 ```
 
 [Ledger contract](../../src/Constellate.Contracts/Ledger.md#owned-session-commands)
+
+## Relate receipt verification
+
+The mind host now saves the exact user request and binds native command frames to the original observed initialization and a later frame ordinal. A follow-up owns its turn result. An interrupt keeps its own control reply. Relate blocks another command while that reply is missing. If the owner proves the target settled before any write, the stored skip frees the session for a new command. A skip and a native reply cannot both apply.
+
+The final Windows run passed **44 Host cases and 448 Contracts cases**. The new Host case used the native Relate process. It checked 11 command receipts, checked the target result and later reply as separate graph facts, exercised blocked admission and a confirmed skip, and retained identical receipts through reopen and explicit recorded replay. The case refused command frames before confirmed initialization or with a conflicting native session or ordinal. Replay refused a missing or merely reported initialization. Both independent reviewers accepted the corrected scope. The initial fixture without a required independent source registration and the replay preflight compile error were corrected before the final run. The successful reports remain in `.relate/d20-session-command-20261203`.
+
+```powershell
+dotnet test tests/Constellate.Contracts.Tests -c Release --no-restore -m:1 --logger 'trx;LogFileName=d20-contracts-v2.trx' --results-directory .relate/d20-session-command-20261203
+dotnet test tests/Constellate.Mind.Host.Tests -c Release --no-restore -m:1 --filter 'FullyQualifiedName~OwnedSessionCommands|FullyQualifiedName~OwnedTask|FullyQualifiedName~Replay' --logger 'trx;LogFileName=d20-host-v5.trx' --results-directory .relate/d20-session-command-20261203
+```
+
+Both commands exited 0. The Contracts report SHA-256 is `C98D96D9A65D37012B84A7A9463881B9668CDCB57AF5C3F390464722DDE53E54` and the Host report SHA-256 is `2A34072C29428CB81EBD981A366D5DBA45FE178C7D05F0185BC7EFFB60FDDD8C`.
+
+The same Release App passed both keyless checkpoint replays with 21 authored or 22 recorded events. Each showed 24 passing rows and one path to the recorded approval. Both owned Relate processes exited. No new model call ran. D20 still needs the original-process state machine, desktop controls, Timeline rendering and a native end-to-end run. The frozen checkpoint recording and human walkthrough remain separate.

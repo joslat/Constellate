@@ -85,6 +85,19 @@ public sealed class SessionCommandContractTests
         Assert.Throws<MindStoreException>(() => SceneEventValidation.ValidatePayload(Observation(SessionCommandEvent.InputEcho, digest: "sha256:abcdef")));
     }
 
+    [Fact]
+    public void ALocalDispatchSkipHasItsOwnSourceAndCannotCarryNativeEvidence()
+    {
+        var skip = Observation(SessionCommandEvent.DispatchSkipped);
+        Assert.Throws<MindStoreException>(() => SceneEventValidation.ValidatePayload(skip));
+        skip = skip with
+        {
+            Payload = JsonSerializer.SerializeToElement(new { Command = new { id = Command, fact = SessionCommandEvent.DispatchSkipped } })
+        };
+        Assert.True(Authority(skip).CanProject(skip));
+        Assert.NotEqual(Observation(SessionCommandEvent.ControlAccepted).SourceId, skip.SourceId);
+    }
+
     private static SceneEvent FollowUp(string text) => Request(new { id = Command, action = "follow-up", text });
     private static SceneEvent Interrupt(string? target) => Request(new { id = Command, action = "interrupt", target });
 

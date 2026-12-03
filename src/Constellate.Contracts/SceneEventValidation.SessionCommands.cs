@@ -38,14 +38,21 @@ public static partial class SceneEventValidation
 
         if (observed.Session is null || observed.Harness != HarnessId.ClaudeCode)
             Invalid("A command observation requires its owned Claude Code session.");
-        Object(payload, ["Command", "Native"]);
+        Object(payload, ["Command"], ["Native"]);
         var identity = payload.GetProperty("Command");
         Object(identity, ["id", "fact"]);
         var commandId = CommandId(identity, "id");
         OneOf(identity, "fact", SessionCommandEvent.InputEcho, SessionCommandEvent.ControlAccepted,
-            SessionCommandEvent.ControlRejected, SessionCommandEvent.TurnSucceeded, SessionCommandEvent.TurnFailed);
-        if (observed.SourceId != SessionCommandEvent.ObservationSource(commandId, identity.GetProperty("fact").GetString()!))
+            SessionCommandEvent.ControlRejected, SessionCommandEvent.DispatchSkipped, SessionCommandEvent.TurnSucceeded, SessionCommandEvent.TurnFailed);
+        var fact = identity.GetProperty("fact").GetString()!;
+        if (observed.SourceId != SessionCommandEvent.ObservationSource(commandId, fact))
             Invalid("The command observation source must identify the command and fact.");
+        if (fact == SessionCommandEvent.DispatchSkipped)
+        {
+            Object(payload, ["Command"]);
+            return true;
+        }
+        Object(payload, ["Command", "Native"]);
         var native = payload.GetProperty("Native");
         Object(native, ["session", "ordinal", "digest"]);
         Identifier(native, "session");

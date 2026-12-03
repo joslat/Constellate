@@ -238,7 +238,7 @@ Check and Artifact properties remain nullable where observations are absent.
 | SessionEndRequested | Task id reference, Session id reference, reason = user-request | none | owned mind host or explicit applied recorded replay: end request time on the owned session |
 | TaskArchiveChanged | Task id reference, archived boolean, previous archive action source or null | none | owned mind host or explicit applied recorded replay: retain the task and apply its new archive state |
 | SessionCommandRequested | Task and Session id references, Command with id, action and text or target | none | owned mind host or explicit applied recorded replay: record the user's follow-up or interrupt request |
-| SessionCommandObserved | Command with id and fact, Native with session, ordinal and digest | none | owned Claude process observer or explicit applied recorded replay: retain the correlated input, control reply or turn result |
+| SessionCommandObserved | Command with id and fact, Native with session, ordinal and digest for native facts only | none | owned Claude process observer or explicit applied recorded replay: retain a skipped dispatch, correlated input, control reply or turn result |
 | SessionStarted | empty object | role: nonblank string or null; Task id reference; closed Native reference | trusted recorder/replay: Session at envelope At, RUN_ON, explicit WORKS_ON; absent/null role remains not reported |
 | SessionEnded | empty object | origin = owned-delete-ack | trusted recorder/replay: ended = envelope At; supplied origin identifies the observed deletion acknowledgement |
 | ToolReturned decision delivery | tool = read_decision, key, Packet id reference, Revision id reference, basis = tool returned | none | authorized delivery source/replay: Packet, INCLUDES, RECEIVED |
@@ -423,30 +423,39 @@ reattach to an earlier process using a receipt.
 
 Claude's native interrupt carries the request UUID without its target.
 The process owner checks that the same turn is active when it starts writing
-the interrupt. If the turn has settled by then, the request remains in the
-ledger without a signal. While an interrupt write or reply is unsettled,
-the owner cannot admit the next prompt. A missing reply keeps new turns
-unavailable on that process. The explicit End Session path stays available.
+the interrupt. If the turn has settled by then, the owner records that the
+write was skipped. While an interrupt write or reply is unsettled, the
+owner and store cannot admit another command. A missing reply keeps new
+turns unavailable on that process. The explicit End Session path stays
+available. The owner checks live initial-turn and idle state before the
+request may be saved. The store also rejects an initial target once a
+follow-up has been admitted.
 
 `SessionCommandObserved` is a separately observed Claude Code event scoped
 to that exact Constellate session. Its closed `Command: { id, fact }` refers
 to the original request. The closed `Native: { session, ordinal, digest }`
-retains the bound native session, its positive frame ordinal and the full
-lowercase SHA-256 frame digest. The source is
-`host:session-command-observed:<id>:<stage>`. Facts occupy three stages.
+retains the native session bound by the original initialization, its positive
+frame ordinal and the full lowercase SHA-256 frame digest. The ordinal must
+follow the original initialization in the source stream. Applied replay
+requires retention of that initialization. A confirmed local skip has only
+the `Command` object. The source is
+`host:session-command-observed:<id>:<stage>`.
 
 | Stage | Facts | Required evidence |
 | --- | --- | --- |
+| `dispatch` | `dispatch-skipped` | The original owner observed the target finish and never invoked the interrupt write. This concludes the request without claiming a native reply. |
 | `echo` | `input-echo` | The owned CLI reports a replayed user input with the follow-up's UUID and exact text. |
 | `control` | `control-accepted`, `control-rejected` | A control response with the original interrupt request UUID. |
 | `result` | `turn-succeeded`, `turn-failed` | The one result for the follow-up's bound turn. It must match the input echo's native session and follow its original frame ordinal. |
 
 The store associates observations with the same workspace, task, session
 and original request. Echo and result belong to follow-ups. Control belongs
-to interrupts. It admits one fact per stage and one command fact per native
-frame ordinal in the original process, and applies receipts idempotently.
-A rejected control response concludes the interrupt request. An accepted
-response confirms receipt of the control command.
+to interrupts. A skipped dispatch belongs to an interrupt that has no
+control response. No native fact can subsequently be attached to that
+interrupt. The store admits one fact per stage and one command fact per
+native frame ordinal in the original process, and applies receipts
+idempotently. A rejected control response concludes the interrupt request.
+An accepted response confirms receipt of the control command.
 
 The targeted follow-up owns its result, including when the result arrives
 before the interrupt response. The interrupt can link to that result in

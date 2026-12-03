@@ -1,0 +1,124 @@
+using Constellate.Contracts;
+using Neo4j.Driver;
+
+namespace Constellate.Store.Relate;
+
+public sealed partial class RelateMindStore
+{
+    private async Task ProjectSessionCommandRequestAsync(IAsyncQueryRunner tx, SceneEvent item)
+    {
+        var task = Text(item.Payload.GetProperty("Task"), "id");
+        var session = Text(item.Payload.GetProperty("Session"), "id");
+        var command = item.Payload.GetProperty("Command");
+        var id = Text(command, "id");
+        var action = Text(command, "action");
+        var target = OptionalText(command, "target");
+        if (!task.StartsWith("task:", StringComparison.Ordinal) || session != "session:" + task["task:".Length..])
+            throw Error(MindStoreError.NotFound, "The original owned Claude Code session is required.");
+        var owner = "workspace-task:" + task["task:".Length..];
+        await RequireSession(tx, session, HarnessId.ClaudeCode);
+        var binding = await Rows(tx, """
+            MATCH (:Workspace {id:$workspace})-[:HAS_TASK]->(t:Task {id:$task})<-[:WORKS_ON]-(s:Session {id:$session}),
+                  (:SceneEvent {workspace:$workspace,sourceId:$creation,projection:'applied',owner:$taskOwner}),
+                  (started:SceneEvent {workspace:$workspace,sourceId:$start,projection:'applied'})
+            WHERE $replay OR started.owner=$owner
+            RETURN s.ended AS ended,s.endRequested AS endRequested,t.archived AS archived
+            """, new
+        {
+            workspace = options.Workspace, task, session, owner, replay = options.Replay,
+            creation = TaskCreationEvent.Identity(options.Workspace, task), taskOwner = TaskCreationEvent.Owner,
+            start = $"task-run:{session}:{SceneKind.SessionStarted}"
+        });
+        if (binding.Count != 1)
+            throw Error(MindStoreError.NotFound, "The original owned Claude Code session is required.");
+        var state = binding.Single();
+        if (state["ended"] is not null || state["endRequested"] is not null ||
+            state["archived"] is not null && state["archived"].As<bool>())
+            throw Error(MindStoreError.Conflict, "The session is ending, ended, or archived.");
+        if ((await Rows(tx, """
+            MATCH (:Session {id:$session})-[:HAS_COMMAND]->(c:SessionCommand {action:'interrupt'})
+            WHERE c.control IS NULL AND c.dispatchSkipped IS NULL
+            RETURN c.id AS id
+            """, new { session })).Count != 0)
+            throw Error(MindStoreError.Conflict, "The previous interrupt has no recorded reply or confirmed skip.");
+
+        var followUps = await Rows(tx, """
+            MATCH (:Session {id:$session})-[:HAS_COMMAND]->(c:SessionCommand {action:'follow-up'})
+            RETURN c.id AS id,c.result AS result
+            """, new { session });
+        if (action == SessionCommandEvent.FollowUp && followUps.Any(row => row["result"] is null))
+            throw Error(MindStoreError.Conflict, "A follow-up still has no recorded result.");
+        if (action == SessionCommandEvent.Interrupt && (target is null
+            ? followUps.Count != 0
+            : !followUps.Any(row => row["id"].As<string>() == target && row["result"] is null)))
+            throw Error(MindStoreError.Conflict, "The interrupt target is outside the active turn history.");
+
+        await Run(tx, """
+            MATCH (s:Session {id:$session})
+            CREATE (s)-[:HAS_COMMAND]->(c:SessionCommand {id:$id,action:$action})
+            SET c.target=$target
+            """, new { session, id, action, target });
+    }
+
+    private async Task ProjectSessionCommandObservationAsync(IAsyncQueryRunner tx, SceneEvent item)
+    {
+        var command = item.Payload.GetProperty("Command");
+        var session = item.Session!;
+        var id = Text(command, "id");
+        var fact = Text(command, "fact");
+        var matches = await Rows(tx, """
+            MATCH (s:Session {id:$session})-[:HAS_COMMAND]->(c:SessionCommand {id:$id})
+            RETURN c.action AS action,c.target AS target,c.echoOrdinal AS echoOrdinal,c.control AS control,
+                   c.dispatchSkipped AS dispatchSkipped,s.commandNativeSession AS nativeSession
+            """, new { session, id });
+        if (matches.Count != 1)
+            throw Error(MindStoreError.NotFound, "The command does not belong to this owned session.");
+        var commandState = matches.Single();
+        var action = commandState["action"].As<string>();
+        if (fact == SessionCommandEvent.DispatchSkipped)
+        {
+            if (action != SessionCommandEvent.Interrupt || commandState["control"] is not null)
+                throw Error(MindStoreError.Conflict, "Only an interrupt without a control response can be skipped.");
+            if (commandState["target"].As<string?>() is { } target && (await Rows(tx, """
+                MATCH (:Session {id:$session})-[:HAS_COMMAND]->(turn:SessionCommand {id:$target})
+                WHERE turn.result IS NOT NULL
+                RETURN turn.id AS id
+                """, new { session, target })).Count != 1)
+                throw Error(MindStoreError.Conflict, "The targeted follow-up has no recorded result.");
+            await Run(tx, """
+                MATCH (:Session {id:$session})-[:HAS_COMMAND]->(c:SessionCommand {id:$id})
+                SET c.dispatchSkipped=true
+                """, new { session, id });
+            return;
+        }
+        if (commandState["dispatchSkipped"] is not null)
+            throw Error(MindStoreError.Conflict, "A skipped interrupt cannot have a native response.");
+        var native = item.Payload.GetProperty("Native");
+        var nativeSession = Text(native, "session");
+        var ordinal = native.GetProperty("ordinal").GetInt64();
+        if (commandState["nativeSession"].As<string?>() is { } bound && bound != nativeSession)
+            throw Error(MindStoreError.Conflict, "The native session does not match its earlier command observations.");
+        if ((await Rows(tx, """
+            MATCH (:Session {id:$session})-[:HAS_COMMAND]->(c:SessionCommand)
+            WHERE c.echoOrdinal=$ordinal OR c.controlOrdinal=$ordinal OR c.resultOrdinal=$ordinal
+            RETURN c.id AS id
+            """, new { session, ordinal })).Count != 0)
+            throw Error(MindStoreError.Conflict, "The native frame already identifies a command observation.");
+
+        var update = fact switch
+        {
+            SessionCommandEvent.InputEcho when action == SessionCommandEvent.FollowUp
+                => "SET c.echoOrdinal=$ordinal",
+            SessionCommandEvent.ControlAccepted or SessionCommandEvent.ControlRejected when action == SessionCommandEvent.Interrupt
+                => "SET c.controlOrdinal=$ordinal,c.control=$fact",
+            SessionCommandEvent.TurnSucceeded or SessionCommandEvent.TurnFailed when action == SessionCommandEvent.FollowUp &&
+                commandState["echoOrdinal"] is not null && commandState["echoOrdinal"].As<long>() < ordinal
+                => "SET c.resultOrdinal=$ordinal,c.result=$fact",
+            _ => throw Error(MindStoreError.Conflict, "The observation does not match its command or prior native evidence.")
+        };
+        await Run(tx, """
+            MATCH (s:Session {id:$session})-[:HAS_COMMAND]->(c:SessionCommand {id:$id})
+            SET s.commandNativeSession=$nativeSession
+            """ + Environment.NewLine + update, new { session, id, nativeSession, ordinal, fact });
+    }
+}

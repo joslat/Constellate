@@ -9,6 +9,7 @@ public static class SessionCommandEvent
     public const string InputEcho = "input-echo";
     public const string ControlAccepted = "control-accepted";
     public const string ControlRejected = "control-rejected";
+    public const string DispatchSkipped = "dispatch-skipped";
     public const string TurnSucceeded = "turn-succeeded";
     public const string TurnFailed = "turn-failed";
 
@@ -19,6 +20,7 @@ public static class SessionCommandEvent
         {
             InputEcho => "echo",
             ControlAccepted or ControlRejected => "control",
+            DispatchSkipped => "dispatch",
             TurnSucceeded or TurnFailed => "result",
             _ => throw new ArgumentOutOfRangeException(nameof(fact))
         });
