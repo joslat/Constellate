@@ -1,19 +1,33 @@
 #Requires -Version 7.4
 [CmdletBinding()]
-param([Parameter(Mandatory)][string]$KitDirectory)
+param(
+    [Parameter(Mandatory)][string]$KitDirectory,
+    [Parameter(Mandatory)][ValidatePattern('^[A-Fa-f0-9]{64}$')][string]$ManifestSha256
+)
 
 $ErrorActionPreference = 'Stop'
 . (Join-Path $PSScriptRoot 'ReplayKit.Common.ps1')
 $kit = Assert-ReplayKitRealPath ([IO.Path]::GetFullPath($KitDirectory))
-$manifest = Get-Content -LiteralPath (Get-ReplayKitFile $kit 'kit.manifest.json') -Raw -Encoding UTF8 | ConvertFrom-Json -AsHashtable
+$manifestPath = Get-ReplayKitFile $kit 'kit.manifest.json'
+if ((Get-FileHash -LiteralPath $manifestPath).Hash -cne $ManifestSha256.ToUpperInvariant()) {
+    throw 'Relate notice verifier requires the caller-pinned kit manifest.'
+}
+$manifest = Get-Content -LiteralPath $manifestPath -Raw -Encoding UTF8 | ConvertFrom-Json -AsHashtable
 $inventory = Get-Content -LiteralPath (Get-ReplayKitFile $kit 'dependency-notices.json') -Raw -Encoding UTF8 | ConvertFrom-Json -AsHashtable
 $pinned = Get-Content -LiteralPath (Get-ReplayKitFile $kit 'relate/releases.json') -Raw -Encoding UTF8 | ConvertFrom-Json -AsHashtable
 $relate = @($inventory.BundledComponents | Where-Object Id -CEQ 'Relate')
 $release = $pinned.platforms[$manifest.RuntimeIdentifier]
-if (!$release -or $relate.Count -ne 1 -or $relate[0].Version -cne '1.0.1' -or $pinned.version -cne '1.0.1' -or
-    $relate[0].BinaryPath -cne ('relate/' + $release.asset) -or
-    $relate[0].BinarySha256 -cne $release.sha256.ToUpperInvariant() -or
-    (Get-FileHash -LiteralPath (Get-ReplayKitFile $kit $relate[0].BinaryPath)).Hash -cne $relate[0].BinarySha256) {
+if (!$release -or $relate.Count -ne 1 -or $relate[0].Version -cne '1.0.1' -or $pinned.version -cne '1.0.1') {
+    throw 'Relate binary identity differs from its versioned kit entry.'
+}
+$binaryPath = 'relate/' + $release.asset
+$binaryHash = $release.sha256.ToUpperInvariant()
+$binary = Get-ReplayKitFile $kit $binaryPath
+$binaryFile = @($manifest.Files | Where-Object Path -CEQ $binaryPath)
+if ($manifest.Relate.Version -cne $pinned.version -or $manifest.Relate.Path -cne $binaryPath -or
+    $manifest.Relate.Sha256 -cne $binaryHash -or $relate[0].BinaryPath -cne $binaryPath -or
+    $relate[0].BinarySha256 -cne $binaryHash -or (Get-FileHash -LiteralPath $binary).Hash -cne $binaryHash -or
+    $binaryFile.Count -ne 1 -or $binaryFile[0].Bytes -ne [IO.FileInfo]::new($binary).Length -or $binaryFile[0].Sha256 -cne $binaryHash) {
     throw 'Relate binary identity differs from its versioned kit entry.'
 }
 $source = $relate[0].SourceDependencyEvidence
@@ -40,4 +54,4 @@ foreach ($path in $expected.Keys) {
         throw "Relate notice bytes or inventory differ for $path."
     }
 }
-[ordered]@{Passed=4;Failed=0;RuntimeIdentifier=$manifest.RuntimeIdentifier;SourceRevision=$manifest.Source.Revision;NoticeFiles=$expected.Count;ReleaseReady=$false} | ConvertTo-Json
+[ordered]@{Passed=5;Failed=0;RuntimeIdentifier=$manifest.RuntimeIdentifier;SourceRevision=$manifest.Source.Revision;NoticeFiles=$expected.Count;ReleaseReady=$false} | ConvertTo-Json
