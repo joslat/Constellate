@@ -43,6 +43,25 @@ Both reviewers accepted the focused source changes. Private receipt
 The tests were headless. Current native feel, independent usability and
 full D9 assessment remain open.
 
+### Packaged Windows motion candidate
+
+Clean `9dca6e8` built a 669-file Windows x64 rehearsal kit. The App
+SHA-256 is `1B2A1F83F237EBE744FB4799594FA50EC5FAF9D38291EC3F3FE8C6F4DD79D9DC`.
+The manifest SHA-256 is `1A9835B4FA3C4E5D61EB71613C2845ADFC7F11B0A4A841BD7670A12D857E1A89`.
+The same 34 selected App tests passed with all ten packaged product
+assemblies and pinned Relate. The test stage pins stayed stable.
+The exact-stage XML SHA-256 is `53B8C8865237F15F0F69928A796EE9D4F0B63C1EC220AF5EDD1A6B76F0F9F447`.
+
+Both relocated keyless routes passed, applying 21 authored and 22 curated
+recorded events. The five Relate and 18 Copilot notice checks passed.
+First open and reopen verified the same workspace identity with zero
+model calls. The new binary returned the same read-only Relate proof from
+the unchanged recorded clone. The read-only companion uses the ten exact
+packaged assemblies and verified the genuine j11 export through event 140.
+It is ready for the participant walkthrough. Native motion and the actual
+human result remain open. Receipts are in `.relate/d9-surface-motion-20261203`.
+[Participant launch](../acceptance/ui-ux-legend.md)
+
 ## Accessibility and resilience evidence
 
 Both reviewers found usable evidence for the sampled focus, contrast

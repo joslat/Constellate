@@ -10,7 +10,7 @@ Other useful entry points:
 - [Visual progress tracker](progress.html) — milestones, phases and remaining gates.
 - [Execution plan](execution-plan.md) — current state and dependency order.
 - [Saved history and the five-task walkthrough](acceptance/ui-ux-legend.md) — launch command and usability tasks.
-- [Current Windows App and replay kit](reviews/2026-12-03-d9-interaction-rating.md#published-windows-candidate) — published keyboard verification, keyless replays and direct Relate proof.
+- [Current Windows App and replay kit](reviews/2026-12-03-d9-interaction-rating.md#packaged-windows-motion-candidate) — exact packaged motion tests, keyless replays and direct Relate proof.
 - [Exact Windows App suite](reviews/2026-12-03-windows-app-source-suite.md#published-inspector-focus-candidate) — the full run, retained failures and serial retry.
 - [Keyboard focus in the Inspector](reviews/2026-12-03-d9-interaction-rating.md#native-impact-and-sentence-focus) — native finding and paired verification on `main`.
 - [Workflow and Memory specification decisions](reviews/2026-12-03-d9-specification-disposition.md) — what recorded groups can show, and the meaning of live Memory actions.

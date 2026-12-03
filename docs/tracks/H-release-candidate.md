@@ -1,5 +1,15 @@
 # Scope/freeze review and release-candidate qualification
 
+## 3 December packaged Windows motion candidate
+
+Clean `9dca6e8` produced a 669-file Windows kit. All 34 affected App
+cases passed with the ten exact packaged product assemblies. Both
+relocated keyless routes, 23 notice checks, two bounded startup passes
+and the direct Relate proof passed. The prepared companion verified the
+genuine j11 history without granting mutation authority. Native and
+human acceptance remain open.
+[Packaged motion evidence](../reviews/2026-12-03-d9-interaction-rating.md#packaged-windows-motion-candidate)
+
 ## 3 December published Windows Inspector candidate
 
 Clean `2356ece` produced a 669-file rehearsal kit. Both relocated keyless

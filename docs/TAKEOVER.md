@@ -21,19 +21,19 @@ the D9 human usability repeat require the user. Start with the
 The [morning rehearsal and demo storyboard](tracks/H-demo-and-submission.md#3-december-morning-rehearsal)
 points to the pinned Windows launch with optional Claude client limits,
 the separate human walkthrough and the tested read-only Relate query for the
-video. The `2356ece` rehearsal kit passed both keyless replays, bounded
-first open and reopen with zero model calls, and the direct Relate proof.
-The prepared D9 viewer shares that published App and opens the same
-digest-pinned j11 recording. Both published headless keyboard routes passed,
-including the exact recorded sentence and Inspector focus. The previous
-`3f0c1a5` native baseline is retained. Candidate-native verification and the
-human walkthrough are open.
-[Published App and rehearsal evidence](reviews/2026-12-03-d9-interaction-rating.md#published-windows-candidate)
-The full App suite on the same packaged product modules passed 643 of 646
+video. The current `9dca6e8` rehearsal kit passed both keyless replays,
+bounded first open and reopen with zero model calls, and the direct Relate
+proof. All 34 selected App cases passed on its exact packaged product
+assemblies. Its D9 viewer verified the genuine digest-pinned j11 recording.
+Candidate-native verification and the human walkthrough remain open.
+[Packaged motion evidence](reviews/2026-12-03-d9-interaction-rating.md#packaged-windows-motion-candidate)
+Both headless keyboard routes on `2356ece` kept the exact sentence and
+Inspector focus. The `3f0c1a5` native baseline is retained. The full App
+suite on `2356ece` passed 643 of 646
 on the first run. The three failed setup cases passed in the eight-case
 serial retry. Both runs and the unfiltered failure are retained.
 [Exact Windows App suite](reviews/2026-12-03-windows-app-source-suite.md#published-inspector-focus-candidate)
-The exact published App also passed the retained C16 group, WT2 worktree
+The `2356ece` App also passed the retained C16 group, WT2 worktree
 and j11 Memory checks. The reviewed scope records which fields the
 observed grouping can report and separates live retention, delivery and
 retraction. Owned Memory now pins and removes a pin on the exact shown

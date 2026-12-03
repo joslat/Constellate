@@ -4,8 +4,11 @@
 Inspector, pending-input banner and passing-result shortcut use the
 120 ms frame fade. Departures immediately disable input, and **Less
 motion** settles active fades. Focus, replay and controlled live timing
-passed within 34 affected App tests. Both independent reviews accepted.
-[Motion evidence](reviews/2026-12-03-d9-interaction-rating.md#view-panel-and-control-transitions)
+passed within 34 affected App tests on the exact `9dca6e8` kit. Both
+independent reviews accepted the focused changes. The relocated keyless
+routes, notices, startup and direct query passed, and the participant
+viewer verified the genuine j11 recording.
+[Motion evidence](reviews/2026-12-03-d9-interaction-rating.md#packaged-windows-motion-candidate)
 
 **3 December live Memory retention.** The owned view can pin or remove a
 pin for the exact shown revision. The event and local graph flag commit
