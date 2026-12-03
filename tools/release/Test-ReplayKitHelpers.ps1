@@ -32,6 +32,8 @@ try {
     # Conventional third-party notices are actual notice candidates, including in nested packages.
     $thirdPartyRoot=Join-Path $root 'third-party-notices'
     $noticeBytes=@{
+        'ExternalDependencyLicenses/qpdf.txt'=[byte[]]@(0x51,0x0D,0x0A)
+        'ExternalDependencyLicenses/readme.txt'=[byte[]]@(0x52,0x0A)
         'THIRD-PARTY-NOTICES.TXT'=[byte[]]@(0xEF,0xBB,0xBF,0x41,0x0D,0x0A,0xC3,0xA9)
         'bare/THIRD-PARTY-NOTICES'=[byte[]]@(0x42,0x0A)
         'nested/tHiRd-PaRtY-NoTiCeS.md'=[byte[]]@(0x43,0x0D,0x0A,0x44)
@@ -45,7 +47,9 @@ try {
         [void][IO.Directory]::CreateDirectory([IO.Path]::GetDirectoryName($file))
         [IO.File]::WriteAllBytes($file,$noticeBytes[$relative])
     }
-    foreach($relative in @('not-THIRD-PARTY-NOTICES.TXT','THIRD-PARTY-NOTICESX.TXT','THIRD_PARTY_NOTICES.TXT','THIRD-PARTY.TXT','THIRD-PARTY-NOTICES-directory/plain.txt')){
+    foreach($relative in @('not-THIRD-PARTY-NOTICES.TXT','THIRD-PARTY-NOTICESX.TXT','THIRD_PARTY_NOTICES.TXT','THIRD-PARTY.TXT',
+        'THIRD-PARTY-NOTICES-directory/plain.txt','ExternalDependencyLicenses/native.dll',
+        'ExternalDependencyLicenses-backup/qpdf.txt','nested/ExternalDependencyLicenses/skia.txt')){
         $file=Join-Path $thirdPartyRoot $relative
         [void][IO.Directory]::CreateDirectory([IO.Path]::GetDirectoryName($file))
         [IO.File]::WriteAllText($file,'unrelated sentinel')
@@ -53,8 +57,9 @@ try {
     $beforeNotices=Get-ReplayKitInventory $thirdPartyRoot|ConvertTo-Json -Depth 5 -Compress
     $selectedNotices=@(Get-ReplayKitNoticeFiles $thirdPartyRoot)
     $selectedRelative=@($selectedNotices|ForEach-Object{[IO.Path]::GetRelativePath($thirdPartyRoot,$_).Replace('\','/')})
-    [string[]]$expectedNotices=@('THIRD-PARTY-NOTICES.TXT','bare/THIRD-PARTY-NOTICES','existing/COPYING.md','existing/COPYRIGHT','existing/LICENSE.txt','existing/NOTICE','nested/tHiRd-PaRtY-NoTiCeS.md')
-    Check (($selectedRelative -join ',') -ceq ($expectedNotices -join ',')) 'Conventional third-party notices must be discovered with existing notice names; near misses and directory names must not match.'
+    [string[]]$expectedNotices=@('ExternalDependencyLicenses/qpdf.txt','ExternalDependencyLicenses/readme.txt',
+        'THIRD-PARTY-NOTICES.TXT','bare/THIRD-PARTY-NOTICES','existing/COPYING.md','existing/COPYRIGHT','existing/LICENSE.txt','existing/NOTICE','nested/tHiRd-PaRtY-NoTiCeS.md')
+    Check (($selectedRelative -join ',') -ceq ($expectedNotices -join ',')) 'Notice discovery must include text files in the package-root ExternalDependencyLicenses folder and existing notice names.'
     foreach($file in $selectedNotices){
         $relative=[IO.Path]::GetRelativePath($thirdPartyRoot,$file).Replace('\','/')
         Check ([Convert]::ToHexString([IO.File]::ReadAllBytes($file)) -ceq [Convert]::ToHexString($noticeBytes[$relative])) 'Discovered notice bytes, including BOM and line endings, must remain exact.'

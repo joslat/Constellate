@@ -103,7 +103,11 @@ function Get-ReplayKitInventory([string]$Root, [string[]]$Exclude = @()) {
 
 function Get-ReplayKitNoticeFiles([string]$Root) {
     foreach ($entry in @(Get-ReplayKitInventory $Root)) {
-        if ([IO.Path]::GetFileName($entry.Path) -match '(?i)^(licen[cs]e|notice|copying|copyright|third-party-notices)([._-].*)?$') { Get-ReplayKitFile $Root $entry.Path }
+        $name = [IO.Path]::GetFileName($entry.Path)
+        if ($name -match '^(licen[cs]e|notice|copying|copyright|third-party-notices)([._-].*)?$' -or
+            $entry.Path -match '^ExternalDependencyLicenses/.+\.txt$') {
+            Get-ReplayKitFile $Root $entry.Path
+        }
     }
 }
 

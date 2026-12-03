@@ -215,3 +215,14 @@ reports OFL 1.1. The builder pins that Avalonia assembly and preserves the
 `4D7D9C95E7D7F2F0EBF76D5E0B344826B74E903A34028EE18AB54BB639E45906`.
 The notice inventory records both typefaces separately from the Avalonia package declaration.
 It also lists the Lato OFL file already present in the published QuestPDF assets.
+
+## 3 December QuestPDF dependency notices
+
+The replay kit preserves `ExternalDependencyLicenses/*.txt` from the pinned
+QuestPDF `2026.2.4` NuGet archive. It keeps all twelve dependency notices and
+their accompanying `readme.txt` byte for byte in the package-relative notice
+directory. The archive SHA256 is
+`8E0057524F806123CCAEE412BC1490CBCA8539973B04C65EB90CAAEF8EFCC525`.
+The files stay in the built kit and appear in both its package notice
+inventory and payload manifest. The broader per-target native review remains
+open. [Pinned QuestPDF package](https://www.nuget.org/packages/QuestPDF/2026.2.4)
