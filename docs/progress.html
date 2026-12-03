@@ -119,8 +119,8 @@
 </div>
 <script id="progress-data" type="application/json">{
   "schemaVersion": 2,
-  "sourceFingerprint": "2781298369bcaf6b84a3d048a9a9efbb57044d97f7a909b2f119a5dbb988e488",
-  "updatedAt": "2026-12-03T23:37:21.5766278+00:00",
+  "sourceFingerprint": "e715a154b16383996238bc832efb22bcc77204a60c2dc6dfbde70f354277bd8b",
+  "updatedAt": "2026-12-03T23:45:40.8982543+00:00",
   "timezone": "Europe/Zurich",
   "headline": "4 December freeze qualification · D9 UI/UX review",
   "summary": "D9 is the next gate on the live demo path. The pinned Windows viewer is ready for the five-task human walkthrough. Physical Ctrl+3, the remaining specification evidence and the independent final ratings are pending. The earlier live checkpoint run recovered 24 of 24 rows with human approval. The frozen build still needs its own live recording. Full Windows confinement and native macOS remain release requirements.",
@@ -1776,7 +1776,7 @@
           "id": "H5",
           "title": "Self-contained Windows / macOS / Linux builds",
           "status": "planned",
-          "detail": "The full c434a89 engineering kits passed both keyless routes, 23 notice and 21 artifact checks on Windows and Linux. An optional internal replay-only profile keeps the managed Copilot SDK and omits the downloaded CLI. Both native relocated kits passed both routes and the Relate notice check. Final notice review, native macOS, Windows confinement and frozen packages remain open.",
+          "detail": "The same clean 0449c16 source built Windows and Linux x64 rehearsal kits. Both passed relocated keyless replay and 23 notice checks. Linux also passed 41 affected App tests and read the Windows-created Relate proof snapshot. Final notice review, native macOS, Windows confinement and frozen packages remain open.",
           "phase": "release",
           "evidence": [
             "reviews/2026-12-03-windows-kit-notices.md",
@@ -1835,10 +1835,12 @@
           "id": "H8",
           "title": "Final README, release and submission",
           "status": "planned",
-          "detail": "The README leads with the verified keyless replay and its host prerequisites. A standalone source clone of 4e7d9dd matched all 1,215 tracked files and included one parentless commit. The redacted scans identified the same three reviewed alerts with zero new alerts. Public repository selection, the relate topic, final artifacts and submission remain open.",
+          "detail": "Both supported source replay commands tolerate inherited Copilot CLI paths on Windows and Linux. The current Devpost draft names Relate capabilities, dependencies, reuse, AI assistance and optional live credentials. The working GitHub repository was private with no topics on 4 December. Public release, the relate topic, final artifacts and submission remain open.",
           "phase": "release",
           "evidence": [
-            "reviews/2026-12-03-freeze-recovery.md#standalone-source-rehearsal"
+            "reviews/2026-12-03-freeze-recovery.md#standalone-source-rehearsal",
+            "reviews/2026-12-03-public-source-preflight.md#4-december-keyless-source-launcher-check",
+            "tracks/H-demo-and-submission.md#submission-readiness-on-4-december"
           ],
           "dependsOn": [
             "H4",
@@ -1999,6 +2001,11 @@
     }
   ],
   "activity": [
+    {
+      "date": "2026-12-04",
+      "title": "Verified the Windows and Linux judge launch with a stale CLI path",
+      "detail": "Both source replay routes passed after clearing the inherited Copilot CLI path in the isolated replay build. Clean Linux 0449c16 also passed the relocated kit checks, 41 affected App cases and the direct query against the Windows snapshot. The Devpost draft reflects the current contest rules."
+    },
     {
       "date": "2026-12-04",
       "title": "Refreshed the pinned D9 viewer on the repaired Windows package",

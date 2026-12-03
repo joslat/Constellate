@@ -4,8 +4,10 @@ The `0449c16` Windows kit supplies the pinned viewer for the five-task
 review with the checkmark contrast repair. Both native sizes, both
 headless keyboard routes, both keyless replays, no-model startup and reopen,
 and the direct Relate proof passed. The five-task guide uses the original
-140-event j11 history. The earlier `c434a89` kit owns the evidence for
-682 packaged Windows App tests and 3,876 native Linux tests.
+140-event j11 history. The matching Linux x64 kit passed both relocated
+routes, the notice and helper checks, 41 affected App cases and the
+query on the Windows-created replay snapshot. The earlier `c434a89`
+kit owns the full 682 packaged Windows App and 3,876 native Linux results.
 [Refreshed Windows evidence](reviews/2026-12-03-checkbox-focus-and-receipts.md#windows-participant-viewer-with-the-contrast-repair) · [Earlier platform evidence](reviews/2026-12-03-corrected-freeze-candidate.md)
 
 Current phase is freeze qualification. D9 is next on the live demo path.
@@ -23,6 +25,12 @@ proof from the Windows-created `.rl` snapshot. The additional Windows
 component runs passed 3,175 of 3,194 tests. The remaining fixtures depend
 on Windows symlink privilege.
 [Operator and judge preflight](reviews/2026-12-03-freeze-operator-preflight.md)
+
+The one-command judge replay now tolerates a stale or existing local Copilot
+CLI path. Both Windows and Linux source exports passed both replay routes.
+The current Devpost draft includes setup and reuse disclosure. The working
+GitHub repository was still private when checked on 4 December.
+[Source launcher verification](reviews/2026-12-03-public-source-preflight.md#4-december-keyless-source-launcher-check) · [Submission runbook](tracks/H-demo-and-submission.md#submission-readiness-on-4-december)
 
 The release preflight now ties all five pinned Relate binaries to the
 retained source notices. Windows loaded the host Visual C++ runtime.

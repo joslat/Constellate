@@ -28,7 +28,7 @@ $dotnet = (Get-Command dotnet.exe -CommandType Application).Source
 pwsh -NoProfile -File ./tools/relate/Get-Relate.ps1 -Platform win-x64
 if ($LASTEXITCODE) { throw 'Could not prepare Relate.' }
 $relate = (Resolve-Path ./tools/relate/bin/relate-windows-amd64.exe).Path
-&amp; $dotnet build ./src/Constellate.App -c Release --artifacts-path $build -m:1 -nr:false -p:UseSharedCompilation=false -p:CopilotSkipCliDownload=true
+&amp; $dotnet build ./src/Constellate.App -c Release --artifacts-path $build -m:1 -nr:false -p:UseSharedCompilation=false -p:CopilotSkipCliDownload=true -p:CopilotCliBinaryPath=
 if ($LASTEXITCODE) { throw 'Constellate build failed.' }
 $app = Join-Path $build 'bin/Constellate.App/release/Constellate.App.dll'
 $recording = (Resolve-Path ./demo/recordings/first-live-claude/manifest.json).Path

@@ -135,3 +135,25 @@ physical keyboard input, final specification review, freeze selection and
 frozen live execution remain open. The full Windows App suite and full
 Linux qualification stay bound to their earlier `c434a89` inputs.
 [Participant command](../acceptance/ui-ux-legend.md)
+
+### Matching Linux x64 package on `0449c16`
+
+The same clean source published a 648-file Linux x64 kit in the pinned
+Ubuntu 24.04 native runner. The relocated kit passed both keyless replay
+routes, five Relate notice checks and 18 Copilot notice checks. The helper
+suite passed 124 checks. The native Linux Relate CLI read the same proof
+row from the Windows-created `.rl` copy on a read-only mount. Its bytes
+remained stable.
+
+The 41 affected App cases passed using the ten exact published product
+modules. The native Linux package manifest SHA-256 is
+`9DE0FD5789FADB2B55990A72BF6F5B9E41069F3185BF0F265F0060FE443C0831`.
+The App suite XML SHA-256 is
+`C4D14F390C0D6A7857D3692F0AFCFA142AD001ABC4467FDB15B10F3CCEAD029D`.
+The Windows-created replay snapshot SHA-256 is
+`91E7E663F6845D30F80E19A1BB0C5E09D439EBEE6498B95CC4321EBD00990124`.
+
+The native runner transcript and exact staged commands are under
+`.relate/native-linux-0449c16-20261204`. This was affected App coverage
+and package verification. Full current platform and participant acceptance
+retain their own gates. The verified kits record `ReleaseReady: false`.

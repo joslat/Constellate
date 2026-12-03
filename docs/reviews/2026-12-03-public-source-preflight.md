@@ -94,7 +94,7 @@ The existing remote's extra branch histories would be visible if the whole
 repository became public. The public README also needs the live provider,
 model, and key-entry instructions from the runbook, plus the final snapshot
 and replay links. Complete that after the frozen recording and scope review.
-[Submission runbook](../tracks/H-demo-and-submission.md#submission-readiness-on-3-december)
+[Submission runbook](../tracks/H-demo-and-submission.md#submission-readiness-on-4-december)
 
 Raw receipts, the scanner asset verification and the private inventory are
 under `.relate/public-release-audit-20261203`. Independent reviews checked
@@ -246,6 +246,34 @@ The raw Git, scanner and inventory receipts are in
 `.relate/publication-boundary-20261203-verified`. The earlier attempt is
 also retained. Git could not resolve its alternate object path because
 the Windows writer added CRLF to that file. The verified run used LF.
+
+## 4 December keyless source launcher check
+
+The original README command failed on Windows when the process inherited
+a `CopilotCliBinaryPath` pointing to a missing local file. The build
+attempted to register that override in the Budget and Recorder projects
+despite `CopilotSkipCliDownload=true`. The keyless source launcher now
+clears that MSBuild property for its own build. The Windows walkthrough's
+separate build command uses the same setting.
+
+```powershell
+pwsh -File ./demo/replay.ps1 -Recording ./demo/recordings/first-live-claude/manifest.json -Verify -Moment Passing
+pwsh -File ./demo/replay.ps1 -Verify -Moment Passing
+```
+
+Both commands passed on Windows and Linux with the updated launcher in
+fresh source exports. The recorded route used a missing inherited path and
+the authored route used an existing one. They returned 22 and 21 events
+respectively and 24 passing rows, retained the exact approved sentence,
+and confirmed that both owned Relate children exited. Neither build staged
+a Copilot CLI. The terminal-only version of the updated Windows walkthrough
+also passed with the stale path, returning the 22 recorded events.
+
+The Windows receipts are under `.relate/judge-source-launch-20261204` and
+the Linux receipts are under `.relate/native-linux-0449c16-20261204`.
+Two independent reviews checked the launcher and release scope. These were
+keyless source runs. The release repository, frozen recording and actual
+fresh-person walkthrough retain their own acceptance gates.
 
 This rehearses the separate public source repository option locally.
 Use the selected frozen source and reviewed final additions when the

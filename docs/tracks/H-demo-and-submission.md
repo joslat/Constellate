@@ -352,32 +352,40 @@ revision to the exact human sentence.
 Relate serves the working graph locally over Bolt. The mind host uses
 parameterized Cypher for rule delivery and the application uses the graph to
 render provenance. A judge can replay the recorded story without an API key
-and inspect the curated snapshot directly with the packaged Cypher query.
+and run the read-only Cypher query on its persistent Relate store. The
+query follows the recorded path from the passing result and returns the
+exact approved words, the missing row before the fix and the two earlier
+recipients in one row.
 
-For the final form, add the verified public repository, video and launch
-links after the release checks. Include Relate 1.0.1, the Neo4j .NET driver,
-the MCP SDK, Avalonia and the earlier AgentMemory and AgentEval packages in
-the disclosure. Report significant Claude and Codex design and coding use
-along with the harnesses tested. Label the live route as Claude Code with
-Bitdeer `zai-org/GLM-5.3` and the judge's own `BITDEER_API_KEY`.
-[Reuse and third-party inventory](../reuse.md)
+**Tool and reuse disclosure**
 
-### Submission readiness on 3 December
+Constellate uses Relate 1.0.1, the Neo4j .NET driver, Model Context Protocol,
+Avalonia and the GitHub Copilot SDK. It uses published AgentMemory 2.3.1
+packages for the memory index and AgentEval 1.0.0-rc.2 for behavior checks.
+Claude and Codex assisted with design, implementation and verification.
+The complete live checkpoint demo uses Claude Code with Bitdeer
+`zai-org/GLM-5.3`. To run it live, a judge supplies their own
+`BITDEER_API_KEY` in the launching PowerShell process. The recorded replay
+runs keylessly. [Reuse and third-party inventory](../reuse.md)
+
+### Submission readiness on 4 December
 
 The first tracked commit, `61127d0`, is dated 15 November inside the contest
-period. GitHub currently reports `joslat/Constellate` as private with no
-topics. Registration and submission are through Devpost. The public entry
+period. A read-only GitHub check on 4 December reported
+`joslat/Constellate` as private with no topics. Registration and submission
+are through Devpost. The public entry
 needs the `relate` topic through judging and announcement, a runnable README,
 the disclosure and a demo. The planned 1:50 video fits the two-minute limit.
 The internal 10 December target leaves time before the official deadline of
 11 December 18:00 PST, which is 12 December 03:00 in Zürich.
 [Official rules](https://relate.devpost.com/rules)
 
-The `c434a89` Windows rehearsal kit, original accepted live story, readable
-one-row Relate proof and video rehearsal are ready for review. Both README
-replays ran from a fresh Windows archive. The same Windows-created snapshot
-returned the proof row on native Linux. The read-only j11 viewer passed
-at both measured Windows sizes.
+Both README replays ran from a fresh Windows source archive. The first
+accepted live story and read-only Relate proof are available for rehearsal.
+The current judge setup names the provider, model and location for the
+optional key. The final form needs the reviewed public repository, video,
+and judge launch links. Add the final H4 snapshot link once the frozen
+recording has been curated and verified.
 [Operator and judge preflight](../reviews/2026-12-03-freeze-operator-preflight.md)
 
 1. Complete the remaining live and five-task human review. Close the
