@@ -69,6 +69,11 @@ actions **Give to session** and **Retract**, along with the applicable live
 hand-over, account allowance and named-workflow evidence. Use the scope and
 dispositions in the [specification review](../reviews/2026-12-03-d9-specification-disposition.md).
 
+Expand [Run the seven-step Claude workspace walkthrough](../walkthrough.html#owned-session)
+for the separate rehearsal with human rule approval and one Overseer rule
+check. Use its own disposable workspace. The frozen checkpoint run below
+requires the isolated four-role event sequence.
+
 ## 2. Record the fresh live run after D9 and freeze
 
 Record the selected source and kit hashes at the 4 December gate. The launch

@@ -17,6 +17,11 @@ component runs passed 3,175 of 3,194 tests. The remaining fixtures depend
 on Windows symlink privilege.
 [Operator and judge preflight](reviews/2026-12-03-freeze-operator-preflight.md)
 
+The revised 1:50 video rehearsal ends with a read-only Relate query on the
+recorded `.rl` and the tested keyless replay command. The final footage
+still depends on the frozen live run and the final snapshot.
+[Rehearsal and capture plan](tracks/H-demo-and-submission.md#offline-rehearsal-and-submission-draft)
+
 Updated 3 December 2026. **Use `C:\git\Constellate`, branch `main`.** At takeover the checkout
 was clean at `828451b` and matched its local `origin/main` reference. The reviewed App includes
 keyboard repair `4eaae42`, narrow-width and attribution fixes at `3cbc228`, the

@@ -268,12 +268,22 @@ deadline, which is 12 December 03:00 in Zürich. [Official rules](https://relate
 ### Offline rehearsal and submission draft
 
 The 1:50 silent 1080p rehearsal is
-`.relate/demo-video-rehearsal-20261203/constellate-rehearsal-2026-12-03.mp4`,
-with editable `constellate-rehearsal-captions.srt` beside it. It uses three
-native recorded-replay stills and a readable rendering of the exact Relate
-result. A full decode passed and both reviewers verified the edit and its
-13 caption cues. The final edit needs three live inserts and a native
-terminal shot.
+`.relate/demo-video-rehearsal-20261203/proof-cut/constellate-rehearsal-with-relate-proof.mp4`.
+The parent folder retains the first cut and its 13 editable caption cues
+in `constellate-rehearsal-captions.srt`. Both reviewers verified the first
+cut. The updated cut keeps its first 92 seconds and uses two new shots
+for the ending. The first shows the actual read-only Relate command and
+formats its one returned row. The second shows the tested keyless replay
+command and a native Windows capture of that replay.
+
+The proof shot comes from running the pinned Windows Relate executable
+against a copy of the `c434a89` recorded replay snapshot. The query exited
+0, returned the original proof row exactly and left the three pinned
+inputs byte-identical. The updated 3,300-frame video decoded in full. The
+review frames at 1:36 and 1:45 show the command, result and replay route.
+The local `proof-cut/verification.json` binds the new shots to the command,
+raw output and video hashes. The final edit still needs three live inserts
+and a native terminal shot on the final H4 snapshot.
 
 The separate `native-region-rehearsal.mp4` in the same directory is a
 32-second Windows screen recording of the keyless replay. It shows the

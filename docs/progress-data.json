@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
-  "sourceFingerprint": "b4b99aa375716494c45c35c50d0e40f84e7c16ef75269177506ce4fc022dde0f",
-  "updatedAt": "2026-12-03T22:30:16.3740452+00:00",
+  "sourceFingerprint": "c785107fbdb5f6e4c696d83d8cda28eb6fb2e4de6a45f24afd026c4d0fddabd9",
+  "updatedAt": "2026-12-03T22:36:31.6332535+00:00",
   "timezone": "Europe/Zurich",
   "headline": "Windows takeover · D9 evidence and release readiness",
   "summary": "The C: takeover and restart recovery are complete. The earlier full checkpoint run used four real Claude Code sessions, human rule approval and Relate. One later native live session went from brief through archive and reopened with all 14 receipts. Workspace creation and the bounded Overseer rule check passed separately. The corrected c434a89 build passed all 682 packaged Windows App tests, all 3,876 Linux tests and the Linux kit qualification. The verified Windows viewer is pinned for D9. The continuous seven-step walkthrough, human usability review, frozen live run, Windows confinement and native macOS remain open.",
@@ -1211,12 +1211,13 @@
           "id": "D21",
           "title": "Let the Overseer help under an explicit policy",
           "status": "active",
-          "detail": "A rule-review-only Claude session can accept one explicit permission for an exact replacement rule. Real Claude Code and Relate retained the acknowledgement, linked issuance and native result. The Windows consent preview exposed its scope and restored focus on Cancel. Actual human confirmation and the continuous seven-step live walkthrough are open.",
+          "detail": "A rule-review-only Claude session can accept one explicit permission for an exact replacement rule. Real Claude Code and Relate retained the acknowledgement, linked issuance and native result. The walkthrough now gives a sequence for human approval and consent in one separate workspace. That continuous live run remains open.",
           "phase": "workspace-lifecycle",
           "evidence": [
             "tracks/D-workbench-and-lifecycle.md",
             "reviews/2026-12-03-overseer-guidance.md",
-            "reviews/2026-12-03-overseer-rule-read.md"
+            "reviews/2026-12-03-overseer-rule-read.md",
+            "walkthrough.html#owned-session"
           ],
           "dependsOn": [
             "D20",
@@ -1694,7 +1695,7 @@
           "id": "H7",
           "title": "Video, thumbnail and submission text",
           "status": "planned",
-          "detail": "The offline rehearsal renders the 1:50 storyboard at 1080p with 13 caption cues, verified replay stills and the exact Relate result. A separate native Windows clip verifies capture of the rewind, failed check and restored provenance path. The final video needs three genuine frozen-run inserts and a native query shot. Final text, thumbnail and public links retain the frozen recording and fresh-person dependencies.",
+          "detail": "The 1:50 rehearsal ends with the actual read-only Relate command, the result from the c434a89 recorded snapshot and the verified keyless replay command. All 3,300 frames decoded. A separate native Windows clip covers rewind and restored provenance. The final video still needs three frozen-run inserts and a terminal shot on the final H4 snapshot.",
           "phase": "release",
           "evidence": [
             "tracks/H-demo-and-submission.md#the-graph-in-the-video",
@@ -1870,6 +1871,11 @@
     }
   ],
   "activity": [
+    {
+      "date": "2026-12-03",
+      "title": "Rehearsed the Relate proof and judge launch in the video",
+      "detail": "Windows Relate returned the single recorded proof row from the read-only snapshot copy. The revised 1:50 cut shows the actual command and result, then the keyless replay. All 3,300 frames decoded and both new shots were inspected."
+    },
     {
       "date": "2026-12-03",
       "title": "Ran the remaining Windows component suites",
