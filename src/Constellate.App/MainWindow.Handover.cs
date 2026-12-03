@@ -1,6 +1,7 @@
 using System.Collections.ObjectModel;
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Input;
 using Avalonia.Layout;
 using Avalonia.Media;
 using Avalonia.Threading;
@@ -27,12 +28,28 @@ public sealed partial class MainWindow
     {
         if (_controller.View == ReplayView.Presence) return;
         _showHandover = true; RenderHandover();
+        if (!_handoverSheet.IsKeyboardFocusWithin) _handoverControls?.Close.Focus(NavigationMethod.Tab);
         if (_workspace is null || _controller.IsReplay || !_controller.FeedAvailable || _actionPending || _windowClosed) return;
         HandoverAction(async ct =>
         {
             var preview = await _workspace.PreviewHandoverAsync(ct).ConfigureAwait(false);
             return () => _handoverPreview = preview;
         }, previewOnly: true);
+    }
+
+    private void CloseHandover()
+    {
+        _showHandover = false;
+        if (!UsableKeyboardFocus(_reviewHandover) || !_reviewHandover.Focus(NavigationMethod.Tab))
+            _views[_controller.View].Focus(NavigationMethod.Tab);
+        RenderHandover();
+    }
+
+    private void CloseHandoverOnEscape(object? sender, KeyEventArgs key)
+    {
+        if (key.Key != Key.Escape || key.KeyModifiers != KeyModifiers.None) return;
+        CloseHandover();
+        key.Handled = true;
     }
 
     // The exact original workflow is ActionCompletion; no discarded executor or dispatcher wait on close.
@@ -57,24 +74,28 @@ public sealed partial class MainWindow
         RenderHandover(); gate.SetResult();
     }
 
-    private void RenderHandover()
+    private void RenderHandover(bool animate = true)
     {
         if (_handoverEditor is { IsReadOnly: false } previous) _handoverNote = previous.Text ?? "";
-        _handoverSheet.IsVisible = _showHandover && !_windowClosed && _controller.View != ReplayView.Presence;
-        if (!_handoverSheet.IsVisible)
+        if (!_showHandover || _windowClosed || _controller.View == ReplayView.Presence)
         {
-            if (_handoverControls is not null) { ++_handoverGeneration; _handoverControls = null; _handoverEditor = null; _handoverSheet.Child = null; }
+            if (_handoverControls is not null) { ++_handoverGeneration; _handoverControls = null; _handoverEditor = null; }
+            SetSurfaceVisible(_handoverSheet, false, animate, ReleaseHiddenHandover);
             return;
         }
         var ownedLive = _workspace is not null && !_controller.IsReplay && _controller.FeedAvailable && !_windowClosed;
+        var focusSheet = false;
         if (_handoverControls is null || _handoverControls.OwnedLive != ownedLive)
         {
+            focusSheet = _handoverControls is null || _handoverSheet.IsKeyboardFocusWithin;
             ++_handoverGeneration;
             _handoverEditor = null;
             _handoverControls = CreateHandoverControls(ownedLive, _handoverGeneration);
             _handoverSheet.Child = _handoverControls.Layout;
         }
         var ui = _handoverControls;
+        SetSurfaceVisible(_handoverSheet, true, animate, ReleaseHiddenHandover);
+        if (focusSheet) ui.Close.Focus(NavigationMethod.Tab);
         var content = ui.SourceFacts;
         content.Children.Clear(); ui.AccountFacts.Children.Clear(); ui.ContextFacts.Children.Clear();
         var operationStatus = ui.Status;
@@ -209,6 +230,11 @@ public sealed partial class MainWindow
         }
 
     }
+    private void ReleaseHiddenHandover(bool visible)
+    {
+        if (!visible) _handoverSheet.Child = null;
+    }
+
     private HandoverControls? _handoverControls;
     private bool _updatingHandoverControls;
 
@@ -231,6 +257,7 @@ public sealed partial class MainWindow
         internal Button Retry { get; } = new() { Name = "RetryHandoverAcknowledgement", Content = "Retry original acknowledgement" };
         internal Button GitRetry { get; } = new() { Name = "RetryGitObservations", Content = "Retry original Git observations" };
         internal Button Preview { get; } = new() { Name = "RefreshHandoverPreview", Content = "Refresh preview" };
+        internal Button Close { get; } = new() { Name = "CloseHandover", Content = "Close" };
     }
 
     private bool HandoverEditable(HandoverControls ui) => ReferenceEquals(_handoverControls, ui) && ui.OwnedLive && !_windowClosed &&
@@ -295,7 +322,8 @@ public sealed partial class MainWindow
         Grid.SetRow(scroll, 1); ui.Layout.Children.Add(scroll);
         var actions = new StackPanel { Name = "HandoverActions", Orientation = Orientation.Horizontal, Spacing = 8 };
         if (ownedLive) foreach (var button in new[] { ui.Start, ui.Retry, ui.GitRetry, ui.Preview }) actions.Children.Add(button);
-        var close = ActionButton("Close", () => { if (ReferenceEquals(_handoverControls, ui)) { _showHandover = false; RenderHandover(); } }); close.Name = "CloseHandover"; actions.Children.Add(close);
+        ui.Close.Click += (_, _) => { if (ReferenceEquals(_handoverControls, ui)) CloseHandover(); };
+        actions.Children.Add(ui.Close);
         Grid.SetRow(actions, 2); ui.Layout.Children.Add(actions);
         return ui;
     }

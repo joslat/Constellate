@@ -107,6 +107,70 @@ public sealed class SurfaceMotionTests
     }
 
     [AvaloniaFact]
+    public async Task HandoverSheetTakesFocusAndRestoresItsTriggerWhileFadingOut()
+    {
+        var controller = new ReplayController(ReplayTests.Story());
+        controller.ShowMoment(StoryMoment.Impact);
+        var window = App.CreateWindow(controller);
+        window.Show(); Settle();
+        try
+        {
+            Find<Button>(window, "ShowConnections").RaiseEvent(new RoutedEventArgs(Button.ClickEvent)); Settle();
+            var review = Find<Button>(window, "ReviewHandover");
+            var sheet = Find<Border>(window, "HandoverSheet");
+            Assert.True(review.Focus(NavigationMethod.Tab));
+            Press(Key.Enter, PhysicalKey.Enter);
+            var firstClose = Find<Button>(window, "CloseHandover");
+            Assert.True(firstClose.IsFocused);
+            Assert.True(sheet.IsVisible && sheet.IsHitTestVisible);
+            Assert.Equal(SurfaceTransition.Duration, Assert.IsType<DoubleTransition>(Assert.Single(sheet.Transitions!)).Duration);
+            Assert.True(review.Focus(NavigationMethod.Tab));
+            Press(Key.Enter, PhysicalKey.Enter);
+            Assert.True(firstClose.IsFocused);
+            Press(Key.Tab, PhysicalKey.Tab);
+            Assert.True(firstClose.IsFocused);
+            Press(Key.Tab, PhysicalKey.Tab, RawInputModifiers.Shift);
+            Assert.True(firstClose.IsFocused);
+            var sequence = controller.Scene.Seq;
+            Press(Key.Left, PhysicalKey.ArrowLeft);
+            Assert.Equal(sequence, controller.Scene.Seq);
+
+            // The headless key driver drains dispatcher timers. Route dismissal before sampling the departing sheet.
+            var escape = new KeyEventArgs { RoutedEvent = InputElement.KeyDownEvent, Key = Key.Escape };
+            firstClose.RaiseEvent(escape);
+            Assert.True(escape.Handled);
+            Assert.True(review.IsFocused && sheet.IsVisible);
+            Assert.False(sheet.IsHitTestVisible || sheet.IsEnabled);
+            Assert.False(firstClose.IsEffectivelyEnabled);
+
+            review.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+            var reopenedClose = Find<Button>(window, "CloseHandover");
+            Assert.NotSame(firstClose, reopenedClose);
+            await FinishMotion();
+            Assert.True(reopenedClose.IsFocused && sheet.IsHitTestVisible);
+            Assert.Equal(1, sheet.Opacity, 4);
+
+            reopenedClose.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+            Assert.True(review.IsFocused && sheet.IsVisible);
+            Find<CheckBox>(window, "ReducedMotion").IsChecked = true; Settle();
+            Assert.False(sheet.IsVisible);
+            Assert.Null(sheet.Child);
+            Press(Key.Enter, PhysicalKey.Enter);
+            Assert.True(Find<Button>(window, "CloseHandover").IsFocused);
+            Assert.Equal(1, sheet.Opacity, 4);
+            Assert.False(controller.CanCompose);
+        }
+        finally { window.Close(); }
+
+        void Press(Key key, PhysicalKey physical, RawInputModifiers modifiers = RawInputModifiers.None)
+        {
+            window.KeyPress(key, modifiers, physical, null);
+            window.KeyRelease(key, modifiers, physical, null);
+            Settle();
+        }
+    }
+
+    [AvaloniaFact]
     public void LiveFrameFadesOnTimeChangesAndCutsLateOrReconnectedState()
     {
         var story = ReplayTests.Story();

@@ -139,6 +139,35 @@ The native receipts and diagnostic are in
 `.relate/d9-interactive-startup-20261203`. An independent check rehashed
 the viewer, App and input recording and reconciled both exits.
 
+### Minimum-size keyboard route through proposal and Control
+
+A fresh `353042d` viewer opened the genuine j11 recording with the same
+1100×760 client preset. Tab reached the Workspace rail and history clock.
+At Waiting, reverse traversal reached **Inspect the recorded proposal**.
+Enter kept focus on the action, and the Inspector showed the pending
+proposal and the earlier assumption separately at event 95. The next
+Tab moved to the clock.
+
+At Impact, event 107, the Workspace showed the current human sentence.
+Keyboard activation of **Inspect earlier instruction** showed the
+superseded assumption, the Importer, `ImportBatch.cs` and the Proposer.
+Focus recovered to **Essential** and the next Tab continued. Through
+**Show recorded connections** and **Explain exporter**, the keyboard
+route reached the Control session, its separate summary rule and
+`SummaryExport.cs`. The Inspector marked the importer-rule receipt as
+unreported. This is native read-only engineering evidence for the core
+review tasks. The independent participant walkthrough is still open.
+
+The same route found a separate hand-over focus defect. The sheet opened
+with focus behind it on **Review hand-over**. The next Tab went to
+**Explain exporter** before reaching **Close**. Closing returned focus
+to the window, and a new Tab was needed to reach the Workspace rail.
+The read-only sheet reported no hand-over request at the selected clock.
+It exposed no Start action. The viewer closed with exit 0 and stable
+history. The keyboard trace has SHA-256
+`9A9B80EFDA35CE1CF9A34E855D619553D4824DEF8354B89FC0314141C3DB6036`
+under `.relate/d9-interactive-startup-20261203/native-history-minimum-accessibility`.
+
 ## Accessibility and resilience evidence
 
 Both reviewers found usable evidence for the sampled focus, contrast

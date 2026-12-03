@@ -147,6 +147,8 @@ public sealed partial class MainWindow : Window
         comparisonRow.Children.Add(_control); Grid.SetColumn(comparison, 1); comparisonRow.Children.Add(comparison); footer.Children.Add(comparisonRow);
         footer.Children.Add(Label("Above: what a session was given. Below: what it made. Issuance is not proof of model use.", 11, Night.Muted));
         Grid.SetRow(footer, 2); stage.Children.Add(footer); center.Children.Add(stage); center.Children.Add(_handoverSheet);
+        KeyboardNavigation.SetTabNavigation(_handoverSheet, KeyboardNavigationMode.Cycle);
+        _handoverSheet.KeyDown += CloseHandoverOnEscape;
 
         var time = new Grid { ColumnDefinitions = new ColumnDefinitions("Auto,*,Auto"), Margin = new Thickness(16,4), ColumnSpacing = 16 };
         _clock.Width = 92; time.Children.Add(_clock);
@@ -231,7 +233,7 @@ public sealed partial class MainWindow : Window
                 { ClientWidth = ClientSize.Width, ClientHeight = ClientSize.Height, RenderScaling })), Avalonia.Threading.DispatcherPriority.Background);
                 e.Handled = true; return;
             }
-            if (_input.IsKeyboardFocusWithin) return;
+            if (_input.IsKeyboardFocusWithin || _handoverSheet.IsKeyboardFocusWithin) return;
             if (e.KeyModifiers.HasFlag(KeyModifiers.Control))
             {
                 ReplayView? view = e.Key switch { Key.D1 => ReplayView.Presence, Key.D2 => ReplayView.Workspace, Key.D3 => ReplayView.Timeline, Key.D4 => ReplayView.Memory, _ => null };
@@ -385,7 +387,7 @@ public sealed partial class MainWindow : Window
             button.BorderThickness = tab == _controller.Tab ? new Thickness(0,0,0,2) : new Thickness(0);
             button.BorderBrush = Night.Text;
         }
-        RenderDetails();
+        RenderDetails(animateSurfaces);
         RefreshComposer();
         RefreshComprehension(animateSurfaces);
         _focusedSurfaceBeforeRefresh = null;
@@ -394,7 +396,7 @@ public sealed partial class MainWindow : Window
         RestoreNavigationFocus(navigationFocus);
     }
 
-    private void RenderDetails()
+    private void RenderDetails(bool animateSurfaces)
     {
         _details.Children.Clear();
         var presence = _controller.View == ReplayView.Presence;
@@ -428,7 +430,7 @@ public sealed partial class MainWindow : Window
                 _recordedDetailsHost.Child = new Expander { Name = "RecordedSourceContext", Header = "Recording source and limits", Content = declared };
             }
         }
-        RenderHandover();
+        RenderHandover(animateSurfaces);
         if (_controller.View == ReplayView.Presence)
         {
             SuspendEnteredResetEditor();
