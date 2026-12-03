@@ -50,6 +50,11 @@ focused cases and both Windows sizes. The preceding workbench kit also
 verified the original 140-event recording read-only at both sizes and ran
 both README replays from a byte-verified source archive.
 [Header, arrows and rehearsal evidence](reviews/2026-12-03-workbench-header-and-relationship-labels.md)
+The polished `48220c1` kit passed both keyless routes, no-model reopen, 23
+notice checks, 21 artifact refusals and the direct Relate proof. Its viewer
+verified genuine j11 read-only at both Windows sizes. The participant launcher
+now uses this copy. The polished full suite is queued.
+[Current Windows kit](reviews/2026-12-03-workbench-header-and-relationship-labels.md#polished-windows-rehearsal-on-48220c1)
 The development build now opens a New/Open chooser when launched with
 `--live` and no explicit `--workspace`. The native Windows check preserved
 the same checkout and Relate identity through reopen with zero Claude starts.

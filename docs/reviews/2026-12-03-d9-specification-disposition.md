@@ -167,6 +167,17 @@ The new evidence uses `c5f97da` unless the row names an earlier package.
 The fresh lifecycle run did not proceed beyond source review. Across these
 checks no new human usability rating or aggregate D9 score is available.
 
+### Workbench header and Navigator refresh
+
+The recorded Windows refresh advances S01 frame layout, S04 passing-result
+provenance, S06 read-only graph and records navigation, S12 header and legend
+readability, S13 selection and clock continuity through Navigator layouts, and
+S14 unreported receipt and Personal states. Both native Windows sizes fit the
+two legends. The polished viewer separately verified original j11 history and
+the pending-input motion through event 95. The recorded evidence still has no
+live Give to session, Retract or human repeat result.
+[Workbench and polished rehearsal](2026-12-03-workbench-header-and-relationship-labels.md)
+
 ### Remaining live delivery and retraction
 
 Two independent source reviews checked the open actions. The owned Claude

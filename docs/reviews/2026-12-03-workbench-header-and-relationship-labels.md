@@ -88,3 +88,39 @@ The frame and Memory checks extend the evidence for D9 S01, S04, S06, S12,
 S13 and S14 within the recorded replay scope. Give to session, Retract,
 the five-task human repeat, the frozen live recording and portable release
 qualification remain open. [D9 specification matrix](../acceptance/ui-ux-gate.md)
+
+### Polished Windows rehearsal on `48220c1`
+
+The clean, relocated Windows qualification kit has 669 payload files. Its
+manifest SHA-256 is `DB920A854E489BFBB05467044E06E046C3E01A1D43700712E23A0CDE8E211631`
+and the packaged App SHA-256 is
+`145F092BE86F4C2F32F44043624046DE839C75817FD57B76DCB4ED1C89EBA76C`.
+Both keyless routes, all 23 notice checks and both no-model startup checks
+passed. Workspace identity survived reopen. The fresh read-only snapshot
+returned the exact known proof row and retained all five original file hashes.
+The snapshot SHA-256 is
+`7298F0FCDBB93A010F35308443D2B70EE8854B9A4DFA859F082CD462379693C6`.
+
+All 21 artifact refusal checks passed against the clean candidate. The earlier
+attempt while moving the Relate asset stopped because the dirty-source
+inventory still referenced its old path. That attempt and the clean result
+are retained separately.
+
+The exact polished viewer verified the original 140-event j11 export, four
+sessions, two heads and the pending request at event 95. The viewer remained
+disconnected and read-only with composer unavailable. Ten native observations
+at each client size passed and both owned processes exited 0. All 121 files
+in the earlier viewer and all 121 in the polished viewer kept their hashes,
+as did the original export. [Participant launcher](../acceptance/ui-ux-legend.md)
+
+The 1,134 archive files matched the Git blob IDs for `48220c1`. The archive
+SHA-256 is `B51B601C535E3A6D3D3B967FE4755C123F3730C098933D64E9DDD56CE8FA3C63`.
+The exact-tree source scan matched the three reviewed alerts. The redacted
+delta since `fba62d8` had zero alerts. The preceding source extraction supplies
+the separate README execution results above.
+
+Local receipts are in `.relate/freeze-polished-20261203`. The full polished App
+suite was queued behind the previous unfiltered test process. The 91 focused
+cases belong to the development build above. The qualification kit remains a
+Windows rehearsal. The participant repeat, frozen live run and final release
+gates retain their separate evidence requirements.

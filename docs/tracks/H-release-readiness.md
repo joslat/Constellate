@@ -81,10 +81,11 @@ scope decisions. Do not silently convert them to accepted work.
 
 ### Windows rehearsal before the 4 December gate
 
-Keep the packaged `cb9845c` Windows build as the current rehearsal input.
-The participant viewer and live rehearsal command both use that build.
-Its production Memory retention and original historical group, checkout
-and hand-over examples have current native evidence. D9 still needs its
+Use the polished `48220c1` Windows build for the read-only participant
+rehearsal. Both keyless routes, notice and artifact checks, console reopen,
+the direct Relate proof and both native j11 sizes passed. The earlier live
+rehearsal and historical group, checkout, hand-over and retention examples
+retain their recorded source pins. D9 still needs its
 applicable specification and actual five-task user review. The fresh
 frozen-build recording still needs the human's exact composer approval.
 
@@ -94,6 +95,6 @@ Use the existing cut order and preserve the native checkpoint loop,
 stale-work query, passing check, exact-sentence provenance and keyless
 replay. The final snapshot, supported packages, fresh-person run and
 submission keep the dependency order above.
-[Current package](H-release-candidate.md#3-december-packaged-windows-memory-candidate) ·
+[Current package](../reviews/2026-12-03-workbench-header-and-relationship-labels.md#polished-windows-rehearsal-on-48220c1) ·
 [Current specification evidence](../reviews/2026-12-03-d9-specification-disposition.md) ·
 [Cut order](../design/build-plan.md#what-is-cut-first)
