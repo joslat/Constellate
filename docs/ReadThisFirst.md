@@ -28,6 +28,7 @@ Other useful entry points:
 - [Checkbox focus and proposal receipts](reviews/2026-12-03-checkbox-focus-and-receipts.md) — consistent focus and clearer Waiting Inspector wording.
 - [Morning end-to-end run and demo storyboard](tracks/H-demo-and-submission.md#3-december-morning-rehearsal) — the verified Windows setup, human approval step and Relate proof shot.
 - [Public source preflight](reviews/2026-12-03-public-source-preflight.md#rehearsed-a-standalone-public-source-history) — Windows source replay, direct Relate proof and a verified standalone source history.
+- [Keyless Linux source replay](reviews/2026-12-03-public-source-preflight.md#native-linux-source-replay-without-the-copilot-cli-download) — both judge commands and a direct Relate proof without the Copilot CLI download.
 - [Windows replay kit notice verification](reviews/2026-12-03-relate-source-notices.md) — the dependency notice archive and remaining redistribution gates.
 - [Windows snapshot rehearsal](reviews/2026-12-03-windows-snapshot-rehearsal.md) — clone, direct read and restore of the public replay store.
 - [Direct Relate proof for the judges](reviews/2026-12-03-judge-snapshot-proof.md) — the packaged query and one-row result from a recorded `.rl` clone.

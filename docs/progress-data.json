@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
-  "sourceFingerprint": "83c4e4ad404eb9dfccdb121ad9546ca04497f1c1e70d5cf92e54f6028755bc27",
-  "updatedAt": "2026-12-03T15:51:59.1167662+00:00",
+  "sourceFingerprint": "ea9cf803a51e6ef68061753a3f74c394c4f7e6445f20eda07912872186e6d4b3",
+  "updatedAt": "2026-12-03T16:01:12.7782060+00:00",
   "timezone": "Europe/Zurich",
   "headline": "Windows takeover · D9 evidence and release readiness",
   "summary": "The Windows handover and C: takeover are complete. The 48220c1 workbench has an illustrated header and native Memory Navigator. Its Windows kit verified genuine saved history and passed all 672 App cases. The Unix hand-over correction passed its focused Linux checks. The full portable repeat, D9 human review and frozen live run remain open. Saved-workspace switching is the next lifecycle task.",
@@ -1849,6 +1849,11 @@
     }
   ],
   "activity": [
+    {
+      "date": "2026-12-03",
+      "title": "Verified the keyless judge commands on a fresh Linux checkout",
+      "detail": "Both b9d7e19 source replay commands exited 0 with 21 and 22 events, 24 passing rows and owned child closure. The isolated build skipped the Copilot CLI acquisition. A direct read-only Relate query on the closed recorded clone returned the expected single provenance row. Final snapshot and fresh-person acceptance remain open."
+    },
     {
       "date": "2026-12-03",
       "title": "Traced the Linux failures and verified the Unix hand-over fix",

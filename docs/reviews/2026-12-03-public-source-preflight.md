@@ -252,3 +252,40 @@ Use the selected frozen source and reviewed final additions when the
 publication decision is made. Asset and dependency distribution rights,
 the H4 snapshot, the H6 fresh-person run and public repository access
 remain separate release gates.
+
+## Native Linux source replay without the Copilot CLI download
+
+On a fresh Linux x64 checkout of `b9d7e19`, the ordinary source
+replay commands built under `.relate/replay-build` with SDK 10.0.403.
+The normal `bin/Release` output was unused. The replay build acquired
+and verified pinned Relate 1.0.1. The build logs and resulting artifacts
+contain no Copilot CLI download or executable. Both commands completed
+without model execution.
+
+```powershell
+pwsh -NoProfile -File ./demo/replay.ps1 -Verify -Moment Passing
+pwsh -NoProfile -File ./demo/replay.ps1 -Recording ./demo/recordings/first-live-claude/manifest.json -Verify -Moment Passing
+```
+
+| Source route | Exit | Applied events | Passing rows | Relate child |
+|---|---|---|---|---|
+| Authored design preview | 0 | 21 | 24 | Exited |
+| Curated live recording | 0 | 22 | 24 | Exited |
+
+Both reports attested that the UI was uninitialized and returned the
+exact approved sentence. The recorded report preserved the Importer and
+Proposer as stale recipients. The initial validator compared the Fixer's
+opaque session identifier to the role name and stopped after both original
+commands succeeded. The corrected validator retained their stdout and
+matched the exact Fixer session from the recording.
+
+The validator cloned the closed recorded store and ran the tracked
+`demo/checkpoint-proof.cypher` query against the clone in read-only
+mode. Its single row links the first 23 rows and missing row 17 to the
+passing 24 rows, the Fixer delivery, the separate Control and the exact
+approved sentence. The proof SHA-256 is
+`4F56227E2619682986DB197073E946AC54BD261469F10179E0BC88EB5E6CF8DE`.
+The clone's SHA-256 stayed unchanged during the query. All receipts and
+both validator logs are under `.relate/source-replay-keyless-20261203`.
+Both reviewers accepted the exact source-replay evidence. The final
+snapshot, binary packaging and fresh-person release check remain open.

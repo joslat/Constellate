@@ -31,6 +31,12 @@ creation fix and Fontconfig passed all seven focused Linux App tests.
 Full qualification now checks the two runner prerequisites up front.
 [Linux qualification evidence](reviews/2026-12-03-linux-qualification-prerequisites.md)
 
+**3 December keyless Linux judge rehearsal.** Both source replay commands
+passed on the clean `b9d7e19` checkout without downloading the optional
+Copilot CLI. The direct query on the closed recorded clone returned one
+row with the earlier 23, passing 24, exact human words and separate Control.
+[Source replay and query receipts](reviews/2026-12-03-public-source-preflight.md#native-linux-source-replay-without-the-copilot-cli-download)
+
 **3 December priorities.** D16 is the desktop frame with icon-only rail controls,
 followed by D17, the native Memory Navigator. D18–D24 cover the seven user
 workflow steps. Deliver one owned Claude Code task from a user brief through

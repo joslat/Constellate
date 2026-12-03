@@ -90,6 +90,10 @@ rights remain open. The current D9 evidence links retain the outstanding
 specification and usability checks.
 [Publication boundary](reviews/2026-12-03-public-source-preflight.md#rehearsed-a-standalone-public-source-history) ·
 [D9 specification evidence](reviews/2026-12-03-d9-specification-disposition.md#current-evidence-added-after-the-takeover-matrix)
+The native Linux source replay now builds separately from the live App.
+Both keyless commands passed from a fresh checkout without acquiring the
+optional Copilot CLI. The recorded store produced the direct proof row.
+[Linux judge route](reviews/2026-12-03-public-source-preflight.md#native-linux-source-replay-without-the-copilot-cli-download)
 On this PC the packaged AHP tool verified the passive VS Code Insiders
 catalogue. The current App also replayed the retained Claude settings
 at both native Windows sizes, including rewind. Live allowance controls
