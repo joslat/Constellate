@@ -1,10 +1,10 @@
 {
   "schemaVersion": 2,
-  "sourceFingerprint": "e133650906c236d4fe21af183662723445dcfea32de009db7be6973deb9c3f6b",
-  "updatedAt": "2026-12-03T09:37:00.5380491+00:00",
+  "sourceFingerprint": "ee25d86667a68aa5fb70b513aa103b6be59004ae12abd595b8edcb2b1580072d",
+  "updatedAt": "2026-12-03T09:55:46.3071487+00:00",
   "timezone": "Europe/Zurich",
   "headline": "Windows takeover · D9 evidence and release readiness",
-  "summary": "The Windows handover and C: takeover are complete. The exact App passed all 645 Windows tests and the current kit passed 21 artifact checks. Readability, story and controls stand at 3/4. The human walkthrough, remaining D9 assessment and platform gates are open. Overall progress remains 77/91.",
+  "summary": "The Windows handover and C: takeover are complete. The exact App passed 645 Windows tests, the kit passed 21 artifact checks, and all 120 affected recorder checks passed after the startup receipt fix. Readability, story and controls stand at 3/4. The human walkthrough, D9 assessment and platform gates are open. Overall progress remains 77/91.",
   "goal": {
     "status": "active",
     "controllerStatus": "active",
@@ -1571,7 +1571,7 @@
           "id": "H10",
           "title": "Fresh complete recording from the frozen build",
           "status": "planned",
-          "detail": "Clean Windows kit 3f0c1a5 passed both relocated keyless replays and bounded no-model startup and reopen with pinned Claude Code 2.1.334. The morning command uses that exact kit. Obtain and curate the fresh frozen-build recording after D9 and freeze with actual human approval.",
+          "detail": "Clean Windows rehearsal kit 36f673f passed both relocated keyless replays, 23 notice checks, the direct Relate proof and bounded no-model startup and reopen with pinned Claude Code 2.1.334. The morning owned command uses that exact kit. Obtain the fresh frozen-build recording after D9 and freeze with actual human approval.",
           "phase": "release",
           "evidence": [
             "tracks/H-release-readiness.md",
@@ -1700,6 +1700,11 @@
     }
   ],
   "activity": [
+    {
+      "date": "2026-12-03",
+      "title": "Fixed Claude startup receipt recovery",
+      "detail": "36f673f passed both reproduced startup receipt cases and all 120 affected Hooks cases. The fixed full Hooks run passed 875 of 894 with 19 Windows symlink fixture failures. CheckpointLab 70, Contracts 423 and Mind Host 468 passed. The new Windows kit passed keyless replay, bounded startup and the read-only Relate proof."
+    },
     {
       "date": "2026-12-03",
       "title": "Verified headless access to the recorded impact evidence",

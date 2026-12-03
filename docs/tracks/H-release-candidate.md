@@ -1,5 +1,17 @@
 # Scope/freeze review and release-candidate qualification
 
+## 3 December Windows backend readiness
+
+CheckpointLab, Contracts and Mind Host passed the changed Windows suites.
+Hooks exposed two startup receipt regressions and separate Windows fixture
+limitations. Both receipt failures reproduced with the previous module and
+passed on `36f673f`, as did all 120 affected cases. The complete fixed run
+passed 875 of 894. Its 19 Windows symlink fixture failures keep full Hooks
+qualification open on this account. The D9 human and platform gates remain open.
+The clean 669-file rehearsal kit from `36f673f` passed both keyless routes,
+23 notice checks, headless startup and reopen, and the direct Relate proof.
+[Recorder verification](../reviews/2026-12-03-claude-startup-receipt.md)
+
 ## 3 December D9 freeze assessment bounds
 
 The three current lower reviewer ratings are 3/4 for readability,

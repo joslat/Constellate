@@ -13,15 +13,18 @@ readback at `6ef73ff`.
 ## User instruction
 
 The user resumed development on 2 December and asked for the takeover assessment first.
-Computer use and useful real runs or evaluations up to US$5 each are authorized. Actual
-composer approval and the D9 human usability repeat require the user. Start with the
+The user gave standing permission for autonomous project work and useful real runs or
+evaluations up to US$5 each. Desktop control resumed on 3 December after the user handed
+it back explicitly. Actual composer approval and
+the D9 human usability repeat require the user. Start with the
 [Windows takeover assessment](reviews/2026-12-02-windows-takeover.md).
 The [morning rehearsal and demo storyboard](tracks/H-demo-and-submission.md#3-december-morning-rehearsal)
 points to the pinned Windows launch with optional Claude client limits,
 the separate human walkthrough and the tested read-only Relate query for the
-video. The exact relocated kit passed both keyless replays and verified
-ordinary and bounded startup in one workspace with zero model calls.
-See the [launch evidence](reviews/2026-12-03-claude-client-limits.md).
+video. The `36f673f` owned-rehearsal kit passed both keyless replays and
+bounded first open and reopen with zero model calls. The separate D9 viewer
+keeps its reviewed `3f0c1a5` App and recording.
+See the [rehearsal kit evidence](reviews/2026-12-03-claude-startup-receipt.md#windows-rehearsal-kit).
 
 Read `AGENTS.md`, `docs/execution-rules.md`, `docs/build-authority.md` and
 `docs/execution-plan.md`. Keep the lean process: the smallest useful fix, affected checks
@@ -31,6 +34,12 @@ and truthful observations.
 
 ## Delivery state
 
+- **Claude startup receipt recovery.** `36f673f` preserves the original frame and
+  leaves its timing unconfirmed when a callback fails. Both reproduced cases and all
+  120 affected checks passed on the fix. CheckpointLab, Contracts and Mind Host passed.
+  The fixed full Hooks suite passed 875 of 894. The other 19 are Windows symlink
+  fixture failures. Both full results and the Git path probe are retained.
+  [Recorder verification](reviews/2026-12-03-claude-startup-receipt.md)
 - **77/91 milestones; H15 accepted 8/8.** The real j11 workflow used four Claude Code / Bitdeer
   GLM-5.3 roles. The user's actual sentence was: "The importer must save each row and its
   checkpoint together." Recovery changed 23 rows with row 17 missing to 24 rows with none

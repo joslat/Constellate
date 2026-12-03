@@ -1,5 +1,13 @@
 # Constellate execution tracker
 
+**3 December Windows backend verification.** CheckpointLab passed 70 cases,
+Contracts 423 and Mind Host 468. The full Hooks run exposed two failed startup
+receipt paths alongside blocked fixture setup. `36f673f` passed both receipt
+cases and all 120 affected checks. The complete fixed run passed 875 of 894,
+with 19 Windows symlink fixture failures retained. The owned-rehearsal kit
+passed keyless replay, startup and the direct Relate proof.
+[Recorder verification](reviews/2026-12-03-claude-startup-receipt.md)
+
 **3 December Windows artifact and controls evidence.** The current
 Windows kit passed all 21 artifact checks and preserved all 670
 original files including its manifest. It rejected root and nested

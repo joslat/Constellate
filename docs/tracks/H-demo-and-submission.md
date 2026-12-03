@@ -84,13 +84,13 @@ actual package and storage locations and all video claims against recorded evide
 
 ## 3 December morning rehearsal
 
-Use the relocated Windows kit from `3f0c1a5` for this rehearsal.
+Use the relocated Windows kit from `36f673f` for the owned rehearsal.
 Both keyless routes passed. With the privately staged Claude Code
 2.1.334, bounded first open and reopen on this exact kit preserved one
 Git workspace identity and closed with zero CLI starts or role
-results. The earlier ordinary route also passed on `1ee04d6`. The
+results. The recorder fix passed its paired and affected checks. The
 staged 2.1.334 matches the successful owned settings run. See the
-[current Windows evidence](../reviews/2026-12-03-retained-sentence-inspector.md),
+[current recorder and kit evidence](../reviews/2026-12-03-claude-startup-receipt.md),
 [original startup evidence](../reviews/2026-12-03-claude-client-limits.md) and
 [owned settings run](../reviews/2026-12-03-claude-owned-settings.md).
 
@@ -113,7 +113,7 @@ Provider usage and billing remain unreported.
 
 ```powershell
 Set-Location C:\git\Constellate
-$kit = (Get-Content .relate/d9-retained-sentence-20261203/relocated-path.txt -Raw).Trim()
+$kit = (Get-Content .relate/hooks-startup-ack-20261203/relocated-path.txt -Raw).Trim()
 $app = Join-Path $kit 'app/Constellate.App.exe'
 $dotnet = 'C:\Program Files\dotnet\dotnet.exe'
 $relate = Join-Path $kit 'relate/relate-windows-amd64.exe'
