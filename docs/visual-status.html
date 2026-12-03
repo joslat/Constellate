@@ -16,7 +16,7 @@
     <div>
       <p class="eyebrow">Windows engineering status · 3 December 2026</p>
       <h1>What you can use in Constellate today</h1>
-      <p class="lead">The checkpoint story works on Windows. The latest source adds upward docking. Full UI acceptance, existing VS Code chat control and personal memory are still open.</p>
+      <p class="lead">The checkpoint story works on Windows. The desktop has collapsible rails, an illustrated Relate header and a native Memory Navigator. The human UI review, existing VS Code chat control and personal memory remain open.</p>
     </div>
     <figure>
       <a href="images/walkthrough/workspace-recorded.png"><img src="images/walkthrough/workspace-recorded.png" width="1438" height="896" alt="Windows Workspace replay with a rule delivery graph, failed and passing checks, and the selected result's exact recorded sentence"></a>
@@ -28,10 +28,10 @@
   <section class="section" aria-label="Verification summary">
     <div class="grid three">
       <article class="card"><span class="state ready">Accepted native workflow</span><span class="metric">23 → 24</span><p>Four real Claude roles, one human-approved rule, the same recovery test, and the control left unchanged.</p></article>
-      <article class="card"><span class="state ready">Verified current motion</span><span class="metric">82 tests</span><p>Passed on <code>012c28d</code>. Of those, 29 passed against the relocated <code>c5f97da</code> package. The earlier full App suite passed 659.</p></article>
+      <article class="card"><span class="state ready">Windows frame and graph</span><span class="metric">91 focused tests</span><p>Passed on the development build with the illustrated header, rail motion and adaptive relationship labels. Native checks covered 1440×900 and 1100×760.</p></article>
       <article class="card"><span class="state hold">UI acceptance open</span><span class="metric">77 / 91</span><p>Verified delivery milestones. The D9 score still awaits the human walkthrough and complete specification review.</p></article>
     </div>
-    <p class="muted"><a href="reviews/2026-11-30-native-joint-acceptance.md">Native acceptance</a> · <a href="reviews/2026-12-03-windows-app-source-suite.md">Windows App tests</a> · <a href="progress.html">Progress dashboard</a></p>
+    <p class="muted"><a href="reviews/2026-11-30-native-joint-acceptance.md">Native workflow acceptance</a> · <a href="reviews/2026-12-03-workbench-header-and-relationship-labels.md">Frame and Navigator verification</a> · <a href="progress.html">Progress dashboard</a></p>
   </section>
 
   <section class="section" id="motion">
@@ -57,6 +57,7 @@
         <tbody>
           <tr><td>Startup</td><td>Opening workspace or Loading recording with Cancel. Ready main-view content docks in.</td><td>The current package verified Workspace entry in isolated native Windows. Earlier packages cover opening-window cancellation.</td></tr>
           <tr><td>Main views</td><td>Workspace, graph, Timeline, Memory and Presence use the shared entry and exit.</td><td>The native Workspace-to-Timeline transition showed intermediate motion and retained context at 1100×760 and 1440×900. Human acceptance remains open.</td></tr>
+          <tr><td>Desktop rails</td><td>The left rail collapses to icons with labels on hover or focus. The contextual rail minimizes, resizes and restores its last width. Both chevrons stay in view.</td><td>Both native sizes verified the rail layout and toggles. The title bar diagram docks once and respects Less motion.</td></tr>
           <tr><td>Panels and actions</td><td>Inspector, hand-over sheet, pending-input banner and passing-result shortcut use the same transition.</td><td>The current native read-only run verified pending-banner entry and departure. Earlier native runs cover hand-over and Memory focus.</td></tr>
           <tr><td>Interactive controls</td><td>Shared Night focus treatments cover conventional buttons and toggles. Custom selectable marks show a defined focus or selection outline. Removed controls hand focus back to a usable target.</td><td>Verified on selected keyboard routes. Individual controls rebuilt inside an already-visible panel still update directly.</td></tr>
           <tr><td>Forward time and live updates</td><td>Timeline shows new observed marks with restrained emphasis. The Workspace selection gets a brief emphasis. Banners and the result action appear and depart with the shared motion.</td><td>Two native Windows sizes verified the pending banner’s entry and exit through a connected Relate feed of recorded events. The separate fresh Claude run stopped at source review.</td></tr>
@@ -70,7 +71,7 @@
     <h2>What was checked on screen</h2>
     <div class="grid two">
       <article class="card"><h3>Workspace and Timeline</h3><p>The recorded failure, pending proposal, changed rule, stale work, control and passing provenance were exercised. Timeline and Workspace retained the selected result or sentence on key native navigation routes.</p></article>
-      <article class="card"><h3>Memory and Presence</h3><p>Rule history and live Pin/Remove pin were exercised, including same-workspace persistence. Native Presence retained keyboard focus through the verified card refresh and returned to the same Workspace context.</p></article>
+      <article class="card"><h3>Memory and Presence</h3><p>Native Graph, List and Mixed share selection and history. Rule history and live Pin/Remove pin were exercised. Presence retained keyboard focus through card refresh and returned to the same Workspace context.</p></article>
       <article class="card"><h3>Inspector and Conversation</h3><p>Exact receipt and recorded-sentence drill-ins work. The earlier native live demo proved the actual human composer approval. Controlled outage and lost-response tests exercised draft retention and receipt recovery.</p></article>
       <article class="card"><h3>Settings, allowances and hand-over</h3><p>The current Windows App shows recorded Claude settings as their evidence appears. An owned live fixture kept the unreported Bitdeer allowance separate from a controlled local reset count through rewind and reopen. Positive same-account figures, some hand-over states, physical shortcuts and the human walkthrough remain open.</p></article>
     </div>
@@ -92,18 +93,18 @@
   </section>
 
   <section class="section" id="memory">
-    <h2>Memory today and the navigator still to build</h2>
+    <h2>Explore shared memory and its recorded connections</h2>
     <figure>
-      <a href="images/walkthrough/memory-authored.png"><img src="images/walkthrough/memory-authored.png" width="1440" height="900" alt="Memory shows shared rules, old and current revisions, recipient evidence and the exact human sentence"></a>
-      <figcaption>Actual App render using the authored fixture. The Memory view browses the loaded workspace's shared knowledge and shows where each revision came from.</figcaption>
+      <a href="images/walkthrough/memory-labeled-relationships-recorded.png"><img src="images/walkthrough/memory-labeled-relationships-recorded.png" width="1440" height="900" alt="Native Memory Navigator with the Relate diagram in the header, relationship names on arrows, and the selected passing check's Inspector"></a>
+      <figcaption>Native Windows App using the public recorded replay. Relationship names sit along the arrows and resize with zoom and available space.</figcaption>
     </figure>
     <div class="grid three">
-      <article class="card"><span class="state ready">Available</span><h3>Repository and workspace</h3><p><code>.mind/</code> carries shared rules. <code>.relate/store/</code> carries the graph, recorded work and local retention. Memory shows revisions and links to their source. Optional local Ask searches recorded workspace turns.</p></article>
-      <article class="card"><span class="state hold">Deferred</span><h3>General / personal</h3><p>The design calls for a home store across repositories, with your personal facts and preferences. There is no operational home memory explorer in this build.</p></article>
-      <article class="card"><span class="state hold">Partly observed</span><h3>Harness-specific</h3><p>Harness chips filter recorded sessions and deliveries. The design puts facts about a harness in home memory. There are no independent per-harness Relate stores to browse.</p></article>
+      <article class="card"><span class="state ready">Available</span><h3>Workspace, Task and Session</h3><p>Choose a scope and follow recorded rules, packets, sessions, file versions and checks at the current clock. Graph, List and Mixed share the selected item. Optional local Ask searches recorded workspace turns.</p></article>
+      <article class="card"><span class="state hold">Home store required</span><h3>General and personal</h3><p>Personal scope is visible as unavailable. Cross-project facts and preferences depend on connecting the home Relate store.</p></article>
+      <article class="card"><span class="state hold">Available as a filter</span><h3>Harness activity</h3><p>Harness filters narrow the observed sessions and deliveries in the workspace graph. Persistent facts about a harness are part of the home-store design.</p></article>
     </div>
-    <p class="callout">A Relate Memory Navigator would make the approved workspace rule the first live example, with revision history, recipients and the source sentence one click away. The cross-store navigator and personal or harness facts are future scope. Give to session and Retract also remain open.</p>
-    <p><a href="design/application.md#knowledge-scopes">Memory design and storage</a> · <a href="reviews/2026-12-03-d9-specification-disposition.md#memory-actions-in-s06">Current retention evidence</a></p>
+    <p>Use the separate node and relationship legends to read the graph. Select an arrow or its label to open the recorded relationship. In Graph view, the detail card follows the selection. Give to session and Retract remain open.</p>
+    <p><a href="memory-navigator.html">Interactive Navigator preview</a> · <a href="design/application.md#knowledge-scopes">Memory design and storage</a> · <a href="reviews/2026-12-03-d9-specification-disposition.md#memory-actions-in-s06">Current retention evidence</a></p>
   </section>
 
   <section class="section" id="overseer">

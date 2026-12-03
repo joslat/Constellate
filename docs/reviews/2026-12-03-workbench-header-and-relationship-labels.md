@@ -129,3 +129,10 @@ The original assertions passed among the 91 focused cases on the corrected
 development build. The unfiltered `48220c1` package result remains open.
 The qualification kit remains a Windows rehearsal. The participant repeat,
 frozen live run and final release gates retain their separate evidence.
+
+The [visual status](../visual-status.html) now shows the actual Navigator
+capture. The [official walkthrough](../walkthrough.html#local-kit) uses this
+polished replay kit, including its header and relationship labels. Headless
+Chrome checked the capture, motion sample, walkthrough link and page width
+at 1440, 1100, 390 and 320 CSS pixels. The two smaller runs also exercised
+the sample with reduced motion.
