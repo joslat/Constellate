@@ -92,7 +92,7 @@ $launch = @('--live','--dotnet',$dotnet,'--relate-binary',$relate,
       <li>Back in Workspace, choose <strong>Continue with the approved rule</strong>. A fresh Fixer receives <code>resume-import</code>, reads the current rule, and generates a corrected file. Inspect and run it through the same check. Select the passing result, then follow the Inspector to your exact sentence.</li>
       <li>Close the window and repeat <code>&amp; $dotnet $app @launch</code> in the same shell. Check that the rule, files, check and timeline remain available in the reopened workspace. A fresh independent demo needs its own empty Git workspace.</li>
     </ol>
-    <p class="callout">The composer step above records a repository rule. Personal preferences across projects and facts about a harness need the planned home memory. The verified coding request here is the built-in checkpoint task.</p>
+    <p class="callout">The composer step above records a repository rule. Personal preferences across projects and facts about a harness need the planned home memory.</p>
     <details id="workspace-picker">
       <summary>Create or open a workspace in the development build</summary>
       <p>With the current source build, omit <code>--workspace</code> and its folder from the live launch arguments. Use the same Claude and Relate setup above. The app opens <strong>Choose a workspace</strong> before it starts the workspace owner.</p>
@@ -104,6 +104,19 @@ $launch = @('--live','--dotnet',$dotnet,'--relate-binary',$relate,
       <figure style="max-width: 500px">
         <a href="images/walkthrough/workspace-picker.png"><img src="images/walkthrough/workspace-picker.png" width="500" height="340" alt="Windows startup chooser with Open Git repository, a new workspace name field, Create workspace, and Cancel"></a>
         <figcaption>Native Windows workspace chooser. <a href="reviews/2026-12-03-workspace-entry.md">Verification and scope</a></figcaption>
+      </figure>
+    </details>
+    <details id="owned-session">
+      <summary>Start Claude Code with your own task brief</summary>
+      <ol class="steps">
+        <li>Open a Claude Code live workspace on the development build. In <strong>Workspace</strong> or <strong>Timeline</strong>, choose <strong>Start session…</strong>.</li>
+        <li>Confirm the checkout and model route. Type a brief, such as “Create <code>hello.txt</code> containing <code>Hello, Constellate.</code>” in a disposable workspace. Choose <strong>Start Claude Code</strong>.</li>
+        <li>Follow the coding lane in Timeline. Select the session to see the exact brief, start, reported model and process exit. Rewind to see the task receipt before the session appears.</li>
+      </ol>
+      <p>The verified Windows route used Bitdeer GLM‑5.3. The development build also offers Sonnet and Haiku for a configured Claude account. Inspect working files in the checkout. General file provenance is still being added to Timeline. <a href="reviews/2026-12-03-owned-brief-task-receipt.md#owned-claude-code-launch-on-windows">Run evidence</a></p>
+      <figure>
+        <a href="images/walkthrough/owned-session-timeline.png"><img src="images/walkthrough/owned-session-timeline.png" width="2520" height="1456" alt="Windows Timeline after reopening a Claude Code session. Inspector shows the task brief, process exit and model reported at startup."></a>
+        <figcaption>The same workspace reopened from Relate without starting a new Claude session.</figcaption>
       </figure>
     </details>
   </section>

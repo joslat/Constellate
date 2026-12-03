@@ -16,6 +16,8 @@ public sealed class MindDispatcher(IMindStore store, string workspace, HandoffSe
         ct.ThrowIfCancellationRequested();
         if (handoffs?.IsRecipient(caller) == true)
             return await handoffs.CallAsync(caller, name, arguments, ct);
+        if (caller.OwnedTask is not null && !AgentTools.IsWorkspaceTaskRead(name))
+            throw new MindStoreException(MindStoreError.Forbidden, "This session can only read workspace rules.");
         if (name == "read_handover") throw new MindStoreException(MindStoreError.Forbidden, "Hand-over is unavailable in this scope.");
         var session = new SessionRef(workspace, caller.Session);
         switch (name)
@@ -25,7 +27,10 @@ public sealed class MindDispatcher(IMindStore store, string workspace, HandoffSe
                 return await store.ReadDecisionAsync(session, WireInput.Text(arguments, "key"), ct);
             case "list_decisions":
                 WireInput.Object(arguments, "task");
-                var decisions = await store.ListDecisionsAsync(WireInput.Text(arguments, "task"), ct);
+                var task = WireInput.Text(arguments, "task");
+                if (caller.OwnedTask is { } ownedTask && task != ownedTask)
+                    throw new MindStoreException(MindStoreError.Forbidden, "The request belongs to a different task.");
+                var decisions = await store.ListDecisionsAsync(task, ct);
                 return decisions.Select(d => new PublicDecision(d.Key, d.Head.Basis, d.Head.State, d.Summary, d.Truncated)).ToArray();
             case "read_evidence":
                 WireInput.Object(arguments, "check");

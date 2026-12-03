@@ -50,6 +50,7 @@ public sealed class StandardCliLaunch
     private readonly StandardCliOptions options;
     private readonly ClaudeCodingOptions? coding;
     private readonly ClaudeHandoffOptions? recipient;
+    private readonly ClaudeBriefOptions? brief;
     private readonly bool schemaDiagnostic;
     private readonly bool taskIdJson;
     public string Directory { get; }
@@ -64,13 +65,14 @@ public sealed class StandardCliLaunch
     internal ClaudeRootHookPlan? RootHooks { get; private set; }
     internal string Stdin => recipient is not null
         ? taskIdJson ? JsonSerializer.Serialize(recipient.TaskId) : recipient.TaskId
-        : coding?.Role == ClaudeCodingRole.Fixer ? coding.TaskId : Prompt + "\n";
+        : brief?.Brief ?? (coding?.Role == ClaudeCodingRole.Fixer ? coding.TaskId : Prompt + "\n");
 
     private StandardCliLaunch(StandardCliOptions options, string directory, ClaudeCodingOptions? coding = null,
-        ClaudeHandoffOptions? recipient = null, bool schemaDiagnostic = false, bool taskIdJson = false)
+        ClaudeHandoffOptions? recipient = null, bool schemaDiagnostic = false, bool taskIdJson = false, ClaudeBriefOptions? brief = null)
     {
         this.schemaDiagnostic = schemaDiagnostic; this.taskIdJson = taskIdJson;
-        this.options = options; this.coding = coding; this.recipient = recipient; Directory = directory; WorkspaceDirectory = recipient?.Checkout ?? Path.Combine(directory, "workspace");
+        this.options = options; this.coding = coding; this.recipient = recipient; this.brief = brief; Directory = directory;
+        WorkspaceDirectory = brief?.Checkout ?? recipient?.Checkout ?? Path.Combine(directory, "workspace");
         Configuration = Path.Combine(directory, "mcp.json");
     }
 
@@ -78,6 +80,9 @@ public sealed class StandardCliLaunch
 
     internal static Task<StandardCliLaunch> PrepareCodingAsync(ClaudeCodingOptions coding, CancellationToken ct)
     { coding.Validate(); return PrepareCoreAsync(coding.Launch, coding, ct); }
+
+    internal static Task<StandardCliLaunch> PrepareBriefAsync(ClaudeBriefOptions brief, CancellationToken ct)
+    { brief.Validate(); return PrepareCoreAsync(brief.Launch, null, ct, brief: brief); }
 
     internal static Task<StandardCliLaunch> PrepareRecipientAsync(ClaudeHandoffOptions recipient, CancellationToken ct)
     {
@@ -95,7 +100,7 @@ public sealed class StandardCliLaunch
     }
 
     private static async Task<StandardCliLaunch> PrepareCoreAsync(StandardCliOptions options, ClaudeCodingOptions? coding, CancellationToken ct,
-        ClaudeHandoffOptions? recipient = null, string? diagnosticHooksAssembly = null, bool taskIdJson = false)
+        ClaudeHandoffOptions? recipient = null, string? diagnosticHooksAssembly = null, bool taskIdJson = false, ClaudeBriefOptions? brief = null)
     {
         ArgumentNullException.ThrowIfNull(options); ArgumentNullException.ThrowIfNull(options.Binding);
         if (taskIdJson && recipient is null) throw Invalid();
@@ -113,18 +118,19 @@ public sealed class StandardCliLaunch
         if (!Path.IsPathFullyQualified(options.PrivateParent)) throw Invalid();
         RealPath(options.PrivateParent); System.IO.Directory.CreateDirectory(options.PrivateParent); RealPath(options.PrivateParent);
         var run = Path.Combine(options.PrivateParent, "standard-cli-" + Guid.NewGuid().ToString("N")); CreatePrivate(run);
-        var launch = new StandardCliLaunch(options, run, coding, recipient, schemaDiagnostic: diagnosticHooksAssembly is not null, taskIdJson: taskIdJson);
-        if (recipient is null) CreatePrivate(launch.WorkspaceDirectory);
+        var selectedCheckout = recipient is not null || brief is not null;
+        var launch = new StandardCliLaunch(options, run, coding, recipient, schemaDiagnostic: diagnosticHooksAssembly is not null, taskIdJson: taskIdJson, brief: brief);
+        if (!selectedCheckout) CreatePrivate(launch.WorkspaceDirectory);
         await WriteAsync(Path.Combine(run, ".gitignore"), "*\n", ct);
         await WriteAsync(Path.Combine(run, "connection.json"), JsonSerializer.Serialize(new
         {
             version = 1, endpoint = endpoint.AbsoluteUri, grantId = options.Binding.Grant, workspace = options.Binding.Workspace,
             session = options.Binding.Session, tokenVariable = TokenVariable
         }), ct);
-        var args = new[] { options.BridgeAssembly, coding is null && recipient is null ? "bridge" : "bridge-owned", "--connection-env", ConnectionVariable };
+        var args = new[] { options.BridgeAssembly, coding is null && !selectedCheckout ? "bridge" : "bridge-owned", "--connection-env", ConnectionVariable };
         await WriteAsync(launch.Configuration, JsonSerializer.Serialize(new { mcpServers = new { constellate = new
         { command = options.Dotnet, args, env = new Dictionary<string, string> { [ConnectionVariable] = Path.Combine(run, "connection.json") } } } }), ct);
-        var settings = recipient is not null ? JsonSerializer.Serialize(new
+        var settings = selectedCheckout ? JsonSerializer.Serialize(new
         {
             disableAllHooks = true, enabledPlugins = new Dictionary<string, bool>(), autoMemoryEnabled = false,
             permissions = new { blockReadsOutsideWorkingDirectories = true, blockWritesOutsideWorkingDirectories = true, denyInsteadOfPrompting = true,
@@ -173,7 +179,7 @@ public sealed class StandardCliLaunch
         await WriteAsync(Path.Combine(run, "settings.json"), settings, ct);
         if (launch.FileCapture is not null) await launch.FileCapture.SealAsync(ct);
         if (launch.RootHooks is not null) await launch.RootHooks.SealAsync(ct);
-        if (recipient is null) await launch.InitializeGitAsync(ct);
+        if (!selectedCheckout) await launch.InitializeGitAsync(ct);
         if (coding is not null) await ClaudeSourceCapture.StageAsync(launch, coding, ct);
         return launch;
     }
@@ -186,12 +192,24 @@ public sealed class StandardCliLaunch
             RedirectStandardInput = true, RedirectStandardOutput = true, RedirectStandardError = true,
             StandardOutputEncoding = new UTF8Encoding(false, true), StandardErrorEncoding = new UTF8Encoding(false, true)
         };
-        if (recipient is not null || coding?.Role == ClaudeCodingRole.Fixer) start.StandardInputEncoding = new UTF8Encoding(false, true);
+        if (recipient is not null || brief is not null || coding?.Role == ClaudeCodingRole.Fixer) start.StandardInputEncoding = new UTF8Encoding(false, true);
         foreach (var arg in options.ExecutablePrefix) start.ArgumentList.Add(arg);
         void Add(params string[] args) { foreach (var arg in args) start.ArgumentList.Add(arg); }
         if (options.Harness == StandardCliHarness.ClaudeCode)
         {
-            if (recipient is not null)
+            if (brief is not null)
+            {
+                RealPath(WorkspaceDirectory);
+                Add("--print", "--output-format", "stream-json", "--verbose", "--model", brief.Model == ClaudeBriefModel.Haiku ? "haiku" : "sonnet",
+                    "--effort", "low", "--restricted", "--setting-sources", "", "--settings", Path.Combine(Directory, "settings.json"),
+                    "--strict-mcp-config", "--mcp-config", Configuration, "--tools", "Read,Write,Edit", "--allowedTools", "Read", "Write", "Edit",
+                    "mcp__constellate__list_decisions", "mcp__constellate__read_decision", "--disallowedTools", "mcp__constellate__propose_revision",
+                    "mcp__constellate__read_evidence", "--permission-mode", "manual", "--permission-prompts", "none", "--disable-slash-commands",
+                    "--no-chrome", "--no-session-persistence");
+                if (options.BitdeerRoute?.ClientLimitsEnabled == true) Add("--max-budget-usd", "0.25", "--max-turns", "8");
+                Add("--append-system-prompt", brief.Policy);
+            }
+            else if (recipient is not null)
             {
                 if (schemaDiagnostic) Add("--include-hook-events");
                 Add("--print", "--output-format", "stream-json", "--verbose", "--model", "sonnet", "--effort", "low",
@@ -226,7 +244,7 @@ public sealed class StandardCliLaunch
                 "--disallowedTools", "mcp__constellate__list_decisions", "mcp__constellate__read_evidence", "mcp__constellate__propose_revision",
                 "--permission-mode", "manual", "--permission-prompts", "none", "--disable-slash-commands", "--no-chrome", "--no-session-persistence");
             }
-            if (options.BitdeerRoute?.ClientLimitsEnabled == true) Add("--max-budget-usd", "0.25", "--max-turns", "8");
+            if (brief is null && options.BitdeerRoute?.ClientLimitsEnabled == true) Add("--max-budget-usd", "0.25", "--max-turns", "8");
         }
         else
         {

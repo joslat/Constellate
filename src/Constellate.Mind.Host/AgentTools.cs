@@ -18,6 +18,10 @@ internal static class AgentTools
             ["key", "text", "evidence"], false)
     ];
 
+    internal static bool IsWorkspaceTaskRead(string name) => name is "list_decisions" or "read_decision";
+
+    internal static readonly Tool[] WorkspaceTaskDefinitions = Definitions.Where(tool => IsWorkspaceTaskRead(tool.Name)).ToArray();
+
     public static readonly Tool[] HandoffDefinitions =
     [
         Create("read_handover", "Read this recipient's explicitly authorized task goal, exact note and context; records context issuance, not a rule packet.",

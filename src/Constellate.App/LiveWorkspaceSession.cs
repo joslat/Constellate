@@ -109,6 +109,8 @@ public sealed partial class LiveWorkspaceSession : IAsyncDisposable
     {
         this.storage = storage;
         Harness = options.Harness; UsesClaudeBitdeerRoute = options.BitdeerRoute is not null;
+        briefExecutable = options.WorkspacePath is not null && Harness == HarnessId.ClaudeCode ? options.ClaudeExecutablePath : null;
+        briefRoute = options.BitdeerRoute;
         var harness = Harness;
         workspaceBootstrap = new("Checkpoint Lab", [new(CheckpointTaskId, "Resume the checkpoint import safely")],
             options.HandoverClaudeExecutablePath is not null
@@ -358,6 +360,10 @@ public sealed partial class LiveWorkspaceSession : IAsyncDisposable
             try { await originalMemory.ConfigureAwait(false); }
             catch (OperationCanceledException) { }
             catch (Exception error) when (error is not OutOfMemoryException) { failed = true; }
+        if (latestBrief is not null)
+            try { await latestBrief.ConfigureAwait(false); }
+            catch (OperationCanceledException) { }
+            catch (Exception error) when (error is not OutOfMemoryException) { failed = true; }
         await Close(handoverRecipient).ConfigureAwait(false);
         // C drains files/native observations and retains its original ACK tasks while all receipts remain usable.
         await Close(codingOwner).ConfigureAwait(false);
@@ -387,8 +393,8 @@ public sealed partial class LiveWorkspaceSession : IAsyncDisposable
         var processClosed = process is null;
         try { if (process is not null) await process.DisposeAsync().ConfigureAwait(false); processClosed = true; }
         catch (Exception error) when (error is not OutOfMemoryException) { failed = true; }
-        if (processClosed) storage.Dispose(); // A competing owner cannot start before original process closure is confirmed.
-        if (failed) throw new IOException("Live workspace cleanup was not fully confirmed.");
+        if (processClosed && !briefCleanupUnconfirmed) storage.Dispose(); // A competing owner cannot start before original process closure is confirmed.
+        if (failed || briefCleanupUnconfirmed) throw new IOException("Live workspace cleanup was not fully confirmed.");
     }
 
     public override string ToString() => "One live workspace owner";

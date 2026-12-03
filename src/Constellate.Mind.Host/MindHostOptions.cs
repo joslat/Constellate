@@ -12,6 +12,7 @@ public sealed class SourceRegistration
     public HarnessId Harness { get; }
     public EventCapabilities Capabilities { get; }
     public bool CanUseTools { get; }
+    internal string? OwnedTask { get; init; }
     /// <summary>Trusted opt-in observer configuration, never supplied by hook/model JSON.</summary>
     public ClaudeSubagentObserverBinding? SubagentObserver { get; init; }
     public WorktreeObservationBinding? WorktreeObserver { get; init; }

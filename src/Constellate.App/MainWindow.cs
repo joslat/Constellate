@@ -142,6 +142,11 @@ public sealed partial class MainWindow : Window
         header.Children.Add(_resultAction);
         var handover = _reviewHandover = ActionButton("Review hand-over", OpenHandover); handover.Name = "ReviewHandover";
         handover.HorizontalAlignment = HorizontalAlignment.Left; viewTools.Children.Add(handover); header.Children.Add(viewTools);
+        _startBrief = ActionButton("Start session…", OpenBriefForm);
+        _startBrief.Name = "StartOwnedSession"; _startBrief.Margin = new Thickness(8, 0, 0, 0); viewTools.Children.Add(_startBrief);
+        _briefWorkbenchStatus = Label("", 11, Night.Secondary);
+        _briefWorkbenchStatus.Name = "OwnedSessionStatus"; _briefWorkbenchStatus.TextWrapping = TextWrapping.Wrap;
+        header.Children.Add(_briefWorkbenchStatus);
         stage.Children.Add(header);
         var views = new Grid();
         _workspaceScroll = new ScrollViewer { Content = _canvas, HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled, VerticalScrollBarVisibility = ScrollBarVisibility.Disabled };
@@ -377,6 +382,7 @@ public sealed partial class MainWindow : Window
         _workspaceScroll.VerticalScrollBarVisibility = scene.Worktrees.Bands.Count > 0 ? ScrollBarVisibility.Auto : ScrollBarVisibility.Disabled;
         _canvas.Height = scene.Worktrees.Bands.Count > 0 ? _canvas.ContentHeight : double.NaN;
         _reviewHandover.IsVisible = _controller.View != ReplayView.Presence;
+        RefreshOwnedBrief(scene);
         RefreshHarnessChoices();
         RefreshPresence(DateTimeOffset.UtcNow);
         _footer.IsVisible = _controller.View == ReplayView.Workspace;
@@ -451,8 +457,9 @@ public sealed partial class MainWindow : Window
         }
         RenderAllowance(DateTimeOffset.UtcNow);
         RenderEnteredResetBalances();
-        RenderLiveWorkflow();
         var scene = _controller.Scene;
+        RenderOwnedBriefDetails();
+        if (_controller.View != ReplayView.Timeline || scene.TaskBriefs.Count == 0) RenderLiveWorkflow();
         var id = _controller.Selection;
         if (id is null)
         {
@@ -625,7 +632,14 @@ public sealed partial class MainWindow : Window
         Detail(HarnessPresentation.Name(session.Harness));
         Detail("Started " + ReplayTime.Format(session.Started));
         FullDetail("Ended: " + ReplayTime.Format(session.Ended));
-        Detail("Explicit task: " + (session.Task ?? "not reported"));
+        if (session.Task is { } task && _controller.Scene.TaskBriefs.TryGetValue(task, out var brief))
+        {
+            FullDetail("Task id: " + task);
+            Section("TASK BRIEF");
+            Detail(brief, name: "OwnedSessionBrief");
+            Detail(session.Ended is { } ended ? "Process exited " + ReplayTime.Format(ended) : "Process exit not reported");
+        }
+        else Detail("Explicit task: " + (session.Task ?? "not reported"));
         foreach (var handover in _controller.Scene.Handovers.Values.Where(handover => handover.From == session.Id || handover.To == session.Id))
         {
             Section("HAND-OVER CONTEXT");

@@ -1,0 +1,58 @@
+using System.Text;
+using System.Text.Json;
+using Constellate.Contracts;
+using Constellate.Mind.Host;
+using Xunit;
+
+namespace Constellate.Recorder.Hooks.Tests;
+
+public sealed class ClaudeBriefRunTests
+{
+    [Fact]
+    public async Task ExactBriefReachesTheOriginalChildWithoutPublishingEndWhenItsBridgeIsUnconfirmed()
+    {
+        var root = Directory.CreateTempSubdirectory("constellate-brief-");
+        try
+        {
+            const string brief = "  Keep the résumé 🌟\r\nUse this exact line.  ";
+            using var deadline = new CancellationTokenSource(TimeSpan.FromSeconds(30));
+            var token = deadline.Token;
+            var workspace = root.CreateSubdirectory("checkout").FullName;
+            var frames = Path.Combine(root.FullName, "controlled-frames.jsonl");
+            await File.WriteAllLinesAsync(frames,
+            [
+                """{"type":"system","subtype":"init","session_id":"controlled-brief","model":"controlled-model"}""",
+                """{"type":"result","subtype":"success","session_id":"controlled-brief","is_error":false,"total_cost_usd":0}"""
+            ], token);
+            var dotnet = StandardCliRunTests.Dotnet();
+            var options = new StandardCliOptions(StandardCliHarness.ClaudeCode, dotnet, dotnet,
+                typeof(MindHost).Assembly.Location, Path.Combine(root.FullName, "owned-runs"), "task:fixture", StandardCliProtocolTests.Binding())
+            {
+                ExecutablePrefix = [typeof(SyntheticCliProgram).Assembly.Location, "--synthetic-handoff", frames,
+                    Convert.ToBase64String(Encoding.UTF8.GetBytes(brief))]
+            };
+            var events = new List<SceneEvent>();
+            var result = await ClaudeBriefRun.ExecuteAsync(new(options, workspace, brief, ClaudeBriefModel.Haiku), (observed, _) =>
+            {
+                var projected = SceneEventValidation.ValidatePayload(observed);
+                events.Add(observed);
+                var sequence = events.Count;
+                return Task.FromResult(new RecordedEvent(observed with { Seq = sequence },
+                    new("receipt-" + sequence, observed.Workspace, observed.SourceId, sequence),
+                    new(projected ? ProjectionDisposition.Applied : ProjectionDisposition.RawOnly, ExportStatus.NotApplicable, false)));
+            }, token);
+            Assert.Equal(StandardCliOutcome.Completed, result.ProcessOutcome);
+            Assert.Equal(0, result.ExitCode);
+            Assert.True(result.StartRecorded);
+            Assert.True(result.ResultSucceeded);
+            Assert.False(result.CleanupConfirmed);
+            Assert.False(result.EndRecorded);
+            Assert.Equal("controlled-model", result.ReportedModel);
+            Assert.Equal(new[] { SceneKind.SessionStarted, SceneKind.HarnessObserved, SceneKind.HarnessObserved }, events.Select(item => item.Kind));
+            Assert.DoesNotContain(brief, JsonSerializer.Serialize(events));
+            Assert.Empty(root.EnumerateFiles("stdout.jsonl", SearchOption.AllDirectories));
+        }
+        finally { root.Delete(recursive: true); }
+    }
+
+}

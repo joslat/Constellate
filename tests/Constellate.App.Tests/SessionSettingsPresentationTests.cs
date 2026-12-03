@@ -13,6 +13,48 @@ public sealed class SessionSettingsPresentationTests
     private static readonly DateTimeOffset Start = DateTimeOffset.UnixEpoch.AddDays(1);
 
     [AvaloniaFact]
+    public void AnOwnedBriefIsVisibleAtItsReceiptBeforeTheLaterSessionAndModel()
+    {
+        const string task = "task:controlled";
+        const string brief = "  Preserve the résumé.\r\nKeep the exact line.  ";
+        var created = new SceneEvent(1, TaskCreationEvent.SourcePrefix + "controlled", Start, "workspace", null, HarnessId.None,
+            SceneKind.TaskCreated, Observed.Observed, JsonSerializer.SerializeToElement(new { Task = new { id = task, goal = brief } }));
+        var document = ReplayDocument.FromRecordedEvents([
+            new(created, new("task-receipt", "workspace", created.SourceId, 1), new(ProjectionDisposition.Applied, ExportStatus.NotApplicable, false)),
+            Record(2, "session", SceneKind.SessionStarted, new { role = "Coding", Task = new { id = task } }),
+            Settings(3, "session", "owned-task-run", "system", "init", new { model = "fixture/model" })
+        ]);
+        var controller = new ReplayController(document);
+        controller.SetView(ReplayView.Timeline);
+        controller.Select("session", InspectorTab.Inspector);
+        controller.Seek(1);
+        var window = App.CreateWindow(controller);
+        window.Show();
+        try
+        {
+            Assert.Equal(brief, Text("UnstartedTaskBrief"));
+            Assert.Null(Text("SessionReportedModel"));
+            Assert.DoesNotContain("Coding session", Text("ScopeBreadcrumb")!);
+            controller.Seek(2);
+            Assert.Equal(brief, Text("OwnedSessionBrief"));
+            Assert.Equal("Model · not reported", Text("SessionReportedModel"));
+            Assert.Contains("Coding session", Text("ScopeBreadcrumb")!);
+            controller.Seek(3);
+            Assert.Equal("Model · fixture/model · reported at startup", Text("SessionReportedModel"));
+            controller.Seek(0);
+            Assert.Null(Text("UnstartedTaskBrief"));
+            Assert.Null(Text("OwnedSessionBrief"));
+        }
+        finally { window.Close(); }
+
+        string? Text(string name)
+        {
+            Dispatcher.UIThread.RunJobs();
+            return window.GetLogicalDescendants().OfType<TextBlock>().SingleOrDefault(element => element.Name == name)?.Text;
+        }
+    }
+
+    [AvaloniaFact]
     public void SettingsFollowTheSelectedSessionAndItsRecordedClock()
     {
         var document = ReplayDocument.FromRecordedEvents([

@@ -1,10 +1,10 @@
 {
   "schemaVersion": 2,
-  "sourceFingerprint": "69328c5a60718b86d6222b4c8057627cd7ceb10d6c23aaf56ef55dccc6c5527f",
-  "updatedAt": "2026-12-03T17:24:27.5484720+00:00",
+  "sourceFingerprint": "4e42730c38696f65fe96d65aaa4eaa0b7bdda0b00b631b80760421900ad2be97",
+  "updatedAt": "2026-12-03T17:42:53.6241804+00:00",
   "timezone": "Europe/Zurich",
   "headline": "Windows takeover · D9 evidence and release readiness",
-  "summary": "The Windows handover and C: takeover are complete. Clean 1b7c4e7 passed all 3,813 Linux tests and both relocated replays. Its Windows kit passed the keyless routes, bounded reopen and native workbench at both sizes. The genuine saved history is ready for the D9 participant. Windows confinement, native macOS, D9 and the frozen live run remain open. Claude Code live workspace switching passed on Windows. Starting an owned session from a user brief is the next lifecycle task.",
+  "summary": "The Windows handover and C: takeover are complete. Clean 1b7c4e7 passed all 3,813 Linux tests and both relocated replays. Its Windows kit passed the keyless routes, bounded reopen and native workbench at both sizes. The genuine saved history is ready for the D9 participant. Windows confinement, native macOS, D9 and the frozen live run remain open. Windows development builds can switch Claude Code workspaces and start a session from a user brief. The next lifecycle task extends Timeline evidence.",
   "goal": {
     "status": "active",
     "controllerStatus": "active",
@@ -151,9 +151,9 @@
   ],
   "next": [
     {
-      "title": "Start an owned session from a brief",
-      "reason": "The mind host now persists the exact brief and Relate task link. Connect the desktop brief entry to the owned Claude launch and verify its session and reported model.",
-      "task": "D19"
+      "title": "Follow the owned task through Timeline",
+      "reason": "The live brief, Claude session, reported model and end are visible through reopen. Extend that task with observed output, rule provenance and check links across Timeline and Memory.",
+      "task": "D22"
     },
     {
       "title": "Verify the revised UI and run the human repeat",
@@ -1169,8 +1169,8 @@
         {
           "id": "D19",
           "title": "Start an owned session from a brief",
-          "status": "active",
-          "detail": "Task creation, exact brief and a controlled session link passed against real Relate live, reopened and in replay. The desktop brief entry, owned Claude launch and reported model remain open.",
+          "status": "done",
+          "detail": "The Windows form started Claude Code with the exact user brief. Bitdeer GLM-5.3 wrote the requested file. Relate retained task, start, reported model and process end through a credential-free reopen. Rewind shows the task before start. The client estimated US$0.018161.",
           "phase": "workspace-lifecycle",
           "evidence": [
             "reviews/2026-12-03-owned-brief-task-receipt.md",
@@ -1213,11 +1213,12 @@
         {
           "id": "D22",
           "title": "Follow an owned task through Timeline",
-          "status": "planned",
-          "detail": "Keep one task and selection clock across Timeline, Memory and reopen. Show observed sessions, deliveries, artifacts and checks.",
+          "status": "active",
+          "detail": "The D19 task brief, session, model and end remain visible across reopen and rewind. Extend the same task and clock into Memory, and follow actual rule deliveries, file evidence and checks.",
           "phase": "workspace-lifecycle",
           "evidence": [
             "reviews/2026-12-03-live-workspace-lifecycle.md",
+            "reviews/2026-12-03-owned-brief-task-receipt.md",
             "tracks/D-workbench-and-lifecycle.md"
           ],
           "dependsOn": [
@@ -1848,6 +1849,11 @@
     }
   ],
   "activity": [
+    {
+      "date": "2026-12-03",
+      "title": "Started a real Claude Code task from the desktop brief form",
+      "detail": "The Windows form sent an exact brief to Bitdeer GLM-5.3. Claude wrote the requested file, exited 0, and the original task, process start, reported model and end receipts reopened without another model call. Client estimate US$0.018161. Timeline evidence is next."
+    },
     {
       "date": "2026-12-03",
       "title": "Verified durable user task receipts in Relate",
@@ -6951,7 +6957,7 @@
       "title": "Priority 3 · Owned workspace lifecycle",
       "state": "active",
       "tracks": "A / B / C / D / F / G",
-      "reason": "D18 workspace switching passed on Windows. Implement D19–D24 by following one owned Claude Code brief through its history, finish and archive. Verify direct controls before any opt-in Overseer replies.",
+      "reason": "D18 workspace switching and D19 owned brief launch passed on Windows. Follow the same kind of owned task through Timeline, finish and archive, then verify direct controls before any opt-in Overseer replies.",
       "dependsOn": [
         "native-navigator"
       ]

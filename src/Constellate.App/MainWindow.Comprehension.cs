@@ -44,7 +44,17 @@ public sealed partial class MainWindow
         var importer = scene.Rules.Values.Any(rule => rule.Key == "import.checkpoint");
         _ruleMeaning.IsVisible = importer && _controller.View != ReplayView.Presence;
         _ruleMeaning.Text = "Explanation: the importer writes rows and saves its position. If the position is saved before its row, a restart can skip that row. The exact rule is shown separately.";
-        if (!_fullDetails && _controller.View != ReplayView.Presence)
+        if (_controller.View == ReplayView.Timeline && scene.TaskBriefs.Count > 0)
+        {
+            var workspaceName = _workspace?.ConfiguredWorkspaceName ?? _controller.Document.RecordingContext?.WorkspaceName ?? scene.WorkspaceName;
+            var owned = _controller.LedgerSelection is { } selected && scene.Sessions.GetValueOrDefault(selected)?.Task is { } task &&
+                scene.TaskBriefs.ContainsKey(task);
+            _heading.Text = owned ? "Coding session" : workspaceName;
+            _breadcrumb.Text = "Constellate  ›  " + workspaceName + (owned ? "  ›  Coding session" : "");
+            ToolTip.SetTip(_heading, "Inspect the brief, session and evidence at the selected time.");
+            ToolTip.SetTip(_breadcrumb, "Shows the selected workspace and session.");
+        }
+        else if (!_fullDetails && _controller.View != ReplayView.Presence)
         {
             ToolTip.SetTip(_heading, "TYPE: Task view\nNAME: Importer recovery\nUSE: Understand the rule, result and next action. Full detail retains recorded identifiers.");
             ToolTip.SetTip(_breadcrumb, "TYPE: View context\nNAME: Recorded workspace\nUSE: Shows this loaded record; does not switch workspace or create authority.");

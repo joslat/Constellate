@@ -110,7 +110,8 @@ public sealed class ReplayDocument
 
     public bool HasAppliedProjection(SceneEvent item) => IsProjected(item) && SceneEventValidation.ValidatePayload(item);
 
-    private bool IsProjected(SceneEvent item) => _projectedSources?.Contains(item.SourceId) ?? item.Kind != SceneKind.RuleRetentionChanged;
+    private bool IsProjected(SceneEvent item) => _projectedSources?.Contains(item.SourceId) ??
+        item.Kind is not (SceneKind.RuleRetentionChanged or SceneKind.TaskCreated);
 
     public string OriginLabel => Origin switch
     {
@@ -170,6 +171,7 @@ public sealed class ReplayScene(string workspace)
     public string WorkspaceName { get; private set; } = workspace;
     public string? Task { get; private set; }
     public string? Goal { get; private set; }
+    internal Dictionary<string, string> TaskBriefs { get; } = new(StringComparer.Ordinal);
     public long Seq { get; private set; }
     public DateTimeOffset? At { get; private set; }
     public IReadOnlyList<Observed> Bases => _bases.Order().ToArray();
@@ -319,6 +321,10 @@ public sealed class ReplayScene(string workspace)
         var p = item.Payload;
         switch (item.Kind)
         {
+            case SceneKind.TaskCreated:
+                var created = p.GetProperty("Task");
+                TaskBriefs.Add(Required(created, "id"), Required(created, "goal"));
+                break;
             case SceneKind.RuleRetentionChanged:
                 var retained = Required(p.GetProperty("Revision"), "id");
                 if (p.GetProperty("pinned").GetBoolean()) pinnedRules.Add(retained);

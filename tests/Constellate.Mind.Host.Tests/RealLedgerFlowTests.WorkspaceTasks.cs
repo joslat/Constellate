@@ -1,5 +1,6 @@
 using System.Net;
 using System.Net.Http.Headers;
+using System.Net.Http.Json;
 using System.Text;
 using System.Text.Json;
 using Constellate.Contracts;
@@ -22,7 +23,7 @@ public sealed partial class RealLedgerFlowTests
         var storePath = repository.PathFor(".relate/task-test");
         var bootstrap = new WorkspaceBootstrap("Task receipt test", [new(TaskId, "Retain the existing task")],
             [new(HarnessId.ClaudeCode, "Claude Code")]);
-        const string session = "controlled-original-claude";
+        string session;
         const string recorderToken = "controlled-task-recorder-token";
         const string brief = "  Preserve the résumé 🔎\r\nWrite the requested file.  ";
         WorkspaceTaskAttempt attempt;
@@ -31,7 +32,7 @@ public sealed partial class RealLedgerFlowTests
         await using (var process = await RelateProcess.StartAsync(new(binary, storePath), ct))
         await using (var store = await RelateMindStore.OpenAsync(process.Driver, new(Workspace, Bootstrap: bootstrap), ct))
         await using (var host = await MindHost.StartAsync(store, new(Workspace,
-            [new(recorderToken, "controlled-recorder", session, HarnessId.ClaudeCode, EventCapabilities.Lifecycle)]), ct))
+            [new(recorderToken, "controlled-recorder", "other-session", HarnessId.ClaudeCode, EventCapabilities.Lifecycle)]), ct))
         {
             attempt = host.WorkspaceTasks.Capture(brief);
             Assert.Throws<MindStoreException>(() => host.WorkspaceTasks.Capture("\ud800"));
@@ -50,22 +51,36 @@ public sealed partial class RealLedgerFlowTests
             Assert.Equal(brief, created.Event.Payload.GetProperty("Task").GetProperty("goal").GetString());
             Assert.Equal(created.Receipt, (await host.WorkspaceTasks.SaveAsync(attempt, ct)).Receipt);
             Assert.Single(await AllEventsAsync(store, ct));
+            using var scope = await host.OpenTaskSessionAsync(attempt, ct);
+            session = scope.SessionId;
+            Assert.Equal(MindStoreError.Conflict, (await Assert.ThrowsAsync<MindStoreException>(() => host.OpenTaskSessionAsync(attempt, ct))).Error);
+            client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", scope.Token);
             var started = new SceneEvent(0, "controlled-start", DateTimeOffset.UtcNow, Workspace, session,
                 HarnessId.ClaudeCode, SceneKind.SessionStarted, Observed.Observed,
                 JsonSerializer.SerializeToElement(new { Task = new { id = attempt.TaskId } }));
-            var established = await PostAsync<RecordedEvent>(client, "events", started, ct);
+            using (var forgedStart = await client.PostAsJsonAsync("events", started, SceneEventJson.Options, ct))
+                Assert.Equal(HttpStatusCode.Forbidden, forgedStart.StatusCode);
+            var established = await scope.RecordAsync(started, ct);
             Assert.Equal(ProjectionDisposition.Applied, established.Metadata.Projection);
+            Assert.Empty(await PostAsync<PublicDecision[]>(client, "tools/list_decisions", new { task = attempt.TaskId }, ct));
+            using (var crossTask = await client.PostAsJsonAsync("tools/list_decisions", new { task = TaskId }, ct))
+                Assert.Equal(HttpStatusCode.Forbidden, crossTask.StatusCode);
+            using (var proposal = await client.PostAsJsonAsync("tools/propose_revision", new { key = "controlled", text = "Controlled prose", evidence = Array.Empty<object>() }, ct))
+                Assert.Equal(HttpStatusCode.Forbidden, proposal.StatusCode);
+            scope.Dispose();
+            using (var revoked = await client.PostAsJsonAsync("tools/list_decisions", new { task = attempt.TaskId }, ct))
+                Assert.Equal(HttpStatusCode.Unauthorized, revoked.StatusCode);
             events = await AllEventsAsync(store, ct);
             Assert.Equal(new[] { SceneKind.TaskCreated, SceneKind.SessionStarted }, events.Select(row => row.Event.Kind));
             Assert.Empty(await store.ListDecisionsAsync(null, ct));
-            await RequireTaskLink(process.Driver, attempt.TaskId);
+            await RequireTaskLink(process.Driver, attempt.TaskId, session);
         }
 
         await using (var process = await RelateProcess.StartAsync(new(binary, storePath), ct))
         await using (var store = await RelateMindStore.OpenAsync(process.Driver, new(Workspace, Bootstrap: bootstrap), ct))
         {
             Assert.Equal(events.Select(row => row.Receipt), (await AllEventsAsync(store, ct)).Select(row => row.Receipt));
-            await RequireTaskLink(process.Driver, attempt.TaskId);
+            await RequireTaskLink(process.Driver, attempt.TaskId, session);
         }
 
         await using (var process = await RelateProcess.StartAsync(new(binary, repository.PathFor(".relate/task-replay")), ct))
@@ -74,10 +89,10 @@ public sealed partial class RealLedgerFlowTests
             var restored = await RecordingReplay.LoadRecordedAsync(store, Workspace, events, ct);
             Assert.Equal(events.Select(row => row.Event.SourceId), restored.Select(row => row.Event.SourceId));
             Assert.All(restored, row => Assert.Equal(ProjectionDisposition.Applied, row.Metadata.Projection));
-            await RequireTaskLink(process.Driver, attempt.TaskId);
+            await RequireTaskLink(process.Driver, attempt.TaskId, session);
         }
 
-        static async Task RequireTaskLink(IDriver driver, string task)
+        static async Task RequireTaskLink(IDriver driver, string task, string session)
         {
             var (rows, _, _) = await driver.ExecutableQuery("""
                 MATCH (w:Workspace {id:$workspace})-[:HAS_TASK]->(t:Task {id:$task})<-[:WORKS_ON]-(s:Session)

@@ -1,3 +1,4 @@
+using System.Collections.Concurrent;
 using System.Net;
 using System.Security.Claims;
 using System.Security.Cryptography;
@@ -32,15 +33,20 @@ public sealed class MindHost : IAsyncDisposable
     private readonly EvidenceReadObservations evidenceReads;
     private readonly ClaudeSubagentObservations subagents;
     private readonly WorktreeObservations worktrees;
+    private readonly MindDispatcher taskReceipts;
+    private readonly ConcurrentDictionary<string, SourceRegistration> registrations;
     /// <summary>Bounded historical MCP response construction facts; no client-receipt or durable-replay claim.</summary>
     public EvidenceReadSnapshot EvidenceReads => evidenceReads.Snapshot();
 
     private MindHost(WebApplication application, Uri address, ComposerService composer, EnteredResetBalanceService resetBalances,
         RuleRetentionService ruleRetention, WorkspaceTaskService workspaceTasks, EvidenceReadObservations evidenceReads, ClaudeSubagentObservations subagents,
-        WorktreeObservations worktrees, HandoffService? handoffs, HostInteractionMemory? memory)
+        WorktreeObservations worktrees, HandoffService? handoffs, HostInteractionMemory? memory,
+        MindDispatcher taskReceipts, ConcurrentDictionary<string, SourceRegistration> registrations)
     {
         _application = application; Address = address; Composer = composer; ResetBalances = resetBalances; RuleRetention = ruleRetention;
         WorkspaceTasks = workspaceTasks;
+        this.taskReceipts = taskReceipts;
+        this.registrations = registrations;
         this.evidenceReads = evidenceReads; this.subagents = subagents; this.worktrees = worktrees; Handoffs = handoffs; Memory = memory;
     }
 
@@ -65,14 +71,17 @@ public sealed class MindHost : IAsyncDisposable
         var subagents = new ClaudeSubagentObservations(store, dispatcher, options.Workspace, sources);
         var evidenceReads = new EvidenceReadObservations();
         var helpers = new HelperAdapter(store, dispatcher, options.Workspace);
-        var registry = sources.ToDictionary(s => s.Owner, StringComparer.Ordinal);
-        SourceRegistration Caller(ClaimsPrincipal? principal, bool allowHandoff = false)
+        var registry = new ConcurrentDictionary<string, SourceRegistration>(
+            sources.Select(source => KeyValuePair.Create(source.Owner, source)), StringComparer.Ordinal);
+        SourceRegistration Caller(ClaimsPrincipal? principal, bool allowScopedTools = false)
         {
             var registration = principal?.Identity?.IsAuthenticated == true &&
                 principal.FindFirstValue(ClaimTypes.NameIdentifier) is { } owner && registry.TryGetValue(owner, out var found)
                     ? found : throw new MindStoreException(MindStoreError.Unauthorized, "Authentication is required.");
-            if (!allowHandoff && handoffs?.IsRecipient(registration) == true)
+            if (!allowScopedTools && handoffs?.IsRecipient(registration) == true)
                 throw new MindStoreException(MindStoreError.Forbidden, "This recipient can use only its hand-over read tools.");
+            if (!allowScopedTools && registration.OwnedTask is not null)
+                throw new MindStoreException(MindStoreError.Forbidden, "This session can use only its scoped read tools.");
             return registration;
         }
 
@@ -80,15 +89,16 @@ public sealed class MindHost : IAsyncDisposable
             .WithHttpTransport(transport => transport.SessionMode = HttpServerSessionMode.Stateless)
             .WithListToolsHandler((request, cancellation) =>
             {
-                var caller = Caller(request.User, allowHandoff: true);
+                var caller = Caller(request.User, allowScopedTools: true);
                 if (!caller.CanUseTools) throw new MindStoreException(MindStoreError.Forbidden, "Agent tools are unavailable.");
-                return ValueTask.FromResult(new ListToolsResult { Tools = handoffs?.IsRecipient(caller) == true ? AgentTools.HandoffDefinitions : AgentTools.Definitions });
+                return ValueTask.FromResult(new ListToolsResult { Tools = caller.OwnedTask is not null ? AgentTools.WorkspaceTaskDefinitions
+                    : handoffs?.IsRecipient(caller) == true ? AgentTools.HandoffDefinitions : AgentTools.Definitions });
             })
             .WithCallToolHandler(async (request, cancellation) =>
             {
                 try
                 {
-                    var caller = Caller(request.User, allowHandoff: true);
+                    var caller = Caller(request.User, allowScopedTools: true);
                     var parameters = request.Params ?? throw new MindStoreException(MindStoreError.InvalidInput, "Tool arguments are required.");
                     var arguments = JsonSerializer.SerializeToElement(parameters.Arguments ?? new Dictionary<string, JsonElement>());
                     var result = await dispatcher.CallAsync(caller, parameters.Name, arguments, cancellation);
@@ -117,7 +127,7 @@ public sealed class MindHost : IAsyncDisposable
                 if (!authorization.StartsWith("Bearer ", StringComparison.OrdinalIgnoreCase))
                     throw new MindStoreException(MindStoreError.Unauthorized, "Authentication is required.");
                 var hash = SHA256.HashData(Encoding.UTF8.GetBytes(authorization[7..]));
-                var source = sources.FirstOrDefault(s => CryptographicOperations.FixedTimeEquals(s.TokenHash, hash))
+                var source = registry.Values.FirstOrDefault(s => CryptographicOperations.FixedTimeEquals(s.TokenHash, hash))
                     ?? throw new MindStoreException(MindStoreError.Unauthorized, "Authentication is required.");
                 if (context.Request.Path.StartsWithSegments("/mcp") && !source.CanUseTools)
                     throw new MindStoreException(MindStoreError.Forbidden, "Agent tools are unavailable.");
@@ -134,7 +144,7 @@ public sealed class MindHost : IAsyncDisposable
 
         app.MapPost("/tools/{name}", async (string name, HttpContext context) =>
         {
-            var caller = Caller(context.User, allowHandoff: true);
+            var caller = Caller(context.User, allowScopedTools: true);
             var arguments = WireInput.Parse(await BodyAsync(context));
             return Results.Json(await dispatcher.CallAsync(caller, name, arguments, context.RequestAborted), SceneEventJson.Options);
         });
@@ -176,7 +186,7 @@ public sealed class MindHost : IAsyncDisposable
             ct.ThrowIfCancellationRequested();
             return new MindHost(app, new Uri(addresses.Addresses.Single()), new ComposerService(store, options.Workspace, options.ComposerHarness),
                 new EnteredResetBalanceService(store, options.Workspace), new RuleRetentionService(store, options.Workspace), new WorkspaceTaskService(store, options.Workspace),
-                evidenceReads, subagents, worktrees, handoffs, memory);
+                evidenceReads, subagents, worktrees, handoffs, memory, dispatcher, registry);
         }
         catch
         {
@@ -196,6 +206,26 @@ public sealed class MindHost : IAsyncDisposable
 
     /// <summary>Trusted in-process Git observation only. It neither opens another store nor issues a delivery.</summary>
     public Task<RecordedEvent> ObserveWorktreeAsync(SourceRegistration observer, CancellationToken ct = default) => worktrees.ObserveAsync(observer, ct);
+
+    /// <summary>Mint the process's rule-reader credentials only after the host confirms the original task receipt.</summary>
+    public async Task<WorkspaceTaskSession> OpenTaskSessionAsync(WorkspaceTaskAttempt attempt, CancellationToken ct = default)
+    {
+        RecordedEvent receipt;
+        try { receipt = await WorkspaceTasks.SaveAsync(attempt, ct).ConfigureAwait(false); }
+        catch (MindStoreException error) when (error.Error == MindStoreError.StoreUnavailable && !ct.IsCancellationRequested)
+        {
+            receipt = await WorkspaceTasks.SaveAsync(attempt, ct).ConfigureAwait(false);
+        }
+        ct.ThrowIfCancellationRequested();
+        var identity = attempt.TaskId["task:".Length..];
+        var secret = Convert.ToHexString(RandomNumberGenerator.GetBytes(32));
+        var source = new SourceRegistration(secret, "workspace-task:" + identity, "session:" + identity,
+            HarnessId.ClaudeCode, canUseTools: true) { OwnedTask = attempt.TaskId };
+        if (!registrations.TryAdd(source.Owner, source))
+            throw new MindStoreException(MindStoreError.Conflict, "The task session is already open.");
+        return new WorkspaceTaskSession(receipt.Event.Workspace, source, secret, taskReceipts,
+            () => registrations.TryRemove(KeyValuePair.Create(source.Owner, source)));
+    }
 
     private static CallToolResult McpResult(object value, bool error = false)
     {
