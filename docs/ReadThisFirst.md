@@ -8,7 +8,10 @@ retained evidence, pending work and instructions for the new Windows PC.
 Other useful entry points:
 
 - [Visual progress tracker](progress.html) — milestones, phases and remaining gates.
+- [Visual UI and integration status](visual-status.html) — current views, motion, harnesses, memory and Overseer.
+- [Windows walkthrough](walkthrough.html) — launch from source, run the first live task and explore the evidence views.
 - [Execution plan](execution-plan.md) — current state and dependency order.
+- [Real joint workflow acceptance](acceptance/README.md) — the accepted Windows run, the case template and the remaining human checks.
 - [Saved history and the five-task walkthrough](acceptance/ui-ux-legend.md) — launch command and usability tasks.
 - [Current Windows App and replay kit](reviews/2026-12-03-d9-specification-disposition.md#keyboard-continuity-on-the-current-package) — Memory keyboard continuity, keyless replays and direct Relate proof.
 - [Native saved-history verification](reviews/2026-12-03-d9-interaction-rating.md#native-j11-at-both-windows-sizes) — exact sentence, view motion and focus at both Windows client sizes.

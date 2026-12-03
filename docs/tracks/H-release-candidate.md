@@ -4,11 +4,12 @@
 
 Clean `cb9845c` produced a 669-file Windows kit. On that package the
 native Memory row and both retention actions had a usable keyboard
-focus path. Its 41 affected cases, both keyless replays, 23 notice checks,
-two bounded no-model workspace opens and the direct one-row Relate proof
+focus path. Its 41 affected cases, both keyless replays, 23 notice and 21
+artifact checks, two bounded no-model workspace opens and the direct one-row Relate proof
 passed. The 659-case full App suite belongs to the preceding `6648b4f`
 build. Human, frozen live and platform evidence remain open.
 [Current Windows candidate](../reviews/2026-12-03-d9-specification-disposition.md#keyboard-continuity-on-the-current-package)
+[Artifact evidence](../reviews/2026-12-03-windows-kit-artifact-refusals.md#refresh-on-the-memory-keyboard-candidate)
 
 ## 3 December packaged Windows keyboard candidate
 

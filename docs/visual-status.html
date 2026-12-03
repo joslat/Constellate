@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Constellate · UI and integration status</title>
+  <link rel="stylesheet" href="constellate-guide.css">
+</head>
+<body>
+<header><div>
+  <nav aria-label="Status sections">
+    <a href="#motion">Motion</a><a href="#views">Views</a><a href="#harnesses">Harnesses</a>
+    <a href="#memory">Memory</a><a href="#overseer">Overseer</a><a href="walkthrough.html">Windows walkthrough</a>
+  </nav>
+  <div class="hero">
+    <div>
+      <p class="eyebrow">Windows engineering status · 3 December 2026</p>
+      <h1>What you can use in Constellate today</h1>
+      <p class="lead">The checkpoint story works on Windows. The latest source adds upward docking. Full UI acceptance, existing VS Code chat control and personal memory are still open.</p>
+    </div>
+    <figure>
+      <a href="images/walkthrough/workspace-recorded.png"><img src="images/walkthrough/workspace-recorded.png" width="1438" height="896" alt="Windows Workspace replay with a rule delivery graph, failed and passing checks, and the selected result's exact recorded sentence"></a>
+      <figcaption>Native Windows public replay. Open the capture to see the trace and exact recorded approval words at full size.</figcaption>
+    </figure>
+  </div>
+</div></header>
+<main>
+  <section class="section" aria-label="Verification summary">
+    <div class="grid three">
+      <article class="card"><span class="state ready">Accepted native workflow</span><span class="metric">23 → 24</span><p>Four real Claude roles, one human-approved rule, the same recovery test, and the control left unchanged.</p></article>
+      <article class="card"><span class="state ready">Verified current motion</span><span class="metric">82 tests</span><p>Passed on <code>012c28d</code>. The prior <code>cb9845c</code> kit passed 41 affected checks and 21 package failure checks. The earlier full App suite passed 659.</p></article>
+      <article class="card"><span class="state hold">UI acceptance open</span><span class="metric">77 / 91</span><p>Verified delivery milestones. The D9 score still awaits the human walkthrough and complete specification review.</p></article>
+    </div>
+    <p class="muted"><a href="reviews/2026-11-30-native-joint-acceptance.md">Native acceptance</a> · <a href="reviews/2026-12-03-windows-app-source-suite.md">Windows App tests</a> · <a href="progress.html">Progress dashboard</a></p>
+  </section>
+
+  <section class="section" id="motion">
+    <h2>Focus, loading and state changes</h2>
+    <div class="grid two">
+      <article class="card">
+        <h3>Fade and settle into place</h3>
+        <p>The shared transition starts the surface <strong>6 logical pixels below</strong> where it belongs. It rises and fades in over <strong>120 ms</strong>. On exit it fades back down and stops accepting keyboard and pointer input immediately. The Windows package before this change only faded.</p>
+        <p><strong>Less motion</strong> removes translation and fades. History jumps, late events and reconnection also snap to the observed state where intermediate movement would be misleading.</p>
+      </article>
+      <article class="card">
+        <h3>Try the timing</h3>
+        <p class="muted">Browser illustration of the desktop motion. It follows your browser's reduced-motion preference.</p>
+        <div class="sample">
+          <button type="button" id="try-docking" aria-controls="docking-sample" aria-expanded="false">Show example panel</button>
+          <div class="sample-panel" id="docking-sample" hidden>Inspector · selected result</div>
+        </div>
+      </article>
+    </div>
+    <div class="table-scroll" role="region" aria-label="Motion and controls status" tabindex="0">
+      <table>
+        <thead><tr><th scope="col">Surface</th><th scope="col">What moves or changes</th><th scope="col">Verification boundary</th></tr></thead>
+        <tbody>
+          <tr><td>Startup</td><td>Opening workspace or Loading recording with Cancel. Ready main-view content docks in.</td><td>Windows startup and cancellation behavior verified on earlier packages. New docking has separate source tests.</td></tr>
+          <tr><td>Main views</td><td>Workspace, graph, Timeline, Memory and Presence use the shared entry and exit.</td><td>Windows native navigation covered key paths at 1100×760 and 1440×900. Full screen-by-screen human acceptance remains open.</td></tr>
+          <tr><td>Panels and actions</td><td>Inspector, hand-over sheet, pending-input banner and passing-result shortcut use the same transition.</td><td>Hand-over and Memory have verified native focus handoffs. The latest docking needs candidate-native sign-off.</td></tr>
+          <tr><td>Interactive controls</td><td>Shared Night focus treatments cover conventional buttons and toggles. Custom selectable marks show a defined focus or selection outline. Removed controls hand focus back to a usable target.</td><td>Verified on selected keyboard routes. Individual controls rebuilt inside an already-visible panel still update directly.</td></tr>
+          <tr><td>Forward time and live updates</td><td>Timeline shows new observed marks with restrained emphasis. The Workspace selection gets a brief emphasis. Banners and the result action appear and depart with the shared motion.</td><td>Incremental replay and controlled live frames verified. A new native live run on the current candidate is pending.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p><a href="reviews/2026-12-03-view-docking-and-walkthrough.md">Current motion and guide verification</a> · <a href="reviews/2026-12-03-d9-interaction-rating.md">Earlier native interaction evidence</a> · <a href="acceptance/ui-ux-gate.md">Full D9 checklist</a></p>
+  </section>
+
+  <section class="section" id="views">
+    <h2>What was checked on screen</h2>
+    <div class="grid two">
+      <article class="card"><h3>Workspace and Timeline</h3><p>The recorded failure, pending proposal, changed rule, stale work, control and passing provenance were exercised. Timeline and Workspace retained the selected result or sentence on key native navigation routes.</p></article>
+      <article class="card"><h3>Memory and Presence</h3><p>Rule history and live Pin/Remove pin were exercised, including same-workspace persistence. Native Presence retained keyboard focus through the verified card refresh and returned to the same Workspace context.</p></article>
+      <article class="card"><h3>Inspector and Conversation</h3><p>Exact receipt and recorded-sentence drill-ins work. The earlier native live demo proved the actual human composer approval. Controlled outage and lost-response tests exercised draft retention and receipt recovery.</p></article>
+      <article class="card"><h3>Settings, allowances and hand-over</h3><p>Scoped settings, account cards and hand-over states were checked. Live hand-over authority, some allowance and settings states, physical shortcut coverage and the complete independent user walkthrough are still open.</p></article>
+    </div>
+    <p><a href="reviews/2026-12-03-d9-specification-disposition.md">Specification evidence and gaps</a> · <a href="acceptance/ui-ux-legend.md">Uncoached five-task review</a></p>
+  </section>
+
+  <section class="section" id="harnesses">
+    <h2>How harnesses actually connect</h2>
+    <div class="flow" aria-label="Claude CLI connects to the Mind host using MCP and hooks, the host writes Relate, and the App renders evidence">
+      <span>Owned Claude Code CLI</span><span aria-hidden="true">→</span><span>MCP + hooks</span><span aria-hidden="true">→</span><span>Mind host</span><span aria-hidden="true">→</span><span>Relate</span><span aria-hidden="true">→</span><span>Desktop views</span>
+    </div>
+    <div class="grid two">
+      <article class="card"><span class="state ready">Accepted bounded live route</span><h3>Claude Code</h3><p>Constellate launches the coding roles, supplies scoped Mind tools, records observed work and renders the results. The walkthrough uses this route.</p></article>
+      <article class="card"><span class="state hold">Read-only feasibility proven</span><h3>VS Code and Agent Host Protocol</h3><p>The probe connected to a real VS Code Insiders Agent Host, negotiated AHP 1.1.0, listed 34 sessions and read retained turns. Live arrival latency, complete file capture and desktop attach or steering of an existing VS Code chat remain unverified.</p></article>
+      <article class="card"><span class="state hold">Separate bounded route</span><h3>GitHub Copilot SDK</h3><p>The SDK-owned session path has its own qualification. An earlier paid model attempt hit quota. A Copilot SDK result does not verify VS Code AHP attachment.</p></article>
+      <article class="card"><span class="state hold">Bounded CLI checks</span><h3>Codex</h3><p>Recorder and CLI checks exist. The current walkthrough uses Claude and the selected hand-over route does not offer Codex as a verified destination.</p></article>
+    </div>
+    <p><a href="reviews/2026-11-16-recorder-feasibility.md">Actual AHP probe</a> · <a href="https://microsoft.github.io/agent-host-protocol/guide/what-is-ahp.html">Microsoft AHP guide</a> · <a href="tracks/C-standard-cli-qualification.md">CLI qualification</a></p>
+  </section>
+
+  <section class="section" id="memory">
+    <h2>Memory today and the navigator still to build</h2>
+    <figure>
+      <a href="images/walkthrough/memory-authored.png"><img src="images/walkthrough/memory-authored.png" width="1440" height="900" alt="Memory shows shared rules, old and current revisions, recipient evidence and the exact human sentence"></a>
+      <figcaption>Actual App render using the authored fixture. The Memory view browses the loaded workspace's shared knowledge and shows where each revision came from.</figcaption>
+    </figure>
+    <div class="grid three">
+      <article class="card"><span class="state ready">Available</span><h3>Repository and workspace</h3><p><code>.mind/</code> carries shared rules. <code>.relate/store/</code> carries the graph, recorded work and local retention. Memory shows revisions and links to their source. Optional local Ask searches recorded workspace turns.</p></article>
+      <article class="card"><span class="state hold">Deferred</span><h3>General / personal</h3><p>The design calls for a home store across repositories, with your personal facts and preferences. There is no operational home memory explorer in this build.</p></article>
+      <article class="card"><span class="state hold">Partly observed</span><h3>Harness-specific</h3><p>Harness chips filter recorded sessions and deliveries. The design puts facts about a harness in home memory. There are no independent per-harness Relate stores to browse.</p></article>
+    </div>
+    <p class="callout">A Relate Memory Navigator would make the approved workspace rule the first live example, with revision history, recipients and the source sentence one click away. The cross-store navigator and personal or harness facts are future scope. Give to session and Retract also remain open.</p>
+    <p><a href="design/application.md#knowledge-scopes">Memory design and storage</a> · <a href="reviews/2026-12-03-d9-specification-disposition.md#memory-actions-in-s06">Current retention evidence</a></p>
+  </section>
+
+  <section class="section" id="overseer">
+    <h2>What the Overseer does today</h2>
+    <div class="flow" aria-label="Observed allowance evidence reaches the recommendation policy and the human review sheet">
+      <span>Observed allowance</span><span aria-hidden="true">→</span><span>Recommendation policy</span><span aria-hidden="true">→</span><span>Human review sheet</span>
+    </div>
+    <figure>
+      <a href="images/walkthrough/handover-controlled.png"><img src="images/walkthrough/handover-controlled.png" width="1440" height="900" alt="The hand-over sheet shows a recorded request, unreported recipient confirmation and a keyboard-focused Close button"></a>
+      <figcaption>Actual App render of the hand-over sheet in a controlled historical state. The selected request is read-only.</figcaption>
+    </figure>
+    <p>The implemented part is a rule-based hand-over policy and review sheet. Given verified inputs, the policy can recommend waiting, an eligible destination, a held reset or paid continuation with consent. The current sheet supplies allowance context. The visible route lacks a verified limit stop, an attached destination or paid consent. An eligible transfer requires explicit human Start. A general AI Overseer you can chat with, ask arbitrary graph questions or give standing instructions is still design scope.</p>
+    <p>For the demo, lead with the stronger proven capability. Show the same recovery check changing from 23 to 24 rows and traverse Relate to the exact rule and its human origin.</p>
+    <p><a href="tracks/F-handover-policy.md">Implemented recommendation policy</a> · <a href="tracks/H-demo-and-submission.md#3-december-morning-rehearsal">Demo storyboard</a> · <a href="walkthrough.html#live">Try the live walkthrough</a></p>
+  </section>
+</main>
+<footer><a href="ReadThisFirst.md">Project entry</a> · <a href="walkthrough.html">Windows walkthrough</a> · <a href="progress.html">Progress tracker</a></footer>
+<script>
+  const trigger = document.getElementById('try-docking');
+  const panel = document.getElementById('docking-sample');
+  trigger.addEventListener('click', () => {
+    const showing = trigger.getAttribute('aria-expanded') === 'true';
+    trigger.setAttribute('aria-expanded', String(!showing));
+    trigger.textContent = showing ? 'Show example panel' : 'Hide example panel';
+    if (!showing) panel.hidden = false;
+    panel.classList.remove('enter', 'exit');
+    void panel.offsetWidth;
+    panel.classList.add(showing ? 'exit' : 'enter');
+  });
+  panel.addEventListener('animationend', (event) => {
+    if (event.animationName === 'dock-out' && trigger.getAttribute('aria-expanded') === 'false') panel.hidden = true;
+  });
+</script>
+</body>
+</html>

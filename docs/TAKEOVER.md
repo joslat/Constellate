@@ -18,6 +18,16 @@ evaluations up to US$5 each. Desktop control resumed on 3 December after the use
 it back explicitly. Actual composer approval and
 the D9 human usability repeat require the user. Start with the
 [Windows takeover assessment](reviews/2026-12-02-windows-takeover.md).
+The [visual status report](visual-status.html) covers the current motion,
+views, harness connections, Memory and Overseer. The separate
+[Windows walkthrough](walkthrough.html) starts with a no-key replay and
+continues through setup and an owned live run.
+Source `012c28d` gives the shared fade a six-logical-pixel docking motion
+in the original 120 ms. Its 82 affected App cases passed. The packaged
+`cb9845c` evidence below precedes this source change.
+The guide's isolated build passed recorded replay, the direct Relate
+proof and two no-model startup checks with the same workspace identity.
+[Motion and guide verification](reviews/2026-12-03-view-docking-and-walkthrough.md)
 The [morning rehearsal and demo storyboard](tracks/H-demo-and-submission.md#3-december-morning-rehearsal)
 points to the pinned Windows launch with optional Claude client limits,
 the separate human walkthrough and the tested read-only Relate query for the

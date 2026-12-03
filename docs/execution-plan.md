@@ -1,5 +1,14 @@
 # Constellate execution tracker
 
+**3 December view docking and Windows walkthrough.** Source `012c28d`
+combines the existing shared fade with a six-logical-pixel rise and
+keeps the 120 ms frame timing. All 82 affected App cases passed.
+The standalone visual status and guided walkthrough use reviewed
+recorded or controlled captures. The isolated guide build passed recorded
+replay, the one-row Relate proof, and two no-model workspace startup
+checks. The uncoached D9 task stays separate.
+[Motion and walkthrough evidence](reviews/2026-12-03-view-docking-and-walkthrough.md)
+
 **3 December current Windows package failure checks.** The relocated
 `cb9845c` kit passed all 21 artifact checks. The native failure fixture
 kept the publish exit and diagnostics, and the verifier refused damaged

@@ -53,9 +53,11 @@ if run.get('is_template'):
         raise SystemExit('Template cannot claim actual evidence')
 canonical_template = root / 'docs/acceptance/joint-workflow.trace-template.json'
 canonical_case = root / 'docs/acceptance/joint-workflow.case.json'
-if (run.get('is_template') and run_path.resolve() == canonical_template.resolve()
-        and resolve(args.case).resolve() == canonical_case.resolve()):
-    output = resolve(args.output or 'docs/acceptance/index.html')
+canonical_page = root / 'docs/acceptance/index.html'
+is_canonical_template = (run.get('is_template') and run_path.resolve() == canonical_template.resolve()
+                         and resolve(args.case).resolve() == canonical_case.resolve())
+if is_canonical_template:
+    output = resolve(args.output or canonical_page)
 else:
     if not args.output:
         raise SystemExit('Custom or actual traces require an explicit private --output outside the checkout')
@@ -63,7 +65,8 @@ else:
     if output.resolve().is_relative_to(root.resolve()):
         raise SystemExit('Actual trace output must stay private outside the checkout')
 
-data = json.dumps({'case': case, 'run': run}, ensure_ascii=False)
+show_project_record = bool(is_canonical_template and output.resolve() == canonical_page.resolve())
+data = json.dumps({'case': case, 'run': run, 'showProjectRecord': show_project_record}, ensure_ascii=False)
 # The HTML parser recognizes </script> before JSON parsing. Emit literal JSON escapes.
 data = data.replace('<', r'\u003c').replace('>', r'\u003e').replace('&', r'\u0026')
 template = Path(__file__).with_name('manual.template.html').read_text(encoding='utf-8')

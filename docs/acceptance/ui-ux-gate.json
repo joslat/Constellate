@@ -355,6 +355,14 @@
       "scopeAmendments": [
         {
           "date": "2026-12-03",
+          "trigger": "The user reported that the shared fade lacked the requested subtle upward docking. The old App reproduced zero vertical offset at opening.",
+          "record": "reviews/2026-12-03-view-docking-and-walkthrough.md",
+          "review": "Independent source and specification reviews covered the 120 ms translation, input and focus boundaries, and motion cut. All 82 affected Windows App cases passed. Native verification of the new transition and the uncoached human review remain open.",
+          "status": "implementation_verified",
+          "priorSourcePreserved": "cb9845ca5b3dcf3d1113c3529d6d698a99eb1cc3"
+        },
+        {
+          "date": "2026-12-03",
           "trigger": "Native Memory sent keyboard focus to the window after selecting a rule or saving its retention flag.",
           "record": "reviews/2026-12-03-d9-specification-disposition.md#keyboard-continuity-on-the-current-package",
           "review": "Both reviewers accepted restored rule focus, stable fallback during retention and rewind, exact native Relate readback and both scoped test results on cb9845c. The current accessibility rating stays 3/4.",

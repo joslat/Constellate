@@ -61,6 +61,7 @@ class ManualSafetyTests(unittest.TestCase):
             self.assertEqual(2, len(parser.scripts))
             data = json.loads(''.join(parser.scripts[0][1]))
             self.assertEqual(hostile, data['case']['goal'])
+            self.assertFalse(data['showProjectRecord'])
             self.assertNotIn(hostile, output.read_text(encoding='utf-8'))
 
     def test_template_rejects_actual_claims(self):
