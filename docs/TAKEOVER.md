@@ -31,6 +31,11 @@ on Windows, and Linux read the same snapshot. The operator guide now
 includes this step for the fresh H10 run.
 [Recording curation evidence](reviews/2026-12-04-recording-curation-rehearsal.md)
 
+An isolated self-contained replay publish passed on Windows and Linux
+with the managed Copilot SDK retained and the downloaded CLI omitted.
+It is a smaller judge packaging option that still needs notice review.
+[Replay-only publish evidence](reviews/2026-12-04-replay-without-copilot-cli.md)
+
 The revised 1:50 video rehearsal ends with a read-only Relate query on the
 recorded `.rl` and the tested keyless replay command. The native-replay
 thumbnail and timed narration draft are ready for review. The final

@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
-  "sourceFingerprint": "48b911c6dc27414c6a32a768dd3ba5f6e63064028b0434113fc56650290deb01",
-  "updatedAt": "2026-12-03T23:02:42.4064456+00:00",
+  "sourceFingerprint": "02d07aa9a4f2db0017a8b61705eb6834c6f2a569b9633a98ec421e6165928801",
+  "updatedAt": "2026-12-03T23:11:06.8390423+00:00",
   "timezone": "Europe/Zurich",
   "headline": "Windows takeover · D9 evidence and release readiness",
   "summary": "The C: takeover and restart recovery are complete. The earlier full checkpoint run used four real Claude Code sessions, human rule approval and Relate. One later native live session went from brief through archive and reopened with all 14 receipts. Workspace creation and the bounded Overseer rule check passed separately. The corrected c434a89 build passed all 682 packaged Windows App tests, all 3,876 Linux tests and the Linux kit qualification. The verified Windows viewer is pinned for D9. The continuous seven-step walkthrough, human usability review, frozen live run, Windows confinement and native macOS remain open.",
@@ -1657,7 +1657,7 @@
           "id": "H5",
           "title": "Self-contained Windows / macOS / Linux builds",
           "status": "planned",
-          "detail": "The c434a89 engineering kits passed both keyless routes, 23 notice and 21 artifact checks on Windows and Linux. All five Relate binary pins match upstream, and every observed crate path has a same-target notice. Direct imports establish Windows Visual C++ and Linux glibc 2.39 requirements. Full link maps, redistribution, native macOS, Windows confinement and final frozen packages remain open.",
+          "detail": "The full c434a89 engineering kits passed both keyless routes, 23 notice and 21 artifact checks on Windows and Linux. Separate self-contained replay publishes omit the downloaded Copilot CLI and pass both routes and the direct Relate proof. The default notice guard correctly requires the CLI for its full-kit scope. Final notice review, native macOS, Windows confinement and frozen packages remain open.",
           "phase": "release",
           "evidence": [
             "reviews/2026-12-03-windows-kit-notices.md",
@@ -1666,6 +1666,7 @@
             "reviews/2026-12-03-copilot-search-notices.md",
             "reviews/2026-12-03-relate-source-notices.md",
             "reviews/2026-12-03-relate-binary-host-requirements.md",
+            "reviews/2026-12-04-replay-without-copilot-cli.md",
             "reviews/2026-12-03-judge-snapshot-proof.md",
             "reviews/2026-12-03-windows-kit-artifact-refusals.md",
             "reviews/2026-12-03-corrected-freeze-candidate.md",
@@ -1878,6 +1879,11 @@
     }
   ],
   "activity": [
+    {
+      "date": "2026-12-04",
+      "title": "Verified a smaller self-contained replay publish",
+      "detail": "Exact c434a89 Windows and Linux publishes each kept the managed SDK and omitted the downloaded Copilot CLI. Both keyless routes and the direct proof passed on both systems. The existing full-kit notice guard confirms a separate release review is still needed."
+    },
     {
       "date": "2026-12-04",
       "title": "Rehearsed the live recording export and portable Relate snapshot",
