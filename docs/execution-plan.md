@@ -1,5 +1,12 @@
 # Constellate execution tracker
 
+**3 December interactive startup feedback.** A static opening window now
+shows the actual workspace or recording preparation and offers keyboard
+Cancel. The prepared dashboard takes over only after validation. The
+initial Windows authored replay handed off and closed cleanly, and the
+final 33 controlled cases passed after the keyboard and close refinements.
+[Startup evidence](reviews/2026-12-03-d9-interaction-rating.md#interactive-startup-window)
+
 **3 December frame and action motion.** The ready view, main views,
 Inspector, pending-input banner and passing-result shortcut use the
 120 ms frame fade. Departures immediately disable input, and **Less

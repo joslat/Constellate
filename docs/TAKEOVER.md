@@ -44,6 +44,11 @@ The main views, Inspector, pending-input banner and passing-result shortcut
 now fade in and out. The keyboard transfer and reduced-motion behavior
 passed the focused Windows headless checks.
 [Motion evidence](reviews/2026-12-03-d9-interaction-rating.md#view-panel-and-control-transitions)
+Current source gives interactive startup a visible opening window with
+keyboard Cancel. The native authored replay reached the dashboard and
+closed. The final controlled launch checks cover cancellation, failure
+and cleanup of the original owner.
+[Interactive startup evidence](reviews/2026-12-03-d9-interaction-rating.md#interactive-startup-window)
 Both README keyless commands also passed from a fresh tracked-source
 archive on Windows. A read-only Relate query against the recorded store
 clone returned the same proof as the relocated kit. The public-content

@@ -1,5 +1,11 @@
 # Public live and headless startup entry paths
 
+The interactive pre-ready dispatcher rule was amended on 3 December.
+The opening shell can initialize Avalonia while the workspace is being
+verified. The ready desktop callback, reader and composer still require
+an already verified owner. Headless paths keep the original rule.
+[Current opening-shell evidence](2026-12-03-d9-interaction-rating.md#interactive-startup-window)
+
 Status: both final code reviews close; cabb8a0 is integrated in db0cbb1. Combined912 solution tests
 pass, and the actual public headless command verifies startup/close. Native UI acceptance remains
 unrun; no worker SDK/auth/model/UI launch occurred.

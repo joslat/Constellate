@@ -10,13 +10,11 @@ public sealed partial class App : Application
 {
     private readonly ReplayController? preparedController;
     private readonly string? startupError;
-    private readonly LiveWorkspaceSession? preparedLive;
-    private readonly CancellationToken liveCancellation;
+    private readonly DesktopOpening? opening;
 
     public App() { }
     internal App(ReplayController? controller, string? error) { preparedController = controller; startupError = error; }
-    internal App(LiveWorkspaceSession live, CancellationToken ct)
-    { preparedLive = live; preparedController = live.Controller; liveCancellation = ct; }
+    internal App(DesktopOpening startup) => opening = startup;
 
     public override void Initialize() => AvaloniaXamlLoader.Load(this);
 
@@ -43,7 +41,7 @@ public sealed partial class App : Application
     public override void OnFrameworkInitializationCompleted()
     {
         if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
-            desktop.MainWindow = preparedLive is not null ? CreateLiveWindow(preparedLive, liveCancellation) : preparedController is null
+            desktop.MainWindow = opening is not null ? opening.CreateWindow(main => desktop.MainWindow = main) : preparedController is null
                 ? CreateUnavailableWindow(startupError ?? "The replay was not prepared.") : CreateWindow(preparedController);
         base.OnFrameworkInitializationCompleted();
     }

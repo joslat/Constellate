@@ -48,6 +48,22 @@ public sealed class LiveLaunchTests
     }
 
     [Fact]
+    public void DesktopStartupCancellationWithUnconfirmedCleanupReturnsFailure()
+    {
+        using var paths = new LiveWorkspaceTests.Paths(); using var errors = new StringWriter();
+        using var cancellation = new CancellationTokenSource();
+        LiveWorkspaceTests.ControlledCoding? coding = null;
+        var ready = false;
+        var exit = Program.RunLiveDesktop(paths.Options, errors,
+            inputs => coding = new(inputs) { CancelAfterPrepare = cancellation, FailClose = true },
+            (_, _) => { ready = true; return 0; }, action => action(), cancellation.Token);
+        Assert.Equal(1, exit);
+        Assert.False(ready);
+        Assert.Equal(1, coding!.Closes);
+        Assert.Contains("cleanup was not fully confirmed", errors.ToString(), StringComparison.Ordinal);
+    }
+
+    [Fact]
     public void DesktopCancellationDuringWholeOwnerCloseStillWaitsForItsOriginalReceipts()
     {
         using var paths = new LiveWorkspaceTests.Paths(); using var errors = new StringWriter();

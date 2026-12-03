@@ -18,53 +18,86 @@ public static class Program
         }
         if (launch.Mode == AppLaunchMode.VerifyReplay)
             return ReplayVerification.RunAsync(args, Console.Out, Console.Error).GetAwaiter().GetResult();
-        if (launch.Mode is AppLaunchMode.Live or AppLaunchMode.VerifyLiveStartup or AppLaunchMode.RunLiveCohort)
+        using var cancellation = new CancellationTokenSource();
+        ConsoleCancelEventHandler cancel = (_, signal) =>
         {
-            using var cancellation = new CancellationTokenSource();
-            ConsoleCancelEventHandler cancel = (_, signal) =>
+            signal.Cancel = true;
+            try { cancellation.Cancel(); } catch (AggregateException) { /* The retained operation still owns its cancellation and close. */ }
+        };
+        Console.CancelKeyPress += cancel;
+        try
+        {
+            if (launch.Mode == AppLaunchMode.RunLiveCohort)
             {
-                signal.Cancel = true;
-                try { cancellation.Cancel(); } catch (AggregateException) { /* The retained operation still owns its cancellation and close. */ }
-            };
-            Console.CancelKeyPress += cancel;
+                try { return LiveCohortRun.RunAsync(launch.Live!, launch.AllowActualModel, Console.Out, cancellation.Token).GetAwaiter().GetResult(); }
+                catch (Exception error) when (error is not OutOfMemoryException)
+                { Console.Error.WriteLine("The headless cohort launch was not confirmed."); return 1; }
+            }
+            if (launch.Mode == AppLaunchMode.VerifyLiveStartup)
+                return LiveStartupVerification.RunAsync(launch.Live!, Console.Out, Console.Error, cancellation.Token).GetAwaiter().GetResult();
+            return StartDesktop(launch, args, Console.Error, cancellation.Token);
+        }
+        finally { Console.CancelKeyPress -= cancel; }
+    }
+
+    private static int StartDesktop(AppLaunchOptions launch, string[] args, TextWriter errors, CancellationToken ct)
+    {
+        if (ct.IsCancellationRequested) return 130;
+        using var opening = new DesktopOpening(launch.Mode == AppLaunchMode.Live, ct);
+        var operation = Task.Run(async () =>
+        {
             try
             {
-                if (launch.Mode == AppLaunchMode.RunLiveCohort)
-                {
-                    try { return LiveCohortRun.RunAsync(launch.Live!, launch.AllowActualModel, Console.Out, cancellation.Token).GetAwaiter().GetResult(); }
-                    catch (Exception error) when (error is not OutOfMemoryException)
-                    { Console.Error.WriteLine("The headless cohort launch was not confirmed."); return 1; }
-                }
-                if (launch.Mode == AppLaunchMode.VerifyLiveStartup)
-                    return LiveStartupVerification.RunAsync(launch.Live!, Console.Out, Console.Error, cancellation.Token).GetAwaiter().GetResult();
-                return RunLiveDesktop(launch.Live!, Console.Error, LiveWorkspaceSession.CreateCodingOwner,
-                    (owner, token) => BuildLiveAvaloniaApp(owner, token).StartWithClassicDesktopLifetime(args),
-                    action => Dispatcher.UIThread.Post(action), cancellation.Token);
+                await opening.WaitForOpenAsync().ConfigureAwait(false);
+                return launch.Live is { } live
+                    ? await RunLiveDesktopAsync(live, errors, LiveWorkspaceSession.CreateCodingOwner,
+                        (owner, _) => opening.PresentAsync(() => App.CreateLiveWindow(owner)),
+                        action => Dispatcher.UIThread.Post(action), opening.Cancellation).ConfigureAwait(false)
+                    : await RunReplayDesktopAsync(launch.Replay!, opening, errors).ConfigureAwait(false);
             }
-            finally { Console.CancelKeyPress -= cancel; }
-        }
-        ReplaySession? replay = null;
-        string? startupError = null;
+            catch (OperationCanceledException) when (opening.Cancellation.IsCancellationRequested) { return 130; }
+            finally { opening.CompletePreparation(); }
+        });
         var exit = 1;
         try
         {
-            try
-            {
-                replay = ReplaySession.OpenAsync(launch.Replay!).GetAwaiter().GetResult();
-            }
-            catch (Exception error) when (error is not OutOfMemoryException)
-            { startupError = error.Message; }
-            var builder = BuildAvaloniaApp(replay?.Controller, startupError);
-            exit = builder.StartWithClassicDesktopLifetime(args);
-            if (startupError is not null) exit = 1;
+            exit = AppBuilder.Configure(() => new App(opening)).UsePlatformDetect().WithInterFont().LogToTrace()
+                .StartWithClassicDesktopLifetime(args, Avalonia.Controls.ShutdownMode.OnLastWindowClose);
         }
+        catch (Exception error) when (error is not OutOfMemoryException)
+        { errors.WriteLine("Desktop lifetime was not verified."); }
+        finally { opening.FinishDesktop(exit, errors); }
+        var outcome = operation.GetAwaiter().GetResult();
+        return exit == 0 ? outcome : exit;
+    }
+
+    private static async Task<int> RunReplayDesktopAsync(ReplayOptions options, DesktopOpening opening, TextWriter errors)
+    {
+        ReplaySession? replay = null;
+        var exit = 1;
+        var ct = opening.Cancellation;
+        try
+        {
+            replay = await ReplaySession.OpenAsync(options, ct).ConfigureAwait(false);
+            ct.ThrowIfCancellationRequested();
+            var controller = replay.Controller;
+            exit = await opening.PresentAsync(() => App.CreateWindow(controller)).ConfigureAwait(false);
+        }
+        catch (OperationCanceledException error) when (ct.IsCancellationRequested)
+        {
+            exit = 130;
+            if (error.Data["ReplayCleanupConfirmed"] is false)
+            { errors.WriteLine("Owned replay cleanup was not fully confirmed."); exit = 1; }
+        }
+        catch (Exception error) when (error is not OutOfMemoryException)
+        { errors.WriteLine("Recording startup was not verified."); }
         finally
         {
-            try { DisposeOwnedReplay(replay); }
+            try { if (replay is not null) await replay.DisposeAsync().ConfigureAwait(false); }
             catch (Exception error) when (error is not OutOfMemoryException)
-            { Console.Error.WriteLine("Owned workspace cleanup was not fully confirmed."); exit = 1; }
+            { errors.WriteLine("Owned replay cleanup was not fully confirmed."); exit = 1; }
         }
-        return exit;
+        return ct.IsCancellationRequested && exit == 0 ? 130 : exit;
     }
 
     internal static void DisposeOwnedReplay(IAsyncDisposable? replay)
@@ -76,6 +109,11 @@ public static class Program
 
     internal static int RunLiveDesktop(LiveWorkspaceOptions options, TextWriter errors,
         Func<LiveCodingInputs, ILiveCodingOwner> codingFactory, Func<LiveWorkspaceSession, CancellationToken, int> desktopLifetime,
+        Action<Action> dispatch, CancellationToken ct) => RunLiveDesktopAsync(options, errors, codingFactory,
+            (owner, token) => Task.FromResult(desktopLifetime(owner, token)), dispatch, ct).GetAwaiter().GetResult();
+
+    private static async Task<int> RunLiveDesktopAsync(LiveWorkspaceOptions options, TextWriter errors,
+        Func<LiveCodingInputs, ILiveCodingOwner> codingFactory, Func<LiveWorkspaceSession, CancellationToken, Task<int>> desktopLifetime,
         Action<Action> dispatch, CancellationToken ct)
     {
         LiveWorkspaceSession? live = null;
@@ -83,16 +121,21 @@ public static class Program
         var disposalReturned = false;
         try
         {
-            live = LiveWorkspaceSession.OpenAsync(options, dispatch, codingFactory, ct).GetAwaiter().GetResult();
+            live = await LiveWorkspaceSession.OpenAsync(options, dispatch, codingFactory, ct).ConfigureAwait(false);
             ct.ThrowIfCancellationRequested();
-            exit = desktopLifetime(live, ct);
+            exit = await desktopLifetime(live, ct).ConfigureAwait(false);
         }
-        catch (OperationCanceledException) when (ct.IsCancellationRequested) { exit = 130; }
+        catch (OperationCanceledException error) when (ct.IsCancellationRequested)
+        {
+            exit = 130;
+            if (error.Data["LiveCleanupConfirmed"] is false)
+            { errors.WriteLine("Owned workspace cleanup was not fully confirmed."); exit = 1; }
+        }
         catch (Exception error) when (error is not OutOfMemoryException)
         { errors.WriteLine("Live workspace startup or desktop lifetime was not verified."); exit = 1; }
         finally
         {
-            try { DisposeOwnedReplay(live); disposalReturned = live is not null; }
+            try { if (live is not null) { await live.DisposeAsync().ConfigureAwait(false); disposalReturned = true; } }
             catch (Exception error) when (error is not OutOfMemoryException)
             { exit = 1; }
         }
@@ -106,6 +149,4 @@ public static class Program
         AppBuilder.Configure(() => new App(controller, startupError))
         .UsePlatformDetect().WithInterFont().LogToTrace();
 
-    private static AppBuilder BuildLiveAvaloniaApp(LiveWorkspaceSession live, CancellationToken ct) =>
-        AppBuilder.Configure(() => new App(live, ct)).UsePlatformDetect().WithInterFont().LogToTrace();
 }

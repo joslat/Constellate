@@ -62,6 +62,41 @@ It is ready for the participant walkthrough. Native motion and the actual
 human result remain open. Receipts are in `.relate/d9-surface-motion-20261203`.
 [Participant launch](../acceptance/ui-ux-legend.md)
 
+## Interactive startup window
+
+The desktop now shows **Opening workspace…** or **Loading recording…**
+while the original preparation runs. The static opening window gives
+keyboard focus to Cancel and keeps the ready dashboard unavailable until
+validation succeeds. Space, Escape and window Close use the same close
+path. After a successful handoff the ready view uses its existing fade.
+The startup shell initializes Avalonia only on interactive paths. Invalid
+arguments and headless verification retain their existing behavior.
+
+Preparation starts once after the opening window opens. The STA shows the
+prepared dashboard before retiring the opening window. A close before
+readiness cancels the original preparation and prevents a late dashboard.
+Desktop exit closes any still-open ready window, joins its connection
+shutdown, and waits for the original workspace owner. Exit 130 requires
+confirmed cancellation. A known cleanup failure returns 1.
+
+The initial native Windows source build opened a window titled Constellate,
+then reached the read-only authored replay. Closing the app through its
+own Close control left no matching App or replay process. The window
+list and accessibility tree established the handoff. The desktop capture
+was occluded, so the native check supplies no visual rating. The keyboard
+and abnormal-exit refinements then passed the final controlled run, with
+33 App cases, zero failures or skips, and a clean Release build. Both
+independent reviews accepted the scoped changes.
+
+```powershell
+& ./tests/Constellate.App.Tests/bin/Release/net10.0/Constellate.App.Tests.exe -class 'Constellate.App.Tests.DesktopOpeningTests' -class 'Constellate.App.Tests.LiveLaunchTests' -class 'Constellate.App.Tests.ReplayStartupCleanupTests' -xml .relate/d9-interactive-startup-20261203/desktop-startup-verified.xml
+```
+
+The final XML SHA-256 is `DB9DB7BBFA2987ED5517B699D2C3A90D71861ED7BBC8F2C62C71B3837F70935F`.
+Private receipts are in `.relate/d9-interactive-startup-20261203`.
+The new live dashboard still needs candidate-native verification and
+the independent human walkthrough. No model ran.
+
 ## Accessibility and resilience evidence
 
 Both reviewers found usable evidence for the sampled focus, contrast
