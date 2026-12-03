@@ -27,7 +27,8 @@ internal sealed record WorkspaceStory(RuleNode? Instruction, RuleNode? EarlierIn
         var related = scene.Checks.Values.Where(check => order.ContainsKey(check.Id) && Importer(check)).OrderBy(check => order[check.Id]).ToArray();
         string? ImporterRevision(CheckNode check)
         {
-            var packets = scene.Deliveries.Where(item => item.Session == scene.Artifacts[check.Artifact].Session &&
+            var file = scene.Artifacts[check.Artifact];
+            var packets = scene.Deliveries.Where(item => item.CanAssociate(file) &&
                 scene.Rules.GetValueOrDefault(item.Revision)?.Key == "import.checkpoint").Select(item => (item.Packet, item.Revision)).Distinct().ToArray();
             return packets.Length == 1 ? packets[0].Revision : null;
         }

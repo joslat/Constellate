@@ -22,6 +22,18 @@ public sealed class SessionCommandContractTests
         Assert.False((Authority(roundTrip) with { NormalizedHow = Observed.Inferred }).CanProject(roundTrip));
     }
 
+    [Fact]
+    public void OnlyAFollowUpCanReferenceTheExactRevision()
+    {
+        var delivery = Request(new { id = Command, action = SessionCommandEvent.FollowUp, text = "  Exact rule.  ", revision = "revision:two" });
+        Assert.True(SceneEventValidation.ValidatePayload(delivery));
+        Assert.False((Authority(delivery) with { SourceOwner = "external-agent" }).CanProject(delivery));
+        Assert.Throws<MindStoreException>(() => SceneEventValidation.ValidatePayload(Request(
+            new { id = Command, action = SessionCommandEvent.FollowUp, text = "Exact rule.", revision = "" })));
+        Assert.Throws<MindStoreException>(() => SceneEventValidation.ValidatePayload(Request(
+            new { id = Command, action = SessionCommandEvent.Interrupt, target = (string?)null, revision = "revision:two" })));
+    }
+
     [Theory]
     [InlineData(null)]
     [InlineData("aabc2a8b-6657-41ce-b999-d9750bc69bf4")]

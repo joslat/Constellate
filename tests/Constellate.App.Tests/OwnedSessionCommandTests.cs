@@ -13,6 +13,66 @@ namespace Constellate.App.Tests;
 
 public sealed class OwnedSessionCommandTests
 {
+    [Fact]
+    public void RulePacketAppearsAtTheConfirmedEchoInTimelineAndMemory()
+    {
+        const string workspace = "rule-command";
+        const string session = "session:recipient";
+        const string revision = "rule:revision";
+        const string words = "  Keep the first line.\r\nKeep the second line.  ";
+        var id = Guid.NewGuid();
+        var clock = DateTimeOffset.UnixEpoch.AddDays(5);
+        RecordedEvent[] recording = [
+            Row(1, SceneKind.SettingsChanged, new { Decision = new { key = "delivery" },
+                Revision = new { id = revision, text = words, state = "approved", basis = "user-stated", at = clock.AddSeconds(1) } },
+                "rule-state"),
+            Row(2, SceneKind.SessionStarted, new { role = "Coding" }, "session-start", session),
+            Row(3, SceneKind.SessionCommandRequested, new { Task = new { id = "task:recipient" }, Session = new { id = session },
+                Command = new { id, action = SessionCommandEvent.FollowUp, text = words, revision } }, SessionCommandEvent.RequestSource(id)),
+            File(4, "before"),
+            Row(5, SceneKind.SessionCommandObserved, new { Command = new { id, fact = SessionCommandEvent.InputEcho },
+                Native = new { session = "native", ordinal = 5, digest = "sha256:" + new string('a', 64) } },
+                SessionCommandEvent.ObservationSource(id, SessionCommandEvent.InputEcho), session),
+            File(6, "after")
+        ];
+        var document = ReplayDocument.FromRecordedEvents(recording);
+
+        var before = document.At(4);
+        Assert.Empty(before.Deliveries);
+        Assert.Equal(words, before.SessionCommands[id].Text);
+        Assert.Equal(revision, before.SessionCommands[id].Revision);
+        var after = document.At(6);
+        var packet = SessionCommandEvent.RulePacket(id);
+        Assert.Equal(new DeliveryNode(packet, session, revision, "sent by you", clock.AddSeconds(5)) { AcknowledgedSequence = 5 },
+            Assert.Single(after.Deliveries));
+        Assert.Contains(TimelineProjection.Create(document, after).Marks,
+            mark => mark.Kind == TimelineMarkKind.Delivery && mark.Id == packet);
+        var graph = MemoryGraph.At(after, document, MemoryScope.Workspace, null, null);
+        var received = Assert.Single(graph.Edges, edge => edge.Type == "RECEIVED");
+        Assert.Equal("sent by you", received.Basis);
+        Assert.True(received.InputAcknowledged);
+        Assert.Contains("Claude acknowledged", MemoryGraph.Describe(received), StringComparison.Ordinal);
+        Assert.Equal("after", Assert.Single(MemoryProjection.Associations(after, after.Rules[revision]).Artifacts).Id);
+        Assert.Empty(document.At(4).Deliveries);
+        var authored = ReplayDocument.FromAuthoredEvents(recording.Select(row => row.Event)).At(6);
+        Assert.Empty(authored.SessionCommands);
+        Assert.Empty(authored.Deliveries);
+        Assert.Empty(ReplayDocument.FromRecordedEvents(recording, ReplayOrigin.AuthoredFixture).At(6).Deliveries);
+        var rawEcho = recording[4] with { Metadata = recording[4].Metadata with { Projection = ProjectionDisposition.RawOnly } };
+        Assert.Empty(ReplayDocument.FromRecordedEvents([.. recording[..4], rawEcho, recording[5]]).At(6).Deliveries);
+
+        RecordedEvent File(int seq, string id) => Row(seq, SceneKind.FileWritten, new
+        {
+            Artifact = new { id, path = id + ".txt", digest = "sha256:" + new string('a', 64) }
+        }, "file-" + id, session);
+
+        RecordedEvent Row(int seq, SceneKind kind, object payload, string source, string? actor = null) =>
+            new(new(seq, source, clock.AddSeconds(seq), workspace, actor,
+                    actor is not null || kind == SceneKind.SettingsChanged ? HarnessId.ClaudeCode : HarnessId.None,
+                    kind, Observed.Observed, JsonSerializer.SerializeToElement(payload)),
+                new("receipt-" + seq, workspace, source, seq), new(ProjectionDisposition.Applied, ExportStatus.NotApplicable, false));
+    }
+
     [AvaloniaFact]
     public void TimelineAndInspectorShowSeparateFactsAtTheSelectedClock()
     {

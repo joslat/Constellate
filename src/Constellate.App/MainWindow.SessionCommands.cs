@@ -32,7 +32,13 @@ public sealed partial class MainWindow
             if (command.Text is { } text) Detail(text, name: "RecordedFollowUpText");
             var facts = scene.SessionCommandFacts.Where(fact => fact.Id == command.Id).ToArray();
             if (facts.Length == 0) Detail("Acknowledgement unconfirmed.");
-            foreach (var fact in facts) Detail(SessionCommandPresentation.Fact(fact.Fact), name: "RecordedSessionCommandFact");
+            foreach (var fact in facts) Detail(SessionCommandPresentation.Fact(fact.Fact, command.Revision is not null), name: "RecordedSessionCommandFact");
+            if (command.Revision is { } revision)
+            {
+                Link("Selected revision", revision);
+                if (facts.Any(fact => fact.Fact == SessionCommandEvent.InputEcho))
+                    Link("Rule packet · sent by you", SessionCommandEvent.RulePacket(command.Id));
+            }
             if (command.Text is not null && facts.Any(fact => fact.Fact == SessionCommandEvent.InputEcho) &&
                 !facts.Any(fact => fact.Fact is SessionCommandEvent.TurnSucceeded or SessionCommandEvent.TurnFailed))
                 Detail("Turn result unconfirmed.");
@@ -133,11 +139,11 @@ public sealed partial class MainWindow
         if (!string.IsNullOrWhiteSpace(submitted)) SubmitOwnedCommand(workspace, session, submitted, false);
     }
 
-    private void SubmitOwnedCommand(LiveWorkspaceSession workspace, SessionNode session, string? text, bool retry)
+    private void SubmitOwnedCommand(LiveWorkspaceSession workspace, SessionNode session, string? text, bool retry, RuleNode? rule = null)
     {
         if (_windowClosed || !_sessionCommandAction.IsCompleted) return;
         Task<bool> command;
-        try { command = workspace.DispatchOwnedCommandAsync(session, text, retry, _windowLifetime.Token); }
+        try { command = workspace.DispatchOwnedCommandAsync(session, text, retry, _windowLifetime.Token, rule); }
         catch (Exception error) when (error is InvalidOperationException or MindStoreException)
         {
             _sessionCommandStatus = (session.Id, "The command is unavailable at this point in the session.");

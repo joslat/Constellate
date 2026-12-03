@@ -17,13 +17,14 @@ public static partial class SceneEventValidation
             IdObject(payload.GetProperty("Task"));
             IdObject(payload.GetProperty("Session"));
             var command = payload.GetProperty("Command");
-            Object(command, ["id", "action"], ["text", "target"]);
+            Object(command, ["id", "action"], ["text", "target", "revision"]);
             var id = CommandId(command, "id");
             OneOf(command, "action", SessionCommandEvent.FollowUp, SessionCommandEvent.Interrupt);
             if (IsString(command, "action", SessionCommandEvent.FollowUp))
             {
-                Object(command, ["id", "action", "text"]);
+                Object(command, ["id", "action", "text"], ["revision"]);
                 Text(command, "text", ContractLimits.MaxTaskBriefLength);
+                if (command.TryGetProperty("revision", out _)) Identifier(command, "revision");
             }
             else
             {

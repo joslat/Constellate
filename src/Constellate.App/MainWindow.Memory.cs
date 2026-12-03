@@ -1,3 +1,8 @@
+using Avalonia;
+using Avalonia.Controls;
+using Avalonia.Input;
+using Avalonia.Layout;
+using Avalonia.Media;
 using Avalonia.Threading;
 
 namespace Constellate.App;
@@ -36,6 +41,64 @@ public sealed partial class MainWindow
             var result = await _workspace.SetRuleRetentionAsync(revision, pinned, ct).ConfigureAwait(false);
             return () => _retentionStatus = (revision, result);
         });
+    }
+
+    private void RenderGiveRule(RuleNode rule)
+    {
+        if (BrowsingArchive || _workspace is not { } owner || owner.RuleDeliveryTarget(rule) is not { } recipient) return;
+        var button = ActionButton("Give to session…", () => OpenGiveRule(owner, rule, recipient));
+        button.Name = "GiveRuleToSession";
+        button.Tag = rule.Id;
+        button.IsEnabled = _sessionCommandAction.IsCompleted;
+        _details.Children.Add(button);
+    }
+
+    private async void OpenGiveRule(LiveWorkspaceSession owner, RuleNode rule, SessionNode recipient)
+    {
+        if (_windowClosed || !_sessionCommandAction.IsCompleted || owner.RuleDeliveryTarget(rule)?.Id != recipient.Id) return;
+        var confirm = new Button { Name = "ConfirmGiveRule", Content = "Give these words" };
+        var cancel = new Button { Content = "Cancel" };
+        var header = new StackPanel
+        {
+            Spacing = 8, Children =
+            {
+                Label("Give to session", 22),
+                Label(ReplayLabels.Session(_controller.Scene, recipient.Id) + " · Claude Code · " +
+                    ReplayTime.Format(recipient.Started, seconds: true), 13),
+                Label(recipient.Id, 11, Night.Secondary),
+                Label("This sends these exact words as a new turn.", 12, Night.Secondary),
+                Label(rule.Key, 12, Night.Secondary)
+            }
+        };
+        var words = new ScrollViewer
+        {
+            Focusable = true, HorizontalScrollBarVisibility = Avalonia.Controls.Primitives.ScrollBarVisibility.Disabled,
+            Content = new SelectableTextBlock { Name = "RuleDeliveryWords", Text = rule.Text, TextWrapping = TextWrapping.Wrap }
+        };
+        Avalonia.Automation.AutomationProperties.SetName(words, "Exact rule words");
+        var actions = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8, Children = { confirm, cancel } };
+        var panel = new Grid { Margin = new Thickness(20), RowDefinitions = new RowDefinitions("Auto,*,Auto"), RowSpacing = 12,
+            Children = { header, words, actions } };
+        Grid.SetRow(words, 1);
+        Grid.SetRow(actions, 2);
+        var dialog = new Window { Title = "Give to session", Name = "GiveRuleForm", Width = 520, Height = 400,
+            CanResize = false, WindowStartupLocation = WindowStartupLocation.CenterOwner, Content = panel };
+        var submitted = false;
+        dialog.Opened += (_, _) => cancel.Focus(NavigationMethod.Tab);
+        dialog.KeyDown += (_, key) => { if (key.Key == Key.Escape) { key.Handled = true; dialog.Close(); } };
+        confirm.Click += (_, _) => { submitted = true; dialog.Close(); };
+        cancel.Click += (_, _) => dialog.Close();
+        await dialog.ShowDialog(this);
+        if (_windowClosed) return;
+        if (!submitted)
+        {
+            var source = _details.Children.OfType<Button>().FirstOrDefault(button => button.Name == "GiveRuleToSession" && Equals(button.Tag, rule.Id));
+            if (source is null || !UsableKeyboardFocus(source) || !source.Focus(NavigationMethod.Tab))
+                _tabs[InspectorTab.Inspector].Focus(NavigationMethod.Tab);
+            return;
+        }
+        SubmitOwnedCommand(owner, recipient, rule.Text, false, rule);
+        _controller.Select(recipient.Id, InspectorTab.Inspector);
     }
 
     private void BeginMemoryAction(string? question, bool retry)

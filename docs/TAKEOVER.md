@@ -246,6 +246,13 @@ and truthful observations.
 
 ## Delivery state
 
+- **Give to session is implemented for owned Claude Code.** The live
+  Memory Inspector previews the exact revision and recipient. Relate
+  keeps the request and matching acknowledgement, and the new packet
+  applies to associated files recorded after that acknowledgement.
+  The real Relate fixture verified the receipt, reopen and replay.
+  Actual human Send and Retract remain open for D9.
+  [Delivery evidence](reviews/2026-12-03-give-rule-to-session.md)
 - **One live session through archive and reopen.** Clean `678e94e` combined an owned
   Claude Code start, interrupt, follow-up, Timeline review, clean process exit, task
   completion and Archive in one native workspace. All 14 receipts and the linked
@@ -259,7 +266,8 @@ and truthful observations.
   The fixed full Hooks suite passed 875 of 894. The other 19 are Windows symlink
   fixture failures. Both full results and the Git path probe are retained.
   [Recorder verification](reviews/2026-12-03-claude-startup-receipt.md)
-- **77/91 milestones; H15 accepted 8/8.** The real j11 workflow used four Claude Code / Bitdeer
+- **30 November checkpoint, H15 accepted 8/8.** The tracker then stood at 77 of 91
+  milestones. The real j11 workflow used four Claude Code / Bitdeer
   GLM-5.3 roles. The user's actual sentence was: "The importer must save each row and its
   checkpoint together." Recovery changed 23 rows with row 17 missing to 24 rows with none
   missing; the control was unchanged. Provenance and the persisted 140-event reopen passed.

@@ -5,10 +5,12 @@ namespace Constellate.App;
 internal static class SessionCommandPresentation
 {
     internal static string Request(SessionCommandRequest command) =>
+        command.Revision is not null ? "Rule delivery requested" :
         command.Action == SessionCommandEvent.FollowUp ? "Follow-up requested" : "Interrupt requested";
 
-    internal static string Fact(string fact) => fact switch
+    internal static string Fact(string fact, bool ruleDelivery = false) => fact switch
     {
+        SessionCommandEvent.InputEcho when ruleDelivery => "Claude acknowledged the rule delivery",
         SessionCommandEvent.InputEcho => "Claude acknowledged the follow-up",
         SessionCommandEvent.ControlAccepted => "Claude acknowledged the interrupt",
         SessionCommandEvent.ControlRejected => "Claude rejected the interrupt",

@@ -9,7 +9,10 @@ internal enum MemoryGraphKind { Workspace, Task, Decision, Revision, Packet, Ses
 internal readonly record struct MemoryGraphKey(MemoryGraphKind Kind, string Id);
 internal sealed record MemoryGraphNode(MemoryGraphKey Key, string Label, string? Words,
     IReadOnlyList<(string Label, string? Value)> Facts);
-internal sealed record MemoryGraphEdge(string Type, MemoryGraphKey From, MemoryGraphKey To, string? Basis = null, DateTimeOffset? At = null);
+internal sealed record MemoryGraphEdge(string Type, MemoryGraphKey From, MemoryGraphKey To, string? Basis = null, DateTimeOffset? At = null)
+{
+    internal bool InputAcknowledged { get; init; }
+}
 
 /// <summary>Only relationships present in the selected ledger prefix and the existing read model.</summary>
 internal sealed class MemoryGraph
@@ -61,10 +64,10 @@ internal sealed class MemoryGraph
             nodes.TryAdd(key, new(key, label, text, [("Ledger identity", id), .. facts]));
         }
         void Edge(string type, MemoryGraphKind fromKind, string? from, MemoryGraphKind toKind, string? to,
-            string? basis = null, DateTimeOffset? at = null)
+            string? basis = null, DateTimeOffset? at = null, bool inputAcknowledged = false)
         {
             if (from is null || to is null) return;
-            var edge = new MemoryGraphEdge(type, new(fromKind, from), new(toKind, to), basis, at);
+            var edge = new MemoryGraphEdge(type, new(fromKind, from), new(toKind, to), basis, at) { InputAcknowledged = inputAcknowledged };
             if (nodes.ContainsKey(edge.From) && nodes.ContainsKey(edge.To) && observedEdges.Add(edge)) edges.Add(edge);
         }
 
@@ -119,7 +122,8 @@ internal sealed class MemoryGraph
         foreach (var delivery in deliveries)
         {
             Node(MemoryGraphKind.Packet, delivery.Packet, ReplayLabels.Session(scene, delivery.Session) + " packet");
-            Edge("RECEIVED", MemoryGraphKind.Session, delivery.Session, MemoryGraphKind.Packet, delivery.Packet, delivery.Basis, delivery.At);
+            Edge("RECEIVED", MemoryGraphKind.Session, delivery.Session, MemoryGraphKind.Packet, delivery.Packet,
+                delivery.Basis, delivery.At, delivery.InputAcknowledged);
             Edge("INCLUDES", MemoryGraphKind.Packet, delivery.Packet, MemoryGraphKind.Revision, delivery.Revision);
         }
         foreach (var file in files.Values)
@@ -194,7 +198,7 @@ internal sealed class MemoryGraph
         ["WORKS_ON"] = "The recorded session was assigned to this task.",
         ["RUN_ON"] = "The session ran in this harness.",
         ["HEAD"] = "The decision points to this revision at the selected clock.",
-        ["RECEIVED"] = "The host recorded issuing this packet for the session. Acknowledgement and model use are unreported.",
+        ["RECEIVED"] = "The host recorded issuing this packet for the session. The receipt shows available acknowledgement evidence.",
         ["INCLUDES"] = "The recorded packet contains this revision.",
         ["PROPOSED_BY"] = "The ledger names this session as the proposer.",
         ["SUPPORTED_BY"] = "The ledger links this check as evidence for the revision.",
@@ -206,4 +210,9 @@ internal sealed class MemoryGraph
     };
 
     internal static string Describe(string relationship) => Relationships.GetValueOrDefault(relationship) ?? "Recorded relationship.";
+
+    internal static string Describe(MemoryGraphEdge edge) => edge.Type == "RECEIVED"
+        ? edge.InputAcknowledged ? "Claude acknowledged these exact words. Model use is unreported."
+            : "The host recorded issuing this packet. Acknowledgement and model use are unreported."
+        : Describe(edge.Type);
 }

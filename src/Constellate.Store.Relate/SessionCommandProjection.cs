@@ -13,6 +13,7 @@ public sealed partial class RelateMindStore
         var id = Text(command, "id");
         var action = Text(command, "action");
         var target = OptionalText(command, "target");
+        var revision = OptionalText(command, "revision");
         if (!task.StartsWith("task:", StringComparison.Ordinal) || session != "session:" + task["task:".Length..])
             throw Error(MindStoreError.NotFound, "The original owned Claude Code session is required.");
         var owner = "workspace-task:" + task["task:".Length..];
@@ -52,12 +53,14 @@ public sealed partial class RelateMindStore
             ? followUps.Count != 0
             : !followUps.Any(row => row["id"].As<string>() == target && row["result"] is null)))
             throw Error(MindStoreError.Conflict, "The interrupt target is outside the active turn history.");
+        if (revision is not null && await WorkspaceRuleTextAsync(tx, revision) != Text(command, "text"))
+            throw Error(MindStoreError.Conflict, "Delivery text must match the selected revision exactly.");
 
         await Run(tx, """
             MATCH (s:Session {id:$session})
             CREATE (s)-[:HAS_COMMAND]->(c:SessionCommand {id:$id,action:$action})
-            SET c.target=$target
-            """, new { session, id, action, target });
+            SET c.target=$target,c.revision=$revision
+            """, new { session, id, action, target, revision });
     }
 
     private async Task ProjectSessionCommandObservationAsync(IAsyncQueryRunner tx, SceneEvent item)
@@ -69,7 +72,7 @@ public sealed partial class RelateMindStore
         var matches = await Rows(tx, """
             MATCH (s:Session {id:$session})-[:HAS_COMMAND]->(c:SessionCommand {id:$id})
             RETURN c.action AS action,c.target AS target,c.echoOrdinal AS echoOrdinal,c.control AS control,
-                   c.dispatchSkipped AS dispatchSkipped,s.commandNativeSession AS nativeSession
+                   c.dispatchSkipped AS dispatchSkipped,s.commandNativeSession AS nativeSession,c.revision AS revision
             """, new { session, id });
         if (matches.Count != 1)
             throw Error(MindStoreError.NotFound, "The command does not belong to this owned session.");
@@ -120,5 +123,11 @@ public sealed partial class RelateMindStore
             MATCH (s:Session {id:$session})-[:HAS_COMMAND]->(c:SessionCommand {id:$id})
             SET s.commandNativeSession=$nativeSession
             """ + Environment.NewLine + update, new { session, id, nativeSession, ordinal, fact });
+        if (fact == SessionCommandEvent.InputEcho && commandState["revision"].As<string?>() is { } revision)
+        {
+            var packet = SessionCommandEvent.RulePacket(command.GetProperty("id").GetGuid());
+            await RequireDeliveryInputsAsync(tx, packet, [revision]);
+            await CreateDeliveryAsync(tx, session, packet, "sent by you", item.At, [revision], item.Seq);
+        }
     }
 }

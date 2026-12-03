@@ -81,8 +81,8 @@ public sealed partial class RelateMindStore
                 {
                     var id = Text(artifact, "id");
                     await Absent(tx, "MATCH (a:Artifact {id:$id}) RETURN a", id);
-                    await Run(tx, "MATCH (s:Session {id:$session}) CREATE (a:Artifact {id:$id,path:$path,digest:$digest}) SET a.commit=$commit CREATE (s)-[:PRODUCED]->(a)",
-                        new { common.session, id, path = Text(artifact, "path"), digest = Text(artifact, "digest"), commit = OptionalText(artifact, "commit") });
+                    await Run(tx, "MATCH (s:Session {id:$session}) CREATE (a:Artifact {id:$id,path:$path,digest:$digest,observedSequence:$sequence}) SET a.commit=$commit CREATE (s)-[:PRODUCED]->(a)",
+                        new { common.session, id, path = Text(artifact, "path"), digest = Text(artifact, "digest"), commit = OptionalText(artifact, "commit"), sequence = e.Seq });
                 }
                 if (p.TryGetProperty("SUPERSEDES", out var oldArtifact))
                 {
@@ -140,14 +140,20 @@ public sealed partial class RelateMindStore
     private async Task ProjectRuleRetentionAsync(IAsyncQueryRunner tx, JsonElement payload)
     {
         var id = Text(payload.GetProperty("Revision"), "id");
+        await WorkspaceRuleTextAsync(tx, id);
+        await Run(tx, "MATCH (r:Revision {id:$id}) SET r.pinned=$pinned", new { id, pinned = payload.GetProperty("pinned").GetBoolean() });
+    }
+
+    private async Task<string?> WorkspaceRuleTextAsync(IAsyncQueryRunner tx, string id)
+    {
         var owners = await Rows(tx, """
             MATCH (:Workspace {id:$workspace})-[:HAS_DECISION]->(d:Decision)-[:HEAD]->(:Revision)
-                -[:SUPERSEDES*0..]->(:Revision {id:$id})
-            RETURN DISTINCT d.key AS key
+                -[:SUPERSEDES*0..]->(r:Revision {id:$id})
+            RETURN DISTINCT d.key AS key,r.text AS text
             """, new { workspace = options.Workspace, id });
         if (owners.Count == 0) throw Error(MindStoreError.NotFound, "The revision is absent from the workspace rule history.");
         if (owners.Count != 1) throw Error(MindStoreError.DataIntegrityError, "The revision belongs to more than one workspace rule.");
-        await Run(tx, "MATCH (r:Revision {id:$id}) SET r.pinned=$pinned", new { id, pinned = payload.GetProperty("pinned").GetBoolean() });
+        return owners[0]["text"].As<string?>();
     }
 
     private async Task BootstrapAsync(IAsyncQueryRunner tx, SceneEvent e)
@@ -192,18 +198,29 @@ public sealed partial class RelateMindStore
         var packet = Text(p.GetProperty("Packet"), "id");
         var r = p.GetProperty("Revision");
         var revisions = r.ValueKind == JsonValueKind.Array ? r.EnumerateArray().ToArray() : [r];
-        await Absent(tx, "MATCH (p:Packet {id:$id}) RETURN p", packet);
-        foreach (var revision in revisions)
-            await Require(tx, "MATCH (r:Revision {id:$id}) RETURN r", Text(revision, "id"));
+        var revisionIds = revisions.Select(revision => Text(revision, "id")).ToArray();
+        await RequireDeliveryInputsAsync(tx, packet, revisionIds);
         if (p.TryGetProperty("key", out var key))
         {
             var head = await HeadAsync(tx, key.GetString()!);
             if (head is null || Text(r, "id") != head.Id) throw Error(MindStoreError.Conflict, "Delivery must issue the current decision head.");
         }
-        await Run(tx, "MATCH (s:Session {id:$session}) CREATE (p:Packet {id:$packet}) CREATE (s)-[:RECEIVED {basis:$basis,at:datetime($at)}]->(p)",
-            new { session = e.Session, packet, basis = Text(p, "basis"), at = e.At.ToString("O") });
+        await CreateDeliveryAsync(tx, e.Session!, packet, Text(p, "basis"), e.At, revisionIds);
+    }
+
+    private async Task RequireDeliveryInputsAsync(IAsyncQueryRunner tx, string packet, IReadOnlyList<string> revisions)
+    {
+        await Absent(tx, "MATCH (p:Packet {id:$id}) RETURN p", packet);
+        foreach (var id in revisions) await Require(tx, "MATCH (r:Revision {id:$id}) RETURN r", id);
+    }
+
+    private async Task CreateDeliveryAsync(IAsyncQueryRunner tx, string session, string packet, string basis, DateTimeOffset time,
+        IReadOnlyList<string> revisions, long? acknowledgedSequence = null)
+    {
+        await Run(tx, "MATCH (s:Session {id:$session}) CREATE (p:Packet {id:$packet}) SET p.acknowledgedSequence=$acknowledgedSequence CREATE (s)-[:RECEIVED {basis:$basis,at:datetime($at)}]->(p)",
+            new { session, packet, basis, at = time.ToString("O"), acknowledgedSequence });
         foreach (var revision in revisions)
-            await Run(tx, "MATCH (p:Packet {id:$packet}), (r:Revision {id:$revision}) CREATE (p)-[:INCLUDES]->(r)", new { packet, revision = Text(revision, "id") });
+            await Run(tx, "MATCH (p:Packet {id:$packet}), (r:Revision {id:$revision}) CREATE (p)-[:INCLUDES]->(r)", new { packet, revision });
     }
 
     private async Task ProposeEventAsync(IAsyncQueryRunner tx, SceneEvent e)

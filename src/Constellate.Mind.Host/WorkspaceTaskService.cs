@@ -24,13 +24,14 @@ public sealed class WorkspaceTaskLifecycleAttempt
 
 public sealed class WorkspaceSessionCommandAttempt
 {
-    internal WorkspaceSessionCommandAttempt(SceneEvent observed, Guid id, string session, string? text, Guid? target)
+    internal WorkspaceSessionCommandAttempt(SceneEvent observed, Guid id, string session, string? text, Guid? target, string? revision)
     {
         Event = observed;
         Id = id;
         SessionId = session;
         Text = text;
         Target = target;
+        Revision = revision;
     }
 
     internal SceneEvent Event { get; }
@@ -38,6 +39,7 @@ public sealed class WorkspaceSessionCommandAttempt
     public string SessionId { get; }
     public string? Text { get; }
     public Guid? Target { get; }
+    public string? Revision { get; }
 }
 
 /// <summary>Workspace task commands for the in-process app owner.</summary>
@@ -108,15 +110,24 @@ public sealed class WorkspaceTaskService(IMindStore store, string workspace)
         return SaveAsync(attempt.Event, EventCapabilities.TaskLifecycle, ct);
     }
 
-    public WorkspaceSessionCommandAttempt CaptureFollowUp(string task, string session, string text)
+    public WorkspaceSessionCommandAttempt CaptureFollowUp(string task, string session, string text) =>
+        CaptureFollowUp(task, session, text, null);
+
+    public WorkspaceSessionCommandAttempt CaptureRuleDelivery(string task, string session, string revision, string exactWords)
+    {
+        SceneEventValidation.Identifier(revision);
+        return CaptureFollowUp(task, session, exactWords, revision);
+    }
+
+    private WorkspaceSessionCommandAttempt CaptureFollowUp(string task, string session, string text, string? revision)
     {
         if (string.IsNullOrWhiteSpace(text) || text.Length > ContractLimits.MaxTaskBriefLength)
             throw new MindStoreException(MindStoreError.InvalidInput, "A nonblank follow-up within the character limit is required.");
-        return CaptureSessionCommand(task, session, text, null);
+        return CaptureSessionCommand(task, session, text, null, revision);
     }
 
     public WorkspaceSessionCommandAttempt CaptureInterrupt(string task, string session, Guid? target) =>
-        CaptureSessionCommand(task, session, null, target);
+        CaptureSessionCommand(task, session, null, target, null);
 
     public Task<RecordedEvent> SaveSessionCommandAsync(WorkspaceSessionCommandAttempt attempt, CancellationToken ct = default)
     {
@@ -124,19 +135,20 @@ public sealed class WorkspaceTaskService(IMindStore store, string workspace)
         return SaveAsync(attempt.Event, EventCapabilities.TaskLifecycle, ct, SessionCommandEvent.Owner);
     }
 
-    private WorkspaceSessionCommandAttempt CaptureSessionCommand(string task, string session, string? text, Guid? target)
+    private WorkspaceSessionCommandAttempt CaptureSessionCommand(string task, string session, string? text, Guid? target, string? revision)
     {
         var id = Guid.NewGuid();
-        object command = text is not null
-            ? new { id, action = SessionCommandEvent.FollowUp, text }
-            : new { id, action = SessionCommandEvent.Interrupt, target };
+        object command;
+        if (revision is not null) command = new { id, action = SessionCommandEvent.FollowUp, text, revision };
+        else if (text is not null) command = new { id, action = SessionCommandEvent.FollowUp, text };
+        else command = new { id, action = SessionCommandEvent.Interrupt, target };
         var payload = JsonSerializer.SerializeToElement(new { Task = new { id = task }, Session = new { id = session }, Command = command });
         if (text is not null && payload.GetProperty("Command").GetProperty("text").GetString() != text)
             throw new MindStoreException(MindStoreError.InvalidInput, "The follow-up must contain valid Unicode text.");
         var observed = new SceneEvent(0, SessionCommandEvent.RequestSource(id), DateTimeOffset.UtcNow, workspace, null,
             HarnessId.None, SceneKind.SessionCommandRequested, Observed.Observed, payload);
         SceneEventValidation.ValidatePayload(observed);
-        return new(observed, id, session, text, target);
+        return new(observed, id, session, text, target, revision);
     }
 
     private async Task<RecordedEvent> SaveAsync(SceneEvent original, EventCapabilities capability, CancellationToken ct,

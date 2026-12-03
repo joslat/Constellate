@@ -85,9 +85,9 @@ Cardinality and one-HEAD rules are transaction invariants; uniqueness alone does
 them. Reject revision supersession cycles. Preserve old revisions, packets and evidence.
 
 Revision basis is user-stated, agent-inferred or tool-observed; state is proposed, approved or
-superseded. Delivery basis is tool returned, hook returned or sent by you. It means host-side
-issuance through that route, not transport acknowledgement or evidence of model use. The
-Inspector must state that limit.
+superseded. Delivery basis is tool returned, hook returned or sent by you. It records issuance
+through the stated route. An owned session command may separately confirm the native input
+echo. The Inspector shows available acknowledgement evidence and leaves model use unreported.
 
 ## Proposals and approval
 
@@ -237,7 +237,7 @@ Check and Artifact properties remain nullable where observations are absent.
 | TaskFinished | Task id reference, outcome, Evidence [{kind,id}] | none | owned mind host or explicit applied recorded replay: task outcome and links to its recorded evidence |
 | SessionEndRequested | Task id reference, Session id reference, reason = user-request | none | owned mind host or explicit applied recorded replay: end request time on the owned session |
 | TaskArchiveChanged | Task id reference, archived boolean, previous archive action source or null | none | owned mind host or explicit applied recorded replay: retain the task and apply its new archive state |
-| SessionCommandRequested | Task and Session id references, Command with id, action and text or target | none | owned mind host or explicit applied recorded replay: record the user's follow-up or interrupt request |
+| SessionCommandRequested | Task and Session id references, Command with id, action and text or target. A follow-up can reference its exact rule revision | none | owned mind host or explicit applied recorded replay: record the user's follow-up, rule delivery or interrupt request |
 | SessionCommandObserved | Command with id and fact, Native with session, ordinal and digest for native facts only | none | owned Claude process observer or explicit applied recorded replay: retain a skipped dispatch, correlated input, control reply or turn result |
 | SessionStarted | empty object | role: nonblank string or null; Task id reference; closed Native reference | trusted recorder/replay: Session at envelope At, RUN_ON, explicit WORKS_ON; absent/null role remains not reported |
 | SessionEnded | empty object | origin = owned-delete-ack | trusted recorder/replay: ended = envelope At; supplied origin identifies the observed deletion acknowledgement |
@@ -411,6 +411,16 @@ with `Task: { id }`, `Session: { id }` and a closed `Command` object. The
 command id is a canonical lowercase nonempty UUID, retained from the user
 action through receipt confirmation and dispatch. A `follow-up` command
 preserves the exact submitted `text`, bounded to 8,000 UTF-16 code units.
+The human **Give to session** confirmation uses the same follow-up route
+with an additional `revision` identifier. The store verifies the revision
+belongs to the workspace rule history and the submitted text exactly
+equals its stored words. The request creates no delivery. An applied
+`input-echo` from the original owned process creates
+`session-command-packet:<id>` with the `sent by you` basis and the bound
+revision in the same transaction as the echo. It records delivery and
+leaves model use, task completion, and rule approval to their own evidence.
+Associations with file evidence require an artifact observation after this
+echo in canonical ledger order.
 An `interrupt` command carries `target`, the UUID of the active follow-up
 or null while the initial brief is still active. Idle processes cannot accept
 a new interrupt request. A late native reply can still be recorded for an

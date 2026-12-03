@@ -21,7 +21,22 @@ public sealed partial class LiveWorkspaceSession
         }
     }
 
-    internal Task<bool> DispatchOwnedCommandAsync(SessionNode session, string? text, bool retry, CancellationToken ct)
+    internal SessionNode? RuleDeliveryTarget(RuleNode rule)
+    {
+        lock (sync)
+        {
+            var current = ledger?.Controller;
+            if (current is null || current.View != ReplayView.Memory || current.LedgerSelection != rule.Id ||
+                current.Scene.Rules.GetValueOrDefault(rule.Id) is not { } selected || selected.Text != rule.Text ||
+                string.IsNullOrWhiteSpace(selected.Text) || !current.Scene.CanRetainRule(rule.Id) ||
+                activeBriefSession is null || !current.Scene.Sessions.TryGetValue(activeBriefSession, out var session) ||
+                !HarnessPresentation.IncludesSession(current.Scene, current.HarnessFilter, session.Id))
+                return null;
+            return OwnedBriefControls(session).Activity.CanFollowUp ? session : null;
+        }
+    }
+
+    internal Task<bool> DispatchOwnedCommandAsync(SessionNode session, string? text, bool retry, CancellationToken ct, RuleNode? rule = null)
     {
         lock (sync)
         {
@@ -29,9 +44,14 @@ public sealed partial class LiveWorkspaceSession
             if (!(retry ? canRetry : text is null ? activity.CanInterrupt : activity.CanFollowUp))
                 throw new InvalidOperationException("This command is unavailable for the selected turn.");
             ct.ThrowIfCancellationRequested();
-            var attempt = pendingSessionCommand ??= text is null
-                ? host!.WorkspaceTasks.CaptureInterrupt(activeBriefTask!, session.Id, activity.ActiveFollowUp)
-                : host!.WorkspaceTasks.CaptureFollowUp(activeBriefTask!, session.Id, text);
+            if (rule is not null && (retry || text != rule.Text || RuleDeliveryTarget(rule)?.Id != session.Id))
+                throw new InvalidOperationException("The selected rule or recipient is no longer available.");
+            var tasks = host!.WorkspaceTasks;
+            var attempt = pendingSessionCommand ??= rule is not null
+                ? tasks.CaptureRuleDelivery(activeBriefTask!, session.Id, rule.Id, text!)
+                : text is null
+                    ? tasks.CaptureInterrupt(activeBriefTask!, session.Id, activity.ActiveFollowUp)
+                    : tasks.CaptureFollowUp(activeBriefTask!, session.Id, text);
             var interaction = activeBriefInteraction!;
             var original = Task.Run(() => SaveAndDispatchAsync(attempt, interaction, ct), CancellationToken.None);
             originalSessionCommand = original;
@@ -68,6 +88,6 @@ public sealed partial class LiveWorkspaceSession
             original = interaction.DispatchAsync(receipt);
         }
         await original.ConfigureAwait(false);
-        return attempt.Text is not null;
+        return attempt.Text is not null && attempt.Revision is null;
     }
 }

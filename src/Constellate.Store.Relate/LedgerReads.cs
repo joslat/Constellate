@@ -52,14 +52,25 @@ public sealed partial class RelateMindStore
     public async Task<IReadOnlyList<RevisionRecipient>> FindRecipientsAsync(string revisionId, CancellationToken ct)
     {
         SceneEventValidation.Identifier(revisionId);
-        var rows = await ReadAsync("MATCH (a:Artifact)<-[:PRODUCED]-(s:Session)-[:RECEIVED]->(p:Packet)-[:INCLUDES]->(r:Revision {id:$revision}) RETURN s.id AS session,p.id AS packet,r.id AS revision,a.id AS artifact ORDER BY session,packet,artifact", new { revision = revisionId }, ct);
+        var rows = await ReadAsync("""
+            MATCH (a:Artifact)<-[:PRODUCED]-(s:Session)-[:RECEIVED]->(p:Packet)-[:INCLUDES]->(r:Revision {id:$revision})
+            WHERE p.acknowledgedSequence IS NULL OR a.observedSequence > p.acknowledgedSequence
+            RETURN s.id AS session,p.id AS packet,r.id AS revision,a.id AS artifact ORDER BY session,packet,artifact
+            """, new { revision = revisionId }, ct);
         return rows.Select(row => new RevisionRecipient(row["session"].As<string>(), row["packet"].As<string>(), row["revision"].As<string>(), row["artifact"].As<string>())).ToArray();
     }
 
     public async Task<IReadOnlyList<Provenance>> TraceAsync(string checkId, CancellationToken ct)
     {
         SceneEventValidation.Identifier(checkId);
-        var rows = await ReadAsync("MATCH (c:Check {id:$check})-[:CHECKED_AGAINST]->(a:Artifact)<-[:PRODUCED]-(s:Session)-[:RECEIVED]->(p:Packet)-[:INCLUDES]->(r:Revision)-[:DERIVED_FROM]->(i:Interaction) OPTIONAL MATCH (r)-[:PROPOSED_BY]->(by:Session) OPTIONAL MATCH (r)-[:SUPPORTED_BY]->(ev:Check) RETURN c.passed AS passed,a.id AS artifact,s.id AS session,p.id AS packet,r.id AS revision,i.author AS saidBy,i.text AS words,by.id AS proposedBy,ev.id AS evidence ORDER BY session,packet,revision,proposedBy,evidence", new { check = checkId }, ct);
+        var rows = await ReadAsync("""
+            MATCH (c:Check {id:$check})-[:CHECKED_AGAINST]->(a:Artifact)<-[:PRODUCED]-(s:Session)-[:RECEIVED]->(p:Packet)-[:INCLUDES]->(r:Revision)-[:DERIVED_FROM]->(i:Interaction)
+            WHERE p.acknowledgedSequence IS NULL OR a.observedSequence > p.acknowledgedSequence
+            OPTIONAL MATCH (r)-[:PROPOSED_BY]->(by:Session)
+            OPTIONAL MATCH (r)-[:SUPPORTED_BY]->(ev:Check)
+            RETURN c.passed AS passed,a.id AS artifact,s.id AS session,p.id AS packet,r.id AS revision,i.author AS saidBy,
+                   i.text AS words,by.id AS proposedBy,ev.id AS evidence ORDER BY session,packet,revision,proposedBy,evidence
+            """, new { check = checkId }, ct);
         return rows.Select(row => new Provenance(row["passed"].As<bool>(), row["artifact"].As<string>(), row["session"].As<string>(), row["packet"].As<string>(), row["revision"].As<string>(), row["saidBy"].As<string>(), row["words"].As<string>(), row["proposedBy"].As<string?>(), row["evidence"].As<string?>())).ToArray();
     }
 
@@ -91,7 +102,15 @@ public sealed partial class RelateMindStore
         }
         Visit(head);
         if (ancestors.Count == 0) return [];
-        var rows = await Rows(tx, "MATCH (s:Session)-[:RECEIVED]->(p:Packet)-[:INCLUDES]->(old:Revision) WHERE old.id IN $ancestors AND NOT EXISTS { (s)-[:RECEIVED]->(:Packet)-[:INCLUDES]->(:Revision {id:$head}) } OPTIONAL MATCH (s)-[:PRODUCED]->(a:Artifact) OPTIONAL MATCH (c:Check)-[:CHECKED_AGAINST]->(a) RETURN s.id AS session,s.role AS role,old.id AS holds,p.id AS packet,collect(DISTINCT a.id) AS produced,collect(DISTINCT c.passed) AS checks ORDER BY session,packet,holds", new { ancestors = ancestors.ToArray(), head });
+        var rows = await Rows(tx, """
+            MATCH (s:Session)-[:RECEIVED]->(p:Packet)-[:INCLUDES]->(old:Revision)
+            WHERE old.id IN $ancestors AND NOT EXISTS { (s)-[:RECEIVED]->(:Packet)-[:INCLUDES]->(:Revision {id:$head}) }
+            OPTIONAL MATCH (s)-[:PRODUCED]->(a:Artifact)
+            WHERE p.acknowledgedSequence IS NULL OR a.observedSequence > p.acknowledgedSequence
+            OPTIONAL MATCH (c:Check)-[:CHECKED_AGAINST]->(a)
+            RETURN s.id AS session,s.role AS role,old.id AS holds,p.id AS packet,collect(DISTINCT a.id) AS produced,
+                   collect(DISTINCT c.passed) AS checks ORDER BY session,packet,holds
+            """, new { ancestors = ancestors.ToArray(), head });
         return rows.Select(row => new StaleHolder(row["session"].As<string>(), row["role"].As<string?>(), row["holds"].As<string>(), row["packet"].As<string>(), row["produced"].As<List<string>>().Order(StringComparer.Ordinal).ToArray(), row["checks"].As<List<bool>>().Order().ToArray())).ToArray();
     }
 

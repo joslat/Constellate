@@ -1,5 +1,12 @@
 # Constellate execution tracker
 
+**3 December D9 live Memory action.** Give to session can send the exact
+selected revision to the ready owned Claude session after human
+confirmation. Relate records the new packet with Claude's exact input
+echo. An earlier file cannot gain that provenance. The affected suites
+and both keyless replays passed. Human Send and Retract remain open.
+[Delivery evidence](reviews/2026-12-03-give-rule-to-session.md)
+
 **3 December live lifecycle and keyless candidate.** One real owned
 Claude Code session passed from brief through task archive on `678e94e`.
 It reopened keyless with the exact 14 receipts. The clean Windows kit

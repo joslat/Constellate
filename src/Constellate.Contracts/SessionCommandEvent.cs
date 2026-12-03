@@ -15,6 +15,8 @@ public static class SessionCommandEvent
 
     public static string RequestSource(Guid commandId) => "host:session-command:" + commandId.ToString("D");
 
+    public static string RulePacket(Guid commandId) => "session-command-packet:" + commandId.ToString("D");
+
     public static string ObservationSource(Guid commandId, string fact) => "host:session-command-observed:" +
         commandId.ToString("D") + ":" + (fact switch
         {

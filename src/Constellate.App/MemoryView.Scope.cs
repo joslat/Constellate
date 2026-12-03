@@ -121,7 +121,7 @@ public sealed partial class MemoryView
                 BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(6), Padding = new Thickness(12) });
         }
         if (revisions.Length != 0)
-            content.Children.Add(Text("Each packet records host-side issuance. Recipient acknowledgement and model use are unreported here.", 11, Night.Muted));
+            content.Children.Add(Text("Select a packet to see its available acknowledgement evidence. Model use is unreported.", 11, Night.Muted));
         RestoreScopeFocus(focusedControl);
     }
 

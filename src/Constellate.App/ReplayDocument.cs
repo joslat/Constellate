@@ -110,9 +110,14 @@ public sealed class ReplayDocument
 
     public bool HasAppliedProjection(SceneEvent item) => IsProjected(item) && SceneEventValidation.ValidatePayload(item);
 
-    private bool IsProjected(SceneEvent item) => _projectedSources?.Contains(item.SourceId) ??
-        item.Kind is not (SceneKind.RuleRetentionChanged or SceneKind.TaskCreated or SceneKind.TaskFinished or SceneKind.SessionEndRequested or
-            SceneKind.TaskArchiveChanged);
+    private bool IsProjected(SceneEvent item)
+    {
+        if (Origin == ReplayOrigin.AuthoredFixture && item.Kind is SceneKind.SessionCommandRequested or SceneKind.SessionCommandObserved)
+            return false;
+        return _projectedSources?.Contains(item.SourceId) ??
+            item.Kind is not (SceneKind.RuleRetentionChanged or SceneKind.TaskCreated or SceneKind.TaskFinished or SceneKind.SessionEndRequested or
+                SceneKind.TaskArchiveChanged);
+    }
 
     public string OriginLabel => Origin switch
     {
@@ -162,8 +167,18 @@ public sealed record SessionNode(string Id, string? Role, HarnessId Harness, Dat
     DateTimeOffset? Ended = null, string? Task = null);
 internal sealed record TaskCompletion(string Outcome, DateTimeOffset At, IReadOnlyList<TaskEvidenceReference> Evidence);
 internal sealed record TaskArchiveState(bool Archived, string Source, DateTimeOffset At);
-public sealed record DeliveryNode(string Packet, string Session, string Revision, string Basis, DateTimeOffset At);
-public sealed record ArtifactNode(string Id, string Path, string Digest, string Session, string? Commit);
+public sealed record DeliveryNode(string Packet, string Session, string Revision, string Basis, DateTimeOffset At)
+{
+    internal long? AcknowledgedSequence { get; init; }
+    public bool InputAcknowledged => AcknowledgedSequence.HasValue;
+
+    internal bool CanAssociate(ArtifactNode artifact) => artifact.Session == Session &&
+        (AcknowledgedSequence is not { } confirmed || confirmed < artifact.ObservationSequence);
+}
+public sealed record ArtifactNode(string Id, string Path, string Digest, string Session, string? Commit)
+{
+    internal long ObservationSequence { get; init; }
+}
 public sealed record CheckNode(string Id, string Artifact, bool Passed, long? Rows, IReadOnlyList<int>? Missing,
     int? FaultRow, string? Boundary, DateTimeOffset At)
 {
@@ -173,7 +188,7 @@ public sealed record CheckNode(string Id, string Artifact, bool Passed, long? Ro
 public sealed record WordsNode(string Id, string Text, string Author, DateTimeOffset At);
 
 internal sealed record SessionCommandRequest(Guid Id, string Session, string Action, string? Text, Guid? Target,
-    string Source, DateTimeOffset At);
+    string Source, DateTimeOffset At, string? Revision = null);
 internal sealed record SessionCommandFact(Guid Id, string Fact, string Source, DateTimeOffset At);
 
 public sealed class ReplayScene(string workspace)
@@ -321,7 +336,7 @@ public sealed class ReplayScene(string workspace)
     {
         if (!Checks.TryGetValue(checkId, out var check) || !Artifacts.TryGetValue(check.Artifact, out var artifact)) return [];
         // These are recorded associations, not a claim that the model used the rule.
-        var paths = Deliveries.Where(item => item.Session == artifact.Session &&
+        var paths = Deliveries.Where(item => item.CanAssociate(artifact) &&
                 Rules.TryGetValue(item.Revision, out var rule) && rule.WordsId is not null)
             .Select(item => new[] { check.Id, artifact.Id, artifact.Session, item.Packet, item.Revision, Rules[item.Revision].WordsId! })
             .ToArray();
@@ -356,11 +371,17 @@ public sealed class ReplayScene(string workspace)
                 SessionCommands.Add(commandId, new(commandId, Required(p.GetProperty("Session"), "id"), Required(request, "action"),
                     request.TryGetProperty("text", out var commandText) ? commandText.GetString() : null,
                     request.TryGetProperty("target", out var target) && target.ValueKind != JsonValueKind.Null ? target.GetGuid() : null,
-                    item.SourceId, item.At));
+                    item.SourceId, item.At, request.TryGetProperty("revision", out var deliveredRule) ? deliveredRule.GetString() : null));
                 break;
             case SceneKind.SessionCommandObserved:
                 var command = p.GetProperty("Command");
-                SessionCommandFacts.Add(new(command.GetProperty("id").GetGuid(), Required(command, "fact"), item.SourceId, item.At));
+                var observedCommand = command.GetProperty("id").GetGuid();
+                var fact = Required(command, "fact");
+                SessionCommandFacts.Add(new(observedCommand, fact, item.SourceId, item.At));
+                if (fact == SessionCommandEvent.InputEcho &&
+                    SessionCommands.GetValueOrDefault(observedCommand) is { Revision: { } sentRevision } sentCommand && sentCommand.Session == item.Session)
+                    Deliveries.Add(new(SessionCommandEvent.RulePacket(observedCommand), sentCommand.Session, sentRevision, "sent by you", item.At)
+                        { AcknowledgedSequence = item.Seq });
                 break;
             case SceneKind.TaskArchiveChanged:
                 TaskArchives[Required(p.GetProperty("Task"), "id")] = new(p.GetProperty("archived").GetBoolean(), item.SourceId, item.At);
@@ -398,7 +419,8 @@ public sealed class ReplayScene(string workspace)
                 var files = p.GetProperty("Artifact");
                 foreach (var file in files.ValueKind == JsonValueKind.Array ? files.EnumerateArray().ToArray() : [files])
                 {
-                    var node = new ArtifactNode(Required(file, "id"), Required(file, "path"), Required(file, "digest"), item.Session, Optional(file, "commit"));
+                    var node = new ArtifactNode(Required(file, "id"), Required(file, "path"), Required(file, "digest"), item.Session, Optional(file, "commit"))
+                        { ObservationSequence = item.Seq };
                     Artifacts[node.Id] = node;
                 }
                 break;

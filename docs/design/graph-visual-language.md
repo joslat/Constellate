@@ -224,7 +224,7 @@ Rules:
 - **Acts target the present.** A node selected in a replay can be inspected, not acted on.
 - **No act the harness cannot honour.** Where a harness cannot interrupt or hold, the menu says so. It does not show a button that does nothing.
 
-Correct, Pin rule, Retract and Answer are enough for the hackathon. The rest can wait. **Give to session** uses the composer [delivery preview](application.md#deliveries) for a selected recipient and revision.
+Correct, Pin rule, Retract and Answer are enough for the hackathon. The rest can wait. **Give to session** shows a [delivery preview](application.md#deliveries) for the selected recipient and revision in a dedicated confirmation dialog.
 
 ## Animating change
 

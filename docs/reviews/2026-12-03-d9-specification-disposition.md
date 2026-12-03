@@ -31,7 +31,7 @@ scope. The review resolved the two meanings previously assigned to Pin.
 | Action | Intended effect and authority |
 |---|---|
 | **Pin rule** | Records a retention flag for the selected revision in the workspace working store. Head selection, `.mind` publication and session delivery use their separate authority. |
-| **Give to session** | Shows the selected revision's exact words and one eligible present recipient in the composer. The human confirms. A matching observed delivery uses the existing `sent by you` basis, and retains the exact revision and recipient. |
+| **Give to session** | Shows the selected revision's exact words and one eligible present recipient in a dedicated confirmation dialog. The human confirms. A matching observed delivery uses the existing `sent by you` basis and retains the exact revision and recipient. |
 | **Retract** | Proposes a shared change with the human's exact reason. After human approval and the applicable shared-mind review, future delivery excludes the retracted item. The original revision, prior receipts and historical views stay intact. |
 
 The design review accepted these as separate acts within existing human,
@@ -53,7 +53,9 @@ exited 0, applying 21 authored and 22 recorded events. The final reviews
 checked authority, receipt recovery and the visible target guard. Private
 receipts are in `.relate/d9-rule-retention-20261203`.
 
-The implementations of Give to session and Retract remain required.
+The pin increment left live delivery and retraction open. The
+[live delivery update](#live-delivery-to-an-owned-claude-session) below
+records the later implementation.
 The prior G4/D8 bounded live search acceptance
 covers its separately approved owned connection. The recorded walkthrough
 uses read-only Memory and its unavailable search state. Search hits and
@@ -160,7 +162,7 @@ The new evidence uses `c5f97da` unless the row names an earlier package.
 | --- | --- | --- |
 | S02 and S11 | The recorded request and answer animated through the real connected reader at both native sizes. The probe never had composer authority. [Connected pending banner](2026-12-03-view-docking-and-walkthrough.md#pending-banner-on-a-connected-relate-feed) | Fresh observed human approval and evidence of the actual user completing the five-task repeat. |
 | S05 and S13 | Two new real Claude sessions, their recorded deliveries and file versions remained visible in native Timeline after close and reopen. [Real lifecycle run](2026-12-03-live-workspace-lifecycle.md) | Positive named-workflow observations beyond the accepted root-scoped sub-agent protocol. |
-| S06 | The earlier native keyboard Pin and Remove pin pass on `cb9845c` retains its scope. [Retention and focus](#keyboard-continuity-on-the-current-package) | Implement and verify Give to session and Retract under the recorded human authority. |
+| S06 | Native keyboard Pin and Remove pin passed on `cb9845c`. Give to session has a confirmation and an exact recorded acknowledgement path on the owned Claude route. [Retention and focus](#keyboard-continuity-on-the-current-package) · [Live delivery](#live-delivery-to-an-owned-claude-session) | Observe a human confirm a live delivery and implement and verify Retract. |
 | S08 | An owned native Bitdeer fixture preserved the unknown vendor allowance and separate controlled local count through rewind and reopen. [Allowance scope](2026-11-18-allowance-windows.md#3-december-native-bitdeer-allowance-and-entered-count) | Positive same-account numbers, age and reset window. |
 | S10 | Native replay showed the settings the retained Claude observations actually report. Rewind restored the earlier unknowns. [Current native settings](2026-12-03-claude-owned-settings.md#settings-replay-on-the-current-packaged-app) | Observations for the remaining settings and harnesses when their sources provide them. |
 
@@ -178,17 +180,23 @@ the pending-input motion through event 95. The recorded evidence still has no
 live Give to session, Retract or human repeat result.
 [Workbench and polished rehearsal](2026-12-03-workbench-header-and-relationship-labels.md)
 
-### Remaining live delivery and retraction
+### Live delivery to an owned Claude session
 
-Two independent source reviews checked the open actions. The owned Claude
-runner sends one launch instruction and then closes stdin. The four-role
-App route exposes the next role launch. An observed `read_decision` tool
-return can prove a read after launch. A composer **Give to session** needs
-an owned transport that can deliver the exact selected revision to an
-eligible existing recipient after the human confirms. The ledger's
-existing composer delivery shape records the evidence once delivery is
-observed. [Owned Claude runner](../../src/Constellate.Recorder.Hooks/OwnedStandardCliRun.cs) ·
-[Delivery projection](../../src/Constellate.Store.Relate/LedgerProjection.cs)
+The interactive owned Claude route can now send a selected workspace
+rule revision as a new turn after explicit confirmation. The dialog
+identifies the exact recipient, keeps its controls visible and shows
+the rule text verbatim. The mind host confirms the request against the
+workspace's stored revision. A matching native echo records the packet
+and its `sent by you` basis atomically. The Inspector and Memory show the
+acknowledgement separately from the turn result. Earlier files do not gain
+a provenance path through the new delivery.
+
+The dedicated dialog keeps delivery separate from rule approval and
+retains the normal follow-up draft. The authored preview and raw-only
+echoes cannot project a delivery. Observed human confirmation remains
+an outstanding S06 acceptance step.
+[Owned session command contract](../../src/Constellate.Contracts/Ledger.md#owned-session-commands) ·
+[Delivery verification](2026-12-03-give-rule-to-session.md)
 
 **Retract** needs the human's exact reason, the applicable shared-mind
 review, and a retraction state that governs future issuance while keeping
@@ -196,7 +204,7 @@ the original revision and receipts available in history. A successful
 local export establishes that the Markdown was written. The current shared
 validation uses approved and superseded revisions. Any implementation
 must enforce the new delivery rule at issuance, including explicit
-revision requests and unkeyed recall. Both actions remain open.
+revision requests and unkeyed recall.
 [Shared validation](../../src/Constellate.Store.Relate/SharedMindValidation.cs) ·
 [Recall path](../../src/Constellate.Mind.Host/HelperAdapter.cs)
 

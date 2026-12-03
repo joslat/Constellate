@@ -354,7 +354,7 @@ public sealed partial class MemoryView
         if (graphSelection.Edge is { } edge)
         {
             body.Children.Add(Text(edge.Type, 11, Night.Copilot));
-            body.Children.Add(Text(MemoryGraph.Describe(edge.Type), 11, Night.Secondary));
+            body.Children.Add(Text(MemoryGraph.Describe(edge), 11, Night.Secondary));
             if (edge.Basis is { } basis) body.Children.Add(Text("Basis · " + basis, 11, Night.Secondary));
             if (edge.At is { } at) body.Children.Add(Text("Recorded · " + at.ToString("O"), 11, Night.Secondary));
             AddGraphLinks(body, "Endpoints", [new(edge.From, null), new(edge.To, null)]);

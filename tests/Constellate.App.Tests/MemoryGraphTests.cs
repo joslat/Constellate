@@ -198,8 +198,9 @@ public sealed class MemoryGraphTests
         Assert.Contains(graph.Edges, edge => edge.Type == "RECEIVED" && edge.From.Id == "chat-4" && edge.At is not null);
         Assert.Contains(graph.Edges, edge => edge.Type == "RUN_ON" && edge.To == new MemoryGraphKey(MemoryGraphKind.Harness, "copilot"));
         Assert.All(graph.Edges, edge => { Assert.Contains(edge.From, graph.Nodes.Keys); Assert.Contains(edge.To, graph.Nodes.Keys); });
-        Assert.Equal(MemoryGraphKind.Packet, graph.Edges.First(edge => edge.Type == "RECEIVED").To.Kind);
-        Assert.Contains("Acknowledgement and model use are unreported", MemoryGraph.Describe("RECEIVED"), StringComparison.Ordinal);
+        var delivery = graph.Edges.First(edge => edge.Type == "RECEIVED");
+        Assert.Equal(MemoryGraphKind.Packet, delivery.To.Kind);
+        Assert.Contains("Acknowledgement and model use are unreported", MemoryGraph.Describe(delivery), StringComparison.Ordinal);
 
         var task = MemoryGraph.At(final, document, MemoryScope.Task, final.Task, null);
         Assert.Contains(task.Nodes.Keys, key => key.Kind == MemoryGraphKind.Session && key.Id == "chat-4");

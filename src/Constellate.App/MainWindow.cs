@@ -538,7 +538,8 @@ public sealed partial class MainWindow : Window
             FullDetail("Session: " + delivery.Session);
             foreach (var revision in scene.Deliveries.Where(item => item.Packet == id).Select(item => item.Revision).Distinct(StringComparer.Ordinal))
             { Link(TraceLabel(revision), revision); FullDetail("Revision: " + revision); }
-            Detail("Host-side issuance is not transport acknowledgement or proof of model use.");
+            Detail(delivery.InputAcknowledged ? "Claude acknowledged these exact words. Model use is unreported."
+                : "The host recorded issuing this packet. Acknowledgement and model use are unreported.");
         }
         else { DetailTitle(id); Detail("This selection is not available at the current clock position."); }
         Divider(); Section("OBSERVATION"); Detail(_controller.Document.OriginLabel + " · " + string.Join(", ", scene.Bases));
@@ -573,15 +574,21 @@ public sealed partial class MainWindow : Window
             return;
         }
         if (rule.WordsId is not null) WordsLink(RecordedSentenceCaption, rule.WordsId);
+        RenderGiveRule(rule);
         if (rule.Proposer is not null) { Link("Proposed by " + TraceLabel(rule.Proposer), rule.Proposer); FullDetail(rule.Proposer); }
         if (rule.Evidence is not null) { Link("Supported by " + TraceLabel(rule.Evidence), rule.Evidence); FullDetail(rule.Evidence); }
         Divider();
         var stale = scene.StaleHolders(rule.Key);
-        Section("WORKED FROM THE EARLIER RULE · " + stale.Count);
+        var previous = scene.Heads.TryGetValue(rule.Key, out var currentRevision) ? scene.Ancestors(currentRevision) : null;
+        var earlierPackets = scene.Deliveries.Where(delivery => previous?.Contains(delivery.Revision) == true)
+            .ToLookup(delivery => delivery.Session, StringComparer.Ordinal);
+        var hasExplicitDelivery = stale.Any(holder => earlierPackets[holder.Id].Any(delivery => delivery.InputAcknowledged));
+        Section((hasExplicitDelivery ? "RECEIVED AN EARLIER REVISION · " : "WORKED FROM THE EARLIER RULE · ") + stale.Count);
         foreach (var holder in stale)
         {
             Link(holder.Role ?? "Role not reported", holder.Id); FullDetail(holder.Id);
-            foreach (var file in scene.Artifacts.Values.Where(file => file.Session == holder.Id)) { Link(file.Path, file.Id); FullDetail(file.Id); }
+            foreach (var file in scene.Artifacts.Values.Where(file => file.Session == holder.Id &&
+                earlierPackets[holder.Id].Any(delivery => delivery.CanAssociate(file)))) { Link(file.Path, file.Id); FullDetail(file.Id); }
         }
         if (scene.Heads.TryGetValue(rule.Key, out var head))
         {

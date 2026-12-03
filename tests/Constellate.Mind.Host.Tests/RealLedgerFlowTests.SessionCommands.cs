@@ -26,6 +26,9 @@ public sealed partial class RealLedgerFlowTests
         string session;
         Guid followUp;
         Guid interrupt;
+        Guid ruleCommand = default;
+        string revision = "";
+        const string afterFile = "after.txt";
         const string text = "  Continue the résumé 🔎\r\nKeep the original inputs.  ";
 
         await using (var process = await RelateProcess.StartAsync(new(binary, path), ct))
@@ -84,9 +87,23 @@ public sealed partial class RealLedgerFlowTests
             await Refuses(() => tasks.SaveSessionCommandAsync(tasks.CaptureInterrupt(brief.TaskId, session, followUp), ct), MindStoreError.Conflict);
             await RequireCommandGraph(process.Driver, expectEnded: false);
 
-            var next = tasks.CaptureFollowUp(brief.TaskId, session, "A second follow-up");
+            var rule = await store.ProposeRevisionAsync(new(Workspace, session), "delivery.exact", text, [], ct);
+            revision = rule.Id;
+            await Refuses(() => tasks.SaveSessionCommandAsync(tasks.CaptureRuleDelivery(brief.TaskId, session, "missing-revision", text), ct), MindStoreError.NotFound);
+            await Refuses(() => tasks.SaveSessionCommandAsync(tasks.CaptureRuleDelivery(brief.TaskId, session, revision, text.Trim()), ct), MindStoreError.Conflict);
+            var next = tasks.CaptureRuleDelivery(brief.TaskId, session, revision, text);
+            ruleCommand = next.Id;
+            using (var forged = await client.PostAsJsonAsync("events", next.Event, SceneEventJson.Options, ct))
+                Assert.Equal(HttpStatusCode.Forbidden, forged.StatusCode);
             await tasks.SaveSessionCommandAsync(next, ct);
-            await scope.RecordAsync(Observation(next.Id, SessionCommandEvent.InputEcho, 7), ct);
+            await scope.RecordAsync(File("before.txt", 'c'), ct);
+            await RequireRuleDelivery(process.Driver, count: 0);
+            var echoedRule = Observation(next.Id, SessionCommandEvent.InputEcho, 7);
+            Assert.Equal((await scope.RecordAsync(echoedRule, ct)).Receipt, (await scope.RecordAsync(echoedRule, ct)).Receipt);
+            await RequireRuleDelivery(process.Driver, count: 1);
+            Assert.Empty(await store.FindRecipientsAsync(revision, ct));
+            await scope.RecordAsync(File(afterFile, 'd'), ct);
+            Assert.Equal(FileId('d'), Assert.Single(await store.FindRecipientsAsync(revision, ct)).Artifact);
             var withheld = tasks.CaptureInterrupt(brief.TaskId, session, next.Id);
             await tasks.SaveSessionCommandAsync(withheld, ct);
             await Refuses(() => scope.RecordAsync(Skipped(withheld.Id), ct), MindStoreError.Conflict);
@@ -129,6 +146,8 @@ public sealed partial class RealLedgerFlowTests
         {
             Assert.Equal(original.Select(item => item.Receipt), (await AllEventsAsync(store, ct)).Select(item => item.Receipt));
             await RequireCommandGraph(process.Driver, expectEnded: true);
+            await RequireRuleDelivery(process.Driver, count: 1);
+            Assert.Equal(FileId('d'), Assert.Single(await store.FindRecipientsAsync(revision, ct)).Artifact);
         }
         await using (var process = await RelateProcess.StartAsync(new(binary, repository.PathFor(".relate/commands-replay")), ct))
         await using (var store = await RelateMindStore.OpenAsync(process.Driver, new(Workspace, Replay: true, Bootstrap: bootstrap), ct))
@@ -136,7 +155,15 @@ public sealed partial class RealLedgerFlowTests
             var restored = await RecordingReplay.LoadRecordedAsync(store, Workspace, original, ct);
             Assert.Equal(original.Select(item => item.Receipt), restored.Select(item => item.Receipt));
             await RequireCommandGraph(process.Driver, expectEnded: true);
+            await RequireRuleDelivery(process.Driver, count: 1);
+            Assert.Equal(FileId('d'), Assert.Single(await store.FindRecipientsAsync(revision, ct)).Artifact);
         }
+
+        static string FileId(char identity) => "claude:" + new string(identity, 64) + ":sha256:" + new string('a', 64);
+
+        SceneEvent File(string path, char identity) => new(0, "cli:file:" + new string(identity, 64), DateTimeOffset.UtcNow,
+            Workspace, session, HarnessId.ClaudeCode, SceneKind.FileWritten, Observed.Observed,
+            JsonSerializer.SerializeToElement(new { Artifact = new { id = FileId(identity), path, digest = "sha256:" + new string('a', 64) } }));
 
         SceneEvent Observation(Guid id, string fact, long ordinal, string native = "native-original") =>
             new(0, SessionCommandEvent.ObservationSource(id, fact), DateTimeOffset.UtcNow, Workspace, session,
@@ -185,6 +212,21 @@ public sealed partial class RealLedgerFlowTests
             Assert.Equal(followUp.ToString("D"), row["target"].As<string>());
             Assert.Null(row["interruptResult"]);
             Assert.Equal(expectEnded, row["ended"] is not null);
+        }
+
+        async Task RequireRuleDelivery(IDriver driver, int count)
+        {
+            var (rows, _, _) = await driver.ExecutableQuery("""
+                MATCH (s:Session)-[receipt:RECEIVED]->(p:Packet)-[:INCLUDES]->(r:Revision)
+                RETURN s.id AS session,p.id AS packet,r.id AS revision,receipt.basis AS basis
+                """).ExecuteAsync(ct);
+            Assert.Equal(count, rows.Count);
+            if (count == 0) return;
+            var row = Assert.Single(rows);
+            Assert.Equal(session, row["session"].As<string>());
+            Assert.Equal(SessionCommandEvent.RulePacket(ruleCommand), row["packet"].As<string>());
+            Assert.Equal(revision, row["revision"].As<string>());
+            Assert.Equal("sent by you", row["basis"].As<string>());
         }
     }
 

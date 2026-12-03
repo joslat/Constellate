@@ -31,8 +31,8 @@ public static class MemoryProjection
     {
         var deliveries = scene.Deliveries.Where(item => item.Revision == revision.Id &&
             HarnessPresentation.IncludesSession(scene, filter, item.Session)).ToArray();
-        var recipients = deliveries.Select(item => item.Session).ToHashSet(StringComparer.Ordinal);
-        var files = scene.Artifacts.Values.Where(item => recipients.Contains(item.Session)).ToArray();
+        var bySession = deliveries.ToLookup(item => item.Session, StringComparer.Ordinal);
+        var files = scene.Artifacts.Values.Where(item => bySession[item.Session].Any(delivery => delivery.CanAssociate(item))).ToArray();
         var ids = files.Select(item => item.Id).ToHashSet(StringComparer.Ordinal);
         return new(revision, deliveries, files, scene.Checks.Values.Where(item => ids.Contains(item.Artifact)).ToArray());
     }
