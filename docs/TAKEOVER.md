@@ -21,8 +21,13 @@ the D9 human usability repeat require the user. Start with the
 The [morning rehearsal and demo storyboard](tracks/H-demo-and-submission.md#3-december-morning-rehearsal)
 points to the pinned Windows launch with optional Claude client limits,
 the separate human walkthrough and the tested read-only Relate query for the
-video. The current `6648b4f` Windows kit passed both keyless replays,
+video. The current `cb9845c` Windows kit passed both keyless replays,
 bounded start and reopen, 23 notice checks and the direct Relate proof.
+Its Memory repair keeps focus on a selected rule and transfers focus to
+Show replaced during Pin and Remove pin. The native keyboard route and
+all 41 affected packaged cases passed.
+[Current Memory focus evidence](reviews/2026-12-03-d9-specification-disposition.md#keyboard-continuity-on-the-current-package)
+
 The hand-over sheet now brings keyboard focus inside and restores its
 trigger on dismissal. The Presence allowance cards keep focus after a
 selection refresh, and Workspace returns to the exact sentence and event
@@ -30,7 +35,7 @@ selection refresh, and Workspace returns to the exact sentence and event
 sources. Both reviewers rated accessibility and resilience 3/4. The
 participant can use the [updated saved-history viewer](acceptance/ui-ux-legend.md).
 [Current keyboard and packaged evidence](reviews/2026-12-03-d9-interaction-rating.md#presence-allowance-card-focus)
-The exact current App passed all 659 cases in a single unfiltered
+The preceding `6648b4f` App passed all 659 cases in a single unfiltered
 Windows invocation with stable runtime and test inputs.
 [Full App suite](reviews/2026-12-03-windows-app-source-suite.md#full-suite-on-the-packaged-windows-keyboard-candidate)
 
@@ -63,7 +68,8 @@ retraction. Owned Memory now pins and removes a pin on the exact shown
 revision. The exact packaged `6648b4f` App pinned and removed a local
 pin in an isolated workspace. The flag persisted through reopen, and
 Relate verified two receipts on the same unchanged head and words.
-Memory focus continuity, Give to session and Retract remain open.
+The current package verified Memory focus continuity. Give to session
+and Retract remain open.
 [Workflow and Memory decisions](reviews/2026-12-03-d9-specification-disposition.md)
 [Native retention evidence](reviews/2026-12-03-d9-specification-disposition.md#native-working-store-retention)
 The main views, Inspector, pending-input banner and passing-result shortcut

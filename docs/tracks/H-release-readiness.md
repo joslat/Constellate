@@ -81,7 +81,7 @@ scope decisions. Do not silently convert them to accepted work.
 
 ### Windows rehearsal before the 4 December gate
 
-Keep the packaged `6648b4f` Windows build as the current rehearsal input.
+Keep the packaged `cb9845c` Windows build as the current rehearsal input.
 The participant viewer and live rehearsal command both use that build.
 Its production Memory retention and original historical group, checkout
 and hand-over examples have current native evidence. D9 still needs its
@@ -94,6 +94,6 @@ Use the existing cut order and preserve the native checkpoint loop,
 stale-work query, passing check, exact-sentence provenance and keyless
 replay. The final snapshot, supported packages, fresh-person run and
 submission keep the dependency order above.
-[Current package](H-release-candidate.md#3-december-packaged-windows-keyboard-candidate) ·
+[Current package](H-release-candidate.md#3-december-packaged-windows-memory-candidate) ·
 [Current specification evidence](../reviews/2026-12-03-d9-specification-disposition.md) ·
 [Cut order](../design/build-plan.md#what-is-cut-first)

@@ -119,11 +119,11 @@
 </div>
 <script id="progress-data" type="application/json">{
   "schemaVersion": 2,
-  "sourceFingerprint": "3a9d9ef5d5747028fc3365f93b1c32fb307c668513b23128936df9bf220bfaa7",
-  "updatedAt": "2026-12-03T12:36:00.7428785+00:00",
+  "sourceFingerprint": "386488471f3e14495f5dc5a6fb5d3c7c5ba7cd57d058b704ea53e0afd3f0c788",
+  "updatedAt": "2026-12-03T12:45:01.9740495+00:00",
   "timezone": "Europe/Zurich",
   "headline": "Windows takeover · D9 evidence and release readiness",
-  "summary": "The Windows handover and C: takeover are complete. The 6648b4f kit passed all 659 App cases, keyless replay and direct Relate proof, native retention and the retained group, checkout and hand-over views. The independent accessibility rating is 3/4. The D9 human walkthrough, frozen live run and platform gates remain open. Overall 77/91.",
+  "summary": "The Windows handover and C: takeover are complete. The current cb9845c kit passed 41 affected cases, native Memory keyboard checks and both keyless routes. Its preceding 6648b4f build passed all 659 App cases. The accessibility rating is 3/4. The five-task human walkthrough, frozen live run and platform gates remain open. Overall 77/91.",
   "goal": {
     "status": "active",
     "controllerStatus": "active",
@@ -1102,7 +1102,7 @@
           "id": "D9",
           "title": "Native UI / UX / design acceptance: 85/100 gate",
           "status": "active",
-          "detail": "The 6648b4f kit passed native Pin and Remove pin on an isolated imported revision and eight historical group, worktree and hand-over renders. Earlier native j11 checks cover keyboard and motion in both sizes. Memory focus continuity, Give to session, Retract, the human repeat and overall score remain open.",
+          "detail": "The cb9845c kit passed native Memory focus and keyboard Pin and Remove pin. The preceding kit passed the historical group, worktree and hand-over renders. Earlier native j11 checks cover keyboard and motion in both sizes. Give to session, Retract, the human repeat and overall score remain open.",
           "phase": "release",
           "evidence": [
             "reviews/2026-11-30-essential-ui-first-pass.md",
@@ -1691,7 +1691,7 @@
           "id": "H10",
           "title": "Fresh complete recording from the frozen build",
           "status": "planned",
-          "detail": "Clean Windows rehearsal kit 6648b4f passed both relocated keyless replays, 23 notice checks, the direct Relate proof and bounded no-model startup and reopen with pinned Claude Code 2.1.334. The owned command uses that exact kit. Obtain the fresh frozen-build recording after D9 and freeze with actual human approval.",
+          "detail": "Clean Windows rehearsal kit cb9845c passed both relocated keyless replays, 23 notice checks, the direct Relate proof and bounded no-model startup and reopen with pinned Claude Code 2.1.334. The owned command uses that exact kit. Obtain the fresh frozen-build recording after D9 and freeze with actual human approval.",
           "phase": "release",
           "evidence": [
             "tracks/H-release-readiness.md",
@@ -1822,7 +1822,12 @@
   "activity": [
     {
       "date": "2026-12-03",
-      "title": "Passed all 659 Windows App cases on the current packaged build",
+      "title": "Verified the Memory keyboard focus repair on Windows",
+      "detail": "On exact cb9845c, selecting a Memory rule keeps focus and keyboard Pin and Remove pin move focus to Show replaced. Tab reaches the next action and rewind hides it. Relate returned two local receipts on the unchanged head and words. All 41 affected packaged tests passed, and both reviewers retained accessibility at 3/4."
+    },
+    {
+      "date": "2026-12-03",
+      "title": "Passed all 659 Windows App cases on packaged 6648b4f",
       "detail": "The exact 6648b4f App passed the unfiltered Windows suite in a single invocation with 118 stable input pins. Both README routes also passed from a second clean extraction of the byte-identical d39254d archive. The initial compiler file-lock failure and exact Relate clone witnesses are retained."
     },
     {
@@ -7766,7 +7771,7 @@
   "ratingMax": 4,
   "maximumFixRounds": 2,
   "fixRoundsCompleted": 1,
-  "assessmentSourceRevision": "6648b4f8117d275512daa4d80822781f1ec11793",
+  "assessmentSourceRevision": "cb9845ca5b3dcf3d1113c3529d6d698a99eb1cc3",
   "acceptanceRecord": null,
   "scoreMeaning": "Reported visual-review score, not automated evidence certification or milestone acceptance.",
   "scale": {
@@ -7820,7 +7825,7 @@
         "reviews/2026-12-03-d9-specification-disposition.md",
         "reviews/2026-12-03-d9-interaction-rating.md#presence-allowance-card-focus"
       ],
-      "note": "Independent Windows evidence covers minimum geometry, saved-history keyboard navigation, read-only Presence, controlled recovery, owned Claude settings and harness filtering. The current 6648b4f App confirmed isolated native Pin and Remove pin on the same imported revision. Its historical C16, WT2 and C21 renders passed. Observed-subagents-v1 records a root group and child activity. Positive named workflow fields are inapplicable to that protocol. Memory focus continuity, Give to session, Retract, named workflow capability, positive same-account allowance, live hand-over and current human composer use remain open. The automation shortcut attempt delivered Ctrl+V. Physical number-row behavior remains unverified."
+      "note": "Independent Windows evidence covers minimum geometry, saved-history keyboard navigation, read-only Presence, controlled recovery, owned Claude settings and harness filtering. The exact cb9845c native route confirmed keyboard Pin and Remove pin on the same imported revision. The 6648b4f historical C16, WT2 and C21 renders passed. Observed-subagents-v1 records a root group and child activity. Positive named workflow fields are inapplicable to that protocol. Give to session, Retract, named workflow capability, positive same-account allowance, live hand-over and current human composer use remain open. The automation shortcut attempt delivered Ctrl+V. Physical number-row behavior remains unverified."
     },
     {
       "id": "audit",
@@ -7947,9 +7952,10 @@
         "reviews/2026-12-03-d9-interaction-rating.md#accessibility-and-resilience-evidence",
         "reviews/2026-12-03-d9-interaction-rating.md#minimum-size-keyboard-route-through-proposal-and-control",
         "reviews/2026-12-03-d9-interaction-rating.md#hand-over-sheet-focus-and-motion",
-        "reviews/2026-12-03-d9-interaction-rating.md#presence-allowance-card-focus"
+        "reviews/2026-12-03-d9-interaction-rating.md#presence-allowance-card-focus",
+        "reviews/2026-12-03-d9-specification-disposition.md#keyboard-continuity-on-the-current-package"
       ],
-      "ratingStage": "Both independent reviewers rated accessibility and resilience 3/4 on 6648b4f",
+      "ratingStage": "Both independent reviewers confirmed accessibility and resilience 3/4 on cb9845c after the Memory focus repair",
       "reasoning": {
         "visualA": "The native keyboard route reaches the recorded proposal, approved rule, earlier-rule holders, Control and exact words. The rebuilt Presence card and hand-over sheet retain or restore visible focus. Text, glyph and contrast samples plus controlled startup and recovery cover the inspected states. Physical shortcuts and broader assistive coverage are open.",
         "visualB": "The native read-only route and both repaired focus paths preserve selection and clock. Labels and glyphs supplement color, and the retained contrast samples apply. Controlled unavailable and receipt-loss states preserve evidence and avoid repeat submission. Earlier-rule inspection detours through Essential. Live keyboard and human walkthrough remain open."
@@ -8103,11 +8109,19 @@
       "record": "reviews/2026-12-01-d9-file-review-context.md",
       "baselineSourceRevision": "62f69736cac13aa032742e2f5cab7a3c879462e9",
       "reason": "Actual five-task user usability baseline failed; both reviewers accept bounded final-round scope",
-      "sourceRevision": "6648b4f8117d275512daa4d80822781f1ec11793",
+      "sourceRevision": "cb9845ca5b3dcf3d1113c3529d6d698a99eb1cc3",
       "engineeringReview": "Both independent reviews accepted the retained-sentence repair, hand-over focus and Presence card focus. The exact hand-over and Presence scopes passed 32 and 30 cases respectively. Earlier reports retain checkbox and proposal receipt wording, compact graph, common motion and composer acknowledgement evidence.",
       "nativeEvidence": "The genuine j11 routes cover the core keyboard tasks, exact sentence across views, minimum-size hand-over focus and default-size Presence retention. Earlier captures verify diagonal resize, shared filter and controlled approval recovery. Physical number-row shortcuts, live scope and the human assessment remain open.",
       "next": "Use the current saved-history viewer for the actual human repeat. Complete remaining specification dispositions, independent quality ratings and release gates.",
       "scopeAmendments": [
+        {
+          "date": "2026-12-03",
+          "trigger": "Native Memory sent keyboard focus to the window after selecting a rule or saving its retention flag.",
+          "record": "reviews/2026-12-03-d9-specification-disposition.md#keyboard-continuity-on-the-current-package",
+          "review": "Both reviewers accepted restored rule focus, stable fallback during retention and rewind, exact native Relate readback and both scoped test results on cb9845c. The current accessibility rating stays 3/4.",
+          "status": "implementation_verified",
+          "priorSourcePreserved": "6648b4f8117d275512daa4d80822781f1ec11793"
+        },
         {
           "date": "2026-12-03",
           "trigger": "Native read-only hand-over left focus behind the sheet. Selecting a different allowance card rebuilt Presence and dropped keyboard focus.",
@@ -8310,7 +8324,7 @@
   },
   "assessmentRecord": "reviews/2026-12-01-d9-file-review-context.md",
   "assessmentStatus": "The scoped lower ratings are 3/4 for visual readability, story clarity, controls and accessibility. Each category lists its reviewed source and evidence. Specification, task usability and the actual human repeat are open. The overall score remains unassessed.",
-  "candidateSourceRevision": "6648b4f8117d275512daa4d80822781f1ec11793"
+  "candidateSourceRevision": "cb9845ca5b3dcf3d1113c3529d6d698a99eb1cc3"
 }</script>
 <script>
 (() => {

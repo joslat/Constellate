@@ -86,8 +86,8 @@ were the entire ledger. No model or composer operation ran.
 Both independent reviewers accepted the bounded retention evidence.
 Focus dropped to the window when selecting the Memory row and after
 saving retention. After selecting the row, Tab resumed at the Memory rail.
-The trace records no keyboard activation of Remove pin. The findings
-leave a focus continuity issue and the remaining Memory acts open.
+This earlier trace uses a pointer for Remove pin. The focus issues were
+reproduced and repaired in the following increment.
 
 ```powershell
 pwsh -NoProfile -File .relate/d9-native-pin-20261203/Invoke-NativePinFixture.ps1 -Phase pin
@@ -104,6 +104,50 @@ The separate read-only clone digests are
 and `0E90D11C3CE551E14C9CD9AB5A967CCA79726AB4280349ECEDFD7BDE3BFC7CE1`.
 Raw receipts and the controlled workspace stay under
 `.relate/d9-native-pin-20261203`.
+
+#### Keyboard continuity on the current package
+
+Memory now restores focus to the same decision key when it rebuilds a
+focused row. Before a focused retention action disables or disappears,
+focus moves to **Show replaced**. This leaves the next Tab in the Memory
+controls and lets the user keep any focus they move to while the save
+completes. Retention still targets the exact selected owned revision and
+remains unavailable in history.
+
+The exact `cb9845c` Windows package verified this route in a new isolated
+workspace at 1440×900 and scale 1. Enter kept focus on the selected rule.
+Enter on **Pin rule** saved at event 1 and moved focus to Show replaced.
+Tab reached **Remove pin**, and Enter saved at event 2 with the same
+focus handoff. The next Tab reached Pin again. Rewind through the keyboard
+showed event 1 read-only, hid the mutation action, and kept a usable focus
+stop. The owned window exited 0. The read-only Relate clone showed exactly
+two distinct applied local receipts on unchanged revision `r1`. The
+approved head, original text, tracked files and original j11 export
+stayed unchanged.
+
+The extended existing test reproduced the row-focus loss before the
+repair and passed after it. The packaged stage ran **39** keyboard,
+recorded-view, replay and motion cases and **2** exact retention cases
+with 118 stable pins. The first combined class and method filter selected
+zero cases. The two separate invocations are the verified result.
+The current 669-file kit also passed both keyless routes, 23 notice checks,
+bounded reopen and the direct Relate proof. Its read-only participant
+viewer verified the original 140-event j11 recording.
+Both independent reviewers accepted the scope and carried the 3/4
+accessibility and resilience rating forward.
+
+```powershell
+pwsh -NoProfile -File .relate/d9-memory-focus-20261203/Run-ExactMemoryCases.ps1
+pwsh -NoProfile -File .relate/d9-memory-focus-20261203/Invoke-NativePinFixture.ps1 -Phase both
+pwsh -NoProfile -File .relate/d9-memory-focus-20261203/Verify-ClosedRetentionStore.ps1 -Phase both
+```
+
+The trace SHA-256 is `471E582153E2D8115CD61105C8CDD40D799B07C90351E426BE6E1BD321FBB59C`.
+The read-only clone SHA-256 is
+`1572488D6F48F1DA033C8E808589942203F78C65BEDAFF52B1946588CDBFB640`.
+The App SHA-256 is `5F4B822A97D74D93B981C4758D305035EAED2FD65D11420B1D64D16FA44C36BD`.
+Receipts stay under `.relate/d9-memory-focus-20261203`. Give to session,
+Retract, the human walkthrough and the full final gate remain open.
 
 ### Remaining live delivery and retraction
 

@@ -10,9 +10,9 @@ Other useful entry points:
 - [Visual progress tracker](progress.html) — milestones, phases and remaining gates.
 - [Execution plan](execution-plan.md) — current state and dependency order.
 - [Saved history and the five-task walkthrough](acceptance/ui-ux-legend.md) — launch command and usability tasks.
-- [Current Windows App and replay kit](reviews/2026-12-03-d9-interaction-rating.md#presence-allowance-card-focus) — keyboard retention, keyless replays and direct Relate proof.
+- [Current Windows App and replay kit](reviews/2026-12-03-d9-specification-disposition.md#keyboard-continuity-on-the-current-package) — Memory keyboard continuity, keyless replays and direct Relate proof.
 - [Native saved-history verification](reviews/2026-12-03-d9-interaction-rating.md#native-j11-at-both-windows-sizes) — exact sentence, view motion and focus at both Windows client sizes.
-- [Exact Windows App suite](reviews/2026-12-03-windows-app-source-suite.md#full-suite-on-the-packaged-windows-keyboard-candidate) — all 659 cases passed on the current packaged Windows App, with earlier failures retained.
+- [Exact Windows App suite](reviews/2026-12-03-windows-app-source-suite.md#full-suite-on-the-packaged-windows-keyboard-candidate) — all 659 passed before the latest Memory-only change.
 - [Keyboard focus in the Inspector](reviews/2026-12-03-d9-interaction-rating.md#native-impact-and-sentence-focus) — native finding and paired verification on `main`.
 - [Workflow and Memory specification decisions](reviews/2026-12-03-d9-specification-disposition.md) — what recorded groups can show, and the meaning of live Memory actions.
 - [Claude startup receipt recovery](reviews/2026-12-03-claude-startup-receipt.md) — changed Windows suites and the recorder fix.

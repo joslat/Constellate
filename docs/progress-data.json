@@ -1,10 +1,10 @@
 {
   "schemaVersion": 2,
-  "sourceFingerprint": "3a9d9ef5d5747028fc3365f93b1c32fb307c668513b23128936df9bf220bfaa7",
-  "updatedAt": "2026-12-03T12:36:00.7428785+00:00",
+  "sourceFingerprint": "386488471f3e14495f5dc5a6fb5d3c7c5ba7cd57d058b704ea53e0afd3f0c788",
+  "updatedAt": "2026-12-03T12:45:01.9740495+00:00",
   "timezone": "Europe/Zurich",
   "headline": "Windows takeover · D9 evidence and release readiness",
-  "summary": "The Windows handover and C: takeover are complete. The 6648b4f kit passed all 659 App cases, keyless replay and direct Relate proof, native retention and the retained group, checkout and hand-over views. The independent accessibility rating is 3/4. The D9 human walkthrough, frozen live run and platform gates remain open. Overall 77/91.",
+  "summary": "The Windows handover and C: takeover are complete. The current cb9845c kit passed 41 affected cases, native Memory keyboard checks and both keyless routes. Its preceding 6648b4f build passed all 659 App cases. The accessibility rating is 3/4. The five-task human walkthrough, frozen live run and platform gates remain open. Overall 77/91.",
   "goal": {
     "status": "active",
     "controllerStatus": "active",
@@ -983,7 +983,7 @@
           "id": "D9",
           "title": "Native UI / UX / design acceptance: 85/100 gate",
           "status": "active",
-          "detail": "The 6648b4f kit passed native Pin and Remove pin on an isolated imported revision and eight historical group, worktree and hand-over renders. Earlier native j11 checks cover keyboard and motion in both sizes. Memory focus continuity, Give to session, Retract, the human repeat and overall score remain open.",
+          "detail": "The cb9845c kit passed native Memory focus and keyboard Pin and Remove pin. The preceding kit passed the historical group, worktree and hand-over renders. Earlier native j11 checks cover keyboard and motion in both sizes. Give to session, Retract, the human repeat and overall score remain open.",
           "phase": "release",
           "evidence": [
             "reviews/2026-11-30-essential-ui-first-pass.md",
@@ -1572,7 +1572,7 @@
           "id": "H10",
           "title": "Fresh complete recording from the frozen build",
           "status": "planned",
-          "detail": "Clean Windows rehearsal kit 6648b4f passed both relocated keyless replays, 23 notice checks, the direct Relate proof and bounded no-model startup and reopen with pinned Claude Code 2.1.334. The owned command uses that exact kit. Obtain the fresh frozen-build recording after D9 and freeze with actual human approval.",
+          "detail": "Clean Windows rehearsal kit cb9845c passed both relocated keyless replays, 23 notice checks, the direct Relate proof and bounded no-model startup and reopen with pinned Claude Code 2.1.334. The owned command uses that exact kit. Obtain the fresh frozen-build recording after D9 and freeze with actual human approval.",
           "phase": "release",
           "evidence": [
             "tracks/H-release-readiness.md",
@@ -1703,7 +1703,12 @@
   "activity": [
     {
       "date": "2026-12-03",
-      "title": "Passed all 659 Windows App cases on the current packaged build",
+      "title": "Verified the Memory keyboard focus repair on Windows",
+      "detail": "On exact cb9845c, selecting a Memory rule keeps focus and keyboard Pin and Remove pin move focus to Show replaced. Tab reaches the next action and rewind hides it. Relate returned two local receipts on the unchanged head and words. All 41 affected packaged tests passed, and both reviewers retained accessibility at 3/4."
+    },
+    {
+      "date": "2026-12-03",
+      "title": "Passed all 659 Windows App cases on packaged 6648b4f",
       "detail": "The exact 6648b4f App passed the unfiltered Windows suite in a single invocation with 118 stable input pins. Both README routes also passed from a second clean extraction of the byte-identical d39254d archive. The initial compiler file-lock failure and exact Relate clone witnesses are retained."
     },
     {

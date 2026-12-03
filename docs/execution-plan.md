@@ -1,5 +1,14 @@
 # Constellate execution tracker
 
+**3 December native Memory keyboard continuity.** The clean `cb9845c`
+package kept focus on a selected decision and moved it to Show replaced
+when Pin or Remove pin became unavailable. Keyboard Pin, Remove pin,
+Tab continuation and read-only rewind passed at 1440×900. Relate readback
+verified two receipts on the same unchanged head and words. All 41
+affected packaged cases and both keyless routes passed. The previous
+`6648b4f` full App result remains 659/659 at its own source.
+[Memory evidence](reviews/2026-12-03-d9-specification-disposition.md#keyboard-continuity-on-the-current-package)
+
 **3 December full Windows App suite and source rehearsal.** The unfiltered
 suite passed all 659 cases on the exact packaged `6648b4f` App with 118
 stable pins. Both README keyless routes passed from a second fresh
