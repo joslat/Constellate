@@ -1,5 +1,13 @@
 # Constellate execution tracker
 
+**3 December public source preflight.** Both documented keyless commands
+passed from the exact `2d442a4` tracked-source archive on this Windows SDK
+host. A checkout and Git history scan covered the candidate and all 30
+current remote heads. Review classified both generic matches as documented
+technical values and the third as a synthetic localhost fixture. The
+public history and clean judge experience remain release checks.
+[Source proof and scope](reviews/2026-12-03-public-source-preflight.md)
+
 **3 December D9 workflow and Memory specification.** Both reviewers accepted
 the protocol's field limits for recorded groups. Exact published `2356ece`
 passed the C16 group, WT2 two-checkout and j11 Memory routes. The reviewed

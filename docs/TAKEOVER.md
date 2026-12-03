@@ -33,6 +33,11 @@ The exact published App also passed the retained C16 group, WT2 worktree
 and j11 Memory checks. The reviewed scope records which fields the
 observed grouping can report and separates live retention, delivery and
 retraction. [Workflow and Memory decisions](reviews/2026-12-03-d9-specification-disposition.md)
+Both README keyless commands also passed from a fresh tracked-source
+archive on Windows. The public-content preflight reviewed the candidate
+and all 30 current remote heads. The final public history and the actual
+judge setup still need their release checks.
+[Public source preflight](reviews/2026-12-03-public-source-preflight.md)
 
 Read `AGENTS.md`, `docs/execution-rules.md`, `docs/build-authority.md` and
 `docs/execution-plan.md`. Keep the lean process: the smallest useful fix, affected checks
