@@ -226,3 +226,24 @@ directory. The archive SHA256 is
 The files stay in the built kit and appear in both its package notice
 inventory and payload manifest. The broader per-target native review remains
 open. [Pinned QuestPDF package](https://www.nuget.org/packages/QuestPDF/2026.2.4)
+
+## 3 December Windows x64 Copilot search notices
+
+The replay kit copies nine unchanged notices associated with two
+verified Windows x64 binaries from Copilot CLI 1.0.109. The
+[notice pins](../tools/release/notices/copilot-cli-1.0.109/win-x64/search-notices.json)
+give the exact shipped executable hashes, notice lengths and hashes.
+
+| Component | Notice origin and files |
+|---|---|
+| tgrep 1.2.7 | Tagged source at `70c3b0a7cd2c3becae0d613fc08df6b74a483731`, root MIT `LICENSE` and vendored ignore's `COPYING`, `LICENSE-MIT` and `UNLICENSE`. [Tagged source](https://github.com/microsoft/tgrep/tree/70c3b0a7cd2c3becae0d613fc08df6b74a483731) |
+| ripgrep 15.0.0 | Published Windows x64 MSVC archive, `COPYING`, `LICENSE-MIT` and `UNLICENSE`. The GNU archive contains the same notice bytes. [Official release assets](https://github.com/BurntSushi/ripgrep/releases/expanded_assets/15.0.0) |
+| PCRE2 10.45 | The upstream release archive's `COPYING` and `LICENCE.md`. The pinned Copilot ripgrep reports this version with JIT. [Official release](https://github.com/PCRE2Project/pcre2/releases/tag/pcre2-10.45) |
+
+The copied files retain their upstream bytes and versioned paths in the
+notice inventory. The tgrep comparison found equal PE contents after
+excluding the checksum field, certificate directory entry and final
+certificate data. The bundled ripgrep differs from both public Windows
+executables under the same comparison. Its exact downstream build and
+complete embedded dependency notice sets remain open. Only notice files
+are copied into Git.

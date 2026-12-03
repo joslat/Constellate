@@ -1,0 +1,3 @@
+PCRE2/** -text whitespace=cr-at-eol
+ripgrep/** -text whitespace=cr-at-eol
+tgrep/** -text whitespace=cr-at-eol
