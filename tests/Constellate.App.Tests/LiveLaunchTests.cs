@@ -172,13 +172,24 @@ public sealed class LiveLaunchTests
         Assert.True(report.RootElement.GetProperty("Closed").GetProperty("Coding").GetProperty("WasUncertain").GetBoolean());
     }
 
-    [Fact]
-    public async Task ActualHeadlessEntryRejectsConflictingFlagsWithoutInitializingUiOrStartingCoding()
+    [Theory]
+    [InlineData("conflicting-flags")]
+    [InlineData("missing-key")]
+    [InlineData("malformed-key")]
+    [InlineData("malformed-model")]
+    public async Task ActualHeadlessEntryRejectsInvalidOptionsWithoutStartingAnOwner(string fault)
     {
         using var paths = new LiveWorkspaceTests.Paths();
         var start = new ProcessStartInfo(paths.Options.DotnetPath)
         { UseShellExecute = false, CreateNoWindow = true, RedirectStandardOutput = true, RedirectStandardError = true };
-        foreach (var value in new[] { typeof(Program).Assembly.Location, "--verify-live-startup", "--events", "unused" }) start.ArgumentList.Add(value);
+        var model = fault == "malformed-model" ? "invalid-" + BitdeerAppRouteTests.FixtureCredential : BitdeerAppRouteTests.Model;
+        string[] args = fault == "conflicting-flags" ? ["--events", "unused"] :
+            ["--dotnet", paths.Options.DotnetPath, "--live-root", paths.Root, "--harness", "claude-code",
+             "--claude-executable", paths.Options.DotnetPath, "--claude-bitdeer-model", model, "--claude-bitdeer-client-limits"];
+        start.Environment.Remove("BITDEER_API_KEY");
+        if (fault == "malformed-key") start.Environment["BITDEER_API_KEY"] = BitdeerAppRouteTests.FixtureCredential + " invalid";
+        if (fault == "malformed-model") start.Environment["BITDEER_API_KEY"] = BitdeerAppRouteTests.FixtureCredential;
+        foreach (var value in new[] { typeof(Program).Assembly.Location, "--verify-live-startup" }.Concat(args)) start.ArgumentList.Add(value);
         using var process = Process.Start(start)!;
         var output = process.StandardOutput.ReadToEndAsync(TestContext.Current.CancellationToken);
         var error = process.StandardError.ReadToEndAsync(TestContext.Current.CancellationToken);
@@ -186,7 +197,12 @@ public sealed class LiveLaunchTests
         finally { if (!process.HasExited) { process.Kill(entireProcessTree: true); await process.WaitForExitAsync(TestContext.Current.CancellationToken); } }
         Assert.Equal(1, process.ExitCode);
         Assert.Equal("", await output);
-        Assert.Contains("Startup arguments unavailable", await error);
+        var diagnostic = await error;
+        Assert.Contains("Startup arguments unavailable", diagnostic);
+        if (fault != "conflicting-flags") Assert.Contains("BITDEER_API_KEY", diagnostic);
+        Assert.DoesNotContain("Unhandled exception", diagnostic);
+        Assert.DoesNotContain(BitdeerAppRouteTests.FixtureCredential, diagnostic);
+        Assert.DoesNotContain(paths.Root, diagnostic);
         Assert.Empty(Directory.EnumerateFileSystemEntries(paths.Root));
     }
 

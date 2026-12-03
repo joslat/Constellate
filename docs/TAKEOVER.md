@@ -26,6 +26,12 @@ component runs passed 3,175 of 3,194 tests. The remaining fixtures depend
 on Windows symlink privilege.
 [Operator and judge preflight](reviews/2026-12-03-freeze-operator-preflight.md)
 
+The current App source gives an actionable terminal diagnostic for missing
+or malformed Bitdeer setup. Windows and Linux each passed 72 affected
+cases. The direct Windows apphost rejected a missing key, and the subsequent
+no-model startup and reopen kept the same workspace identity.
+[Startup diagnostic](reviews/2026-12-03-claude-client-limits.md#4-december-bitdeer-startup-diagnostic)
+
 The one-command judge replay now tolerates a stale or existing local Copilot
 CLI path. Both Windows and Linux source exports passed both replay routes.
 The local standalone `d6a60ae` bundle verified 1,218 tracked files and both

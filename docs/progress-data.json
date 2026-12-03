@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
-  "sourceFingerprint": "1b07b44c035824140e68c63c76f4b5856eccd8610c37c47d9b34581331aa5e68",
-  "updatedAt": "2026-12-03T23:51:23.4275927+00:00",
+  "sourceFingerprint": "1bdc00987786d0a38be486b45c17cb8dc57178f219e01e9643c23dfd51b879d9",
+  "updatedAt": "2026-12-03T23:56:29.8545515+00:00",
   "timezone": "Europe/Zurich",
   "headline": "4 December freeze qualification · D9 UI/UX review",
   "summary": "D9 is the next gate on the live demo path. The pinned Windows viewer is ready for the five-task human walkthrough. Physical Ctrl+3, the remaining specification evidence and the independent final ratings are pending. The earlier live checkpoint run recovered 24 of 24 rows with human approval. The frozen build still needs its own live recording. Full Windows confinement and native macOS remain release requirements.",
@@ -1748,7 +1748,7 @@
           "id": "H10",
           "title": "Fresh complete recording from the frozen build",
           "status": "planned",
-          "detail": "The prior j11 run retained 140 events and an actual human approval. The conditional 0449c16 Windows package passed no-model startup and reopen. The operator export method was rehearsed end to end on j11, including its exact 22 applied events and snapshot proof. Fresh recording requires the selected frozen build and actual human approval after D9 and freeze.",
+          "detail": "The prior j11 run retained 140 events and an actual human approval. The conditional 0449c16 Windows package passed no-model startup and reopen. Current source gives a clear terminal diagnostic for invalid Bitdeer setup, with 72 affected cases passed on Windows and Linux. The operator export method passed on j11. Fresh recording requires the selected frozen build and actual human approval after D9 and freeze.",
           "phase": "release",
           "evidence": [
             "tracks/H-release-readiness.md",
@@ -1757,6 +1757,7 @@
             "reviews/2026-12-03-corrected-freeze-candidate.md",
             "reviews/2026-12-03-current-freeze-preflight.md",
             "reviews/2026-12-03-claude-client-limits.md",
+            "reviews/2026-12-03-claude-client-limits.md#4-december-bitdeer-startup-diagnostic",
             "reviews/2026-12-03-d9-startup-focus.md",
             "reviews/2026-12-03-d9-interaction-rating.md"
           ],
@@ -1882,6 +1883,11 @@
     }
   ],
   "activity": [
+    {
+      "date": "2026-12-04",
+      "title": "Corrected the Bitdeer startup diagnostic",
+      "detail": "Three invalid Bitdeer inputs reproduced an unhandled exit. The corrected App returns a fixed terminal diagnostic before workspace startup. Windows and Linux each passed 72 affected cases. The Windows apphost, no-model reopen and both keyless replays passed."
+    },
     {
       "date": "2026-12-04",
       "title": "Rehearsed the current standalone export and offline judge replay",

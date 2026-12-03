@@ -38,3 +38,37 @@ by the Claude client against its own estimates. An aggregate billed amount
 or provider cap remains unreported. A fresh bounded four-role run, actual
 D9 human walkthrough, frozen H10 recording, native macOS and final
 release qualification are still open.
+
+## 4 December Bitdeer startup diagnostic
+
+Direct startup previously exited with an unhandled .NET exception when
+the Bitdeer key was missing or malformed, or the model name had an invalid
+format. The App entry point now returns exit 1 and directs the operator to
+`BITDEER_API_KEY` and `--claude-bitdeer-model` before opening a workspace.
+The diagnostic uses fixed text. The existing parser and route validator
+continue to enforce the same local checks.
+
+The Windows regression first reproduced all three process failures with
+the old entry point. The corrected App passed all 72 affected launch and
+route cases on each of Windows and native Linux. The test invokes the App
+CLI, checks the exit and diagnostic, and confirms an empty run root.
+The Windows source-built apphost also returned exit 1 with the diagnostic
+on redirected stderr. A subsequent startup and reopen kept the same Git
+workspace identity with no Claude starts, and both keyless replays passed.
+
+```powershell
+dotnet build tests/Constellate.App.Tests/Constellate.App.Tests.csproj -c Release --no-restore -m:1 -p:CopilotSkipCliDownload=true --nologo
+& tests/Constellate.App.Tests/bin/Release/net10.0/Constellate.App.Tests.exe -class Constellate.App.Tests.LiveLaunchTests -class Constellate.App.Tests.BitdeerAppRouteTests
+pwsh -NoProfile -File .relate/bitdeer-startup-diagnostic-20261204/Verify-WindowsEntry.ps1
+```
+
+Receipts are under `.relate/bitdeer-startup-diagnostic-20261204`. The native
+Linux runner applied the two changed source files to `0449c16`. The Windows
+and Linux affected XML SHA-256 values are respectively
+`5361C2BFEB590644318C397C810476B10DCAB7CAC1191B3B31B61A03BFA69259` and
+`976723C11E701AD7D38046CF0E5F58844208614611E61814571712446A38F8AA`.
+Both independent reviewers accepted the source and validation scope.
+
+The checks cover local startup validation. The
+conditional `0449c16` freeze command has its own verified missing-key guard.
+Freeze selection and a fresh H10 live recording still need their own evidence.

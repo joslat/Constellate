@@ -16,6 +16,11 @@ public static class Program
             Console.Error.WriteLine("Startup arguments unavailable: " + error.Message);
             return 1;
         }
+        catch (InvalidDataException error) when (error.Message == "claude_bitdeer_route_invalid")
+        {
+            Console.Error.WriteLine("Startup arguments unavailable: Set a valid BITDEER_API_KEY in the launching process and check --claude-bitdeer-model.");
+            return 1;
+        }
         if (launch.Mode == AppLaunchMode.VerifyReplay)
             return ReplayVerification.RunAsync(args, Console.Out, Console.Error).GetAwaiter().GetResult();
         using var cancellation = new CancellationTokenSource();
