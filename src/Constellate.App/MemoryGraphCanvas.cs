@@ -34,6 +34,7 @@ internal sealed class MemoryGraphCanvas : Control
     private bool reducedMotion;
     private bool needsFit = true;
     private Size lastFitBounds;
+    private Rect? cardOcclusion;
     internal event Action<MemoryGraphSelection>? Selected;
     internal IReadOnlyList<MemoryGraphEdgeCaption> EdgeCaptions => edgeCaptions;
 
@@ -89,6 +90,13 @@ internal sealed class MemoryGraphCanvas : Control
     }
 
     internal void SetSelection(MemoryGraphSelection next) { selection = next; InvalidateVisual(); }
+
+    internal void SetCardOcclusion(Rect? bounds)
+    {
+        if (cardOcclusion == bounds) return;
+        cardOcclusion = bounds;
+        InvalidateVisual();
+    }
 
     internal void CancelGesture()
     {
@@ -168,6 +176,7 @@ internal sealed class MemoryGraphCanvas : Control
         var viewport = new Rect(Bounds.Size);
         var visibleNodes = viewport.Inflate(95);
         var occupied = new List<Rect>();
+        if (cardOcclusion is { } card) occupied.Add(card.Inflate(3));
         foreach (var node in graph.Nodes.Values)
         {
             var center = Screen(PointOf(node.Key));
@@ -203,29 +212,30 @@ internal sealed class MemoryGraphCanvas : Control
     private void DrawEdgeCaption(DrawingContext context, MemoryGraphEdge edge, Rect viewport, List<Rect> occupied)
     {
         const double minFont = 9.5;
+        const double padding = 3;
         var from = Screen(PointOf(edge.From)); var to = Screen(PointOf(edge.To));
         var vector = Delta(to, from);
-        var available = vector.Length - 2 * Radius - 12;
         var midpoint = from + vector * .5;
-        if (available < 22 || !viewport.Contains(midpoint)) return;
+        if (!viewport.Contains(midpoint) || occupied.Any(box => box.Contains(midpoint))) return;
+        var available = Math.Min(vector.Length - 2 * Radius - 14, 2 * Math.Min(midpoint.X, viewport.Right - midpoint.X)) - 2 * padding;
+        if (available <= 0) return;
         var title = edge.Type.Replace('_', ' ').ToLowerInvariant();
-        var brush = CaptionPriority(edge) == 0 ? Night.Text : Night.Secondary;
-        var font = Math.Clamp(3.4 + 8 * Math.Sqrt(camera.Scale), minFont, 15);
-        var text = FormatLabel(title, brush, font);
-        if (text.Width > available)
+        var selected = selection.Edge == edge;
+        var brush = selected ? Night.Text : Night.Secondary;
+        var preferredSize = Math.Clamp(3.4 + 8 * Math.Sqrt(camera.Scale), minFont, 15);
+        for (var font = Math.Floor(preferredSize * 2) / 2; font >= minFont; font -= .5)
         {
-            font = font * available / text.Width;
-            if (font < minFont) return;
-            text = FormatLabel(title, brush, font);
-            if (text.Width > available) return;
+            var text = FormatLabel(title, brush, font);
+            if (text.Width > available) continue;
+            var textBounds = CenteredBounds(text, midpoint);
+            var bounds = textBounds.Inflate(new Thickness(padding, 1));
+            if (!viewport.Contains(bounds.TopLeft) || !viewport.Contains(bounds.BottomRight) || occupied.Any(other => other.Intersects(bounds))) continue;
+            context.DrawRectangle(Night.Ground, selected ? new Pen(Night.Copilot, 1) : null, bounds, 3, 3);
+            context.DrawText(text, textBounds.TopLeft);
+            occupied.Add(bounds.Inflate(1));
+            edgeCaptions.Add(new(edge, title, bounds, font));
+            break;
         }
-        var textBounds = CenteredBounds(text, midpoint);
-        var bounds = textBounds.Inflate(2);
-        if (!viewport.Contains(bounds.TopLeft) || !viewport.Contains(bounds.BottomRight) || occupied.Any(other => other.Intersects(bounds))) return;
-        context.FillRectangle(Night.Ground, bounds);
-        context.DrawText(text, textBounds.TopLeft);
-        occupied.Add(bounds.Inflate(1));
-        edgeCaptions.Add(new(edge, title, bounds, font));
     }
 
     private void DrawNode(DrawingContext context, MemoryGraphNode node, Point at, bool selected, bool related, List<Rect> occupied)

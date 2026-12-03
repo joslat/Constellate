@@ -45,8 +45,11 @@ on drag, and selection cards. The Windows development App verified the native
 frame and Graph/List/Mixed at both client sizes using the public replay.
 [Native Navigator and frame verification](reviews/2026-12-03-desktop-frame-and-native-navigator.md)
 The shared-memory diagram moved into the header, and the Navigator labels
-relation midpoints as space permits. The latest development App passed 91
-focused cases and both Windows sizes. The preceding workbench kit also
+relation midpoints as space permits. The latest polish draws the harness paths
+converging on the mind host and adds a one-shot accent with Less motion support.
+The Navigator fits labels around the detail card and outlines the selected
+relationship. The public replay passed both Windows sizes and all 92 affected
+App cases passed. The preceding workbench kit also
 verified the original 140-event recording read-only at both sizes and ran
 both README replays from a byte-verified source archive.
 [Header, arrows and rehearsal evidence](reviews/2026-12-03-workbench-header-and-relationship-labels.md)

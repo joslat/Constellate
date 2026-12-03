@@ -160,7 +160,7 @@
   <details class="schema" id="schema">
     <summary>Schema and recording source</summary>
     <p><strong>Task scope</strong> lists tasks in the selected recording. “Resume the checkpoint import safely” is the goal of its single task. Session scope narrows to one recorded session. The harness filter follows recorded <code>RUN_ON</code> links.</p>
-    <p>This browser view loads a fixed read-only snapshot of the <a href="../demo/recordings/first-live-claude/README.md">public checkpoint recording</a>. The development App has its own Graph, List and Mixed views at the selected clock. <a href="images/walkthrough/memory-labeled-relationships-recorded.png">See the native Windows capture</a>.</p>
+    <p>This browser view loads a fixed read-only snapshot of the <a href="../demo/recordings/first-live-claude/README.md">public checkpoint recording</a>. The development App has its own Graph, List and Mixed views at the selected clock. <a href="images/walkthrough/memory-header-and-selected-relationship.png">See the native Windows capture</a>.</p>
     <p><a href="design/graph-visual-language.md">Graph design</a> · <a href="../src/Constellate.Contracts/Ledger.md">Ledger schema</a> · <a href="reviews/2026-12-03-memory-graph-preview.md">Snapshot and interaction checks</a></p>
   </details>
 </main>
@@ -563,24 +563,26 @@
     segments.sort((a, b) => priority(a.edge) - priority(b.edge) || centerDistance(a) - centerDistance(b));
     ctx.save(); ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
     for (const { edge, x, y, distance } of segments) {
-      if (x < 8 || x > width - 8 || y < 8 || y > height - 8) continue;
+      if (x < 8 || x > width - 8 || y < 8 || y > height - 8 || occupied.some(box => overlaps(box, boxAt(x, y, 0, 0)))) continue;
       const label = edge.type.toLowerCase().replaceAll('_', ' ');
       const available = Math.min(distance - 2 * radius() - 12, 2 * Math.min(x, width - x) - 12);
       const weight = edge.id === selection ? 700 : 500;
       ctx.font = `${weight} ${idealSize}px system-ui`;
-      const size = Math.min(idealSize, Math.floor(idealSize * available / (ctx.measureText(label).width + 10)));
-      if (size < 9) continue;
-      ctx.font = `${weight} ${size}px system-ui`;
-      const labelWidth = ctx.measureText(label).width;
-      if (labelWidth + 10 > available) continue;
-      const area = boxAt(x, y, labelWidth / 2 + 5, size / 2 + 3);
-      if (area.top < 3 || area.bottom > height - 3 || occupied.some(box => overlaps(box, area))) continue;
-      ctx.beginPath(); ctx.roundRect(area.left, area.top, area.right - area.left, area.bottom - area.top, 4);
-      ctx.fillStyle = color('field'); ctx.fill();
-      if (edge.id === selection) { ctx.strokeStyle = color('blue'); ctx.lineWidth = 1; ctx.stroke(); }
-      ctx.fillStyle = color(edge.id === selection ? 'text' : 'muted'); ctx.fillText(label, x, y);
-      occupied.push(area);
-      relationshipLabels.push({ id: edge.id, ...area });
+      const widestSize = Math.min(idealSize, Math.floor(2 * idealSize * (available - 10) / ctx.measureText(label).width) / 2);
+      for (let size = widestSize; size >= 9; size -= .5) {
+        ctx.font = `${weight} ${size}px system-ui`;
+        const labelWidth = ctx.measureText(label).width;
+        if (labelWidth + 10 > available) continue;
+        const area = boxAt(x, y, labelWidth / 2 + 5, size / 2 + 3);
+        if (area.top < 3 || area.bottom > height - 3 || occupied.some(box => overlaps(box, area))) continue;
+        ctx.beginPath(); ctx.roundRect(area.left, area.top, area.right - area.left, area.bottom - area.top, 4);
+        ctx.fillStyle = color('field'); ctx.fill();
+        if (edge.id === selection) { ctx.strokeStyle = color('blue'); ctx.lineWidth = 1; ctx.stroke(); }
+        ctx.fillStyle = color(edge.id === selection ? 'text' : 'muted'); ctx.fillText(label, x, y);
+        occupied.push(area);
+        relationshipLabels.push({ id: edge.id, ...area });
+        break;
+      }
     }
     ctx.restore();
   }

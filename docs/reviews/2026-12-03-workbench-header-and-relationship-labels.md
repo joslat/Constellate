@@ -2,6 +2,58 @@
 
 3 December 2026 · [Main window design](../main-window-design.html) · [Interactive Memory Navigator](../memory-navigator.html) · [Native Windows capture](../images/walkthrough/memory-labeled-relationships-recorded.png)
 
+### Converging header and selected relationship labels
+
+The native title bar now draws three harness paths converging on the Constellate
+mind host, then pointing to the Relate mark and **Shared memory**. The route fits
+within the 40-DIP title bar. After the 120 ms entrance, a dot crosses the final
+arrow once in 550 ms and fades. Less motion stops the accent immediately and
+leaves the diagram visible. The browser design uses the same timing and respects
+the system's reduced-motion preference.
+
+Centered arrow labels use the current zoom, arrow length, viewport and nearby
+marks to choose a readable size. Selection gets first placement and a blue
+outline. The native canvas also reserves the visible detail card's footprint.
+When a label cannot fit, the arrow, relationship list and exact type in the
+details still provide access to the relationship.
+
+The latest development App passed eight native observations at each of 1440×900
+and 1100×760 on the public Relate replay. Both windows also observed the moving
+accent and its immediate disappearance on Less motion. Both Relate processes
+exited. The native App SHA-256 was
+`FF7E16B4D21408088AAA9C2E1C33A6009340ABA4E4CA488CE5AE4D19DEDEBFC7`.
+The [new screenshot](../images/walkthrough/memory-header-and-selected-relationship.png)
+shows the selected **received** relationship and its detail card. Its SHA-256 is
+`6CED81825AFA40D37F9287BFE9FFD5FA883E3DD153211B94C547F9393C24BC58`.
+Chrome passed the four-width header check, the one-shot accent and the
+interactive graph checks on the 22-node, 33-relationship snapshot. Both code
+reviews found no product blocker. The correctness reviewer requested a direct
+occlusion regression, which now covers and uncovers a known midpoint label in
+addition to exercising the real detail card. Larger graphs and non-Windows
+native rendering were outside this check. No model ran.
+
+The final affected Windows App test run passed **92 of 92**, with zero skips
+and failures. The TRX SHA-256 is
+`71DE9D410F8D41CA1328149AA104D72031E9A0CF20342B420317A12A9322C1BC`.
+The unfiltered attempt on the preceding draft was stopped after two fixture
+assumptions surfaced. The final regression samples opening movement without
+assuming the first layout completes before the delay, and measures the real
+card over a known caption. The latest complete App-package result remains
+the 672-case `48220c1` run below.
+
+```powershell
+dotnet test tests/Constellate.App.Tests/Constellate.App.Tests.csproj -c Release --no-restore -p:CopilotSkipCliDownload=true -m:1 --filter 'FullyQualifiedName~MemoryGraphTests|FullyQualifiedName~SidebarLayoutTests|FullyQualifiedName~SurfaceMotionTests|FullyQualifiedName~WindowChromeTests|FullyQualifiedName~RecordedViewsTests|FullyQualifiedName~WorkspaceStoryTests|FullyQualifiedName~KeyboardContinuityTests|FullyQualifiedName~ObservedRunPresentationTests|FullyQualifiedName~SessionLabelPresentationTests|FullyQualifiedName~WorktreePresentationTests' --logger 'trx;LogFileName=polish-final.trx' --results-directory .relate/header-navigator-polish-20261203
+```
+
+The native render and browser probes used the scratch recordings and scripts in
+`.relate/workbench-header-20261203/native-1_bnuwow` and
+`.relate/memory-graph-20261203/check_header_polish.py`. The first native
+attempt stopped before opening a window because the older scratch base lacked
+Avalonia. The successful repeat used the retained `48220c1` dependencies and
+the development App assembly pinned above.
+
+### Original header and midpoint implementation
+
 The header shows coding harnesses connecting through the Constellate mind host
 to shared memory in Relate. The browser diagram sits above the workbench. In
 the Windows App the route fits inside the existing 40-DIP title bar. Its single

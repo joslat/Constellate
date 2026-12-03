@@ -99,6 +99,11 @@ public sealed partial class MemoryView
         graphCard.MaxWidth = 244; graphCard.MaxHeight = MemoryGraphCanvas.MaxCardHeight;
         graphCard.HorizontalAlignment = HorizontalAlignment.Right; graphCard.VerticalAlignment = VerticalAlignment.Top;
         Grid.SetRow(graphCard, 1); stage.Children.Add(graphCard);
+        graphCard.LayoutUpdated += (_, _) => UpdateGraphCardOcclusion();
+        graphCard.PropertyChanged += (_, args) =>
+        {
+            if (args.Property == IsVisibleProperty) UpdateGraphCardOcclusion();
+        };
         var legends = CreateGraphLegends();
         Grid.SetRow(legends, 2); stage.Children.Add(legends);
         close.Click += (_, _) => CloseCard();
@@ -135,6 +140,9 @@ public sealed partial class MemoryView
         graphCard.VerticalAlignment = narrow ? VerticalAlignment.Bottom : VerticalAlignment.Top;
         graphCard.MaxHeight = narrow ? Math.Min(MemoryGraphCanvas.MaxCardHeight, size.Height * .55) : MemoryGraphCanvas.MaxCardHeight;
     }
+
+    private void UpdateGraphCardOcclusion() => graphCanvas.SetCardOcclusion(
+        graphCard.IsVisible && graphCard.TranslatePoint(default, graphCanvas) is { } origin ? new Rect(origin, graphCard.Bounds.Size) : null);
 
     private static Control CreateGraphLegends()
     {

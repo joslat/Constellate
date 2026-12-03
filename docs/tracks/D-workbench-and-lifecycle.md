@@ -2,7 +2,7 @@
 
 The seven lifecycle steps are product work. The verified checkpoint loop remains the baseline for the 4 December freeze and the 10 December submission candidate. The general lifecycle has its own acceptance evidence. [Product overview](../what-is-constellate.html#lifecycle) · [Live checkpoint lifecycle evidence](../reviews/2026-12-03-live-workspace-lifecycle.md)
 
-D16 and D17 passed the bounded Windows verification. D18 workspace switching is the active product task. [Desktop and Navigator evidence](../reviews/2026-12-03-desktop-frame-and-native-navigator.md)
+D16 and D17 passed the bounded Windows verification, including the converging title route and zoom-aware midpoint labels. D18 workspace switching is the active product task. [Latest desktop and Navigator evidence](../reviews/2026-12-03-workbench-header-and-relationship-labels.md#converging-header-and-selected-relationship-labels)
 
 ## Priorities 1 and 2 · Desktop workbench and Memory Navigator
 

@@ -44,12 +44,14 @@ public sealed partial class MainWindow
     private void StartSurfaceMotion()
     {
         _windowOpened = true;
-        if (!_canvas.ReducedMotion)
-            foreach (var transition in _surfaceTransitions.Values) transition.AnimateOpen();
+        if (_canvas.ReducedMotion) return;
+        foreach (var transition in _surfaceTransitions.Values) transition.AnimateOpen();
+        _ = AnimateMemoryRouteAsync();
     }
 
     private void SettleSurfaces()
     {
+        StopMemoryRoute();
         foreach (var transition in _surfaceTransitions.Values) transition.Settle();
         SettleRailWidths();
     }

@@ -1,8 +1,11 @@
 # Constellate execution tracker
 
-**3 December workbench header and arrows.** The shared-memory diagram now sits
-above the browser workbench and inside the native title bar. Relationship names
-fit the zoom and arrow length. Both Windows sizes and 91 focused cases passed.
+**3 December workbench header and arrows.** The shared-memory diagram sits
+above the browser workbench and inside the native title bar. Harness routes
+converge at the mind host. A single accent follows the final arrow to Relate
+and respects Less motion. Relationship names fit the zoom, arrow length and
+space around nearby marks and the detail card. Both native Windows sizes and
+all 92 affected App cases passed.
 The preceding clean `fba62d8` kit verified the genuine j11 viewer, both keyless
 replays, a fresh Relate proof clone and the tracked source extraction. The
 human D9 repeat, frozen recording and portable release obligations remain open.

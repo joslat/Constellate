@@ -48,6 +48,41 @@ public sealed class SurfaceMotionTests
     }
 
     [AvaloniaFact]
+    public async Task HeaderSignalMovesOnceAndLessMotionStopsItWithoutHidingTheRoute()
+    {
+        var window = App.CreateWindow(new ReplayController(ReplayTests.Story()));
+        var signal = Find<Border>(window, "SharedMemoryRouteGlow");
+        Assert.False(signal.IsVisible);
+        Assert.False(signal.IsHitTestVisible);
+        window.Show(); Settle();
+        try
+        {
+            var header = Find<Border>(window, "SharedMemoryHeader");
+            var toggle = Find<CheckBox>(window, "ReducedMotion");
+            var started = System.Diagnostics.Stopwatch.StartNew();
+            var first = double.NaN;
+            var moved = false;
+            while (started.Elapsed < TimeSpan.FromSeconds(1) && !moved)
+            {
+                await Task.Delay(16, TestContext.Current.CancellationToken);
+                Settle();
+                if (signal.Opacity <= 0) continue;
+                var left = Canvas.GetLeft(signal);
+                if (double.IsNaN(first)) first = left;
+                else moved = left > first;
+            }
+            Assert.True(moved);
+            toggle.IsChecked = true; Settle();
+            Assert.False(signal.IsVisible);
+            Assert.Equal(1, header.Opacity);
+            toggle.IsChecked = false; Settle();
+            Assert.False(signal.IsVisible);
+            Assert.True(header.IsEffectivelyVisible);
+        }
+        finally { window.Close(); }
+    }
+
+    [AvaloniaFact]
     public async Task ViewAndInspectorFadesLeaveOnlyTheCurrentSurfaceInteractive()
     {
         var controller = new ReplayController(ReplayTests.Story());
