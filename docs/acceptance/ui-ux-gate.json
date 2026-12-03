@@ -10,7 +10,7 @@
   "ratingMax": 4,
   "maximumFixRounds": 2,
   "fixRoundsCompleted": 1,
-  "assessmentSourceRevision": "3f0c1a515ed73f3793b8c9e5bcebd8a5279d3592",
+  "assessmentSourceRevision": "6648b4f8117d275512daa4d80822781f1ec11793",
   "acceptanceRecord": null,
   "scoreMeaning": "Reported visual-review score, not automated evidence certification or milestone acceptance.",
   "scale": {
@@ -61,9 +61,10 @@
         "reviews/2026-12-03-compact-workspace-labels.md",
         "reviews/2026-12-03-checkbox-focus-and-receipts.md",
         "reviews/2026-12-03-retained-sentence-inspector.md",
-        "reviews/2026-12-03-d9-specification-disposition.md"
+        "reviews/2026-12-03-d9-specification-disposition.md",
+        "reviews/2026-12-03-d9-interaction-rating.md#presence-allowance-card-focus"
       ],
-      "note": "Independent Windows evidence covers minimum geometry, compact Workspace labels, saved-history navigation, historical C21, resilience, owned Claude settings and harness filtering. The reviewed observed-subagents-v1 scope covers an observed root group and child response activity, with positive named workflow fields inapplicable to that protocol. The exact published App reran C16, WT2 and the j11 Memory route headlessly. The Memory decision separates Pin rule, Give to session and Retract. Named workflow capability, candidate-native keyboard confirmation, live Memory actions, live hand-over and current human composer use remain open. The native shortcut attempt delivered Ctrl+V; physical number-row behavior remains unverified."
+      "note": "Independent Windows evidence covers minimum geometry, saved-history keyboard navigation, read-only Presence and hand-over, historical C21, controlled recovery, owned Claude settings and harness filtering. The observed-subagents-v1 scope records a root group and child activity. Positive named workflow fields are inapplicable to that protocol. Headless C16, WT2 and j11 Memory routes passed on their published source. The Memory decision separates Pin rule, Give to session and Retract. Named workflow capability, live Memory actions, positive same-account allowance, live hand-over and current human composer use remain open. The automation shortcut attempt delivered Ctrl+V. Physical number-row behavior remains unverified."
     },
     {
       "id": "audit",
@@ -181,18 +182,21 @@
         "Loading, unavailable and failed states preserve context and do not invent observations."
       ],
       "ratings": {
-        "visualA": null,
-        "visualB": null
+        "visualA": 3,
+        "visualB": 3
       },
       "evidence": [
         "reviews/2026-12-01-d9-file-review-context.md",
         "acceptance/evidence/2026-12-01-d9-native.json",
-        "reviews/2026-12-03-d9-interaction-rating.md#accessibility-and-resilience-evidence"
+        "reviews/2026-12-03-d9-interaction-rating.md#accessibility-and-resilience-evidence",
+        "reviews/2026-12-03-d9-interaction-rating.md#minimum-size-keyboard-route-through-proposal-and-control",
+        "reviews/2026-12-03-d9-interaction-rating.md#hand-over-sheet-focus-and-motion",
+        "reviews/2026-12-03-d9-interaction-rating.md#presence-allowance-card-focus"
       ],
-      "ratingStage": "Sampled evidence reviewed; the full core keyboard route remains unverified",
+      "ratingStage": "Both independent reviewers rated accessibility and resilience 3/4 on 6648b4f",
       "reasoning": {
-        "visualA": "Visible focus, supplementary text and glyphs, sampled contrast and controlled recovery are supported. The complete keyboard route from initial replay to rule, Control and stale work is still incomplete.",
-        "visualB": "The exact latest rail trace, narrow focus and prior recovery cases support the tested states. The partial native Waiting route opened the proposal. Headless checks verified focus and reached the approved rule, earlier holders and Control. Native follow-through remains open."
+        "visualA": "The native keyboard route reaches the recorded proposal, approved rule, earlier-rule holders, Control and exact words. The rebuilt Presence card and hand-over sheet retain or restore visible focus. Text, glyph and contrast samples plus controlled startup and recovery cover the inspected states. Physical shortcuts and broader assistive coverage are open.",
+        "visualB": "The native read-only route and both repaired focus paths preserve selection and clock. Labels and glyphs supplement color, and the retained contrast samples apply. Controlled unavailable and receipt-loss states preserve evidence and avoid repeat submission. Earlier-rule inspection detours through Essential. Live keyboard and human walkthrough remain open."
       }
     },
     {
@@ -343,11 +347,19 @@
       "record": "reviews/2026-12-01-d9-file-review-context.md",
       "baselineSourceRevision": "62f69736cac13aa032742e2f5cab7a3c879462e9",
       "reason": "Actual five-task user usability baseline failed; both reviewers accept bounded final-round scope",
-      "sourceRevision": "3f0c1a515ed73f3793b8c9e5bcebd8a5279d3592",
-      "engineeringReview": "Both independent reviews accepted the retained-sentence repair. The regression failed before the fix and all 24 affected cases passed after it. The prior 85-case repair covers checkbox focus and proposal receipt wording. Earlier reports retain the compact graph, common focus and motion, and composer acknowledgement evidence.",
-      "nativeEvidence": "The exact current genuine j11 viewer keeps the explicitly opened recorded words and source turn visible after closing the graph at both standard sizes. The prior narrow Windows native checks verify the focus outline and Waiting receipt scope. Earlier captures verify cold Tab and Shift+Tab, diagonal resize, shared filter and controlled approval recovery. Desktop number-row shortcuts and the human assessment remain open.",
+      "sourceRevision": "6648b4f8117d275512daa4d80822781f1ec11793",
+      "engineeringReview": "Both independent reviews accepted the retained-sentence repair, hand-over focus and Presence card focus. The exact hand-over and Presence scopes passed 32 and 30 cases respectively. Earlier reports retain checkbox and proposal receipt wording, compact graph, common motion and composer acknowledgement evidence.",
+      "nativeEvidence": "The genuine j11 routes cover the core keyboard tasks, exact sentence across views, minimum-size hand-over focus and default-size Presence retention. Earlier captures verify diagonal resize, shared filter and controlled approval recovery. Physical number-row shortcuts, live scope and the human assessment remain open.",
       "next": "Use the current saved-history viewer for the actual human repeat. Complete remaining specification dispositions, independent quality ratings and release gates.",
       "scopeAmendments": [
+        {
+          "date": "2026-12-03",
+          "trigger": "Native read-only hand-over left focus behind the sheet. Selecting a different allowance card rebuilt Presence and dropped keyboard focus.",
+          "record": "reviews/2026-12-03-d9-interaction-rating.md#hand-over-sheet-focus-and-motion",
+          "review": "Both reviewers accepted the retained failures, focused repairs and native after checks at 1100×760 and 1440×900. Accessibility and resilience is 3/4. The human and live scope gates remain open.",
+          "status": "implementation_verified",
+          "priorSourcePreserved": "353042dc902fd472790b840fc62744fbcd0ad6dd"
+        },
         {
           "date": "2026-12-03",
           "trigger": "Closing the graph after opening the exact approval sentence hid its source Inspector.",
@@ -541,6 +553,6 @@
     "scope": "Policy/calculator/tracker only; actual quality unassessed"
   },
   "assessmentRecord": "reviews/2026-12-01-d9-file-review-context.md",
-  "assessmentStatus": "Visual readability, story clarity and controls each have a rubric rating of 3/4 on 3f0c1a5. The remaining categories, specification dispositions and human repeat are open. The overall score remains unassessed.",
-  "candidateSourceRevision": "3f0c1a515ed73f3793b8c9e5bcebd8a5279d3592"
+  "assessmentStatus": "The scoped lower ratings are 3/4 for visual readability, story clarity, controls and accessibility. Each category lists its reviewed source and evidence. Specification, task usability and the actual human repeat are open. The overall score remains unassessed.",
+  "candidateSourceRevision": "6648b4f8117d275512daa4d80822781f1ec11793"
 }

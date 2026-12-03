@@ -168,7 +168,96 @@ history. The keyboard trace has SHA-256
 `9A9B80EFDA35CE1CF9A34E855D619553D4824DEF8354B89FC0314141C3DB6036`
 under `.relate/d9-interactive-startup-20261203/native-history-minimum-accessibility`.
 
+### Hand-over sheet focus and motion
+
+The sheet in `543c614` takes focus on **Close** when opened from Review.
+Tab and Shift+Tab stay within the sheet. Escape and Close restore the
+trigger. While focus is inside, the window's history and view shortcuts
+leave the underlying review context alone. The sheet uses the shared
+120 ms fade. Closing disables input and invalidates the visible action
+immediately. **Less motion** settles the sheet. In owned live use, the
+separate Start action retains its existing authority and exact-note guards.
+
+The new controlled case failed at initial focus on the old source. Early
+retries exposed headless sampling limits. The key driver drained the exit
+timer before the test could sample departure. The final test asserts the
+configured transition and checks disabled input before the timer settles.
+The focused source run passed all ten keyboard and motion cases. A clean
+669-file kit then passed all **32** affected Handover, recording, keyboard
+and motion cases with 118 stable pins. The source and test reviews passed.
+The packaged suite XML SHA-256 is
+`0CF7467A08870C458CAF43D0069A18A8D4F567526A27697AC0B490CC38D1245E`.
+
+The packaged native viewer at 1100×760 and scale 1 confirmed **Review →
+Close**, both Tab directions, Left retaining event 107, and both Escape
+and Close returning to Review. The sheet reported no hand-over request at
+that event and gave no Start action. The read-only viewer closed with exit
+0 and unchanged history. The trace SHA-256 is
+`2BEB6276490481796933C768CFA58912BDB44F2CC3975CD9CA466FDE52BA64DE`.
+Packaged and native receipts are under `.relate/d9-handover-focus-20261203`.
+The live eligibility and actual Start parts of S09 remain open.
+
+### Presence allowance card focus
+
+On `543c614` at 1440×900 and scale 1, keyboard Enter on the Codex card
+opened its allowance details but sent focus to the window. The updated
+Presence test reproduced that failure. `6648b4f` restores the matching
+Presence button when its replacement is attached and no other usable
+control has taken focus. The unchanged-tick fast path stays in use.
+
+On the clean `6648b4f` kit, Enter kept focus on the rebuilt Codex card.
+The next Tab reached **Open workspace**. Enter returned to the exact
+selected sentence and event 140. The native Presence route showed three
+supported readers and one loaded workspace. Claude Code had four observed
+starts and four ends. Current activity, attachment and live account
+figures were unreported in this history. Positive same-account allowance
+verification remains open. The 1440×900, scale-1 viewer closed with exit 0
+and unchanged history.
+
+All **30** selected Presence, motion and keyboard cases passed on the
+packaged App with 118 stable pins. Both relocated keyless routes, 23
+notice checks, bounded startup and reopen, and the direct Relate query
+also passed. The 669-file manifest SHA-256 is
+`EE519C63F15BCFA412C087C566721D1B050B0DB55A130C453DFCA7FD36AD9518`.
+The App SHA-256 is `969C6C27007E0E18904109FE66D9451F74496C5D5BEC53F27C8CEFE56A198BA7`.
+The focused suite XML SHA-256 is
+`37681B0D21A274FA37730429139D10C9FC860E42E6E92A0B9EAC8CB0501E3B7E`.
+The native after trace SHA-256 is
+`DEAB5EA731F085D5BA903F5ADC856D2B78BFD755D347F990A18EAF8A23E63DC7`.
+Current receipts are under `.relate/d9-presence-focus-20261203`. The
+earlier failed native focus trace and failed test are under
+`.relate/d9-handover-focus-20261203/native-history-default-presence`.
+
+```powershell
+pwsh -NoProfile -File tools/release/Build-ReplayKit.ps1 -RuntimeIdentifier win-x64 -OutputDirectory .relate/d9-presence-focus-20261203/kit
+pwsh -NoProfile -File .relate/d9-handover-focus-20261203/Run-ExactSheetCases.ps1
+pwsh -NoProfile -File .relate/d9-presence-focus-20261203/Run-ExactPresenceCases.ps1
+```
+
+The 32-case run used the hand-over commit. The current kit ran the
+30-case scope. Full final-suite, actual human and platform verification
+retain their own gates. No model ran during these checks.
+
 ## Accessibility and resilience evidence
+
+Both reviewers rated **Accessibility and resilience 3/4** on `543c614`
+and carried the rating forward after independently checking the native
+Presence repair and exact scoped results on `6648b4f`.
+
+| Criterion | Reviewed evidence |
+|---|---|
+| Keyboard and visible focus | Native keyboard reaches Waiting, the approved rule, both earlier-rule holders, Control and the passing result's exact sentence. Hand-over receives and restores focus. The Presence card retains focus and the Workspace return keeps the exact sentence and clock. Earlier-rule inspection still traverses through Essential. |
+| Legibility beyond color | Results and evidence have supporting text and distinct glyphs. Retained Full Detail samples measured an outline contrast of 15.70:1 and text contrasts of 5.88–15.70:1. Focus clears the Less motion label. The focus repairs preserve those sampled styles. |
+| Loading, unavailable and failed states | Startup offers Cancel. The controlled outage preserved the draft and prior result and resumed in the same window. The unconfirmed check and the approval readback kept uncertainty visible and avoided a repost. |
+
+The number-row shortcut, broader assistive-technology and display-scale
+testing, and live keyboard traversal still have limits. The category
+rating covers the inspected evidence. The overall D9 score and actual
+five-task user repeat remain open.
+[Contrast evidence](2026-12-02-d9-takeover-evidence.md#settled-full-detail-contrast) ·
+[Recovery evidence](2026-12-02-d9-takeover-evidence.md#automatic-recovery-in-the-same-windows-window)
+
+### Earlier partial keyboard evidence
 
 Both reviewers found usable evidence for the sampled focus, contrast
 and recovery states. They left the category unrated because the

@@ -1,10 +1,10 @@
 {
   "schemaVersion": 2,
-  "sourceFingerprint": "0f17a11d8287976fad8a44077f2589b1fdf734eef2f6d8ae9e36bffd16ff6ac9",
-  "updatedAt": "2026-12-03T11:54:52.3997281+00:00",
+  "sourceFingerprint": "82fef0c5e07406ef08a2a7ac17d5f6e547bd3aee96a06b248e336f5085034370",
+  "updatedAt": "2026-12-03T12:15:27.4786658+00:00",
   "timezone": "Europe/Zurich",
   "headline": "Windows takeover · D9 evidence and release readiness",
-  "summary": "The Windows handover and C: takeover are complete. The 353042d kit adds visible interactive startup. Its native read-only viewer kept the exact sentence and event 140 at both Windows sizes. Both keyless replays and the direct Relate proof passed again from a fresh source archive. The D9 human walkthrough, frozen live run and platform gates remain open. Overall 77/91.",
+  "summary": "The Windows handover and C: takeover are complete. The 6648b4f kit passed both keyless replays and the direct Relate proof. Native keyboard checks verified hand-over and Presence focus, exact words and retained history. The independent accessibility rating is 3/4. The D9 human walkthrough, frozen live run and platform gates remain open. Overall 77/91.",
   "goal": {
     "status": "active",
     "controllerStatus": "active",
@@ -152,7 +152,7 @@
   "next": [
     {
       "title": "Verify the revised UI and run the human repeat",
-      "reason": "The current 353042d viewer verified native read-only focus, view switches and event retention at 1100×760 and 1440×900. The wider run confirmed pending-input rewind and forward motion. Live scope, physical number-row input, the five-task human repeat and final ratings are open.",
+      "reason": "Native Windows evidence verifies the recorded core keyboard route and the hand-over and Presence repairs. Both reviewers rated accessibility and resilience 3/4. Remaining specification coverage, physical number-row input and the five-task human repeat are open.",
       "task": "D9"
     },
     {
@@ -1572,7 +1572,7 @@
           "id": "H10",
           "title": "Fresh complete recording from the frozen build",
           "status": "planned",
-          "detail": "Clean Windows rehearsal kit 353042d passed both relocated keyless replays, 23 notice checks, the direct Relate proof and bounded no-model startup and reopen with pinned Claude Code 2.1.334. The owned command uses that exact kit. Obtain the fresh frozen-build recording after D9 and freeze with actual human approval.",
+          "detail": "Clean Windows rehearsal kit 6648b4f passed both relocated keyless replays, 23 notice checks, the direct Relate proof and bounded no-model startup and reopen with pinned Claude Code 2.1.334. The owned command uses that exact kit. Obtain the fresh frozen-build recording after D9 and freeze with actual human approval.",
           "phase": "release",
           "evidence": [
             "tracks/H-release-readiness.md",
@@ -1701,6 +1701,11 @@
     }
   ],
   "activity": [
+    {
+      "date": "2026-12-03",
+      "title": "Verified hand-over and Presence keyboard focus on Windows",
+      "detail": "At 1100×760 hand-over takes focus and Escape or Close restores Review with event 107 retained. At 1440×900, Presence cards keep focus and Tab reaches Open workspace, with the exact sentence and event 140 restored. Exact packaged scopes passed 32 and 30 cases. Both accessibility reviews rate 3/4. The current 6648b4f kit also passed replay, startup and direct proof."
+    },
     {
       "date": "2026-12-03",
       "title": "Verified the Windows App suite against the packaged startup and motion build",
@@ -7532,7 +7537,7 @@
         "id": "D9-acceptance",
         "title": "D9 human and specification acceptance",
         "status": "blocked",
-        "why": "The measured 353042d read-only runs verified both window sizes. The full independent quality assessment, some live actions and the actual five-task human repeat remain open.",
+        "why": "Measured read-only runs verified both window sizes and the two keyboard repairs. Both accessibility ratings are 3/4. Full specification coverage, some live actions and the actual five-task human repeat remain open.",
         "nextAction": "Run the saved-workspace five-task review with the human and confirm the physical number-row shortcut. Use the scope review for the remaining owned actions. Keep the existing 85/100 gate.",
         "owner": "Agent for evidence/reviews; actual user for the usability repeat. No overnight intervention requested.",
         "proof": "Both category ratings, reviewed applicable matrix and all5actualuser tasks, without a substitute human answer or borrowed platform evidence.",
@@ -7546,7 +7551,7 @@
         "evidence": [
           {
             "label": "Current native evidence and remaining limits",
-            "href": "reviews/2026-12-03-d9-interaction-rating.md#native-j11-at-both-windows-sizes"
+            "href": "reviews/2026-12-03-d9-interaction-rating.md#accessibility-and-resilience-evidence"
           },
           {
             "label": "Vocabulary legend for review",

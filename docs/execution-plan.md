@@ -1,5 +1,16 @@
 # Constellate execution tracker
 
+**3 December hand-over and Presence keyboard repairs.** The read-only
+minimum-size route reached the proposal, approved rule, both earlier-rule
+holders and Control by keyboard. The packaged `543c614` sheet passed its
+native focus and close route at 1100×760. The exact `6648b4f` Presence
+route passed at 1440×900 and returned to the sentence and event 140.
+Affected packaged scopes passed 32 and 30 cases. The latest kit passed
+keyless replay, notices, startup and reopen, and direct Relate proof.
+Both reviewers rated accessibility and resilience 3/4. Human tasks,
+physical number-row and outstanding live and platform evidence remain.
+[Current native and test evidence](reviews/2026-12-03-d9-interaction-rating.md#hand-over-sheet-focus-and-motion)
+
 **3 December native j11 walkthrough rehearsal.** At 1100×760 and 1440×900,
 the exact `353042d` read-only viewer kept the sentence, Inspector focus
 and event 140 when switching views. The wider run observed pending input

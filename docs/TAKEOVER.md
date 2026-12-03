@@ -21,7 +21,17 @@ the D9 human usability repeat require the user. Start with the
 The [morning rehearsal and demo storyboard](tracks/H-demo-and-submission.md#3-december-morning-rehearsal)
 points to the pinned Windows launch with optional Claude client limits,
 the separate human walkthrough and the tested read-only Relate query for the
-video. The current `353042d` rehearsal kit passed both keyless replays,
+video. The current `6648b4f` Windows kit passed both keyless replays,
+bounded start and reopen, 23 notice checks and the direct Relate proof.
+The hand-over sheet now brings keyboard focus inside and restores its
+trigger on dismissal. The Presence allowance cards keep focus after a
+selection refresh, and Workspace returns to the exact sentence and event
+140. The two packaged scopes passed 32 and 30 cases on their respective
+sources. Both reviewers rated accessibility and resilience 3/4. The
+participant can use the [updated saved-history viewer](acceptance/ui-ux-legend.md).
+[Current keyboard and packaged evidence](reviews/2026-12-03-d9-interaction-rating.md#presence-allowance-card-focus)
+
+The `353042d` rehearsal kit passed both keyless replays,
 bounded first open and reopen with zero model calls, and the direct Relate
 proof. All 67 selected startup and motion cases passed with its packaged
 product assemblies. Its D9 viewer verified the genuine digest-pinned j11 recording.

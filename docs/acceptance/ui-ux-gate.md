@@ -11,7 +11,8 @@ rubric does not start redesign while H15 wiring is active. The fixed dates remai
 - H15:8/8 delivery checkpoints accepted. Current source a08e284/j11 passes14/14 actual
   steps,13/13functional criteria and6/6minimum visual checks with actual human composer input,
   four real roles and persisted provenance. See [accepted evidence](../reviews/2026-11-30-native-joint-acceptance.md).
-- D9: not assessed. Never show missing observations as a zero quality score or a passing score.
+- D9 aggregate: unassessed. Four categories have scoped reviewer ratings. Specification and
+  task usability still need ratings. Missing observations remain unassessed.
 
 The four small harness smoke briefs are additional scenarios: Claude read/artifact checks,
 then gated Copilot BYOK equivalents. They do not replace the complete story; do not add model smoke probes merely to open this gate.
@@ -124,8 +125,9 @@ build-plan order, or record the remaining blocker. Do not lower85, fabricate evi
 the date or waive core safety/approval/provenance. Any threshold/scope amendment is separately
 recorded and reviewed under standing authority, with the old failed assessment retained.
 
-D9 remains unscored: complete specification-screen coverage, actual five-task usability review
-and two independent numerical ratings are still required. H15 is now accepted on a08e284 with
+D9 remains unscored. Complete specification-screen coverage, the actual five-task usability
+review and both reviewers' remaining specification and task ratings are still required.
+H15 is accepted on a08e284 with
 current real native/human evidence. Its retained five visual findings seed R0. The generic
 manual does not certify evidence; the source-pinned independent review and coordinator acceptance
 are recorded separately. Frozen Windows qualification, native macOS and remaining release

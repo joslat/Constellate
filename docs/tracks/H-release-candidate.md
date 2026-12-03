@@ -1,5 +1,16 @@
 # Scope/freeze review and release-candidate qualification
 
+## 3 December packaged Windows keyboard candidate
+
+Clean `6648b4f` produced a 669-file Windows kit. Both keyless replays,
+23 notice checks, two bounded no-model workspace opens and the direct
+one-row Relate proof passed. The same published App passed 30 Presence,
+keyboard and motion cases. The packaged `543c614` hand-over increment
+passed its separate 32-case scope and native sheet focus at 1100×760.
+The exact `6648b4f` viewer passed the Presence repair at 1440×900.
+The current human repeat, frozen H10 run and platform gates remain open.
+[Current Windows candidate](../reviews/2026-12-03-d9-interaction-rating.md#presence-allowance-card-focus)
+
 ## 3 December packaged Windows startup candidate
 
 Clean `353042d` produced the current 669-file rehearsal kit. All 67
@@ -54,16 +65,13 @@ The clean 669-file rehearsal kit from `36f673f` passed both keyless routes,
 
 ## 3 December D9 freeze assessment bounds
 
-The three current lower reviewer ratings are 3/4 for readability,
-controls and story. Together they contribute 30 of 100 weighted
-points. With those ratings held fixed, the most the three unassessed
-categories can add is 60 points. A 3/4 in either specification or task
-usability would cap the total at 83.75 even if the other two unassessed
-categories received 4/4. If specification and task usability both
-receive 4/4 and accessibility receives 3/4, the total would be 87.5.
-All six categories still need scores that meet the floor, and every
-hard gate must pass. Both reviewers checked these planning bounds.
-The aggregate remains unassessed.
+The scoped lower reviewer ratings for readability, controls, story and
+accessibility are 3/4. Together they contribute 37.5 of 100 weighted
+points. With those ratings held fixed, 4/4 in both remaining categories
+would yield 87.5. A 3/4 in either specification or task usability would
+cap the total at 81.25 even if the other received 4/4. Both unassessed
+categories and the remaining hard gates need their own evidence. The
+aggregate remains unassessed.
 [D9 rubric and hard gates](../acceptance/ui-ux-gate.md)
 
 ## 3 December Windows artifact-failure and junction checks
