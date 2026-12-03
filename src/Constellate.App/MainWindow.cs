@@ -542,7 +542,7 @@ public sealed partial class MainWindow : Window
         }
         if (scene.Heads.TryGetValue(rule.Key, out var head))
         {
-            Section("GIVEN THE CURRENT REVISION");
+            Section(rule.Id == head ? "GIVEN THE CURRENT REVISION" : "RECEIPTS FOR THE RULE IN EFFECT");
             foreach (var delivery in scene.Deliveries.Where(delivery => delivery.Revision == head))
             { Link((scene.Sessions.GetValueOrDefault(delivery.Session)?.Role ?? "Role not reported") + " · " + delivery.Basis, delivery.Packet); FullDetail(delivery.Packet); }
         }

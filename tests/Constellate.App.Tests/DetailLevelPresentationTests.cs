@@ -2,13 +2,16 @@ using Avalonia;
 using Avalonia.Animation;
 using Avalonia.Animation.Easings;
 using Avalonia.Controls;
+using Avalonia.Controls.Presenters;
 using Avalonia.Controls.Primitives;
 using Avalonia.Headless;
 using Avalonia.Headless.XUnit;
+using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.LogicalTree;
 using Avalonia.Media;
 using Avalonia.Threading;
+using Avalonia.VisualTree;
 using Xunit;
 
 namespace Constellate.App.Tests;
@@ -16,6 +19,58 @@ namespace Constellate.App.Tests;
 // Controlled headless engineering only: no native usability acceptance or model activity.
 public sealed class DetailLevelPresentationTests
 {
+    [AvaloniaTheory]
+    [InlineData(ReplayView.Workspace, "ReducedMotion")]
+    [InlineData(ReplayView.Timeline, "ReplacedDeliveriesFilter")]
+    [InlineData(ReplayView.Memory, "ShowReplacedRevisions")]
+    public void CheckboxTextClearsTheInsetFocusOutline(ReplayView view, string name)
+    {
+        var controller = new ReplayController(ReplayTests.Story());
+        controller.ShowMoment(StoryMoment.Passing);
+        var window = App.CreateWindow(controller);
+        window.Width = 1100;
+        window.Height = 760;
+        window.Show();
+        try
+        {
+            controller.SetView(view);
+            Settle();
+            var checkbox = Find<CheckBox>(window, name);
+            Assert.True(checkbox.Focus(NavigationMethod.Tab));
+            Settle();
+            var content = Assert.Single(checkbox.GetVisualDescendants().OfType<ContentPresenter>(), presenter => presenter.Name == "PART_ContentPresenter");
+            var textRight = content.TranslatePoint(new Point(content.Bounds.Width, 0), checkbox)!.Value.X;
+            Assert.True(checkbox.Bounds.Width - textRight >= 5, "The caption must leave room for the four-unit inset outline and a gap.");
+        }
+        finally { window.Close(); }
+    }
+
+    [AvaloniaFact]
+    public void ProposalInspectorIdentifiesReceiptsForTheRuleInEffect()
+    {
+        var controller = new ReplayController(ReplayTests.Story());
+        controller.ShowMoment(StoryMoment.Waiting);
+        var proposal = Assert.Single(controller.Scene.PendingProposals);
+        var current = controller.Scene.Heads[proposal.Key];
+        Assert.NotEqual(proposal.Id, current);
+        var window = App.CreateWindow(controller);
+        window.Show();
+        try
+        {
+            controller.Select(proposal.Id, InspectorTab.Inspector);
+            Settle();
+            Assert.Contains(Labels(window), label => label.IsEffectivelyVisible && label.Text == "RECEIPTS FOR THE RULE IN EFFECT");
+            Assert.DoesNotContain(Labels(window), label => label.IsEffectivelyVisible && label.Text == "GIVEN THE CURRENT REVISION");
+            Assert.Equal(current, controller.Scene.Heads[proposal.Key]);
+            Assert.False(controller.CanCompose);
+
+            controller.Select(current, InspectorTab.Inspector);
+            Settle();
+            Assert.Contains(Labels(window), label => label.IsEffectivelyVisible && label.Text == "GIVEN THE CURRENT REVISION");
+        }
+        finally { window.Close(); }
+    }
+
     [AvaloniaFact]
     public void EssentialDefaultsAndFullRetainsCoreIdentitiesWithoutChangingWordsOrAuthority()
     {
