@@ -53,8 +53,8 @@ exited 0, applying 21 authored and 22 recorded events. The final reviews
 checked authority, receipt recovery and the visible target guard. Private
 receipts are in `.relate/d9-rule-retention-20261203`.
 
-Native Pin evidence and the implementations of Give to session and Retract
-remain required. The prior G4/D8 bounded live search acceptance
+The implementations of Give to session and Retract remain required.
+The prior G4/D8 bounded live search acceptance
 covers its separately approved owned connection. The recorded walkthrough
 uses read-only Memory and its unavailable search state. Search hits and
 review actions in replay remain evidence navigation.
@@ -62,6 +62,48 @@ review actions in replay remain evidence navigation.
 [Graph actions](../design/graph-visual-language.md#acting-on-the-graph) ·
 [Delivery design](../design/application.md#deliveries) ·
 [G4/D8 review](2026-11-19-memory-search.md#final-disposition-and-commands)
+
+### Native working-store retention
+
+The exact packaged `6648b4f` Windows App opened a new isolated Git
+workspace with an imported `tool-observed` fixture revision `r1`. Both
+native windows measured 1440×900 at scale 1. In Memory, Enter on the
+focused **Pin rule** control showed **Remove pin** and a saved status.
+At event 0 the earlier view read as history and offered no retention
+action. Returning to latest restored the pinned rule at event 1.
+
+The same workspace reopened with `r1` pinned. The native **Remove pin**
+pointer action saved at event 2. Both App owners exited 0 with their
+direct children gone. Read-only queries against clones of both closed
+Relate stores returned one applied pin receipt, then that same receipt
+and one distinct applied removal receipt. Both receipts target `r1` and
+have export status `not-applicable`. The approved head, exact imported
+words, workspace identity, Git commit, and tracked `.mind` files stayed
+the same. The source stores, snapshots, and the original j11 export
+stayed unchanged during their readback checks. The two retention events
+were the entire ledger. No model or composer operation ran.
+
+Both independent reviewers accepted the bounded retention evidence.
+Focus dropped to the window when selecting the Memory row and after
+saving retention. After selecting the row, Tab resumed at the Memory rail.
+The trace records no keyboard activation of Remove pin. The findings
+leave a focus continuity issue and the remaining Memory acts open.
+
+```powershell
+pwsh -NoProfile -File .relate/d9-native-pin-20261203/Invoke-NativePinFixture.ps1 -Phase pin
+pwsh -NoProfile -File .relate/d9-native-pin-20261203/Verify-ClosedRetentionStore.ps1 -Phase pin
+pwsh -NoProfile -File .relate/d9-native-pin-20261203/Invoke-NativePinFixture.ps1 -Phase unpin
+pwsh -NoProfile -File .relate/d9-native-pin-20261203/Verify-ClosedRetentionStore.ps1 -Phase unpin
+```
+
+The retained pin and removal traces have SHA-256
+`63E34A33A39EF6BDB21735F7ABFBF1D73D3BEBBC7B17B9409B69ED1520F82E67`
+and `CAE7B7174D51D6F5143628EB231E87D5C97CC14E58FAD312B787F342B762AE24`.
+The separate read-only clone digests are
+`2873954F3B246844201D31CE175319D95A70902D3679E10CE4DF1DC2B44C0BE7`
+and `0E90D11C3CE551E14C9CD9AB5A967CCA79726AB4280349ECEDFD7BDE3BFC7CE1`.
+Raw receipts and the controlled workspace stay under
+`.relate/d9-native-pin-20261203`.
 
 ### Remaining live delivery and retraction
 
@@ -117,6 +159,42 @@ Source, command and both receipts are in
 No native desktop, generated model run, live Memory act or human walkthrough
 was exercised on `2356ece` in this check. The later `353042d` native j11
 route covers read-only navigation at both window sizes. The observed group
-and worktree captures keep their earlier source pins. Owned Memory actions
-and the D9 score remain open.
+and worktree captures keep their earlier source pins. Give to session,
+Retract and the D9 score remain open.
 [Native j11 evidence](2026-12-03-d9-interaction-rating.md#native-j11-at-both-windows-sizes)
+
+### Historical native views on the packaged Windows candidate
+
+The accepted native render probes ran again with all ten packaged
+product assemblies from `6648b4f`. In the private probe source, the
+only change was the expected App digest. The original recordings and
+proof receipts remained byte-for-byte unchanged. The native windows
+were inactive and measured 1440×900 at scale 1. Navigation was
+programmatic and all windows closed normally with exit 0.
+
+| Scope | Observed in the current App |
+|---|---|
+| C16 group and member, event 6 | The Timeline shows one observed member in its derived root group. Name, phase and purpose remain unreported. The member reports neither a child task outcome nor a recorded Mind delivery. |
+| WT2 at event 13 | The Workspace shows two physical checkout bands. The linked Timeline retains the chosen checkout observation. Scrolling reaches the second band and keeps its immutable checkout evidence selected. The source disclosure identifies the controlled rule and composer evidence. |
+| C21 at events 4, 6 and 10 | The exact historical note stays read-only. At request the recipient and context are unreported. At event 6 context is observed and zero rule packets are shown. At event 10 two historical rule packets, native confirmation and recipient end appear. Task success still reads as unreported. |
+
+All three C16/WT2 launches verified normal recording admission in a
+fresh local Relate store and confirmed the owned Relate process exited.
+C21 reuses the controlled Copilot donor and actual historical Claude
+recipient data. Its three read-only states expose no enabled
+Start and have no composer authority. The native traces do not cover
+a live eligible destination or a human Start. Named workflow facts
+and other unresolved specification rows keep their prior scope.
+
+| Private render receipt | SHA-256 |
+|---|---|
+| `native-c21-6648b4f/render.jsonl` | `43C3268BC1C48C114940142E11AB1F90A67AF10C2501A9E631013297C8120144` |
+| `native-variants-6648b4f/subagent/render.jsonl` | `5FB4153131509AF5AA34DCA701AD80F5AE980DE1DCEB1CAA6DAB2A71DBC27843` |
+| `native-variants-6648b4f/worktrees/render.jsonl` | `D43D9AEC1DBE255CB831F260827E5B2D37D77873DE8F6FC6F1B7E9C1F6BD912E` |
+| `native-variants-6648b4f/worktrees-fold/render.jsonl` | `4B4FC448C1A5A362BF8893DB82C76E8CC58939C8D518F2A3C3F9D316C4E8C3B1` |
+
+Both independent reviewers matched all eight capture digests, the
+published product assemblies and the original inputs. Some member and
+first-checkout details sit below the Inspector fold and were verified
+in the native control tree. Captures and receipts are under
+`.relate/takeover-20261202`. No model was called in this refresh.

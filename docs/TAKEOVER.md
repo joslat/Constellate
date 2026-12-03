@@ -57,9 +57,12 @@ The `2356ece` App also passed the retained C16 group, WT2 worktree
 and j11 Memory checks. The reviewed scope records which fields the
 observed grouping can report and separates live retention, delivery and
 retraction. Owned Memory now pins and removes a pin on the exact shown
-revision. Controlled keyboard and reopen checks cover the imported rule.
-Native Pin confirmation, Give to session and Retract remain open.
+revision. The exact packaged `6648b4f` App pinned and removed a local
+pin in an isolated workspace. The flag persisted through reopen, and
+Relate verified two receipts on the same unchanged head and words.
+Memory focus continuity, Give to session and Retract remain open.
 [Workflow and Memory decisions](reviews/2026-12-03-d9-specification-disposition.md)
+[Native retention evidence](reviews/2026-12-03-d9-specification-disposition.md#native-working-store-retention)
 The main views, Inspector, pending-input banner and passing-result shortcut
 now fade in and out. The keyboard transfer and reduced-motion behavior
 passed the focused Windows headless checks.
@@ -176,8 +179,10 @@ and truthful observations.
   `native_read_only_ui_unconfirmed`, exact-note=false. Three projection fences passed;
   Start was disabled, read-only=true, original inputs/modules unchanged, no new model.
   Preserve the original failure. A later native read-only probe on `3cbc228` confirmed the
-  exact historical note at request, context and confirmation. S09's current live destination
-  and human Start evidence remain open. See the [D9 evidence](reviews/2026-12-02-d9-takeover-evidence.md#historical-c21-hand-over-on-the-current-app).
+  exact historical note at request, context and confirmation. The packaged `6648b4f`
+  App repeated all three historical renders and the five grouped-run and checkout renders.
+  S09's current live destination and human Start evidence remain open.
+  [Current historical evidence](reviews/2026-12-03-d9-specification-disposition.md#historical-native-views-on-the-packaged-windows-candidate)
 - Controlled native Relate disconnects verified retained results, disabled Send and the
   [visible preserved draft](reviews/2026-12-02-d9-takeover-evidence.md#keep-the-unsent-composer-draft-visible-during-ledger-loss)
   on the repaired App. The same Windows window automatically restored editing after the

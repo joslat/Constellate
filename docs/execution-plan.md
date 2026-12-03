@@ -1,5 +1,15 @@
 # Constellate execution tracker
 
+**3 December native retention and historical render refresh.** Native
+Pin and Remove pin ran in an isolated workspace on the packaged `6648b4f`
+App. The pin survived reopen. Two read-only Relate clones verified both
+local receipts on the same head and exact words. The original j11 export
+and tracked `.mind` files stayed unchanged. Memory focus continuity,
+Give to session and Retract remain open. Current read-only renders
+also passed three historical hand-over fences and five group and
+worktree states with the original evidence pins.
+[Native retention and historical views](reviews/2026-12-03-d9-specification-disposition.md#native-working-store-retention)
+
 **3 December hand-over and Presence keyboard repairs.** The read-only
 minimum-size route reached the proposal, approved rule, both earlier-rule
 holders and Control by keyboard. The packaged `543c614` sheet passed its
@@ -54,7 +64,8 @@ pin for the exact shown revision. The event and local graph flag commit
 together. The controlled tests exercise keyboard use and imported rule
 reopen, historical read-only state, isolated replay authority and retry
 of an older pin after removal. The independent reviews accepted the
-bounded increment. Native Pin confirmation, Give and Retract remain open.
+bounded increment. The later native readback confirms Pin and Remove pin.
+Give and Retract remain open.
 [D9 Memory scope](reviews/2026-12-03-d9-specification-disposition.md#memory-actions-in-s06)
 
 **3 December Windows App suite on `2356ece`.** The exact packaged App and

@@ -78,3 +78,22 @@ No additional hosted Actions run is needed while local or other available runner
 C7's quota rejection, broader C9/C12 attachment, F8's same-account gauge comparison, optional F7,
 D9 native/manual acceptance and D11-HOME's persistent registry remain explicit open/deferred
 scope decisions. Do not silently convert them to accepted work.
+
+### Windows rehearsal before the 4 December gate
+
+Keep the packaged `6648b4f` Windows build as the current rehearsal input.
+The participant viewer and live rehearsal command both use that build.
+Its production Memory retention and original historical group, checkout
+and hand-over examples have current native evidence. D9 still needs its
+applicable specification and actual five-task user review. The fresh
+frozen-build recording still needs the human's exact composer approval.
+
+If those prerequisites remain open at the gate, record the missing
+evidence and any reviewed scope decision in the execution tracker.
+Use the existing cut order and preserve the native checkpoint loop,
+stale-work query, passing check, exact-sentence provenance and keyless
+replay. The final snapshot, supported packages, fresh-person run and
+submission keep the dependency order above.
+[Current package](H-release-candidate.md#3-december-packaged-windows-keyboard-candidate) ·
+[Current specification evidence](../reviews/2026-12-03-d9-specification-disposition.md) ·
+[Cut order](../design/build-plan.md#what-is-cut-first)
