@@ -44,16 +44,21 @@ public sealed class BitdeerAppRouteTests
     }
 
     [Theory]
-    [InlineData("--live")]
-    [InlineData("--verify-live-startup")]
-    [InlineData("--run-live-cohort")]
-    public void ExplicitSupportedModeResolvesOnlyTheFixedProcessVariableOnce(string mode)
+    [InlineData("--live", false)]
+    [InlineData("--live", true)]
+    [InlineData("--verify-live-startup", false)]
+    [InlineData("--verify-live-startup", true)]
+    [InlineData("--run-live-cohort", false)]
+    [InlineData("--run-live-cohort", true)]
+    public void ExplicitSupportedModeResolvesOnlyTheFixedProcessVariableOnce(string mode, bool clientLimits)
     {
         var names = new List<string>();
-        var options = AppLaunchOptions.Parse(Arguments(mode, route: true), name =>
+        var args = Arguments(mode, route: true);
+        if (clientLimits) args = [.. args, "--claude-bitdeer-client-limits"];
+        var options = AppLaunchOptions.Parse(args, name =>
         { names.Add(name); return FixtureCredential; });
         Assert.Equal(new[] { "BITDEER_API_KEY" }, names);
-        Assert.NotNull(options.Live!.BitdeerRoute);
+        Assert.Equal(clientLimits, Assert.IsType<ClaudeBitdeerRoute>(options.Live!.BitdeerRoute).ClientLimitsEnabled);
         Assert.Equal(HarnessId.ClaudeCode, options.Live.Harness);
         Assert.Equal(mode == "--run-live-cohort", options.AllowActualModel);
         var json = JsonSerializer.Serialize(options);
@@ -83,10 +88,13 @@ public sealed class BitdeerAppRouteTests
     [Theory]
     [InlineData("replay")]
     [InlineData("verify-replay")]
+    [InlineData("replay-limits")]
     [InlineData("copilot")]
     [InlineData("implicit-copilot")]
     [InlineData("missing-model")]
     [InlineData("duplicate-model")]
+    [InlineData("limits-without-route")]
+    [InlineData("duplicate-limits")]
     [InlineData("relative-dotnet")]
     [InlineData("relative-claude")]
     [InlineData("relative-root")]
@@ -105,10 +113,13 @@ public sealed class BitdeerAppRouteTests
         {
             case "replay": args = ["--claude-bitdeer-model", Model]; break;
             case "verify-replay": args = ["--verify-replay", "--claude-bitdeer-model", Model]; break;
+            case "replay-limits": args = ["--verify-replay", "--claude-bitdeer-client-limits"]; break;
             case "copilot": Replace(args, "--harness", "copilot"); Remove(args, "--claude-executable"); break;
             case "implicit-copilot": Remove(args, "--harness"); Remove(args, "--claude-executable"); break;
             case "missing-model": args.RemoveAt(args.IndexOf("--claude-bitdeer-model") + 1); break;
             case "duplicate-model": args.AddRange(["--claude-bitdeer-model", Model]); break;
+            case "limits-without-route": Remove(args, "--claude-bitdeer-model"); args.Add("--claude-bitdeer-client-limits"); break;
+            case "duplicate-limits": args.AddRange(["--claude-bitdeer-client-limits", "--claude-bitdeer-client-limits"]); break;
             case "relative-dotnet": Replace(args, "--dotnet", "relative"); break;
             case "relative-claude": Replace(args, "--claude-executable", "relative"); break;
             case "relative-root": Replace(args, "--live-root", "relative"); break;

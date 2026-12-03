@@ -226,7 +226,7 @@ public sealed class StandardCliLaunch
                 "--disallowedTools", "mcp__constellate__list_decisions", "mcp__constellate__read_evidence", "mcp__constellate__propose_revision",
                 "--permission-mode", "manual", "--permission-prompts", "none", "--disable-slash-commands", "--no-chrome", "--no-session-persistence");
             }
-            if (options.BitdeerRoute?.CostCapped == true) Add("--max-budget-usd", "0.25", "--max-turns", "8");
+            if (options.BitdeerRoute?.ClientLimitsEnabled == true) Add("--max-budget-usd", "0.25", "--max-turns", "8");
         }
         else
         {

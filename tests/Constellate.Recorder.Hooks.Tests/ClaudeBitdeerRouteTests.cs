@@ -47,11 +47,15 @@ public sealed class ClaudeBitdeerRouteTests
     }
 
     [Theory]
-    [InlineData(ClaudeCodingRole.Importer)]
-    [InlineData(ClaudeCodingRole.Control)]
-    [InlineData(ClaudeCodingRole.Proposer)]
-    [InlineData(ClaudeCodingRole.Fixer)]
-    public async Task FixedCodingRolesRetainExactlyTheirOriginalPolicies(ClaudeCodingRole role)
+    [InlineData(ClaudeCodingRole.Importer, false)]
+    [InlineData(ClaudeCodingRole.Control, false)]
+    [InlineData(ClaudeCodingRole.Proposer, false)]
+    [InlineData(ClaudeCodingRole.Fixer, false)]
+    [InlineData(ClaudeCodingRole.Importer, true)]
+    [InlineData(ClaudeCodingRole.Control, true)]
+    [InlineData(ClaudeCodingRole.Proposer, true)]
+    [InlineData(ClaudeCodingRole.Fixer, true)]
+    public async Task FixedCodingRolesRetainTheirPoliciesAndApplyOnlyRequestedClientLimits(ClaudeCodingRole role, bool clientLimits)
     {
         async Task<StandardCliLaunch> Prepare(ClaudeBitdeerRoute? route)
         {
@@ -71,11 +75,19 @@ public sealed class ClaudeBitdeerRouteTests
                 ExpectedEvidence = role == ClaudeCodingRole.Proposer ? evidence : null };
             return await StandardCliLaunch.PrepareCodingAsync(coding, default);
         }
-        var baseline = await Prepare(null); var route = new ClaudeBitdeerRoute(FixtureModel, FixtureCredential);
+        var baseline = await Prepare(null);
+        var route = clientLimits ? ClaudeBitdeerRoute.WithClientLimits(FixtureModel, FixtureCredential) : new(FixtureModel, FixtureCredential);
         var routed = await Prepare(route);
-        Assert.Equal(Normalize(baseline), Normalize(routed));
+        var expectedArgs = Normalize(baseline);
+        if (clientLimits) expectedArgs = [.. expectedArgs, "--max-budget-usd", "0.25", "--max-turns", "8"];
+        Assert.Equal(expectedArgs, Normalize(routed));
         Assert.Equal(baseline.Prompt, routed.Prompt); Assert.Equal(baseline.Stdin, routed.Stdin);
-        Assert.True(RouteMatches(routed.StartInfo()), "role-route-not-scoped");
+        var start = routed.StartInfo();
+        Assert.True(RouteMatches(start), "role-route-not-scoped");
+        string? EnvironmentValue(string name) => start.Environment.TryGetValue(name, out var value) ? value : null;
+        Assert.Equal(clientLimits ? "8192" : null, EnvironmentValue("CLAUDE_CODE_MAX_OUTPUT_TOKENS"));
+        Assert.Equal(clientLimits ? "131072" : null, EnvironmentValue("CLAUDE_CODE_MAX_CONTEXT_TOKENS"));
+        Assert.Equal(clientLimits ? "1" : null, EnvironmentValue("CLAUDE_CODE_DISABLE_1M_CONTEXT"));
         AssertPrivate(routed, route, routed.Options);
     }
 

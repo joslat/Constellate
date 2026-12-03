@@ -167,7 +167,7 @@ internal static class ClaudeFileSchemaQualification
         try
         {
             if (captureRejectedWriteAContent && profile != ClaudeSchemaProfile.Streaming4096Semantic128) throw Invalid();
-            if (costCapped != (route?.CostCapped == true) || (costCapped && !captureRejectedWriteAContent)) throw Invalid();
+            if (costCapped != (route?.ClientLimitsEnabled == true) || (costCapped && !captureRejectedWriteAContent)) throw Invalid();
             if (taskIdJson && (!costCapped || profile != ClaudeSchemaProfile.Streaming4096Semantic128)) throw Invalid();
             if (asciiFixture && !taskIdJson) throw Invalid();
             await using (var fixture = await ControlledHandoffFileFixture.CreateSchemaAsync(root, model, ct, new QuietOutput(),

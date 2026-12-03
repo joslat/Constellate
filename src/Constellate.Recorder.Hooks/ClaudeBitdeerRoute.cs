@@ -1,4 +1,5 @@
 using System.Diagnostics;
+using System.Text.Json.Serialization;
 
 namespace Constellate.Recorder.Hooks;
 
@@ -8,7 +9,7 @@ public sealed class ClaudeBitdeerRoute
     private const string ModelPrefix = "zai-org/GLM-";
     private readonly string model;
     private readonly string credential;
-    internal bool CostCapped { get; }
+    [JsonIgnore] public bool ClientLimitsEnabled { get; }
 
     public ClaudeBitdeerRoute(string model, string credential)
     {
@@ -20,7 +21,10 @@ public sealed class ClaudeBitdeerRoute
         this.model = model; this.credential = credential;
     }
 
-    internal ClaudeBitdeerRoute(string model, string credential, bool costCapped) : this(model, credential) => CostCapped = costCapped;
+    internal ClaudeBitdeerRoute(string model, string credential, bool costCapped) : this(model, credential) => ClientLimitsEnabled = costCapped;
+
+    /// <summary>Use the fixed Claude client budget, turn and token limits for this child.</summary>
+    public static ClaudeBitdeerRoute WithClientLimits(string model, string credential) => new(model, credential, costCapped: true);
 
     internal void Apply(ProcessStartInfo start)
     {
@@ -28,7 +32,7 @@ public sealed class ClaudeBitdeerRoute
         start.Environment["ANTHROPIC_AUTH_TOKEN"] = credential;
         foreach (var name in new[] { "ANTHROPIC_DEFAULT_OPUS_MODEL", "ANTHROPIC_DEFAULT_SONNET_MODEL", "ANTHROPIC_DEFAULT_HAIKU_MODEL" })
             start.Environment[name] = model;
-        if (CostCapped)
+        if (ClientLimitsEnabled)
         {
             start.Environment["CLAUDE_CODE_MAX_OUTPUT_TOKENS"] = "8192";
             start.Environment["CLAUDE_CODE_MAX_CONTEXT_TOKENS"] = "131072";

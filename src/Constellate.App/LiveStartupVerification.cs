@@ -46,6 +46,7 @@ public static class LiveStartupVerification
         var report = new
         {
             Outcome = outcome, Startup = startup,
+            BitdeerClientLimitsConfigured = options.BitdeerRoute?.ClientLimitsEnabled == true,
             Closed = closed is null ? null : new { closed.Ready, DisposalReturned = disposalReturned, closed.Harness, closed.Coding, closed.Recording, closed.Claude },
             PartialStartupCleanup = owner is null ? partialCleanup : "see Closed",
             UiInitialized = false, ModelExecuted = false,
