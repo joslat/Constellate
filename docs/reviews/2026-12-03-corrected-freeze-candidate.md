@@ -62,11 +62,11 @@ human-approved H10 recording. [Packaged proof query](../../demo/checkpoint-proof
 
 ### Prepared participant launch
 
-The [participant guide](../acceptance/ui-ux-legend.md) launches this viewer
-with the original j11 recording and lists the five tasks and response
-format. The prior `48220c1` review identifies its own package. This binding
-applies to the human usability review. The fresh live recording follows
-the freeze decision.
+This viewer supplied the earlier participant launch with the original j11
+recording. The participant guide now uses the `0449c16` Windows viewer with
+the same recording and the checkbox contrast repair. The fresh live
+recording follows the freeze decision.
+[Current participant guide](../acceptance/ui-ux-legend.md)
 
 ```powershell
 Set-Location C:\git\Constellate
@@ -76,9 +76,9 @@ $recording = (Resolve-Path .relate/takeover-20261202/j11-canonical-private.json)
 ```
 
 The Windows startup receipts use the current packaged App and pinned Claude
-CLI in verification mode. The [freeze guide](../acceptance/freeze-rehearsal.md)
-specifies the fresh workspace and live checkpoints after D9 and freeze.
-The conditional `c434a89` launch in that guide uses the following pins.
+CLI in verification mode. The following hashes bind the earlier conditional
+`c434a89` launch. The freeze guide carries the newer operator recipe.
+[Current Windows freeze guide](../acceptance/freeze-rehearsal.md)
 
 | Input | SHA-256 |
 | --- | --- |

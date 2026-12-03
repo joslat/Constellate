@@ -81,5 +81,57 @@ dotnet build tests/Constellate.App.Tests/Constellate.App.Tests.csproj -c Release
 The private receipts are under `.relate/d9-checkmark-20261204`. The
 41-case XML SHA-256 is
 `133F18D827228FAC22D3D360C413C5FCBE957290545A12D5004F74632D634BF9`.
-A fresh native render of the repair and the human D9 walkthrough remain open.
-The pinned `c434a89` participant package retains its existing evidence.
+
+### Windows participant viewer with the contrast repair
+
+Clean `0449c1606902e8d233751c4ed24366583199f3f5` produced a native Windows
+x64 kit with 669 files. Both relocated replays exited 0 for the authored
+21-event preview and the recorded 22-event replay. The read-only query on
+the cloned recorded `.rl` reproduced the accepted proof row. Both startup
+checks preserved one workspace identity with zero Claude starts. The Relate
+and Copilot notice checks passed five and 18 cases respectively.
+
+The companion viewer used all ten packaged product assemblies. It read
+the original 140 j11 events with one pending request at event 95. The
+viewer was disconnected and read-only. Both headless keyboard routes
+passed. The native render probe on isolated Windows desktops also passed
+ten checks at each size, including view switching, rewind, one-step forward
+and Less motion. Both viewer inventories and the original history kept
+their hashes.
+
+| Windows client | Checkboxes checked | Peak raster contrast before and after |
+| --- | --- | --- |
+| 1440×900 at scale 1 | Less motion, Show replaced | 1.14:1 → 13.78:1 in each |
+| 1100×760 at scale 1 | Less motion, Show replaced | 1.14:1 → 13.78:1 in each |
+
+Each after image had 22 mark pixels at or above 3:1 within the inner
+checkbox sample. Each before image had zero. The full 1100×760 image
+also shows the selected pass and approval text in the Inspector. The
+private capture is `settled-minimum/native-memory.png` within the receipt
+directory below.
+
+```powershell
+pwsh -NoProfile -File tools/release/Build-ReplayKit.ps1 -RuntimeIdentifier win-x64 -OutputDirectory .relate/native-checkmark-0449c16-20261204/kit
+pwsh -NoProfile -File .relate/native-checkmark-0449c16-20261204/package/RecordedRehearsalChecks.ps1
+python .relate/native-checkmark-0449c16-20261204/run_private_desktop.py
+python .relate/native-checkmark-0449c16-20261204/verify_native_checks.py
+pwsh -NoProfile -File .relate/native-checkmark-0449c16-20261204/02-recorded-keyboard-probe/Run-RecordedKeyboardProbe.ps1
+```
+
+The kit manifest SHA-256 is
+`5FAB3C20DCC3224C8D3E7F7A9E85A0E8DC80335CD61F7BCD8F590A372B4EBF5D`.
+The packaged App module SHA-256 is
+`8F9426958444EE94529EE03D9192A8DAD3F93FD4E8352C401259944835B1DB37`.
+The original j11 export SHA-256 is
+`9B89DE1C518851F90C712F21FC65A89A9C066490CBF5FD4E199F73D712099820`.
+Private receipts are under `.relate/native-checkmark-0449c16-20261204`.
+The participant command verified the exact recording. The conditional
+operator command verified all five pins and stopped at its missing-key
+guard before creating workspace state. Calling the App parser directly
+with the key removed returned `claude_bitdeer_route_invalid`. The guide
+keeps the explicit guard so the operator receives the actionable message.
+The participant guide uses this checked viewer. Human task observations,
+physical keyboard input, final specification review, freeze selection and
+frozen live execution remain open. The full Windows App suite and full
+Linux qualification stay bound to their earlier `c434a89` inputs.
+[Participant command](../acceptance/ui-ux-legend.md)

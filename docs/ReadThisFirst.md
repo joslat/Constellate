@@ -26,6 +26,7 @@ Other useful entry points:
 - [Execution plan](execution-plan.md) — current state and dependency order.
 - [Real joint workflow acceptance](acceptance/README.md) — the accepted Windows run, the case template and the remaining human checks.
 - [Saved history and the five-task walkthrough](acceptance/ui-ux-legend.md) — launch command and usability tasks.
+- [Refreshed Windows participant viewer](reviews/2026-12-03-checkbox-focus-and-receipts.md#windows-participant-viewer-with-the-contrast-repair) — exact `0449c16` package, native contrast and keyboard verification.
 - [Windows freeze rehearsal](acceptance/freeze-rehearsal.md) — operator guide for the five tasks, the frozen live run and release evidence.
 - [Freeze operator and judge preflight](reviews/2026-12-03-freeze-operator-preflight.md) — verified README commands, direct Relate proof, and conditional launch for `c434a89`.
 - [Freeze recovery rehearsal](reviews/2026-12-03-freeze-recovery.md) — verified private Windows restore and a separate standalone source bundle.

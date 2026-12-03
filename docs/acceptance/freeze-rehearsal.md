@@ -32,12 +32,12 @@ Timeline positions headlessly. Select the fresh-recording source at the
 freeze gate.
 [Current candidate preflight](../reviews/2026-12-03-current-freeze-preflight.md)
 
-The participant guide uses the pinned `c434a89` viewer with the original
-j11 export. It passed isolated native history checks at 1440×900 and
-1100×760 and both headless keyboard routes. The matching kit passed both
-replays, no-model startup and reopen, and the direct Relate proof. The
-conditional live launch uses different package hashes on this source.
-[Participant viewer and live launch pins](../reviews/2026-12-03-corrected-freeze-candidate.md#prepared-participant-launch)
+The participant guide uses the new pinned `0449c16` viewer with the same
+original j11 export. Native checks at 1440×900 and 1100×760 verified the
+checkmark repair and both headless keyboard routes passed. The matching
+kit passed both replays, no-model startup and reopen, and the direct Relate
+proof. The earlier `c434a89` engineering and platform receipts are retained.
+[Current viewer and package evidence](../reviews/2026-12-03-checkbox-focus-and-receipts.md#windows-participant-viewer-with-the-contrast-repair)
 
 ## 1. Observe the five-task walkthrough
 
@@ -77,22 +77,22 @@ requires the isolated four-role event sequence.
 ## 2. Record the fresh live run after D9 and freeze
 
 Record the selected source and kit hashes at the 4 December gate. The launch
-below applies if `c434a89` is the frozen candidate. Use a new run folder and
+below applies if `0449c16` is the frozen candidate. Use a new run folder and
 the verified managed Claude Code 2.1.334 executable. Supply `BITDEER_API_KEY`
 through the operator's process environment. The live route starts a real
 model only when the operator launches a role in the App.
 
 ```powershell
 Set-Location C:\git\Constellate
-$kit = (Resolve-Path .relate/freeze-corrected-c434a89-20261203/windows/kit).Path
+$kit = (Resolve-Path .relate/native-checkmark-0449c16-20261204/kit).Path
 $app = Join-Path $kit 'app/Constellate.App.exe'
 $dotnet = 'C:\Program Files\dotnet\dotnet.exe'
 $relate = Join-Path $kit 'relate/relate-windows-amd64.exe'
 $claude = (Resolve-Path .relate/morning-demo-20261203/claude-2.1.334/claude.exe).Path
 $pins = [ordered]@{
-    (Join-Path $kit 'kit.manifest.json') = 'B3E25592BB61DCC0409FB3105768A949E6310C8E62DF74BB2585E244E078DF58'
-    $app = '1700BCE30DC4D974DFAB090CA0AEB6DD60A2B2255B9FB858A157399F8F644E5D'
-    (Join-Path $kit 'app/Constellate.App.dll') = '959221E104CC204E1884E281A3C9AF37BD19595653F00FD851D78FD7CEA5ABAC'
+    (Join-Path $kit 'kit.manifest.json') = '5FAB3C20DCC3224C8D3E7F7A9E85A0E8DC80335CD61F7BCD8F590A372B4EBF5D'
+    $app = '01BC2DEC92D005427EA1BF0118005045BBDF32E40A9270EA03037295945D8D7E'
+    (Join-Path $kit 'app/Constellate.App.dll') = '8F9426958444EE94529EE03D9192A8DAD3F93FD4E8352C401259944835B1DB37'
     $relate = '08F3E1BA00737C4600B73605AD8FA576B5EEE7706BB03DD33E05D9276836AE4A'
     $claude = '2D475C75332DFEB351A5B3596AFDEF2D9C9A221364B8C975C52BF350A3F62886'
 }

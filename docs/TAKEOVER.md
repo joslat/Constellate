@@ -1,12 +1,12 @@
 # Constellate takeover
 
-The corrected `c434a89` Windows kit supplies the pinned viewer for the
-five-task review. It passed both Windows sizes, headless keyboard paths,
-both keyless replays, no-model startup and reopen, and the direct Relate
-proof. All 682 packaged Windows App tests and all 3,876 native Linux tests
-passed on that source. The candidate report records the participant
-binding and conditional pins for the live run after freeze.
-[Corrected candidate evidence and launch pins](reviews/2026-12-03-corrected-freeze-candidate.md)
+The `0449c16` Windows kit supplies the pinned viewer for the five-task
+review with the checkmark contrast repair. Both native sizes, both
+headless keyboard routes, both keyless replays, no-model startup and reopen,
+and the direct Relate proof passed. The five-task guide uses the original
+140-event j11 history. The earlier `c434a89` kit owns the evidence for
+682 packaged Windows App tests and 3,876 native Linux tests.
+[Refreshed Windows evidence](reviews/2026-12-03-checkbox-focus-and-receipts.md#windows-participant-viewer-with-the-contrast-repair) · [Earlier platform evidence](reviews/2026-12-03-corrected-freeze-candidate.md)
 
 Current phase is freeze qualification. D9 is next on the live demo path.
 The five-task human review, physical Ctrl+3 and final specification and
@@ -15,9 +15,9 @@ recording. The tracker counts 85 completed milestones. D9's separate
 quality score remains unassessed.
 [D9 operator guide](acceptance/freeze-rehearsal.md#1-observe-the-five-task-walkthrough)
 
-The Windows freeze guide contains the conditional live launch for that
-same candidate. The documented inputs passed the missing-key guard and
-no-model startup and reopen. Both judge replay commands also passed from
+The Windows freeze guide contains the conditional live launch for
+`0449c16`. The earlier operator preflight passed the missing-key guard and
+no-model startup and reopen on `c434a89`. Both judge replay commands also passed from
 a fresh Windows source extraction. Windows and Linux read the same exact
 proof from the Windows-created `.rl` snapshot. The additional Windows
 component runs passed 3,175 of 3,194 tests. The remaining fixtures depend

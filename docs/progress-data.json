@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
-  "sourceFingerprint": "b189aa0616a8dfa3fac215057b3c0d449d2d597cd1f87b5a80671976f726489f",
-  "updatedAt": "2026-12-03T23:31:33.8614362+00:00",
+  "sourceFingerprint": "2781298369bcaf6b84a3d048a9a9efbb57044d97f7a909b2f119a5dbb988e488",
+  "updatedAt": "2026-12-03T23:37:21.5766278+00:00",
   "timezone": "Europe/Zurich",
   "headline": "4 December freeze qualification · D9 UI/UX review",
   "summary": "D9 is the next gate on the live demo path. The pinned Windows viewer is ready for the five-task human walkthrough. Physical Ctrl+3, the remaining specification evidence and the independent final ratings are pending. The earlier live checkpoint run recovered 24 of 24 rows with human approval. The frozen build still needs its own live recording. Full Windows confinement and native macOS remain release requirements.",
@@ -993,7 +993,7 @@
           "id": "D9",
           "title": "Native UI / UX / design acceptance: 85/100 gate",
           "status": "active",
-          "detail": "The pinned c434a89 participant viewer verified the original 140-event j11 history with ten checks at each native size and two headless keyboard paths. Give to session passed native preview and Cancel with real Claude. Retract verified Git and Relate with controlled GitHub responses. Human Send, actual shared pull request activation, the five-task repeat, physical number-row input and remaining live specification evidence are open.",
+          "detail": "The pinned 0449c16 participant viewer verified the original 140-event j11 history with ten checks at each native size and two headless keyboard paths. Both checkmarks passed the native contrast comparison. Give to session passed native preview and Cancel with real Claude. Retract verified Git and Relate with controlled GitHub responses. Human Send, actual shared pull request activation, the five-task repeat, physical number-row input and remaining live specification evidence are open.",
           "phase": "release",
           "evidence": [
             "reviews/2026-11-30-essential-ui-first-pass.md",
@@ -1746,7 +1746,7 @@
           "id": "H10",
           "title": "Fresh complete recording from the frozen build",
           "status": "planned",
-          "detail": "The prior j11 run retained 140 events and an actual human approval. The c434a89 launch pins passed no-model startup and reopen. The operator export method was rehearsed end to end on j11, including its exact 22 applied events and snapshot proof. Fresh recording requires the selected frozen build and actual human approval after D9 and freeze.",
+          "detail": "The prior j11 run retained 140 events and an actual human approval. The conditional 0449c16 Windows package passed no-model startup and reopen. The operator export method was rehearsed end to end on j11, including its exact 22 applied events and snapshot proof. Fresh recording requires the selected frozen build and actual human approval after D9 and freeze.",
           "phase": "release",
           "evidence": [
             "tracks/H-release-readiness.md",
@@ -1880,6 +1880,11 @@
     }
   ],
   "activity": [
+    {
+      "date": "2026-12-04",
+      "title": "Refreshed the pinned D9 viewer on the repaired Windows package",
+      "detail": "Clean 0449c16 verified both native sizes and both headless keyboard routes against all 140 original j11 events. Peak raster checkmark contrast rose from 1.14:1 to 13.78:1. Both relocated replays, startup and reopen, notice checks and direct proof passed. Human acceptance is pending."
+    },
     {
       "date": "2026-12-04",
       "title": "Corrected the enabled checkbox contrast",
