@@ -119,11 +119,11 @@
 </div>
 <script id="progress-data" type="application/json">{
   "schemaVersion": 2,
-  "sourceFingerprint": "2bfeb3494c6deb3aaece1ec0d7be3b4c1f988556670e9867279b7075ea56c57a",
-  "updatedAt": "2026-12-03T23:21:44.9157845+00:00",
+  "sourceFingerprint": "b189aa0616a8dfa3fac215057b3c0d449d2d597cd1f87b5a80671976f726489f",
+  "updatedAt": "2026-12-03T23:31:33.8614362+00:00",
   "timezone": "Europe/Zurich",
-  "headline": "Windows takeover · D9 evidence and release readiness",
-  "summary": "The C: takeover and restart recovery are complete. The earlier full checkpoint run used four real Claude Code sessions, human rule approval and Relate. One later native live session went from brief through archive and reopened with all 14 receipts. Workspace creation and the bounded Overseer rule check passed separately. The corrected c434a89 build passed all 682 packaged Windows App tests, all 3,876 Linux tests and the Linux kit qualification. The verified Windows viewer is pinned for D9. The continuous seven-step walkthrough, human usability review, frozen live run, Windows confinement and native macOS remain open.",
+  "headline": "4 December freeze qualification · D9 UI/UX review",
+  "summary": "D9 is the next gate on the live demo path. The pinned Windows viewer is ready for the five-task human walkthrough. Physical Ctrl+3, the remaining specification evidence and the independent final ratings are pending. The earlier live checkpoint run recovered 24 of 24 rows with human approval. The frozen build still needs its own live recording. Full Windows confinement and native macOS remain release requirements.",
   "goal": {
     "status": "active",
     "controllerStatus": "active",
@@ -270,24 +270,24 @@
   ],
   "next": [
     {
-      "title": "Let the Overseer help under an explicit policy",
-      "reason": "The Overseer now derives selected-clock guidance and an editable draft from an earlier delivered rule and its approved replacement. Implement and verify one explicitly permitted, reversible reply.",
-      "task": "D21"
-    },
-    {
-      "title": "Verify the revised UI and run the human repeat",
-      "reason": "Native Windows evidence verifies the recorded core keyboard route and the hand-over and Presence repairs. Both reviewers rated accessibility and resilience 3/4. Remaining specification coverage, physical number-row input and the five-task human repeat are open.",
+      "title": "D9 · Run the five-task human walkthrough",
+      "reason": "Use the pinned genuine Windows history viewer. Record the participant’s responses and physical Ctrl+3, then combine that evidence with the remaining specification review and independent ratings.",
       "task": "D9"
     },
     {
-      "title": "Establish Windows qualification host capability",
-      "reason": "Git init, SDK and the pinned binary passed preflight. The current account cannot create the file or directory symbolic links required by the confinement tests, including outside the Codex sandbox.",
-      "task": "H5"
+      "title": "H10 · Record the frozen checkpoint run",
+      "reason": "After D9 and freeze selection, run the four-role checkpoint scenario with a fresh human composer approval. That result feeds the final snapshot, video and release.",
+      "task": "H10"
     },
     {
-      "title": "Native macOS verification remains blocked",
-      "reason": "No Mac runner is available. This remains a release portability gate, separate from the first Windows demo.",
+      "title": "B7 · Complete Windows confinement and native macOS checks",
+      "reason": "The current Windows account lacks file and directory symlink privileges, and no native Mac runner is available. Both must pass their own verification for portable release acceptance.",
       "task": "B7"
+    },
+    {
+      "title": "D21 · Rehearse the full workflow in one workspace",
+      "reason": "The delegated rule lookup ran with real Claude and Relate. The combined seven-step rehearsal still needs human composer approval and actual consent for the Overseer lookup.",
+      "task": "D21"
     }
   ],
   "tracks": [
@@ -1999,6 +1999,11 @@
     }
   ],
   "activity": [
+    {
+      "date": "2026-12-04",
+      "title": "Corrected the enabled checkbox contrast",
+      "detail": "The D9 regression reproduced 1.15:1 before the change. With the repaired checkmark, 41 affected App cases and both keyless Relate routes passed. D9 remains open for the participant and final specification review."
+    },
     {
       "date": "2026-12-04",
       "title": "Added the internal replay-only build profile",
@@ -7212,7 +7217,7 @@
       "title": "Priority 3 · Owned workspace lifecycle",
       "state": "active",
       "tracks": "A / B / C / D / F / G",
-      "reason": "D18 workspace switching, D19 owned brief launch, D22 live history, D23 finish and end, and D24 task archive and restore passed on Windows. Direct session controls precede opt-in Overseer replies.",
+      "reason": "Windows verified switching, owned Claude launch and controls, Timeline, task finish, archive and reopen. The Overseer lookup ran with real Claude and Relate using controlled consent. The combined seven-step run with human consent is pending.",
       "dependsOn": [
         "native-navigator"
       ]
@@ -7222,7 +7227,7 @@
       "title": "Feature freeze",
       "state": "active",
       "tracks": "All tracks",
-      "reason": "Read-only scope/freeze/RC definition active after acceptedH3-A f04c82f. No feature-freeze acceptance, fresh recording or newqualification claimed; fixed4December gate unchanged.",
+      "reason": "D9 human walkthrough and specification review lead into freeze selection and the fresh H10 recording. The c434a89 engineering candidate has verified Windows and Linux replay evidence.",
       "dependsOn": [
         "presence"
       ]
@@ -7378,9 +7383,9 @@
       },
       {
         "id": "usability",
-        "title": "Assess the frozen UI and repeat five user tasks",
+        "title": "Review the Windows candidate and repeat five user tasks",
         "status": "active",
-        "detail": "The current App shares the harness filter across four views and preserves the selected result and clock at 1100×760. The read-only viewer still exposes the genuine 140-event history with five prompts ready. D9 remains unscored."
+        "detail": "The pinned read-only viewer exposes the genuine 140-event history with five prompts ready. The human walkthrough, physical number-row check and remaining specification review precede final scoring."
       },
       {
         "id": "consolidation",
@@ -7448,8 +7453,8 @@
       }
     ],
     "countLabel": "Demo path checkpoints",
-    "scope": "Active · D9 verification",
-    "summary": "H15 remains accepted at 8/8. Both current Windows keyless console routes passed. D9 specification, scoring and the human repeat remain open. Overall 77/91."
+    "scope": "Active · Freeze qualification and D9",
+    "summary": "The earlier live checkpoint demo passed H15. The tracker counts closed milestones. The separate D9 quality score is unassessed. D9 human and specification evidence comes before the fresh frozen-build recording."
   },
   "overview": {
     "priority": {
@@ -8304,6 +8309,7 @@
         "reviews/2026-12-03-d9-startup-focus.md",
         "reviews/2026-12-03-compact-workspace-labels.md",
         "reviews/2026-12-03-checkbox-focus-and-receipts.md",
+        "reviews/2026-12-03-checkbox-focus-and-receipts.md#4-december-checked-state-contrast",
         "reviews/2026-12-03-retained-sentence-inspector.md",
         "reviews/2026-12-03-d9-specification-disposition.md",
         "reviews/2026-12-03-d9-interaction-rating.md#presence-allowance-card-focus",

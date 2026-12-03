@@ -52,3 +52,34 @@ hierarchy and readability **3/4**. The shared style also covers the
 optional hand-over checkbox. The native hand-over action, five-task
 human repeat, fresh human composer approval, full suite on the updated
 binary and frozen portability qualification were outside this check.
+
+## 4 December checked-state contrast
+
+The `c434a89` native capture revealed a pale checkmark on the pale fill
+of **Less motion**. The Windows headless test reproduced 1.15:1 contrast
+using the real control template. The shared Night chart palette now uses
+the dark ground color for enabled checkmarks at rest, on hover and on
+press. The palette gives 15.70:1 against the normal fill and 10.08:1
+against the pressed fill. The existing focus outline and control behavior
+are preserved. [Native baseline](2026-12-03-corrected-freeze-candidate.md#windows-package-and-genuine-history) · [Fluent 12.1.6 resources](https://github.com/AvaloniaUI/Avalonia/blob/12.1.6/src/Avalonia.Themes.Fluent/Accents/FluentControlResources.xaml)
+
+On Windows the Release build passed. The focused test passed on the new
+App and checked rest, keyboard focus, hover, press and normal toggle release.
+All 41 affected App cases passed with zero failures or skips. Both
+independent reviews accepted the scoped change. Both keyless routes
+passed on the new App with 21 authored and 22 recorded events, 24 passing
+rows, the exact approved words and the original Relate children gone.
+The loaded App module had SHA-256
+`33FE0A626FF0E330D792A5175632BD989B6EC78EA28A6850BA51B3D554C2A384`.
+
+```powershell
+dotnet build tests/Constellate.App.Tests/Constellate.App.Tests.csproj -c Release --no-restore -m:1 -p:CopilotSkipCliDownload=true --nologo
+& tests/Constellate.App.Tests/bin/Release/net10.0/Constellate.App.Tests.exe -method '*LessMotionCheckMarkContrastsWithItsFillWhileEnabled'
+& tests/Constellate.App.Tests/bin/Release/net10.0/Constellate.App.Tests.exe -class Constellate.App.Tests.SurfaceMotionTests -class Constellate.App.Tests.DetailLevelPresentationTests -class Constellate.App.Tests.MemoryGraphTests -class Constellate.App.Tests.HandoverTests
+```
+
+The private receipts are under `.relate/d9-checkmark-20261204`. The
+41-case XML SHA-256 is
+`133F18D827228FAC22D3D360C413C5FCBE957290545A12D5004F74632D634BF9`.
+A fresh native render of the repair and the human D9 walkthrough remain open.
+The pinned `c434a89` participant package retains its existing evidence.

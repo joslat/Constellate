@@ -15,6 +15,9 @@
   <StaticResource x:Key="ButtonBackgroundDisabled" ResourceKey="PanelBrush" />
   <StaticResource x:Key="TextControlBackgroundDisabled" ResourceKey="RaisedBrush" />
   <StaticResource x:Key="TextControlForegroundDisabled" ResourceKey="MutedBrush" />
+  <StaticResource x:Key="CheckBoxCheckGlyphForegroundChecked" ResourceKey="GroundBrush" />
+  <StaticResource x:Key="CheckBoxCheckGlyphForegroundCheckedPointerOver" ResourceKey="GroundBrush" />
+  <StaticResource x:Key="CheckBoxCheckGlyphForegroundCheckedPressed" ResourceKey="GroundBrush" />
   <Color x:Key="SystemAccentColor">#f0efec</Color>
   <Color x:Key="SystemAccentColorDark1">#c3c2b7</Color>
   <Color x:Key="SystemAccentColorLight1">#f0efec</Color>

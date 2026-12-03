@@ -6,7 +6,9 @@ using Avalonia.Headless.XUnit;
 using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.LogicalTree;
+using Avalonia.Media;
 using Avalonia.Threading;
+using Avalonia.VisualTree;
 using Constellate.Contracts;
 using Xunit;
 
@@ -14,6 +16,51 @@ namespace Constellate.App.Tests;
 
 public sealed class SurfaceMotionTests
 {
+    [AvaloniaFact]
+    public void LessMotionCheckMarkContrastsWithItsFillWhileEnabled()
+    {
+        var window = App.CreateWindow(new ReplayController(ReplayTests.Story()));
+        window.Show(); Settle();
+        try
+        {
+            var toggle = Find<CheckBox>(window, "ReducedMotion");
+            toggle.IsChecked = true; Settle();
+            var glyph = toggle.GetVisualDescendants().OfType<Avalonia.Controls.Shapes.Path>().Single(path => path.Name == "CheckGlyph");
+            var box = toggle.GetVisualDescendants().OfType<Border>().Single(border => border.Name == "NormalRectangle");
+
+            AssertReadable();
+            Assert.True(toggle.Focus(NavigationMethod.Tab));
+            AssertReadable();
+            var point = toggle.TranslatePoint(new Point(10, 16), window)!.Value;
+            window.MouseMove(point); Settle();
+            Assert.True(toggle.IsPointerOver);
+            AssertReadable();
+            window.MouseDown(point, MouseButton.Left); Settle();
+            Assert.True(toggle.IsPressed);
+            AssertReadable();
+            window.MouseUp(point, MouseButton.Left); Settle();
+            Assert.False(toggle.IsChecked);
+
+            void AssertReadable()
+            {
+                var mark = Assert.IsAssignableFrom<ISolidColorBrush>(glyph.Fill).Color;
+                var fill = Assert.IsAssignableFrom<ISolidColorBrush>(box.Background).Color;
+                var markLuminance = Luminance(mark);
+                var fillLuminance = Luminance(fill);
+                var contrast = (Math.Max(markLuminance, fillLuminance) + .05) / (Math.Min(markLuminance, fillLuminance) + .05);
+                Assert.True(contrast >= 3, $"Checkmark {mark} against {fill} has {contrast:F2}:1 contrast.");
+            }
+        }
+        finally { window.Close(); }
+
+        static double Luminance(Color color) => .2126 * Linear(color.R) + .7152 * Linear(color.G) + .0722 * Linear(color.B);
+        static double Linear(byte value)
+        {
+            var channel = value / 255d;
+            return channel <= .04045 ? channel / 12.92 : Math.Pow((channel + .055) / 1.055, 2.4);
+        }
+    }
+
     [AvaloniaFact]
     public async Task OpeningAndViewChangesDockFromBelowAndLessMotionClearsTheOffset()
     {

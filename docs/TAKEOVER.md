@@ -8,6 +8,13 @@ passed on that source. The candidate report records the participant
 binding and conditional pins for the live run after freeze.
 [Corrected candidate evidence and launch pins](reviews/2026-12-03-corrected-freeze-candidate.md)
 
+Current phase is freeze qualification. D9 is next on the live demo path.
+The five-task human review, physical Ctrl+3 and final specification and
+scoring evidence precede frozen candidate selection and the fresh H10
+recording. The tracker counts 85 completed milestones. D9's separate
+quality score remains unassessed.
+[D9 operator guide](acceptance/freeze-rehearsal.md#1-observe-the-five-task-walkthrough)
+
 The Windows freeze guide contains the conditional live launch for that
 same candidate. The documented inputs passed the missing-key guard and
 no-model startup and reopen. Both judge replay commands also passed from

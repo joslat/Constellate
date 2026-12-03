@@ -72,6 +72,14 @@ receipts are in `.relate/workspace-entry-20261203`, including
 `final-opening.xml`, `final-ownership.xml` and `native-4u9m27uk`.
 Both independent reviews accepted the implementation and the bounded Windows evidence.
 
+The `c434a89` rehearsal on 4 December also opened the production chooser
+and the Windows **Choose where to create the workspace** dialog. The
+computer-use helper could read the attached dialog but rejected input
+against its separate screenshot ID. The workspace name was accepted by the
+chooser and the parent selection was incomplete. The original App process
+was gone on readback and no workspace or run directory was created. Earlier
+controlled-folder creation and reopen remain the completed evidence.
+
 ## In-app workspace switching
 
 In the Claude Code live development build, open **Presence → Workspaces…**
