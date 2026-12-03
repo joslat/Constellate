@@ -188,6 +188,13 @@ try {
         if (('app/Story/' + $publishedStory[$index].Path) -cne $publicInputs[$index].Path -or $publishedStory[$index].Sha256 -cne $publicInputs[$index].Sha256) { throw 'Published Story scope/bytes differ from the seven reviewed public inputs.' }
     }
 
+    $proofSource = Get-ReplayKitFile $checkout 'demo/checkpoint-proof.cypher'
+    $proofPath = Join-Path $relateDirectory 'checkpoint-proof.cypher'
+    [IO.File]::Copy($proofSource, $proofPath, $false)
+    if ((Get-FileHash -LiteralPath $proofPath).Hash -cne (Get-FileHash -LiteralPath $proofSource).Hash) {
+        throw 'The packaged checkpoint proof differs from its source.'
+    }
+
     $notices = Join-Path $stage 'notices'
     [void][IO.Directory]::CreateDirectory($notices)
     Copy-Item -LiteralPath (Join-Path $checkout 'LICENSE') -Destination (Join-Path $notices 'Constellate.LICENSE')
@@ -315,6 +322,18 @@ Recorded observations (22 events; original declared provenance retained):
 ``````
 
 Both verification routes are headless and make no model calls. Expected result: correct origin/event count, passing24 and provenance to the exact approved sentence, UiInitialized=false, then owned Relate child closure.
+
+To inspect the graph in a separately supplied curated checkpoint .rl snapshot, run the command for your shell from the kit with the path to that snapshot.
+
+``````powershell
+./relate/$($release.asset) query (Get-Content ./relate/checkpoint-proof.cypher -Raw) --database ./checkpoint-story.rl --read-only --jsonl --no-agent-mode --timeout 15s
+``````
+
+``````sh
+./relate/$($release.asset) query "`$(cat ./relate/checkpoint-proof.cypher)" --database ./checkpoint-story.rl --read-only --jsonl --no-agent-mode --timeout 15s
+``````
+
+The row traces the before and after checks, earlier-rule recipients, Fixer delivery, separate Control rule and the exact recorded approval.
 Relate source dependency notices are in notices/Relate/1.0.1/source-dependency-notices.zip, with an inventory indexed by target.
 See dependency-notices.json and notices/: unresolved inventories block redistribution readiness. No final H4/H5/H6/H10/macOS/B7/freeze/release acceptance is implied.
 "@
