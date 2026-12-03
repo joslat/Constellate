@@ -74,3 +74,27 @@ The local evidence is under `.relate/relate-binary-inventory-c434a89-20261203`.
 rehearsal. The private receipts include the original loader and runtime
 failures, the successful replay JSON and exit codes. Two independent
 reviews checked the hashes, loader findings and acceptance scope.
+
+### 4 December offline replay on `0449c16`
+
+The same runtime-only Ubuntu 24.04 image ran the clean `0449c16` full
+Linux x64 kit on glibc 2.39 and `libicu74`. The container had no `dotnet`,
+Git, `pwsh` or Copilot CLI on its path. It ran as an unprivileged user with
+networking disabled, a read-only root filesystem and read-only input
+mounts. The App executed from a copy on temporary storage.
+
+The recorded and authored commands passed with 22 and 21 events, 24
+passing rows and the exact sentence from each input. Both original Relate
+children exited. The query on the new cloned replay snapshot matched the accepted
+Windows proof row exactly. All 648 payload files, the manifest, and the
+snapshot retained their checksums. The CLI printed its telemetry notice
+while the container remained offline. No model ran.
+
+The kit manifest SHA-256 is
+`9DE0FD5789FADB2B55990A72BF6F5B9E41069F3185BF0F265F0060FE443C0831`.
+The new Linux replay snapshot SHA-256 is
+`644CDB26CD930E50AB5AA0C1412F5AECAB8DC44217398146641C163AE5EBE735`.
+See `verify-offline-kit.sh`, `offline.stdout`, `offline.exit` and the
+container settings in `.relate/judge-readiness-d6a60ae-20261204`. This
+checks the headless engineering kit on a clean runtime. H6 still depends
+on the final artifacts and fresh-person acceptance.

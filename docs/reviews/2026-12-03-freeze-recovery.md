@@ -68,3 +68,34 @@ their existing acceptance requirements.
 
 Independent reviews checked the private restore scope, runtime receipts,
 standalone Git boundary and redacted scan results.
+
+## 4 December standalone judge rehearsal
+
+The `d6a60ae5b9fe5f572a39f51d834c172d628a7256` source tree was copied
+into a local bundle with one parentless rehearsal commit,
+`f2797d28a09394aba542d3a6f12276d8fd345845`. A new clone verified all 1,218
+tracked files and all 1,293 reachable Git objects. It had no object-store
+dependency on the developer checkout and could not resolve the private
+source commit. Its copy includes the corrected keyless replay launcher.
+The redacted tree and history scans matched the three earlier reviewed
+alerts on identical blobs, with zero new alerts.
+
+The README's recorded and authored commands both ran from that Windows
+clone. The launcher downloaded and checksum-verified Relate 1.0.1 from
+an empty local binary cache. The recorded route applied 22 events and
+the authored route applied 21. Both reported 24 passing rows and the exact
+sentence from their input. The original Relate children exited.
+The source worktree stayed clean.
+
+```powershell
+python .relate/judge-readiness-d6a60ae-20261204/rehearse_public_source.py
+# From the restored standalone clone
+pwsh -File ./demo/replay.ps1 -Recording ./demo/recordings/first-live-claude/manifest.json -Verify -Moment Passing
+pwsh -File ./demo/replay.ps1 -Verify -Moment Passing
+```
+
+The bundle SHA-256 is
+`A08EC41C12243BC126F0973626FA9299A769F864A81FD6C2985F2CF406E70A16`.
+Receipts are under `.relate/judge-readiness-d6a60ae-20261204`. The Git
+bundle exists only locally. Publication, the final artifacts, and the
+fresh-person check remain separate acceptance steps.

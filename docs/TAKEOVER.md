@@ -28,15 +28,18 @@ on Windows symlink privilege.
 
 The one-command judge replay now tolerates a stale or existing local Copilot
 CLI path. Both Windows and Linux source exports passed both replay routes.
-The current Devpost draft includes setup and reuse disclosure. The working
-GitHub repository was still private when checked on 4 December.
+The local standalone `d6a60ae` bundle verified 1,218 tracked files and both
+README commands worked after downloading the pinned Relate in a new Windows
+clone. The current Devpost draft includes setup and reuse disclosure. The
+working GitHub repository was still private when checked on 4 December.
 [Source launcher verification](reviews/2026-12-03-public-source-preflight.md#4-december-keyless-source-launcher-check) · [Submission runbook](tracks/H-demo-and-submission.md#submission-readiness-on-4-december)
 
 The release preflight now ties all five pinned Relate binaries to the
 retained source notices. Windows loaded the host Visual C++ runtime.
-Linux x64 confirmed the glibc 2.39 requirement and both keyless routes
-ran on SDK-free Ubuntu 24.04 with ICU. The setup guide records these
-prerequisites for judges.
+Linux x64 confirmed the glibc 2.39 requirement. The clean `0449c16` kit
+ran both keyless routes and matched the direct proof in SDK-free, offline
+Ubuntu 24.04 with ICU. The setup guide records these prerequisites for
+judges.
 [Host requirement evidence](reviews/2026-12-03-relate-binary-host-requirements.md)
 
 The private j11 curation rehearsal verified how to take the closed live

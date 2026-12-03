@@ -119,8 +119,8 @@
 </div>
 <script id="progress-data" type="application/json">{
   "schemaVersion": 2,
-  "sourceFingerprint": "e715a154b16383996238bc832efb22bcc77204a60c2dc6dfbde70f354277bd8b",
-  "updatedAt": "2026-12-03T23:45:40.8982543+00:00",
+  "sourceFingerprint": "1b07b44c035824140e68c63c76f4b5856eccd8610c37c47d9b34581331aa5e68",
+  "updatedAt": "2026-12-03T23:51:23.4275927+00:00",
   "timezone": "Europe/Zurich",
   "headline": "4 December freeze qualification · D9 UI/UX review",
   "summary": "D9 is the next gate on the live demo path. The pinned Windows viewer is ready for the five-task human walkthrough. Physical Ctrl+3, the remaining specification evidence and the independent final ratings are pending. The earlier live checkpoint run recovered 24 of 24 rows with human approval. The frozen build still needs its own live recording. Full Windows confinement and native macOS remain release requirements.",
@@ -1803,10 +1803,10 @@
           "id": "H6",
           "title": "Fresh-user or clean-machine replay run",
           "status": "planned",
-          "detail": "The c434a89 Linux x64 kit stopped at missing ICU on stock Ubuntu 24.04. With libicu74 added, both keyless replays and the direct recorded snapshot query passed on a fresh, offline copy without dotnet, Git or pwsh. All payload and snapshot hashes stayed stable. Final artifacts, the fresh-person or clean-machine acceptance, and the native Git repeatability disposition remain open.",
+          "detail": "After the earlier stock Ubuntu missing-ICU failure, the clean 0449c16 Linux x64 kit passed both replays and the recorded snapshot query offline on Ubuntu 24.04 with libicu74 and no host dotnet, Git or pwsh. All payload and snapshot hashes stayed stable. Final artifacts, fresh-person acceptance, and the native Git repeatability disposition remain open.",
           "phase": "release",
           "evidence": [
-            "reviews/2026-12-03-relate-binary-host-requirements.md#sdk-free-linux-replay-rehearsal"
+            "reviews/2026-12-03-relate-binary-host-requirements.md#4-december-offline-replay-on-0449c16"
           ],
           "dependsOn": [
             "H4",
@@ -1835,10 +1835,10 @@
           "id": "H8",
           "title": "Final README, release and submission",
           "status": "planned",
-          "detail": "Both supported source replay commands tolerate inherited Copilot CLI paths on Windows and Linux. The current Devpost draft names Relate capabilities, dependencies, reuse, AI assistance and optional live credentials. The working GitHub repository was private with no topics on 4 December. Public release, the relate topic, final artifacts and submission remain open.",
+          "detail": "The standalone d6a60ae source bundle verified 1,218 tracked files with zero new redacted alerts. Both README commands passed from a new Windows clone with a fresh pinned Relate download. The Devpost draft states the Relate capabilities, reuse and optional live setup. Public release, the relate topic, final artifacts and submission remain open.",
           "phase": "release",
           "evidence": [
-            "reviews/2026-12-03-freeze-recovery.md#standalone-source-rehearsal",
+            "reviews/2026-12-03-freeze-recovery.md#4-december-standalone-judge-rehearsal",
             "reviews/2026-12-03-public-source-preflight.md#4-december-keyless-source-launcher-check",
             "tracks/H-demo-and-submission.md#submission-readiness-on-4-december"
           ],
@@ -2001,6 +2001,11 @@
     }
   ],
   "activity": [
+    {
+      "date": "2026-12-04",
+      "title": "Rehearsed the current standalone export and offline judge replay",
+      "detail": "The local single-commit source bundle verified 1,218 tracked files and no new redacted alerts. Windows downloaded the pinned Relate from a new clone and both README commands passed. The latest Linux kit ran both replays and the direct proof on an offline SDK-free host."
+    },
     {
       "date": "2026-12-04",
       "title": "Verified the Windows and Linux judge launch with a stale CLI path",
