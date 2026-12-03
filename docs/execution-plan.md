@@ -1,5 +1,17 @@
 # Constellate execution tracker
 
+**3 December live lifecycle check.** The exact `c5f97da` Windows App opened
+a fresh workspace and ran two real Claude Code baseline roles with an
+estimated US$0.103575 client total. Timeline showed two ended sessions, two
+deliveries and two files. The workspace reopened at the same sequence 69 with
+zero further starts. The product overview now maps all seven lifecycle steps
+to current support and remaining work. In a separate controlled Relate feed,
+the native pending banner entered and departed at both Windows sizes using
+the original recorded proposal and answer. No acceptance gates changed.
+[Run evidence](reviews/2026-12-03-live-workspace-lifecycle.md) ·
+[Connected motion evidence](reviews/2026-12-03-view-docking-and-walkthrough.md#pending-banner-on-a-connected-relate-feed) ·
+[Lifecycle table](what-is-constellate.html#lifecycle)
+
 **3 December native allowance boundary.** The exact `c5f97da` App kept
 Bitdeer allowance unreported in an owned live workspace while a controlled
 local reset count saved, disappeared on rewind and returned on reopen.

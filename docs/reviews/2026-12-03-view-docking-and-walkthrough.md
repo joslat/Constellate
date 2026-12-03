@@ -162,6 +162,38 @@ the endpoint-only render before Memory finished layout. The final runs
 started each process on its own desktop and retain their raw traces
 and captures under `.relate/d9-docking-20261203/native-offscreen`.
 
+### Pending banner on a connected Relate feed
+
+The exact `c5f97da` App passed eight native observations at 1440×900 and
+eight at 1100×760. The probe imported the unchanged recorded observations
+into a presentation-only scratch Relate store in four batches. It explicitly
+refreshed the App through its normal connected read path. Each imported row
+retained its recorded event, receipt, projection disposition and late flag.
+The original workspace and export were untouched.
+
+At sequence 94 the banner was hidden. The proposal’s recorded request for
+input at 95 brought it in from 6 logical pixels below with intermediate
+opacity and position. The batch containing the late event at 105 left the
+visible banner settled at 106. The already-recorded answer at 107 made the
+banner fade down, with pointer and
+keyboard input disabled from the first frame, before it disappeared. Both
+runs exited 0, both Relate children exited, all 614 packaged files matched,
+and composer availability remained false throughout. This was a controlled
+feed using recorded events. A fresh pending-input and approval sequence with
+an actual harness and human remains a separate verification.
+
+```powershell
+$proof = '.relate/d9-docking-20261203/native-ledger-motion'
+dotnet build "$proof/probe/Probe.csproj" -c Release --nologo
+python "$proof/run_ledger_motion.py"
+```
+
+The passing traces are under `run-yosb9pt6`. The first attempt,
+`run-xq_zzq53`, stopped before UI creation because the isolated replay
+store lacked the workspace bootstrap. The repeat supplied the original
+fixture’s workspace, task and harness declarations. Both independent
+reviews accepted the bounded connected-feed evidence.
+
 ## Visual docs and capture scope
 
 The [visual status](../visual-status.html) reports controls, views,

@@ -1,10 +1,10 @@
 {
   "schemaVersion": 2,
-  "sourceFingerprint": "52781faf17cda2a65b94e9803f2c5eccdebf4d2540712ca56a39c7ee7d7a44e0",
-  "updatedAt": "2026-12-03T13:38:01.8562269+00:00",
+  "sourceFingerprint": "a39105b46088a675cc2649b63fc308a963ce4b62cd54105f2b2f16f21e47282c",
+  "updatedAt": "2026-12-03T13:49:23.4503936+00:00",
   "timezone": "Europe/Zurich",
   "headline": "Windows takeover · D9 evidence and release readiness",
-  "summary": "The Windows handover and C: takeover are complete. The relocated c5f97da docking kit passed 29 packaged App cases, both keyless replays, 23 notice checks and no-model startup and reopen. Its updated read-only viewer verified all 140 j11 events. Source 012c28d passed 82 affected App cases. D9 human and frozen live gates remain open. Overall 77/91.",
+  "summary": "The Windows handover and C: takeover are complete. The c5f97da package ran two real Claude Code sessions to source review. Timeline reopened at sequence 69 with both sessions and no further starts. The same package passed 29 App cases, both keyless replays, 23 notice checks and saved-history verification. D9 human and frozen live gates remain open. Overall 77/91.",
   "goal": {
     "status": "active",
     "controllerStatus": "active",

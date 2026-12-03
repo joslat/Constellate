@@ -23,7 +23,12 @@ views, harness connections, Memory and Overseer. The separate
 [Windows walkthrough](walkthrough.html) starts with a no-key replay and
 continues through setup and an owned live run. The
 [product overview](what-is-constellate.html) explains the visual language,
-the supported workflow and the planned product scope.
+the seven lifecycle steps from workspace creation to archive, and the work
+needed to reach the full product. A fresh real Claude baseline run on the
+current Windows package reached source review with two closed sessions and
+retained both in Timeline after reopening at sequence 69. The two sessions
+cost an estimated US$0.103575 in the Claude client.
+[Lifecycle evidence](reviews/2026-12-03-live-workspace-lifecycle.md)
 Source `012c28d` gives the shared fade a six-logical-pixel docking motion
 in the original 120 ms. Its 82 affected App cases passed. The current
 `c5f97da` relocated package also passed 29 exact App cases, both keyless
@@ -32,7 +37,10 @@ proof. The updated viewer verified the original 140-event j11 export.
 The same App passed ten controlled native observations at both 1440×900
 and 1100×760 on isolated desktops, including intermediate docking
 motion, disabled departing controls and Less motion.
-[Native docking evidence](reviews/2026-12-03-view-docking-and-walkthrough.md#native-motion-on-isolated-windows-desktops)
+It also verified native pending-banner entry and exit at both sizes with a
+controlled connected feed from a scratch Relate store.
+[Native docking evidence](reviews/2026-12-03-view-docking-and-walkthrough.md#native-motion-on-isolated-windows-desktops) ·
+[Connected banner evidence](reviews/2026-12-03-view-docking-and-walkthrough.md#pending-banner-on-a-connected-relate-feed)
 The guide's isolated build passed recorded replay, the direct Relate
 proof and two no-model startup checks with the same workspace identity.
 [Motion and package verification](reviews/2026-12-03-view-docking-and-walkthrough.md#relocated-windows-kit-and-saved-history)
