@@ -100,19 +100,27 @@
   .choices { display:flex; flex-wrap:wrap; gap:7px; margin:20px 0 11px; }
   .info { margin-top:15px; }
   .info a { display:inline-block; margin-top:8px; font-size:.85rem; }
-  .integration { margin:24px 0 0; padding:18px; border:1px solid var(--line); border-radius:10px; background:var(--field); }
-  .integration figcaption { margin-bottom:13px; color:var(--muted); }
-  .integration-map { width:min(100%,520px); display:grid; gap:0; justify-items:center; }
-  .harnesses { width:100%; list-style:none; padding:0; margin:0; display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); text-align:center; }
-  .harnesses li { padding:0 4px 18px; position:relative; font-size:.84rem; }
-  .harnesses li::after { position:absolute; content:""; width:1px; height:13px; left:50%; bottom:0; background:var(--line); }
-  .harnesses span { display:block; font-size:1.15rem; color:var(--blue); }
+  .integration { margin:0 0 15px; padding:9px clamp(8px,2vw,20px); border:1px solid var(--line); border-radius:10px;
+    background:linear-gradient(90deg,var(--field) 24%,#101929ef 62%,#101929b8),url("../src/Constellate.App/Assets/TitleBand.png") right top / min(590px,58%) auto no-repeat var(--field);
+    animation:integration-dock 120ms ease-out both; }
+  @keyframes integration-dock { from { opacity:0; transform:translateY(6px); } to { opacity:1; transform:translateY(0); } }
+  .integration-map { width:min(100%,980px); display:grid; grid-template-columns:minmax(0,1.72fr) clamp(19px,4vw,52px) minmax(0,1fr) clamp(19px,4vw,52px) minmax(0,1.12fr); align-items:center; }
+  .route-harnesses,.route-node { min-width:0; min-height:58px; padding:7px 10px; border:1px solid var(--line); border-radius:7px; background:#172338ee; }
+  .route-harnesses { display:grid; align-content:center; gap:2px; }
+  .route-harnesses h2 { margin:0; color:var(--muted); font-size:.72rem; font-weight:600; letter-spacing:0; }
+  .harnesses { list-style:none; padding:0; margin:0; display:flex; align-items:center; flex-wrap:wrap; gap:2px 13px; }
+  .harnesses li { display:flex; align-items:baseline; gap:4px; font-size:.78rem; }
+  .harnesses span { color:var(--blue); }
   .harnesses li:nth-child(2) span { color:var(--amber); }
   .harnesses li:nth-child(3) span { color:#b8b2ff; }
-  .product-node { display:flex; align-items:center; gap:10px; padding:8px 11px; border:1px solid var(--line); border-radius:6px; text-decoration:none; }
-  .product-node img { width:36px; height:36px; }
-  .connection-line { height:14px; width:66.666%; border:1px solid var(--line); border-bottom:0; position:relative; }
-  .connection-line::after { content:""; position:absolute; height:100%; width:1px; left:50%; background:var(--line); }
+  .route-arrow { position:relative; height:1px; margin:0 4px; background:var(--blue); }
+  .route-arrow::after { content:""; position:absolute; right:0; top:-3px; width:7px; height:7px; border:solid var(--blue); border-width:1px 1px 0 0; transform:rotate(45deg); }
+  .route-node { display:flex; align-items:center; gap:8px; color:var(--paper); text-decoration:none; }
+  a.route-node:hover { border-color:var(--blue); background:var(--raised); }
+  .route-node img { flex:0 0 auto; width:29px; height:29px; object-fit:contain; }
+  .route-node strong,.route-node small { display:block; }
+  .route-node strong { font-size:.84rem; line-height:1.22; }
+  .route-node small { margin-top:2px; color:var(--muted); font-size:.72rem; line-height:1.15; }
   .sr-only { position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
   @media (max-width:980px) {
     .window,.window.panel-closed { grid-template-columns:var(--rail-width) minmax(0,1fr) var(--compact-panel-width); min-height:610px; }
@@ -132,8 +140,20 @@
     .clock { padding-inline:10px; }
     .lane { grid-template-columns:minmax(40px,1fr) repeat(4,minmax(14px,1fr)); }
     .lane .mark { padding-inline:3px; }
+    .integration-map { grid-template-columns:minmax(0,1.18fr) 16px minmax(0,1fr) 16px minmax(0,1.06fr); }
+    .route-harnesses,.route-node { padding:5px 4px; }
+    .route-node { flex-direction:column; align-items:flex-start; justify-content:center; gap:3px; min-height:76px; }
+    .route-node img { width:23px; height:23px; }
+    .route-node strong,.harnesses li { font-size:.73rem; }
+    .route-node small,.route-harnesses h2 { font-size:.66rem; }
+    .harnesses { flex-direction:column; align-items:flex-start; gap:0; }
+    .route-arrow { margin-inline:2px; }
   }
-  @media (prefers-reduced-motion: reduce) { .window,.preview-panel { transition:none; } }
+  @media (max-width:360px) {
+    .integration-map { grid-template-columns:minmax(0,1.36fr) 14px minmax(0,.95fr) 14px minmax(0,1.02fr); }
+    .harnesses li { line-height:1.32; }
+  }
+  @media (prefers-reduced-motion: reduce) { .window,.preview-panel { transition:none; } .integration { animation:none; } }
   @media (pointer:coarse) { .button,.mark,.rail button,.tabs button { min-height:44px; } }
 </style>
 </head>
@@ -141,6 +161,21 @@
 <main>
   <nav class="doc-nav" aria-label="Design documents"><a href="what-is-constellate.html">Product overview</a><a href="memory-navigator.html">Interactive Memory Navigator</a></nav>
   <header class="page-title"><h1>Main window design</h1><p class="preview-note">Design preview · no workspace is connected</p></header>
+  <figure class="integration">
+    <figcaption class="sr-only">Coding harnesses use the Constellate mind host to reach shared memory in Relate.</figcaption>
+    <div class="integration-map">
+      <div class="route-harnesses">
+        <h2>Coding harnesses</h2>
+        <ul class="harnesses">
+          <li><span aria-hidden="true">●</span>Codex</li><li><span aria-hidden="true">✷</span>Claude Code</li><li><span aria-hidden="true">◉</span>GitHub Copilot</li>
+        </ul>
+      </div>
+      <span class="route-arrow" aria-hidden="true"></span>
+      <div class="route-node"><img src="../src/Constellate.App/Assets/Constellate.png" alt=""><div><strong>Mind host</strong><small>Constellate</small></div></div>
+      <span class="route-arrow" aria-hidden="true"></span>
+      <a class="route-node" href="https://relatedb.ai/"><img src="../src/Constellate.App/Assets/RelateMark.png" alt=""><div><strong>Relate by Neo4j</strong><small>Shared memory</small></div></a>
+    </div>
+  </figure>
   <div class="window" id="window">
     <header class="frame-top">
       <span class="brand"><img src="../src/Constellate.App/Assets/Constellate.png" alt="">Constellate</span>
@@ -224,16 +259,6 @@
     </aside>
     <p id="message" class="sr-only" role="status"></p>
   </div>
-  <figure class="integration">
-    <figcaption>Relate is the shared memory store. Constellate connects the harnesses through its mind host.</figcaption>
-    <div class="integration-map">
-      <ul class="harnesses" aria-label="Harnesses">
-        <li><span aria-hidden="true">●</span>Codex</li><li><span aria-hidden="true">✷</span>Claude Code</li><li><span aria-hidden="true">◉</span>GitHub Copilot</li>
-      </ul>
-      <div class="connection-line" aria-hidden="true"></div>
-      <a class="product-node" href="https://relatedb.ai/"><img src="images/relate-product-mark.png" alt="">Relate by Neo4j</a>
-    </div>
-  </figure>
 </main>
 <script>
   const get = id => document.getElementById(id);

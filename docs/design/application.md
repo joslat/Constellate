@@ -37,6 +37,8 @@ Each row is one of the questions you asked, what was decided, and the reason. Th
 
 The window has six fixed regions. Three of them are views in a small form: the scope bar carries presence, the time strip carries the timeline, and the side panel carries memory. So whichever view has the stage, the other three are still on screen.
 
+The scope bar shows the architecture as a compact diagram. Coding harnesses connect through the Constellate mind host to shared memory in Relate. It uses the app artwork and the Relate product mark, with a short entrance as the window opens. Less motion shows it in place.
+
 ![frame · 6 regions, 3 small views](../figures/application-01-frame.png)
 
 *frame · 6 regions, 3 small views*

@@ -44,6 +44,12 @@ nodes and relationships. The preview has a zoomable graph, spring return
 on drag, and selection cards. The Windows development App verified the native
 frame and Graph/List/Mixed at both client sizes using the public replay.
 [Native Navigator and frame verification](reviews/2026-12-03-desktop-frame-and-native-navigator.md)
+The shared-memory diagram moved into the header, and the Navigator labels
+relation midpoints as space permits. The latest development App passed 91
+focused cases and both Windows sizes. The preceding workbench kit also
+verified the original 140-event recording read-only at both sizes and ran
+both README replays from a byte-verified source archive.
+[Header, arrows and rehearsal evidence](reviews/2026-12-03-workbench-header-and-relationship-labels.md)
 The development build now opens a New/Open chooser when launched with
 `--live` and no explicit `--workspace`. The native Windows check preserved
 the same checkout and Relate identity through reopen with zero Claude starts.

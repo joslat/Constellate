@@ -160,7 +160,7 @@
   <details class="schema" id="schema">
     <summary>Schema and recording source</summary>
     <p><strong>Task scope</strong> lists tasks in the selected recording. “Resume the checkpoint import safely” is the goal of its single task. Session scope narrows to one recorded session. The harness filter follows recorded <code>RUN_ON</code> links.</p>
-    <p>This browser view loads a fixed read-only snapshot of the <a href="../demo/recordings/first-live-claude/README.md">public checkpoint recording</a>. The development App has its own Graph, List and Mixed views at the selected clock. <a href="images/walkthrough/memory-graph-recorded.png">See the native Windows capture</a>.</p>
+    <p>This browser view loads a fixed read-only snapshot of the <a href="../demo/recordings/first-live-claude/README.md">public checkpoint recording</a>. The development App has its own Graph, List and Mixed views at the selected clock. <a href="images/walkthrough/memory-labeled-relationships-recorded.png">See the native Windows capture</a>.</p>
     <p><a href="design/graph-visual-language.md">Graph design</a> · <a href="../src/Constellate.Contracts/Ledger.md">Ledger schema</a> · <a href="reviews/2026-12-03-memory-graph-preview.md">Snapshot and interaction checks</a></p>
   </details>
 </main>
@@ -272,6 +272,7 @@
   let nodes = [], links = [], selection = null, category = 'node';
   let selectedTask = '', selectedSession = '', camera = { x: 440, y: 310, scale: 1 }, cameraMotion, pointer, frame, width, height;
   let rowButtons = new Map();
+  let relationshipLabels = [];
 
   function connectedBy(node, type) { return edges.filter(edge => edge.from === node && edge.type === type).map(edge => edge.to); }
   function setTarget() {
@@ -515,13 +516,24 @@
     const zoomLabel = `${Math.round(camera.scale * 100)}%`;
     if (get('zoom-factor').textContent !== zoomLabel) get('zoom-factor').textContent = zoomLabel;
     const selected = entryById.get(selection);
-    const neighbours = new Set(selected?.edge ? [selected.from, selected.to] : [selection]);
+    const selectedNodes = new Set(selected?.edge ? [selected.from, selected.to] : [selection]);
+    const neighbours = new Set(selectedNodes);
+    const segments = [];
     for (const edge of links) {
       const highlighted = edge.id === selection || edge.from === selection || edge.to === selection;
       if (highlighted) { neighbours.add(edge.from); neighbours.add(edge.to); }
-      drawEdge(edge, highlighted);
+      const segment = drawEdge(edge, highlighted);
+      if (segment) segments.push(segment);
     }
-    for (const node of nodes) drawNode(node, neighbours.has(node.id));
+    const occupied = [];
+    for (const node of nodes) drawNode(node, neighbours.has(node.id), occupied);
+    const card = get('graph-card');
+    if (!card.hidden && !dockedCard.matches) {
+      const field = canvas.getBoundingClientRect();
+      const bounds = card.getBoundingClientRect();
+      occupied.push({ left: bounds.left - field.left, top: bounds.top - field.top, right: bounds.right - field.left, bottom: bounds.bottom - field.top });
+    }
+    drawRelationshipLabels(segments, selectedNodes, occupied);
     if (moving) schedule();
   }
 
@@ -537,18 +549,48 @@
     ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(end.x, end.y); ctx.stroke(); ctx.setLineDash([]);
     ctx.beginPath(); ctx.moveTo(end.x - ux * 7 - uy * 3.5, end.y - uy * 7 + ux * 3.5);
     ctx.lineTo(end.x, end.y); ctx.lineTo(end.x - ux * 7 + uy * 3.5, end.y - uy * 7 - ux * 3.5); ctx.stroke();
-    if (edge.id === selection) {
-      const x = (a.x + b.x) / 2, y = (a.y + b.y) / 2 - 8;
-      ctx.save(); ctx.font = '600 11px system-ui'; ctx.textAlign = 'center';
-      ctx.strokeStyle = color('field'); ctx.lineWidth = 4; ctx.strokeText(edge.type, x, y);
-      ctx.fillStyle = color('text'); ctx.fillText(edge.type, x, y); ctx.restore();
+    return { edge, x: (a.x + b.x) / 2, y: (a.y + b.y) / 2, distance };
+  }
+
+  const boxAt = (x, y, halfWidth, halfHeight) => ({ left: x - halfWidth, top: y - halfHeight, right: x + halfWidth, bottom: y + halfHeight });
+  const overlaps = (a, b) => a.left < b.right + 3 && a.right > b.left - 3 && a.top < b.bottom + 3 && a.bottom > b.top - 3;
+
+  function drawRelationshipLabels(segments, selectedNodes, occupied) {
+    relationshipLabels = [];
+    const priority = edge => edge.id === selection ? 0 : selectedNodes.has(edge.from) || selectedNodes.has(edge.to) ? 1 : 2;
+    const centerDistance = segment => Math.hypot(segment.x - width / 2, segment.y - height / 2);
+    const idealSize = Math.max(9, Math.min(14, Math.round(8 + 3 * camera.scale)));
+    segments.sort((a, b) => priority(a.edge) - priority(b.edge) || centerDistance(a) - centerDistance(b));
+    ctx.save(); ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    for (const { edge, x, y, distance } of segments) {
+      if (x < 8 || x > width - 8 || y < 8 || y > height - 8) continue;
+      const label = edge.type.toLowerCase().replaceAll('_', ' ');
+      const available = Math.min(distance - 2 * radius() - 12, 2 * Math.min(x, width - x) - 12);
+      const weight = edge.id === selection ? 700 : 500;
+      ctx.font = `${weight} ${idealSize}px system-ui`;
+      const size = Math.min(idealSize, Math.floor(idealSize * available / (ctx.measureText(label).width + 10)));
+      if (size < 9) continue;
+      ctx.font = `${weight} ${size}px system-ui`;
+      const labelWidth = ctx.measureText(label).width;
+      if (labelWidth + 10 > available) continue;
+      const area = boxAt(x, y, labelWidth / 2 + 5, size / 2 + 3);
+      if (area.top < 3 || area.bottom > height - 3 || occupied.some(box => overlaps(box, area))) continue;
+      ctx.beginPath(); ctx.roundRect(area.left, area.top, area.right - area.left, area.bottom - area.top, 4);
+      ctx.fillStyle = color('field'); ctx.fill();
+      if (edge.id === selection) { ctx.strokeStyle = color('blue'); ctx.lineWidth = 1; ctx.stroke(); }
+      ctx.fillStyle = color(edge.id === selection ? 'text' : 'muted'); ctx.fillText(label, x, y);
+      occupied.push(area);
+      relationshipLabels.push({ id: edge.id, ...area });
     }
+    ctx.restore();
   }
 
   const radius = () => Math.max(8, Math.min(23, 15 * camera.scale));
-  function drawNode(node, related) {
+  function drawNode(node, related, occupied) {
     const { x, y } = screen(points.get(node.id));
     const r = radius();
+    const clearance = Math.max(r + 5, 18);
+    occupied.push(boxAt(x, y, clearance, clearance));
     const chosen = node.id === selection;
     ctx.save(); ctx.translate(x, y); ctx.beginPath();
     ctx.arc(0, 0, r, 0, 2 * Math.PI);
@@ -561,7 +603,9 @@
     ctx.font = '600 11px system-ui'; ctx.fillStyle = color(tone); ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
     ctx.fillText(nodeMark(node), 0, 0);
     if (width > 620 || camera.scale > .83 || related || node.type === 'Workspace') {
-      ctx.font = `${chosen ? '700' : '500'} ${width > 620 ? 12 : 11}px system-ui`;
+      const size = width > 620 ? 12 : 11;
+      ctx.font = `${chosen ? '700' : '500'} ${size}px system-ui`;
+      occupied.push(boxAt(x, y + r + 12, ctx.measureText(node.short).width / 2 + 3, size / 2 + 3));
       ctx.strokeStyle = color('field'); ctx.lineWidth = 4; ctx.strokeText(node.short, 0, r + 12);
       ctx.fillStyle = color(chosen ? 'text' : 'muted'); ctx.fillText(node.short, 0, r + 12);
     }
@@ -576,6 +620,8 @@
     const near = nodes.map(node => { const p = screen(points.get(node.id)); return [node.id, Math.hypot(p.x - point.x, p.y - point.y)]; })
       .sort((a, b) => a[1] - b[1])[0];
     if (near?.[1] <= Math.max(radius() + 5, 18)) return near[0];
+    const label = relationshipLabels.find(area => point.x >= area.left && point.x <= area.right && point.y >= area.top && point.y <= area.bottom);
+    if (label) return label.id;
     let best = 8, edgeId;
     for (const edge of links) {
       const a = screen(points.get(edge.from)), b = screen(points.get(edge.to));

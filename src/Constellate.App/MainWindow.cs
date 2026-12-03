@@ -38,7 +38,7 @@ public sealed partial class MainWindow : Window
     private readonly TextBlock _viewLabel = new() { FontSize = 11, Foreground = Night.Muted };
     private readonly TextBlock _subtitle = new() { Foreground = Night.Secondary, TextWrapping = TextWrapping.Wrap };
     private readonly TextBlock _clock = new() { FontFamily = Night.Mono, VerticalAlignment = VerticalAlignment.Center };
-    private readonly TextBlock _breadcrumb = new() { VerticalAlignment = VerticalAlignment.Center, TextTrimming = TextTrimming.CharacterEllipsis };
+    private readonly TextBlock _breadcrumb = new() { Name = "ScopeBreadcrumb", VerticalAlignment = VerticalAlignment.Center, TextTrimming = TextTrimming.CharacterEllipsis };
     private readonly TextBlock _attentionText = new() { VerticalAlignment = VerticalAlignment.Center };
     private readonly TextBlock _source = new() { Name = "SourceContext", Foreground = Night.Muted, FontSize = 11, TextWrapping = TextWrapping.Wrap };
     private readonly TextBlock _control = new() { Foreground = Night.Secondary, FontSize = 12, TextWrapping = TextWrapping.Wrap };
@@ -88,12 +88,17 @@ public sealed partial class MainWindow : Window
         var scope = new Grid { ColumnDefinitions = new ColumnDefinitions("Auto,*,Auto,Auto"), Margin = new Thickness(12,0), ColumnSpacing = 20 };
         _appMark ??= LoadArtwork("Constellate.png");
         _titleBand ??= LoadArtwork("TitleBand.png");
-        var band = new Image { Source = _titleBand, Width = 450, Stretch = Stretch.Fill,
+        var artwork = new Image { Source = _titleBand, Width = 500, Stretch = Stretch.Fill,
             HorizontalAlignment = HorizontalAlignment.Right, IsHitTestVisible = false };
-        Grid.SetColumnSpan(band, 4); scope.Children.Add(band);
+        Grid.SetColumnSpan(artwork, 4); scope.Children.Add(artwork);
         Icon = new WindowIcon(_appMark);
         scope.Children.Add(new Image { Source = _appMark, Width = 30, Height = 30, VerticalAlignment = VerticalAlignment.Center });
-        Grid.SetColumn(_breadcrumb, 1); scope.Children.Add(_breadcrumb);
+        var memoryHeader = CreateMemoryHeader();
+        var workspaceContext = new Grid { ColumnDefinitions = new ColumnDefinitions("*,Auto"), ColumnSpacing = 10, ClipToBounds = true };
+        Grid.SetColumn(memoryHeader, 1);
+        workspaceContext.Children.Add(_breadcrumb); workspaceContext.Children.Add(memoryHeader);
+        Grid.SetColumn(workspaceContext, 1); scope.Children.Add(workspaceContext);
+        SetSurfaceVisible(memoryHeader, true, animate: false);
         var harness = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center, Spacing = 8 };
         harness.Children.Add(HarnessChoices()); harness.Children.Add(_unreportedHarness); harness.Children.Add(_allowanceChip);
         Grid.SetColumn(harness, 2); scope.Children.Add(harness);

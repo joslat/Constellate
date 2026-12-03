@@ -10,6 +10,7 @@ using Avalonia.Threading;
 namespace Constellate.App;
 
 internal readonly record struct MemoryGraphSelection(MemoryGraphKey? Node, MemoryGraphEdge? Edge);
+internal readonly record struct MemoryGraphEdgeCaption(MemoryGraphEdge Edge, string Title, Rect Bounds, double FontSize);
 
 internal sealed class MemoryGraphCanvas : Control
 {
@@ -22,6 +23,7 @@ internal sealed class MemoryGraphCanvas : Control
     private readonly Dictionary<MemoryGraphKey, Point> anchors = [];
     private readonly Dictionary<MemoryGraphKey, Vector> offsets = [];
     private readonly Dictionary<MemoryGraphKey, (IBrush Brush, string Mark)> harnessMarks = [];
+    private readonly List<MemoryGraphEdgeCaption> edgeCaptions = [];
     private readonly DispatcherTimer timer;
     private MemoryGraph graph = MemoryGraph.Empty;
     private MemoryGraphSelection selection;
@@ -33,6 +35,7 @@ internal sealed class MemoryGraphCanvas : Control
     private bool needsFit = true;
     private Size lastFitBounds;
     internal event Action<MemoryGraphSelection>? Selected;
+    internal IReadOnlyList<MemoryGraphEdgeCaption> EdgeCaptions => edgeCaptions;
 
     internal MemoryGraphCanvas()
     {
@@ -93,6 +96,7 @@ internal sealed class MemoryGraphCanvas : Control
         drag = null;
         if (pointer?.Captured == this) pointer.Capture(null);
         cameraMotion = null; nodeMotion = null; offsets.Clear(); timer.Stop();
+        edgeCaptions.Clear();
         ToolTip.SetTip(this, null);
         InvalidateVisual();
     }
@@ -149,6 +153,7 @@ internal sealed class MemoryGraphCanvas : Control
     {
         base.Render(context);
         context.FillRectangle(Night.Ground, new Rect(Bounds.Size));
+        edgeCaptions.Clear();
         if (graph.Nodes.Count == 0) return;
         if (needsFit || Math.Abs(lastFitBounds.Width - Bounds.Width) > 40 || Math.Abs(lastFitBounds.Height - Bounds.Height) > 40)
             FitCamera();
@@ -160,12 +165,15 @@ internal sealed class MemoryGraphCanvas : Control
             if (related) { adjacent.Add(edge.From); adjacent.Add(edge.To); }
             DrawEdge(context, edge, related, selected);
         }
-        var viewport = new Rect(Bounds.Size).Inflate(95);
+        var viewport = new Rect(Bounds.Size);
+        var visibleNodes = viewport.Inflate(95);
+        var occupied = new List<Rect>();
         foreach (var node in graph.Nodes.Values)
         {
             var center = Screen(PointOf(node.Key));
-            if (viewport.Contains(center)) DrawNode(context, node, center, selection.Node == node.Key, adjacent.Contains(node.Key));
+            if (visibleNodes.Contains(center)) DrawNode(context, node, center, selection.Node == node.Key, adjacent.Contains(node.Key), occupied);
         }
+        foreach (var edge in graph.Edges.OrderBy(CaptionPriority)) DrawEdgeCaption(context, edge, viewport, occupied);
     }
 
     private void DrawEdge(DrawingContext context, MemoryGraphEdge edge, bool related, bool selected)
@@ -182,10 +190,45 @@ internal sealed class MemoryGraphCanvas : Control
         var arrow = new Pen(pen.Brush, related ? 1.65 : 1);
         context.DrawLine(arrow, end - unit * 7 - side * 3.4, end);
         context.DrawLine(arrow, end - unit * 7 + side * 3.4, end);
-        if (selected) Label(context, edge.Type, from + vector * .5 - new Vector(0, 10), Night.Text, 10, 126, backing: true);
     }
 
-    private void DrawNode(DrawingContext context, MemoryGraphNode node, Point at, bool selected, bool related)
+    private int CaptionPriority(MemoryGraphEdge edge)
+    {
+        if (selection.Edge == edge) return 0;
+        if (edge.From == selection.Node || edge.To == selection.Node) return 1;
+        return selection.Edge is { } selected && (edge.From == selected.From || edge.To == selected.From ||
+            edge.From == selected.To || edge.To == selected.To) ? 1 : 2;
+    }
+
+    private void DrawEdgeCaption(DrawingContext context, MemoryGraphEdge edge, Rect viewport, List<Rect> occupied)
+    {
+        const double minFont = 9.5;
+        var from = Screen(PointOf(edge.From)); var to = Screen(PointOf(edge.To));
+        var vector = Delta(to, from);
+        var available = vector.Length - 2 * Radius - 12;
+        var midpoint = from + vector * .5;
+        if (available < 22 || !viewport.Contains(midpoint)) return;
+        var title = edge.Type.Replace('_', ' ').ToLowerInvariant();
+        var brush = CaptionPriority(edge) == 0 ? Night.Text : Night.Secondary;
+        var font = Math.Clamp(3.4 + 8 * Math.Sqrt(camera.Scale), minFont, 15);
+        var text = FormatLabel(title, brush, font);
+        if (text.Width > available)
+        {
+            font = font * available / text.Width;
+            if (font < minFont) return;
+            text = FormatLabel(title, brush, font);
+            if (text.Width > available) return;
+        }
+        var textBounds = CenteredBounds(text, midpoint);
+        var bounds = textBounds.Inflate(2);
+        if (!viewport.Contains(bounds.TopLeft) || !viewport.Contains(bounds.BottomRight) || occupied.Any(other => other.Intersects(bounds))) return;
+        context.FillRectangle(Night.Ground, bounds);
+        context.DrawText(text, textBounds.TopLeft);
+        occupied.Add(bounds.Inflate(1));
+        edgeCaptions.Add(new(edge, title, bounds, font));
+    }
+
+    private void DrawNode(DrawingContext context, MemoryGraphNode node, Point at, bool selected, bool related, List<Rect> occupied)
     {
         var radius = Radius;
         var kind = node.Key.Kind;
@@ -195,20 +238,29 @@ internal sealed class MemoryGraphCanvas : Control
         var pen = new Pen(selected ? Night.Text : brush, selected ? 2.5 : 1.35);
         var fill = selected || related ? Night.Raised : Night.Panel;
         context.DrawEllipse(fill, pen, at, radius, radius);
+        occupied.Add(new Rect(at.X - radius - 2, at.Y - radius - 2, (radius + 2) * 2, (radius + 2) * 2));
         var glyph = kind == MemoryGraphKind.Harness ? mark.Mark ?? Mark(kind) : Mark(kind, failed);
         if (camera.Scale > .28 || selected) Label(context, glyph, at, brush, 9, 25);
         if (selected || related || camera.Scale > .57)
-            Label(context, node.Label, at + new Vector(0, radius + 11), selected ? Night.Text : Night.Secondary, 10.5, 130, backing: selected);
+            occupied.Add(Label(context, node.Label, at + new Vector(0, radius + 11), selected ? Night.Text : Night.Secondary,
+                10.5, 130, backing: selected).Inflate(1));
     }
 
-    private static void Label(DrawingContext context, string label, Point center, IBrush brush, double size, double maxWidth, bool backing = false)
+    private static Rect Label(DrawingContext context, string label, Point center, IBrush brush, double size, double maxWidth, bool backing = false)
     {
-        var text = new FormattedText(label.Replace('\n', ' ').Replace('\r', ' '), CultureInfo.InvariantCulture, FlowDirection.LeftToRight,
-            new Typeface(Night.Inter), size, brush) { MaxTextWidth = maxWidth, MaxLineCount = 1, Trimming = TextTrimming.CharacterEllipsis };
-        var origin = center - new Vector(text.Width / 2, text.Height / 2);
-        if (backing) context.FillRectangle(Night.Ground, new Rect(origin, new Size(text.Width, text.Height)).Inflate(2));
-        context.DrawText(text, origin);
+        var text = FormatLabel(label, brush, size);
+        text.MaxTextWidth = maxWidth; text.MaxLineCount = 1; text.Trimming = TextTrimming.CharacterEllipsis;
+        var bounds = CenteredBounds(text, center);
+        if (backing) context.FillRectangle(Night.Ground, bounds.Inflate(2));
+        context.DrawText(text, bounds.TopLeft);
+        return backing ? bounds.Inflate(2) : bounds;
     }
+
+    private static FormattedText FormatLabel(string label, IBrush brush, double font) =>
+        new(label.Replace('\n', ' ').Replace('\r', ' '), CultureInfo.InvariantCulture, FlowDirection.LeftToRight, new Typeface(Night.Inter), font, brush);
+
+    private static Rect CenteredBounds(FormattedText text, Point center) =>
+        new(center - new Vector(text.Width / 2, text.Height / 2), new Size(text.Width, text.Height));
 
     protected override void OnPointerPressed(PointerPressedEventArgs e)
     {
@@ -342,6 +394,8 @@ internal sealed class MemoryGraphCanvas : Control
     private Point World(Point p) => camera.Center + Delta(p, new Point(Bounds.Width / 2, Bounds.Height / 2)) / camera.Scale;
     private MemoryGraphSelection Hit(Point p)
     {
+        foreach (var caption in edgeCaptions)
+            if (caption.Bounds.Contains(p)) return new(null, caption.Edge);
         MemoryGraphKey? node = null;
         var best = Radius + 5;
         foreach (var key in anchors.Keys)

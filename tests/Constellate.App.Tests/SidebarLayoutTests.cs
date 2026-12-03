@@ -31,6 +31,13 @@ public sealed class SidebarLayoutTests
             var expanded = rail.Width;
             Assert.True(caption.IsVisible);
             Assert.NotNull(window.Icon);
+            var header = Find<Border>(window, "SharedMemoryHeader");
+            var headerCaption = Find<TextBlock>(window, "SharedMemoryCaption");
+            Assert.Equal("Shared memory", headerCaption.Text);
+            Assert.Equal(32, header.Bounds.Height);
+            var headerColumn = Assert.IsType<Grid>(header.Parent);
+            Assert.True(header.Bounds.Right <= headerColumn.Bounds.Width);
+            Assert.Contains(rail.GetLogicalAncestors(), ancestor => ancestor is Grid grid && Grid.GetRow(grid) == 1);
 
             Click(toggle);
             Assert.IsType<CubicEaseInOut>(Assert.Single(rail.Transitions!.OfType<DoubleTransition>()).Easing);
@@ -60,7 +67,8 @@ public sealed class SidebarLayoutTests
         window.Show(); Settle();
         try
         {
-            Find<CheckBox>(window, "ReducedMotion").IsChecked = true; Settle();
+            var motion = Find<CheckBox>(window, "ReducedMotion");
+            motion.IsChecked = true; Settle();
             var rail = Find<Border>(window, "InspectorRail");
             var panel = Find<Border>(window, "InspectorPanel");
             var toggle = Find<Button>(window, "ToggleInspectorRail");
@@ -113,6 +121,12 @@ public sealed class SidebarLayoutTests
             Assert.True(panel.IsVisible);
             Assert.Equal(InspectorTab.Inspector, controller.Tab);
             Assert.Equal("r2-17-before", controller.Selection);
+
+            motion.IsChecked = false;
+            Click(toggle);
+            var transition = Assert.Single(rail.Transitions!.OfType<DoubleTransition>());
+            Assert.IsType<CubicEaseInOut>(transition.Easing);
+            Assert.Equal(SurfaceTransition.Duration, transition.Duration);
         }
         finally { window.Close(); }
     }

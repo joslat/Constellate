@@ -73,6 +73,77 @@ public sealed class MemoryGraphTests
     }
 
     [AvaloniaFact]
+    public void RelationshipCaptionsFitTheirMidpointsAndBothLegendsFitAtTheMinimumSize()
+    {
+        var controller = new ReplayController(ReplayTests.Story());
+        controller.ShowMoment(StoryMoment.Passing);
+        controller.SetView(ReplayView.Memory);
+        var selection = controller.Selection;
+        var clock = controller.Scene.Seq;
+        var window = App.CreateWindow(controller);
+        window.Width = 1100;
+        window.Height = 760;
+        window.Show();
+        try
+        {
+            Settle();
+            var memory = Find<MemoryView>(window, "LedgerMemoryView");
+            memory.ReducedMotion = true;
+            var canvas = Find<MemoryGraphCanvas>(memory, "MemoryGraphCanvas");
+            Click(Find<Button>(memory, "MemoryLayoutMixed"));
+            var left = canvas.TranslatePoint(default, window)!.Value.X;
+            foreach (var (name, title) in new[] { ("MemoryGraphNodeLegendHeading", "Node legend"),
+                ("MemoryGraphRelationshipLegendHeading", "Relationship legend") })
+            {
+                var heading = Find<TextBlock>(memory, name);
+                Assert.Equal(title, heading.Text);
+                Assert.True(heading.IsEffectivelyVisible);
+                Assert.True(heading.Bounds.Width > 0 && heading.Bounds.Height > 0);
+                var topLeft = heading.TranslatePoint(default, window)!.Value;
+                var bottomRight = heading.TranslatePoint(new Point(heading.Bounds.Width, heading.Bounds.Height), window)!.Value;
+                Assert.InRange(topLeft.X, left, left + canvas.Bounds.Width);
+                Assert.InRange(bottomRight.X, left, left + canvas.Bounds.Width);
+            }
+
+            Click(Find<Button>(memory, "MemoryLayoutGraph"));
+            Click(Find<Button>(memory, "MemoryGraphCloseCard"));
+            Click(Find<Button>(memory, "MemoryGraphFit"));
+            Assert.True(canvas.EdgeCaptions.Count > 1);
+            var viewport = new Rect(canvas.Bounds.Size);
+            var fitted = canvas.EdgeCaptions.ToDictionary(caption => caption.Edge);
+            var zoom = Find<Button>(memory, "MemoryGraphZoomIn");
+            // At fit some labels are already on the readable floor. Zoom past it before comparing the same recorded edge.
+            for (var step = 0; step < 3; step++) Click(zoom);
+            var grown = Assert.Single(canvas.EdgeCaptions.Where(caption => fitted.TryGetValue(caption.Edge, out var before) &&
+                caption.FontSize > before.FontSize).Take(1));
+            canvas.SetSelection(new(null, grown.Edge));
+            Settle();
+            Assert.Equal(grown.Edge, canvas.EdgeCaptions[0].Edge);
+            foreach (var caption in canvas.EdgeCaptions)
+            {
+                var from = canvas.PositionOf(caption.Edge.From)!.Value;
+                var to = canvas.PositionOf(caption.Edge.To)!.Value;
+                Assert.Equal((from.X + to.X) / 2, caption.Bounds.Center.X, 5);
+                Assert.Equal((from.Y + to.Y) / 2, caption.Bounds.Center.Y, 5);
+                Assert.Equal(caption.Edge.Type.Replace('_', ' ').ToLowerInvariant(), caption.Title);
+                Assert.True(viewport.Contains(caption.Bounds.TopLeft) && viewport.Contains(caption.Bounds.BottomRight));
+                Assert.DoesNotContain(canvas.EdgeCaptions, other => other.Edge != caption.Edge && other.Bounds.Intersects(caption.Bounds));
+            }
+            var labelPoint = canvas.TranslatePoint(canvas.EdgeCaptions[0].Bounds.TopLeft + new Vector(3, 3), window)!.Value;
+            window.MouseDown(labelPoint, MouseButton.Left, RawInputModifiers.None);
+            window.MouseUp(labelPoint, MouseButton.Left, RawInputModifiers.None);
+            Settle();
+            var card = Find<Border>(memory, "MemoryGraphCard");
+            Assert.True(card.IsEffectivelyVisible);
+            Assert.Contains(card.GetLogicalDescendants().OfType<TextBlock>(), label => label.Text == grown.Edge.Type);
+            Assert.Equal(selection, controller.Selection);
+            Assert.Equal(clock, controller.Scene.Seq);
+            Assert.False(controller.CanCompose);
+        }
+        finally { window.Close(); }
+    }
+
+    [AvaloniaFact]
     public async Task LayoutsShareReadOnlyGraphSelectionAndInvalidateHeldGesturesWhenScopeChanges()
     {
         var controller = new ReplayController(ReplayTests.Story());

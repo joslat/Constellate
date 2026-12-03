@@ -90,7 +90,7 @@ public sealed partial class MainWindow
         _inspectorToggle.Click += (_, _) =>
         {
             _inspectorPreference = !InspectorExpanded;
-            RefreshInspectorRail(_contextWantsInspector, true);
+            RefreshInspectorRail(_contextWantsInspector, true, animateWidth: true);
         };
         _inspectorPanel = Surface(content, Night.Panel, new Thickness(1,0,0,0));
         _inspectorPanel.Name = "InspectorPanel";
@@ -150,7 +150,7 @@ public sealed partial class MainWindow
         ApplyRailWidth(_navigationRail, _navigationCollapsed ? CompactRailWidth : _navigationWidth, animate);
     }
 
-    private void RefreshInspectorRail(bool contextWantsInspector, bool animate)
+    private void RefreshInspectorRail(bool contextWantsInspector, bool animate, bool animateWidth = false)
     {
         _contextWantsInspector = contextWantsInspector;
         if (_inspectorPanel is null) return;
@@ -161,7 +161,8 @@ public sealed partial class MainWindow
         if (!open && _inspectorResizeGrip.IsFocused) _inspectorToggle.Focus(NavigationMethod.Tab);
         _inspectorResizeGrip.IsVisible = open;
         SetSurfaceVisible(_inspectorPanel, open, animate);
-        ApplyInspectorWidth(animate);
+        // Give newly selected views their settled width before drawing their hit targets.
+        ApplyInspectorWidth(animate && animateWidth, settle: !animate);
     }
 
     private void RevealInspector()
@@ -173,19 +174,23 @@ public sealed partial class MainWindow
     private void ResizeInspector(double width)
     {
         _preferredInspectorWidth = Math.Clamp(width, MinInspectorWidth, MaxInspectorWidth());
-        ApplyInspectorWidth(false);
+        ApplyInspectorWidth(false, settle: true);
     }
 
     private double MaxInspectorWidth() => Math.Max(MinInspectorWidth,
         (ClientSize.Width > 0 ? ClientSize.Width : Width) - (_navigationCollapsed ? CompactRailWidth : _navigationWidth) - MinStageWidth - 8);
 
-    private void ApplyInspectorWidth(bool animate) => ApplyRailWidth(_inspectorRail,
-        InspectorExpanded ? Math.Clamp(_preferredInspectorWidth, MinInspectorWidth, MaxInspectorWidth()) : CompactRailWidth, animate);
+    private void ApplyInspectorWidth(bool animate, bool settle = false)
+    {
+        var width = InspectorExpanded ? Math.Clamp(_preferredInspectorWidth, MinInspectorWidth, MaxInspectorWidth()) : CompactRailWidth;
+        if (settle || _inspectorRail.GetBaseValue(WidthProperty).GetValueOrDefault() != width)
+            ApplyRailWidth(_inspectorRail, width, animate);
+    }
 
     private void SettleRailWidths()
     {
         RefreshNavigationRail(false);
-        ApplyInspectorWidth(false);
+        ApplyInspectorWidth(false, settle: true);
     }
 
     private void ApplyRailWidth(Border rail, double width, bool animate)

@@ -1,5 +1,13 @@
 # Constellate execution tracker
 
+**3 December workbench header and arrows.** The shared-memory diagram now sits
+above the browser workbench and inside the native title bar. Relationship names
+fit the zoom and arrow length. Both Windows sizes and 91 focused cases passed.
+The preceding clean `fba62d8` kit verified the genuine j11 viewer, both keyless
+replays, a fresh Relate proof clone and the tracked source extraction. The
+human D9 repeat, frozen recording and portable release obligations remain open.
+[Header and freeze verification](reviews/2026-12-03-workbench-header-and-relationship-labels.md)
+
 **3 December priorities.** D16 is the desktop frame with icon-only rail controls,
 followed by D17, the native Memory Navigator. D18–D24 cover the seven user
 workflow steps. Deliver one owned Claude Code task from a user brief through

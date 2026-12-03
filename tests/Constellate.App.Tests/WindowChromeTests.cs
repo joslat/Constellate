@@ -89,7 +89,7 @@ public sealed class WindowChromeTests
             Assert.Equal(WindowDecorations.Full, window.WindowDecorations);
             Assert.False(string.IsNullOrWhiteSpace(window.Title));
 
-            var breadcrumb = Assert.Single(Assert.IsType<Grid>(scope.Child).Children.OfType<TextBlock>(), text => Grid.GetColumn(text) == 1);
+            var breadcrumb = Named<TextBlock>(window, "ScopeBreadcrumb");
             Assert.False(string.IsNullOrWhiteSpace(breadcrumb.Text));
             var role = overBreadcrumb ? RoleAt(window, breadcrumb, Center(breadcrumb)) : RoleAt(window, scope, new Point(80, 35));
             Assert.Equal(WindowDecorationsElementRole.TitleBar, role);
@@ -182,14 +182,17 @@ public sealed class WindowChromeTests
     {
         var surface = ScopeSurface(window);
         var scope = Assert.IsType<Grid>(surface.Child);
-        var breadcrumb = Assert.Single(scope.Children.OfType<TextBlock>(), control => Grid.GetColumn(control) == 1);
+        var breadcrumb = Named<TextBlock>(window, "ScopeBreadcrumb");
+        var memory = Named<Border>(window, "SharedMemoryHeader");
         var harness = Assert.Single(scope.Children, control => Grid.GetColumn(control) == 2);
         var mode = Assert.Single(scope.Children.OfType<TextBlock>(), control => Grid.GetColumn(control) == 3);
         var breadcrumbLeft = breadcrumb.TranslatePoint(default, surface)!.Value.X;
+        var memoryLeft = memory.TranslatePoint(default, surface)!.Value.X;
         var harnessLeft = harness.TranslatePoint(default, surface)!.Value.X;
         var modeLeft = mode.TranslatePoint(default, surface)!.Value.X;
         Assert.True(breadcrumb.Bounds.Width > 0);
-        Assert.True(breadcrumbLeft >= 0 && breadcrumbLeft + breadcrumb.Bounds.Width <= harnessLeft);
+        Assert.True(breadcrumbLeft >= 0 && breadcrumbLeft + breadcrumb.Bounds.Width <= memoryLeft);
+        Assert.True(memoryLeft + memory.Bounds.Width <= harnessLeft);
         Assert.True(harnessLeft + harness.Bounds.Width <= modeLeft);
         Assert.True(modeLeft + mode.Bounds.Width <= surface.Bounds.Width);
         foreach (var text in new[] { breadcrumb, mode })

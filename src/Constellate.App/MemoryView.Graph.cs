@@ -157,7 +157,7 @@ public sealed partial class MemoryView
         relations.Children.Add(Text("Arrows point from source to target.", 10, Night.Secondary));
         foreach (var (relationship, meaning) in MemoryGraph.Relationships)
             relations.Children.Add(Text(relationship + " · " + meaning, 10, Night.Secondary));
-        var legends = new Grid { ColumnDefinitions = new ColumnDefinitions("*,*"), ColumnSpacing = 5, Margin = new Thickness(5),
+        var legends = new Grid { ColumnDefinitions = new ColumnDefinitions("4*,6*"), ColumnSpacing = 5, Margin = new Thickness(5),
             Children = { Legend("MemoryGraphNodeLegend", "Node legend", kinds) } };
         var relationLegend = Legend("MemoryGraphRelationshipLegend", "Relationship legend", relations);
         Grid.SetColumn(relationLegend, 1); legends.Children.Add(relationLegend);
@@ -166,7 +166,11 @@ public sealed partial class MemoryView
         static Expander Legend(string name, string heading, Control content)
         {
             var scroll = GraphScroll(content); scroll.MaxHeight = 134;
-            return new() { Name = name, Header = heading, Content = scroll, FontSize = 10, VerticalAlignment = VerticalAlignment.Top };
+            var title = Text(heading, 10, Night.Text); title.Name = name + "Heading";
+            var expander = new Expander { Name = name, Header = title, Content = scroll, FontSize = 10,
+                VerticalAlignment = VerticalAlignment.Top, HorizontalAlignment = HorizontalAlignment.Stretch };
+            AutomationProperties.SetName(expander, heading);
+            return expander;
         }
 
         static Control Badge(string glyph, IBrush color) => new Border

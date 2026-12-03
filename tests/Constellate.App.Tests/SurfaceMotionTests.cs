@@ -64,7 +64,7 @@ public sealed class SurfaceMotionTests
             Assert.Equal(SurfaceTransition.Duration, Assert.Single(story.Transitions!.OfType<DoubleTransition>()).Duration);
             Assert.False(inspector.IsVisible);
 
-            controller.SetView(ReplayView.Timeline); Settle();
+            controller.SetView(ReplayView.Timeline);
             Assert.True(timeline.IsVisible && timeline.IsHitTestVisible && timeline.IsEnabled);
             Assert.True(inspector.IsVisible && inspector.IsHitTestVisible);
             Assert.True(story.IsVisible);
@@ -86,7 +86,7 @@ public sealed class SurfaceMotionTests
             Assert.True(timeline.IsVisible && timeline.IsHitTestVisible);
             Assert.Equal(1, timeline.Opacity, 4);
 
-            controller.SetView(ReplayView.Workspace); Settle();
+            controller.SetView(ReplayView.Workspace);
             Assert.True(inspector.IsVisible);
             Assert.False(inspector.IsEnabled || inspector.IsHitTestVisible);
             toggle.IsChecked = true; Settle();
