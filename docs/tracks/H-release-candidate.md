@@ -1,5 +1,14 @@
 # Scope/freeze review and release-candidate qualification
 
+## 3 December Windows artifact-failure and junction checks
+
+All 21 artifact checks passed using the exact current 669-file kit.
+The original kit stayed intact. Native Windows junctions were refused
+at the kit root and below an inventory root. The current Windows
+account still could not create the required file or directory symbolic
+links. Full native confinement remains open.
+[Windows artifact verification](../reviews/2026-12-03-windows-kit-artifact-refusals.md)
+
 ## 3 December retained-sentence candidate
 
 Clean `3f0c1a5` produced the current 669-file Windows kit. Both keyless
@@ -152,12 +161,14 @@ account could not enumerate its VMs. The Windows Sandbox executable was absent.
 The host check changed no Windows settings and supplied no second native runner.
 See the [takeover preflight](../reviews/2026-12-02-windows-takeover.md#windows-qualification-preflight).
 
-The 2 December read-only GitHub check found the most recent hosted matrix from
-29 November over `f06a6ed`. Windows, Linux and macOS each reported failure with zero
-job steps. The macOS check annotation says execution was prevented by either an account
-payment problem or the spending limit. The specific cause is unconfirmed.
+The 3 December read-only GitHub refresh at 09:22 UTC still found the
+29 November matrix on `f06a6ed` as the latest run. Windows, Linux and macOS
+each returned failure with zero job steps. The retained 2 December
+annotation says execution was prevented by an account payment issue
+or a spending limit. The specific cause remains unconfirmed.
 Current hosted availability and native macOS qualification remain open.
-See the [macOS job](https://github.com/joslat/Constellate/actions/runs/46313521736/job/141505073223).
+[Hosted run](https://github.com/joslat/Constellate/actions/runs/46313521736) ·
+[macOS job](https://github.com/joslat/Constellate/actions/runs/46313521736/job/141505073223)
 
 ## Prior qualification status
 

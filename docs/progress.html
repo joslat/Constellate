@@ -119,11 +119,11 @@
 </div>
 <script id="progress-data" type="application/json">{
   "schemaVersion": 2,
-  "sourceFingerprint": "537f23b5508279e02f7bc00ae7847e048aa2a2f24cbc86ac4cd1754cbea2fa2a",
-  "updatedAt": "2026-12-03T09:16:09.1584849+00:00",
+  "sourceFingerprint": "b310bf47d05eff1361cafa8679c9e2c427b76ecf9c4baeb457196e116afdadd6",
+  "updatedAt": "2026-12-03T09:30:18.9417390+00:00",
   "timezone": "Europe/Zurich",
   "headline": "Windows takeover · D9 evidence and release readiness",
-  "summary": "The Windows handover and C: takeover are complete. The exact current App passed all 645 Windows tests and its kit passed keyless replay, direct Relate proof and startup and reopen. The two reviewed D9 categories each stand at 3/4, with the user walkthrough and final release gates open. Overall progress remains 77/91.",
+  "summary": "The Windows handover and C: takeover are complete. The exact App passed all 645 Windows tests and the current kit passed 21 artifact checks. Readability, story and controls stand at 3/4. The human walkthrough, remaining D9 assessment and platform gates are open. Overall progress remains 77/91.",
   "goal": {
     "status": "active",
     "controllerStatus": "active",
@@ -1610,7 +1610,7 @@
           "id": "H5",
           "title": "Self-contained Windows / macOS / Linux builds",
           "status": "planned",
-          "detail": "Clean 3f0c1a5 passed the relocated 669-file Windows kit, both keyless routes, 18 Copilot checks, five Relate checks and the direct snapshot query. The archive preserves notices for the five tagged source targets. Native qualification, complete binary maps, redistribution and final frozen packages remain open.",
+          "detail": "Clean 3f0c1a5 passed both keyless routes, 18 Copilot checks, five Relate checks, the direct snapshot query and 21 artifact checks on Windows. Root and nested junctions were refused. Windows symbolic-link confinement, complete binary maps, redistribution and final frozen packages remain open.",
           "phase": "release",
           "evidence": [
             "reviews/2026-12-03-windows-kit-notices.md",
@@ -1619,7 +1619,7 @@
             "reviews/2026-12-03-copilot-search-notices.md",
             "reviews/2026-12-03-relate-source-notices.md",
             "reviews/2026-12-03-judge-snapshot-proof.md",
-            "reviews/2026-12-03-compact-workspace-labels.md"
+            "reviews/2026-12-03-windows-kit-artifact-refusals.md"
           ],
           "dependsOn": [
             "A1",
@@ -1819,6 +1819,16 @@
     }
   ],
   "activity": [
+    {
+      "date": "2026-12-03",
+      "title": "Independently rated the current Windows controls",
+      "detail": "Both reviewers gave Controls and interaction 3/4 on 3f0c1a5. The native keyboard-only route opened the Waiting proposal. The exact App retained focus after opening it in a separate headless check. The remaining native accessibility route and human walkthrough are open."
+    },
+    {
+      "date": "2026-12-03",
+      "title": "Verified Windows kit failure and junction handling",
+      "detail": "All 21 artifact-refusal and publish-failure checks passed against the current relocated Windows kit. All 669 payload files and the manifest stayed unchanged. Root and nested junction paths were refused. Windows denied creation of both symbolic-link fixtures, so full confinement remains open."
+    },
     {
       "date": "2026-12-03",
       "title": "Verified the exact morning Windows App",
@@ -6923,7 +6933,7 @@
         {
           "title": "Finish UI specification and usability acceptance",
           "status": "active",
-          "detail": "The current R2 source has rubric ratings of 3/4 for visual readability and story clarity. It still needs the other categories, remaining specification dispositions and an actual five-task human repeat. The required score is 85/100 with all hard gates met.",
+          "detail": "The current R2 source has rubric ratings of 3/4 for visual readability, story clarity and controls. Accessibility, specification, task usability and the actual five-task repeat remain open. The required score is 85/100 with all hard gates met.",
           "taskIds": [
             "D9",
             "H7",
@@ -7820,17 +7830,19 @@
         "Disabled, pending and unknown controls tell the truth; no duplicate or uncertain submission."
       ],
       "ratings": {
-        "visualA": null,
-        "visualB": null
+        "visualA": 3,
+        "visualB": 3
       },
       "evidence": [
         "reviews/2026-12-01-d9-file-review-context.md",
-        "acceptance/evidence/2026-12-01-d9-native.json"
+        "acceptance/evidence/2026-12-01-d9-native.json",
+        "reviews/2026-12-03-d9-interaction-rating.md",
+        "reviews/2026-12-03-d9-keyboard-route.md#trace-on-the-current-3-december-candidate"
       ],
-      "ratingStage": "Current R2 evidence available; independent final quality ratings pending",
+      "ratingStage": "Both independent reviewers rated controls and interaction 3/4 on 3f0c1a5",
       "reasoning": {
-        "visualA": "No final numerical rating inferred from engineering/native checks; review current evidence and remaining human/specification limits.",
-        "visualB": "Original failed/partial ratings remain historical. Current candidate awaits independent final category assessment."
+        "visualA": "The reviewed rail, graph, Inspector, motion and controlled composer show clear states. Native focus and resize retain context. Controlled receipt-loss cases preserved the draft or result and each recorded one submission. Physical number shortcuts and broader traversal remain unverified.",
+        "visualB": "The current Inspector, keyboard trail and earlier native resize preserve inspected evidence. Controlled connection loss, the unconfirmed check and exact approval readback show truthful action feedback. Fresh human and additional resize evidence remain open."
       }
     },
     {
@@ -7848,12 +7860,13 @@
       },
       "evidence": [
         "reviews/2026-12-01-d9-file-review-context.md",
-        "acceptance/evidence/2026-12-01-d9-native.json"
+        "acceptance/evidence/2026-12-01-d9-native.json",
+        "reviews/2026-12-03-d9-interaction-rating.md#accessibility-and-resilience-evidence"
       ],
-      "ratingStage": "Current R2 evidence available; independent final quality ratings pending",
+      "ratingStage": "Sampled evidence reviewed; the full core keyboard route remains unverified",
       "reasoning": {
-        "visualA": "No final numerical rating inferred from engineering/native checks; review current evidence and remaining human/specification limits.",
-        "visualB": "Original failed/partial ratings remain historical. Current candidate awaits independent final category assessment."
+        "visualA": "Visible focus, supplementary text and glyphs, sampled contrast and controlled recovery are supported. The complete keyboard route from initial replay to rule, Control and stale work is still incomplete.",
+        "visualB": "The exact latest rail trace, narrow focus and prior recovery cases support the tested states. The partial native Waiting route opened the proposal. A separate headless check verified focus after opening it. Native follow-through to the latest rule and impact evidence remains open."
       }
     },
     {
@@ -8202,7 +8215,7 @@
     "scope": "Policy/calculator/tracker only; actual quality unassessed"
   },
   "assessmentRecord": "reviews/2026-12-01-d9-file-review-context.md",
-  "assessmentStatus": "Visual readability and story clarity each have a rubric rating of 3/4 on 3f0c1a5. The other categories, specification dispositions and human repeat are open. The overall score remains unassessed.",
+  "assessmentStatus": "Visual readability, story clarity and controls each have a rubric rating of 3/4 on 3f0c1a5. The remaining categories, specification dispositions and human repeat are open. The overall score remains unassessed.",
   "candidateSourceRevision": "3f0c1a515ed73f3793b8c9e5bcebd8a5279d3592"
 }</script>
 <script>

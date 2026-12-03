@@ -1,5 +1,15 @@
 # Constellate execution tracker
 
+**3 December Windows artifact and controls evidence.** The current
+Windows kit passed all 21 artifact checks and preserved all 670
+original files including its manifest. It rejected root and nested
+junctions. The current Windows account still cannot create the
+required symbolic links. Both reviewers rated controls 3/4. The
+keyboard-only trace reached the recorded Waiting proposal, with the
+remainder of the accessibility route and the actual user walkthrough open.
+[Artifact verification](reviews/2026-12-03-windows-kit-artifact-refusals.md) ·
+[Interaction review](reviews/2026-12-03-d9-interaction-rating.md)
+
 **3 December exact morning Windows App suite.** The published App at
 `3f0c1a5` passed all 645 cases in one native Windows invocation. The App,
 test runner, Relate and the manifest-pinned native runtime stayed stable.

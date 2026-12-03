@@ -102,9 +102,9 @@ and truthful observations.
   and 1100×760 Windows captures passed, along with all 24 affected
   cases. The participant viewer and morning kit use that App. Both
   keyless routes, notices, the direct Relate proof and bounded startup
-  and reopen passed. Both reviewers carried forward the rubric ratings
-  of 3/4 for visual readability and 3/4 for story clarity. The overall
-  D9 score remains unassessed.
+  and reopen passed. The current rubric rates visual readability,
+  story clarity and controls at 3/4. The overall D9 score remains
+  unassessed. [Controls review](reviews/2026-12-03-d9-interaction-rating.md)
   [Current Windows evidence](reviews/2026-12-03-retained-sentence-inspector.md)
 - The preceding `9078505` leaves room for the shared checkbox focus ring and
   distinguishes the rule in effect from a selected pending proposal.
@@ -159,11 +159,19 @@ and truthful observations.
   that need footage from the next human-approved frozen run.
   [Video and submission draft](tracks/H-demo-and-submission.md#offline-rehearsal-and-submission-draft)
 - Frozen clean qualification, native macOS, final recording, fresh-person acceptance and
-  release/submission remain open. The latest hosted macOS attempt ended before setup
-  with an account payment or spending-limit annotation. The full `f1de0db` command failed
-  disk capacity at `artifact-failures`, despite 3,657 tests passing / 0 failed / 0 skipped. Additive completion
-  was accepted compositionally, not as one green full command. Preserve both original earlier
-  failed qualification runs as well.
+  release/submission remain open. The 3 December GitHub check still showed the
+  29 November hosted matrix, with all three jobs ending before setup. The
+  macOS annotation names an account payment or spending-limit issue. The
+  full `f1de0db` command ran all 3,657 tests successfully and then reached a
+  disk-capacity failure at `artifact-failures`. The accepted completion
+  uses a separate artifact rerun. Preserve both original failed
+  qualification runs. [Qualification evidence](tracks/H-release-candidate.md)
+- The current Windows kit passed all 21 artifact checks. The verifier
+  rejected altered copies and both tested junction paths, with the
+  original kit intact. The current Windows account still lacks the
+  privilege to create the two symbolic-link fixtures required for
+  full confinement.
+  [Windows artifact verification](reviews/2026-12-03-windows-kit-artifact-refusals.md)
 
 Detailed records: `docs/reviews/2026-12-01-d9-file-review-context.md`,
 `docs/acceptance/evidence/2026-12-01-d9-native.json`, and

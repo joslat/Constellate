@@ -1,0 +1,66 @@
+# Independent Windows interaction review
+
+Both reviewers rated **Controls and interaction 3/4** on the exact
+current source `3f0c1a515ed73f3793b8c9e5bcebd8a5279d3592`.
+They applied the existing three D9 checks.
+
+| Check | Evidence considered |
+|---|---|
+| Clear control states and feedback | The current rail and Inspector retain the result, selected source and clock. The focus ring clears the checkbox label. Native motion, marker selection and controlled composer transitions cover the reviewed interactions. [Current Inspector](2026-12-03-retained-sentence-inspector.md) · [Shared focus and motion](2026-12-02-d9-takeover-evidence.md#shared-focus-and-timeline-motion) |
+| Keyboard order and resizing | Current Tab, Enter and Shift+Tab kept the passing check and event 140 across all three views. Earlier native evidence covers cold entry, chart selection and diagonal resizing to 1100×760 with the Inspector retained. The number-row shortcut and additional resize routes remain unverified. [Current keyboard trace](2026-12-03-d9-keyboard-route.md#trace-on-the-current-3-december-candidate) · [Diagonal resize](2026-12-02-d9-takeover-evidence.md#desktop-diagonal-resize-and-focused-keyboard-input) |
+| Truthful disabled, pending and unknown states | Controlled loss and restoration of the ledger preserved the draft. A lost check receipt stayed unconfirmed, and ordinary Send was confirmed only after its exact commit receipt became readable. The cases recorded one submission and no repost. The reviewers checked that the relevant recovery paths were preserved in the later source. [Automatic recovery](2026-12-02-d9-takeover-evidence.md#automatic-recovery-in-the-same-windows-window) · [Approval readback](2026-12-02-d9-takeover-evidence.md#rule-approval-readback-after-a-lost-reply) |
+
+The rating covers the inspected controls and confirmed recovery cases.
+The prior H15 recording supplies actual composer use within its accepted
+scope. The current five-task usability walkthrough, fresh live composer
+use and complete D9 assessment remain open.
+[Accepted native H15 evidence](2026-11-30-native-joint-acceptance.md)
+
+## Accessibility and resilience evidence
+
+Both reviewers found usable evidence for the sampled focus, contrast
+and recovery states. They left the category unrated because the
+keyboard route from the initial replay through proposal, current
+rule, Control and earlier-rule holders was still incomplete.
+
+A subsequent keyboard-only trace on the same App confirmed a smaller
+part of that route. Starting at the fresh viewer, Tab moved to the
+Workspace rail. Keyboard traversal reached **History Waiting**, and
+Enter opened it at 17:16:04. Shift+Tab reached **Inspect the recorded
+proposal**. Enter opened the Inspector, where the pending proposal and
+the current assumption appeared together. Two immediate accessibility
+readbacks were empty. A later readback and screenshot confirmed the
+Inspector, with the focused element unreported. The user stopped
+desktop automation before any further keyboard action. The latest
+approved rule, Control and earlier-rule holders remain unverified in
+this end-to-end route.
+
+The exact viewer was configured for 1100×760 and the captures measured
+1102×761 including the window border. Evidence is under
+`.relate/d9-retained-sentence-20261203/candidate-minimum-review`.
+The focused proposal action frame `06-proposal-visible-focus.jpg` has
+SHA-256 `822AB2C8284CCA236956430D311E7EEA5A08885DC77C31F6DE9731C7F69A0AA2`.
+The resulting Inspector frame `09-current-view.jpg` has
+SHA-256 `C0811677AE9B766C5C1BC6F25FC5DDE13B0ED8FFADFD7AB20C5816027A03C5D4`.
+The initial verifier recorded the exact App and j11 input pins and a
+disconnected, read-only replay. The user walkthrough remains open.
+
+## Headless check after desktop automation stopped
+
+The isolated probe used the exact published `3f0c1a5` App, the
+digest-pinned genuine j11 recording and the headless Avalonia test
+driver. The probe entered Waiting by keyboard, opened the recorded
+proposal at event 95 and kept the earlier current rule as head.
+The Inspector was visible, the composer stayed read-only, and focus
+remained on a usable attached control after Enter. The next Tab moved
+to a different usable control.
+
+The Release test runner
+`Constellate.App.Tests.exe -class Constellate.App.Tests.WaitingKeyboardProbe -xml result.xml`
+exited 0 with one pass. The recording digest stayed stable.
+The raw receipt, source and test XML are in
+`.relate/d9-waiting-focus-headless-20261203`. The result XML SHA-256 is
+`E61D5BEAC5E7FABC0F15D6A5413DF0407452DAC8F56A7C6177C898186C273E41`.
+Both reviewers independently accepted the headless evidence.
+Native focus immediately after opening the proposal remains
+unverified. The full accessibility rating stays open.
