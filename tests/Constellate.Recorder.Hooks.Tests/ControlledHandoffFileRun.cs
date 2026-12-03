@@ -1,4 +1,5 @@
 using System.IO.Pipes;
+using System.Net.Sockets;
 using System.Text;
 
 namespace Constellate.Recorder.Hooks.Tests;
@@ -67,8 +68,12 @@ internal sealed class ControlledHandoffFileRun : IAsyncDisposable
                 writer = null; pipe.Dispose();
                 try { await connection; }
                 catch (Exception error) when (error is IOException or ObjectDisposedException or OperationCanceledException) { }
-                try { await Original; }
-                finally { await Run.DisposeAsync(); }
+                catch (SocketException error) when (error.SocketErrorCode == SocketError.OperationAborted) { }
+                finally
+                {
+                    try { await Original; }
+                    finally { await Run.DisposeAsync(); }
+                }
             }
         }
     }

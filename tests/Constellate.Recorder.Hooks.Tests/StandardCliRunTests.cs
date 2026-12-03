@@ -88,7 +88,12 @@ public sealed class StandardCliRunTests
         Assert.Null(result.Observation);
         Assert.Equal(1, starts);
         Assert.Equal("not reported", result.DescendantCleanup);
-        foreach (var file in new[] { "stdout.jsonl", "stderr.raw" }) Assert.InRange(new FileInfo(Path.Combine(launch.Directory, file)).Length, 0, 1024);
+        foreach (var file in new[] { "stdout.jsonl", "stderr.raw" })
+        {
+            var path = Path.Combine(launch.Directory, file);
+            ClaudeSubagentHookFiles.RequireFile(path);
+            Assert.InRange(new FileInfo(path).Length, 0, 1024);
+        }
         await run.DisposeAsync(); await run.DisposeAsync();
         Assert.True(original.IsCompletedSuccessfully);
     }

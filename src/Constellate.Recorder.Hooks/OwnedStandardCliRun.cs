@@ -213,9 +213,7 @@ public sealed class OwnedStandardCliRun : IAsyncDisposable
         try
         {
             Region(1);
-            await using Stream file = persistRawOutput
-                ? new FileStream(Path.Combine(launch.Directory, name), FileMode.CreateNew, FileAccess.Write, FileShare.Read)
-                : Stream.Null;
+            await using var file = OpenCaptureOutput(name);
             try
             {
                 using var line = new MemoryStream(); var buffer = new byte[4096]; long total = 0; long ordinal = 0; int read; var parse = json;
@@ -268,6 +266,14 @@ public sealed class OwnedStandardCliRun : IAsyncDisposable
             if (json) { Interlocked.Exchange(ref stdoutAttemptedOrdinal, value); Region(5); }
             return value; // Same argument position: after ToArray/increment and before received time/Accept.
         }
+    }
+
+    private Stream OpenCaptureOutput(string name)
+    {
+        if (!persistRawOutput) return Stream.Null;
+        var options = new FileStreamOptions { Mode = FileMode.CreateNew, Access = FileAccess.Write, Share = FileShare.Read };
+        if (!OperatingSystem.IsWindows()) options.UnixCreateMode = UnixFileMode.UserRead | UnixFileMode.UserWrite;
+        return new FileStream(Path.Combine(launch.Directory, name), options);
     }
 
     private void Stop()
