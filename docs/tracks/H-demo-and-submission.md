@@ -87,7 +87,7 @@ actual package and storage locations and all video claims against recorded evide
 
 Start the participant walkthrough from the current [Windows freeze
 rehearsal](../acceptance/freeze-rehearsal.md). The guide also holds the
-pinned live recipe if `48220c1` is selected at freeze.
+pinned live recipe if `c434a89` is selected at freeze.
 
 The earlier owned rehearsal used the relocated Windows kit from `c5f97da`.
 Both keyless routes passed. With the privately staged Claude Code
@@ -349,10 +349,12 @@ The internal 10 December target leaves time before the official deadline of
 11 December 18:00 PST, which is 12 December 03:00 in Zürich.
 [Official rules](https://relate.devpost.com/rules)
 
-The current Windows rehearsal kit, original accepted live story, readable
-one-row Relate proof and video rehearsal are ready to use. The read-only
-j11 walkthrough rehearsal passed at both measured Windows sizes.
-[Native viewer scope](../reviews/2026-12-03-d9-interaction-rating.md#native-j11-at-both-windows-sizes)
+The `c434a89` Windows rehearsal kit, original accepted live story, readable
+one-row Relate proof and video rehearsal are ready for review. Both README
+replays ran from a fresh Windows archive. The same Windows-created snapshot
+returned the proof row on native Linux. The read-only j11 viewer passed
+at both measured Windows sizes.
+[Operator and judge preflight](../reviews/2026-12-03-freeze-operator-preflight.md)
 
 1. Complete the remaining live and five-task human review. Close the
    eligible freeze decisions and record the actual composer approval and

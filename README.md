@@ -6,7 +6,7 @@
 
 <p align="center">
   <b>A shared mind for your coding agents, and a visual language to read it.</b><br>
-  Every result traces back to the sentence you typed.
+  See which rule an agent received and trace a passing result to the sentence that approved it.
 </p>
 
 <p align="center">
@@ -15,12 +15,15 @@
 </p>
 
 <p align="center">
-  <img src="docs/images/constellate-loop.gif" width="100%" alt="The loop in eight steps: a rule is assumed, a check fails, an agent proposes a change, you state the rule, a fresh chat reads it, the check passes, and a white line runs from the check back to your sentence">
+  <a href="#setup-and-run">Run the recorded demo</a> · <a href="docs/walkthrough.html">Windows walkthrough</a>
+</p>
+
+<p align="center">
+  <img src="docs/images/walkthrough/workspace-recorded.png" width="100%" alt="Constellate replay showing the failed 23-row recovery, the passing 24-row recovery, and the exact approved instruction in Inspector">
 </p>
 
 <p align="center"><sub>
-  <b>Design preview.</b> This is an animated mock-up, drawn from the design. It is not a recording of running code.
-  The first live story is available as a separate <a href="demo/recordings/first-live-claude/README.md">recorded replay package</a>; the video replacement remains planned.
+  <b>Recorded replay in the Windows app.</b> Open the <a href="demo/recordings/first-live-claude/README.md">public recording and its provenance</a>.
 </sub></p>
 
 ---
@@ -186,39 +189,39 @@ Tests use their own owned fixtures.
 
 ## Setup and run
 
-From a checkout, install the .NET 10 SDK and PowerShell 7 (`pwsh`). Then run:
-
-```powershell
-pwsh -File ./demo/replay.ps1
-```
-
-The launcher downloads the pinned Relate 1.0.1 binary, verifies its SHA-256, creates an isolated store, imports
-the authored story and opens the Avalonia Workspace view. No API key or attached harness is needed. Choose
-`-Moment Waiting`, `Impact` or `Passing`, or scrub events in the app. The replay composer is read only.
-
-For a terminal check without opening a window:
-
-```powershell
-pwsh -File ./demo/replay.ps1 -Verify -Moment Passing
-```
-
-This command also passed the current Windows integration on 19 November: exit0, 21 committed/applied events, only chat1 stale, and a
-passing-check path to the exact rule sentence. It replays authored check results; it does not run a harness
-or a recovery check. It prints the store path and shuts down its owned Relate child before exiting.
-
-To replay the accepted live Claude story without a window:
+From a checkout, install the .NET SDK `10.0.400` feature band with its latest
+patch and PowerShell 7.4 or later (`pwsh`). Run the public recorded scenario
+in a terminal:
 
 ```powershell
 pwsh -File ./demo/replay.ps1 -Recording ./demo/recordings/first-live-claude/manifest.json -Verify -Moment Passing
 ```
 
-The current Windows run exits0 with22 selected observations, both actual stale R1 holders and
-the24-row passing path to the exact approved sentence. A second isolated run from the copied
-output package returns identical domain facts. All owned replay children stop. The manifest
-keeps original source receipts separately from replay-store metadata; deterministic receipt IDs
-may have the same strings in both stores. The user approved the wording by reference. See the
-[package provenance and limitations](demo/recordings/first-live-claude/README.md): this command
-executes no source, recovery check, harness or model, and the fresh frozen-build recording remains open.
+The launcher downloads the pinned Relate 1.0.1 binary, verifies its SHA-256
+and imports the 22 selected observations into an isolated store. Look for
+24 recovered rows, the two earlier-rule recipients and a path to the exact
+approved sentence. The command prints the store path and closes its Relate
+child. Omit `-Verify` to open the read-only desktop replay. Use the
+[recording provenance](demo/recordings/first-live-claude/README.md) to see
+what the public recording contains. The replay needs no API key.
+
+Run the authored design story with:
+
+```powershell
+pwsh -File ./demo/replay.ps1 -Verify -Moment Passing
+```
+
+The authored fixture replays 21 design events. Both replay routes import
+their recorded check facts. For a direct read of the persistent graph,
+clone the closed recorded store and run the Cypher proof.
+[Inspect the Relate graph directly](docs/reviews/2026-12-03-public-source-preflight.md#direct-relate-proof-from-the-readme-replays)
+
+**Live Windows checkpoint.** The full demo ran Claude Code with Bitdeer
+`zai-org/GLM-5.3`. Supply your Bitdeer API key as `BITDEER_API_KEY` in the
+PowerShell process that launches the app. Open `docs/walkthrough.html` from
+the checkout in a browser. Its live steps show how to start the roles,
+approve the rule in the composer and rerun the check.
+[Live setup](docs/walkthrough.html#live) · [Full native run evidence](docs/reviews/2026-11-30-native-joint-acceptance.md)
 
 To run the actual process recovery checks, host/ledger integration and application tests:
 
@@ -226,16 +229,11 @@ To run the actual process recovery checks, host/ledger integration and applicati
 dotnet test Constellate.slnx -c Release
 ```
 
-The complete historical baseline at `ed30065` is 1,984 tests across 11 suites. Later increments keep
-source-bound evidence: current App508, focused Host replay32, prior full Host355 and Memory47 passes,
-clean solution builds and both replay routes. These are separate suite results, not a new whole-
-solution total. [The execution record](docs/execution-plan.md) links commands, failures and reviews.
-Hosted Actions minutes are exhausted, so current checks run locally. Earlier cross-platform CI
-at `3fdb1aa` is historical evidence; current macOS/Linux, portable startup and native/manual desktop
-acceptance remain open. Earlier publication/native-readback failures retain their unknown causes
-in [the process review](docs/reviews/2026-11-16-platform-scheduling-regressions.md) and
-[native incident report](docs/reviews/2026-11-16-relate-native-readback.md). Later passes do not
-retroactively explain them. Packaged builds will remove the SDK prerequisite.
+The `c434a89` candidate passed 682 packaged Windows App tests and 3,876 tests
+across 11 native Linux suites. The [candidate report](docs/reviews/2026-12-03-corrected-freeze-candidate.md)
+binds those runs to their inputs and describes the remaining Windows, macOS
+and manual gates. The [execution record](docs/execution-plan.md) preserves
+earlier CI results, process failures and incident reviews.
 
 A public headless startup check uses the existing Copilot login and prepares four fresh private SDK
 contexts without a model task or window. On Windows, after building, run:
@@ -305,12 +303,12 @@ review state and next task. It is regenerated after material updates and checked
 | Part | State |
 |---|---|
 | Design | Done: twelve documents in [`docs/design`](docs/design), 28 mock-ups, one visual language |
-| Recorded and first live loops | Accepted in recorded Windows/headless scope; actual Claude loop goes23/24→24/24 with exact user-approved words/control/provenance |
+| Recorded and first live loops | The [accepted native Windows run](docs/reviews/2026-11-30-native-joint-acceptance.md) measured 23 of 24 rows before approval and 24 of 24 afterward. It retained the exact human approval, separate Control and full provenance. |
 | Copilot | Earlier startup verified; actual model quota failures retained; broader attachment remains later work |
-| App and memory | Bounded Windows/headless memory and Presence accepted; current App508/build/both replay routes pass, with original source/local-provider evidence retained |
+| App and memory | The corrected candidate passed 682 packaged Windows App tests and 3,876 native Linux tests. [Current evidence](docs/reviews/2026-12-03-corrected-freeze-candidate.md) |
 | First-live public replay | Curated22 original Applied observations, explicit recorded-input route, safe provenance manifest and inert source evidence; frozen-build recording remains open |
 | Ordered additions | Minimal sub-agents/worktrees, bounded second harness, budget/hand-over, memory and loaded-workspace Presence accepted; home registry remains deferred |
-| Release/platforms | Current portable/macOS/Linux/manual acceptance, snapshot, frozen recording, packages, video and submission remain open; earlier CI is source-bound historical evidence |
+| Release and platforms | Linux x64 engineering qualification passed. Full Windows confinement, native macOS, the human usability review and final release artifacts remain open. |
 
 ## What is in this repository
 

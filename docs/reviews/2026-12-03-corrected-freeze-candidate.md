@@ -78,8 +78,7 @@ $recording = (Resolve-Path .relate/takeover-20261202/j11-canonical-private.json)
 The Windows startup receipts use the current packaged App and pinned Claude
 CLI in verification mode. The [freeze guide](../acceptance/freeze-rehearsal.md)
 specifies the fresh workspace and live checkpoints after D9 and freeze.
-If `c434a89` is frozen, use `.relate/freeze-corrected-c434a89-20261203/windows/kit`
-and replace the conditional `48220c1` pins in that launch with this set.
+The conditional `c434a89` launch in that guide uses the following pins.
 
 | Input | SHA-256 |
 | --- | --- |

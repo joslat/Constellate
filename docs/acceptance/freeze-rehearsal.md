@@ -1,6 +1,6 @@
 # Windows freeze rehearsal
 
-The polished Windows kit is built from `48220c1`. It passed both keyless
+The earlier polished Windows kit was built from `48220c1`. It passed both keyless
 replays, console reopen, and a direct Relate query on a fresh clone. The
 read-only viewer verified the original 140-event j11 history at both Windows
 sizes, and all 672 packaged Windows App tests passed in one run. The [package
@@ -23,7 +23,7 @@ also went from brief to task archive on that source. The participant
 and frozen-recording instructions below keep their existing source pins.
 [Live and keyless verification](../reviews/2026-12-03-live-session-through-archive.md)
 
-The current `d97c32e` engineering candidate adds reviewed retraction and
+The `d97c32e` engineering candidate added reviewed retraction and
 the scoped Overseer lookup. Its relocated Windows kit passed both keyless
 replays, bounded startup and reopen, the package notices and the direct
 Relate proof. Its companion viewer used the exact packaged product
@@ -72,22 +72,22 @@ dispositions in the [specification review](../reviews/2026-12-03-d9-specificatio
 ## 2. Record the fresh live run after D9 and freeze
 
 Record the selected source and kit hashes at the 4 December gate. The launch
-below applies if `48220c1` is the frozen candidate. Use a new run folder and
+below applies if `c434a89` is the frozen candidate. Use a new run folder and
 the verified managed Claude Code 2.1.334 executable. Supply `BITDEER_API_KEY`
 through the operator's process environment. The live route starts a real
 model only when the operator launches a role in the App.
 
 ```powershell
 Set-Location C:\git\Constellate
-$kit = (Resolve-Path .relate/freeze-polished-20261203/kit).Path
+$kit = (Resolve-Path .relate/freeze-corrected-c434a89-20261203/windows/kit).Path
 $app = Join-Path $kit 'app/Constellate.App.exe'
 $dotnet = 'C:\Program Files\dotnet\dotnet.exe'
 $relate = Join-Path $kit 'relate/relate-windows-amd64.exe'
 $claude = (Resolve-Path .relate/morning-demo-20261203/claude-2.1.334/claude.exe).Path
 $pins = [ordered]@{
-    (Join-Path $kit 'kit.manifest.json') = 'DB920A854E489BFBB05467044E06E046C3E01A1D43700712E23A0CDE8E211631'
-    $app = '6F5CBD52F1F4274479CBFE0B78F38B689AAF7471F9AE01A80D84FF0BA43DEB70'
-    (Join-Path $kit 'app/Constellate.App.dll') = '145F092BE86F4C2F32F44043624046DE839C75817FD57B76DCB4ED1C89EBA76C'
+    (Join-Path $kit 'kit.manifest.json') = 'B3E25592BB61DCC0409FB3105768A949E6310C8E62DF74BB2585E244E078DF58'
+    $app = '1700BCE30DC4D974DFAB090CA0AEB6DD60A2B2255B9FB858A157399F8F644E5D'
+    (Join-Path $kit 'app/Constellate.App.dll') = '959221E104CC204E1884E281A3C9AF37BD19595653F00FD851D78FD7CEA5ABAC'
     $relate = '08F3E1BA00737C4600B73605AD8FA576B5EEE7706BB03DD33E05D9276836AE4A'
     $claude = '2D475C75332DFEB351A5B3596AFDEF2D9C9A221364B8C975C52BF350A3F62886'
 }
@@ -131,11 +131,11 @@ After H10 and A9, curate and verify the direct `.rl` snapshot (H4). Use the
 [H11 replay-kit tooling](../tracks/H-replay-kit-tooling.md) for the final
 packages (H5). The fresh-person run (H6) uses the H4/H5 payloads after
 portable qualification and hosted-incident disposition. This Windows account
-lacks file and directory symlink privileges. The
-[Linux qualification record](../reviews/2026-12-03-linux-qualification-prerequisites.md)
-covers the original failures and the clean `1b7c4e7` pass across all 3,813
-tests and the relocated kit. The [same-source Windows rehearsal](../tracks/H-release-candidate.md#3-december-same-source-windows-rehearsal)
-also passed. A native macOS runner remains unavailable. The
+lacks file and directory symlink privileges. The corrected `c434a89`
+candidate passed 3,876 native Linux tests and the relocated kit checks,
+plus 682 packaged Windows App tests. A native macOS runner remains
+unavailable. [Corrected candidate evidence](../reviews/2026-12-03-corrected-freeze-candidate.md)
+The
 [release candidate brief](../tracks/H-release-candidate.md) gives the
 platform criteria.
 Then update the [1:50 video and submission draft](../tracks/H-demo-and-submission.md#offline-rehearsal-and-submission-draft)

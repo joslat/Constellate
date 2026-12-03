@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
-  "sourceFingerprint": "c87c617fe2faff5e49917b72609e9fd4ec35c829ec755d650473b78258d60349",
-  "updatedAt": "2026-12-03T22:03:22.9112703+00:00",
+  "sourceFingerprint": "eaa68b4cd8db2da16840eafc50726829708deacaed96b47fec2e06d2fde7fc9a",
+  "updatedAt": "2026-12-03T22:16:36.5032983+00:00",
   "timezone": "Europe/Zurich",
   "headline": "Windows takeover · D9 evidence and release readiness",
   "summary": "The C: takeover and restart recovery are complete. The earlier full checkpoint run used four real Claude Code sessions, human rule approval and Relate. One later native live session went from brief through archive and reopened with all 14 receipts. Workspace creation and the bounded Overseer rule check passed separately. The corrected c434a89 build passed all 682 packaged Windows App tests, all 3,876 Linux tests and the Linux kit qualification. The verified Windows viewer is pinned for D9. The continuous seven-step walkthrough, human usability review, frozen live run, Windows confinement and native macOS remain open.",
@@ -1637,7 +1637,7 @@
           "id": "H4",
           "title": "Inspectable snapshot with relate clone",
           "status": "planned",
-          "detail": "Windows A9 rehearsal matched seven read-only result sets across the closed 22-event public replay, its .rl bundle and the restored directory. The packaged proof returned the same complete row in PowerShell and Git Bash against a fresh recorded clone. The authored clone returned zero rows. The final snapshot remains gated on freeze and H10.",
+          "detail": "A9 matched seven read-only result sets across the 22-event public replay, its .rl bundle and the restored directory. Native Windows and Linux returned the same direct proof row from the c434a89 Windows-created recorded snapshot. The authored clone returned zero rows. The final snapshot remains gated on freeze and H10.",
           "phase": "release",
           "evidence": [
             "reviews/2026-12-03-windows-snapshot-rehearsal.md",
@@ -1708,7 +1708,7 @@
           "id": "H8",
           "title": "Final README, release and submission",
           "status": "planned",
-          "detail": "Prepare concrete artifacts and follow actual publication/communication authority.",
+          "detail": "The README leads with the verified keyless recorded replay and names the live Claude Code provider, model and key entry. The public repository, required relate topic, final snapshot and submission remain open.",
           "phase": "release",
           "evidence": [],
           "dependsOn": [
@@ -1736,7 +1736,7 @@
           "id": "H10",
           "title": "Fresh complete recording from the frozen build",
           "status": "planned",
-          "detail": "The actual prior four-role j11 checkpoint run retained 140 events and the exact human approval. The c434a89 Windows rehearsal passed both keyless replays, bounded reopen and the direct Relate proof, with exact live inputs prepared for possible freeze selection. The fresh recording requires the selected frozen build and actual human approval after D9 and freeze.",
+          "detail": "The prior four-role j11 checkpoint run retained 140 events and the exact human approval. The freeze guide pins all five c434a89 live inputs. A dry run verified the missing-key guard and zero-model startup and reopen. The fresh recording requires the selected frozen build and actual human approval after D9 and freeze.",
           "phase": "release",
           "evidence": [
             "tracks/H-release-readiness.md",
@@ -1868,6 +1868,11 @@
     }
   ],
   "activity": [
+    {
+      "date": "2026-12-03",
+      "title": "Verified the judge replay and freeze launch commands",
+      "detail": "Both README replays passed from a fresh c434a89 source archive. Windows and Linux returned the same exact proof row from the Windows-created recorded snapshot. The conditional live command passed the key guard, startup and reopen with zero Claude starts. Devpost and GitHub checks confirm the current private repo and open public-topic requirement."
+    },
     {
       "date": "2026-12-03",
       "title": "Prepared the corrected candidate for the human walkthrough",

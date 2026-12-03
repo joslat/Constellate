@@ -8,6 +8,12 @@ passed on that source. The candidate report records the participant
 binding and conditional pins for the live run after freeze.
 [Corrected candidate evidence and launch pins](reviews/2026-12-03-corrected-freeze-candidate.md)
 
+The Windows freeze guide contains the conditional live launch for that
+same candidate. The documented inputs passed the missing-key guard and
+no-model startup and reopen. Both judge replay commands also passed from
+a fresh Windows source extraction.
+[Operator and judge preflight](reviews/2026-12-03-freeze-operator-preflight.md)
+
 Updated 3 December 2026. **Use `C:\git\Constellate`, branch `main`.** At takeover the checkout
 was clean at `828451b` and matched its local `origin/main` reference. The reviewed App includes
 keyboard repair `4eaae42`, narrow-width and attribution fixes at `3cbc228`, the
