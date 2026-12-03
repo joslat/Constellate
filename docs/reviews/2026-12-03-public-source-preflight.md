@@ -222,3 +222,33 @@ the frozen run. The source credential review supplies evidence only for that
 source scope. Both independent reviews retain the separate publication,
 fresh-person and distribution gates.
 [Devpost official rules, sections 3 and 4](https://relate.devpost.com/rules)
+
+## Rehearsed a standalone public source history
+
+A fresh local clone opened a Git bundle with one parentless commit,
+`7d57e36f437501e772fca2f0cd3dc8e12f89d06a`. Its tree was exactly
+`95165ac03d15b081ab27772cb038d2c8c5c49e04` from the reviewed private
+checkout at `edfe1554aa3fd4f8435a12eb27e793fdce27cea9`. Product, tests,
+fixture, public demo and build inputs matched the qualified Windows
+source at `48220c1`. The clone verified all 1,135 tracked blob bytes and
+all 1,211 objects. The bundle contained just the proposed main ref, and the
+clone resolved every object with its own copy. Git integrity checks passed.
+
+```powershell
+python .relate/publication-boundary-20261203-verified/rehearse_public_source.py
+```
+
+The redacted scans of the complete source tree and single-commit history
+matched the same three reviewed locations, with identical source blobs and
+zero new alerts. The bundle SHA-256 is
+`E2945E95CCC7EB3B99AF56CDD40382B77D89767357CB97F2A7DD3C6AB20B2F84`.
+The raw Git, scanner and inventory receipts are in
+`.relate/publication-boundary-20261203-verified`. The earlier attempt is
+also retained. Git could not resolve its alternate object path because
+the Windows writer added CRLF to that file. The verified run used LF.
+
+This rehearses the separate public source repository option locally.
+Use the selected frozen source and reviewed final additions when the
+publication decision is made. Asset and dependency distribution rights,
+the H4 snapshot, the H6 fresh-person run and public repository access
+remain separate release gates.

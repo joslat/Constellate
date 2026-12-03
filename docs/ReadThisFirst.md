@@ -26,7 +26,7 @@ Other useful entry points:
 - [Claude startup receipt recovery](reviews/2026-12-03-claude-startup-receipt.md) — changed Windows suites and the recorder fix.
 - [Checkbox focus and proposal receipts](reviews/2026-12-03-checkbox-focus-and-receipts.md) — consistent focus and clearer Waiting Inspector wording.
 - [Morning end-to-end run and demo storyboard](tracks/H-demo-and-submission.md#3-december-morning-rehearsal) — the verified Windows setup, human approval step and Relate proof shot.
-- [Public source preflight](reviews/2026-12-03-public-source-preflight.md#refresh-after-the-windows-keyboard-and-retention-checks) — Windows source replay, direct proof from its recorded store, and reviewed Git history for publication.
+- [Public source preflight](reviews/2026-12-03-public-source-preflight.md#rehearsed-a-standalone-public-source-history) — Windows source replay, direct Relate proof and a verified standalone source history.
 - [Windows replay kit notice verification](reviews/2026-12-03-relate-source-notices.md) — the dependency notice archive and remaining redistribution gates.
 - [Windows snapshot rehearsal](reviews/2026-12-03-windows-snapshot-rehearsal.md) — clone, direct read and restore of the public replay store.
 - [Direct Relate proof for the judges](reviews/2026-12-03-judge-snapshot-proof.md) — the packaged query and one-row result from a recorded `.rl` clone.

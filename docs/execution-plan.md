@@ -17,6 +17,13 @@ started after the Windows suite ended.
 [Operator guide](acceptance/freeze-rehearsal.md) ·
 [Native package refresh](reviews/2026-12-03-d9-specification-disposition.md#polished-candidate-native-refresh)
 
+**3 December public source handoff rehearsal.** A fresh local Git clone
+verified all 1,135 tracked files from one parentless source commit. Its
+tree matched `edfe155`, with the same product and test inputs as the
+qualified `48220c1` build. Both redacted scans matched the three reviewed
+alerts. The release still needs its frozen source and chosen destination.
+[Standalone source history evidence](reviews/2026-12-03-public-source-preflight.md#rehearsed-a-standalone-public-source-history)
+
 **3 December priorities.** D16 is the desktop frame with icon-only rail controls,
 followed by D17, the native Memory Navigator. D18–D24 cover the seven user
 workflow steps. Deliver one owned Claude Code task from a user brief through

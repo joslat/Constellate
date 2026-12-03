@@ -81,11 +81,12 @@ The console walkthrough also passed from the tracked `8288c4d` archive
 without private checkout metadata. Both replays and the snapshot query
 returned their expected results.
 [Archive verification](reviews/2026-12-03-public-source-preflight.md#verified-walkthrough-from-a-fresh-tracked-archive)
-The later `ae4e8df` source archive matched all 1,107 tracked files and its
-five-commit scan found no new alerts. A separate public source repository
-remains a publication option. The current D9 evidence links are consolidated
-without assigning the outstanding specification or usability ratings.
-[Publication boundary](reviews/2026-12-03-public-source-preflight.md#source-publication-boundary-on-the-lifecycle-candidate) ·
+The standalone public-source rehearsal verified a local clone with one
+parentless commit and all 1,135 tracked files from `edfe155`. Its product
+inputs match the polished Windows kit. Final source selection and release
+rights remain open. The current D9 evidence links retain the outstanding
+specification and usability checks.
+[Publication boundary](reviews/2026-12-03-public-source-preflight.md#rehearsed-a-standalone-public-source-history) ·
 [D9 specification evidence](reviews/2026-12-03-d9-specification-disposition.md#current-evidence-added-after-the-takeover-matrix)
 On this PC the packaged AHP tool verified the passive VS Code Insiders
 catalogue. The current App also replayed the retained Claude settings
