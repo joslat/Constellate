@@ -40,6 +40,12 @@ The console walkthrough also passed from the tracked `8288c4d` archive
 without private checkout metadata. Both replays and the snapshot query
 returned their expected results.
 [Archive verification](reviews/2026-12-03-public-source-preflight.md#verified-walkthrough-from-a-fresh-tracked-archive)
+On this PC the packaged AHP tool verified the passive VS Code Insiders
+catalogue. The current App also replayed the retained Claude settings
+at both native Windows sizes, including rewind. Live allowance controls
+stayed hidden in the historical view.
+[AHP catalogue](reviews/2026-11-16-recorder-feasibility.md#3-december-migrated-windows-catalogue-refresh) ·
+[Native settings](reviews/2026-12-03-claude-owned-settings.md#settings-replay-on-the-current-packaged-app)
 The [morning rehearsal and demo storyboard](tracks/H-demo-and-submission.md#3-december-morning-rehearsal)
 points to the pinned Windows launch with optional Claude client limits,
 the separate human walkthrough and the tested read-only Relate query for the

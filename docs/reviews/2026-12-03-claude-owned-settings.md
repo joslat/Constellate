@@ -121,3 +121,44 @@ This verifies the forward read-only Claude settings path for the single
 Windows Importer. Historical j11 settings remain governed by their original
 receipts. Additional harnesses, D9's human walkthrough and rating, and the
 fresh frozen H10 workflow retain their own gates.
+
+## Settings replay on the current packaged App
+
+The exact `c5f97da` App loaded the original 38-event Importer readback
+on two isolated native Windows desktops at scale 1. It opened the
+selected session in Timeline and rendered four history moments at both
+1440×900 and 1100×760.
+
+| Fence | Settings shown |
+|---|---|
+| 1 | Model, Mode, Context and Effort all read “not reported” |
+| 2 | Model and Mode appear with their startup attribution. Context and Effort remain unreported. |
+| 36 | The reported 131,072-token context capacity appears. Context use and Effort remain unreported. |
+| 1 again | Rewind restores all four unknown states. Both viewport captures match their own initial bitmap. |
+
+The live allowance control stayed hidden in every historical frame.
+This verifies the historical boundary relevant to S08. A verified
+same-account numerical allowance remains open for the selected live
+Bitdeer route. The context capacity is a reported CLI setting.
+
+Both native replays closed normally with exit 0 and empty stderr, on
+isolated desktops with no foreground input. All 121 packaged viewer
+files matched, and the original canonical readback stayed byte-identical.
+No CLI model, account refresh or composer action ran. The full settings
+matrix for other harnesses and the actual human review remain open.
+Both independent reviewers matched the settings labels, image hashes
+and retained input and accepted this bounded presentation evidence.
+
+| Windows client | Trace SHA-256 | Result-frame SHA-256 |
+|---|---|---|
+| 1440×900 | `B36E03C482FD59370139BB6269E9D593EA8A2C32F98691F64D7B2FCE74C64339` | `1E5BDBF047996BB0940215E052811C6924C76206A439DDA29C7501B600C13E2B` |
+| 1100×760 | `81C2C0550D949A36E71A5B4C283FCAB14D46FBF1A5BCFC91E951231A873C3B08` | `9B6EBDCF4D6D3F19F0A9A7F5CF2243340AE66BD3311971410D16A8AF8AE106ED` |
+
+```powershell
+$probe = '.relate/d9-docking-20261203/native-settings'
+dotnet build "$probe/probe/Constellate.NativeSettingsReplay.csproj" -c Release -m:1 -nr:false -p:UseSharedCompilation=false
+python "$probe/run_settings.py"
+```
+
+Private traces and captures are under
+`.relate/d9-docking-20261203/native-settings`.

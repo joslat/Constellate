@@ -1,5 +1,14 @@
 # Constellate execution tracker
 
+**3 December settings and AHP on the current package.** The exact
+`c5f97da` App replayed actual Claude settings at four history moments
+in both native Windows sizes, including a byte-identical rewind. The
+same package's passive AHP probe negotiated 1.1.0 with the running
+VS Code Insiders host and read its 13-entry catalogue. Live allowance,
+broader settings, live AHP and human acceptance retain their gates.
+[Native settings](reviews/2026-12-03-claude-owned-settings.md#settings-replay-on-the-current-packaged-app) ·
+[AHP catalogue](reviews/2026-11-16-recorder-feasibility.md#3-december-migrated-windows-catalogue-refresh)
+
 **3 December native docking at two Windows sizes.** The exact `c5f97da`
 App passed ten controlled observations at 1440×900 and ten at 1100×760.
 Both isolated desktops showed intermediate entry and exit motion, prompt

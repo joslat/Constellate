@@ -43,3 +43,30 @@ Reviewed commit2b12d8b is integrated. Whole-track acceptance remains pending the
 Not run: new live notifications, action-to-SceneEvent normalization, host
 ingestion, Git file watcher, hook/installed-helper compatibility, sub-agent/worktree capture,
 second harness or macOS/Linux runtime. Those remain required in the later track slices.
+
+## 3 December migrated Windows catalogue refresh
+
+The exact relocated Windows `c5f97da` package ran its AHP recorder
+against the already-running VS Code Insiders Agent Host on the current PC.
+The catalogue-only argument `0` kept the run to discovery, initialization
+and listing sessions. The probe exited 0 with empty stderr. It found
+one endpoint, advertised protocol 1.2.0 and negotiated 1.1.0. The host
+returned thirteen sessions, three reporting Copilot, and no further page.
+
+```powershell
+$kit = (Get-Content .relate/d9-docking-20261203/relocated-path.txt -Raw).Trim()
+& (Join-Path $kit 'app/Constellate.Recorder.Ahp.exe') (Join-Path $env:APPDATA 'Code - Insiders') 0
+```
+
+The package pins for the recorder executable and assembly matched.
+The assembly SHA-256 is
+`BCB619E937B64456AE9DD0FD11E9EC041341C7D44FECC80EF151CCBFC63764B6`.
+The private result receipt SHA-256 is
+`F50596201D5CACAA2AFA526FBC924C75B96ACC05BBB91CA8230980C2B0BD1D36`.
+The probe printed counts and protocol diagnostics. Subscription, prompt
+submission and transcript reads were outside this invocation. Retained
+turn reads belong to the earlier probe. Live event latency, desktop
+attachment, steering and end-to-end capture stay open. The new receipts
+are under `.relate/d9-docking-20261203/latest-ahp-catalogue`. The
+invocation record binds the executable, package, arguments and stdout
+digest. Both independent reviewers accepted the catalogue scope.
