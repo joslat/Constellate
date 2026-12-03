@@ -190,8 +190,16 @@ Tests use their own owned fixtures.
 ## Setup and run
 
 From a checkout, install the .NET SDK `10.0.400` feature band with its latest
-patch and PowerShell 7.4 or later (`pwsh`). Run the public recorded scenario
-in a terminal:
+patch and PowerShell 7.4 or later (`pwsh`).
+
+- **Windows x64** needs the host Visual C++ v14 x64 runtime for Relate.
+  [Microsoft runtime downloads](https://learn.microsoft.com/en-us/cpp/windows/latest-supported-vc-redist)
+- **Linux x64** needs glibc 2.39 or newer for the pinned Relate binary and the .NET
+  system libraries, including ICU. Ubuntu 24.04 supplies glibc 2.39 and
+  provides ICU as `libicu74`. Use `libfontconfig1` for the desktop and App
+  tests. [Verified host requirements](docs/reviews/2026-12-03-relate-binary-host-requirements.md)
+
+Run the public recorded scenario in a terminal:
 
 ```powershell
 pwsh -File ./demo/replay.ps1 -Recording ./demo/recordings/first-live-claude/manifest.json -Verify -Moment Passing

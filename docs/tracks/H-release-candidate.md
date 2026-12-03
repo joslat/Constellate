@@ -1,5 +1,16 @@
 # Scope/freeze review and release-candidate qualification
 
+## 3 December Relate loader requirements and clean Linux rehearsal
+
+Static inspection of all five exact Relate binaries corroborates the
+source notice inventory and identifies the direct system imports. Native
+checks verified the Linux x64 glibc floor and the Windows Visual C++
+runtime load. An SDK-free Ubuntu 24.04 image needed `libicu74` to run
+the App. Both keyless routes then passed from a fresh copy of the
+`c434a89` engineering kit. Freeze, final artifacts, native macOS and the
+clean-machine or fresh-person release acceptance remain open.
+[Host requirement evidence](../reviews/2026-12-03-relate-binary-host-requirements.md)
+
 ## 3 December corrected candidate
 
 Clean `c434a89` passed Linux x64 engineering qualification with all 3,876

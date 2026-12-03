@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
-  "sourceFingerprint": "c785107fbdb5f6e4c696d83d8cda28eb6fb2e4de6a45f24afd026c4d0fddabd9",
-  "updatedAt": "2026-12-03T22:36:31.6332535+00:00",
+  "sourceFingerprint": "2cf1bad59ba6c0b77d3c3932f8812fa40fcf8064b5f77f638dbabfdabf79f9ac",
+  "updatedAt": "2026-12-03T22:44:41.2023439+00:00",
   "timezone": "Europe/Zurich",
   "headline": "Windows takeover · D9 evidence and release readiness",
   "summary": "The C: takeover and restart recovery are complete. The earlier full checkpoint run used four real Claude Code sessions, human rule approval and Relate. One later native live session went from brief through archive and reopened with all 14 receipts. Workspace creation and the bounded Overseer rule check passed separately. The corrected c434a89 build passed all 682 packaged Windows App tests, all 3,876 Linux tests and the Linux kit qualification. The verified Windows viewer is pinned for D9. The continuous seven-step walkthrough, human usability review, frozen live run, Windows confinement and native macOS remain open.",
@@ -1656,7 +1656,7 @@
           "id": "H5",
           "title": "Self-contained Windows / macOS / Linux builds",
           "status": "planned",
-          "detail": "The c434a89 engineering kits passed both keyless routes, 23 notice and 21 artifact checks on Windows and Linux. Windows verified the direct Relate snapshot query. Windows symbolic-link confinement, native macOS, complete binary maps, redistribution and final frozen packages remain open.",
+          "detail": "The c434a89 engineering kits passed both keyless routes, 23 notice and 21 artifact checks on Windows and Linux. All five Relate binary pins match upstream, and every observed crate path has a same-target notice. Direct imports establish Windows Visual C++ and Linux glibc 2.39 requirements. Full link maps, redistribution, native macOS, Windows confinement and final frozen packages remain open.",
           "phase": "release",
           "evidence": [
             "reviews/2026-12-03-windows-kit-notices.md",
@@ -1664,6 +1664,7 @@
             "reviews/2026-12-03-copilot-archive-audit.md",
             "reviews/2026-12-03-copilot-search-notices.md",
             "reviews/2026-12-03-relate-source-notices.md",
+            "reviews/2026-12-03-relate-binary-host-requirements.md",
             "reviews/2026-12-03-judge-snapshot-proof.md",
             "reviews/2026-12-03-windows-kit-artifact-refusals.md",
             "reviews/2026-12-03-corrected-freeze-candidate.md",
@@ -1681,9 +1682,11 @@
           "id": "H6",
           "title": "Fresh-user or clean-machine replay run",
           "status": "planned",
-          "detail": "Record the actual environment and result; do not claim a person ran it without evidence. Include the open native Git repeatability incident and retain any failed attempt; a quiet pass does not establish its cause.",
+          "detail": "The c434a89 Linux x64 kit stopped at missing ICU on stock Ubuntu 24.04. With libicu74 added, both keyless replays and the direct recorded snapshot query passed on a fresh, offline copy without dotnet, Git or pwsh. All payload and snapshot hashes stayed stable. Final artifacts, the fresh-person or clean-machine acceptance, and the native Git repeatability disposition remain open.",
           "phase": "release",
-          "evidence": [],
+          "evidence": [
+            "reviews/2026-12-03-relate-binary-host-requirements.md#sdk-free-linux-replay-rehearsal"
+          ],
           "dependsOn": [
             "H4",
             "H5",
@@ -1871,6 +1874,11 @@
     }
   ],
   "activity": [
+    {
+      "date": "2026-12-03",
+      "title": "Verified Relate host libraries and replay on an SDK-free Linux image",
+      "detail": "All five pinned executables match their release hashes and the notice inventory covers every observed crate path. Linux verified the glibc 2.39 requirement and both keyless routes plus the direct snapshot query on Ubuntu 24.04 with ICU. The Windows binary loaded the host Visual C++ runtime."
+    },
     {
       "date": "2026-12-03",
       "title": "Rehearsed the Relate proof and judge launch in the video",

@@ -17,6 +17,13 @@ component runs passed 3,175 of 3,194 tests. The remaining fixtures depend
 on Windows symlink privilege.
 [Operator and judge preflight](reviews/2026-12-03-freeze-operator-preflight.md)
 
+The release preflight now ties all five pinned Relate binaries to the
+retained source notices. Windows loaded the host Visual C++ runtime.
+Linux x64 confirmed the glibc 2.39 requirement and both keyless routes
+ran on SDK-free Ubuntu 24.04 with ICU. The setup guide records these
+prerequisites for judges.
+[Host requirement evidence](reviews/2026-12-03-relate-binary-host-requirements.md)
+
 The revised 1:50 video rehearsal ends with a read-only Relate query on the
 recorded `.rl` and the tested keyless replay command. The final footage
 still depends on the frozen live run and the final snapshot.

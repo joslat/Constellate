@@ -42,6 +42,7 @@ Other useful entry points:
 - [Public source preflight](reviews/2026-12-03-public-source-preflight.md#rehearsed-a-standalone-public-source-history) — Windows source replay, direct Relate proof and a verified standalone source history.
 - [Keyless Linux source replay](reviews/2026-12-03-public-source-preflight.md#native-linux-source-replay-without-the-copilot-cli-download) — both judge commands and a direct Relate proof without the Copilot CLI download.
 - [Windows replay kit notice verification](reviews/2026-12-03-relate-source-notices.md) — the dependency notice archive and remaining redistribution gates.
+- [Relate binary and host requirements](reviews/2026-12-03-relate-binary-host-requirements.md) — all five pinned binaries, Windows and Linux loader evidence, and SDK-free Linux replay.
 - [Windows snapshot rehearsal](reviews/2026-12-03-windows-snapshot-rehearsal.md) — clone, direct read and restore of the public replay store.
 - [Direct Relate proof for the judges](reviews/2026-12-03-judge-snapshot-proof.md) — the packaged query and one-row result from a recorded `.rl` clone.
 - [Video rehearsal and submission draft](tracks/H-demo-and-submission.md#offline-rehearsal-and-submission-draft) — the timed cut and capture plan for after the human walkthrough.

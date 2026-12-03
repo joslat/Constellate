@@ -218,10 +218,10 @@ checksums, declared license expressions, and the archived notice hashes.
 Six files absent from four crates come from the Git commits recorded
 inside those packages. The tagged Cargo lock SHA256 is
 `DD3C9A344D151CA2DFE2684D63C0B2C409418D02D614D790F2EED5C1A7C006EB`.
-All 75 crate versions observed as embedded source paths in the pinned
-Windows executable are in the Windows normal dependency graph. Per-binary
-link maps, other binary contents and full redistribution review remain
-open. [Official Relate 1.0.1 release](https://github.com/relatedb/relate/releases/tag/v1.0.1)
+The five pinned binaries contain embedded paths for 83 distinct registry
+crate versions. Each matches a retained notice and the normal dependency
+graph for its target. Exact static link maps and full redistribution review
+remain open. [Binary and loader review](reviews/2026-12-03-relate-binary-host-requirements.md)
 
 ## 3 December embedded font notices
 
