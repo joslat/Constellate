@@ -1,10 +1,10 @@
 {
   "schemaVersion": 2,
-  "sourceFingerprint": "a1928096ad1320374d715772e8a7fd7f77b6e4de1cb3551cf66ef0831df76b9b",
-  "updatedAt": "2026-12-03T10:09:46.2880980+00:00",
+  "sourceFingerprint": "21f681f4bbab2e84e34f9a62b7de4a3b68740d1cb3b40ad8d3b875f1e5cea59c",
+  "updatedAt": "2026-12-03T10:16:54.3631222+00:00",
   "timezone": "Europe/Zurich",
   "headline": "Windows takeover · D9 evidence and release readiness",
-  "summary": "The Windows handover and C: takeover are complete. The exact App passed 645 Windows tests, the kit passed 21 artifact checks, and all 120 affected recorder checks passed after the startup receipt fix. Readability, story and controls stand at 3/4. The human walkthrough, D9 assessment and platform gates are open. Overall progress remains 77/91.",
+  "summary": "The Windows handover and C: takeover are complete. The published 2356ece Windows kit passed both keyless replays, both recorded keyboard routes, startup and reopen, and the read-only Relate proof. Candidate-native verification, the human walkthrough, D9 assessment and platform gates are open. Overall progress remains 77/91.",
   "goal": {
     "status": "active",
     "controllerStatus": "active",
@@ -983,7 +983,7 @@
           "id": "D9",
           "title": "Native UI / UX / design acceptance: 85/100 gate",
           "status": "active",
-          "detail": "Native replay reached Impact and the exact recorded sentence. The focus fix on main keeps keyboard focus in the Inspector after the sentence button is replaced. Both cases reproduced the defect and all 38 affected cases passed with the fix. Candidate-native confirmation, the remaining specification, the actual human repeat and the overall score remain open.",
+          "detail": "Native baseline replay reached Impact and the exact recorded sentence. Published 2356ece passed both keyboard routes on genuine j11 with Inspector focus and graph-close continuity. The matching 121-file viewer verified the read-only recording. Candidate-native confirmation, the remaining specification, the actual human repeat and the overall score remain open.",
           "phase": "release",
           "evidence": [
             "reviews/2026-11-30-essential-ui-first-pass.md",
@@ -1571,14 +1571,14 @@
           "id": "H10",
           "title": "Fresh complete recording from the frozen build",
           "status": "planned",
-          "detail": "Clean Windows rehearsal kit 36f673f passed both relocated keyless replays, 23 notice checks, the direct Relate proof and bounded no-model startup and reopen with pinned Claude Code 2.1.334. The morning owned command uses that exact kit. Obtain the fresh frozen-build recording after D9 and freeze with actual human approval.",
+          "detail": "Clean Windows rehearsal kit 2356ece passed both relocated keyless replays, 23 notice checks, the direct Relate proof and bounded no-model startup and reopen with pinned Claude Code 2.1.334. The morning owned command uses that exact kit. Obtain the fresh frozen-build recording after D9 and freeze with actual human approval.",
           "phase": "release",
           "evidence": [
             "tracks/H-release-readiness.md",
             "tracks/H-demo-and-submission.md",
             "reviews/2026-12-03-claude-client-limits.md",
             "reviews/2026-12-03-d9-startup-focus.md",
-            "reviews/2026-12-03-retained-sentence-inspector.md"
+            "reviews/2026-12-03-d9-interaction-rating.md"
           ],
           "dependsOn": [
             "H3",
@@ -1700,6 +1700,11 @@
     }
   ],
   "activity": [
+    {
+      "date": "2026-12-03",
+      "title": "Verified and prepared the published Windows Inspector build",
+      "detail": "Clean 2356ece passed two recorded keyboard routes on genuine j11, both keyless replays, 23 notice checks, startup and reopen, and the same one-row Relate proof. The participant command uses the verified read-only viewer for this App. Candidate-native and human verification remain open."
+    },
     {
       "date": "2026-12-03",
       "title": "Kept sentence inspection focus in the Inspector",

@@ -10,7 +10,7 @@ Other useful entry points:
 - [Visual progress tracker](progress.html) — milestones, phases and remaining gates.
 - [Execution plan](execution-plan.md) — current state and dependency order.
 - [Saved history and the five-task walkthrough](acceptance/ui-ux-legend.md) — launch command and usability tasks.
-- [Current Windows App and replay kit](reviews/2026-12-03-retained-sentence-inspector.md) — recorded approval stays visible when its graph closes.
+- [Current Windows App and replay kit](reviews/2026-12-03-d9-interaction-rating.md#published-windows-candidate) — published keyboard verification, keyless replays and direct Relate proof.
 - [Keyboard focus in the Inspector](reviews/2026-12-03-d9-interaction-rating.md#native-impact-and-sentence-focus) — native finding and paired verification on `main`.
 - [Claude startup receipt recovery](reviews/2026-12-03-claude-startup-receipt.md) — changed Windows suites and the recorder fix.
 - [Checkbox focus and proposal receipts](reviews/2026-12-03-checkbox-focus-and-receipts.md) — consistent focus and clearer Waiting Inspector wording.

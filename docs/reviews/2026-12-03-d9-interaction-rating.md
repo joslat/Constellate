@@ -145,3 +145,42 @@ App and genuine j11 recording retained their SHA-256 pins. Desktop input was
 interrupted after the native baseline. The fixed App has headless evidence;
 candidate-native confirmation, the five-task human repeat and overall D9
 assessment remain open.
+
+### Published Windows candidate
+
+Clean `2356ece865f44774ddf70448d614d84f7ae62b41` produced a 669-file Windows
+x64 rehearsal kit. `Build-ReplayKit.ps1 -RuntimeIdentifier win-x64` exited
+0. The manifest SHA-256 is
+`16061E7C16FC70D9C8CFFB31E4D3D197BD8479F77993C3AC6E376EFE9832C0D3`.
+The App assembly SHA-256 is
+`16C1078B9FD3879F7D77266AF8A8E56D5A136E0AF91861CED9261D86DFF854EA`.
+
+The compact and graph-open keyboard routes both passed on that published
+App, with all ten packaged Constellate assemblies staged and the original
+140-event j11 recording pinned. Actual headless Tab and Enter reached the
+pending proposal at 95, the approved rule and earlier recipients at 107,
+and Control's separate summary rule and file. At 140 both routes opened
+the exact recorded sentence from the passing 24-row check, focused the
+Inspector tab and could advance with another Tab. The graph-open route
+also closed the graph and kept the selected sentence and clock. Replay
+remained disconnected and read-only. The probe XML SHA-256 is
+`6880373F84C8482316C3031BEE3136FB34F2509A94A3320DB273EFD9F53AAD24`.
+
+After relocating the kit outside the checkout, `Test-ReplayKit.ps1` passed
+both keyless routes with the 21-event design preview and 22-event curated
+recording. Each independently returned 24 rows and the expected exact
+words. The Relate and Copilot notice verifiers passed 5 and 18 checks.
+Both headless startup passes preserved one Git workspace identity and
+reported zero UI initialization, CLI starts and model calls. The packaged
+Relate CLI returned the expected single row from the read-only public
+rehearsal `.rl` clone. Its snapshot SHA-256 stayed unchanged.
+
+The prepared 121-file viewer uses the same App and verified launcher.
+Its `verify` command exited 0 with one pending proposal at 95, four
+sessions, two rule heads, two checks and the latest fence at 140. It
+projected the genuine private recording read-only, with the original
+viewer and recording hashes preserved. The raw evidence and prepared
+viewer are under `.relate/d9-inspector-published-20261203`. Independent
+reviewers accepted the recorded keyboard and Windows kit claims.
+Candidate-native interaction, the user walkthrough, full platform
+qualification and the fresh frozen recording retain their own gates.

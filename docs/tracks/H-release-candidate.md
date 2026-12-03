@@ -1,5 +1,15 @@
 # Scope/freeze review and release-candidate qualification
 
+## 3 December published Windows Inspector candidate
+
+Clean `2356ece` produced a 669-file rehearsal kit. Both relocated keyless
+routes, 23 notice checks, startup and reopen, and the direct read-only
+Relate proof passed. The exact published App passed two j11 keyboard routes
+and its prepared companion viewer verified the genuine recording. This
+supplies bounded Windows qualification and the launch for the next native
+and human checks.
+[Published evidence](../reviews/2026-12-03-d9-interaction-rating.md#published-windows-candidate)
+
 ## 3 December Windows backend readiness
 
 CheckpointLab, Contracts and Mind Host passed the changed Windows suites.
@@ -28,7 +38,7 @@ The aggregate remains unassessed.
 
 ## 3 December Windows artifact-failure and junction checks
 
-All 21 artifact checks passed using the exact current 669-file kit.
+All 21 artifact checks passed using the `3f0c1a5` baseline's 669-file kit.
 The original kit stayed intact. Native Windows junctions were refused
 at the kit root and below an inventory root. The current Windows
 account still could not create the required file or directory symbolic
@@ -37,7 +47,7 @@ links. Full native confinement remains open.
 
 ## 3 December retained-sentence candidate
 
-Clean `3f0c1a5` produced the current 669-file Windows kit. Both keyless
+Clean `3f0c1a5` produced the 669-file Windows baseline kit. Both keyless
 routes, both notice verifiers, the one-row Relate proof and bounded
 startup and reopen passed on the relocated package. Native playback
 retained the Inspector at both Windows sizes. The exact published App

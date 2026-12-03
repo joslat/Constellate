@@ -1,5 +1,13 @@
 # Constellate execution tracker
 
+**3 December published Windows Inspector candidate.** Clean `2356ece`
+produced a 669-file kit. Both relocated keyless routes, both startup passes,
+23 notice checks and the read-only Relate proof passed. The exact published
+App passed both keyboard routes on original j11, and its prepared viewer
+verified the read-only 140-event recording. Candidate-native confirmation
+and the human walkthrough remain open.
+[Published evidence](reviews/2026-12-03-d9-interaction-rating.md#published-windows-candidate)
+
 **3 December D9 Inspector focus.** Native keyboard replay reached Impact and
 the exact approved sentence. Opening the words moved focus to Essential.
 The fix keeps focus in the Inspector. Both paired headless cases reproduced

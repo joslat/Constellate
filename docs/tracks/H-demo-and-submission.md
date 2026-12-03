@@ -84,13 +84,13 @@ actual package and storage locations and all video claims against recorded evide
 
 ## 3 December morning rehearsal
 
-Use the relocated Windows kit from `36f673f` for the owned rehearsal.
+Use the relocated Windows kit from `2356ece` for the owned rehearsal.
 Both keyless routes passed. With the privately staged Claude Code
 2.1.334, bounded first open and reopen on this exact kit preserved one
 Git workspace identity and closed with zero CLI starts or role
-results. The recorder fix passed its paired and affected checks. The
+results. The kit also passed the two saved-history keyboard routes. The
 staged 2.1.334 matches the successful owned settings run. See the
-[current recorder and kit evidence](../reviews/2026-12-03-claude-startup-receipt.md),
+[current Windows kit evidence](../reviews/2026-12-03-d9-interaction-rating.md#published-windows-candidate),
 [original startup evidence](../reviews/2026-12-03-claude-client-limits.md) and
 [owned settings run](../reviews/2026-12-03-claude-owned-settings.md).
 
@@ -113,7 +113,7 @@ Provider usage and billing remain unreported.
 
 ```powershell
 Set-Location C:\git\Constellate
-$kit = (Get-Content .relate/hooks-startup-ack-20261203/relocated-path.txt -Raw).Trim()
+$kit = (Get-Content .relate/d9-inspector-published-20261203/relocated-path.txt -Raw).Trim()
 $app = Join-Path $kit 'app/Constellate.App.exe'
 $dotnet = 'C:\Program Files\dotnet\dotnet.exe'
 $relate = Join-Path $kit 'relate/relate-windows-amd64.exe'
@@ -192,15 +192,17 @@ The Windows rehearsal used the kit's packaged proof against a fresh `.rl`
 clone of the public recorded replay. It returned exactly one row with 23
 rows and missing `[17]`, 24 rows and missing `[]`, the two earlier-rule
 recipients, Fixer's recorded tool receipt, the separate Control rule and
-the exact approval. The proof runs directly in Relate. Both PowerShell and
-Git Bash on Windows produced the same output.
+the exact approval. The proof runs directly in Relate. The current kit
+reproduced the row in PowerShell. The earlier rehearsal checked byte-identical
+output in PowerShell and Git Bash on Windows.
 [Judge proof evidence](../reviews/2026-12-03-judge-snapshot-proof.md)
 
 ```powershell
-$proofKit = (Get-Content .relate/judge-proof-20261203/relocated-path.txt -Raw).Trim()
-$proofRelate = Join-Path $proofKit 'relate/relate-windows-amd64.exe'
-$snapshot = Join-Path (Split-Path -Parent $proofKit) 'recorded checkpoint proof.rl'
-& $proofRelate query (Get-Content (Join-Path $proofKit 'relate/checkpoint-proof.cypher') -Raw) --database $snapshot --read-only --jsonl --no-agent-mode --timeout 15s
+$kit = (Get-Content .relate/d9-inspector-published-20261203/relocated-path.txt -Raw).Trim()
+$retainedProofKit = (Get-Content .relate/judge-proof-20261203/relocated-path.txt -Raw).Trim()
+$proofRelate = Join-Path $kit 'relate/relate-windows-amd64.exe'
+$snapshot = Join-Path (Split-Path -Parent $retainedProofKit) 'recorded checkpoint proof.rl'
+& $proofRelate query (Get-Content (Join-Path $kit 'relate/checkpoint-proof.cypher') -Raw) --database $snapshot --read-only --jsonl --no-agent-mode --timeout 15s
 ```
 
 For the video close-up, the retained one-row result also reads clearly

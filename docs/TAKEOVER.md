@@ -21,13 +21,14 @@ the D9 human usability repeat require the user. Start with the
 The [morning rehearsal and demo storyboard](tracks/H-demo-and-submission.md#3-december-morning-rehearsal)
 points to the pinned Windows launch with optional Claude client limits,
 the separate human walkthrough and the tested read-only Relate query for the
-video. The `36f673f` owned-rehearsal kit passed both keyless replays and
-bounded first open and reopen with zero model calls. The separate D9 viewer
-keeps its reviewed `3f0c1a5` App and recording.
-See the [rehearsal kit evidence](reviews/2026-12-03-claude-startup-receipt.md#windows-rehearsal-kit).
-The native D9 keyboard follow-up reached Impact and the exact recorded sentence.
-The focus repair is on `main` with 38 affected checks passed. Candidate-native
-verification is open. See the [D9 focus evidence](reviews/2026-12-03-d9-interaction-rating.md#native-impact-and-sentence-focus).
+video. The `2356ece` rehearsal kit passed both keyless replays, bounded
+first open and reopen with zero model calls, and the direct Relate proof.
+The prepared D9 viewer shares that published App and opens the same
+digest-pinned j11 recording. Both published headless keyboard routes passed,
+including the exact recorded sentence and Inspector focus. The previous
+`3f0c1a5` native baseline is retained. Candidate-native verification and the
+human walkthrough are open.
+[Published App and rehearsal evidence](reviews/2026-12-03-d9-interaction-rating.md#published-windows-candidate)
 
 Read `AGENTS.md`, `docs/execution-rules.md`, `docs/build-authority.md` and
 `docs/execution-plan.md`. Keep the lean process: the smallest useful fix, affected checks
@@ -109,7 +110,7 @@ and truthful observations.
   [Current keyboard evidence](reviews/2026-12-03-d9-keyboard-route.md#trace-on-the-current-3-december-candidate)
   See the [desktop resize](reviews/2026-12-02-d9-takeover-evidence.md#desktop-diagonal-resize-and-focused-keyboard-input)
   and [startup focus verification](reviews/2026-12-03-d9-startup-focus.md).
-- Current `3f0c1a5` keeps the expressly opened exact sentence, author
+- The `3f0c1a5` native baseline keeps the expressly opened exact sentence, author
   and source turn visible when the recorded graph closes. The default
   and 1100×760 Windows captures passed, along with all 24 affected
   cases. The participant viewer and morning kit use that App. Both
