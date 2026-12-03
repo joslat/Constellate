@@ -1,5 +1,13 @@
 # Constellate execution tracker
 
+**3 December compact Workspace labels.** Native 1100×760 j11 replay
+reproduced tiny role, file and result labels. `0923b59` enlarges those
+labels where each fits. Paired native views and direct clicks verify the
+Control file and two checks at the same clock. The exact 669-file kit
+passed both keyless routes and two headless opens. The morning command
+and participant viewer now use the same App.
+[Exact Windows candidate](reviews/2026-12-03-compact-workspace-labels.md)
+
 **3 December native reverse keyboard entry.** The current saved j11
 viewer started with window-only focus. Shift+Tab focused Workspace and
 the next Shift+Tab reached Presence. Timeline stayed focused during an
@@ -8,12 +16,12 @@ stable App and recording hashes. Desktop number-row delivery and the
 human walkthrough remain open.
 [Reverse keyboard evidence](reviews/2026-12-03-d9-startup-focus.md#native-reverse-entry-and-timeline-steps)
 
-**3 December current Windows App suite.** The current App source has
+**3 December Windows App suite at `7b6032f`.** This App source has
 passing evidence for 638 distinct cases. The main execution kept its
 636 passes and two native-runtime setup failures. The two exact cases
 passed after staging the verified Windows runtime. The human repeat and
 full frozen qualification remain open.
-[Current Windows App suite](reviews/2026-12-03-windows-app-source-suite.md)
+[Windows App suite](reviews/2026-12-03-windows-app-source-suite.md)
 
 **3 December video rehearsal.** The silent 1:50 draft pairs native
 recorded-replay stills with the exact Relate result and 13 captions.
@@ -35,8 +43,7 @@ focus on the first Tab when the window has no focused child. The exact
 published App passed 46 affected checks. In the genuine j11 viewer the
 first Tab activated the Workspace focus outline, and normal navigation
 then opened Timeline at the same clock. Both relocated keyless routes
-and bounded no-model Live startup and reopen passed. The morning launch
-and participant viewer now use this build.
+and bounded no-model Live startup and reopen passed on that build.
 [Startup focus evidence](reviews/2026-12-03-d9-startup-focus.md)
 
 **3 December native keyboard route.** At 1100×760 DIP in the genuine

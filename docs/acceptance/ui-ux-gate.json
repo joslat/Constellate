@@ -10,7 +10,7 @@
   "ratingMax": 4,
   "maximumFixRounds": 2,
   "fixRoundsCompleted": 1,
-  "assessmentSourceRevision": "7b6032f71c9739fe74e936e60bc6b77243ff9580",
+  "assessmentSourceRevision": "0923b59a922b2d9aebeabb9127b91d2e0a0c5572",
   "acceptanceRecord": null,
   "scoreMeaning": "Reported visual-review score, not automated evidence certification or milestone acceptance.",
   "scale": {
@@ -57,9 +57,10 @@
         "reviews/2026-12-02-d9-takeover-evidence.md",
         "reviews/2026-12-03-claude-owned-settings.md",
         "reviews/2026-12-03-d9-keyboard-route.md",
-        "reviews/2026-12-03-d9-startup-focus.md"
+        "reviews/2026-12-03-d9-startup-focus.md",
+        "reviews/2026-12-03-compact-workspace-labels.md"
       ],
-      "note": "Independent Windows evidence covers minimum geometry, first Tab without pointer focus, saved-history rail navigation and chart-marker inspection, narrow selection and clock continuity, controlled coincident Timeline labels, historical C21, grouped child/worktrees, ledger recovery, an unconfirmed check, controlled approval acknowledgement recovery, owned Claude settings and controlled shared harness filtering. Number-row shortcuts, broader keyboard and settings coverage, live Memory actions, live hand-over, and current human composer use remain open."
+      "note": "Independent Windows evidence covers minimum geometry, compact Workspace label readability, first Tab and Shift+Tab without pointer focus, saved-history rail navigation and chart-marker inspection, narrow selection and clock continuity, controlled coincident Timeline labels, historical C21, grouped child/worktrees, ledger recovery, an unconfirmed check, controlled approval acknowledgement recovery, owned Claude settings and controlled shared harness filtering. Number-row shortcuts, broader keyboard and settings coverage, live Memory actions, live hand-over, and current human composer use remain open."
     },
     {
       "id": "audit",
@@ -130,7 +131,8 @@
       },
       "evidence": [
         "reviews/2026-12-01-d9-file-review-context.md",
-        "acceptance/evidence/2026-12-01-d9-native.json"
+        "acceptance/evidence/2026-12-01-d9-native.json",
+        "reviews/2026-12-03-compact-workspace-labels.md"
       ],
       "ratingStage": "Current R2 evidence available; independent final quality ratings pending",
       "reasoning": {
@@ -329,11 +331,19 @@
       "record": "reviews/2026-12-01-d9-file-review-context.md",
       "baselineSourceRevision": "62f69736cac13aa032742e2f5cab7a3c879462e9",
       "reason": "Actual five-task user usability baseline failed; both reviewers accept bounded final-round scope",
-      "sourceRevision": "7b6032f71c9739fe74e936e60bc6b77243ff9580",
-      "engineeringReview": "The keyboard-entry repair passed 46 focused App cases and both independent reviews. Prior reviewed scope includes common focus and motion, 630 Windows App passes on the acknowledgement repair before final wording, and 32 affected passes after its final wording. Those earlier reports retain their exact revisions.",
-      "nativeEvidence": "The latest genuine j11 Windows viewer reaches the selected Workspace rail on the first Tab at 1100x760, then normal focus traversal opens Timeline. Earlier Windows captures verify diagonal resize, shared filter, focus and controlled approval recovery. An owned Claude Importer recorded forward settings. Desktop number-row shortcuts and the human assessment remain open.",
+      "sourceRevision": "0923b59a922b2d9aebeabb9127b91d2e0a0c5572",
+      "engineeringReview": "Both independent reviews accepted the compact Workspace label repair. All 56 affected cases passed on the current source. Earlier reports retain the exact 7b6032f keyboard checks and the 638-case App comparison, common focus and motion, and composer acknowledgement verification.",
+      "nativeEvidence": "The latest genuine j11 Windows viewer has paired readable graph role, file and result labels at 1100x760 and a default-size comparison. Native caption clicks open the correct Inspector evidence at the same clock. Earlier native captures verify cold Tab and Shift+Tab, diagonal resize, shared filter, focus and controlled approval recovery. An owned Claude Importer recorded forward settings. Desktop number-row shortcuts and the human assessment remain open.",
       "next": "Use the current saved-history viewer for the actual human repeat. Complete remaining specification dispositions, independent quality ratings and release gates.",
       "scopeAmendments": [
+        {
+          "date": "2026-12-03",
+          "trigger": "The retained N07 readability issue reproduced in the current 1100x760 Workspace graph with the Inspector open.",
+          "record": "reviews/2026-12-03-compact-workspace-labels.md",
+          "review": "Both independent reviews accepted paired native Essential and Full Detail captures, exact caption selection, default-size samples and 56 affected Windows cases. The same published App passed both keyless routes and two headless workspace opens. Human usability and scoring remain open.",
+          "status": "implementation_verified",
+          "priorSourcePreserved": "7b6032f71c9739fe74e936e60bc6b77243ff9580"
+        },
         {
           "date": "2026-12-03",
           "trigger": "At startup the Windows App received Tab without a focused control and displayed no keyboard focus until the operator clicked inside the window.",

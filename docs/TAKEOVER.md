@@ -93,6 +93,11 @@ and truthful observations.
   Number-row shortcuts remain open.
   See the [desktop resize](reviews/2026-12-02-d9-takeover-evidence.md#desktop-diagonal-resize-and-focused-keyboard-input)
   and [startup focus verification](reviews/2026-12-03-d9-startup-focus.md).
+- Current `0923b59` improves the role, file and result labels in compact
+  Workspace graphs. The exact published App passed the paired 1100×760
+  Windows comparison and 56 affected tests. The participant viewer and
+  morning kit use this App. Both keyless routes, bounded headless startup
+  and reopen passed. [Current Windows evidence](reviews/2026-12-03-compact-workspace-labels.md)
 - `C21HistoricalView` is a private read-only renderer for historical controlled-Copilot-donor /
   actual-Claude-recipient evidence. Source/build reviews pass. The window closed before its
   recorded note was inspected: original owner 28152 / exec 31710 exited 1,
@@ -111,10 +116,10 @@ and truthful observations.
   comparison both windows closed, with one approval and one capture each. The human
   usability repeat remains open. See [approval readback evidence](reviews/2026-12-02-d9-takeover-evidence.md#rule-approval-readback-after-a-lost-reply).
 - Both current keyless Windows console routes passed with 24 rows and exact provenance.
-  Current App verification covers 638 distinct passing cases across a 636-pass full run
+  App verification at `7b6032f` covers 638 distinct passing cases across a 636-pass full run
   and the two exact allowance checks rerun with the required native runtime.
   Full qualification still requires symbolic-link capability and the existing open platform
-  and human gates. [Current Windows App suite](reviews/2026-12-03-windows-app-source-suite.md)
+  and human gates. [Windows App suite](reviews/2026-12-03-windows-app-source-suite.md)
 - The internal Windows x64 kit from clean `bbdfb8c` passed both self-contained
   replay routes after being copied outside the repository. All 645 files stayed
   stable. The kit preserves the Relate and embedded-font notices and indexes
@@ -223,6 +228,8 @@ The handover is here under **docs**, not in a separate strategy directory. Fixed
 4 December feature freeze and 10 December 2026 submission; no gate or date moved.
 
 The local source backup lives in `.relate/takeover-backup-20261203`.
-Its `main.bundle` carries the committed main history. `verification.json`
-pins the exact revision and bundle hash and records an isolated restore check.
+`readability-main.bundle` carries the committed main history after the
+compact-label repair. `verification-readability.json` pins its revision
+and bundle hash and records an isolated restore check. `main.bundle`
+preserves the earlier keyboard checkpoint.
 Ignored stores and native evidence still need their original local directories.
