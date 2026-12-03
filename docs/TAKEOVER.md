@@ -25,6 +25,9 @@ video. The `36f673f` owned-rehearsal kit passed both keyless replays and
 bounded first open and reopen with zero model calls. The separate D9 viewer
 keeps its reviewed `3f0c1a5` App and recording.
 See the [rehearsal kit evidence](reviews/2026-12-03-claude-startup-receipt.md#windows-rehearsal-kit).
+The native D9 keyboard follow-up reached Impact and the exact recorded sentence.
+The focus repair is on `main` with 38 affected checks passed. Candidate-native
+verification is open. See the [D9 focus evidence](reviews/2026-12-03-d9-interaction-rating.md#native-impact-and-sentence-focus).
 
 Read `AGENTS.md`, `docs/execution-rules.md`, `docs/build-authority.md` and
 `docs/execution-plan.md`. Keep the lean process: the smallest useful fix, affected checks

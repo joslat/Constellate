@@ -57,11 +57,12 @@ public sealed class KeyboardContinuityTests
     [AvaloniaTheory]
     [InlineData("story")]
     [InlineData("inspector")]
+    [InlineData("inspector-compact")]
     [InlineData("latest")]
     public void ReplacedOrDisabledActionKeepsKeyboardNavigationAndWindowShortcuts(string route)
     {
         var controller = new ReplayController(ReplayTests.Story());
-        controller.ShowMoment(route == "latest" ? StoryMoment.Waiting : StoryMoment.Passing);
+        controller.ShowMoment(route is "latest" or "inspector-compact" ? StoryMoment.Waiting : StoryMoment.Passing);
         if (route == "story") controller.Select("ImportBatch.cs@2");
         var document = controller.Document;
         var window = App.CreateWindow(controller); window.Show(); Settle();
@@ -69,14 +70,23 @@ public sealed class KeyboardContinuityTests
         {
             var input = Find<TextBox>(window, "ComposerInput"); input.Text = "  unsent draft stays  ";
             Assert.True(Find<Button>(window, "EssentialDetail").Focus(NavigationMethod.Tab));
+            var inspectorRoute = route is "inspector" or "inspector-compact";
             if (route == "inspector") { TabTo(Find<Button>(window, "ShowConnections")); Press(Key.Return); }
+            if (route == "inspector-compact")
+            {
+                TabTo(StoryAction("Inspect the recorded proposal")); Press(Key.Return);
+                TabTo(Find<Button>(window, "PassingMoment")); Press(Key.Return);
+            }
             var action = route == "latest" ? Find<Button>(window, "LiveButton")
-                : route == "inspector" ? Find<Button>(window, "InspectResultSentence")
-                : Find<ScrollViewer>(window, "WorkspaceStory").GetLogicalDescendants().OfType<Button>()
-                    .Single(button => button.Content is string text && text.StartsWith("Inspect result", StringComparison.Ordinal));
+                : inspectorRoute ? Find<Button>(window, "InspectResultSentence")
+                : StoryAction("Inspect result");
             TabTo(action); Assert.True(action.IsFocused); Press(Key.Return);
             if (route == "latest") { Assert.Equal(document.LastSequence, controller.Scene.Seq); Assert.False(action.IsEnabled); }
-            else if (route == "inspector") Assert.Equal("turn-10-47", controller.Selection);
+            else if (inspectorRoute)
+            {
+                Assert.Equal("turn-10-47", controller.Selection);
+                Assert.Same(Find<Button>(window, "InspectorTab"), UsableFocus());
+            }
             else Assert.Equal("r2-17-before", controller.Selection);
             var afterAction = UsableFocus();
             Press(Key.Tab); Assert.NotSame(afterAction, UsableFocus());
@@ -85,6 +95,10 @@ public sealed class KeyboardContinuityTests
             Assert.Equal("  unsent draft stays  ", input.Text); Assert.Same(document, controller.Document);
         }
         finally { window.Close(); }
+
+        Button StoryAction(string caption) => Find<ScrollViewer>(window, "WorkspaceStory")
+            .GetLogicalDescendants().OfType<Button>()
+            .Single(button => button.Content is string text && text.StartsWith(caption, StringComparison.Ordinal));
 
         void TabTo(Control target)
         {

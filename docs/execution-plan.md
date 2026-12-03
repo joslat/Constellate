@@ -1,5 +1,11 @@
 # Constellate execution tracker
 
+**3 December D9 Inspector focus.** Native keyboard replay reached Impact and
+the exact approved sentence. Opening the words moved focus to Essential.
+The fix keeps focus in the Inspector. Both paired headless cases reproduced
+the defect and passed on the fix, along with all 38 affected checks.
+[D9 focus evidence](reviews/2026-12-03-d9-interaction-rating.md#native-impact-and-sentence-focus)
+
 **3 December Windows backend verification.** CheckpointLab passed 70 cases,
 Contracts 423 and Mind Host 468. The full Hooks run exposed two failed startup
 receipt paths alongside blocked fixture setup. `36f673f` passed both receipt

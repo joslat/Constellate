@@ -119,8 +119,8 @@
 </div>
 <script id="progress-data" type="application/json">{
   "schemaVersion": 2,
-  "sourceFingerprint": "ee25d86667a68aa5fb70b513aa103b6be59004ae12abd595b8edcb2b1580072d",
-  "updatedAt": "2026-12-03T09:55:46.3071487+00:00",
+  "sourceFingerprint": "a1928096ad1320374d715772e8a7fd7f77b6e4de1cb3551cf66ef0831df76b9b",
+  "updatedAt": "2026-12-03T10:09:46.2880980+00:00",
   "timezone": "Europe/Zurich",
   "headline": "Windows takeover · D9 evidence and release readiness",
   "summary": "The Windows handover and C: takeover are complete. The exact App passed 645 Windows tests, the kit passed 21 artifact checks, and all 120 affected recorder checks passed after the startup receipt fix. Readability, story and controls stand at 3/4. The human walkthrough, D9 assessment and platform gates are open. Overall progress remains 77/91.",
@@ -1102,7 +1102,7 @@
           "id": "D9",
           "title": "Native UI / UX / design acceptance: 85/100 gate",
           "status": "active",
-          "detail": "3f0c1a5 keeps the exact sentence visible after hiding its graph at default and minimum Windows sizes. All 24 affected cases passed. The prior checkbox focus and Waiting wording fix passed 85 affected cases. Visual readability and story clarity each have a lower-reviewer rating of 3/4. The overall score, remaining specification and actual human repeat stay open.",
+          "detail": "Native replay reached Impact and the exact recorded sentence. The focus fix on main keeps keyboard focus in the Inspector after the sentence button is replaced. Both cases reproduced the defect and all 38 affected cases passed with the fix. Candidate-native confirmation, the remaining specification, the actual human repeat and the overall score remain open.",
           "phase": "release",
           "evidence": [
             "reviews/2026-11-30-essential-ui-first-pass.md",
@@ -1819,6 +1819,11 @@
     }
   ],
   "activity": [
+    {
+      "date": "2026-12-03",
+      "title": "Kept sentence inspection focus in the Inspector",
+      "detail": "The native keyboard route reached Impact and the exact recorded sentence. Two headless cases reproduced the focus jump to Essential, then passed with the fix on main. All 38 affected cases passed. Candidate-native confirmation and the human walkthrough remain open."
+    },
     {
       "date": "2026-12-03",
       "title": "Fixed Claude startup receipt recovery",
