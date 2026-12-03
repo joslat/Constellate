@@ -64,3 +64,24 @@ The raw receipt, source and test XML are in
 Both reviewers independently accepted the headless evidence.
 Native focus immediately after opening the proposal remains
 unverified. The full accessibility rating stays open.
+
+## Headless approval and impact route
+
+A second scripted headless route opened the proposal at event 95,
+then moved by keyboard to Impact at event 107. The Workspace summary
+showed the current importer rule as the recorded user-stated revision.
+The earlier-rule action opened its Inspector with Importer and Proposer
+identified as the two earlier-rule holders. The comparison action
+showed Control's separate summary-format delivery and associated file.
+The view reported the importer-rule receipt as unreported. The
+Inspector and comparison stayed read-only throughout.
+
+The test ran the same published App and original j11 bytes. The Release
+runner exited 0 with one pass. App and recording digests matched the
+retained pins. The second attempt's source, log and result are in
+`.relate/d9-impact-keyboard-headless-20261203/attempt-2`, with result XML
+SHA-256 `1EC133CF8E4EA44817F5CDC906D4C6E0B2FE80FDB9222177D264BA68FEB9B781`.
+The initial xUnit analyzer failure in the private test harness remains
+in the parent directory. The passing route establishes scripted
+headless reachability, accepted by both independent reviewers.
+Native keyboard review and the actual human walkthrough remain open.

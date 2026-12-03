@@ -1,5 +1,19 @@
 # Scope/freeze review and release-candidate qualification
 
+## 3 December D9 freeze assessment bounds
+
+The three current lower reviewer ratings are 3/4 for readability,
+controls and story. Together they contribute 30 of 100 weighted
+points. With those ratings held fixed, the most the three unassessed
+categories can add is 60 points. A 3/4 in either specification or task
+usability would cap the total at 83.75 even if the other two unassessed
+categories received 4/4. If specification and task usability both
+receive 4/4 and accessibility receives 3/4, the total would be 87.5.
+All six categories still need scores that meet the floor, and every
+hard gate must pass. Both reviewers checked these planning bounds.
+The aggregate remains unassessed.
+[D9 rubric and hard gates](../acceptance/ui-ux-gate.md)
+
 ## 3 December Windows artifact-failure and junction checks
 
 All 21 artifact checks passed using the exact current 669-file kit.

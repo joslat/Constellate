@@ -191,7 +191,7 @@
       "ratingStage": "Sampled evidence reviewed; the full core keyboard route remains unverified",
       "reasoning": {
         "visualA": "Visible focus, supplementary text and glyphs, sampled contrast and controlled recovery are supported. The complete keyboard route from initial replay to rule, Control and stale work is still incomplete.",
-        "visualB": "The exact latest rail trace, narrow focus and prior recovery cases support the tested states. The partial native Waiting route opened the proposal. A separate headless check verified focus after opening it. Native follow-through to the latest rule and impact evidence remains open."
+        "visualB": "The exact latest rail trace, narrow focus and prior recovery cases support the tested states. The partial native Waiting route opened the proposal. Headless checks verified focus and reached the approved rule, earlier holders and Control. Native follow-through remains open."
       }
     },
     {
