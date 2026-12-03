@@ -671,6 +671,7 @@ public sealed partial class MainWindow : Window
             if (_controller.View != ReplayView.Memory) OpenTaskMemoryAction(task);
         }
         else Detail("Explicit task: " + (session.Task ?? "not reported"));
+        RenderOverseerGuidance(session);
         foreach (var handover in _controller.Scene.Handovers.Values.Where(handover => handover.From == session.Id || handover.To == session.Id))
         {
             Section("HAND-OVER CONTEXT");

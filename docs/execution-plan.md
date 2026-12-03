@@ -1,5 +1,12 @@
 # Constellate execution tracker
 
+**3 December Overseer guidance.** D21 now derives suggestions from the
+selected session and clock. The native Windows replay verified the advice
+against Relate's stale-holder query, opened the earlier packet at the
+same clock, and kept the recorded workspace read-only. All 42 affected App
+cases passed. The live suggestion dialog and explicit opt-in reply still
+need acceptance. [Guidance evidence](reviews/2026-12-03-overseer-guidance.md)
+
 **3 December live session commands.** D20 passed **Interrupt turn** and
 **Follow up…** on the same owned Windows Claude Code process. End Session
 closed stdin, the child exited 0, and a keyless native reopen retained all

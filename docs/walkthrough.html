@@ -107,22 +107,24 @@ $launch = @('--live','--dotnet',$dotnet,'--relate-binary',$relate,
       </figure>
     </details>
     <details id="owned-session">
-      <summary>Start Claude Code with your own task brief</summary>
+      <summary>Run the seven-step Claude workspace walkthrough</summary>
       <ol class="steps">
-        <li>Open a Claude Code live workspace on the development build. In <strong>Workspace</strong> or <strong>Timeline</strong>, choose <strong>Start session…</strong>.</li>
-        <li>Confirm the checkout and model route. Type a brief, such as “Create <code>hello.txt</code> containing <code>Hello, Constellate.</code>” in a disposable workspace. Choose <strong>Start Claude Code</strong>.</li>
-        <li>Follow the coding lane in Timeline. Select the session to see the exact brief, start, reported model and process exit. Rewind to see the task receipt before the session appears.</li>
-        <li>In the live session’s Inspector, choose <strong>Follow up…</strong> when Claude is ready for another instruction. Choose <strong>Interrupt turn</strong> during an active turn. Timeline and Inspector record the request, Claude’s acknowledgement and the turn result separately.</li>
-        <li>Select the task receipt and choose <strong>Explore task in Memory</strong>. The clock stays where you left it. Choose <strong>Show in Timeline</strong> to return to the receipt.</li>
-        <li>When Timeline shows a recorded file version, select it and choose <strong>Verify checkout file against this version</strong> in Inspector. The resulting check shows whether the current bytes match the recorded version.</li>
-        <li>Choose the task or its session in Timeline. Select <strong>Finish Task…</strong>, write the outcome, and choose which recorded session, file versions, and checks to attach. Reopen the same workspace to see the saved outcome.</li>
-        <li>To stop an active owned Claude session, select it in Timeline and choose <strong>End Session</strong>. Inspector shows the end request and records the process exit separately when the recorder observes it.</li>
-        <li>Select a finished task whose linked sessions have recorded exits and choose <strong>Archive Task</strong>. Open <strong>Workspace → Archive</strong> to inspect its saved evidence. Choose <strong>Restore Task</strong> to return it to the Tasks list.</li>
+        <li><strong>Create or open a workspace.</strong> Launch the development App with the Claude and Relate setup above. Omit <code>--workspace</code> to open the <a href="#workspace-picker">workspace chooser</a>. Create a disposable Git workspace or open an existing Git folder.</li>
+        <li><strong>Start a session.</strong> In Workspace or Timeline, choose <strong>Start session…</strong>. Confirm the checkout and model, then enter a brief such as “Create <code>hello.txt</code> containing <code>Hello, Constellate.</code>” and choose <strong>Start Claude Code</strong>.</li>
+        <li><strong>Drive the session.</strong> In Inspector, choose <strong>Follow up…</strong> when Claude is ready or <strong>Interrupt turn</strong> during an active turn. The request, Claude’s acknowledgement and the result appear separately.</li>
+        <li><strong>Review Overseer guidance.</strong> When the record supports a suggestion, the session Inspector shows its evidence. In the keyless checkpoint replay, choose <strong>Timeline</strong>, go to the latest recorded time, and select the Importer to see the earlier packet and the approved replacement. For a live owned session that is ready, <strong>Prepare a follow-up…</strong> opens an editable draft for the user to send. The scoped opt-in automatic reply is still in development.</li>
+        <li><strong>Review the history.</strong> In Timeline, rewind the session lane to see its exact brief, command receipts, rule packets and file marks. Select a file version to verify the current checkout digest. <strong>Explore task in Memory</strong> and <strong>Show in Timeline</strong> keep the same clock as you move between views.</li>
+        <li><strong>End the session and finish the task.</strong> In Inspector, choose <strong>End Session</strong> and wait for the recorded exit. Choose <strong>Finish Task…</strong>, write the outcome, and attach the recorded session, file versions or checks you want to keep.</li>
+        <li><strong>Archive and reopen.</strong> Choose <strong>Archive Task</strong> once its linked sessions have recorded exits. Open <strong>Workspace → Archive</strong> to inspect the evidence. Close and reopen the same Git folder to check it persists. Choose <strong>Restore Task</strong> to return it to Tasks.</li>
       </ol>
       <p>The verified Windows session launch used Bitdeer GLM‑5.3. The development build also offers Sonnet and Haiku for a configured Claude account. See the latest evidence for which Timeline and file steps have been exercised. <a href="reviews/2026-12-03-owned-brief-task-receipt.md#owned-claude-code-launch-on-windows">Session launch</a> · <a href="reviews/2026-12-03-owned-task-evidence.md">Timeline and Memory verification</a></p>
       <figure>
         <a href="images/walkthrough/owned-session-commands.png"><img src="images/walkthrough/owned-session-commands.png" width="1440" height="900" alt="Windows Timeline with command markers. Inspector shows an acknowledged interrupt, the exact follow-up, a successful turn and the available Follow up control."></a>
         <figcaption>A real owned Claude session after an interrupt and a successful follow-up. <a href="reviews/2026-12-03-claude-session-control-qualification.md#verified-windows-desktop-flow">Native verification</a></figcaption>
+      </figure>
+      <figure>
+        <a href="images/walkthrough/overseer-guidance.png"><img src="images/walkthrough/overseer-guidance.png" width="1440" height="900" loading="lazy" alt="Windows session Inspector with Overseer guidance linking to the earlier delivered packet and the current approved rule."></a>
+        <figcaption>Overseer guidance in native Windows replay. <a href="reviews/2026-12-03-overseer-guidance.md">Guidance verification</a></figcaption>
       </figure>
       <figure>
         <a href="images/walkthrough/owned-session-timeline.png"><img src="images/walkthrough/owned-session-timeline.png" width="2520" height="1456" alt="Windows Timeline after reopening a Claude Code session. Inspector shows the task brief, process exit and model reported at startup."></a>

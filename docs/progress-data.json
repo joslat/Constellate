@@ -1,10 +1,10 @@
 {
   "schemaVersion": 2,
-  "sourceFingerprint": "50262a2c25416e1215436cb0d7e8bfeadf03c3b209930b6839cdfa1486de9039",
-  "updatedAt": "2026-12-03T19:43:09.9648611+00:00",
+  "sourceFingerprint": "8a1268bda4f31758de2901a11f63bea26331d08a8d1eabc639a32fa57f90b7e5",
+  "updatedAt": "2026-12-03T19:57:04.7161260+00:00",
   "timezone": "Europe/Zurich",
   "headline": "Windows takeover · D9 evidence and release readiness",
-  "summary": "The C: takeover is complete. The restart recovery reconstructed three uncommitted files and passed all 677 Windows App tests on that source. The polished kit and all 140 saved events passed Windows verification again. Clean 1b7c4e7 passed all 3,813 Linux tests and the same-source Windows kit passed keyless replay, bounded reopen and native workbench checks. The owned Windows Claude route now covers starting, following up, interrupting, finishing, ending, archiving and restoring. D20 kept all 12 receipts through native reopen. D21 supervision, D9, the frozen live run, Windows confinement and native macOS remain open.",
+  "summary": "The C: takeover is complete. The restart recovery reconstructed three uncommitted files. The polished kit and all 140 saved events passed Windows verification again. Clean 1b7c4e7 passed all 3,813 Linux tests and the same-source Windows kit passed keyless replay, bounded reopen and native workbench checks. The owned Windows Claude route covers starting, following up, interrupting, finishing, ending, archiving and restoring. D20 kept all 12 receipts through native reopen and passed all 678 Windows App cases. D21 guidance passed 42 focused cases and native replay. Its opt-in reply, D9, the frozen live run, Windows confinement and native macOS remain open.",
   "goal": {
     "status": "active",
     "controllerStatus": "active",
@@ -152,7 +152,7 @@
   "next": [
     {
       "title": "Let the Overseer help under an explicit policy",
-      "reason": "D20 verified the owned Windows command route and observable receipts. Start with scoped stall guidance and an explicit opt-in policy for a reversible reply.",
+      "reason": "The Overseer now derives selected-clock guidance and an editable draft from an earlier delivered rule and its approved replacement. Implement and verify one explicitly permitted, reversible reply.",
       "task": "D21"
     },
     {
@@ -989,7 +989,7 @@
           "id": "D9",
           "title": "Native UI / UX / design acceptance: 85/100 gate",
           "status": "active",
-          "detail": "The docking transition passed 82 affected Windows App cases, 29 on the relocated c5f97da package, and ten controlled native observations at each of two Windows sizes. The same package verified pending-banner motion through a controlled connected Relate feed at both sizes. Its read-only viewer verified all 140 genuine j11 events. Give to session, Retract, a fresh live pending-input sequence, the human repeat and the overall score remain open.",
+          "detail": "The polished 48220c1 Windows kit passed all 672 packaged App tests. Its pinned read-only viewer verifies all 140 genuine j11 events. The Windows restart recheck passed. The human five-task repeat, physical number-row input and remaining live-action specification evidence are open.",
           "phase": "release",
           "evidence": [
             "reviews/2026-11-30-essential-ui-first-pass.md",
@@ -1185,11 +1185,12 @@
           "id": "D20",
           "title": "Drive and interrupt an owned session",
           "status": "done",
-          "detail": "Native Windows sent an interrupt and follow-up on the same owned Claude Code process. Exact text, three command facts and all 12 receipts survived reopen. End used EOF and exited 0. Both independent reviews and 28 Recorder and 59 App cases passed.",
+          "detail": "Native Windows sent an interrupt and follow-up on the same owned Claude Code process. Exact text, three command facts and all 12 receipts survived reopen. End used EOF and exited 0. Both independent reviews, 28 Recorder cases and the full 678-case Windows App suite passed.",
           "phase": "workspace-lifecycle",
           "evidence": [
             "tracks/D-workbench-and-lifecycle.md",
-            "reviews/2026-12-03-claude-session-control-qualification.md#verified-windows-desktop-flow"
+            "reviews/2026-12-03-claude-session-control-qualification.md#verified-windows-desktop-flow",
+            "reviews/2026-12-03-windows-app-source-suite.md#full-source-suite-with-owned-claude-session-controls"
           ],
           "dependsOn": [
             "D19"
@@ -1199,11 +1200,12 @@
         {
           "id": "D21",
           "title": "Let the Overseer help under an explicit policy",
-          "status": "planned",
-          "detail": "Spot a recorded stall, explain the recommendation and verify only an opt-in reversible reply. The human starts hand-over and approves rules.",
+          "status": "active",
+          "detail": "Selected-clock guidance links an earlier delivered rule to its exact approved replacement. A supported live session can prepare an editable suggestion with a human Send. One recorded opt-in reply and its end-to-end acceptance are still open.",
           "phase": "workspace-lifecycle",
           "evidence": [
-            "tracks/D-workbench-and-lifecycle.md"
+            "tracks/D-workbench-and-lifecycle.md",
+            "reviews/2026-12-03-overseer-guidance.md"
           ],
           "dependsOn": [
             "D20",
@@ -1723,7 +1725,7 @@
           "id": "H10",
           "title": "Fresh complete recording from the frozen build",
           "status": "planned",
-          "detail": "Clean Windows rehearsal kit cb9845c passed both relocated keyless replays, 23 notice checks, the direct Relate proof and bounded no-model startup and reopen with pinned Claude Code 2.1.334. The owned command uses that exact kit. Obtain the fresh frozen-build recording after D9 and freeze with actual human approval.",
+          "detail": "The current polished Windows rehearsal kit 48220c1 passed both keyless replays, bounded console reopen and a direct Relate proof. Its files matched after the restart. Obtain the fresh recording from the selected frozen build after D9 and freeze with actual human approval.",
           "phase": "release",
           "evidence": [
             "tracks/H-release-readiness.md",

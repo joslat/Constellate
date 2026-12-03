@@ -116,7 +116,15 @@ D20 passed the native Windows desktop route. **Interrupt turn** and
 the exact follow-up and each verified command fact. End Session closed the
 process with exit 0, and a native reopen retained all 12 receipts without
 starting Claude. The affected Recorder and App suites passed 28 and 59 cases.
+The full Windows App suite then passed all 678 cases on `75fed49`.
 [Native command verification](reviews/2026-12-03-claude-session-control-qualification.md#verified-windows-desktop-flow)
+· [Full App suite](reviews/2026-12-03-windows-app-source-suite.md)
+
+D21 now shows the earlier packet and approved replacement in an Overseer
+section at the selected clock. A native replay checked those links against
+the public Relate recording. The editable live suggestion and explicit
+opt-in reply retain separate acceptance work.
+[Overseer guidance evidence](reviews/2026-12-03-overseer-guidance.md)
 
 Source `012c28d` gives the shared fade a six-logical-pixel docking motion
 in the original 120 ms. Its 82 affected App cases passed. The current

@@ -87,24 +87,36 @@ public sealed partial class MainWindow
         return false;
     }
 
-    private async void OpenFollowUp(LiveWorkspaceSession workspace, SessionNode session)
+    private async void OpenFollowUp(LiveWorkspaceSession workspace, SessionNode session, string? suggestion = null)
     {
         if (_windowClosed || !workspace.OwnedBriefControls(session).Activity.CanFollowUp) return;
-        var input = new TextBox { Name = "OwnedFollowUpInput", Text = _followUpDrafts.GetValueOrDefault(session.Id),
+        var existing = _followUpDrafts.GetValueOrDefault(session.Id);
+        var input = new TextBox { Name = "OwnedFollowUpInput", Text = string.IsNullOrWhiteSpace(existing) ? suggestion ?? existing : existing,
             PlaceholderText = "Write the next instruction", AcceptsReturn = true, TextWrapping = TextWrapping.Wrap,
             MinHeight = 112, MaxLength = ContractLimits.MaxTaskBriefLength };
         AutomationProperties.SetName(input, "Follow-up instruction");
         var send = new Button { Name = "SendOwnedFollowUp", Content = "Send follow-up", IsEnabled = !string.IsNullOrWhiteSpace(input.Text) };
         var cancel = new Button { Content = "Cancel" };
-        var dialog = new Window { Title = "Follow up with Claude Code", Width = 500, Height = 286,
-            CanResize = false, WindowStartupLocation = WindowStartupLocation.CenterOwner, Content = new StackPanel
+        var content = new StackPanel
+        {
+            Margin = new Thickness(20), Spacing = 10, Children =
             {
-                Margin = new Thickness(20), Spacing = 10, Children =
-                {
-                    Label("Follow up with Claude Code", 20), input,
-                    new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8, Children = { send, cancel } }
-                }
-            } };
+                Label("Follow up with Claude Code", 20), input,
+                new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8, Children = { send, cancel } }
+            }
+        };
+        var showPreview = suggestion is not null && input.Text != suggestion;
+        if (showPreview)
+        {
+            var preview = new TextBlock { Name = "OverseerFollowUpPreview", Text = suggestion, TextWrapping = TextWrapping.Wrap };
+            var insert = new Button { Name = "UseOverseerSuggestion", Content = "Replace draft with suggestion" };
+            insert.Click += (_, _) => { input.Text = suggestion; input.Focus(NavigationMethod.Tab); };
+            content.Children.Insert(1, Label("Overseer suggestion", 12, Night.Secondary));
+            content.Children.Insert(2, preview);
+            content.Children.Insert(3, insert);
+        }
+        var dialog = new Window { Title = "Follow up with Claude Code", Width = 500, Height = showPreview ? 430 : 286,
+            CanResize = false, WindowStartupLocation = WindowStartupLocation.CenterOwner, Content = new ScrollViewer { Content = content } };
         string? submitted = null;
         input.TextChanged += (_, _) =>
         {

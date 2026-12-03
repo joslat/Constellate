@@ -1,5 +1,24 @@
 # Windows App suites on 3 December
 
+## Full source suite with owned Claude session controls
+
+The unfiltered Windows App run built from `75fed492ac3e8ed4ceae02842cf58081d0fe2768`
+and passed **678 of 678** in 12 minutes 16 seconds. It exited 0 with zero
+failures, skips, errors or unrun cases. The build completed before work on
+Overseer guidance started. That work used a separate output directory
+and has its own affected tests and native replay.
+[Overseer verification](2026-12-03-overseer-guidance.md)
+
+```powershell
+dotnet test tests/Constellate.App.Tests -c Release --no-restore -m:1 -p:CopilotSkipCliDownload=true --blame-hang-timeout 120s --blame-hang-dump-type none --logger 'trx;LogFileName=full-app.trx' --results-directory .relate/d20-app-full-75fed49-20261203
+```
+
+The App SHA-256 is `8C6BAD9F7D167E625D1714EC41216D4DC5F64237CAE48DAED6DD610C5F23DD7B`.
+The TRX SHA-256 is `35110BB30736F5DA6F650000B02C2A653EA3987ED5B96B480D1EFEAF86383574`.
+The full App suite ran without provider credentials or an external model.
+The live session and reopen were exercised separately.
+[Native session controls](2026-12-03-claude-session-control-qualification.md#verified-windows-desktop-flow)
+
 ## Full source suite after restart recovery
 
 The first unfiltered Windows App run on the recovered `ddd7c91` source
