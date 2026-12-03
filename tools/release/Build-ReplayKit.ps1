@@ -16,6 +16,11 @@ $noticePins = [ordered]@{
         Source='tools/release/notices/relate-1.0.1/LICENSE'; Path='notices/Relate/1.0.1/LICENSE'
         Sha256='AC87D12E27D69F09130A7B4178E48E995AB131E4B476AA188E58FFAC7ED7FAB3'
     }
+    'Relate 1.0.1 source dependency notices' = @{
+        Source='tools/release/notices/relate-1.0.1/source-dependency-notices.zip'
+        Path='notices/Relate/1.0.1/source-dependency-notices.zip'
+        Sha256='242EAC31EF180FDF2B77718B21738F58A48FE4BAEB09C802A50CD6FA26EFE8CE'
+    }
     'Inter 3.019' = @{
         Source='tools/release/notices/inter-3.019/LICENSE.txt'; Path='notices/Inter/3.019/LICENSE.txt'
         Sha256='4D7D9C95E7D7F2F0EBF76D5E0B344826B74E903A34028EE18AB54BB639E45906'
@@ -191,8 +196,17 @@ try {
         Id='Relate'; Version=$releases.version; LicenseDeclaration='Apache-2.0'
         LicenseSource='https://github.com/relatedb/relate/blob/v1.0.1/LICENSE'
         BinaryPath='relate/'+$release.asset; BinarySha256=$release.sha256.ToUpperInvariant()
-        PreservedNoticeFiles=@(Copy-PinnedNotice $stage $noticePins['Relate 1.0.1'])
-        NoticeReview='Root license preserved. Per-target third-party notices remain unresolved.'
+        PreservedNoticeFiles=@(
+            Copy-PinnedNotice $stage $noticePins['Relate 1.0.1']
+            Copy-PinnedNotice $stage $noticePins['Relate 1.0.1 source dependency notices']
+        )
+        SourceDependencyEvidence=[pscustomobject]@{
+            SourceCommit='ef436ce10a54a43c8f84905bc45a8d053d99a0d8'
+            CargoLockSha256='DD3C9A344D151CA2DFE2684D63C0B2C409418D02D614D790F2EED5C1A7C006EB'
+            RuntimeIdentifiers=@('win-x64','linux-x64','linux-arm64','osx-x64','osx-arm64')
+            CompleteBinaryInventory=$false
+        }
+        NoticeReview='Unresolved: tagged source dependency notices preserved. Per-binary link maps and redistribution review remain open.'
     }
     $dependencyFile = Get-ReplayKitFile $stage 'app/Constellate.App.deps.json'
     $deps = Get-Content -LiteralPath $dependencyFile -Raw -Encoding UTF8 | ConvertFrom-Json -AsHashtable
@@ -274,7 +288,7 @@ try {
         BundledComponents=@($relateNotice) + $fontNotices + $cliNotices + $searchNotices
         PublishedNoticeFiles=@(Get-ReplayKitInventory $app | Where-Object Path -match '(?i)licen[cs]e|notice|copying|copyright|(?:^|/)OFL(?:\.(?:txt|md))?$')
         Unresolved=@(
-            'Relate per-target third-party notices and other bundled native dependencies require review before redistribution.'
+            'Relate per-binary dependency confirmation and other bundled native dependencies require review before redistribution.'
             'Copilot CLI terms are separate from the SDK package MIT metadata. See REUSE.md.'
             'QuestPDF native components and their bundled assets require separate review.'
             'Frozen release qualification and redistribution review are pending.'
@@ -301,6 +315,7 @@ Recorded observations (22 events; original declared provenance retained):
 ``````
 
 Both verification routes are headless and make no model calls. Expected result: correct origin/event count, passing24 and provenance to the exact approved sentence, UiInitialized=false, then owned Relate child closure.
+Relate source dependency notices are in notices/Relate/1.0.1/source-dependency-notices.zip, with an inventory indexed by target.
 See dependency-notices.json and notices/: unresolved inventories block redistribution readiness. No final H4/H5/H6/H10/macOS/B7/freeze/release acceptance is implied.
 "@
     [IO.File]::WriteAllText((Join-Path $stage 'RUN.md'), $run, $utf8)

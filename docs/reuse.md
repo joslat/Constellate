@@ -200,6 +200,19 @@ the license in its manifest inventory. The tagged source has no `NOTICE` or
 [Relate releases](https://github.com/relatedb/relate/releases) do not establish notices
 for this earlier pin. That review stays open.
 
+The kit also preserves [an archive of source dependency notices](../tools/release/notices/relate-1.0.1/source-dependency-notices.zip).
+It contains 420 original notice files for the 210 registry crate versions
+in the five target-specific resolutions of the tagged CLI. Its inventory
+records the normal and build-only dependencies, exact Cargo archive
+checksums, declared license expressions, and the archived notice hashes.
+Six files absent from four crates come from the Git commits recorded
+inside those packages. The tagged Cargo lock SHA256 is
+`DD3C9A344D151CA2DFE2684D63C0B2C409418D02D614D790F2EED5C1A7C006EB`.
+All 75 crate versions observed as embedded source paths in the pinned
+Windows executable are in the Windows normal dependency graph. Per-binary
+link maps, other binary contents and full redistribution review remain
+open. [Official Relate 1.0.1 release](https://github.com/relatedb/relate/releases/tag/v1.0.1)
+
 ## 3 December embedded font notices
 
 The builder exposes the existing JetBrains Mono 2.304 OFL notice as a kit file.
