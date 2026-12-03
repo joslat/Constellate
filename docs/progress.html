@@ -119,11 +119,11 @@
 </div>
 <script id="progress-data" type="application/json">{
   "schemaVersion": 2,
-  "sourceFingerprint": "f0524204bd53f5e216d39815bb5dfa1f326b0cb5c1a51ad96a071cfbb3de2c7d",
-  "updatedAt": "2026-12-03T16:56:24.7582783+00:00",
+  "sourceFingerprint": "f8d4ace80d6be18aa8dcbbde627b593bd0f5deac06eabe3f48dbaa5e579bf10e",
+  "updatedAt": "2026-12-03T17:18:33.7361867+00:00",
   "timezone": "Europe/Zurich",
   "headline": "Windows takeover · D9 evidence and release readiness",
-  "summary": "The Windows handover and C: takeover are complete. Clean 1b7c4e7 passed all 3,813 Linux tests and both relocated replays. Its Windows kit passed the keyless routes, bounded reopen and native workbench at both sizes. The genuine saved history is ready for the D9 participant. Windows confinement, native macOS, D9 and the frozen live run remain open. Saved-workspace switching is the next lifecycle task.",
+  "summary": "The Windows handover and C: takeover are complete. Clean 1b7c4e7 passed all 3,813 Linux tests and both relocated replays. Its Windows kit passed the keyless routes, bounded reopen and native workbench at both sizes. The genuine saved history is ready for the D9 participant. Windows confinement, native macOS, D9 and the frozen live run remain open. Claude Code live workspace switching passed on Windows. Starting an owned session from a user brief is the next lifecycle task.",
   "goal": {
     "status": "active",
     "controllerStatus": "active",
@@ -270,13 +270,8 @@
   ],
   "next": [
     {
-      "title": "Switch safely between saved workspaces",
-      "reason": "New and Open now work at live startup. Add an in-app saved workspace list and verify that changing workspace routes the selected history without launching a session.",
-      "task": "D18"
-    },
-    {
       "title": "Start an owned session from a brief",
-      "reason": "After workspace switching, launch a real arbitrary task on the supported Claude path. Carry it through Timeline, finish and archive.",
+      "reason": "Launch a user-entered coding task on the supported Claude route. Carry the recorded session through Timeline, finish and archive.",
       "task": "D19"
     },
     {
@@ -1278,11 +1273,11 @@
         {
           "id": "D18",
           "title": "Create, open and switch workspaces",
-          "status": "active",
-          "detail": "Named Git New/Open works at live startup and preserves the Relate identity on reopen. Add safe switching between saved workspaces.",
+          "status": "done",
+          "detail": "In Claude Code live, Presence or Ctrl+Shift+O opens the chooser. Windows verified distinct Relate identities, retained history, draft and view, safe owner shutdown, minimized-window restore and zero Claude starts. Use the Git folder picker to reopen a closed workspace.",
           "phase": "workspace-lifecycle",
           "evidence": [
-            "reviews/2026-12-03-workspace-entry.md",
+            "reviews/2026-12-03-workspace-entry.md#in-app-workspace-switching",
             "tracks/D-workbench-and-lifecycle.md"
           ],
           "dependsOn": [
@@ -1293,7 +1288,7 @@
         {
           "id": "D19",
           "title": "Start an owned session from a brief",
-          "status": "planned",
+          "status": "active",
           "detail": "Own one Claude Code run from an arbitrary user brief with a verified harness and model route. Record the link to the task.",
           "phase": "workspace-lifecycle",
           "evidence": [
@@ -1971,6 +1966,11 @@
     }
   ],
   "activity": [
+    {
+      "date": "2026-12-03",
+      "title": "Verified in-app workspace switching on Windows",
+      "detail": "Claude Code live can create, open and switch Git workspaces from Presence. All 57 affected App cases and both keyless replays passed. Both native sizes passed with separate Relate identities, focus restoration, retained drafts and views, closed owners and zero coding starts. The next product task is the user-entered session brief."
+    },
     {
       "date": "2026-12-03",
       "title": "Passed the full native Linux qualification on the current Recorder candidate",
@@ -7064,7 +7064,7 @@
       "title": "Priority 3 · Owned workspace lifecycle",
       "state": "active",
       "tracks": "A / B / C / D / F / G",
-      "reason": "Implement D18–D24, starting from one owned Claude Code brief and following its history, finish and archive. Verify direct controls before any opt-in Overseer replies.",
+      "reason": "D18 workspace switching passed on Windows. Implement D19–D24 by following one owned Claude Code brief through its history, finish and archive. Verify direct controls before any opt-in Overseer replies.",
       "dependsOn": [
         "native-navigator"
       ]

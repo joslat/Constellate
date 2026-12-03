@@ -78,6 +78,8 @@ public sealed partial class LiveWorkspaceSession : IAsyncDisposable
     public string DataDirectory { get; }
     public string Workspace { get; }
     internal PresenceOwnerFacts PresenceFacts { get; }
+    internal GitWorkspaceLocation CheckoutLocation => storage.Location;
+    internal Task<bool> MatchesCheckoutAsync(WorkspaceSelection selection, CancellationToken ct) => storage.MatchesAsync(selection, ct);
     public string TaskId => CheckpointTaskId;
     public int ProcessId { get; private set; }
     public ReplayController Controller => ledger!.Controller;

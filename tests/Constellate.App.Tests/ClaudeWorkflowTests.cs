@@ -207,6 +207,7 @@ public sealed class ClaudeWorkflowTests
         internal string ImporterAssumption { get; init; } = LiveClaudeCodingRun.InitialImporterAssumption;
         internal int Attempts { get; private set; }
         internal int SourcePosts { get; private set; }
+        internal Func<Task>? BeforeDispose { get; set; }
         public bool Prepared { get; private set; }
         public LiveClaudeCodingStatus Status => new(Prepared, Attempts, facts.Count, disposed, Fault is not null && Attempts > 0);
         public ClaudeCodingFacts? Execution(CodingRole role) => facts.GetValueOrDefault(role);
@@ -296,6 +297,10 @@ public sealed class ClaudeWorkflowTests
                         toolCallId = call, toolName = name, blockIndex = 0 }
                 })), ct);
         }
-        public ValueTask DisposeAsync() { disposed = true; return ValueTask.CompletedTask; }
+        public async ValueTask DisposeAsync()
+        {
+            if (BeforeDispose is { } unwind) await unwind().ConfigureAwait(false);
+            disposed = true;
+        }
     }
 }

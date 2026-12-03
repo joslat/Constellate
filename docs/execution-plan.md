@@ -72,6 +72,12 @@ All 38 affected App cases and both keyless replays passed. The checkpoint
 candidate remains available for the existing acceptance process.
 [Workspace entry evidence](reviews/2026-12-03-workspace-entry.md)
 
+**3 December workspace switching.** The Claude Code live chooser now lists
+open workspace windows and can reopen a saved Git folder. Native Windows
+verified focus, retained work and independent owners at both client sizes
+with zero coding starts. The next product task is the owned session brief.
+[Switching evidence](reviews/2026-12-03-workspace-entry.md#in-app-workspace-switching)
+
 **3 December product priority update.** The seven-step workspace and session
 lifecycle and memory exploration are the next product priorities. Start with
 an owned Claude workflow that can open a workspace and take a user-entered

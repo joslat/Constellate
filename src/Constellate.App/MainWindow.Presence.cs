@@ -14,6 +14,7 @@ public sealed partial class MainWindow
     private readonly ScrollViewer _presence = new() { Name = "PresenceView", IsVisible = false,
         HorizontalScrollBarVisibility = Avalonia.Controls.Primitives.ScrollBarVisibility.Disabled };
     private HarnessId? _presenceHarness;
+    internal Action? WorkspaceChooser { get; set; }
     private (PresenceProjection Projection, HarnessId? Selection, HarnessId? Filter)? _presencePresentation;
     private PresenceProjection PresenceAt(DateTimeOffset now)
     {
@@ -40,7 +41,17 @@ public sealed partial class MainWindow
             var card = PresenceCard(model, model.Harnesses[i]); Grid.SetColumn(card, i); cards.Children.Add(card);
         }
         _presenceContent.Children.Add(cards);
-        _presenceContent.Children.Add(PresenceText("WORKSPACES · KNOWN IN THIS WINDOW", 11, Night.Muted));
+        var workspaceTitle = PresenceText(WorkspaceChooser is null ? "WORKSPACES · KNOWN IN THIS WINDOW" : "WORKSPACE · THIS WINDOW", 11, Night.Muted);
+        workspaceTitle.VerticalAlignment = VerticalAlignment.Center;
+        var workspaceHeader = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 10, Children = { workspaceTitle } };
+        if (WorkspaceChooser is { } choose)
+        {
+            var manage = ActionButton("Workspaces…", choose);
+            manage.Name = "ChooseWorkspaces";
+            ToolTip.SetTip(manage, "Switch to an open workspace or open another Git folder (Ctrl+Shift+O)");
+            workspaceHeader.Children.Add(manage);
+        }
+        _presenceContent.Children.Add(workspaceHeader);
         var workspace = model.Workspace;
         var row = new Grid { ColumnDefinitions = new ColumnDefinitions("1.3*,1.1*,1.5*,1.4*,Auto"), ColumnSpacing = 14 };
         var identity = new StackPanel { Spacing = 4 };
@@ -62,10 +73,12 @@ public sealed partial class MainWindow
             BorderBrush = Night.Strong, BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(6), Padding = new Thickness(14), Child = row });
         _presenceContent.Children.Add(PresenceText("Last projected event: " + (workspace.LastProjectedAt is { } last ? Timestamp(last) : "not reported") +
             " · " + model.Source + " · through event " + model.ThroughSequence, 10, Night.Muted));
-        _presenceContent.Children.Add(PresenceText("One loaded workspace. Other workspaces are not loaded here. Account allowance belongs to its harness; workspace usage and current activity are not reported.", 11, Night.Muted));
+        var workspaceScope = WorkspaceChooser is null ? "One loaded workspace. Other workspaces are not loaded here. " : "";
+        _presenceContent.Children.Add(PresenceText(workspaceScope + "Account allowance belongs to its harness; workspace usage and current activity are not reported.", 11, Night.Muted));
         if (focusedName is not null && !UsableKeyboardFocus(FocusManager?.GetFocusedElement() as Control))
         {
-            var replacement = focusedName == open.Name ? open : cards.Children.OfType<Button>().FirstOrDefault(card => card.Name == focusedName);
+            var replacement = focusedName == open.Name ? open : workspaceHeader.Children.OfType<Button>().Concat(cards.Children.OfType<Button>())
+                .FirstOrDefault(card => card.Name == focusedName);
             replacement?.Focus(NavigationMethod.Tab);
         }
 

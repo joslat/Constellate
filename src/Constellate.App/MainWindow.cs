@@ -241,6 +241,10 @@ public sealed partial class MainWindow : Window
                 { ClientWidth = ClientSize.Width, ClientHeight = ClientSize.Height, RenderScaling })), Avalonia.Threading.DispatcherPriority.Background);
                 e.Handled = true; return;
             }
+            if (e.Key == Key.O && e.KeyModifiers == (KeyModifiers.Control | KeyModifiers.Shift) && WorkspaceChooser is { } choose)
+            {
+                choose(); e.Handled = true; return;
+            }
             if (_input.IsKeyboardFocusWithin || _handoverSheet.IsKeyboardFocusWithin) return;
             if (e.KeyModifiers.HasFlag(KeyModifiers.Control))
             {

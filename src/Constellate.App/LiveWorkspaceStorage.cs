@@ -5,11 +5,12 @@ using Constellate.Store.Relate;
 namespace Constellate.App;
 
 /// <summary>Owns only the selected home's cooperating writer lease; never deletes a selected repository/store.</summary>
-internal sealed class LiveWorkspaceStorage(FileStream lease, string workspace, string checkout, string dataDirectory,
+internal sealed class LiveWorkspaceStorage(FileStream lease, string workspace, GitWorkspaceLocation location, string dataDirectory,
     string privateDirectory) : IDisposable
 {
     internal string Workspace { get; } = workspace;
-    internal string Checkout { get; } = checkout;
+    internal GitWorkspaceLocation Location { get; } = location;
+    internal string Checkout => Location.Checkout;
     internal string DataDirectory { get; } = dataDirectory;
     internal string PrivateDirectory { get; } = privateDirectory;
 
@@ -46,12 +47,7 @@ internal sealed class LiveWorkspaceStorage(FileStream lease, string workspace, s
             string identity;
             if (File.Exists(identityPath))
             {
-                await using var input = new FileStream(identityPath, FileMode.Open, FileAccess.Read, FileShare.Read);
-                if (input.Length is < 1 or > 128) throw new InvalidDataException("Workspace identity is unavailable.");
-                var bytes = new byte[(int)input.Length]; await input.ReadExactlyAsync(bytes, ct).ConfigureAwait(false);
-                identity = new UTF8Encoding(false, true).GetString(bytes);
-                if (!identity.StartsWith("live:", StringComparison.Ordinal) || !Guid.TryParseExact(identity[5..], "N", out _))
-                    throw new InvalidDataException("Workspace identity is unavailable.");
+                identity = await ReadIdentityAsync(identityPath, ct).ConfigureAwait(false);
             }
             else
             {
@@ -73,9 +69,31 @@ internal sealed class LiveWorkspaceStorage(FileStream lease, string workspace, s
             CreatePrivateDirectory(data);
             var reads = Path.Combine(infrastructure, "mind-reads"); CreatePrivateDirectory(reads);
             var privateDirectory = Path.Combine(reads, Path.GetFileName(run)); CreatePrivateDirectory(privateDirectory);
-            return new(lease, identity, location.Checkout, data, privateDirectory);
+            return new(lease, identity, location, data, privateDirectory);
         }
         catch { lease.Dispose(); throw; }
+    }
+
+    internal async Task<bool> MatchesAsync(WorkspaceSelection selection, CancellationToken ct)
+    {
+        selection.RequireMatches(Location);
+        var infrastructure = Path.Combine(Location.Home, ".relate");
+        LiveWorkspaceOptions.RequireRealDirectory(infrastructure);
+        var identityPath = Path.Combine(infrastructure, "workspace.identity");
+        RequireRealFileOrMissing(identityPath);
+        return Workspace == await ReadIdentityAsync(identityPath, ct).ConfigureAwait(false);
+    }
+
+    private static async Task<string> ReadIdentityAsync(string path, CancellationToken ct)
+    {
+        await using var input = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.Read);
+        if (input.Length is < 1 or > 128) throw new InvalidDataException("Workspace identity is unavailable.");
+        var bytes = new byte[(int)input.Length];
+        await input.ReadExactlyAsync(bytes, ct).ConfigureAwait(false);
+        var identity = new UTF8Encoding(false, true).GetString(bytes);
+        if (!identity.StartsWith("live:", StringComparison.Ordinal) || !Guid.TryParseExact(identity[5..], "N", out _))
+            throw new InvalidDataException("Workspace identity is unavailable.");
+        return identity;
     }
 
     private static async Task CreateSelectedGitAsync(string checkout, string run, CancellationToken ct)

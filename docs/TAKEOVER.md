@@ -77,7 +77,11 @@ live-launch pins. The participant's observations still need recording.
 The development build now opens a New/Open chooser when launched with
 `--live` and no explicit `--workspace`. The native Windows check preserved
 the same checkout and Relate identity through reopen with zero Claude starts.
-[Workspace entry evidence](reviews/2026-12-03-workspace-entry.md)
+**Presence → Workspaces…** or **Ctrl+Shift+O** now opens the chooser in a
+Claude Code live window. Each open workspace keeps its own owner, view and
+unsent draft. Windows verification at both sizes covered focus restoration,
+distinct stores, minimized-window restore and zero Claude starts. D19 is
+next for the general lifecycle. [Workspace entry and switching evidence](reviews/2026-12-03-workspace-entry.md#in-app-workspace-switching)
 Source `012c28d` gives the shared fade a six-logical-pixel docking motion
 in the original 120 ms. Its 82 affected App cases passed. The current
 `c5f97da` relocated package also passed 29 exact App cases, both keyless

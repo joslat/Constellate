@@ -43,9 +43,8 @@ system's folder dialog was outside the create and reopen probes.
 
 The authored and recorded keyless routes both exited 0 with their expected
 21 and 22 events and passing results. They did not initialize the UI.
-This increment adds the workspace entry point. User-entered coding briefs,
-Finish, Archive and switching between saved workspaces remain product work.
-The verified checkpoint rehearsal candidate stays available.
+This startup increment added the workspace entry point. The verified
+checkpoint rehearsal candidate stays available.
 
 ```powershell
 $proof = '.relate/workspace-entry-20261203'
@@ -72,3 +71,55 @@ The [chooser capture](../images/walkthrough/workspace-picker.png) is the
 receipts are in `.relate/workspace-entry-20261203`, including
 `final-opening.xml`, `final-ownership.xml` and `native-4u9m27uk`.
 Both independent reviews accepted the implementation and the bounded Windows evidence.
+
+## In-app workspace switching
+
+In the Claude Code live development build, open **Presence → Workspaces…**
+or press **Ctrl+Shift+O**. The chooser lists the windows open in the current
+app. New and Open use the same local Git picker as startup. Opening a saved
+folder reuses its Relate identity. Each open window keeps its own view,
+clock, draft and workspace owner. The chooser checks the selected Git
+binding and persisted workspace identity before bringing an existing
+window forward. A different linked checkout cannot open a second owner for
+the same store. Reopening a recently closed window waits for the previous
+owner to finish closing.
+
+The native Release probe passed at **1440×900** and **1100×760** on
+isolated Windows desktops. It used the production owner, pinned Relate and
+installed Claude Code. It exercised the routed keyboard shortcut and
+Escape, verified focus return and distinct identities, restored a
+minimized window with its draft and view, and confirmed both owners closed
+with zero Claude starts. The probe supplied local folder selection and
+dispatched routed keys. The OS folder dialog and physical keyboard were
+outside this run. The first probe reached a control before its window was
+ready to focus. After waiting for the view to settle, both sizes passed.
+
+```powershell
+$proof = '.relate/d18-workspace-switching-20261203'
+dotnet build "$proof/probe/Probe.csproj" -c Release --no-restore -p:CopilotSkipCliDownload=true -m:1
+python "$proof/run-native.py"
+```
+
+Release build output reported zero warnings and zero errors. The App SHA-256
+was `198CB46FFE4937EDA082FD5EE1CC703E28F8B2669D7CE2BD1800CF3CCBDC0673`.
+The receipts and captures are in `native-fo615m1z` under the proof folder.
+Both keyless routes passed against the same Release build with the pinned
+Relate binary. `--verify-replay` returned 21 events for the authored
+`--events demo/checkpoint-story.events.jsonl` and 22 for
+`--recording demo/recordings/first-live-claude/manifest.json`. Both reported
+the passing 24-row result and both left the UI uninitialized. The complete
+outputs are `authored.json` and `recorded.json` under the proof folder.
+All **57 affected App cases** passed on Windows, with zero failures or
+skips. The cases include saved receipt identity, stale checkout rejection
+from both chooser routes, and waiting for the original owner's shutdown.
+The two earlier 34-case runs passed before the final affected-group run.
+
+```powershell
+dotnet test tests/Constellate.App.Tests/Constellate.App.Tests.csproj --no-restore -p:CopilotSkipCliDownload=true -m:1 --filter 'FullyQualifiedName~DesktopWorkspacesTests|FullyQualifiedName~DesktopOpeningTests|FullyQualifiedName~LiveLaunchTests|FullyQualifiedName~PresencePresentationTests|FullyQualifiedName~SelectedWorkspaceTests' --results-directory $proof --logger 'trx;LogFileName=workspace-switch-verified.trx'
+```
+
+The TRX SHA-256 is `F1FB96E4C4F8A39EEF4B6ADA00E9702015F4666AB055761C147C93ED202D7511`.
+Both independent source reviews accepted the bounded change. This increment
+uses a chooser for currently open windows and local Git paths for reopening
+saved workspaces. Launcher parity, a persistent workspace registry and native
+macOS or Linux switching verification remain outside this increment.

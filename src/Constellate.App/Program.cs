@@ -44,7 +44,9 @@ public static class Program
     {
         if (ct.IsCancellationRequested) return 130;
         var chooseWorkspace = launch.Live is { WorkspacePath: null };
-        using var opening = new DesktopOpening(launch.Mode == AppLaunchMode.Live, ct, chooseWorkspace);
+        using var workspaces = launch.Live is { Harness: Constellate.Contracts.HarnessId.ClaudeCode } route
+            ? new DesktopWorkspaces(route, errors, ct, LiveWorkspaceSession.CreateCodingOwner) : null;
+        using var opening = new DesktopOpening(launch.Mode == AppLaunchMode.Live, ct, chooseWorkspace, closeWithWindow: workspaces is not null);
         var operation = Task.Run(async () =>
         {
             try
@@ -57,6 +59,7 @@ public static class Program
                     var selection = await opening.WaitForWorkspaceAsync().ConfigureAwait(false);
                     live = live with { WorkspacePath = selection.Checkout, DesktopSelection = selection };
                 }
+                if (workspaces is not null) return await workspaces.RunWindowAsync(opening, live).ConfigureAwait(false);
                 return await RunLiveDesktopAsync(live, errors, LiveWorkspaceSession.CreateCodingOwner,
                     (owner, _) => opening.PresentAsync(() => App.CreateLiveWindow(owner)),
                     action => Dispatcher.UIThread.Post(action), opening.Cancellation).ConfigureAwait(false);
@@ -72,7 +75,11 @@ public static class Program
         }
         catch (Exception error) when (error is not OutOfMemoryException)
         { errors.WriteLine("Desktop lifetime was not verified."); }
-        finally { opening.FinishDesktop(exit, errors); }
+        finally
+        {
+            opening.FinishDesktop(exit, errors);
+            if (workspaces is not null && !workspaces.FinishDesktopAsync().GetAwaiter().GetResult()) exit = 1;
+        }
         var outcome = operation.GetAwaiter().GetResult();
         return exit == 0 ? outcome : exit;
     }
@@ -118,7 +125,7 @@ public static class Program
         Action<Action> dispatch, CancellationToken ct) => RunLiveDesktopAsync(options, errors, codingFactory,
             (owner, token) => Task.FromResult(desktopLifetime(owner, token)), dispatch, ct).GetAwaiter().GetResult();
 
-    private static async Task<int> RunLiveDesktopAsync(LiveWorkspaceOptions options, TextWriter errors,
+    internal static async Task<int> RunLiveDesktopAsync(LiveWorkspaceOptions options, TextWriter errors,
         Func<LiveCodingInputs, ILiveCodingOwner> codingFactory, Func<LiveWorkspaceSession, CancellationToken, Task<int>> desktopLifetime,
         Action<Action> dispatch, CancellationToken ct)
     {

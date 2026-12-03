@@ -7,8 +7,8 @@ using Avalonia.Threading;
 
 namespace Constellate.App;
 
-/// <summary>One interactive handoff. The worker keeps the workspace owner until the desktop has closed.</summary>
-internal sealed partial class DesktopOpening(bool live, CancellationToken ct, bool chooseWorkspace = false) : IDisposable
+/// <summary>One interactive handoff from the opening shell to a ready window.</summary>
+internal sealed partial class DesktopOpening(bool live, CancellationToken ct, bool chooseWorkspace = false, bool closeWithWindow = false) : IDisposable
 {
     private readonly CancellationTokenSource cancellation = CancellationTokenSource.CreateLinkedTokenSource(ct);
     private readonly TaskCompletionSource opened = new(TaskCreationOptions.RunContinuationsAsynchronously);
@@ -17,6 +17,8 @@ internal sealed partial class DesktopOpening(bool live, CancellationToken ct, bo
     private MainWindow? readyWindow;
     private CancellationTokenRegistration closeOnCancel;
     private bool presentationFailed;
+    private string? failureMessage;
+    private TextBlock? chooserStatus;
 
     internal CancellationToken Cancellation => cancellation.Token;
     internal Task WaitForOpenAsync() => opened.Task.WaitAsync(Cancellation);
@@ -26,23 +28,37 @@ internal sealed partial class DesktopOpening(bool live, CancellationToken ct, bo
         return closed.Task;
     }
 
-    internal void CompletePreparation() => prepared.TrySetResult(null);
+    internal void CompletePreparation(string? message = null)
+    {
+        if (message is not null) failureMessage = message;
+        prepared.TrySetResult(null);
+    }
 
-    internal Window CreateWindow(Action<Window> adopt, Func<Window, string, Task<string?>>? pickFolder = null)
+    internal void ReportChooserStatus(string message)
+    {
+        if (chooserStatus is not null) chooserStatus.Text = message;
+    }
+
+    internal Window CreateWindow(Action<Window> adopt, Func<Window, string, Task<string?>>? pickFolder = null,
+        Func<StackPanel, Window, Button?>? addOpenWorkspaces = null)
     {
         var status = new TextBlock { Name = "OpeningStatus", FontSize = 24, FontWeight = FontWeight.SemiBold,
             Text = chooseWorkspace ? "Choose a workspace" : live ? "Opening workspace…" : "Loading recording…",
             TextWrapping = TextWrapping.Wrap };
+        chooserStatus = status;
+        var token = Cancellation;
         var action = new Button { Name = "OpeningAction", Content = "Cancel", HorizontalAlignment = HorizontalAlignment.Left };
         var body = new StackPanel { Margin = new Thickness(35), Spacing = 16, VerticalAlignment = VerticalAlignment.Center };
         body.Children.Add(status);
+        var content = addOpenWorkspaces is null ? (Control)body : new ScrollViewer { Content = body };
         var shell = new Window
         {
-            Title = "Constellate", Width = 500, Height = chooseWorkspace ? 340 : 220, CanResize = false,
+            Title = "Constellate", Width = 500, Height = addOpenWorkspaces is not null ? 420 : chooseWorkspace ? 340 : 220, CanResize = false,
             WindowStartupLocation = WindowStartupLocation.CenterScreen,
-            Content = body
+            Content = content
         };
-        var initialFocus = chooseWorkspace ? AddWorkspacePicker(body, shell, status, action, pickFolder ?? PickLocalFolderAsync) : action;
+        var switchFocus = addOpenWorkspaces?.Invoke(body, shell);
+        var pickerFocus = chooseWorkspace ? AddWorkspacePicker(body, shell, status, action, pickFolder ?? PickLocalFolderAsync) : action;
         body.Children.Add(action);
         var retired = false;
         var failed = false;
@@ -59,37 +75,47 @@ internal sealed partial class DesktopOpening(bool live, CancellationToken ct, bo
         {
             if (!retired && !failed) Cancel();
         };
+        if (closeWithWindow)
+            shell.Closed += (_, _) =>
+            {
+                if (!retired) closed.TrySetResult(presentationFailed ? 1 : 130);
+            };
         shell.Opened += async (_, _) =>
         {
-            initialFocus.Focus(NavigationMethod.Tab);
-            closeOnCancel = Cancellation.Register(() => Dispatcher.UIThread.Post(() =>
+            (switchFocus ?? pickerFocus).Focus(NavigationMethod.Tab);
+            closeOnCancel = token.Register(() => Dispatcher.UIThread.Post(() =>
             {
                 if (active.IsVisible) active.Close();
             }));
             opened.TrySetResult();
             try
             {
-                var makeWindow = await prepared.Task.WaitAsync(Cancellation);
-                if (Cancellation.IsCancellationRequested || !shell.IsVisible) return;
+                var makeWindow = await prepared.Task.WaitAsync(token);
+                if (token.IsCancellationRequested || !shell.IsVisible) return;
                 if (makeWindow is null)
                 {
                     ShowFailure();
                     return;
                 }
                 var main = makeWindow();
-                if (Cancellation.IsCancellationRequested || !shell.IsVisible)
+                if (token.IsCancellationRequested || !shell.IsVisible)
                 {
                     main.Close();
                     return;
                 }
                 readyWindow = main;
+                if (closeWithWindow)
+                    main.Closed += (_, _) =>
+                    {
+                        if (!presentationFailed) _ = CompleteOnWindowCloseAsync(main);
+                    };
                 adopt(main);
                 active = main;
                 main.Show();
                 retired = true;
                 shell.Close();
             }
-            catch (OperationCanceledException) when (Cancellation.IsCancellationRequested) { }
+            catch (OperationCanceledException) when (token.IsCancellationRequested) { }
             catch (Exception error) when (error is not OutOfMemoryException)
             {
                 presentationFailed = true;
@@ -99,7 +125,7 @@ internal sealed partial class DesktopOpening(bool live, CancellationToken ct, bo
                     adopt(shell);
                     main.Close();
                 }
-                if (shell.IsVisible && !Cancellation.IsCancellationRequested) ShowFailure();
+                if (shell.IsVisible && !token.IsCancellationRequested) ShowFailure();
             }
         };
         return shell;
@@ -107,9 +133,19 @@ internal sealed partial class DesktopOpening(bool live, CancellationToken ct, bo
         void ShowFailure()
         {
             failed = true;
-            status.Text = live ? "Workspace unavailable" : "Recording unavailable";
+            status.Text = failureMessage ?? (live ? "Workspace unavailable" : "Recording unavailable");
             action.Content = "Close";
         }
+    }
+
+    private async Task CompleteOnWindowCloseAsync(MainWindow window)
+    {
+        try
+        {
+            await window.ConnectionShutdown.ConfigureAwait(false);
+            closed.TrySetResult(0);
+        }
+        catch (Exception error) when (error is not OutOfMemoryException) { closed.TrySetException(error); }
     }
 
     internal void FinishDesktop(int exit, TextWriter errors)
@@ -119,11 +155,11 @@ internal sealed partial class DesktopOpening(bool live, CancellationToken ct, bo
         try
         {
             if (readyWindow is { IsVisible: true } window) window.Close();
-            readyWindow?.ConnectionShutdown.GetAwaiter().GetResult();
+            Task.WhenAll(readyWindow?.ConnectionShutdown ?? Task.CompletedTask, JoinDiscoveryAsync()).GetAwaiter().GetResult();
         }
         catch (Exception error) when (error is not OutOfMemoryException)
         {
-            errors.WriteLine("Window connection cleanup was not fully confirmed.");
+            errors.WriteLine("Desktop cleanup was not fully confirmed.");
             exit = 1;
         }
         finally { closed.TrySetResult(exit); }

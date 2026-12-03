@@ -12,6 +12,36 @@ namespace Constellate.App.Tests;
 public sealed class DesktopOpeningTests
 {
     [AvaloniaFact]
+    public async Task ClosingAnOwnedWindowCompletesItsPresentationWhileAnotherWindowRemains()
+    {
+        var ct = TestContext.Current.CancellationToken;
+        using var opening = new DesktopOpening(live: true, ct, closeWithWindow: true);
+        Window? adopted = null;
+        var shell = opening.CreateWindow(window => adopted = window);
+        var retired = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        shell.Closed += (_, _) => retired.TrySetResult();
+        var other = new Window();
+        shell.Show();
+        other.Show();
+        try
+        {
+            var presented = opening.PresentAsync(() => App.CreateWindow(new ReplayController(ReplayTests.Story())));
+            await retired.Task.WaitAsync(TimeSpan.FromSeconds(5), ct);
+            Assert.False(presented.IsCompleted);
+            Assert.IsType<MainWindow>(adopted).Close();
+            Assert.Equal(0, await presented.WaitAsync(TimeSpan.FromSeconds(5), ct));
+            Assert.True(other.IsVisible);
+            Assert.False(opening.Cancellation.IsCancellationRequested);
+        }
+        finally
+        {
+            shell.Close();
+            other.Close();
+            opening.FinishDesktop(0, TextWriter.Null);
+        }
+    }
+
+    [AvaloniaFact]
     public async Task WorkspaceChooserWaitsForAValidSelectionAndRetainsKeyboardRetry()
     {
         using var paths = new LiveWorkspaceTests.Paths(shortPath: true);
