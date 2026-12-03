@@ -188,7 +188,10 @@ public sealed class ClaudeFrameReceiptLatencyTests : IDisposable
         Task? callback = null;
         try
         {
-            var at = clock.GetUtcNow(); var init = ClaudeCaptureTests.Init();
+            var at = clock.GetUtcNow();
+            var init = System.Text.Json.Nodes.JsonNode.Parse(JsonSerializer.Serialize(ClaudeCaptureTests.Init()))!;
+            init["uuid"] = Guid.NewGuid().ToString("D");
+            init["model"] = "sonnet";
             callback = fixture.Feed(init, 1, at);
             try { await callback; } catch { /* Establish admission before classifying the same original failure. */ }
             if (!admitted.Task.IsCompletedSuccessfully)
@@ -197,15 +200,20 @@ public sealed class ClaudeFrameReceiptLatencyTests : IDisposable
                 Assert.Fail("fixture:failed-callback-sink-admission:" + (fixture.Recorder.LastFailure ?? "not reported"));
             }
             var original = await admitted.Task;
+            Assert.Equal("sonnet", original.Payload.GetProperty("Cli").GetProperty("settings").GetProperty("model").GetString());
             await Assert.ThrowsAsync<InvalidDataException>(() => callback);
+            Assert.False(fixture.Protocol.NativeSessionReported);
             var first = fixture.Snapshot(); var firstBytes = JsonSerializer.Serialize(first);
             Assert.Equal(ClaudeFrameReceiptState.Unconfirmed, Assert.Single(first.Frames).State); Assert.Null(first.Frames[0].DurationMilliseconds);
             if (pending) response.SetResult(await ledger.Record(Assert.IsType<SceneEvent>(original), default));
             clock.Advance(500); await fixture.Recorder.FlushAsync();
             var afterFlush = fixture.Snapshot(); Assert.NotNull(Assert.Single(afterFlush.Frames[0].Observations).Receipt);
             Assert.Equal(ClaudeFrameReceiptState.Unconfirmed, afterFlush.Frames[0].State); Assert.Null(afterFlush.Frames[0].DurationMilliseconds);
+            Assert.False(fixture.Protocol.NativeSessionReported);
             await fixture.Feed(init, 1, at); // Existing protocol remains failed; a later successful callback cannot repair its timing.
+            Assert.True(fixture.Protocol.NativeSessionReported);
             var reentry = fixture.Snapshot(); Assert.Equal(1, reentry.RejectedReentries); Assert.Equal(0, reentry.ConfirmedFrames);
+            Assert.Null(Assert.Single(reentry.Frames).DurationMilliseconds);
             Assert.True(fixture.Protocol.Failed); Assert.Equal(firstBytes, JsonSerializer.Serialize(first));
         }
         finally

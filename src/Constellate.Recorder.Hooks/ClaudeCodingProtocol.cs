@@ -53,19 +53,32 @@ internal sealed class ClaudeCodingProtocol(StandardCliLaunch launch, ClaudeCodin
                 return; // Exact private frame only: no canonical observation, receipt or authority.
             }
             var type = SettingLabel(item, "type");
-            if (type == "result" || (type == "system" && SettingLabel(item, "subtype") == "init"))
+            var startup = type == "system" && SettingLabel(item, "subtype") == "init";
+            if (type == "result" || startup)
             {
                 IReadOnlyDictionary<string, object>? settings = null;
                 try
                 {
-                    RequireFrameIdentity(item);
-                    settings = type == "system" ? AcceptStartup(item) : AcceptResult(item);
+                    if (startup)
+                        settings = ReadStartupSettings(item, ReadFrameIdentity(item).NativeSession);
+                    else
+                    {
+                        RequireFrameIdentity(item);
+                        settings = AcceptResult(item);
+                    }
                 }
                 finally
                 {
                     // One original raw receipt even when native validation rejects the frame.
                     // Only a verified frame can carry settings, and there is no second write for them.
                     await recorder.FrameEventAsync(frame, SceneKind.HarnessObserved, callback: callback, settings: settings);
+                }
+                if (startup)
+                {
+                    // A failed receipt must leave startup uncommitted for the same retained frame's retry.
+                    RequireFrameIdentity(item);
+                    initialized = true;
+                    reportedModel = settings?.GetValueOrDefault("model") as string;
                 }
                 return;
             }
@@ -109,10 +122,9 @@ internal sealed class ClaudeCodingProtocol(StandardCliLaunch launch, ClaudeCodin
         catch { Failed = true; throw Invalid(); }
     }
 
-    private IReadOnlyDictionary<string, object>? AcceptStartup(JsonElement item)
+    private IReadOnlyDictionary<string, object>? ReadStartupSettings(JsonElement item, string? nativeSession)
     {
-        if (initialized || session is null) throw Invalid();
-        initialized = true;
+        if (initialized || nativeSession is null) throw Invalid();
         if (item.TryGetProperty("plugins", out var plugins)) CliMindReadProtocol.CheckBundledPluginMetadata(plugins);
         var allowed = options.MindTools.Select(tool => "mcp__constellate__" + tool)
             .Concat(options.Target is null ? ["Read", "EndConversation"] : new[] { "Read", "Write", "EndConversation" })
@@ -121,10 +133,9 @@ internal sealed class ClaudeCodingProtocol(StandardCliLaunch launch, ClaudeCodin
             tools.EnumerateArray().Any(tool => !allowed.Contains(tool.GetString()!))) throw Invalid();
         if (!item.TryGetProperty("mcp_servers", out var servers) || servers.ValueKind != JsonValueKind.Array || servers.GetArrayLength() != 1 ||
             Text(servers[0], "name") != "constellate" || Text(servers[0], "status") != "connected") throw Invalid();
-        if (!item.TryGetProperty("session_id", out var nativeSession) || nativeSession.ValueKind != JsonValueKind.String) return null;
+        if (!item.TryGetProperty("session_id", out var sessionId) || sessionId.ValueKind != JsonValueKind.String) return null;
         var settings = new Dictionary<string, object>();
-        reportedModel = SettingLabel(item, "model");
-        if (reportedModel is not null) settings["model"] = reportedModel;
+        if (SettingLabel(item, "model") is { } model) settings["model"] = model;
         if (SettingLabel(item, "permissionMode") is { } mode) settings["permissionMode"] = mode;
         if (item.TryGetProperty("effort", out var reportedEffort) && SettingLabel(reportedEffort, "level") is { } effort)
             settings["effort"] = effort;
@@ -171,15 +182,22 @@ internal sealed class ClaudeCodingProtocol(StandardCliLaunch launch, ClaudeCodin
 
     private void RequireFrameIdentity(JsonElement item)
     {
+        var identity = ReadFrameIdentity(item);
+        if (identity.EventId is not null && !eventIds.Add(identity.EventId)) throw Invalid();
+        session = identity.NativeSession;
+    }
+
+    private (string? EventId, string? NativeSession) ReadFrameIdentity(JsonElement item)
+    {
         if (ended) throw Invalid();
-        if (item.TryGetProperty("uuid", out var uuid) && uuid.ValueKind != JsonValueKind.Null && !eventIds.Add(uuid.GetString()!)) throw Invalid();
+        var eventId = item.TryGetProperty("uuid", out var uuid) && uuid.ValueKind != JsonValueKind.Null ? uuid.GetString() : null;
+        if (eventId is not null && eventIds.Contains(eventId)) throw Invalid();
         if (item.TryGetProperty("parent_tool_use_id", out var parent) && parent.ValueKind != JsonValueKind.Null) throw Invalid();
-        if (item.TryGetProperty("session_id", out var native) && native.ValueKind != JsonValueKind.Null)
-        {
-            var current = native.GetString(); SceneEventValidation.Identifier(current);
-            if (session is not null && current != session) throw Invalid();
-            session = current;
-        }
+        if (!item.TryGetProperty("session_id", out var native) || native.ValueKind == JsonValueKind.Null) return (eventId, session);
+        var current = native.GetString();
+        SceneEventValidation.Identifier(current);
+        if (session is not null && current != session) throw Invalid();
+        return (eventId, current);
     }
 
     private Call Start(string id, string name, JsonElement input, long ordinal)
