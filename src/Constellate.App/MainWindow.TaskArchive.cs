@@ -45,6 +45,7 @@ public sealed partial class MainWindow
 
     private void ShowTaskBrowser(WorkspaceMode mode)
     {
+        if (_workspaceMode != mode) _controller.MarkNavigation();
         _workspaceMode = mode;
         _taskModeNavigation++;
         if (_controller.View != ReplayView.Workspace) _controller.SetView(ReplayView.Workspace);

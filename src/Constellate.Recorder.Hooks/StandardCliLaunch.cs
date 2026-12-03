@@ -207,8 +207,9 @@ public sealed class StandardCliLaunch
                 RealPath(WorkspaceDirectory);
                 Add("--print", "--output-format", "stream-json", "--verbose", "--model", brief.Model == ClaudeBriefModel.Haiku ? "haiku" : "sonnet",
                     "--effort", "low", "--restricted", "--setting-sources", "", "--settings", Path.Combine(Directory, "settings.json"),
-                    "--strict-mcp-config", "--mcp-config", Configuration, "--tools", "Read,Write,Edit", "--allowedTools", "Read", "Write", "Edit",
-                    "mcp__constellate__list_decisions", "mcp__constellate__read_decision", "--disallowedTools", "mcp__constellate__propose_revision",
+                    "--strict-mcp-config", "--mcp-config", Configuration, "--tools", brief.RuleReadOnly ? "" : "Read,Write,Edit", "--allowedTools");
+                if (!brief.RuleReadOnly) Add("Read", "Write", "Edit", "mcp__constellate__list_decisions");
+                Add("mcp__constellate__read_decision", "--disallowedTools", "mcp__constellate__propose_revision",
                     "mcp__constellate__read_evidence", "--permission-mode", "manual", "--permission-prompts", "none", "--disable-slash-commands",
                     "--no-chrome", "--no-session-persistence");
                 if (options.BitdeerRoute?.ClientLimitsEnabled == true) Add("--max-budget-usd", "0.25", "--max-turns", "8");

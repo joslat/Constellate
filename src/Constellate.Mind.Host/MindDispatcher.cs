@@ -16,6 +16,8 @@ public sealed class MindDispatcher(IMindStore store, string workspace, HandoffSe
         ct.ThrowIfCancellationRequested();
         if (handoffs?.IsRecipient(caller) == true)
             return await handoffs.CallAsync(caller, name, arguments, ct);
+        if (caller.RuleReadOnly && name != "read_decision")
+            throw new MindStoreException(MindStoreError.Forbidden, "This session looks up a named workspace rule.");
         if (caller.OwnedTask is not null && !AgentTools.IsWorkspaceTaskRead(name))
             throw new MindStoreException(MindStoreError.Forbidden, "This session can only read workspace rules.");
         if (name == "read_handover") throw new MindStoreException(MindStoreError.Forbidden, "Hand-over is unavailable in this scope.");

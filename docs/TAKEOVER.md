@@ -246,6 +246,13 @@ and truthful observations.
 
 ## Delivery state
 
+- **Overseer can check one exact rule under scoped permission.** In an
+  owned rule-review-only Claude session, the Inspector can request one
+  lookup of a human-approved replacement. Real Claude Code and Relate
+  recorded the acknowledgement, linked rule issuance and result. Native
+  Windows verified the consent preview, Escape and focus return. An
+  actual human confirmation and the continuous walkthrough remain open.
+  [Overseer evidence](reviews/2026-12-03-overseer-rule-read.md)
 - **Retract can verify the merged review and stop future delivery.** Live
   Memory keeps the exact proposal and separate human approval. The operator
   confirms the GitHub repository and pull request against the published note.

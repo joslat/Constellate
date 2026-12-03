@@ -21,6 +21,7 @@ internal static class AgentTools
     internal static bool IsWorkspaceTaskRead(string name) => name is "list_decisions" or "read_decision";
 
     internal static readonly Tool[] WorkspaceTaskDefinitions = Definitions.Where(tool => IsWorkspaceTaskRead(tool.Name)).ToArray();
+    internal static readonly Tool[] RuleReadDefinitions = [Definitions.Single(tool => tool.Name == "read_decision")];
 
     public static readonly Tool[] HandoffDefinitions =
     [

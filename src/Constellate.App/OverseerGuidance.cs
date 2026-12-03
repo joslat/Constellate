@@ -23,7 +23,8 @@ internal sealed record OverseerGuidance(string Title, string Detail, string? Rev
                 !facts.Contains(SessionCommandEvent.DispatchSkipped)
                 ? new("Interrupt reply unconfirmed", "Review the original request and retained evidence in Session Commands.")
                 : null;
-        if (command is not null && !facts.Contains(SessionCommandEvent.TurnSucceeded) && !facts.Contains(SessionCommandEvent.TurnFailed))
+        if (command is not null && !facts.Contains(SessionCommandEvent.TurnSucceeded) && !facts.Contains(SessionCommandEvent.TurnFailed) &&
+            !facts.Contains(SessionCommandEvent.DispatchSkipped))
             return !facts.Contains(SessionCommandEvent.InputEcho)
                 ? new("Follow-up acknowledgement unconfirmed", "Review the original request and retained evidence in Session Commands.")
                 : null;

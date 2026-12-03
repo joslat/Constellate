@@ -105,6 +105,8 @@ public sealed partial class RelateMindStore : IMindStore, IAsyncDisposable
         if (!options.Replay && observed.Kind == SceneKind.RuleRetractionChanged &&
             Text(observed.Payload, "action") == RuleRetractionEvent.Activate)
             throw Error(MindStoreError.Forbidden, "Use the verified pull request route for retraction activation.");
+        if (!options.Replay && observed.Kind == SceneKind.ToolReturned && observed.Payload.TryGetProperty("OverseerCommand", out _))
+            throw Error(MindStoreError.Forbidden, "An Overseer packet requires the original scoped rule lookup.");
         var recorded = await WriteAsync(tx => RecordInTransactionAsync(tx, observed, context, ct), ct);
         if (recorded.Metadata.Export is ExportStatus.Pending or ExportStatus.Conflict) await TryExportAsync(recorded, ct);
         return (await ReadRecordedAsync(recorded.Event.SourceId, ct))!;

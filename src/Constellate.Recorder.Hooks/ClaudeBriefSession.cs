@@ -31,6 +31,7 @@ public sealed class ClaudeBriefSession
     private StandardCliBinding? binding;
     private ClaudeEventSink? sink;
     private string? nativeSession;
+    private string? ruleReadInitialization;
     private Turn? turn;
     private Turn? settled;
     private Dispatch? queued;
@@ -39,6 +40,11 @@ public sealed class ClaudeBriefSession
     private bool closed;
 
     public event Action? ActivityChanged;
+
+    public string? RuleReadInitialization
+    {
+        get { lock (gate) return closed ? null : ruleReadInitialization; }
+    }
 
     public ClaudeBriefActivity Activity
     {
@@ -68,13 +74,7 @@ public sealed class ClaudeBriefSession
 
     public Task DispatchAsync(RecordedEvent receipt)
     {
-        var original = receipt.Event;
-        if (original.Kind != SceneKind.SessionCommandRequested || original.Seq <= 0 ||
-            receipt.Receipt.Seq != original.Seq || receipt.Receipt.SourceId != original.SourceId ||
-            receipt.Receipt.Workspace != original.Workspace ||
-            receipt.Metadata is not { Projection: ProjectionDisposition.Applied, Export: ExportStatus.NotApplicable } ||
-            !SceneEventValidation.ValidatePayload(original))
-            throw new InvalidDataException("A confirmed session command request is required.");
+        var original = ConfirmedCommand(receipt);
         var payload = original.Payload;
         var command = payload.GetProperty("Command");
         var id = command.GetProperty("id").GetGuid();
@@ -87,6 +87,9 @@ public sealed class ClaudeBriefSession
             if (closed || binding is null || original.Workspace != binding.Workspace ||
                 payload.GetProperty("Session").GetProperty("id").GetString() != binding.Session)
                 throw new InvalidOperationException("The request has no original live process.");
+            if (command.TryGetProperty("Overseer", out var grant) &&
+                (ruleReadInitialization is null || grant.GetProperty("initialization").GetString() != ruleReadInitialization))
+                throw new InvalidOperationException("The Overseer request needs the original verified rule-only process.");
             if (admitted.Contains(id)) throw new InvalidOperationException("This command was already admitted.");
             if (queued is not null || interrupt is not null || (followUp
                 ? turn is not null || settled is null || resultUnconfirmed
@@ -98,6 +101,35 @@ public sealed class ClaudeBriefSession
         }
         ActivityChanged?.Invoke();
         return dispatch.Completion.Task;
+    }
+
+    public Task SkipOverseerAsync(RecordedEvent receipt, CancellationToken ct)
+    {
+        var original = ConfirmedCommand(receipt);
+        var command = original.Payload.GetProperty("Command");
+        var id = command.GetProperty("id").GetGuid();
+        lock (gate)
+        {
+            ct.ThrowIfCancellationRequested();
+            if (closed || binding is null || original.Workspace != binding.Workspace ||
+                original.Payload.GetProperty("Session").GetProperty("id").GetString() != binding.Session ||
+                !command.TryGetProperty("Overseer", out var scope) || ruleReadInitialization is null ||
+                scope.GetProperty("initialization").GetString() != ruleReadInitialization || !admitted.Add(id))
+                throw new InvalidOperationException("The original unspent Overseer dispatch is unavailable.");
+        }
+        return RecordAsync(id, SessionCommandEvent.DispatchSkipped, null, DateTimeOffset.UtcNow, ct);
+    }
+
+    private static SceneEvent ConfirmedCommand(RecordedEvent receipt)
+    {
+        var original = receipt.Event;
+        if (original.Kind != SceneKind.SessionCommandRequested || original.Seq <= 0 ||
+            receipt.Receipt.Seq != original.Seq || receipt.Receipt.SourceId != original.SourceId ||
+            receipt.Receipt.Workspace != original.Workspace ||
+            receipt.Metadata is not { Projection: ProjectionDisposition.Applied, Export: ExportStatus.NotApplicable } ||
+            !SceneEventValidation.ValidatePayload(original))
+            throw new InvalidDataException("A confirmed session command request is required.");
+        return original;
     }
 
     internal async Task WriteAsync(StreamWriter writer, string brief, CancellationToken ct)
@@ -175,13 +207,14 @@ public sealed class ClaudeBriefSession
         }
     }
 
-    internal void ObserveInitialization(string session)
+    internal void ObserveInitialization(string session, string? ruleReadSource = null)
     {
         lock (gate)
         {
             if (turn is null || nativeSession is not null && session != nativeSession)
                 throw new InvalidDataException("The native initialization does not identify the active turn.");
             nativeSession = session;
+            ruleReadInitialization ??= ruleReadSource;
             turn.NativeStarted = true;
         }
         ActivityChanged?.Invoke();

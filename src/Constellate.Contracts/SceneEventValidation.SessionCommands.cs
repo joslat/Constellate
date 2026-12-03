@@ -17,14 +17,21 @@ public static partial class SceneEventValidation
             IdObject(payload.GetProperty("Task"));
             IdObject(payload.GetProperty("Session"));
             var command = payload.GetProperty("Command");
-            Object(command, ["id", "action"], ["text", "target", "revision"]);
+            Object(command, ["id", "action"], ["text", "target", "revision", "Overseer"]);
             var id = CanonicalActionId(command, "id");
             OneOf(command, "action", SessionCommandEvent.FollowUp, SessionCommandEvent.Interrupt);
             if (IsString(command, "action", SessionCommandEvent.FollowUp))
             {
-                Object(command, ["id", "action", "text"], ["revision"]);
+                Object(command, ["id", "action", "text"], ["revision", "Overseer"]);
                 Text(command, "text", ContractLimits.MaxTaskBriefLength);
                 if (command.TryGetProperty("revision", out _)) Identifier(command, "revision");
+                if (command.TryGetProperty("Overseer", out var grant))
+                {
+                    Object(grant, ["key", "revision", "earlierPacket", "initialization"]);
+                    foreach (var field in new[] { "key", "revision", "earlierPacket", "initialization" }) Identifier(grant, field);
+                    if (command.TryGetProperty("revision", out _) || command.GetProperty("text").GetString() != OverseerRuleRead.FromPayload(grant).Prompt)
+                        Invalid("An Overseer grant permits the exact rule lookup only.");
+                }
             }
             else
             {

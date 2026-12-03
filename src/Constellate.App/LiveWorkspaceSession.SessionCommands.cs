@@ -37,7 +37,22 @@ public sealed partial class LiveWorkspaceSession
         }
     }
 
-    internal Task<bool> DispatchOwnedCommandAsync(SessionNode session, string? text, bool retry, CancellationToken ct, RuleNode? rule = null)
+    internal OverseerRuleRead? SelectOverseerRuleRead(SessionNode session)
+    {
+        lock (sync)
+        {
+            if (!CanTargetActiveBrief(session) || pendingSessionCommand is not null || activeBriefInteraction!.RuleReadInitialization is not { } initialization ||
+                Controller.LedgerSelection != session.Id || !HarnessPresentation.IncludesSession(Controller.Scene, Controller.HarnessFilter, session.Id)) return null;
+            var scene = Controller.Scene;
+            if (OverseerGuidance.At(scene, session) is not { Revision: { } revision, Packet: { } packet, Draft: not null } ||
+                !scene.Rules.TryGetValue(revision, out var rule) || scene.SessionCommands.Values.Any(command => command.Session == session.Id &&
+                    command.Overseer?.Revision == revision)) return null;
+            return new(rule.Key, revision, packet, initialization);
+        }
+    }
+
+    internal Task<bool> DispatchOwnedCommandAsync(SessionNode session, string? text, bool retry, CancellationToken ct,
+        RuleNode? rule = null, OverseerRuleRead? overseer = null)
     {
         lock (sync)
         {
@@ -47,14 +62,19 @@ public sealed partial class LiveWorkspaceSession
             ct.ThrowIfCancellationRequested();
             if (rule is not null && (retry || text != rule.Text || RuleDeliveryTarget(rule)?.Id != session.Id))
                 throw new InvalidOperationException("The selected rule or recipient is no longer available.");
+            if (overseer is not null && (retry || rule is not null || text != overseer.Prompt || SelectOverseerRuleRead(session) != overseer))
+                throw new InvalidOperationException("The original Overseer permission is no longer available.");
             var tasks = host!.WorkspaceTasks;
-            var attempt = pendingSessionCommand ??= rule is not null
+            var attempt = pendingSessionCommand ??= overseer is not null
+                ? tasks.CaptureOverseerRuleRead(activeBriefTask!, session.Id, overseer)
+                : rule is not null
                 ? tasks.CaptureRuleDelivery(activeBriefTask!, session.Id, rule.Id, text!)
                 : text is null
                     ? tasks.CaptureInterrupt(activeBriefTask!, session.Id, activity.ActiveFollowUp)
                     : tasks.CaptureFollowUp(activeBriefTask!, session.Id, text);
             var interaction = activeBriefInteraction!;
-            var original = Task.Run(() => SaveAndDispatchAsync(attempt, interaction, ct), CancellationToken.None);
+            long? navigation = overseer is not null ? Controller.NavigationVersion : null;
+            var original = Task.Run(() => SaveAndDispatchAsync(attempt, interaction, navigation, ct), CancellationToken.None);
             originalSessionCommand = original;
             return original;
         }
@@ -67,13 +87,18 @@ public sealed partial class LiveWorkspaceSession
         ledger?.Controller is { FollowingLive: true, FeedAvailable: true } current &&
         current.Scene.Sessions.GetValueOrDefault(session.Id) is { Ended: null } original && original.Task == activeBriefTask;
 
-    private async Task<bool> SaveAndDispatchAsync(WorkspaceSessionCommandAttempt attempt, ClaudeBriefSession interaction, CancellationToken ct)
+    private async Task<bool> SaveAndDispatchAsync(WorkspaceSessionCommandAttempt attempt, ClaudeBriefSession interaction,
+        long? overseerNavigation, CancellationToken ct)
     {
         using var cancellation = CancellationTokenSource.CreateLinkedTokenSource(ct, baselineLifetime.Token);
         RecordedEvent receipt;
-        try { receipt = await host!.WorkspaceTasks.SaveSessionCommandAsync(attempt, cancellation.Token).ConfigureAwait(false); }
-        catch (MindStoreException error) when (error.Error is MindStoreError.NotFound or MindStoreError.Conflict or
-            MindStoreError.InvalidInput or MindStoreError.PayloadTooLarge or MindStoreError.Forbidden)
+        try
+        {
+            if (!CanContinueOverseer()) throw new InvalidOperationException("The original live selection changed.");
+            receipt = await host!.WorkspaceTasks.SaveSessionCommandAsync(attempt, cancellation.Token).ConfigureAwait(false);
+        }
+        catch (Exception error) when (attempt.Overseer is not null && error is not OutOfMemoryException || error is MindStoreException
+            { Error: MindStoreError.NotFound or MindStoreError.Conflict or MindStoreError.InvalidInput or MindStoreError.PayloadTooLarge or MindStoreError.Forbidden })
         {
             lock (sync) pendingSessionCommand = null;
             throw;
@@ -86,9 +111,13 @@ public sealed partial class LiveWorkspaceSession
             if (closed || pendingEnd is not null || activeBriefInteraction != interaction)
                 throw new InvalidOperationException("The original session is closing.");
             cancellation.Token.ThrowIfCancellationRequested();
-            original = interaction.DispatchAsync(receipt);
+            original = CanContinueOverseer() ? interaction.DispatchAsync(receipt) : interaction.SkipOverseerAsync(receipt, cancellation.Token);
         }
         await original.ConfigureAwait(false);
-        return attempt.Text is not null && attempt.Revision is null;
+        return attempt.Text is not null && attempt.Revision is null && attempt.Overseer is null;
+
+        bool CanContinueOverseer() => overseerNavigation is null ||
+            ledger?.Controller is { FollowingLive: true, FeedAvailable: true } current &&
+            current.NavigationVersion == overseerNavigation && current.LedgerSelection == attempt.SessionId;
     }
 }

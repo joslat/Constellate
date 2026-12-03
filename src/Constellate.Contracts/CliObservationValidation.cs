@@ -50,11 +50,13 @@ public static partial class SceneEventValidation
 
         if (IsString(cli, "type", "system") && IsString(cli, "subtype", "init"))
         {
-            Object(settings, [], ["model", "permissionMode", "effort"]);
-            if (!HasAny(settings, "model", "permissionMode", "effort")) Invalid("A setting observation requires a reported value.");
+            Object(settings, [], ["model", "permissionMode", "effort", "ruleReadOnly"]);
+            if (!HasAny(settings, "model", "permissionMode", "effort", "ruleReadOnly")) Invalid("A setting observation requires a reported value.");
             foreach (var field in new[] { "model", "permissionMode", "effort" })
                 if (settings.TryGetProperty(field, out var label) && ReadCliSettingLabel(label) is null)
                     Invalid("An observed settings label is invalid.");
+            if (settings.TryGetProperty("ruleReadOnly", out var limited) && limited.ValueKind != JsonValueKind.True)
+                Invalid("The optional rule-read capability requires a positive observation.");
             return;
         }
 

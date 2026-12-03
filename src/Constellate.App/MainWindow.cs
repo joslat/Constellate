@@ -332,6 +332,7 @@ public sealed partial class MainWindow : Window
 
     private void Refresh(object? sender, EventArgs args)
     {
+        AdvanceOverseerGrant();
         var navigationFocus = NavigationActionFocus();
         var animateSurfaces = BeginSurfaceRefresh();
         var scene = _controller.Scene;

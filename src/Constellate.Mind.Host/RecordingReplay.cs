@@ -99,6 +99,8 @@ public static class RecordingReplay
             ct.ThrowIfCancellationRequested();
             var observed = item.Event;
             var capability = item.Expected == ProjectionDisposition.RawOnly ? EventCapabilities.HostIdentity : TrustedReplay;
+            if (item.Expected != ProjectionDisposition.Applied && observed.Kind == SceneKind.ToolReturned &&
+                observed.Payload.TryGetProperty("OverseerCommand", out _)) capability &= ~EventCapabilities.ToolDelivery;
             var context = new EventContext(workspace, observed.Session, observed.Harness, SourceOwner, observed.How, capability);
             // Explicit recorded disposition only. Authored/raw input never acquires the entry role.
             // Bootstrap remains in TrustedReplay; the live store refuses it, so this is no live writer.

@@ -66,7 +66,8 @@ public sealed class ReplayController
         : file.SourceId != fileApprovalSource ? "This source is read-only in the selected workspace."
         : "Only your explicit Send approves. Your exact sentence becomes a fresh revision.";
     public event EventHandler? Changed;
-    private void Navigated() { Interlocked.Increment(ref navigationVersion); Changed?.Invoke(this, EventArgs.Empty); }
+    internal void MarkNavigation() => Interlocked.Increment(ref navigationVersion);
+    private void Navigated() { MarkNavigation(); Changed?.Invoke(this, EventArgs.Empty); }
 
     public ReplayController(ReplayDocument document)
     {
@@ -136,7 +137,7 @@ public sealed class ReplayController
     {
         if (HarnessFilter == filter) return;
         HarnessFilter = filter;
-        Changed?.Invoke(this, EventArgs.Empty);
+        Navigated();
     }
 
     public void SetView(ReplayView view)

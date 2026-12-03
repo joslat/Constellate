@@ -29,6 +29,8 @@ public sealed partial class MainWindow
         var model = new ComboBox { Name = "OwnedSessionModel", SelectedIndex = 0, HorizontalAlignment = HorizontalAlignment.Stretch,
             ItemsSource = workspace.UsesClaudeBitdeerRoute ? new[] { "Configured Bitdeer model" } : ["Sonnet", "Haiku"] };
         AutomationProperties.SetName(model, "Model");
+        var ruleReview = new CheckBox { Name = "OwnedSessionRuleReadOnly", Content = "Review shared rules only" };
+        ToolTip.SetTip(ruleReview, "Claude can look up shared rules by key. File tools are disabled.");
         var status = Label("", 11, Night.Secondary);
         status.TextWrapping = TextWrapping.Wrap;
         var send = new Button { Name = "ConfirmOwnedSession", Content = "Start Claude Code", IsEnabled = !string.IsNullOrWhiteSpace(input.Text) };
@@ -39,9 +41,9 @@ public sealed partial class MainWindow
         var pane = new StackPanel { Spacing = 9, Margin = new Thickness(26), Children =
         {
             Label("Start a session", 22), Label("Claude Code · " + workspace.ConfiguredWorkspaceName, 14), label,
-            Label("Model", 12), model, Label("Task brief", 12), input, status, toolbar
+            Label("Model", 12), model, ruleReview, Label("Task brief", 12), input, status, toolbar
         } };
-        var dialog = new Window { Name = "OwnedSessionForm", Title = "Start a session", Width = 540, Height = 464,
+        var dialog = new Window { Name = "OwnedSessionForm", Title = "Start a session", Width = 540, Height = 506,
             CanResize = false, WindowStartupLocation = WindowStartupLocation.CenterOwner, Content = new ScrollViewer { Content = pane } };
         OwnedBriefRequest? submitted = null;
         input.TextChanged += (_, _) => { _briefDraft = input.Text; send.IsEnabled = !string.IsNullOrWhiteSpace(input.Text); };
@@ -51,7 +53,8 @@ public sealed partial class MainWindow
         send.Click += (_, _) =>
         {
             if (_windowClosed || _actionPending || !workspace.CanStartBrief || string.IsNullOrWhiteSpace(input.Text)) return;
-            try { submitted = workspace.CaptureBrief(input.Text, model.SelectedIndex == 1 ? ClaudeBriefModel.Haiku : ClaudeBriefModel.Sonnet); }
+            try { submitted = workspace.CaptureBrief(input.Text, model.SelectedIndex == 1 ? ClaudeBriefModel.Haiku : ClaudeBriefModel.Sonnet,
+                ruleReview.IsChecked == true); }
             catch (MindStoreException) { status.Text = "Enter a valid task brief."; return; }
             dialog.Close();
         };

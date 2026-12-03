@@ -1,4 +1,15 @@
+using System.Text.Json;
+
 namespace Constellate.Contracts;
+
+public sealed record OverseerRuleRead(string Key, string Revision, string EarlierPacket, string Initialization)
+{
+    public string Prompt => "Call Constellate read_decision once with this exact input: " + JsonSerializer.Serialize(new { key = Key }) +
+        ". Summarize the returned rule in one sentence. Use no other tools.";
+
+    public static OverseerRuleRead FromPayload(JsonElement value) => new(value.GetProperty("key").GetString()!,
+        value.GetProperty("revision").GetString()!, value.GetProperty("earlierPacket").GetString()!, value.GetProperty("initialization").GetString()!);
+}
 
 /// <summary>Identity of one user action and the independent facts received from its owned process.</summary>
 public static class SessionCommandEvent

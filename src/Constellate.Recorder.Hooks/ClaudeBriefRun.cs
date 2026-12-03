@@ -17,7 +17,10 @@ public sealed class ClaudeBriefOptions(StandardCliOptions launch, string checkou
     public string? FileCaptureAssembly { get; init; }
     [System.Text.Json.Serialization.JsonIgnore]
     public ClaudeBriefSession? Interaction { get; init; }
-    internal string Policy => "Work only in the selected checkout, using the offered tools. Before changing files, list workspace rules for task " +
+    public bool RuleReadOnly { get; init; }
+    internal string Policy => RuleReadOnly
+        ? "Review only the workspace rules available from Constellate. Use the requested rule keys and report what you find."
+        : "Work only in the selected checkout, using the offered tools. Before changing files, list workspace rules for task " +
         JsonSerializer.Serialize(Launch.Key) + " and read any applicable rules. Keep protected configuration and ledger files untouched. " +
         "Finish with a concise report. Only the human can approve a rule.";
 
@@ -25,6 +28,7 @@ public sealed class ClaudeBriefOptions(StandardCliOptions launch, string checkou
     {
         if (Launch.Harness != StandardCliHarness.ClaudeCode || !Enum.IsDefined(Model) ||
             (Launch.BitdeerRoute is not null && Model != ClaudeBriefModel.Sonnet) ||
+            (RuleReadOnly && FileCaptureAssembly is not null) ||
             !Path.IsPathFullyQualified(Checkout) || !Directory.Exists(Checkout) ||
             string.IsNullOrWhiteSpace(Brief) || Brief.Length > ContractLimits.MaxTaskBriefLength ||
             Path.GetExtension(Launch.Executable).ToLowerInvariant() is ".cmd" or ".bat" or ".ps1")
@@ -73,7 +77,9 @@ public static class ClaudeBriefRun
         var fileCalls = new HashSet<string>(StringComparer.Ordinal);
         var startRecorded = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
         var settled = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
-        var bridge = CliBridgeObserver.ObserveAsync(new(launch.Directory, run, settled.Task), CancellationToken.None);
+        var bridgeBound = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var bridge = CliBridgeObserver.ObserveAsync(new(launch.Directory, run, settled.Task), CancellationToken.None,
+            () => bridgeBound.TrySetResult(), TimeSpan.FromSeconds(2));
         string? nativeSession = null;
         string? model = null;
         bool? succeeded = null;
@@ -141,6 +147,11 @@ public static class ClaudeBriefRun
             if (item.ValueKind != JsonValueKind.Object) throw new InvalidDataException("Invalid Claude task frame.");
             var type = Label(item, "type");
             var subtype = Label(item, "subtype");
+            if (options.RuleReadOnly && type == "assistant" && item.TryGetProperty("message", out var message) &&
+                message.TryGetProperty("content", out var content) && content.ValueKind == JsonValueKind.Array &&
+                content.EnumerateArray().Any(block => block.ValueKind == JsonValueKind.Object && Label(block, "type") == "tool_use" &&
+                    Label(block, "name") is not ("mcp__constellate__read_decision" or "EndConversation")))
+                throw new InvalidDataException("Claude Code reported a tool outside the rule-only scope.");
             if (interaction is not null && type == "control_response")
             {
                 await interaction.ObserveControlAsync(item, bytes, ordinal, received, observationToken).ConfigureAwait(false);
@@ -168,16 +179,27 @@ public static class ClaudeBriefRun
                 if (nativeSession is not null && (interaction is null || nativeSession != session))
                     throw new InvalidDataException("Unexpected Claude task initialization.");
                 var reportedModel = Label(item, "model");
-                if (reportedModel is not null) cli["settings"] = new { model = reportedModel };
                 if (item.TryGetProperty("tools", out var tools) && tools.ValueKind == JsonValueKind.Array)
                     writeOffered = tools.EnumerateArray().Any(tool => tool.ValueKind == JsonValueKind.String && tool.GetString() == "Write");
                 if (item.TryGetProperty("mcp_servers", out var servers) && servers.ValueKind == JsonValueKind.Array)
                     mindConnected = servers.EnumerateArray().Any(server => server.ValueKind == JsonValueKind.Object &&
                         Label(server, "name") == "constellate" && Label(server, "status") == "connected");
+                var ruleReadOnly = options.RuleReadOnly && IsRuleReadOnlyCatalog(tools, servers);
+                if (ruleReadOnly)
+                {
+                    if (item.TryGetProperty("plugins", out var plugins)) CliMindReadProtocol.CheckBundledPluginMetadata(plugins);
+                    await bridgeBound.Task.WaitAsync(TimeSpan.FromSeconds(5), observationToken).ConfigureAwait(false);
+                }
+                var settings = new Dictionary<string, object>();
+                if (reportedModel is not null) settings["model"] = reportedModel;
+                if (ruleReadOnly) settings["ruleReadOnly"] = true;
+                if (settings.Count != 0) cli["settings"] = settings;
                 await RecordFrameAsync(cli, ordinal, received).ConfigureAwait(false);
+                if (options.RuleReadOnly && !ruleReadOnly)
+                    throw new InvalidDataException("Claude Code did not report the restricted rule-read tools.");
                 nativeSession = session;
                 model = reportedModel ?? model;
-                interaction?.ObserveInitialization(session);
+                interaction?.ObserveInitialization(session, ruleReadOnly ? SceneEventValidation.CliFrameSourceId(run, ordinal, SceneKind.HarnessObserved) : null);
             }
             else
             {
@@ -224,6 +246,18 @@ public static class ClaudeBriefRun
         Task<RecordedEvent> RecordFrameAsync(Dictionary<string, object?> cli, long ordinal, DateTimeOffset received) => sink(new(0,
             SceneEventValidation.CliFrameSourceId(run, ordinal, SceneKind.HarnessObserved), received, binding.Workspace, binding.Session,
             HarnessId.ClaudeCode, SceneKind.HarnessObserved, Observed.Observed, JsonSerializer.SerializeToElement(new { Cli = cli })), observationToken);
+    }
+
+    internal static bool IsRuleReadOnlyCatalog(JsonElement tools, JsonElement servers)
+    {
+        if (tools.ValueKind != JsonValueKind.Array || tools.GetArrayLength() is < 1 or > 2 ||
+            servers.ValueKind != JsonValueKind.Array || servers.GetArrayLength() != 1 || servers[0].ValueKind != JsonValueKind.Object ||
+            Label(servers[0], "name") != "constellate" || Label(servers[0], "status") != "connected") return false;
+        var names = new HashSet<string>(StringComparer.Ordinal);
+        foreach (var tool in tools.EnumerateArray())
+            if (tool.ValueKind != JsonValueKind.String || tool.GetString() is not ("mcp__constellate__read_decision" or "EndConversation") ||
+                !names.Add(tool.GetString()!)) return false;
+        return names.Contains("mcp__constellate__read_decision");
     }
 
     private static bool? NativeResult(JsonElement result, string? subtype)

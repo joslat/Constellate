@@ -14,6 +14,7 @@ public sealed partial class RelateMindStore
         var action = Text(command, "action");
         var target = OptionalText(command, "target");
         var revision = OptionalText(command, "revision");
+        var overseer = command.TryGetProperty("Overseer", out var grant) ? OverseerRuleRead.FromPayload(grant) : null;
         if (!task.StartsWith("task:", StringComparison.Ordinal) || session != "session:" + task["task:".Length..])
             throw Error(MindStoreError.NotFound, "The original owned Claude Code session is required.");
         var owner = "workspace-task:" + task["task:".Length..];
@@ -23,7 +24,7 @@ public sealed partial class RelateMindStore
                   (:SceneEvent {workspace:$workspace,sourceId:$creation,projection:'applied',owner:$taskOwner}),
                   (started:SceneEvent {workspace:$workspace,sourceId:$start,projection:'applied'})
             WHERE $replay OR started.owner=$owner
-            RETURN s.ended AS ended,s.endRequested AS endRequested,t.archived AS archived
+            RETURN s.ended AS ended,s.endRequested AS endRequested,t.archived AS archived,t.finished AS finished
             """, new
         {
             workspace = options.Workspace, task, session, owner, replay = options.Replay,
@@ -36,6 +37,8 @@ public sealed partial class RelateMindStore
         if (state["ended"] is not null || state["endRequested"] is not null ||
             state["archived"] is not null && state["archived"].As<bool>())
             throw Error(MindStoreError.Conflict, "The session is ending, ended, or archived.");
+        if (overseer is not null && state["finished"] is not null)
+            throw Error(MindStoreError.Conflict, "The task has a recorded outcome.");
         if ((await Rows(tx, """
             MATCH (:Session {id:$session})-[:HAS_COMMAND]->(c:SessionCommand {action:'interrupt'})
             WHERE c.control IS NULL AND c.dispatchSkipped IS NULL
@@ -45,13 +48,13 @@ public sealed partial class RelateMindStore
 
         var followUps = await Rows(tx, """
             MATCH (:Session {id:$session})-[:HAS_COMMAND]->(c:SessionCommand {action:'follow-up'})
-            RETURN c.id AS id,c.result AS result
+            RETURN c.id AS id,c.result AS result,c.dispatchSkipped AS skipped
             """, new { session });
-        if (action == SessionCommandEvent.FollowUp && followUps.Any(row => row["result"] is null))
+        if (action == SessionCommandEvent.FollowUp && followUps.Any(row => row["result"] is null && row["skipped"] is null))
             throw Error(MindStoreError.Conflict, "A follow-up still has no recorded result.");
         if (action == SessionCommandEvent.Interrupt && (target is null
             ? followUps.Count != 0
-            : !followUps.Any(row => row["id"].As<string>() == target && row["result"] is null)))
+            : !followUps.Any(row => row["id"].As<string>() == target && row["result"] is null && row["skipped"] is null)))
             throw Error(MindStoreError.Conflict, "The interrupt target is outside the active turn history.");
         if (revision is not null)
         {
@@ -59,12 +62,13 @@ public sealed partial class RelateMindStore
                 throw Error(MindStoreError.Conflict, "Delivery text must match the selected revision exactly.");
             await RequireDeliverableAsync(tx, revision);
         }
+        if (overseer is not null) await RequireOverseerGrantAsync(tx, session, owner, overseer);
 
         await Run(tx, """
             MATCH (s:Session {id:$session})
-            CREATE (s)-[:HAS_COMMAND]->(c:SessionCommand {id:$id,action:$action})
-            SET c.target=$target,c.revision=$revision
-            """, new { session, id, action, target, revision });
+            CREATE (s)-[:HAS_COMMAND]->(c:SessionCommand {id:$id,action:$action,sequence:$sequence})
+            SET c.target=$target,c.revision=$revision,c.overseerKey=$overseerKey,c.overseerRevision=$overseerRevision
+            """, new { session, id, action, sequence = item.Seq, target, revision, overseerKey = overseer?.Key, overseerRevision = overseer?.Revision });
     }
 
     private async Task ProjectSessionCommandObservationAsync(IAsyncQueryRunner tx, SceneEvent item)
@@ -76,7 +80,8 @@ public sealed partial class RelateMindStore
         var matches = await Rows(tx, """
             MATCH (s:Session {id:$session})-[:HAS_COMMAND]->(c:SessionCommand {id:$id})
             RETURN c.action AS action,c.target AS target,c.echoOrdinal AS echoOrdinal,c.control AS control,
-                   c.dispatchSkipped AS dispatchSkipped,s.commandNativeSession AS nativeSession,c.revision AS revision
+                   c.dispatchSkipped AS dispatchSkipped,s.commandNativeSession AS nativeSession,c.revision AS revision,
+                   c.overseerKey AS overseerKey,c.result AS result,c.overseerPacket AS overseerPacket
             """, new { session, id });
         if (matches.Count != 1)
             throw Error(MindStoreError.NotFound, "The command does not belong to this owned session.");
@@ -84,9 +89,11 @@ public sealed partial class RelateMindStore
         var action = commandState["action"].As<string>();
         if (fact == SessionCommandEvent.DispatchSkipped)
         {
-            if (action != SessionCommandEvent.Interrupt || commandState["control"] is not null)
-                throw Error(MindStoreError.Conflict, "Only an interrupt without a control response can be skipped.");
-            if (commandState["target"].As<string?>() is { } target && (await Rows(tx, """
+            var skippedOverseer = action == SessionCommandEvent.FollowUp && commandState["overseerKey"] is not null &&
+                commandState["echoOrdinal"] is null && commandState["result"] is null && commandState["overseerPacket"] is null;
+            if (!skippedOverseer && (action != SessionCommandEvent.Interrupt || commandState["control"] is not null))
+                throw Error(MindStoreError.Conflict, "Only an unwritten Overseer request or an unresolved interrupt can be skipped.");
+            if (!skippedOverseer && commandState["target"].As<string?>() is { } target && (await Rows(tx, """
                 MATCH (:Session {id:$session})-[:HAS_COMMAND]->(turn:SessionCommand {id:$target})
                 WHERE turn.result IS NOT NULL
                 RETURN turn.id AS id

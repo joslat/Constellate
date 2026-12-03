@@ -116,6 +116,8 @@ public sealed class ReplayDocument
         if (item.Kind == SceneKind.RuleRetractionChanged && Origin == ReplayOrigin.AuthoredFixture) return false;
         if (Origin == ReplayOrigin.AuthoredFixture && item.Kind is SceneKind.SessionCommandRequested or SceneKind.SessionCommandObserved)
             return false;
+        if (Origin == ReplayOrigin.AuthoredFixture && item.Kind == SceneKind.ToolReturned && item.Payload.TryGetProperty("OverseerCommand", out _))
+            return false;
         return _projectedSources?.Contains(item.SourceId) ??
             item.Kind is not (SceneKind.RuleRetentionChanged or SceneKind.TaskCreated or SceneKind.TaskFinished or SceneKind.SessionEndRequested or
                 SceneKind.TaskArchiveChanged);
@@ -171,6 +173,7 @@ internal sealed record TaskCompletion(string Outcome, DateTimeOffset At, IReadOn
 internal sealed record TaskArchiveState(bool Archived, string Source, DateTimeOffset At);
 public sealed record DeliveryNode(string Packet, string Session, string Revision, string Basis, DateTimeOffset At)
 {
+    internal Guid? OverseerCommand { get; init; }
     internal long? AcknowledgedSequence { get; init; }
     public bool InputAcknowledged => AcknowledgedSequence.HasValue;
 
@@ -190,7 +193,7 @@ public sealed record CheckNode(string Id, string Artifact, bool Passed, long? Ro
 public sealed record WordsNode(string Id, string Text, string Author, DateTimeOffset At);
 
 internal sealed record SessionCommandRequest(Guid Id, string Session, string Action, string? Text, Guid? Target,
-    string Source, DateTimeOffset At, string? Revision = null);
+    string Source, DateTimeOffset At, string? Revision = null, OverseerRuleRead? Overseer = null);
 internal sealed record SessionCommandFact(Guid Id, string Fact, string Source, DateTimeOffset At);
 internal sealed record RuleRetractionNode(Guid Id, string Revision, string Reason, DateTimeOffset At, long Sequence,
     string? ApprovalSource = null, RuleRetractionReview? Review = null);
@@ -381,7 +384,8 @@ public sealed class ReplayScene(string workspace)
                 SessionCommands.Add(commandId, new(commandId, Required(p.GetProperty("Session"), "id"), Required(request, "action"),
                     request.TryGetProperty("text", out var commandText) ? commandText.GetString() : null,
                     request.TryGetProperty("target", out var target) && target.ValueKind != JsonValueKind.Null ? target.GetGuid() : null,
-                    item.SourceId, item.At, request.TryGetProperty("revision", out var deliveredRule) ? deliveredRule.GetString() : null));
+                    item.SourceId, item.At, request.TryGetProperty("revision", out var deliveredRule) ? deliveredRule.GetString() : null,
+                    request.TryGetProperty("Overseer", out var grant) ? OverseerRuleRead.FromPayload(grant) : null));
                 break;
             case SceneKind.SessionCommandObserved:
                 var command = p.GetProperty("Command");
@@ -443,7 +447,8 @@ public sealed class ReplayScene(string workspace)
             case SceneKind.ToolReturned when p.TryGetProperty("Packet", out var packet) && item.Session is not null:
                 var refs = p.GetProperty("Revision");
                 foreach (var revision in refs.ValueKind == JsonValueKind.Array ? refs.EnumerateArray().ToArray() : [refs])
-                    Deliveries.Add(new DeliveryNode(Required(packet, "id"), item.Session, Required(revision, "id"), Required(p, "basis"), item.At));
+                    Deliveries.Add(new DeliveryNode(Required(packet, "id"), item.Session, Required(revision, "id"), Required(p, "basis"), item.At)
+                    { OverseerCommand = p.TryGetProperty("OverseerCommand", out var linkedCommand) ? linkedCommand.GetGuid() : null });
                 break;
             case SceneKind.FileWritten when item.Session is not null:
                 var files = p.GetProperty("Artifact");

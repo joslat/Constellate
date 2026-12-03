@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
@@ -13,18 +14,36 @@ public sealed partial class RelateMindStore
     {
         ValidateSessionRef(session);
         SceneEventValidation.Identifier(key);
-        return await WriteAsync(async tx =>
+        var started = Stopwatch.GetTimestamp();
+        string? waitingFor = null;
+        while (true)
         {
-            var harness = await SessionHarnessAsync(tx, session.Session);
-            var revision = await HeadAsync(tx, key) ?? throw Error(MindStoreError.NotFound, "Decision has no head.");
-            var packet = NewId("packet:");
-            var observed = HostEvent(session.Session, harness, SceneKind.ToolReturned, new
+            var issued = await WriteAsync<(Packet? Packet, string? WaitingFor)>(async tx =>
             {
-                tool = "read_decision", key, Packet = new { id = packet }, Revision = new { id = revision.Id }, basis = "tool returned"
-            });
-            await RecordHostAsync(tx, observed, EventCapabilities.ToolDelivery, ct);
-            return new Packet(packet, [revision]);
-        }, ct);
+                var harness = await SessionHarnessAsync(tx, session.Session);
+                var revision = await HeadAsync(tx, key) ?? throw Error(MindStoreError.NotFound, "Decision has no head.");
+                var overseer = harness == HarnessId.ClaudeCode ? await AuthorizedOverseerReadAsync(tx, session.Session, key, revision.Id) : default;
+                if (waitingFor is not null && (overseer.Turn != waitingFor || Stopwatch.GetElapsedTime(started) >= TimeSpan.FromSeconds(2)))
+                    throw Error(MindStoreError.Forbidden, "The original Overseer request is unavailable.");
+                if (overseer.AwaitingEcho) return (null, overseer.Turn);
+                var packet = NewId("packet:");
+                var delivery = new Dictionary<string, object>
+                {
+                    ["tool"] = "read_decision", ["key"] = key, ["Packet"] = new { id = packet },
+                    ["Revision"] = new { id = revision.Id }, ["basis"] = "tool returned"
+                };
+                if (overseer.Command is { } command) delivery["OverseerCommand"] = command;
+                var observed = HostEvent(session.Session, harness, SceneKind.ToolReturned, delivery);
+                await RecordHostAsync(tx, observed, EventCapabilities.ToolDelivery, ct);
+                return (new Packet(packet, [revision]), null);
+            }, ct);
+            if (issued.Packet is { } packet) return packet;
+            waitingFor = issued.WaitingFor;
+            // Native stdout and MCP arrive independently. Release the writer so the echo can commit.
+            if (Stopwatch.GetElapsedTime(started) >= TimeSpan.FromSeconds(2))
+                throw Error(MindStoreError.Forbidden, "Claude did not acknowledge the original Overseer request.");
+            await Task.Delay(TimeSpan.FromMilliseconds(50), ct).ConfigureAwait(false);
+        }
     }
 
     public async Task<Revision> ProposeRevisionAsync(SessionRef by, string key, string text, EvidenceRef[] evidence, CancellationToken ct)

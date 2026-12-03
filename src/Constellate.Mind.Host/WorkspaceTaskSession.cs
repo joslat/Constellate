@@ -38,7 +38,7 @@ public sealed class WorkspaceTaskSession : IDisposable
                 task.GetProperty("id").GetString() != source.OwnedTask,
             SceneKind.SessionEnded => !projected || !observation.Payload.TryGetProperty("origin", out var origin) || origin.GetString() != "owned-cli-exit",
             SceneKind.HarnessObserved => projected || !observation.Payload.TryGetProperty("Cli", out _),
-            SceneKind.FileWritten => !projected || !IsCapturedFile(observation),
+            SceneKind.FileWritten => source.RuleReadOnly || !projected || !IsCapturedFile(observation),
             SceneKind.SessionCommandObserved => !projected,
             _ => true
         })) throw new MindStoreException(MindStoreError.Forbidden, "This is outside the task session observation scope.");
@@ -54,6 +54,8 @@ public sealed class WorkspaceTaskSession : IDisposable
         if (initialized is not null)
         {
             context.ValidateScope(observation);
+            if (initialized.RuleReadOnly && !source.RuleReadOnly)
+                throw new MindStoreException(MindStoreError.Forbidden, "The owned session was launched with file tools.");
             var reserved = Interlocked.CompareExchange(ref initialFrame, initialized, null);
             if (reserved is not null && initialized.Session != reserved.Session)
                 throw new MindStoreException(MindStoreError.Conflict, "The owned process reported a different native session.");
@@ -91,7 +93,7 @@ public sealed class WorkspaceTaskSession : IDisposable
     public override string ToString() => "One owned task session grant";
 }
 
-internal sealed record OwnedTaskInitialization(string Session, long Ordinal, string Source)
+internal sealed record OwnedTaskInitialization(string Session, long Ordinal, string Source, bool RuleReadOnly)
 {
     internal static OwnedTaskInitialization? From(SceneEvent observation)
     {
@@ -104,7 +106,8 @@ internal sealed record OwnedTaskInitialization(string Session, long Ordinal, str
             return null;
         var ordinal = cli.GetProperty("ordinal").GetInt64();
         return observation.SourceId == SceneEventValidation.CliFrameSourceId(cli.GetProperty("run").GetString()!, ordinal, observation.Kind)
-            ? new(nativeSession, ordinal, observation.SourceId) : null;
+            ? new(nativeSession, ordinal, observation.SourceId, cli.TryGetProperty("settings", out var settings) &&
+                settings.TryGetProperty("ruleReadOnly", out var observedReadOnly) && observedReadOnly.ValueKind == JsonValueKind.True) : null;
     }
 
     internal bool Precedes(SceneEvent command) => !command.Payload.TryGetProperty("Native", out var native) ||

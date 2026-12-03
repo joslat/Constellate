@@ -32,12 +32,22 @@ public sealed partial class MainWindow
             if (command.Text is { } text) Detail(text, name: "RecordedFollowUpText");
             var facts = scene.SessionCommandFacts.Where(fact => fact.Id == command.Id).ToArray();
             if (facts.Length == 0) Detail("Acknowledgement unconfirmed.");
-            foreach (var fact in facts) Detail(SessionCommandPresentation.Fact(fact.Fact, command.Revision is not null), name: "RecordedSessionCommandFact");
+            foreach (var fact in facts) Detail(SessionCommandPresentation.Fact(fact.Fact, command.Revision is not null,
+                command.Overseer is not null), name: "RecordedSessionCommandFact");
             if (command.Revision is { } revision)
             {
                 Link("Selected revision", revision);
                 if (facts.Any(fact => fact.Fact == SessionCommandEvent.InputEcho))
                     Link("Rule packet · sent by you", SessionCommandEvent.RulePacket(command.Id));
+            }
+            if (command.Overseer is { } grant)
+            {
+                Link("Earlier recorded packet", grant.EarlierPacket);
+                Link("Revision you authorized", grant.Revision);
+                var issued = scene.Deliveries.FirstOrDefault(packet => packet.OverseerCommand == command.Id &&
+                    packet.Session == session.Id && packet.Revision == grant.Revision);
+                if (issued is not null) Link("Exact rule issued during the Overseer turn", issued.Packet);
+                else if (!facts.Any(fact => fact.Fact == SessionCommandEvent.DispatchSkipped)) Detail("Exact rule issuance unconfirmed.");
             }
             if (command.Text is not null && facts.Any(fact => fact.Fact == SessionCommandEvent.InputEcho) &&
                 !facts.Any(fact => fact.Fact is SessionCommandEvent.TurnSucceeded or SessionCommandEvent.TurnFailed))
@@ -139,11 +149,12 @@ public sealed partial class MainWindow
         if (!string.IsNullOrWhiteSpace(submitted)) SubmitOwnedCommand(workspace, session, submitted, false);
     }
 
-    private void SubmitOwnedCommand(LiveWorkspaceSession workspace, SessionNode session, string? text, bool retry, RuleNode? rule = null)
+    private void SubmitOwnedCommand(LiveWorkspaceSession workspace, SessionNode session, string? text, bool retry,
+        RuleNode? rule = null, OverseerRuleRead? overseer = null)
     {
         if (_windowClosed || !_sessionCommandAction.IsCompleted) return;
         Task<bool> command;
-        try { command = workspace.DispatchOwnedCommandAsync(session, text, retry, _windowLifetime.Token, rule); }
+        try { command = workspace.DispatchOwnedCommandAsync(session, text, retry, _windowLifetime.Token, rule, overseer); }
         catch (Exception error) when (error is InvalidOperationException or MindStoreException)
         {
             _sessionCommandStatus = (session.Id, "The command is unavailable at this point in the session.");

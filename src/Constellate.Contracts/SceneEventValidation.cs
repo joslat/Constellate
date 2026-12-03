@@ -176,9 +176,16 @@ public static partial class SceneEventValidation
 
             case SceneKind.ToolReturned when IsString(payload, "tool", "read_decision"):
                 RequireSession(observed);
-                Object(payload, ["tool", "key", "Packet", "Revision", "basis"]);
+                Object(payload, ["tool", "key", "Packet", "Revision", "basis"], ["OverseerCommand"]);
                 Identifier(payload, "key"); IdObject(payload.GetProperty("Packet")); IdObject(payload.GetProperty("Revision"));
                 OneOf(payload, "basis", "tool returned");
+                if (payload.TryGetProperty("OverseerCommand", out _))
+                {
+                    if (observed.Harness != HarnessId.ClaudeCode || observed.How != Observed.Observed ||
+                        !observed.SourceId.StartsWith(ContractLimits.HostSourceIdPrefix, StringComparison.Ordinal))
+                        Invalid("A linked Overseer read requires an owned Claude tool receipt.");
+                    _ = CanonicalActionId(payload, "OverseerCommand");
+                }
                 return true;
 
             case SceneKind.ToolReturned when IsString(payload, "tool", "recall"):

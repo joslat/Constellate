@@ -421,6 +421,29 @@ revision in the same transaction as the echo. It records delivery and
 leaves model use, task completion, and rule approval to their own evidence.
 Associations with file evidence require an artifact observation after this
 echo in canonical ledger order.
+
+An opt-in Overseer follow-up carries `Overseer: { key, revision,
+earlierPacket, initialization }` instead of the direct `revision` field.
+Its `text` is the canonical one-rule lookup prompt for the selected key.
+The request records permission for one ready, owned Claude Code session.
+The `initialization` refers to the original observed CLI startup with
+`Cli.settings.ruleReadOnly: true`. That fact requires the private rule-only
+tool catalogue and connection. It describes the offered tool surface.
+Admission requires an earlier packet that session received, the current
+deliverable revision, and the original composer-authorized interaction.
+An isolated recorded replay restores the same receipts without issuing any
+command.
+
+After the original input echo, the host permits one keyed read that still
+matches the approved revision. The applied `ToolReturned` event records
+`OverseerCommand` with its request UUID. A manual read, unmatched key,
+new revision or unconfirmed echo cannot create that association. The turn
+result remains a separate native observation. Permission waiting in the live
+Inspector can be revoked before admission. If the live selection changes
+or the feed becomes unavailable before the saved request is sent, the
+owner records `dispatch-skipped`. It keeps the request and permits a later
+manual turn. Unknown dispatch or result keeps the original request visible.
+
 An `interrupt` command carries `target`, the UUID of the active follow-up
 or null while the initial brief is still active. Idle processes cannot accept
 a new interrupt request. A late native reply can still be recorded for an
@@ -453,7 +476,7 @@ the `Command` object. The source is
 
 | Stage | Facts | Required evidence |
 | --- | --- | --- |
-| `dispatch` | `dispatch-skipped` | The original owner observed the target finish and never invoked the interrupt write. This concludes the request without claiming a native reply. |
+| `dispatch` | `dispatch-skipped` | The original owner confirmed no write. The interrupt target had ended, or the live Overseer selection or feed was unavailable before pipe admission. |
 | `echo` | `input-echo` | The owned CLI reports a replayed user input with the follow-up's UUID and exact text. |
 | `control` | `control-accepted`, `control-rejected` | A control response with the original interrupt request UUID. |
 | `result` | `turn-succeeded`, `turn-failed` | The one result for the follow-up's bound turn. It must match the input echo's native session and follow its original frame ordinal. |

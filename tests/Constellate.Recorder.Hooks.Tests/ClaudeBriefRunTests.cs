@@ -9,6 +9,20 @@ namespace Constellate.Recorder.Hooks.Tests;
 
 public sealed class ClaudeBriefRunTests
 {
+    [Theory]
+    [InlineData("[\"mcp__constellate__read_decision\"]", "connected", true)]
+    [InlineData("[\"mcp__constellate__read_decision\",\"EndConversation\"]", "connected", true)]
+    [InlineData("[\"mcp__constellate__read_decision\",\"Write\"]", "connected", false)]
+    [InlineData("[\"mcp__constellate__read_decision\",\"mcp__constellate__read_decision\"]", "connected", false)]
+    [InlineData("[\"EndConversation\"]", "connected", false)]
+    [InlineData("[\"mcp__constellate__read_decision\"]", "failed", false)]
+    public void RuleReviewNeedsTheKnownNativeToolAndConnectedServer(string tools, string status, bool permitted)
+    {
+        using var nativeTools = JsonDocument.Parse(tools);
+        var servers = JsonSerializer.SerializeToElement(new[] { new { name = "constellate", status } });
+        Assert.Equal(permitted, ClaudeBriefRun.IsRuleReadOnlyCatalog(nativeTools.RootElement, servers));
+    }
+
     [Fact]
     public async Task TheFileDigestMeasurementIncludesNonUtf8BytesWithoutAcceptingParentPaths()
     {

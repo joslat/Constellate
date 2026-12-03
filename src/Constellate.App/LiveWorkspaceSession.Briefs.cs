@@ -4,7 +4,7 @@ using Constellate.Recorder.Hooks;
 
 namespace Constellate.App;
 
-internal sealed record OwnedBriefRequest(WorkspaceTaskAttempt Task, ClaudeBriefModel Model);
+internal sealed record OwnedBriefRequest(WorkspaceTaskAttempt Task, ClaudeBriefModel Model, bool RuleReadOnly = false);
 internal sealed record OwnedBriefOutcome(string TaskId, string SessionId, ClaudeBriefResult Facts);
 
 public sealed partial class LiveWorkspaceSession
@@ -46,11 +46,11 @@ public sealed partial class LiveWorkspaceSession
         }
     }
 
-    internal OwnedBriefRequest CaptureBrief(string text, ClaudeBriefModel model)
+    internal OwnedBriefRequest CaptureBrief(string text, ClaudeBriefModel model, bool ruleReadOnly = false)
     {
         if (!CanStartBrief || !Enum.IsDefined(model) || (briefRoute is not null && model != ClaudeBriefModel.Sonnet))
             throw new InvalidOperationException("Starting an owned Claude Code session is unavailable.");
-        return new(host!.WorkspaceTasks.Capture(text), model);
+        return new(host!.WorkspaceTasks.Capture(text), model, ruleReadOnly);
     }
 
     internal Task<OwnedBriefOutcome> StartBriefAsync(OwnedBriefRequest request, CancellationToken ct)
@@ -83,14 +83,17 @@ public sealed partial class LiveWorkspaceSession
         var selection = await WorkspaceSelection.OpenAsync(storage.Checkout, token).ConfigureAwait(false);
         if (!await storage.MatchesAsync(selection, token).ConfigureAwait(false))
             throw new InvalidDataException("The selected workspace identity changed before launch.");
-        using var scope = await host!.OpenTaskSessionAsync(request.Task, token).ConfigureAwait(false);
+        using var scope = await host!.OpenTaskSessionAsync(request.Task, token, ruleReadOnly: request.RuleReadOnly).ConfigureAwait(false);
         lock (sync) activeBriefSession = scope.SessionId;
         var binding = new StandardCliBinding(new Uri(host.Address, "mcp"), Workspace, scope.SessionId, scope.GrantId, scope.Token);
         var launch = new StandardCliOptions(StandardCliHarness.ClaudeCode, briefExecutable!, dotnetPath, typeof(MindHost).Assembly.Location,
             Path.Combine(RunDirectory, "owned-briefs"), request.Task.TaskId, binding)
         { BitdeerRoute = briefRoute, Timeout = TimeSpan.FromMinutes(3) };
         var options = new ClaudeBriefOptions(launch, storage.Checkout, request.Task.Brief, request.Model)
-        { FileCaptureAssembly = typeof(ClaudeBriefRun).Assembly.Location, Interaction = interaction };
+        {
+            FileCaptureAssembly = request.RuleReadOnly ? null : typeof(ClaudeBriefRun).Assembly.Location,
+            Interaction = interaction, RuleReadOnly = request.RuleReadOnly
+        };
         interaction.ActivityChanged += OnOwnedBriefActivityChanged;
         ClaudeBriefResult facts;
         try { facts = await ClaudeBriefRun.ExecuteAsync(options, scope.RecordAsync, token).ConfigureAwait(false); }

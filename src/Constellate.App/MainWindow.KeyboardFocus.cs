@@ -53,5 +53,6 @@ public sealed partial class MainWindow
 
     private static bool IsSessionAction(Button button) =>
         button.Name is "FollowUpOwnedSession" or "InterruptOwnedSession" or "ConfirmOwnedCommand" or "OverseerPrepareFollowUp" or
+            "OverseerAllowRuleRead" or "OverseerRevoke" or
             "GiveRuleToSession" or "RuleRetractionAction";
 }

@@ -206,6 +206,14 @@ public sealed partial class RelateMindStore
         {
             var head = await HeadAsync(tx, key.GetString()!);
             if (head is null || Text(r, "id") != head.Id) throw Error(MindStoreError.Conflict, "Delivery must issue the current decision head.");
+            var linked = OptionalText(p, "OverseerCommand");
+            if (e.Harness == HarnessId.ClaudeCode)
+            {
+                var authorized = await AuthorizedOverseerReadAsync(tx, e.Session!, key.GetString()!, head.Id);
+                if (authorized.AwaitingEcho || authorized.Command != linked)
+                    throw Error(MindStoreError.Forbidden, "The packet does not match the active Overseer request.");
+            }
+            if (linked is not null) await BindOverseerPacketAsync(tx, e.Session!, linked, packet);
         }
         await CreateDeliveryAsync(tx, e.Session!, packet, Text(p, "basis"), e.At, revisionIds);
     }

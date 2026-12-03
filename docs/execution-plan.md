@@ -1,5 +1,12 @@
 # Constellate execution tracker
 
+**3 December D21 opt-in rule check.** One real Claude Code session
+acknowledged an authorized follow-up and received the exact replacement
+rule through Relate, then reported a successful turn. The native Windows
+permission preview verified its evidence and keyboard Cancel. The full
+live walkthrough and human approval checks remain open.
+[Overseer rule-check evidence](reviews/2026-12-03-overseer-rule-read.md)
+
 **3 December Retract verification and delivery.** Memory can verify the
 merged pull request for an exact published retraction. Real Git and Relate
 with controlled GitHub responses exercised the authority and delivery

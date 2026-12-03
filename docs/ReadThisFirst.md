@@ -21,6 +21,7 @@ Other useful entry points:
 - [Claude session controls](reviews/2026-12-03-claude-session-control-qualification.md#verified-windows-desktop-flow) — native follow-up, interrupt, EOF shutdown and reopened command evidence.
 - [One real Claude session through task archive](reviews/2026-12-03-live-session-through-archive.md) — start, drive, finish, archive and reopen in one Windows workspace.
 - [Reviewed retractions](reviews/2026-12-03-shared-retraction-activation.md) — verify the published note, stop future rule delivery and preserve earlier receipts.
+- [One permitted Overseer rule check](reviews/2026-12-03-overseer-rule-read.md) — original permission, real Claude acknowledgement and the exact linked Relate packet.
 - [Execution plan](execution-plan.md) — current state and dependency order.
 - [Real joint workflow acceptance](acceptance/README.md) — the accepted Windows run, the case template and the remaining human checks.
 - [Saved history and the five-task walkthrough](acceptance/ui-ux-legend.md) — launch command and usability tasks.
