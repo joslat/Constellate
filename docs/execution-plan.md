@@ -35,7 +35,11 @@ Full qualification now checks the two runner prerequisites up front.
 The first corrected repeat reached 3,482 passing results and six explicit
 failures before portable qualification stopped. Focused fixture fixes passed.
 The remaining incomplete Hooks case passed on the original binaries with a
-reaping Docker init, and a new full native run uses that setup.
+reaping Docker init. The subsequent full run reached all 3,813 tests and
+passed 3,810. The follow-up for its three Recorder Hooks failures passed
+30 affected cases on both Windows and Linux. The next full Linux run is
+active. The separate Linux x64 kit passed both relocated replays, 23 notice
+checks and 21 artifact refusals.
 [Linux qualification evidence](reviews/2026-12-03-linux-qualification-prerequisites.md)
 
 **3 December keyless Linux judge rehearsal.** Both source replay commands

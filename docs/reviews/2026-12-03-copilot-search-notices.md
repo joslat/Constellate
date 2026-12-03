@@ -50,9 +50,9 @@ The Linux profile binds the nine notices to the two exact executables in
 Copilot CLI 1.0.109. The bundled tgrep 1.2.7 executable matches Microsoft's
 Linux x64 musl release byte for byte. The bundled `rg` reports ripgrep
 15.0.0, commit `3a612f88b8`, with PCRE2 10.45 and JIT. It differs from the
-official ripgrep archive and the Microsoft Linux x64 prebuilt. The exact
-downstream build and its complete embedded dependency inventory remain
-unverified. [Linux notice pins](../../tools/release/notices/copilot-cli-1.0.109/linux-x64/search-notices.json) ·
+executables in the official ripgrep archive and the Microsoft Linux x64
+prebuilt. The exact downstream build and its complete embedded dependency
+inventory remain unverified. [Linux notice pins](../../tools/release/notices/copilot-cli-1.0.109/linux-x64/search-notices.json) ·
 [Microsoft tgrep release](https://github.com/microsoft/tgrep/releases/expanded_assets/v1.2.7) ·
 [ripgrep release](https://github.com/BurntSushi/ripgrep/releases/expanded_assets/15.0.0) ·
 [Microsoft ripgrep prebuilt](https://github.com/microsoft/ripgrep-prebuilt/releases/expanded_assets/v15.0.0)
@@ -72,7 +72,10 @@ checks. It passed both keyless replays while keeping its inventory unchanged.
 The 21-event authored design and 22-event store recording each returned
 24 rows, exact approval words, expected stale recipients and closure of the
 original Relate child. All 21 artifact refusal checks also passed, including
-the native publish-failure fixture. The receipts are in
+the native publish-failure fixture. The qualification and helper suites
+passed 13 and 115 checks respectively. The negative-run binding records the
+relocated path, manifest hash, container arguments and result hash from the
+actual run. The receipts are in
 `.relate/portable-fixtures-20261203/relocated-kit`. This covers the native
 Linux x64 package and its declared notices. The package remains internal
 qualification evidence with `ReleaseReady=false`.

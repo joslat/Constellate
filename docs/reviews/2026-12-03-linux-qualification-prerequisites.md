@@ -90,9 +90,39 @@ has its own synthetic CLI entry point, so the focused runner must use VSTest.
 Its `DOTNET_HOST_PATH` also needs the physical SDK executable instead of the
 PATH symlink, which the checked launch rejects.
 
-A new full `63e2347` qualification uses Docker `--init` on a fresh native
-volume with the same pinned SDK, Git and Fontconfig. The revised launch
-and its status are in `.relate/portable-fixtures-20261203/with-init-full`.
+The full `63e2347` qualification used Docker `--init` on a fresh native
+volume with the same pinned SDK, Git and Fontconfig. All eleven suites
+completed. Of 3,813 tests, 3,810 passed and three Hooks cases failed. There
+were zero skips or test-host aborts. The App suite passed all 673 tests,
+Store passed all 355, and Hooks finished at 891 of 894. The original bridge
+case that previously stalled completed. The full run exited 1 at the test
+stage, before the integrated kit workflow. The receipts are in
+`.relate/portable-fixtures-20261203/with-init-full`.
+
+The tool-recording and root-hook-recording qualifiers both stopped at
+`verify-tool-observations` with `invalid-data` after the controlled original
+completed. Native archive metadata shows `stdout.jsonl` and `stderr.raw`
+created with mode `0644` in both cases. Their journal manifest was `0600`.
+The existing private-file guard requires each file to be owner-only.
+The third failure is the duplicate-input-field fixture's pipe listener,
+which surfaced a Linux `SocketException` during disposal after the rejected
+child finished. Source `1b7c4e7` requests `0600` when creating raw capture
+streams on Unix. The controlled fixture accepts its expected listener abort
+and joins the original child and run even if the connection task faults.
+The existing bounded-capture test now checks both files with the private
+file guard.
+
+All 30 Windows follow-up cases passed, including both controlled recording
+qualifiers, the full file-correlation matrix and all four bounded captures.
+The Windows TRX SHA-256 is
+`F08BFD5846CD8D01CF5601804E875B42B9A4D27FD5BE54230440CC4CAB0C73AA`.
+The clean Linux `1b7c4e7` repeat passed the same 30 cases under Docker
+`--init` at umask `0022`. Its TRX SHA-256 is
+`D6770500A524B9F9D379968ED9C0B72DEBB6F09D25560CC0E151D98CB4ED7FCA`.
+Both controlled qualifiers created both raw files with mode `0600`.
+The original process remained active and advanced to the full qualification
+after the focused pass. The results and run identity are in
+`.relate/portable-fixtures-20261203/recorder-followup`.
 
 The independent Linux x64 package run also built and relocated the clean
 `63e2347` kit. Both keyless routes, all 23 Copilot and Relate notice checks,

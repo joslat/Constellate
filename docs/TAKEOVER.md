@@ -60,8 +60,11 @@ now uses this copy. All 672 polished App cases passed unfiltered on Windows.
 The first Linux solution run found missing runner capabilities and a Unix
 hand-over file-mode failure. The corrected focused Linux tests passed. The
 next repeat exposed six fixture failures and a bridge child stuck as an
-unreaped zombie. The affected fixture groups passed, and the original bridge
-case passed with a reaping init. A fresh full Linux run uses that setup.
+unreaped zombie. The affected fixture groups passed. A full run with a
+reaping init reached all 3,813 tests, including all 673 App cases. A 30-case
+follow-up for its three Recorder failures passed on Windows and Linux, and
+the next full Linux run is active. The separate relocated Linux kit passed
+both keyless replays and its notice and artifact refusal checks.
 [Current Windows kit](reviews/2026-12-03-workbench-header-and-relationship-labels.md#polished-windows-rehearsal-on-48220c1)
 [Linux run and correction](reviews/2026-12-03-linux-qualification-prerequisites.md)
 The [freeze rehearsal guide](acceptance/freeze-rehearsal.md) links the uncoached

@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
-  "sourceFingerprint": "6e06aff9eba2e40a62a6c37d3d50d331fcf7c253cd933520dafa55e958674aae",
-  "updatedAt": "2026-12-03T16:27:13.7962938+00:00",
+  "sourceFingerprint": "bc545870846d08a73d322f3dfb865185c0fab5a1392f2a2ec6b3540064b40778",
+  "updatedAt": "2026-12-03T16:43:01.5348420+00:00",
   "timezone": "Europe/Zurich",
   "headline": "Windows takeover · D9 evidence and release readiness",
   "summary": "The Windows handover and C: takeover are complete. The development App has a converging shared-memory title route and zoom-aware Navigator labels, verified with recorded Relate evidence at both Windows sizes. The 48220c1 rehearsal kit verified genuine saved history and passed all 672 App cases. Portable qualification, D9 human review and the frozen live run remain open. Saved-workspace switching is the next lifecycle task.",
@@ -1853,13 +1853,23 @@
   "activity": [
     {
       "date": "2026-12-03",
+      "title": "Passed the Recorder follow-up on Windows and Linux",
+      "detail": "All 30 affected cases passed on each OS with 1b7c4e7, including both controlled recording qualifiers and private capture checks. Both Linux qualifiers created raw output at 0600. The original Linux process advanced to the full qualification after its focused pass."
+    },
+    {
+      "date": "2026-12-03",
+      "title": "Completed the native Linux test run with three Recorder failures",
+      "detail": "All 11 suites reported 3,813 cases on clean 63e2347. 3,810 passed, including all 673 App and 355 Store cases. Hooks finished at 891 of 894 without an abort. Two cases identified overly broad raw-output file modes and one surfaced Linux pipe cancellation during fixture cleanup."
+    },
+    {
+      "date": "2026-12-03",
       "title": "Verified the relocated Linux x64 replay kit and its notices",
-      "detail": "The clean 63e2347 Linux kit contained 648 payload files. Both keyless routes, all 23 Copilot and Relate notice checks, and 21 artifact refusal checks passed. Full native solution qualification continues on the same source."
+      "detail": "The clean 63e2347 Linux kit contained 648 payload files. Both keyless routes, all 23 Copilot and Relate notice checks, and 21 artifact refusal checks passed. Qualification and helper suites passed 13 and 115 checks respectively."
     },
     {
       "date": "2026-12-03",
       "title": "Verified Linux fixture fixes and isolated the bridge hang",
-      "detail": "The prior full Linux run reached 3,488 results with 3,482 passing, six explicit failures and a Hooks host abort. The corrected focused groups passed 27 cases. The exact hanging bridge case timed out without a reaping init and passed with Docker --init. The new full qualification is running in a fresh volume."
+      "detail": "The prior full Linux run reached 3,488 results with 3,482 passing, six explicit failures and a Hooks host abort. The corrected focused groups passed 27 cases. The exact hanging bridge case timed out without a reaping init and passed with Docker --init."
     },
     {
       "date": "2026-12-03",
