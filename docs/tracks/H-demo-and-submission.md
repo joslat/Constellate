@@ -164,6 +164,31 @@ environment variable `BITDEER_API_KEY` for any live run.
 | 1:09–1:32 | 24 of 24, then the selected chain through file, session, packet, revision and human sentence | “The same recovery check now returns all 24 rows. I can follow the recorded path from that result back to the exact approval.” |
 | 1:32–1:50 | Run the short query against the `.rl` file, then show the judge launch and repository | “This is the same graph in an inspectable file. You can run the recorded replay without a key or an attached agent.” |
 
+The native public replay verified the opening and rewind at 1442×901.
+From **History Passing**, open **Inspect result → recorded sentence**,
+then **Show recorded connections**. Keep the white path and the Inspector
+in the same shot. The path runs from the green check through
+`ImportBatch.cs`, Fixer and the R2 delivery to the recorded author.
+For the rewind, choose **History Impact**. First hold on the two
+earlier-rule recipients with the separate Control still visible. Then
+select the red check to show the missing row in the Inspector. **History
+Passing** restores the visible path and the exact sentence. The public
+replay shows the Control's separate receipt. Use the live evidence for
+the unchanged-file claim.
+
+```powershell
+$recording = Join-Path $kit 'app/Story/recordings/first-live-claude/manifest.json'
+$replayRoot = Join-Path (Get-Location) ('.relate/morning-demo-20261203/replay-' + [Guid]::NewGuid().ToString('N'))
+& $app --recording $recording --relate-binary $relate --replay-root $replayRoot --moment Passing
+```
+
+The recorded-replay window closed with exit 0. The three local reference
+frames are under `.relate/claude-limits-20261203/demo-frame-current` and
+are named `passing-provenance-reference.jpg`,
+`earlier-recipients-reference.jpg` and `failed-missing-row-reference.jpg`.
+The files are rehearsal references for framing, and the live approval
+and fresh Fixer footage still need the accepted frozen run.
+
 The shorter terminal shot can return just the two counts, missing rows,
 Fixer role, file and sentence. This exact projection already ran on the
 [public replay snapshot rehearsal](../reviews/2026-12-03-windows-snapshot-rehearsal.md).
@@ -176,6 +201,10 @@ $snapshot = (Resolve-Path .relate/snapshot-rehearsal-20261203/run-7529f6b0/recor
 $query = 'MATCH (passing:Check {passed:true})-[:CHECKED_AGAINST]->(file:Artifact)<-[:PRODUCED]-(fixer:Session)-[:RECEIVED]->(packet:Packet)-[:INCLUDES]->(rule:Revision)-[:DERIVED_FROM]->(human:Interaction) MATCH (rule)-[:SUPPORTED_BY]->(failing:Check {passed:false}) WHERE file.path=$path RETURN failing.rowCount AS rowsBefore,failing.missing AS missingBefore,passing.rowCount AS rowsAfter,passing.missing AS missingAfter,fixer.role AS session,file.path AS file,human.text AS approvedInstruction'
 & $relate query $query --database $snapshot --read-only --jsonl --no-agent-mode --param 'path=ImportBatch.cs'
 ```
+
+For the video close-up, the retained one-row result also reads clearly
+when piped through `ConvertFrom-Json` and
+`Format-List rowsBefore,missingBefore,rowsAfter,missingAfter,session,file,approvedInstruction`.
 
 Capture stable native frames at each beat. Pause on the 23 and 24 counts and
 the approval text long enough to read them at video size. Keep the optional
