@@ -53,8 +53,12 @@
       "id": "specification",
       "title": "All applicable specification matrix rows inspected; differences or exclusions explicitly reviewed",
       "status": "not_assessed",
-      "evidence": ["reviews/2026-12-02-d9-takeover-evidence.md"],
-      "note": "Independent evidence covers Windows minimum geometry including one desktop top-left diagonal drag at 96 DPI, narrow selection and clock continuity, two focused desktop keyboard actions, adjacent Timeline markers, historical C21, grouped child/worktrees, ledger recovery, the unconfirmed baseline check, a labelled Claude settings preview, and shared harness filtering with controlled mixed inputs. Owned workflow phase coverage, packet-label overlap, full keyboard reach, actual owned native settings, human composer behavior including a lost approval acknowledgement, and live hand-over remain open."
+      "evidence": [
+        "reviews/2026-12-02-d9-takeover-evidence.md",
+        "reviews/2026-12-03-claude-owned-settings.md",
+        "reviews/2026-12-03-d9-keyboard-route.md"
+      ],
+      "note": "Independent Windows evidence covers minimum geometry, saved-history rail navigation and chart-marker inspection after initial pointer focus, narrow selection and clock continuity, controlled coincident Timeline labels, historical C21, grouped child/worktrees, ledger recovery, an unconfirmed check, controlled approval acknowledgement recovery, owned Claude settings and controlled shared harness filtering. Initial keyboard entry, number-row shortcuts, broader keyboard and settings coverage, live Memory actions, live hand-over, and current human composer use remain open."
     },
     {
       "id": "audit",

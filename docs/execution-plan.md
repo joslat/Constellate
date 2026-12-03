@@ -1,5 +1,13 @@
 # Constellate execution tracker
 
+**3 December native keyboard route.** At 1100×760 DIP in the genuine
+j11 recording, native desktop Tab and Enter switched Timeline, Memory
+and Workspace with the passing check and event 140 intact. Down and
+Enter on Timeline moved visible focus and inspected an earlier rule.
+The measured route followed initial pointer focus. Initial keyboard
+entry, number-row shortcuts and the human repeat remain open.
+[Keyboard evidence](reviews/2026-12-03-d9-keyboard-route.md)
+
 **3 December Relate dependency notices.** The exact `f66ddf2` Windows
 kit carries 420 notices from 210 checksum-matched crate archives and
 their exact Git sources. The inventory covers five tagged source
