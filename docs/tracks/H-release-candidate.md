@@ -1,12 +1,42 @@
 # Scope/freeze review and release-candidate qualification
 
-## 3 December native Linux preflight and correction
+## 3 December same-source Windows rehearsal
+
+Clean `1b7c4e7` built a 669-file Windows x64 kit. The relocated manifest
+SHA-256 is `2C7DAB3672CA051EB78B5D690E72198CD4B93C0322FA4B2E21F0738201263451`.
+The packaged App SHA-256 is
+`B964734FA08B1F2F5B17D9B703FCB1E9B8FBAE96499942FFD4A38D4E7E6F0B96`.
+Both keyless runs passed from the relocated copy with 24 recovered rows,
+exact approval words, and the original Relate children gone. All 18 Copilot
+notice checks, five Relate notice checks and 21 artifact refusals passed.
+
+The packaged App opened and reopened the same disposable Git workspace
+without starting Claude. A direct read-only query on a fresh clone of the
+closed recorded replay returned the expected single proof row. The original
+five store files and the clone kept their hashes. The row identified the
+earlier 23 rows, passing 24, exact human sentence and separate Control.
+The snapshot SHA-256 is
+`EF4032DBD5F7EAE797955F36815665D7608B94CB4BB4D50D8F1E25F9CE559E97`.
+
+The [packaged workbench checks](../reviews/2026-12-03-workbench-header-and-relationship-labels.md#same-source-windows-workbench-rehearsal)
+passed at both sizes. Private receipts are under
+`.relate/portable-fixtures-20261203/recorder-followup/windows-kit`.
+Both reviewers accepted the package and native evidence within scope. A
+separate `1b7c4e7` viewer verified the original 140-event export headlessly.
+The 121 viewer files and original recording kept their hashes. Its receipt
+SHA-256 is `F98B36FE9035B511AD2F67CADA8FA65CB1EA6549D032CAC64DE2C36B13E4E97C`.
+The participant guide points to the established `48220c1` viewer. Fresh human and live
+acceptance, full Windows confinement, and macOS qualification remain open.
+No model ran.
+
+## 3 December native Linux qualification
 
 The initial exact run passed 3,468 of 3,812 cases. The corrected
-owner-only Unix launch files and Fontconfig passed all seven focused
-Linux App cases, including the three originally failed hand-over cases.
-The full repeat uses Git with guarded object-read support, verified
-Fontconfig and the new preflight.
+owner-only Unix launch files, fixture changes, reaping init and private raw
+output resolved the successive Linux failures. Clean `1b7c4e7` passed all
+3,813 tests and the complete native qualification. The relocated kit returned
+both keyless results and passed 21 artifact refusals. The declared notice
+checks passed against the same manifest.
 [Native Linux receipts](../reviews/2026-12-03-linux-qualification-prerequisites.md)
 
 ## 3 December packaged Windows docking candidate

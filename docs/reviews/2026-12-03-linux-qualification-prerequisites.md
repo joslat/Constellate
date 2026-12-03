@@ -120,11 +120,42 @@ The clean Linux `1b7c4e7` repeat passed the same 30 cases under Docker
 `--init` at umask `0022`. Its TRX SHA-256 is
 `D6770500A524B9F9D379968ED9C0B72DEBB6F09D25560CC0E151D98CB4ED7FCA`.
 Both controlled qualifiers created both raw files with mode `0600`.
-The original process remained active and advanced to the full qualification
-after the focused pass. The results and run identity are in
+The original process advanced to full qualification after the focused pass.
+The focused results and run identity are in
 `.relate/portable-fixtures-20261203/recorder-followup`.
 
-The independent Linux x64 package run also built and relocated the clean
+### Complete native Linux qualification on `1b7c4e7`
+
+The original command exited 0 on the clean Linux x64 checkout. All 3,813
+tests passed across eleven suites, including App 673, Recorder Hooks 894,
+and Store 355. The original Hooks tests that failed on `63e2347` all passed
+in this full run. Source identity and clean status were checked again at the
+end. The summary SHA-256 is
+`A8A7FDA4E5C1209CBBF579802E74A855CE7E8DDF3FA23456EED5B1AB7F72F58F`.
+
+```bash
+pwsh -NoProfile -File tools/release/Invoke-ReplayKitQualification.ps1 -RunSolutionTests
+```
+
+The run passed 13 qualification checks, 115 native helper checks, and all
+21 artifact refusal checks. It built a 648-file Linux x64 kit with manifest
+SHA-256 `C8863EAFDDCB3DA4D7CF970EF950C29437D978F1107EB447CE02AF06C9804FDF`.
+Both keyless replays ran from the relocated copy. Each reached 24 rows with
+the exact approval words and expected stale recipients, and the original
+Relate child exited. The same manifest passed 18 Copilot and five Relate
+notice checks in a separate, read-only native run. The full receipts are in
+`.relate/portable-fixtures-20261203/recorder-followup/linux`.
+Both independent reviews accepted the native solution, kit and replay evidence.
+
+The [same-source Windows kit](../tracks/H-release-candidate.md#3-december-same-source-windows-rehearsal)
+has its own packaging, replay, startup and native workbench evidence. Current
+Windows symbolic-link confinement, native macOS, human D9 and the frozen
+live workflow remain open. The Linux result is internal qualification
+evidence with `ReleaseReady=false`.
+
+### Earlier standalone Linux kit on `63e2347`
+
+The independent Linux x64 package run built and relocated the clean
 `63e2347` kit. Both keyless routes, all 23 Copilot and Relate notice checks,
 and 21 artifact refusal checks passed. The initial scoped builder invocation
 chose a destination outside its required checkout `.relate` directory and
@@ -134,5 +165,5 @@ outside the checkout for verification.
 [Linux x64 kit evidence](2026-12-03-copilot-search-notices.md#linux-x64-executable-and-notice-pins)
 
 The existing exact Windows package remains the participant rehearsal build.
-Full portable qualification needs the Linux test and relocated-kit results,
-the remaining Windows confinement checks and a native macOS runner.
+Full portable qualification still needs the remaining Windows confinement
+checks and a native macOS runner.

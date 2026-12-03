@@ -2,6 +2,20 @@
 
 3 December 2026 · [Main window design](../main-window-design.html) · [Interactive Memory Navigator](../memory-navigator.html) · [Native Windows capture](../images/walkthrough/memory-labeled-relationships-recorded.png)
 
+### Same-source Windows workbench rehearsal
+
+The exact packaged `1b7c4e7` App replayed the public Relate recording on
+two isolated native Windows desktops. Each run passed eight observations
+at 1440×900 or 1100×760, and directly observed the moving header accent
+stop on Less motion. The Memory graph retained 22 nodes and 33 directed
+relationships, graph selection and details. Both processes exited 0 and
+both original Relate children exited. The pinned product assemblies and
+recording stayed unchanged. The default-size graph capture matched the
+[tracked native image](../images/walkthrough/memory-header-and-selected-relationship.png)
+byte for byte. The native receipt SHA-256 is
+`A35815F25CC54DAD16BC50D1A589518A625F6652A14D450C129739691BC7329E`.
+[Relocated Windows kit](../tracks/H-release-candidate.md#3-december-same-source-windows-rehearsal)
+
 ### Converging header and selected relationship labels
 
 The native title bar now draws three harness paths converging on the Constellate

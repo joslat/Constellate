@@ -107,9 +107,9 @@ packages (H5). The fresh-person run (H6) uses the H4/H5 payloads after
 portable qualification and hosted-incident disposition. This Windows account
 lacks file and directory symlink privileges. The
 [Linux qualification record](../reviews/2026-12-03-linux-qualification-prerequisites.md)
-covers the 3,813-test repeat and the follow-up for its three Recorder Hooks
-failures. All 30 affected cases passed on Windows and Linux. A full native
-Linux repeat is in progress. A native macOS runner remains unavailable. The
+covers the original failures and the clean `1b7c4e7` pass across all 3,813
+tests and the relocated kit. The [same-source Windows rehearsal](../tracks/H-release-candidate.md#3-december-same-source-windows-rehearsal)
+also passed. A native macOS runner remains unavailable. The
 [release candidate brief](../tracks/H-release-candidate.md) gives the
 platform criteria.
 Then update the [1:50 video and submission draft](../tracks/H-demo-and-submission.md#offline-rehearsal-and-submission-draft)

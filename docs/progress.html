@@ -119,11 +119,11 @@
 </div>
 <script id="progress-data" type="application/json">{
   "schemaVersion": 2,
-  "sourceFingerprint": "d8d917d44389ba18b601a9f3dba965c440e6e444bb6c63fe55300726561acc8d",
-  "updatedAt": "2026-12-03T16:45:23.7715969+00:00",
+  "sourceFingerprint": "f0524204bd53f5e216d39815bb5dfa1f326b0cb5c1a51ad96a071cfbb3de2c7d",
+  "updatedAt": "2026-12-03T16:56:24.7582783+00:00",
   "timezone": "Europe/Zurich",
   "headline": "Windows takeover · D9 evidence and release readiness",
-  "summary": "The Windows handover and C: takeover are complete. The development App has a converging shared-memory title route and zoom-aware Navigator labels, verified with recorded Relate evidence at both Windows sizes. The 48220c1 rehearsal kit verified genuine saved history and passed all 672 App cases. Portable qualification, D9 human review and the frozen live run remain open. Saved-workspace switching is the next lifecycle task.",
+  "summary": "The Windows handover and C: takeover are complete. Clean 1b7c4e7 passed all 3,813 Linux tests and both relocated replays. Its Windows kit passed the keyless routes, bounded reopen and native workbench at both sizes. The genuine saved history is ready for the D9 participant. Windows confinement, native macOS, D9 and the frozen live run remain open. Saved-workspace switching is the next lifecycle task.",
   "goal": {
     "status": "active",
     "controllerStatus": "active",
@@ -529,11 +529,12 @@
           "id": "B7",
           "title": "Full portable initialization and stable-reopen acceptance",
           "status": "blocked",
-          "detail": "Declared App4 workload accepted on Windows and native Linux: each2839/11, separate71, both replays, stable pins and both final audits. Required native macOS evidence has no established runner. This phase remains open; full B7/freeze/release are not accepted.",
+          "detail": "Clean 1b7c4e7 passed all 3,813 native Linux cases across 11 suites and its relocated kit. The same-source Windows kit passed both replays, bounded startup and reopen, and native workbench checks. The full current Windows symbolic-link and native macOS checks remain open. Earlier App4 qualification remains within its recorded scope.",
           "phase": "release",
           "evidence": [
             "tracks/B-stable-reopen-acceptance.md",
             "tracks/H-release-candidate.md",
+            "reviews/2026-12-03-linux-qualification-prerequisites.md",
             "reviews/2026-11-19-release-candidate.md",
             "reviews/2026-11-19-release-readiness.md",
             "reviews/2026-11-18-native-process-repeatability.md"
@@ -543,8 +544,8 @@
           ],
           "requiresGate": "backend",
           "blocker": {
-            "reason": "No native Mac runner is established. The latest hosted macOS job stopped before setup with an account payment or spending-limit annotation. Current hosted availability is unconfirmed. Windows/Linux App4 rows stay accepted within their recorded scope.",
-            "unblocksWhen": "Provide an available native Mac/runner and run the same exact reviewed candidate and complete declared workload/replays/stability checks there. Complete the full B7 evidence/incident disposition before H6; preserve separate manual UI, human/new-person/H10 and release gates. Cross-publishing or older CI cannot supply native macOS evidence.",
+            "reason": "No native Mac runner is established. The last hosted macOS job stopped before setup with an account payment or spending-limit annotation. The current Windows account lacks file and directory symbolic-link privileges for the remaining confinement checks.",
+            "unblocksWhen": "Run the reviewed candidate and its declared workload, replays and stability checks on a native macOS runner. Complete the Windows symbolic-link confinement checks and the hosted-incident disposition. Keep manual UI, human/new-person, H10 and release acceptance in their recorded scopes.",
             "evidence": [
               "tracks/H-release-candidate.md",
               "test-workload-profile.md",
@@ -1970,6 +1971,16 @@
     }
   ],
   "activity": [
+    {
+      "date": "2026-12-03",
+      "title": "Passed the full native Linux qualification on the current Recorder candidate",
+      "detail": "Clean 1b7c4e7 passed all 3,813 tests across 11 suites, all 13 qualification and 115 helper checks, both relocated replays, and 21 artifact refusals. Its 648-file kit passed 23 declared notice checks. Current Windows confinement, native macOS, D9 and the frozen live run remain open."
+    },
+    {
+      "date": "2026-12-03",
+      "title": "Verified the Windows kit for the current Recorder candidate",
+      "detail": "Clean 1b7c4e7 produced a relocated 669-file Windows kit. Both keyless replays, 23 notices, 21 artifact refusals, two zero-model startup checks, native workbench at both sizes and the direct Relate proof passed. The verified D9 participant still uses the 48220c1 viewer."
+    },
     {
       "date": "2026-12-03",
       "title": "Rechecked the saved-history and freeze rehearsal pins",

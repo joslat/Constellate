@@ -37,9 +37,10 @@ failures before portable qualification stopped. Focused fixture fixes passed.
 The remaining incomplete Hooks case passed on the original binaries with a
 reaping Docker init. The subsequent full run reached all 3,813 tests and
 passed 3,810. The follow-up for its three Recorder Hooks failures passed
-30 affected cases on both Windows and Linux. The next full Linux run is
-active. The separate Linux x64 kit passed both relocated replays, 23 notice
-checks and 21 artifact refusals.
+30 affected cases on both Windows and Linux. Clean `1b7c4e7` then passed
+all 3,813 Linux cases and the integrated relocated-kit qualification.
+Its same-source Windows rehearsal also passed both keyless replays, notices,
+artifact refusals, native workbench and bounded reopen.
 [Linux qualification evidence](reviews/2026-12-03-linux-qualification-prerequisites.md)
 
 **3 December keyless Linux judge rehearsal.** Both source replay commands

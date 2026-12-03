@@ -62,9 +62,12 @@ hand-over file-mode failure. The corrected focused Linux tests passed. The
 next repeat exposed six fixture failures and a bridge child stuck as an
 unreaped zombie. The affected fixture groups passed. A full run with a
 reaping init reached all 3,813 tests, including all 673 App cases. A 30-case
-follow-up for its three Recorder failures passed on Windows and Linux, and
-the next full Linux run is active. The separate relocated Linux kit passed
-both keyless replays and its notice and artifact refusal checks.
+follow-up for its three Recorder failures passed on Windows and Linux.
+Clean `1b7c4e7` then passed all 3,813 Linux tests and the relocated kit
+qualification. The same-source Windows rehearsal passed both keyless
+replays, notice and artifact checks, bounded startup and reopen, the direct
+Relate proof, and native workbench checks at both sizes.
+[Same-source kits](tracks/H-release-candidate.md#3-december-same-source-windows-rehearsal)
 [Current Windows kit](reviews/2026-12-03-workbench-header-and-relationship-labels.md#polished-windows-rehearsal-on-48220c1)
 [Linux run and correction](reviews/2026-12-03-linux-qualification-prerequisites.md)
 The [freeze rehearsal guide](acceptance/freeze-rehearsal.md) links the uncoached
