@@ -24,6 +24,13 @@ ran on SDK-free Ubuntu 24.04 with ICU. The setup guide records these
 prerequisites for judges.
 [Host requirement evidence](reviews/2026-12-03-relate-binary-host-requirements.md)
 
+The private j11 curation rehearsal verified how to take the closed live
+store through exact event selection, replay, and a portable `.rl` query.
+The original store and the staged snapshot returned the same proof row
+on Windows, and Linux read the same snapshot. The operator guide now
+includes this step for the fresh H10 run.
+[Recording curation evidence](reviews/2026-12-04-recording-curation-rehearsal.md)
+
 The revised 1:50 video rehearsal ends with a read-only Relate query on the
 recorded `.rl` and the tested keyless replay command. The native-replay
 thumbnail and timed narration draft are ready for review. The final

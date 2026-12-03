@@ -29,6 +29,7 @@ Other useful entry points:
 - [Windows freeze rehearsal](acceptance/freeze-rehearsal.md) — operator guide for the five tasks, the frozen live run and release evidence.
 - [Freeze operator and judge preflight](reviews/2026-12-03-freeze-operator-preflight.md) — verified README commands, direct Relate proof, and conditional launch for `c434a89`.
 - [Freeze recovery rehearsal](reviews/2026-12-03-freeze-recovery.md) — verified private Windows restore and a separate standalone source bundle.
+- [Live recording curation rehearsal](reviews/2026-12-04-recording-curation-rehearsal.md) — exact j11 export, staged replay and matching Windows and Linux Relate proof.
 - [Corrected freeze candidate](reviews/2026-12-03-corrected-freeze-candidate.md) — package, replay, genuine history and direct Relate proof on `c434a89`.
 - [Previous freeze preflight](reviews/2026-12-03-current-freeze-preflight.md) — earlier package and the test corrections.
 - [Earlier polished Windows kit](reviews/2026-12-03-workbench-header-and-relationship-labels.md#polished-windows-rehearsal-on-48220c1) — keyless replay, startup, genuine saved history and direct Relate proof.

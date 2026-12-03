@@ -146,5 +146,17 @@ The Linux x64 rehearsal used Ubuntu 24.04 with glibc 2.39 and `libicu74`.
 The
 [release candidate brief](../tracks/H-release-candidate.md) gives the
 platform criteria.
+
+For H4, close the accepted live workspace and work from a verified copy
+of its store. Keep the complete canonical export and human acceptance
+evidence private. Select the exact applied checkpoint records, preserve
+their original identities and order, and bind the inert source files by
+digest. Replay the staged manifest keylessly into a new store. Clone the
+closed replay store to the inspectable `.rl` and compare the packaged
+proof query with the original closed copy. Apply the release content
+review to the staged files before publication. The
+[historical j11 rehearsal](../reviews/2026-12-04-recording-curation-rehearsal.md)
+records the exact export query and the verified Windows and Linux path.
+
 Then update the [1:50 video and submission draft](../tracks/H-demo-and-submission.md#offline-rehearsal-and-submission-draft)
 from the frozen recording and tested public replay.

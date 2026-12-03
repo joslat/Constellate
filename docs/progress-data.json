@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
-  "sourceFingerprint": "7735b04e8745703c93e2ed8a14d699dd500485869dcda8ca7bddd47b4e329b1e",
-  "updatedAt": "2026-12-03T22:56:30.6927189+00:00",
+  "sourceFingerprint": "48b911c6dc27414c6a32a768dd3ba5f6e63064028b0434113fc56650290deb01",
+  "updatedAt": "2026-12-03T23:02:42.4064456+00:00",
   "timezone": "Europe/Zurich",
   "headline": "Windows takeover · D9 evidence and release readiness",
   "summary": "The C: takeover and restart recovery are complete. The earlier full checkpoint run used four real Claude Code sessions, human rule approval and Relate. One later native live session went from brief through archive and reopened with all 14 receipts. Workspace creation and the bounded Overseer rule check passed separately. The corrected c434a89 build passed all 682 packaged Windows App tests, all 3,876 Linux tests and the Linux kit qualification. The verified Windows viewer is pinned for D9. The continuous seven-step walkthrough, human usability review, frozen live run, Windows confinement and native macOS remain open.",
@@ -1640,11 +1640,12 @@
           "id": "H4",
           "title": "Inspectable snapshot with relate clone",
           "status": "planned",
-          "detail": "A9 matched seven read-only result sets across the 22-event public replay, its .rl bundle and the restored directory. Native Windows and Linux returned the same direct proof row from the c434a89 Windows-created recorded snapshot. The authored clone returned zero rows. The final snapshot remains gated on freeze and H10.",
+          "detail": "A9 matched seven result sets across the public replay store, .rl bundle and restored copy. The private j11 curation rehearsal now verifies the path from the closed native store to 22 applied events, the isolated replay and a byte-stable .rl. Windows and Linux returned the same proof row. The final snapshot remains gated on freeze and H10.",
           "phase": "release",
           "evidence": [
             "reviews/2026-12-03-windows-snapshot-rehearsal.md",
-            "reviews/2026-12-03-judge-snapshot-proof.md"
+            "reviews/2026-12-03-judge-snapshot-proof.md",
+            "reviews/2026-12-04-recording-curation-rehearsal.md"
           ],
           "dependsOn": [
             "A9",
@@ -1744,11 +1745,12 @@
           "id": "H10",
           "title": "Fresh complete recording from the frozen build",
           "status": "planned",
-          "detail": "The prior four-role j11 checkpoint run retained 140 events and the exact human approval. The freeze guide pins all five c434a89 live inputs. A dry run verified the missing-key guard and zero-model startup and reopen. The fresh recording requires the selected frozen build and actual human approval after D9 and freeze.",
+          "detail": "The prior j11 run retained 140 events and an actual human approval. The c434a89 launch pins passed no-model startup and reopen. The operator export method was rehearsed end to end on j11, including its exact 22 applied events and snapshot proof. Fresh recording requires the selected frozen build and actual human approval after D9 and freeze.",
           "phase": "release",
           "evidence": [
             "tracks/H-release-readiness.md",
             "tracks/H-demo-and-submission.md",
+            "reviews/2026-12-04-recording-curation-rehearsal.md",
             "reviews/2026-12-03-corrected-freeze-candidate.md",
             "reviews/2026-12-03-current-freeze-preflight.md",
             "reviews/2026-12-03-claude-client-limits.md",
@@ -1876,6 +1878,11 @@
     }
   ],
   "activity": [
+    {
+      "date": "2026-12-04",
+      "title": "Rehearsed the live recording export and portable Relate snapshot",
+      "detail": "A fresh read matched all 140 original j11 events. The exact 22 applied records and three sealed source versions passed keyless replay. The replay snapshot reproduced the original proof on Windows and Linux. The fresh frozen-build recording remains open."
+    },
     {
       "date": "2026-12-03",
       "title": "Prepared the demo thumbnail and timed narration",

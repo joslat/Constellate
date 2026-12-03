@@ -1,0 +1,69 @@
+# Live recording curation rehearsal
+
+4 December 2026. This rehearsal used the genuine j11 recording from
+the accepted 30 November native Windows run. It prepared the route from
+an accepted live store to a recorded replay and inspectable snapshot.
+The `c434a89` Windows engineering kit supplied the verifier. Fresh H10
+and the final H4 snapshot keep their existing gates.
+[Original j11 acceptance](2026-11-30-native-joint-acceptance.md)
+
+## Export from the closed source
+
+The pinned Relate CLI queried a byte-matched scratch copy of the
+migrated store with `--read-only`. The export returned all 140 canonical
+events, each matching the earlier Windows export in order and content.
+All 22 physical files in both the original and its scratch copy kept
+their hashes. The canonical JSONL export has SHA-256
+`10243343EE3CCD1159B663594B202AA9D3631DA690A66AF3419B5243046FA7A5`.
+
+```cypher
+MATCH (e:SceneEvent)
+RETURN e.json AS eventJson, e.export AS exportState, e.late AS late,
+       e.projection AS projection, e.receipt AS receipt, e.seq AS seq
+ORDER BY seq
+```
+
+The private replay includes all 22 applied records and omits 118 raw-only
+records. It keeps the original event JSON, sequence gaps, source and
+receipt identities, late flags and export states. The committed receipt
+state comes from the existing event receipt contract. The human-action
+sidecar binds the original composer capture at 106 and the approved
+revision at 107. The staged package carries the selected canonical
+capture and approval, with the original acceptance result referenced by
+hash. All three inert `.cs.txt` files match the sealed source observations
+by digest. A redacted credential scan of the five staged files reported
+zero findings.
+
+## Replay and inspect
+
+The packaged App verified the private manifest with `--verify-replay`
+and `--moment Passing`. It exited 0 with 22 events and the expected
+Importer and Proposer as earlier-rule recipients. The command returned
+the original receipt summaries separately from the new replay receipts.
+A direct read of the closed replay store matched every selected event
+and applied disposition to the source. The approval’s successful export
+remains a source fact. Its replay export is pending in the presentation
+store, which carries no publication authority. The original Relate child
+exited. The App left the UI unopened and made zero model calls.
+
+`relate clone` turned the closed replay store into a single `.rl` file.
+The pinned `checkpoint-proof.cypher` returned the same JSON row from the
+scratch copy of the original store and the new snapshot. The row covers
+23 recovered rows with row 17 missing, then all 24, the earlier
+recipients, the Fixer’s receipt, separate Control, and exact approval.
+Offline native Linux x64 read the Windows-created snapshot and returned
+the same row. The source and copy hashes stayed stable. The new snapshot
+SHA-256 is `9DEBF73A1C9A73AF949511353C96F85DACBE2D751649B1618BDB0D5ED18D18FB`.
+
+```powershell
+python .relate/h10-recording-rehearsal-20261203/stage_j11_recording.py
+python .relate/h10-recording-rehearsal-20261203/verify_rehearsal.py
+```
+
+The local evidence folder keeps the fixed export query, raw readback,
+original tool exits, redacted scan and selected manifest. The staging
+script binds this specific historical j11 run. The
+[operator guide](../acceptance/freeze-rehearsal.md#3-qualify-and-package-the-release)
+gives the equivalent steps for the fresh H10 inputs. The rehearsal
+assets stayed private and the original tracked judge replay stays in
+place.
