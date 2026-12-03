@@ -68,7 +68,9 @@ both keyless replays and its notice and artifact refusal checks.
 [Current Windows kit](reviews/2026-12-03-workbench-header-and-relationship-labels.md#polished-windows-rehearsal-on-48220c1)
 [Linux run and correction](reviews/2026-12-03-linux-qualification-prerequisites.md)
 The [freeze rehearsal guide](acceptance/freeze-rehearsal.md) links the uncoached
-walkthrough and gives the pinned live launch after D9 and freeze.
+walkthrough, a five-task observation sheet and the pinned live launch after
+D9 and freeze. The operator preflight rechecked the viewer, recording and
+live-launch pins. The participant's observations still need recording.
 The development build now opens a New/Open chooser when launched with
 `--live` and no explicit `--workspace`. The native Windows check preserved
 the same checkout and Relate identity through reopen with zero Claude starts.

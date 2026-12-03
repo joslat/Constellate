@@ -7,6 +7,13 @@ sizes, and all 672 packaged Windows App tests passed in one run. The [package
 review](../reviews/2026-12-03-workbench-header-and-relationship-labels.md#polished-windows-rehearsal-on-48220c1)
 records the package hashes and automated test results.
 
+The operator preflight verified all nine viewer, recording and live-launch
+pins. The headless viewer verified the 140-event export with the pending
+request at event 95. It reported a disconnected replay with the composer
+unavailable. The 121 viewer files and original recording kept their hashes.
+The private receipt is `.relate/freeze-polished-20261203/history/operator-preflight.json`
+with SHA-256 `EDAB2328FA94207BDBA0AEE507B400D06CC039F23ABF1D4566D68ED9D0289693`.
+
 ## 1. Observe the five-task walkthrough
 
 Give the participant the [launch command and task list](ui-ux-legend.md).
@@ -15,6 +22,20 @@ they find, where they need help, and their familiarity with the story. After
 the participant has reported all five tasks, verify the Timeline number-row
 shortcut on a physical keyboard. The saved viewer opens disconnected and
 keeps its copy read-only.
+
+Keep the notes with the private acceptance evidence. Record the review date,
+window size, display scale, prior exposure to the story, and who timed the
+tasks. For each task, measure from when the participant starts
+it to when they answer or stop. Write down their answer and any help they
+used. If timing was missed, record it as unmeasured.
+
+| Task from the participant legend | What the participant found or did | Completed unaided, needed help, or stopped | Elapsed time and friction |
+| --- | --- | --- | --- |
+| 1 | | | |
+| 2 | | | |
+| 3 | | | |
+| 4 | | | |
+| 5 | | | |
 
 Record the result against the existing [85/100 gate](ui-ux-gate.md) with the
 applicable specification rows. The review still tracks the live composer

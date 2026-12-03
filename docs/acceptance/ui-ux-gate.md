@@ -1,13 +1,13 @@
 # D9: finite native UI, UX and design acceptance
 
-Policy25 November2026; status refreshed30 November. User asks for scored, specification-led review and bounded improvement
-rounds. Reuse existing D9; no extra milestone is needed. Overall count is now77/91.
+Policy adopted 25 November 2026. D9 uses scored, specification-led review and bounded improvement
+rounds.
 D9 follows H15's real joint workflow and precedes feature-freeze acceptance. Planning this
 rubric does not start redesign while H15 wiring is active. The fixed dates remain unchanged.
 
 ## Three different measurements
 
-- Overall: 77 of 91 named delivery milestones are verified within their stated scopes.
+- Overall delivery counts come from the [progress tracker](../progress.html) and describe each milestone within its recorded scope.
 - H15:8/8 delivery checkpoints accepted. Current source a08e284/j11 passes14/14 actual
   steps,13/13functional criteria and6/6minimum visual checks with actual human composer input,
   four real roles and persisted provenance. See [accepted evidence](../reviews/2026-11-30-native-joint-acceptance.md).
@@ -33,6 +33,8 @@ D9 then requires all of the following, regardless of numeric score:
    blocked core task, unreadable critical content, keyboard trap or uncertain submission.
 3. Actual user usability review completes the five tasks below, without coaching after the
    one-page legend. Record success, friction and elapsed time; do not invent user answers.
+   Use the [operator notes](freeze-rehearsal.md#1-observe-the-five-task-walkthrough)
+   to capture the participant's account.
 4. Applicable specification rows are covered; deviations have an explicit scope/design
    decision and independent review. Required behavior cannot be dropped just to raise a score.
 5. Both independent final reviews accept source, before/after captures, findings and evidence

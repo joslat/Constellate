@@ -32,6 +32,6 @@ Try these five tasks without hints. The viewer is read-only.
 4. Follow the passing result to the human sentence.
 5. Switch Workspace → Timeline → Memory → Workspace and check whether your context stays with you.
 
-For each task, report what you found, any friction or help needed, and elapsed time if measured.
+For each task, report what you found, where you had difficulty or needed help, and how long it took.
 If you have used this version or seen this story before, mention that too. The fresh-person
 release check is separate.
