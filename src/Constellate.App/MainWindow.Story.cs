@@ -28,13 +28,17 @@ public sealed partial class MainWindow
         if (words) _controller.SelectWords(id); else _controller.Select(id, InspectorTab.Inspector);
     }
 
-    private void RefreshStory()
+    private void RefreshStory(bool animate = true)
     {
         var workspace = _controller.View == ReplayView.Workspace;
         if (workspace && _lastStoryView is { } previous && previous != ReplayView.Workspace && _controller.Selection is not null) _storyInspecting = true;
         _lastStoryView = _controller.View;
         var story = workspace && !_fullDetails && !_showConnections;
-        _storyView.IsVisible = story; _workspaceScroll.IsVisible = workspace && !story; _canvas.IsVisible = _workspaceScroll.IsVisible;
+        SetSurfaceVisible(_storyView, story, animate);
+        SetSurfaceVisible(_workspaceScroll, workspace && !story, animate);
+        SetSurfaceVisible(_timeline, _controller.View == ReplayView.Timeline, animate);
+        SetSurfaceVisible(_memory, _controller.View == ReplayView.Memory, animate);
+        SetSurfaceVisible(_presence, _controller.View == ReplayView.Presence, animate);
         _connections.IsVisible = workspace && !_fullDetails;
         _connections.Content = _showConnections ? "Hide recorded connections" : "Show recorded connections";
         _footer.IsVisible = workspace && !story;
@@ -44,13 +48,12 @@ public sealed partial class MainWindow
             _workspace?.FixedCheckStatus.Recovery.State == BaselineCheckState.Unconfirmed;
         var retainedDraft = !readOnly && !_controller.FeedAvailable && !string.IsNullOrEmpty(_input?.Text);
         var inspect = !story || _storyInspecting || _showAllowance || ConnectedFileReview || _input?.IsEnabled == true || retainedDraft;
-        _detailsRoot.IsVisible = inspect;
-        if (_frameBody is not null && _inspectorPanel is not null) { _frameBody.ColumnDefinitions[2].Width = new GridLength(inspect ? 360 : 0); _inspectorPanel.IsVisible = inspect; }
+        if (_frameBody is not null && _inspectorPanel is not null)
+            SetSurfaceVisible(_inspectorPanel, inspect, animate, visible => _frameBody.ColumnDefinitions[2].Width = new GridLength(visible ? 360 : 0));
         if (_input is not null) _input.IsVisible = !readOnly;
         if (_send is not null) _send.IsVisible = !readOnly;
         if (_dictation is not null) _dictation.IsVisible = !readOnly;
         _ruleMeaning.IsVisible = !story && _controller.View != ReplayView.Presence && _controller.Scene.Rules.Values.Any(rule => rule.Key == "import.checkpoint");
-        _resultAction.IsVisible &= !story;
         _reviewHandover.IsVisible = _controller.View != ReplayView.Presence && !story;
         if (!_fullDetails && (!workspace || story))
         {

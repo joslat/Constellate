@@ -16,6 +16,33 @@ scope. The current five-task usability walkthrough, fresh live composer
 use and complete D9 assessment remain open.
 [Accepted native H15 evidence](2026-11-30-native-joint-acceptance.md)
 
+## View, panel and control transitions
+
+The first ready view, view switches, Inspector, pending-input banner and
+passing-result shortcut use the frame's 120 ms fade. Timeline marks and
+Workspace selection keep the 180 ms easing. Outgoing surfaces stop
+receiving mouse and keyboard input as soon as they start fading. If
+rebuilding a departing view removes its focused row, focus moves to the
+active view rail. A quick return cancels the outgoing transition. **Less
+motion** immediately settles any active fade.
+
+An explicit replay step and an on-time canonical advance on the healthy
+live feed can animate. A scrub, jump, scope change, late applied batch
+or reconnect goes directly to the resulting state. Pending and passing
+labels reflect the selected clock during departure. The startup fade
+begins with the ready window. The pre-window loading path has no motion.
+
+The Release build exited 0 with zero warnings and errors. Four App test
+classes ran 34 cases with zero failures or skips, including the three
+focused surface-motion cases. They observed intermediate opacity,
+departure input gating, focus transfer from a rebuilt Memory row,
+rapid re-entry, reduced motion, and controlled live/replay timing.
+Both reviewers accepted the focused source changes. Private receipt
+`.relate/d9-surface-motion-20261203/app-timing.xml` has SHA-256
+`56F026E4A881FB3244D185C3BD39B992DE817CF7C4C4EFED461D7CF4F070854B`.
+The tests were headless. Current native feel, independent usability and
+full D9 assessment remain open.
+
 ## Accessibility and resilience evidence
 
 Both reviewers found usable evidence for the sampled focus, contrast

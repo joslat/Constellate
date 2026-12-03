@@ -40,6 +40,10 @@ retraction. Owned Memory now pins and removes a pin on the exact shown
 revision. Controlled keyboard and reopen checks cover the imported rule.
 Native Pin confirmation, Give to session and Retract remain open.
 [Workflow and Memory decisions](reviews/2026-12-03-d9-specification-disposition.md)
+The main views, Inspector, pending-input banner and passing-result shortcut
+now fade in and out. The keyboard transfer and reduced-motion behavior
+passed the focused Windows headless checks.
+[Motion evidence](reviews/2026-12-03-d9-interaction-rating.md#view-panel-and-control-transitions)
 Both README keyless commands also passed from a fresh tracked-source
 archive on Windows. A read-only Relate query against the recorded store
 clone returned the same proof as the relocated kit. The public-content

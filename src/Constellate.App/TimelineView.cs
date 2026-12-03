@@ -50,7 +50,7 @@ public sealed class TimelineView : Grid
     public void Refresh()
     {
         var model = Projection;
-        canvas.PresentObservations(model, IsVisible, ReplacedDeliveriesOnly);
+        canvas.PresentObservations(model, controller.View == ReplayView.Timeline, ReplacedDeliveriesOnly);
         var hasTargets = model.From is not null && (model.Rules.Any(rule => rule.Revision.At is not null) ||
             model.Lanes.Any(lane => lane.SessionId is not null || model.Marks.Any(mark =>
                 mark.Lane == lane.Id && (lane.Kind != TimelineLaneKind.Words || mark.At is not null))));

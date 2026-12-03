@@ -30,6 +30,7 @@ public sealed partial class MainWindow
         {
             _canvas.ReducedMotion = reduced.IsChecked == true;
             _timeline.ReducedMotion = _canvas.ReducedMotion;
+            if (_canvas.ReducedMotion) SettleSurfaces();
         };
         choices.Children.Add(reduced);
         SetDetailLevel(false);

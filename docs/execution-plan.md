@@ -1,5 +1,12 @@
 # Constellate execution tracker
 
+**3 December frame and action motion.** The ready view, main views,
+Inspector, pending-input banner and passing-result shortcut use the
+120 ms frame fade. Departures immediately disable input, and **Less
+motion** settles active fades. Focus, replay and controlled live timing
+passed within 34 affected App tests. Both independent reviews accepted.
+[Motion evidence](reviews/2026-12-03-d9-interaction-rating.md#view-panel-and-control-transitions)
+
 **3 December live Memory retention.** The owned view can pin or remove a
 pin for the exact shown revision. The event and local graph flag commit
 together. The controlled tests exercise keyboard use and imported rule

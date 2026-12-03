@@ -13,10 +13,10 @@ internal static class InteractionVisuals
     internal static void Outline(DrawingContext context, Rect bounds, bool selected) =>
         context.DrawRectangle(null, selected ? Focus : Hover, bounds, 6, 6);
 
-    internal static DoubleTransition EaseIn(AvaloniaProperty property) => new()
+    internal static DoubleTransition EaseIn(AvaloniaProperty property, TimeSpan? duration = null) => new()
     {
         Property = property,
-        Duration = TimeSpan.FromMilliseconds(180),
+        Duration = duration ?? TimeSpan.FromMilliseconds(180),
         Easing = new CubicEaseOut()
     };
 }

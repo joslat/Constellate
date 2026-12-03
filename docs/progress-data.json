@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
-  "sourceFingerprint": "391c0e84f4bbab21b3e349b47db89e259501dc9e2e0110ee5f22e223c44e32cb",
-  "updatedAt": "2026-12-03T11:11:56.9708616+00:00",
+  "sourceFingerprint": "a258538493e7a0c657c1865c038c8ce4931d1b853a59f82048105ee49040612b",
+  "updatedAt": "2026-12-03T11:18:36.8330307+00:00",
   "timezone": "Europe/Zurich",
   "headline": "Windows takeover · D9 evidence and release readiness",
   "summary": "The Windows handover and C: takeover are complete. The 2356ece kit passed both keyless replays, both recorded keyboard routes, startup and reopen, and the direct Relate proof. The Windows App ran 643/646 in the full suite and passed all three failed cases in the serial retry. Candidate-native verification, D9 and platform gates are open. Overall progress remains 77/91.",
@@ -983,7 +983,7 @@
           "id": "D9",
           "title": "Native UI / UX / design acceptance: 85/100 gate",
           "status": "active",
-          "detail": "Published 2356ece passed both genuine j11 keyboard routes and the retained C16 group, WT2 two-checkout and j11 Memory checks. Current source adds reviewed owned Memory Pin and Remove pin, with controlled keyboard, reopen and replay verification. Native Pin confirmation, Give to session, Retract, the actual human repeat and the overall score remain open.",
+          "detail": "The 2356ece kit passed the genuine j11 keyboard, group and worktree routes. Current source adds reviewed Pin and Remove pin and shared 120 ms transitions for views, Inspector and key controls. Controlled keyboard, reopen, replay and motion checks passed. Native confirmation, Give to session, Retract, the human repeat and overall score remain open.",
           "phase": "release",
           "evidence": [
             "reviews/2026-11-30-essential-ui-first-pass.md",
@@ -1701,6 +1701,11 @@
     }
   ],
   "activity": [
+    {
+      "date": "2026-12-03",
+      "title": "Added frame, panel and action fades with keyboard continuity",
+      "detail": "The main views, Inspector, pending-input banner and passing-result shortcut fade in and out in 120 ms. The 34 affected App cases passed. The tests observed intermediate opacity, inert departures, focus transfer, fast reversal, Less motion, replay steps and controlled live timing. Native verification remains open."
+    },
     {
       "date": "2026-12-03",
       "title": "Added working-store rule retention to owned Memory",

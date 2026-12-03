@@ -176,6 +176,7 @@ public sealed partial class MainWindow : Window
         });
         inspect.Classes.Add("quiet"); Grid.SetColumn(inspect, 1); attentionContent.Children.Add(inspect);
         _attention = Surface(attentionContent, Night.Panel, new Thickness(0,1,0,0)); Grid.SetRow(_attention, 2); center.Children.Add(_attention);
+        _attention.Name = "PendingInputBanner";
 
         var side = new Grid { RowDefinitions = new RowDefinitions("40,*,Auto") };
         var tabs = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 3, Margin = new Thickness(8,0) };
@@ -202,13 +203,16 @@ public sealed partial class MainWindow : Window
         composer.Children.Add(composerFoot);
         var composerBorder = Surface(composer, Night.Panel, new Thickness(0,1,0,0)); Grid.SetRow(composerBorder, 2); side.Children.Add(composerBorder);
         var panel = _inspectorPanel = Surface(side, Night.Panel, new Thickness(1,0,0,0)); Grid.SetColumn(panel, 2); body.Children.Add(panel);
+        panel.Name = "InspectorPanel";
         Content = root;
         controller.Changed += Refresh;
         if (live is not null) Opened += (_, _) => live.Start();
         Opened += (_, _) => StartAllowanceClock();
+        Opened += (_, _) => StartSurfaceMotion();
         Closed += (_, _) =>
         {
             controller.Changed -= Refresh;
+            SettleSurfaces();
             CloseConnection();
         };
         AddHandler(KeyDownEvent, FocusSelectedViewOnFirstTab, RoutingStrategies.Tunnel);
@@ -298,6 +302,7 @@ public sealed partial class MainWindow : Window
     private void Refresh(object? sender, EventArgs args)
     {
         var navigationFocus = NavigationActionFocus();
+        var animateSurfaces = BeginSurfaceRefresh();
         var scene = _controller.Scene;
         var pending = Pending();
         var pendingFile = PendingFile();
@@ -346,19 +351,17 @@ public sealed partial class MainWindow : Window
             (currentContext && !savedCheckpoint ? "\nConfigured context is separate from historical observations." : "");
         _clock.Text = ReplayTime.Format(scene.At, seconds: true);
         _updating = true; _scrubber.Maximum = _controller.Document.LastSequence; _scrubber.Value = scene.Seq; _updating = false;
-        _attention.IsVisible = pending is not null || pendingFile is not null;
-        _center.RowDefinitions[2].Height = new GridLength(_attention.IsVisible ? 40 : 0);
-        _attentionText.Text = pending is not null ? (_controller.IsReplay || _workspace?.CheckpointHistoryOnly == true ? "◇  Recorded proposal · read-only · "
-            : _workspace?.ProposalReadyForComposer == true ? "◇  Waiting on your explicit answer · " : "◇  Proposal recorded · select to review · ") + ReplayLabels.Rule(pending.Key)
-            : pendingFile is not null ? (_controller.IsReplay ? "○  Recorded file edit · read-only · " : "○  File edit · inspect source and permission checks · ") + (pendingFile.Key ?? "rule not reported") : "";
+        if (pending is not null)
+            _attentionText.Text = (_controller.IsReplay || _workspace?.CheckpointHistoryOnly == true ? "◇  Recorded proposal · read-only · "
+                : _workspace?.ProposalReadyForComposer == true ? "◇  Waiting on your explicit answer · " : "◇  Proposal recorded · select to review · ") + ReplayLabels.Rule(pending.Key);
+        else if (pendingFile is not null)
+            _attentionText.Text = (_controller.IsReplay ? "○  Recorded file edit · read-only · " : "○  File edit · inspect source and permission checks · ") + (pendingFile.Key ?? "rule not reported");
+        else _attentionText.Text = "No input to review at this position";
+        SetSurfaceVisible(_attention, pending is not null || pendingFile is not null, animateSurfaces,
+            visible => _center.RowDefinitions[2].Height = new GridLength(visible ? 40 : 0));
         _control.Text = narrative.ControlSummary;
-        _canvas.IsVisible = _controller.View == ReplayView.Workspace;
-        _workspaceScroll.IsVisible = _canvas.IsVisible;
         _workspaceScroll.VerticalScrollBarVisibility = scene.Worktrees.Bands.Count > 0 ? ScrollBarVisibility.Auto : ScrollBarVisibility.Disabled;
         _canvas.Height = scene.Worktrees.Bands.Count > 0 ? _canvas.ContentHeight : double.NaN;
-        _timeline.IsVisible = _controller.View == ReplayView.Timeline;
-        _memory.IsVisible = _controller.View == ReplayView.Memory;
-        _presence.IsVisible = _controller.View == ReplayView.Presence;
         _reviewHandover.IsVisible = _controller.View != ReplayView.Presence;
         RefreshHarnessChoices();
         RefreshPresence(DateTimeOffset.UtcNow);
@@ -384,7 +387,8 @@ public sealed partial class MainWindow : Window
         }
         RenderDetails();
         RefreshComposer();
-        RefreshComprehension();
+        RefreshComprehension(animateSurfaces);
+        _focusedSurfaceBeforeRefresh = null;
         _canvas.PresentSelection();
         _canvas.InvalidateVisual();
         RestoreNavigationFocus(navigationFocus);

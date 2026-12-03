@@ -26,7 +26,7 @@ public sealed partial class MainWindow
         else _controller.Seek(_controller.Document.LastSequence); // Latest loaded record, never live authority.
     }
 
-    private void RefreshComprehension()
+    private void RefreshComprehension(bool animate = true)
     {
         var scene = _controller.Scene;
         var newer = _controller.Document.Events.Count(item => item.Seq > scene.Seq);
@@ -60,13 +60,15 @@ public sealed partial class MainWindow
         _source.Text = _fullDetails ? _sourceFull : _sourceEssential;
         _control.Text = ReplayNarrative.For(scene, PackagedRecording, _controller.HarnessFilter).ControlSummary;
         var passed = WorkspaceStory.Read(_controller.Document, scene, _controller.HarnessFilter).Latest is { Passed: true } importerResult ? importerResult : null;
-        _resultAction.IsVisible = _controller.View == ReplayView.Workspace && passed is not null;
-        _resultAction.Content = passed is null ? "Result not reported" : ReplayLabels.Result(passed) +
-            (HumanSentence(passed) is not null ? " · see result and " + RecordedSentenceCaption.ToLowerInvariant() : " · inspect result · sentence path unavailable");
+        if (passed is not null)
+            _resultAction.Content = ReplayLabels.Result(passed) +
+                (HumanSentence(passed) is not null ? " · see result and " + RecordedSentenceCaption.ToLowerInvariant() : " · inspect result · sentence path unavailable");
+        else _resultAction.Content = "Passing result unavailable at this position";
+        SetSurfaceVisible(_resultAction, _controller.View == ReplayView.Workspace && passed is not null && (_fullDetails || _showConnections), animate);
         ToolTip.SetTip(_resultAction, "TYPE: Evidence navigation\nNAME: Inspect passing result\nUSE: Show the measured check first, then its unique recorded human sentence if available. Recorded links do not prove model causality.");
         if (_enteredBalancesHost.Child is not null) _enteredBalancesHost.IsVisible = EnteredBalancesVisible;
         RefreshSelectionLead();
-        RefreshStory();
+        RefreshStory(animate);
     }
 
     private WordsNode? HumanSentence(CheckNode check)
