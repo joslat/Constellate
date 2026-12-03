@@ -1,5 +1,12 @@
 # Constellate execution tracker
 
+**3 December current Windows package failure checks.** The relocated
+`cb9845c` kit passed all 21 artifact checks. The native failure fixture
+kept the publish exit and diagnostics, and the verifier refused damaged
+or out-of-bounds copies. All 670 original file hashes matched before and
+after. Full native link qualification remains open.
+[Artifact evidence](reviews/2026-12-03-windows-kit-artifact-refusals.md#refresh-on-the-memory-keyboard-candidate)
+
 **3 December native Memory keyboard continuity.** The clean `cb9845c`
 package kept focus on a selected decision and moved it to Show replaced
 when Pin or Remove pin became unavailable. Keyboard Pin, Remove pin,

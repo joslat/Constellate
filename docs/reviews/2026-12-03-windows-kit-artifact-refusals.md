@@ -1,6 +1,6 @@
-# Current Windows kit artifact and confinement checks
+# Windows kit artifact and confinement checks
 
-The retained native Windows kit came from `3f0c1a5` and contains
+The first retained native Windows kit came from `3f0c1a5` and contains
 669 payload files. The release tools at `849f9bc` match the kit source
 revision. The relocated manifest SHA-256 is
 `2808D50C22B16C27B0037C0ACDDE60D248753F6442A23FD2B1F9EA1B88C97443`.
@@ -19,6 +19,23 @@ segments. All 670 original files, including the manifest, retained
 their sizes and SHA-256 digests. The exact result receipt SHA-256 is
 `D10CA8299F4102DA83A82CB3338B9EF7B8E40DD1B0617372368683F9DA346C04`.
 Private receipts are in `.relate/release-artifact-refusal-20261203`.
+
+## Refresh on the Memory keyboard candidate
+
+The same command passed **21 of 21** checks on the relocated, clean
+`cb9845c` Windows kit, with exit 0 and empty stderr. The release scripts
+at `7ce7bf7` match both `cb9845c` and the earlier `849f9bc` verifier.
+The suite ran the native publish-failure fixture, retained the original
+exit and diagnostics, and refused the wrong manifest hash, changed
+payload and parent-directory entry. All 670 original paths, sizes and
+SHA-256 digests matched before and after the run.
+
+The manifest SHA-256 is
+`1FBCE288D95E0268C993F9C3DA9020E34F72D12B9D0F8F732F16021CFD50AAD1`.
+The result receipt SHA-256 is
+`A45099A5D36A7B94809C00C95852FF79AC78C9A1F851A85CE5FBEB5DDEA404C8`.
+Private receipts are in `.relate/d9-memory-focus-20261203/05-artifact-refusals`.
+The Windows link evidence below retains its original scope.
 
 ## Windows link capability
 

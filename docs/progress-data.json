@@ -1,10 +1,10 @@
 {
   "schemaVersion": 2,
-  "sourceFingerprint": "386488471f3e14495f5dc5a6fb5d3c7c5ba7cd57d058b704ea53e0afd3f0c788",
-  "updatedAt": "2026-12-03T12:45:01.9740495+00:00",
+  "sourceFingerprint": "a9368c417fa57b876d9088d7a22427287b6a19bdbc3f0b63bf08aa5f326136d8",
+  "updatedAt": "2026-12-03T12:48:28.8679599+00:00",
   "timezone": "Europe/Zurich",
   "headline": "Windows takeover · D9 evidence and release readiness",
-  "summary": "The Windows handover and C: takeover are complete. The current cb9845c kit passed 41 affected cases, native Memory keyboard checks and both keyless routes. Its preceding 6648b4f build passed all 659 App cases. The accessibility rating is 3/4. The five-task human walkthrough, frozen live run and platform gates remain open. Overall 77/91.",
+  "summary": "The Windows handover and C: takeover are complete. The current cb9845c kit passed 41 affected App cases, 21 artifact checks, native Memory keyboard checks and both keyless routes. Its preceding 6648b4f build passed all 659 App cases. The accessibility rating is 3/4. The five-task human walkthrough, frozen live run and platform gates remain open. Overall 77/91.",
   "goal": {
     "status": "active",
     "controllerStatus": "active",
@@ -1492,7 +1492,7 @@
           "id": "H5",
           "title": "Self-contained Windows / macOS / Linux builds",
           "status": "planned",
-          "detail": "Clean 3f0c1a5 passed both keyless routes, 18 Copilot checks, five Relate checks, the direct snapshot query and 21 artifact checks on Windows. Root and nested junctions were refused. Windows symbolic-link confinement, complete binary maps, redistribution and final frozen packages remain open.",
+          "detail": "Clean cb9845c passed both keyless routes, 23 notice checks, the direct snapshot query and 21 artifact checks on Windows. The earlier native probe refused root and nested junctions. Windows symbolic-link confinement, complete binary maps, redistribution and final frozen packages remain open.",
           "phase": "release",
           "evidence": [
             "reviews/2026-12-03-windows-kit-notices.md",
@@ -1703,6 +1703,11 @@
   "activity": [
     {
       "date": "2026-12-03",
+      "title": "Rechecked failure handling on the current Windows kit",
+      "detail": "The relocated cb9845c kit passed all 21 artifact checks with empty stderr. The native fixture kept the original publish exit and diagnostics, and damaged copies were refused. All 670 original file sizes and hashes matched. Full native link qualification remains open."
+    },
+    {
+      "date": "2026-12-03",
       "title": "Verified the Memory keyboard focus repair on Windows",
       "detail": "On exact cb9845c, selecting a Memory rule keeps focus and keyboard Pin and Remove pin move focus to Show replaced. Tab reaches the next action and rewind hides it. Relate returned two local receipts on the unchanged head and words. All 41 affected packaged tests passed, and both reviewers retained accessibility at 3/4."
     },
@@ -1794,7 +1799,7 @@
     {
       "date": "2026-12-03",
       "title": "Verified Windows kit failure and junction handling",
-      "detail": "All 21 artifact-refusal and publish-failure checks passed against the current relocated Windows kit. All 669 payload files and the manifest stayed unchanged. Root and nested junction paths were refused. Windows denied creation of both symbolic-link fixtures, so full confinement remains open."
+      "detail": "All 21 artifact-refusal and publish-failure checks passed against the relocated 3f0c1a5 Windows kit. All 669 payload files and the manifest stayed unchanged. Root and nested junction paths were refused. Windows denied creation of both symbolic-link fixtures, so full confinement remains open."
     },
     {
       "date": "2026-12-03",

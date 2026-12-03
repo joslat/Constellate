@@ -22,7 +22,8 @@ The [morning rehearsal and demo storyboard](tracks/H-demo-and-submission.md#3-de
 points to the pinned Windows launch with optional Claude client limits,
 the separate human walkthrough and the tested read-only Relate query for the
 video. The current `cb9845c` Windows kit passed both keyless replays,
-bounded start and reopen, 23 notice checks and the direct Relate proof.
+bounded start and reopen, 23 notice checks, 21 artifact checks and the
+direct Relate proof.
 Its Memory repair keeps focus on a selected rule and transfers focus to
 Show replaced during Pin and Remove pin. The native keyboard route and
 all 41 affected packaged cases passed.
@@ -240,12 +241,12 @@ and truthful observations.
   disk-capacity failure at `artifact-failures`. The accepted completion
   uses a separate artifact rerun. Preserve both original failed
   qualification runs. [Qualification evidence](tracks/H-release-candidate.md)
-- The current Windows kit passed all 21 artifact checks. The verifier
-  rejected altered copies and both tested junction paths, with the
-  original kit intact. The current Windows account still lacks the
+- The current `cb9845c` Windows kit passed all 21 artifact checks with
+  all 670 files unchanged. The earlier native link probe refused both
+  tested junction paths. The current Windows account still lacks the
   privilege to create the two symbolic-link fixtures required for
   full confinement.
-  [Windows artifact verification](reviews/2026-12-03-windows-kit-artifact-refusals.md)
+  [Windows artifact verification](reviews/2026-12-03-windows-kit-artifact-refusals.md#refresh-on-the-memory-keyboard-candidate)
 
 Detailed records: `docs/reviews/2026-12-01-d9-file-review-context.md`,
 `docs/acceptance/evidence/2026-12-01-d9-native.json`, and
