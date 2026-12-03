@@ -21,7 +21,9 @@ the D9 human usability repeat require the user. Start with the
 The [visual status report](visual-status.html) covers the current motion,
 views, harness connections, Memory and Overseer. The separate
 [Windows walkthrough](walkthrough.html) starts with a no-key replay and
-continues through setup and an owned live run.
+continues through setup and an owned live run. The
+[product overview](what-is-constellate.html) explains the visual language,
+the supported workflow and the planned product scope.
 Source `012c28d` gives the shared fade a six-logical-pixel docking motion
 in the original 120 ms. Its 82 affected App cases passed. The current
 `c5f97da` relocated package also passed 29 exact App cases, both keyless
@@ -30,6 +32,10 @@ proof. The updated viewer verified the original 140-event j11 export.
 The guide's isolated build passed recorded replay, the direct Relate
 proof and two no-model startup checks with the same workspace identity.
 [Motion and package verification](reviews/2026-12-03-view-docking-and-walkthrough.md#relocated-windows-kit-and-saved-history)
+The console walkthrough also passed from the tracked `8288c4d` archive
+without private checkout metadata. Both replays and the snapshot query
+returned their expected results.
+[Archive verification](reviews/2026-12-03-public-source-preflight.md#verified-walkthrough-from-a-fresh-tracked-archive)
 The [morning rehearsal and demo storyboard](tracks/H-demo-and-submission.md#3-december-morning-rehearsal)
 points to the pinned Windows launch with optional Claude client limits,
 the separate human walkthrough and the tested read-only Relate query for the

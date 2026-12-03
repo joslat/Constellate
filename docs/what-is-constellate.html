@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>What is Constellate?</title>
+  <link rel="stylesheet" href="constellate-guide.css">
+  <style>
+    .story-controls { display: flex; flex-wrap: wrap; gap: 8px; margin: 16px 0; }
+    .story-controls button { font: inherit; color: var(--text); background: var(--background); border: 1px solid var(--line); border-radius: 7px; padding: 7px 13px; cursor: pointer; }
+    .story-controls button[aria-pressed="true"] { background: var(--blue); color: var(--background); border-color: var(--blue); font-weight: 650; }
+    .work-lanes { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 14px; margin: 0; padding: 0; list-style: none; }
+    .work-lanes [hidden] { display: none; }
+    .work-lane { display: grid; grid-template-rows: minmax(3.7rem,auto) auto minmax(4.2rem,auto); gap: 8px; min-width: 0; }
+    .work-lane p { margin: 0; }
+    .lane-mark { display: inline-flex; align-items: center; gap: 7px; overflow-wrap: anywhere; }
+    .mark { display: inline-grid; flex: 0 0 18px; width: 18px; height: 18px; place-items: center; align-self: flex-start; margin-top: 3px; color: var(--blue); font: 700 1rem/1 system-ui,sans-serif; }
+    .actor-mark { width: 25px; height: 23px; flex-basis: 25px; margin: 0; color: var(--background); background: var(--blue); clip-path: polygon(25% 0,75% 0,100% 50%,75% 100%,25% 100%,0 50%); font-size: .59rem; letter-spacing: .02em; }
+    .lane-rule { align-items: flex-start; padding-top: 6px; color: var(--muted); font-size: .93rem; }
+    .lane-actor { display: flex; align-items: center; gap: 7px; padding: 7px 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+    .lane-output { display: grid; gap: 3px; align-content: start; font-size: .92rem; }
+    .lane-output .passed, .lane-output .passed .mark { color: var(--green); }
+    .lane-output .failed, .lane-output .failed .mark { color: #ff9ca0; }
+    .lane-output .pending, .earlier .lane-rule, .earlier .lane-rule .mark { color: var(--amber); }
+    .quiet .actor-mark { background: var(--muted); }
+    .quiet .lane-actor { color: var(--muted); }
+    .legend { display: flex; flex-wrap: wrap; gap: 6px 19px; margin: 15px 0; padding: 0; list-style: none; color: var(--muted); font-size: .88rem; }
+    .legend .actor-mark { line-height: 1; }
+    .trace-note { padding-top: 12px; border-top: 1px solid var(--line); }
+    #visual-language .card + p { margin-top: 16px; }
+    .scope-list { display: grid; gap: 0; margin: 15px 0; }
+    .scope-list div { padding: 12px 0; border-top: 1px solid var(--line); }
+    .scope-list dt { font-weight: 650; }
+    .scope-list dd { margin: 3px 0 0; color: var(--muted); }
+    .decision-flow { margin-bottom: 20px; }
+    @media (max-width: 900px) { .work-lanes { grid-template-columns: repeat(2,minmax(0,1fr)); } }
+    @media (max-width: 410px) { .work-lanes { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+<header><div>
+  <nav aria-label="Product overview sections">
+    <a href="#visual-language">Visual language</a><a href="#capabilities">What works today</a>
+    <a href="#knowledge">Relate and memory</a><a href="#overseer">Overseer and hand-over</a>
+    <a href="walkthrough.html">Try the walkthrough</a>
+  </nav>
+  <div class="hero">
+    <div>
+      <p class="eyebrow">Product overview</p>
+      <h1>What is Constellate?</h1>
+      <p class="lead">A shared mind and a visual language for coding agents. See what agents were told, what they made, what passed, and which human decision the result came from.</p>
+      <p>The broader design adds a supervisor across harnesses and workspaces. The verified Windows build already runs and records an owned Claude Code workflow in one selected Git workspace.</p>
+    </div>
+    <figure>
+      <a href="images/walkthrough/workspace-recorded.png"><img src="images/walkthrough/workspace-recorded.png" width="1438" height="896" alt="Constellate Workspace with rule revisions above session marks, files and checks below them, and the approved rule in the Inspector"></a>
+      <figcaption>Actual Windows capture of the public replay. Open it at full size to read the marks and the Inspector.</figcaption>
+    </figure>
+  </div>
+</div></header>
+
+<main>
+  <section class="section" id="visual-language">
+    <h2>Read the work at a glance</h2>
+    <p>In Workspace, what a session was given sits above it. What it made sits below it. Timeline runs left to right in time. Choose a mark to see its source in the Inspector, or open Conversation for the familiar chat view.</p>
+    <div class="card">
+      <h3>One story, three moments</h3>
+      <p class="muted">An illustrated reading of the verified recovery case. Choose a moment to see which rules, sessions and results are visible.</p>
+      <div class="story-controls" role="group" aria-label="Recovery story moment">
+        <button type="button" data-moment="waiting" aria-controls="story-diagram" aria-pressed="false">Waiting</button>
+        <button type="button" data-moment="impact" aria-controls="story-diagram" aria-pressed="false">Impact</button>
+        <button type="button" data-moment="passing" aria-controls="story-diagram" aria-pressed="true">Passing</button>
+      </div>
+      <ul class="work-lanes" id="story-diagram" aria-label="Rule, session, file and result lanes">
+        <li id="lane-importer" class="work-lane earlier">
+          <p class="lane-rule lane-mark"><span class="mark" aria-hidden="true">◇</span><span data-rule>R1 · earlier rule</span></p>
+          <p class="lane-actor"><span class="mark actor-mark" aria-hidden="true">CC</span><strong>Importer</strong></p>
+          <div class="lane-output"><p class="lane-mark"><span class="mark" aria-hidden="true">○</span>ImportBatch.cs</p><p class="failed lane-mark"><span class="mark" aria-hidden="true">⊠</span>23 of 24 · row 17 missing</p></div>
+        </li>
+        <li id="lane-control" class="work-lane">
+          <p class="lane-rule lane-mark"><span class="mark" aria-hidden="true">◇</span><span>Separate summary rule</span></p>
+          <p class="lane-actor"><span class="mark actor-mark" aria-hidden="true">CC</span><strong>Control</strong></p>
+          <div class="lane-output"><p class="lane-mark"><span class="mark" aria-hidden="true">○</span>SummaryExport.cs</p><p class="muted">Separate comparison</p></div>
+        </li>
+        <li id="lane-proposer" class="work-lane earlier">
+          <p class="lane-rule lane-mark"><span class="mark" aria-hidden="true">◇</span><span data-rule>R1 · earlier rule</span></p>
+          <p class="lane-actor"><span class="mark actor-mark" aria-hidden="true">CC</span><strong>Proposer</strong></p>
+          <div class="lane-output"><p class="lane-mark"><span class="mark" aria-hidden="true">◇</span><span data-proposal>Proposed the revision</span></p></div>
+        </li>
+        <li id="lane-fixer" class="work-lane">
+          <p class="lane-rule lane-mark"><span class="mark" aria-hidden="true">◆</span><span data-rule>R2 · approved rule</span></p>
+          <p class="lane-actor"><span class="mark actor-mark" aria-hidden="true">CC</span><strong>Fixer</strong></p>
+          <div class="lane-output"><p class="lane-mark" data-fix-file><span class="mark" aria-hidden="true">○</span>Corrected ImportBatch.cs</p><p class="passed lane-mark" data-fix-check><span class="mark" aria-hidden="true">☑</span>24 of 24 · none missing</p><p class="muted" data-awaiting hidden>No session recorded at this moment.</p></div>
+        </li>
+      </ul>
+      <ul class="legend" aria-label="Visual language key">
+        <li class="lane-mark"><span class="mark actor-mark" aria-hidden="true">CC</span>Actor and harness</li>
+        <li class="lane-mark"><span class="mark" aria-hidden="true">◇</span>Rule or delivery point</li>
+        <li class="lane-mark"><span class="mark" aria-hidden="true">○</span>File version</li>
+        <li class="lane-mark"><span class="mark" aria-hidden="true">☑</span>Check</li>
+        <li><span class="hold">Amber</span> flags attention or earlier-rule work</li>
+      </ul>
+      <p class="trace-note" id="story-description" aria-live="polite">The fresh Fixer received R2. The passing check leads through its file, session and packet to the human sentence.</p>
+    </div>
+    <p>Workspace shows the relationships, Timeline shows when they happened, and Memory shows the words and their revisions. Presence shows the workspace and supported harness observations. The shared selection, clock and harness filter keep those views connected. Color is paired with a shape, monogram or label.</p>
+    <p><a href="design/agentic-workspace-visual-language.md">Visual language specification</a> · <a href="visual-status.html#views">Verified screen behavior</a></p>
+  </section>
+
+  <section class="section" id="capabilities">
+    <h2>What you can use it for now</h2>
+    <div class="grid three">
+      <article class="card"><h3>Make a correction stick</h3><p>Review an agent's proposal, approve the repository rule in your own words, and see that a fresh coding session received the new revision.</p></article>
+      <article class="card"><h3>See what a rule change affects</h3><p>Find who received the earlier rule and trace the files and checks tied to those sessions. Keep unrelated control work visible.</p></article>
+      <article class="card"><h3>Find where work needs you</h3><p>See pending input, review files and measured results, then use the eligible composer. Conversation gives you a familiar text view alongside the graph.</p></article>
+    </div>
+    <p class="callout">Today, the verified scope is one selected Git workspace and the built-in Claude Code checkpoint workflow. A general project manager that creates and supervises arbitrary workspaces and tasks across harnesses is the broader product direction.</p>
+    <p><a href="walkthrough.html#live">Run the verified workflow</a> · <a href="visual-status.html#harnesses">Harness by harness status</a></p>
+  </section>
+
+  <section class="section" id="knowledge">
+    <h2>What Relate connects</h2>
+    <div class="flow" aria-label="Trace the check back to the exact source sentence">
+      <span>Check</span><span aria-hidden="true">→</span><span>File version</span><span aria-hidden="true">→</span><span>Session</span><span aria-hidden="true">→</span><span>Received packet</span><span aria-hidden="true">→</span><span>Rule revision</span><span aria-hidden="true">→</span><span>Human sentence</span>
+    </div>
+    <p>Relate can answer “what instruction was delivered to the session that produced this result?” The graph establishes delivery and provenance. A passing check establishes the measured result.</p>
+    <div class="grid two">
+      <article class="card">
+        <span class="state ready">Available in the loaded workspace</span><h3>Recorded work and shared rules</h3>
+        <dl class="scope-list">
+          <div><dt>Session and task evidence</dt><dd>Observed turns, deliveries, file versions and checks in the workspace's working store. Optional local Ask searches recorded turns. Harness-internal memory is outside this projection.</dd></div>
+          <div><dt>Repository knowledge</dt><dd>Approved rules such as “save each row and its checkpoint together” travel with the repository in <code>.mind/</code>. The working Relate store connects them to the sessions that received them. Memory shows exact revisions and sources.</dd></div>
+        </dl>
+      </article>
+      <article class="card">
+        <span class="state hold">Planned knowledge scopes</span><h3>General habits and lessons across projects</h3>
+        <dl class="scope-list">
+          <div><dt>Personal and cross-project</dt><dd>A home mind for preferences such as “run the relevant tests before calling work done,” and for lessons promoted from several workspaces after human review.</dd></div>
+          <div><dt>Harness-specific facts</dt><dd>Facts about how a given harness works would be a subject in home memory. Today the chips filter observations by harness. A general memory navigator across those scopes is still planned.</dd></div>
+        </dl>
+      </article>
+    </div>
+    <p><a href="design/application.md#knowledge-scopes">Knowledge scopes and storage design</a> · <a href="walkthrough.html#proof">Inspect a Relate snapshot</a></p>
+  </section>
+
+  <section class="section" id="overseer">
+    <h2>Unblocking work and handing it over</h2>
+    <div class="grid two">
+      <article class="card">
+        <span class="state ready">Verified human-led recovery</span><h3>Find the blocker, then verify the fix</h3>
+        <p>The checkpoint workflow shows the failed result, prepares a proposed rule, and waits for your decision. With your approval, a fresh session receives the updated rule. The next check verifies the result.</p>
+      </article>
+      <article class="card">
+        <span class="state hold">Overseer design</span><h3>Coordinate within limits you set</h3>
+        <p>The planned Overseer detects stalls, checks the evidence, drafts a next action and verifies whether it helped. Its permission ladder starts with observation and suggestions. Answering from an approved record or making reversible low-risk choices would require explicit opt-in. Permission approvals and shared rule changes stay with the human.</p>
+      </article>
+    </div>
+    <div class="flow decision-flow" aria-label="Hand-over transfers selected context into a fresh eligible session">
+      <span>Source task</span><span aria-hidden="true">→</span><span>Review task, rule references, branch and note</span><span aria-hidden="true">→</span><span>Human starts the transfer</span><span aria-hidden="true">→</span><span>Fresh eligible session</span>
+    </div>
+    <p>Hand-over carries task context into a new session. The implemented recommendation policy and review sheet are bounded. Copilot to Claude has scoped evidence, and the verified main workflow uses a configured Claude route where you bring your own key. A general automatic switch when credits run out, routing to your own key on demand, or choosing a cheaper model for a simple task remains future work. The user would set the policy and spending limits.</p>
+    <p><a href="design/proposal.md#permission-ladder">Overseer permission design</a> · <a href="visual-status.html#overseer">Current recommendation and hand-over scope</a></p>
+  </section>
+</main>
+<footer><a href="ReadThisFirst.md">Project entry</a> · <a href="walkthrough.html">Windows walkthrough</a> · <a href="visual-status.html">Engineering status</a></footer>
+<script>
+  const story = {
+    waiting: { prior: 'R1 · current assumption', proposal: 'R2 proposal · waits for you', fixerRecorded: false,
+      description: 'The first recovery check missed row 17. The proposer asks for a change, and the composer waits for your decision.' },
+    impact: { prior: 'R1 · earlier rule', proposal: 'Proposed the revision', fixerRecorded: false,
+      description: 'Your approved wording becomes R2. Importer and Proposer still have earlier-rule receipts. Control follows its separate rule.' },
+    passing: { prior: 'R1 · earlier rule', proposal: 'Proposed the revision', fixerRecorded: true,
+      description: 'The fresh Fixer received R2. The passing check leads through its file, session and packet to the human sentence.' }
+  };
+  const momentButtons = document.querySelectorAll('[data-moment]');
+  const importer = document.getElementById('lane-importer');
+  const proposer = document.getElementById('lane-proposer');
+  const fixer = document.getElementById('lane-fixer');
+  const description = document.getElementById('story-description');
+  momentButtons.forEach(button => button.addEventListener('click', () => {
+    const moment = button.dataset.moment;
+    const frame = story[moment];
+    momentButtons.forEach(peer => peer.setAttribute('aria-pressed', String(peer === button)));
+    for (const lane of [importer, proposer]) {
+      lane.classList.toggle('earlier', moment !== 'waiting');
+      lane.querySelector('[data-rule]').textContent = frame.prior;
+    }
+    const proposal = proposer.querySelector('[data-proposal]');
+    proposal.textContent = frame.proposal;
+    proposal.classList.toggle('pending', moment === 'waiting');
+    fixer.classList.toggle('quiet', !frame.fixerRecorded);
+    fixer.querySelector('[data-rule]').textContent = frame.fixerRecorded ? 'R2 · approved rule' : 'No delivery at this moment';
+    for (const selector of ['.lane-rule .mark', '.actor-mark', '[data-fix-file]', '[data-fix-check]']) {
+      fixer.querySelector(selector).hidden = !frame.fixerRecorded;
+    }
+    fixer.querySelector('[data-awaiting]').hidden = frame.fixerRecorded;
+    description.textContent = frame.description;
+  }));
+</script>
+</body>
+</html>

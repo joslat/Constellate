@@ -1,5 +1,14 @@
 # Constellate execution tracker
 
+**3 December archived walkthrough and product overview.** The walkthrough's
+documented console route ran from a fresh `8288c4d` tracked archive.
+Both keyless replays passed, and the recorded clone produced the same
+Relate proof row. Redacted scans found the three previously reviewed
+tree alerts and zero alerts in the seven new commits.
+[Archive evidence](reviews/2026-12-03-public-source-preflight.md#verified-walkthrough-from-a-fresh-tracked-archive)
+The [product overview](what-is-constellate.html) shows how to read the marks
+and distinguishes the present workflow from the planned coordination.
+
 **3 December packaged view docking.** The relocated Windows `c5f97da`
 package passed 29 affected cases with 118 unchanged input hashes, both
 keyless replays, 23 notice checks, two no-model workspace startup checks

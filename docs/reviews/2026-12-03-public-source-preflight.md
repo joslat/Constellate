@@ -163,3 +163,27 @@ No production credential was confirmed in these scopes. The existing
 Windows SDK host was used. The fresh-person check, final H4 snapshot and
 public history decision remain open. Private receipts are under
 `.relate/public-release-keyboard-20261203`.
+
+## Verified walkthrough from a fresh tracked archive
+
+The 1,104-file archive of `8288c4d29c6d5234f87a611caef2909b18c1bb7c`
+has SHA-256 `5575EC973F9A68C9F39F1AD11426267B2539B70186FFA14657EF0EF6F9913D8B`.
+The new extraction started without Git metadata, private history or a
+prepared viewer. The run used the PowerShell setup and clone/query
+blocks from the tracked walkthrough. It used the extraction directory,
+the documented console replay flag and the actual reported store path.
+The isolated Windows build passed with zero warnings and errors.
+
+The recorded route applied 22 events and the authored route applied 21.
+Both exited 0 without UI or model execution and stopped their owned
+Relate child. The read-only snapshot query returned one row matching
+the previously verified recorded values. The snapshot SHA-256 remained
+`9D16464A7CC4A1DBC230FF948C162428C31FE3BE60C98E0ED7E1DABBF5A4B9D5`
+before and after the query.
+
+The same archive's redacted Gitleaks tree scan returned the three
+previously reviewed locations. The history scan of the seven commits
+since `d39254d` returned zero new alerts. The scanner reused the verified
+8.30.1 binary. The fresh-person run, final publishable history and
+frozen snapshot retain their separate gates. Private receipts are in
+`.relate/public-walkthrough-20261203`.
