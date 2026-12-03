@@ -114,10 +114,11 @@ and truthful observations.
   stable. The kit preserves the Relate and embedded-font notices and indexes
   QuestPDF's Lato OFL. See the [kit verification](reviews/2026-12-03-windows-kit-notices.md).
   Later kits preserve the pinned QuestPDF package's dependency-notice folder
-  and nine upstream Windows Copilot search notices. The latest 667-file kit
-  passed both relocated keyless replays and 18 notice checks. See the
+  and nine upstream Windows Copilot search notices. The latest 668-file kit
+  adds the source dependency archive for Relate 1.0.1. Both relocated keyless
+  replays, 18 Copilot checks and five Relate checks passed. See the
   [QuestPDF evidence](reviews/2026-12-03-questpdf-package-notices.md) and
-  [Windows search notices](reviews/2026-12-03-copilot-search-notices.md).
+  [Relate notices](reviews/2026-12-03-relate-source-notices.md).
 - The Windows kit's closed public replay store round-tripped through a
   `.rl` bundle. Seven read-only result sets matched before cloning, in the
   bundle and after restore. The private rehearsal preserves replay receipts

@@ -119,8 +119,8 @@
 </div>
 <script id="progress-data" type="application/json">{
   "schemaVersion": 2,
-  "sourceFingerprint": "9ed68e59bda9d60da23f529996a63f670af3468683004cdcad2aebaf5b75c7f4",
-  "updatedAt": "2026-12-03T04:01:36.4379481+00:00",
+  "sourceFingerprint": "1551ee047dcb14cc1ee3575c8d7b58f146de110c008a89d2ad72789d06955e9c",
+  "updatedAt": "2026-12-03T04:13:56.9051261+00:00",
   "timezone": "Europe/Zurich",
   "headline": "Windows takeover · D9 evidence and release readiness",
   "summary": "The Windows handover and C: takeover are complete. The 658-file Windows replay kit passed both keyless routes after relocation and preserves the pinned QuestPDF dependency notices. The read-only j11 viewer is ready for the human walkthrough. H15 stays 8/8 and overall progress remains 77/91.",
@@ -1604,13 +1604,14 @@
           "id": "H5",
           "title": "Self-contained Windows / macOS / Linux builds",
           "status": "planned",
-          "detail": "Clean cb0d5ce passed the relocated 667-file Windows x64 kit, both keyless replays and 18 notice checks. Nine exact tgrep, ripgrep and PCRE2 notices augment the verified Copilot archive and QuestPDF notice evidence. Full per-target redistribution, platform qualification and final frozen packages remain open.",
+          "detail": "Clean f66ddf2 passed the relocated 668-file Windows kit, both keyless routes, 18 Copilot checks and five Relate checks. The archive preserves 420 notices for 210 crate versions in the tagged source graphs for five targets. Native qualification, complete binary maps, redistribution and final frozen packages remain open.",
           "phase": "release",
           "evidence": [
             "reviews/2026-12-03-windows-kit-notices.md",
             "reviews/2026-12-03-questpdf-package-notices.md",
             "reviews/2026-12-03-copilot-archive-audit.md",
-            "reviews/2026-12-03-copilot-search-notices.md"
+            "reviews/2026-12-03-copilot-search-notices.md",
+            "reviews/2026-12-03-relate-source-notices.md"
           ],
           "dependsOn": [
             "A1",
@@ -1807,6 +1808,11 @@
     }
   ],
   "activity": [
+    {
+      "date": "2026-12-03",
+      "title": "Verified the pinned Relate dependency notice archive",
+      "detail": "Two reviewers matched 420 notices to checksum-verified inputs for 210 crates. The clean relocated 668-file kit passed both keyless routes, 18 Copilot checks and five manifest-bound Relate checks. Five invalid cases were refused. Complete binary and redistribution reviews remain open."
+    },
     {
       "date": "2026-12-03",
       "title": "Verified nine Windows Copilot search notices",

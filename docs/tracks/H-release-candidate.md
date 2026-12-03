@@ -1,5 +1,17 @@
 # Scope/freeze review and release-candidate qualification
 
+## 3 December Relate dependency notices
+
+Clean `f66ddf2` published a 668-file Windows kit with 420 exact
+notices from the tagged source dependency graphs for all five Relate
+1.0.1 CLI targets. The Windows binary also contained source-path
+references for 75 exact crate versions, all in its normal dependency
+graph. Both relocated keyless replays, 18 Copilot checks and five
+Relate checks passed. The targeted verifier refused all five invalid
+cases. Complete binary link maps, redistribution review and native
+acceptance for the other targets remain open.
+[Relate notice evidence](../reviews/2026-12-03-relate-source-notices.md)
+
 ## 3 December Windows Copilot search notices
 
 Clean `cb0d5ce` published a 667-file Windows x64 kit. It preserves nine

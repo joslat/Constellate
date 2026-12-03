@@ -1,5 +1,13 @@
 # Constellate execution tracker
 
+**3 December Relate dependency notices.** The exact `f66ddf2` Windows
+kit carries 420 notices from 210 checksum-matched crate archives and
+their exact Git sources. The inventory covers five tagged source
+graphs, and direct binary evidence covers 75 Windows crate versions.
+Both keyless routes and the new manifest-bound notice verifier passed.
+The binary link maps and full redistribution review remain open.
+[Relate notice evidence](reviews/2026-12-03-relate-source-notices.md)
+
 **3 December Windows search notices.** Clean `cb0d5ce` retained nine
 exact upstream notices in a 667-file Windows x64 kit. Both relocated
 keyless Relate routes and 18 notice checks passed. Changed notice and
