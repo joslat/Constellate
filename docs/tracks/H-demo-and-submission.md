@@ -238,6 +238,22 @@ result. A full decode passed and both reviewers verified the edit and its
 13 caption cues. The final edit needs three live inserts and a native
 terminal shot.
 
+The separate `native-region-rehearsal.mp4` in the same directory is a
+32-second Windows screen recording of the keyless replay. It shows the
+passing path, a rewind to the earlier recipients, the 23-row failed
+result and the return to the exact sentence. The replay and capture
+exited 0. A native-window-handle capture also exited 0 with black frames.
+For this machine, target the observed interior of the foreground replay
+window and inspect a test clip before recording the live run. The clip
+was silent, and both reviewers saw only the replay in the sampled
+1438×896 frames. Set `$captureSize` in `1438x896` format and use a fresh
+output path. Re-measure the coordinates after moving, resizing or
+changing displays. Review the full final capture for foreground overlays.
+
+```powershell
+ffmpeg -nostdin -n -f gdigrab -framerate 30 -draw_mouse 0 -offset_x $captureX -offset_y $captureY -video_size $captureSize -i desktop -t 32 -an -c:v libx264 -pix_fmt yuv420p -movflags +faststart $captureFile
+```
+
 | Insert | Record during the accepted frozen run |
 |---|---|
 | 0:30–0:39 | Keep the proposal, the failed check and the active workspace in one frame. Wait for the proposal to settle before cutting. |
