@@ -96,7 +96,8 @@ internal sealed class CliMindReadProtocol(StandardCliHarness harness, string key
             if (plugin.ValueKind != JsonValueKind.Object || plugin.EnumerateObject().Count() != 3) throw Invalid();
             var name = Text(plugin, "name");
             // Observed CLI-bundled provenance only; no capability or absence-of-effects claim.
-            if (name is not ("cc-plugin-agents-md" or "cc-plugin-telemetry" or "cc-plugin-privacy" or "cc-plugin-plugin-authoring") ||
+            if (name is not ("cc-plugin-agents-md" or "cc-plugin-telemetry" or "cc-plugin-privacy" or
+                "cc-plugin-plugin-authoring" or "cc-plugin-verbs") ||
                 Text(plugin, "path") != "builtin" || Text(plugin, "source") != name + "@builtin" || !names.Add(name)) throw Invalid();
         }
     }

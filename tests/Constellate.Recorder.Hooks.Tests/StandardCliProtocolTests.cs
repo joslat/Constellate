@@ -71,11 +71,14 @@ public sealed class StandardCliProtocolTests
         Assert.Null(protocol.Observation);
     }
 
-    [Fact]
-    public void ObservedBundledPluginMetadataDoesNotReplaceTheRequiredNativeMindRead()
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void ObservedBundledPluginMetadataDoesNotReplaceTheRequiredNativeMindRead(bool reportsVerbs)
     {
-        var plugins = new[] { "cc-plugin-agents-md", "cc-plugin-telemetry", "cc-plugin-privacy", "cc-plugin-plugin-authoring" }
-            .Select(name => new { name, path = "builtin", source = name + "@builtin" }).ToArray();
+        var names = new List<string> { "cc-plugin-agents-md", "cc-plugin-telemetry", "cc-plugin-privacy", "cc-plugin-plugin-authoring" };
+        if (reportsVerbs) names.Add("cc-plugin-verbs");
+        var plugins = names.Select(name => new { name, path = "builtin", source = name + "@builtin" }).ToArray();
         var protocol = new CliMindReadProtocol(StandardCliHarness.ClaudeCode, "qualification.rule");
         var frames = Frames(StandardCliHarness.ClaudeCode).ToArray();
         protocol.Accept(frames[0].Replace("\"plugins\":[]", "\"plugins\":" + Json(plugins), StringComparison.Ordinal));
@@ -90,6 +93,7 @@ public sealed class StandardCliProtocolTests
     [InlineData("user-path")]
     [InlineData("user-source")]
     [InlineData("mismatched-source")]
+    [InlineData("verbs-user-path")]
     [InlineData("missing-name")]
     [InlineData("missing-path")]
     [InlineData("missing-source")]
@@ -108,6 +112,7 @@ public sealed class StandardCliProtocolTests
             "user-path" => "[" + Json(new { name, path = "user-installed", source = name + "@builtin" }) + "]",
             "user-source" => "[" + Json(new { name, path = "builtin", source = name + "@inline" }) + "]",
             "mismatched-source" => "[" + Json(new { name, path = "builtin", source = "cc-plugin-agents-md@builtin" }) + "]",
+            "verbs-user-path" => "[" + Json(new { name = "cc-plugin-verbs", path = "user-installed", source = "cc-plugin-verbs@builtin" }) + "]",
             "missing-name" => "[" + Json(new { path = "builtin", source = name + "@builtin" }) + "]",
             "missing-path" => "[" + Json(new { name, source = name + "@builtin" }) + "]",
             "missing-source" => "[" + Json(new { name, path = "builtin" }) + "]",
