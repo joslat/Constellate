@@ -150,10 +150,12 @@ public sealed class WindowChromeTests
     {
         using var paths = new LiveWorkspaceTests.Paths(shortPath: true);
         var reads = 0;
+        LiveWorkspaceTests.ControlledCoding? coding = null;
         await using var owner = await LiveWorkspaceSession.OpenAsync(paths.Options,
-            action => Dispatcher.UIThread.Post(action), LiveWorkspaceSession.CreateCodingOwner,
+            action => Dispatcher.UIThread.Post(action), inputs => coding = new LiveWorkspaceTests.ControlledCoding(inputs),
             TestContext.Current.CancellationToken,
             accountAllowanceReader: (_, _, _) => { reads++; throw new InvalidOperationException("No account probe expected."); });
+        var codingOwner = Assert.IsType<LiveWorkspaceTests.ControlledCoding>(coding);
         var window = App.CreateLiveWindow(owner);
         window.Width = width;
         window.Show();
@@ -166,6 +168,7 @@ public sealed class WindowChromeTests
             Assert.Equal(WindowDecorationsElementRole.User, RoleAt(window, chip, Center(chip)));
             var before = owner.Controller.Document.Events.Count;
             var beforeStatus = owner.Status;
+            var beforeCodingCalls = codingOwner.Calls.ToArray();
             Assert.DoesNotContain(window.GetLogicalDescendants().OfType<Control>(), control => control.Name == "AllowanceDetails");
             Click(window, chip);
             Assert.True(Named<StackPanel>(window, "AllowanceDetails").IsVisible);
@@ -174,6 +177,7 @@ public sealed class WindowChromeTests
             Assert.Equal(before, owner.Controller.Document.Events.Count);
             Assert.Equal(0, reads);
             Assert.Equal(beforeStatus, owner.Status);
+            Assert.Equal(beforeCodingCalls, codingOwner.Calls);
         }
         finally { window.Close(); Settle(); await window.ConnectionShutdown; }
     }
