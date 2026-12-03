@@ -13,6 +13,111 @@ namespace Constellate.Mind.Host.Tests;
 public sealed partial class RealLedgerFlowTests
 {
     [Fact]
+    public async Task OwnedTaskFinishAndEndRequestPersistWithBoundEvidenceAndIndependentExit()
+    {
+        using var deadline = new CancellationTokenSource(TimeSpan.FromMinutes(2));
+        var ct = deadline.Token;
+        var root = RepositoryRoot();
+        var binary = FindBinary(root);
+        await using var repository = await OwnedSourceRepositoryAsync(root, ct);
+        var storePath = repository.PathFor(".relate/task-lifecycle");
+        var bootstrap = new WorkspaceBootstrap("Task lifecycle test", [new(TaskId, "Existing task")],
+            [new(HarnessId.ClaudeCode, "Claude Code")]);
+        const string outcome = "  Résultat vérifié 🔎\r\nKeep the exact outcome.  ";
+        IReadOnlyList<RecordedEvent> events;
+        string task;
+        string session;
+
+        await using (var process = await RelateProcess.StartAsync(new(binary, storePath), ct))
+        await using (var store = await RelateMindStore.OpenAsync(process.Driver, new(Workspace, Bootstrap: bootstrap), ct))
+        await using (var host = await MindHost.StartAsync(store, new(Workspace,
+            [new("controlled-lifecycle-token", "controlled-observer", "other-source-session", HarnessId.ClaudeCode, EventCapabilities.Lifecycle)]), ct))
+        {
+            var tasks = host.WorkspaceTasks;
+            var captured = tasks.Capture("Verify a file");
+            task = captured.TaskId;
+            using var scope = await host.OpenTaskSessionAsync(captured, ct);
+            session = scope.SessionId;
+            await scope.RecordAsync(Event("lifecycle-start", session, SceneKind.SessionStarted, new { Task = new { id = task } }), ct);
+            var context = new EventContext(Workspace, session, HarnessId.ClaudeCode, "controlled-files", Observed.Observed, EventCapabilities.Files);
+            var foreign = tasks.Capture("Separate task");
+            using var foreignScope = await host.OpenTaskSessionAsync(foreign, ct);
+            await foreignScope.RecordAsync(Event("foreign-start", foreignScope.SessionId, SceneKind.SessionStarted,
+                new { Task = new { id = foreign.TaskId } }), ct);
+            await store.RecordAsync(Event("lifecycle-file", session, SceneKind.FileWritten,
+                new { Artifact = new { id = "task-file", path = "proof.txt", digest = "sha256:" + new string('a', 64) } }), context, ct);
+            var measured = DateTimeOffset.UtcNow;
+            var check = Event("lifecycle-check", null, SceneKind.CheckRecorded,
+                new { Check = new { id = "task-check", passed = true, at = measured }, Artifact = new { id = "task-file" } }) with { At = measured };
+            await store.RecordAsync(check, new(Workspace, null, HarnessId.ClaudeCode, "controlled-checks",
+                Observed.Observed, EventCapabilities.Checks), ct);
+
+            await Assert.ThrowsAsync<MindStoreException>(() =>
+                tasks.SaveLifecycleAsync(tasks.CaptureEndRequest(task, foreignScope.SessionId), ct));
+            var request = tasks.CaptureEndRequest(task, session);
+            using var client = new HttpClient { BaseAddress = host.Address };
+            client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", scope.Token);
+            using (var forged = await client.PostAsJsonAsync("events", request.Event, SceneEventJson.Options, ct))
+                Assert.Equal(HttpStatusCode.Forbidden, forged.StatusCode);
+            var requested = await tasks.SaveLifecycleAsync(request, ct);
+            Assert.Equal(requested.Receipt, (await tasks.SaveLifecycleAsync(request, ct)).Receipt);
+            var (pending, _, _) = await process.Driver.ExecutableQuery(
+                "MATCH (s:Session {id:$session}) RETURN s.endRequested AS requested,s.ended AS ended")
+                .WithParameters(new { session }).ExecuteAsync(ct);
+            Assert.NotNull(Assert.Single(pending)["requested"]);
+            Assert.Null(pending[0]["ended"]);
+
+            await scope.RecordAsync(Event("lifecycle-exit", session, SceneKind.SessionEnded, new { origin = "owned-cli-exit", exitCode = 1 }), ct);
+            await Assert.ThrowsAsync<MindStoreException>(() => tasks.SaveLifecycleAsync(tasks.CaptureEndRequest(task, session), ct));
+            await Assert.ThrowsAsync<MindStoreException>(() => tasks.SaveLifecycleAsync(tasks.CaptureFinish(TaskId, outcome, []), ct));
+            await Assert.ThrowsAsync<MindStoreException>(() => tasks.SaveLifecycleAsync(tasks.CaptureFinish(task, outcome,
+                [new(TaskLifecycleEvent.SessionEvidence, session), new(TaskLifecycleEvent.SessionEvidence, foreignScope.SessionId)]), ct));
+            Assert.DoesNotContain(await AllEventsAsync(store, ct), row => row.Event.Kind == SceneKind.TaskFinished);
+            var finish = tasks.CaptureFinish(task, outcome,
+                [new(TaskLifecycleEvent.SessionEvidence, session), new(TaskLifecycleEvent.FileEvidence, "task-file"),
+                    new(TaskLifecycleEvent.CheckEvidence, "task-check")]);
+            using (var forged = await client.PostAsJsonAsync("events", finish.Event, SceneEventJson.Options, ct))
+                Assert.Equal(HttpStatusCode.Forbidden, forged.StatusCode);
+            var finished = await tasks.SaveLifecycleAsync(finish, ct);
+            Assert.Equal(finished.Receipt, (await tasks.SaveLifecycleAsync(finish, ct)).Receipt);
+            Assert.Equal(outcome, finished.Event.Payload.GetProperty("outcome").GetString());
+            Assert.Equal(MindStoreError.Conflict, (await Assert.ThrowsAsync<MindStoreException>(() =>
+                tasks.SaveLifecycleAsync(tasks.CaptureFinish(task, "Replacement outcome", []), ct))).Error);
+            events = await AllEventsAsync(store, ct);
+            await RequireOutcome(process.Driver);
+        }
+
+        await using (var process = await RelateProcess.StartAsync(new(binary, storePath), ct))
+        await using (var store = await RelateMindStore.OpenAsync(process.Driver, new(Workspace, Bootstrap: bootstrap), ct))
+        {
+            Assert.Equal(events.Select(row => row.Receipt), (await AllEventsAsync(store, ct)).Select(row => row.Receipt));
+            await RequireOutcome(process.Driver);
+        }
+
+        await using (var process = await RelateProcess.StartAsync(new(binary, repository.PathFor(".relate/task-lifecycle-replay")), ct))
+        await using (var store = await RelateMindStore.OpenAsync(process.Driver, new(Workspace, Replay: true, Bootstrap: bootstrap), ct))
+        {
+            var restored = await RecordingReplay.LoadRecordedAsync(store, Workspace, events, ct);
+            Assert.Equal(events.Select(row => row.Receipt), restored.Select(row => row.Receipt));
+            await RequireOutcome(process.Driver);
+        }
+
+        SceneEvent Event(string id, string? identity, SceneKind kind, object payload) =>
+            new(0, id, DateTimeOffset.UtcNow, Workspace, identity, HarnessId.ClaudeCode, kind, Observed.Observed, JsonSerializer.SerializeToElement(payload));
+
+        async Task RequireOutcome(IDriver driver)
+        {
+            var (rows, _, _) = await driver.ExecutableQuery("""
+                MATCH (t:Task {id:$task})-[:COMPLETION_EVIDENCE]->(item)
+                RETURN t.outcome AS outcome,item.id AS evidence
+                """).WithParameters(new { task }).ExecuteAsync(ct);
+            Assert.Equal(new[] { session, "task-check", "task-file" }.Order(StringComparer.Ordinal),
+                rows.Select(row => row["evidence"].As<string>()).Order(StringComparer.Ordinal));
+            Assert.All(rows, row => Assert.Equal(outcome, row["outcome"].As<string>()));
+        }
+    }
+
+    [Fact]
     public async Task OwnedTaskBriefPersistsAndLinksTheObservedSessionAcrossReopenAndReplay()
     {
         using var deadline = new CancellationTokenSource(TimeSpan.FromMinutes(2));

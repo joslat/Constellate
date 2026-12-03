@@ -76,7 +76,11 @@ internal sealed class MemoryGraph
         {
             var goal = declaredTasks.GetValueOrDefault(task);
             if (scene.TaskBriefs.TryGetValue(task, out var brief))
-                Node(MemoryGraphKind.Task, task, ReplayLabels.TaskBrief(brief), brief, ("Goal source", "Recorded task request"));
+            {
+                var completion = scene.TaskCompletions.GetValueOrDefault(task);
+                Node(MemoryGraphKind.Task, task, ReplayLabels.TaskBrief(brief), brief, ("Goal source", "Recorded task request"),
+                    ("Finished", Time(completion?.At)), ("Outcome", completion?.Outcome));
+            }
             else
                 Node(MemoryGraphKind.Task, task, goal ?? task, null, ("Goal", goal),
                     ("Goal source", manifestTasks.Contains(task) ? "Recording manifest · workspace bootstrap" : null));
@@ -85,7 +89,8 @@ internal sealed class MemoryGraph
         foreach (var session in sessions.Values)
         {
             Node(MemoryGraphKind.Session, session.Id, ReplayLabels.Session(scene, session.Id), null,
-                ("Role", session.Role), ("Harness", HarnessPresentation.Name(session.Harness)), ("Started", Time(session.Started)), ("Ended", Time(session.Ended)));
+                ("Role", session.Role), ("Harness", HarnessPresentation.Name(session.Harness)), ("Started", Time(session.Started)), ("Ended", Time(session.Ended)),
+                ("End requested", scene.SessionEndRequests.TryGetValue(session.Id, out var requested) ? Time(requested) : null));
             if (HarnessKey(session.Harness) is { } harnessKey)
             {
                 Node(MemoryGraphKind.Harness, harnessKey, HarnessPresentation.Name(session.Harness));
@@ -134,6 +139,18 @@ internal sealed class MemoryGraph
                     ("Recorded", Time(check.At)));
             Edge("CHECKED_AGAINST", MemoryGraphKind.Check, check.Id, MemoryGraphKind.Artifact, check.Artifact);
         }
+        foreach (var (task, completion) in scene.TaskCompletions)
+            foreach (var evidence in completion.Evidence)
+            {
+                var kind = evidence.Kind switch
+                {
+                    TaskLifecycleEvent.SessionEvidence => MemoryGraphKind.Session,
+                    TaskLifecycleEvent.FileEvidence => MemoryGraphKind.Artifact,
+                    TaskLifecycleEvent.CheckEvidence => MemoryGraphKind.Check,
+                    _ => throw new InvalidDataException("Unknown completion evidence kind.")
+                };
+                Edge("COMPLETION_EVIDENCE", MemoryGraphKind.Task, task, kind, evidence.Id, at: completion.At);
+            }
         foreach (var rule in rules)
         {
             Edge("PROPOSED_BY", MemoryGraphKind.Revision, rule.Id, MemoryGraphKind.Session, rule.Proposer);
@@ -183,6 +200,7 @@ internal sealed class MemoryGraph
         ["SUPERSEDES"] = "The newer version replaces the earlier version. Its arrow is dashed.",
         ["PRODUCED"] = "This session has a recorded file version.",
         ["CHECKED_AGAINST"] = "The check ran against this file version.",
+        ["COMPLETION_EVIDENCE"] = "The user selected this evidence when finishing the task.",
         ["DERIVED_FROM"] = "The revision is linked to these exact recorded words."
     };
 

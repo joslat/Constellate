@@ -1,5 +1,12 @@
 # Constellate execution tracker
 
+**3 December owned task completion.** D23 passed **Finish Task** and **End
+Session** on the owned Windows Claude Code route. The retained task outcome
+links the session, exact file version and digest check. A live capped run
+verified the separate end request and observed process exit. Both histories
+reopened without an additional model call. D24 is active for Archive and
+Restore. [Verification](reviews/2026-12-03-owned-task-finish-and-end.md)
+
 **3 December owned task history.** D22 passed the owned Claude Code path on
 Windows with a live rule delivery, file write and digest check. Two
 credential-free native processes confirmed clean window and owner shutdown

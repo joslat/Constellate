@@ -14,7 +14,14 @@ public sealed class WorkspaceTaskAttempt
     public string Brief { get; }
 }
 
-/// <summary>Workspace task creation for the in-process app owner.</summary>
+public sealed class WorkspaceTaskLifecycleAttempt
+{
+    internal WorkspaceTaskLifecycleAttempt(SceneEvent observed) => Event = observed;
+    internal SceneEvent Event { get; }
+    public string TaskId => Event.Payload.GetProperty("Task").GetProperty("id").GetString()!;
+}
+
+/// <summary>Workspace task commands for the in-process app owner.</summary>
 public sealed class WorkspaceTaskService(IMindStore store, string workspace)
 {
     public WorkspaceTaskAttempt Capture(string brief)
@@ -25,26 +32,67 @@ public sealed class WorkspaceTaskService(IMindStore store, string workspace)
         var payload = JsonSerializer.SerializeToElement(new { Task = new { id = task, goal = brief } });
         if (payload.GetProperty("Task").GetProperty("goal").GetString() != brief)
             throw new MindStoreException(MindStoreError.InvalidInput, "The task brief must contain valid Unicode text.");
-        var observed = new SceneEvent(0, MindDispatcher.StableIdentity("task-created", workspace, task),
+        var observed = new SceneEvent(0, TaskCreationEvent.Identity(workspace, task),
             DateTimeOffset.UtcNow, workspace, null, HarnessId.None, SceneKind.TaskCreated, Observed.Observed, payload);
         SceneEventValidation.ValidatePayload(observed);
         return new(observed, task, brief);
     }
 
-    public async Task<RecordedEvent> SaveAsync(WorkspaceTaskAttempt attempt, CancellationToken ct = default)
+    public WorkspaceTaskLifecycleAttempt CaptureFinish(string task, string outcome, IReadOnlyList<TaskEvidenceReference> evidence)
+    {
+        ArgumentNullException.ThrowIfNull(evidence);
+        if (string.IsNullOrWhiteSpace(outcome) || outcome.Length > ContractLimits.MaxTaskBriefLength ||
+            evidence.Count > ContractLimits.MaxEvidenceReferences)
+            throw new MindStoreException(MindStoreError.InvalidInput, "A nonblank outcome and bounded evidence are required.");
+        SceneEventValidation.Identifier(task);
+        var payload = JsonSerializer.SerializeToElement(new
+        {
+            Task = new { id = task }, outcome, Evidence = evidence.Select(item => new { kind = item.Kind, id = item.Id }).ToArray()
+        });
+        if (payload.GetProperty("outcome").GetString() != outcome)
+            throw new MindStoreException(MindStoreError.InvalidInput, "The task outcome must contain valid Unicode text.");
+        return CaptureLifecycle(SceneKind.TaskFinished, MindDispatcher.StableIdentity("task-finished", workspace, task), payload);
+    }
+
+    public WorkspaceTaskLifecycleAttempt CaptureEndRequest(string task, string session)
+    {
+        SceneEventValidation.Identifier(task);
+        SceneEventValidation.Identifier(session);
+        var payload = JsonSerializer.SerializeToElement(new { Task = new { id = task }, Session = new { id = session }, reason = "user-request" });
+        return CaptureLifecycle(SceneKind.SessionEndRequested, MindDispatcher.StableIdentity("session-end-requested", workspace, session), payload);
+    }
+
+    private WorkspaceTaskLifecycleAttempt CaptureLifecycle(SceneKind kind, string source, JsonElement payload)
+    {
+        var observed = new SceneEvent(0, source, DateTimeOffset.UtcNow, workspace, null, HarnessId.None, kind, Observed.Observed, payload);
+        SceneEventValidation.ValidatePayload(observed);
+        return new(observed);
+    }
+
+    public Task<RecordedEvent> SaveAsync(WorkspaceTaskAttempt attempt, CancellationToken ct = default)
     {
         ArgumentNullException.ThrowIfNull(attempt);
-        var original = attempt.Event;
+        return SaveAsync(attempt.Event, EventCapabilities.TaskCreation, ct);
+    }
+
+    public Task<RecordedEvent> SaveLifecycleAsync(WorkspaceTaskLifecycleAttempt attempt, CancellationToken ct = default)
+    {
+        ArgumentNullException.ThrowIfNull(attempt);
+        return SaveAsync(attempt.Event, EventCapabilities.TaskLifecycle, ct);
+    }
+
+    private async Task<RecordedEvent> SaveAsync(SceneEvent original, EventCapabilities capability, CancellationToken ct)
+    {
         if (original.Workspace != workspace)
             throw new MindStoreException(MindStoreError.Forbidden, "The task belongs to another workspace.");
         var saved = await store.RecordAsync(original, new(workspace, null, HarnessId.None, TaskCreationEvent.Owner,
-            Observed.Observed, EventCapabilities.TaskCreation | EventCapabilities.HostIdentity), ct).ConfigureAwait(false);
+            Observed.Observed, capability | EventCapabilities.HostIdentity), ct).ConfigureAwait(false);
         if (saved.Metadata is not { Projection: ProjectionDisposition.Applied, Export: ExportStatus.NotApplicable } ||
             saved.Event.Seq <= 0 || saved.Receipt.Seq != saved.Event.Seq || saved.Receipt.SourceId != original.SourceId ||
             saved.Receipt.Workspace != workspace || saved.Event.SourceId != original.SourceId ||
             !saved.Event.At.EqualsExact(original.At) ||
             SceneEventJson.CanonicalContent(saved.Event, saved.Event.How) != SceneEventJson.CanonicalContent(original, original.How))
-            throw new InvalidDataException("The task receipt does not identify the original brief.");
+            throw new InvalidDataException("The task receipt does not identify the original action.");
         return saved;
     }
 }

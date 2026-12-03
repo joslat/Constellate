@@ -31,7 +31,9 @@ public enum SceneKind
     HandoffRequested,
     ArtifactCommitObserved,
     RuleRetentionChanged,
-    TaskCreated
+    TaskCreated,
+    TaskFinished,
+    SessionEndRequested
 }
 
 [JsonConverter(typeof(StrictStringEnumConverter<HarnessId>))]

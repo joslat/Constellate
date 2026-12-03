@@ -654,6 +654,8 @@ public sealed partial class MainWindow : Window
             Section("TASK BRIEF");
             Detail(brief, name: "OwnedSessionBrief");
             Detail(session.Ended is { } ended ? "Process exited " + ReplayTime.Format(ended) : "Process exit not reported");
+            RenderOwnedSessionEnd(session);
+            RenderTaskCompletion(task);
             if (_controller.View != ReplayView.Memory) OpenTaskMemoryAction(task);
         }
         else Detail("Explicit task: " + (session.Task ?? "not reported"));

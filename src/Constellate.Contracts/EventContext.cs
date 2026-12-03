@@ -49,6 +49,9 @@ public sealed record EventContext(
         if (observed.Kind == SceneKind.TaskCreated)
             return NormalizedHow == Observed.Observed && SourceOwner == TaskCreationEvent.Owner &&
                 Capabilities.HasFlag(EventCapabilities.TaskCreation | EventCapabilities.HostIdentity);
+        if (observed.Kind is SceneKind.TaskFinished or SceneKind.SessionEndRequested)
+            return NormalizedHow == Observed.Observed && SourceOwner == TaskCreationEvent.Owner &&
+                Capabilities.HasFlag(EventCapabilities.TaskLifecycle | EventCapabilities.HostIdentity);
         if (observed.Kind == SceneKind.RuleRetentionChanged)
             return NormalizedHow == Observed.Observed && SourceOwner == RuleRetentionEvent.Owner &&
                 Capabilities.HasFlag(EventCapabilities.RuleRetention | EventCapabilities.HostIdentity);
@@ -152,7 +155,8 @@ public enum EventCapabilities
     ArtifactCommits = 1 << 16,
     RuleRetention = 1 << 17,
     TaskCreation = 1 << 18,
-    All = (1 << 19) - 1
+    TaskLifecycle = 1 << 19,
+    All = (1 << 20) - 1
 }
 
 /// <summary>Host-derived identities, never native hook JSON or model-selected authority.</summary>

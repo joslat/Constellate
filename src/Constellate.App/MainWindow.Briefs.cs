@@ -118,6 +118,7 @@ public sealed partial class MainWindow
             Detail(brief, name: "UnstartedTaskBrief");
             Detail("Brief saved. Session start not reported.");
             OpenTaskMemoryAction(task);
+            RenderTaskCompletion(task);
         }
     }
 
@@ -134,6 +135,7 @@ public sealed partial class MainWindow
         if (sessions.Length == 0) Detail("No session shown for this task at the selected time and harness filter.");
         foreach (var session in sessions)
             Link(HarnessPresentation.Name(session.Harness) + " · " + ReplayTime.Format(session.Started, seconds: true), session.Id);
+        RenderTaskCompletion(task);
         if (_controller.View != ReplayView.Memory) OpenTaskMemoryAction(task);
     }
 

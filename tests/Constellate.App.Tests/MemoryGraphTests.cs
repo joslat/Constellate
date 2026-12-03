@@ -20,6 +20,7 @@ public sealed class MemoryGraphTests
     {
         const string task = "task:controlled";
         const string brief = "  Write the résumé.\r\nKeep the exact lines.  ";
+        const string outcome = "  I reviewed the exact file.\r\nKeep the outcome.  ";
         const string session = "session:controlled";
         var start = DateTimeOffset.UnixEpoch.AddDays(1);
         var digest = "sha256:" + new string('a', 64);
@@ -33,7 +34,11 @@ public sealed class MemoryGraphTests
             Row(5, SceneKind.FileWritten, session, new { Artifact = new { id = "test-file", path = "proof.txt", digest } }),
             Row(6, SceneKind.CheckRecorded, null, new { Check = new { id = "test-check", passed = true, at = start.AddSeconds(6),
                 kind = Check.FileDigestKind, observedDigest = digest },
-                Artifact = new { id = "test-file" } })
+                Artifact = new { id = "test-file" } }),
+            Row(7, SceneKind.SessionEndRequested, null, new { Task = new { id = task }, Session = new { id = session }, reason = "user-request" }, HarnessId.None),
+            Row(8, SceneKind.SessionEnded, session, new { origin = "owned-cli-exit", exitCode = 1 }),
+            Row(9, SceneKind.TaskFinished, null, new { Task = new { id = task }, outcome,
+                Evidence = new[] { new { kind = TaskLifecycleEvent.CheckEvidence, id = "test-check" } } }, HarnessId.None)
         ]);
         var taskKey = new MemoryGraphKey(MemoryGraphKind.Task, task);
         Assert.Empty(MemoryGraph.At(document.At(1), document, MemoryScope.Task, task, null).Nodes);
@@ -82,6 +87,21 @@ public sealed class MemoryGraphTests
             Assert.Equal(6, controller.Scene.Seq);
             Assert.True(Find<Button>(window, "TimelineViewButton").IsFocused);
             Assert.Equal(brief, Find<TextBlock>(window, "RecordedTaskBrief").Text);
+            controller.Seek(7);
+            controller.Select(session, InspectorTab.Inspector);
+            Assert.Null(controller.Scene.Sessions[session].Ended);
+            Assert.Contains("End requested", Find<TextBlock>(window, "RecordedSessionEndRequest").Text, StringComparison.Ordinal);
+            Assert.DoesNotContain(window.GetLogicalDescendants(), node => node is Button { Name: "EndOwnedSession" });
+            Assert.Single(TimelineProjection.Create(document, controller.Scene).Marks, mark => mark.Kind == TimelineMarkKind.SessionEndRequest);
+            controller.Seek(8);
+            Assert.NotNull(controller.Scene.Sessions[session].Ended);
+            Assert.DoesNotContain(window.GetLogicalDescendants(), node => node is TextBlock { Name: "RecordedTaskOutcome" });
+            controller.Seek(9);
+            Assert.Equal(outcome, Find<TextBlock>(window, "RecordedTaskOutcome").Text);
+            Assert.DoesNotContain(window.GetLogicalDescendants(), node => node is Button { Name: "FinishTask" });
+            var completed = MemoryGraph.At(controller.Scene, document, MemoryScope.Task, task, null);
+            Assert.Contains(completed.Edges, edge => edge.Type == "COMPLETION_EVIDENCE" && edge.From.Id == task && edge.To.Id == "test-check");
+            Assert.Single(TimelineProjection.Create(document, controller.Scene).Marks, mark => mark.Kind == TimelineMarkKind.TaskFinished);
             controller.Seek(1);
             Assert.DoesNotContain(window.GetLogicalDescendants(), node => node is TextBlock { Name: "RecordedTaskBrief" });
             controller.ShowMoment(StoryMoment.Passing);
@@ -91,7 +111,13 @@ public sealed class MemoryGraphTests
 
         RecordedEvent Row(long sequence, SceneKind kind, string? caller, object payload, HarnessId harness = HarnessId.ClaudeCode)
         {
-            var sourceId = (kind == SceneKind.TaskCreated ? TaskCreationEvent.SourcePrefix : "controlled:") + sequence;
+            var sourceId = (kind switch
+            {
+                SceneKind.TaskCreated => TaskCreationEvent.SourcePrefix,
+                SceneKind.TaskFinished => TaskLifecycleEvent.FinishSourcePrefix,
+                SceneKind.SessionEndRequested => TaskLifecycleEvent.EndRequestSourcePrefix,
+                _ => "controlled:"
+            }) + sequence;
             var item = new SceneEvent(sequence, sourceId, start.AddSeconds(sequence), "workspace", caller, harness,
                 kind, Observed.Observed, JsonSerializer.SerializeToElement(payload));
             return new(item, new("receipt:" + sequence, item.Workspace, sourceId, sequence),

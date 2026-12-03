@@ -364,6 +364,13 @@ public sealed partial class LiveWorkspaceSession : IAsyncDisposable
             try { await latestBrief.ConfigureAwait(false); }
             catch (OperationCanceledException) { }
             catch (Exception error) when (error is not OutOfMemoryException) { failed = true; }
+        if (briefEnd is not null)
+            try { await briefEnd.ConfigureAwait(false); }
+            catch (Exception error) when (error is not OutOfMemoryException) { /* Request failures are shown by the original action. */ }
+        if (taskFinish is not null)
+            try { await taskFinish.ConfigureAwait(false); }
+            catch (Exception error) when (error is not OutOfMemoryException) { /* The original save may need receipt readback. */ }
+        briefStop?.Dispose();
         if (fileDigestCheck is not null)
             try { await fileDigestCheck.ConfigureAwait(false); }
             catch (Exception error) when (error is not OutOfMemoryException) { /* The original measurement or its receipt failed. */ }

@@ -12,7 +12,7 @@ public static class RecordingReplay
 {
     private const string SourceOwner = "constellate-recording-replay";
     private const EventCapabilities TrustedReplay = EventCapabilities.All &
-        ~(EventCapabilities.ComposerWords | EventCapabilities.RuleRetention | EventCapabilities.TaskCreation);
+        ~(EventCapabilities.ComposerWords | EventCapabilities.RuleRetention | EventCapabilities.TaskCreation | EventCapabilities.TaskLifecycle);
 
     public static Task<IReadOnlyList<RecordedEvent>> LoadAuthoredAsync(IMindStore store, string workspace,
         IReadOnlyList<SceneEvent> events, CancellationToken ct = default)
@@ -100,6 +100,8 @@ public static class RecordingReplay
                 context = context with { SourceOwner = RuleRetentionEvent.Owner, Capabilities = capability | EventCapabilities.RuleRetention };
             if (item.Expected == ProjectionDisposition.Applied && observed.Kind == SceneKind.TaskCreated)
                 context = context with { SourceOwner = TaskCreationEvent.Owner, Capabilities = capability | EventCapabilities.TaskCreation };
+            if (item.Expected == ProjectionDisposition.Applied && observed.Kind is (SceneKind.TaskFinished or SceneKind.SessionEndRequested))
+                context = context with { SourceOwner = TaskCreationEvent.Owner, Capabilities = capability | EventCapabilities.TaskLifecycle };
             if (item.Expected == ProjectionDisposition.Applied && IsRun(observed))
                 context = context with { Run = new(observed.Payload.GetProperty("Run").GetProperty("id").GetString()!,
                     observed.Kind is SceneKind.RunMemberStarted or SceneKind.RunMemberEnded

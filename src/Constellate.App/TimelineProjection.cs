@@ -2,7 +2,7 @@ using Constellate.Contracts;
 
 namespace Constellate.App;
 
-public enum TimelineMarkKind { Words, Delivery, Artifact, Check, Proposal, Task }
+public enum TimelineMarkKind { Words, Delivery, Artifact, Check, Proposal, Task, TaskFinished, SessionEndRequest }
 public enum TimelineLaneKind { Words, Session, Unattributed }
 public sealed record TimelineLane(string Id, string Label, string? Role, DateTimeOffset? Started, DateTimeOffset? Ended,
     TimelineLaneKind Kind, string? SessionId = null, string? Author = null);
@@ -35,6 +35,11 @@ public sealed record TimelineProjection(IReadOnlyList<TimelineLane> Lanes, IRead
             var task = created.Payload.GetProperty("Task").GetProperty("id").GetString()!;
             marks.Add(new(task, WordsLane("you"), TimelineMarkKind.Task, created.At, ReplayLabels.Item(scene, task), []));
         }
+        foreach (var (task, completion) in scene.TaskCompletions)
+            marks.Add(new(task, WordsLane("you"), TimelineMarkKind.TaskFinished, completion.At, "Task finished", []));
+        foreach (var (session, requested) in scene.SessionEndRequests)
+            if (filter is null || scene.Sessions.GetValueOrDefault(session)?.Harness == filter)
+                marks.Add(new(session, WordsLane("you"), TimelineMarkKind.SessionEndRequest, requested, "Session end requested", []));
         foreach (var group in scene.Deliveries.GroupBy(item => (item.Session, item.Packet)))
         {
             var revisions = group.Select(item => item.Revision).Distinct(StringComparer.Ordinal).ToArray();

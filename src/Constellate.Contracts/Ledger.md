@@ -133,7 +133,7 @@ Other unresolved edits keep publication blocked and retain their disk bytes. See
 
 `HarnessId.None` is an explicit unreported harness, appended after the existing enum values.
 It is valid for recognized sessionless human composer words, file-candidate approval,
-rule retention and workspace task creation. File-candidate approvals require Candidate and forbid PROPOSED_BY/SUPPORTED_BY assertions;
+rule retention, workspace task creation and completion, and explicit session end requests. File-candidate approvals require Candidate and forbid PROPOSED_BY/SUPPORTED_BY assertions;
 the actual operational candidate/head/fresh-result checks remain the store's responsibility.
 None never describes bootstrap, sessions, tools, files, checks, Native or unrecognized raw events.
 It creates no Harness or Session node and grants no capability. Trusted HostIdentity is required
@@ -232,6 +232,8 @@ Check and Artifact properties remain nullable where observations are absent.
 |---|---|---|---|
 | SettingsChanged bootstrap | at least one recognized bootstrap object; Decision and Revision must appear together | Workspace, Task, Harness bootstrap objects; paired Decision and Revision | trusted replay only: hydrate workspace/task/harness/decision and initial HEAD |
 | TaskCreated | Task {id,goal} with the exact submitted brief | none | owned mind host and explicit applied recorded replay: Task and HAS_TASK |
+| TaskFinished | Task id reference, outcome, Evidence [{kind,id}] | none | owned mind host or explicit applied recorded replay: task outcome and links to its recorded evidence |
+| SessionEndRequested | Task id reference, Session id reference, reason = user-request | none | owned mind host or explicit applied recorded replay: end request time on the owned session |
 | SessionStarted | empty object | role: nonblank string or null; Task id reference; closed Native reference | trusted recorder/replay: Session at envelope At, RUN_ON, explicit WORKS_ON; absent/null role remains not reported |
 | SessionEnded | empty object | origin = owned-delete-ack | trusted recorder/replay: ended = envelope At; supplied origin identifies the observed deletion acknowledgement |
 | ToolReturned decision delivery | tool = read_decision, key, Packet id reference, Revision id reference, basis = tool returned | none | authorized delivery source/replay: Packet, INCLUDES, RECEIVED |
@@ -366,6 +368,26 @@ not export it to `.mind/` or publish it in the demo recording. An isolated
 recorded replay can recreate the task only from an explicitly applied receipt
 and an existing workspace. Authored fixtures and raw-only receipts carry no
 task-creation authority. Replaying any of these events starts no process.
+
+`TaskFinished` records the user's exact outcome, within the same 8,000 UTF-16
+limit, plus up to 64 distinct references of kind `session`, `file-version`,
+or `check`. Only evidence belonging to the same task can be attached. Relate
+sets the completion time and outcome and creates `COMPLETION_EVIDENCE` links
+in the receipt transaction. An outcome without attachments is shown as a
+human outcome. The outcome text stays in the private working ledger.
+
+`SessionEndRequested` records the user's explicit request for the active
+owned session. The store requires that session to belong to the created task
+and still have no recorded exit. The desktop waits for the original request
+receipt before sending the stop signal. The request sets the request time.
+The recorder's independent `SessionEnded` event remains the exit evidence.
+
+Both events are observed, sessionless `Harness.None` human actions. The
+reserved sources are `host:task-finished:` and `host:session-end-requested:`.
+Only the workspace task host owner with `TaskLifecycle` and `HostIdentity`
+can apply them, including replay of explicitly applied recorded receipts.
+Retrying the same captured action returns the original receipt. Replay
+reproduces the recorded lifecycle and sends no stop signal.
 
 ## Working-store rule retention
 

@@ -19,7 +19,8 @@ public static partial class SceneEventValidation
         if (observed.Payload.ValueKind != JsonValueKind.Object) Invalid("Payload must be an object.");
         SceneEventJson.RejectDuplicateProperties(observed.Payload);
         if (observed.Harness == HarnessId.None && (observed.Session is not null ||
-            observed.Kind is not (SceneKind.TurnEnded or SceneKind.InputAnswered or SceneKind.RuleRetentionChanged or SceneKind.TaskCreated)))
+            observed.Kind is not (SceneKind.TurnEnded or SceneKind.InputAnswered or SceneKind.RuleRetentionChanged or SceneKind.TaskCreated or
+                SceneKind.TaskFinished or SceneKind.SessionEndRequested)))
             Invalid("No-harness observations are limited to sessionless human actions.");
     }
 
@@ -40,6 +41,8 @@ public static partial class SceneEventValidation
             Text(task, "goal", ContractLimits.MaxTaskBriefLength);
             return true;
         }
+        if (observed.Kind is SceneKind.TaskFinished or SceneKind.SessionEndRequested)
+            return TaskLifecycle(observed);
         if (observed.Kind == SceneKind.RuleRetentionChanged || payload.TryGetProperty("ruleRetentionProtocol", out _))
         {
             if (observed.Kind != SceneKind.RuleRetentionChanged || observed.Session is not null || observed.Harness != HarnessId.None ||
@@ -343,6 +346,38 @@ public static partial class SceneEventValidation
     {
         Object(value, ["id"]);
         Identifier(value, "id");
+    }
+
+    private static bool TaskLifecycle(SceneEvent observed)
+    {
+        var finished = observed.Kind == SceneKind.TaskFinished;
+        var prefix = finished ? TaskLifecycleEvent.FinishSourcePrefix : TaskLifecycleEvent.EndRequestSourcePrefix;
+        if (observed.Session is not null || observed.Harness != HarnessId.None || observed.At == default ||
+            observed.How != Observed.Observed || !observed.SourceId.StartsWith(prefix, StringComparison.Ordinal))
+            Invalid("Task lifecycle changes require an observed sessionless host action.");
+        var payload = observed.Payload;
+        Object(payload, finished ? ["Task", "outcome", "Evidence"] : ["Task", "Session", "reason"]);
+        IdObject(payload.GetProperty("Task"));
+        if (!finished)
+        {
+            IdObject(payload.GetProperty("Session"));
+            OneOf(payload, "reason", "user-request");
+            return true;
+        }
+        Text(payload, "outcome", ContractLimits.MaxTaskBriefLength);
+        var evidence = payload.GetProperty("Evidence");
+        if (evidence.ValueKind != JsonValueKind.Array || evidence.GetArrayLength() > ContractLimits.MaxEvidenceReferences)
+            Invalid("Task evidence must be a bounded list.");
+        var seen = new HashSet<(string?, string?)>();
+        foreach (var item in evidence.EnumerateArray())
+        {
+            Object(item, ["kind", "id"]);
+            OneOf(item, "kind", TaskLifecycleEvent.SessionEvidence, TaskLifecycleEvent.FileEvidence, TaskLifecycleEvent.CheckEvidence);
+            Identifier(item, "id");
+            if (!seen.Add((item.GetProperty("kind").GetString(), item.GetProperty("id").GetString())))
+                Invalid("A task evidence reference was repeated.");
+        }
+        return true;
     }
 
     private static void EvidenceIds(JsonElement value)

@@ -90,9 +90,12 @@ reopen. Client estimate US$0.018161.
 D22 passed the owned Claude Code path on Windows. The run recorded a Relate
 rule delivery, a Claude-written file and a matching checkout digest. Two
 credential-free native processes confirmed clean close and reopened all
-eight receipts with the original identity. D23 now moves to explicit task
-completion and session end.
+eight receipts with the original identity.
 [D22 evidence](reviews/2026-12-03-owned-task-evidence.md)
+D23 passed **Finish Task** with attached evidence and **End Session** on
+an owned Claude Code process. Both histories reopened without a model call.
+D24 now moves to Archive and Restore.
+[D23 evidence](reviews/2026-12-03-owned-task-finish-and-end.md)
 Source `012c28d` gives the shared fade a six-logical-pixel docking motion
 in the original 120 ms. Its 82 affected App cases passed. The current
 `c5f97da` relocated package also passed 29 exact App cases, both keyless

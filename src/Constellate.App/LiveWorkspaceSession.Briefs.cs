@@ -14,6 +14,9 @@ public sealed partial class LiveWorkspaceSession
     private readonly Dictionary<string, Task<OwnedBriefOutcome>> briefAttempts = new(StringComparer.Ordinal);
     private Task<OwnedBriefOutcome>? latestBrief;
     private bool briefCleanupUnconfirmed;
+    private string? activeBriefTask;
+    private string? activeBriefSession;
+    private CancellationTokenSource? briefStop;
 
     internal bool SupportsBriefs => briefExecutable is not null;
     internal bool CanStartBrief
@@ -21,6 +24,7 @@ public sealed partial class LiveWorkspaceSession
         get
         {
             lock (sync) return SupportsBriefs && !closed && !briefCleanupUnconfirmed && latestBrief?.IsCompleted != false &&
+                briefEnd?.IsCompleted != false &&
                 ledger?.Controller is { FollowingLive: true, FeedAvailable: true };
         }
     }
@@ -39,20 +43,28 @@ public sealed partial class LiveWorkspaceSession
             if (briefAttempts.TryGetValue(request.Task.TaskId, out var original)) return original;
             if (!CanStartBrief) throw new InvalidOperationException("An owned task session cannot start at this position.");
             ct.ThrowIfCancellationRequested();
-            var started = Task.Run(() => RunBriefAsync(request, ct), CancellationToken.None);
+            briefStop?.Dispose();
+            var stop = new CancellationTokenSource();
+            briefStop = stop;
+            activeBriefTask = request.Task.TaskId;
+            activeBriefSession = null;
+            pendingEnd = null;
+            endDispatched = false;
+            var started = Task.Run(() => RunBriefAsync(request, stop.Token, ct), CancellationToken.None);
             briefAttempts.Add(request.Task.TaskId, started);
             return latestBrief = started;
         }
     }
 
-    private async Task<OwnedBriefOutcome> RunBriefAsync(OwnedBriefRequest request, CancellationToken ct)
+    private async Task<OwnedBriefOutcome> RunBriefAsync(OwnedBriefRequest request, CancellationToken stop, CancellationToken ct)
     {
-        using var cancellation = CancellationTokenSource.CreateLinkedTokenSource(ct, baselineLifetime.Token);
+        using var cancellation = CancellationTokenSource.CreateLinkedTokenSource(ct, stop, baselineLifetime.Token);
         var token = cancellation.Token;
         var selection = await WorkspaceSelection.OpenAsync(storage.Checkout, token).ConfigureAwait(false);
         if (!await storage.MatchesAsync(selection, token).ConfigureAwait(false))
             throw new InvalidDataException("The selected workspace identity changed before launch.");
         using var scope = await host!.OpenTaskSessionAsync(request.Task, token).ConfigureAwait(false);
+        lock (sync) activeBriefSession = scope.SessionId;
         var binding = new StandardCliBinding(new Uri(host.Address, "mcp"), Workspace, scope.SessionId, scope.GrantId, scope.Token);
         var launch = new StandardCliOptions(StandardCliHarness.ClaudeCode, briefExecutable!, dotnetPath, typeof(MindHost).Assembly.Location,
             Path.Combine(RunDirectory, "owned-briefs"), request.Task.TaskId, binding) { BitdeerRoute = briefRoute };

@@ -28,6 +28,10 @@ public sealed partial class RelateMindStore
                 await RequireWorkspace(tx);
                 await CreateTaskAsync(tx, p.GetProperty("Task"));
                 break;
+            case SceneKind.TaskFinished:
+            case SceneKind.SessionEndRequested:
+                await ProjectTaskLifecycleAsync(tx, e);
+                break;
             case SceneKind.SessionStarted:
                 await RequireWorkspace(tx);
                 await Absent(tx, "MATCH (s:Session {id:$id}) RETURN s", e.Session!);

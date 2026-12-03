@@ -1,10 +1,10 @@
 {
   "schemaVersion": 2,
-  "sourceFingerprint": "7f80fd83366d9afcec3b9420cb8170874cf7a889cf19d1a304eb051e43ea87bb",
-  "updatedAt": "2026-12-03T18:15:04.5677624+00:00",
+  "sourceFingerprint": "90de6560465fe490572ba01e90b85c305a001bc52facbfc9c22ab3f4fd98cc79",
+  "updatedAt": "2026-12-03T18:28:57.2915398+00:00",
   "timezone": "Europe/Zurich",
   "headline": "Windows takeover · D9 evidence and release readiness",
-  "summary": "The Windows handover and C: takeover are complete. Clean 1b7c4e7 passed all 3,813 Linux tests and both relocated replays. Its Windows kit passed the keyless routes, bounded reopen and native workbench at both sizes. The genuine saved history is ready for the D9 participant. Windows confinement, native macOS, D9 and the frozen live run remain open. D22 passed on Windows with a live Claude rule delivery, file and digest check plus a clean native close and reopen. D23 covers explicit task finish and session end.",
+  "summary": "The Windows handover and C: takeover are complete. Clean 1b7c4e7 passed all 3,813 Linux tests and both relocated replays. Its Windows kit passed the keyless routes, bounded reopen and native workbench at both sizes. The genuine saved history is ready for the D9 participant. Windows confinement, native macOS, D9 and the frozen live run remain open. The owned Windows Claude route passed Timeline, Finish Task and End Session with native reopen evidence. D24 covers Archive and Restore.",
   "goal": {
     "status": "active",
     "controllerStatus": "active",
@@ -151,9 +151,9 @@
   ],
   "next": [
     {
-      "title": "Finish an owned task and end its session explicitly",
-      "reason": "D22 retained eight observed receipts after a clean close and reopen. Record the user's outcome and its evidence, and verify a requested session end separately from the observed process exit.",
-      "task": "D23"
+      "title": "Archive and reopen an owned task",
+      "reason": "D23 verified the task outcome with attached evidence, plus a separate end request and observed process exit. Move finished work out of the active view, browse retained history and explicitly restore it.",
+      "task": "D24"
     },
     {
       "title": "Verify the revised UI and run the human repeat",
@@ -1230,11 +1230,12 @@
         {
           "id": "D23",
           "title": "Finish a task and end its session explicitly",
-          "status": "active",
-          "detail": "Record the task outcome and evidence and verify the session end independently. Preserve an unconfirmed stop.",
+          "status": "done",
+          "detail": "Native Windows retained the exact outcome with its session, file version and digest check. The capped real Claude run recorded an end request and then the observed exit. Both histories reopened with no new model call.",
           "phase": "workspace-lifecycle",
           "evidence": [
-            "tracks/D-workbench-and-lifecycle.md"
+            "tracks/D-workbench-and-lifecycle.md",
+            "reviews/2026-12-03-owned-task-finish-and-end.md"
           ],
           "dependsOn": [
             "D22"
@@ -1244,7 +1245,7 @@
         {
           "id": "D24",
           "title": "Archive and reopen the retained history",
-          "status": "planned",
+          "status": "active",
           "detail": "Archive a finished task or workspace, browse retained evidence and explicitly restore it.",
           "phase": "workspace-lifecycle",
           "evidence": [
@@ -1850,6 +1851,11 @@
     }
   ],
   "activity": [
+    {
+      "date": "2026-12-03",
+      "title": "Verified explicit Finish Task and End Session on Windows",
+      "detail": "The exact task outcome and three evidence links survived a credential-free reopen. A real capped Claude run separately retained the explicit end request and observed process exit. Both Windows routes closed cleanly. D24 Archive and Restore is next."
+    },
     {
       "date": "2026-12-03",
       "title": "Verified native close and reopen of the live evidence workspace",
@@ -6968,7 +6974,7 @@
       "title": "Priority 3 · Owned workspace lifecycle",
       "state": "active",
       "tracks": "A / B / C / D / F / G",
-      "reason": "D18 workspace switching, D19 owned brief launch and D22 live history with clean reopen passed on Windows. Build finish and archive, then verify direct session controls before opt-in Overseer replies.",
+      "reason": "D18 workspace switching, D19 owned brief launch, D22 live history and D23 explicit finish and end passed on Windows. Build archive and restore, then verify direct session controls before opt-in Overseer replies.",
       "dependsOn": [
         "native-navigator"
       ]
