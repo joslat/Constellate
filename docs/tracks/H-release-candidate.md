@@ -1,5 +1,16 @@
 # Scope/freeze review and release-candidate qualification
 
+## 3 December packaged Windows docking candidate
+
+The clean `c5f97da` Windows x64 kit passed both keyless replays, 23 notice
+checks, two bounded headless workspace opens, and the direct Relate proof.
+All 29 selected App cases and 118 input hashes matched their expected
+scope. The packaged viewer opens the genuine j11 input in read-only replay
+and verified its 140 events in console mode. The latest human, fresh frozen
+workflow, full Windows confinement and other native platform requirements
+remain open.
+[Docking package evidence](../reviews/2026-12-03-view-docking-and-walkthrough.md#relocated-windows-kit-and-saved-history)
+
 ## 3 December packaged Windows Memory candidate
 
 Clean `cb9845c` produced a 669-file Windows kit. On that package the

@@ -1,10 +1,10 @@
 {
   "schemaVersion": 2,
-  "sourceFingerprint": "bf8f951b96a2d9d6f6b5a65a97faac43971f819063f0e21f9096a7f3a07610ea",
-  "updatedAt": "2026-12-03T13:05:41.6067937+00:00",
+  "sourceFingerprint": "19d14cf3866bdbfc5ec42a21d882f231a9dc6342dc6bdd79830b11b03bd6f815",
+  "updatedAt": "2026-12-03T13:09:41.8537173+00:00",
   "timezone": "Europe/Zurich",
   "headline": "Windows takeover · D9 evidence and release readiness",
-  "summary": "The Windows handover and C: takeover are complete. Source 012c28d adds view and panel docking and passed all 82 affected App cases. The preceding cb9845c kit passed 41 scoped App cases, 21 artifact checks and both keyless routes. The visual status and Windows walkthrough are available. D9 human and live gates remain open. Overall 77/91.",
+  "summary": "The Windows handover and C: takeover are complete. The relocated c5f97da docking kit passed 29 packaged App cases, both keyless replays, 23 notice checks and no-model startup and reopen. Its updated read-only viewer verified all 140 j11 events. Source 012c28d passed 82 affected App cases. D9 human and frozen live gates remain open. Overall 77/91.",
   "goal": {
     "status": "active",
     "controllerStatus": "active",
@@ -983,7 +983,7 @@
           "id": "D9",
           "title": "Native UI / UX / design acceptance: 85/100 gate",
           "status": "active",
-          "detail": "The 012c28d shared view, panel and action motion adds a six-logical-pixel docking transition and passes 82 affected Windows App cases. The cb9845c kit passed native Memory focus and keyboard retention. Earlier native j11 checks cover both window sizes. Give to session, Retract, latest native motion, the human repeat and overall score remain open.",
+          "detail": "The six-logical-pixel docking transition passed 82 affected Windows App cases at source 012c28d and 29 from the relocated c5f97da package. The current read-only viewer verified all 140 genuine j11 events. Earlier native j11 checks cover both window sizes. Give to session, Retract, latest native motion, the human repeat and overall score remain open.",
           "phase": "release",
           "evidence": [
             "reviews/2026-11-30-essential-ui-first-pass.md",
@@ -1493,7 +1493,7 @@
           "id": "H5",
           "title": "Self-contained Windows / macOS / Linux builds",
           "status": "planned",
-          "detail": "Clean cb9845c passed both keyless routes, 23 notice checks, the direct snapshot query and 21 artifact checks on Windows. The earlier native probe refused root and nested junctions. Windows symbolic-link confinement, complete binary maps, redistribution and final frozen packages remain open.",
+          "detail": "Clean c5f97da passed both keyless routes, 23 notice checks and the direct snapshot query on Windows. The prior cb9845c package passed 21 artifact checks. Earlier native probes refused root and nested junctions. Windows symbolic-link confinement, complete binary maps, redistribution and final frozen packages remain open.",
           "phase": "release",
           "evidence": [
             "reviews/2026-12-03-windows-kit-notices.md",
@@ -1502,7 +1502,8 @@
             "reviews/2026-12-03-copilot-search-notices.md",
             "reviews/2026-12-03-relate-source-notices.md",
             "reviews/2026-12-03-judge-snapshot-proof.md",
-            "reviews/2026-12-03-windows-kit-artifact-refusals.md"
+            "reviews/2026-12-03-windows-kit-artifact-refusals.md",
+            "reviews/2026-12-03-view-docking-and-walkthrough.md"
           ],
           "dependsOn": [
             "A1",
@@ -1703,6 +1704,11 @@
     }
   ],
   "activity": [
+    {
+      "date": "2026-12-03",
+      "title": "Verified and staged the Windows package with docking",
+      "detail": "Clean c5f97da passed 29 packaged App cases, both keyless replays, 23 notice checks, two no-model startup checks and direct Relate proof. A copied viewer reverified the original 140-event j11 history and has no composer authority. The active walkthrough now points to this package."
+    },
     {
       "date": "2026-12-03",
       "title": "Verified view docking and the local Windows walkthrough",

@@ -23,15 +23,17 @@ views, harness connections, Memory and Overseer. The separate
 [Windows walkthrough](walkthrough.html) starts with a no-key replay and
 continues through setup and an owned live run.
 Source `012c28d` gives the shared fade a six-logical-pixel docking motion
-in the original 120 ms. Its 82 affected App cases passed. The packaged
-`cb9845c` evidence below precedes this source change.
+in the original 120 ms. Its 82 affected App cases passed. The current
+`c5f97da` relocated package also passed 29 exact App cases, both keyless
+replays, notices, two no-model startup checks and the direct Relate
+proof. The updated viewer verified the original 140-event j11 export.
 The guide's isolated build passed recorded replay, the direct Relate
 proof and two no-model startup checks with the same workspace identity.
-[Motion and guide verification](reviews/2026-12-03-view-docking-and-walkthrough.md)
+[Motion and package verification](reviews/2026-12-03-view-docking-and-walkthrough.md#relocated-windows-kit-and-saved-history)
 The [morning rehearsal and demo storyboard](tracks/H-demo-and-submission.md#3-december-morning-rehearsal)
 points to the pinned Windows launch with optional Claude client limits,
 the separate human walkthrough and the tested read-only Relate query for the
-video. The current `cb9845c` Windows kit passed both keyless replays,
+video. The earlier `cb9845c` Windows kit passed both keyless replays,
 bounded start and reopen, 23 notice checks, 21 artifact checks and the
 direct Relate proof.
 Its Memory repair keeps focus on a selected rule and transfers focus to
@@ -251,7 +253,7 @@ and truthful observations.
   disk-capacity failure at `artifact-failures`. The accepted completion
   uses a separate artifact rerun. Preserve both original failed
   qualification runs. [Qualification evidence](tracks/H-release-candidate.md)
-- The current `cb9845c` Windows kit passed all 21 artifact checks with
+- The `cb9845c` Windows kit passed all 21 artifact checks with
   all 670 files unchanged. The earlier native link probe refused both
   tested junction paths. The current Windows account still lacks the
   privilege to create the two symbolic-link fixtures required for

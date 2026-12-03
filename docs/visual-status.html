@@ -28,7 +28,7 @@
   <section class="section" aria-label="Verification summary">
     <div class="grid three">
       <article class="card"><span class="state ready">Accepted native workflow</span><span class="metric">23 → 24</span><p>Four real Claude roles, one human-approved rule, the same recovery test, and the control left unchanged.</p></article>
-      <article class="card"><span class="state ready">Verified current motion</span><span class="metric">82 tests</span><p>Passed on <code>012c28d</code>. The prior <code>cb9845c</code> kit passed 41 affected checks and 21 package failure checks. The earlier full App suite passed 659.</p></article>
+      <article class="card"><span class="state ready">Verified current motion</span><span class="metric">82 tests</span><p>Passed on <code>012c28d</code>. Of those, 29 passed against the relocated <code>c5f97da</code> package. The earlier full App suite passed 659.</p></article>
       <article class="card"><span class="state hold">UI acceptance open</span><span class="metric">77 / 91</span><p>Verified delivery milestones. The D9 score still awaits the human walkthrough and complete specification review.</p></article>
     </div>
     <p class="muted"><a href="reviews/2026-11-30-native-joint-acceptance.md">Native acceptance</a> · <a href="reviews/2026-12-03-windows-app-source-suite.md">Windows App tests</a> · <a href="progress.html">Progress dashboard</a></p>
@@ -39,7 +39,7 @@
     <div class="grid two">
       <article class="card">
         <h3>Fade and settle into place</h3>
-        <p>The shared transition starts the surface <strong>6 logical pixels below</strong> where it belongs. It rises and fades in over <strong>120 ms</strong>. On exit it fades back down and stops accepting keyboard and pointer input immediately. The Windows package before this change only faded.</p>
+        <p>The shared transition starts the surface <strong>6 logical pixels below</strong> where it belongs. It rises and fades in over <strong>120 ms</strong>. On exit it fades back down and stops accepting keyboard and pointer input immediately. Try it in the <a href="walkthrough.html#local-kit">prepared Windows package</a>.</p>
         <p><strong>Less motion</strong> removes translation and fades. History jumps, late events and reconnection also snap to the observed state where intermediate movement would be misleading.</p>
       </article>
       <article class="card">

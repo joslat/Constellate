@@ -1,5 +1,13 @@
 # Constellate execution tracker
 
+**3 December packaged view docking.** The relocated Windows `c5f97da`
+package passed 29 affected cases with 118 unchanged input hashes, both
+keyless replays, 23 notice checks, two no-model workspace startup checks
+and its direct Relate proof. The exact packaged viewer verifies all 140
+observations in the retained j11 export. The human repeat, frozen workflow
+and native platform gates remain open.
+[Windows package evidence](reviews/2026-12-03-view-docking-and-walkthrough.md#relocated-windows-kit-and-saved-history)
+
 **3 December view docking and Windows walkthrough.** Source `012c28d`
 combines the existing shared fade with a six-logical-pixel rise and
 keeps the 120 ms frame timing. All 82 affected App cases passed.

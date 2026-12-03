@@ -36,6 +36,18 @@ $replay = @('--recording',$recording,'--relate-binary',$relate,
     '--replay-root',(Join-Path $attempt 'replays'),'--moment','Passing')
 &amp; $dotnet $app @replay</code></pre>
     <p>The build uses an isolated directory so other checkout builds can keep their own files. The replay uses the pinned Relate binary and opens read-only. The tracked package contains 22 selected observations from the 18 November headless Claude run, when the user approved the exact wording by reference. It needs no harness account or model call. For terminal-only verification, use <code>&amp; $dotnet $app --verify-replay @replay</code> as the last line.</p>
+    <details id="local-kit">
+      <summary>Use the prepared Windows package on this PC</summary>
+      <p>The local rehearsal package includes the docking motion. These commands open its public recording without a build or model call.</p>
+      <pre><code>Set-Location C:\git\Constellate
+$kit = (Get-Content ./.relate/d9-docking-20261203/relocated-path.txt -Raw).Trim()
+$kitApp = Join-Path $kit 'app/Constellate.App.exe'
+$kitRelate = Join-Path $kit 'relate/relate-windows-amd64.exe'
+$kitStory = Join-Path $kit 'app/Story/recordings/first-live-claude/manifest.json'
+$kitRun = Join-Path (Get-Location).Path ('.relate/walkthrough-kit-' + [Guid]::NewGuid().ToString('N'))
+&amp; $kitApp --recording $kitStory --relate-binary $kitRelate --replay-root $kitRun --moment Passing</code></pre>
+      <p>The <a href="tracks/H-demo-and-submission.md#3-december-morning-rehearsal">live rehearsal instructions</a> use this same package.</p>
+    </details>
     <figure>
       <a href="images/walkthrough/workspace-recorded.png"><img src="images/walkthrough/workspace-recorded.png" width="1438" height="896" alt="Constellate Workspace showing the failing 23-row check at left, the passing 24-row check at right, and the exact approved sentence in the Inspector"></a>
       <figcaption>Native Windows capture of the public recorded replay. Select Passing to see the result, then Show recorded connections to see the checks, sessions and rule revisions.</figcaption>

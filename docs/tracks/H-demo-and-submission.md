@@ -85,14 +85,14 @@ actual package and storage locations and all video claims against recorded evide
 
 ## 3 December morning rehearsal
 
-Use the relocated Windows kit from `cb9845c` for the owned rehearsal.
+Use the relocated Windows kit from `c5f97da` for the owned rehearsal.
 Both keyless routes passed. With the privately staged Claude Code
 2.1.334, bounded first open and reopen on this exact kit preserved one
 Git workspace identity and closed with zero CLI starts or role
 results. Its read-only viewer verified the genuine 140-event saved history.
 The two earlier saved-history keyboard routes were checked on `2356ece`. The
 staged 2.1.334 matches the successful owned settings run. See the
-[current Windows kit evidence](../reviews/2026-12-03-d9-specification-disposition.md#keyboard-continuity-on-the-current-package),
+[current Windows kit evidence](../reviews/2026-12-03-view-docking-and-walkthrough.md#relocated-windows-kit-and-saved-history),
 [original startup evidence](../reviews/2026-12-03-claude-client-limits.md) and
 [owned settings run](../reviews/2026-12-03-claude-owned-settings.md).
 
@@ -115,7 +115,7 @@ Provider usage and billing remain unreported.
 
 ```powershell
 Set-Location C:\git\Constellate
-$kit = (Get-Content .relate/d9-memory-focus-20261203/relocated-path.txt -Raw).Trim()
+$kit = (Get-Content .relate/d9-docking-20261203/relocated-path.txt -Raw).Trim()
 $app = Join-Path $kit 'app/Constellate.App.exe'
 $dotnet = 'C:\Program Files\dotnet\dotnet.exe'
 $relate = Join-Path $kit 'relate/relate-windows-amd64.exe'

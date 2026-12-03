@@ -67,6 +67,50 @@ The proof row's SHA-256 is
 The full result is in `.relate/d9-docking-20261203/walkthrough-proof-receipt.json`.
 The check did not open a native foreground window or run the paid workflow.
 
+### Relocated Windows kit and saved history
+
+Clean `c5f97da` produced 669 payload files on native Windows x64.
+Its App source and tests match `012c28d`. The kit manifest SHA-256 is
+`A9427E851AB6D955FAC18C0C4CE0D9318850CDB800D0F5B6D8EA5E676B2A091C`.
+The packaged App DLL SHA-256 is
+`C6D6FE85D18DB08D80AAC9C543E4A0C40C2DA6A7DA1657F4EB69C45E962F8B60`.
+The test kit records `ReleaseReady=false`.
+
+From a relocated copy, both keyless replays passed with 21 authored and
+22 recorded events. All 23 notice checks passed. The packaged App opened
+and reopened an owned workspace in console verification, with identical
+workspace identity and zero Claude starts or role results. Direct
+read-only query of the retained recorded snapshot matched its prior
+one-row result and left the snapshot unchanged.
+
+After copying the exact published product assemblies and native
+dependencies into a separate runner, all **29** Motion, RecordedViews
+and KeyboardContinuity cases passed. Their names match the corresponding
+cases in the 82-case source run. All 118 input hashes held. The packaged
+result SHA-256 is
+`99116DF9EE464AEFEF78A3E468DD3C8132A3DC6ED77B26322165BDE854534F84`.
+
+The copied saved-history viewer keeps the reviewed executable and runtime
+and carries the exact kit product modules. Console verification read the
+original 140-event j11 export, including the pending proposal at event 95,
+and confirmed that replay is disconnected and composer authority is
+absent. The original export SHA-256 remains
+`9B89DE1C518851F90C712F21FC65A89A9C066490CBF5FD4E199F73D712099820`.
+Use the [uncoached participant launcher](../acceptance/ui-ux-legend.md)
+for that recording, or the [packaged public replay](../walkthrough.html#local-kit)
+to explore the UI.
+
+```powershell
+pwsh -NoProfile -File tools/release/Build-ReplayKit.ps1 -OutputDirectory .relate/d9-docking-20261203/kit
+pwsh -NoProfile -File .relate/d9-docking-20261203/Verify-InteractiveStartupKit.ps1
+pwsh -NoProfile -File .relate/d9-docking-20261203/Prepare-SavedHistoryViewer.ps1
+pwsh -NoProfile -File .relate/d9-docking-20261203/Verify-PackagedMotion.ps1
+```
+
+Receipts remain in `.relate/d9-docking-20261203`. The latest package
+has controlled motion evidence. Its native user interaction, frozen live
+workflow and full platform verification remain open.
+
 ## Visual docs and capture scope
 
 The [visual status](../visual-status.html) reports controls, views,

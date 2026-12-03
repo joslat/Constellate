@@ -13,7 +13,7 @@ Other useful entry points:
 - [Execution plan](execution-plan.md) — current state and dependency order.
 - [Real joint workflow acceptance](acceptance/README.md) — the accepted Windows run, the case template and the remaining human checks.
 - [Saved history and the five-task walkthrough](acceptance/ui-ux-legend.md) — launch command and usability tasks.
-- [Current Windows App and replay kit](reviews/2026-12-03-d9-specification-disposition.md#keyboard-continuity-on-the-current-package) — Memory keyboard continuity, keyless replays and direct Relate proof.
+- [Current Windows App and replay kit](reviews/2026-12-03-view-docking-and-walkthrough.md#relocated-windows-kit-and-saved-history) — docking, keyless replays, copied saved-history viewer and direct Relate proof.
 - [Native saved-history verification](reviews/2026-12-03-d9-interaction-rating.md#native-j11-at-both-windows-sizes) — exact sentence, view motion and focus at both Windows client sizes.
 - [Exact Windows App suite](reviews/2026-12-03-windows-app-source-suite.md#full-suite-on-the-packaged-windows-keyboard-candidate) — all 659 passed before the latest Memory-only change.
 - [Keyboard focus in the Inspector](reviews/2026-12-03-d9-interaction-rating.md#native-impact-and-sentence-focus) — native finding and paired verification on `main`.
