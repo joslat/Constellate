@@ -84,18 +84,16 @@ actual package and storage locations and all video claims against recorded evide
 
 ## 3 December morning rehearsal
 
-The Windows kit from `a1e859f` verified both keyless routes and a fresh
-owned startup with the exact, privately staged Claude Code 2.1.334 binary.
-Two further headless `--verify-live-startup` probes selected and reused the
-same empty Git checkout with a stable identity. All three headless probes
-exited `0` with `Ready=true`, zero CLI starts, zero role results and
-confirmed disposal. The published bridge reached its expected
-missing-connection guard in a separate loader check. The automatically
-updated installed 2.1.335 binary remains in place. The staged binary has the same SHA256 as the
-successful [owned settings run](../reviews/2026-12-03-claude-owned-settings.md).
-The live workflow and any fresh approval begin only in the subsequent
-session. Readiness and the exact Relate proof row are retained under
-`.relate/morning-demo-20261203`.
+Use the relocated Windows kit from `1ee04d6` for this rehearsal. Both
+keyless routes passed, and the exact privately staged Claude Code 2.1.334
+was used for three headless startup and close probes in one new Git
+workspace. The configured flag read true, false and true across the
+bounded first open, ordinary reopen and bounded reopen. All three
+preserved the workspace identity and closed with zero CLI starts or
+role results. The installed 2.1.335 binary stays available. The staged
+2.1.334 matches the successful owned settings run. See the
+[startup evidence](../reviews/2026-12-03-claude-client-limits.md) and
+[owned settings run](../reviews/2026-12-03-claude-owned-settings.md).
 
 First run the [five-task participant walkthrough](../acceptance/ui-ux-legend.md)
 before reviewing the demo sequence below. Record the observed outcomes,
@@ -107,14 +105,16 @@ after D9.
 For a fresh owned Windows live workspace, start from the verified local kit
 and the privately staged executable. The operator's `BITDEER_API_KEY` stays
 in the process environment. The four-role run uses Claude Code and
-Bitdeer `zai-org/GLM-5.3`. The accepted prior four-role run reported
-US$0.206333 as its client estimate. The existing US$3 working allocation
-is an operator estimate for an ordinary `--live` launch, which sets no
-client-side spending cap. Provider billing remains unreported.
+Bitdeer `zai-org/GLM-5.3`. This launch sets a US$0.25 client-estimate
+threshold, eight turns, 8,192 output tokens and a configured 131,072-token
+context per Claude child. A child may stop at its configured limit. The
+accepted prior four-role run reported US$0.206333 as its client estimate.
+The US$3 operator allocation remains an estimate for the rehearsal.
+Provider usage and billing remain unreported.
 
 ```powershell
 Set-Location C:\git\Constellate
-$kit = (Get-Content .relate/rc-kit-questpdf-20261203/relocated-path.txt -Raw).Trim()
+$kit = (Get-Content .relate/claude-limits-20261203/relocated-path.txt -Raw).Trim()
 $app = Join-Path $kit 'app/Constellate.App.exe'
 $dotnet = 'C:\Program Files\dotnet\dotnet.exe'
 $relate = Join-Path $kit 'relate/relate-windows-amd64.exe'
@@ -126,7 +126,7 @@ New-Item -ItemType Directory -Path $workspace,$template | Out-Null
 git -c core.fsmonitor=false init --quiet --initial-branch=main "--template=$template" $workspace
 if ($LASTEXITCODE -ne 0) { throw 'Could not initialize the fresh demo workspace.' }
 $runs = Join-Path $attempt 'runs'
-$liveFlags = @('--live','--dotnet',$dotnet,'--relate-binary',$relate,'--live-root',$runs,'--workspace',$workspace,'--harness','claude-code','--claude-executable',$claude,'--claude-bitdeer-model','zai-org/GLM-5.3')
+$liveFlags = @('--live','--dotnet',$dotnet,'--relate-binary',$relate,'--live-root',$runs,'--workspace',$workspace,'--harness','claude-code','--claude-executable',$claude,'--claude-bitdeer-model','zai-org/GLM-5.3','--claude-bitdeer-client-limits')
 & $app @liveFlags
 ```
 

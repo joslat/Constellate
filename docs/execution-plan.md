@@ -1,11 +1,13 @@
 # Constellate execution tracker
 
-**3 December morning rehearsal.** The pinned, privately staged Claude
-Code 2.1.334 matches the prior accepted executable. The current Windows
-kit passed fresh startup and selected-workspace reopen with zero model
-starts and stable workspace identity. The draft 1:50 break-down opens on
-the result and provenance and closes with a Relate query whose exact
-snapshot readback passed. See the [runbook and storyboard](tracks/H-demo-and-submission.md#3-december-morning-rehearsal).
+**3 December morning rehearsal.** Clean Windows kit `1ee04d6` passed
+both relocated keyless replays. Three headless opens on one workspace
+with pinned Claude Code 2.1.334 verified both the new optional per-child
+client limits and the ordinary route. The workspace identity was stable
+and no models ran. The 1:50 storyboard opens on the result and provenance
+and closes with the verified Relate snapshot query. See the
+[launch evidence](reviews/2026-12-03-claude-client-limits.md) and
+[runbook and storyboard](tracks/H-demo-and-submission.md#3-december-morning-rehearsal).
 
 **3 December QuestPDF notices.** Clean `a1e859f` built a 658-file Windows
 kit with all thirteen files from QuestPDF's dependency-notice directory.
