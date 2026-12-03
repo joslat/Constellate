@@ -113,6 +113,17 @@ at each client size passed and both owned processes exited 0. All 121 files
 in the earlier viewer and all 121 in the polished viewer kept their hashes,
 as did the original export. [Participant launcher](../acceptance/ui-ux-legend.md)
 
+The workbench probe repeated its eight observations at each native size
+against all ten exact packaged product assemblies and the packaged public
+recording. It verified the title bar diagram, both rail toggles, the 22-node
+and 33-relationship graph, shared selection, the graph detail card and the
+unavailable Personal scope. Both Relate children exited and both processes
+returned 0 with empty standard error. The default-size Mixed capture matched
+the tracked image above byte for byte. The eight captures and the unchanged
+input hashes are retained in
+`.relate/freeze-polished-20261203/native-workbench-1yiw36dp/verification.json`,
+SHA-256 `3615F5C14E0A618B70E27285C2CD699B32605940118FE7CBC8D6E0926F9ECE42`.
+
 The 1,134 archive files matched the Git blob IDs for `48220c1`. The archive
 SHA-256 is `B51B601C535E3A6D3D3B967FE4755C123F3730C098933D64E9DDD56CE8FA3C63`.
 The exact-tree source scan matched the three reviewed alerts. The redacted

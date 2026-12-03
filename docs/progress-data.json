@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
-  "sourceFingerprint": "6f786ce7575bee81853c218e0a6641b2e296d7dcfdbe164a46b58d7e360d9da0",
-  "updatedAt": "2026-12-03T15:25:00.4265628+00:00",
+  "sourceFingerprint": "aa1fac23a2fb64987346402e5fe696f6e055f1712b6b7a1106b1fedd65cf7bc9",
+  "updatedAt": "2026-12-03T15:29:53.8690414+00:00",
   "timezone": "Europe/Zurich",
   "headline": "Windows takeover · D9 evidence and release readiness",
   "summary": "The Windows handover and C: takeover are complete. The 48220c1 workbench has an illustrated header and native Memory Navigator. Its polished Windows kit verified genuine saved history. The earlier live rehearsal reopened at sequence 69 with both real Claude Code sessions and no further starts. D9 human review and the frozen live run remain open. Saved-workspace switching is the next lifecycle task.",
@@ -1849,6 +1849,11 @@
     }
   ],
   "activity": [
+    {
+      "date": "2026-12-03",
+      "title": "Verified the packaged workbench and repeated the readability review",
+      "detail": "Exact 48220c1 passed eight frame and graph observations at each Windows size. The new Mixed capture matched the published screenshot byte for byte. Both independent reviewers rated visual hierarchy and readability 3/4 from twelve native j11 captures. The human and aggregate D9 checks remain open."
+    },
     {
       "date": "2026-12-03",
       "title": "Refreshed native history checks and prepared the freeze handover",

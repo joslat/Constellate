@@ -62,7 +62,7 @@ $liveFlags = @('--live','--dotnet',$dotnet,'--relate-binary',$relate,'--live-roo
 & $app @liveFlags
 ```
 
-Use the [live checkpoints](../tracks/H-demo-and-submission.md#3-december-morning-rehearsal)
+Use the [live checkpoints](../tracks/H-demo-and-submission.md#live-run-checkpoints)
 to retain the original 23/24 check, the exact sentence the operator sends in
 the composer, the new Fixer's rule receipt, and the new 24/24 result. Keep the
 Control file digest and the path to the exact sentence. After closing, use

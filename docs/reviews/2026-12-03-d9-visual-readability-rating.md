@@ -80,3 +80,27 @@ source turn and exact words visible in the Inspector. The compact
 round trip before opening the sentence stays compact. The remaining
 Full Detail readability limits and rehearsal placeholders are the same.
 [Exact App and replay evidence](2026-12-03-retained-sentence-inspector.md)
+
+## Polished Windows package
+
+Both independent reviewers rated **visual hierarchy and readability 3/4**
+on the packaged App from `48220c1`. They viewed six native j11 frames at
+each of 1440×900 and 1100×760 at 96 DPI. Workspace samples show the
+23-row failure and the 24-row pass. Waiting shows the proposal. The
+passing source view and both Timeline detail levels keep the selected
+result and exact recorded sentence visible. The separate exact-package
+Navigator probes used the public recording.
+
+| Criterion | Reviewer A | Reviewer B |
+|---|---|---|
+| Roles, words and results | The key roles, files, missed row and two outcomes are legible. The exact sentence, author and time are visible in the passing Inspector. | All four roles and the selected results stay distinct. Waiting explicitly shows the proposed words and their approval state at the selected clock. |
+| Reading order | Night chart hierarchy leads with the selected result and words. Timeline Full Detail gives the workspace ID more prominence than the descriptive heading. | The selected result and proposal take priority. The new Relate diagram remains subordinate in the title bar. |
+| Critical content at both sizes | The primary content and clock stay visible. Narrow Mixed graph fit leaves room for few captions with both rails expanded. | Both sizes keep the main controls and critical words. Small secondary captions and the lower Full Detail lanes still need graph zoom or scrolling. |
+
+Both six-frame processes exited 0 with empty standard error. All 669
+kit files, 121 viewer files and the original j11 history retained their
+hashes. The two traces and twelve images are bound in
+`.relate/freeze-polished-20261203/readability/verification.json`, SHA-256
+`C022B4653CD7D1C76090A11728597E655EF16E156C5D2E3BC94EA5003D27E06B`.
+The review used read-only data with no physical input or model call.
+The participant review and overall D9 score remain open.

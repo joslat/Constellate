@@ -141,14 +141,14 @@
         "reviews/2026-12-01-d9-file-review-context.md",
         "acceptance/evidence/2026-12-01-d9-native.json",
         "reviews/2026-12-03-compact-workspace-labels.md",
-        "reviews/2026-12-03-d9-visual-readability-rating.md",
+        "reviews/2026-12-03-d9-visual-readability-rating.md#polished-windows-package",
         "reviews/2026-12-03-checkbox-focus-and-receipts.md",
         "reviews/2026-12-03-retained-sentence-inspector.md"
       ],
-      "ratingStage": "Both independent reviewers confirmed 3/4 on 3f0c1a5",
+      "ratingStage": "Both independent reviewers confirmed 3/4 on packaged 48220c1",
       "reasoning": {
-        "visualA": "Roles, rule words and 23-to-24 outcome are legible. The checked and unchecked focus ring clears the label, and the passing result and clock stay visible. Lower lanes require scrolling in narrow Full Detail.",
-        "visualB": "The repaired minimum-size captures keep the selected proposal and recorded receipts distinct. Core words, roles and checks stay readable. Small and abbreviated Full Detail labels still limit the rating."
+        "visualA": "Both sizes retain roles, measured outcomes and exact human words. Timeline Full Detail gives the workspace ID prominence and narrow Mixed graph fit leaves room for few labels.",
+        "visualB": "Roles, measured checks and the exact words remain legible at both sizes. The Relate diagram leaves the selected work prominent. Compact secondary graph labels and lower Full Detail scrolling limit the rating."
       }
     },
     {
@@ -575,5 +575,5 @@
   },
   "assessmentRecord": "reviews/2026-12-01-d9-file-review-context.md",
   "assessmentStatus": "The scoped lower ratings are 3/4 for visual readability, story clarity, controls and accessibility. Each category lists its reviewed source and evidence. Specification, task usability and the actual human repeat are open. The overall score remains unassessed.",
-  "candidateSourceRevision": "cb9845ca5b3dcf3d1113c3529d6d698a99eb1cc3"
+  "candidateSourceRevision": "48220c1019f251e0b0390b10b56ef9d6ea8036de"
 }

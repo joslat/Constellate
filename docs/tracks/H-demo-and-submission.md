@@ -131,6 +131,8 @@ $liveFlags = @('--live','--dotnet',$dotnet,'--relate-binary',$relate,'--live-roo
 & $app @liveFlags
 ```
 
+### Live run checkpoints
+
 | Step | Evidence to retain |
 |---|---|
 | **Start checkpoint task**, then **Review immutable files** | The Importer and independent Control record their respective rule packets. The operator inspects both sealed C# versions. |
