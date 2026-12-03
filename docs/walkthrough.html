@@ -28,14 +28,14 @@ $dotnet = (Get-Command dotnet.exe -CommandType Application).Source
 pwsh -NoProfile -File ./tools/relate/Get-Relate.ps1 -Platform win-x64
 if ($LASTEXITCODE) { throw 'Could not prepare Relate.' }
 $relate = (Resolve-Path ./tools/relate/bin/relate-windows-amd64.exe).Path
-&amp; $dotnet build ./src/Constellate.App -c Release --artifacts-path $build -m:1 -nr:false -p:UseSharedCompilation=false
+&amp; $dotnet build ./src/Constellate.App -c Release --artifacts-path $build -m:1 -nr:false -p:UseSharedCompilation=false -p:CopilotSkipCliDownload=true
 if ($LASTEXITCODE) { throw 'Constellate build failed.' }
 $app = Join-Path $build 'bin/Constellate.App/release/Constellate.App.dll'
 $recording = (Resolve-Path ./demo/recordings/first-live-claude/manifest.json).Path
 $replay = @('--recording',$recording,'--relate-binary',$relate,
     '--replay-root',(Join-Path $attempt 'replays'),'--moment','Passing')
 &amp; $dotnet $app @replay</code></pre>
-    <p>The build uses an isolated directory so other checkout builds can keep their own files. The replay uses the pinned Relate binary and opens read-only. The tracked package contains 22 selected observations from the 18 November headless Claude run, when the user approved the exact wording by reference. It needs no harness account or model call. For terminal-only verification, use <code>&amp; $dotnet $app --verify-replay @replay</code> as the last line.</p>
+    <p>The build uses an isolated directory and skips the Copilot CLI download. The replay uses the pinned Relate binary and opens read-only. The tracked package contains 22 selected observations from the 18 November headless Claude run, when the user approved the exact wording by reference. It needs no harness account or model call. For terminal-only verification, use <code>&amp; $dotnet $app --verify-replay @replay</code> as the last line.</p>
     <details id="local-kit">
       <summary>Use the prepared Windows package on this PC</summary>
       <p>The polished local package includes the illustrated header, docking motion and native Memory Navigator. These commands open its public recording without a build or model call.</p>

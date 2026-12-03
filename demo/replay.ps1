@@ -14,7 +14,9 @@ $inputPath = if ($recorded) { $Recording } else { $Events }
 $recording = [IO.Path]::GetFullPath($inputPath)
 if (-not (Test-Path -LiteralPath $recording -PathType Leaf)) { throw "Recording not found: $recording" }
 & (Join-Path $checkout 'tools/relate/Get-Relate.ps1') | Write-Host
-$arguments = @('run', '--project', (Join-Path $checkout 'src/Constellate.App'), '-c', 'Release', '--',
+# The replay starts Relate directly. Skip acquiring the optional Copilot CLI during its build.
+$arguments = @('run', '--project', (Join-Path $checkout 'src/Constellate.App'), '-c', 'Release',
+    '--artifacts-path', (Join-Path $checkout '.relate/replay-build'), '-p:CopilotSkipCliDownload=true', '--',
     $(if ($recorded) { '--recording' } else { '--events' }), $recording,
     '--relate-binary', $env:CONSTELLATE_RELATE_BINARY,
     '--replay-root', (Join-Path $checkout '.relate/replay'), '--moment', $Moment)
