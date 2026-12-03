@@ -1,0 +1,123 @@
+# Owned Claude settings on Windows
+
+On 3 December, the Windows App at `6ef73ff` prepared a fresh isolated
+workspace with the real Mind host and pinned Relate 1.0.1. The probe used
+the App's production coding owner for one Importer phase, with zero starts
+before release. Both reviews accepted exact manifest SHA-256
+`6159372B34B8E32E97B613758400E61CFCD4BD76DC201C58409E148B62C00989`.
+The probe contains no calls to the composer or the source execution path.
+The migrated j11 viewer and history were outside the attempt.
+
+## Original attempt
+
+Claude Code 2.1.334 with SHA-256
+`2D475C75332DFEB351A5B3596AFDEF2D9C9A221364B8C975C52BF350A3F62886`
+started, reported `zai-org/GLM-5.3` and `default` permission mode, and
+reported the `constellate` MCP server connected. The advertised tools were
+the existing role's Read, Write and three permitted Mind tools. The init
+listed one additional bundled plugin, exactly `cc-plugin-verbs`, with
+`path=builtin` and `source=cc-plugin-verbs@builtin`.
+
+The recorder rejected the init using its prior four-name allowlist. It
+preserved the rejected frame at canonical sequence 2 without settings. The
+original process ended with literal exit `-1`. The bridge and local workspace
+closed, and the canonical store retained three records. There were zero Mind
+reads, file writes, checks, or approvals, and no result frame. The observed
+startup fields therefore did not become Inspector settings. The owned
+diagnostic exited `1`. Provider use and billing are unreported.
+
+The original evidence stays under `.relate/owned-settings-20261203/a1`.
+Its result SHA-256 is
+`83A2DDCCEB231659F3486B518317CF666AB2387F4F87AFC1DFD985C639267D45`.
+The retained init SHA-256 is
+`96173DA90C58FB1B7F35EE07F2FB289E99AE393CF95EFA678C8AA8DAF9CE843E`.
+
+The reviewed attempt used the configured Bitdeer route, the Claude client
+budget of US$0.25, eight turns, and configured limits of 131,072 context
+tokens and 8,192 output tokens. The working reservation was US$1. At the
+advertised rates the eight-turn token scenario computes to about US$0.79,
+or US$1.76 at the listed undiscounted rates. These are client settings and
+estimates. [Bitdeer model pricing](https://www.bitdeer.ai/en/services/ai-inference/mdl-danujva0a5a5rh87sdlg)
+
+## Compatibility check
+
+The C9 candidate `b3f2212` adds only the exact bundled identity to the shared startup
+metadata allowlist. It keeps the existing exact three-property shape, path,
+source and uniqueness checks, the allowed tools and MCP server checks, and
+the real Mind read requirement. The regression covers the previous four-name
+init, the new fifth name, and rejection of a user-installed path even for the
+new name. Both reviewers inspected the diff and matched the native record.
+
+The original restricted VSTest command aborted after its test host could not
+connect. The same baseline test binaries with loopback available ran 49
+protocol cases. The new native metadata case was the one failure. The first
+candidate run of the protocol, coding and hand-over classes finished with
+147 passed and two failures. The synthetic Importer and Control reported
+`CleanupUncertain` while draining stdout. The original reports are retained.
+The prepared second native owner timed out waiting for release and confirmed
+cleanup. It recorded `Attempted=false`. The same 149-case scope was repeated
+with the same test binaries and timeouts. Both capture failures passed. The
+serial run finished 148/149, with a different hand-over case timing out
+during Git setup before CLI startup. That exact case passed in isolation on
+the same binaries. The union covers 149 distinct passing cases. All original
+failures are retained. The serial commands use xUnit RunSettings to serialize
+the test collections. [xUnit RunSettings](https://xunit.net/docs/config-runsettings)
+
+```powershell
+dotnet test tests/Constellate.Recorder.Hooks.Tests/Constellate.Recorder.Hooks.Tests.csproj -c Release --no-build --no-restore -m:1 --filter 'FullyQualifiedName~StandardCliProtocolTests'
+dotnet test tests/Constellate.Recorder.Hooks.Tests/Constellate.Recorder.Hooks.Tests.csproj -c Release --no-restore -m:1 --filter 'FullyQualifiedName~StandardCliProtocolTests|FullyQualifiedName~ClaudeCaptureTests|FullyQualifiedName~ClaudeHandoffTests'
+dotnet test tests/Constellate.Recorder.Hooks.Tests/Constellate.Recorder.Hooks.Tests.csproj -c Release --no-build --no-restore -m:1 --filter 'FullyQualifiedName~StandardCliProtocolTests|FullyQualifiedName~ClaudeCaptureTests|FullyQualifiedName~ClaudeHandoffTests' -- xUnit.ParallelizeTestCollections=false
+dotnet test tests/Constellate.Recorder.Hooks.Tests/Constellate.Recorder.Hooks.Tests.csproj -c Release --no-build --no-restore -m:1 --filter 'FullyQualifiedName~RootHookObservationsUnpairedMissingIdsAndRepeatedStdinStayLiteral' -- xUnit.ParallelizeTestCollections=false
+```
+
+The first command used the baseline build with the regression test already
+present. The candidate commands used the C9 worktree with the Windows
+Relate binary pinned through `CONSTELLATE_RELATE_BINARY`. All five reports
+are retained separately under `.relate/owned-settings-20261203/checks`.
+
+## Successful owned Windows run
+
+Both reviewers approved one fresh attempt on manifest SHA-256
+`C1EDDEBA887FA1980DF29C15B11FA8F719C1BE2174595DD8E9F38FAEB62DC317`.
+It used the same Windows CLI, App and runtime pins, with C9 `b3f2212` Hooks
+SHA-256 `D68F80DED2FAC7A4ACFE9AA9044BBBC47A31EF8A95BD70E9A2729191657AD945`.
+The probe exited `0`. The native child, both pipes, bridge and workspace
+settled. One real Mind read and one source write were recorded. The
+captured source was never executed. The canonical readback contained 38
+events, including 21 raw CLI receipts and no check or approval.
+
+| Canonical sequence | Original CLI ordinal | Verified settings |
+|---|---:|---|
+| 2 | 1 | Model `zai-org/GLM-5.3`, startup permission mode `default` |
+| 36 | 585 | Same model and native session, reported context window 131,072 tokens |
+
+Both settings receipts retained their original frame digests and had
+one raw-only receipt each. No effort value was reported. Claude's result
+estimated US$0.075749. Provider billing remains unreported. Both reviewers
+verified the terminal run and accepted the compatibility repair.
+
+The same App binary loaded that new readback in a disconnected Windows
+Timeline at 1100×760 and scale 1. The Inspector displayed unknown settings
+at sequence 1, Model and Mode at sequence 2, and the reported window at
+sequence 36. Effort and actual context use stayed unreported. All three
+captures passed their named-control assertions. Replay closed with no
+composer authority, no model, and the same input hash. The proof used
+programmatic selection and replay controls.
+
+The terminal native record and the canonical readback remain private under
+`.relate/owned-settings-20261203/a3`. The result SHA-256 is
+`D9A32D3D39457BC3FD56CB25281F78DBBD9980B54614CBAADD99624D490A56AA` and
+the canonical readback SHA-256 is
+`C6C0E7F42CF4E2ECF385BFC547414EDD7C1E4A654C457829A9BF9F0663E1F98E`.
+The three renders and their receipt fences are under `windows-s10` and
+`windows-s10.log` in the same ignored parent.
+
+```powershell
+& $dotnet $ownedSettingsProbe $attemptRoot $dotnet $relate $claude
+& $nativeSettingsProbe $canonicalReadback $newCaptureDirectory
+```
+
+This verifies the forward read-only Claude settings path for the single
+Windows Importer. Historical j11 settings remain governed by their original
+receipts. Additional harnesses, D9's human walkthrough and rating, and the
+fresh frozen H10 workflow retain their own gates.

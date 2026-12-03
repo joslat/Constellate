@@ -1,5 +1,13 @@
 # Constellate execution tracker
 
+**3 December owned Claude settings.** C9 `b3f2212` accepts the new
+built-in Claude Code 2.1.334 init identity under the existing provenance
+and tool checks. One fresh native Importer exited 0 with Model and Mode
+at seq 2 and the recorded 131,072-token window at seq 36. The read-only
+Windows Inspector revealed each field at its event. All 149 affected cases
+have passing evidence across the serial and isolated runs.
+See the [owned settings evidence](reviews/2026-12-03-claude-owned-settings.md).
+
 **3 December Windows snapshot rehearsal.** The relocated kit's pinned Relate
 cloned the closed 22-event public replay store to `.rl` and restored it to
 a fresh directory. All seven readbacks matched in the source copy, the

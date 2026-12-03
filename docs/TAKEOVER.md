@@ -65,8 +65,15 @@ and truthful observations.
   [five-task human repeat](acceptance/ui-ux-legend.md). Preserve the failed R1 baseline and
   disclose prior familiarity. The Inspector now displays forward Claude observations.
   The saved j11 viewer preserves its older raw receipts, so its settings stay unreported.
-  A controlled native preview and 190 scoped checks passed. Actual owned native settings
-  on the new source remain open. See the [settings evidence](reviews/2026-12-02-d9-takeover-evidence.md#settings-scope).
+  A controlled native preview and 190 scoped checks passed. See the
+  [original settings evidence](reviews/2026-12-02-d9-takeover-evidence.md#settings-scope).
+  On Windows the first owned Claude Code 2.1.334 init exposed a new bundled
+  plugin identity. The C9 compatibility repair keeps the existing provenance
+  and tool checks. One later owned Importer completed, recorded its startup
+  Model and Mode and 131,072-token result window, and closed cleanly. Three
+  read-only Windows captures verify the clock-dependent Inspector. All 149
+  affected cases have passing evidence across the retained runs. See the
+  [owned settings evidence](reviews/2026-12-03-claude-owned-settings.md).
   Acceptance requires 85/100, each category at least 3/4 and all hard gates. Two fix rounds
   maximum. The normal Windows client now reaches 1100×760 at both 96 and 168 DPI.
   The native Inspector-open render, title drag, caption Maximize/Restore and top-edge
