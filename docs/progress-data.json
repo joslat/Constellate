@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
-  "sourceFingerprint": "2cf1bad59ba6c0b77d3c3932f8812fa40fcf8064b5f77f638dbabfdabf79f9ac",
-  "updatedAt": "2026-12-03T22:44:41.2023439+00:00",
+  "sourceFingerprint": "ae5a0405098ed07f0fca3ecb3c78e564c133ab8df07264046e33832e22a1fa6c",
+  "updatedAt": "2026-12-03T22:50:05.4040037+00:00",
   "timezone": "Europe/Zurich",
   "headline": "Windows takeover · D9 evidence and release readiness",
   "summary": "The C: takeover and restart recovery are complete. The earlier full checkpoint run used four real Claude Code sessions, human rule approval and Relate. One later native live session went from brief through archive and reopened with all 14 receipts. Workspace creation and the bounded Overseer rule check passed separately. The corrected c434a89 build passed all 682 packaged Windows App tests, all 3,876 Linux tests and the Linux kit qualification. The verified Windows viewer is pinned for D9. The continuous seven-step walkthrough, human usability review, frozen live run, Windows confinement and native macOS remain open.",
@@ -1714,9 +1714,11 @@
           "id": "H8",
           "title": "Final README, release and submission",
           "status": "planned",
-          "detail": "The README leads with the verified keyless recorded replay and names the live Claude Code provider, model and key entry. The public repository, required relate topic, final snapshot and submission remain open.",
+          "detail": "The README leads with the verified keyless replay and its host prerequisites. A standalone source clone of 4e7d9dd matched all 1,215 tracked files and included one parentless commit. The redacted scans identified the same three reviewed alerts with zero new alerts. Public repository selection, the relate topic, final artifacts and submission remain open.",
           "phase": "release",
-          "evidence": [],
+          "evidence": [
+            "reviews/2026-12-03-freeze-recovery.md#standalone-source-rehearsal"
+          ],
           "dependsOn": [
             "H4",
             "H5",
@@ -1874,6 +1876,11 @@
     }
   ],
   "activity": [
+    {
+      "date": "2026-12-03",
+      "title": "Verified private recovery and a standalone source clone",
+      "detail": "The private C: checkpoint restored main and 795 pinned files. The restored viewer read all 140 j11 events, the boot checks made zero Claude starts, and the Relate proof matched. The separate source-only clone matched 1,215 tracked blobs and reported zero new redacted scan alerts."
+    },
     {
       "date": "2026-12-03",
       "title": "Verified Relate host libraries and replay on an SDK-free Linux image",

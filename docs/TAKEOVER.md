@@ -550,6 +550,13 @@ The handover is here under **docs**, not in a separate strategy directory. Fixed
 4 December feature freeze and 10 December 2026 submission; no gate or date moved.
 
 The local source backup lives in `.relate/takeover-backup-20261203`.
+The `freeze-preflight-4e7d9dd` folder has a verified `main` source bundle
+and the private archive for the pinned participant and operator inputs.
+The restored viewer verified all 140 saved events, the restored package
+verified startup and reopen, and the restored snapshot returned the
+original proof directly in Relate. The copies live on C:.
+[Freeze recovery receipt](reviews/2026-12-03-freeze-recovery.md)
+
 `morning-main.bundle` records the reviewed sentence retention,
 demo handover and tracker. The isolated restore record is
 `verification-morning.json`.
@@ -561,4 +568,4 @@ and a clean Git integrity check.
 compact-label repair. `verification-readability.json` pins its revision
 and bundle hash and records an isolated restore check. `main.bundle`
 preserves the earlier keyboard checkpoint.
-Ignored stores and native evidence still need their original local directories.
+The other ignored stores and native evidence remain in their original local directories.
