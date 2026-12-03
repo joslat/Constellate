@@ -120,7 +120,12 @@ delta since `fba62d8` had zero alerts. The preceding source extraction supplies
 the separate README execution results above.
 
 Local receipts are in `.relate/freeze-polished-20261203`. The full polished App
-suite was queued behind the previous unfiltered test process. The 91 focused
-cases belong to the development build above. The qualification kit remains a
-Windows rehearsal. The participant repeat, frozen live run and final release
-gates retain their separate evidence requirements.
+suite started after the preceding unfiltered run ended. On the preceding
+`fba62d8` package, 668 of 671 cases passed, three failed, and all 118 input
+pins stayed stable. The three failures were the geometry cases described above.
+That run's XML SHA-256 is
+`CC31E6486703F517BFABEC65372F86D664243436B14608040D375555CAD79D75`.
+The original assertions passed among the 91 focused cases on the corrected
+development build. The unfiltered `48220c1` package result remains open.
+The qualification kit remains a Windows rehearsal. The participant repeat,
+frozen live run and final release gates retain their separate evidence.

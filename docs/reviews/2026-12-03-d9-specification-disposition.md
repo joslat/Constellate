@@ -271,3 +271,24 @@ published product assemblies and the original inputs. Some member and
 first-checkout details sit below the Inspector fold and were verified
 in the native control tree. Captures and receipts are under
 `.relate/takeover-20261202`. No model was called in this refresh.
+
+### Polished candidate native refresh
+
+The same accepted probes ran on four separate inactive Windows desktops
+at 1440×900 using the packaged App from `48220c1`. Every run exited 0
+with empty standard error. The eight native captures, ten packaged product
+assemblies and six original input files are bound in
+`.relate/freeze-polished-20261203/variants/verification.json`, SHA-256
+`AF0699DF79EFDA002775F69969AD4DA527ACE472F21D3BED0033B0367FC9F94A`.
+All 121 saved viewer files and 127 staged files retained their hashes.
+
+| Scope | Evidence on the polished package |
+|---|---|
+| C16, event 6 | The observed root and member are visible. Missing group facts and the member's Mind delivery stay unreported. |
+| WT2, event 13 | Both checkout bands appeared. Scrolling reached the second band while the chosen Timeline evidence stayed selected. |
+| C21, events 4, 6 and 10 | The exact historical note stays read-only. The recipient shows zero, zero and two packets at those clocks. Native confirmation first appears at event 10. Start stays disabled and the composer remains unavailable. |
+
+The three C16 and WT2 scratch Relate children exited. The probes used
+recorded inputs and programmatic navigation on the inactive desktops.
+No physical input or model call ran. The applicable live actions and
+actual participant observation remain separate.

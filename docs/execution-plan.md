@@ -8,6 +8,14 @@ replays, a fresh Relate proof clone and the tracked source extraction. The
 human D9 repeat, frozen recording and portable release obligations remain open.
 [Header and freeze verification](reviews/2026-12-03-workbench-header-and-relationship-labels.md)
 
+**3 December freeze handover.** All four native historical views passed on
+the polished Windows package. Start the human repeat from the participant
+legend, then use the pinned live recipe after D9 and freeze. The Windows
+account lacks symlink privileges. The pinned Linux check follows the Windows
+suite under a separate lease.
+[Operator guide](acceptance/freeze-rehearsal.md) ·
+[Native package refresh](reviews/2026-12-03-d9-specification-disposition.md#polished-candidate-native-refresh)
+
 **3 December priorities.** D16 is the desktop frame with icon-only rail controls,
 followed by D17, the native Memory Navigator. D18–D24 cover the seven user
 workflow steps. Deliver one owned Claude Code task from a user brief through

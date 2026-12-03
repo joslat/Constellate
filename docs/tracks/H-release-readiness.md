@@ -95,6 +95,7 @@ Use the existing cut order and preserve the native checkpoint loop,
 stale-work query, passing check, exact-sentence provenance and keyless
 replay. The final snapshot, supported packages, fresh-person run and
 submission keep the dependency order above.
+[Freeze rehearsal guide](../acceptance/freeze-rehearsal.md) ·
 [Current package](../reviews/2026-12-03-workbench-header-and-relationship-labels.md#polished-windows-rehearsal-on-48220c1) ·
 [Current specification evidence](../reviews/2026-12-03-d9-specification-disposition.md) ·
 [Cut order](../design/build-plan.md#what-is-cut-first)

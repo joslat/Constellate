@@ -53,8 +53,10 @@ both README replays from a byte-verified source archive.
 The polished `48220c1` kit passed both keyless routes, no-model reopen, 23
 notice checks, 21 artifact refusals and the direct Relate proof. Its viewer
 verified genuine j11 read-only at both Windows sizes. The participant launcher
-now uses this copy. The polished full suite is queued.
+now uses this copy. The polished unfiltered App suite started on 3 December.
 [Current Windows kit](reviews/2026-12-03-workbench-header-and-relationship-labels.md#polished-windows-rehearsal-on-48220c1)
+The [freeze rehearsal guide](acceptance/freeze-rehearsal.md) links the uncoached
+walkthrough and gives the pinned live launch after D9 and freeze.
 The development build now opens a New/Open chooser when launched with
 `--live` and no explicit `--workspace`. The native Windows check preserved
 the same checkout and Relate identity through reopen with zero Claude starts.
