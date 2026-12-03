@@ -8,8 +8,14 @@ relocated keyless replays, 23 notice checks, bounded startup and reopen,
 and the direct Relate proof passed. Its read-only companion verified the
 original 140-event j11 recording. The initial native authored replay
 handoff covers the opening path at the scope of that source build.
+The exact native read-only viewer kept the sentence and event 140 at
+1100×760 and 1440×900. The unfiltered App suite passed 656 of 658.
+The 15-case focused run passed after adapting two Workspace tests to the
+new fade contract. The product stayed the same across both test DLLs.
 Current live native verification and human acceptance remain open.
 [Packaged startup evidence](../reviews/2026-12-03-d9-interaction-rating.md#packaged-windows-startup-candidate)
+[Both native sizes](../reviews/2026-12-03-d9-interaction-rating.md#native-j11-at-both-windows-sizes) ·
+[Exact App suite](../reviews/2026-12-03-windows-app-source-suite.md#published-interactive-startup-and-motion-candidate)
 
 ## 3 December packaged Windows motion candidate
 

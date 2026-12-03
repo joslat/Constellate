@@ -100,3 +100,32 @@ Raw receipts, the scanner asset verification and the private inventory are
 under `.relate/public-release-audit-20261203`. Independent reviews checked
 the replay and history scopes. Visibility, the `relate` topic, final
 redistribution review and submission remain open.
+
+## Refresh on the current Windows rehearsal source
+
+The fresh 1,095-file archive of `17e39c1723fcb9f01d1027a38bcc53d8b8af3a63`
+has SHA-256 `FB48D22A1AED90EAAD1F0097CD38E716D56F9406ACC97A5549E6AD98E6C96243`.
+On the same Windows SDK host both README commands again exited 0 with
+empty stderr, the pinned Relate binary and no model keys in the process.
+The authored preview applied 21 events and the curated recorded replay 22.
+Both reached 24 rows and the exact approval sentence. The recorded result
+kept the Importer and Proposer as the earlier-rule recipients. Both owned
+Relate children were absent after exit.
+
+The direct query again returned zero rows for the authored clone and one
+byte-matching checkpoint proof row for the curated clone. The two
+snapshot hashes and source store inventories stayed unchanged. The
+recorded snapshot SHA-256 for this local rehearsal is
+`18274700EE0F7858A7C6546B55085893B8A8E251347BF38FEDB8EB4F7162187D`.
+
+The current read-only remote inventory has 30 branch tips and zero tags.
+Thirteen tips remain outside the candidate's ancestry. The candidate has
+825 reachable commits and the union has 838. The redacted history scan
+checked 837 commits with changes. The history and extracted source scans
+both returned exit 1 with the same three alerts documented above. The
+findings match after normalizing the extraction path, and their three
+source files are byte-for-byte unchanged in Git. No production credential
+was confirmed in the scanned scopes. This check used the existing private
+remote and fresh local archive. Exact public scope, final snapshot and
+fresh-person replay remain open. Receipts are under
+`.relate/public-release-current-20261203`.

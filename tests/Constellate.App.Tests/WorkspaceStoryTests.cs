@@ -81,14 +81,16 @@ public sealed class WorkspaceStoryTests
     }
 
     [AvaloniaFact]
-    public void StoryDefaultAndSmallPreviewKeepConnectionsSelectionHistoryDraftAndDetailChoice()
+    public async Task StoryDefaultAndSmallPreviewKeepConnectionsSelectionHistoryDraftAndDetailChoice()
     {
         var controller = new ReplayController(ReplayTests.Story()); controller.ShowMoment(StoryMoment.Passing);
         var window = App.CreateWindow(controller); window.Show(); Settle();
         try
         {
             var story = Find<ScrollViewer>(window, "WorkspaceStory"); var canvas = Find<WorkspaceCanvas>(window, "WorkspaceCanvas");
-            Assert.True(story.IsVisible); Assert.False(canvas.IsVisible);
+            var connectionsView = Assert.Single(window.GetLogicalDescendants().OfType<ScrollViewer>(), view => ReferenceEquals(view.Content, canvas));
+            await FinishSurfaceMotionAsync();
+            Assert.True(story.IsEffectivelyVisible); Assert.False(connectionsView.IsEffectivelyVisible);
             Assert.Contains(Text(story), row => row.Text == "1  What happened"); Assert.Contains(Text(story), row => row.Text == "2  What changed");
             Assert.Contains(Text(story), row => row.Text == controller.Scene.Rules["checkpoint-r2"].Text);
             Assert.Contains(Text(story), row => row.Text?.Contains("Earlier recorded importer check: Failed · 23 rows", StringComparison.Ordinal) == true);
@@ -98,16 +100,18 @@ public sealed class WorkspaceStoryTests
             var next = story.GetLogicalDescendants().OfType<Border>().Single(card => Text(card).Any(row => row.Text == "3  What next"));
             Assert.InRange(next.TranslatePoint(new Point(0, next.Bounds.Height), story)!.Value.Y, 0, story.Viewport.Height);
             var connections = Find<Button>(window, "ShowConnections"); Assert.True(connections.Focus()); Click(window, "ShowConnections");
-            Assert.True(canvas.IsVisible); Assert.False(story.IsVisible); Assert.Equal(selection, controller.Selection); Assert.Equal(sequence, controller.Scene.Seq);
-            Click(window, "ShowConnections"); Click(window, "FullDetail"); Assert.True(canvas.IsVisible);
-            Click(window, "EssentialDetail"); Assert.True(story.IsVisible); Assert.Equal("  exact unsent draft  ", input.Text);
+            Assert.True(connectionsView.IsEffectivelyVisible); Assert.False(story.IsHitTestVisible || story.IsEffectivelyEnabled);
+            await FinishSurfaceMotionAsync();
+            Assert.False(story.IsEffectivelyVisible); Assert.Equal(selection, controller.Selection); Assert.Equal(sequence, controller.Scene.Seq);
+            Click(window, "ShowConnections"); Click(window, "FullDetail"); Assert.True(connectionsView.IsEffectivelyVisible);
+            Click(window, "EssentialDetail"); Assert.True(story.IsEffectivelyVisible); Assert.Equal("  exact unsent draft  ", input.Text);
             Assert.Equal(selection, controller.Selection); Assert.Equal(sequence, controller.Scene.Seq);
         }
         finally { window.Close(); }
     }
 
     [AvaloniaFact]
-    public void ExactSentenceInspectorRemainsVisibleWhenRecordedConnectionsAreHidden()
+    public async Task ExactSentenceInspectorRemainsVisibleWhenRecordedConnectionsAreHidden()
     {
         var controller = new ReplayController(ReplayTests.Story());
         controller.ShowMoment(StoryMoment.Passing);
@@ -123,6 +127,8 @@ public sealed class WorkspaceStoryTests
             Assert.False(inspectorTab.IsEffectivelyVisible);
             Click(window, "ShowConnections");
             Click(window, "ShowConnections");
+            Assert.False(inspectorTab.IsEffectivelyEnabled);
+            await FinishSurfaceMotionAsync();
             Assert.False(inspectorTab.IsEffectivelyVisible);
 
             Click(window, "ShowConnections");
@@ -134,6 +140,7 @@ public sealed class WorkspaceStoryTests
 
             Click(window, "ShowConnections");
             Assert.True(story.IsEffectivelyVisible);
+            await FinishSurfaceMotionAsync();
             Assert.True(inspectorTab.IsEffectivelyVisible);
             Assert.Contains(Text(evidence), line => line.Text == sentence);
             Assert.Equal(selection, controller.Selection);
@@ -143,8 +150,14 @@ public sealed class WorkspaceStoryTests
         finally { window.Close(); }
     }
 
+    private static async Task FinishSurfaceMotionAsync()
+    {
+        await Task.Delay(SurfaceTransition.Duration + TimeSpan.FromMilliseconds(100), TestContext.Current.CancellationToken);
+        Settle();
+    }
+
     [AvaloniaFact]
-    public void NarrowStoryKeepsEarlierInstructionActionReadableWithInspectorOpen()
+    public async Task NarrowStoryKeepsEarlierInstructionActionReadableWithInspectorOpen()
     {
         var controller = new ReplayController(ReplayTests.Story());
         controller.ShowMoment(StoryMoment.Passing);
@@ -158,7 +171,7 @@ public sealed class WorkspaceStoryTests
             var story = Find<ScrollViewer>(window, "WorkspaceStory");
             var result = Assert.Single(story.GetLogicalDescendants().OfType<Button>(), button => Equals(button.Content, "Inspect result → your exact sentence"));
             result.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
-            Settle();
+            await FinishSurfaceMotionAsync();
             Assert.True(Find<Border>(window, "SelectedEvidenceFirst").IsEffectivelyVisible);
             var link = Assert.Single(story.GetLogicalDescendants().OfType<Button>(), button => Equals(button.Content, "Inspect earlier instruction"));
             Assert.True(link.IsEffectivelyVisible);

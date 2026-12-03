@@ -1,5 +1,48 @@
 # Windows App suites on 3 December
 
+## Published interactive startup and motion candidate
+
+The unfiltered Windows App suite staged the exact `353042d` App, ten
+packaged managed assemblies in total, all 103 native runtime files and
+pinned Relate. The independent stage used the original Release xUnit
+runner with provider keys cleared. Its 119 checked input pins stayed
+stable. The run exited 1 after **656 of 658** passed, with zero errors,
+skips or unrun cases. The failures were both from `WorkspaceStoryTests`.
+
+The story's Connections visibility belongs to its ScrollViewer. The
+original test asserted visibility on the canvas child. A second test
+expected the neutral Inspector to disappear immediately when Connections
+closed. The revised tests check the actual surface, require immediate
+input disabling, wait for settled visibility, and preserve the draft,
+selected evidence, clock and read-only checks. The three authored layout
+captures now wait for motion to settle. Product assemblies stay unchanged.
+
+The focused retry rebuilt only the test input and used the same published
+App and verified runtime again. **All 15 WorkspaceStory and SurfaceMotion
+cases passed**, including both named failures with their revised assertions.
+The first focused attempt still checked the child and passed 14 of 15.
+Together the unfiltered and final focused executions give passing evidence
+for 658 distinct case names, across two test DLLs on one product build.
+A single unfiltered green run on the amended test DLL remains unrun.
+
+```powershell
+pwsh -NoProfile -File .relate/d9-interactive-startup-20261203/full-app-suite/Run-PublishedAppSuite.ps1
+dotnet build tests/Constellate.App.Tests/Constellate.App.Tests.csproj -c Release --no-restore -p:CopilotSkipCliDownload=true -m:1
+pwsh -NoProfile -File .relate/d9-interactive-startup-20261203/Retry-WorkspaceMotion.ps1
+```
+
+The test build finished with zero warnings and errors. The original
+XML SHA-256 is `79D2D0B3001EA2851920566F94DB0F708ADA66BEB8DF0063525F5ED2220B72F0`.
+The final focused XML SHA-256 is
+`9BE67BB8F862255BA03166967E4044E1961F97EFC040EA589A7833039D2FD64D`.
+The unfiltered result, both focused attempts and case-name reconciliation
+are retained in `.relate/d9-interactive-startup-20261203`. The tests ran
+keyless. Both independent reviewers accepted the revised tests. The
+correctness review also reconciled the raw XMLs and verified the pinned
+inputs across both stages. Native motion and human acceptance have separate
+evidence.
+[Measured native viewer scope](2026-12-03-d9-interaction-rating.md#native-j11-at-both-windows-sizes)
+
 ## Published Inspector focus candidate
 
 The full Windows suite used the ten packaged product assemblies and 103

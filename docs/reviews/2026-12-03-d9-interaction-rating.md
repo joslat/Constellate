@@ -112,6 +112,33 @@ The companion viewer uses the ten exact packaged product assemblies and
 verified the original j11 export at event 140. It is the prepared input for
 the human walkthrough. [Participant launch](../acceptance/ui-ux-legend.md)
 
+### Native j11 at both Windows sizes
+
+The `353042d` companion opened the genuine saved history at measured
+client sizes 1100×760 and 1440×900 DIP, both at scale 1. Cold Tab reached
+the Workspace rail. **Inspect result** placed focus on the Inspector and
+opened “The importer must save each row and its checkpoint together.”
+Both routes switched among Workspace, Timeline and Memory with that
+sentence and event 140 retained. The 1100×760 route also toggled **Less
+motion**. Both windows closed with exit 0 and unchanged history.
+
+At 1440×900, the Timeline stepped 95 → 94 → 95. The pending-input banner
+departed on rewind and returned on the forward step. On return from
+Memory, its outgoing controls were disabled before they disappeared.
+The App configures a 120 ms fade. Controlled tests verified intermediate
+and settled states. The native route records the visible states and uses
+the saved history in read-only mode.
+
+The automation bridge did not deliver the number-row chord. An isolated
+diagnostic build received Ctrl+V for the requested Ctrl+3 and received a
+normal Tab. Physical number-row verification, the five-task human
+walkthrough, and the fresh live composer run remain open. The combined
+private receipt is `native-history-both-sizes.json`, SHA-256
+`66455FF34983EC69E8B3823F21D1E7ECECE2BEEDA8976D4F9B417EEBC409A438`.
+The native receipts and diagnostic are in
+`.relate/d9-interactive-startup-20261203`. An independent check rehashed
+the viewer, App and input recording and reconciled both exits.
+
 ## Accessibility and resilience evidence
 
 Both reviewers found usable evidence for the sampled focus, contrast

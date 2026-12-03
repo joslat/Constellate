@@ -25,8 +25,18 @@ video. The current `353042d` rehearsal kit passed both keyless replays,
 bounded first open and reopen with zero model calls, and the direct Relate
 proof. All 67 selected startup and motion cases passed with its packaged
 product assemblies. Its D9 viewer verified the genuine digest-pinned j11 recording.
-Candidate-native verification and the human walkthrough remain open.
+Native read-only runs at 1100×760 and 1440×900 kept the exact sentence,
+Inspector focus and event 140 through view changes. The wider run verified
+pending input on rewind and forward step, and departing Memory controls
+disabled before removal. Physical number-row input, the human walkthrough
+and the fresh live composer run remain open.
 [Packaged startup evidence](reviews/2026-12-03-d9-interaction-rating.md#packaged-windows-startup-candidate)
+[Both native viewer sizes](reviews/2026-12-03-d9-interaction-rating.md#native-j11-at-both-windows-sizes)
+The exact App suite passed 656 of 658 in the unfiltered run. Two Workspace
+tests needed to account for departure fades and the actual Connections
+surface. A focused run of the amended tests on the same packaged App passed
+15 of 15. The unfiltered failure and both focused attempts are retained.
+[Current Windows App suite](reviews/2026-12-03-windows-app-source-suite.md#published-interactive-startup-and-motion-candidate)
 Both headless keyboard routes on `2356ece` kept the exact sentence and
 Inspector focus. The `3f0c1a5` native baseline is retained. The full App
 suite on `2356ece` passed 643 of 646
@@ -49,13 +59,12 @@ keyboard Cancel. The native authored replay reached the dashboard and
 closed. The final controlled launch checks cover cancellation, failure
 and cleanup of the original owner.
 [Interactive startup evidence](reviews/2026-12-03-d9-interaction-rating.md#interactive-startup-window)
-Both README keyless commands also passed from a fresh tracked-source
-archive on Windows. A read-only Relate query against the recorded store
-clone returned the same proof as the relocated kit. The public-content
-preflight reviewed the candidate and all 30 current remote heads. The
-final public history and the actual
-judge setup still need their release checks.
-[Public source preflight](reviews/2026-12-03-public-source-preflight.md)
+Both README keyless commands also passed from the fresh 1,095-file archive
+of `17e39c1` on this Windows SDK host. A read-only Relate query against
+the recorded store clone returned the same proof as the relocated kit.
+The public-content preflight checked candidate plus all 30 current remote
+heads. Final public history and fresh-person setup remain release checks.
+[Public source preflight](reviews/2026-12-03-public-source-preflight.md#refresh-on-the-current-windows-rehearsal-source)
 
 Read `AGENTS.md`, `docs/execution-rules.md`, `docs/build-authority.md` and
 `docs/execution-plan.md`. Keep the lean process: the smallest useful fix, affected checks

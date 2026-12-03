@@ -345,10 +345,11 @@ The internal 10 December target leaves time before the official deadline of
 [Official rules](https://relate.devpost.com/rules)
 
 The current Windows rehearsal kit, original accepted live story, readable
-one-row Relate proof and video rehearsal are ready to use. Finish the work in
-this order:
+one-row Relate proof and video rehearsal are ready to use. The read-only
+j11 walkthrough rehearsal passed at both measured Windows sizes.
+[Native viewer scope](../reviews/2026-12-03-d9-interaction-rating.md#native-j11-at-both-windows-sizes)
 
-1. Complete the candidate-native and five-task human review. Close the
+1. Complete the remaining live and five-task human review. Close the
    eligible freeze decisions and record the actual composer approval and
    fresh Fixer receipt on the frozen build.
 2. Curate the inspectable `.rl` snapshot and prove the documented keyless
@@ -367,7 +368,7 @@ outside the proposed main's ancestry. Review the
 exact public history as well as the release files. The end-of-day README
 update should name Claude Code with Bitdeer `zai-org/GLM-5.3`, point judges to
 `BITDEER_API_KEY` in their launch process, and link the tested keyless route
-and final inspectable snapshot. [Public source preflight](../reviews/2026-12-03-public-source-preflight.md)
+and final inspectable snapshot. [Public source preflight](../reviews/2026-12-03-public-source-preflight.md#refresh-on-the-current-windows-rehearsal-source)
 
 The first shot should answer which instruction reached the agent that
 wrote the passing file. The change from 23 to 24 recovered rows

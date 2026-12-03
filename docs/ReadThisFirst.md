@@ -11,13 +11,14 @@ Other useful entry points:
 - [Execution plan](execution-plan.md) — current state and dependency order.
 - [Saved history and the five-task walkthrough](acceptance/ui-ux-legend.md) — launch command and usability tasks.
 - [Current Windows App and replay kit](reviews/2026-12-03-d9-interaction-rating.md#packaged-windows-startup-candidate) — startup, keyless replays and direct Relate proof.
-- [Exact Windows App suite](reviews/2026-12-03-windows-app-source-suite.md#published-inspector-focus-candidate) — the full run, retained failures and serial retry.
+- [Native saved-history verification](reviews/2026-12-03-d9-interaction-rating.md#native-j11-at-both-windows-sizes) — exact sentence, view motion and focus at both Windows client sizes.
+- [Exact Windows App suite](reviews/2026-12-03-windows-app-source-suite.md#published-interactive-startup-and-motion-candidate) — the full run, retained failures and focused retry.
 - [Keyboard focus in the Inspector](reviews/2026-12-03-d9-interaction-rating.md#native-impact-and-sentence-focus) — native finding and paired verification on `main`.
 - [Workflow and Memory specification decisions](reviews/2026-12-03-d9-specification-disposition.md) — what recorded groups can show, and the meaning of live Memory actions.
 - [Claude startup receipt recovery](reviews/2026-12-03-claude-startup-receipt.md) — changed Windows suites and the recorder fix.
 - [Checkbox focus and proposal receipts](reviews/2026-12-03-checkbox-focus-and-receipts.md) — consistent focus and clearer Waiting Inspector wording.
 - [Morning end-to-end run and demo storyboard](tracks/H-demo-and-submission.md#3-december-morning-rehearsal) — the verified Windows setup, human approval step and Relate proof shot.
-- [Public source preflight](reviews/2026-12-03-public-source-preflight.md) — portable source replay, direct proof from its recorded store, and reviewed Git history for publication.
+- [Public source preflight](reviews/2026-12-03-public-source-preflight.md#refresh-on-the-current-windows-rehearsal-source) — portable source replay, direct proof from its recorded store, and reviewed Git history for publication.
 - [Windows replay kit notice verification](reviews/2026-12-03-relate-source-notices.md) — the dependency notice archive and remaining redistribution gates.
 - [Windows snapshot rehearsal](reviews/2026-12-03-windows-snapshot-rehearsal.md) — clone, direct read and restore of the public replay store.
 - [Direct Relate proof for the judges](reviews/2026-12-03-judge-snapshot-proof.md) — the packaged query and one-row result from a recorded `.rl` clone.

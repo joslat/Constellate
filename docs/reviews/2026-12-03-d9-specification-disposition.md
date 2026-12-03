@@ -63,6 +63,28 @@ review actions in replay remain evidence navigation.
 [Delivery design](../design/application.md#deliveries) ·
 [G4/D8 review](2026-11-19-memory-search.md#final-disposition-and-commands)
 
+### Remaining live delivery and retraction
+
+Two independent source reviews checked the open actions. The owned Claude
+runner sends one launch instruction and then closes stdin. The four-role
+App route exposes the next role launch. An observed `read_decision` tool
+return can prove a read after launch. A composer **Give to session** needs
+an owned transport that can deliver the exact selected revision to an
+eligible existing recipient after the human confirms. The ledger's
+existing composer delivery shape records the evidence once delivery is
+observed. [Owned Claude runner](../../src/Constellate.Recorder.Hooks/OwnedStandardCliRun.cs) ·
+[Delivery projection](../../src/Constellate.Store.Relate/LedgerProjection.cs)
+
+**Retract** needs the human's exact reason, the applicable shared-mind
+review, and a retraction state that governs future issuance while keeping
+the original revision and receipts available in history. A successful
+local export establishes that the Markdown was written. The current shared
+validation uses approved and superseded revisions. Any implementation
+must enforce the new delivery rule at issuance, including explicit
+revision requests and unkeyed recall. Both actions remain open.
+[Shared validation](../../src/Constellate.Store.Relate/SharedMindValidation.cs) ·
+[Recall path](../../src/Constellate.Mind.Host/HelperAdapter.cs)
+
 ## Source-bound Windows checks
 
 The retained `3cbc228` native frames show one observed group and member and
@@ -93,5 +115,8 @@ XML for the tightened disclosure assertion has SHA-256
 Source, command and both receipts are in
 `.relate/d9-specification-disposition-20261203/01-recorded-scope-probe`.
 No native desktop, generated model run, live Memory act or human walkthrough
-was exercised on this candidate. Candidate-native evidence and the live
-Memory implementation remain open. The D9 score remains unassessed.
+was exercised on `2356ece` in this check. The later `353042d` native j11
+route covers read-only navigation at both window sizes. The observed group
+and worktree captures keep their earlier source pins. Owned Memory actions
+and the D9 score remain open.
+[Native j11 evidence](2026-12-03-d9-interaction-rating.md#native-j11-at-both-windows-sizes)

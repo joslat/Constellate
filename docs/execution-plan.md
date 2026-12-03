@@ -1,5 +1,23 @@
 # Constellate execution tracker
 
+**3 December native j11 walkthrough rehearsal.** At 1100×760 and 1440×900,
+the exact `353042d` read-only viewer kept the sentence, Inspector focus
+and event 140 when switching views. The wider run observed pending input
+depart and return at steps 95 → 94 → 95, and outgoing Memory controls
+disabled before removal. Both closed with the original history unchanged.
+Physical Ctrl+3, the five-task human walkthrough and fresh live composer
+use remain open.
+[Native evidence](reviews/2026-12-03-d9-interaction-rating.md#native-j11-at-both-windows-sizes)
+
+**3 December App suite on `353042d`.** The exact packaged App passed 656 of
+658 in the unfiltered run. Two Workspace tests assumed immediate visibility
+changes. The final focused rerun passed 15 of 15 after adjusting the tests
+to check immediate input gating and settled visibility on the real surface.
+The product bytes stayed unchanged. Passing evidence spans 658 distinct
+case names across the two test assemblies, with the original failures
+retained.
+[Exact App suite](reviews/2026-12-03-windows-app-source-suite.md#published-interactive-startup-and-motion-candidate)
+
 **3 December interactive startup feedback.** A static opening window now
 shows the actual workspace or recording preparation and offers keyboard
 Cancel. The prepared dashboard takes over only after validation. The
@@ -36,14 +54,14 @@ distinct cases. Candidate-native and human verification remain open.
 [Exact Windows App suite](reviews/2026-12-03-windows-app-source-suite.md#published-inspector-focus-candidate)
 
 **3 December public source preflight.** Both documented keyless commands
-passed from the exact `2d442a4` tracked-source archive on this Windows SDK
+passed from the refreshed `17e39c1` tracked-source archive on this Windows SDK
 host. Relate cloned both closed replay stores, and the read-only query
 returned the exact proof from the recorded clone and zero rows from the
 authored preview. A checkout and Git history scan covered the candidate
 and all 30 current remote heads. Review classified both generic matches as documented
 technical values and the third as a synthetic localhost fixture. The
 public history and clean judge experience remain release checks.
-[Source proof and scope](reviews/2026-12-03-public-source-preflight.md)
+[Source proof and scope](reviews/2026-12-03-public-source-preflight.md#refresh-on-the-current-windows-rehearsal-source)
 
 **3 December D9 workflow and Memory specification.** Both reviewers accepted
 the protocol's field limits for recorded groups. Exact published `2356ece`
