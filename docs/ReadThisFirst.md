@@ -11,9 +11,10 @@ Other useful entry points:
 - [Execution plan](execution-plan.md) — current state and dependency order.
 - [Saved history and the five-task walkthrough](acceptance/ui-ux-legend.md) — launch command and usability tasks.
 - [Morning end-to-end run and demo storyboard](tracks/H-demo-and-submission.md#3-december-morning-rehearsal) — the verified Windows setup, human approval step and Relate proof shot.
-- [Windows replay kit verification](reviews/2026-12-03-relate-source-notices.md) — the latest relocation, Relate dependency notices and remaining gates.
+- [Windows replay kit notice verification](reviews/2026-12-03-relate-source-notices.md) — the dependency notice archive and remaining redistribution gates.
 - [Windows snapshot rehearsal](reviews/2026-12-03-windows-snapshot-rehearsal.md) — clone, direct read and restore of the public replay store.
 - [Direct Relate proof for the judges](reviews/2026-12-03-judge-snapshot-proof.md) — the packaged query and one-row result from a recorded `.rl` clone.
+- [Video rehearsal and submission draft](tracks/H-demo-and-submission.md#offline-rehearsal-and-submission-draft) — the timed cut and capture plan for after the human walkthrough.
 - [Consolidation report](reviews/2026-12-01-travel-consolidation.md) — what was preserved,
   retired and verified.
 

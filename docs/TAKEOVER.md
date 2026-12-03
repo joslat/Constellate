@@ -133,6 +133,10 @@ and truthful observations.
   earlier-rule recipients, the Fixer's tool receipt and passing check, the
   separate Control rule and the exact approval. Both Windows shells returned
   the same row. See the [judge proof](reviews/2026-12-03-judge-snapshot-proof.md).
+- The offline 1:50 rehearsal and editable captions are ready for review.
+  The draft leads with the Relate provenance path and marks the three inserts
+  that need footage from the next human-approved frozen run.
+  [Video and submission draft](tracks/H-demo-and-submission.md#offline-rehearsal-and-submission-draft)
 - Frozen clean qualification, native macOS, final recording, fresh-person acceptance and
   release/submission remain open. The latest hosted macOS attempt ended before setup
   with an account payment or spending-limit annotation. The full `f1de0db` command failed

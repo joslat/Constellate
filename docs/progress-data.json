@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
-  "sourceFingerprint": "654516a03607e5721156e080dcac1293409717955a710274733f6b6b22ba83aa",
-  "updatedAt": "2026-12-03T04:41:45.9439759+00:00",
+  "sourceFingerprint": "9b739898e82fc5391d652360f88b2a73625e58a7f199f067ffa7f6f9cb105dc8",
+  "updatedAt": "2026-12-03T04:47:40.1977547+00:00",
   "timezone": "Europe/Zurich",
   "headline": "Windows takeover · D9 evidence and release readiness",
   "summary": "The Windows handover and C: takeover are complete. The read-only j11 viewer is ready for the human walkthrough, including visible first-Tab focus. The relocated 669-file kit passed both keyless replays and its direct Relate proof from the recorded snapshot. H15 stays 8/8 and overall progress remains 77/91.",
@@ -1523,10 +1523,11 @@
           "id": "H7",
           "title": "Video, thumbnail and submission text",
           "status": "planned",
-          "detail": "Draft 1:50 storyboard opens with the passing result and human provenance. The short read-only Relate query was verified on the rehearsal snapshot. Final capture, thumbnail and text retain the frozen recording and fresh-person dependencies.",
+          "detail": "The offline rehearsal renders the 1:50 storyboard at 1080p with 13 caption cues, verified replay stills and the exact Relate result. The Devpost draft leads with rule receipts and provenance. The final video needs three genuine frozen-run inserts and a native query shot. Final text, thumbnail and public links retain the frozen recording and fresh-person dependencies.",
           "phase": "release",
           "evidence": [
-            "tracks/H-demo-and-submission.md#the-graph-in-the-video"
+            "tracks/H-demo-and-submission.md#the-graph-in-the-video",
+            "tracks/H-demo-and-submission.md#offline-rehearsal-and-submission-draft"
           ],
           "dependsOn": [
             "H10",
@@ -1694,6 +1695,11 @@
     }
   ],
   "activity": [
+    {
+      "date": "2026-12-03",
+      "title": "Rendered the 1:50 judge video rehearsal",
+      "detail": "The silent 1080p draft uses verified recorded-replay frames, the recorded .rl query result and 13 timed captions. Review confirmed readability and clear labels for the three future live inserts. The Devpost draft and capture plan are in the morning runbook. Final video and submission remain open."
+    },
     {
       "date": "2026-12-03",
       "title": "Packaged the direct Relate proof for the judges",

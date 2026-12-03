@@ -228,6 +228,63 @@ run at most two minutes and be accessible without login or payment. The internal
 10 December submission target precedes the official 11 December 18:00 PST
 deadline, which is 12 December 03:00 in Zürich. [Official rules](https://relate.devpost.com/rules)
 
+### Offline rehearsal and submission draft
+
+The 1:50 silent 1080p rehearsal is
+`.relate/demo-video-rehearsal-20261203/constellate-rehearsal-2026-12-03.mp4`,
+with editable `constellate-rehearsal-captions.srt` beside it. It uses three
+native recorded-replay stills and a readable rendering of the exact Relate
+result. A full decode passed and both reviewers verified the edit and its
+13 caption cues. The final edit needs three live inserts and a native
+terminal shot.
+
+| Insert | Record during the accepted frozen run |
+|---|---|
+| 0:30–0:39 | Keep the proposal, the failed check and the active workspace in one frame. Wait for the proposal to settle before cutting. |
+| 0:39–0:49 | Use the actual human composer action, its exact words and visible approval. Hold briefly for the persisted revision. |
+| 1:02–1:09 | Capture the fresh session's actual task-only launch, then show the approved revision in its tool receipt. Use `resume-import` as a caption if the capture omits the input. |
+| 1:32–1:50 | Run the packaged query against the final `.rl`, hold on the proof, then show the tested public launch instructions. |
+
+After H10, match the captions to the actual run and use the public curated
+recording for repeatable UI takes. The internal rehearsal slates identify
+where genuine footage belongs. Keep the final video at 1:50 if the recorded
+paths read at that pace. Its verified public link must open without login or
+payment. The official score also weighs usefulness at 20, documentation and
+reproducibility at 15, and creativity at 10. Lead with both graph questions,
+then make the judge's keyless path easy to find.
+[Official rules](https://relate.devpost.com/rules)
+
+**Proposed title** — Constellate · Shared rules for coding agents
+
+**Short description** — See which rule each coding agent received, what it
+built, and how a passing result traces back to a developer's approval.
+
+**Project description**
+
+When several coding agents work in separate sessions, it is hard to tell
+which instruction reached each session and which work may still reflect an old rule.
+Constellate puts those relationships in one local Relate graph.
+
+In the recorded demo, an importer recovers 23 of 24 rows after a forced
+stop. A developer approves a revised rule in the desktop composer. A fresh
+Claude Code session receives that revision before producing a version of
+the importer that passes all 24 rows. Relate shows who still held the old
+revision and links the passing check through the file, session, packet and
+revision to the exact human sentence.
+
+Relate serves the working graph locally over Bolt. The mind host uses
+parameterized Cypher for rule delivery and the application uses the graph to
+render provenance. A judge can replay the recorded story without an API key
+and inspect the curated snapshot directly with the packaged Cypher query.
+
+For the final form, add the verified public repository, video and launch
+links after the release checks. Include Relate 1.0.1, the Neo4j .NET driver,
+the MCP SDK, Avalonia and the earlier AgentMemory and AgentEval packages in
+the disclosure. Report significant Claude and Codex design and coding use
+along with the harnesses tested. Label the live route as Claude Code with
+Bitdeer `zai-org/GLM-5.3` and the judge's own `BITDEER_API_KEY`.
+[Reuse and third-party inventory](../reuse.md)
+
 The existing solution verification commands, run by the coordinator from the root, are:
 
 ```powershell

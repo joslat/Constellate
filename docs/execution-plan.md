@@ -1,5 +1,12 @@
 # Constellate execution tracker
 
+**3 December video rehearsal.** The silent 1:50 draft pairs native
+recorded-replay stills with the exact Relate result and 13 captions.
+The cut marks the future proposal, human composer approval and fresh
+Fixer receipt. The latest runbook has the footage plan and draft Devpost
+copy. H7 still depends on H10 and H6.
+[Video rehearsal and submission draft](tracks/H-demo-and-submission.md#offline-rehearsal-and-submission-draft)
+
 **3 December direct Relate proof.** Clean `56e50d2` packages the proof
 query in a 669-file Windows replay kit. Both keyless routes passed. The
 recorded `.rl` clone gave PowerShell and Git Bash the same one-row result
