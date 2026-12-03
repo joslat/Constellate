@@ -10,6 +10,8 @@ Other useful entry points:
 - [Visual progress tracker](progress.html) — milestones, phases and remaining gates.
 - [Visual UI and integration status](visual-status.html) — current views, motion, harnesses, memory and Overseer.
 - [What is Constellate?](what-is-constellate.html) — the workspace lifecycle today and at full scope, with a real Timeline capture and an interactive visual language guide.
+- [Interactive main window design](main-window-design.html) — the center views, collapsible navigation and contextual details.
+- [Memory Navigator graph preview](memory-navigator.html) — explore the recorded Relate graph in Graph, List or Mixed view.
 - [Windows walkthrough](walkthrough.html) — launch from source, run the first live task and explore the evidence views.
 - [Execution plan](execution-plan.md) — current state and dependency order.
 - [Real joint workflow acceptance](acceptance/README.md) — the accepted Windows run, the case template and the remaining human checks.

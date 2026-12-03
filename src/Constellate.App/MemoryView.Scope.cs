@@ -10,8 +10,6 @@ namespace Constellate.App;
 
 public sealed partial class MemoryView
 {
-    private enum MemoryScope { Workspace, Task, Session, Personal }
-
     private sealed record ScopeTarget(string Id, string Label)
     {
         public override string ToString() => Label;
@@ -47,7 +45,7 @@ public sealed partial class MemoryView
         AutomationProperties.SetName(scopeChoice, "Memory scope");
         return new WrapPanel { Name = "MemoryScopes", ItemSpacing = 8, LineSpacing = 8, Margin = new Thickness(0,0,0,4),
             Children = { new TextBlock { Text = "Memory scope", Foreground = Night.Secondary, VerticalAlignment = VerticalAlignment.Center },
-                scopeChoice, scopeTarget } };
+                scopeChoice, scopeTarget, CreateMemoryLayoutChooser() } };
     }
 
     private void RenderMemoryScope(ReplayScene scene, HarnessId? harness, Control? focusedControl)
@@ -60,25 +58,11 @@ public sealed partial class MemoryView
             return;
         }
 
-        var sessions = scene.Sessions.Values.Where(session => harness is null || session.Harness == harness)
-            .OrderBy(session => session.Started).ThenBy(session => session.Id, StringComparer.Ordinal).ToArray();
-        var taskScope = memoryScope == MemoryScope.Task;
-        var targets = taskScope ? TaskTargets(scene, sessions) : SessionTargets(scene, sessions);
-        var selectedId = taskScope ? selectedTask : selectedSession;
-        if (selectedId is null)
-        {
-            selectedId = taskScope ? scene.Task : controller.LedgerSelection;
-            if (!targets.Any(target => target.Id == selectedId)) selectedId = targets.Length == 1 ? targets[0].Id : null;
-            if (taskScope) selectedTask = selectedId;
-            else selectedSession = selectedId;
-        }
-        UpdateScopeTarget(targets, selectedId, taskScope);
-
-        var group = scopeTarget.SelectedItem is ScopeTarget ? sessions.Where(session => (taskScope ? session.Task : session.Id) == selectedId).ToArray() : [];
+        var (group, hasTargets) = ResolveScope(scene, harness);
         if (group.Length == 0)
         {
-            var kind = taskScope ? "task" : "session";
-            var message = targets.Length == 0 ? $"No {kind} observations at this clock position and harness filter."
+            var kind = memoryScope == MemoryScope.Task ? "task" : "session";
+            var message = !hasTargets ? $"No {kind} observations at this clock position and harness filter."
                 : scopeTarget.SelectedItem is null ? $"Choose a recorded {kind} to see its rule delivery records."
                 : "There are no attached sessions at this clock position and harness filter.";
             content.Children.Add(Text(message, 13, Night.Secondary));
@@ -122,6 +106,30 @@ public sealed partial class MemoryView
         if (revisions.Length != 0)
             content.Children.Add(Text("Each packet records host-side issuance. Recipient acknowledgement and model use are unreported here.", 11, Night.Muted));
         RestoreScopeFocus(focusedControl);
+    }
+
+    private (SessionNode[] Group, bool HasTargets) ResolveScope(ReplayScene scene, HarnessId? harness)
+    {
+        if (memoryScope is MemoryScope.Workspace or MemoryScope.Personal)
+        {
+            scopeTarget.IsVisible = false;
+            return ([], false);
+        }
+        var sessions = scene.Sessions.Values.Where(session => harness is null || session.Harness == harness)
+            .OrderBy(session => session.Started).ThenBy(session => session.Id, StringComparer.Ordinal).ToArray();
+        var taskScope = memoryScope == MemoryScope.Task;
+        var targets = taskScope ? TaskTargets(scene, sessions) : SessionTargets(scene, sessions);
+        var selectedId = taskScope ? selectedTask : selectedSession;
+        if (selectedId is null)
+        {
+            selectedId = taskScope ? scene.Task : controller.LedgerSelection;
+            if (!targets.Any(target => target.Id == selectedId)) selectedId = targets.Length == 1 ? targets[0].Id : null;
+            if (taskScope) selectedTask = selectedId;
+            else selectedSession = selectedId;
+        }
+        UpdateScopeTarget(targets, selectedId, taskScope);
+        return (scopeTarget.SelectedItem is ScopeTarget ? sessions.Where(session => (taskScope ? session.Task : session.Id) == selectedId).ToArray() : [],
+            targets.Length != 0);
     }
 
     private ScopeTarget[] TaskTargets(ReplayScene scene, IReadOnlyList<SessionNode> sessions) =>

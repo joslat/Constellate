@@ -34,6 +34,12 @@ I ran the identity set through a palette validator on the navy surface. All eigh
 
 A node is read from the inside out: shape, size, ring, satellites, badges. A relationship is read by its line style, its width and its direction.
 
+### Memory Navigator
+
+The Memory Navigator uses circles for its Relate records. The mark inside the circle and its label identify the record kind. Sessions use `S` in the observed harness color. Harness nodes use their initials, such as `CC` for Claude Code. Checks use a tick or cross as well as color. The Node legend covers the record kinds and the Relationship legend explains the direction and meaning of each supported link. Dashed arrows show succession. Displaced nodes return with a damped spring when motion is enabled.
+
+The graph shows shared knowledge in context. An observed check can link to the exact file version, the producing session, its issued packet, the revision in that packet and the recorded human words behind the revision. Packet issuance leaves acknowledgement and model use unreported.
+
 ![encoding key · node anatomy, 6 shapes, 5 rings, 6 line styles](../figures/graph-01-encoding-key.png)
 
 *encoding key · node anatomy, 6 shapes, 5 rings, 6 line styles*

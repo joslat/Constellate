@@ -24,7 +24,7 @@ public sealed partial class MainWindow
 
     private void InspectStory(string id, bool words = false)
     {
-        _storyInspecting = true;
+        RevealInspector();
         if (words) _controller.SelectWords(id); else _controller.Select(id, InspectorTab.Inspector);
     }
 
@@ -48,8 +48,7 @@ public sealed partial class MainWindow
             _workspace?.FixedCheckStatus.Recovery.State == BaselineCheckState.Unconfirmed;
         var retainedDraft = !readOnly && !_controller.FeedAvailable && !string.IsNullOrEmpty(_input?.Text);
         var inspect = !story || _storyInspecting || _showAllowance || ConnectedFileReview || _input?.IsEnabled == true || retainedDraft;
-        if (_frameBody is not null && _inspectorPanel is not null)
-            SetSurfaceVisible(_inspectorPanel, inspect, animate, visible => _frameBody.ColumnDefinitions[2].Width = new GridLength(visible ? 360 : 0));
+        RefreshInspectorRail(inspect, animate);
         if (_input is not null) _input.IsVisible = !readOnly;
         if (_send is not null) _send.IsVisible = !readOnly;
         if (_dictation is not null) _dictation.IsVisible = !readOnly;
@@ -132,28 +131,28 @@ public sealed partial class MainWindow
         else if (_workspace is not null && (_workspace.BaselineStatus.State == BaselineGenerationState.Unconfirmed || _workspace.BaselineProposalStatus.State == BaselineProposalState.Unconfirmed || _workspace.FixedSourceStatus.State == FixedSourceGenerationState.Unconfirmed))
         {
             Text(next, "An attempt or its evidence is unconfirmed. Inspect the retained state; it will not be repeated automatically.");
-            next.Children.Add(ActionButton("Inspect the unconfirmed task", () => { _storyInspecting = true; RefreshStory(); }));
+            next.Children.Add(ActionButton("Inspect the unconfirmed task", () => { RevealInspector(); RefreshStory(); }));
         }
         else if (_actionNotice is not null)
         {
             Text(next, _actionNotice);
-            next.Children.Add(ActionButton("Inspect the retained task state", () => { _storyInspecting = true; RefreshStory(); }));
+            next.Children.Add(ActionButton("Inspect the retained task state", () => { RevealInspector(); RefreshStory(); }));
         }
         else if (ConnectedFileReview && _live?.CanRetryFileAcknowledgement == true)
         {
             Text(next, "The file approval acknowledgement is unconfirmed. Keep the original sentence; only explicit Retry repeats its retained acknowledgement.");
-            next.Children.Add(ActionButton("Review the retained acknowledgement", () => { _storyInspecting = true; RefreshStory(); }));
+            next.Children.Add(ActionButton("Review the retained acknowledgement", () => { RevealInspector(); RefreshStory(); }));
         }
         else if (!_controller.IsReplay && pendingFiles.Length == 1)
         {
             var file = pendingFiles[0]; Text(next, "Review the current file edit. Its source and permission checks determine whether you may answer.");
             Text(next, _controller.FileCandidateReason(file));
-            next.Children.Add(ActionButton("Review the file edit", () => { _storyInspecting = true; _controller.SelectFileCandidate(file.Id, InspectorTab.Conversation); }));
+            next.Children.Add(ActionButton("Review the file edit", () => { RevealInspector(); _controller.SelectFileCandidate(file.Id, InspectorTab.Conversation); }));
         }
         else if ((saved || _controller.IsReplay) && (pendingFiles.Length > 0 || proposals.Length > 0))
         {
             Text(next, _controller.IsReplay ? "A proposal or file edit is recorded. This saved/history view is read-only." : "A checkpoint proposal is recorded. This run cannot resume or approve it here.");
-            if (pendingFiles.Length == 1) { var file = pendingFiles[0]; next.Children.Add(ActionButton("Inspect the recorded file edit", () => { _storyInspecting = true; _controller.SelectFileCandidate(file.Id, InspectorTab.Conversation); })); }
+            if (pendingFiles.Length == 1) { var file = pendingFiles[0]; next.Children.Add(ActionButton("Inspect the recorded file edit", () => { RevealInspector(); _controller.SelectFileCandidate(file.Id, InspectorTab.Conversation); })); }
             else if (proposals.Length == 1) Link(next, "Inspect the recorded proposal", proposals[0].Id);
             else Text(next, "Several items need separate review in the recorded evidence.");
         }
@@ -169,7 +168,7 @@ public sealed partial class MainWindow
         else if (_workspace?.ProposalReadyForComposer == true && proposals.Length == 1 && proposals[0] is { } proposal)
         {
             Text(next, "Review the proposal, then answer in the composer. Only your explicit Send approves your exact sentence.");
-            var answer = ActionButton("Review and answer the proposal", () => { _storyInspecting = true; _controller.Select(proposal.Id, InspectorTab.Conversation); if (_input is { IsEnabled: true } input) input.Focus(); }); next.Children.Add(answer);
+            var answer = ActionButton("Review and answer the proposal", () => { RevealInspector(); _controller.Select(proposal.Id, InspectorTab.Conversation); if (_input is { IsEnabled: true } input) input.Focus(); }); next.Children.Add(answer);
         }
         else if (pendingFiles.Length > 0 || proposals.Length > 0)
         {
@@ -181,7 +180,7 @@ public sealed partial class MainWindow
             Text(next, "The check outcome is unconfirmed. Review its details and receipt status.");
             var details = ActionButton("Review check details", () =>
             {
-                _storyInspecting = true;
+                RevealInspector();
                 _showCheckFacts = true;
                 _controller.SetTab(InspectorTab.Inspector);
             });
@@ -199,7 +198,7 @@ public sealed partial class MainWindow
                 var button = ActionButton(existing.Content is TextBlock label ? label.Text ?? "Review the next task step" : existing.Content as string ?? "Review the next task step", () =>
                 {
                     var current = _details.GetLogicalDescendants().OfType<Button>().FirstOrDefault(item => item.Name == name && item.IsEnabled);
-                    if (current is not null) { _storyInspecting = true; current.RaiseEvent(new Avalonia.Interactivity.RoutedEventArgs(Button.ClickEvent)); }
+                    if (current is not null) { RevealInspector(); current.RaiseEvent(new Avalonia.Interactivity.RoutedEventArgs(Button.ClickEvent)); }
                 }); next.Children.Add(button);
             }
             else if (model.Latest is { } latest) { Text(next, "Inspect the recorded result. Further task readiness is not established by this check alone."); Link(next, "Inspect the importer check", latest.Id); }

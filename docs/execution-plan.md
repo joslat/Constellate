@@ -1,5 +1,20 @@
 # Constellate execution tracker
 
+**3 December priorities.** D16 is the desktop frame with icon-only rail controls,
+followed by D17, the native Memory Navigator. D18–D24 cover the seven user
+workflow steps. Deliver one owned Claude Code task from a user brief through
+Timeline, finish and archive before extending direct controls and the Overseer.
+[Ordered phases and tasks](tracks/D-workbench-and-lifecycle.md) ·
+[Main window design](main-window-design.html) · [Progress tracker](progress.html)
+
+**3 December Memory Navigator graph preview.** The standalone preview
+projects 22 nodes and 33 relationships read from the public Relate recording.
+It demonstrates shared selection in Graph, List and Mixed, zoom and pan,
+drag with spring return, and graph-only detail cards. Native graph integration
+passed at both Windows sizes. The home Relate store remains open.
+[Interactive preview](memory-navigator.html) ·
+[Native verification](reviews/2026-12-03-desktop-frame-and-native-navigator.md)
+
 **3 December workspace entry.** The development App can create a named Git
 workspace or open an existing checkout at live startup. Native Windows
 checks verified cancellation before owner startup and create/reopen with

@@ -53,7 +53,7 @@ if ($Stamp) {
 $ids = New-Object 'Collections.Generic.HashSet[string]'
 $trackIds = New-Object 'Collections.Generic.HashSet[string]'
 $statuses = @('done', 'active', 'review', 'blocked', 'planned', 'deferred')
-$phases = @('recorded', 'live', 'collaboration', 'release')
+$phases = @('recorded', 'live', 'collaboration', 'desktop-frame', 'native-navigator', 'workspace-lifecycle', 'release')
 foreach ($track in $data.tracks) {
     if ($track.id -notmatch '^[A-H]$' -or -not $trackIds.Add($track.id)) { throw 'Invalid or duplicate track id.' }
     foreach ($task in $track.tasks) {

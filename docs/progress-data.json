@@ -1,10 +1,10 @@
 {
   "schemaVersion": 2,
-  "sourceFingerprint": "2af12f5e281ba7a9d0c6321dedc8c1e8d8e99801d69410d985e01b5bcaa55cf6",
-  "updatedAt": "2026-12-03T14:21:00.3373937+00:00",
+  "sourceFingerprint": "ec8852c23eff252a90281ba27f6da36fd8893c179e897f5aa94a79337c7411ab",
+  "updatedAt": "2026-12-03T14:54:14.5897215+00:00",
   "timezone": "Europe/Zurich",
   "headline": "Windows takeover · D9 evidence and release readiness",
-  "summary": "The Windows handover and C: takeover are complete. The c5f97da package ran two real Claude Code sessions to source review. Timeline reopened at sequence 69 with both sessions and no further starts. The same package passed 29 App cases, both keyless replays, 23 notice checks and saved-history verification. D9 human and frozen live gates remain open. Overall 77/91.",
+  "summary": "The Windows handover and C: takeover are complete. The c5f97da package ran two real Claude Code sessions to source review. Timeline reopened at sequence 69 with both sessions and no further starts. The same package passed 29 App cases, both keyless replays, 23 notice checks and saved-history verification. D9 human and frozen live gates remain open. The new product priorities are desktop frame, native Memory Navigator and seven-step workspace lifecycle.",
   "goal": {
     "status": "active",
     "controllerStatus": "active",
@@ -150,6 +150,16 @@
     }
   ],
   "next": [
+    {
+      "title": "Switch safely between saved workspaces",
+      "reason": "New and Open now work at live startup. Add an in-app saved workspace list and verify that changing workspace routes the selected history without launching a session.",
+      "task": "D18"
+    },
+    {
+      "title": "Start an owned session from a brief",
+      "reason": "After workspace switching, launch a real arbitrary task on the supported Claude path. Carry it through Timeline, finish and archive.",
+      "task": "D19"
+    },
     {
       "title": "Verify the revised UI and run the human repeat",
       "reason": "Native Windows evidence verifies the recorded core keyboard route and the hand-over and Presence repairs. Both reviewers rated accessibility and resilience 3/4. Remaining specification coverage, physical number-row input and the five-task human repeat are open.",
@@ -1109,6 +1119,140 @@
             "F5"
           ],
           "requiresGate": "second-harness"
+        },
+        {
+          "id": "D16",
+          "title": "Refine the desktop frame",
+          "status": "done",
+          "detail": "Verified icon-only rail chevrons, contextual tabs and resize, restored widths, ease-in-out and Less motion. Both Windows sizes fit and focused tests preserve selection, tab and draft.",
+          "phase": "desktop-frame",
+          "evidence": [
+            "main-window-design.html",
+            "reviews/2026-12-03-desktop-frame-and-native-navigator.md",
+            "tracks/D-workbench-and-lifecycle.md"
+          ],
+          "dependsOn": [
+            "D3"
+          ],
+          "requiresGate": "presence"
+        },
+        {
+          "id": "D17",
+          "title": "Explore recorded evidence in the native Memory Navigator",
+          "status": "done",
+          "detail": "Both Windows sizes verified 22 nodes and 33 directed relationships in the public Relate replay. Graph, Records List and Mixed share selection. Separate legends, spring return and reduced motion passed focused checks. Personal needs a connected home Relate store.",
+          "phase": "native-navigator",
+          "evidence": [
+            "memory-navigator.html",
+            "reviews/2026-12-03-desktop-frame-and-native-navigator.md",
+            "reviews/2026-12-03-memory-scope-navigator.md",
+            "tracks/D-workbench-and-lifecycle.md"
+          ],
+          "dependsOn": [
+            "D16"
+          ],
+          "requiresGate": "desktop-frame"
+        },
+        {
+          "id": "D18",
+          "title": "Create, open and switch workspaces",
+          "status": "active",
+          "detail": "Named Git New/Open works at live startup and preserves the Relate identity on reopen. Add safe switching between saved workspaces.",
+          "phase": "workspace-lifecycle",
+          "evidence": [
+            "reviews/2026-12-03-workspace-entry.md",
+            "tracks/D-workbench-and-lifecycle.md"
+          ],
+          "dependsOn": [
+            "D17"
+          ],
+          "requiresGate": "native-navigator"
+        },
+        {
+          "id": "D19",
+          "title": "Start an owned session from a brief",
+          "status": "planned",
+          "detail": "Own one Claude Code run from an arbitrary user brief with a verified harness and model route. Record the link to the task.",
+          "phase": "workspace-lifecycle",
+          "evidence": [
+            "tracks/D-workbench-and-lifecycle.md"
+          ],
+          "dependsOn": [
+            "D18"
+          ],
+          "requiresGate": "native-navigator"
+        },
+        {
+          "id": "D20",
+          "title": "Drive and interrupt an owned session",
+          "status": "planned",
+          "detail": "Send a follow-up or interrupt after an owned start. Expose the request and verified receipt, preserve drafts and deduplicate retries.",
+          "phase": "workspace-lifecycle",
+          "evidence": [
+            "tracks/D-workbench-and-lifecycle.md"
+          ],
+          "dependsOn": [
+            "D19"
+          ],
+          "requiresGate": "native-navigator"
+        },
+        {
+          "id": "D21",
+          "title": "Let the Overseer help under an explicit policy",
+          "status": "planned",
+          "detail": "Spot a recorded stall, explain the recommendation and verify only an opt-in reversible reply. The human starts hand-over and approves rules.",
+          "phase": "workspace-lifecycle",
+          "evidence": [
+            "tracks/D-workbench-and-lifecycle.md"
+          ],
+          "dependsOn": [
+            "D20",
+            "D22"
+          ],
+          "requiresGate": "native-navigator"
+        },
+        {
+          "id": "D22",
+          "title": "Follow an owned task through Timeline",
+          "status": "planned",
+          "detail": "Keep one task and selection clock across Timeline, Memory and reopen. Show observed sessions, deliveries, artifacts and checks.",
+          "phase": "workspace-lifecycle",
+          "evidence": [
+            "reviews/2026-12-03-live-workspace-lifecycle.md",
+            "tracks/D-workbench-and-lifecycle.md"
+          ],
+          "dependsOn": [
+            "D19"
+          ],
+          "requiresGate": "native-navigator"
+        },
+        {
+          "id": "D23",
+          "title": "Finish a task and end its session explicitly",
+          "status": "planned",
+          "detail": "Record the task outcome and evidence and verify the session end independently. Preserve an unconfirmed stop.",
+          "phase": "workspace-lifecycle",
+          "evidence": [
+            "tracks/D-workbench-and-lifecycle.md"
+          ],
+          "dependsOn": [
+            "D22"
+          ],
+          "requiresGate": "native-navigator"
+        },
+        {
+          "id": "D24",
+          "title": "Archive and reopen the retained history",
+          "status": "planned",
+          "detail": "Archive a finished task or workspace, browse retained evidence and explicitly restore it.",
+          "phase": "workspace-lifecycle",
+          "evidence": [
+            "tracks/D-workbench-and-lifecycle.md"
+          ],
+          "dependsOn": [
+            "D23"
+          ],
+          "requiresGate": "native-navigator"
         }
       ]
     },
@@ -1705,6 +1849,16 @@
     }
   ],
   "activity": [
+    {
+      "date": "2026-12-03",
+      "title": "Verified the desktop frame and native Memory Navigator",
+      "detail": "D16 and D17 passed 27 exact focused cases and eight native observations at each Windows size. The public Relate replay showed 22 nodes and 33 relationships. Both keyless routes passed. D18 workspace switching is next."
+    },
+    {
+      "date": "2026-12-03",
+      "title": "Tracked the desktop frame, navigator and seven lifecycle steps",
+      "detail": "D16–D24 now have three ordered product phases. New/Open workspace is verified at live startup. The standalone designs run in Chrome and the current checkpoint freeze keeps its existing acceptance scope."
+    },
     {
       "date": "2026-12-03",
       "title": "Verified native Bitdeer allowance and workspace reset separation",
@@ -6684,6 +6838,36 @@
       ]
     },
     {
+      "id": "desktop-frame",
+      "title": "Priority 1 · Desktop frame",
+      "state": "verified",
+      "tracks": "D",
+      "reason": "D16 chevrons, restored widths, title artwork and minimum layout verified on the Windows development App.",
+      "dependsOn": [
+        "presence"
+      ]
+    },
+    {
+      "id": "native-navigator",
+      "title": "Priority 2 · Native Memory Navigator",
+      "state": "verified",
+      "tracks": "D / G",
+      "reason": "D17 verified 22 nodes and 33 relationships in the public Relate replay. Personal remains unavailable until its home store is connected.",
+      "dependsOn": [
+        "desktop-frame"
+      ]
+    },
+    {
+      "id": "workspace-lifecycle",
+      "title": "Priority 3 · Owned workspace lifecycle",
+      "state": "active",
+      "tracks": "A / B / C / D / F / G",
+      "reason": "Implement D18–D24, starting from one owned Claude Code brief and following its history, finish and archive. Verify direct controls before any opt-in Overseer replies.",
+      "dependsOn": [
+        "native-navigator"
+      ]
+    },
+    {
       "id": "freeze",
       "title": "Feature freeze",
       "state": "active",
@@ -6707,6 +6891,18 @@
   "dependencyNote": "A-H are ownership tracks, not sequential phases. Direct predecessors are technical capabilities; phase gates and external blockers are separate. Live acceptance tasks share one actual-run evidence set, so their whole-task completion is not made circular. Later additions proceed only when the previous stage works or scope is explicitly cut at a fixed gate.",
   "activeWork": {
     "links": [
+      {
+        "label": "Priorities 1–3 and seven lifecycle tasks",
+        "href": "tracks/D-workbench-and-lifecycle.md"
+      },
+      {
+        "label": "Interactive desktop frame design",
+        "href": "main-window-design.html"
+      },
+      {
+        "label": "Memory Navigator public Relate preview",
+        "href": "memory-navigator.html"
+      },
       {
         "label": "What is Constellate? Product scope and visual language",
         "href": "what-is-constellate.html"

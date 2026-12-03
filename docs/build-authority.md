@@ -132,8 +132,8 @@ for continued Constellate verification.
 
 ## Product priority update · 3 December 2026
 
-The user made the seven-step workspace and session lifecycle and memory
-exploration the top product priorities. The lifecycle covers creating or
+The user set the product order to **desktop frame, native Memory Navigator,
+then the seven-step workspace lifecycle**. The lifecycle covers creating or
 opening a workspace, starting a session from a brief, driving it, receiving
 Overseer help, reviewing Timeline, finishing the task and archiving it. The
 memory navigator follows the application design: workspace, task, session
@@ -144,5 +144,5 @@ Keep the already verified checkpoint candidate available for the hackathon.
 New product work needs its own observed feature evidence before it can join
 the submission. The fixed dates, actual human composer approval and existing
 acceptance gates still apply.
-[Product lifecycle](what-is-constellate.html#lifecycle) ·
+[Track tasks D16–D24](tracks/D-workbench-and-lifecycle.md) · [Product lifecycle](what-is-constellate.html#lifecycle) ·
 [Knowledge scope design](design/application.md#knowledge-scopes)

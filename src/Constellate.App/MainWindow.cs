@@ -6,6 +6,8 @@ using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Layout;
 using Avalonia.Media;
+using Avalonia.Media.Imaging;
+using Avalonia.Platform;
 using Constellate.Contracts;
 
 namespace Constellate.App;
@@ -19,10 +21,11 @@ public sealed partial class MainWindow : Window
     private readonly MemoryView _memory;
     private readonly Grid _stage;
     private readonly StackPanel _footer;
-    private Grid? _frameBody;
     private Border? _inspectorPanel;
     private readonly Border _detailChoicesHost = new();
     private Button? _dictation;
+    private static Bitmap? _appMark;
+    private static Bitmap? _titleBand;
     private readonly Dictionary<ReplayView, Button> _views = [];
     private readonly StackPanel _details = new() { Spacing = 10 };
     private readonly StackPanel _detailsRoot = new() { Spacing = 12, Margin = new Thickness(20) };
@@ -83,7 +86,13 @@ public sealed partial class MainWindow : Window
 
         var root = new Grid { RowDefinitions = new RowDefinitions("40,*") };
         var scope = new Grid { ColumnDefinitions = new ColumnDefinitions("Auto,*,Auto,Auto"), Margin = new Thickness(12,0), ColumnSpacing = 20 };
-        scope.Children.Add(Label("◇", 22));
+        _appMark ??= LoadArtwork("Constellate.png");
+        _titleBand ??= LoadArtwork("TitleBand.png");
+        var band = new Image { Source = _titleBand, Width = 450, Stretch = Stretch.Fill,
+            HorizontalAlignment = HorizontalAlignment.Right, IsHitTestVisible = false };
+        Grid.SetColumnSpan(band, 4); scope.Children.Add(band);
+        Icon = new WindowIcon(_appMark);
+        scope.Children.Add(new Image { Source = _appMark, Width = 30, Height = 30, VerticalAlignment = VerticalAlignment.Center });
         Grid.SetColumn(_breadcrumb, 1); scope.Children.Add(_breadcrumb);
         var harness = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center, Spacing = 8 };
         harness.Children.Add(HarnessChoices()); harness.Children.Add(_unreportedHarness); harness.Children.Add(_allowanceChip);
@@ -92,7 +101,9 @@ public sealed partial class MainWindow : Window
         {
             if (_workspace is null || _controller.IsReplay || _windowClosed) return;
             if (_controller.View == ReplayView.Presence) _presenceHarness = _allowanceSource;
-            _showAllowance = !_showAllowance; Refresh(this, EventArgs.Empty);
+            _showAllowance = !_showAllowance;
+            if (_showAllowance) RevealInspector();
+            Refresh(this, EventArgs.Empty);
         };
         // Reserve the three standard 45-DIP caption buttons, two 2-DIP gaps and frame clearance.
         const double captionReservation = 3 * 45 + 2 * 2 + 4;
@@ -102,20 +113,9 @@ public sealed partial class MainWindow : Window
         WindowDecorationProperties.SetElementRole(_allowanceChip, WindowDecorationsElementRole.User);
         root.Children.Add(scopeSurface);
 
-        var body = _frameBody = new Grid { ColumnDefinitions = new ColumnDefinitions("128,*,360") };
+        var body = new Grid { ColumnDefinitions = new ColumnDefinitions("Auto,*,8,Auto") };
         Grid.SetRow(body, 1); root.Children.Add(body);
-        var rail = new StackPanel { Spacing = 14, Margin = new Thickness(4,18) };
-        foreach (var (view, icon, title) in new[] { (ReplayView.Presence, "▦", "Presence"), (ReplayView.Workspace, "⬡", "Workspace now"), (ReplayView.Timeline, "☰", "Timeline"), (ReplayView.Memory, "◇", "Memory") })
-        {
-            var button = RailButton(icon, title, true);
-            button.Content = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8, Children =
-                { Label(icon, 22), Label(view == ReplayView.Workspace ? "Workspace" : title, 12) } };
-            button.Width = 116; button.Height = 44;
-            button.Name = view + "ViewButton";
-            button.Click += (_, _) => controller.SetView(view);
-            _views[view] = button; rail.Children.Add(button);
-        }
-        body.Children.Add(Surface(rail, Night.Panel, new Thickness(0,0,1,0)));
+        BuildNavigationRail(body);
 
         var center = _center = new Grid { RowDefinitions = new RowDefinitions("*,64,40") };
         Grid.SetColumn(center, 1); body.Children.Add(center);
@@ -129,7 +129,11 @@ public sealed partial class MainWindow : Window
         _connections.Click += (_, _) => { _showConnections = !_showConnections; Refresh(this, EventArgs.Empty); _canvas.InvalidateVisual(); };
         ToolTip.SetTip(_connections, "TYPE: View control\nNAME: Recorded connections\nUSE: Show or hide the evidence graph without changing selection, history, filters or your draft.");
         viewTools.Children.Add(_connections);
-        _resultAction.Click += (_, _) => { if (WorkspaceStory.Read(_controller.Document, _controller.Scene, _controller.HarnessFilter).Latest is { Passed: true } result) _controller.Select(result.Id, InspectorTab.Inspector); };
+        _resultAction.Click += (_, _) =>
+        {
+            if (WorkspaceStory.Read(_controller.Document, _controller.Scene, _controller.HarnessFilter).Latest is { Passed: true } result)
+            { RevealInspector(); _controller.Select(result.Id, InspectorTab.Inspector); }
+        };
         header.Children.Add(_resultAction);
         var handover = _reviewHandover = ActionButton("Review hand-over", OpenHandover); handover.Name = "ReviewHandover";
         handover.HorizontalAlignment = HorizontalAlignment.Left; viewTools.Children.Add(handover); header.Children.Add(viewTools);
@@ -140,7 +144,7 @@ public sealed partial class MainWindow : Window
         views.Children.Add(_workspaceScroll); views.Children.Add(_timeline); views.Children.Add(_memory); views.Children.Add(_presence); views.Children.Add(_storyView);
         Grid.SetRow(views, 1); stage.Children.Add(views);
         var footer = _footer = new StackPanel { Margin = new Thickness(36,8,24,0), Spacing = 9 };
-        var comparison = ActionButton("Explain exporter", () => { _showComparison = true; _controller.Select(null, InspectorTab.Inspector); });
+        var comparison = ActionButton("Explain exporter", () => { RevealInspector(); _showComparison = true; _controller.Select(null, InspectorTab.Inspector); });
         comparison.Name = "InspectComparison";
         ToolTip.SetTip(comparison, "TYPE: Evidence navigation\nNAME: Comparison exporter\nUSE: Explain the separate summary rule and inspect observed rule packets and files. Does not start work.");
         var comparisonRow = new Grid { ColumnDefinitions = new ColumnDefinitions("*,Auto"), ColumnSpacing = 8 };
@@ -172,7 +176,7 @@ public sealed partial class MainWindow : Window
         attentionContent.Children.Add(_attentionText);
         var inspect = ActionButton("Inspect pending input", () =>
         {
-            _storyInspecting = true;
+            RevealInspector();
             if (Pending() is { } proposal) controller.Select(proposal.Id, InspectorTab.Conversation);
             else if (PendingFile() is { } file) { controller.SetView(ReplayView.Memory); controller.SelectFileCandidate(file.Id, InspectorTab.Conversation); }
         });
@@ -181,7 +185,7 @@ public sealed partial class MainWindow : Window
         _attention.Name = "PendingInputBanner";
 
         var side = new Grid { RowDefinitions = new RowDefinitions("40,*,Auto") };
-        var tabs = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 3, Margin = new Thickness(8,0) };
+        var tabs = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 3, Margin = new Thickness(8,0,44,0) };
         foreach (var tab in Enum.GetValues<InspectorTab>())
         {
             var button = ActionButton(tab.ToString(), () => controller.SetTab(tab));
@@ -204,8 +208,7 @@ public sealed partial class MainWindow : Window
         _send.Click += (_, _) => Send();
         composer.Children.Add(composerFoot);
         var composerBorder = Surface(composer, Night.Panel, new Thickness(0,1,0,0)); Grid.SetRow(composerBorder, 2); side.Children.Add(composerBorder);
-        var panel = _inspectorPanel = Surface(side, Night.Panel, new Thickness(1,0,0,0)); Grid.SetColumn(panel, 2); body.Children.Add(panel);
-        panel.Name = "InspectorPanel";
+        BuildInspectorRail(body, side);
         Content = root;
         controller.Changed += Refresh;
         if (live is not null) Opened += (_, _) => live.Start();
@@ -324,7 +327,7 @@ public sealed partial class MainWindow : Window
         _heading.Text = _controller.View == ReplayView.Presence ? "Known in this window" : _controller.View == ReplayView.Memory ? "Workspace mind · " + workspaceName : task ?? workspaceName;
         _breadcrumb.Text = _controller.View == ReplayView.Presence ? "Constellate  ›  Known in this window" : "Constellate  ›  " + workspaceName + (task is null ? "" : "  ›  " + task);
         _subtitle.Text = _controller.View == ReplayView.Timeline ? "Sessions in time order · select a delivery, file or check"
-            : _controller.View == ReplayView.Memory ? "Ledger decisions, revision lineage and current file edits · workspace scope; task relevance is not reported"
+            : _controller.View == ReplayView.Memory ? "Recorded rules, sessions, file versions and evidence at the selected time"
             : _controller.View == ReplayView.Presence ? "3 supported harness readers · 1 loaded workspace · current activity not reported"
             : narrative.Summary;
         if (currentContext && _controller.View == ReplayView.Workspace && scene.Goal is null && scene.Words.Count == 0 && !scene.Checks.Values.Any(check => check.Passed))
@@ -373,7 +376,6 @@ public sealed partial class MainWindow : Window
         foreach (var (view, button) in _views)
         {
             button.Background = view == _controller.View ? Night.Raised : Brushes.Transparent;
-            ToolTip.SetTip(button, view == _controller.View ? view + " · selected" : view.ToString());
         }
         _timeline.Refresh();
         _memory.SetSearch(_workspace?.MemorySearch, _workspace?.MemoryIndexStatus,
@@ -717,10 +719,10 @@ public sealed partial class MainWindow : Window
     private static Border Surface(Control child, IBrush brush, Thickness border) => new() { Background = brush, BorderBrush = Night.Line, BorderThickness = border, Child = child };
     private static Button ActionButton(string text, Action action)
     { var button = new Button { Content = text }; button.Click += (_, _) => action(); return button; }
-    private static Button RailButton(string icon, string tip, bool enabled)
+    private static Bitmap LoadArtwork(string file)
     {
-        var button = new Button { Content = icon, FontSize = 22, Padding = new Thickness(4), IsEnabled = enabled, Height = 40, Width = 40 };
-        button.Classes.Add("quiet"); ToolTip.SetTip(button, tip); return button;
+        using var resource = AssetLoader.Open(new Uri("avares://Constellate.App/Assets/" + file));
+        return new Bitmap(resource);
     }
 }
 

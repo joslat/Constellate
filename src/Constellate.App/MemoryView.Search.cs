@@ -29,13 +29,13 @@ public sealed partial class MemoryView
         var entry = new Grid { ColumnDefinitions = new ColumnDefinitions("*,Auto,Auto"), ColumnSpacing = 7 };
         entry.Children.Add(askInput); Grid.SetColumn(askButton, 1); entry.Children.Add(askButton);
         Grid.SetColumn(retryButton, 2); entry.Children.Add(retryButton); panel.Children.Add(entry);
-        askButton.Click += (_, _) => { if (IsWorkspaceScope && askButton.IsEnabled) AskRequested?.Invoke(askInput.Text ?? ""); };
+        askButton.Click += (_, _) => { if (IsWorkspaceList && askButton.IsEnabled) AskRequested?.Invoke(askInput.Text ?? ""); };
         askInput.KeyDown += (_, e) =>
         {
-            if (e.Key == Key.Enter && IsWorkspaceScope && askButton.IsEnabled) { e.Handled = true; AskRequested?.Invoke(askInput.Text ?? ""); }
+            if (e.Key == Key.Enter && IsWorkspaceList && askButton.IsEnabled) { e.Handled = true; AskRequested?.Invoke(askInput.Text ?? ""); }
         };
         askInput.PropertyChanged += (_, e) => { if (e.Property == TextBox.TextProperty) EnableSearchActions(); };
-        retryButton.Click += (_, _) => { if (IsWorkspaceScope && retryButton.IsEnabled) RetryRequested?.Invoke(); };
+        retryButton.Click += (_, _) => { if (IsWorkspaceList && retryButton.IsEnabled) RetryRequested?.Invoke(); };
         searchStatus.Name = "MemorySearchStatus"; panel.Children.Add(searchStatus);
         askedQuestion.Name = "MemoryAskedQuestion"; panel.Children.Add(askedQuestion);
         panel.Children.Add(new ScrollViewer { Name = "MemorySearchResults", Content = searchResults, MaxHeight = 210,
@@ -49,7 +49,7 @@ public sealed partial class MemoryView
     private void EnableSearchActions()
     {
         var pending = actionPending || searchSnapshot?.State == MemorySearchState.Pending;
-        var allowed = IsWorkspaceScope && searchAllowed;
+        var allowed = IsWorkspaceList && searchAllowed;
         askInput.IsEnabled = allowed;
         askButton.IsEnabled = allowed && !pending && !string.IsNullOrWhiteSpace(askInput.Text);
         retryButton.IsEnabled = allowed && !pending && indexStatus?.Failure is not

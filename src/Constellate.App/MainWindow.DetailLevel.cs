@@ -29,7 +29,7 @@ public sealed partial class MainWindow
         reduced.IsCheckedChanged += (_, _) =>
         {
             _canvas.ReducedMotion = reduced.IsChecked == true;
-            _timeline.ReducedMotion = _canvas.ReducedMotion;
+            _timeline.ReducedMotion = _memory.ReducedMotion = _canvas.ReducedMotion;
             if (_canvas.ReducedMotion) SettleSurfaces();
         };
         choices.Children.Add(reduced);

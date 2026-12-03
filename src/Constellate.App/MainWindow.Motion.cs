@@ -51,5 +51,6 @@ public sealed partial class MainWindow
     private void SettleSurfaces()
     {
         foreach (var transition in _surfaceTransitions.Values) transition.Settle();
+        SettleRailWidths();
     }
 }

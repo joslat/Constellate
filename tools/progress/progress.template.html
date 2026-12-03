@@ -148,7 +148,7 @@
   // END QUALITY SCORE
 
   const labels = {done:'Done',active:'Active',review:'In review',blocked:'Blocked',planned:'Planned',deferred:'Deferred'};
-  const phases = {recorded:'Recorded loop',live:'First live harness',collaboration:'Ordered additions',release:'Release'};
+  const phases = {recorded:'Recorded loop',live:'First live harness',collaboration:'Ordered additions','desktop-frame':'Desktop frame','native-navigator':'Native Memory Navigator','workspace-lifecycle':'Workspace lifecycle',release:'Release'};
   const esc = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const badge = status => `<span class="badge ${status}"><span class="dot"></span>${labels[status]}</span>`;
   const safeHref = value => { const href=typeof value==='string'?value:''; return /^(?:\.\.\/|[a-zA-Z0-9_-])[^:\\]*$/.test(href) || href.startsWith('https://github.com/joslat/Constellate/') ? href : '#'; };
@@ -180,7 +180,7 @@
     return `<div class="blocker"><p><strong>${task.status==='deferred'?'Why deferred':'Why blocked'}:</strong> ${esc(task.blocker.reason)}</p><p><strong>What changes this:</strong> ${esc(task.blocker.unblocksWhen)}</p><p>${task.blocker.evidence.map(href=>`<a href="${esc(safeHref(href))}">Evidence</a>`).join(' / ')}</p></div>`;
   }
   document.getElementById('dependency-note').textContent=data.dependencyNote;
-  document.getElementById('delivery-flow').innerHTML=data.deliveryFlow.map((gate,index)=>`<li id="gate-${esc(gate.id)}" class="${gate.state==='verified'?'done':gate.state==='active'?'active':'planned'}"><div class="eyebrow">${index+1} ${index?'after previous stage':''}</div><h3>${esc(gate.title)}</h3><span class="badge ${gate.state==='verified'?'done':gate.state==='active'?'active':'planned'}">${gate.state==='verified'?'Verified proof':gate.state==='active'?'Current gate':gate.state==='cut'?'Cut (recorded)':'Waits for predecessor'}</span><p>${esc(gate.tracks)}</p><p>${esc(gate.reason)}</p>${gate.state==='cut'?`<p><strong>Cut:</strong> ${esc(gate.cutReason)}</p>`:""}</li>`).join('');
+  document.getElementById('delivery-flow').innerHTML=data.deliveryFlow.map(gate=>`<li id="gate-${esc(gate.id)}" class="${gate.state==='verified'?'done':gate.state==='active'?'active':'planned'}"><h3>${esc(gate.title)}</h3><span class="badge ${gate.state==='verified'?'done':gate.state==='active'?'active':'planned'}">${gate.state==='verified'?'Verified proof':gate.state==='active'?'Current gate':gate.state==='cut'?'Cut (recorded)':'Waits for predecessor'}</span><p>${esc(gate.tracks)}</p><p>${esc(gate.reason)}</p>${gate.dependsOn.length?`<p>After ${gate.dependsOn.map(id=>esc(gateById.get(id).title)).join(', ')}</p>`:""}${gate.state==='cut'?`<p><strong>Cut:</strong> ${esc(gate.cutReason)}</p>`:""}</li>`).join('');
   const dependencySelect=document.getElementById('dependency-task');
   dependencySelect.innerHTML=tasks.map(task=>`<option value="${task.id}">${task.id} / ${esc(task.title)}</option>`).join('');
   dependencySelect.value=tasks.find(task=>['active','review'].includes(task.status))?.id || data.next[0]?.task || tasks[0].id;

@@ -56,7 +56,7 @@ public sealed partial class MemoryView : Grid
         Grid.SetColumn(showReplacedControl, 1); filters.Children.Add(showReplacedControl);
         retention.Click += (_, _) =>
         {
-            if (IsWorkspaceScope && retention.IsEnabled && retentionTarget is { } target)
+            if (IsWorkspaceList && retention.IsEnabled && retentionTarget is { } target)
                 RetentionRequested?.Invoke(target.Revision, target.Pinned);
         };
         Grid.SetColumn(retention, 2); filters.Children.Add(retention);
@@ -64,6 +64,8 @@ public sealed partial class MemoryView : Grid
         Children.Add(new StackPanel { Spacing = 10, Children = { CreateMemoryScopeBar(), filters } });
         scroll.Content = content;
         Grid.SetRow(scroll, 1); Children.Add(scroll);
+        Grid.SetRow(memoryGraphPanel, 1); Children.Add(memoryGraphPanel);
+        CreateMemoryGraph();
         workspaceSearch = CreateSearch();
         Grid.SetRow(workspaceSearch, 2); Children.Add(workspaceSearch);
     }
@@ -98,6 +100,19 @@ public sealed partial class MemoryView : Grid
 
     public void Refresh()
     {
+        scroll.IsVisible = ShowsRuleList;
+        memoryGraphPanel.IsVisible = !scroll.IsVisible;
+        if (!scroll.IsVisible)
+        {
+            decisionControls.IsVisible = workspaceSearch.IsVisible = false;
+            PresentRetention(null);
+            EnableSearchActions();
+            var graphScene = controller.Scene;
+            var graphFilter = controller.HarnessFilter;
+            ResolveScope(graphScene, graphFilter);
+            RefreshMemoryGraph(graphScene, graphFilter);
+            return;
+        }
         var focusManager = TopLevel.GetTopLevel(this)?.FocusManager;
         var focusedControl = focusManager?.GetFocusedElement() as Control;
         var focusedKey = focusedControl is Button { Tag: string key, Name: string name } focused &&

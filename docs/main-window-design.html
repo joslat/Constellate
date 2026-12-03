@@ -1,0 +1,345 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Main window design · Constellate</title>
+<style>
+  :root { color-scheme: dark; font: 15px/1.5 system-ui, sans-serif; --ground:#0c1220; --field:#101929; --panel:#172338; --raised:#20334d; --line:#3c5172; --paper:#f0f4fc; --muted:#b5c3d8; --blue:#a2caff; --amber:#ffd19a; --mint:#9ae3c4; }
+  * { box-sizing: border-box; }
+  [hidden] { display:none !important; }
+  body { margin:0; color:var(--paper); background:radial-gradient(ellipse at 75% 0,#203753,var(--ground) 55%); }
+  main { max-width:1500px; margin:auto; padding:clamp(16px,4vw,54px); }
+  a { color:var(--blue); text-underline-offset:4px; }
+  button { color:inherit; font:inherit; }
+  button, a { -webkit-tap-highlight-color:transparent; }
+  :focus-visible { outline:2px solid var(--paper); outline-offset:3px; }
+  h1,h2,h3,p { margin:0; }
+  .doc-nav { display:flex; flex-wrap:wrap; gap:8px 22px; font-size:.88rem; }
+  .page-title { display:flex; align-items:end; justify-content:space-between; gap:10px 20px; flex-wrap:wrap; margin:26px 0 18px; }
+  h1 { font-size:clamp(2rem,4.6vw,3.55rem); line-height:1.08; letter-spacing:-.055em; }
+  .preview-note { color:var(--mint); font-size:.82rem; }
+  .window { --rail-width:150px; --panel-width:330px; --compact-panel-width:52px; display:grid; grid-template-columns:var(--rail-width) minmax(0,1fr) var(--panel-width);
+    grid-template-rows:auto minmax(550px,auto); position:relative; background:var(--ground); border:1px solid var(--line); border-radius:14px;
+    transition:grid-template-columns 120ms cubic-bezier(.65,0,.35,1); }
+  .window.resizing-panel { transition:none; }
+  .window.rail-compact { --rail-width:60px; }
+  .window.panel-closed { grid-template-columns:var(--rail-width) minmax(0,1fr) var(--compact-panel-width); }
+  .frame-top { grid-column:1/-1; display:flex; flex-wrap:wrap; align-items:center; gap:8px 16px; padding:10px 14px; border-bottom:1px solid var(--line);
+    background:linear-gradient(90deg,var(--field) 12%,#101929ee 45%,#10192999 100%),url("../src/Constellate.App/Assets/TitleBand.png") right top / auto 100% no-repeat var(--field);
+    border-radius:14px 14px 0 0; }
+  .brand { display:inline-flex; align-items:center; gap:8px; font-weight:700; }
+  .brand img { width:28px; height:28px; }
+  .crumb { color:var(--muted); flex:1; }
+  .connection { color:var(--muted); font-size:.82rem; margin-left:auto; padding:2px 6px; border-radius:4px; background:#101929e8; }
+  .button { display:inline-flex; align-items:center; justify-content:center; gap:7px; min-height:36px; padding:5px 10px; border:1px solid var(--line); border-radius:7px; background:var(--field); text-decoration:none; cursor:pointer; }
+  .button:hover { background:var(--raised); }
+  .rail { display:flex; flex-direction:column; align-items:stretch; gap:7px; min-width:0; padding:12px 8px; border-right:1px solid var(--line); background:var(--field); border-radius:0 0 0 14px; }
+  .rail button { display:flex; align-items:center; gap:9px; min-height:43px; padding:6px 8px; position:relative; text-align:left; border:1px solid transparent; border-radius:8px; background:transparent; cursor:pointer; }
+  .rail button:hover { background:var(--panel); }
+  .rail button[aria-current="page"] { color:var(--paper); border-color:#55749c; background:var(--raised); }
+  .rail .rail-icon { color:var(--blue); flex:0 0 22px; font-size:1.23rem; text-align:center; }
+  .rail-compact .rail button { justify-content:center; }
+  .rail-compact .rail-label { display:none; }
+  .rail-hint { position:absolute; top:50%; left:calc(100% + 9px); z-index:5; transform:translateY(-50%); display:none; width:max-content;
+    max-width:min(235px,65vw); padding:7px 10px; border:1px solid var(--line); border-radius:7px; color:var(--paper); background:var(--raised); font-size:.8rem; pointer-events:none; }
+  .rail-hint::before { content:attr(data-name); font-weight:650; }
+  .rail-compact .rail button:hover .rail-hint, .rail-compact .rail button:focus-visible .rail-hint { display:block; }
+  .section-toggle { display:grid; place-items:center; width:40px; min-height:44px; padding:0; border:0; border-radius:7px;
+    background:transparent; color:var(--blue); cursor:pointer; font-size:1.45rem; line-height:1; }
+  .section-toggle:hover { background:var(--panel); }
+  .rail button.rail-toggle { align-self:flex-end; justify-content:center; margin-bottom:8px; min-height:44px; padding:0; border:0; }
+  .rail .rail-toggle .rail-icon { font-size:inherit; }
+  .stage { min-width:0; display:flex; flex-direction:column; }
+  .view { flex:1; min-width:0; padding:clamp(16px,3vw,34px); }
+  .kicker { color:var(--blue); font-size:.72rem; font-weight:700; letter-spacing:.12em; text-transform:uppercase; }
+  h2 { margin:6px 0 7px; font-size:clamp(1.55rem,2.6vw,2.3rem); line-height:1.14; letter-spacing:-.035em; }
+  .lead,.section-note { color:var(--muted); max-width:65ch; }
+  .section-note { font-size:.82rem; }
+  .triage { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,145px),1fr)); gap:8px; margin:20px 0 16px; }
+  .triage article,.info { min-width:0; padding:12px; border:1px solid var(--line); border-radius:8px; background:var(--field); }
+  .triage h3,.info h3 { font-size:.87rem; margin-bottom:4px; }
+  .triage p,.info p { color:var(--muted); font-size:.82rem; }
+  .connection-map { margin:13px 0 0; padding:13px; border:1px solid var(--line); border-radius:9px; background:radial-gradient(ellipse at 60% 45%,var(--panel),var(--field)); }
+  .connection-map figcaption { margin-bottom:10px; font-size:.8rem; color:var(--muted); }
+  .path { display:flex; align-items:center; flex-wrap:wrap; gap:5px; }
+  .mark { display:inline-flex; align-items:center; gap:5px; min-height:36px; padding:4px 8px; border:1px solid var(--line); border-radius:6px; background:var(--ground); cursor:pointer; }
+  .mark:hover { background:var(--raised); }
+  .mark[data-picked="true"] { border-color:var(--paper); }
+  .mark span { color:var(--blue); }
+  .mark.rule span { color:var(--amber); }
+  .mark.check span { color:var(--mint); }
+  .arrow { color:var(--muted); }
+  .clock { display:flex; flex-wrap:wrap; align-items:center; gap:10px; min-height:52px; padding:11px 16px; border-top:1px solid var(--line); color:var(--muted); font-size:.78rem; }
+  .clock strong { color:var(--paper); font-weight:650; }
+  .clock-line { flex:1 0 46px; height:2px; background:var(--line); }
+  .preview-panel { position:relative; display:flex; flex-direction:column; min-width:0; grid-column:3; grid-row:2; border-left:1px solid var(--line); border-radius:0 0 14px 0; background:var(--field); }
+  .context-toggle { position:absolute; z-index:5; top:8px; right:5px; }
+  .context-body { display:flex; flex-direction:column; flex:1; min-width:0; }
+  .splitter { position:absolute; z-index:4; inset-block:0; left:-5px; width:10px; touch-action:none; cursor:ew-resize; }
+  .splitter:hover,.splitter:focus-visible { background:#a2caff45; }
+  .splitter:focus-visible { outline-offset:-2px; }
+  .tabs { display:flex; flex-wrap:wrap; gap:1px; padding:8px 48px 0 9px; border-bottom:1px solid var(--line); }
+  .tabs button { min-height:42px; padding:5px 8px; border:0; border-bottom:2px solid transparent; background:transparent; color:var(--muted); cursor:pointer; }
+  .tabs button[aria-selected="true"] { border-bottom-color:var(--paper); color:var(--paper); }
+  .tab-content { flex:1; padding:16px; }
+  .tab-content p { margin-top:8px; color:var(--muted); }
+  .tab-content .button { margin-top:12px; }
+  .tab-content h3 { margin-top:4px; font-size:1.15rem; }
+  .properties { display:grid; grid-template-columns:auto 1fr; gap:5px 10px; margin:14px 0 0; font-size:.88rem; }
+  .properties dt { color:var(--muted); }
+  .properties dd { margin:0; }
+  .composer { padding:14px 16px 16px; border-top:1px solid var(--line); }
+  .composer p { color:var(--muted); font-size:.78rem; }
+  .composer textarea { display:block; width:100%; resize:none; margin:7px 0; padding:8px; color:var(--muted); border:1px solid var(--line); border-radius:7px; background:var(--ground); font:inherit; }
+  .lane { display:grid; grid-template-columns:minmax(75px,1fr) repeat(4,minmax(35px,1fr)); align-items:center; min-height:48px; border-bottom:1px solid var(--line); }
+  .lane .track { grid-column:2/-1; grid-row:1; border-bottom:1px solid var(--line); margin-inline:4px; }
+  .lane .mark { justify-self:center; z-index:1; grid-row:1; }
+  .lane strong { font-size:.82rem; overflow-wrap:anywhere; }
+  .lanes { padding:8px 12px; margin:20px 0 10px; border:1px solid var(--line); border-radius:8px; background:var(--field); }
+  .choices { display:flex; flex-wrap:wrap; gap:7px; margin:20px 0 11px; }
+  .info { margin-top:15px; }
+  .info a { display:inline-block; margin-top:8px; font-size:.85rem; }
+  .integration { margin:24px 0 0; padding:18px; border:1px solid var(--line); border-radius:10px; background:var(--field); }
+  .integration figcaption { margin-bottom:13px; color:var(--muted); }
+  .integration-map { width:min(100%,520px); display:grid; gap:0; justify-items:center; }
+  .harnesses { width:100%; list-style:none; padding:0; margin:0; display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); text-align:center; }
+  .harnesses li { padding:0 4px 18px; position:relative; font-size:.84rem; }
+  .harnesses li::after { position:absolute; content:""; width:1px; height:13px; left:50%; bottom:0; background:var(--line); }
+  .harnesses span { display:block; font-size:1.15rem; color:var(--blue); }
+  .harnesses li:nth-child(2) span { color:var(--amber); }
+  .harnesses li:nth-child(3) span { color:#b8b2ff; }
+  .product-node { display:flex; align-items:center; gap:10px; padding:8px 11px; border:1px solid var(--line); border-radius:6px; text-decoration:none; }
+  .product-node img { width:36px; height:36px; }
+  .connection-line { height:14px; width:66.666%; border:1px solid var(--line); border-bottom:0; position:relative; }
+  .connection-line::after { content:""; position:absolute; height:100%; width:1px; left:50%; background:var(--line); }
+  .sr-only { position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
+  @media (max-width:980px) {
+    .window,.window.panel-closed { grid-template-columns:var(--rail-width) minmax(0,1fr) var(--compact-panel-width); min-height:610px; }
+    .preview-panel { position:absolute; grid-column:1/-1; grid-row:2/3; top:0; bottom:0; right:0; width:min(var(--panel-width),calc(100% - 55px));
+      box-shadow:-12px 0 25px #0006; z-index:3; transition:width 120ms cubic-bezier(.65,0,.35,1); }
+    .panel-closed .preview-panel { width:var(--compact-panel-width); box-shadow:none; }
+    .resizing-panel .preview-panel { transition:none; }
+  }
+  @media (max-width:620px) {
+    .window { --rail-width:102px; --compact-panel-width:48px; grid-template-rows:auto minmax(535px,auto); }
+    .window.rail-compact { --rail-width:49px; }
+    .rail { padding-inline:4px; }
+    .rail button { gap:4px; padding-inline:3px; font-size:.78rem; }
+    .frame-top { gap:5px 9px; }
+    .connection { display:none; }
+    .view { padding:12px; }
+    .clock { padding-inline:10px; }
+    .lane { grid-template-columns:minmax(40px,1fr) repeat(4,minmax(14px,1fr)); }
+    .lane .mark { padding-inline:3px; }
+  }
+  @media (prefers-reduced-motion: reduce) { .window,.preview-panel { transition:none; } }
+  @media (pointer:coarse) { .button,.mark,.rail button,.tabs button { min-height:44px; } }
+</style>
+</head>
+<body>
+<main>
+  <nav class="doc-nav" aria-label="Design documents"><a href="what-is-constellate.html">Product overview</a><a href="memory-navigator.html">Interactive Memory Navigator</a></nav>
+  <header class="page-title"><h1>Main window design</h1><p class="preview-note">Design preview · no workspace is connected</p></header>
+  <div class="window" id="window">
+    <header class="frame-top">
+      <span class="brand"><img src="../src/Constellate.App/Assets/Constellate.png" alt="">Constellate</span>
+      <span class="crumb" id="crumb">› Workspace</span>
+      <span class="connection">No live connection</span>
+    </header>
+    <nav id="rail" class="rail" aria-label="Views">
+      <button class="section-toggle rail-toggle" type="button" id="toggle-rail" aria-label="Collapse view rail" aria-expanded="true"><span class="rail-icon" aria-hidden="true">‹</span><span class="rail-hint" aria-hidden="true">Expand view labels</span></button>
+      <button type="button" data-view="presence" aria-label="Presence" aria-describedby="hint-presence"><span class="rail-icon" aria-hidden="true">▦</span><span class="rail-label">Presence</span><span class="rail-hint" id="hint-presence">Workspaces, harnesses and availability</span></button>
+      <button type="button" data-view="workspace" aria-current="page" aria-label="Workspace" aria-describedby="hint-workspace"><span class="rail-icon" aria-hidden="true">⬡</span><span class="rail-label">Workspace</span><span class="rail-hint" id="hint-workspace">The selected work and its evidence</span></button>
+      <button type="button" data-view="timeline" aria-label="Timeline" aria-describedby="hint-timeline"><span class="rail-icon" aria-hidden="true">☰</span><span class="rail-label">Timeline</span><span class="rail-hint" id="hint-timeline">Recorded sessions and events, in time order</span></button>
+      <button type="button" data-view="memory" aria-label="Memory" aria-describedby="hint-memory"><span class="rail-icon" aria-hidden="true">◇</span><span class="rail-label">Memory</span><span class="rail-hint" id="hint-memory">Rule revisions and their recorded sources</span></button>
+    </nav>
+    <section class="stage" aria-label="Main view">
+      <section class="view" id="workspace" aria-labelledby="workspace-title">
+        <p class="kicker">Workspace now</p><h2 id="workspace-title">Recorded workspace</h2>
+        <p class="lead">See the current task and follow a result back through the evidence that supports it.</p>
+        <div class="triage">
+          <article><h3>What happened</h3><p>The selected event or check and its outcome.</p></article>
+          <article><h3>What changed</h3><p>The rule revision, source, and affected work.</p></article>
+          <article><h3>What next</h3><p>The next available step or the reason it is unavailable.</p></article>
+        </div>
+        <figure class="connection-map">
+          <figcaption>Evidence path · select a mark to inspect what belongs there</figcaption>
+          <div class="path">
+            <button type="button" class="mark rule" data-item="rule" data-picked="true"><span aria-hidden="true">◇</span> Rule</button><span class="arrow" aria-hidden="true">→</span>
+            <button type="button" class="mark" data-item="packet"><span aria-hidden="true">□</span> Packet</button><span class="arrow" aria-hidden="true">→</span>
+            <button type="button" class="mark" data-item="session"><span aria-hidden="true">⬡</span> Session</button><span class="arrow" aria-hidden="true">→</span>
+            <button type="button" class="mark" data-item="file"><span aria-hidden="true">○</span> File</button><span class="arrow" aria-hidden="true">→</span>
+            <button type="button" class="mark check" data-item="check"><span aria-hidden="true">□</span> Check</button>
+          </div>
+        </figure>
+      </section>
+      <section class="view" id="timeline" aria-labelledby="timeline-title" hidden>
+        <p class="kicker">Timeline</p><h2 id="timeline-title">Recorded work in time</h2>
+        <p class="lead">One lane per session. A delivery, file or check opens the same Inspector.</p>
+        <div class="lanes" aria-label="Illustrative Timeline lanes">
+          <div class="lane"><strong>Session lane</strong><span class="track" aria-hidden="true"></span><button type="button" class="mark" style="grid-column:2" data-item="packet" aria-label="Inspect packet">□</button><button type="button" class="mark" style="grid-column:4" data-item="file" aria-label="Inspect file">○</button></div>
+          <div class="lane"><strong>Second session</strong><span class="track" aria-hidden="true"></span><button type="button" class="mark check" style="grid-column:5" data-item="check" aria-label="Inspect check">□</button></div>
+        </div>
+        <p class="section-note">The time strip stays below the stage. These marks illustrate placement.</p>
+      </section>
+      <section class="view" id="memory" aria-labelledby="memory-title" hidden>
+        <p class="kicker">Memory</p><h2 id="memory-title">Shared rules and revision history</h2>
+        <p class="lead">Read exact rule revisions and their sources at the selected clock. Workspace, Task and Session narrow the records. Personal requires a connected home mind.</p>
+        <p class="choices"><a class="button" href="memory-navigator.html">Open Graph, List and Mixed</a></p>
+        <p class="section-note">The interactive Navigator uses the public Relate snapshot. The development App reads its graph at the selected replay or live clock.</p>
+      </section>
+      <section class="view" id="presence" aria-labelledby="presence-title" hidden>
+        <p class="kicker">Presence</p><h2 id="presence-title">Known in this window</h2>
+        <p class="lead">See the loaded workspace and supported harness observations. Missing account or activity evidence stays unreported.</p>
+        <article class="info"><h3>Persistence</h3><p>The workspace’s Git home holds the local Relate history. Reopening the same workspace returns to that history. Shared rules are kept in <code>.mind/</code>.</p><a href="walkthrough.html#live">Workspace and reopen walkthrough</a></article>
+      </section>
+      <footer class="clock" aria-label="Time strip and attention placement"><strong>Time strip</strong><span class="clock-line" aria-hidden="true"></span><span>Live and replay controls sit here</span><span>Attention appears when action is needed</span></footer>
+    </section>
+    <aside class="preview-panel" aria-label="Context panel">
+      <button class="section-toggle context-toggle" id="toggle-details" type="button" aria-label="Collapse context panel" title="Collapse context panel" aria-controls="details" aria-expanded="true"><span aria-hidden="true">›</span></button>
+      <div class="context-body" id="details">
+      <div class="splitter" id="splitter" role="separator" aria-label="Resize context panel" aria-orientation="vertical" aria-controls="details" aria-valuemin="260" aria-valuemax="440" aria-valuenow="330" tabindex="0" title="Drag to resize. Use Left or Right on the keyboard."></div>
+      <div class="tabs" role="tablist" aria-label="Context">
+        <button type="button" role="tab" id="inspector-tab" aria-selected="true" aria-controls="inspector-content">Inspector</button>
+        <button type="button" role="tab" id="conversation-tab" aria-selected="false" aria-controls="conversation-content" tabindex="-1">Conversation</button>
+        <button type="button" role="tab" id="memory-tab" aria-selected="false" aria-controls="memory-content" tabindex="-1">Memory</button>
+      </div>
+      <section role="tabpanel" class="tab-content" id="inspector-content" aria-labelledby="inspector-tab" tabindex="0">
+        <p class="kicker">Selection</p><h3 id="detail-title">Rule revision</h3>
+        <p id="detail-description">The exact words, basis and history of the selected revision belong here.</p>
+        <dl class="properties"><dt>Showing</dt><dd id="detail-kind">Rule and source</dd><dt>Evidence</dt><dd>Unavailable in this layout preview</dd></dl>
+      </section>
+      <section role="tabpanel" class="tab-content" id="conversation-content" aria-labelledby="conversation-tab" tabindex="0" hidden>
+        <p class="kicker">Selected thread</p><h3>Conversation</h3><p>Recorded turns and requests for your input appear here. The composer stays below the selected tab.</p>
+      </section>
+      <section role="tabpanel" class="tab-content" id="memory-content" aria-labelledby="memory-tab" tabindex="0" hidden>
+        <p class="kicker">Selected context</p><h3>Related memory</h3><p>Rules, recorded packets and exact words related to this selection appear here.</p><a class="button" href="memory-navigator.html">Open Memory Navigator</a>
+      </section>
+      <section class="composer" aria-label="Composer placement">
+        <label for="draft">Composer</label><textarea id="draft" rows="2" disabled>Your sentence becomes the rule, word for word.</textarea>
+        <p>Unavailable in this design preview.</p>
+      </section>
+      </div>
+    </aside>
+    <p id="message" class="sr-only" role="status"></p>
+  </div>
+  <figure class="integration">
+    <figcaption>Relate is the shared memory store. Constellate connects the harnesses through its mind host.</figcaption>
+    <div class="integration-map">
+      <ul class="harnesses" aria-label="Harnesses">
+        <li><span aria-hidden="true">●</span>Codex</li><li><span aria-hidden="true">✷</span>Claude Code</li><li><span aria-hidden="true">◉</span>GitHub Copilot</li>
+      </ul>
+      <div class="connection-line" aria-hidden="true"></div>
+      <a class="product-node" href="https://relatedb.ai/"><img src="images/relate-product-mark.png" alt="">Relate by Neo4j</a>
+    </div>
+  </figure>
+</main>
+<script>
+  const get = id => document.getElementById(id);
+  const frame = get('window');
+  const railToggle = get('toggle-rail');
+  const detailsToggle = get('toggle-details');
+  const details = get('details');
+  const splitter = get('splitter');
+  const views = [...document.querySelectorAll('[data-view]')];
+  const tabs = [...document.querySelectorAll('[role="tab"]')];
+  const marks = [...document.querySelectorAll('[data-item]')];
+  const copy = {
+    rule: ['Rule revision', 'The exact words, basis and history of the selected revision belong here.', 'Rule and source'],
+    packet: ['Recorded rule packet', 'The packet lists issued revisions and the intended recipient. This alone does not establish acknowledgement or model use.', 'Host-side issuance'],
+    session: ['Session', 'The harness, recorded turns and associated work belong here.', 'Session identity'],
+    file: ['File version', 'The source path, digest and producing session belong here.', 'Exact file version'],
+    check: ['Check result', 'The measured outcome, check boundary and exact file tested belong here.', 'Recorded measurement']
+  };
+  let panelWidth = 330;
+  let drag;
+  railToggle.addEventListener('click', () => {
+    const compact = frame.classList.toggle('rail-compact');
+    railToggle.setAttribute('aria-expanded', String(!compact));
+    railToggle.setAttribute('aria-label', compact ? 'Expand view rail' : 'Collapse view rail');
+    railToggle.querySelector('.rail-icon').textContent = compact ? '›' : '‹';
+  });
+  function showDetails(open) {
+    details.hidden = !open;
+    frame.classList.toggle('panel-closed', !open);
+    detailsToggle.setAttribute('aria-expanded', String(open));
+    const label = open ? 'Collapse context panel' : 'Expand context panel';
+    detailsToggle.setAttribute('aria-label', label);
+    detailsToggle.title = label;
+    detailsToggle.firstElementChild.textContent = open ? '›' : '‹';
+  }
+  detailsToggle.addEventListener('click', () => showDetails(details.hidden));
+  if (matchMedia('(max-width: 980px)').matches) showDetails(false);
+  for (const button of views) button.addEventListener('click', () => {
+    for (const view of views) {
+      const selected = view === button;
+      get(view.dataset.view).hidden = !selected;
+      if (selected) view.setAttribute('aria-current','page'); else view.removeAttribute('aria-current');
+    }
+    get('crumb').textContent = '› ' + button.getAttribute('aria-label');
+  });
+  for (const button of views) button.querySelector('.rail-hint').dataset.name = button.getAttribute('aria-label') + ' · ';
+  function showTab(tab, focus = false) {
+    for (const member of tabs) {
+      const selected = member === tab;
+      member.setAttribute('aria-selected', String(selected));
+      member.tabIndex = selected ? 0 : -1;
+      get(member.getAttribute('aria-controls')).hidden = !selected;
+    }
+    if (focus) tab.focus();
+  }
+  for (const tab of tabs) {
+    tab.addEventListener('click', () => showTab(tab));
+    tab.addEventListener('keydown', event => {
+      const index = tabs.indexOf(tab);
+      const next = { ArrowRight:(index+1)%tabs.length, ArrowLeft:(index+tabs.length-1)%tabs.length, Home:0, End:tabs.length-1 }[event.key];
+      if (next === undefined) return;
+      event.preventDefault();
+      showTab(tabs[next], true);
+    });
+  }
+  for (const mark of marks) mark.addEventListener('click', () => {
+    const [title, description, kind] = copy[mark.dataset.item];
+    for (const member of marks) member.dataset.picked = String(member.dataset.item === mark.dataset.item);
+    get('detail-title').textContent = title;
+    get('detail-description').textContent = description;
+    get('detail-kind').textContent = kind;
+    showDetails(true);
+    showTab(tabs[0]);
+    get('message').textContent = title + ' shown in Inspector.';
+  });
+  function resizePanel(width) {
+    panelWidth = Math.max(260, Math.min(440, width));
+    frame.style.setProperty('--panel-width', panelWidth + 'px');
+    splitter.setAttribute('aria-valuenow', String(panelWidth));
+    splitter.setAttribute('aria-valuetext', panelWidth + ' pixels requested');
+  }
+  splitter.addEventListener('pointerdown', event => {
+    if (!event.isPrimary || event.button !== 0) return;
+    drag = { device:event.pointerId, start:event.clientX, width:details.parentElement.getBoundingClientRect().width };
+    frame.classList.add('resizing-panel');
+  });
+  window.addEventListener('pointermove', event => {
+    if (drag?.device !== event.pointerId) return;
+    if (event.buttons === 0) { finishResize(); return; }
+    resizePanel(Math.round(drag.width + drag.start - event.clientX));
+  });
+  function finishResize() { drag = null; frame.classList.remove('resizing-panel'); }
+  window.addEventListener('pointerup', event => { if (drag?.device === event.pointerId) finishResize(); });
+  window.addEventListener('pointercancel', event => { if (drag?.device === event.pointerId) finishResize(); });
+  window.addEventListener('blur', finishResize);
+  splitter.addEventListener('keydown', event => {
+    const width = { ArrowLeft:panelWidth+16, ArrowRight:panelWidth-16, Home:260, End:440 }[event.key];
+    if (width === undefined) return;
+    event.preventDefault();
+    resizePanel(width);
+  });
+  details.addEventListener('keydown', event => {
+    if (event.key !== 'Escape') return;
+    showDetails(false);
+    detailsToggle.focus();
+  });
+</script>
+</body>
+</html>

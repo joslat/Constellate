@@ -1,0 +1,389 @@
+using Avalonia;
+using Avalonia.Automation;
+using Avalonia.Controls;
+using Avalonia.Controls.Primitives;
+using Avalonia.Input;
+using Avalonia.Layout;
+using Avalonia.Media;
+using Avalonia.Threading;
+using Constellate.Contracts;
+
+namespace Constellate.App;
+
+public sealed partial class MemoryView
+{
+    private enum MemoryLayout { List, Graph, Mixed }
+
+    private readonly Grid memoryGraphPanel = new() { Name = "MemoryGraphPanel", IsVisible = false, ColumnSpacing = 8 };
+    private readonly Grid graphStage = new() { RowDefinitions = new RowDefinitions("Auto,*,Auto"), ClipToBounds = true };
+    private readonly MemoryGraphCanvas graphCanvas = new();
+    private readonly Dictionary<MemoryLayout, Button> graphModes = [];
+    private readonly StackPanel graphRows = new() { Spacing = 4, Name = "MemoryGraphRecords" };
+    private readonly StackPanel graphDetails = new() { Spacing = 8, Name = "MemoryGraphDetails" };
+    private readonly StackPanel cardDetails = new() { Spacing = 8, Name = "MemoryGraphCardDetails" };
+    private readonly Border graphCard = new() { Name = "MemoryGraphCard", IsVisible = false };
+    private readonly Grid mixedRecords = new() { Name = "MemoryGraphMixedRecords", IsVisible = false };
+    private readonly TextBlock graphEmpty = new() { Name = "MemoryGraphEmpty", IsVisible = false, TextWrapping = TextWrapping.Wrap };
+    private readonly Button nodesButton = new() { Name = "MemoryGraphNodes", Content = "Nodes", FontSize = 11 };
+    private readonly Button edgesButton = new() { Name = "MemoryGraphRelationships", Content = "Relationships", FontSize = 11 };
+    private readonly Button locate = new() { Name = "MemoryGraphLocate", Content = "Find selection", IsEnabled = false, FontSize = 11 };
+    private readonly Button listContent = new() { Name = "MemoryListContent", Content = "Records", FontSize = 11 };
+    private readonly TextBlock recordDetailTitle = new() { Text = "Selection", FontSize = 12, Margin = new Thickness(7, 1) };
+    private ScrollViewer recordDetailScroll = null!;
+    private MemoryLayout memoryLayout;
+    private MemoryGraph memoryGraph = MemoryGraph.Empty;
+    private MemoryGraphSelection graphSelection;
+    private (ReplayScene Scene, ReplayDocument Document, MemoryScope Scope, string? Target, HarnessId? Filter)? presentedGraph;
+    private bool showGraphEdges;
+    private bool graphSelectionInitialized;
+    private bool syncGraphSelection;
+    private bool listShowsRecords;
+
+    private bool ShowsRuleList => memoryLayout == MemoryLayout.List && !listShowsRecords;
+    internal bool IsWorkspaceList => IsWorkspaceScope && ShowsRuleList;
+    internal bool ReducedMotion { get => graphCanvas.ReducedMotion; set => graphCanvas.ReducedMotion = value; }
+
+    private Control CreateMemoryLayoutChooser()
+    {
+        var bar = new StackPanel { Name = "MemoryLayoutControls", Orientation = Orientation.Horizontal, Spacing = 4 };
+        AutomationProperties.SetName(bar, "Memory layout");
+        foreach (var mode in Enum.GetValues<MemoryLayout>())
+        {
+            var button = new Button { Name = "MemoryLayout" + mode, Content = mode.ToString(), FontSize = 11 };
+            graphModes.Add(mode, button); bar.Children.Add(button);
+            button.Click += (_, _) => ShowMemoryLayout(mode);
+        }
+        listContent.Click += (_, _) =>
+        {
+            if (memoryLayout != MemoryLayout.List) return;
+            syncGraphSelection = ShowsRuleList;
+            listShowsRecords = !listShowsRecords;
+            ApplyMemoryLayout();
+        };
+        bar.Children.Add(listContent);
+        UpdateMemoryLayoutButtons();
+        return bar;
+    }
+
+    private void CreateMemoryGraph()
+    {
+        var stage = graphStage;
+        stage.Background = Night.Ground;
+        var zoomOut = new Button { Content = "−", Name = "MemoryGraphZoomOut", FontSize = 11 };
+        var zoomIn = new Button { Content = "+", Name = "MemoryGraphZoomIn", FontSize = 11 };
+        var fit = new Button { Content = "Fit graph", Name = "MemoryGraphFit", FontSize = 11 };
+        AutomationProperties.SetName(zoomOut, "Zoom out"); AutomationProperties.SetName(zoomIn, "Zoom in");
+        var controls = new WrapPanel { ItemSpacing = 5, LineSpacing = 5, Margin = new Thickness(8, 6), Children = { zoomOut, zoomIn, fit, locate } };
+        stage.Children.Add(controls);
+        zoomOut.Click += (_, _) => graphCanvas.Zoom(1 / 1.22);
+        zoomIn.Click += (_, _) => graphCanvas.Zoom(1.22);
+        fit.Click += (_, _) => graphCanvas.Fit();
+        locate.Click += (_, _) => graphCanvas.Locate(memoryLayout == MemoryLayout.Graph);
+        graphCanvas.Selected += item => SelectGraphItem(item, center: true);
+        Grid.SetRow(graphCanvas, 1); stage.Children.Add(graphCanvas);
+        graphCanvas.SizeChanged += (_, _) => ArrangeGraphCard();
+        graphEmpty.Margin = new Thickness(12);
+        graphEmpty.Foreground = Night.Secondary;
+        graphEmpty.HorizontalAlignment = HorizontalAlignment.Center;
+        graphEmpty.VerticalAlignment = VerticalAlignment.Center;
+        graphEmpty.IsHitTestVisible = false;
+        Grid.SetRow(graphEmpty, 1); stage.Children.Add(graphEmpty);
+
+        var close = new Button { Name = "MemoryGraphCloseCard", Content = "Close", FontSize = 11, HorizontalAlignment = HorizontalAlignment.Right };
+        var card = new Grid { RowDefinitions = new RowDefinitions("Auto,*"), RowSpacing = 6, Children = { close } };
+        var cardScroll = GraphScroll(cardDetails);
+        Grid.SetRow(cardScroll, 1); card.Children.Add(cardScroll);
+        graphCard.Child = card;
+        graphCard.Background = Night.Panel; graphCard.BorderBrush = Night.Copilot; graphCard.BorderThickness = new Thickness(1);
+        graphCard.CornerRadius = new CornerRadius(7); graphCard.Padding = new Thickness(9); graphCard.Margin = new Thickness(8);
+        graphCard.MaxWidth = 244; graphCard.MaxHeight = MemoryGraphCanvas.MaxCardHeight;
+        graphCard.HorizontalAlignment = HorizontalAlignment.Right; graphCard.VerticalAlignment = VerticalAlignment.Top;
+        Grid.SetRow(graphCard, 1); stage.Children.Add(graphCard);
+        var legends = CreateGraphLegends();
+        Grid.SetRow(legends, 2); stage.Children.Add(legends);
+        close.Click += (_, _) => CloseCard();
+        stage.KeyDown += (_, e) =>
+        {
+            if (e.Key != Key.Escape || !graphCard.IsVisible) return;
+            e.Handled = true; CloseCard();
+        };
+        memoryGraphPanel.Children.Add(stage);
+
+        mixedRecords.RowDefinitions = new RowDefinitions("Auto,*,Auto,*"); mixedRecords.RowSpacing = 6;
+        mixedRecords.Background = Night.Panel;
+        var categories = new WrapPanel { ItemSpacing = 4, LineSpacing = 4, Margin = new Thickness(7, 6, 7, 0), Children = { nodesButton, edgesButton } };
+        mixedRecords.Children.Add(categories);
+        var graphRecordScroll = GraphScroll(graphRows);
+        Grid.SetRow(graphRecordScroll, 1); mixedRecords.Children.Add(graphRecordScroll);
+        recordDetailTitle.Foreground = Night.Text;
+        Grid.SetRow(recordDetailTitle, 2); mixedRecords.Children.Add(recordDetailTitle);
+        recordDetailScroll = GraphScroll(graphDetails);
+        Grid.SetRow(recordDetailScroll, 3); mixedRecords.Children.Add(recordDetailScroll);
+        Grid.SetColumn(mixedRecords, 1); memoryGraphPanel.Children.Add(mixedRecords);
+        nodesButton.Click += (_, _) => { showGraphEdges = false; RenderGraphRows(); };
+        edgesButton.Click += (_, _) => { showGraphEdges = true; RenderGraphRows(); };
+
+        void CloseCard() { SelectGraphItem(default, center: false); graphCanvas.Focus(NavigationMethod.Tab); }
+    }
+
+    private void ArrangeGraphCard()
+    {
+        var size = graphCanvas.Bounds.Size;
+        if (size.Width <= 0 || size.Height <= 0) return;
+        var narrow = size.Width < MemoryGraphCanvas.MinimumSideCardWidth;
+        graphCard.HorizontalAlignment = narrow ? HorizontalAlignment.Center : HorizontalAlignment.Right;
+        graphCard.VerticalAlignment = narrow ? VerticalAlignment.Bottom : VerticalAlignment.Top;
+        graphCard.MaxHeight = narrow ? Math.Min(MemoryGraphCanvas.MaxCardHeight, size.Height * .55) : MemoryGraphCanvas.MaxCardHeight;
+    }
+
+    private static Control CreateGraphLegends()
+    {
+        var kinds = new StackPanel { Spacing = 5 };
+        foreach (var kind in Enum.GetValues<MemoryGraphKind>())
+        {
+            var row = new WrapPanel { ItemSpacing = 6, LineSpacing = 2 };
+            row.Children.Add(Badge(MemoryGraphCanvas.Mark(kind), MemoryGraphCanvas.NodeTone(kind)));
+            if (kind == MemoryGraphKind.Check) row.Children.Add(Badge(MemoryGraphCanvas.Mark(kind, failed: true), MemoryGraphCanvas.NodeTone(kind, failed: true)));
+            var label = kind switch
+            {
+                MemoryGraphKind.Session => "Session · tone follows harness",
+                MemoryGraphKind.Harness => "Harness · CP, CC or CX",
+                MemoryGraphKind.Check => "Check · passed or failed",
+                _ => GraphNodeType(kind)
+            };
+            row.Children.Add(Text(label, 10, Night.Secondary)); kinds.Children.Add(row);
+        }
+        var relations = new StackPanel { Spacing = 5 };
+        relations.Children.Add(Text("Arrows point from source to target.", 10, Night.Secondary));
+        foreach (var (relationship, meaning) in MemoryGraph.Relationships)
+            relations.Children.Add(Text(relationship + " · " + meaning, 10, Night.Secondary));
+        var legends = new Grid { ColumnDefinitions = new ColumnDefinitions("*,*"), ColumnSpacing = 5, Margin = new Thickness(5),
+            Children = { Legend("MemoryGraphNodeLegend", "Node legend", kinds) } };
+        var relationLegend = Legend("MemoryGraphRelationshipLegend", "Relationship legend", relations);
+        Grid.SetColumn(relationLegend, 1); legends.Children.Add(relationLegend);
+        return legends;
+
+        static Expander Legend(string name, string heading, Control content)
+        {
+            var scroll = GraphScroll(content); scroll.MaxHeight = 134;
+            return new() { Name = name, Header = heading, Content = scroll, FontSize = 10, VerticalAlignment = VerticalAlignment.Top };
+        }
+
+        static Control Badge(string glyph, IBrush color) => new Border
+        {
+            Width = 18, Height = 18, CornerRadius = new CornerRadius(9), BorderBrush = color, BorderThickness = new Thickness(1),
+            Child = new TextBlock { Text = glyph, Foreground = color, FontSize = 9, HorizontalAlignment = HorizontalAlignment.Center,
+                VerticalAlignment = VerticalAlignment.Center }
+        };
+    }
+
+    private static ScrollViewer GraphScroll(Control child) => new() { Content = child, Margin = new Thickness(6, 0, 6, 5),
+        HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled, VerticalScrollBarVisibility = ScrollBarVisibility.Auto };
+
+    private void ShowMemoryLayout(MemoryLayout layout)
+    {
+        if (layout == memoryLayout) return;
+        syncGraphSelection = ShowsRuleList;
+        if (layout == MemoryLayout.List && graphSelection != default) listShowsRecords = true;
+        graphCanvas.CancelGesture();
+        memoryLayout = layout;
+        ApplyMemoryLayout();
+        if (layout != MemoryLayout.List && graphSelection != default)
+            Dispatcher.UIThread.Post(() =>
+            {
+                if (memoryLayout == layout && controller.View == ReplayView.Memory && graphCanvas.IsEffectivelyVisible)
+                    graphCanvas.Locate(layout == MemoryLayout.Graph);
+            }, DispatcherPriority.Loaded);
+    }
+
+    private void ApplyMemoryLayout()
+    {
+        UpdateMemoryLayoutButtons();
+        var mixed = memoryLayout == MemoryLayout.Mixed;
+        var list = memoryLayout == MemoryLayout.List && listShowsRecords;
+        graphStage.IsVisible = memoryLayout != MemoryLayout.List;
+        memoryGraphPanel.ColumnDefinitions = new ColumnDefinitions(mixed ? "*,225" : "*");
+        mixedRecords.IsVisible = mixed || list;
+        Grid.SetColumn(mixedRecords, mixed ? 1 : 0);
+        mixedRecords.ColumnDefinitions = new ColumnDefinitions(list ? "*,*" : "*");
+        mixedRecords.RowDefinitions = new RowDefinitions(list ? "Auto,*" : "Auto,*,Auto,*");
+        Grid.SetColumn(recordDetailTitle, list ? 1 : 0); Grid.SetRow(recordDetailTitle, list ? 0 : 2);
+        Grid.SetColumn(recordDetailScroll, list ? 1 : 0); Grid.SetRow(recordDetailScroll, list ? 1 : 3);
+        Refresh();
+        if (!ShowsRuleList) { RenderGraphRows(); RenderGraphDetail(); }
+    }
+
+    private void UpdateMemoryLayoutButtons()
+    {
+        listContent.IsVisible = memoryLayout == MemoryLayout.List;
+        listContent.Content = listShowsRecords ? "Rules" : "Records";
+        AutomationProperties.SetHelpText(listContent, listShowsRecords ? "Show the workspace rule browser" : "Browse the graph records as a list");
+        foreach (var (layout, button) in graphModes)
+        {
+            button.Background = layout == memoryLayout ? Night.Raised : Night.Panel;
+            button.BorderBrush = layout == memoryLayout ? Night.Copilot : Night.Line;
+            AutomationProperties.SetHelpText(button, layout == memoryLayout ? "Selected memory layout" : "Show this memory layout");
+        }
+    }
+
+    private void RefreshMemoryGraph(ReplayScene scene, HarnessId? filter)
+    {
+        var target = memoryScope is MemoryScope.Task or MemoryScope.Session && scopeTarget.SelectedItem is ScopeTarget current ? current.Id : null;
+        var scope = (scene, controller.Document, memoryScope, target, filter);
+        var changed = presentedGraph != scope;
+        if (!changed && !syncGraphSelection) return;
+        if (changed)
+        {
+            presentedGraph = scope;
+            memoryGraph = MemoryGraph.At(scene, controller.Document, memoryScope, target, filter);
+            var canvasFocused = graphCanvas.IsFocused;
+            graphCanvas.SetGraph(memoryGraph, scene);
+            if (canvasFocused && !graphCanvas.Focusable && controller.View == ReplayView.Memory) scopeChoice.Focus(NavigationMethod.Tab);
+        }
+        if (!VisibleGraphItem(graphSelection)) graphSelection = default;
+        if (!graphSelectionInitialized || syncGraphSelection)
+        {
+            var matching = memoryGraph.Nodes.Keys.Where(key => key.Id == controller.LedgerSelection).Take(2).ToArray();
+            if (matching.Length == 1)
+            {
+                graphSelection = new(matching[0], null);
+                showGraphEdges = false;
+            }
+            graphSelectionInitialized = memoryGraph.Nodes.Count > 0;
+            syncGraphSelection = false;
+        }
+        graphCanvas.SetSelection(graphSelection);
+        locate.IsEnabled = VisibleGraphItem(graphSelection);
+        graphEmpty.IsVisible = memoryGraph.Nodes.Count == 0;
+        graphEmpty.Text = memoryScope == MemoryScope.Personal ? "Personal memory needs a connected home mind."
+            : "No graph observations in this scope at the selected clock and harness filter.";
+        RenderGraphRows(); RenderGraphDetail();
+    }
+
+    private bool VisibleGraphItem(MemoryGraphSelection selection) => selection.Node is { } node ? memoryGraph.Nodes.ContainsKey(node)
+        : selection.Edge is { } edge && memoryGraph.Edges.Contains(edge);
+
+    private void SelectGraphItem(MemoryGraphSelection selection, bool center)
+    {
+        if (controller.View != ReplayView.Memory || ShowsRuleList) return;
+        if (selection != default && !VisibleGraphItem(selection)) return;
+        graphSelection = selection;
+        graphCanvas.SetSelection(selection);
+        locate.IsEnabled = selection != default;
+        if (selection != default && showGraphEdges != (selection.Edge is not null))
+        {
+            showGraphEdges = selection.Edge is not null;
+            RenderGraphRows();
+        }
+        else PresentGraphRows();
+        RenderGraphDetail();
+        if (center && memoryLayout != MemoryLayout.List) graphCanvas.Locate(memoryLayout == MemoryLayout.Graph);
+        if (mixedRecords.IsVisible && graphRows.Children.OfType<Button>().FirstOrDefault(row => Equals(row.Tag, graphSelection)) is { } row)
+            row.BringIntoView();
+    }
+
+    private void RenderGraphRows()
+    {
+        if (!mixedRecords.IsVisible) return;
+        var previouslyFocused = graphRows.Children.OfType<Button>().FirstOrDefault(item => item.IsFocused)?.Tag;
+        Control? replacement = null;
+        graphRows.Children.Clear();
+        var items = showGraphEdges ? memoryGraph.Edges.Select(edge => new MemoryGraphSelection(null, edge))
+            : memoryGraph.Nodes.Keys.Select(node => new MemoryGraphSelection(node, null));
+        foreach (var item in items)
+        {
+            var label = GraphItemLabel(item);
+            var subtitle = item.Node is { } node ? GraphNodeType(node.Kind) : item.Edge!.Type;
+            var row = GraphButton(label, subtitle);
+            row.Name = "MemoryGraphRecord";
+            row.Tag = item;
+            row.Click += (_, _) => SelectGraphItem(item, center: true);
+            graphRows.Children.Add(row);
+            if (Equals(previouslyFocused, item)) replacement = row;
+        }
+        if (graphRows.Children.Count == 0) graphRows.Children.Add(Text(memoryGraph.Nodes.Count == 0 ? graphEmpty.Text! : "No relationships in this scope.", 11, Night.Secondary));
+        PresentGraphRows();
+        if (previouslyFocused is not null && controller.View == ReplayView.Memory)
+        {
+            Control fallback = memoryGraph.Nodes.Count == 0 ? scopeChoice : showGraphEdges ? edgesButton : nodesButton;
+            (replacement ?? fallback).Focus(NavigationMethod.Tab);
+        }
+    }
+
+    private void PresentGraphRows()
+    {
+        nodesButton.BorderBrush = showGraphEdges ? Night.Line : Night.Copilot;
+        edgesButton.BorderBrush = showGraphEdges ? Night.Copilot : Night.Line;
+        foreach (var row in graphRows.Children.OfType<Button>())
+        {
+            var selected = Equals(row.Tag, graphSelection);
+            row.Background = selected ? Night.Raised : Night.Ground;
+            row.BorderBrush = selected ? Night.Copilot : Night.Line;
+        }
+    }
+
+    private string GraphItemLabel(MemoryGraphSelection item) => item.Node is { } node ? memoryGraph.Nodes[node].Label
+        : memoryGraph.Nodes[item.Edge!.From].Label + " → " + memoryGraph.Nodes[item.Edge.To].Label;
+
+    private void RenderGraphDetail()
+    {
+        var graphOnly = memoryLayout == MemoryLayout.Graph;
+        var body = graphOnly ? cardDetails : graphDetails;
+        graphCard.IsVisible = graphOnly && VisibleGraphItem(graphSelection);
+        body.Children.Clear();
+        if (!VisibleGraphItem(graphSelection))
+        {
+            if (!graphOnly) body.Children.Add(Text("Select a node or relationship to inspect its source.", 11, Night.Secondary));
+            return;
+        }
+        var heading = Text(GraphItemLabel(graphSelection), 13, Night.Text);
+        heading.Name = "MemoryGraphSelectionHeading";
+        body.Children.Add(heading);
+        if (graphSelection.Edge is { } edge)
+        {
+            body.Children.Add(Text(edge.Type, 11, Night.Copilot));
+            body.Children.Add(Text(MemoryGraph.Describe(edge.Type), 11, Night.Secondary));
+            if (edge.Basis is { } basis) body.Children.Add(Text("Basis · " + basis, 11, Night.Secondary));
+            if (edge.At is { } at) body.Children.Add(Text("Recorded · " + at.ToString("O"), 11, Night.Secondary));
+            AddGraphLinks(body, "Endpoints", [new(edge.From, null), new(edge.To, null)]);
+            return;
+        }
+        var node = memoryGraph.Nodes[graphSelection.Node!.Value];
+        body.Children.Add(Text(GraphNodeType(node.Key.Kind), 11, Night.Copilot));
+        if (node.Words is { } words) body.Children.Add(new SelectableTextBlock { Name = "MemoryGraphExactWords", Text = words,
+            Foreground = Night.Text, TextWrapping = TextWrapping.Wrap, FontSize = 13 });
+        foreach (var fact in node.Facts.Where(fact => fact.Value is not null))
+            body.Children.Add(Text(fact.Label + " · " + fact.Value, 11, Night.Secondary));
+        AddGraphLinks(body, "Relationships", memoryGraph.Edges.Where(edge => edge.From == node.Key || edge.To == node.Key)
+            .Select(edge => new MemoryGraphSelection(null, edge)).ToArray());
+    }
+
+    private void AddGraphLinks(StackPanel body, string title, IReadOnlyList<MemoryGraphSelection> items)
+    {
+        if (items.Count == 0) return;
+        var links = new StackPanel { Spacing = 4 };
+        foreach (var item in items)
+        {
+            var button = GraphButton(item.Edge is { } edge ? edge.Type : GraphNodeType(item.Node!.Value.Kind), GraphItemLabel(item));
+            button.Click += (_, _) =>
+            {
+                SelectGraphItem(item, center: true);
+                var fallback = memoryLayout == MemoryLayout.Graph ? graphCanvas : graphRows.Children.OfType<Button>().FirstOrDefault(row => Equals(row.Tag, item)) as Control;
+                fallback?.Focus(NavigationMethod.Tab);
+            };
+            links.Children.Add(button);
+        }
+        body.Children.Add(new Expander { Header = title + " (" + items.Count + ")", Content = links, FontSize = 11 });
+    }
+
+    private static Button GraphButton(string title, string description) => new() { HorizontalAlignment = HorizontalAlignment.Stretch,
+        HorizontalContentAlignment = HorizontalAlignment.Stretch, Padding = new Thickness(6, 4),
+        Content = new StackPanel { Spacing = 1, Children = { Text(title, 11, Night.Text), Text(description, 10, Night.Secondary) } } };
+
+    private static string GraphNodeType(MemoryGraphKind kind) => kind switch
+    {
+        MemoryGraphKind.Artifact => "File version",
+        MemoryGraphKind.Interaction => "Recorded words",
+        _ => kind.ToString()
+    };
+}

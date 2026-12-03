@@ -44,9 +44,9 @@ The window has six fixed regions. Three of them are views in a small form: the s
 | Region | Holds | Size | Small form of |
 | --- | --- | --- | --- |
 | Scope bar | Back and forward, the breadcrumb, one chip for each harness with its state, Live or Replay, and search | 40 px, across the top. It doubles as the title bar | Presence |
-| View rail | The four views: Presence, Workspace now, Timeline, Memory. A dot marks a view that holds something waiting on you | 48 px, left edge |  |
+| View rail | The four views: Presence, Workspace now, Timeline, Memory. A dot marks a view that holds something waiting on you. The rail can show icons and names or icons with name and purpose available as a tooltip. | Left edge. Expanded width fits its longest name. |  |
 | Stage | The current view at full size. Workspace now is the home view of a workspace | Everything that is left |  |
-| Side panel | Three tabs. Inspector: the selected item, its source and its acts. Conversation: the thread with whatever is selected. Memory: what is known about the selection. The composer is pinned to the panel's foot, under whichever tab shows | 360 px, right edge. Collapses | Memory |
+| Side panel | Three tabs. Inspector: the selected item, its source and its acts. Conversation: the thread with whatever is selected. Memory: what is known about the selection. The composer is pinned to the panel's foot, under whichever tab shows. Drag the inner edge to resize. Minimize restores the stage and reopening uses the most recent width that fits. | Right edge. Default expanded width 360 px. | Memory |
 | Time strip | A scrubber over a thin trace of each agent's activity, and the Live button | 48 px, under the stage. Collapses | Timeline |
 | Attention lane | One card for each thing waiting on you. It is absent when nothing is | 40 px, under the time strip, and only when something waits |  |
 
@@ -641,7 +641,7 @@ The mock-up shows one task while chat 3 waits on you. The only colours are the b
 4. **The frame is square, and content has shapes.** Controls are rectangles with a 6 px radius. Circles, squares, diamonds, hexagons, stars and capsules appear in the frame only as icons, and only for the kind each stands for. The icon set is the legend.
 5. **Text never wears a hue.** Labels and values are paper white or one of two greys, and a coloured mark beside them carries identity or state. State is never colour alone: it is a mark, a glyph and a word.
 6. **Two typefaces.** Inter for the interface, and JetBrains Mono for anything literal: Cypher, paths, ids and keys. Counts and clocks use tabular figures.
-7. **Quiet motion.** The frame moves in 120 ms with no bounce. Views and panels fade in as they rise six logical pixels into place. Departing surfaces fade down and stop accepting input immediately. Anything longer belongs to the motion tables of the two visual languages. With reduced motion on, the frame cuts.
+7. **Quiet motion.** The frame moves in 120 ms with no bounce. Rail widths ease in and out. Views and panels fade in as they rise six logical pixels into place. Departing surfaces fade down and stop accepting input immediately. Anything longer belongs to the motion tables of the two visual languages. With reduced motion on, the frame cuts.
 8. **Marks keep their ground.** Agent and state colours are checked against the two darkest surfaces. On a lighter step a mark sits on a disc of the ground colour.
 
 ### Colour tokens

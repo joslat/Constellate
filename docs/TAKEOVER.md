@@ -30,11 +30,20 @@ retained both in Timeline after reopening at sequence 69. The two sessions
 cost an estimated US$0.103575 in the Claude client.
 [Lifecycle evidence](reviews/2026-12-03-live-workspace-lifecycle.md)
 Workspace and session lifecycle and exploration of all memory scopes are the
-user's top product priorities. The development App now browses recorded rule
+user's product priorities after the desktop frame. The ordered D16–D24 tasks
+are in the [current product brief](tracks/D-workbench-and-lifecycle.md) and in
+the [progress tracker](progress.html). The [main window design](main-window-design.html)
+shows the icon controls, contextual rail and title artwork. The development App browses recorded rule
 packets by Task and Session. Both native Windows sizes verified the clock,
 exact revision words and return to Workspace. Personal memory still needs
 its home store. The existing checkpoint package remains the demo baseline.
 [Memory scope verification](reviews/2026-12-03-memory-scope-navigator.md)
+The [interactive Memory Navigator preview](memory-navigator.html) reads a
+fixed public Relate snapshot. Graph, List and Mixed share selection across
+nodes and relationships. The preview has a zoomable graph, spring return
+on drag, and selection cards. The Windows development App verified the native
+frame and Graph/List/Mixed at both client sizes using the public replay.
+[Native Navigator and frame verification](reviews/2026-12-03-desktop-frame-and-native-navigator.md)
 The development build now opens a New/Open chooser when launched with
 `--live` and no explicit `--workspace`. The native Windows check preserved
 the same checkout and Relate identity through reopen with zero Claude starts.

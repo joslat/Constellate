@@ -132,7 +132,8 @@ public sealed partial class MainWindow
         button.Click += (_, _) =>
         {
             if (_windowClosed || _controller.View != ReplayView.Presence) return;
-            _presenceHarness = source.Harness; _allowanceSource = source.Harness; _showAllowance = true; Refresh(this, EventArgs.Empty);
+            _presenceHarness = source.Harness; _allowanceSource = source.Harness; _showAllowance = true;
+            RevealInspector(); Refresh(this, EventArgs.Empty);
         };
         return button;
     }

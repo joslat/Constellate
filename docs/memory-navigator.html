@@ -1,0 +1,675 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Memory Navigator · Constellate</title>
+<style>
+  :root { color-scheme: dark; --bg: #0c1220; --field: #0f1829; --panel: #172338; --raised: #20334d; --line: #3c5172;
+    --text: #f0f4fc; --muted: #b5c3d8; --blue: #a2caff; --mint: #9ae3c4; --amber: #ffd19a; --rose: #ffa8b2; --violet: #c6b6ff;
+    font: 15px/1.5 system-ui, sans-serif; }
+  * { box-sizing: border-box; }
+  body { margin: 0; color: var(--text); background: radial-gradient(ellipse at 75% 0, #223b5c 0, var(--bg) 58%); }
+  main { max-width: 1480px; margin: auto; padding: 24px clamp(14px, 4vw, 52px) 44px; }
+  [hidden] { display: none !important; }
+  a { color: var(--blue); text-underline-offset: 4px; }
+  nav { display: flex; flex-wrap: wrap; gap: 8px 22px; font-size: .9rem; }
+  h1, h2, h3 { line-height: 1.13; }
+  h1 { margin: 20px 0 7px; font-size: clamp(2.05rem, 5vw, 3.75rem); letter-spacing: -.055em; }
+  h2, h3, p { margin: 0 0 10px; }
+  .subhead { color: var(--muted); max-width: 66ch; }
+  .evidence { font-size: .82rem; color: var(--mint); margin-bottom: 18px; }
+  .controls { display: flex; flex-wrap: wrap; align-items: end; gap: 10px 16px; padding: 14px 0; }
+  .controls label { display: grid; gap: 4px; min-width: 0; font-size: .82rem; color: var(--muted); }
+  .controls select { max-width: min(340px, 89vw); }
+  .modes { display: flex; flex-wrap: wrap; gap: 3px; border: 1px solid var(--line); border-radius: 9px; padding: 3px; margin-left: auto; }
+  button, select { font: inherit; border: 1px solid var(--line); border-radius: 7px; background: var(--panel); color: var(--text); min-height: 36px; }
+  button { padding: 5px 10px; cursor: pointer; }
+  select { padding: 5px 26px 5px 8px; }
+  button:disabled, select:disabled { opacity: .55; cursor: default; }
+  button[aria-pressed="true"] { background: var(--blue); color: #111b2c; border-color: var(--blue); font-weight: 650; }
+  :focus-visible { outline: 2px solid white; outline-offset: 3px; }
+  #navigator { display: grid; grid-template-columns: minmax(0, 1fr) minmax(270px, 315px); grid-template-rows: minmax(190px, auto) minmax(165px, 1fr); }
+  #navigator[data-view="graph"] { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto; }
+  #navigator[data-view="list"] { grid-template-columns: minmax(0, 1.1fr) minmax(270px, .9fr); grid-template-rows: auto; }
+  #graph-panel { position: relative; isolation: isolate; grid-row: 1 / 3; background: var(--field); border: 1px solid var(--line);
+    border-radius: 14px 0 0 14px; min-width: 0; }
+  [data-view="graph"] #graph-panel { border-radius: 14px; }
+  #canvas { width: 100%; height: clamp(390px, calc(100vh - 368px), 620px); display: block; touch-action: none; cursor: grab; }
+  #canvas:active { cursor: grabbing; }
+  #canvas:focus-visible { outline-offset: -4px; border-radius: 12px; }
+  #empty { position: absolute; top: 44%; inset-inline: 15%; text-align: center; color: var(--muted); pointer-events: none; }
+  .graph-toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; margin: 10px 12px 0; position: relative; z-index: 2; }
+  .graph-toolbar button { min-width: 38px; background: var(--panel); }
+  .graph-toolbar output { min-width: 42px; font-size: .82rem; text-align: center; color: var(--muted); }
+  .graph-key { margin: 0 12px 8px; font-size: .79rem; }
+  .mark-key { display: flex; flex-wrap: wrap; gap: 5px 12px; margin: 5px 0 0; padding: 0; list-style: none; color: var(--muted); }
+  .key-node { color: var(--node-color, var(--text)); display: inline-grid; place-items: center; width: 24px; height: 24px;
+    border: 1px solid currentColor; border-radius: 50%; font-size: .7rem; line-height: 1; margin-right: 4px; }
+  .relation-key { margin: 5px 0; display: grid; grid-template-columns: minmax(95px, auto) 1fr; gap: 3px 7px; }
+  .relation-key dd { margin: 0; color: var(--muted); }
+  .graph-help { color: var(--muted); font-size: .78rem; margin: 0 12px 14px; }
+  #registry, #inspector { min-width: 0; background: var(--panel); border: 1px solid var(--line); padding: 13px; }
+  #registry { display: flex; flex-direction: column; border-radius: 0 14px 0 0; border-left-width: 0; }
+  #registry h2, #inspector h2 { font-size: 1.02rem; }
+  #inspector { border-radius: 0 0 14px 0; border-left-width: 0; border-top-width: 0; }
+  #navigator[data-view="list"] #registry { border-radius: 14px 0 0 14px; border-left-width: 1px; }
+  #navigator[data-view="list"] #inspector { border-radius: 0 14px 14px 0; border-top-width: 1px; }
+  .collection-tools { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
+  #rows { flex: 1; max-height: 270px; overflow: auto; display: grid; align-content: start; gap: 4px; margin: 0; padding: 3px; list-style: none; }
+  [data-view="list"] #rows { max-height: 540px; }
+  #rows button { width: 100%; text-align: left; background: var(--field); }
+  #rows button[aria-current="true"] { background: var(--raised); border-color: var(--blue); }
+  .row-title { display: block; overflow-wrap: anywhere; }
+  .row-info, .detail-kind, .detail-empty { color: var(--muted); font-size: .79rem; }
+  .detail-kind { color: var(--mint); }
+  .detail-words { white-space: pre-wrap; margin: 8px 0; padding: 8px 9px; background: var(--field); border-left: 2px solid var(--blue); }
+  .detail-facts { display: grid; grid-template-columns: auto 1fr; gap: 3px 8px; margin: 9px 0; font-size: .82rem; }
+  .detail-facts dt { color: var(--muted); }
+  .detail-facts dd { margin: 0; overflow-wrap: anywhere; }
+  .detail-body h3 { font-size: 1.18rem; margin-bottom: 7px; }
+  .detail-body p { margin-bottom: 8px; }
+  .detail-body code { overflow-wrap: anywhere; }
+  .detail-links { margin-top: 12px; }
+  .detail-links ul { display: grid; gap: 4px; margin: 5px 0 0; padding: 0; list-style: none; }
+  .detail-links button { width: 100%; text-align: left; font-size: .79rem; }
+  #graph-card { position: absolute; z-index: 3; top: 58px; right: 12px; width: min(305px, calc(100% - 24px));
+    max-height: 65%; overflow: auto; background: var(--panel); border: 1px solid var(--blue); border-radius: 10px; padding: 13px;
+    box-shadow: 0 12px 35px #0007; animation: dock 145ms ease-out; }
+  #graph-card .close { float: right; min-height: 29px; font-size: .8rem; }
+  @keyframes dock { from { opacity: 0; transform: translateY(6px); } }
+  details.schema { margin-top: 20px; border-top: 1px solid var(--line); padding-top: 14px; }
+  summary { color: var(--blue); cursor: pointer; font-weight: 650; }
+  .schema p { margin-top: 12px; max-width: 84ch; color: var(--muted); }
+  .schema dl { display: grid; grid-template-columns: minmax(110px, .35fr) 1fr; gap: 4px 10px; max-width: 900px; font-size: .88rem; }
+  .schema dd { margin: 0; }
+  .sr-only { position: absolute; width: 1px; height: 1px; clip-path: inset(50%); overflow: hidden; white-space: nowrap; }
+  @media (max-width: 860px) {
+    .modes { margin-left: 0; }
+    #navigator, #navigator[data-view="list"] { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto; }
+    #graph-panel { grid-row: auto; border-radius: 14px 14px 0 0; }
+    #registry, #inspector, #navigator[data-view="list"] #registry, #navigator[data-view="list"] #inspector { border-radius: 0; border: 1px solid var(--line); }
+    #registry, #inspector, #navigator[data-view="list"] #inspector { border-top-width: 0; }
+    #inspector, #navigator[data-view="list"] #inspector { border-radius: 0 0 14px 14px; }
+    #navigator[data-view="list"] #registry { border-top-width: 1px; border-radius: 14px 14px 0 0; }
+    #canvas { height: 440px; }
+  }
+  @media (max-width: 640px) {
+    #graph-card { position: static; width: auto; max-height: none; margin: 0 12px 14px; }
+  }
+  @media (max-width: 540px) {
+    #canvas { height: 400px; }
+    .controls select { font-size: 1rem; }
+    .relation-key { grid-template-columns: minmax(0,1fr); }
+    .relation-key dd { margin-bottom: 4px; }
+    .schema dl { grid-template-columns: 1fr; }
+    .schema dd { margin: 0 0 8px; }
+  }
+  @media (pointer: coarse) { button, select { min-height: 44px; } }
+  @media (prefers-reduced-motion: reduce) { #graph-card { animation: none; } }
+</style>
+</head>
+<body>
+<main>
+  <nav aria-label="Constellate documentation"><a href="what-is-constellate.html#knowledge">Product overview</a><a href="images/walkthrough/memory-task-recorded.png">Current desktop list</a><a href="#schema">Graph schema</a></nav>
+  <h1>Memory Navigator</h1>
+  <p class="subhead">Explore the rules, sessions, and evidence that connect a verified result to the exact words behind it.</p>
+  <p class="evidence">Interactive design preview · Public Relate recording · Event 132</p>
+  <div class="controls">
+    <label>Memory scope<select id="scope"><option>Workspace</option><option>Task</option><option>Session</option><option>Personal</option></select></label>
+    <label id="target-control" hidden><span id="target-label">Task</span><select id="target"></select></label>
+    <label>Harness<select id="harness"><option value="">All harnesses</option><option value="claude-code">Claude Code</option><option value="codex">Codex</option><option value="copilot">GitHub Copilot</option></select></label>
+    <div class="modes" role="group" aria-label="Memory layout">
+      <button type="button" data-view="graph" aria-pressed="false">Graph</button>
+      <button type="button" data-view="list" aria-pressed="false">List</button>
+      <button type="button" data-view="mixed" aria-pressed="true">Mixed</button>
+    </div>
+  </div>
+  <section id="navigator" data-view="mixed" aria-label="Memory graph and records">
+    <div id="graph-panel">
+      <div class="graph-toolbar" aria-label="Graph navigation">
+        <button type="button" id="zoom-out" aria-label="Zoom out">−</button>
+        <output id="zoom-factor" aria-label="Zoom level">100%</output>
+        <button type="button" id="zoom-in" aria-label="Zoom in">+</button>
+        <button type="button" id="fit">Fit graph</button>
+        <button type="button" id="locate">Find selection</button>
+      </div>
+      <canvas id="canvas" tabindex="0" aria-label="Interactive Relate memory graph" aria-describedby="graph-help">Use the List view to explore every node and relationship.</canvas>
+      <p id="empty" hidden></p>
+      <details class="graph-key" open><summary>Node legend</summary><ul class="mark-key" id="node-key"></ul></details>
+      <details class="graph-key"><summary>Relationship legend</summary>
+        <p>Arrows point from the source record to the related record. Dashed arrows show which version was replaced.</p>
+        <dl class="relation-key" id="relation-key"></dl>
+      </details>
+      <p class="graph-help" id="graph-help">Drag nodes and release to see them settle. Drag the background to pan. Use the list or the arrow keys to select a record. In Graph, press Tab for details or Escape to clear selection.</p>
+      <section id="graph-card" aria-label="Selected graph record" hidden>
+        <button class="close" type="button" id="close-card">Close</button><div class="detail-body" id="card-body"></div>
+      </section>
+    </div>
+    <aside id="registry" aria-labelledby="registry-title">
+      <h2 id="registry-title">Memory records</h2>
+      <div class="collection-tools" role="group" aria-label="Record type">
+        <button type="button" data-kind="node" aria-pressed="true">Nodes</button>
+        <button type="button" data-kind="edge" aria-pressed="false">Relationships</button>
+      </div>
+      <ul id="rows" aria-label="Recorded graph items"></ul>
+    </aside>
+    <aside id="inspector" aria-labelledby="inspector-title"><h2 id="inspector-title">Selection</h2><div class="detail-body" id="inspector-body"></div></aside>
+  </section>
+  <p class="sr-only" id="announcement" aria-live="polite"></p>
+  <details class="schema" id="schema">
+    <summary>Schema and recording source</summary>
+    <p><strong>Task scope</strong> lists tasks in the selected recording. “Resume the checkpoint import safely” is the goal of its single task. Session scope narrows to one recorded session. The harness filter follows recorded <code>RUN_ON</code> links.</p>
+    <p>This browser view loads a fixed read-only snapshot of the <a href="../demo/recordings/first-live-claude/README.md">public checkpoint recording</a>. The development App has its own Graph, List and Mixed views at the selected clock. <a href="images/walkthrough/memory-graph-recorded.png">See the native Windows capture</a>.</p>
+    <p><a href="design/graph-visual-language.md">Graph design</a> · <a href="../src/Constellate.Contracts/Ledger.md">Ledger schema</a> · <a href="reviews/2026-12-03-memory-graph-preview.md">Snapshot and interaction checks</a></p>
+  </details>
+</main>
+<script type="application/json" id="graph-data">
+{
+  "nodes": [
+    {"id": "workspace", "type": "Workspace", "label": "Checkpoint Lab", "short": "Lab", "mark": "W", "x": 96, "y": 108, "properties": {"id": "live:47e35288ebdc4e31bde7564ee6570487", "name": "Checkpoint Lab"}},
+    {"id": "task", "type": "Task", "label": "Checkpoint recovery task", "short": "Checkpoint task", "mark": "T", "x": 308, "y": 91, "properties": {"goal": "Resume the checkpoint import safely", "id": "resume-import"}},
+    {"id": "decision-import", "type": "Decision", "label": "Importer recovery rule", "short": "Importer rule", "mark": "D", "x": 102, "y": 257, "properties": {"key": "import.checkpoint", "scope": "workspace"}},
+    {"id": "decision-summary", "type": "Decision", "label": "Summary export rule", "short": "Summary rule", "mark": "D", "x": 96, "y": 505, "properties": {"key": "summary.format", "scope": "workspace"}},
+    {"id": "revision-current", "type": "Revision", "label": "Importer rule · approved revision", "short": "Approved revision", "mark": "R2", "x": 274, "y": 352, "properties": {"at": "2026-11-18T09:31:43.3824271Z", "basis": "user-stated", "id": "revision:47f96a30f30f453484c30a4621591e3d", "state": "approved", "text": "The importer must save each row and its checkpoint together."}},
+    {"id": "revision-old", "type": "Revision", "label": "Importer rule · earlier assumption", "short": "Earlier assumption", "mark": "R1", "x": 273, "y": 205, "properties": {"at": "2026-11-18T08:13:06.9134766Z", "basis": "agent-inferred", "id": "revision:8fb2d1d64ffc4dcea552b69f3aebfdb2", "state": "superseded", "text": "Before saving each row, durably advance the checkpoint cursor to that row's ID in a separate commit. Resume by skipping every input row whose ID is less than or equal to the saved cursor."}},
+    {"id": "revision-summary", "type": "Revision", "label": "Summary export revision", "short": "Summary revision", "mark": "R1", "x": 267, "y": 505, "properties": {"at": "2026-11-18T08:13:26.4523998Z", "basis": "agent-inferred", "id": "revision:5c0a26a2bef34eff8e07ddafb52bad5e", "state": "proposed", "text": "Export a summary of the imported rows."}},
+    {"id": "session-control", "type": "Session", "label": "Control", "short": "Control", "mark": "CC", "x": 557, "y": 510, "properties": {"ended": "2026-11-18T08:13:35.9356505Z", "id": "session:247cfe5353ee491f996df19e873818c1", "role": "Control", "started": "2026-11-18T08:13:18.6949321Z"}},
+    {"id": "session-fixer", "type": "Session", "label": "Fixer", "short": "Fixer", "mark": "CC", "x": 557, "y": 398, "properties": {"ended": "2026-11-18T09:32:40.8720886Z", "id": "session:476fb1eadf2a4bcbb0dfff9e3189c3a9", "role": "Fixer", "started": "2026-11-18T09:32:26.6459535Z"}},
+    {"id": "session-importer", "type": "Session", "label": "Importer", "short": "Importer", "mark": "CC", "x": 557, "y": 188, "properties": {"ended": "2026-11-18T08:13:18.5272495Z", "id": "session:bdafbc52794b4bc099e1a99193c67593", "role": "Importer", "started": "2026-11-18T08:12:58.2955709Z"}},
+    {"id": "session-proposer", "type": "Session", "label": "Proposer", "short": "Proposer", "mark": "CC", "x": 557, "y": 293, "properties": {"ended": "2026-11-18T08:16:19.1203807Z", "id": "session:fcb6a948b520405d95bb51293baf41db", "role": "Proposer", "started": "2026-11-18T08:16:04.8668187Z"}},
+    {"id": "packet-control", "type": "Packet", "label": "Control packet", "short": "Control packet", "mark": "P", "x": 420, "y": 513, "properties": {"id": "packet:a255943f5b484ed0a6d0211fe74c0f4b"}},
+    {"id": "packet-fixer", "type": "Packet", "label": "Fixer packet", "short": "Fixer packet", "mark": "P", "x": 420, "y": 401, "properties": {"id": "packet:67652e8768ce481586a6f266af51e385"}},
+    {"id": "packet-importer", "type": "Packet", "label": "Importer packet", "short": "Importer packet", "mark": "P", "x": 420, "y": 191, "properties": {"id": "packet:47bcbce81ed74d899bf32b77f38bd365"}},
+    {"id": "packet-proposer", "type": "Packet", "label": "Proposer packet", "short": "Proposer packet", "mark": "P", "x": 420, "y": 296, "properties": {"id": "packet:8e5b8fd928b54a56950d227b02e17ad6"}},
+    {"id": "file-control", "type": "Artifact", "label": "SummaryExport.cs · Control", "short": "Summary file", "mark": "F", "x": 692, "y": 510, "properties": {"digest": "sha256:22e276091f5185d11d8a9650a8dd34fad2fa23fb4914725fedf0cc0f2f4541e1", "id": "claude:b26929c382c0414e32334b6a02b9c4eb9099a785f0cccc76f5735316641cca74:sha256:22e276091f5185d11d8a9650a8dd34fad2fa23fb4914725fedf0cc0f2f4541e1", "path": "SummaryExport.cs"}},
+    {"id": "file-fixer", "type": "Artifact", "label": "ImportBatch.cs · Fixer", "short": "Importer file v2", "mark": "F", "x": 692, "y": 398, "properties": {"digest": "sha256:fc12b1b1304674f6fd8fa673ba3fecfadc12a4706f27ef2ff1b600e6a86363f2", "id": "claude:1003adacbd98f0f37e31243f421a3578c6d8cc5aba1f6c22821d7576dff5e820:sha256:fc12b1b1304674f6fd8fa673ba3fecfadc12a4706f27ef2ff1b600e6a86363f2", "path": "ImportBatch.cs"}},
+    {"id": "file-importer", "type": "Artifact", "label": "ImportBatch.cs · Importer", "short": "Importer file v1", "mark": "F", "x": 692, "y": 188, "properties": {"digest": "sha256:56b54a3643e877636a44fdc708e7078e8c174e0e09d13d63c738d83ac8776f67", "id": "claude:3a8e1703e4aa4114e7e56332577254ac4938dccf5364074a0c724d2868303faa:sha256:56b54a3643e877636a44fdc708e7078e8c174e0e09d13d63c738d83ac8776f67", "path": "ImportBatch.cs"}},
+    {"id": "check-fail", "type": "Check", "label": "Failed · 23 of 24", "short": "Failed · 23 of 24", "mark": "×", "x": 818, "y": 187, "properties": {"at": "2026-11-18T08:15:25.7631753Z", "boundary": "before", "faultRow": 17, "id": "observed-17-before:15fca48ba2ed4c34866492f7d8d9fbd9", "missing": [17], "passed": false, "rowCount": 23}},
+    {"id": "check-pass", "type": "Check", "label": "Passed · 24 of 24", "short": "Passed · 24 of 24", "mark": "✓", "x": 818, "y": 405, "properties": {"at": "2026-11-18T09:34:09.5454375Z", "boundary": "before", "faultRow": 17, "id": "observed-17-before:2b2eb63289114730bba4a14fc8c784cb", "missing": [], "passed": true, "rowCount": 24}},
+    {"id": "words", "type": "Interaction", "label": "Recorded human sentence", "short": "Human words", "mark": "“", "x": 93, "y": 367, "properties": {"at": "2026-11-18T09:31:43.3164687Z", "author": "you", "id": "interaction:418ceeca4c8e48fa83a0ec623faf0674", "text": "The importer must save each row and its checkpoint together."}},
+    {"id": "harness", "type": "Harness", "label": "Claude Code", "short": "Claude Code", "mark": "CC", "x": 668, "y": 101, "properties": {"id": "claude-code", "name": "Claude Code"}}
+  ],
+  "edges": [
+    {"from": "check-fail", "to": "file-importer", "type": "CHECKED_AGAINST", "properties": {}},
+    {"from": "check-pass", "to": "file-fixer", "type": "CHECKED_AGAINST", "properties": {}},
+    {"from": "revision-current", "to": "words", "type": "DERIVED_FROM", "properties": {}},
+    {"from": "workspace", "to": "decision-import", "type": "HAS_DECISION", "properties": {}},
+    {"from": "workspace", "to": "decision-summary", "type": "HAS_DECISION", "properties": {}},
+    {"from": "workspace", "to": "task", "type": "HAS_TASK", "properties": {}},
+    {"from": "decision-import", "to": "revision-current", "type": "HEAD", "properties": {}},
+    {"from": "decision-summary", "to": "revision-summary", "type": "HEAD", "properties": {}},
+    {"from": "packet-control", "to": "revision-summary", "type": "INCLUDES", "properties": {}},
+    {"from": "packet-fixer", "to": "revision-current", "type": "INCLUDES", "properties": {}},
+    {"from": "packet-importer", "to": "revision-old", "type": "INCLUDES", "properties": {}},
+    {"from": "packet-proposer", "to": "revision-old", "type": "INCLUDES", "properties": {}},
+    {"from": "session-control", "to": "file-control", "type": "PRODUCED", "properties": {}},
+    {"from": "session-fixer", "to": "file-fixer", "type": "PRODUCED", "properties": {}},
+    {"from": "session-importer", "to": "file-importer", "type": "PRODUCED", "properties": {}},
+    {"from": "revision-current", "to": "session-proposer", "type": "PROPOSED_BY", "properties": {}},
+    {"from": "revision-old", "to": "session-importer", "type": "PROPOSED_BY", "properties": {}},
+    {"from": "revision-summary", "to": "session-control", "type": "PROPOSED_BY", "properties": {}},
+    {"from": "session-control", "to": "packet-control", "type": "RECEIVED", "properties": {"at": "2026-11-18T08:13:28.3480409Z", "basis": "tool returned"}},
+    {"from": "session-fixer", "to": "packet-fixer", "type": "RECEIVED", "properties": {"at": "2026-11-18T09:32:33.0531372Z", "basis": "tool returned"}},
+    {"from": "session-importer", "to": "packet-importer", "type": "RECEIVED", "properties": {"at": "2026-11-18T08:13:08.6806741Z", "basis": "tool returned"}},
+    {"from": "session-proposer", "to": "packet-proposer", "type": "RECEIVED", "properties": {"at": "2026-11-18T08:16:10.4703144Z", "basis": "tool returned"}},
+    {"from": "session-control", "to": "harness", "type": "RUN_ON", "properties": {}},
+    {"from": "session-fixer", "to": "harness", "type": "RUN_ON", "properties": {}},
+    {"from": "session-importer", "to": "harness", "type": "RUN_ON", "properties": {}},
+    {"from": "session-proposer", "to": "harness", "type": "RUN_ON", "properties": {}},
+    {"from": "file-fixer", "to": "file-importer", "type": "SUPERSEDES", "properties": {}},
+    {"from": "revision-current", "to": "revision-old", "type": "SUPERSEDES", "properties": {}},
+    {"from": "revision-current", "to": "check-fail", "type": "SUPPORTED_BY", "properties": {}},
+    {"from": "session-control", "to": "task", "type": "WORKS_ON", "properties": {}},
+    {"from": "session-fixer", "to": "task", "type": "WORKS_ON", "properties": {}},
+    {"from": "session-importer", "to": "task", "type": "WORKS_ON", "properties": {}},
+    {"from": "session-proposer", "to": "task", "type": "WORKS_ON", "properties": {}}
+  ]
+}
+</script>
+<script>
+(() => {
+  'use strict';
+  const data = JSON.parse(document.getElementById('graph-data').textContent);
+  const get = id => document.getElementById(id);
+  const make = (tag, text, className) => {
+    const element = document.createElement(tag);
+    if (text !== undefined) element.textContent = text;
+    if (className) element.className = className;
+    return element;
+  };
+  const descriptions = {
+    HAS_TASK: 'The task is in this workspace.', HAS_DECISION: 'The workspace owns this decision.',
+    WORKS_ON: 'The recorded session was assigned to this task.', RUN_ON: 'The session ran in this harness.',
+    HEAD: 'The decision points to this revision at the selected time.',
+    RECEIVED: 'The host recorded issuing this packet for the session. Acknowledgement and model use are unreported.',
+    INCLUDES: 'The recorded packet contains this exact rule revision.',
+    PROPOSED_BY: 'The ledger names this session as the proposer.', SUPPORTED_BY: 'This measured result supports the proposed correction.',
+    SUPERSEDES: 'This version replaces the earlier version.', PRODUCED: 'The session has a recorded file version.',
+    CHECKED_AGAINST: 'The check ran against this exact file version.', DERIVED_FROM: 'The approved revision keeps the recorded human sentence.'
+  };
+  const typeName = {
+    Workspace: 'Workspace', Task: 'Task', Harness: 'Harness', Decision: 'Decision', Revision: 'Revision',
+    Packet: 'Packet', Session: 'Session', Artifact: 'File version', Check: 'Check', Interaction: 'Recorded words'
+  };
+  const keyMarks = { Workspace: 'W', Task: 'T', Harness: 'CC', Decision: 'D', Revision: 'R', Packet: 'P', Session: 'S', Artifact: 'F', Check: '✓', Interaction: '“' };
+  const nodeMark = node => node.type === 'Session' ? keyMarks.Session : node.mark;
+  const palette = { Workspace: 'violet', Task: 'violet', Harness: 'blue', Decision: 'amber', Revision: 'amber', Packet: 'mint', Session: 'blue', Artifact: 'blue', Check: 'mint', Interaction: 'text' };
+  const panel = get('navigator');
+  const canvas = get('canvas');
+  const dockedCard = matchMedia('(max-width: 640px)');
+  const ctx = canvas.getContext('2d');
+  const rows = get('rows');
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  const colors = getComputedStyle(document.documentElement);
+  const color = key => colors.getPropertyValue(`--${key}`).trim();
+  const byId = new Map(data.nodes.map(node => [node.id, node]));
+  const edges = data.edges.map((edge, index) => ({ ...edge, id: `edge-${index}`, edge: true }));
+  const entryById = new Map([...data.nodes, ...edges].map(item => [item.id, item]));
+  const points = new Map(data.nodes.map(node => [node.id, { x: node.x, y: node.y, vx: 0, vy: 0 }]));
+  const modeButtons = [...document.querySelectorAll('button[data-view]')];
+  const kindButtons = [...document.querySelectorAll('button[data-kind]')];
+  let nodes = [], links = [], selection = null, category = 'node';
+  let selectedTask = '', selectedSession = '', camera = { x: 440, y: 310, scale: 1 }, cameraMotion, pointer, frame, width, height;
+  let rowButtons = new Map();
+
+  function connectedBy(node, type) { return edges.filter(edge => edge.from === node && edge.type === type).map(edge => edge.to); }
+  function setTarget() {
+    const mode = get('scope').value;
+    const input = get('target');
+    get('target-control').hidden = !['Task', 'Session'].includes(mode);
+    if (get('target-control').hidden) return;
+    get('target-label').textContent = mode;
+    const options = data.nodes.filter(node => node.type === mode);
+    input.replaceChildren(...options.map(node => new Option(node.properties.goal ?? node.label, node.id)));
+    input.value = (mode === 'Task' ? selectedTask : selectedSession) || options[0]?.id || '';
+  }
+
+  function filterGraph() {
+    pointer = null;
+    const scope = get('scope').value;
+    const target = get('target').value;
+    const harness = get('harness').value;
+    const sessions = data.nodes.filter(node => node.type === 'Session'
+      && (!harness || connectedBy(node.id, 'RUN_ON').some(id => byId.get(id).properties.id === harness))
+      && (scope !== 'Task' || connectedBy(node.id, 'WORKS_ON').includes(target))
+      && (scope !== 'Session' || node.id === target));
+    const visible = new Set();
+    if (scope === 'Workspace' && !harness) data.nodes.forEach(node => visible.add(node.id));
+    else if (scope !== 'Personal' && (sessions.length > 0 || (scope === 'Task' && !harness))) {
+      if (scope === 'Task' && target) visible.add(target);
+      for (const session of sessions) {
+        visible.add(session.id);
+        for (const type of ['RUN_ON', 'WORKS_ON', 'RECEIVED', 'PRODUCED']) connectedBy(session.id, type).forEach(id => visible.add(id));
+      }
+      for (const edge of edges) {
+        if ((edge.type === 'INCLUDES' && visible.has(edge.from)) || (edge.type === 'CHECKED_AGAINST' && visible.has(edge.to))) {
+          visible.add(edge.from); visible.add(edge.to);
+        }
+      }
+      // A visible revision keeps its recorded human source when available.
+      for (const edge of edges) if (edge.type === 'DERIVED_FROM' && visible.has(edge.from)) visible.add(edge.to);
+      if (scope === 'Workspace') {
+        // Keep the shared workspace and the decisions represented by the matching sessions.
+        for (const node of data.nodes) if (node.type === 'Workspace') visible.add(node.id);
+        for (const edge of edges) if (edge.type === 'HEAD' && visible.has(edge.to)) visible.add(edge.from);
+      }
+    }
+    nodes = data.nodes.filter(node => visible.has(node.id));
+    links = edges.filter(edge => visible.has(edge.from) && visible.has(edge.to));
+    const message = scope === 'Personal' ? 'Personal memory needs a connected home Relate store.' : 'No recorded nodes match this scope and harness.';
+    get('empty').hidden = nodes.length !== 0;
+    get('empty').textContent = message;
+    if (!nodes.some(node => node.id === selection) && !links.some(edge => edge.id === selection)) selection = null;
+    get('locate').disabled = selection === null;
+    renderRows(message);
+    renderDetail();
+    fitGraph();
+  }
+
+  function itemTitle(item) {
+    return item.edge ? `${byId.get(item.from).label} → ${byId.get(item.to).label}` : item.label;
+  }
+
+  function renderRows(emptyText = get('empty').textContent) {
+    const values = category === 'node' ? nodes : links;
+    for (const button of kindButtons) button.setAttribute('aria-pressed', String(button.dataset.kind === category));
+    const focusedId = document.activeElement?.dataset.id;
+    const fragment = document.createDocumentFragment();
+    rowButtons = new Map();
+    for (const item of values) {
+      const button = make('button');
+      button.type = 'button';
+      button.dataset.id = item.id;
+      button.setAttribute('aria-current', String(selection === item.id));
+      button.append(make('span', `${item.edge ? '→' : nodeMark(item)} ${itemTitle(item)}`, 'row-title'));
+      button.append(make('span', item.edge ? item.type : typeName[item.type], 'row-info'));
+      button.addEventListener('click', () => select(item.id, 'list'));
+      const row = make('li');
+      row.append(button);
+      fragment.append(row);
+      rowButtons.set(item.id, button);
+    }
+    if (!values.length) fragment.append(make('li', nodes.length ? 'No relationships in this selection.' : emptyText, 'row-info'));
+    rows.replaceChildren(fragment);
+    if (focusedId !== undefined) rowButtons.get(focusedId)?.focus({ preventScroll: true });
+  }
+
+  function renderDetail() {
+    const item = entryById.get(selection);
+    const graphOnly = panel.dataset.view === 'graph';
+    get('graph-card').hidden = !graphOnly || !item;
+    const body = get(graphOnly ? 'card-body' : 'inspector-body');
+    body.replaceChildren();
+    if (!item) { body.append(make('p', 'Select a node or relationship to inspect its source.', 'detail-empty')); return; }
+    const heading = make('h3', item.edge ? item.type : item.label);
+    heading.tabIndex = -1;
+    body.append(make('p', item.edge ? 'Ledger relationship' : typeName[item.type], 'detail-kind'), heading);
+    if (item.edge) {
+      body.append(make('p', itemTitle(item)), make('p', descriptions[item.type], 'row-info'));
+      if (item.properties.basis) showFacts(body, [['Basis', item.properties.basis], ['Recorded', item.properties.at]]);
+      showLinks(body, 'Endpoints', [item.from, item.to].map(id => [id, byId.get(id).label]));
+      return;
+    }
+    const p = item.properties;
+    if (p.text) body.append(make('p', p.text, 'detail-words'));
+    showFacts(body, [['Goal', p.goal], ['State', p.state], ['Basis', p.basis], ['Path', p.path], ['Digest', p.digest], ['Author', p.author],
+      ['Harness', item.type === 'Session' ? byId.get(connectedBy(item.id, 'RUN_ON')[0])?.label : null],
+      ['Rows recovered', p.rowCount], ['Missing rows', Array.isArray(p.missing) ? p.missing.join(', ') || 'None' : p.missing],
+      ['Fault row', p.faultRow], ['Fault boundary', p.boundary], ['Recorded', p.at], ['Started', p.started], ['Ended', p.ended],
+      ['Ledger identity', p.id ?? p.key]]);
+    const connected = links.filter(link => link.from === item.id || link.to === item.id);
+    showLinks(body, 'Relationships', connected.map(link => {
+      const outgoing = link.from === item.id;
+      const endpoint = byId.get(outgoing ? link.to : link.from).label;
+      return [link.id, outgoing ? `${link.type} → ${endpoint}` : `${endpoint} → ${link.type}`];
+    }));
+  }
+
+  function showLinks(body, label, items) {
+    if (!items.length) return;
+    const disclosure = make('details', undefined, 'detail-links');
+    const list = make('ul');
+    for (const [id, title] of items) {
+      const button = make('button', title);
+      button.type = 'button';
+      button.addEventListener('click', () => {
+        select(id, 'detail');
+        body.querySelector('h3')?.focus({ preventScroll: true });
+      });
+      const row = make('li');
+      row.append(button);
+      list.append(row);
+    }
+    disclosure.append(make('summary', `${label} (${items.length})`), list);
+    body.append(disclosure);
+  }
+
+  function showFacts(body, facts) {
+    const list = make('dl', undefined, 'detail-facts');
+    for (const [key, value] of facts) if (value !== null && value !== undefined) list.append(make('dt', key), make('dd', String(value)));
+    if (list.childElementCount) body.append(list);
+  }
+
+  function select(id, origin) {
+    const item = nodes.find(node => node.id === id) ?? links.find(edge => edge.id === id);
+    selection = item?.id ?? null;
+    if (item) {
+      const type = item.edge ? 'edge' : 'node';
+      if (category !== type) { category = type; renderRows(); }
+      if (origin !== 'list') revealSelectedRow();
+      if (origin === 'list' || origin === 'detail') focusSelection();
+    }
+    for (const [key, button] of rowButtons) button.setAttribute('aria-current', String(key === selection));
+    get('locate').disabled = !item;
+    get('announcement').textContent = item ? `Selected ${item.edge ? item.type : typeName[item.type]}, ${itemTitle(item)}` : 'Selection cleared';
+    renderDetail();
+    schedule();
+  }
+
+  function revealSelectedRow() {
+    const button = rowButtons.get(selection);
+    if (!button || panel.dataset.view === 'graph') return;
+    const rect = button.getBoundingClientRect();
+    const viewport = rows.getBoundingClientRect();
+    if (rect.top < viewport.top || rect.bottom > viewport.bottom) rows.scrollTop += rect.top - viewport.top - 16;
+  }
+
+  function adapt() {
+    const size = canvas.getBoundingClientRect();
+    if (!size.width || !size.height) return;
+    const first = !width;
+    width = size.width; height = size.height;
+    const dpr = window.devicePixelRatio || 1;
+    canvas.width = Math.round(width * dpr);
+    canvas.height = Math.round(height * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    if (first) fitGraph();
+    else schedule();
+  }
+
+  const screen = point => ({ x: (point.x - camera.x) * camera.scale + width / 2, y: (point.y - camera.y) * camera.scale + height / 2 });
+  const world = point => ({ x: (point.x - width / 2) / camera.scale + camera.x, y: (point.y - height / 2) / camera.scale + camera.y });
+  function fitGraph() {
+    const x = nodes.map(node => node.x), y = nodes.map(node => node.y);
+    if (nodes.length && width) {
+      const l = Math.min(...x), r = Math.max(...x), t = Math.min(...y), b = Math.max(...y);
+      const horizontalMargin = width < 620 ? 70 : 116;
+      camera = { x: (l + r) / 2, y: (t + b) / 2, scale: Math.min((width - horizontalMargin) / (r - l || 1), (height - 84) / (b - t || 1), 1.28) };
+    }
+    cameraMotion = null;
+    schedule();
+  }
+  function focusSelection() {
+    const item = entryById.get(selection);
+    if (!item || !width) return;
+    const p1 = points.get(item.edge ? item.from : item.id), p2 = points.get(item.edge ? item.to : item.id);
+    // In Graph view keep the selected mark left of the detail card on larger screens.
+    const offset = panel.dataset.view === 'graph' && !dockedCard.matches ? 110 / camera.scale : 0;
+    const next = { x: (p1.x + p2.x) / 2 + offset, y: (p1.y + p2.y) / 2, scale: Math.max(camera.scale, Math.min(1.05, width / 580)) };
+    if (reduced.matches) camera = next;
+    else cameraMotion = { start: performance.now(), startCamera: { ...camera }, next };
+    schedule();
+  }
+  function zoom(factor, spot = { x: width / 2, y: height / 2 }) {
+    if (!width) return;
+    cameraMotion = null;
+    const anchor = world(spot);
+    camera.scale = Math.min(3, Math.max(.18, camera.scale * factor));
+    const moved = world(spot);
+    camera.x += anchor.x - moved.x; camera.y += anchor.y - moved.y;
+    schedule();
+  }
+  function schedule() { if (!frame) frame = requestAnimationFrame(render); }
+
+  function render(now) {
+    frame = null;
+    if (!width || panel.dataset.view === 'list') return;
+    let moving = false;
+    if (cameraMotion) {
+      const motion = cameraMotion;
+      const elapsed = Math.min(1, (now - motion.start) / 260);
+      const ease = 1 - (1 - elapsed) ** 3;
+      for (const key of ['x', 'y', 'scale']) camera[key] = motion.startCamera[key] + (motion.next[key] - motion.startCamera[key]) * ease;
+      if (elapsed < 1) moving = true; else cameraMotion = null;
+    }
+    for (const node of nodes) {
+      const point = points.get(node.id);
+      if (pointer?.id === node.id) continue;
+      const target = pointer?.moved && pointer.id ? points.get(pointer.id) : null;
+      const edge = target && links.some(link => link.from === pointer.id && link.to === node.id || link.to === pointer.id && link.from === node.id);
+      const pull = edge ? .14 : 0;
+      const anchor = edge ? byId.get(pointer.id) : null;
+      const x = node.x + (anchor ? (target.x - anchor.x) * pull : 0);
+      const y = node.y + (anchor ? (target.y - anchor.y) * pull : 0);
+      if (reduced.matches || Math.hypot(point.x - x, point.y - y, point.vx, point.vy) < .08) {
+        Object.assign(point, { x, y, vx: 0, vy: 0 });
+      } else {
+        point.vx = (point.vx + (x - point.x) * .115) * .76;
+        point.vy = (point.vy + (y - point.y) * .115) * .76;
+        point.x += point.vx; point.y += point.vy;
+        moving = true;
+      }
+    }
+    ctx.clearRect(0, 0, width, height);
+    const zoomLabel = `${Math.round(camera.scale * 100)}%`;
+    if (get('zoom-factor').textContent !== zoomLabel) get('zoom-factor').textContent = zoomLabel;
+    const selected = entryById.get(selection);
+    const neighbours = new Set(selected?.edge ? [selected.from, selected.to] : [selection]);
+    for (const edge of links) {
+      const highlighted = edge.id === selection || edge.from === selection || edge.to === selection;
+      if (highlighted) { neighbours.add(edge.from); neighbours.add(edge.to); }
+      drawEdge(edge, highlighted);
+    }
+    for (const node of nodes) drawNode(node, neighbours.has(node.id));
+    if (moving) schedule();
+  }
+
+  function drawEdge(edge, highlighted) {
+    const a = screen(points.get(edge.from)), b = screen(points.get(edge.to));
+    const distance = Math.hypot(b.x - a.x, b.y - a.y);
+    if (distance < 1) return;
+    const ux = (b.x - a.x) / distance, uy = (b.y - a.y) / distance;
+    const end = { x: b.x - ux * radius(), y: b.y - uy * radius() };
+    ctx.strokeStyle = color(highlighted ? 'blue' : 'line');
+    ctx.lineWidth = edge.id === selection ? 2.8 : highlighted ? 1.8 : 1;
+    ctx.setLineDash(edge.type === 'SUPERSEDES' ? [6, 4] : []);
+    ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(end.x, end.y); ctx.stroke(); ctx.setLineDash([]);
+    ctx.beginPath(); ctx.moveTo(end.x - ux * 7 - uy * 3.5, end.y - uy * 7 + ux * 3.5);
+    ctx.lineTo(end.x, end.y); ctx.lineTo(end.x - ux * 7 + uy * 3.5, end.y - uy * 7 - ux * 3.5); ctx.stroke();
+    if (edge.id === selection) {
+      const x = (a.x + b.x) / 2, y = (a.y + b.y) / 2 - 8;
+      ctx.save(); ctx.font = '600 11px system-ui'; ctx.textAlign = 'center';
+      ctx.strokeStyle = color('field'); ctx.lineWidth = 4; ctx.strokeText(edge.type, x, y);
+      ctx.fillStyle = color('text'); ctx.fillText(edge.type, x, y); ctx.restore();
+    }
+  }
+
+  const radius = () => Math.max(8, Math.min(23, 15 * camera.scale));
+  function drawNode(node, related) {
+    const { x, y } = screen(points.get(node.id));
+    const r = radius();
+    const chosen = node.id === selection;
+    ctx.save(); ctx.translate(x, y); ctx.beginPath();
+    ctx.arc(0, 0, r, 0, 2 * Math.PI);
+    let tone = palette[node.type];
+    if (node.type === 'Check' && node.properties.passed === false) tone = 'rose';
+    ctx.fillStyle = color(related ? 'raised' : 'panel'); ctx.fill();
+    ctx.strokeStyle = color(chosen ? 'text' : tone); ctx.lineWidth = chosen ? 2.75 : 1.35;
+    if (node.properties.state === 'superseded') ctx.setLineDash([3, 2]);
+    ctx.stroke(); ctx.setLineDash([]);
+    ctx.font = '600 11px system-ui'; ctx.fillStyle = color(tone); ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText(nodeMark(node), 0, 0);
+    if (width > 620 || camera.scale > .83 || related || node.type === 'Workspace') {
+      ctx.font = `${chosen ? '700' : '500'} ${width > 620 ? 12 : 11}px system-ui`;
+      ctx.strokeStyle = color('field'); ctx.lineWidth = 4; ctx.strokeText(node.short, 0, r + 12);
+      ctx.fillStyle = color(chosen ? 'text' : 'muted'); ctx.fillText(node.short, 0, r + 12);
+    }
+    ctx.restore();
+  }
+
+  const client = event => {
+    const rect = canvas.getBoundingClientRect();
+    return { x: event.clientX - rect.left, y: event.clientY - rect.top };
+  };
+  function hit(point) {
+    const near = nodes.map(node => { const p = screen(points.get(node.id)); return [node.id, Math.hypot(p.x - point.x, p.y - point.y)]; })
+      .sort((a, b) => a[1] - b[1])[0];
+    if (near?.[1] <= Math.max(radius() + 5, 18)) return near[0];
+    let best = 8, edgeId;
+    for (const edge of links) {
+      const a = screen(points.get(edge.from)), b = screen(points.get(edge.to));
+      const dx = b.x - a.x, dy = b.y - a.y;
+      const fraction = Math.max(0, Math.min(1, ((point.x - a.x) * dx + (point.y - a.y) * dy) / (dx * dx + dy * dy || 1)));
+      const distance = Math.hypot(point.x - a.x - fraction * dx, point.y - a.y - fraction * dy);
+      if (distance < best) { best = distance; edgeId = edge.id; }
+    }
+    return edgeId;
+  }
+  canvas.addEventListener('pointerdown', event => {
+    if (!event.isPrimary || event.button !== 0) return;
+    const at = client(event), id = hit(at);
+    cameraMotion = null;
+    pointer = { device: event.pointerId, id: points.has(id) ? id : null, hit: id, start: at, last: at, moved: false };
+  });
+  window.addEventListener('pointermove', event => {
+    if (pointer?.device !== event.pointerId) return;
+    if (event.buttons === 0) { cancelPointer(); return; }
+    const at = client(event);
+    if (!pointer.moved && Math.hypot(at.x - pointer.start.x, at.y - pointer.start.y) > 4) pointer.moved = true;
+    if (!pointer.moved) return;
+    if (pointer.id) Object.assign(points.get(pointer.id), world(at), { vx: 0, vy: 0 });
+    else { camera.x -= (at.x - pointer.last.x) / camera.scale; camera.y -= (at.y - pointer.last.y) / camera.scale; }
+    pointer.last = at; schedule();
+  });
+  window.addEventListener('pointerup', event => {
+    if (pointer?.device !== event.pointerId) return;
+    const previous = pointer;
+    pointer = null;
+    if (!previous.moved && previous.hit) select(previous.hit, 'graph');
+    schedule();
+  });
+  function cancelPointer() { pointer = null; schedule(); }
+  window.addEventListener('pointercancel', event => { if (pointer?.device === event.pointerId) cancelPointer(); });
+  window.addEventListener('blur', cancelPointer);
+  canvas.addEventListener('wheel', event => { event.preventDefault(); zoom(Math.exp(-event.deltaY * .0012), client(event)); }, { passive: false });
+  canvas.addEventListener('keydown', event => {
+    if (event.key === '+' || event.key === '=') zoom(1.22);
+    else if (event.key === '-') zoom(1 / 1.22);
+    else if (event.key === '0') fitGraph();
+    else if (event.key.startsWith('Arrow')) {
+      const items = [...nodes, ...links];
+      if (!items.length) return;
+      const old = items.findIndex(item => item.id === selection);
+      const move = ['ArrowRight', 'ArrowDown'].includes(event.key) ? 1 : -1;
+      const index = old < 0 ? (move === 1 ? 0 : items.length - 1) : (old + move + items.length) % items.length;
+      select(items[index].id, 'graph'); focusSelection();
+    } else return;
+    event.preventDefault();
+  });
+
+  for (const button of modeButtons) button.addEventListener('click', () => {
+    const mode = button.dataset.view;
+    pointer = null;
+    panel.dataset.view = mode;
+    for (const member of modeButtons) member.setAttribute('aria-pressed', String(member === button));
+    get('graph-panel').hidden = mode === 'list'; get('registry').hidden = get('inspector').hidden = mode === 'graph';
+    renderDetail();
+    revealSelectedRow();
+    if (mode !== 'list') { adapt(); if (selection) focusSelection(); else fitGraph(); }
+  });
+  for (const button of kindButtons) button.addEventListener('click', () => { category = button.dataset.kind; renderRows(); revealSelectedRow(); });
+  get('scope').addEventListener('change', () => { setTarget(); filterGraph(); });
+  get('harness').addEventListener('change', filterGraph);
+  get('target').addEventListener('change', () => {
+    if (get('scope').value === 'Task') selectedTask = get('target').value;
+    else selectedSession = get('target').value;
+    filterGraph();
+  });
+  get('zoom-in').addEventListener('click', () => zoom(1.22));
+  get('zoom-out').addEventListener('click', () => zoom(1 / 1.22));
+  get('fit').addEventListener('click', fitGraph);
+  get('locate').addEventListener('click', focusSelection);
+  get('close-card').addEventListener('click', closeCard);
+  document.addEventListener('keydown', event => { if (event.key === 'Escape' && !get('graph-card').hidden) closeCard(); });
+  function closeCard() { select(null); canvas.focus({ preventScroll: true }); }
+  const nodeKey = get('node-key');
+  for (const [kind, label] of Object.entries(typeName)) {
+    const item = make('li');
+    const mark = make('b', keyMarks[kind], 'key-node');
+    mark.style.setProperty('--node-color', color(palette[kind]));
+    mark.setAttribute('aria-hidden', 'true');
+    const help = kind === 'Check' ? 'Check (✓ pass, × fail)' : kind === 'Session' ? 'Session (harness color)' : label;
+    item.append(mark, help);
+    nodeKey.append(item);
+  }
+  const relationKey = get('relation-key');
+  for (const [name, meaning] of Object.entries(descriptions)) relationKey.append(make('dt', name), make('dd', meaning));
+  filterGraph();
+  select(data.nodes.find(node => node.type === 'Check' && node.properties.passed)?.id);
+  new ResizeObserver(adapt).observe(canvas);
+  reduced.addEventListener('change', () => { cameraMotion = null; schedule(); });
+})();
+</script>
+</body>
+</html>

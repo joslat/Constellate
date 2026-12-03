@@ -5,6 +5,17 @@ Tracks A-H name ownership boundaries, not eight consecutive phases. The original
 to develop together against approved contracts. The [execution rules](execution-rules.md)
 require each delivery phase to pass its exit gate before dependent work starts.
 
+## Desktop frame, Memory Navigator and workspace lifecycle
+
+The 3 December product order is D16 desktop frame, D17 native Memory Navigator,
+then D18–D24. D18 opens or switches the workspace. D19 starts an owned session
+from a brief, D22 follows it in Timeline, D23 finishes it and D24 archives it.
+D20 verifies direct session controls before D21 can verify an opt-in Overseer reply.
+[Task contracts and acceptance](tracks/D-workbench-and-lifecycle.md) ·
+[Delivery phases](progress.html#delivery-flow)
+
+The existing freeze and submission track keeps its own verified checkpoint scope.
+
 ## Accepted memory phase
 
 ### 20 November recovery scheduling correction

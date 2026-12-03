@@ -1,5 +1,15 @@
 # Reuse disclosure
 
+The [main window design](main-window-design.html) displays the official
+[Relate product mark](https://relatedb.ai/apple-touch-icon.png) unchanged as the
+store identifier. Its source SHA-256 is
+`7B869E5BEC5A32A158E0D0F19D565A1B9BB3C9C7C72E4E50E3D02041FA29ED99`.
+Use of the mark follows the [contest rules, section 8](https://relate.devpost.com/rules).
+The desktop executable and title bar use an original Constellate mark.
+The DemoBrain `src/DemoBrain.App/MainWindow.axaml` workbench chevron and
+`strategy/demobrain/img/workbench/today-live.jpg` header were inspected as
+read-only references. The artwork and interaction were implemented in Constellate.
+
 Build-start session, 15 November 2026. No file or source implementation was copied or closely
 adapted from a reference project. Constellate's skeleton, test code and contract drafts were written
 fresh from its design. The sole copied file is demo/seed.cypher, copied byte for byte from this

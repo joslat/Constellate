@@ -2,6 +2,8 @@
 
 Build authority: P1-P9 is approved and autonomous build decisions are delegated; see [build-authority.md](../build-authority.md). Coordinate cross-boundary amendments with the integration owner and review them; no repeated user approval is required.
 
+Current priorities D16–D24 cover the desktop frame, native Memory Navigator and seven-step workspace lifecycle in that order. [Current tasks and phases](D-workbench-and-lifecycle.md)
+
 Status: Workspace, Timeline, ledger Memory, first actual live loop, sub-agent/worktree and hand-over
 UI are accepted in their recorded Windows/headless scopes. [G4/D8 App search](D-memory-search.md)
 is accepted by both final audits: component71/currentfullApp462/build/replay/442pins, seven controlled
