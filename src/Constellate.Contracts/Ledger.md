@@ -517,8 +517,12 @@ The review fields are full lowercase Git object identities and the
 SHA-256 of the committed note. Payload evidence cannot grant review
 authority. Imported notes preserve claims and cannot activate the
 workspace by themselves. Authored or raw-only event input has no
-retraction authority. This foundation defines the shape and portable
-claims while live action projection and verified review remain open.
+retraction authority. The owned writer appends proposals and approvals
+for the selected published source. Approval requests guarded note export.
+An operator may retry publication of its existing receipt without adding
+another approval. Explicit applied replay can restore those first two
+stages when the input includes their original revision. Activation
+remains unavailable while Git review authority is unwired.
 [Shared-mind contract](../../docs/contract-decisions-mind-restore.md#s06-retraction-review-and-delivery)
 
 ## Entered Claude reset balances (RB1)

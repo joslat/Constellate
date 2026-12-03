@@ -1,5 +1,11 @@
 # Constellate execution tracker
 
+**3 December Retraction actions.** Live Memory can propose and approve
+writing an exact `.mind` note for review. Real Relate verified conflict
+recovery with the original approval receipt. The rule remains available
+until reviewed activation is implemented and verified.
+[Retraction verification](reviews/2026-12-03-shared-retraction-actions.md)
+
 **3 December D9 retraction foundation.** A portable `.mind` note
 carries the exact target and reason through trusted import and guarded
 publication. It remains a source claim. The live proposal, approval,

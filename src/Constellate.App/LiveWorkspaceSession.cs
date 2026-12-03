@@ -352,6 +352,9 @@ public sealed partial class LiveWorkspaceSession : IAsyncDisposable
             try { await retentionTask.ConfigureAwait(false); }
             catch (OperationCanceledException) { }
             catch (Exception error) when (error is not OutOfMemoryException) { failed = true; }
+        if (retractionTask is not null)
+            try { await retractionTask.ConfigureAwait(false); }
+            catch (Exception error) when (error is not OutOfMemoryException) { /* The original retraction may need receipt readback. */ }
         foreach (var originalHandover in HandoverTasks())
             try { await originalHandover.ConfigureAwait(false); }
             catch (OperationCanceledException) { }

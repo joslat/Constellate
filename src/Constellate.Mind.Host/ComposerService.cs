@@ -5,7 +5,7 @@ using Constellate.Mind;
 namespace Constellate.Mind.Host;
 
 /// <summary>Application-only composer API. It is deliberately absent from HTTP routes and MCP tools.</summary>
-public sealed class ComposerService(IMindStore store, string workspace, HarnessId harness = HarnessId.Copilot)
+public sealed partial class ComposerService(IMindStore store, string workspace, HarnessId harness = HarnessId.Copilot)
 {
     public async Task<Revision> ApproveAsync(string candidateId, string interactionId, string exactWords,
         DateTimeOffset capturedAt, CancellationToken ct = default)

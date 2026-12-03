@@ -7,7 +7,7 @@ namespace Constellate.Mind.Host.Tests;
 public sealed class RecordingReplayTests
 {
     [Fact]
-    public async Task RetractionFoundationPreservesRawHistoryAndRejectsAnAssertedAppliedStageBeforeAppend()
+    public async Task RetractionReplayPreservesRawHistoryAndRejectsAssertedActivationBeforeAppend()
     {
         var id = Guid.Parse("6b24a68f-84c7-4be5-9fa5-8eb0e584ea02");
         var activation = Event(1, SceneKind.RuleRetractionChanged, new

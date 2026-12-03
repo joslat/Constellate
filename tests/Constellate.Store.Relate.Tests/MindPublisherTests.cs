@@ -13,6 +13,80 @@ namespace Constellate.Store.Relate.Tests;
 public sealed class MindPublisherTests(ITestOutputHelper output)
 {
     [Fact]
+    public async Task RetractionProposalRequiresSeparateApprovalAndPublicationLeavesTheRuleDeliverable()
+    {
+        using var deadline = new CancellationTokenSource(TimeSpan.FromMinutes(1));
+        var ct = deadline.Token;
+        await using var fixture = await TestStore.StartAsync(bootstrap: true);
+        await using var repo = await SharedMindSourceTests.SourceRepository.CreateAsync();
+        await repo.WriteMindAsync("The original shared rule.");
+        await repo.CommitAsync();
+        var source = await repo.BindAsync(fixture.BinaryPath);
+        var options = new RelateStoreOptions("checkpoint-lab", MindDirectory: source.MindDirectory, RelateBinaryPath: fixture.BinaryPath, SharedMind: source);
+        var id = Guid.NewGuid();
+        var secondId = Guid.NewGuid();
+        const string reason = "  The new workflow applies. 🔎\r\nKeep the history.  ";
+        var at = DateTimeOffset.UtcNow;
+        var context = new EventContext(options.Workspace, null, HarnessId.None, RuleRetractionEvent.Owner,
+            Observed.Observed, EventCapabilities.RuleRetraction | EventCapabilities.HostIdentity);
+        var proposal = Propose(id, "r1", reason);
+        var approval = Approve(id);
+        await using (var store = await RelateMindStore.OpenAsync(fixture.Driver, options, ct))
+        {
+            var snapshot = await source.CaptureAsync(ct);
+            await store.ReconcileMindAsync(snapshot, new(source.Identity, 0), ct);
+            await StartAsync(store);
+            await Refused(() => store.RetryRetractionPublicationAsync(id, ct), MindStoreError.NotFound);
+            await Refused(() => store.RecordAsync(approval, context, ct), MindStoreError.NotFound);
+            await Refused(() => store.RecordAsync(Propose(Guid.NewGuid(), "absent", reason), context, ct), MindStoreError.NotFound);
+            var saved = await store.RecordAsync(proposal, context, ct);
+            Assert.Equal(saved.Receipt, (await store.RecordAsync(proposal, context, ct)).Receipt);
+            Assert.Equal(ExportStatus.NotApplicable, saved.Metadata.Export);
+            Assert.Null((await source.CaptureAsync(ct)).Observed.Retractions);
+            await Refused(() => store.RecordAsync(Propose(id, "r1", "Another reason."), context, ct), MindStoreError.Conflict);
+            await store.RecordAsync(Propose(secondId, "r1", "A competing draft."), context, ct);
+
+            var ignore = Path.Combine(source.MindDirectory, ".gitignore");
+            var originalIgnore = await File.ReadAllBytesAsync(ignore, ct);
+            await File.AppendAllTextAsync(ignore, "\n# fixture source changed\n", ct);
+            var conflicted = await store.RecordAsync(approval, context, ct);
+            Assert.Equal(ExportStatus.Conflict, conflicted.Metadata.Export);
+            await File.WriteAllBytesAsync(ignore, originalIgnore, ct);
+            var approved = await store.RetryRetractionPublicationAsync(id, ct);
+            Assert.Equal(ExportStatus.Succeeded, approved.Metadata.Export);
+            Assert.Equal(conflicted.Receipt, approved.Receipt);
+            Assert.Equal(approved.Receipt, (await store.RecordAsync(approval, context, ct)).Receipt);
+            await Refused(() => store.RecordAsync(Approve(secondId), context, ct), MindStoreError.Conflict);
+            var activate = Action(id, RuleRetractionEvent.Activate, new
+            {
+                Retraction = new { id }, action = RuleRetractionEvent.Activate,
+                Review = new { commit = new string('a', 40), tree = new string('b', 40), noteDigest = "sha256:" + new string('c', 64) }
+            });
+            await Refused(() => store.RecordAsync(activate, context, ct), MindStoreError.Forbidden);
+            var claim = Assert.Single((await source.CaptureAsync(ct)).Observed.Retractions!);
+            Assert.Equal(new MindRetractionClaim(id, "r1", reason, approval.At), claim);
+            Assert.True(claim.ApprovedAt.EqualsExact(approval.At));
+            Assert.Equal("The original shared rule.", Assert.Single((await store.ReadDecisionAsync(new(options.Workspace, "publisher-session"), "rule", ct)).Includes).Text);
+            Assert.Equal(3, (await store.ReadEventsAsync(0, 100, ct)).Items.Count(item => item.Event.Kind == SceneKind.RuleRetractionChanged));
+        }
+
+        await using var reopened = await RelateMindStore.OpenAsync(fixture.Driver, options, ct);
+        var published = await source.CaptureAsync(ct);
+        var version = Assert.Single((await reopened.ReadSharedMindStateAsync(ct)).Sources).Version;
+        Assert.Empty((await reopened.ReconcileMindAsync(published, new(source.Identity, version), ct)).CandidateIds);
+        Assert.Equal("r1", Assert.Single(await reopened.ListDecisionsAsync(null, ct)).Head.Id);
+        Assert.Equal(reason, Assert.Single(published.Observed.Retractions!).Reason);
+
+        SceneEvent Propose(Guid key, string revision, string words) => Action(key, RuleRetractionEvent.Propose, new
+        { Retraction = new { id = key }, action = RuleRetractionEvent.Propose, Revision = new { id = revision }, reason = words });
+        SceneEvent Approve(Guid key) => Action(key, RuleRetractionEvent.Approve, new { Retraction = new { id = key }, action = RuleRetractionEvent.Approve });
+        SceneEvent Action(Guid key, string action, object data) => new(0, RuleRetractionEvent.Source(key, action), at,
+            options.Workspace, null, HarnessId.None, SceneKind.RuleRetractionChanged, Observed.Observed, JsonSerializer.SerializeToElement(data));
+        static async Task Refused(Func<Task> send, MindStoreError error) =>
+            Assert.Equal(error, (await Assert.ThrowsAsync<MindStoreException>(send)).Error);
+    }
+
+    [Fact]
     public async Task CommittedRetractionClaimRoundTripsThroughPublicationWithoutWithholdingTheRule()
     {
         using var deadline = new CancellationTokenSource(TimeSpan.FromMinutes(1));
@@ -40,6 +114,17 @@ public sealed class MindPublisherTests(ITestOutputHelper output)
         await store.ReconcileMindAsync(snapshot, new(source.Identity, 0), ct);
         var imported = Assert.Single((await store.ReadSharedMindStateAsync(ct)).ImportedClaims);
         Assert.Equal(claim, Assert.Single(imported.Claims.Retractions!));
+        var collision = new SceneEvent(0, RuleRetractionEvent.Source(draft, RuleRetractionEvent.Propose), DateTimeOffset.UtcNow,
+            "checkpoint-lab", null, HarnessId.None, SceneKind.RuleRetractionChanged, Observed.Observed,
+            JsonSerializer.SerializeToElement(new
+            {
+                Retraction = new { id = draft }, action = RuleRetractionEvent.Propose, Revision = new { id = "r1" },
+                reason = "A different local reason."
+            }));
+        var collisionError = await Assert.ThrowsAsync<MindStoreException>(() => store.RecordAsync(collision,
+            new("checkpoint-lab", null, HarnessId.None, RuleRetractionEvent.Owner, Observed.Observed,
+                EventCapabilities.RuleRetraction | EventCapabilities.HostIdentity), ct));
+        Assert.Equal(MindStoreError.Conflict, collisionError.Error);
         await StartAsync(store);
         var session = new SessionRef("checkpoint-lab", "publisher-session");
         Assert.Equal(original, Assert.Single((await store.ReadDecisionAsync(session, "rule", ct)).Includes).Text);

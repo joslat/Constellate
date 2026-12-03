@@ -575,6 +575,7 @@ public sealed partial class MainWindow : Window
         }
         if (rule.WordsId is not null) WordsLink(RecordedSentenceCaption, rule.WordsId);
         RenderGiveRule(rule);
+        RenderRuleRetraction(rule);
         if (rule.Proposer is not null) { Link("Proposed by " + TraceLabel(rule.Proposer), rule.Proposer); FullDetail(rule.Proposer); }
         if (rule.Evidence is not null) { Link("Supported by " + TraceLabel(rule.Evidence), rule.Evidence); FullDetail(rule.Evidence); }
         Divider();

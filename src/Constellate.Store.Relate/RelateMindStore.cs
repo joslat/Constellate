@@ -173,7 +173,8 @@ public sealed partial class RelateMindStore : IMindStore, IAsyncDisposable
         var canonical = observed with { Seq = seq, How = context.NormalizedHow };
         var applied = context.CanProject(canonical);
         if (applied) applied = await ProjectAsync(tx, canonical, context, ct);
-        var export = applied && canonical.Kind == SceneKind.InputAnswered && canonical.Payload.TryGetProperty("Interaction", out _)
+        var export = applied && (canonical.Kind == SceneKind.InputAnswered && canonical.Payload.TryGetProperty("Interaction", out _) ||
+            !options.Replay && canonical.Kind == SceneKind.RuleRetractionChanged && Text(canonical.Payload, "action") == RuleRetractionEvent.Approve)
             ? ExportStatus.Pending : ExportStatus.NotApplicable;
         var late = state["at"] is not null && canonical.At < Date(state["at"]);
         var id = "event:" + Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(options.Workspace + "\0" + canonical.SourceId))).ToLowerInvariant();

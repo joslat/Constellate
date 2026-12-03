@@ -62,7 +62,7 @@ public sealed partial class RelateMindStore
                 await ProjectRuleRetentionAsync(tx, p);
                 break;
             case SceneKind.RuleRetractionChanged:
-                return false; // No live retraction projection until reviewed activation is wired.
+                return await ProjectRuleRetractionAsync(tx, e, ct);
             case SceneKind.WorktreeObserved:
                 await ProjectWorktreeAsync(tx, e, context);
                 break;

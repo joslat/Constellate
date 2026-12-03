@@ -113,7 +113,8 @@ public sealed class ReplayDocument
 
     private bool IsProjected(SceneEvent item)
     {
-        if (item.Kind == SceneKind.RuleRetractionChanged) return false; // This build has no applied retraction projection.
+        if (item.Kind == SceneKind.RuleRetractionChanged && (Origin == ReplayOrigin.AuthoredFixture ||
+            item.Payload.GetProperty("action").GetString() == RuleRetractionEvent.Activate)) return false;
         if (Origin == ReplayOrigin.AuthoredFixture && item.Kind is SceneKind.SessionCommandRequested or SceneKind.SessionCommandObserved)
             return false;
         return _projectedSources?.Contains(item.SourceId) ??
@@ -192,6 +193,7 @@ public sealed record WordsNode(string Id, string Text, string Author, DateTimeOf
 internal sealed record SessionCommandRequest(Guid Id, string Session, string Action, string? Text, Guid? Target,
     string Source, DateTimeOffset At, string? Revision = null);
 internal sealed record SessionCommandFact(Guid Id, string Fact, string Source, DateTimeOffset At);
+internal sealed record RuleRetractionNode(Guid Id, string Revision, string Reason, DateTimeOffset At, long Sequence, string? ApprovalSource = null);
 
 public sealed class ReplayScene(string workspace)
 {
@@ -206,6 +208,7 @@ public sealed class ReplayScene(string workspace)
     internal Dictionary<string, DateTimeOffset> SessionEndRequests { get; } = new(StringComparer.Ordinal);
     internal Dictionary<Guid, SessionCommandRequest> SessionCommands { get; } = [];
     internal List<SessionCommandFact> SessionCommandFacts { get; } = [];
+    internal Dictionary<Guid, RuleRetractionNode> RuleRetractions { get; } = [];
     public long Seq { get; private set; }
     public DateTimeOffset? At { get; private set; }
     public IReadOnlyList<Observed> Bases => _bases.Order().ToArray();
@@ -235,6 +238,10 @@ public sealed class ReplayScene(string workspace)
 
     internal bool CanRetainRule(string revision) => Rules.TryGetValue(revision, out var rule) &&
         Heads.TryGetValue(rule.Key, out var head) && (head == revision || Ancestors(head).Contains(revision));
+
+    internal RuleRetractionNode? RuleRetractionFor(string revision) => RuleRetractions.Values
+        .Where(item => item.Revision == revision)
+        .OrderByDescending(item => item.ApprovalSource is not null).ThenByDescending(item => item.Sequence).FirstOrDefault();
 
     internal IReadOnlyList<string> Predecessors(string revision) => predecessors.GetValueOrDefault(revision) ?? Array.Empty<string>();
 
@@ -392,6 +399,14 @@ public sealed class ReplayScene(string workspace)
                 var retained = Required(p.GetProperty("Revision"), "id");
                 if (p.GetProperty("pinned").GetBoolean()) pinnedRules.Add(retained);
                 else pinnedRules.Remove(retained);
+                break;
+            case SceneKind.RuleRetractionChanged:
+                var retractionId = p.GetProperty("Retraction").GetProperty("id").GetGuid();
+                if (Required(p, "action") == RuleRetractionEvent.Propose)
+                    RuleRetractions.Add(retractionId, new(retractionId, Required(p.GetProperty("Revision"), "id"),
+                        Required(p, "reason"), item.At, item.Seq));
+                else if (RuleRetractions.TryGetValue(retractionId, out var originalRetraction))
+                    RuleRetractions[retractionId] = originalRetraction with { ApprovalSource = item.SourceId };
                 break;
             case SceneKind.SettingsChanged:
                 if (p.TryGetProperty("Workspace", out var workspace)) WorkspaceName = Required(workspace, "name");

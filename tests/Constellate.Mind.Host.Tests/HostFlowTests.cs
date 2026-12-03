@@ -138,6 +138,22 @@ public sealed class HostFlowTests
     }
 
     [Fact]
+    public async Task AgentCannotReachTheOwnedRetractionActionsThroughTheHost()
+    {
+        await using var fixture = await HostFixture.StartAsync();
+        using var client = fixture.Client("agent-1");
+        var id = Guid.NewGuid();
+        var observed = HostFixture.Event(RuleRetractionEvent.Source(id, RuleRetractionEvent.Approve), "chat-1",
+            SceneKind.RuleRetractionChanged, new { Retraction = new { id }, action = RuleRetractionEvent.Approve }) with
+        { Session = null, Harness = HarnessId.None, How = Observed.Observed };
+        using var forged = await client.PostAsJsonAsync("events", observed, SceneEventJson.Options);
+        Assert.Equal(HttpStatusCode.Forbidden, forged.StatusCode);
+        using var route = await client.PostAsJsonAsync("tools/approve_retraction", new { id });
+        Assert.Equal(HttpStatusCode.NotFound, route.StatusCode);
+        Assert.Equal(0, fixture.Store.Calls);
+    }
+
+    [Fact]
     public async Task CheckRetriesAndGenericRetriesReturnOriginalCommittedReceiptAndConflicts()
     {
         await using var fixture = await HostFixture.StartAsync();

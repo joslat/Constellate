@@ -64,7 +64,9 @@ public static class RecordingReplay
             var recognized = SceneEventValidation.ValidatePayload(observed);
             if (observed.Workspace != workspace || observed.Seq <= previous || !sources.Add(observed.SourceId))
                 throw Invalid("Recording workspace, positive sequence order or source identity is invalid.");
-            if (item.Expected == ProjectionDisposition.Applied && (!recognized || observed.Kind == SceneKind.RuleRetractionChanged))
+            if (item.Expected == ProjectionDisposition.Applied && (!recognized ||
+                observed.Kind == SceneKind.RuleRetractionChanged &&
+                observed.Payload.GetProperty("action").GetString() == RuleRetractionEvent.Activate))
                 throw Invalid("The current schema cannot restore an asserted applied projection.");
             if (observed.Session is { } session)
             {
@@ -108,6 +110,8 @@ public static class RecordingReplay
                 context = context with { SourceOwner = HandoffService.Owner };
             if (item.Expected == ProjectionDisposition.Applied && observed.Kind == SceneKind.RuleRetentionChanged)
                 context = context with { SourceOwner = RuleRetentionEvent.Owner, Capabilities = capability | EventCapabilities.RuleRetention };
+            if (item.Expected == ProjectionDisposition.Applied && observed.Kind == SceneKind.RuleRetractionChanged)
+                context = context with { SourceOwner = RuleRetractionEvent.Owner, Capabilities = capability | EventCapabilities.RuleRetraction };
             if (item.Expected == ProjectionDisposition.Applied && observed.Kind == SceneKind.TaskCreated)
                 context = context with { SourceOwner = TaskCreationEvent.Owner, Capabilities = capability | EventCapabilities.TaskCreation };
             if (item.Expected == ProjectionDisposition.Applied && observed.Kind is

@@ -12,6 +12,43 @@ public sealed class ReplayTests
     internal static ReplayDocument Story() => ReplayDocument.LoadAuthoredFixture(Path.Combine(AppContext.BaseDirectory, "Story", "checkpoint-story.events.jsonl"));
 
     [Fact]
+    public async Task IsolatedRetractionReplayKeepsTheExactDraftAndTheOriginalRule()
+    {
+        var ct = TestContext.Current.CancellationToken;
+        using var paths = new LiveWorkspaceTests.Paths();
+        var story = Story();
+        await using var process = await RelateProcess.StartAsync(new(ReplayBinary.Resolve(null), Path.Combine(paths.Root, "replay-store")), ct);
+        await using var store = await RelateMindStore.OpenAsync(process.Driver, new(story.Workspace, Replay: true), ct);
+        await RecordingReplay.LoadAuthoredAsync(store, story.Workspace, story.Events, ct);
+        var id = Guid.NewGuid();
+        const string reason = "  Exact draft words.\r\nKeep the evidence.  ";
+        var proposed = Action(story.LastSequence + 1, RuleRetractionEvent.Propose, new
+        {
+            Retraction = new { id }, action = RuleRetractionEvent.Propose, Revision = new { id = "checkpoint-r2" }, reason
+        });
+        var approved = Action(proposed.Seq + 1, RuleRetractionEvent.Approve, new { Retraction = new { id }, action = RuleRetractionEvent.Approve });
+        var restored = await RecordingReplay.LoadRecordedAsync(store, story.Workspace, [Record(proposed), Record(approved)], ct);
+        Assert.All(restored, row => Assert.Equal(ExportStatus.NotApplicable, row.Metadata.Export));
+        var replay = ReplayDocument.FromRecordedEvents(await ReplaySession.ReadCanonicalAsync(store, ct));
+        Assert.Empty(replay.At(proposed.Seq - 1).RuleRetractions);
+        var draft = replay.At(proposed.Seq).RuleRetractionFor("checkpoint-r2");
+        Assert.NotNull(draft);
+        Assert.Equal(reason, draft.Reason);
+        Assert.Null(draft.ApprovalSource);
+        var final = replay.At(approved.Seq);
+        Assert.Equal(approved.SourceId, final.RuleRetractionFor("checkpoint-r2")?.ApprovalSource);
+        Assert.Equal("checkpoint-r2", final.Heads["import.checkpoint"]);
+        Assert.Contains(final.Deliveries, item => item.Revision == "checkpoint-r2");
+        Assert.Empty(ReplayDocument.FromAuthoredEvents([.. story.Events, proposed, approved]).At(approved.Seq).RuleRetractions);
+
+        SceneEvent Action(long seq, string action, object data) => new(seq, RuleRetractionEvent.Source(id, action),
+            story.Events[^1].At.AddSeconds(seq), story.Workspace, null, HarnessId.None, SceneKind.RuleRetractionChanged,
+            Observed.Observed, JsonSerializer.SerializeToElement(data));
+        static RecordedEvent Record(SceneEvent item) => new(item, new("retraction-test-" + item.Seq, item.Workspace, item.SourceId, item.Seq),
+            new(ProjectionDisposition.Applied, ExportStatus.NotApplicable, false));
+    }
+
+    [Fact]
     public async Task IsolatedRetentionReplayRequiresRecordedAuthorityAndExistingRevision()
     {
         var ct = TestContext.Current.CancellationToken;

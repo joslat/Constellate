@@ -127,7 +127,7 @@ public sealed partial class RelateMindStore
         if (!PublicationCheck(SharedMindSourceBinding.Digest(files) == source.ObservedDigest, PublicationFailureCategory.SourceDigest) ||
             !PublicationCheck(!(await CandidatesAsync(tx, source.Identity.SourceId)).Any(c => c.State == MindFileCandidateState.Pending), PublicationFailureCategory.PendingCandidate))
         { await PublicationConflictAsync(tx, recorded.Event.SourceId, source); return null; }
-        return new(source, await CanonicalSeqAsync(tx), await ExportSnapshotAsync(tx, source.Observed), files.GetValueOrDefault(".gitignore") ?? ".cypherlite/\n*.lock\n.cypherlite.writer\n"u8.ToArray());
+        return new(source, await CanonicalSeqAsync(tx), await ExportSnapshotAsync(tx, source), files.GetValueOrDefault(".gitignore") ?? ".cypherlite/\n*.lock\n.cypherlite.writer\n"u8.ToArray());
     }
 
     private async Task<bool> RecoverPublicationAsync(IAsyncQueryRunner tx, RecordedEvent recorded, CancellationToken ct)
@@ -333,8 +333,9 @@ public sealed partial class RelateMindStore
         });
     }
 
-    private async Task<object> ExportSnapshotAsync(IAsyncQueryRunner tx, MindGraph known)
+    private async Task<object> ExportSnapshotAsync(IAsyncQueryRunner tx, SourceData source)
     {
+        var known = source.Observed;
         // A single read transaction serialized with ledger writes prevents mixed-head snapshots.
         var nodes = new { max = SharedMindLimits.MaxNodes + 1 };
         var edges = new { max = SharedMindLimits.MaxEdges + 1 };
@@ -343,7 +344,19 @@ public sealed partial class RelateMindStore
         var interactions = await Rows(tx, "MATCH (:Revision)-[:DERIVED_FROM]->(i:Interaction) RETURN DISTINCT i.id AS id,i.author AS author,i.text AS text,toString(i.at) AS at ORDER BY id LIMIT $max", nodes);
         var supersedes = await Rows(tx, "MATCH (r:Revision)-[:SUPERSEDES]->(old:Revision) RETURN r.id AS newer,old.id AS older LIMIT $max", edges);
         var derives = await Rows(tx, "MATCH (r:Revision)-[:DERIVED_FROM]->(i:Interaction) RETURN r.id AS revision,i.id AS interaction LIMIT $max", edges);
-        var retractions = known.Retractions ?? [];
+        var retractions = (known.Retractions ?? []).ToDictionary(claim => claim.Id);
+        var approved = await Rows(tx, """
+            MATCH (r:RuleRetraction {workspace:$workspace,source:$source})
+            WHERE r.approvedAt IS NOT NULL RETURN r.id AS id,r.revision AS revision,r.reason AS reason,r.approvedAt AS at
+            ORDER BY id LIMIT $max
+            """, new { workspace = options.Workspace, source = source.Identity.SourceId, nodes.max });
+        foreach (var row in approved)
+        {
+            var claim = new MindRetractionClaim(Guid.ParseExact(row["id"].As<string>(), "D"), row["revision"].As<string>(),
+                row["reason"].As<string>(), Date(row["at"]));
+            if (!retractions.TryAdd(claim.Id, claim) &&
+                (retractions[claim.Id] != claim || !retractions[claim.Id].ApprovedAt.EqualsExact(claim.ApprovedAt))) throw Conflict();
+        }
         if (revisions.Count + decisions.Count + interactions.Count + retractions.Count > SharedMindLimits.MaxNodes ||
             decisions.Count + supersedes.Count + derives.Count + retractions.Count > SharedMindLimits.MaxEdges) throw Conflict();
         var owners = new Dictionary<string, string>(StringComparer.Ordinal);
@@ -384,7 +397,7 @@ public sealed partial class RelateMindStore
         {
             revisions = Values(revisions, "Revision", "id"), decisions = Values(decisions, "Decision", "key"),
             interactions = Values(interactions, "Interaction", "id"), supersedes = Values(supersedes), derives = Values(derives),
-            retractions = retractions.Select(claim =>
+            retractions = retractions.Values.OrderBy(claim => claim.Id).Select(claim =>
             {
                 var id = claim.Id.ToString("D");
                 return new { name = ProjectionName("Retraction", id), id, revision = claim.Revision, reason = claim.Reason, at = claim.ApprovedAt.ToString("O") };

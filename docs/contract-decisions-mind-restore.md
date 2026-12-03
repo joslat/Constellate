@@ -399,7 +399,9 @@ Give at admission as well as in read-side filters. Preserve application
 of earlier receipts, known in-flight deliveries, exact retries, and all
 historical views. A missing note cannot restore a rule.
 
-The wire validation and import/export codec can be verified before the
-owned workflow and acceptance adapter. During that foundation increment,
-the working ledger stores no applied retraction actions and changes no
-delivery policy.
+The wire and portable-note foundation was verified first. The owned
+Memory workflow now applies proposal and approval events. An approval
+with pending or conflicted export remains the same approval. The owner
+can retry publication against its original source and receipt. Imported
+claims alone cannot enter that action path. Activation and the delivery
+policy still require a trusted review adapter.
