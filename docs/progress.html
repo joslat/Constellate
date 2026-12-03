@@ -119,8 +119,8 @@
 </div>
 <script id="progress-data" type="application/json">{
   "schemaVersion": 2,
-  "sourceFingerprint": "095d3236cd90a87b5d5bf2d67f44da651bb61a488edbcaab4038a86094de4245",
-  "updatedAt": "2026-12-03T04:54:59.3886232+00:00",
+  "sourceFingerprint": "33da73a3d5a0a9681dab28bd0ea31d418c5801ee70890b35343ca2a83f61c39d",
+  "updatedAt": "2026-12-03T04:59:51.8167550+00:00",
   "timezone": "Europe/Zurich",
   "headline": "Windows takeover · D9 evidence and release readiness",
   "summary": "The Windows handover and C: takeover are complete. The read-only j11 viewer is ready for the human walkthrough, including visible first-Tab focus. The relocated 669-file kit passed both keyless replays and its direct Relate proof from the recorded snapshot. H15 stays 8/8 and overall progress remains 77/91.",
@@ -1102,7 +1102,7 @@
           "id": "D9",
           "title": "Native UI / UX / design acceptance: 85/100 gate",
           "status": "active",
-          "detail": "7b6032f repaired first-Tab entry. The genuine j11 viewer showed focus on the initially selected Workspace button before any pointer input, then opened Timeline at the same clock. All 46 affected checks and two independent reviews passed. Number-row input, broader settings, live hand-over, human repeat and ratings remain open.",
+          "detail": "7b6032f repaired first-Tab entry. The genuine j11 viewer focused Workspace before pointer input, then opened Timeline at the same clock. All 46 affected checks passed. App component evidence covers 638 cases across the full Windows execution and a two-case retry with the verified native runtime. Number-row input, broader settings, live hand-over, human repeat and ratings remain open.",
           "phase": "release",
           "evidence": [
             "reviews/2026-11-30-essential-ui-first-pass.md",
@@ -1119,7 +1119,8 @@
             "reviews/2026-12-02-d9-takeover-evidence.md",
             "reviews/2026-12-03-claude-owned-settings.md",
             "reviews/2026-12-03-d9-keyboard-route.md",
-            "reviews/2026-12-03-d9-startup-focus.md"
+            "reviews/2026-12-03-d9-startup-focus.md",
+            "reviews/2026-12-03-windows-app-source-suite.md"
           ],
           "dependsOn": [
             "H15",
@@ -1814,6 +1815,11 @@
     }
   ],
   "activity": [
+    {
+      "date": "2026-12-03",
+      "title": "Verified 638 current Windows App cases across two runs",
+      "detail": "The full execution passed 636 cases. The two allowance cases failed before UI startup because the stage omitted the native Copilot runtime. Both passed on the same App and test binaries with all 103 verified kit runtime files staged. Both original failures are retained with the matching retry. D9 and full frozen qualification remain open."
+    },
     {
       "date": "2026-12-03",
       "title": "Rendered the 1:50 judge video rehearsal",

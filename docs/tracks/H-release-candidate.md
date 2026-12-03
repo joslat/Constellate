@@ -73,6 +73,14 @@ Full platform qualification and H5 redistribution review remain open.
 
 ## 3 December Windows App verification
 
+The current App source at `7b6032f` has passing evidence for 638 distinct
+cases across the full Windows execution and a focused retry. The first
+stage omitted the native Copilot runtime, so two allowance checks failed
+before UI setup. Both passed after the exact kit runtime was staged with
+the same App and test binaries. The original exit 1 is retained. This is
+component evidence for the current source.
+[Current Windows App suite](../reviews/2026-12-03-windows-app-source-suite.md)
+
 The staged App suite completed in one command with 630 passed, zero failed, zero skipped
 and stable App, test and Relate inputs. The suite used the repaired composer before the
 final acknowledgement wording. The production difference to `6ef73ff` is the wording

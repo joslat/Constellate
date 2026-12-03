@@ -1,5 +1,12 @@
 # Constellate execution tracker
 
+**3 December current Windows App suite.** The current App source has
+passing evidence for 638 distinct cases. The main execution kept its
+636 passes and two native-runtime setup failures. The two exact cases
+passed after staging the verified Windows runtime. The human repeat and
+full frozen qualification remain open.
+[Current Windows App suite](reviews/2026-12-03-windows-app-source-suite.md)
+
 **3 December video rehearsal.** The silent 1:50 draft pairs native
 recorded-replay stills with the exact Relate result and 13 captions.
 The cut marks the future proposal, human composer approval and fresh

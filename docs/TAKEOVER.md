@@ -109,10 +109,10 @@ and truthful observations.
   comparison both windows closed, with one approval and one capture each. The human
   usability repeat remains open. See [approval readback evidence](reviews/2026-12-02-d9-takeover-evidence.md#rule-approval-readback-after-a-lost-reply).
 - Both current keyless Windows console routes passed with 24 rows and exact provenance.
-  The corrected Windows App suite passed all 630 cases on the acknowledgement repair before
-  its final wording. The final App passed the 32 affected cases and native comparison.
+  Current App verification covers 638 distinct passing cases across a 636-pass full run
+  and the two exact allowance checks rerun with the required native runtime.
   Full qualification still requires symbolic-link capability and the existing open platform
-  and human gates. See the [release preflight](tracks/H-release-candidate.md#3-december-windows-app-verification).
+  and human gates. [Current Windows App suite](reviews/2026-12-03-windows-app-source-suite.md)
 - The internal Windows x64 kit from clean `bbdfb8c` passed both self-contained
   replay routes after being copied outside the repository. All 645 files stayed
   stable. The kit preserves the Relate and embedded-font notices and indexes
