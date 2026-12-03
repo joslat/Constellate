@@ -85,7 +85,11 @@ actual package and storage locations and all video claims against recorded evide
 
 ## 3 December morning rehearsal
 
-Use the relocated Windows kit from `c5f97da` for the owned rehearsal.
+Start the participant walkthrough from the current [Windows freeze
+rehearsal](../acceptance/freeze-rehearsal.md). The guide also holds the
+pinned live recipe if `48220c1` is selected at freeze.
+
+The earlier owned rehearsal used the relocated Windows kit from `c5f97da`.
 Both keyless routes passed. With the privately staged Claude Code
 2.1.334, bounded first open and reopen on this exact kit preserved one
 Git workspace identity and closed with zero CLI starts or role
@@ -103,9 +107,8 @@ rehearsal are separate. A pre-freeze live rehearsal yields engineering
 evidence. H10 still needs the fresh recording from the frozen candidate
 after D9.
 
-For a fresh owned Windows live workspace, start from the verified local kit
-and the privately staged executable. The operator's `BITDEER_API_KEY` stays
-in the process environment. The four-role run uses Claude Code and
+The command below records the earlier rehearsal setup. The operator's
+`BITDEER_API_KEY` stays in the process environment. The four-role run uses Claude Code and
 Bitdeer `zai-org/GLM-5.3`. This launch sets a US$0.25 client-estimate
 threshold, eight turns, 8,192 output tokens and a configured 131,072-token
 context per Claude child. A child may stop at its configured limit. The

@@ -103,7 +103,19 @@ archive, restore, reopen and historical rewind.
 Windows restarted at 19:41 CET. Git integrity verification passed, and the
 earlier saved evidence survived. Three uncommitted D24 files were rebuilt
 from Git and the patch history. Fresh tests replaced the unreadable D24 App
-report. The interrupted broader Windows App suite still needs a clean result.
+report. The unfiltered Windows App suite then passed all 677 cases on the
+recovered development source.
+[Full Windows App result](reviews/2026-12-03-windows-app-source-suite.md#full-source-suite-after-restart-recovery)
+
+The pinned rehearsal viewer also reopened all 140 original events after the
+restart. All 669 Windows kit manifest entries matched.
+[Post-restart verification](reviews/2026-12-03-task-archive-and-restart-recovery.md#restart-recovery)
+
+D20 transport probes on the pinned Claude route verified follow-up,
+interrupt during a turn, and a successful new turn in the same session
+after interrupt. App controls and Relate command receipts remain open.
+[Transport qualification](reviews/2026-12-03-claude-session-control-qualification.md)
+
 Source `012c28d` gives the shared fade a six-logical-pixel docking motion
 in the original 120 ms. Its 82 affected App cases passed. The current
 `c5f97da` relocated package also passed 29 exact App cases, both keyless

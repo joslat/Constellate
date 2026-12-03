@@ -1,5 +1,14 @@
 # Constellate execution tracker
 
+**3 December post-restart verification.** The polished Windows kit matched
+all 669 manifest entries and the pinned viewer verified the original 140
+events. The recovered source passed all 677 Windows App tests.
+Two isolated live Claude probes verified same-session follow-up
+and recovery after interrupt. D20 still needs the app controls and Relate
+receipts. [Restart verification](reviews/2026-12-03-task-archive-and-restart-recovery.md#restart-recovery) ·
+[Windows App suite](reviews/2026-12-03-windows-app-source-suite.md#full-source-suite-after-restart-recovery) ·
+[Transport qualification](reviews/2026-12-03-claude-session-control-qualification.md)
+
 **3 December task archive and restart recovery.** D24 passed archive, restore,
 and read-only historical browse on the owned Windows task route. The reboot
 interrupted one verification run and damaged three uncommitted files. Git

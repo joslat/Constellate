@@ -10,6 +10,16 @@ Three uncommitted source files came back filled with zeros: `MainWindow.TaskArch
 
 The first D24 App test report became unreadable. Its results were replaced by fresh runs on the recovered source. The broader D23 App run had reported Windows fixture cleanup and store startup failures before the restart. It produced no terminal report. Its focused repeat aborted before all cases completed.
 
+The post-restart unfiltered suite on the recovered `ddd7c91` source passed all 677 App tests, including the two test methods involved in the previous failures. [Full Windows App result](2026-12-03-windows-app-source-suite.md#full-source-suite-after-restart-recovery)
+
+After the restart, the polished Windows kit still matched all 669 published manifest entries. Ten SHA-256 pins matched across the kit, CLI, viewer, saved export and prior preflight receipt. The viewer's `verify` command exited 0, retained all 121 viewer files and returned the same 140 events with one pending proposal at event 95. The original export hash remained stable. No model was called by this verification. The private receipt is `.relate/qualification-windows-ddd7c91-20261203/history-after-restart.json` with SHA-256 `5EFA8ACDF66290ADC1AB136CD2A1A992B79601FE3D41DF4CA0DAADADEC58ACBA`.
+
+The Windows kit checker then ran both keyless App replays in a fresh runtime directory. Authored and recorded input returned 21 and 22 events respectively, each with exit 0, the expected stale holders, the exact recorded words and 24 passing rows. The kit remained unchanged. The receipt SHA-256 is `2FBF6CBA799F47EFA8CEDF491DB48F03AC12F96F50815A25FDF29AF3BE651171`.
+
+```powershell
+pwsh -NoProfile -File tools/release/Test-ReplayKit.ps1 -KitDirectory .relate/freeze-polished-20261203/kit -ManifestSha256 DB920A854E489BFBB05467044E06E046C3E01A1D43700712E23A0CDE8E211631
+```
+
 ## Archive verification
 
 The recovered Windows source passed 61 affected App tests, four owned-task Host tests, and 431 Contracts tests. The Host test covers the requested archive and restore transitions, idempotent receipts, stale state rejection, refusal to archive while a linked session has no recorded exit, and refusal to attach a new session until restore. It opens the original Relate store and separately replays the applied receipts. The App tests inspect the same archive state from Workspace, Timeline and Memory, including historical read-only behavior, navigation from an archived task through its session and rule packet, and the absence of stale Inspector content when changing lists. Both keyless checkpoint replays passed with the expected 21 authored and 22 recorded events.

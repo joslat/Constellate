@@ -17,6 +17,8 @@ Other useful entry points:
 - [Owned task evidence](reviews/2026-12-03-owned-task-evidence.md) — shared Timeline and Memory clock, file verification and the latest live result.
 - [Finish Task and End Session](reviews/2026-12-03-owned-task-finish-and-end.md) — saved outcome, linked evidence, requested end, observed exit and reopened history.
 - [Archive and restart recovery](reviews/2026-12-03-task-archive-and-restart-recovery.md) — task archive and restore verification, Git integrity and recovered work.
+- [Full Windows App suite after restart](reviews/2026-12-03-windows-app-source-suite.md#full-source-suite-after-restart-recovery) — all 677 tests passed on the recovered source.
+- [Claude session-control qualification](reviews/2026-12-03-claude-session-control-qualification.md) — live follow-up, interrupt and recovery on the pinned harness. The app controls are in D20.
 - [Execution plan](execution-plan.md) — current state and dependency order.
 - [Real joint workflow acceptance](acceptance/README.md) — the accepted Windows run, the case template and the remaining human checks.
 - [Saved history and the five-task walkthrough](acceptance/ui-ux-legend.md) — launch command and usability tasks.

@@ -1,5 +1,27 @@
 # Windows App suites on 3 December
 
+## Full source suite after restart recovery
+
+The first unfiltered Windows App run on the recovered `ddd7c91` source
+passed **677 of 677** in 12 minutes 27 seconds. It exited 0 with zero
+failures, errors, skipped or unrun cases. The TRX contains passing results
+for all 20 cases in the two test methods that reported Windows fixture
+cleanup or store initialization failures during the interrupted pre-restart
+run. The interrupted run remains in the [recovery record](2026-12-03-task-archive-and-restart-recovery.md#restart-recovery).
+
+```powershell
+dotnet test tests/Constellate.App.Tests -c Release --no-restore -m:1 -p:CopilotSkipCliDownload=true --blame-hang-timeout 120s --blame-hang-dump-type none --logger 'trx;LogFileName=full-app.trx' --results-directory .relate/qualification-windows-ddd7c91-20261203
+```
+
+Source and tests stayed byte-unchanged while the suite ran. Only
+documentation was edited. The App SHA-256 is
+`E3F5EF54836013E64A8E7EF72771E5AECB23745FA780AC23664CE5A3510E1440`.
+The TRX SHA-256 is
+`7669FACE54D2650DE6464929AFA498DEB09A690F9F29F9897C7433CF591F6B0F`.
+The run used no external model. It establishes a clean Windows App
+component result for the recovered development source. D9, the frozen live
+recording and platform qualification retain separate evidence requirements.
+
 ## Full suite on the packaged Windows docking candidate
 
 The relocated `c5f97da` package ran the full Windows App suite with

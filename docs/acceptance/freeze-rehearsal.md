@@ -14,6 +14,10 @@ unavailable. The 121 viewer files and original recording kept their hashes.
 The private receipt is `.relate/freeze-polished-20261203/history/operator-preflight.json`
 with SHA-256 `EDAB2328FA94207BDBA0AEE507B400D06CC039F23ABF1D4566D68ED9D0289693`.
 
+The 3 December Windows restart check verified the same 140-event export
+and all 669 kit manifest entries. The participant launch still uses
+the original pinned viewer and export. [Restart verification](../reviews/2026-12-03-task-archive-and-restart-recovery.md#restart-recovery)
+
 ## 1. Observe the five-task walkthrough
 
 Give the participant the [launch command and task list](ui-ux-legend.md).

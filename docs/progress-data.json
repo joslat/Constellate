@@ -1,10 +1,10 @@
 {
   "schemaVersion": 2,
-  "sourceFingerprint": "f1342584f7039aff5932662403cbfae2e2a0fefd4073a498d9bcc9845ff55232",
-  "updatedAt": "2026-12-03T18:54:28.1890597+00:00",
+  "sourceFingerprint": "5b7ea48e2ba3f0d81b0c7563f9dba847c00ab42af6418aeb7c0a4131d99f7886",
+  "updatedAt": "2026-12-03T19:09:38.6423053+00:00",
   "timezone": "Europe/Zurich",
   "headline": "Windows takeover · D9 evidence and release readiness",
-  "summary": "The Windows handover and C: takeover are complete. Clean 1b7c4e7 passed all 3,813 Linux tests and both relocated replays. Its Windows kit passed the keyless routes, bounded reopen and native workbench at both sizes. The genuine saved history is ready for the D9 participant. Windows confinement, native macOS, D9 and the frozen live run remain open. The owned Windows Claude task route passed Finish, End, Archive and Restore with native reopen evidence. Git integrity passed after the Windows restart. Three uncommitted files were reconstructed and retested.",
+  "summary": "The C: takeover is complete. The restart recovery reconstructed three uncommitted files and passed all 677 Windows App tests. The polished kit and all 140 saved events passed Windows verification again. Clean 1b7c4e7 passed all 3,813 Linux tests and the same-source Windows kit passed keyless replay, bounded reopen and native workbench checks. The owned Windows Claude route passed Finish, End, Archive and Restore. Live Claude probes verified follow-up, interrupt and recovery in one native session. The D20 app route, D9, frozen live run, Windows confinement and native macOS remain open.",
   "goal": {
     "status": "active",
     "controllerStatus": "active",
@@ -152,7 +152,7 @@
   "next": [
     {
       "title": "Drive and interrupt an owned session",
-      "reason": "D24 verified reversible task archiving. Verify direct follow-up and interrupt with original requests and observed receipts before enabling opt-in Overseer replies.",
+      "reason": "Live Claude probes verified follow-up, interrupt and recovery. Wire the owned App route and persist requests, acknowledgements and outcomes before enabling opt-in Overseer replies.",
       "task": "D20"
     },
     {
@@ -1185,10 +1185,11 @@
           "id": "D20",
           "title": "Drive and interrupt an owned session",
           "status": "active",
-          "detail": "Send a follow-up or interrupt after an owned start. Expose the request and verified receipt, preserve drafts and deduplicate retries.",
+          "detail": "The pinned Windows Claude CLI verified follow-up and interrupt recovery in one native session. Wire the App and Relate path, preserve drafts and deduplicate uncertain retries.",
           "phase": "workspace-lifecycle",
           "evidence": [
-            "tracks/D-workbench-and-lifecycle.md"
+            "tracks/D-workbench-and-lifecycle.md",
+            "reviews/2026-12-03-claude-session-control-qualification.md"
           ],
           "dependsOn": [
             "D19"
