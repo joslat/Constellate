@@ -29,13 +29,19 @@ including the exact recorded sentence and Inspector focus. The previous
 `3f0c1a5` native baseline is retained. Candidate-native verification and the
 human walkthrough are open.
 [Published App and rehearsal evidence](reviews/2026-12-03-d9-interaction-rating.md#published-windows-candidate)
+The full App suite on the same packaged product modules passed 643 of 646
+on the first run. The three failed setup cases passed in the eight-case
+serial retry. Both runs and the unfiltered failure are retained.
+[Exact Windows App suite](reviews/2026-12-03-windows-app-source-suite.md#published-inspector-focus-candidate)
 The exact published App also passed the retained C16 group, WT2 worktree
 and j11 Memory checks. The reviewed scope records which fields the
 observed grouping can report and separates live retention, delivery and
 retraction. [Workflow and Memory decisions](reviews/2026-12-03-d9-specification-disposition.md)
 Both README keyless commands also passed from a fresh tracked-source
-archive on Windows. The public-content preflight reviewed the candidate
-and all 30 current remote heads. The final public history and the actual
+archive on Windows. A read-only Relate query against the recorded store
+clone returned the same proof as the relocated kit. The public-content
+preflight reviewed the candidate and all 30 current remote heads. The
+final public history and the actual
 judge setup still need their release checks.
 [Public source preflight](reviews/2026-12-03-public-source-preflight.md)
 

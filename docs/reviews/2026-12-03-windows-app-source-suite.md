@@ -1,5 +1,54 @@
 # Windows App suites on 3 December
 
+## Published Inspector focus candidate
+
+The full Windows suite used the ten packaged product assemblies and 103
+native runtime files of the clean `2356ece865f44774ddf70448d614d84f7ae62b41`
+kit. The Release test inputs at integrated `f6ccb2a` matched that source.
+The staged `Constellate.App.Tests.exe -xml result.xml` used pinned Relate
+and cleared provider credential variables for the run.
+
+The unfiltered invocation exited 1 after 1,100 seconds. It passed
+**643 of 646 cases**, with zero errors, skips or unrun cases. All 119
+input pins stayed stable. The original result preserved these failures:
+
+| Case | Reported failure |
+|---|---|
+| Fixed-source canonical approval disagreement, `fault: key` | Store `SourceCapture / Cancelled` during fixture startup |
+| Dirty handover without consent | Store `ExportRecovery / Cancelled` during fixture startup |
+| Memory Ask while indexing | Controlled fixture approval returned unconfirmed before the Ask interaction |
+
+The independent review found no direct overlap between the three setup
+failures and the Inspector focus and Claude startup receipt changes. The
+underlying cause remains unreported. A separate `-parallel none` retry
+on the identical staged runner selected the three failed methods. It
+exited 0 with **8 of 8** passes, including all six disagreement variants.
+Exact display names matched the three original failures to passing rows.
+All 646 distinct cases have passing evidence across the two invocations.
+The unfiltered invocation remains recorded as failed. The inputs and
+original XML stayed unchanged during the retry. Both independent reviewers
+verified the result hashes, exact case names and 119 input pins. Current
+candidate-native confirmation, the human walkthrough and platform
+qualification remain open.
+
+| Receipt | SHA-256 |
+|---|---|
+| Published App | `16C1078B9FD3879F7D77266AF8A8E56D5A136E0AF91861CED9261D86DFF854EA` |
+| Windows kit manifest | `16061E7C16FC70D9C8CFFB31E4D3D197BD8479F77993C3AC6E376EFE9832C0D3` |
+| Release test DLL | `53F01A85B0BCCEE3971E21659320D5873B728C35AC07CDB8C91232CEED40E39B` |
+| Original result XML | `69A7716176D16E2D9AD33153ED37838F1BA2DA2A473973020225768699497F4E` |
+| Serial retry XML | `42BDE1004972A98F4D77E6374546AEE70A1FEBB802047E90BB2C6FCFD01C1BD6` |
+
+Both commands ran from `C:\git\Constellate`.
+
+```powershell
+pwsh -NoProfile -File .relate/d9-published-inspector-full-app-20261203/Run-PublishedAppSuite.ps1
+pwsh -NoProfile -File .relate/d9-published-inspector-full-app-20261203/Retry-FailedAppCases.ps1
+```
+
+The private scripts, input pins, raw XML, logs and verification are in
+`.relate/d9-published-inspector-full-app-20261203`.
+
 ## Current retained-sentence published binary
 
 The complete native Windows App suite used the exact published App at

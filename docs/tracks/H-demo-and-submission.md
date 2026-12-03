@@ -7,7 +7,8 @@ see [the bounded package](H-release-readiness.md). The reviewed/integrated autho
 real Relate and the app's no-UI verification path. It replays21 design events; explicit recorded
 input replays22 exact selected live observations. H10's fresh frozen-build recording,
 snapshot, self-contained packages, fresh-person run, video and submission remain open. Continue
-each slice after [its prerequisites](../track-increments.md) in the existing track/demo worktree.
+each slice after [its prerequisites](../track-increments.md) on the canonical Windows checkout
+identified in the [takeover](../TAKEOVER.md).
 Follow [execution-rules.md](../execution-rules.md), including independent correctness/design review
 and actual external-action authorization/tool boundaries under the standing build authority.
 
@@ -358,8 +359,10 @@ this order:
    login, then check the public repository, topic and disclosure in Devpost.
 
 Both README verification routes passed from a fresh tracked-source export on
-the Windows SDK host. The credential and history preflight found 30 current
-remote heads, including 13 outside the proposed main's ancestry. Review the
+the Windows SDK host. A read-only query against a clone of the resulting
+recorded store returned the same proof as the relocated Windows kit. The
+credential and history preflight found 30 current remote heads, including 13
+outside the proposed main's ancestry. Review the
 exact public history as well as the release files. The end-of-day README
 update should name Claude Code with Bitdeer `zai-org/GLM-5.3`, point judges to
 `BITDEER_API_KEY` in their launch process, and link the tested keyless route

@@ -5,10 +5,13 @@
 Clean `2356ece` produced a 669-file rehearsal kit. Both relocated keyless
 routes, 23 notice checks, startup and reopen, and the direct read-only
 Relate proof passed. The exact published App passed two j11 keyboard routes
-and its prepared companion viewer verified the genuine recording. This
-supplies bounded Windows qualification and the launch for the next native
-and human checks.
-[Published evidence](../reviews/2026-12-03-d9-interaction-rating.md#published-windows-candidate)
+and its prepared companion viewer verified the genuine recording. The exact
+Windows App stage passed 643 of 646 in the unfiltered suite. The three
+failed setup cases passed within an eight-case serial retry. This supplies
+passing evidence for all 646 distinct App cases across the two invocations.
+Candidate-native and human checks remain open.
+[Published evidence](../reviews/2026-12-03-d9-interaction-rating.md#published-windows-candidate) ·
+[Exact App suite](../reviews/2026-12-03-windows-app-source-suite.md#published-inspector-focus-candidate)
 
 ## 3 December Windows backend readiness
 

@@ -1,10 +1,10 @@
 {
   "schemaVersion": 2,
-  "sourceFingerprint": "69fcd775752a22e848c08737648f4b769013697c206e67c7751d1dc3ebb27b8f",
-  "updatedAt": "2026-12-03T10:35:01.4860028+00:00",
+  "sourceFingerprint": "0d267ac62b9df09a08fe39c342cdef115862123c036220c1f17031e0665b2cc9",
+  "updatedAt": "2026-12-03T10:57:39.4644004+00:00",
   "timezone": "Europe/Zurich",
   "headline": "Windows takeover · D9 evidence and release readiness",
-  "summary": "The Windows handover and C: takeover are complete. The published 2356ece Windows kit passed both keyless replays, both recorded keyboard routes, startup and reopen, and the read-only Relate proof. Candidate-native verification, the human walkthrough, D9 assessment and platform gates are open. Overall progress remains 77/91.",
+  "summary": "The Windows handover and C: takeover are complete. The 2356ece kit passed both keyless replays, both recorded keyboard routes, startup and reopen, and the direct Relate proof. The Windows App ran 643/646 in the full suite and passed all three failed cases in the serial retry. Candidate-native verification, D9 and platform gates are open. Overall progress remains 77/91.",
   "goal": {
     "status": "active",
     "controllerStatus": "active",
@@ -152,7 +152,7 @@
   "next": [
     {
       "title": "Verify the revised UI and run the human repeat",
-      "reason": "The read-only viewer verifies 140 events. At the corrected 1100×760 minimum the App carries selection and clock across all three views and selects adjacent Timeline marks independently. The five-task human repeat, remaining specification evidence and final ratings are open.",
+      "reason": "The current read-only viewer verifies 140 events. Both recorded keyboard routes keep focus in the Inspector after opening the exact approved sentence. Candidate-native confirmation, the five-task human repeat, remaining specification evidence and final ratings are open.",
       "task": "D9"
     },
     {
@@ -1703,8 +1703,13 @@
   "activity": [
     {
       "date": "2026-12-03",
+      "title": "Verified all 646 Windows App cases across two invocations",
+      "detail": "The exact packaged App and dependencies from 2356ece passed 643 of 646 in the full suite. Two setup cancellations and one unconfirmed controlled setup approval were retained. The unchanged stage passed all eight selected cases in the serial retry, including the three original failures. The cause and candidate-native, human and full platform checks remain open."
+    },
+    {
+      "date": "2026-12-03",
       "title": "Verified keyless source replay and scoped public history",
-      "detail": "Both README verification commands passed from the 1084-file tracked archive of 2d442a4. Redacted scans covered the source and candidate plus all 30 remote heads. The three reported patterns were reviewed. The exact public history, native platforms and fresh-person judge check remain open."
+      "detail": "Both README verification commands passed from the 1084-file tracked archive of 2d442a4. Clones of both closed replay stores queried cleanly. The recorded clone returned the exact checkpoint proof and the authored preview returned zero rows. Scans reviewed the source and candidate plus all 30 remote heads. The exact public history, native platforms and fresh-person judge check remain open."
     },
     {
       "date": "2026-12-03",

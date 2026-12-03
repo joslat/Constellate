@@ -1,9 +1,18 @@
 # Constellate execution tracker
 
+**3 December Windows App suite on `2356ece`.** The exact packaged App and
+product modules passed 643 of 646 cases in the unfiltered run. Three
+setup failures remain recorded. All eight selected cases passed on the
+unchanged stage in a serial retry. The combined runs cover all 646
+distinct cases. Candidate-native and human verification remain open.
+[Exact Windows App suite](reviews/2026-12-03-windows-app-source-suite.md#published-inspector-focus-candidate)
+
 **3 December public source preflight.** Both documented keyless commands
 passed from the exact `2d442a4` tracked-source archive on this Windows SDK
-host. A checkout and Git history scan covered the candidate and all 30
-current remote heads. Review classified both generic matches as documented
+host. Relate cloned both closed replay stores, and the read-only query
+returned the exact proof from the recorded clone and zero rows from the
+authored preview. A checkout and Git history scan covered the candidate
+and all 30 current remote heads. Review classified both generic matches as documented
 technical values and the third as a synthetic localhost fixture. The
 public history and clean judge experience remain release checks.
 [Source proof and scope](reviews/2026-12-03-public-source-preflight.md)

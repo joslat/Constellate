@@ -30,6 +30,37 @@ package cache. An anonymous public clone, the default desktop launch, a
 fresh person's install and further native platforms still need their own
 checks. No model ran.
 
+## Direct Relate proof from the README replays
+
+After the two source replays shut down, each of their closed stores was
+cloned to a separate `.rl` and queried with the downloaded pinned Relate.
+Run these commands from the extracted source root with `$recordedDataPath`
+set to the recorded replay's reported `DataPath` and a fresh destination.
+
+```powershell
+$relate = './tools/relate/bin/relate-windows-amd64.exe'
+& $relate clone $recordedDataPath './checkpoint-proof.rl'
+& $relate query (Get-Content './demo/checkpoint-proof.cypher' -Raw) --database './checkpoint-proof.rl' --read-only --jsonl --no-agent-mode --timeout 15s
+```
+
+Both clones and queries exited 0. The authored preview returned zero
+rows, as expected for the direct proof. The curated recording returned
+one row that matched the relocated kit's query output byte for byte. It
+reported 23 of 24 rows with row 17 missing before the fix, 24 of 24
+afterward, the exact approved sentence, the earlier Importer and Proposer
+deliveries, the Fixer delivery, and the separate Control. Both snapshot
+hashes and both five-file source store inventories stayed unchanged.
+
+| Snapshot | SHA-256 |
+|---|---|
+| Authored preview | `E59BA9EB6879FD00C9B6AE3C99EFB4976846751535808207210A0908900D6A71` |
+| Curated recording | `9160A101D329DE787E3B4675EFB87DD42EFE247F4AF28FFBE329FE087BC5D58B` |
+
+The query SHA-256 was `023A18CDA69DAAD9064F1E97CD27D40793F0EA773FA6E91947EB842DC761028B`.
+The independent review accepted this Windows rehearsal route. The final
+H4 snapshot and H6 fresh-person replay remain open. Receipts are under
+`.relate/public-release-audit-20261203/04-source-proof`.
+
 ## Repository and credential review
 
 The existing GitHub repository is private. The public surface inventory
