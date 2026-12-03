@@ -16,6 +16,9 @@ The user resumed development on 2 December and asked for the takeover assessment
 Computer use and useful real runs or evaluations up to US$5 each are authorized. Actual
 composer approval and the D9 human usability repeat require the user. Start with the
 [Windows takeover assessment](reviews/2026-12-02-windows-takeover.md).
+The [morning rehearsal and demo storyboard](tracks/H-demo-and-submission.md#3-december-morning-rehearsal)
+points to the pinned Windows launch, separate human walkthrough, and the
+tested read-only Relate query for the video.
 
 Read `AGENTS.md`, `docs/execution-rules.md`, `docs/build-authority.md` and
 `docs/execution-plan.md`. Keep the lean process: the smallest useful fix, affected checks

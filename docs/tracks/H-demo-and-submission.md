@@ -59,7 +59,8 @@ unobserved live behavior was measured.
    The subsequently reviewed H11 split also permits reusable replay-kit **tooling** inside
    qualification. H5's final frozen packages retain their freeze gate and consume H11;
    [the H11 brief](H-replay-kit-tooling.md) supplies the scope and actual native acceptance limits.
-5. Prepare the video from deterministic replay, captions, thumbnail and Devpost text. Supply the
+5. Prepare the video from accepted live footage and labelled deterministic replay, with captions,
+   a thumbnail and Devpost text. Supply the
    hackathon-template README facts and reuse disclosure to the end-of-day coordinator. Assemble
    verified release/submission artifacts and authorized delivery steps ahead of 10 December.
 
@@ -80,6 +81,117 @@ stale/provenance query results from the shipped data, launch and shutdown withou
 and a clean-checkout/package run using only the documented prerequisites. Inspect the release
 contents for local stores, secrets and private transcripts. Check all README commands against the
 actual package and storage locations and all video claims against recorded evidence.
+
+## 3 December morning rehearsal
+
+The Windows kit from `a1e859f` verified both keyless routes and a fresh
+owned startup with the exact, privately staged Claude Code 2.1.334 binary.
+Two further headless `--verify-live-startup` probes selected and reused the
+same empty Git checkout with a stable identity. All three headless probes
+exited `0` with `Ready=true`, zero CLI starts, zero role results and
+confirmed disposal. The published bridge reached its expected
+missing-connection guard in a separate loader check. The automatically
+updated installed 2.1.335 binary remains in place. The staged binary has the same SHA256 as the
+successful [owned settings run](../reviews/2026-12-03-claude-owned-settings.md).
+The live workflow and any fresh approval begin only in the subsequent
+session. Readiness and the exact Relate proof row are retained under
+`.relate/morning-demo-20261203`.
+
+First run the [five-task participant walkthrough](../acceptance/ui-ux-legend.md)
+before reviewing the demo sequence below. Record the observed outcomes,
+where help was needed and prior familiarity. The walkthrough and the live
+rehearsal are separate. A pre-freeze live rehearsal yields engineering
+evidence. H10 still needs the fresh recording from the frozen candidate
+after D9.
+
+For a fresh owned Windows live workspace, start from the verified local kit
+and the privately staged executable. The operator's `BITDEER_API_KEY` stays
+in the process environment. The four-role run uses Claude Code and
+Bitdeer `zai-org/GLM-5.3`. The accepted prior four-role run reported
+US$0.206333 as its client estimate. The existing US$3 working allocation
+is an operator estimate for an ordinary `--live` launch, which sets no
+client-side spending cap. Provider billing remains unreported.
+
+```powershell
+Set-Location C:\git\Constellate
+$kit = (Get-Content .relate/rc-kit-questpdf-20261203/relocated-path.txt -Raw).Trim()
+$app = Join-Path $kit 'app/Constellate.App.exe'
+$dotnet = 'C:\Program Files\dotnet\dotnet.exe'
+$relate = Join-Path $kit 'relate/relate-windows-amd64.exe'
+$claude = (Resolve-Path .relate/morning-demo-20261203/claude-2.1.334/claude.exe).Path
+$attempt = Join-Path (Get-Location) ('.relate/morning-demo-20261203/live-' + [Guid]::NewGuid().ToString('N'))
+$workspace = Join-Path $attempt 'workspace'
+$template = Join-Path $attempt 'empty-template'
+New-Item -ItemType Directory -Path $workspace,$template | Out-Null
+git -c core.fsmonitor=false init --quiet --initial-branch=main "--template=$template" $workspace
+if ($LASTEXITCODE -ne 0) { throw 'Could not initialize the fresh demo workspace.' }
+$runs = Join-Path $attempt 'runs'
+$liveFlags = @('--live','--dotnet',$dotnet,'--relate-binary',$relate,'--live-root',$runs,'--workspace',$workspace,'--harness','claude-code','--claude-executable',$claude,'--claude-bitdeer-model','zai-org/GLM-5.3')
+& $app @liveFlags
+```
+
+| Step | Evidence to retain |
+|---|---|
+| **Start checkpoint task**, then **Review immutable files** | The Importer and independent Control record their respective rule packets. The operator inspects both sealed C# versions. |
+| **Run these inspected files locally**, then **Inspect recorded result** | The original importer records 23 of 24 rows with row 17 missing. Record the baseline check and control artifact digest. |
+| **Ask for a rule proposal**, then review it in Conversation | Capture the proposed revision tied to the failed check. The operator writes and explicitly sends the approval in the composer. Retain the exact accepted wording and its receipt. |
+| Inspect stale work, then **Continue with the approved rule** | The Relate stale query identifies recipients still holding the earlier revision. Keep the independent Control visible. The fresh Fixer begins with `resume-import` and retrieves the approved rule through the real tool. |
+| Review the corrected file and run the same recovery check | Record 24 of 24 rows with none missing, the unchanged Control digest, and the passing check's path to the exact human sentence. |
+| Close the app, then reopen with `& $app @liveFlags` | Compare the recorded heads, check and provenance fence in the same workspace. Capture the original handle outcomes and retain any unconfirmed step with its original result. |
+
+### The graph in the video
+
+**Lead with the question:** “Which instruction reached the agent that wrote
+this file?” Show the passing 24-row result and select its path to the
+human sentence in the opening shot. Then rewind once to the failed check.
+The two graph moments are **who still holds the old instruction** and
+**what connects this passing check to the human approval**. Relate backs
+the packet returned to the fresh agent and the traversals judges can run
+afterwards. The live workspace is a persistent Relate directory accessed
+over Bolt. The reviewed public release should carry the portable `.rl`
+snapshot after H10 and H4. Use genuine live footage from the accepted
+frozen recording for the paid proposal, human send and Fixer receipt.
+Use the labelled keyless replay for the repeatable viewer and snapshot
+shots. The judge setup names Bitdeer, `zai-org/GLM-5.3`, and the process
+environment variable `BITDEER_API_KEY` for any live run.
+
+| Time | Show | Say |
+|---|---|---|
+| 0:00–0:12 | Select the passing result, then show its connection to the exact sentence | “A coding agent fixed this importer. Constellate can show which instruction it was given and who approved it.” |
+| 0:12–0:30 | Rewind to the failing check and its earlier assumption | “The importer saved its position too early. After a forced stop, 23 of 24 rows came back. Row 17 was missing.” |
+| 0:30–0:49 | Live proposal with its attached failed check, then the explicit human send | “The agent proposed a change. The developer approved the rule in their own words.” |
+| 0:49–1:09 | Earlier-rule recipients, separate Control, and fresh Fixer's received packet | “Relate connects the old rule to the sessions that received it. A fresh session gets the approved revision by asking the shared mind.” |
+| 1:09–1:32 | 24 of 24, then the selected chain through file, session, packet, revision and human sentence | “The same recovery check now returns all 24 rows. I can follow the recorded path from that result back to the exact approval.” |
+| 1:32–1:50 | Run the short query against the `.rl` file, then show the judge launch and repository | “This is the same graph in an inspectable file. You can run the recorded replay without a key or an attached agent.” |
+
+The shorter terminal shot can return just the two counts, missing rows,
+Fixer role, file and sentence. This exact projection already ran on the
+[public replay snapshot rehearsal](../reviews/2026-12-03-windows-snapshot-rehearsal.md).
+It returned 23 and `[17]`, 24 and `[]`, `Fixer`, `ImportBatch.cs`, and the
+original approved sentence. Before publishing, repeat it against the final
+public snapshot on the intended judge platform.
+
+```powershell
+$snapshot = (Resolve-Path .relate/snapshot-rehearsal-20261203/run-7529f6b0/recorded-replay.rl).Path
+$query = 'MATCH (passing:Check {passed:true})-[:CHECKED_AGAINST]->(file:Artifact)<-[:PRODUCED]-(fixer:Session)-[:RECEIVED]->(packet:Packet)-[:INCLUDES]->(rule:Revision)-[:DERIVED_FROM]->(human:Interaction) MATCH (rule)-[:SUPPORTED_BY]->(failing:Check {passed:false}) WHERE file.path=$path RETURN failing.rowCount AS rowsBefore,failing.missing AS missingBefore,passing.rowCount AS rowsAfter,passing.missing AS missingAfter,fixer.role AS session,file.path AS file,human.text AS approvedInstruction'
+& $relate query $query --database $snapshot --read-only --jsonl --no-agent-mode --param 'path=ImportBatch.cs'
+```
+
+Capture stable native frames at each beat. Pause on the 23 and 24 counts and
+the approval text long enough to read them at video size. Keep the optional
+keyboard close-ups, account gauges, settings and extra harnesses out of the
+main cut. The intended master is 1:50, with captions, the story's own UI
+and silence under the voiceover. Keep user directories, environment data
+and uncurated history out of the frame. For the thumbnail, crop the actual
+passing result and selected path, with **23/24 → 24/24** as the one large
+caption. The Devpost pitch can lead with “A shared memory for coding agents
+that shows which rule reached which session, and how a result traces back
+to human approval.” The official score assigns 30/100
+to Relate and connected context, then 25 to functionality. It requires the
+`relate` topic on the public working repository. A submitted video must
+run at most two minutes and be accessible without login or payment. The internal
+10 December submission target precedes the official 11 December 18:00 PST
+deadline, which is 12 December 03:00 in Zürich. [Official rules](https://relate.devpost.com/rules)
 
 The existing solution verification commands, run by the coordinator from the root, are:
 

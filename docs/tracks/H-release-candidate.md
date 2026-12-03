@@ -1,5 +1,13 @@
 # Scope/freeze review and release-candidate qualification
 
+## 3 December Copilot package audit
+
+All 103 native runtime paths in the verified Windows kit, plus the root
+CLI license, matched the published Copilot 1.0.109 archive. The three
+adjacent notices matched byte for byte. The audit distinguishes excluded
+loose package subtrees from the unresolved embedded-dependency and
+redistribution review. See the [Copilot archive evidence](../reviews/2026-12-03-copilot-archive-audit.md).
+
 ## 3 December verified QuestPDF dependency notices
 
 The clean `a1e859f` Windows x64 kit passed both keyless routes from its

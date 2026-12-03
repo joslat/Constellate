@@ -119,8 +119,8 @@
 </div>
 <script id="progress-data" type="application/json">{
   "schemaVersion": 2,
-  "sourceFingerprint": "c3236492cd1865dfce77abc6e425532f3e2083351d4e7e393beb48ac2985574e",
-  "updatedAt": "2026-12-03T03:27:57.0536307+00:00",
+  "sourceFingerprint": "b0a03efb65411e76011705881ded5b097d91a291bdf2c05463f7738b3c21562a",
+  "updatedAt": "2026-12-03T03:38:59.6469272+00:00",
   "timezone": "Europe/Zurich",
   "headline": "Windows takeover · D9 evidence and release readiness",
   "summary": "The Windows handover and C: takeover are complete. The 658-file Windows replay kit passed both keyless routes after relocation and preserves the pinned QuestPDF dependency notices. The read-only j11 viewer is ready for the human walkthrough. H15 stays 8/8 and overall progress remains 77/91.",
@@ -1604,11 +1604,12 @@
           "id": "H5",
           "title": "Self-contained Windows / macOS / Linux builds",
           "status": "planned",
-          "detail": "Clean a1e859f passed the relocated Windows x64 kit with 658 files, both keyless replays and exact QuestPDF archive bindings. Full per-target redistribution and platform qualification, and the final freeze-gated packages, remain open.",
+          "detail": "Clean a1e859f passed the relocated Windows x64 kit with 658 files, both keyless replays and exact QuestPDF archive bindings. The 103 Copilot runtime paths and separate root notice matched the official archive. Full per-target redistribution, platform qualification and final frozen packages remain open.",
           "phase": "release",
           "evidence": [
             "reviews/2026-12-03-windows-kit-notices.md",
-            "reviews/2026-12-03-questpdf-package-notices.md"
+            "reviews/2026-12-03-questpdf-package-notices.md",
+            "reviews/2026-12-03-copilot-archive-audit.md"
           ],
           "dependsOn": [
             "A1",
@@ -1635,9 +1636,11 @@
           "id": "H7",
           "title": "Video, thumbnail and submission text",
           "status": "planned",
-          "detail": "Use deterministic replay and label every supported claim.",
+          "detail": "Draft 1:50 storyboard opens with the passing result and human provenance. The short read-only Relate query was verified on the rehearsal snapshot. Final capture, thumbnail and text retain the frozen recording and fresh-person dependencies.",
           "phase": "release",
-          "evidence": [],
+          "evidence": [
+            "tracks/H-demo-and-submission.md#the-graph-in-the-video"
+          ],
           "dependsOn": [
             "H10",
             "H6"
@@ -1676,7 +1679,7 @@
           "id": "H10",
           "title": "Fresh complete recording from the frozen build",
           "status": "planned",
-          "detail": "Separate remaining obligation from former combinedH3: obtain/source-version/curate a fresh complete recording after the explicit feature freeze. First-live H3 acceptance is not this proof. Keep4December gate, exact human approval provenance and no fabricated native/manual observations.",
+          "detail": "The morning Windows kit passed fresh startup and selected-workspace reopen with pinned Claude Code 2.1.334, zero model starts and stable identity. The live runbook is ready. Obtain and curate the fresh frozen-build recording after D9 and freeze with actual human approval.",
           "phase": "release",
           "evidence": [
             "tracks/H-release-readiness.md",
@@ -1802,6 +1805,11 @@
     }
   ],
   "activity": [
+    {
+      "date": "2026-12-03",
+      "title": "Prepared the morning rehearsal and Relate demo",
+      "detail": "The local kit and pinned Claude 2.1.334 passed startup and reopen without model starts. The draft 1:50 storyboard closes with a verified Relate query that returned 23 to 24 rows and the exact human approval from the rehearsal snapshot. The human walkthrough and fresh frozen recording remain open."
+    },
     {
       "date": "2026-12-03",
       "title": "Verified QuestPDF notices in the relocated Windows kit",
