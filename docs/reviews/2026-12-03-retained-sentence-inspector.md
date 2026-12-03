@@ -68,6 +68,8 @@ The published App SHA-256 is
 `B006BA56C1EBD1E973DFA9DB97C0FE89138F5A30280ABF165E79548DC6FEF083`.
 The manifest SHA-256 is
 `2808D50C22B16C27B0037C0ACDDE60D248753F6442A23FD2B1F9EA1B88C97443`.
-The five-task user repeat, fresh human composer approval, full suite on
-this final binary, full native Windows confinement and native macOS
+The exact published Windows App subsequently passed all 645 component
+tests in one run. The five-task user repeat, fresh human composer
+approval, full native Windows confinement and native macOS
 qualification still need their own evidence.
+[Full Windows App run](2026-12-03-windows-app-source-suite.md#current-retained-sentence-published-binary)

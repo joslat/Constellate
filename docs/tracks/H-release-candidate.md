@@ -5,10 +5,9 @@
 Clean `3f0c1a5` produced the current 669-file Windows kit. Both keyless
 routes, both notice verifiers, the one-row Relate proof and bounded
 startup and reopen passed on the relocated package. Native playback
-retained the Inspector at both Windows sizes. All 24 affected App cases
-passed. The preceding `9078505` published App passed all 644 cases in
-one Windows invocation. The human gates and native frozen qualification
-remain open.
+retained the Inspector at both Windows sizes. The exact published App
+passed all 645 cases in one Windows invocation. The human gates and
+native frozen qualification remain open.
 [Current candidate evidence](../reviews/2026-12-03-retained-sentence-inspector.md)
 
 ## 3 December shared focus and receipt labels

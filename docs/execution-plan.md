@@ -1,5 +1,10 @@
 # Constellate execution tracker
 
+**3 December exact morning Windows App suite.** The published App at
+`3f0c1a5` passed all 645 cases in one native Windows invocation. The App,
+test runner, Relate and the manifest-pinned native runtime stayed stable.
+[Full Windows App run](reviews/2026-12-03-windows-app-source-suite.md#current-retained-sentence-published-binary)
+
 **3 December exact sentence continuity.** On `3f0c1a5`, closing the
 recorded graph keeps an explicitly opened sentence and its source turn
 visible at the same clock. The compact initial graph round trip remains

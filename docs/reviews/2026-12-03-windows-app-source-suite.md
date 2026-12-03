@@ -1,5 +1,31 @@
 # Windows App suites on 3 December
 
+## Current retained-sentence published binary
+
+The complete native Windows App suite used the exact published App at
+`3f0c1a515ed73f3793b8c9e5bcebd8a5279d3592`. The isolated build and test
+stage verified that source and test inputs matched the integrated
+`ff022b9` checkout. It used the 669-file kit manifest, the manifest-pinned
+native Copilot runtime and the pinned local Relate binary.
+
+The staged `Constellate.App.Tests.exe -xml result.xml` exited 0 in one
+invocation with **645 passes**, zero errors, failures, skips or cases left
+to run. The App, test DLL, runner, Relate and 103 native runtime file
+pins stayed stable. The suite was keyless.
+
+| Receipt | SHA-256 |
+|---|---|
+| Published App | `B006BA56C1EBD1E973DFA9DB97C0FE89138F5A30280ABF165E79548DC6FEF083` |
+| Windows kit manifest | `2808D50C22B16C27B0037C0ACDDE60D248753F6442A23FD2B1F9EA1B88C97443` |
+| Release test DLL | `1634577AFE9348F4DA88006DA8EF50B03C51469E57AE08B0231C03B248602ABC` |
+| Result XML | `4B27B7EF5FC05E03486B77CB4DD67EF99AB7C146D4B569B1663650CB1B4EBA82` |
+
+The raw invocation, input pins, log, XML and result verification are in
+`.relate/d9-morning-app-suite-20261203`. Scope is the Windows App
+component, with the latest Inspector change. Both independent reviewers
+checked the result and exact App binding. Actual user acceptance,
+fresh live approval and full platform qualification remain open.
+
 ## Checkbox and receipts published binary
 
 The exact published App at
@@ -19,7 +45,7 @@ and 103 native runtime file pins stayed stable. All tests were keyless.
 The raw invocation, input pins, log, XML and verification are in
 `.relate/d9-current-published-suite-20261203`. The subsequent single
 Inspector action and its test were checked separately on `3f0c1a5`.
-The full suite does not cover that newer production binary.
+The newer production binary also has the separate 645-case run above.
 [Latest Inspector evidence](2026-12-03-retained-sentence-inspector.md)
 
 ## Compact-label published binary

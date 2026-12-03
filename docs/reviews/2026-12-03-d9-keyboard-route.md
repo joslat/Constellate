@@ -1,5 +1,46 @@
 # Windows keyboard navigation in saved history
 
+## Trace on the current 3 December candidate
+
+The current private keyboard observer loaded the exact published App
+from `3f0c1a5` and the unchanged 140-event j11 recording. It opened at
+1100×760 with scale 1. The desktop capture session expired before the
+first input. After reconnecting to the same window, the measured
+client was 1933×1334 with scale 1. The following native input sequence
+belongs to that resumed window. Earlier evidence covers the true
+1100×760 route.
+
+The first Tab from window-only focus reached Workspace. Tab and Enter
+opened Timeline, then Memory. Two Shift+Tab presses and Enter
+returned to Workspace. The controller trace confirms event 140 and
+the same passing-check selection for all three view changes. The
+accessibility capture showed the selected 24-row result in all three
+views and the unchanged 17:29:14 replay clock. The observer closed
+with exit 0 and recorded disconnected, read-only replay.
+
+The requested Ctrl+3 produced no view change. The App received
+`LeftCtrl`, `RightCtrl` and `V` with Control held. The physical key in
+the trace was `V`, establishing that this automation attempt sent a
+paste chord. The App never received the number-row key in that
+attempt. The controlled shortcut regression passed in the full App
+suite. Physical number-row behavior remains unverified.
+[Exact Windows App suite](2026-12-03-windows-app-source-suite.md#current-retained-sentence-published-binary)
+
+Evidence is in `.relate/d9-morning-keyboard-20261203`.
+
+| Evidence | SHA-256 |
+|---|---|
+| Exact published App DLL | `B006BA56C1EBD1E973DFA9DB97C0FE89138F5A30280ABF165E79548DC6FEF083` |
+| Private j11 input | `9B89DE1C518851F90C712F21FC65A89A9C066490CBF5FD4E199F73D712099820` |
+| Native keyboard and state trace | `F36847EECB4ED001CEBD714480B2D62772F883A10C47325FBC2D1743503E9224` |
+| Workspace return accessibility snapshot | `7B9020419EC8DFA8EE498B4A23EBA2F911373E6D447E2AF6BF7C7BB86AD7860D` |
+
+Both independent reviewers accepted this bounded engineering evidence
+for S05, S12 and S13. It records viewport, native input and state.
+The human walkthrough and fresh live operator evidence remain open.
+
+## Earlier minimum-size route
+
 The private `Constellate.KeyboardProbe.exe` opened the genuine
 140-event j11 recording read-only at 1100×760 DIP and 96 DPI. It used
 the App from `6ef73ff`. Compared with that commit, the assessment source

@@ -90,7 +90,11 @@ and truthful observations.
   Timeline chart. The current candidate gives the selected view visible focus on
   the first Tab or Shift+Tab in a fresh native window. A second Shift+Tab reached
   Presence. Left and Right moved between the last two events in Timeline.
-  Number-row shortcuts remain open.
+  The exact current native route also preserves the passing check and
+  clock from Workspace through Timeline and Memory and back. The native
+  trace shows the automated Ctrl+3 attempt delivered Ctrl+V. Physical
+  number-row shortcuts remain open.
+  [Current keyboard evidence](reviews/2026-12-03-d9-keyboard-route.md#trace-on-the-current-3-december-candidate)
   See the [desktop resize](reviews/2026-12-02-d9-takeover-evidence.md#desktop-diagonal-resize-and-focused-keyboard-input)
   and [startup focus verification](reviews/2026-12-03-d9-startup-focus.md).
 - Current `3f0c1a5` keeps the expressly opened exact sentence, author
@@ -125,10 +129,9 @@ and truthful observations.
   comparison both windows closed, with one approval and one capture each. The human
   usability repeat remains open. See [approval readback evidence](reviews/2026-12-02-d9-takeover-evidence.md#rule-approval-readback-after-a-lost-reply).
 - Both current keyless Windows console routes passed with 24 rows and exact provenance.
-  The published App at `9078505` passed all 644 Windows cases in one
-  invocation. The newer one-action change at `3f0c1a5` has 24 affected
-  passes and separate native evidence. The earlier `0923b59` suite's
-  controlled reopen failure and exact retry remain in the report.
+  The exact published App at `3f0c1a5` passed all 645 Windows cases in one
+  invocation. The earlier `0923b59` suite's controlled reopen failure
+  and exact retry remain in the report.
   Full qualification still requires symbolic-link capability and the existing open platform
   and human gates. [Windows App suite](reviews/2026-12-03-windows-app-source-suite.md)
 - The internal Windows x64 kit from clean `bbdfb8c` passed both self-contained
