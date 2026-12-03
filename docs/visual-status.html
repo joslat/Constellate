@@ -55,15 +55,15 @@
       <table>
         <thead><tr><th scope="col">Surface</th><th scope="col">What moves or changes</th><th scope="col">Verification boundary</th></tr></thead>
         <tbody>
-          <tr><td>Startup</td><td>Opening workspace or Loading recording with Cancel. Ready main-view content docks in.</td><td>Windows startup and cancellation behavior verified on earlier packages. New docking has separate source tests.</td></tr>
-          <tr><td>Main views</td><td>Workspace, graph, Timeline, Memory and Presence use the shared entry and exit.</td><td>Windows native navigation covered key paths at 1100×760 and 1440×900. Full screen-by-screen human acceptance remains open.</td></tr>
-          <tr><td>Panels and actions</td><td>Inspector, hand-over sheet, pending-input banner and passing-result shortcut use the same transition.</td><td>Hand-over and Memory have verified native focus handoffs. The latest docking needs candidate-native sign-off.</td></tr>
+          <tr><td>Startup</td><td>Opening workspace or Loading recording with Cancel. Ready main-view content docks in.</td><td>The current package verified Workspace entry in isolated native Windows. Earlier packages cover opening-window cancellation.</td></tr>
+          <tr><td>Main views</td><td>Workspace, graph, Timeline, Memory and Presence use the shared entry and exit.</td><td>The native Workspace-to-Timeline transition showed intermediate motion and retained context at 1100×760 and 1440×900. Human acceptance remains open.</td></tr>
+          <tr><td>Panels and actions</td><td>Inspector, hand-over sheet, pending-input banner and passing-result shortcut use the same transition.</td><td>The current native read-only run verified pending-banner entry and departure. Earlier native runs cover hand-over and Memory focus.</td></tr>
           <tr><td>Interactive controls</td><td>Shared Night focus treatments cover conventional buttons and toggles. Custom selectable marks show a defined focus or selection outline. Removed controls hand focus back to a usable target.</td><td>Verified on selected keyboard routes. Individual controls rebuilt inside an already-visible panel still update directly.</td></tr>
           <tr><td>Forward time and live updates</td><td>Timeline shows new observed marks with restrained emphasis. The Workspace selection gets a brief emphasis. Banners and the result action appear and depart with the shared motion.</td><td>Incremental replay and controlled live frames verified. A new native live run on the current candidate is pending.</td></tr>
         </tbody>
       </table>
     </div>
-    <p><a href="reviews/2026-12-03-view-docking-and-walkthrough.md">Current motion and guide verification</a> · <a href="reviews/2026-12-03-d9-interaction-rating.md">Earlier native interaction evidence</a> · <a href="acceptance/ui-ux-gate.md">Full D9 checklist</a></p>
+    <p><a href="reviews/2026-12-03-view-docking-and-walkthrough.md#native-motion-on-isolated-windows-desktops">Current native motion verification</a> · <a href="reviews/2026-12-03-d9-interaction-rating.md">Earlier native interaction evidence</a> · <a href="acceptance/ui-ux-gate.md">Full D9 checklist</a></p>
   </section>
 
   <section class="section" id="views">

@@ -41,9 +41,9 @@ The affected run used the pinned Windows Relate binary. Its result SHA-256
 is `F67EDB346044EBCCC4A196BCC35A2828DF7A1A76BF0EA04078D7FA3EBE0EA7A8`.
 The tested App DLL SHA-256 is
 `DFFC6B3EC3A244EF3FC37EFEE3821EE88245768CF1291363C931709155164398`.
-Latest native docking, full App and platform acceptance have their own
-scope. The preceding full 659-case and packaged 41-case results retain
-their original source bindings.
+The preceding full 659-case and packaged 41-case results retain their
+original source bindings. The native docking checks below cover the
+isolated Windows layouts.
 
 ### Guided setup and direct proof
 
@@ -108,8 +108,59 @@ pwsh -NoProfile -File .relate/d9-docking-20261203/Verify-PackagedMotion.ps1
 ```
 
 Receipts remain in `.relate/d9-docking-20261203`. The latest package
-has controlled motion evidence. Its native user interaction, frozen live
+has controlled motion evidence. Its human walkthrough, frozen live
 workflow and full platform verification remain open.
+
+### Native motion on isolated Windows desktops
+
+The exact `c5f97da` App opened the genuine j11 export in two inactive
+Win32 windows. Both probes launched on newly created desktops whose
+names were checked against the native window threads. Navigation used
+the App controller. The launcher never switched desktops or sent desktop
+input. Read-only replay and disabled composer authority held throughout.
+[Windows desktop launch documentation](https://learn.microsoft.com/en-us/windows/win32/api/processthreadsapi/ns-processthreadsapi-startupinfow)
+
+Both runs passed ten observations at scale 1, one at 1440×900 and one at
+1100×760. Opening and switching into Timeline started at opacity 0 with
+a downward offset of 6 logical pixels. The probes sampled native
+intermediate opacity and offsets for entry and exit. Departing controls
+were disabled and ignored pointer input during the fade. Timeline
+settled at opacity 1 and offset 0 while retaining the passing selection
+and sequence 140. Stepping 94 → 95 brought the pending banner in.
+Rewinding disabled it during departure. Less motion settled the banner
+and switched immediately to Memory. At sequence 140 the probe waited
+for the Memory list to lay out before capturing the window. Both
+captures show the two rules and selected passing result. At 1100×760
+the revision cards are below the fold.
+
+The 120 ms duration is configured in the App. The native probes checked
+endpoints and sampled motion between them. Physical keyboard navigation,
+live feed motion, other scales and the five-task human review retain
+their own evidence requirements.
+
+Both probes closed with outer exit 0 and empty stderr. All 121 viewer
+runtime files matched the verified copy. The original j11 hash and
+exact App pin held, and both test processes exited.
+Both independent reviewers accepted the native evidence within this scope.
+The final native probe DLL SHA-256 is
+`3C123D78A338DD798ACF66F73B6D6C9D5911E29C031E24ABEFA29BDF0F5ACDE2`.
+
+| Client | Trace SHA-256 | Private settled Memory capture SHA-256 |
+|---|---|---|
+| 1440×900 | `8DA55D41AADAEBDDA233B640C24B2AB7D9C1FAE8DA2280A18AD022080CF547AE` | `FA8B9A6D7AC65DC5814FE91CA34E2685C1B35CA672FAD1F87A436B2B2F0A369E` |
+| 1100×760 | `6A8FA7F029336DDBBA8D81408A9036AC993B1C4757CFFC80126912042E132DD8` | `B1300F2325931A164FAAFDEC391963C87DFA17B3B2799252458ACBDEE26D9BE9` |
+
+```powershell
+$proof = '.relate/d9-docking-20261203/native-offscreen'
+dotnet build "$proof/probe/Constellate.NativeDockingReview.csproj" -c Release --no-restore -m:1 -nr:false -p:UseSharedCompilation=false
+python "$proof/run_private_desktop.py"
+```
+
+The retained evidence includes the placement probe that closed before
+sampling, the desktop attachment failure with Windows error 170, and
+the endpoint-only render before Memory finished layout. The final runs
+started each process on its own desktop and retain their raw traces
+and captures under `.relate/d9-docking-20261203/native-offscreen`.
 
 ## Visual docs and capture scope
 

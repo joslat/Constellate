@@ -29,6 +29,10 @@ in the original 120 ms. Its 82 affected App cases passed. The current
 `c5f97da` relocated package also passed 29 exact App cases, both keyless
 replays, notices, two no-model startup checks and the direct Relate
 proof. The updated viewer verified the original 140-event j11 export.
+The same App passed ten controlled native observations at both 1440×900
+and 1100×760 on isolated desktops, including intermediate docking
+motion, disabled departing controls and Less motion.
+[Native docking evidence](reviews/2026-12-03-view-docking-and-walkthrough.md#native-motion-on-isolated-windows-desktops)
 The guide's isolated build passed recorded replay, the direct Relate
 proof and two no-model startup checks with the same workspace identity.
 [Motion and package verification](reviews/2026-12-03-view-docking-and-walkthrough.md#relocated-windows-kit-and-saved-history)

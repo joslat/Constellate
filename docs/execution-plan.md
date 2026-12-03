@@ -1,5 +1,13 @@
 # Constellate execution tracker
 
+**3 December native docking at two Windows sizes.** The exact `c5f97da`
+App passed ten controlled observations at 1440×900 and ten at 1100×760.
+Both isolated desktops showed intermediate entry and exit motion, prompt
+input disable on departure, retained selection and clock, and immediate
+Less motion. The original 140-event j11 input and packaged viewer held
+their hashes. The human walkthrough and current live motion remain open.
+[Native docking evidence](reviews/2026-12-03-view-docking-and-walkthrough.md#native-motion-on-isolated-windows-desktops)
+
 **3 December archived walkthrough and product overview.** The walkthrough's
 documented console route ran from a fresh `8288c4d` tracked archive.
 Both keyless replays passed, and the recorded clone produced the same

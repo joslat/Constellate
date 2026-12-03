@@ -356,8 +356,8 @@
         {
           "date": "2026-12-03",
           "trigger": "The user reported that the shared fade lacked the requested subtle upward docking. The old App reproduced zero vertical offset at opening.",
-          "record": "reviews/2026-12-03-view-docking-and-walkthrough.md",
-          "review": "Independent source and specification reviews covered the 120 ms translation, input and focus boundaries, and motion cut. All 82 affected Windows App cases passed. Native verification of the new transition and the uncoached human review remain open.",
+          "record": "reviews/2026-12-03-view-docking-and-walkthrough.md#native-motion-on-isolated-windows-desktops",
+          "review": "Independent reviews accepted the 82 affected App cases, 29 packaged cases and both controlled native Windows runs. Native interpolation, departure input disable and Less motion passed at 1440×900 and 1100×760. Physical interaction, current live motion and the uncoached human review remain open.",
           "status": "implementation_verified",
           "priorSourcePreserved": "cb9845ca5b3dcf3d1113c3529d6d698a99eb1cc3"
         },
