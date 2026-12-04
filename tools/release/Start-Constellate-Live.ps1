@@ -15,23 +15,7 @@ if ([string]::IsNullOrWhiteSpace($revision) -or !$candidates.ContainsKey($revisi
 $revision = $revision.ToLowerInvariant()
 $candidate = $candidates[$revision]
 $kit = Join-Path $repo $candidate.Kit
-$manifestPath = Get-ReplayKitFile $kit 'kit.manifest.json'
-if ((Get-FileHash -LiteralPath $manifestPath).Hash -cne $candidate.Manifest) {
-    throw 'The local Windows walkthrough kit differs from its verified copy.'
-}
-$manifest = Get-Content -LiteralPath $manifestPath -Raw | ConvertFrom-Json
-if (!$manifest.Source.Revision.StartsWith($revision, [StringComparison]::Ordinal)) {
-    throw 'The local Windows walkthrough kit has a different source revision.'
-}
-$inventory = @(Get-ReplayKitInventory $kit @('kit.manifest.json'))
-if ($inventory.Count -ne $manifest.Files.Count) { throw 'The Windows walkthrough kit is incomplete.' }
-for ($index = 0; $index -lt $inventory.Count; $index++) {
-    $actual = $inventory[$index]
-    $expected = $manifest.Files[$index]
-    if ($actual.Path -cne $expected.Path -or $actual.Bytes -ne $expected.Bytes -or $actual.Sha256 -cne $expected.Sha256) {
-        throw "The Windows walkthrough kit differs at $($actual.Path)."
-    }
-}
+$manifest = Get-VerifiedWindowsWalkthroughManifest $kit $revision $candidate.Manifest
 $app = Get-ReplayKitFile $kit 'app/Constellate.App.exe'
 $appModule = Get-ReplayKitFile $kit 'app/Constellate.App.dll'
 $relate = Get-ReplayKitFile $kit 'relate/relate-windows-amd64.exe'
@@ -53,7 +37,7 @@ $dotnet = if ($frozen) { Get-ReplayKitFile 'C:/Program Files/dotnet' 'dotnet.exe
 if (!(Test-Path -LiteralPath 'D:/' -PathType Container)) { throw 'The live walkthrough needs the local D: drive.' }
 $runRoot = if ($frozen) { Assert-ReplayKitRealPath "D:/Constellate-Frozen-Checkpoint/$revision" }
     else { Assert-ReplayKitRealPath 'D:/Constellate-Live-Walkthrough' }
-$verification = [ordered]@{ Source=$manifest.Source.Revision; VerifiedFiles=$inventory.Count; RunRoot=$runRoot; Model='zai-org/GLM-5.3' }
+$verification = [ordered]@{ Source=$manifest.Source.Revision; VerifiedFiles=$manifest.Files.Count; RunRoot=$runRoot; Model='zai-org/GLM-5.3' }
 if ($VerifyOnly -and $frozen) {
     $verification['ManifestSha256'] = $candidate.Manifest
     return [pscustomobject]$verification

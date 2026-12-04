@@ -400,3 +400,26 @@ Neither preflight included the key or started the app. The same headless
 probe command above passed both startup routes and saved-key reopen on
 the updated launcher, with zero model starts. Provider authentication
 was outside this check.
+
+### Open Part 01 from the repository
+
+`Open-Constellate-Replay.cmd` opens the public recording. It verifies all
+files of the prepared `31bbd1e` kit before using its bundled App, recording
+and Relate. With no prepared kit it uses the existing source replay. An
+existing kit with a changed manifest fails before launch. The new shortcut
+and the live shortcut share the same manifest and inventory verification.
+
+```powershell
+.\Open-Constellate-Replay.cmd -VerifyOnly
+.\Start-Constellate-Live.cmd -VerifyOnly
+.\Start-Constellate-Live.cmd -FrozenSource 092a431 -VerifyOnly
+```
+
+The first command passed from the prepared Windows kit and from an isolated
+source export in a path with spaces, with its checksum-pinned Relate binary
+already available. Both runs were invoked from outside the checkout. Each
+replayed 22 observations, returned the passing 24-row result and closed
+its Relate child. The changed-manifest copy exited 1 without replay. The
+two live preflights each checked 689 files and exited 0. Receipts are under
+`D:/Constellate-Replay-Shortcut-20261204`. None of the checks opened a
+desktop window or used a model.

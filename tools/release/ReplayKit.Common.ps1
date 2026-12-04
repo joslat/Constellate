@@ -101,6 +101,27 @@ function Get-ReplayKitInventory([string]$Root, [string[]]$Exclude = @()) {
     }
 }
 
+function Get-VerifiedWindowsWalkthroughManifest([string]$Kit, [string]$Revision, [string]$ManifestHash) {
+    $manifestPath = Get-ReplayKitFile $Kit 'kit.manifest.json'
+    if ((Get-FileHash -LiteralPath $manifestPath).Hash -cne $ManifestHash) {
+        throw 'The local Windows walkthrough kit differs from its verified copy.'
+    }
+    $manifest = Get-Content -LiteralPath $manifestPath -Raw | ConvertFrom-Json
+    if (!$manifest.Source.Revision.StartsWith($Revision, [StringComparison]::Ordinal)) {
+        throw 'The local Windows walkthrough kit has a different source revision.'
+    }
+    $inventory = @(Get-ReplayKitInventory $Kit @('kit.manifest.json'))
+    if ($inventory.Count -ne $manifest.Files.Count) { throw 'The Windows walkthrough kit is incomplete.' }
+    for ($index = 0; $index -lt $inventory.Count; $index++) {
+        $actual = $inventory[$index]
+        $expected = $manifest.Files[$index]
+        if ($actual.Path -cne $expected.Path -or $actual.Bytes -ne $expected.Bytes -or $actual.Sha256 -cne $expected.Sha256) {
+            throw "The Windows walkthrough kit differs at $($actual.Path)."
+        }
+    }
+    return $manifest
+}
+
 function Assert-ReplayKitReplayOnlyPayload([object[]]$AppInventory, [hashtable]$Dependencies, [string]$RuntimeIdentifier) {
     if ($RuntimeIdentifier -cnotin @('win-x64','linux-x64')) { throw 'Replay-only kits currently support Windows x64 and Linux x64.' }
     $sdkKey = 'GitHub.Copilot.SDK/1.0.31'

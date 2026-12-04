@@ -37,6 +37,13 @@ what animates and what each right-hand tab displays. Use the [progress
 dashboard](progress.html) for the current milestone count. D9 remains
 unscored.
 
+Part 01 now opens with `Open-Constellate-Replay.cmd` in the repository.
+It verifies the prepared kit or uses the source replay on a fresh
+checkout. Both terminal verification routes passed. Part 02 uses
+`Start-Constellate-Live.cmd`. The participant review uses
+`Open-Constellate-Review.cmd` with the genuine 140-event j11 export.
+[Walkthrough launch options](walkthrough.html#replay) · [Replay shortcut verification](reviews/2026-12-03-view-docking-and-walkthrough.md#open-part-01-from-the-repository)
+
 The guided 01 replay now labels the evidence and history controls by
 their actual text and location. The updated build on D: has read-only
 start, play or pause, and end controls in a compact row with space for
