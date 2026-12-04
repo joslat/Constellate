@@ -340,7 +340,6 @@ hashes and Relate binary, with only the rebuilt CheckpointLab fixture in
 the engineering test packet. The test covered baseline inspection,
 the 23-row result, the synthetic proposal and approval boundary, the
 Fixer, the passing check and the return trace. No provider was called.
-The new module is verified in this packet. A fresh release kit is pending.
 
 ```powershell
 $receipts = 'D:/Constellate-Windows-Cohort-Kit-20261204'
@@ -348,6 +347,41 @@ python (Join-Path $receipts 'Verify-CurrentPackage.py')
 pwsh -NoProfile -File (Join-Path $receipts 'Verify-CurrentKit.ps1')
 .\Start-Constellate-Live.cmd -FrozenSource 49ed5c3 -VerifyOnly
 Get-Content -LiteralPath (Join-Path $receipts 'd9-and-build-input-comparison.json')
+```
+
+#### Windows engineering kit with the long-path repair
+
+The clean `092a431` kit published 689 files. The package audit matched the
+published package inputs, 113 retained Copilot files and notices, 334
+runtime files and notices, and all seven public replay inputs. Three
+AgentMemory notice entries and final redistribution review remain open.
+The manifest SHA-256 is
+`0D24445469F23C725B06D7F83B1B306E36514C065B18DC88C99DC0335C85AC55`.
+
+Both relocated keyless replays reached 24 rows and closed their Relate
+processes. The recorded query returned the prior exact proof row from a
+read-only clone. The missing-key guard passed, and two headless opens
+kept the same workspace identity with zero Claude starts. The viewer
+bound to the eleven packaged modules read the same 140-event j11
+recording. Waiting at event 95 and Latest at event 140 remained
+available, with the composer disabled on the disconnected viewer.
+
+The clean App test driver used those eleven exact package modules. The
+long-path controlled cohort passed in 32 seconds with a 79-character
+temporary root. Its TRX SHA-256 is
+`4CF75448D782A27CC15DA98762A5C3F3AFF78DDECDEC0648111E8A04EAA1BBEC`.
+The unfiltered run discovered 705 tests and is active on the same driver
+and modules. The freeze launcher verified all 689 payload files with
+`-FrozenSource 092a431 -VerifyOnly`. Human D9, final freeze selection and
+the fresh live recording remain open. Both independent reviews accepted
+the package and launcher evidence.
+
+```powershell
+$receipts = 'D:/Constellate-Windows-Recovery-Kit-092a431-20261204'
+python (Join-Path $receipts 'Verify-CurrentPackage.py')
+pwsh -NoProfile -File (Join-Path $receipts 'Verify-CurrentKit.ps1')
+pwsh -NoProfile -File (Join-Path $receipts 'Verify-KitAndSavedHistory.ps1')
+.\Start-Constellate-Live.cmd -FrozenSource 092a431 -VerifyOnly
 ```
 
 ## 4 December Windows kit with replay motion

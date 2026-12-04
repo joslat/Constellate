@@ -100,9 +100,12 @@ baseline execution, before a measurement or receipt was available. The
 same fixture passed when its temporary root was shortened from 75 to 14
 characters. The direct probe isolated the failure to the Windows native
 working directory used by the SDK and compiler. The recovery fallback
-passed both new Windows path tests and the full controlled App cohort
-on a 72-character root. The fresh package and full Windows repeat remain
-open. [Long-path repair](tracks/H-release-candidate.md#windows-recovery-under-a-long-work-path)
+passed both new Windows path tests and the controlled App cohort on a
+72-character root. The fresh `092a431` kit passed both keyless replays,
+the exact Relate proof and the genuine j11 readback. The controlled
+cohort also passed on its packaged modules with a 79-character root.
+The full 705-case Windows App suite is running.
+[Current Windows package](tracks/H-release-candidate.md#windows-engineering-kit-with-the-long-path-repair)
 [Current Windows result](tracks/H-release-candidate.md#unfiltered-windows-app-result-on-49ed5c3)
 
 The full `c6e32db` Windows engineering kit includes that replay polish.

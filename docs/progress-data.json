@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
-  "sourceFingerprint": "48052f3584ee24db3c6b3a421b2dbf6f6071297eb1971d2e5c14716bee2b0a47",
-  "updatedAt": "2026-12-04T12:58:02.4489347+00:00",
+  "sourceFingerprint": "1960626be3f355eaab91d6d85eff3bb738f7a6be73e0c8683c423adc83c96953",
+  "updatedAt": "2026-12-04T13:05:16.9444633+00:00",
   "timezone": "Europe/Zurich",
   "headline": "4 December freeze qualification · D9 UI/UX review",
   "summary": "D9 is the next gate on the live demo path. The pinned Windows viewer is ready for the five-task human walkthrough. Physical Ctrl+3, the remaining specification evidence and the independent final ratings are pending. The earlier live checkpoint run recovered 24 of 24 rows with human approval. The frozen build still needs its own live recording. Native macOS verification is parked. Full Windows confinement remains open.",
@@ -1680,10 +1680,11 @@
           "id": "H5",
           "title": "Self-contained Windows / macOS / Linux builds",
           "status": "planned",
-          "detail": "The matching 49ed5c3 Linux qualification passed all 3,902 tests and both keyless replays. Its Windows and Linux kits matched 442 canonical build inputs and the direct Relate proof. A focused Windows run passed the linked-workspace case. The cohort failed before baseline measurement with a long temporary root and passed with a short root. Notice review, native macOS, Windows confinement and frozen packages remain open.",
+          "detail": "The 092a431 Windows kit verified 689 files, both keyless replays, the direct Relate proof and the controlled long-path cohort. Its full 705-case App suite is active. The prior same-source 49ed5c3 Linux qualification passed all 3,902 tests. Notice review, native macOS, Windows confinement and frozen packages remain open.",
           "phase": "release",
           "evidence": [
             "tracks/H-release-candidate.md#unfiltered-windows-app-result-on-49ed5c3",
+            "tracks/H-release-candidate.md#windows-engineering-kit-with-the-long-path-repair",
             "tracks/H-release-candidate.md#windows-recovery-under-a-long-work-path",
             "tracks/H-release-candidate.md#same-source-linux-qualification-on-49ed5c3",
             "tracks/H-release-candidate.md#diagnostics-for-the-two-windows-failures",
@@ -1803,9 +1804,10 @@
           "id": "H10",
           "title": "Fresh complete recording from the frozen build",
           "status": "planned",
-          "detail": "The Windows shortcut now verifies and opens the revision selected at freeze. All seven options verified 689 files each. The 49ed5c3 route passed model-free startup and reopen with a stable workspace identity, in addition to 25 packaged cohort cases, both replays and original j11 readback. The fresh human-approved recording follows D9 and freeze selection.",
+          "detail": "The Windows shortcut verifies the revision selected at freeze. The new 092a431 option verified all 689 files, model-free startup and reopen, original j11 readback, both keyless replays and the packaged long-path cohort. The fresh human-approved recording follows D9 and freeze selection.",
           "phase": "release",
           "evidence": [
+            "tracks/H-release-candidate.md#windows-engineering-kit-with-the-long-path-repair",
             "tracks/H-release-candidate.md#packaged-windows-cohort-repair",
             "tracks/H-release-candidate.md#4-december-windows-kit-with-replay-motion",
             "tracks/H-release-candidate.md#full-h10-package-preflight",
@@ -1947,6 +1949,11 @@
     }
   ],
   "activity": [
+    {
+      "date": "2026-12-04",
+      "title": "Verified the refreshed Windows package and long-path cohort",
+      "detail": "Exact 092a431 verified all 689 packaged files and both keyless replays with the same Relate proof. The packaged viewer loaded the original 140 saved events read-only. All eleven packaged modules passed the cohort on a 79-character temporary root. The frozen-launch preflight passed and the full 705-case Windows App suite started."
+    },
     {
       "date": "2026-12-04",
       "title": "Repaired Windows source recovery under long work paths",

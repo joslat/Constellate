@@ -100,6 +100,12 @@ replays and model-free startup and reopen passed. The ten packaged
 modules verified the original j11 export in the read-only viewer.
 [Packaged cohort repair](../tracks/H-release-candidate.md#packaged-windows-cohort-repair)
 
+The `092a431` Windows engineering option carries the long-path recovery
+repair. Its keyless replays, stable headless reopen, genuine j11 readback
+and packaged long-path cohort passed. The launcher verifies all 689
+files when that revision is selected explicitly.
+[Long-path kit verification](../tracks/H-release-candidate.md#windows-engineering-kit-with-the-long-path-repair)
+
 ## 1. Observe the five-task walkthrough
 
 From the repository root, the operator can check the pinned 121-file

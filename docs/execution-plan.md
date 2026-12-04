@@ -49,6 +49,12 @@ run retained two ordinary-path worker deadline failures. All three
 ordinary variants passed in the focused repeat.
 [Long-path verification](tracks/H-release-candidate.md#windows-recovery-under-a-long-work-path)
 
+The clean `092a431` Windows engineering kit passed both keyless replays,
+the direct Relate proof, headless reopen and the 140-event j11 readback.
+Its eleven modules passed the cohort on a 79-character temporary root.
+The full 705-case Windows App suite is active on those exact modules.
+[Current package verification](tracks/H-release-candidate.md#windows-engineering-kit-with-the-long-path-repair)
+
 **4 December cold judge rehearsal.** Both README routes passed from the
 standalone `b42b243` Windows clone with empty private NuGet caches. Both
 reached 24 rows. The recorded Relate proof row matched the repaired Windows

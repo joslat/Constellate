@@ -18,7 +18,7 @@ and Relate run. The handover gives the estimates through judge replay, video and
 Other useful entry points:
 
 - [Visual progress tracker](progress.html) — milestones, phases and remaining gates.
-- [Current Windows package evidence](tracks/H-release-candidate.md#packaged-windows-cohort-repair) — verified full kit, keyless replay and read-only saved history.
+- [Current Windows package evidence](tracks/H-release-candidate.md#windows-engineering-kit-with-the-long-path-repair) — verified Windows kit, keyless replay and read-only saved history.
 - [Current Linux evidence](tracks/H-release-candidate.md#same-source-linux-qualification-on-49ed5c3) — the exact Windows candidate's full Linux repeat and matching Relate proof.
 - [Cold Windows judge rehearsal](reviews/2026-12-03-public-source-preflight.md#4-december-cold-judge-rehearsal-after-the-windows-repairs) — both keyless README routes and the direct Relate proof from a fresh source clone.
 - [Visual UI and integration status](visual-status.html) — current views, motion, harnesses, memory and Overseer.
