@@ -6,3 +6,5 @@
 *.ico binary
 *.zip binary
 *.pdf binary
+tools/release/notices/fuzzysharp-2.0.2/LICENSE whitespace=-blank-at-eol
+tools/release/notices/yamldotnet-16.3.0/LICENSE-libyaml -text whitespace=cr-at-eol

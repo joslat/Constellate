@@ -349,3 +349,26 @@ The public `v10.10.0` tag points to `294665a5ec4eceaa245388cfb70883ea01881081`
 and contains the same two notice blobs. The inventory uses the commit
 reported by NuGet. The builder verifies each deployed .NET 10 assembly
 against its restored package. Final redistribution review remains open.
+
+## 4 December additional managed package notices
+
+The kits preserve the following notices from the exact Git commits named
+by the restored NuGet packages. Humanizer's Bytes and Inflections notices
+accompany its root license. YamlDotNet's libyaml notice keeps its upstream
+CRLF bytes. The inventory binds each staged assembly to the runtime asset
+selected by the app's `.deps.json`, including `Humanizer.dll` for
+`Humanizer.Core`.
+
+| NuGet package | Upstream files |
+| --- | --- |
+| `FuzzySharp` 2.0.2 | `LICENSE`. [Source](https://github.com/JakeBayer/FuzzySharp/blob/53b71acd66e53a4ff9f4229348de48295f99c0a5/LICENSE) |
+| `Google.Protobuf` 3.30.2 | `LICENSE`. [Source](https://github.com/protocolbuffers/protobuf/blob/43e1626812c1b543e56a7bec59dc09eb18248bd2/LICENSE) |
+| `Humanizer.Core` 2.14.1 | `LICENSE`, `src/Humanizer/Bytes/LICENSE` and `src/Humanizer/Inflections/LICENSE`. [Source](https://github.com/Humanizr/Humanizer/tree/3ebc38de585fc641a04b0e78ed69468453b0f8a1) |
+| `MicroCom.Runtime` 0.11.6 | `LICENSE`. [Source](https://github.com/kekekeks/MicroCom/blob/76785efcafd91b5902fd19dd11145f6dd655b7b4/LICENSE) |
+| `Tmds.DBus.Protocol` 0.94.1 | `COPYING`. [Source](https://github.com/tmds/Tmds.DBus/blob/b4a7fed0b878f74cb54f7cca84d2889af4e596ba/COPYING) |
+| `YamlDotNet` 16.3.0 | `LICENSE.txt` and `LICENSE-libyaml`. [Source](https://github.com/aaubry/YamlDotNet/tree/ae480660f4fb26f3eb0b41c1d1fcf21c0e9d9e73) |
+
+The restored packages declare MIT except `Google.Protobuf`, which declares
+BSD-3-Clause. The builder checks that declaration and the package's
+repository commit before staging its notice files. Final redistribution
+review remains open.

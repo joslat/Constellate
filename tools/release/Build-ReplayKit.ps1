@@ -60,6 +60,42 @@ $noticePins = [ordered]@{
         Path='notices/Microsoft.Extensions/THIRD-PARTY-NOTICES.TXT'
         Sha256='07F3E74329ED32AC9229A75AE994B98B30AADB1D9947EEE926EED3D3FC4CF0C6'
     }
+    'FuzzySharp 2.0.2' = @{
+        Source='tools/release/notices/fuzzysharp-2.0.2/LICENSE'; Path='notices/FuzzySharp/2.0.2/LICENSE'
+        Sha256='83E4DD21429A91FB7CEA67A476032A9641425E5355DF2E0F589A738B6EC9FD2C'
+    }
+    'Google.Protobuf 3.30.2' = @{
+        Source='tools/release/notices/google-protobuf-3.30.2/LICENSE'; Path='notices/Google.Protobuf/3.30.2/LICENSE'
+        Sha256='6E5E117324AFD944DCF67F36CF329843BC1A92229A8CD9BB573D7A83130FEA7D'
+    }
+    'Humanizer 2.14.1' = @{
+        Source='tools/release/notices/humanizer-2.14.1/LICENSE'; Path='notices/Humanizer.Core/2.14.1/LICENSE'
+        Sha256='E24EC7F2EEA5C5F4B3E2C08308109BA99B49B4B56EA7FF0E0A178F2BDD4BBCE8'
+    }
+    'Humanizer 2.14.1 Bytes' = @{
+        Source='tools/release/notices/humanizer-2.14.1/Bytes/LICENSE'; Path='notices/Humanizer.Core/2.14.1/Bytes/LICENSE'
+        Sha256='448B44BF6E128EE1537ECDF57F556473BB53892C594BE393F92BD7A993EF764A'
+    }
+    'Humanizer 2.14.1 Inflections' = @{
+        Source='tools/release/notices/humanizer-2.14.1/Inflections/LICENSE'; Path='notices/Humanizer.Core/2.14.1/Inflections/LICENSE'
+        Sha256='5592FB5B203B5FFE9FC1F9B66CE5418198B89911B5A3952E32FD487874A40932'
+    }
+    'MicroCom 0.11.6' = @{
+        Source='tools/release/notices/microcom-0.11.6/LICENSE'; Path='notices/MicroCom.Runtime/0.11.6/LICENSE'
+        Sha256='6EE769C9AC4DAC9ABB16B98B1341E9528FF9F4AB685481410D3376D14148F3A9'
+    }
+    'Tmds.DBus 0.94.1' = @{
+        Source='tools/release/notices/tmds-dbus-0.94.1/COPYING'; Path='notices/Tmds.DBus.Protocol/0.94.1/COPYING'
+        Sha256='ACA3B49277ABCC7886CCB2F115603A9F5B15FC3F96019A10C00F2974098B210C'
+    }
+    'YamlDotNet 16.3.0' = @{
+        Source='tools/release/notices/yamldotnet-16.3.0/LICENSE.txt'; Path='notices/YamlDotNet/16.3.0/LICENSE.txt'
+        Sha256='DAEA8B7F1B2BAB48EA12AD50B0CE91634669D99D7DD0CB64AED8DFFEEEF69ED3'
+    }
+    'YamlDotNet 16.3.0 libyaml' = @{
+        Source='tools/release/notices/yamldotnet-16.3.0/LICENSE-libyaml'; Path='notices/YamlDotNet/16.3.0/LICENSE-libyaml'
+        Sha256='CB65F46DF0D9125BA60862117200EC6631FEF3A8169CD0B4513FFCAD4EF5CB9B'
+    }
     'JetBrains Mono 2.304' = @{
         Source='src/Constellate.App/Assets/Fonts/OFL.txt'; Path='notices/JetBrains.Mono/2.304/OFL.txt'
         Sha256='60D55F23C6CE05A81099A762CB67CA2C9B6EA251C7912720998B4C89EBFD4FAA'
@@ -143,7 +179,8 @@ function Copy-CopilotSdkNotice([string]$Stage, [string]$Package, [Xml.XmlElement
         NoticeReview='Publisher release license preserved. Equivalence of the NuGet build source and the public release source remains unverified.'
     }
 }
-function Get-SourceNoticePackageEvidence([string]$Stage, [string]$Package, [Xml.XmlElement]$Metadata, [string]$Id, [hashtable]$Group) {
+function Get-SourceNoticePackageEvidence([string]$Stage, [string]$Package, [Xml.XmlElement]$Metadata,
+    [string]$Id, [hashtable]$Group, [string[]]$RuntimeAssets) {
     if ($null -eq $Metadata) { throw "Restored package metadata for $Id is unavailable." }
     $packageId = $Metadata.SelectSingleNode("*[local-name()='id']")
     $version = $Metadata.SelectSingleNode("*[local-name()='version']")
@@ -157,11 +194,15 @@ function Get-SourceNoticePackageEvidence([string]$Stage, [string]$Package, [Xml.
         $repository.GetAttribute('commit') -cne $Group.SourceCommit) {
         throw "Restored package metadata for $Id differs from its reviewed notice binding."
     }
-    $assembly = "app/$Id.dll"
+    if ($RuntimeAssets.Count -ne 1 -or $RuntimeAssets[0] -cnotmatch '^lib/[A-Za-z0-9][A-Za-z0-9._+-]*/[A-Za-z0-9][A-Za-z0-9._+-]*\.dll$') {
+        throw "The published $Id package must identify a single managed runtime asset."
+    }
+    $runtimeAsset = $RuntimeAssets[0]
+    $assembly = 'app/' + [IO.Path]::GetFileName($runtimeAsset)
     $publishedHash = (Get-FileHash -LiteralPath (Get-ReplayKitFile $Stage $assembly)).Hash
-    $restoredHash = (Get-FileHash -LiteralPath (Get-ReplayKitFile $Package "lib/net10.0/$Id.dll")).Hash
+    $restoredHash = (Get-FileHash -LiteralPath (Get-ReplayKitFile $Package $runtimeAsset)).Hash
     if ($publishedHash -cne $restoredHash) { throw "The published $Id assembly differs from the restored package." }
-    [pscustomobject]@{Package="$Id/$($Group.Version)"; Path=$assembly; Sha256=$publishedHash}
+    [pscustomobject]@{Package="$Id/$($Group.Version)"; PackageAsset=$runtimeAsset; Path=$assembly; Sha256=$publishedHash}
 }
 function Copy-CopilotSearchNotices([string]$Stage, [string]$CliVersion, [string]$Rid) {
     $root = 'tools/release/notices/copilot-cli-1.0.109/'
@@ -305,6 +346,7 @@ try {
     }
     $dependencyFile = Get-ReplayKitFile $stage 'app/Constellate.App.deps.json'
     $deps = Get-Content -LiteralPath $dependencyFile -Raw -Encoding UTF8 | ConvertFrom-Json -AsHashtable
+    $publishedTarget = $deps.targets[$deps.runtimeTarget.name]
     if ($ReplayOnly) { Assert-ReplayKitReplayOnlyPayload $appInventory $deps $RuntimeIdentifier }
     $interAssembly = 'app/Avalonia.Fonts.Inter.dll'
     $interAssemblyHash = 'A78D1D0E81539DAE7A8BC73ADB6935A84AB3C351EC654A7ECE63261B9C05AC5F'
@@ -369,6 +411,38 @@ try {
             SourceRepository=$extensionsRepository; PackageRepository=$extensionsRepository
             SourceCommit='25f07afa51034e37b334210642d7dc5f191c142d'
             Files=$extensionsNotices; Assemblies=[Collections.Generic.List[object]]::new()
+        }, @{
+            Id='FuzzySharp'; Version='2.0.2'; LicenseDeclaration='MIT'; Packages=@('FuzzySharp/2.0.2')
+            SourceRepository='https://github.com/JakeBayer/FuzzySharp'; PackageRepository='https://github.com/JakeBayer/FuzzySharp'
+            SourceCommit='53b71acd66e53a4ff9f4229348de48295f99c0a5'
+            Files=@($noticePins['FuzzySharp 2.0.2']); Assemblies=[Collections.Generic.List[object]]::new()
+        }, @{
+            Id='Google.Protobuf'; Version='3.30.2'; LicenseDeclaration='BSD-3-Clause'; Packages=@('Google.Protobuf/3.30.2')
+            SourceRepository='https://github.com/protocolbuffers/protobuf'; PackageRepository='https://github.com/protocolbuffers/protobuf.git'
+            SourceCommit='43e1626812c1b543e56a7bec59dc09eb18248bd2'
+            Files=@($noticePins['Google.Protobuf 3.30.2']); Assemblies=[Collections.Generic.List[object]]::new()
+        }, @{
+            Id='Humanizer.Core'; Version='2.14.1'; LicenseDeclaration='MIT'; Packages=@('Humanizer.Core/2.14.1')
+            SourceRepository='https://github.com/Humanizr/Humanizer'; PackageRepository='https://github.com/Humanizr/Humanizer'
+            SourceCommit='3ebc38de585fc641a04b0e78ed69468453b0f8a1'
+            Files=@($noticePins['Humanizer 2.14.1'], $noticePins['Humanizer 2.14.1 Bytes'], $noticePins['Humanizer 2.14.1 Inflections'])
+            Assemblies=[Collections.Generic.List[object]]::new()
+        }, @{
+            Id='MicroCom.Runtime'; Version='0.11.6'; LicenseDeclaration='MIT'; Packages=@('MicroCom.Runtime/0.11.6')
+            SourceRepository='https://github.com/kekekeks/MicroCom'; PackageRepository='https://github.com/kekekeks/MicroCom'
+            SourceCommit='76785efcafd91b5902fd19dd11145f6dd655b7b4'
+            Files=@($noticePins['MicroCom 0.11.6']); Assemblies=[Collections.Generic.List[object]]::new()
+        }, @{
+            Id='Tmds.DBus.Protocol'; Version='0.94.1'; LicenseDeclaration='MIT'; Packages=@('Tmds.DBus.Protocol/0.94.1')
+            SourceRepository='https://github.com/tmds/Tmds.DBus'; PackageRepository='https://github.com/tmds/Tmds.DBus.git'
+            SourceCommit='b4a7fed0b878f74cb54f7cca84d2889af4e596ba'
+            Files=@($noticePins['Tmds.DBus 0.94.1']); Assemblies=[Collections.Generic.List[object]]::new()
+        }, @{
+            Id='YamlDotNet'; Version='16.3.0'; LicenseDeclaration='MIT'; Packages=@('YamlDotNet/16.3.0')
+            SourceRepository='https://github.com/aaubry/YamlDotNet'; PackageRepository='https://github.com/aaubry/YamlDotNet'
+            SourceCommit='ae480660f4fb26f3eb0b41c1d1fcf21c0e9d9e73'
+            Files=@($noticePins['YamlDotNet 16.3.0'], $noticePins['YamlDotNet 16.3.0 libyaml'])
+            Assemblies=[Collections.Generic.List[object]]::new()
         }
     )
     $sdkNotices = @()
@@ -435,7 +509,8 @@ try {
         }
         $packageGroup = $packageNoticeGroups | Where-Object { $key -cin $_.Packages }
         if ($packageGroup) {
-            $packageGroup.Assemblies.Add((Get-SourceNoticePackageEvidence $stage $package $metadata $id $packageGroup))
+            $runtimeAssets = @($publishedTarget[$key].runtime.Keys)
+            $packageGroup.Assemblies.Add((Get-SourceNoticePackageEvidence $stage $package $metadata $id $packageGroup $runtimeAssets))
             $copied += $packageGroup.Files.Path
         }
         $dependencyInventory += [pscustomobject]@{Id=$id; Version=$version; Kind=$library.type; PackageLicenseType=$licenseType; PackageLicense=$licenseValue; PreservedNoticeFiles=$copied; NoticeReview='Unresolved: package metadata is not a complete native/bundled-component redistribution review.'}
