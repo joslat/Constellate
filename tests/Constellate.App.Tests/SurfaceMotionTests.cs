@@ -67,24 +67,27 @@ public sealed class SurfaceMotionTests
         var controller = new ReplayController(ReplayTests.Story());
         controller.ShowMoment(StoryMoment.Passing);
         var window = App.CreateWindow(controller);
+        var story = Find<ScrollViewer>(window, "WorkspaceStory");
+        var timeline = Find<TimelineView>(window, "TimelineView");
+        var memory = Find<MemoryView>(window, "LedgerMemoryView");
+        var storyOffsets = ObserveOffsets(story);
+        var timelineOffsets = ObserveOffsets(timeline);
+        var memoryOffsets = ObserveOffsets(memory);
         window.Show(); Settle();
         try
         {
-            var story = Find<ScrollViewer>(window, "WorkspaceStory");
-            Assert.InRange(story.RenderTransform?.Value.M32 ?? 0, .01, 6);
+            Assert.Contains(6, storyOffsets);
             await FinishMotion();
             Assert.Equal(0, story.RenderTransform?.Value.M32 ?? 0, 4);
 
-            controller.SetView(ReplayView.Timeline); Settle();
-            var timeline = Find<TimelineView>(window, "TimelineView");
-            Assert.InRange(timeline.RenderTransform?.Value.M32 ?? 0, .01, 6);
+            controller.SetView(ReplayView.Timeline);
+            Assert.Contains(6, timelineOffsets);
             Assert.False(story.IsHitTestVisible || story.IsEnabled);
             Assert.True(story.IsAnimating(Visual.RenderTransformProperty));
             Assert.Equal(6, story.GetBaseValue(Visual.RenderTransformProperty).GetValueOrDefault()?.Value.M32);
 
-            controller.SetView(ReplayView.Memory); Settle();
-            var memory = Find<MemoryView>(window, "LedgerMemoryView");
-            Assert.InRange(memory.RenderTransform?.Value.M32 ?? 0, .01, 6);
+            controller.SetView(ReplayView.Memory);
+            Assert.Contains(6, memoryOffsets);
             Find<CheckBox>(window, "ReducedMotion").IsChecked = true; Settle();
             Assert.Equal(0, memory.RenderTransform?.Value.M32 ?? 0, 4);
             Assert.Equal(1, memory.Opacity, 4);
@@ -92,6 +95,17 @@ public sealed class SurfaceMotionTests
             Assert.Equal(0, timeline.RenderTransform?.Value.M32 ?? 0, 4);
         }
         finally { window.Close(); }
+
+        static List<double> ObserveOffsets(Control surface)
+        {
+            var offsets = new List<double>();
+            surface.PropertyChanged += (_, change) =>
+            {
+                if (change.Property == Visual.RenderTransformProperty && surface.RenderTransform is { } transform)
+                    offsets.Add(transform.Value.M32);
+            };
+            return offsets;
+        }
     }
 
     [AvaloniaFact]

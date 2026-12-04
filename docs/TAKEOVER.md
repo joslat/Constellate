@@ -36,6 +36,15 @@ Memory at event 1 and the selected Archive task at event 14 independently.
 Each workspace kept its exact recorded receipts and Relate process.
 [Two-workspace verification](reviews/2026-12-03-d9-specification-disposition.md#switching-two-saved-claude-workspaces)
 
+The live hand-over sheet now keeps Start disabled until the selected
+source is idle and its observations are confirmed. The fixed header
+explains the wait while the sheet scrolls. Windows headless verification
+used real Git and Relate, the installed Claude Code executable as the
+configured destination and a controlled Copilot source. The ledger
+stayed unchanged when the preview closed. The actual Copilot donor and
+human Start remain open.
+[Hand-over readiness](reviews/2026-12-03-d9-interaction-rating.md#4-december-hand-over-readiness-in-a-live-preview)
+
 One read-only brief on the ordinary Claude route reported
 `claude-haiku-5-5` and delivered a fixture rule through real Relate. The
 client estimated US$0.00087526. The packaged Inspector showed the model

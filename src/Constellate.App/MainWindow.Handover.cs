@@ -250,6 +250,9 @@ public sealed partial class MainWindow
         internal ObservableCollection<string> SourceLabels { get; } = [];
         internal string[] SourceIds { get; set; } = [];
         internal ComboBox Source { get; } = new() { Name = "HandoverSource", HorizontalAlignment = HorizontalAlignment.Stretch };
+        internal TextBlock SourceReadiness { get; } = new() { Name = "HandoverSourceReadiness",
+            Text = "The source must be idle with its observations confirmed before hand-over.",
+            Foreground = Night.Secondary, FontSize = 12, TextWrapping = TextWrapping.Wrap, IsVisible = false };
         internal Expander Reasons { get; } = new() { Header = "Why this suggestion" };
         internal CheckBox Dirty { get; } = new() { Name = "HandoverAllowDirty", Content = "Explicitly allow these uncommitted changes for this action" };
         internal TextBox Note { get; } = new() { Name = "HandoverNote", AcceptsReturn = true, MinHeight = 80, MaxLength = 4096, TextWrapping = TextWrapping.Wrap, FontFamily = Night.Mono };
@@ -264,15 +267,22 @@ public sealed partial class MainWindow
         _controller.View != ReplayView.Presence && !_controller.IsReplay && _controller.FeedAvailable && !_actionPending &&
         _workspace is not null && _workspace.HandoverStatus is { Attempt: null, Stage: "Not started" };
 
-    private bool CanStartHandover(HandoverControls ui) => HandoverEditable(ui) && _workspace!.HandoverConfigured &&
-        ui.Source.SelectedIndex >= 0 && ui.Source.SelectedIndex < ui.SourceIds.Length &&
-        _workspace.HandoverSourceSessions.Contains(ui.SourceIds[ui.Source.SelectedIndex], StringComparer.Ordinal) &&
-        _handoverPreview?.Git is { } stamp && (!stamp.Dirty || _handoverDirty);
+    private bool CanStartHandover(HandoverControls ui, out bool sourceUnavailable)
+    {
+        sourceUnavailable = false;
+        if (!HandoverEditable(ui) || !_workspace!.HandoverConfigured ||
+            ui.Source.SelectedIndex < 0 || ui.Source.SelectedIndex >= ui.SourceIds.Length)
+            return false;
+        sourceUnavailable = !_workspace.IsHandoverSourceQuiescent(ui.SourceIds[ui.Source.SelectedIndex]);
+        return !sourceUnavailable && _handoverPreview?.Git is { } stamp && (!stamp.Dirty || _handoverDirty);
+    }
 
     private HandoverControls CreateHandoverControls(bool ownedLive, int generation)
     {
         var ui = new HandoverControls(ownedLive);
-        var header = new StackPanel { Spacing = 6 }; header.Children.Add(ui.Heading); header.Children.Add(ui.Status); ui.Layout.Children.Add(header);
+        var header = new StackPanel { Spacing = 6 }; header.Children.Add(ui.Heading); header.Children.Add(ui.Status);
+        if (ownedLive) header.Children.Add(ui.SourceReadiness);
+        ui.Layout.Children.Add(header);
         var body = new StackPanel { Spacing = 8 }; body.Children.Add(ui.SourceFacts);
         if (ownedLive)
         {
@@ -297,7 +307,7 @@ public sealed partial class MainWindow
             ui.Start.Classes.Add("primary");
             ui.Start.Click += (_, _) =>
             {
-                if (generation != _handoverGeneration || !CanStartHandover(ui)) return;
+                if (generation != _handoverGeneration || !CanStartHandover(ui, out _)) return;
                 var source = ui.SourceIds[ui.Source.SelectedIndex]; var exact = ui.Note.Text ?? ""; var dirty = ui.Dirty.IsChecked is true;
                 _handoverSource = source; _handoverNote = exact; _handoverDirty = dirty;
                 HandoverAction(async ct => { await _workspace!.StartHandoverAsync(source, exact, dirty, ct).ConfigureAwait(false); return null; });
@@ -346,7 +356,8 @@ public sealed partial class MainWindow
     private void UpdateHandoverActions(HandoverControls ui)
     {
         if (_workspace is null) return;
-        ui.Start.IsEnabled = CanStartHandover(ui);
+        ui.Start.IsEnabled = CanStartHandover(ui, out var sourceUnavailable);
+        ui.SourceReadiness.IsVisible = sourceUnavailable;
         ui.Retry.IsVisible = _workspace.HandoverStatus.CanRetry; ui.Retry.IsEnabled = ui.Retry.IsVisible && !_actionPending;
         ui.GitRetry.IsVisible = _workspace.HandoverGitObservations is { Enabled: true, Unavailable: true, Watching: false }; ui.GitRetry.IsEnabled = !_actionPending;
         ui.Preview.IsEnabled = HandoverEditable(ui);

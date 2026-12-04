@@ -79,7 +79,7 @@ public sealed partial class LiveWorkspaceSession
         handoverSecret = Convert.ToHexString(RandomNumberGenerator.GetBytes(32));
         handoverRegistration = new(handoverSecret, "handover:" + Guid.NewGuid().ToString("N"),
             "session:" + Guid.NewGuid().ToString("N"), HarnessId.ClaudeCode, EventCapabilities.None, canUseTools: true);
-        return new(storage.Checkout, TaskId, ConfiguredTaskGoal, handoverRegistration.Owner, sources, SourceQuiescent)
+        return new(storage.Checkout, TaskId, ConfiguredTaskGoal, handoverRegistration.Owner, sources, IsHandoverSourceQuiescent)
         {
             AllowFileObservations = handoverFileTools,
             AllowGitObservations = handoverFileTools,
@@ -89,7 +89,7 @@ public sealed partial class LiveWorkspaceSession
         };
     }
 
-    private bool SourceQuiescent(string source)
+    internal bool IsHandoverSourceQuiescent(string source)
     {
         lock (sync)
         {
@@ -148,7 +148,7 @@ public sealed partial class LiveWorkspaceSession
                 if (prior != (source, exactNote, allowDirty)) throw new InvalidOperationException("The original hand-over action is immutable; a new draft cannot replace it.");
                 return handoverTask!;
             }
-            if (!SourceQuiescent(source)) throw new InvalidOperationException("The owned source must be quiescent with confirmed drained observations.");
+            if (!IsHandoverSourceQuiescent(source)) throw new InvalidOperationException("The owned source must be quiescent with confirmed drained observations.");
             handoverReviewedGit = handoverPreviewGit ?? throw new InvalidOperationException("Review a supported committed named-branch Git preview before Start.");
             handoverInput = (source, exactNote, allowDirty); handoverReserved = true;
             return PublishHandoverTask(ct);

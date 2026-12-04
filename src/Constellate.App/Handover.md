@@ -84,6 +84,9 @@ The Night sheet has a fixed title/status, scrolling context/note body and fixed 
 Close actions. Receipt key count and observed/not-reported recipient end stay visible. Detailed
 confidence reasons live in an expander. Unsupported states explain their route/configuration;
 borrowed/replay/history have no Start. Historical title/context/status use only the selected fence.
+In a configured live workspace, an owned source must be idle with confirmed observations
+before Start is enabled. The fixed header explains when this prerequisite is pending. The
+owner and Host recheck source readiness at admission.
 
 ObservedHandovers projects only recognized Applied HO1 records at/before the fence. A request
 does not create a Session; read_handover is context, not a Packet. Confirmation after an observed

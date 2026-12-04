@@ -421,6 +421,7 @@ public sealed class LiveWorkspaceTests(ITestOutputHelper output)
         public bool UncertainClose { get; init; }
         public bool MissingShutdown { get; init; }
         public bool MissingCloseReceipts { get; init; }
+        public bool ObservationPending { get; set; }
         public bool OmitPrepared { get; init; }
         public Action? BeforeClose { get; set; }
         public int Closes { get; private set; }
@@ -444,8 +445,8 @@ public sealed class LiveWorkspaceTests(ITestOutputHelper output)
         public Task<CodingExecutionFacts> ExecuteImporterOnceAsync(CancellationToken ct) => throw new NotSupportedException();
         public Task<CodingExecutionFacts> ExecuteControlOnceAsync(CancellationToken ct) => throw new NotSupportedException();
         public CodingRunStatus Status => new(true, false, UncertainClose && Closes > 0, Closes > 0 && !MissingShutdown);
-        public CodingRecordingStatus RecordingStatus => new(true, 4, 0, 4 + CloseReceipts.Count, false,
-            !(MissingCloseReceipts && Closes > 0), !(MissingCloseReceipts && Closes > 0));
+        public CodingRecordingStatus RecordingStatus => new(true, 4, ObservationPending ? 1 : 0, 4 + CloseReceipts.Count, false,
+            !ObservationPending && !(MissingCloseReceipts && Closes > 0), !(MissingCloseReceipts && Closes > 0));
         public Task CreateAsync(CancellationToken ct) { Stage("create", ct); return Task.CompletedTask; }
         public async Task StartRecordingAsync(CancellationToken ct)
         {

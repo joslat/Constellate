@@ -318,6 +318,46 @@ public sealed partial class HandoverTests
         finally { window.Close(); Settle(); await window.ConnectionShutdown; }
     }
 
+    [AvaloniaFact]
+    public async Task PreviewWaitsForSourceReceiptsBeforeOfferingStart()
+    {
+        await using var fixture = await Fixture.Open(dispatch: action => Dispatcher.UIThread.Post(action));
+        fixture.Coding.ObservationPending = true;
+        var window = new MainWindow(fixture.Owner);
+        window.Show();
+        Settle();
+        try
+        {
+            Click(window, "ReviewHandover");
+            await window.ActionCompletion;
+            Settle();
+
+            var start = Find<Button>(window, "StartHandover");
+            Assert.False(start.IsEnabled);
+            var readiness = Find<TextBlock>(window, "HandoverSourceReadiness");
+            Assert.DoesNotContain(readiness, Find<ScrollViewer>(window, "HandoverBody").GetLogicalDescendants());
+            ScrollSheet(window);
+            Assert.True(readiness.IsEffectivelyVisible);
+            AssertFixedActions(window);
+            Assert.Contains("Configured destination · fresh session on Start.", Labels(window));
+            var previewSequence = fixture.Owner.Controller.Document.LastSequence;
+
+            fixture.Coding.ObservationPending = false;
+            Click(window, "RefreshHandoverPreview");
+            await window.ActionCompletion;
+            Settle();
+
+            Assert.True(start.IsEnabled);
+            Assert.False(readiness.IsEffectivelyVisible);
+            Click(window, "CloseHandover");
+            Assert.Equal(0, fixture.Preparations);
+            Assert.Null(fixture.Owner.HandoverStatus.Attempt);
+            Assert.Equal(previewSequence, fixture.Owner.Controller.Document.LastSequence);
+            Assert.DoesNotContain(fixture.Owner.Controller.Document.Records, record => record.Event.Kind == SceneKind.HandoffRequested);
+        }
+        finally { window.Close(); Settle(); await window.ConnectionShutdown; }
+    }
+
     [AvaloniaTheory]
     [InlineData(false)]
     [InlineData(true)]

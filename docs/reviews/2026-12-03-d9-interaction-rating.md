@@ -195,7 +195,64 @@ that event and gave no Start action. The read-only viewer closed with exit
 0 and unchanged history. The trace SHA-256 is
 `2BEB6276490481796933C768CFA58912BDB44F2CC3975CD9CA466FDE52BA64DE`.
 Packaged and native receipts are under `.relate/d9-handover-focus-20261203`.
-The live eligibility and actual Start parts of S09 remain open.
+Eligibility in an actual live Copilot workspace and human Start remain open.
+
+### 4 December hand-over readiness in a live preview
+
+Start previously appeared enabled while the selected source still had a
+pending observation receipt. The owner would then reject the request. The
+sheet now uses the same source check as the owner and Host. The fixed
+header explains why Start is unavailable while the body scrolls.
+
+On Windows x64 the new headless regression reproduced the enabled button
+on the previous source (`Assert.False`, actual `True`). The fixed
+source passed with a controlled Copilot donor, the production Git and
+Relate paths, and the installed Claude Code 2.1.334 executable configured
+as the fresh destination. With a pending receipt, Start stayed disabled
+and the explanation stayed visible at the end of the scroll. After the
+fixture drained the receipt, **Refresh preview** enabled Start and
+cleared the explanation. Closing the sheet left the ledger clock unchanged
+with no preparation, hand-over request, recipient launch or model call.
+The test's separate `claude --version` verification used no model.
+
+```powershell
+pwsh -NoProfile -File .relate/d9-handover-source-readiness-20261204/Run-InstalledPreview.ps1
+```
+
+The private runner changes only the controlled fixture's configured
+executable path. It uses the source-built App SHA-256
+`2DBE10CECFA324D59F3AEAC4C109E0292623FD01E7920589D958C5BE946D1C80`.
+The failed original and passing installed-executable TRX SHA-256 values
+are `E1429E502037E99BD830CEE8A6497E4B6CCC32989E5FF6C51640E8E53AFF417A`
+and `E2CE15F5EADF7DBEEF862AB9D7DEB24BCF2CEFC1B67EEFC6F9C276BD9B2B2532`.
+Correctness review accepted the shared source gate. Design review moved
+the explanation into the fixed header and verified the revision. The
+packaged participant viewer still uses `850b624`. S09 still needs an
+eligible actual Copilot donor and a human Start.
+
+The first wider source run on the earlier layout revision recorded 62
+passes and two failures in `green.log`. One startup case failed before
+creating the controlled coding owner and passed when repeated. The
+docking case twice sampled after the short entry motion had nearly or
+entirely completed. The test now observes the six-pixel assignment as
+it happens, then checks the existing exit, disabled input, settled
+position and Less Motion behavior. Both reviewers accepted the test
+change. The production motion stays at 120 ms.
+
+A full output copy hit the Windows disk limit. After reclaiming space
+from generated dependency files, a compile-only retry reused the
+existing runtime. The final Windows run passed all nine selected tests,
+covering the motion suite, both earlier failure cases and the configured
+handover preview. The installed App hash matched. The complete 64-case
+set and native desktop pacing were outside this repeat.
+
+```powershell
+pwsh -NoProfile -File .relate/d9-handover-source-readiness-20261204/Run-FocusedRepeat.ps1
+```
+
+The original console log and the final focused TRX SHA-256 values are
+`6BD8CC105EC78BB9FA19D3FBB0A2DFC8BD23D770D079393F7B2BA728CF9C11A1`
+and `21A66C1F60EC11A3CF8A465A379826FB4814EAF941674963AB34F363D564186F`.
 
 ### Presence allowance card focus
 
