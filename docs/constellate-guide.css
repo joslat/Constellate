@@ -30,7 +30,7 @@ h2 { margin: 0 0 16px; font-size: clamp(1.55rem, 3.8vw, 2.55rem); letter-spacing
 h3 { margin: 0 0 10px; font-size: 1.2rem; }
 p { margin: 0 0 14px; }
 a { color: var(--blue); }
-a:focus-visible, button:focus-visible, summary:focus-visible { outline: 2px solid white; outline-offset: 4px; border-radius: 4px; }
+a:focus-visible, button:focus-visible, summary:focus-visible, input:focus-visible { outline: 2px solid white; outline-offset: 4px; border-radius: 4px; }
 .lead { max-width: 780px; color: var(--muted); font-size: clamp(1.03rem, 2.3vw, 1.3rem); }
 .section { margin-bottom: clamp(38px, 7vw, 82px); scroll-margin-top: 20px; }
 .grid { display: grid; gap: 16px; }
@@ -75,6 +75,9 @@ details > :nth-child(2) { margin-top: 12px; }
 .sample-panel[hidden] { display: none; }
 .sample button, .copy-command { justify-self: start; background: var(--soft); color: var(--text); border: 1px solid #6985a9; padding: 6px 10px; border-radius: 6px; cursor: pointer; font: inherit; }
 .command-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.copy-command:disabled { opacity: .55; cursor: default; }
+.reopen-folder label { display: block; margin-bottom: 4px; }
+.reopen-folder input { width: 100%; padding: 8px 10px; border: 1px solid #6985a9; border-radius: 6px; background: var(--background); color: var(--text); font: inherit; }
 .sample-panel.enter { animation: dock-in 120ms cubic-bezier(.215,.61,.355,1) both; }
 .sample-panel.exit { animation: dock-out 120ms cubic-bezier(.215,.61,.355,1) both; pointer-events: none; }
 @keyframes dock-in { from { opacity: 0; transform: translateY(6px); } }

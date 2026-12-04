@@ -124,6 +124,14 @@ pwsh -NoProfile -File (Join-Path $trial 'Run-PackageAppTests.ps1')
 The four shortcut preflights exited 0 from D:. The replay and live
 shortcuts now select `e1eba84` for new launches. The participant shortcut
 still verifies the 121-file `31bbd1e` viewer and original 140 events.
-Already-open windows kept their process and kit. The updated launch
-preflights used no models or native windows. The formal freeze selection,
+The launch preflights ran headlessly and preserved the original
+workspace data and viewer. They used zero model calls. The formal freeze selection,
 fresh H10 recording, full confinement and redistribution remain open.
+
+Steps 5 and 6 now point to the exact passing-result button and its
+corresponding lower-right graph mark. The guide also shows the PowerShell
+reopen command and can fill it from a pasted Windows workspace folder.
+The command helper passed a PowerShell parser check with plain paths,
+spaces, straight and curly apostrophes. Clipboard and manual-copy fallback
+behavior were verified. The original guided workspace still has both its
+identity and Relate store.

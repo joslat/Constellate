@@ -73,7 +73,7 @@ $replay = @('--recording',$recording,'--relate-binary',$relate,
       <p>Paste <code>C:\git\Constellate</code> into the File Explorer address bar. Double-click <strong>Start-Constellate-Live.cmd</strong> in that folder. With extensions hidden, the file appears as <strong>Start-Constellate-Live</strong>.</p>
       <p>If you cannot find the shortcut, paste this command into PowerShell from any folder and press <kbd>Enter</kbd>.</p>
       <pre><code id="live-launch-command">pwsh -NoProfile -File 'C:\git\Constellate\tools\release\Start-Constellate-Live.ps1'</code></pre>
-      <div class="command-actions"><button class="copy-command" type="button" hidden>Copy PowerShell command</button><span class="muted" role="status" id="live-command-status"></span></div>
+      <div class="command-actions"><button class="copy-command" type="button" data-command="live-launch-command" data-status="live-command-status" hidden>Copy PowerShell command</button><span class="muted" role="status" id="live-command-status"></span></div>
       <p>Wait for the Constellate window. The launcher checks the prepared kit, creates a new Git workspace, and finds your saved <code>BITDEER_API_KEY</code> automatically. It prints the key source and the command to reopen this workspace. Claude starts when you choose <strong>Start checkpoint task</strong> in the app.</p>
       <p>The updated kit takes effect on new launches. An already open window keeps the version it started with.</p>
     </div>
@@ -110,10 +110,20 @@ $replay = @('--recording',$recording,'--relate-binary',$relate,
         <figure class="step-image"><a href="images/walkthrough/live-fixer-review.png"><img src="images/walkthrough/live-fixer-review.png" width="1440" height="900" loading="lazy" alt="Inspector has Run local recovery check below Review corrected files and above Checks and the file previews."></a><figcaption>Find the second local check in the right-hand Inspector. Controlled checkpoint capture.</figcaption></figure>
         <p>If the Fixer stops with its generation or evidence unconfirmed, the review button stays unavailable. The finished baseline and the recorded approval are still available for inspection in Timeline.</p>
       </li>
-      <li><strong>Follow the result in the workflow graph.</strong> In Workspace, leave <strong>Essential</strong> selected. If the graph is closed, click <strong>Show recorded connections</strong> beside it. The graph plots the rules, sessions, file versions and checks. Select the passing result and choose <strong>Inspect your exact sentence</strong> in Inspector. Open <strong>Memory</strong> in the left rail and select <strong>Importer recovery rule</strong>. Use <strong>Show replaced</strong> to compare the earlier assumption with the approved words.
-        <figure class="step-image"><a href="images/walkthrough/live-passing-essential-graph.png"><img src="images/walkthrough/live-passing-essential-graph.png" width="1440" height="900" loading="lazy" alt="Essential is selected while Workspace shows both rule revisions, four sessions and the failed and passing checks. Inspector shows the selected passing result and links to the human sentence."></a><figcaption>Essential graph with the failed and passing checks. Controlled checkpoint capture.</figcaption></figure>
+      <li id="live-passing"><strong>Open the passing result.</strong> In <strong>Workspace</strong>, leave <strong>Essential</strong> selected. If the graph is closed, click <strong>Show recorded connections</strong>. Click <strong>Passed · 24 rows · see result and your exact recorded sentence</strong> above Essential. The green <strong>Passed · 24 rows</strong> mark below the <strong>Fixer</strong> at the lower right of the graph selects the same result. In the right-hand <strong>Inspector</strong>, click <strong>Inspect your exact sentence</strong>. A run that stopped before a passing check still shows its baseline and whatever evidence was recorded.
+        <figure class="step-image"><a href="images/walkthrough/live-passing-essential-graph.png"><img src="images/walkthrough/live-passing-essential-graph.png" width="1440" height="900" loading="lazy" alt="The green Passed, 24 rows mark appears below Fixer at the lower right of the Workspace graph. The larger result button sits above Essential and Inspect your exact sentence appears in Inspector."></a><figcaption>Click the passing check below Fixer or the result button above Essential. Controlled checkpoint capture.</figcaption></figure>
+        <p>To compare the earlier instruction with your approved words, choose <strong>Memory</strong> on the left, select <strong>Importer recovery rule</strong>, and turn on <strong>Show replaced</strong>.</p>
       </li>
-      <li><strong>Reopen the same workspace.</strong> Close Constellate and paste the <code>pwsh</code> command printed below <strong>To reopen this workspace</strong> into PowerShell. You can run it from any folder. For the source build, use <code>Start-ConstellateSource</code> in the same shell. The reopened window lets you review the saved rule, Timeline, files and checks.</li>
+      <li id="live-reopen"><strong>Reopen the same workspace.</strong> Close the Constellate window. In the launcher’s terminal, find the line below <strong>To reopen this workspace</strong>. Paste that line into PowerShell and press <kbd>Enter</kbd>. The double-click shortcut pauses after Constellate closes so you can still copy the line.
+        <p>If you only have the folder, use the path printed after <strong>Workspace</strong> at launch. It ends in <code>\workspace</code>. Paste it below to fill in the command, or replace the placeholder yourself.</p>
+        <div class="reopen-folder" id="live-reopen-folder" hidden>
+          <label for="live-workspace-path">Saved workspace folder</label>
+          <input id="live-workspace-path" type="text" placeholder="D:\Constellate-Live-Walkthrough\…\workspace" spellcheck="false" autocomplete="off">
+        </div>
+        <pre><code id="live-reopen-command">pwsh -NoProfile -File 'C:\git\Constellate\tools\release\Start-Constellate-Live.ps1' -Workspace 'PASTE YOUR WORKSPACE FOLDER HERE'</code></pre>
+        <div class="command-actions"><button class="copy-command" type="button" data-command="live-reopen-command" data-status="live-reopen-status" disabled hidden>Copy reopen command</button><span class="muted" role="status" id="live-reopen-status"></span></div>
+        <p>The reopened window shows the saved rule, Timeline and checks. It opens the original checkpoint history without starting the Fixer again. If you launched with <code>-FrozenSource</code>, use the printed line to keep that revision. For the source walkthrough, use <code>Start-ConstellateSource</code> in its original shell.</p>
+      </li>
     </ol>
     <div class="callout">
       <h3>Find a file again and get back to the task</h3>
@@ -304,21 +314,39 @@ $proof</code></pre>
 </main>
 <footer><a href="ReadThisFirst.md">Project entry</a> · <a href="visual-status.html">Current development status</a> · <a href="progress.html">Progress tracker</a></footer>
 <script>
-  const launchCommand = document.getElementById('live-launch-command');
-  const copyCommand = document.querySelector('.copy-command');
-  const copyStatus = document.getElementById('live-command-status');
-  copyCommand.hidden = false;
-  copyCommand.addEventListener('click', async () => {
-    try {
-      await navigator.clipboard.writeText(launchCommand.textContent);
-      copyStatus.textContent = 'Copied. Paste into PowerShell and press Enter.';
-    } catch {
-      const range = document.createRange();
-      range.selectNodeContents(launchCommand);
-      window.getSelection().removeAllRanges();
-      window.getSelection().addRange(range);
-      copyStatus.textContent = 'Command selected. Press Ctrl+C to copy it.';
-    }
+  for (const button of document.querySelectorAll('.copy-command')) {
+    const command = document.getElementById(button.dataset.command);
+    const status = document.getElementById(button.dataset.status);
+    button.hidden = false;
+    button.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(command.textContent);
+        status.textContent = 'Copied. Paste into PowerShell and press Enter.';
+      } catch {
+        const range = document.createRange();
+        range.selectNodeContents(command);
+        const selection = window.getSelection();
+        selection.removeAllRanges();
+        selection.addRange(range);
+        status.textContent = 'Command selected. Press Ctrl+C to copy it.';
+      }
+    });
+  }
+
+  document.getElementById('live-reopen-folder').hidden = false;
+  const workspacePath = document.getElementById('live-workspace-path');
+  const reopenCommand = document.getElementById('live-reopen-command');
+  const reopenTemplate = reopenCommand.textContent;
+  const reopenButton = document.querySelector('[data-command="live-reopen-command"]');
+  const reopenStatus = document.getElementById('live-reopen-status');
+  workspacePath.addEventListener('input', () => {
+    const folder = workspacePath.value.trim().replace(/^"(.*)"$/, '$1');
+    const valid = /^[a-z]:[\\/](?:[^\\/:*?"<>|]+[\\/])+workspace[\\/]?$/i.test(folder);
+    reopenButton.disabled = !valid;
+    reopenCommand.textContent = valid
+      ? reopenTemplate.replace('PASTE YOUR WORKSPACE FOLDER HERE', () => folder.replace(/['‘’‚‛]/g, '$&$&'))
+      : reopenTemplate;
+    reopenStatus.textContent = folder && !valid ? 'Paste the full Windows path ending in workspace.' : '';
   });
 </script>
 </body>
