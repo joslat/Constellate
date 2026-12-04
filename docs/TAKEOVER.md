@@ -131,6 +131,14 @@ restore. The new ZIP verified all 15 published assemblies and ran both
 judge routes from a fresh extraction. The direct Relate proof matched.
 [Package provenance](tracks/H-release-candidate.md#package-archive-provenance-and-the-published-agenteval-rebuild)
 
+Clean `cf194d7` also built a 689-file full Windows recording option
+with the published AgentEval archive. Both relocated keyless routes,
+the direct Relate query, and the Relate and Copilot notice checks passed.
+The original C: kit also passed the missing-key guard and two headless
+workspace opens with a stable identity and zero Claude starts. The H10
+recipe pins this option for selection after D9 and freeze.
+[Full Windows option](tracks/H-release-candidate.md#full-windows-option-with-published-agenteval)
+
 One read-only brief on the ordinary Claude route reported
 `claude-haiku-5-5` and delivered a fixture rule through real Relate. The
 client estimated US$0.00087526. The packaged Inspector showed the model

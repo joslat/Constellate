@@ -138,12 +138,62 @@ and replacement inventories have separate private receipts under
 review and retains the redistribution, full Windows, native Mac and
 fresh-person gates.
 
+### Full Windows option with published AgentEval
+
+Clean `cf194d7` built the full Windows kit using the same isolated
+81-archive source as the published-package judge ZIP. The source
+changes between `03475e3` and `cf194d7` are documentation only.
+All 689 kit files verified. The 50 ordinary NuGet packages matched the
+judge ZIP's bindings, including all 15 published AgentEval assemblies
+and its third-party notice. The kit kept the exact 113 Copilot payload
+and notice files from the retained full profile, the 334 pinned
+.NET and ASP.NET Core runtime and notice files, and the seven public
+story files.
+
+The manifest SHA-256 is
+`EBA49091896769E537221ADD24901261A00A00CE075C6C779DCC3C90CD224D12`.
+The D: relocation with spaces passed both official keyless replays.
+The recorded and authored routes applied 22 and 21 events respectively,
+reached 24 passing rows, and closed the Relate children. All five Relate
+and 18 Copilot CLI notice checks passed. The direct read-only query on
+the new snapshot returned the pinned
+`4F56227E2619682986DB197073E946AC54BD261469F10179E0BC88EB5E6CF8DE`
+proof row without changing the snapshot.
+
+The same apphost opened the staged historical j11 recording in a fresh
+D: replay root. It matched all 22 original receipts, reached 24 passing
+rows and closed the Relate child. The read-only query returned the
+earlier proof, and the staged recording kept its exact bytes.
+
+The original C: kit also passed the missing-key guard before creating a
+workspace identity. The model-free headless first open and reopen used
+real Relate with the pinned Claude executable configured. Both opened
+and disposed successfully, kept the same workspace identity, and
+recorded zero Claude starts and role results.
+
+```powershell
+pwsh -NoProfile -File .relate/full-published-kit-20261204/Build-FullPublishedKit.ps1
+python .relate/full-published-kit-20261204/Verify-FullPackage.py
+pwsh -NoProfile -File .relate/full-published-kit-20261204/Verify-FullKit.ps1
+pwsh -NoProfile -File .relate/full-published-kit-20261204/Verify-HistoricalReplay.ps1
+pwsh -NoProfile -File .relate/full-published-kit-20261204/Verify-H10Recipe.ps1
+```
+
+All five commands exited 0. The build, package, replay, notice, proof,
+startup and recipe receipts are in `.relate/full-published-kit-20261204`.
+
+The [H10 recipe](../acceptance/freeze-rehearsal.md#2-record-the-fresh-live-run-after-d9-and-freeze)
+includes this full profile for freeze selection after D9. The pinned
+participant viewer remains the input for D9. Native macOS, full Windows
+qualification, fresh-person replay and redistribution remain open.
+
 ### Full H10 package preflight
 
 The H10 launch recipe now verifies the entire inventory against the
 pinned manifest before checking a key, creating a workspace or opening
-the App. In read-only mode all three listed full Windows kits verified
-689 files each. Empty and unknown source selections were refused.
+the App. In read-only mode all four listed full Windows kits verified
+689 files each and kept the live run roots unchanged. Empty and unknown
+source selections were refused in the earlier preflight.
 
 In a disposable D: copy of `ddd4231`, the old five-pin check passed
 after one byte was added to `Constellate.Mind.Host.dll`. The full
@@ -152,9 +202,9 @@ extra file. The original C: kit verified again and the live run roots
 stayed unchanged. The private test and receipt are under
 `.relate/h10-launch-inventory-20261204`. The test made zero model calls.
 
-The full `ddd4231` apphost also replayed the staged historical j11
-recording and reproduced its direct proof. The human D9 observation and
-fresh frozen recording remain open.
+The `ddd4231` and `cf194d7` full apphosts replayed the staged historical
+j11 recording and reproduced its direct proof. The human D9
+observation and fresh frozen recording remain open.
 [Historical replay evidence](../reviews/2026-12-04-recording-curation-rehearsal.md#replay-with-the-current-windows-full-kit)
 
 ## 4 December Windows verification from clean source

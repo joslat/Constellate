@@ -66,9 +66,9 @@ below accepts the full kit if the freeze review selects it.
 
 Both retained `ddd4231` Windows profiles used a local AgentEval build.
 Use the package provenance record when selecting the frozen candidate
-and preparing the public judge kit. The separate published-package
-Windows kit is replay-only and has its own evidence.
-[Package provenance](../tracks/H-release-candidate.md#package-archive-provenance-and-the-published-agenteval-rebuild)
+and preparing the public judge kit. The `cf194d7` full Windows option
+uses the published AgentEval archive, as does the separate judge ZIP.
+[Package provenance](../tracks/H-release-candidate.md#full-windows-option-with-published-agenteval)
 
 ## 1. Observe the five-task walkthrough
 
@@ -156,6 +156,12 @@ $candidates = @{
         AppHost = '910B65E5F053DEEF38B1564F596DB3A785EA1529E56402D6A170C3FE5C8A9334'
         AppModule = '3FB6B1D11C5813FDB55D9347664F7112116F76A24D162DE66E901CA9ACD8C93F'
     }
+    cf194d7 = @{
+        Kit = '.relate/full-published-kit-20261204/Windows full kit'
+        Manifest = 'EBA49091896769E537221ADD24901261A00A00CE075C6C779DCC3C90CD224D12'
+        AppHost = 'C380692647B21795350C35872C9DFE2243D8E4E5D0094363A3F223F670BBD416'
+        AppModule = 'A7F7E0FC8F9096EED7D9736C33BEB9AC4A4BE05F330D7E7B130093C8350B9EFF'
+    }
 }
 $candidate = $candidates[$sourceRevision]
 if ($null -eq $candidate) { throw 'Use the pinned source revision recorded at freeze.' }
@@ -203,7 +209,7 @@ $liveFlags = @('--live','--dotnet',$dotnet,'--relate-binary',$relate,'--live-roo
 
 The read-only path prints the verified source revision and file count.
 Empty or unknown source selections stop before the package or live
-workspace opens. All three listed kits passed with 689 files each. A
+workspace opens. All four listed kits passed with 689 files each. A
 changed mind-host assembly and an extra file in a disposable kit copy
 were both refused.
 [Launch preflight evidence](../tracks/H-release-candidate.md#full-h10-package-preflight)
