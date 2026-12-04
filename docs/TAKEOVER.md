@@ -147,7 +147,10 @@ Clean `ac7fa6c` verified the Agent Framework and PDFsharp/MigraDoc license
 files and all 15 selected DLL versions. The PDFsharp symbols link 916
 recorded source entries to exact bytes in the public tag. The kit inventory
 has three AgentMemory package rows still awaiting a preserved notice.
-[Publisher notice evidence](tracks/H-release-candidate.md#4-december-agent-framework-and-pdfsharp-package-notices)
+All 22 AgentMemory payload files per kit now match NuGet, including 19
+migrations that also match the public source. The proposed publisher
+`LICENSE` is pinned for the owner decision.
+[Publisher notice evidence](tracks/H-release-candidate.md#4-december-agent-framework-and-pdfsharp-package-notices) · [AgentMemory preflight](tracks/H-release-candidate.md#agentmemory-notice-preflight)
 
 The revised 1:50 video rehearsal ends with a read-only Relate query on the
 recorded `.rl` and the tested keyless replay command. The private viewing

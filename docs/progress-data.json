@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
-  "sourceFingerprint": "ab767e25f379f0d1882615f02b3d1e50dde313cc645406917edc6396653bca85",
-  "updatedAt": "2026-12-04T02:10:00.3012765+00:00",
+  "sourceFingerprint": "fe2c19e206f2bd34ff123b6d22e37e619f426a5e1f80fd134f57e18fcaf7493a",
+  "updatedAt": "2026-12-04T02:14:36.9473037+00:00",
   "timezone": "Europe/Zurich",
   "headline": "4 December freeze qualification · D9 UI/UX review",
   "summary": "D9 is the next gate on the live demo path. The pinned Windows viewer is ready for the five-task human walkthrough. Physical Ctrl+3, the remaining specification evidence and the independent final ratings are pending. The earlier live checkpoint run recovered 24 of 24 rows with human approval. The frozen build still needs its own live recording. Full Windows confinement and native macOS remain release requirements.",
@@ -1662,7 +1662,7 @@
           "id": "H5",
           "title": "Self-contained Windows / macOS / Linux builds",
           "status": "planned",
-          "detail": "Clean ac7fa6c Windows full and Linux x64 replay-only kits verify Agent Framework and PDFsharp/MigraDoc notices, 31 selected assemblies in the reviewed groups and both keyless routes. Windows passed 18 CLI checks. Three AgentMemory package rows still need preserved notices. Final notice review, native macOS, Windows confinement and frozen packages remain open.",
+          "detail": "Clean ac7fa6c Windows full and Linux x64 replay-only kits verify Agent Framework and PDFsharp/MigraDoc notices, 31 selected assemblies in the reviewed groups and both keyless routes. Three AgentMemory DLLs and 19 migrations per kit match the fresh NuGet archives. The proposed shared license still needs owner disposition. Final notice review, native macOS, Windows confinement and frozen packages remain open.",
           "phase": "release",
           "evidence": [
             "tracks/H-release-candidate.md#4-december-agent-framework-and-pdfsharp-package-notices",
@@ -1900,6 +1900,11 @@
     }
   ],
   "activity": [
+    {
+      "date": "2026-12-04",
+      "title": "Verified the AgentMemory assemblies, migrations and proposed notice",
+      "detail": "Windows full and offline Linux replay-only each contain three matching AgentMemory assemblies and 19 migration files, all verified against the fresh NuGet.org archive bytes. All 19 migrations match the exact public commit. The proposed shared MIT LICENSE matches the public Git blob byte for byte and remains pending owner disposition."
+    },
     {
       "date": "2026-12-04",
       "title": "Rehearsed both result transitions with native replay motion",

@@ -422,6 +422,42 @@ macOS, full Windows confinement and frozen release checks remain open.
 [Proposed AgentMemory notice](https://github.com/joslat/agent-memory-dotnet/blob/e3af52ecb0d01647474aa562f823787427b895a0/LICENSE)
 Receipts are under `.relate/publisher-notices-20261204`.
 
+### AgentMemory notice preflight
+
+The Windows full and Linux replay-only kits above each ship 22 files from
+three AgentMemory 2.3.1 archives. All kits' selected file hashes match
+the archives from the verified empty-cache NuGet.org restore. The runtime
+manifest identifies the three .NET 10 DLLs. The `Constellate.Memory`
+restore also identifies 19 `copyToOutput` files from `AgentMemory.Neo4j`.
+They ship under `app/Schema/Migrations/`. Each matches both archive content
+paths and the original file in the published source commit byte for byte.
+
+| Package | Files verified in each kit |
+| --- | ---: |
+| `AgentMemory.Abstractions` | 1 assembly |
+| `AgentMemory.Core` | 1 assembly |
+| `AgentMemory.Neo4j` | 1 assembly and 19 migration files |
+
+The three manifests declare MIT and name commit `e3af52e`. The same
+commit appears in each shipped assembly's product version. The publisher's
+map assigns all three libraries to the root MIT license. The raw public
+`LICENSE` matched the local Git blob in memory, at 1,081 bytes and
+SHA-256 `982C42442FE872939952D33E90EE44DA72E8E5D09C5A7D1D7B57056AA971A329`.
+The proposed kit path is `notices/AgentMemory/2.3.1/LICENSE`. The reference
+rule keeps that verbatim copy pending owner approval. Include the loose
+migrations in the notice binding when approved. Whole-kit redistribution
+review remains open.
+[Publisher license map](https://github.com/joslat/agent-memory-dotnet/blob/e3af52ecb0d01647474aa562f823787427b895a0/LICENSING.md)
+
+`Read-KitAssets.ps1 -KitDirectory <kit>` verified the actual manifest
+files on each OS. The native Linux container mounted the kit read-only
+with networking disabled. `python Verify-AgentMemoryPayload.py` matched
+the archive and source evidence and exited 0. Both independent reviewers
+accepted the file and license scope. The correctness review also used the
+NuGet package reader to match each signed archive's content hash to the
+clean restore manifest. Both scripts and receipts are in
+`.relate/agentmemory-notice-preflight-20261204`.
+
 ## 3 December Windows snapshot rehearsal
 
 The closed 22-event public replay store round-tripped through a `.rl` with
