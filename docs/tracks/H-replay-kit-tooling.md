@@ -120,5 +120,6 @@ participant result.
 `Build-ReplayKit.ps1 -RuntimeIdentifier win-x64 -ReplayOnly -AllowDirtySource`
 also built a 576-file kit from the reviewed working changes. Running
 `Verify-WaitedInstructions.ps1 -BuiltKit` against the emitted `RUN.md`
-passed both origins and the missing-input control. This package records
-its working-tree inputs and remains an engineering kit.
+passed both origins and the missing-input control. The same generated
+block also passed those three checks in Windows PowerShell 5.1. This
+package records its working-tree inputs and remains an engineering kit.

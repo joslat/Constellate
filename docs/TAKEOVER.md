@@ -7,7 +7,7 @@ and the direct Relate proof passed. The five-task guide uses the original
 140-event j11 history. The matching Linux x64 kit passed both relocated
 routes, the notice and helper checks, 41 affected App cases and the
 query on the Windows-created replay snapshot. The earlier `c434a89`
-kit owns the full 682 packaged Windows App and 3,876 native Linux results.
+kit passed all 682 packaged Windows App cases.
 [Refreshed Windows evidence](reviews/2026-12-03-checkbox-focus-and-receipts.md#windows-participant-viewer-with-the-contrast-repair) · [Earlier platform evidence](reviews/2026-12-03-corrected-freeze-candidate.md)
 
 The same viewer also verified cursor-anchored zoom, pan, Fit graph and
@@ -157,6 +157,12 @@ All 22 AgentMemory payload files per kit now match NuGet, including 19
 migrations that also match the public source. The proposed publisher
 `LICENSE` is pinned for the owner decision.
 [Publisher notice evidence](tracks/H-release-candidate.md#4-december-agent-framework-and-pdfsharp-package-notices) · [AgentMemory preflight](tracks/H-release-candidate.md#agentmemory-notice-preflight)
+
+Clean `ac7fa6c` passed all 3,882 native Linux tests across 11 suites.
+The full Linux kit also passed both relocated and offline SDK-free
+replays and reproduced the direct Relate proof. The exact Windows App
+suite for this source was started separately.
+[Current Linux qualification](tracks/H-release-candidate.md#ac7fa6c-native-linux-solution-and-full-kit)
 
 The revised 1:50 video rehearsal ends with a read-only Relate query on the
 recorded `.rl` and the tested keyless replay command. The private viewing

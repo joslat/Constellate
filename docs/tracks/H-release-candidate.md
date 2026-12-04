@@ -458,6 +458,8 @@ NuGet package reader to match each signed archive's content hash to the
 clean restore manifest. Both scripts and receipts are in
 `.relate/agentmemory-notice-preflight-20261204`.
 
+## 4 December ac7fa6c engineering qualification
+
 ### ac7fa6c Windows startup
 
 `pwsh -NoProfile -File .relate/freeze-engineering-ac7fa6c-20261204/Verify-WindowsStartup.ps1`
@@ -473,6 +475,36 @@ The [conditional H10 recipe](../acceptance/freeze-rehearsal.md#2-record-the-fres
 now uses those five exact pins. The original receipts are under
 `.relate/freeze-engineering-ac7fa6c-20261204/windows-startup`. D9, frozen
 candidate selection and the live approval sequence remain open.
+
+### ac7fa6c native Linux solution and full kit
+
+Clean `ac7fa6c` ran as an unprivileged user on the native ext filesystem of
+Ubuntu 24.04.5 x64 with .NET 10.0.403. All 11 result suites completed with
+**3,882 passed**, zero failed or unexecuted. The report includes all 688
+App cases and 359 Store cases. It also records 18 qualification checks,
+124 tooling checks and 21 artifact refusals. The full kit contains 668
+payload files plus its manifest and passed both relocated keyless replays.
+It passed five Relate and 18 Copilot CLI
+notice checks offline. Its manifest SHA-256 is
+`3757DE3C7EB2F7690417A93F7A9549E3ECD08D57906F3AE466DA574BA01BAF03`.
+
+```powershell
+pwsh -NoProfile -File tools/release/Invoke-ReplayKitQualification.ps1 -RunSolutionTests
+```
+
+The full kit then ran from a read-only mount in an SDK-free Ubuntu
+runtime with networking disabled. Its 21 authored and 22 recorded
+events each reached the 24-row result, reproduced the exact approval
+and closed the Relate child. A new `.rl` from the closed recorded store
+returned the Windows rehearsal proof row byte for byte, with 23 rows and
+row 17 missing before the fix and 24 rows afterward. The direct read kept
+the `.rl` file unchanged. The logs, 11 TRX files and snapshot are retained
+under `.relate/freeze-engineering-ac7fa6c-20261204`. The offline container
+receipt records the read-only kit subpath and `none` network mode.
+Both independent reviewers accepted the engineering evidence scope.
+
+The result qualifies this Linux engineering candidate. Full Windows
+confinement, native macOS, human D9, H6 and frozen release remain open.
 
 ## 3 December Windows snapshot rehearsal
 

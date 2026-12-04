@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
-  "sourceFingerprint": "a78f3273b910b8f4ee0e0ffa28162e9f85f45fc2a9726908d8cd4c58c53a905f",
-  "updatedAt": "2026-12-04T02:27:37.1125421+00:00",
+  "sourceFingerprint": "fd097c5cc7e6b3c8965f601e010e73896dc18bbd535c494593c3e1ea4089c871",
+  "updatedAt": "2026-12-04T02:31:55.9274597+00:00",
   "timezone": "Europe/Zurich",
   "headline": "4 December freeze qualification · D9 UI/UX review",
   "summary": "D9 is the next gate on the live demo path. The pinned Windows viewer is ready for the five-task human walkthrough. Physical Ctrl+3, the remaining specification evidence and the independent final ratings are pending. The earlier live checkpoint run recovered 24 of 24 rows with human approval. The frozen build still needs its own live recording. Full Windows confinement and native macOS remain release requirements.",
@@ -1900,6 +1900,11 @@
     }
   ],
   "activity": [
+    {
+      "date": "2026-12-04",
+      "title": "Qualified the current full Linux engineering kit",
+      "detail": "Clean ac7fa6c passed 3,882 tests across all 11 native Linux suites, 18 qualification checks, 124 helper checks and 21 artifact refusals. The 668-file full kit passed both replay routes, five Relate notices and 18 CLI notices. SDK-free offline replay reproduced the same direct Relate proof from its new .rl. The native macOS, Windows confinement, human and release gates remain open."
+    },
     {
       "date": "2026-12-04",
       "title": "Made the Windows judge replay wait for its real result",
