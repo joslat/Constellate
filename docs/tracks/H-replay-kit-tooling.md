@@ -123,3 +123,26 @@ also built a 576-file kit from the reviewed working changes. Running
 passed both origins and the missing-input control. The same generated
 block also passed those three checks in Windows PowerShell 5.1. This
 package records its working-tree inputs and remains an engineering kit.
+
+## 4 December copyable Unix judge replay
+
+The generated `RUN.md` now supplies complete shell blocks for the
+recorded replay and authored preview. From the extracted kit, each block
+opens a new replay directory under a physical system temp path. The
+Linux guide lists the glibc 2.39 loader floor, ICU for the bundled .NET
+runtime and Fontconfig for the desktop. The two Mac guides describe the
+bundled macOS 15.0 PDF library deployment target and matching CPU.
+[Verified native requirements](../reviews/2026-12-03-relate-binary-host-requirements.md)
+
+| Check | Observed result |
+| --- | --- |
+| `pwsh -NoProfile -File .relate/judge-kit-run-guide-20261204/Render-RunGuides.ps1` | All five guides rendered from the production template. Both unchanged Windows blocks returned 22 or 21 events and 24 passing rows from the retained kit. Both Relate children exited. |
+| `sh /guide/Verify-LinuxGuide.sh` in the SDK-free Ubuntu 24.04 image | Both generated Linux x64 shell blocks passed from a fresh extraction in a path with spaces. The image ran offline as an unprivileged user on glibc 2.39 and `libicu74`. Each replay returned 24 rows and closed its Relate process. The direct proof and all 669 archive file hashes stayed exact. |
+| `sh -n` on each generated Unix block | Both blocks parsed for Linux x64, Linux Arm64, macOS Intel and macOS Arm64. A separate Linux shell check confirmed that `pwd -P` resolves a temp-directory alias. |
+| `pwsh -NoProfile -File tools/release/Test-ReplayKitHelpers.ps1` in the offline Linux SDK image | 140 passed. The new checks compare the actual guide output with the pinned RID and its prerequisites. |
+
+Both independent reviewers accepted the scoped result. The private
+receipts and guides are under `.relate/judge-kit-run-guide-20261204`.
+The exact guide commands ran against retained engineering packages.
+Native macOS and Linux Arm64, the final artifacts and the H6 participant
+trial remain open. No model ran.

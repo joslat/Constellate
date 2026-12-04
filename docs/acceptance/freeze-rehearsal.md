@@ -238,6 +238,9 @@ recording origin, the event count declared for that kit, the passing
 On Windows, use the PowerShell block in `RUN.md` from the extracted
 kit. It chooses a fresh temp folder, waits for the packaged apphost,
 and displays the replay output before returning.
+On Linux or macOS, paste the recorded shell block from the same guide.
+The shell block creates its own temporary replay directory. Follow the
+native requirements for the extracted kit. [Judge command verification](../tracks/H-replay-kit-tooling.md#4-december-copyable-unix-judge-replay)
 
 The `ac7fa6c` engineering kit's preflight returned 22 recorded events,
 the exact approved words and 24 recovered rows. Its Relate child exited.

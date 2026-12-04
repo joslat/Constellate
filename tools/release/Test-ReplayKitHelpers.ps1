@@ -29,6 +29,36 @@ try {
     Check (@(Get-ReplayKitInventory $root @('z.txt')).Count -eq 2) 'Only exact excluded paths may be omitted.'
     Check (@(Get-ReplayKitNoticeFiles $root).Count -eq 1) 'Nested license files must be discovered.'
 
+    $parseTokens = $parseErrors = $null
+    $builderAst = [System.Management.Automation.Language.Parser]::ParseFile(
+        (Join-Path $PSScriptRoot 'Build-ReplayKit.ps1'), [ref]$parseTokens, [ref]$parseErrors)
+    Check (!$parseErrors.Count) 'The replay kit builder must parse.'
+    $runAssignments = @($builderAst.FindAll({ param($node)
+        $node -is [System.Management.Automation.Language.AssignmentStatementAst] -and
+        $node.Left.Extent.Text -cin @('$nativePrerequisites','$replayInstructions','$run')
+    },$true))
+    Check ($runAssignments.Count -eq 3) 'Expected the production RUN.md assignments.'
+    $renderRun = [scriptblock]::Create(($runAssignments.Extent.Text -join "`n") + "`n" + '$run')
+    $profileNote = ''
+    $platforms = (Get-Content -LiteralPath (Join-Path $checkout 'tools/relate/releases.json') -Raw | ConvertFrom-Json -AsHashtable).platforms
+    foreach ($RuntimeIdentifier in $platforms.Keys) {
+        $release = $platforms[$RuntimeIdentifier]
+        $guide = & $renderRun
+        Check ($guide.Contains("./relate/$($release.asset)")) "RUN.md must use the pinned binary for $RuntimeIdentifier."
+        if ($RuntimeIdentifier.StartsWith('win-')) {
+            Check ($guide.Contains('Visual C++ v14 x64') -and $guide.Contains('-Wait -PassThru')) 'Windows must document its loader and wait for the native apphost.'
+        } else {
+            Check ([regex]::Matches($guide,'mktemp -d').Count -eq 2 -and $guide.Contains('pwd -P') -and
+                $guide.Contains('--verify-replay --recording') -and $guide.Contains('--verify-replay --events') -and
+                !$guide.Contains('<fresh-outside-kit-directory>')) "$RuntimeIdentifier must supply runnable recorded and authored shell blocks."
+            if ($RuntimeIdentifier.StartsWith('linux-')) {
+                Check ($guide.Contains('glibc 2.39') -and $guide.Contains('libicu74') -and $guide.Contains('libfontconfig.so.1')) 'Linux must document the reviewed loader and runtime prerequisites.'
+            } else {
+                Check ($guide.Contains('macOS 15 or newer') -and $guide.Contains('CPU architecture')) 'macOS must document the deployment target and CPU match.'
+            }
+        }
+    }
+
     $sdkKey = 'GitHub.Copilot.SDK/1.0.31'
     $sdkTarget = '.NETCoreApp,Version=v10.0/win-x64'
     $sdkDeps = @{

@@ -618,7 +618,10 @@ try {
     $nativePrerequisites = if ($RuntimeIdentifier -ceq 'win-x64') {
         "The Relate binary needs the Windows Visual C++ v14 x64 runtime.$([Environment]::NewLine)"
     } elseif ($RuntimeIdentifier.StartsWith('linux-')) {
-        "The Linux desktop needs Fontconfig (libfontconfig.so.1, from the libfontconfig1 package on Ubuntu and Debian).$([Environment]::NewLine)"
+        "The Linux kit needs glibc 2.39 or newer and the .NET system libraries, including ICU. On Ubuntu 24.04, ICU is available as libicu74.$([Environment]::NewLine)" +
+        "The Linux desktop also needs Fontconfig (libfontconfig.so.1, from the libfontconfig1 package on Ubuntu and Debian).$([Environment]::NewLine)"
+    } elseif ($RuntimeIdentifier.StartsWith('osx-')) {
+        "Use macOS 15 or newer with the kit for your CPU architecture. The bundled QuestPDF libraries declare a macOS 15.0 deployment target.$([Environment]::NewLine)"
     } else { '' }
     $replayInstructions = if ($RuntimeIdentifier.StartsWith('win-')) {
         @'
@@ -645,24 +648,36 @@ Recorded observations (22 events; original declared provenance retained). Paste 
 For the authored design preview (21 events), append `-Authored` after the closing `}`.
 '@.Replace('__RELATE_ASSET__', $release.asset)
     } else {
+        $posixReplay = @'
+(
+    set -eu
+    temp_root=$(cd /tmp && pwd -P)
+    runtime=$(mktemp -d "$temp_root/constellate-replay.XXXXXX")
+    ./app/Constellate.App --verify-replay __STORY__ \
+        --relate-binary ./relate/__RELATE_ASSET__ --moment Passing --replay-root "$runtime/replay"
+)
+'@.Replace('__RELATE_ASSET__', $release.asset)
+        $recordedReplay = $posixReplay.Replace('__STORY__', '--recording ./app/Story/recordings/first-live-claude/manifest.json')
+        $authoredReplay = $posixReplay.Replace('__STORY__', '--events ./app/Story/checkpoint-story.events.jsonl')
         @"
-Choose a new runtime directory outside this kit and outside any source checkout.
+Paste either block into a shell from the kit directory. Each run creates a fresh replay directory under the system temporary directory.
+
+Recorded observations (22 events; original declared provenance retained):
+``````sh
+$recordedReplay
+``````
 
 Authored design preview (21 events):
-``````text
-./app/Constellate.App --verify-replay --events ./app/Story/checkpoint-story.events.jsonl --relate-binary ./relate/$($release.asset) --moment Passing --replay-root <fresh-outside-kit-directory>
-``````
-Recorded observations (22 events; original declared provenance retained):
-``````text
-./app/Constellate.App --verify-replay --recording ./app/Story/recordings/first-live-claude/manifest.json --relate-binary ./relate/$($release.asset) --moment Passing --replay-root <another-fresh-outside-kit-directory>
+``````sh
+$authoredReplay
 ``````
 "@
     }
     $run = @"
 # Constellate qualification replay kit
 
-This is internal qualification output, not a final frozen release or redistribution approval.
-The .NET runtime is included. Native OS libraries, notices, macOS, GUI and clean-person evidence remain separate requirements.
+This kit is for internal qualification. Frozen release and redistribution review remain open.
+The .NET runtime is included. Native library requirements vary by target.
 $($profileNote)$($nativePrerequisites)The optional repository builder/verifier scripts require PowerShell 7.4 or newer.
 Run the native app from this directory; no SDK, harness, account or API key is used by verification.
 

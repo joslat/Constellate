@@ -104,6 +104,12 @@ passed from a kit in a path with spaces. The H6 observer instructions are
 ready for the final kit and a fresh participant.
 [Windows judge command](tracks/H-replay-kit-tooling.md#4-december-waited-windows-judge-replay)
 
+The generated Unix judge guide now includes complete recorded and authored
+shell blocks and the host prerequisites. Both new commands passed on a
+fresh offline Ubuntu 24.04 extraction with no .NET SDK. Windows passed its
+existing waited blocks. Both Mac guides keep the native qualification
+requirement. [Unix judge command](tracks/H-replay-kit-tooling.md#4-december-copyable-unix-judge-replay)
+
 The Windows walkthrough now captures the recorded replay's store path
 and queries a new Relate snapshot in one terminal block. Its terminal
 commands passed from a fresh source export in a path with spaces. The Devpost
@@ -657,10 +663,11 @@ and truthful observations.
   that need footage from the next human-approved frozen run.
   [Video and submission draft](tracks/H-demo-and-submission.md#offline-rehearsal-and-submission-draft)
 - Frozen clean qualification, native macOS, final recording, fresh-person acceptance and
-  release/submission remain open. The 3 December GitHub check still showed the
-  29 November hosted matrix, with all three jobs ending before setup. The
-  macOS annotation names an account payment or spending-limit issue. The
-  full `f1de0db` command ran all 3,657 tests successfully and then reached a
+  release/submission remain open. The 4 December GitHub check returned no
+  registered self-hosted runners. The 29 November matrix is still the most
+  recent hosted run, with zero started job steps. Its macOS annotation
+  names an account payment or spending-limit issue. [Hosted run](https://github.com/joslat/Constellate/actions/runs/46313521736)
+- The full `f1de0db` command ran all 3,657 tests successfully and then reached a
   disk-capacity failure at `artifact-failures`. The accepted completion
   uses a separate artifact rerun. Preserve both original failed
   qualification runs. [Qualification evidence](tracks/H-release-candidate.md)
