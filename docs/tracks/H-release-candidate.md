@@ -179,6 +179,12 @@ This is a headless operator-path repair. The D9 participant package
 continues to verify its previously reviewed UI and original j11
 recording. No model or human approval ran in this check.
 
+Clean `4ff6a58` passed the same 25 selected cases in the offline Linux
+repeat. The native file-lock scenario runs on Windows. The Linux
+authored and recorded replays also passed with 21 and 22 events and
+24 rows each. The test command, container exit and comparison are
+retained under `D:/Constellate-Linux-Cohort-Share-20261204`.
+
 ```powershell
 $evidence = 'D:/Constellate-Windows-Cohort-Share-20261204'
 dotnet test tests/Constellate.App.Tests/Constellate.App.Tests.csproj -c Release --no-restore --artifacts-path (Join-Path $evidence 'artifacts') -m:1 -p:CopilotSkipCliDownload=true --blame-hang-timeout 3m --blame-hang-dump-type none --filter 'FullyQualifiedName~LiveCohortTests' --logger 'trx;LogFileName=corrected.trx' --results-directory $evidence

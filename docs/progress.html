@@ -119,8 +119,8 @@
 </div>
 <script id="progress-data" type="application/json">{
   "schemaVersion": 2,
-  "sourceFingerprint": "afa8f8c8e06dc29285c112deee92f38623fffb12ac086e38267554215fa2edc1",
-  "updatedAt": "2026-12-04T11:41:56.9315094+00:00",
+  "sourceFingerprint": "7520eeb141b56c136fa92599572a5062c79a14df521d3d1376d60f0905ab4a03",
+  "updatedAt": "2026-12-04T11:45:13.8199114+00:00",
   "timezone": "Europe/Zurich",
   "headline": "4 December freeze qualification · D9 UI/UX review",
   "summary": "D9 is the next gate on the live demo path. The pinned Windows viewer is ready for the five-task human walkthrough. Physical Ctrl+3, the remaining specification evidence and the independent final ratings are pending. The earlier live checkpoint run recovered 24 of 24 rows with human approval. The frozen build still needs its own live recording. Native macOS verification is parked. Full Windows confinement remains open.",
@@ -2062,7 +2062,7 @@
     {
       "date": "2026-12-04",
       "title": "Fixed the Windows cohort command sharing failure",
-      "detail": "A native regression reproduced the sharing violation before the fix. The headless operator mailbox now waits for the locked command to become readable before accepting its exact bytes, then retains the original handle. All 25 affected Windows App tests and both keyless replays passed. The Memory Search repeat remains queued."
+      "detail": "A native Windows regression reproduced the sharing violation. The headless operator mailbox now waits for the file to become readable before accepting its exact bytes, then retains the original handle. Windows and clean Linux passed the same 25 selected cases and both keyless replays. The Memory Search repeat remains queued."
     },
     {
       "date": "2026-12-04",

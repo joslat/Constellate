@@ -86,7 +86,8 @@ belongs to `078f0ce`.
 The earlier Windows App suite also reported a command-file sharing
 violation and an unconfirmed setup approval during a Memory Search
 test. A native regression reproduced the sharing violation and
-verified the repair in all 25 affected Windows tests. The Memory
+verified the repair in all 25 affected Windows tests. The scoped
+Linux suite and both replays also passed from clean `4ff6a58`. The Memory
 Search repeat remains queued on the exact retained `31bbd1e`
 assemblies behind the earlier suite.
 [Windows reliability follow-up](tracks/H-release-candidate.md#windows-app-reliability-follow-up)
