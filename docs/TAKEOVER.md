@@ -25,6 +25,11 @@ each passed all 39 affected headless tests. The operator can use
 the verified viewer, recording and task wording.
 [Current participant and accessibility evidence](reviews/2026-12-03-d9-interaction-rating.md#4-december-native-canvas-accessibility)
 
+The current participant inputs also restored into a separate C: checkout
+from the private `13ccd3a` source bundle and the exact 123-file viewer
+archive. Both launcher preflight modes and the restored tracker passed.
+[Participant recovery](reviews/2026-12-03-freeze-recovery.md#4-december-participant-kit-recovery)
+
 The packaged App also reopened two genuine Claude workspace copies through
 the Windows headless coordinator. Switching between them retained Mixed
 Memory at event 1 and the selected Archive task at event 14 independently.

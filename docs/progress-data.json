@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
-  "sourceFingerprint": "2c94383897f2d8a65ee4dfd972ce666afa45e7d64e53732b0f0a2a25e1ac7d3b",
-  "updatedAt": "2026-12-04T05:17:16.6648048+00:00",
+  "sourceFingerprint": "dde9b2096cbb00aa9b43a59a2e95853251c7872a2edfda034106231717e1db1e",
+  "updatedAt": "2026-12-04T05:20:55.2334163+00:00",
   "timezone": "Europe/Zurich",
   "headline": "4 December freeze qualification · D9 UI/UX review",
   "summary": "D9 is the next gate on the live demo path. The pinned Windows viewer is ready for the five-task human walkthrough. Physical Ctrl+3, the remaining specification evidence and the independent final ratings are pending. The earlier live checkpoint run recovered 24 of 24 rows with human approval. The frozen build still needs its own live recording. Full Windows confinement and native macOS remain release requirements.",
@@ -1910,6 +1910,11 @@
     }
   ],
   "activity": [
+    {
+      "date": "2026-12-04",
+      "title": "Restored the exact D9 participant kit from private backup",
+      "detail": "A fresh C: checkout restored the 13ccd3a source bundle and all 123 private viewer inputs. The 1,244 tracked files matched the Git blobs. VerifyOnly and PrepareObservation passed against the original 140-event history and produced a blank observer sheet. The restored tracker checked clean and the participant review remains open."
+    },
     {
       "date": "2026-12-04",
       "title": "Verified switching between two saved Claude workspaces",

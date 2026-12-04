@@ -42,6 +42,37 @@ Installed prerequisites, account credentials and the working stores need
 their own recovery procedures. D9 and H10 still require the actual
 human review and live composer action.
 
+## 4 December participant kit recovery
+
+The current participant rehearsal was restored on C: from two private
+files in `.relate/takeover-backup-20261203/d9-participant-13ccd3a`.
+
+| Artifact | Contents | SHA-256 |
+| --- | --- | --- |
+| `main-13ccd3a.bundle` | Original `main` history through `13ccd3a`, including the current D9 operator and progress files | `BD522A8E049E9E105D13CE7CFB35BBF4975936717696CF75998A18E79BACD31E` |
+| `private-d9-participant-inputs.zip` | Exactly 123 files at their checkout-relative paths. The 121-file `850b624` viewer, the reviewed binding, and the original j11 export | `14A17F6DA51D425C49FCC0B79F7F7F477C0030816317D4E36D6C262BC4D76452` |
+
+The fresh restored checkout matched tree
+`2e0c4a405db443092ecb257f529566c573c60bbe`. Git bundle verification and
+strict integrity checks exited 0. All 1,244 tracked checkout files matched
+the exact Git blobs, and the restore has its own Git objects. All 123
+private input hashes matched before and after running both launcher modes.
+
+From the restored checkout, `Open-SavedHistoryReview.ps1 -VerifyOnly`
+verified the original 140-event recording and the disconnected read-only
+viewer. `-PrepareObservation` generated a new blank sheet with the exact
+viewer, history and task-sheet pins. It left all five participant results
+and both physical Ctrl+3 rows blank. The restored progress check passed.
+No native window opened and no model or live workspace ran.
+
+The backup folder contains `SHA256SUMS.txt`, `verification.json`, the
+restored checkout and the launcher receipts. If restoring again, verify
+the two hashes, clone the bundle into a new C: checkout and extract the
+ZIP into its root. Run `-VerifyOnly` there before opening the viewer.
+This pair covers the participant kit. The earlier broader backup holds
+the H10 engineering inputs. Both backups stay private and local. The
+participant walkthrough and physical shortcut remain open.
+
 ## Standalone source rehearsal
 
 The source-only rehearsal verified all 1,215 tracked file bytes and all
