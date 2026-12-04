@@ -46,6 +46,12 @@ views. The latest 94 affected Windows cases passed. The full `078f0ce`
 kit passed its 689-file launch preflight and model-free startup and reopen.
 [Replay and launcher evidence](reviews/2026-12-03-view-docking-and-walkthrough.md#4-december-replay-transport-and-live-launch-shortcut)
 
+The 02 shortcut also reuses a saved Windows user `BITDEER_API_KEY` when
+its launching process has no key. The inherited key takes precedence.
+Fresh startup and reopen passed without a prompt in the saved-key route,
+and the inherited route passed separately.
+[Live walkthrough](walkthrough.html#live)
+
 The same `078f0ce` modules loaded the genuine 140-event j11 export in a
 separate headless viewer. All 24 tab activations passed at the two
 Windows sizes, including the exact recorded sentence, retained

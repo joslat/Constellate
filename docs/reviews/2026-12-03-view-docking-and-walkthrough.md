@@ -369,3 +369,25 @@ all 689 files of the `078f0ce` Windows engineering kit. That kit passed
 published-package checks, both keyless replays, the unchanged Relate
 proof, and model-free startup and reopen. The separate participant and
 frozen-live acceptance gates remain open.
+
+### Reuse the Windows Bitdeer environment variable
+
+The 02 launcher uses `BITDEER_API_KEY` from its process first, then reads
+the current user's saved Windows value. If both are blank it prompts
+with masked input. The launcher clears the key for its direct Git
+initialization, supplies it to the app process and restores its starting
+environment. The optional source walkthrough uses the same order.
+
+```powershell
+.\Start-Constellate-Live.cmd -VerifyOnly
+pwsh -NoProfile -File 'D:/Constellate-Bitdeer-Env-73969448f8294a839cb5d72e53c74fff/Verify-Live-KeyScopes.ps1'
+```
+
+The shortcut verified 689 files. The probe used the launcher's credential
+selection and the packaged app's headless startup mode in disposable
+workspaces. The saved-user and inherited-process cases both opened
+without prompting, and saved-user reopen passed. The output contained
+no key, the parent environment returned to its starting state, and
+the app reported zero model starts and confirmed cleanup in all three
+cases. The empty-both masked prompt was reviewed in code. The native
+window and provider authentication were outside this check.

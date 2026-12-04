@@ -50,6 +50,9 @@ if ($Workspace) {
 $originalKey = $env:BITDEER_API_KEY
 $key = $originalKey
 try {
+    if ([string]::IsNullOrWhiteSpace($key)) {
+        $key = [Environment]::GetEnvironmentVariable('BITDEER_API_KEY', 'User')
+    }
     if ([string]::IsNullOrWhiteSpace($key)) { $key = Read-Host 'Bitdeer API key' -MaskInput }
     if ([string]::IsNullOrWhiteSpace($key)) { throw 'Enter a Bitdeer API key to open the live walkthrough.' }
     if (!$Workspace) {
