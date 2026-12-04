@@ -119,8 +119,8 @@
 </div>
 <script id="progress-data" type="application/json">{
   "schemaVersion": 2,
-  "sourceFingerprint": "8306d0950cb149d4684a9733646b0199f699ff98f2ee96394c2c0760c1d16b0c",
-  "updatedAt": "2026-12-04T01:49:35.8470089+00:00",
+  "sourceFingerprint": "cd5215d2406b25e495b2469d83e0817f55121ccab756705f1e093c1b70d2744a",
+  "updatedAt": "2026-12-04T01:53:04.2243184+00:00",
   "timezone": "Europe/Zurich",
   "headline": "4 December freeze qualification · D9 UI/UX review",
   "summary": "D9 is the next gate on the live demo path. The pinned Windows viewer is ready for the five-task human walkthrough. Physical Ctrl+3, the remaining specification evidence and the independent final ratings are pending. The earlier live checkpoint run recovered 24 of 24 rows with human approval. The frozen build still needs its own live recording. Full Windows confinement and native macOS remain release requirements.",
@@ -1781,9 +1781,10 @@
           "id": "H5",
           "title": "Self-contained Windows / macOS / Linux builds",
           "status": "planned",
-          "detail": "Clean 13fa63f Windows full and Linux x64 replay-only kits verified nine new notices and 16 selected managed assemblies. Both relocated replays and five Relate notice checks passed per platform. Windows also passed 18 CLI notice checks and has eight package rows without preserved notices. Final notice review, native macOS, Windows confinement and frozen packages remain open.",
+          "detail": "Clean ac7fa6c Windows full and Linux x64 replay-only kits verify Agent Framework and PDFsharp/MigraDoc notices, 31 selected assemblies in the reviewed groups and both keyless routes. Windows passed 18 CLI checks. Three AgentMemory package rows still need preserved notices. Final notice review, native macOS, Windows confinement and frozen packages remain open.",
           "phase": "release",
           "evidence": [
+            "tracks/H-release-candidate.md#4-december-agent-framework-and-pdfsharp-package-notices",
             "tracks/H-release-candidate.md#4-december-additional-managed-package-notices",
             "tracks/H-release-candidate.md#4-december-net-extensions-package-notices",
             "tracks/H-release-candidate.md#4-december-neo4j-driver-and-mcp-notices",
@@ -2018,7 +2019,7 @@
     {
       "date": "2026-12-04",
       "title": "Bound Agent Framework and PDFsharp notices to shipped assemblies",
-      "detail": "The notices cover five packages and 15 selected DLLs. The archive fixture matched 31 DLLs across the reviewed package groups and refused five altered inputs. The builder also refused a changed BigGustave notice. PDFsharp's public notice source and reported assembly build commit are recorded separately. Exact kit verification is pending."
+      "detail": "Clean ac7fa6c Windows full and offline Linux replay-only kits verified all 31 selected DLLs and both relocated replays. The 12 PDFsharp/MigraDoc PDBs matched their DLLs, and 916 checked source entries matched the public tag exactly. All six changed-input cases were refused."
     },
     {
       "date": "2026-12-04",

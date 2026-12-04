@@ -386,6 +386,42 @@ from AgentMemory, Microsoft Agent Framework, PDFsharp and MigraDoc.
 Portable qualification and redistribution review remain open.
 Receipts are under `.relate/managed-notice-next-20261204`.
 
+## 4 December Agent Framework and PDFsharp package notices
+
+Clean `ac7fa6c` preserves three publisher notice files across five NuGet
+packages. The inventory matched 31 archived DLLs in the reviewed groups.
+It also checked the embedded product version of all 15 Agent Framework,
+PDFsharp and MigraDoc DLLs. The two PDFsharp packages have exact approved
+asset lists of nine and three DLLs. [Notice source evidence](../reuse.md#4-december-agent-framework-pdfsharp-and-migradoc-notices)
+
+| Kit | Payload files | Manifest SHA-256 |
+| --- | ---: | --- |
+| Windows x64 full | 689 | `8074A3838198B2DB1B597A526F5A903B6F4B37E1AD90997D9ECBF0FCEEE7EEBB` |
+| Linux x64 replay-only | 566 | `78720FB0676F13D5230677FADCC7497BAC66585370B2B0A53B1DF314B1A89AD1` |
+
+Both `Build-ReplayKit.ps1` runs exited 0. Both relocated keyless routes
+and all five Relate notice checks passed per platform. Windows also passed
+18 Copilot CLI checks and Linux replay ran with networking disabled. The
+focused fixture refused changed metadata, a changed DLL, an extra asset,
+a wrong product version and a missing PDFsharp asset. The builder refused
+a changed BigGustave notice before staging. Both independent source
+reviews accepted the bindings.
+
+The portable PDBs for the twelve PDFsharp/MigraDoc DLLs matched their
+NuGet archive entries and their paired DLL CodeView IDs. The checksum
+comparison against clean public `v6.2.4` source matched all 916 repository
+document entries byte for byte and recorded 49 generated build entries.
+The public notice commit and assembly build commit retain separate
+provenance. The exact private build and final redistribution are open.
+
+Three managed rows still lack a preserved notice, all from the
+AgentMemory 2.3.1 packages. The proposed release input is the public MIT
+`LICENSE` at their reported source commit. The reference-project copy
+rule requires the user's decision on taking that file verbatim. Native
+macOS, full Windows confinement and frozen release checks remain open.
+[Proposed AgentMemory notice](https://github.com/joslat/agent-memory-dotnet/blob/e3af52ecb0d01647474aa562f823787427b895a0/LICENSE)
+Receipts are under `.relate/publisher-notices-20261204`.
+
 ## 3 December Windows snapshot rehearsal
 
 The closed 22-event public replay store round-tripped through a `.rl` with

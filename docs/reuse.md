@@ -388,5 +388,8 @@ from the assemblies. Both publishers' notices remain byte-exact.
 
 The PDFsharp public tag and reported assembly build commit differ. The
 inventory preserves the public release notices and keeps their provenance
-separate from the observed assembly build. Equivalence of the assembly
-source and the public tag remains unverified, as does final redistribution.
+separate from the observed assembly build. Twelve portable PDBs matched
+their package archives and corresponding assemblies. All 916 recorded
+repository document entries match the public tag byte for byte. The
+other 49 entries are generated build files. Full build equivalence and
+final redistribution still require review.
