@@ -281,3 +281,17 @@ own copies. The profile uses the same four tagged tgrep notices and two
 PCRE2 10.45 notices listed above. Only these three new notice files are
 copied into Git. [Linux profile](../tools/release/notices/copilot-cli-1.0.109/linux-x64/search-notices.json) ·
 [Official ripgrep release assets](https://github.com/BurntSushi/ripgrep/releases/expanded_assets/15.0.0)
+
+## 4 December Avalonia package notice
+
+The replay kit preserves the unmodified upstream Avalonia MIT
+`licence.md` from tag `12.1.6`, commit
+`cf8e564674700348947e93ab19105f27afe859a9`. The 1,096-byte file has Git
+blob ID `41951805ac6a5cdb91373db7725fbaa9c004d912` and SHA-256
+`213814D306090074D234D760239FF0F67EB9B8D20EEFB4D5631BB39DBE0B769B`.
+[Upstream license](https://github.com/AvaloniaUI/Avalonia/blob/cf8e564674700348947e93ab19105f27afe859a9/licence.md) · [Avalonia release](https://github.com/AvaloniaUI/Avalonia/releases/tag/12.1.6)
+
+The builder associates that single copy with each listed
+`Avalonia*/12.1.6` dependency after checking the literal MIT declaration
+and repository commit in its restored NuGet metadata. The separately
+versioned ANGLE package and embedded Inter fonts retain their own notices.

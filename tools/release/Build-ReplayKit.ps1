@@ -26,6 +26,10 @@ $noticePins = [ordered]@{
         Source='tools/release/notices/inter-3.019/LICENSE.txt'; Path='notices/Inter/3.019/LICENSE.txt'
         Sha256='4D7D9C95E7D7F2F0EBF76D5E0B344826B74E903A34028EE18AB54BB639E45906'
     }
+    'Avalonia 12.1.6' = @{
+        Source='tools/release/notices/avalonia-12.1.6/licence.md'; Path='notices/Avalonia/12.1.6/licence.md'
+        Sha256='213814D306090074D234D760239FF0F67EB9B8D20EEFB4D5631BB39DBE0B769B'
+    }
     'JetBrains Mono 2.304' = @{
         Source='src/Constellate.App/Assets/Fonts/OFL.txt'; Path='notices/JetBrains.Mono/2.304/OFL.txt'
         Sha256='60D55F23C6CE05A81099A762CB67CA2C9B6EA251C7912720998B4C89EBFD4FAA'
@@ -249,6 +253,11 @@ try {
     )
     $assetsPath = Join-Path $checkout 'src/Constellate.App/obj/project.assets.json'
     $assets = Get-Content -LiteralPath $assetsPath -Raw -Encoding UTF8 | ConvertFrom-Json -AsHashtable
+    $avaloniaVersion = '12.1.6'
+    $avaloniaRepository = 'https://github.com/AvaloniaUI/Avalonia'
+    $avaloniaCommit = 'cf8e564674700348947e93ab19105f27afe859a9'
+    $avaloniaPackages = [Collections.Generic.List[string]]::new()
+    $avaloniaNotice = $noticePins["Avalonia $avaloniaVersion"]
     $dependencyInventory = @()
     foreach ($key in @($deps.libraries.Keys | Sort-Object)) {
         $library = $deps.libraries[$key]
@@ -263,6 +272,7 @@ try {
             if ([IO.Directory]::Exists($candidate)) { $package = Assert-ReplayKitRealPath $candidate; break }
         }
         $licenseType = $null; $licenseValue = $null; $copied = @()
+        $metadata = $null
         if ($package) {
             $nuspec = @(Get-ChildItem -LiteralPath $package -Filter '*.nuspec' -File)
             if ($nuspec.Count -eq 1) {
@@ -270,6 +280,7 @@ try {
                 $reader = [Xml.XmlReader]::Create($nuspec[0].FullName,$settings)
                 $xml = [Xml.XmlDocument]::new(); $xml.XmlResolver=$null
                 try { $xml.Load($reader) } finally { $reader.Dispose() }
+                $metadata = $xml.SelectSingleNode("/*[local-name()='package']/*[local-name()='metadata']")
                 $license = $xml.SelectSingleNode("/*[local-name()='package']/*[local-name()='metadata']/*[local-name()='license']")
                 if ($license) { $licenseType=$license.GetAttribute('type'); $licenseValue=$license.InnerText }
                 $candidates = @(Get-ReplayKitNoticeFiles $package)
@@ -288,8 +299,31 @@ try {
                 }
             }
         }
+        if ($version -ceq $avaloniaVersion -and $id -cmatch '^Avalonia(?:\.|$)') {
+            if ($null -eq $metadata -or $licenseType -cne 'expression' -or $licenseValue -cne 'MIT') {
+                throw "The license declaration for $key differs from the reviewed Avalonia notice."
+            }
+            $packageId = $metadata.SelectSingleNode("*[local-name()='id']")
+            $packageVersion = $metadata.SelectSingleNode("*[local-name()='version']")
+            $repository = $metadata.SelectSingleNode("*[local-name()='repository']")
+            if ($packageId.InnerText -cne $id -or $packageVersion.InnerText -cne $version -or $null -eq $repository -or
+                $repository.GetAttribute('url').TrimEnd('/') -cne $avaloniaRepository -or
+                $repository.GetAttribute('commit') -cne $avaloniaCommit) {
+                throw "The source or license declaration for $key differs from the reviewed Avalonia notice."
+            }
+            $copied += $avaloniaNotice.Path
+            $avaloniaPackages.Add($key)
+        }
         $dependencyInventory += [pscustomobject]@{Id=$id; Version=$version; Kind=$library.type; PackageLicenseType=$licenseType; PackageLicense=$licenseValue; PreservedNoticeFiles=$copied; NoticeReview='Unresolved: package metadata is not a complete native/bundled-component redistribution review.'}
     }
+    $avaloniaNotices = @(if ($avaloniaPackages.Count) {
+        [pscustomobject]@{
+            Id='Avalonia'; Version=$avaloniaVersion; LicenseDeclaration='MIT'
+            LicenseSource="$avaloniaRepository/blob/$avaloniaCommit/licence.md"; SourceCommit=$avaloniaCommit
+            Packages=$avaloniaPackages.ToArray(); PreservedNoticeFiles=@(Copy-PinnedNotice $stage $avaloniaNotice)
+            NoticeReview='Pinned upstream license for the listed packages; embedded assets and native dependencies remain separate.'
+        }
+    })
     $cliNotices = @(if (-not $ReplayOnly) { Copy-ReplayKitCliNotice $checkout $stage $deps $assets $RuntimeIdentifier })
     $searchNotices = @(if ($RuntimeIdentifier -cin @('win-x64','linux-x64') -and $cliNotices.Count -eq 1) {
         Copy-CopilotSearchNotices $stage $cliNotices[0].Version $RuntimeIdentifier
@@ -298,7 +332,7 @@ try {
         ReleaseReady=$false
         SourceLicense='notices/Constellate.LICENSE applies to Constellate source only.'
         Dependencies=$dependencyInventory
-        BundledComponents=@($relateNotice) + $fontNotices + $cliNotices + $searchNotices
+        BundledComponents=@($relateNotice) + $fontNotices + $avaloniaNotices + $cliNotices + $searchNotices
         PublishedNoticeFiles=@($appInventory | Where-Object Path -match '(?i)licen[cs]e|notice|copying|copyright|(?:^|/)OFL(?:\.(?:txt|md))?$')
         Unresolved=@(
             'Relate per-binary dependency confirmation and other bundled native dependencies require review before redistribution.'
