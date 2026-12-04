@@ -157,7 +157,7 @@ Complete D18 → D19 → D22 → D23 → D24 on one owned Claude Code workspace.
 | --- | --- | --- | --- |
 | 1. Create a workspace | D18 · Open and switch | The Claude Code live development build can create or reopen a Git workspace and switch among its open windows from Presence. Windows checks verified separate owners and identities, existing history, retained draft and view, and zero Claude starts. [Windows workspace switching](../reviews/2026-12-03-workspace-entry.md#in-app-workspace-switching) | Expand to other harness routes as their ownership qualifies. A persisted workspace registry is separate from the verified chooser. |
 | 2. Create and start a session | D19 · Owned brief | **Start session…** sends an exact user brief to an owned Claude Code session. The Windows Bitdeer run wrote the requested file. The task, session, reported model and end reopened from the same Relate ledger. [Owned session verification](../reviews/2026-12-03-owned-brief-task-receipt.md#owned-claude-code-launch-on-windows) | Qualify additional model and harness routes. Follow-up and interrupt belong to D20. |
-| 3. Manage and drive it | D20 · Session control | **Interrupt turn** and **Follow up…** worked on the same owned Claude Code process in the Windows App. Timeline and Inspector show the request, acknowledgement and result independently. Native close and reopen retained all 12 receipts. [Native command verification](../reviews/2026-12-03-claude-session-control-qualification.md#verified-windows-desktop-flow) | Qualify commands on other harnesses. VS Code AHP discovery currently has catalogue evidence. |
+| 3. Manage and drive it | D20 · Session control | **Interrupt turn** and **Follow up…** worked on the same owned Claude Code process in the Windows App. Timeline and Inspector show the request, acknowledgement and result independently. Native close and reopen retained all 12 receipts. [Native command verification](../reviews/2026-12-03-claude-session-control-qualification.md#verified-windows-desktop-flow) | [D25](#continue-a-reopened-session) covers replying in that same chat after an app restart. Qualify commands on other harnesses as their capabilities are verified. |
 | 4. Let the Overseer manage it | D21 · Opt-in supervision | The session Inspector offers an editable suggestion or one authorized rule check in a verified rule-review-only Claude session. Real Claude and Relate recorded the exact rule issuance and outcome. Windows exercised the permission preview and keyboard Cancel. [Rule-check evidence](../reviews/2026-12-03-overseer-rule-read.md) | Run the complete walkthrough with actual human consent and rule approval at the proper points. Expand beyond the scoped rule check and supported harness. |
 | 5. See what happened in Timeline | D22 · History | A native Windows run showed a rule delivery, Claude-written file and matching digest on the same Timeline and Memory clock. Rewind showed the task before the session started. Clean native close and reopen retained all eight receipt identities. [D22 evidence](../reviews/2026-12-03-owned-task-evidence.md#native-close-and-reopen) | Extend the route as other harness observations qualify. |
 | 6. Finish it | D23 · Finish and end | **Finish Task** saved an exact outcome and three linked evidence items, retained through reopen. **End Session** recorded a separate request and observed exit for a real owned Claude process. Both events reopened. [Windows verification](../reviews/2026-12-03-owned-task-finish-and-end.md) | Extend Finish and End as additional harness ownership is qualified. |
@@ -165,22 +165,28 @@ Complete D18 → D19 → D22 → D23 → D24 on one owned Claude Code workspace.
 
 ### Continue a reopened session
 
-D25 adds **Resume in Claude Code** to the saved thread for an eligible
-owned session. Reopening the workspace loads its recorded history.
-Resuming requires the user to select that action. The current launcher
-uses `--no-session-persistence` and cleans its private run directory, so
-the saved Constellate thread alone cannot restore Claude's conversation.
-The pinned CLI (2.1.334) reports `--resume <session-id>` and explains
-that `--no-session-persistence` disables resume.
+D25 is the next owned-session lifecycle feature after freeze. Reopen the
+workspace, select the saved session in Conversation, and choose **Resume in
+Claude Code** when its native state is available. The same thread opens
+its usual reply box when Claude confirms it is ready. New turns and their
+evidence follow the thread in Timeline.
 
-Qualify opt-in private harness retention after freeze. Tie the retained
-native session to the exact workspace, checkout and owned run. Resume with
-fresh process ownership and a fresh scoped tool registration. Record the
-new process boundaries on the same thread and preserve its earlier exit.
-Reopen and verify the same native conversation before enabling reply.
-If the harness cannot recover it, explain that in the thread and offer
-to start a new session from evidence the user chooses. Keep archives and
-replay read-only and never resend a pending message or approval on reopen.
+Today the workspace restores its recorded conversation and evidence. The
+current launcher uses `--no-session-persistence` and cleans its private
+run directory. The pinned CLI (2.1.334) reports `--resume <session-id>` and
+explains that `--no-session-persistence` disables resume.
+
+Qualify opt-in private harness retention. Tie the retained native session
+to the exact workspace, checkout and owned run. Resume with fresh
+process ownership and scoped tool registration. Preserve the earlier
+exit and record the new process boundaries on the same thread. In a real
+Windows acceptance run, close the app, reopen the workspace and verify that
+Claude recalls context from the earlier conversation without repeating it
+in the new prompt. Confirm the reply and any new evidence at the live
+Timeline clock. A session with unavailable native state keeps its recorded
+history and offers a clearly labelled new session using evidence the user
+chooses. Archive and replay remain read-only. Reopening never resends a
+pending message or approval.
 
 ## Ownership and verification
 

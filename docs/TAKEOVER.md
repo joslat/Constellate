@@ -109,9 +109,11 @@ and return to Live. The walkthrough now shows the live reply box.
 All 55 focused Windows checks passed.
 [Conversation synchronization evidence](tracks/D-workbench-and-lifecycle.md#conversation-and-timeline-synchronization)
 
-D25 plans explicit resume for a reopened owned Claude session after
-freeze. The current owned launcher disables native session persistence.
-Reopening today restores the recorded conversation and evidence.
+D25 is the next owned-session lifecycle feature after freeze. The saved
+thread should offer **Resume in Claude Code**, then restore the reply box
+when the original Claude conversation is ready. Today reopen restores the
+recorded conversation and evidence. The current launcher disables native
+session persistence.
 [Resume scope and acceptance](tracks/D-workbench-and-lifecycle.md#continue-a-reopened-session)
 
 The clean `9d2b7b6` replay-only ZIP passed both shipped commands and the
@@ -141,11 +143,12 @@ optional `-FrozenSource 1b8a500 -VerifyOnly` command checked the local
 launch pins without reading a key or creating a workspace.
 [Full package and launch preflight](tracks/H-release-candidate.md#full-windows-preflight-for-the-conversation-build)
 
-The unfiltered `1b8a500` Windows App run passed 709 of 710 cases. One
-test still expected the earlier full scrubber focus outline. The test-only
-correction keeps the dedicated thumb and keyboard coverage. The two
-affected classes passed all 42 cases. The corrected full Windows run is
-the prerequisite for the matching Linux run.
+The first unfiltered Windows App run passed 709 of 710 cases. One test
+still expected the earlier full scrubber focus outline. The correction
+keeps the dedicated thumb and keyboard coverage. The full Windows repeat
+on `291b79f` passed all 710 cases, retaining all 706 baseline cases and
+adding four. The matching offline Linux run started from the sealed
+`291b79f` source.
 [Test correction and retained result](tracks/H-release-candidate.md#windows-scrubber-test-correction)
 
 The separate judge-source rehearsal used a single-commit clone of

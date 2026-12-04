@@ -255,8 +255,15 @@ All 42 tests in the two affected classes passed with the correction.
 The original unfiltered TRX remains under
 `D:/Constellate-Windows-Full-App-1b8a500-20261204`, and the focused TRX
 is under `D:/Constellate-Scrubber-Focus-Test-Correction-20261204`.
-The correction changes only a test assertion. The full corrected
-Windows rerun precedes a new matching Linux qualification.
+The correction changes only a test assertion. The full unfiltered Windows
+App repeat at `291b79f4442a34bfb5a67d421ad8ff49c1c5e931` passed **710 of
+710 cases** with zero failures or skips in 15 minutes. The test identity
+comparison retained all 706 cases from `19c6a3b` and accounted for four
+new cases. The TRX under `D:/Constellate-Windows-Full-App-291b79f-20261204`
+has SHA-256 `3EAFA8A93150D48C8DD44A5EF2485CF3D68213FAE81F92FA4BF4AADF9D49C52E`.
+The product and replay inputs match the staged `1b8a500` Windows full
+kit. The matching native Linux qualification started after the Windows
+result passed its prerequisite check. No model calls ran.
 
 ```powershell
 dotnet test tests/Constellate.App.Tests -c Release --no-restore -m:1 -nr:false -p:UseSharedCompilation=false -p:CopilotSkipCliDownload=true --filter 'FullyQualifiedName~RecordedViewsTests|FullyQualifiedName~WindowTests'

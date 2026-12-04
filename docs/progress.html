@@ -119,8 +119,8 @@
 </div>
 <script id="progress-data" type="application/json">{
   "schemaVersion": 2,
-  "sourceFingerprint": "7de65b82541c155bf844680d3a75f6b903b1175a1f52a9bd8999748317f3aff0",
-  "updatedAt": "2026-12-04T16:47:28.3586634+00:00",
+  "sourceFingerprint": "fe0d1a25cd97cbfe87938dd9c89a1ab62b554ad06f079f0fb28848d2f2640707",
+  "updatedAt": "2026-12-04T17:05:31.7419899+00:00",
   "timezone": "Europe/Zurich",
   "headline": "4 December freeze qualification · D9 UI/UX review",
   "summary": "D9 is the next gate on the live demo path. The pinned Windows viewer is ready for the five-task human walkthrough. Physical Ctrl+3, the remaining specification evidence and the independent final ratings are pending. The earlier live checkpoint run recovered 24 of 24 rows with human approval. The frozen build still needs its own live recording. Native macOS verification is parked. Full Windows confinement remains open.",
@@ -1420,7 +1420,7 @@
           "id": "D25",
           "title": "Continue a reopened owned Claude session",
           "status": "planned",
-          "detail": "After freeze, qualify explicit native resume with opt-in private session retention. Verify the same Claude conversation, fresh command ownership, and linked process start and exit receipts. The current launcher disables native session persistence. Reopen therefore shows recorded history.",
+          "detail": "Next owned-session lifecycle feature after freeze. Reopen the saved Conversation, select Resume in Claude Code and reply in the same thread after the original context is confirmed. Qualify private opt-in retention, fresh command ownership and linked process receipts with a real Windows restart. Today reopen restores recorded history.",
           "phase": "workspace-lifecycle",
           "evidence": [
             "tracks/D-workbench-and-lifecycle.md#continue-a-reopened-session"
@@ -2097,8 +2097,8 @@
   "activity": [
     {
       "date": "2026-12-04",
-      "title": "Corrected a stale scrubber assertion from the full Windows App run",
-      "detail": "The exact 1b8a500 suite passed 709 of 710 cases. The remaining assertion expected the old full-slider outline. Both affected classes passed all 42 cases after the test-only correction, including dedicated thumb focus and keyboard stepping coverage. A corrected full Windows result precedes the matching Linux run."
+      "title": "Passed all 710 Windows App cases after the scrubber test correction",
+      "detail": "The exact 1b8a500 suite passed 709 of 710 cases. The remaining assertion expected the old full-slider outline. The test-only correction retained thumb focus and keyboard stepping coverage. The full 291b79f repeat passed all 710 cases and retained all 706 baseline cases. Matching offline Linux qualification started after Windows passed."
     },
     {
       "date": "2026-12-04",
