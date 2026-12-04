@@ -539,7 +539,9 @@ period. A read-only GitHub check on 4 December reported
 `joslat/Constellate` as private with no topics. Registration and submission
 are through Devpost. The public entry
 needs the `relate` topic through judging and announcement, a runnable README,
-the disclosure and a demo. The planned 1:50 video fits the two-minute limit.
+the disclosure and a demo. The rules checked on 4 December require the demo
+to show the paid feature in use. The planned 1:50 video fits the two-minute
+limit and needs a judge-accessible link without a login or payment.
 The internal 10 December target leaves time before the official deadline of
 11 December 18:00 PST, which is 12 December 03:00 in Zürich.
 [Official rules](https://relate.devpost.com/rules)
@@ -593,11 +595,12 @@ update should name Claude Code with Bitdeer `zai-org/GLM-5.3`, point judges to
 `BITDEER_API_KEY` in their launch process, and link the tested keyless route
 and final inspectable snapshot. [Earlier empty-cache rehearsal](../reviews/2026-12-03-public-source-preflight.md#4-december-standalone-judge-clone-with-empty-nuget-caches)
 
-The refreshed standalone `d88f7de` clone passed both README commands
-on Windows and returned the same recorded Relate proof. All 166 local
-targets and 56 linked headings or anchors resolved. Use this verified
-tree as the basis for reviewing the final source and media selection.
-[Current standalone judge rehearsal](../reviews/2026-12-03-public-source-preflight.md#4-december-current-standalone-judge-source-rehearsal)
+The refreshed standalone `b42b243` clone passed both README commands
+from empty private NuGet caches and returned the same recorded Relate
+proof row as the repaired Windows package. All 169 local targets and 58
+linked headings or anchors resolved. Review the selected final source
+and media against this rehearsal.
+[Cold Windows judge rehearsal](../reviews/2026-12-03-public-source-preflight.md#4-december-cold-judge-rehearsal-after-the-windows-repairs)
 
 The first shot should answer which instruction reached the agent that
 wrote the passing file. The change from 23 to 24 recovered rows

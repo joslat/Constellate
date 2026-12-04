@@ -360,7 +360,7 @@ both README commands from a new Windows clone with empty NuGet caches.
 The recorded replay produced the expected direct Relate proof. The current
 Devpost draft includes setup and reuse disclosure. The
 working GitHub repository was still private when checked on 4 December.
-[Current standalone judge rehearsal](reviews/2026-12-03-public-source-preflight.md#4-december-standalone-judge-clone-with-empty-nuget-caches) · [Submission runbook](tracks/H-demo-and-submission.md#submission-readiness-on-4-december)
+[Earlier standalone judge rehearsal](reviews/2026-12-03-public-source-preflight.md#4-december-standalone-judge-clone-with-empty-nuget-caches) · [Submission runbook](tracks/H-demo-and-submission.md#submission-readiness-on-4-december)
 
 The follow-up at `65b6349` found zero new credential scanner findings
 across eight commits. The 80 tracked raster assets passed metadata
@@ -374,11 +374,11 @@ NuGet caches. The recorded route returned the same direct Relate proof.
 The original source and scan receipts are retained locally.
 [Portable source rehearsal](reviews/2026-12-03-public-source-preflight.md#4-december-portable-profile-source-rehearsal)
 
-The refreshed `d88f7de` judge bundle verified all 1,244 files from one
-parentless commit. Both keyless README commands passed on Windows from
-fresh build outputs. The recorded proof matched the previous source
-rehearsal byte for byte. All 166 local targets and 56 linked headings or
-anchors resolved. [Current standalone judge rehearsal](reviews/2026-12-03-public-source-preflight.md#4-december-current-standalone-judge-source-rehearsal)
+The refreshed `b42b243` judge bundle verified all 1,250 files from one
+parentless commit. Both keyless Windows README routes passed from empty
+private NuGet caches and reached 24 passing rows. The recorded Relate
+proof row matched the repaired Windows package. All 169 local targets and
+58 linked headings or anchors resolved. [Cold judge rehearsal](reviews/2026-12-03-public-source-preflight.md#4-december-cold-judge-rehearsal-after-the-windows-repairs)
 
 The generated Windows `RUN.md` now waits for the native apphost and
 prints its report. Both replay modes and the missing-recording diagnostic

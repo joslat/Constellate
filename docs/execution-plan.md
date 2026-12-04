@@ -27,6 +27,13 @@ packaged cohort cases, both keyless replays and the original j11
 readback. An unfiltered run on its packaged App is active.
 [Packaged Windows cohort repair](tracks/H-release-candidate.md#packaged-windows-cohort-repair)
 
+**4 December cold judge rehearsal.** Both README routes passed from the
+standalone `b42b243` Windows clone with empty private NuGet caches. Both
+reached 24 rows. The recorded Relate proof row matched the repaired Windows
+package. The inspected tree has 1,250 tracked files. The final source and
+fresh-person release gates remain open.
+[Cold judge rehearsal](reviews/2026-12-03-public-source-preflight.md#4-december-cold-judge-rehearsal-after-the-windows-repairs)
+
 **4 December Windows engineering kit.** Clean `c6e32db` passed package
 bindings, both keyless replays, the Relate proof, model-free reopen and
 four packaged replay tests. The H10 recipe verified all 689 files. The

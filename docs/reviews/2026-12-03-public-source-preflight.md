@@ -453,3 +453,26 @@ and receipts are under `.relate/judge-source-current-d88f7de-20261204`.
 Both independent reviews accepted the local rehearsal. No model or desktop
 window ran. Final source selection, inspection of the final live and
 release assets, H6 and public delivery remain open.
+
+## 4 December cold judge rehearsal after the Windows repairs
+
+The clean `b42b243` source tree `77cc772ce2eacba96638339502bb8bd3319695e8`
+survived a fresh Windows clone in a path with spaces. The bundle contains
+one parentless rehearsal commit, `8f42d567`, with 1,250 tracked files and
+1,343 reachable objects. Git integrity passed. The clone had no remote
+or object alternate, and all nine superseded private note blobs were absent.
+The private bundle SHA-256 is
+`C5B81FBD584CF5F5AA1C2ADB8F27C34439952CA43E72A7D06403D2C13FE766AA`.
+
+| Check | Observed result |
+| --- | --- |
+| `python Build-JudgeBundle.py` | Exit 0. Both redacted scans reproduced three unchanged findings and returned zero new alerts. The 80 previously reviewed raster assets kept their Git blobs. Metadata inspection, OCR for the configured profile, checkout and email markers, and visual inspection passed for the added authored replay transport PNG. |
+| `python Verify-JudgeLinks.py` | Exit 0. All 169 local targets and 58 linked headings or anchors resolved across the README and five judge-facing pages. The cloned progress snapshot passed its check. |
+| `pwsh -NoProfile -File Verify-JudgeSource.ps1` | Exit 0 on Windows SDK 10.0.403 and pinned Relate 1.0.1. Both README routes restored from initially empty private package and HTTP caches. The recorded route applied 22 events and the authored route applied 21. Both reached 24 passing rows and closed their owned Relate processes. |
+| Read-only queries on both replay snapshots | The recorded query returned one proof row. Its JSON text matched the repaired Windows package after normalizing the trailing line ending. The authored query returned zero proof rows. Both snapshots kept their hashes. |
+| `pwsh -NoProfile -File Verify-RestoredPackages.ps1` | Exit 0. All 11 restore manifests referenced the fresh private package root. An audit matched 77 NuGet.org archives to their manifest hashes and cache metadata. One fallback directory remained configured. |
+
+Commands and receipts are under `D:/Constellate-Judge-Source-b42b243-20261204`.
+Both independent reviewers accepted the local rehearsal. It ran with zero
+model calls and no desktop window. Final source and media selection, the
+fresh-person trial, publication and submission remain open.
