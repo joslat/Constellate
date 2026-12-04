@@ -26,6 +26,11 @@ Windows and offline Linux x64. The operator can use
 the verified viewer, recording and task wording.
 [Current Windows kit and participant shortcut](tracks/H-release-candidate.md#windows-walkthrough-kit-with-the-clarified-row-labels)
 
+The same `e662b83` source passed native Linux package qualification offline.
+The 668-file engineering kit passed both relocated replays and returned the same
+direct Relate proof as Windows. All 41 affected App case outcomes
+matched Windows. [Same-source Linux evidence](tracks/H-release-candidate.md#native-linux-qualification-for-the-clarified-row-labels)
+
 The `1b8a500` participant viewer reached the 1100 × 760 logical minimum at both
 100% and 175% Windows scaling. Inspector retained the passing result
 and exact sentence through the monitor move. A separate rebuilt App

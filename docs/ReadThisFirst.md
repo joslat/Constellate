@@ -20,6 +20,7 @@ Other useful entry points:
 - [Visual progress tracker](progress.html) — accepted tasks, delivery phases and dated gates.
 - [Submission worklist and estimates](submission-status-2026-12-04.html#tasks) — the open tasks, completion evidence and demo priority.
 - [Current Windows walkthrough kit](tracks/H-release-candidate.md#windows-walkthrough-kit-with-the-clarified-row-labels) — the replay, checkpoint and Claude account shortcuts use `e662b83`, with the clearer missing-row label.
+- [Matched Linux qualification](tracks/H-release-candidate.md#native-linux-qualification-for-the-clarified-row-labels) — the same source passed both replays, the direct Relate proof and the 41 affected App cases on Ubuntu.
 - [Use your Claude account](walkthrough.html#claude-account) — `Start-Constellate-Claude.cmd` opens the owned Sonnet or Haiku route. `Start-Constellate-Live.cmd` opens the Bitdeer checkpoint.
 - [Full Windows App qualification evidence](tracks/H-release-candidate.md#windows-scrubber-test-correction) — all 710 cases pass, including keyboard focus on the replay thumb.
 - [Latest Windows replay-only ZIP](tracks/H-release-candidate.md#windows-replay-zip-with-the-corrected-judge-guide) — the revised guide, both shipped terminal commands, the native shortcut and the graphical approval path at both Windows sizes.

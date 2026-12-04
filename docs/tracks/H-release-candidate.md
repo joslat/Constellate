@@ -56,6 +56,42 @@ accepted the kit, launcher and native viewer bindings. The local kit stays
 `ReleaseReady=false`. No model ran. D9 human review, formal freeze
 selection, H10 and full release qualification remain open.
 
+### Native Linux qualification for the clarified row labels
+
+The clean `e662b83` source transferred as a standalone one-commit tree
+to native Ubuntu 24.04 x64. The container used a private tmpfs, the
+pinned .NET SDK 10.0.403 and retained package inputs. Networking was
+disabled. The qualification produced a 668-file engineering kit.
+All 146 helper, 18 qualification, 21 artifact refusal, five Relate
+notice and 18 Copilot CLI notice checks passed.
+
+The relocated native package applied 21 authored and 22 recorded events.
+Both replays recovered 24 rows, retained the exact sentence and closed
+their Relate children. A read-only query on a new recorded `.rl` clone
+returned the exact Windows proof and left the clone unchanged.
+
+The 41 affected App tests passed on Linux. Their xUnit case names and
+outcomes matched the Windows results for Workspace, Inspector and live
+workflow captions. The full solution result remains pinned to the
+[earlier qualification](#matched-qualification-for-conversation-synchronization).
+
+```powershell
+# In the isolated Linux checkout
+pwsh -NoProfile -File tools/release/Invoke-ReplayKitQualification.ps1
+dotnet test tests/Constellate.App.Tests/Constellate.App.Tests.csproj -c Release -m:1 -p:CopilotSkipCliDownload=true -p:CopilotCliBinaryPath= --filter 'FullyQualifiedName~UsabilityRoundTwoTests|FullyQualifiedName~WorkspaceStoryTests|FullyQualifiedName~LiveWorkflowTests'
+# From the Windows host, compare the retained receipts
+python D:/Constellate-Linux-E662B83-20261204/Verify-MatchedQualification.py
+```
+
+The container exited 0. Its source transfer, script, manifest, proof and
+test receipts are under `D:/Constellate-Linux-E662B83-20261204`.
+Manifest SHA-256 `0EBA9C5EBCFB942C4E14762EAF0E19D600519301E7309D909636F537EE2A2A41`.
+Matched receipt SHA-256 `49A41FCF9A7CEA504CFB5BF461F237C4F89B4E911D55A78F99EF76A2A02F84E9`.
+Both independent reviews accepted the source binding, matched cases and
+proof. The Linux kit stays `ReleaseReady=false`. The run covered terminal
+replay and affected cases. No model or native GUI ran. D9, H10 and final release
+acceptance remain open.
+
 Clean `e1eba84` adds playback mark motion, direct verified source in
 Inspector, and scoped discovery for the Claude Fixer. The earlier local
 01 and 02 launches verified its 689-file kit. Both keyless routes recovered 24

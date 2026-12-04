@@ -21,6 +21,12 @@ H5 package acceptance and B7 portability acceptance. H7 and H8 finish
 from the validated evidence. The [operator guide](acceptance/freeze-rehearsal.md)
 gives the individual checks and records what still needs a participant.
 
+**4 December matching candidate qualification.** `e662b83` is the
+current Windows walkthrough build. The native Linux engineering kit
+passed both relocated replays and produced the exact same Relate proof.
+The 41 affected App case identities passed on both platforms.
+[Qualification scope and evidence](tracks/H-release-candidate.md#native-linux-qualification-for-the-clarified-row-labels)
+
 **4 December Conversation build qualification.** The exact `291b79f`
 test source passed all 710 Windows App cases and 3,912 native Linux
 cases across 11 suites. The prepared `1b8a500` Windows full kit has the
