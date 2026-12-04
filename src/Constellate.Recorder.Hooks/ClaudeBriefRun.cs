@@ -18,6 +18,7 @@ public sealed class ClaudeBriefOptions(StandardCliOptions launch, string checkou
     [System.Text.Json.Serialization.JsonIgnore]
     public ClaudeBriefSession? Interaction { get; init; }
     public bool RuleReadOnly { get; init; }
+    public bool CaptureReplies { get; init; }
     internal string Policy => RuleReadOnly
         ? "Review only the workspace rules available from Constellate. Use the requested rule keys and report what you find."
         : "Work only in the selected checkout, using the offered tools. Before changing files, list workspace rules for task " +
@@ -50,7 +51,7 @@ public sealed record ClaudeBriefResult(StandardCliOutcome ProcessOutcome, bool S
     public bool? MindConnectionReported { get; init; }
 }
 
-/// <summary>Records one original Claude process and bounded native metadata without retaining its transcript.</summary>
+/// <summary>Records one original Claude process and, when requested, its final replies.</summary>
 public static class ClaudeBriefRun
 {
     public static async Task<string> MeasureFileDigestAsync(string checkout, string artifactPath, CancellationToken ct)
@@ -212,7 +213,11 @@ public static class ClaudeBriefRun
                 if (hasDenials && denied.ValueKind == JsonValueKind.Array) toolDenials = denied.GetArrayLength();
                 succeeded = result.HasValue ? result.Value && (!hasDenials || toolDenials == 0) : null;
                 if (interaction is not null)
-                    await interaction.CompleteResultAsync(session, result, bytes, ordinal, received, observationToken).ConfigureAwait(false);
+                {
+                    var reply = options.CaptureReplies && result == true && item.TryGetProperty("result", out var text) &&
+                        text.ValueKind == JsonValueKind.String ? text.GetString() : null;
+                    await interaction.CompleteResultAsync(session, result, bytes, ordinal, received, observationToken, reply).ConfigureAwait(false);
+                }
                 if (item.TryGetProperty("total_cost_usd", out var total) && total.ValueKind == JsonValueKind.Number &&
                     total.TryGetDecimal(out var amount) && amount >= 0) cost = amount;
             }

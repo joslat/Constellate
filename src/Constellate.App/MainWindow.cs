@@ -54,6 +54,7 @@ public sealed partial class MainWindow : Window
     private readonly Button _liveButton;
     private readonly TextBlock _composerTitle = Label("COMPOSER · REPLAY", 11, Night.Muted);
     private readonly TextBlock _composerState = new() { Name = "ComposerState", FontSize = 11, Foreground = Night.Muted, TextWrapping = TextWrapping.Wrap };
+    private readonly Border _ruleApprovalFoot;
     private readonly TextBox _input;
     private readonly Button _send;
     private readonly Button _reviewHandover;
@@ -253,7 +254,8 @@ public sealed partial class MainWindow : Window
         _send = new Button { Content = "Approve rule", IsEnabled = false, Name = "SendButton" }; Grid.SetColumn(_send, 2); composerFoot.Children.Add(_send);
         _send.Click += (_, _) => Send();
         composer.Children.Add(composerFoot);
-        var composerBorder = Surface(composer, Night.Panel, new Thickness(0,1,0,0)); Grid.SetRow(composerBorder, 2); side.Children.Add(composerBorder);
+        _ruleApprovalFoot = Surface(composer, Night.Panel, new Thickness(0,1,0,0)); Grid.SetRow(_ruleApprovalFoot, 2); side.Children.Add(_ruleApprovalFoot);
+        _conversationFoot = BuildConversationComposer(); Grid.SetRow(_conversationFoot, 2); side.Children.Add(_conversationFoot);
         BuildInspectorRail(body, side);
         Content = root;
         controller.Changed += Refresh;
@@ -287,7 +289,7 @@ public sealed partial class MainWindow : Window
             {
                 choose(); e.Handled = true; return;
             }
-            if (_input.IsKeyboardFocusWithin || _handoverSheet.IsKeyboardFocusWithin) return;
+            if (_input.IsKeyboardFocusWithin || _conversationInput.IsKeyboardFocusWithin || _handoverSheet.IsKeyboardFocusWithin) return;
             if (e.KeyModifiers.HasFlag(KeyModifiers.Control))
             {
                 ReplayView? view = e.Key switch { Key.D1 => ReplayView.Presence, Key.D2 => ReplayView.Workspace, Key.D3 => ReplayView.Timeline, Key.D4 => ReplayView.Memory, _ => null };
@@ -316,10 +318,11 @@ public sealed partial class MainWindow : Window
 
     private void RefreshComposer()
     {
+        _ruleApprovalFoot.IsVisible = _controller.Tab != InspectorTab.Conversation;
         var historyBlocked = false;
         var retryAvailable = _live?.CanRetryFileAcknowledgement == true;
         var retryOnly = retryAvailable && !_controller.CanCompose;
-        var enabled = !_windowClosed && !_actionPending && !BrowsingArchive && _live is not null && (_controller.CanCompose || retryAvailable) &&
+        var enabled = _ruleApprovalFoot.IsVisible && !_windowClosed && !_actionPending && !BrowsingArchive && _live is not null && (_controller.CanCompose || retryAvailable) &&
             (_workspace is null || _workspace.ComposerReadyForSelection);
         _input.IsEnabled = enabled;
         _input.IsReadOnly = !enabled;
@@ -451,6 +454,7 @@ public sealed partial class MainWindow : Window
         }
         RenderDetails(animateSurfaces);
         RefreshComposer();
+        RefreshConversationComposer();
         RefreshComprehension(animateSurfaces);
         _focusedSurfaceBeforeRefresh = null;
         _canvas.PresentSelection();
@@ -495,6 +499,17 @@ public sealed partial class MainWindow : Window
             }
         }
         RenderHandover(animateSurfaces);
+        var conversation = _controller.Tab == InspectorTab.Conversation;
+        _recordedDetailsHost.IsVisible = !conversation && _recordedDetailsContext is not null;
+        if (conversation)
+        {
+            RenderSelectedSource(null);
+            SuspendEnteredResetEditor();
+            _allowanceHost.IsVisible = false;
+            _enteredBalancesHost.IsVisible = false;
+            RenderConversation();
+            return;
+        }
         if (_controller.View == ReplayView.Presence)
         {
             RenderSelectedSource(null);
@@ -507,8 +522,10 @@ public sealed partial class MainWindow : Window
             DetailTitle(_presenceHarness is { } harness ? HarnessPresentation.Name(harness) : model.Workspace.Name);
             switch (_controller.Tab)
             {
-                case InspectorTab.Inspector: RenderPresenceDetails(model, now); return;
-                case InspectorTab.Conversation: RenderContextConversation(null, _presenceHarness); break;
+                case InspectorTab.Inspector:
+                    RenderPresenceDetails(model, now);
+                    if (_presenceHarness is { } selectedHarness) RenderSelectedTurns(null, selectedHarness);
+                    return;
                 case InspectorTab.Memory: RenderContextMemory(null, _presenceHarness); break;
             }
             if (_presenceHarness is not null) RenderAllowance(now);
@@ -519,16 +536,13 @@ public sealed partial class MainWindow : Window
         var scene = _controller.Scene;
         var id = SelectionMatchesTaskMode() ? _controller.Selection : null;
         var showMemory = _controller.Tab == InspectorTab.Memory;
-        var showConversation = _controller.Tab == InspectorTab.Conversation && _controller.SelectionKind != ReplaySelectionKind.FileCandidate &&
-            !scene.PendingProposals.Any(proposal => proposal.Id == id);
         var selectedFile = _controller.Tab == InspectorTab.Inspector && _controller.SelectionKind == ReplaySelectionKind.LedgerItem &&
             id is not null && scene.Artifacts.ContainsKey(id);
         RenderSelectedSource(selectedFile ? scene.Artifacts[id!] : null);
         if (showMemory) RenderContextMemory(id);
-        if (showConversation) RenderContextConversation(id);
         RenderOwnedBriefDetails();
         if (!selectedFile && !BrowsingArchive && (_controller.View != ReplayView.Timeline || scene.TaskBriefs.Count == 0)) RenderLiveWorkflow();
-        if (showMemory || showConversation) return;
+        if (showMemory) return;
         if (id is null)
         {
             if (_controller.View == ReplayView.Timeline)
@@ -597,6 +611,9 @@ public sealed partial class MainWindow : Window
                 : "The host recorded issuing this packet. Acknowledgement and model use are unreported.");
         }
         else { DetailTitle(id); Detail("This selection is not available at the current clock position."); }
+        if (_controller.SelectionKind == ReplaySelectionKind.LedgerItem &&
+            (scene.Artifacts.ContainsKey(id) || scene.Checks.ContainsKey(id) || scene.Sessions.ContainsKey(id) || scene.TaskBriefs.ContainsKey(id)))
+            RenderSelectedTurns(id);
         Divider(); Section("OBSERVATION"); Detail(_controller.Document.OriginLabel + " · " + string.Join(", ", scene.Bases));
         FullDetail("Budget and request telemetry: not reported.");
     }
@@ -720,6 +737,9 @@ public sealed partial class MainWindow : Window
     private void RenderSession(SessionNode session)
     {
         DetailTitle(session.Role ?? "Role not reported"); FullDetail(session.Id);
+        var conversation = ActionButton("Open in Conversation", () => OpenConversation(session));
+        conversation.Name = "OpenConversationSession";
+        _details.Children.Add(conversation);
         Detail(HarnessPresentation.Name(session.Harness));
         Detail("Started " + ReplayTime.Format(session.Started));
         FullDetail("Ended: " + ReplayTime.Format(session.Ended));

@@ -6,7 +6,7 @@ Constellate is one window with fixed places, one composer for everything you say
 
 This tab decides the questions behind those two sentences and specifies the result. The two visual-language tabs define what is drawn inside the views. This tab defines everything around them: the window, how you move through it, how you talk to agents, where knowledge is kept, and what the interface looks like.
 
-The Conversation and Inspector sections describe the target interaction. The current build still shows selection-linked history in Conversation and uses a separate follow-up dialog for owned Claude sessions.
+The source build has a session thread and inline Send for an owned Claude Code session. Inspector follows evidence selection. The pinned checkpoint walkthrough still uses its earlier interface. [Owned Conversation evidence](../tracks/D-workbench-and-lifecycle.md#verified-owned-claude-conversation)
 
 ## Decisions
 

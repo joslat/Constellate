@@ -92,7 +92,7 @@ public sealed partial class LiveWorkspaceSession
         var options = new ClaudeBriefOptions(launch, storage.Checkout, request.Task.Brief, request.Model)
         {
             FileCaptureAssembly = request.RuleReadOnly ? null : typeof(ClaudeBriefRun).Assembly.Location,
-            Interaction = interaction, RuleReadOnly = request.RuleReadOnly
+            Interaction = interaction, RuleReadOnly = request.RuleReadOnly, CaptureReplies = true
         };
         interaction.ActivityChanged += OnOwnedBriefActivityChanged;
         ClaudeBriefResult facts;

@@ -137,8 +137,11 @@ public sealed class OwnedSessionCommandTests
             controller.SelectObserved(session, member: true);
             controller.SetTab(InspectorTab.Conversation);
             Dispatcher.UIThread.RunJobs();
-            Assert.DoesNotContain(window.GetLogicalDescendants().OfType<TextBlock>(), text => text.Name == "RecordedFollowUpText");
+            Assert.Equal(prompt, Text("RecordedFollowUpText"));
+            Assert.False(window.GetLogicalDescendants().OfType<Button>().Single(button => button.Name == "SendOwnedFollowUp").IsEnabled);
             controller.Seek(2);
+            Dispatcher.UIThread.RunJobs();
+            Assert.DoesNotContain(window.GetLogicalDescendants().OfType<TextBlock>(), text => text.Name == "RecordedFollowUpText");
             Assert.Empty(CurrentMarks());
         }
         finally { window.Close(); }

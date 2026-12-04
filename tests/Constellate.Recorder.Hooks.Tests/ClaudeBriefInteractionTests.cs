@@ -11,6 +11,7 @@ public sealed class ClaudeBriefInteractionTests
     private const string Initial = "  Initial brief: résumé 🌟\r\nKeep spacing.  ";
     private const string FollowUp = "  Follow up: second résumé 🌟\r\nKeep spacing.  ";
     private const string Recovery = "One more turn on the same process.";
+    private const string NativeReplyText = "  Exact native reply.\r\nSecond line.  ";
     private const string NativeSession = "controlled-native";
 
     [Fact]
@@ -85,7 +86,7 @@ public sealed class ClaudeBriefInteractionTests
             var interrupt = Request(Guid.NewGuid(), target: target);
             try
             {
-                run = ClaudeBriefRun.ExecuteAsync(new(options, checkout, Initial, ClaudeBriefModel.Sonnet) { Interaction = interaction },
+                run = ClaudeBriefRun.ExecuteAsync(new(options, checkout, Initial, ClaudeBriefModel.Sonnet) { Interaction = interaction, CaptureReplies = true },
                     RecordAsync, ct);
                 await UntilAsync(() => interaction.Activity.CanFollowUp, ct);
                 await interaction.DispatchAsync(followUp).WaitAsync(ct);
@@ -123,6 +124,16 @@ public sealed class ClaudeBriefInteractionTests
                     events.Where(item => item.Kind == SceneKind.SessionCommandObserved)
                         .Select(item => item.Payload.GetProperty("Command").GetProperty("fact").GetString()));
                 Assert.Empty(root.EnumerateFiles("stdout.jsonl", SearchOption.AllDirectories));
+                var replies = events.Where(item => item.Kind == SceneKind.TurnEnded).ToArray();
+                Assert.Equal(skip ? 3 : 2, replies.Length);
+                Assert.Equal(replies.Length, replies.Select(item => item.SourceId).ToHashSet(StringComparer.Ordinal).Count);
+                Assert.All(replies, item =>
+                {
+                    var words = item.Payload.GetProperty("Interaction");
+                    Assert.Equal(binding.Session, item.Session);
+                    Assert.Equal("claude-code", words.GetProperty("author").GetString());
+                    Assert.Equal(NativeReplyText, words.GetProperty("text").GetString());
+                });
             }
             finally
             {
@@ -217,7 +228,7 @@ public sealed class ClaudeBriefInteractionTests
             Emit(new { type = "user", isReplay = true, session_id = NativeSession, uuid = value.GetProperty("uuid"), message = value.GetProperty("message") });
         }
         static void Result(bool success) => Emit(new
-        { type = "result", subtype = success ? "success" : "error_during_execution", session_id = NativeSession, is_error = !success });
+        { type = "result", subtype = success ? "success" : "error_during_execution", session_id = NativeSession, is_error = !success, result = NativeReplyText });
         static void Emit(object value) => Console.WriteLine(JsonSerializer.Serialize(value));
     }
 

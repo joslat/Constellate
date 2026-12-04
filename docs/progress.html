@@ -119,8 +119,8 @@
 </div>
 <script id="progress-data" type="application/json">{
   "schemaVersion": 2,
-  "sourceFingerprint": "c9926b4a43ead7fcac7e7696bd01e5a35523f7c2ebbf1d758471cb8ae68af9a2",
-  "updatedAt": "2026-12-04T15:12:23.2610570+00:00",
+  "sourceFingerprint": "8f08fb8f42f806ca746d8d2de966f0b9af1bb76a9208c91bca2ccce5d52c4878",
+  "updatedAt": "2026-12-04T15:24:33.5134987+00:00",
   "timezone": "Europe/Zurich",
   "headline": "4 December freeze qualification · D9 UI/UX review",
   "summary": "D9 is the next gate on the live demo path. The pinned Windows viewer is ready for the five-task human walkthrough. Physical Ctrl+3, the remaining specification evidence and the independent final ratings are pending. The earlier live checkpoint run recovered 24 of 24 rows with human approval. The frozen build still needs its own live recording. Native macOS verification is parked. Full Windows confinement remains open.",
@@ -1337,9 +1337,10 @@
           "id": "D20",
           "title": "Drive and interrupt an owned session",
           "status": "done",
-          "detail": "Native Windows sent an interrupt and follow-up on the same owned Claude Code process. Exact text, three command facts and all 12 receipts survived reopen. End used EOF and exited 0. The accepted modal route remains available. The follow-up now planned for the Conversation view must keep the thread and draft while Inspector follows evidence selection.",
+          "detail": "Native Windows sent a real inline follow-up on the same owned Claude Code process. Conversation showed both exact replies and linked the generated file and its digest check. Inspector selection preserved the thread and unsent draft. The copied Relate store confirmed the exact replies, one follow-up and process exit 0. The earlier interrupt and reopen proof remains on record.",
           "phase": "workspace-lifecycle",
           "evidence": [
+            "tracks/D-workbench-and-lifecycle.md#verified-owned-claude-conversation",
             "tracks/D-workbench-and-lifecycle.md#conversation-and-inspector-correction",
             "tracks/D-workbench-and-lifecycle.md",
             "reviews/2026-12-03-claude-session-control-qualification.md#verified-windows-desktop-flow",
@@ -2076,6 +2077,11 @@
     }
   ],
   "activity": [
+    {
+      "date": "2026-12-04",
+      "title": "Verified a live inline Claude thread in Conversation",
+      "detail": "One Bitdeer GLM-5.3 owned session returned two exact replies. Its inline follow-up generated a file, Inspector recorded a matching digest, and returning to Conversation preserved the thread and draft. Native reopen retained the replies and rewind fenced later text. Relate readback proved the replies had no approval authority. Recorder checks passed 11 and final App checks passed 25. The pinned checkpoint walkthrough remains separate."
+    },
     {
       "date": "2026-12-04",
       "title": "Moved proposal review from Conversation to Inspector",

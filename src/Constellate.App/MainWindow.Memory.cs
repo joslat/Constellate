@@ -4,6 +4,7 @@ using Avalonia.Input;
 using Avalonia.Layout;
 using Avalonia.Media;
 using Avalonia.Threading;
+using Constellate.Contracts;
 
 namespace Constellate.App;
 
@@ -155,6 +156,12 @@ public sealed partial class MainWindow
         var original = _controller.Document.SourceRecording?.FirstOrDefault(record => record.Event.SourceId == source.SourceId);
         if (original is not null) FullDetail("Original source receipt: " + original.Receipt.Id);
         Detail("A search result is not an approval or a delivery.");
+        if (source.Kind == SceneKind.TurnEnded && source.Session is { } sessionId && _controller.Scene.Sessions.TryGetValue(sessionId, out var session))
+        {
+            var conversation = ActionButton("Open in Conversation", () => OpenConversation(session));
+            conversation.Name = "OpenRecordedTurnConversation";
+            _details.Children.Add(conversation);
+        }
         foreach (var rule in _controller.Scene.Rules.Values.Where(rule => rule.WordsId == source.InteractionId))
             Link("Recorded rule · " + rule.Key, rule.Id);
     }

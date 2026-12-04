@@ -5,10 +5,10 @@ namespace Constellate.App;
 
 public sealed partial class MainWindow
 {
-    private void RenderContextConversation(string? id, HarnessId? harness = null)
+    private void RenderSelectedTurns(string? id, HarnessId? harness = null)
     {
         var scopeTitle = harness ?? (id is null ? _controller.HarnessFilter : null);
-        Section(scopeTitle is { } owner ? "RECORDED CONVERSATION · " + HarnessPresentation.Name(owner) : "RECORDED CONVERSATION");
+        Section(scopeTitle is { } owner ? "RECORDED TURNS · " + HarnessPresentation.Name(owner) : "RECORDED TURNS");
         var scene = _controller.Scene;
         if (harness is { } scope)
         {
@@ -48,9 +48,7 @@ public sealed partial class MainWindow
             .Where(source => source.Session is { } session && sessions.Contains(session) && source.InteractionId != quote?.Id)
             .TakeLast(6).ToArray();
         foreach (var turn in turns) ShowTurn(turn);
-        var showsCommands = _controller.LedgerSelection == id && sessions.Contains(id) &&
-            scene.Sessions.TryGetValue(id, out var selectedSession) && RenderOwnedSessionCommands(selectedSession, includeLiveControls: false);
-        if (quote is null && brief is null && turns.Length == 0 && !showsCommands)
+        if (quote is null && brief is null && turns.Length == 0)
             Detail("No recorded messages are available for this selection at this time. Select a session in Timeline, or open pending input when it appears.");
 
         void ShowWords(WordsNode words)

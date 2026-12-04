@@ -14,7 +14,7 @@ follow-up still used a separate dialog. [Design](../design/application.md#conver
 The first source adjustment now opens the collapsed Inspector from
 **History Waiting**. On a native Windows replay of the bundled recording,
 it showed the earlier proposal and failed check, with replay read-only.
-An explicitly selected Conversation tab still has its older presentation.
+In that first adjustment, the Conversation tab still used its older presentation.
 The live **Approve rule** label uses the existing human composer command.
 
 The first Windows test invocation hit a compiler output lock. The
@@ -26,6 +26,54 @@ closed with exit 0. No model ran for this routing check.
 ```powershell
 dotnet test tests/Constellate.App.Tests/Constellate.App.Tests.csproj -c Release --no-restore -m:1 -nr:false -p:UseSharedCompilation=false --filter 'FullyQualifiedName~SidebarLayoutTests|FullyQualifiedName~HarnessFilterTests'
 ```
+
+### Verified owned Claude Conversation
+
+On Windows, Claude Code 2.1.334 with Bitdeer GLM-5.3 opened a fresh local
+workspace with the US$0.25 client limit. Conversation showed the initial
+reply, sent one follow-up inline, and showed `chat-proof.txt` and the
+second reply. The file link opened Inspector on the recorded file
+version. **Verify checkout file against this version** recorded a matching
+digest. Returning to Conversation retained the same thread, both replies,
+the file check and the unsent draft. **End Session** recorded exit 0.
+
+A read-only Relate query on a copied snapshot found two exact reply texts
+for the same session, one follow-up, one file version, its check and the
+observed exit. Neither reply carried composer approval authority. The
+snapshot hash stayed identical. The trial used no extra model turn for
+the file check. The provider charge was not reported.
+
+The next native launch reopened the same workspace without a model call.
+Conversation showed both replies and the file check. Rewinding to event 7
+kept the thread selected, showed the first reply, and hid the second reply
+and Send. Returning to the latest ledger restored both replies. The app
+and owned processes closed cleanly.
+
+Conversation shows final replies captured from the owned process. The
+thread is read-only in Presence and replay. It separates task context,
+session messages, file evidence and rule approval. Earlier sessions may
+have command results without captured reply text. Overseer suggestions use
+the current rule evidence, and acknowledged delegated commands are labeled
+separately. The scoped grant remains in Inspector. This trial did not
+exercise a fresh live Overseer grant or memory saving.
+
+Eleven recorder checks, 53 Windows App cases on the initial chat build,
+and 25 focused App cases after review passed. The initial focused rerun
+found a missing read-only heading in Presence. The final run restored the
+heading and passed that case. The native paid trial preceded the final
+Presence and Inspector refinements. The separate native reopen exercised
+the same retained replies under the revised thread presentation. Two
+independent reviewers checked the source and bounded evidence.
+
+```powershell
+dotnet test tests/Constellate.Recorder.Hooks.Tests/Constellate.Recorder.Hooks.Tests.csproj -c Release --no-restore -m:1 -nr:false -p:UseSharedCompilation=false --filter 'FullyQualifiedName~ClaudeBriefInteractionTests|FullyQualifiedName~ClaudeBriefRunTests'
+dotnet test tests/Constellate.App.Tests/Constellate.App.Tests.csproj -c Release --no-restore -m:1 -nr:false -p:UseSharedCompilation=false --filter 'FullyQualifiedName~OwnedSessionCommandTests|FullyQualifiedName~WindowTests.ContextTabs|FullyQualifiedName~PresenceTests|FullyQualifiedName~OverseerGuidanceTests'
+```
+
+The private Windows receipts are under
+`D:/Constellate-Owned-Conversation-20261204`. `native-proof.json`
+records the exact reply texts, command count, file check, observed exit,
+and copied snapshot hash. The test workspace and receipt files stay local.
 
 | Order | Change | Acceptance |
 | --- | --- | --- |

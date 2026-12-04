@@ -286,13 +286,22 @@ public sealed class ClaudeBriefSession
         return first;
     }
 
-    internal async Task CompleteResultAsync(string session, bool? succeeded, ReadOnlyMemory<byte> bytes, long ordinal, DateTimeOffset at, CancellationToken ct)
+    internal async Task CompleteResultAsync(string session, bool? succeeded, ReadOnlyMemory<byte> bytes, long ordinal, DateTimeOffset at,
+        CancellationToken ct, string? reply = null)
     {
         Turn active;
         lock (gate) active = turn ?? throw new InvalidDataException("The active Claude result is missing.");
         if (active.CommandId is { } id && active.EchoRecorded && succeeded.HasValue)
             await RecordAsync(id, succeeded.Value ? SessionCommandEvent.TurnSucceeded : SessionCommandEvent.TurnFailed,
                 Frame(session, ordinal, bytes), at, ct).ConfigureAwait(false);
+        if ((active.CommandId is null || active.EchoRecorded) && succeeded == true && !string.IsNullOrWhiteSpace(reply) &&
+            reply.Length <= ContractLimits.MaxRevisionTextLength && !reply.Contains('\0'))
+        {
+            var identity = "claude-reply:" + active.WireId.ToString("N");
+            var payload = JsonSerializer.SerializeToElement(new { Interaction = new { id = identity, author = "claude-code", text = reply, at } });
+            await sink!(new(0, identity, at, binding!.Workspace, binding.Session, HarnessId.ClaudeCode,
+                SceneKind.TurnEnded, Observed.Observed, payload), ct).ConfigureAwait(false);
+        }
         lock (gate)
         {
             settled = active;

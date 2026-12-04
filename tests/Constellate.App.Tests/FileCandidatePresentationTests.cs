@@ -309,7 +309,7 @@ public sealed class FileCandidatePresentationTests
     {
         var controller = new ReplayController(ReplayDocument.Connected("workspace", [], Snapshot()));
         controller.Connect("Controlled lifecycle snapshot · no harness attached");
-        controller.SelectFileCandidate(FileCandidateId, InspectorTab.Conversation);
+        controller.SelectFileCandidate(FileCandidateId, InspectorTab.Inspector);
         var window = new MainWindow(controller);
         var text = window.GetLogicalDescendants().OfType<TextBlock>().Select(block => block.Text).ToArray();
         Assert.Contains("Operational file edit · not a revision or an agent proposal", text);

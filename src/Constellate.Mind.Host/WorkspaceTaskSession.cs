@@ -40,6 +40,7 @@ public sealed class WorkspaceTaskSession : IDisposable
             SceneKind.HarnessObserved => projected || !observation.Payload.TryGetProperty("Cli", out _),
             SceneKind.FileWritten => source.RuleReadOnly || !projected || !IsCapturedFile(observation),
             SceneKind.SessionCommandObserved => !projected,
+            SceneKind.TurnEnded => !projected || !IsCapturedReply(observation) || Volatile.Read(ref confirmedInitialization) is null,
             _ => true
         })) throw new MindStoreException(MindStoreError.Forbidden, "This is outside the task session observation scope.");
         var command = observation.Kind == SceneKind.SessionCommandObserved;
@@ -49,7 +50,8 @@ public sealed class WorkspaceTaskSession : IDisposable
             ? new EventContext(Workspace, SessionId, HarnessId.ClaudeCode, SessionCommandEvent.Owner, Observed.Observed,
                 EventCapabilities.TaskLifecycle | EventCapabilities.HostIdentity)
             : new EventContext(Workspace, SessionId, HarnessId.ClaudeCode, source.Owner, Observed.Observed,
-                EventCapabilities.Lifecycle | EventCapabilities.Files);
+                EventCapabilities.Lifecycle | EventCapabilities.Files |
+                    (observation.Kind == SceneKind.TurnEnded ? EventCapabilities.Words : EventCapabilities.None));
         var initialized = OwnedTaskInitialization.From(observation);
         if (initialized is not null)
         {
@@ -83,6 +85,17 @@ public sealed class WorkspaceTaskSession : IDisposable
         const string hex = "0123456789abcdef";
         return !identity.AsSpan().ContainsAnyExcept(hex) && SceneEventValidation.IsFullSha256Digest(digest) &&
             artifact.GetProperty("id").GetString() == "claude:" + identity + ":" + digest;
+    }
+
+    private static bool IsCapturedReply(SceneEvent observation)
+    {
+        const string prefix = "claude-reply:";
+        var identity = observation.SourceId;
+        var interaction = observation.Payload.GetProperty("Interaction");
+        return identity.StartsWith(prefix, StringComparison.Ordinal) &&
+            Guid.TryParseExact(identity.AsSpan(prefix.Length), "N", out _) &&
+            interaction.GetProperty("id").GetString() == identity &&
+            interaction.GetProperty("author").GetString() == "claude-code";
     }
 
     public void Dispose()

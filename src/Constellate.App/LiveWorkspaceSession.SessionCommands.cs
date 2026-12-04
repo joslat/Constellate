@@ -9,6 +9,17 @@ public sealed partial class LiveWorkspaceSession
     private WorkspaceSessionCommandAttempt? pendingSessionCommand;
     private Task? originalSessionCommand;
 
+    internal bool OwnsActiveConversation(SessionNode session)
+    {
+        lock (sync) return CanTargetActiveBrief(session);
+    }
+
+    internal string? PendingConversationMessage(SessionNode session)
+    {
+        lock (sync) return pendingSessionCommand is { Revision: null, Overseer: null } pending && pending.SessionId == session.Id
+            ? pending.Text : null;
+    }
+
     internal (ClaudeBriefActivity Activity, bool CanRetry) OwnedBriefControls(SessionNode session)
     {
         lock (sync)
@@ -84,7 +95,7 @@ public sealed partial class LiveWorkspaceSession
         !closed && !endDispatched && pendingEnd is null && briefEnd?.IsCompleted != false &&
         activeBriefInteraction is not null && latestBrief?.IsCompleted == false &&
         activeBriefSession == session.Id && activeBriefTask == session.Task && session.Harness == HarnessId.ClaudeCode &&
-        ledger?.Controller is { FollowingLive: true, FeedAvailable: true } current &&
+        ledger?.Controller is { FollowingLive: true, FeedAvailable: true, View: not ReplayView.Presence } current &&
         current.Scene.Sessions.GetValueOrDefault(session.Id) is { Ended: null } original && original.Task == activeBriefTask;
 
     private async Task<bool> SaveAndDispatchAsync(WorkspaceSessionCommandAttempt attempt, ClaudeBriefSession interaction,

@@ -33,10 +33,10 @@ public sealed partial class MainWindow
             }
             else AddOverseerControl("Allow one Overseer rule check…", "OverseerAllowRuleRead", () => OpenOverseerGrant(workspace, session, scope));
         }
-        if (guidance.Draft is { } draft && !_controller.IsReplay && !BrowsingArchive &&
+        if (guidance.Draft is not null && !_controller.IsReplay && !BrowsingArchive &&
             _workspace is { } owner && owner.OwnedBriefControls(session).Activity.CanFollowUp)
         {
-            var button = ActionButton("Prepare a follow-up…", () => OpenFollowUp(owner, session, draft));
+            var button = ActionButton("Review Overseer suggestion in Conversation", () => OpenFollowUp(owner, session));
             button.Name = "OverseerPrepareFollowUp";
             button.Tag = session.Id;
             _details.Children.Add(button);

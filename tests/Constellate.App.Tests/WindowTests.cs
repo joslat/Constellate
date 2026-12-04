@@ -37,15 +37,16 @@ public sealed class WindowTests
                 Assert.Contains(view == ReplayView.Presence ? "PRESENCE · READ-ONLY" : "INSPECTOR", Labels(window));
 
                 SelectTab("ConversationTab");
-                Assert.Contains("RECORDED CONVERSATION", Labels(window));
-                Assert.Contains("The importer must save each row and its checkpoint together.", Labels(window));
+                Assert.Contains("Choose a session", Labels(window));
+                Assert.DoesNotContain("Proposed by Session.", Labels(window));
+                Assert.False(Find<Button>(window, "SendOwnedFollowUp").IsEnabled);
                 Assert.DoesNotContain("LINKED RULES", Labels(window));
 
                 SelectTab("MemoryTab");
                 Assert.Contains(view == ReplayView.Presence ? "WORKSPACE RULES" : "LINKED RULES", Labels(window));
                 var navigator = Find<Button>(window, "OpenContextMemoryNavigator");
                 Assert.True(navigator.IsEnabled);
-                Assert.DoesNotContain("RECORDED CONVERSATION", Labels(window));
+                Assert.DoesNotContain("Choose a session", Labels(window));
                 Assert.Equal(selection, controller.Selection);
                 Assert.Equal(clock, controller.Scene.Seq);
                 Assert.False(controller.CanCompose);

@@ -94,11 +94,12 @@ the Windows Relate proof byte for byte.
 
 The native source replay now opens Inspector from **History Waiting** and
 shows the pending proposal there with approval disabled. The pinned
-walkthrough build still has the earlier layout. Inline owned Claude replies,
-session drafts and the visible Overseer role are the next product slice.
-Test one real follow-up, inspect the file it produces, and return to the
-same thread with any draft intact.
-[Conversation and Inspector implementation plan](tracks/D-workbench-and-lifecycle.md#conversation-and-inspector-correction)
+walkthrough build still has the earlier layout. The source App now shows a
+live Claude thread, replies, linked file evidence and inline Send. A real
+follow-up wrote a file, returned a reply, and kept the unsent draft while
+Inspector verified the file digest. The scoped Overseer grant remains in
+Inspector. Fresh Overseer and memory approval checks remain open.
+[Native owned Conversation evidence](tracks/D-workbench-and-lifecycle.md#verified-owned-claude-conversation)
 
 The guided 01 replay now labels the evidence and history controls by
 their actual text and location. The updated build on D: has read-only

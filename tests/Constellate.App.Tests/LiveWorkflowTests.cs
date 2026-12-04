@@ -378,7 +378,7 @@ public sealed class LiveWorkflowTests
         {
             Find<Button>(window, "ProposeRevisionButton").RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
             await entered.Task.WaitAsync(TimeSpan.FromSeconds(10), TestContext.Current.CancellationToken); Settle();
-            fixture.Owner.Controller.Select(Assert.Single(fixture.Owner.Controller.Scene.PendingProposals).Id, InspectorTab.Conversation);
+            fixture.Owner.Controller.Select(Assert.Single(fixture.Owner.Controller.Scene.PendingProposals).Id, InspectorTab.Inspector);
             Assert.False(window.ActionCompletion.IsCompleted);
             Find<TextBox>(window, "ComposerInput").Text = Words; Settle();
             Assert.False(Find<Button>(window, "SendButton").IsEnabled);
