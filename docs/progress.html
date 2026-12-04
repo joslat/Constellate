@@ -119,8 +119,8 @@
 </div>
 <script id="progress-data" type="application/json">{
   "schemaVersion": 2,
-  "sourceFingerprint": "5620efe9de0a39d685bf72a12f33139f4759f9da34e16cefd73a373ab1a70bfd",
-  "updatedAt": "2026-12-04T18:10:42.8005629+00:00",
+  "sourceFingerprint": "37a3cc136c0f2c6b9d77d9a1c946360c91a01cae3abac6d733cd836dc832cc64",
+  "updatedAt": "2026-12-04T18:15:59.5453222+00:00",
   "timezone": "Europe/Zurich",
   "headline": "4 December freeze qualification · D9 UI/UX review",
   "summary": "D9 is the next gate on the live demo path. The pinned Windows viewer is ready for the five-task human walkthrough. Physical Ctrl+3, the remaining specification evidence and the independent final ratings are pending. The earlier live checkpoint run recovered 24 of 24 rows with human approval. The frozen build still needs its own live recording. Native macOS verification is parked. Full Windows confinement remains open.",
@@ -1819,10 +1819,11 @@
           "id": "H5",
           "title": "Self-contained Windows / macOS / Linux builds",
           "status": "planned",
-          "detail": "Clean 19c6a3b passed all 3,908 tests across 11 native Linux suites and 706 Windows App cases. Both shipped replay commands returned 24 rows from the same-source SDK-free Linux archive and Windows replay-only ZIP. The separate 1b8a500 ZIP also passed both Windows replays. Notice review, native macOS, Windows confinement and frozen packages remain open.",
+          "detail": "Current engineering checks include 3,912 solution cases on Linux and 710 matched Windows App cases from 291b79f. Clean c828e5c passed 146 Linux packaging helpers, both relocated replays and the SDK-free QuestPDF loader check. The Windows full and replay-only kits verified six signed native runtime notices. Final notice review, native macOS, Windows confinement and frozen packages remain open.",
           "phase": "release",
           "evidence": [
             "tracks/H-release-candidate.md#questpdf-windows-runtime-notice-qualification",
+            "tracks/H-release-candidate.md#native-linux-package-and-loader-check",
             "tracks/H-release-candidate.md#windows-replay-archive-with-conversation-synchronization",
             "tracks/H-release-candidate.md#clean-windows-conversation-replay-archive",
             "tracks/H-release-candidate.md#clean-windows-archive-with-the-replay-shortcut",
@@ -2100,6 +2101,11 @@
     }
   ],
   "activity": [
+    {
+      "date": "2026-12-04",
+      "title": "Qualified the Windows notice change on native Linux",
+      "detail": "Clean c828e5c passed all 146 helper and 21 artifact refusal checks and both relocated 24-row replays. The Linux kit preserved all fourteen QuestPDF notices and kept Windows runtime files and records out. The two exact Linux PDF libraries passed relocation checks on SDK-free Ubuntu. The direct Relate proof matched Windows. No model ran."
+    },
     {
       "date": "2026-12-04",
       "title": "Preserved and verified signed QuestPDF Windows runtime notices",

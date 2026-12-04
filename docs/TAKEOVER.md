@@ -674,6 +674,12 @@ Windows kits verified the new notice hashes and passed both keyless
 replays. Final redistribution and platform checks remain open.
 [Windows runtime notice qualification](tracks/H-release-candidate.md#questpdf-windows-runtime-notice-qualification)
 
+Clean `c828e5c` passed all 146 native Linux package helper checks and
+both relocated 24-row replays. The Linux kit retained its original
+QuestPDF notices, and its two PDF libraries passed a separate loader
+check on SDK-free Ubuntu. The direct Relate proof matched Windows.
+[Linux package and loader check](tracks/H-release-candidate.md#native-linux-package-and-loader-check)
+
 Clean `ac7fa6c` passed all 3,882 native Linux tests across 11 suites.
 The full Linux kit also passed both relocated and offline SDK-free
 replays and reproduced the direct Relate proof. The exact Windows package

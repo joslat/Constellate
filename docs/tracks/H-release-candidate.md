@@ -1973,6 +1973,54 @@ These are engineering kits with `ReleaseReady=false`. Linux and macOS
 native notice coverage, the AgentMemory decision, final Windows
 confinement and whole-kit redistribution review remain open. No model ran.
 
+#### Native Linux package and loader check
+
+A clean checkout of `c828e5c` ran the native package qualification as an
+unprivileged user on Ubuntu 24.04 x64 with networking disabled. It used a
+single-commit source transfer, .NET SDK 10.0.403 and copies of the
+accepted package and CLI caches. The [earlier solution qualification](#matched-qualification-for-conversation-synchronization)
+remains the source for the 3,912 solution test results.
+
+```powershell
+# In the sealed Linux checkout
+pwsh -NoProfile -File tools/release/Invoke-ReplayKitQualification.ps1
+# From the Windows host after exporting the exact kit files
+python D:/Constellate-Linux-WindowsNoticeParity-20261204/Verify-LinuxNoticeScope.py
+```
+
+The native qualification exited 0. All 146 helper checks, including the
+symbolic-link cases, 18 qualification checks, 21 artifact refusal checks,
+five Relate notice checks and eighteen Copilot CLI notice checks passed.
+Both relocated replays reached 24 rows with the exact sentence. The query
+on a copy of the recorded `.rl` returned the existing Windows proof
+SHA-256 `4F56227E2619682986DB197073E946AC54BD261469F10179E0BC88EB5E6CF8DE`.
+The 668-file kit manifest SHA-256 is
+`60A3AF6A3EC9F74C2307CA5A2F6BD389DBF988B9C80F8067F89DC322C825279A`.
+
+The Linux package carried its original fourteen QuestPDF notices and the
+updated `REUSE.md`. The Windows-only paths and component records were
+absent. The two Linux native libraries matched QuestPDF's NuGet entries.
+`libqpdf.so` declares zlib, libstdc++, libgcc and libc. The Skia library
+declares libstdc++, libgcc, libc, libm and the x64 loader. These direct
+dependencies resolve to system libraries on the tested Ubuntu image.
+On a separate SDK-free image with networking disabled, `ldd -r` resolved
+both exact published libraries without missing libraries or symbols.
+This covers direct dependencies and relocation.
+
+The wrapper's optional audit ended with exit 127 because the SDK image
+lacks Python. The package qualification and notice checks had already
+finished. A separate export retained the four exact files from that kit
+before the container closed. The host verifier and runtime loader check
+then exited 0. The source transfer and receipts are under
+`D:/Constellate-Linux-WindowsNoticeParity-20261204`. The scope receipt
+`verified-linux-notice-scope.json` has SHA-256
+`79A653A77B3F65C00A60FF07413E25D445DDF898C5A11830EBED2886DA0411FA`.
+The Linux H11 kit remains `ReleaseReady=false`. Full Linux native notice
+coverage, macOS and Windows confinement, and final redistribution remain
+open. Both independent reviewers accepted the scoped evidence. The
+design reviewer also matched all fourteen original notice
+paths and hashes to the accepted `291b79f` Linux kit. No model ran.
+
 ### AgentMemory notice preflight
 
 The Windows full and Linux replay-only kits above each ship 22 files from
