@@ -67,3 +67,37 @@ script binds this specific historical j11 run. The
 gives the equivalent steps for the fresh H10 inputs. The rehearsal
 assets stayed private and the original tracked judge replay stays in
 place.
+
+## Reusable staging for an accepted checkpoint run
+
+`tools/acceptance/stage_checkpoint_recording.py` takes the closed-store
+export, a separate direct proof row, the accepted run's receipts and
+three sealed sources. It uses their actual event sequence and run commit.
+The independently reviewed input receipt pins every consumed acceptance
+sidecar, the canonical export and the direct proof. The stager checks the
+receipt's own SHA-256 before reading those bytes.
+It checks the original composer turn and exact words against the separate
+human observation, ties the fresh Fixer's tool receipt to the approved
+revision, and binds each recovery result to its artifact. The output stays
+under `.relate` in a new directory. A manifest appears after the selected
+events and three inert sources are written. Independent acceptance remains
+the input to staging.
+
+| Check | Observed result |
+| --- | --- |
+| `python tools/acceptance/test_stage_checkpoint_recording.py` | Eight canonical admission and pinned-input checks passed. |
+| `python .relate/h10-pinned-staging-preflight-20261204/Verify-StagingIntegration.py` | Exit 0. The stager used the genuine accepted j11 run with the `historical-rehearsal` scope. It kept the same 22 applied events and original receipts from 140 records. The three source byte digests matched. |
+| Packaged `ac7fa6c` App keyless replay, then pinned Relate clone and read-only query | Replayed the 22 selected events, returned 24 rows, and left no owned Relate child. The `.rl` snapshot yielded the same proof row as the closed source copy, byte for byte. Original inputs retained their hashes. |
+| Nine disposable mismatch checks | Refused altered exporter bytes, changed proof or human-observation pins, a wrong proof result, a wrong Fixer revision or tool, changed exact approval words, and an occupied or outside output path. |
+
+The replay manifest has SHA-256
+`1AF04B5AF46B4D87D37E613118CADE79A0ACB76D4EC1E25E443FF09FB54C6CB9`.
+The checked staging inputs receipt has SHA-256
+`CB593A8356700ED2EE72584F73D9D875F7D003E96B391957E4EEF2466F5DF8AC`.
+The rehearsed `.rl` has SHA-256
+`BEA2E77E372BC277863C2F2B5B4995304597694FB893232A66B26A233FFE60EF`.
+The two independent reviewers verified the final receipt binding and
+Fixer's exact `read_decision` check after those checks were tightened.
+The receipts are under `.relate/h10-pinned-staging-preflight-20261204`. No model
+or desktop session ran. A fresh accepted H10 run still supplies the
+inputs for the final H4 snapshot.

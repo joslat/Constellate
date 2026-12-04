@@ -129,8 +129,10 @@ The private j11 curation rehearsal verified how to take the closed live
 store through exact event selection, replay, and a portable `.rl` query.
 The original store and the staged snapshot returned the same proof row
 on Windows, and Linux read the same snapshot. The operator guide now
-includes this step for the fresh H10 run.
-[Recording curation evidence](reviews/2026-12-04-recording-curation-rehearsal.md)
+includes the reusable stage command for the next accepted H10 run.
+The command replayed the 22 original j11 records again and refused
+mismatches in the source bytes, direct proof, Fixer receipt and approval.
+[Recording curation evidence](reviews/2026-12-04-recording-curation-rehearsal.md#reusable-staging-for-an-accepted-checkpoint-run)
 
 The optional internal `-ReplayOnly` profile now builds a smaller Windows
 or Linux x64 kit with the managed Copilot SDK and without the downloaded

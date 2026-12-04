@@ -189,14 +189,39 @@ platform criteria.
 
 For H4, close the accepted live workspace and work from a verified copy
 of its store. Keep the complete canonical export and human acceptance
-evidence private. Select the exact applied checkpoint records, preserve
-their original identities and order, and bind the inert source files by
-digest. Replay the staged manifest keylessly into a new store. Clone the
-closed replay store to the inspectable `.rl` and compare the packaged
-proof query with the original closed copy. Apply the release content
-review to the staged files before publication. The
-[historical j11 rehearsal](../reviews/2026-12-04-recording-curation-rehearsal.md)
-records the exact export query and the verified Windows and Linux path.
+evidence private. Use the [canonical export query](../reviews/2026-12-04-recording-curation-rehearsal.md#export-from-the-closed-source)
+and run the packaged `checkpoint-proof.cypher` with `--read-only` against
+the same copy. Save its single JSONL row separately. The accepted run
+directory holds `final-bindings.json`, the independent reviews, the run
+and native-role records, the human observation, check results and the
+reopen receipt. The three source arguments are the inspected, sealed
+versions from Importer, Control and Fixer, in that order.
+
+Include `staging-inputs.json` in the accepted run's review package. It
+records `scope` as `frozen-live-run`, the observed `claudeCodeCli` and
+`relate` versions, and a `sha256` object. Its keys are `canonicalExport`,
+`directProof`, `final-bindings.json`, `human-action.json`,
+`native-results.json`, `check-results.json` and `reopen-query.json`.
+Record the SHA-256 of the reviewed staging-inputs receipt as well.
+
+```powershell
+$prepared = Join-Path $attempt 'private-replay-staging'
+python tools/acceptance/stage_checkpoint_recording.py `
+    --inputs $reviewedInputs --inputs-sha256 $reviewedInputsSha256 `
+    --canonical-export $canonicalExport --proof $directProof --run-directory $acceptedRun `
+    --importer $sealedImporter --control $sealedControl --fixer $sealedFixer `
+    --output $prepared
+if ($LASTEXITCODE -ne 0) { throw 'Checkpoint recording staging failed.' }
+```
+
+The stager checks the supplied acceptance records against the observed
+events and sealed digests. It keeps the exact original applied event
+order and receipt identities. Keep `staging-inputs.json` in the private
+acceptance evidence. Replay the staged manifest keylessly into
+a new store. Clone the closed replay store to the inspectable `.rl` and
+compare the packaged proof query with the original closed copy. Apply
+the release content review to the staged files before publication.
+[Staging rehearsal](../reviews/2026-12-04-recording-curation-rehearsal.md#reusable-staging-for-an-accepted-checkpoint-run)
 
 Then update the [1:50 video and submission draft](../tracks/H-demo-and-submission.md#offline-rehearsal-and-submission-draft)
 from the frozen recording and tested public replay.
