@@ -159,6 +159,13 @@ the read-only viewer with unchanged inputs. The native review reused
 the saved export with zero model calls.
 [First-party Haiku verification](reviews/2026-12-03-claude-owned-settings.md#4-december-first-party-haiku-rule-brief) · [Native Haiku readback](reviews/2026-12-03-claude-owned-settings.md#native-windows-readback-of-the-haiku-model)
 
+The full `cf194d7` Windows App also started a real first-party Claude
+session from the native **Haiku** picker. The Timeline reported
+`claude-haiku-5-5`, and **End Session** recorded the observed exit 0.
+The closed Relate store kept the exact brief, model, successful turn
+and exit in six canonical events.
+[Native Haiku selection](reviews/2026-12-03-claude-owned-settings.md#native-haiku-selection-in-an-owned-session)
+
 The current source labels missing Bitdeer account figures in the chip,
 inspector and Presence. Its unsupported refresh is hidden. A controlled
 headless workspace retained its user-entered reset count of two in Relate

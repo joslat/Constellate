@@ -254,3 +254,41 @@ lifetime receipt. The latter has SHA-256
 Both independent reviews accepted the scoped S10 observation. The
 human walkthrough, native model selection and other harness settings
 remain open.
+
+### Native Haiku selection in an owned session
+
+On 4 December the full Windows kit from `cf194d7` opened an isolated
+Git workspace with the pinned Claude Code 2.1.334 executable and
+Relate 1.0.1. The native **Start session** form defaulted to Sonnet.
+The operator used the keyboard to select **Haiku**, enabled **Review
+shared rules only**, and submitted a single short test brief. The
+Timeline opened the resulting coding session and its Inspector showed
+`claude-haiku-5-5` as reported at startup. After the turn completed,
+**End Session** recorded the request and the observed process exit 0.
+The Inspector retained the model after exit.
+
+A read-only query on a snapshot of the closed store verified six
+canonical events. Events 1 and 2 linked the exact brief and session.
+Event 3 retained the native initialization with the model and
+`ruleReadOnly=true`. Event 4 retained the native success result for
+the same Claude process. The two native frames were raw-only
+observations. Events 5 and 6 recorded the targeted end request and
+the observed exit. The test created zero tracked or visible file
+changes. The original store and snapshot kept their hashes.
+
+```powershell
+pwsh -NoProfile -File .relate/d9-native-model-selection-20261204/Start-NativeModelSelection.ps1
+# Select Haiku and Review shared rules only in Start session, then end the test session and close the App.
+pwsh -NoProfile -File .relate/d9-native-model-selection-20261204/Copy-ClosedModelLedger.ps1
+python .relate/d9-native-model-selection-20261204/Verify-ModelSelection.py
+```
+
+The operator trace captured the picker value changing from Sonnet
+to Haiku before submission. The native App, read-only query and final
+verifier exited 0. The receipt directory holds the post-exit Inspector
+observation and exact closed-store export. Both independent reviewers
+accepted the bounded native run and readback. The export SHA-256 is
+`30E69C2BFA8B5ABC7FB3697AA8C3B6B2599DAA69A0CF4E602C7A949C1E22E096`.
+Provider spend for the first-party turn is unreported. This evidence
+covers native Haiku selection. Other model choices and harness settings
+retain their applicable scope, and the human D9 walkthrough remains open.

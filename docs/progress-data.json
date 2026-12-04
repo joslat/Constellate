@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
-  "sourceFingerprint": "e1a1c092a7f1e2e9892fe01cd4f08567dfcf5f298ffd264a976bcd2f1153ff5f",
-  "updatedAt": "2026-12-04T08:49:59.4997445+00:00",
+  "sourceFingerprint": "f57361b393a520679eebea6769d2983b8f45ce726378a7d6d59fadbae2e5b452",
+  "updatedAt": "2026-12-04T08:58:50.5431268+00:00",
   "timezone": "Europe/Zurich",
   "headline": "4 December freeze qualification · D9 UI/UX review",
   "summary": "D9 is the next gate on the live demo path. The pinned Windows viewer is ready for the five-task human walkthrough. Physical Ctrl+3, the remaining specification evidence and the independent final ratings are pending. The earlier live checkpoint run recovered 24 of 24 rows with human approval. The frozen build still needs its own live recording. Full Windows confinement and native macOS remain release requirements.",
@@ -998,7 +998,7 @@
           "id": "D9",
           "title": "Native UI / UX / design acceptance: 85/100 gate",
           "status": "active",
-          "detail": "The pinned 850b624 participant viewer verified 121 files and 140 original j11 events. Native Timeline and Memory Graph exposed names, help and focus. All 688 packaged ac7fa6c Windows App cases passed. The native App verified an eligible real Copilot source and a configured Claude preview on the relocated kit. Human Start, human Send, actual shared pull request activation, the five-task repeat and physical number-row input remain open.",
+          "detail": "The pinned 850b624 viewer verified 121 files and 140 original j11 events. Native Timeline and Memory Graph expose names, help and focus. The cf194d7 Windows picker started a real Haiku session and retained the reported model and clean exit. Real Copilot-to-Claude preview also passed. Human Start and Send, shared pull request activation, the five-task repeat and physical number-row input remain open.",
           "phase": "release",
           "evidence": [
             "reviews/2026-11-30-essential-ui-first-pass.md",
@@ -1017,6 +1017,7 @@
             "reviews/2026-11-30-d9-story-first.md",
             "reviews/2026-12-01-d9-file-review-context.md",
             "reviews/2026-12-03-d9-specification-disposition.md",
+            "reviews/2026-12-03-claude-owned-settings.md#native-haiku-selection-in-an-owned-session",
             "reviews/2026-12-03-workbench-header-and-relationship-labels.md#4-december-native-graph-gestures-on-genuine-history",
             "reviews/2026-12-03-view-docking-and-walkthrough.md",
             "reviews/2026-11-18-allowance-windows.md#3-december-native-bitdeer-allowance-and-entered-count",
@@ -1932,6 +1933,11 @@
     }
   ],
   "activity": [
+    {
+      "date": "2026-12-04",
+      "title": "Verified native Haiku selection on the full Windows kit",
+      "detail": "The cf194d7 Start session form selected Haiku and sent one rule-review-only test brief to real first-party Claude. Timeline reported claude-haiku-5-5. The closed Relate store retained the exact brief, startup model, successful turn, end request and observed exit 0 in six canonical events. The human D9 walkthrough remains open."
+    },
     {
       "date": "2026-12-04",
       "title": "Recovered the matching kits and rechecked platform prerequisites",
