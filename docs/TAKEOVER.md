@@ -107,13 +107,14 @@ and the original direct Relate proof. Both checks used zero model
 calls. Candidate selection and the human session are still ahead.
 [H10 preflight](tracks/H-release-candidate.md#full-h10-package-preflight)
 
-Clean `42c3cbb` passed all 3,889 tests across 11 suites in an offline
-native Linux run. The fresh Linux archive ran both shipped replay
-commands on SDK-free Ubuntu. Its direct Relate proof matched Windows
-byte for byte. The native Mac source transfer now carries the same
-commit. All 1,244 files restored in the offline rehearsal. The Windows
-link requirements and actual macOS run remain open.
-[Current Linux qualification](tracks/H-release-candidate.md#4-december-current-cold-native-linux-qualification) · [Mac source handoff](reviews/2026-12-03-relate-binary-host-requirements.md#native-source-handoff-rehearsal)
+Clean `cf194d7`, the source of the full Windows kit, passed all 3,891
+tests across 11 suites in an offline Linux x64 run. Both relocated
+keyless replays and the notice checks passed. A fresh SDK-free Ubuntu
+extraction ran both shipped commands. All 47 shared package archives and
+the direct Relate proof matched Windows. The updated native Mac source
+transfer restored all 1,244 files in an offline extraction rehearsal.
+The Windows link requirements and actual macOS run remain open.
+[Matching Linux qualification](tracks/H-release-candidate.md#4-december-linux-qualification-on-the-full-windows-kit-source) · [Mac source handoff](reviews/2026-12-03-relate-binary-host-requirements.md#native-source-handoff-rehearsal)
 
 The current Windows package pair and Linux archive also verified every
 shipped .NET and ASP.NET Core runtime file against the exact `10.0.14`

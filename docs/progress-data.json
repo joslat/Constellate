@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
-  "sourceFingerprint": "2c0644427ef37e37fc6d270b9baccd3c39187fb7ba6a565e59e6e7f42fef94ff",
-  "updatedAt": "2026-12-04T08:30:31.5833641+00:00",
+  "sourceFingerprint": "deb2587cc06eacd09800ac1f9f70b759bd5bfc7c8419443f499f1ff9ca15ba03",
+  "updatedAt": "2026-12-04T08:44:16.2120929+00:00",
   "timezone": "Europe/Zurich",
   "headline": "4 December freeze qualification · D9 UI/UX review",
   "summary": "D9 is the next gate on the live demo path. The pinned Windows viewer is ready for the five-task human walkthrough. Physical Ctrl+3, the remaining specification evidence and the independent final ratings are pending. The earlier live checkpoint run recovered 24 of 24 rows with human approval. The frozen build still needs its own live recording. Full Windows confinement and native macOS remain release requirements.",
@@ -405,9 +405,10 @@
           "id": "B7",
           "title": "Full portable initialization and stable-reopen acceptance",
           "status": "blocked",
-          "detail": "Clean 42c3cbb passed all 3,889 native Linux cases and SDK-free archive replay with networking disabled. Its current Mac runner handoff restored all 1,244 source files offline. Windows still stops on both link types before SDK invocation. The 19 Windows link cases, native Mac runs and hosted incident disposition remain open.",
+          "detail": "Clean cf194d7 matched the full Windows kit source, passed all 3,891 native Linux cases and ran both archive replays on SDK-free Ubuntu. The matching Mac handoff restored all 1,244 source files offline. Windows still stops on both link types before SDK invocation. The 19 Windows link cases, native Mac runs and hosted incident disposition remain open.",
           "phase": "release",
           "evidence": [
+            "tracks/H-release-candidate.md#4-december-linux-qualification-on-the-full-windows-kit-source",
             "tracks/H-release-candidate.md#4-december-current-cold-native-linux-qualification",
             "tracks/B-stable-reopen-acceptance.md",
             "tracks/H-release-candidate.md",
@@ -1674,13 +1675,14 @@
           "id": "H5",
           "title": "Self-contained Windows / macOS / Linux builds",
           "status": "planned",
-          "detail": "The 03475e3 replacement Windows ZIP and cf194d7 full kit both matched the published AgentEval used by the audited Linux archive. Both Windows profiles passed their keyless replay checks and returned the same direct Relate proof from the recorded route. Three AgentMemory notice rows, whole-kit review, native macOS, Windows confinement and frozen packages remain open.",
+          "detail": "The cf194d7 full Windows and Linux kits match the same source, 47 shared package archives including published AgentEval, and the direct Relate proof. The earlier published-package Windows judge ZIP and matching SDK-free Linux archive both passed their shipped replays. Three AgentMemory notice rows, whole-kit review, native macOS, Windows confinement and frozen packages remain open.",
           "phase": "release",
           "evidence": [
             "tracks/H-release-candidate.md#4-december-current-cold-native-linux-qualification",
             "tracks/H-release-candidate.md#4-december-windows-package-pair",
             "tracks/H-release-candidate.md#package-archive-provenance-and-the-published-agenteval-rebuild",
             "tracks/H-release-candidate.md#full-windows-option-with-published-agenteval",
+            "tracks/H-release-candidate.md#4-december-linux-qualification-on-the-full-windows-kit-source",
             "tracks/H-release-candidate.md#net-and-aspnet-core-runtime-package-provenance",
             "tracks/H-release-candidate.md#same-source-windows-replay-only-zip",
             "tracks/H-release-candidate.md#4-december-windows-replay-only-archive-rehearsal",
@@ -1928,6 +1930,11 @@
     }
   ],
   "activity": [
+    {
+      "date": "2026-12-04",
+      "title": "Qualified Linux on the exact full Windows kit source",
+      "detail": "Clean cf194d7 passed 3,891 tests in 11 Linux suites, all packaged checks and SDK-free archive replay. The platform comparison matched 439 build inputs, with four verified Windows line-ending differences, 47 shared NuGet archives and the direct Relate proof. The matching Mac source transfer restored all 1,244 files in offline Linux. Native Mac and full Windows qualification remain open."
+    },
     {
       "date": "2026-12-04",
       "title": "Verified a full Windows recording kit with published packages",

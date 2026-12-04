@@ -172,14 +172,25 @@ The archive SHA-256 is
 The archive, `SHA256SUMS.txt` and separate extraction receipt are under
 `.relate/release-cold-build-20261204`.
 
-The current transfer carries `42c3cbb`. A fresh offline extraction
+The earlier transfer carries `42c3cbb`. A fresh offline extraction
 reopened the single commit at tree
 `58b89a184791700fe4ba5ef075d648ce729d653e` and verified all 1,244
 tracked files, object reachability, both Mac notice profiles, the Unix
 guide and the tracker. The source archive's SHA-256 is
 `C0FF805FCDE4FB8C5ED553183EEE446301A071A135D730DCF2857058EEF61279`.
-Use `candidate.tar` and `SHA256SUMS.txt` from
+The archive and receipt are in
 `.relate/release-cold-build-42c3cbb-20261204`.
+
+The current transfer carries `cf194d7`, the source of the full
+Windows kit using the published AgentEval archive. A fresh offline
+Linux extraction verified all 1,244 tracked files, one reachable
+commit, both Mac notice profiles, the Unix guide and the tracker.
+The restored tree is `72d1391adf5d2a9c453107f6badd9dfe019e300b`.
+The archive SHA-256 is
+`34B791FF82352D557B02C13609121635CC4618CA961F8260BA4034E0058E7EF2`.
+Use `candidate.tar` and `SHA256SUMS.txt` from
+`.relate/linux-matching-full-kit-20261204`. The extraction receipt is
+`mac-transfer.stdout` in that directory.
 
 On a native Mac, run this block from the directory holding the current
 transfer files. Record `sw_vers`, architecture and the pinned SDK before
@@ -197,8 +208,8 @@ qualification.
     git config core.filemode true
     git read-tree HEAD
     git checkout-index --all
-    test "$(git rev-parse HEAD)" = 42c3cbb083228e34760b80d7c3a7e933809a1fb2
-    test "$(git rev-parse 'HEAD^{tree}')" = 58b89a184791700fe4ba5ef075d648ce729d653e
+    test "$(git rev-parse HEAD)" = cf194d7e667edb99c6818823f13151a4eb8f34f8
+    test "$(git rev-parse 'HEAD^{tree}')" = 72d1391adf5d2a9c453107f6badd9dfe019e300b
     test -z "$(git status --porcelain=v1 --untracked-files=all)"
     sw_vers
     uname -m

@@ -1,8 +1,60 @@
 # Scope/freeze review and release-candidate qualification
 
+## 4 December Linux qualification on the full Windows kit source
+
+The Linux x64 qualification ran clean `cf194d7`, the exact source of
+the [full Windows recording option](#full-windows-option-with-published-agenteval).
+An unprivileged user ran the official command as the first build in an
+offline Ubuntu 24.04.5 container on the host's native x64 architecture.
+The source checkout started without build outputs. The test used
+copies of the retained NuGet and CLI caches.
+
+All **3,891 tests** passed in 11 suites with zero failures or unexecuted
+cases. The same run passed 18 qualification checks, 140 helper checks
+and 21 artifact refusal checks. The relocated 668-file full kit passed
+both keyless replays and all five Relate and 18 Copilot CLI notice
+checks. Each replay returned 24 passing rows and closed its Relate child.
+
+The Linux kit manifest SHA-256 is
+`FEA5707C5007D622B76192856C5EAABD9A3662CDF3673DFD845C7332E6DC6258`.
+The 244,817,761-byte archive SHA-256 is
+`E9C738E83C68A6345F2A90FA835DFFA92D2830949331A2615C76F73ACF1DDBA9`.
+The Windows and Linux manifests cover the same 439 build inputs. Of
+those, 435 match byte for byte. The other four match the committed bytes
+after normalizing the verified Windows line endings. All 47 shared
+ordinary package archives match the reviewed NuGet content hashes,
+including published AgentEval. The Linux audit verified all 332 pinned
+runtime and notice files and all seven public replay inputs. Both kits
+returned the same direct Relate proof with SHA-256
+`4F56227E2619682986DB197073E946AC54BD261469F10179E0BC88EB5E6CF8DE`.
+
+A separate SDK-free Ubuntu container extracted the archive and ran
+both shell commands shipped in `RUN.md` with networking disabled.
+The recorded and authored routes returned 22 and 21 events and
+24 passing rows each. Both Relate children exited. The direct query
+on the new snapshot matched Windows byte for byte. The snapshot and
+all 669 archive files kept their hashes.
+
+```powershell
+pwsh -NoProfile -File .relate/linux-matching-full-kit-20261204/Start-MatchingLinux.ps1
+pwsh -NoProfile -File .relate/linux-matching-full-kit-20261204/Finish-MatchingLinux.ps1
+pwsh -NoProfile -File .relate/linux-matching-full-kit-20261204/Verify-MacTransfer.ps1
+```
+
+The qualification, platform comparison and SDK-free runtime checks
+exited 0. The recorded scripts and comparison receipts are under
+`.relate/linux-matching-full-kit-20261204`. The qualification, TRX files
+and archive are in `D:/Constellate-Linux-CF194D7-20261204/receipts`.
+The manifest retains `ReleaseReady=false`. Full Windows confinement,
+D9, H10, fresh-person replay and redistribution remain open.
+
+The updated [Mac handoff](../reviews/2026-12-03-relate-binary-host-requirements.md#native-source-handoff-rehearsal)
+also uses this exact commit. Its offline extraction verified all 1,244
+tracked files. The actual native Mac run remains open.
+
 ## 4 December current cold native Linux qualification
 
-Clean `42c3cbb` ran the official solution qualification as its first
+The earlier clean `42c3cbb` ran the official solution qualification as its first
 build. The native Linux x64 runner used Ubuntu 24.04.5, .NET SDK
 10.0.403, an unprivileged user and tmpfs for the fresh checkout. The
 source archive and retained dependency cache were mounted read-only.
@@ -22,8 +74,9 @@ The 244,811,177-byte engineering archive SHA-256 is
 `6EC27CC68057CFF781B3C2102AF9B1BD8DC85FAD11DC50EECD8082F2F2E49E67`.
 The cross-platform proof SHA-256 is
 `4F56227E2619682986DB197073E946AC54BD261469F10179E0BC88EB5E6CF8DE`.
-The current Mac handoff restores the same source archive and all 1,244
-tracked files. [Mac runner handoff](../reviews/2026-12-03-relate-binary-host-requirements.md#native-source-handoff-rehearsal)
+The Mac handoff for this earlier snapshot restored the same source
+archive and all 1,244 tracked files.
+[Mac runner handoff](../reviews/2026-12-03-relate-binary-host-requirements.md#native-source-handoff-rehearsal)
 
 The first SDK-free invocation also checked a separate restricted
 snapshot and stopped before extraction. The successful retry bound only
