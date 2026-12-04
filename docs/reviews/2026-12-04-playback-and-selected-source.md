@@ -122,8 +122,8 @@ pwsh -NoProfile -File (Join-Path $trial 'Run-PackageAppTests.ps1')
 ```
 
 The four shortcut preflights exited 0 from D:. The replay and live
-shortcuts now select `e1eba84` for new launches. The participant shortcut
-still verifies the 121-file `31bbd1e` viewer and original 140 events.
+shortcuts selected `e1eba84` for new launches at that point. The participant
+shortcut verified the 121-file `31bbd1e` viewer and original 140 events.
 The launch preflights ran headlessly and preserved the original
 workspace data and viewer. They used zero model calls. The formal freeze selection,
 fresh H10 recording, full confinement and redistribution remain open.
@@ -135,3 +135,47 @@ The command helper passed a PowerShell parser check with plain paths,
 spaces, straight and curly apostrophes. Clipboard and manual-copy fallback
 behavior were verified. The original guided workspace still has both its
 identity and Relate store.
+
+## Reopen and read-only review for populated workspace copies
+
+Three earlier populated Windows walkthrough workspaces were copied to
+separate disposable repositories. Before copying, the originals had no
+running walkthrough App or Relate child. The original workspace files
+kept their hashes. Live startup was exercised on the copies through the
+headless verification command with the earlier `e1eba84` kit and the
+current `1b8a500` kit. A local fixture key was used with no model run.
+
+| Copied history | Earlier and current live startup | Preserved evidence |
+| --- | --- | --- |
+| 129 events, four sessions | Both exited 1 during startup. The current diagnostic located the refusal in `.mind` reconciliation. | All events and receipts, two files, the failed check, the recorded approval and both rule heads |
+| 79 events, three sessions | Both opened successfully. The current owner read all 79 events. | All events and receipts, two files and both rule heads |
+| 109 events, three sessions | Both exited 1 during startup. The current diagnostic located the refusal in `.mind` reconciliation. | All events and receipts, two files, the failed check, the recorded approval and both rule heads |
+
+All three copies were recognized as distinct physical Git sources. The
+two refused copies each had two revisions in the working `.mind` graph
+beyond an empty committed baseline. The successful copy had an empty
+working graph and established a new source checkpoint. The original
+source checkpoints remained available. Reopening a relocated copy is
+separate from reopening the workspace at its original path.
+
+For the two refused copies, a private read-only viewer loads the pinned
+canonical exports and opens at the failed check in Inspector. The
+exports retain the recorded approval and its linked history. Both
+viewers opened at 1440×900 on inactive Windows desktops and closed
+normally with composer authority unavailable. The exports kept their
+hashes. The private viewers use the existing App projection and stay
+disconnected. The j11 participant launcher uses its separate 140-event
+recording.
+
+```powershell
+$trial = 'D:/Constellate-Populated-Walkthrough-Reopen-20261204'
+Get-Content -LiteralPath (Join-Path $trial 'comparative-startup.json')
+Get-Content -LiteralPath (Join-Path $trial 'relocation-verification.json')
+Get-Content -LiteralPath (Join-Path $trial 'private-viewer-native-verification.json')
+```
+
+The private launchers in that directory are `Open checkpoint history (129 events).cmd`
+and `Open checkpoint history (109 events).cmd`. Two independent reviewers
+accepted the copy, reconciliation and native read-only evidence. The
+test covers relocation and review of these copies. Live resume, formal
+D9 and full portable B7 remain open.

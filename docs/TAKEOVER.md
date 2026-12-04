@@ -75,6 +75,14 @@ Part 02 preflight verified the same kit, and headless reopen preserved
 the identity of workspaces prepared by the new and previous kits.
 [Updated Windows shortcuts](tracks/H-release-candidate.md#aligned-local-walkthrough-shortcuts)
 
+Three populated earlier walkthrough workspaces were also checked from
+disposable copies. Both kits opened the 79-event copy and refused the
+129- and 109-event copies. The current kit stopped at reconciliation
+with working `.mind` graphs beyond the new source baselines. All original events,
+receipts, approved heads and original files were preserved. Separate
+private read-only viewers open those two histories for inspection.
+[Populated workspace copy evidence](reviews/2026-12-04-playback-and-selected-source.md#reopen-and-read-only-review-for-populated-workspace-copies)
+
 The matching Windows replay-only ZIP passed both shipped commands from a
 fresh extraction with spaces in its path. Both replays returned 24 rows,
 and the recorded route returned the same Relate proof as the full kit.

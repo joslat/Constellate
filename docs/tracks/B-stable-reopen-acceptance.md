@@ -28,6 +28,14 @@ D9 and H10. The Windows confinement checks and the full portable B7 and
 H6 release gates remain open.
 [Verified source handoff](../reviews/2026-12-03-relate-binary-host-requirements.md#native-source-handoff-rehearsal)
 
+The Windows walkthrough copy test retained every event and receipt from
+three earlier populated histories. The current and earlier kits agreed
+on which copy could open live. The two copies with working `.mind` graphs
+beyond their new source baselines opened in private read-only viewers.
+This evidence applies to relocation, with original-path reopening and
+the R8 acceptance cases tracked separately.
+[Populated workspace copy evidence](../reviews/2026-12-04-playback-and-selected-source.md#reopen-and-read-only-review-for-populated-workspace-copies)
+
 ## Ownership and safe working baseline
 
 - Root owns this brief/evidence, shared integration and the Host real-transport clean-clone test.
