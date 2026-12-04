@@ -366,6 +366,38 @@ take. Independent review confirmed the timing, evidence, and replay labels.
 & $relate query (Get-Content -LiteralPath $query -Raw) --database $copy --read-only --jsonl --no-agent-mode --timeout 15s
 ```
 
+#### Provenance cut for embedded playback
+
+The private viewing cut is
+`.relate/demo-frozen-insert-preflight-20261204/readability-final/constellate-provenance-rehearsal.mp4`.
+At 0:00–0:07 the 24-row result and a crop of the real Inspector lead the
+story. At 1:18–1:32 a diagram walks the passing check through the file,
+Fixer, packet and approved revision to the exact human sentence. The
+diagram follows the read-only Cypher query. Its data matches the same
+proof row returned by the latest standalone Windows source replay.
+The opening is labelled **Recorded replay** and the diagram is labelled
+**Recorded snapshot**.
+
+```powershell
+python .relate/demo-frozen-insert-preflight-20261204/Render-ProvenanceCut.py readability-final
+```
+
+The recorded render decoded all 3,300 frames at 1920×1080, 30 fps.
+Exactly 630 frames changed inside the two intended shot ranges. The other
+2,670 decoded frame hashes and the encoded scratch narration and SRT
+captions matched the preceding cut. Both reviews accepted the source
+labels and the 640×360 review frames. `Test-DemoCapture.ps1 -ExpectedSize
+1920x1080` also passed for the two silent inserts, decoding 210 and 420
+frames. The raw frame, proof and output
+hashes are in `readability-final/verification.json`. A rerender takes a
+fresh output directory name to preserve earlier evidence.
+
+The dated provisional inserts remain. Replace them with the fresh H10
+proposal, human approval and Fixer receipt. Replace the proof shot with
+the query on the H4 snapshot, then record final narration.
+
+#### Native capture notes
+
 The parent rehearsal folder also contains `native-region-rehearsal.mp4`, a
 32-second Windows screen recording of the keyless replay. It shows the
 passing path, a rewind to the earlier recipients, the 23-row failed
@@ -406,7 +438,8 @@ shows its intended action.
 | 0:30–0:39 | Keep the proposal, the failed check and the active workspace in one frame. Wait for the proposal to settle before cutting. |
 | 0:39–0:49 | Use the actual human composer action, its exact words and visible approval. Hold briefly for the persisted revision. |
 | 1:02–1:09 | Capture the fresh session's actual task-only launch, then show the approved revision in its tool receipt. Use `resume-import` as a caption if the capture omits the input. |
-| 1:32–1:50 | Run the packaged query against the final `.rl`, hold on the proof, then show the tested public launch instructions. |
+| 1:32–1:41 | Run the packaged read-only query against the final `.rl`. Hold on the counts, missing row, Fixer receipt and exact sentence. |
+| 1:41–1:50 | Show the tested keyless command from the final public instructions and the recorded 24-row result. |
 
 After H10, match the captions to the actual run and use the public curated
 recording for repeatable UI takes. The internal rehearsal slates identify

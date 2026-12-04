@@ -49,7 +49,7 @@ Other useful entry points:
 - [Relate binary and host requirements](reviews/2026-12-03-relate-binary-host-requirements.md) — all five pinned binaries, Windows and Linux loader evidence, and SDK-free Linux replay.
 - [Windows snapshot rehearsal](reviews/2026-12-03-windows-snapshot-rehearsal.md) — clone, direct read and restore of the public replay store.
 - [Direct Relate proof for the judges](reviews/2026-12-03-judge-snapshot-proof.md) — the packaged query and one-row result from a recorded `.rl` clone.
-- [Video rehearsal and submission draft](tracks/H-demo-and-submission.md#offline-rehearsal-and-submission-draft) — the timed cut and capture plan for after the human walkthrough.
+- [Video rehearsal and submission draft](tracks/H-demo-and-submission.md#provenance-cut-for-embedded-playback) — the 1:50 private cut and the live capture plan.
 - [Consolidation report](reviews/2026-12-01-travel-consolidation.md) — what was preserved,
   retired and verified.
 

@@ -199,11 +199,13 @@ the complete kit. [Mac search notice verification](reviews/2026-12-03-copilot-se
 
 The revised 1:50 video rehearsal ends with a read-only Relate query on the
 recorded `.rl` and the tested keyless replay command. The private viewing
-cut adds dated native stills of the proposal, saved human sentence and
-later Fixer receipt from the accepted 30 November run. The thumbnail and
+cut now opens on the real 24-row Inspector result and uses a readable
+Relate path diagram before the terminal proof. Both shots were reviewed
+at 640×360. It retains the dated native stills of the proposal, saved human
+sentence and later Fixer receipt from the accepted 30 November run. The thumbnail and
 timed narration draft are ready for review. The final footage still
 depends on the frozen live run and the final snapshot.
-[Historical cut and capture plan](tracks/H-demo-and-submission.md#historical-live-rehearsal)
+[Provenance cut](tracks/H-demo-and-submission.md#provenance-cut-for-embedded-playback) · [Historical cut](tracks/H-demo-and-submission.md#historical-live-rehearsal)
 
 The latest private cut also plays the native rewind to 23 rows and the
 return to 24 rows as labelled replay motion. The 1:50 runtime, scratch

@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
-  "sourceFingerprint": "874b3b82ca426956a4880092ea948394fe2663a83f017572151f636e3ac5fda1",
-  "updatedAt": "2026-12-04T03:15:46.1253567+00:00",
+  "sourceFingerprint": "f28ee4dca7e41b72e81c4958b270d8c5cc5ac7c9b080799b7a3ad085beb60eae",
+  "updatedAt": "2026-12-04T03:21:04.7664082+00:00",
   "timezone": "Europe/Zurich",
   "headline": "4 December freeze qualification · D9 UI/UX review",
   "summary": "D9 is the next gate on the live demo path. The pinned Windows viewer is ready for the five-task human walkthrough. Physical Ctrl+3, the remaining specification evidence and the independent final ratings are pending. The earlier live checkpoint run recovered 24 of 24 rows with human approval. The frozen build still needs its own live recording. Full Windows confinement and native macOS remain release requirements.",
@@ -1715,7 +1715,7 @@
           "id": "H7",
           "title": "Video, thumbnail and submission text",
           "status": "planned",
-          "detail": "The 1:50 private cut includes two labelled native replay motion shots, three dated live stills, the direct Relate proof and keyless launch. Full decode verified 540 replaced frames and equality for 2,760 retained frames. Final live inserts need H10 and the proof shot needs the final H4 snapshot.",
+          "detail": "The 1:50 private cut shows the 24-row Inspector result up front and a readable Relate path to the exact sentence before the CLI query. Full decode verified 630 replacement frames and 2,670 unchanged frames. Final live inserts need H10 and the proof shot needs the final H4 snapshot.",
           "phase": "release",
           "evidence": [
             "tracks/H-demo-and-submission.md#the-graph-in-the-video",
@@ -1903,6 +1903,11 @@
     }
   ],
   "activity": [
+    {
+      "date": "2026-12-04",
+      "title": "Made the 24-row result and Relate path readable in the video rehearsal",
+      "detail": "Two new shots use a genuine Inspector crop and the exact replay proof to show the path from the passing check to the human sentence. Both 640×360 review frames passed independent review. All 3,300 output frames decoded. The other 2,670 frames, narration and captions match the prior cut. Fresh H10 footage and H4 proof remain open."
+    },
     {
       "date": "2026-12-04",
       "title": "Qualified the portable-profile judge source rehearsal",

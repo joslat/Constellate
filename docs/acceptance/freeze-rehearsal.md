@@ -153,6 +153,12 @@ task. The accepted j11 run recorded its new rule receipt about three
 seconds after Fixer started. Keep the exact receipt and launch in the
 same source take. [Capture and edit plan](../tracks/H-demo-and-submission.md#offline-rehearsal-and-submission-draft)
 
+Use the [provenance viewing cut](../tracks/H-demo-and-submission.md#provenance-cut-for-embedded-playback)
+to check the result and exact sentence at 640×360. Leave enough room in
+the source capture for each close-up. The live takes fill the three
+explicit inserts. The H4 terminal proof and the keyless launch have
+separate nine-second windows at the end.
+
 ## 3. Qualify and package the release
 
 If the live gate falls short, record what ran and use the reviewed scope
