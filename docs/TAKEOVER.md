@@ -30,6 +30,12 @@ from the private `13ccd3a` source bundle and the exact 123-file viewer
 archive. Both launcher preflight modes and the restored tracker passed.
 [Participant recovery](reviews/2026-12-03-freeze-recovery.md#4-december-participant-kit-recovery)
 
+The refreshed private recovery pair restored the `f1bb777` source,
+all 815 pinned inputs and the full `ddd4231` Windows option together.
+The restored D9 viewer, H10 inventory check, model-free startup and
+reopen, keyless replay and direct Relate proof all passed.
+[Current Windows freeze recovery](reviews/2026-12-03-freeze-recovery.md#4-december-current-windows-freeze-recovery)
+
 The packaged App also reopened two genuine Claude workspace copies through
 the Windows headless coordinator. Switching between them retained Mixed
 Memory at event 1 and the selected Archive task at event 14 independently.

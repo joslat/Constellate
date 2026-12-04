@@ -73,6 +73,53 @@ This pair covers the participant kit. The earlier broader backup holds
 the H10 engineering inputs. Both backups stay private and local. The
 participant walkthrough and physical shortcut remain open.
 
+## 4 December current Windows freeze recovery
+
+One fresh C: checkout restored the current private `main` history and
+the exact private inputs for both the participant review and Windows
+`ddd4231` freeze-candidate option. Git verified the bundle, strict
+integrity, the `f1bb777` commit and tree, and all 1,244 tracked file
+bytes. The restored checkout used its own Git objects. Its origin was
+the local bundle.
+
+| Private artifact | Verified contents | SHA-256 |
+| --- | --- | --- |
+| `main-f1bb777.bundle` | History reachable from the `f1bb777` main checkpoint | `DDABC896E14F972585578F548E7F4A9FEA39DA51DFEA95ED204B2A54A016CC7C` |
+| `private-windows-freeze-inputs-f1bb777.zip` | 815 pinned files and a recovery index. The full `ddd4231` kit, the `850b624` participant viewer and binding, the original j11 recording, the pinned Claude executable and the expected Relate proof row | `8FF70273B9FD2698DFCAB955B140067AC1F6BA42674F9F1CA01CB63B0666AAF9` |
+
+Both saved-history launcher modes ran from the restored checkout. The
+viewer verified 121 files and 140 original events with disconnected,
+read-only authority. All five participant rows and both physical
+shortcut rows stayed blank. The restored H10 guide, pointed at the
+restored checkout with `ddd4231` and `VerifyOnly`, checked all 689 kit
+files. It created no live run. The restored progress tracker passed.
+
+Two separate headless startup checks opened and reopened a disposable
+workspace with the same identity. They used a placeholder credential,
+recorded zero Claude starts and closed normally. The recovered kit then
+ran the shipped keyless recording through its App host. It retained 22
+recorded events, recovered 24 rows and closed the Relate child. The
+read-only query on a new `.rl` returned the exact earlier proof row and
+preserved the snapshot hash. All 815 restored input pins still matched.
+
+```powershell
+python .relate/freeze-recovery-f1bb777-20261204/Build-Recovery.py
+pwsh -NoProfile -File .relate/freeze-recovery-f1bb777-20261204/Verify-RestoredWindows.ps1 -EvidenceDirectory restore-runtime-retry
+```
+
+Both final commands exited 0. The first runtime attempt passed the
+participant and kit preflights, then stopped when the helper received
+more than one Git executable path from PATH. The retry selected one
+path explicitly. The original failure and both runs remain in the
+private evidence directory. Both independent reviewers confirmed the
+bounded recovery and runtime evidence. No desktop window or model ran.
+
+The two recovery archives, `SHA256SUMS.txt`, unpacked checkout and
+verification receipts are under `.relate/freeze-recovery-f1bb777-20261204`.
+This rehearses local recovery using the installed Windows prerequisites.
+D9 participant acceptance, freeze selection and the authenticated H10
+recording remain open.
+
 ## Standalone source rehearsal
 
 The source-only rehearsal verified all 1,215 tracked file bytes and all
