@@ -581,6 +581,51 @@ python "$after/Verify-FileReadback.py"
 
 Both independent reviewers accepted the signed-in Windows file capture
 and digest evidence for one owned session. The corrected kit reports
-`ReleaseReady=false`. The ordinary source preview, a clean
-live closure on this route, shell and build tools, VS Code attachment,
-human D9 and H10 remain open.
+`ReleaseReady=false`. This run reached the file link and digest check.
+A source preview and normal live closure were outside the observed result.
+
+### Previewing retained Sonnet source in Inspector
+
+The `d8d45a0` Windows package opens an ordinary Claude file link in
+Conversation and shows the exact version in the read-only Inspector.
+The preview reads the private retained snapshot for the selected applied
+Relate receipt and verifies its SHA-256. Reopening requires the retained
+capture under the configured run root. A missing or changed snapshot
+leaves the source unavailable.
+
+The native test used a disposable copy of the `bbeb34f` Sonnet workspace
+and its eight canonical receipts. It rebound the private capture's
+locator fields to the copy, preserved all original captured bytes and
+deliberately changed the checkout file in the copy. The **Conversation**
+file link opened the original source. Rewind before the write hid it.
+Returning to the later clock restored the same preview. The App, workspace
+and Relate closed. The copied ledger returned the original eight event
+rows byte for byte. The test started zero models.
+
+All 13 focused Recorder and 68 targeted App tests passed. The 583-file
+Windows engineering kit passed both keyless replays and reports
+`ReleaseReady=false`. Both independent reviewers accepted the retained
+source readback. A fresh live writing run on this exact package, normal
+live closure, shell and build tools, VS Code attachment, human D9 and H10
+remain open.
+
+| Private receipt | SHA-256 |
+| --- | --- |
+| Windows package manifest | `64122A6E93EF11CDA22C348F6B21717E849CD75067254C374A8C46B97A17EE6E` |
+| Native preview and rewind trace | `5B24846927AF35CCB1F8DBBD7D82E0C088EBCB699C1907FAF6979E7CBD327305` |
+| Read-only ledger verification | `31039262D9A740EA41C182F3714A15CFD29C4DF412D311933A2A7AC5CCFF713C` |
+
+The private evidence is under
+`D:/Constellate-Ordinary-Source-Preview-20261204`. The local signed-in
+shortcut, `Start-Constellate-Claude.cmd`, now selects this package.
+Its `-VerifyOnly` result confirmed the signed-in account route and all
+583 payload files. A separate headless first open and reopen preserved
+the same workspace identity and recorded zero model starts.
+
+```powershell
+$preview = 'D:/Constellate-Ordinary-Source-Preview-20261204'
+python "$preview/Run-Preview.py"
+pwsh -NoProfile -File "$preview/Verify-PreviewLedger.ps1"
+.\Start-Constellate-Claude.cmd -VerifyOnly
+pwsh -NoProfile -File "$preview/Verify-AccountStartup.ps1"
+```

@@ -8,13 +8,23 @@ if (!$IsWindows) { throw 'This walkthrough uses the prepared Windows kit.' }
 $repo = Assert-ReplayKitRealPath ([IO.Path]::GetFullPath((Join-Path $PSScriptRoot '../..')))
 $frozen = $PSBoundParameters.ContainsKey('FrozenSource')
 if ($ClaudeAccount -and $frozen) { throw 'The frozen checkpoint launcher uses the verified Bitdeer route. Use the Claude account launcher for an ordinary session.' }
-$revision = if ($frozen) { $FrozenSource } else { 'e662b83' }
-$candidates = Import-PowerShellDataFile -LiteralPath (Join-Path $PSScriptRoot 'FrozenCheckpointKits.psd1')
-if ([string]::IsNullOrWhiteSpace($revision) -or !$candidates.ContainsKey($revision)) {
-    throw 'Use the pinned source revision recorded at freeze.'
+if ($ClaudeAccount) {
+    $revision = 'd8d45a0'
+    $candidate = @{
+        Kit = '.relate/ordinary-source-preview-20261204/Windows replay kit'
+        Manifest = '64122A6E93EF11CDA22C348F6B21717E849CD75067254C374A8C46B97A17EE6E'
+        AppHost = '95346635876ACBF17D97291E739B4EDC649FE662AA40F091ACAD556D22D7F971'
+        AppModule = '554C65F3502F5EA1B87116A771AABFAFBA512594752CCAA0312AA990708A5DD1'
+    }
+} else {
+    $revision = if ($frozen) { $FrozenSource } else { 'e662b83' }
+    $candidates = Import-PowerShellDataFile -LiteralPath (Join-Path $PSScriptRoot 'FrozenCheckpointKits.psd1')
+    if ([string]::IsNullOrWhiteSpace($revision) -or !$candidates.ContainsKey($revision)) {
+        throw 'Use the pinned source revision recorded at freeze.'
+    }
+    $revision = $revision.ToLowerInvariant()
+    $candidate = $candidates[$revision]
 }
-$revision = $revision.ToLowerInvariant()
-$candidate = $candidates[$revision]
 $kit = Join-Path $repo $candidate.Kit
 $manifest = Get-VerifiedWindowsWalkthroughManifest $kit $revision $candidate.Manifest
 $app = Get-ReplayKitFile $kit 'app/Constellate.App.exe'

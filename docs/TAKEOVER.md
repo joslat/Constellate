@@ -17,7 +17,7 @@ restored the node immediately. [Native Memory Navigator evidence](reviews/2026-1
 Current phase is freeze qualification. D9 is next on the live demo path.
 The participant launcher pins `e662b83` and verifies all 121 viewer files
 and the exact j11 recording. The matched 696-file Windows kit is the
-default for replay, Bitdeer and ordinary Claude account walkthroughs.
+default for replay and the Bitdeer checkpoint walkthrough.
 The original `850b624` viewer retains its native Timeline and Memory Graph accessibility
 evidence, its Windows keyless replays, and its 39 affected cases on
 Windows and offline Linux x64. The operator can use
@@ -38,8 +38,15 @@ hook startup in a self-contained package. A signed-in Sonnet session
 produced a recorded file and Conversation link. A model-free reopen
 retained all seven receipts and appended a passing checkout digest
 check. The preview for ordinary owned-session source and a normal live
-exit remain open.
+exit were outside that observation.
 [Signed-in Sonnet and packaged-hook evidence](reviews/2026-12-03-claude-owned-settings.md#signed-in-sonnet-file-capture-on-windows)
+
+The signed-in Claude shortcut now opens `d8d45a0`. Inspector showed the
+exact retained Sonnet source in a copied workspace with different
+checkout bytes. Rewind hid the preview and returning restored it.
+The read-only query returned all eight original receipts with zero new
+model calls.
+[Retained Sonnet preview](reviews/2026-12-03-claude-owned-settings.md#previewing-retained-sonnet-source-in-inspector)
 
 The current Windows kit and genuine j11 recording also restored from a
 private D: backup. The standalone source and 822 restored files passed

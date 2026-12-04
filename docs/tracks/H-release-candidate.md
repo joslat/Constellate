@@ -2,10 +2,14 @@
 
 ## Current prepared Windows walkthrough kit
 
-The ordinary replay, Bitdeer checkpoint and Claude account shortcuts
+The ordinary replay and Bitdeer checkpoint shortcuts
 select the verified 696-file `e662b83` Windows engineering kit. The
 participant shortcut uses the same product modules with the original
 140-event j11 history. [Exact kit and shortcut verification](#windows-walkthrough-kit-with-the-clarified-row-labels) · [Walkthrough](../walkthrough.html)
+
+The signed-in Claude shortcut selects the local `d8d45a0` Windows kit
+with the retained source preview. Its 583 payload files passed both
+keyless replays. [Claude account qualification](../reviews/2026-12-03-claude-owned-settings.md#previewing-retained-sonnet-source-in-inspector)
 
 ### Windows walkthrough kit with the clarified row labels
 

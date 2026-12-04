@@ -211,8 +211,9 @@ policy omits shell commands and loads only the supplied MCP configuration.
 The corrected `bbeb34f` Windows package captured one real Sonnet Write
 and showed the recorded file in Conversation. The same workspace reopened
 without a model call and verified the file against its recorded digest.
-The ordinary owned-session source preview and a normal closure in this
-run's path still need work.
+The later `d8d45a0` Windows package opened the exact retained version in
+Inspector despite a changed file in the copied checkout. A normal exit in
+the signed-in writing run remains open.
 [Signed-in Sonnet evidence](../reviews/2026-12-03-claude-owned-settings.md#signed-in-sonnet-file-capture-on-windows)
 
 The next coding capability is a workspace-bound command route for an

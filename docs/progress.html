@@ -119,8 +119,8 @@
 </div>
 <script id="progress-data" type="application/json">{
   "schemaVersion": 2,
-  "sourceFingerprint": "4545e7cf7b8dc9e655353b1bf8ae13e73fad07ec4a4f68784bfda81bcb3c7659",
-  "updatedAt": "2026-12-04T21:25:39.0197421+00:00",
+  "sourceFingerprint": "41381460d6874a5eeb91ae12de137977c2d429a679d7d23b1d8680447a02832f",
+  "updatedAt": "2026-12-04T21:36:37.6977689+00:00",
   "timezone": "Europe/Zurich",
   "headline": "4 December freeze qualification · D9 UI/UX review",
   "summary": "D9 is the next gate on the live demo path. The pinned Windows viewer is ready for the five-task human walkthrough. Physical Ctrl+3, the remaining specification evidence and the independent final ratings are pending. The earlier live checkpoint run recovered 24 of 24 rows with human approval. The frozen build still needs its own live recording. Native macOS verification is parked. Full Windows confinement remains open.",
@@ -1401,11 +1401,12 @@
           "id": "D22",
           "title": "Follow an owned task through Timeline",
           "status": "done",
-          "detail": "Native Windows linked an owned task, delivered rule, observed file and digest check through Timeline and Memory. The bbeb34f Windows fix also verified a signed-in Sonnet file receipt and Conversation link, plus a passing digest check after a model-free reopen. Exact ordinary source preview remains open.",
+          "detail": "Native Windows linked an owned task, rule, file and digest check through Timeline and Memory. The d8d45a0 package opened the original retained Sonnet file in Inspector despite different copied checkout bytes. Rewind hid and restored it, and the eight original Relate receipts stayed byte-identical.",
           "phase": "workspace-lifecycle",
           "evidence": [
             "reviews/2026-12-03-owned-task-evidence.md",
             "reviews/2026-12-03-claude-owned-settings.md#signed-in-sonnet-file-capture-on-windows",
+            "reviews/2026-12-03-claude-owned-settings.md#previewing-retained-sonnet-source-in-inspector",
             "reviews/2026-12-03-live-workspace-lifecycle.md",
             "reviews/2026-12-03-owned-brief-task-receipt.md",
             "tracks/D-workbench-and-lifecycle.md"
@@ -2133,6 +2134,11 @@
     }
   ],
   "activity": [
+    {
+      "date": "2026-12-04",
+      "title": "Showed the exact retained Sonnet file in Inspector",
+      "detail": "The d8d45a0 Windows App opened the file from Conversation using the captured bytes, even though the copied checkout differed. Rewind hid the preview and returning restored it. All eight Relate receipts matched byte for byte, 81 affected tests and both keyless replays passed, and no model ran. The signed-in Claude shortcut now verifies this kit."
+    },
     {
       "date": "2026-12-04",
       "title": "Fixed packaged Claude file capture and verified it with signed-in Sonnet",
