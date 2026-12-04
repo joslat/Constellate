@@ -140,7 +140,8 @@ try {
         if ((Get-FileHash -LiteralPath $binary).Hash -cne $pin.sha256.ToUpperInvariant()) { throw 'Pinned Relate prerequisite hash differs.' }
         $env:CONSTELLATE_RELATE_BINARY = $binary
         [void](Invoke-Stage 'restore' $dotnet @('restore','Constellate.slnx') ([TimeSpan]::FromMinutes(15)))
-        [void](Invoke-Stage 'build' $dotnet @('build','Constellate.slnx','-c','Release','--no-restore','-m:3') ([TimeSpan]::FromMinutes(15)))
+        # Build variants reached through different project references can write to the same output path.
+        [void](Invoke-Stage 'build' $dotnet @('build','Constellate.slnx','-c','Release','--no-restore','-m:1') ([TimeSpan]::FromMinutes(15)))
         $results = Join-Path $root 'tests'
         $summary.SolutionTestsStarted=$true
         [void](Invoke-Stage 'test' $dotnet @('test','Constellate.slnx','-c','Release','--no-build','--no-restore','-m:1','--blame-hang-timeout','5m','--blame-hang-dump-type','none','--logger','trx;LogFilePrefix=native','--results-directory',$results) ([TimeSpan]::FromMinutes(60)))

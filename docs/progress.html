@@ -119,8 +119,8 @@
 </div>
 <script id="progress-data" type="application/json">{
   "schemaVersion": 2,
-  "sourceFingerprint": "b281ae933aa22e4c8f1446246ecc210d1a45f9ba99f1b57bc0f2bb8f4c8c2e3a",
-  "updatedAt": "2026-12-04T04:25:14.2802135+00:00",
+  "sourceFingerprint": "4c0ff62b131436ddd5ff3695bdb06f26775e1aa4ab0004fb6709fa30bb232a84",
+  "updatedAt": "2026-12-04T04:26:40.6886953+00:00",
   "timezone": "Europe/Zurich",
   "headline": "4 December freeze qualification · D9 UI/UX review",
   "summary": "D9 is the next gate on the live demo path. The pinned Windows viewer is ready for the five-task human walkthrough. Physical Ctrl+3, the remaining specification evidence and the independent final ratings are pending. The earlier live checkpoint run recovered 24 of 24 rows with human approval. The frozen build still needs its own live recording. Full Windows confinement and native macOS remain release requirements.",
@@ -2025,6 +2025,11 @@
     }
   ],
   "activity": [
+    {
+      "date": "2026-12-04",
+      "title": "Serialized the cold qualification build",
+      "detail": "The full runner now builds the solution with one MSBuild node to avoid the retained Contracts deps-file sharing failure. The cold native Linux repeat is pending."
+    },
     {
       "date": "2026-12-04",
       "title": "Qualified the current candidate on offline native Linux",

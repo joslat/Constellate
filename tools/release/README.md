@@ -27,7 +27,8 @@ pwsh -NoProfile -File tools/release/Invoke-ReplayKitQualification.ps1 -RunSoluti
 
 This checks the Git capability and verifies that the Linux loader can find Fontconfig. It
 acquires the pinned Relate binary, temporarily binds its verified path, restores and builds
-the solution, and runs the existing suite with bounded project overlap and per-test hang checks.
+the solution, and runs the existing suite with per-test hang checks. The build uses one MSBuild
+node because distinct project-reference variants can write to the same output path.
 It reconciles eleven unique current TRX targets, individual outcomes/identities/definitions and counters;
 skipped, partial, duplicate or failing evidence cannot count as complete qualification. Platform-specific
 early returns still do not establish another OS's behavior.
