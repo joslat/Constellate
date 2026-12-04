@@ -275,7 +275,7 @@ transport. The time strip keeps its 64-DIP height. The compact row uses
 compact Fluent track margins to give the full thumb its own row. The gap
 above the buttons stays clear when the Inspector widens.
 
-The buttons fade in over 120 ms with a brief neutral glow that settles
+On `c6e32db` the buttons fade in over 120 ms with a brief neutral glow that settles
 over 300 ms. They fade out in place and release keyboard and pointer input
 as soon as they leave. The cue runs when the controls become available.
 Less motion makes the change immediate. The controls use the shared
@@ -423,3 +423,44 @@ its Relate child. The changed-manifest copy exited 1 without replay. The
 two live preflights each checked 689 files and exited 0. Receipts are under
 `D:/Constellate-Replay-Shortcut-20261204`. None of the checks opened a
 desktop window or used a model.
+
+### Native playback and transport motion on the participant viewer
+
+Two native Windows windows loaded the genuine 140-event j11 export with
+the `31bbd1e` participant viewer. An in-process test changed views,
+raised the Avalonia button events and sampled the timer and control
+properties. Each window ran inactive on its own desktop. The test left
+the active desktop alone, used no keyboard or pointer input, and kept
+the replay disconnected and the composer unavailable.
+
+The current transport configures a 200 ms opacity transition and a
+500 ms neutral entrance glow. Its opening cue waits 100 ms after window
+open. Both native runs sampled an intermediate entrance with visible glow,
+then a settled transport. Start went to event 0, Pause held event 2, and
+End went to event 140. Playing from the end restarted and reached event
+140 in about four seconds. On departure the controls lost hit testing
+and were disabled immediately, then faded in place. Less motion showed
+the controls immediately with the glow off.
+
+| Client at scale 1 | Full playback | Trace SHA-256 |
+| --- | ---: | --- |
+| 1440×900 | 4.02 s | `9B8F379AF23DCBB71E7485A37CB0EEF534DE20C74C74060D95EABBBA22590DA6` |
+| 1100×760 | 4.03 s | `A037022B2CC7A66628BD500215AE572F9EE5D55DAD1058BCE696FDB752A748C7` |
+
+The first probe expected the opening glow to have ended after 550 ms
+and stopped before observing playback. The repeat waited for the actual
+settled condition. It built with zero warnings and errors. Both native
+processes passed eight observations, closed normally, and left all 121
+viewer files and both copies of j11 unchanged. Both independent reviewers
+accepted the measured playback and sampled native control states.
+
+```powershell
+$trial = 'D:/Constellate-Native-Replay-Motion-20261204'
+dotnet build "$trial/probe/Constellate.NativeDockingReview.csproj" -c Release --no-restore -m:1 -nr:false -p:UseSharedCompilation=false
+python "$trial/run_motion_repeat.py"
+```
+
+The test DLL SHA-256 was
+`09372504E6EED57B7929E28723E11953405AEA1D3F37598761B54AC3293C69BD`.
+Both attempts are retained in that receipt directory. The five-task
+participant review and physical shortcut check remain open.

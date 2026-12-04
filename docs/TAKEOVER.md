@@ -58,6 +58,12 @@ views. The latest 94 affected Windows cases passed. The full `078f0ce`
 kit passed its 689-file launch preflight and model-free startup and reopen.
 [Replay and launcher evidence](reviews/2026-12-03-view-docking-and-walkthrough.md#4-december-replay-transport-and-live-launch-shortcut)
 
+The `31bbd1e` participant viewer replayed genuine j11 history in 4.02 s
+and 4.03 s at the two native Windows sizes. The in-process test observed
+the controls' entrance glow, pause, exit fade and Less motion. It left
+the desktop and saved history untouched.
+[Native playback evidence](reviews/2026-12-03-view-docking-and-walkthrough.md#native-playback-and-transport-motion-on-the-participant-viewer)
+
 The 02 shortcut also reuses a saved Windows user `BITDEER_API_KEY` when
 its launching process has no key. The inherited key takes precedence.
 The shortcut now names the source it used. `-VerifyOnly` shows the same

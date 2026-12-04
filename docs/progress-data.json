@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
-  "sourceFingerprint": "80bbcee9830e06cd4c65237026a2fbefbcf58a5e2861c2f0424c2b26a14f9e52",
-  "updatedAt": "2026-12-04T13:25:26.2468952+00:00",
+  "sourceFingerprint": "811ea2452724615cb9549be80befff2d4ad1c0f9fc2981d3d62a20accf61acc8",
+  "updatedAt": "2026-12-04T13:29:49.5886782+00:00",
   "timezone": "Europe/Zurich",
   "headline": "4 December freeze qualification · D9 UI/UX review",
   "summary": "D9 is the next gate on the live demo path. The pinned Windows viewer is ready for the five-task human walkthrough. Physical Ctrl+3, the remaining specification evidence and the independent final ratings are pending. The earlier live checkpoint run recovered 24 of 24 rows with human approval. The frozen build still needs its own live recording. Native macOS verification is parked. Full Windows confinement remains open.",
@@ -1950,6 +1950,11 @@
     }
   ],
   "activity": [
+    {
+      "date": "2026-12-04",
+      "title": "Verified native playback and transport motion on genuine history",
+      "detail": "The pinned 31bbd1e viewer played the 140-event j11 recording in about four seconds at both Windows sizes. The inactive native windows verified start, pause, end, entrance glow, fade-out and Less motion. All 121 files and the original history kept their hashes. No desktop input or model call ran."
+    },
     {
       "date": "2026-12-04",
       "title": "Verified the judge shortcut in a fresh Windows source clone",
