@@ -330,6 +330,33 @@ was outside this check. Native macOS, full Windows confinement, final
 redistribution review and frozen release acceptance remain open.
 Receipts are under `.relate/apache-notices-20261204`.
 
+## 4 December .NET Extensions package notices
+
+Clean `d62df28` preserves one copy each of the .NET Extensions license and
+third-party notice. Six dependency rows point to those files, with the
+10.10.0 and 10.11.0 source commits recorded separately. The package check
+on each platform matched ten deployed DLLs to the NuGet archives, including
+the earlier Neo4j and MCP packages. [Upstream notice provenance](../reuse.md#4-december-net-extensions-notices)
+
+| Kit | Payload files | Manifest SHA-256 |
+| --- | ---: | --- |
+| Windows x64 full | 677 | `1930CB304F8EF60900F00D2838FA01B132C19B1F35281A6099CB51CB28D621C6` |
+| Linux x64 replay-only | 554 | `2B28246E9D7E84137543187BCBB42442DED90B710E7BB584AA8A3815CF00E5A4` |
+
+Both native `Build-ReplayKit.ps1` invocations exited 0. Windows used the
+default full profile and Linux used `-ReplayOnly`. The relocated kits
+passed `Test-ReplayKit.ps1` for both keyless routes and all five
+`Test-ReplayKitRelateNotice.ps1` checks. Windows passed all 18 separate
+`Test-ReplayKitCliNotice.ps1` checks. Linux replay ran without networking.
+The builder refused an altered upstream notice before staging. A changed
+package commit and assembly were refused in the package binding fixture.
+Both independent reviews accepted this scope. Receipts are under
+`.relate/extensions-notices-20261204`.
+
+The full Windows dependency inventory has 14 rows without a preserved
+notice file. Final redistribution review, native macOS, Windows
+confinement and frozen release checks remain open.
+
 ## 3 December Windows snapshot rehearsal
 
 The closed 22-event public replay store round-tripped through a `.rl` with

@@ -122,6 +122,11 @@ and notice files. Four deployed packages link to those notices. Relocated
 Windows and Linux replay-only kits passed both keyless routes and five
 Relate notice checks each. [Neo4j and MCP kit evidence](tracks/H-release-candidate.md#4-december-neo4j-driver-and-mcp-notices)
 
+Clean `d62df28` verified the shared .NET Extensions license and notice in
+the full Windows kit and offline Linux replay-only kit. Six packages point
+to two exact files. The Windows kit also passed the 18 separate CLI notice
+checks. [Extensions kit evidence](tracks/H-release-candidate.md#4-december-net-extensions-package-notices)
+
 The revised 1:50 video rehearsal ends with a read-only Relate query on the
 recorded `.rl` and the tested keyless replay command. The private viewing
 cut adds dated native stills of the proposal, saved human sentence and

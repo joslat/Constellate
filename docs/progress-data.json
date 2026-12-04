@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
-  "sourceFingerprint": "d376e77475a209a7e1fab841f2ca6658682a1701a7bc5b4631fb73c52d025652",
-  "updatedAt": "2026-12-04T01:36:10.6123901+00:00",
+  "sourceFingerprint": "edfd609f0a6550442db96596673649de9906736468c34e3b5f8c4e4cee833115",
+  "updatedAt": "2026-12-04T01:38:42.3165801+00:00",
   "timezone": "Europe/Zurich",
   "headline": "4 December freeze qualification · D9 UI/UX review",
   "summary": "D9 is the next gate on the live demo path. The pinned Windows viewer is ready for the five-task human walkthrough. Physical Ctrl+3, the remaining specification evidence and the independent final ratings are pending. The earlier live checkpoint run recovered 24 of 24 rows with human approval. The frozen build still needs its own live recording. Full Windows confinement and native macOS remain release requirements.",
@@ -1662,9 +1662,10 @@
           "id": "H5",
           "title": "Self-contained Windows / macOS / Linux builds",
           "status": "planned",
-          "detail": "Clean 7770cad Windows and Linux x64 replay-only kits preserve the exact Neo4j driver and MCP SDK notices, with both relocated replays and five Relate notice checks passing per platform. Earlier clean builds verified the Avalonia and Copilot notice bindings. Final notice review, native macOS, Windows confinement and frozen packages remain open.",
+          "detail": "Clean d62df28 Windows full and Linux x64 replay-only kits link six .NET Extensions packages to two exact notice files. Both relocated replays and five Relate notice checks passed per platform. Windows also passed 18 CLI notice checks. Earlier Neo4j, MCP, Avalonia and Copilot receipts remain linked. Final notice review, native macOS, Windows confinement and frozen packages remain open.",
           "phase": "release",
           "evidence": [
+            "tracks/H-release-candidate.md#4-december-net-extensions-package-notices",
             "tracks/H-release-candidate.md#4-december-neo4j-driver-and-mcp-notices",
             "reviews/2026-12-03-claude-client-limits.md#matching-windows-and-linux-rehearsal-packages",
             "tracks/H-release-candidate.md#4-december-avalonia-package-notice-verification",
@@ -1897,7 +1898,7 @@
     {
       "date": "2026-12-04",
       "title": "Bound the .NET Extensions notices to six restored packages",
-      "detail": "The two NuGet build commits contain the same MIT license and third-party notice. A ten-assembly fixture accepted the six packages and the prior Neo4j/MCP bindings. Changed metadata, DLL and source notice fixtures were refused. Fresh Windows and Linux package verification is pending."
+      "detail": "Clean d62df28 full Windows and offline Linux replay-only kits preserved one copy each for six packages. Both relocated replays and five Relate notice checks passed per platform. Windows passed 18 CLI checks. Ten archive assembly matches and three altered-input refusals verified the binding."
     },
     {
       "date": "2026-12-04",
