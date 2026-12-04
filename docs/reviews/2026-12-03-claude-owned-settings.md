@@ -364,3 +364,56 @@ dotnet test tests/Constellate.App.Tests/Constellate.App.Tests.csproj -c Release 
   --logger 'trx;LogFileName=green-verified.trx' --logger 'console;verbosity=normal' `
   --blame-hang-timeout 45s --blame-hang-dump-type none --results-directory .relate/fresh-workspace-entry-20261204
 ```
+
+## 4 December current package and Conversation retest
+
+The exact `e662b83` Windows App passed two headless opens with the
+packaged Relate and direct pinned Claude Code 2.1.334. Both opened and
+disposed the workspace, preserved its identity, and reported zero
+Claude starts, zero role results and zero model execution. The manifest,
+App executable, App DLL, Relate and Claude hashes were unchanged.
+
+One isolated native engineering attempt selected **Review shared rules
+only** and **Haiku** and submitted a synthetic brief. The test inserted
+a temporary executable to limit the attempt to one turn at a US$0.20
+Claude client threshold. Conversation showed no reply or ready reply box
+before the 65-second observation deadline. The window closed and Relate
+exited. Application workspace disposal was unconfirmed in this attempt.
+The read-only query of a verified copy of the closed store returned
+exactly two applied events, `TaskCreated` and `SessionStarted`. There
+was no recorded Claude protocol initialization, completed turn or
+session exit. Model execution and cost for that attempt are unreported.
+
+A local no-model reproducer exercised the temporary executable's
+Windows process setup. A dummy child given one line over a pipe returned
+its acknowledgement directly. With the same no-window, non-redirected
+intermediate process used by the budget executable, the child timed out
+and neither output stream reached the parent. Explicit forwarding restored
+the input, acknowledgement and both output streams. This reproduces a
+defect in the test setup. The normal launcher uses the direct Claude
+executable. A first-party live Conversation reply on this revision
+remains unverified. The earlier native `cf194d7` receipt records a
+successful first-party Haiku rule-review turn on that revision.
+
+Private engineering receipts remain under
+`D:/Constellate-E662-FirstParty-Conversation-20261204`. Reproduction
+commands used and receipt SHA-256 values follow.
+
+```powershell
+$evidence = 'D:/Constellate-E662-FirstParty-Conversation-20261204'
+pwsh -NoProfile -File "$evidence/Verify-DirectFirstPartyStartup.ps1"
+dotnet build "$evidence/relay-check/RelayCheck.csproj" -c Release --nologo -p:NuGetAudit=false
+python "$evidence/relay-check/check.py"
+```
+
+| Receipt | SHA-256 |
+| --- | --- |
+| `direct-first-party-startup/verification.json` | `EB08AAC895C585FBD8116212E83E3694AC89A175FED6DEE58B9B0AB5B0DB2626` |
+| `one-turn/trace.jsonl` | `A996215DF36B7E27ECDDDB3F5D40A4711BF07E4720DE774EA628EE90BC0596ED` |
+| `canonical.jsonl` | `2016023159ED07C7D5D9DF1C68EC544DF4E1E5C6509F8C2A8FD5A87AEC48F183` |
+| `relay-check/result.json` | `DAA637C5E8CAA9B06915C59BE7CF78201EDDA29A16431676EA3B03BDC5586329` |
+
+The direct startup script requires a fresh output path. Copy the
+`relay-check` fixture before rerunning it to preserve its receipt.
+The native attempt was made once. D9 human acceptance and the H10 fresh
+approved run remain open.

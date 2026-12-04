@@ -479,6 +479,13 @@ The closed Relate store kept the exact brief, model, successful turn
 and exit in six canonical events.
 [Native Haiku selection](reviews/2026-12-03-claude-owned-settings.md#native-haiku-selection-in-an-owned-session)
 
+On `e662b83`, the direct Claude route passed two model-free packaged
+opens. A separate native attempt configured with a one-turn US$0.20
+client limit reached `SessionStarted` without an observed Claude reply.
+A local reproducer confirmed that its temporary budget executable failed
+to forward Windows process streams.
+[Current package and Conversation retest](reviews/2026-12-03-claude-owned-settings.md#4-december-current-package-and-conversation-retest)
+
 The Haiku run also exposed misleading first-screen copy. A fresh owned
 workspace now shows its configured name and points to **Start session**.
 The importer example is labelled **Checkpoint demo**, with its existing

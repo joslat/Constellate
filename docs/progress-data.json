@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
-  "sourceFingerprint": "07b7982b58eb899ce10b0c847a4432d4f478fe61b51e3d0da54a19efb3e647ba",
-  "updatedAt": "2026-12-04T20:02:21.8660526+00:00",
+  "sourceFingerprint": "5c1e72147f7c621e55d45bc1872e72a948800913132a031b218b52fcc071259d",
+  "updatedAt": "2026-12-04T20:17:02.8074312+00:00",
   "timezone": "Europe/Zurich",
   "headline": "4 December freeze qualification · D9 UI/UX review",
   "summary": "D9 is the next gate on the live demo path. The pinned Windows viewer is ready for the five-task human walkthrough. Physical Ctrl+3, the remaining specification evidence and the independent final ratings are pending. The earlier live checkpoint run recovered 24 of 24 rows with human approval. The frozen build still needs its own live recording. Native macOS verification is parked. Full Windows confinement remains open.",
@@ -2012,6 +2012,11 @@
     }
   ],
   "activity": [
+    {
+      "date": "2026-12-04",
+      "title": "Verified direct Claude startup and isolated a Conversation test failure",
+      "detail": "The e662b83 Windows App opened and reopened a workspace using the direct pinned Claude path with zero model calls. A separate native attempt configured with a one-turn US$0.20 client limit recorded TaskCreated and SessionStarted without a reply. Model execution and cost are unreported. A no-model check reproduced the budget wrapper's missing stream forwarding. The current live reply and human gates remain unverified."
+    },
     {
       "date": "2026-12-04",
       "title": "Matched the current Windows walkthrough build on native Linux",
