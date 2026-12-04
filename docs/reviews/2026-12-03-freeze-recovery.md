@@ -1,5 +1,44 @@
 # Freeze recovery and standalone source rehearsal
 
+## 4 December recovery of the current Windows viewer and live kit
+
+The `21ef8c0` main checkpoint and the current `1b8a500` Windows
+participant viewer and live kit restored into a fresh checkout on D:.
+Git verified the standalone bundle, strict object integrity, the commit
+and tree, and all 1,278 tracked file bytes. The private ZIP restored 816
+expected files. It carries the original j11 recording, the 121-file
+Conversation viewer and binding, the 690-file engineering kit and its
+manifest, the pinned Claude executable, and the expected Relate proof.
+Original and restored input hashes matched.
+
+| Private recovery artifact | SHA-256 |
+| --- | --- |
+| `main-21ef8c0.bundle` | `C6AD1CAFFFA089A95FEFC0F0DBCB42B76AFF02DCA0AEBBEF3EC9B3D0F4E6230C` |
+| `private-windows-inputs-21ef8c0.zip` | `E04627226BF2EEEE96D25A9FFF89C800F1073D33369E65506F3F2B474049222B` |
+
+The restored launcher verified all 140 saved events in disconnected,
+read-only mode and generated a blank observation sheet. The restored
+progress check and `-FrozenSource 1b8a500 -VerifyOnly` passed. Separate
+headless startup and reopen checks kept the same disposable workspace
+identity and started zero Claude sessions. The restored public replay
+applied 22 events, recovered 24 rows and closed its Relate child. A
+read-only query on a newly cloned `.rl` matched the expected proof and
+preserved the snapshot hash. All 816 restored file pins matched again.
+
+```powershell
+$recovery = 'D:/Constellate-Current-D9-Recovery-20261204'
+python (Join-Path $recovery 'Build-Recovery.py')
+pwsh -NoProfile -File (Join-Path $recovery 'Verify-RestoredWindows.ps1') -EvidenceDirectory restore-runtime-retry
+```
+
+Both final commands exited 0. The first runtime verifier wrongly tried
+to parse the shortcut's formatted PowerShell output as JSON. The retry
+read the typed object directly. Both attempt directories are retained.
+Use `SHA256SUMS.txt` in the recovery folder before cloning the bundle and
+extracting the ZIP into a fresh checkout. The refreshed backup stays
+private on the same PC. No UI window or model ran. Human D9, formal
+freeze selection and the fresh H10 recording remain open.
+
 3 December 2026. The source checkpoint is
 `4e7d9dd6c6a4fa2138fab02e109ea4f2e4f68bea`, with tree
 `0e80150cfeae36a8dbdd43fd42829a6d508f9e7b`. Product, test, fixture, demo

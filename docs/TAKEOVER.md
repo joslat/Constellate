@@ -317,7 +317,15 @@ Ctrl+3. Enter on the focused Timeline button kept event 95 and the
 selected record. The physical participant shortcut remains open.
 [Native key trace](reviews/2026-12-03-d9-interaction-rating.md#native-trace-of-the-number-row-shortcut-attempts)
 
-The current participant inputs also restored into a separate C: checkout
+The current `1b8a500` participant viewer and matching Windows live kit
+restored with the `21ef8c0` source checkpoint into a fresh D: checkout.
+All 816 private inputs matched. The restored viewer verified the original
+140 events and generated a blank observation sheet. The live preflight
+verified 690 files. Headless startup, reopen, the 24-row keyless replay
+and the direct Relate proof passed with zero model calls.
+[Current Windows recovery](reviews/2026-12-03-freeze-recovery.md#4-december-recovery-of-the-current-windows-viewer-and-live-kit)
+
+The earlier participant inputs also restored into a separate C: checkout
 from the private `13ccd3a` source bundle and the exact 123-file viewer
 archive. Both launcher preflight modes and the restored tracker passed.
 [Participant recovery](reviews/2026-12-03-freeze-recovery.md#4-december-participant-kit-recovery)
