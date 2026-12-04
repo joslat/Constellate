@@ -56,6 +56,21 @@ grant filesystem privileges, connect a remote runner, change network policy or s
 Current Linux evidence is recorded under `docs/reviews/`. Native Windows/macOS, human/native interaction,
 notice completeness, formal freeze and final release acceptance remain separate requirements.
 
+Both kit profiles use the MIT notice from the signed `AgentMemory.McpHost`
+2.3.1 NuGet package. The builder checks the archive hash, matches its
+three AgentMemory DLLs and 19 migration files against the published App,
+and copies the notice into the kit. A missing cache entry triggers a
+bounded 24.6 MB download from NuGet.org. For offline packaging, first
+restore the existing test project's `PackageDownload` into the same
+NuGet package folder used by the App.
+
+```powershell
+dotnet restore tests/Constellate.Recorder.Hooks.Tests/Constellate.Recorder.Hooks.Tests.csproj
+```
+
+Retain `agentmemory.mcphost/2.3.1/agentmemory.mcphost.2.3.1.nupkg` in that
+folder. Its SHA-256 is `0304BF8014AB99D59C35009F324484601D242C5539B3E1DCE2772C409C2666F6`.
+
 ## Smaller internal replay kit
 
 Build this profile on native Windows x64 or Linux x64. `-ReplayOnly` skips

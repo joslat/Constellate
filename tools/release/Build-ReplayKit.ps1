@@ -267,6 +267,75 @@ function Get-SourceNoticePackageEvidence([string]$Stage, [string]$Package, [Xml.
         [pscustomobject]$record
     }
 }
+function Copy-AgentMemoryNotice([string]$Stage, [string]$ArchivePath, [string]$ArchiveUrl, [string[]]$Packages, [object[]]$AppInventory) {
+    $archiveSha256 = '0304BF8014AB99D59C35009F324484601D242C5539B3E1DCE2772C409C2666F6'
+    $noticeSha256 = '982C42442FE872939952D33E90EE44DA72E8E5D09C5A7D1D7B57056AA971A329'
+    $noticeMember = 'licenses/MIT/LICENSE'
+    $runtimePrefix = 'tools/net10.0/any/'
+    $assetOwners = [Collections.Generic.Dictionary[string,string]]::new([StringComparer]::Ordinal)
+    foreach ($package in $Packages) { $assetOwners.Add(($package.Split('/')[0] + '.dll'), $package) }
+    $assemblyPaths = @($assetOwners.Keys | Sort-Object -CaseSensitive)
+    $publishedAssemblies = @($AppInventory | Where-Object Path -imatch '(?:^|/)AgentMemory\.[^/]+\.dll$' | ForEach-Object Path)
+    if ($publishedAssemblies.Count -ne $assemblyPaths.Count -or
+        (Compare-Object $assemblyPaths $publishedAssemblies -CaseSensitive)) {
+        throw 'AgentMemory assembly inventory differs from the reviewed notice scope.'
+    }
+    $migrationPaths = @($AppInventory | Where-Object Path -ilike 'Schema/Migrations/*' | ForEach-Object Path)
+    $files = [Collections.Generic.Dictionary[string,object]]::new([StringComparer]::Ordinal)
+    foreach ($file in $AppInventory) { $files.Add($file.Path, $file) }
+
+    $stream = [IO.File]::Open((Assert-ReplayKitRealPath $ArchivePath), [IO.FileMode]::Open, [IO.FileAccess]::Read, [IO.FileShare]::Read)
+    try {
+        if ([Convert]::ToHexString([Security.Cryptography.SHA256]::HashData($stream)) -cne $archiveSha256) {
+            throw 'AgentMemory notice package differs from the reviewed NuGet.org archive.'
+        }
+        $stream.Position = 0
+        $archive = [IO.Compression.ZipArchive]::new($stream, [IO.Compression.ZipArchiveMode]::Read, $true)
+        try {
+            $migrations = @($archive.Entries | Where-Object FullName -clike ($runtimePrefix + 'Schema/Migrations/*.cypher') | ForEach-Object { $_.FullName.Substring($runtimePrefix.Length) })
+            if ($migrations.Count -ne 19 -or $migrationPaths.Count -ne $migrations.Count -or
+                (Compare-Object $migrations $migrationPaths -CaseSensitive)) {
+                throw 'AgentMemory migration inventory differs from the reviewed notice package.'
+            }
+            $payload = @(foreach ($path in @($assemblyPaths) + $migrations) {
+                $file = $files[$path]
+                $member = $archive.GetEntry($runtimePrefix + $path)
+                if (!$file -or !$member -or $member.Length -ne $file.Bytes) { throw "AgentMemory payload is missing or has a different size: $path" }
+                $entry = $member.Open()
+                try { $sha256 = [Convert]::ToHexString([Security.Cryptography.SHA256]::HashData($entry)) }
+                finally { $entry.Dispose() }
+                if ($sha256 -cne $file.Sha256) { throw "AgentMemory payload differs from the reviewed notice package: $path" }
+                $owner = if ($assetOwners.ContainsKey($path)) { $assetOwners[$path] } else { 'AgentMemory.Neo4j/2.3.1' }
+                [pscustomobject]@{Package=$owner; Path=('app/' + $path); ArchiveMember=$member.FullName; Sha256=$sha256}
+            })
+
+            $license = $archive.GetEntry($noticeMember)
+            if (!$license -or $license.Length -ne 1081) { throw 'AgentMemory MIT notice is missing or has a different size.' }
+            $buffer = [IO.MemoryStream]::new()
+            $entry = $license.Open()
+            try { $entry.CopyTo($buffer); $bytes = $buffer.ToArray() } finally { $entry.Dispose(); $buffer.Dispose() }
+            if ([Convert]::ToHexString([Security.Cryptography.SHA256]::HashData($bytes)) -cne $noticeSha256) {
+                throw 'AgentMemory MIT notice differs from its reviewed content.'
+            }
+            $relative = 'notices/AgentMemory/2.3.1/LICENSE'
+            $destination = Assert-ReplayKitRealPath (Join-Path $Stage $relative)
+            if (-not (Test-ReplayKitInside $destination $Stage)) { throw 'The AgentMemory notice destination is outside kit staging.' }
+            [void][IO.Directory]::CreateDirectory([IO.Path]::GetDirectoryName($destination))
+            $output = [IO.File]::Open($destination, [IO.FileMode]::CreateNew, [IO.FileAccess]::Write)
+            try { $output.Write($bytes) } finally { $output.Dispose() }
+        } finally { $archive.Dispose() }
+    } finally { $stream.Dispose() }
+
+    [pscustomobject]@{
+        Id='AgentMemory'; Version='2.3.1'; LicenseDeclaration='MIT'
+        LicenseSource=$ArchiveUrl; SourceCommit='e3af52ecb0d01647474aa562f823787427b895a0'
+        NoticeSourcePackage='AgentMemory.McpHost/2.3.1'; NoticeSourceArchiveSha256=$archiveSha256; NoticeSourceMember=$noticeMember
+        Packages=$Packages; PackageAssemblies=@($payload | Where-Object Path -clike '*.dll')
+        PackageContent=@($payload | Where-Object Path -clike '*.cypher')
+        PreservedNoticeFiles=@([pscustomobject]@{Path=$relative; Bytes=$bytes.Length; Sha256=$noticeSha256})
+        NoticeReview='Publisher NuGet notice preserved for the three matching assemblies and Neo4j migration files. Whole-kit redistribution review remains pending.'
+    }
+}
 function Copy-CopilotSearchNotices([string]$Stage, [string]$CliVersion, [string]$Rid) {
     $root = 'tools/release/notices/copilot-cli-1.0.109/'
     $pinFile = Get-ReplayKitFile $checkout ($root + $Rid + '/search-notices.json')
@@ -437,6 +506,27 @@ try {
     )
     $assetsPath = Join-Path $checkout 'src/Constellate.App/obj/project.assets.json'
     $assets = Get-Content -LiteralPath $assetsPath -Raw -Encoding UTF8 | ConvertFrom-Json -AsHashtable
+    $agentMemoryPackages = @('AgentMemory.Abstractions/2.3.1','AgentMemory.Core/2.3.1','AgentMemory.Neo4j/2.3.1')
+    $agentMemoryPublished = @($deps.libraries.Keys | Where-Object { $_ -ilike 'AgentMemory.*' })
+    if ($agentMemoryPublished.Count -ne $agentMemoryPackages.Count -or
+        (Compare-Object $agentMemoryPackages $agentMemoryPublished -CaseSensitive)) {
+        throw 'The published AgentMemory dependencies differ from the reviewed notice scope.'
+    }
+    $agentMemoryArchiveName = 'agentmemory.mcphost.2.3.1.nupkg'
+    $agentMemoryUrl = 'https://api.nuget.org/v3-flatcontainer/agentmemory.mcphost/2.3.1/' + $agentMemoryArchiveName
+    $agentMemoryArchive = foreach ($cache in $assets.packageFolders.Keys) {
+        $candidate = Join-Path $cache ('agentmemory.mcphost/2.3.1/' + $agentMemoryArchiveName)
+        if ([IO.File]::Exists($candidate)) { $candidate; break }
+    }
+    if (!$agentMemoryArchive) {
+        $agentMemoryArchive = Join-Path $logRoot $agentMemoryArchiveName
+        try {
+            Invoke-WebRequest -Uri $agentMemoryUrl -OutFile $agentMemoryArchive -MaximumRedirection 0 -ConnectionTimeoutSeconds 20 -OperationTimeoutSeconds 60
+        } catch {
+            throw [InvalidOperationException]::new('Cannot obtain the AgentMemory notice package from NuGet.org. For offline packaging, pre-restore AgentMemory.McpHost 2.3.1 in an App NuGet package folder. See tools/release/README.md.', $_.Exception)
+        }
+    }
+    $agentMemoryNotice = Copy-AgentMemoryNotice $stage $agentMemoryArchive $agentMemoryUrl $agentMemoryPackages $appInventory
     $avaloniaVersion = '12.1.6'
     $avaloniaRepository = 'https://github.com/AvaloniaUI/Avalonia'
     $avaloniaCommit = 'cf8e564674700348947e93ab19105f27afe859a9'
@@ -591,6 +681,15 @@ try {
             $sdkNotices += $sdkNotice
             $copied += $sdkNotice.PreservedNoticeFiles.Path
         }
+        if ($key -cin $agentMemoryNotice.Packages) {
+            $expectedRuntime = 'lib/net10.0/' + $id + '.dll'
+            $runtimeAssets = @($publishedTarget[$key].runtime.Keys)
+            if ($library.type -cne 'package' -or $licenseType -cne 'expression' -or $licenseValue -cne 'MIT' -or
+                $runtimeAssets.Count -ne 1 -or $runtimeAssets[0] -cne $expectedRuntime) {
+                throw "The published $key asset or license differs from the reviewed AgentMemory notice."
+            }
+            $copied += $agentMemoryNotice.PreservedNoticeFiles.Path
+        }
         $packageGroup = $packageNoticeGroups | Where-Object { $key -cin $_.Packages }
         if ($packageGroup) {
             $runtimeAssets = @($publishedTarget[$key].runtime.Keys)
@@ -634,7 +733,7 @@ try {
         ReleaseReady=$false
         SourceLicense='notices/Constellate.LICENSE applies to Constellate source only.'
         Dependencies=$dependencyInventory
-        BundledComponents=@($relateNotice) + $fontNotices + $avaloniaNotices + $packageSourceNotices + $sdkNotices + $cliNotices + $searchNotices + $questPdfRuntimeNotices
+        BundledComponents=@($relateNotice, $agentMemoryNotice) + $fontNotices + $avaloniaNotices + $packageSourceNotices + $sdkNotices + $cliNotices + $searchNotices + $questPdfRuntimeNotices
         PublishedNoticeFiles=@($appInventory | Where-Object Path -match '(?i)licen[cs]e|notice|copying|copyright|(?:^|/)OFL(?:\.(?:txt|md))?$')
         Unresolved=@(
             'Relate per-binary dependency confirmation and other bundled native dependencies require review before redistribution.'

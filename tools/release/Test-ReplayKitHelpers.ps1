@@ -55,6 +55,25 @@ try {
         Check ($null -ne $fault -and $fault.Exception.Message.Contains($scenario.Message)) 'QuestPDF notice binding must reject a changed runtime payload.'
         Check (!(Test-Path -LiteralPath (Join-Path $questStage 'notices'))) 'QuestPDF runtime refusal must precede any notice copy.'
     }
+    $copyAgentMemoryNotice = $builderAst.Find({ param($node)
+        $node -is [System.Management.Automation.Language.FunctionDefinitionAst] -and
+        $node.Name -ceq 'Copy-AgentMemoryNotice'
+    }, $false)
+    . ([scriptblock]::Create($copyAgentMemoryNotice.Extent.Text))
+    $unverifiedArchive = Join-Path $root 'agentmemory.mcphost.2.3.1.nupkg'
+    [IO.File]::WriteAllText($unverifiedArchive, 'unverified package bytes')
+    $agentMemoryStage = Join-Path $root 'agentmemory'
+    $agentMemoryInventory = @([pscustomobject]@{Path='AgentMemory.Neo4j.dll'})
+    foreach ($scenario in @(
+        @{ Inventory=$agentMemoryInventory; Fault='AgentMemory notice package differs from the reviewed NuGet.org archive.' }
+        @{ Inventory=$agentMemoryInventory + [pscustomobject]@{Path='extra/AgentMemory.McpHost.dll'}; Fault='AgentMemory assembly inventory differs from the reviewed notice scope.' }
+    )) {
+        $agentMemoryFault = $null
+        try { Copy-AgentMemoryNotice $agentMemoryStage $unverifiedArchive '' @('AgentMemory.Neo4j/2.3.1') $scenario.Inventory | Out-Null }
+        catch { $agentMemoryFault = $_ }
+        Check ($agentMemoryFault.Exception.Message -ceq $scenario.Fault) $scenario.Fault
+        Check (!(Test-Path -LiteralPath $agentMemoryStage)) 'Refused AgentMemory inputs must leave the notice destination untouched.'
+    }
     $runAssignments = @($builderAst.FindAll({ param($node)
         $node -is [System.Management.Automation.Language.AssignmentStatementAst] -and
         $node.Left.Extent.Text -cin @('$nativePrerequisites','$replayInstructions','$run')

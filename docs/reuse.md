@@ -426,15 +426,16 @@ repository document entries match the public tag byte for byte. The
 other 49 entries are generated build files. Full build equivalence and
 final redistribution still require review.
 
-## 4 December AgentMemory payload and proposed notice
+## 4 December AgentMemory payload and notice
 
 The published `AgentMemory.Abstractions`, `AgentMemory.Core` and
 `AgentMemory.Neo4j` 2.3.1 packages supply three assemblies to each rehearsal
 kit. Neo4j also supplies 19 migration files through its NuGet content
 assets. The assembly and migration bytes match the archives, and all 19
 migrations match source commit `e3af52ecb0d01647474aa562f823787427b895a0`.
-The publisher's root MIT `LICENSE` is the proposed shared notice for all
-22 files. The release preflight identifies its exact bytes and the pending
-owner decision. Package materials come through the existing NuGet
-references.
-[Payload verification](tracks/H-release-candidate.md#agentmemory-notice-preflight) · [Publisher license](https://github.com/joslat/agent-memory-dotnet/blob/e3af52ecb0d01647474aa562f823787427b895a0/LICENSE)
+The publisher's signed `AgentMemory.McpHost` 2.3.1 NuGet package carries
+`licenses/MIT/LICENSE` and copies of all 22 files. The release builder
+checks their hashes against the runtime payload and supplies the package's
+MIT notice once for the three library dependencies. The archive is a
+packaging input. The kit receives only the applicable notice from it.
+[Payload verification](tracks/H-release-candidate.md#agentmemory-notice-preflight) · [Publisher licence map](https://github.com/joslat/agent-memory-dotnet/blob/e3af52ecb0d01647474aa562f823787427b895a0/LICENSING.md)
