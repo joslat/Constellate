@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
-  "sourceFingerprint": "aa2db83a9e6d0da9f28aaf0ba212489a955d417f929addb6f468f2a8c7aefc61",
-  "updatedAt": "2026-12-04T19:44:41.3074158+00:00",
+  "sourceFingerprint": "8d23ea30d9bd285436b922b021a4f5ca3a1bbed3f3543f25c24a50ce3468f576",
+  "updatedAt": "2026-12-04T19:50:48.4484857+00:00",
   "timezone": "Europe/Zurich",
   "headline": "4 December freeze qualification · D9 UI/UX review",
   "summary": "D9 is the next gate on the live demo path. The pinned Windows viewer is ready for the five-task human walkthrough. Physical Ctrl+3, the remaining specification evidence and the independent final ratings are pending. The earlier live checkpoint run recovered 24 of 24 rows with human approval. The frozen build still needs its own live recording. Native macOS verification is parked. Full Windows confinement remains open.",
@@ -2012,6 +2012,11 @@
     }
   ],
   "activity": [
+    {
+      "date": "2026-12-04",
+      "title": "Verified mixed-DPI layout and clarified single missing row labels",
+      "detail": "The 1b8a500 viewer reached 1100 x 760 DIPs at 100% and 175% with the same selected check and 360-DIP Inspector. The separate rebuilt App used Missing row: 17 on genuine replay at both scales. The prepared participant kit retains its original App. No model ran."
+    },
     {
       "date": "2026-12-04",
       "title": "Read an existing VS Code Claude chat through AHP",

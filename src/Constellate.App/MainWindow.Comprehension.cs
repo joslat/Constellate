@@ -152,7 +152,7 @@ public sealed partial class MainWindow
         {
             Text("SELECTED RESULT · " + ReplayLabels.Result(check), true);
             Text((check.FaultRow is null ? "Fault location: not reported." : "Stopped at row " + check.FaultRow + ", " + (check.Boundary ?? "boundary not reported") + " its write.") +
-                " Missing rows: " + (check.Missing is null ? "not reported" : check.Missing.Count == 0 ? "none" : string.Join(", ", check.Missing)) + ".");
+                " " + ReplayLabels.MissingRows(check.Missing) + ".");
             var path = scene.Trace(check.Id);
             if (HumanSentence(check) is { } words)
             {

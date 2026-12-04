@@ -719,7 +719,7 @@ public sealed partial class MainWindow : Window
         DetailTitle((check.Passed ? "✓ Passed" : "× Failed") + (check.Rows is null ? " · row count not reported" : $": {check.Rows} rows"));
         FullDetail(check.Id);
         Detail(check.FaultRow is null ? "Fault location: not reported" : $"Stopped at row {check.FaultRow}, {check.Boundary ?? "boundary not reported"} its write.");
-        Detail(check.Missing is null ? "Missing rows: not reported" : "Missing rows: " + (check.Missing.Count == 0 ? "none" : string.Join(", ", check.Missing)));
+        Detail(ReplayLabels.MissingRows(check.Missing));
         var human = HumanSentence(check);
         Divider(); Section(human is null ? "RECORDED ASSOCIATIONS · HUMAN SENTENCE NOT REPORTED"
             : PackagedRecording ? "RECORDED PATH TO THE SENTENCE" : "RECORDED PATH TO YOUR WORDS");

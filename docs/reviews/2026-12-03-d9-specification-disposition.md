@@ -518,3 +518,56 @@ The fourth capture shows the rail restored during the Workspace transition.
 The minimum and restored window captures show the settled layout.
 The window remained read-only. No physical input or model ran. Participant
 usability and final D9 scoring remain pending.
+
+### Mixed-DPI minimum and missing-row captions
+
+The exact `1b8a500` participant viewer moved its own inactive native
+window from 100% to 175% display scaling and back. At both scales an
+explicit size request reached the 1100 × 760 logical minimum. Native
+tracking minima were 1116 × 768 and 1949 × 1342 physical pixels. The
+175% client measured 1925 × 1330 pixels at the requested minimum.
+The selected 24-row result and its exact recorded sentence stayed within
+the visible 360-DIP Inspector at event 140. The captures at identical
+geometry before and after the round trip to 100% matched byte for byte.
+
+The ordinary arrival on the 175% display gave a 1929 × 1332 client,
+about 1102.29 × 761.14 DIPs. The first run stopped on that difference.
+A second run captured it before explicitly requesting the exact minimum.
+This records the sizing difference on monitor movement separately from
+the minimum reached when sizing the window. The test moved its own window
+programmatically and closed normally.
+
+The production capture showed the earlier 23-row result with the
+ambiguous label **Missing rows: 17**. The source change shares the live
+caption logic across Workspace and both Inspector detail levels. A single
+missing row now reads **Missing row: 17**. Zero, multiple and unreported
+rows keep their recorded meaning. The first regression run failed at the
+Workspace assertion on the old code. The rebuilt App passed all 41
+affected usability, Workspace and live workflow cases. The recorded and
+authored checkout replays applied 22 and 21 events respectively. Each
+reported 24 recovered rows, no missing rows and a closed Relate child.
+
+The native repeat used a separate viewer copy with only
+the rebuilt App DLL overlaid. All five frames showed the corrected
+singular label and repeated the display measurements and selection
+retention. The original history and all 121 files of the prepared viewer
+kept their hashes. The prepared kit still uses the earlier App DLL.
+
+```powershell
+$trial = 'D:/Constellate-D9-Mixed-DPI-20261204'
+dotnet build (Join-Path $trial 'probe/PanelProbe.csproj') -c Release -p:NuGetAudit=false
+python (Join-Path $trial 'Verify-MixedDpi.py') fixed-1
+dotnet test tests/Constellate.App.Tests/Constellate.App.Tests.csproj -c Release --no-restore `
+  --artifacts-path (Join-Path $trial 'copy-test/artifacts') -m:1 -p:NuGetAudit=false `
+  -p:CopilotSkipCliDownload=true -p:CopilotCliBinaryPath= `
+  --filter 'FullyQualifiedName~UsabilityRoundTwoTests|FullyQualifiedName~WorkspaceStoryTests|FullyQualifiedName~LiveWorkflowTests' `
+  --logger 'trx;LogFileName=green.trx' --results-directory (Join-Path $trial 'copy-test')
+```
+
+The private receipt hashes are
+`D5E23228CFBF34281F3BA97488DDB8254BE8B9C65BB285B4E45D4FE2FB094F88`
+for `measured-1` and
+`54A5DC4B32F3EE30E6D23FA7CD517891EB156070E88A5EA07B394B7468C72D2F`
+for `fixed-1`. Both independent reviews accepted the measured DPI
+scope and the caption source change. No model or physical input ran.
+D9 participant review, the physical Ctrl+3 check and final scoring remain open.

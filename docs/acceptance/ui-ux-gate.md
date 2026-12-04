@@ -161,6 +161,11 @@ the preferred width returned after a minimum-size window round trip. Both
 the selected check and replay clock were retained across docked navigation.
 [Native panel evidence](../reviews/2026-12-03-d9-specification-disposition.md#docking-and-width-restoration-on-the-participant-viewer)
 
+A separate native check reached the exact 1100 × 760 logical minimum at
+100% and 175% display scaling and kept the selected result visible across
+the monitor move. The immediate 175% arrival and the explicitly requested
+minimum are recorded separately. [Mixed-DPI evidence](../reviews/2026-12-03-d9-specification-disposition.md#mixed-dpi-minimum-and-missing-row-captions)
+
 Five actual user tasks: find the current importer rule; distinguish pending from approved;
 identify the unaffected control and stale work; follow the passing result to its human sentence;
 and move Workspace→Timeline→Memory→Workspace while retaining context. Record where help was

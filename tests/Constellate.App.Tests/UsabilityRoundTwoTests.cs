@@ -112,6 +112,31 @@ public sealed class UsabilityRoundTwoTests
         finally { window.Close(); }
     }
 
+    [AvaloniaFact]
+    public void OneMissingRowIsShownAsARowNumberInWorkspaceAndInspector()
+    {
+        var controller = new ReplayController(ReplayTests.Story());
+        controller.ShowMoment(StoryMoment.Passing);
+        var window = App.CreateWindow(controller);
+        window.Show(); Settle();
+        try
+        {
+            var story = Find<ScrollViewer>(window, "WorkspaceStory");
+            Assert.Contains(Text(story), row => row.IsEffectivelyVisible &&
+                row.Text == "Earlier recorded importer check: Failed · 23 rows. Missing row: 17.");
+
+            controller.Select("r1-17-before", InspectorTab.Inspector);
+            if (!Find<Border>(window, "InspectorPanel").IsEffectivelyVisible) Click(window, "ToggleInspectorRail");
+            Settle();
+            var lead = Find<Border>(window, "SelectedEvidenceFirst");
+            Assert.Contains(Text(lead), row => row.IsEffectivelyVisible &&
+                row.Text == "Stopped at row 17, before its write. Missing row: 17.");
+            Click(window, "FullDetail");
+            Assert.Contains(Text(window), row => row.IsEffectivelyVisible && row.Text == "Missing row: 17");
+        }
+        finally { window.Close(); }
+    }
+
     [AvaloniaTheory]
     [InlineData(false)]
     [InlineData(true)]

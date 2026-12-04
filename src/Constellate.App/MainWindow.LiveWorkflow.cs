@@ -231,8 +231,7 @@ public sealed partial class MainWindow
         RecoveryText(panel, title);
         RecoveryText(panel, check.MeasurementAvailable == true
             ? (check.Passed == true ? "Passed" : "Failed") + " · " + check.RowCount + " rows recovered. " +
-                (check.Missing?.Count == 1 ? "Missing row: " : "Missing rows: ") +
-                (check.Missing is null ? "not reported" : check.Missing.Count == 0 ? "none" : string.Join(", ", check.Missing))
+                ReplayLabels.MissingRows(check.Missing)
             : "Measurement: not reported.");
         RecoveryText(panel, "Recording receipt: " + Confirmation(check.ReceiptConfirmed) + ". Canonical result: " + Confirmation(check.CanonicalConfirmed) +
             ". Displayed result: " + Confirmation(check.ProjectionConfirmed) + ".");

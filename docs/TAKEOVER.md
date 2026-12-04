@@ -25,6 +25,12 @@ Windows and offline Linux x64. The operator can use
 the verified viewer, recording and task wording.
 [Current participant shortcut](reviews/2026-12-03-d9-interaction-rating.md#4-december-participant-viewer-with-synchronized-conversation)
 
+The participant viewer reached the 1100 × 760 logical minimum at both
+100% and 175% Windows scaling. Inspector retained the passing result
+and exact sentence through the monitor move. A separate rebuilt App
+also corrected **Missing row: 17** across the live and recorded result
+views. [Mixed-DPI and caption evidence](reviews/2026-12-03-d9-specification-disposition.md#mixed-dpi-minimum-and-missing-row-captions)
+
 Both independent reviewers rated visual hierarchy and readability 3/4
 on the current viewer. The native captures at both sizes retain the 23-
 and 24-row results and the exact approval. Narrow Timeline and Memory

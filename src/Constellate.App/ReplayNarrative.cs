@@ -75,6 +75,13 @@ internal static class ReplayLabels
         : author;
     internal static string Result(CheckNode check) => check.IsFileDigest ? (check.Passed ? "File digest matches" : "File digest differs") : (check.Passed ? "Passed" : "Failed") +
         (check.Rows is { } rows ? " · " + rows + " rows" : " · row count not reported");
+    internal static string MissingRows(IReadOnlyList<int>? missing) => missing switch
+    {
+        null => "Missing rows: not reported",
+        { Count: 0 } => "Missing rows: none",
+        { Count: 1 } => "Missing row: " + missing[0],
+        _ => "Missing rows: " + string.Join(", ", missing)
+    };
     internal static string Item(ReplayScene scene, string id, bool packagedRecording = false) => scene.Rules.TryGetValue(id, out var rule) ? Rule(rule.Key)
         : scene.TaskBriefs.TryGetValue(id, out var brief) ? TaskBrief(brief)
         : scene.Sessions.ContainsKey(id) ? Session(scene, id)

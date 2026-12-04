@@ -131,17 +131,17 @@ public sealed partial class MainWindow
             ToolTip.SetTip(button, ReplayLabels.Tip(scene, id, false)); card.Children.Add(button);
         }
         var happened = Card("1  What happened");
-        if (model.EarlierFailure is { } failure) Text(happened, "Earlier recorded importer check: " + ReplayLabels.Result(failure) + ". Missing rows: " + Missing(failure) + ".");
+        if (model.EarlierFailure is { } failure) Text(happened, "Earlier recorded importer check: " + ReplayLabels.Result(failure) + ". " + ReplayLabels.MissingRows(failure.Missing) + ".");
         if (model.Latest is { } result)
         {
             Text(happened, (model.CurrentInstructionChecked ? "Latest check linked to the current instruction: " : "Recorded check of ImportBatch.cs: ") + ReplayLabels.Result(result) + ".", true);
             var recent = model.ObservedChecks.LastOrDefault();
             if (recent is not null && recent.Id != result.Id) Text(happened, "A more recently recorded file check also exists: " + ReplayLabels.Result(recent) + ". Inspect separately; it is not evidence that the current instruction passed.");
-            Text(happened, "Missing rows: " + Missing(result) + ".");
+            Text(happened, ReplayLabels.MissingRows(result.Missing) + ".");
         }
         else
         {
-            foreach (var observed in model.ObservedChecks) { Text(happened, "Recorded check of ImportBatch.cs: " + ReplayLabels.Result(observed) + ". Missing rows: " + Missing(observed) + ".", true); Link(happened, "Inspect this recorded check", observed.Id); }
+            foreach (var observed in model.ObservedChecks) { Text(happened, "Recorded check of ImportBatch.cs: " + ReplayLabels.Result(observed) + ". " + ReplayLabels.MissingRows(observed.Missing) + ".", true); Link(happened, "Inspect this recorded check", observed.Id); }
             Text(happened, model.Notice);
         }
         var changed = Card("2  What changed");
@@ -245,6 +245,4 @@ public sealed partial class MainWindow
         }
         if (_controller.HarnessFilter is null || model.Latest is not null) Text(next, model.Notice);
     }
-
-    private static string Missing(CheckNode check) => check.Missing is null ? "not reported" : check.Missing.Count == 0 ? "none" : string.Join(", ", check.Missing);
 }
