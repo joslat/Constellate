@@ -11,6 +11,68 @@ The signed-in Claude shortcut selects the local `d8d45a0` Windows kit
 with the retained source preview. Its 583 payload files passed both
 keyless replays. [Claude account qualification](../reviews/2026-12-03-claude-owned-settings.md#previewing-retained-sonnet-source-in-inspector)
 
+### Package-distributed AgentMemory notice
+
+Clean `88e715f` obtained the AgentMemory MIT notice from the publisher's
+signed `AgentMemory.McpHost` 2.3.1 NuGet tool package. A fresh direct
+NuGet.org download matched the existing test package byte for byte.
+`dotnet nuget verify --all` exited 0 and verified the NuGet.org
+repository signature. The package's MIT member matches the publisher's
+previously reviewed 1,081-byte notice. The builder checks the exact
+three AgentMemory assemblies and 19 migration files against that signed
+archive before preserving the notice. The three managed dependency rows
+link to the same file. Only the MIT notice enters the kit from this tool
+archive. [Publisher licence scope](https://github.com/joslat/agent-memory-dotnet/blob/e3af52ecb0d01647474aa562f823787427b895a0/LICENSING.md)
+
+| Item | Verified result |
+| --- | --- |
+| Signed NuGet archive | `0304BF8014AB99D59C35009F324484601D242C5539B3E1DCE2772C409C2666F6` |
+| MIT notice | `982C42442FE872939952D33E90EE44DA72E8E5D09C5A7D1D7B57056AA971A329` |
+| Windows compact manifest | `AC10A011621E163BBE3F1C23490F647008D09901581CAD3EDBF920B509B6CC3C` |
+| Windows notice inventory | 584 payload files, 52 of 52 dependency rows with preserved notices, 3 AgentMemory assemblies and 19 migrations verified against the archive |
+| Windows relocated replay | 22 recorded and 21 authored events, both 24 passing rows, pinned kit unchanged |
+| Windows replay ZIP | `D26133C4AAB9BE71157387B0D424945F4DF1519A1EDF487F65569C091113C44A`, 585 files including the manifest, 132,131,996 bytes |
+| Linux full manifest | `EE3C5B501686D38A29CBCF48FB7720EC9633F4D3638EBCA296EE9A19DB7CDCCE` |
+| Linux notice inventory | 669 payload files, 51 of 51 dependency rows with preserved notices, same 3 assemblies and 19 migrations verified against the archive |
+| Windows and Linux read-only Relate proof | `4F56227E2619682986DB197073E946AC54BD261469F10179E0BC88EB5E6CF8DE`, snapshots unchanged |
+
+`Build-ReplayKit.ps1 -ReplayOnly` and `Test-ReplayKit.ps1` each exited 0
+on Windows x64. The independent notice audit read the kit, verified the
+manifest and all 22 file bindings, and confirmed the tool archive and
+McpHost executable are absent. A fresh ZIP extraction in a path with
+spaces verified every file and both shipped Windows PowerShell 5.1
+replays with the SDK and external harnesses removed from the process
+PATH. The independent correctness review
+closed an extra loose DLL case after the staged assembly inventory check
+was added. Extra DLL, missing migration, changed DLL bytes and unverified
+archive inputs all refused before writing a notice. The design reviewer
+verified the official package route and all 150 helpers on Linux x64.
+The full Windows helper suite stopped at its existing symlink privilege
+check.
+
+`Invoke-ReplayKitQualification.ps1` exited 0 in a clean native Ubuntu
+24.04 x64 container with networking disabled and the signed archive
+preseeded. The scope covered 18 qualification, 150 helper, 21 artifact
+refusal, five Relate notice and 18 Copilot notice checks. Both relocated
+replays passed and returned the Windows proof. The outer audit wrapper
+then stopped with exit 127 because the image lacked Python. The same
+completed kit supplied its manifest, notice, three assemblies and 19
+migrations through `docker cp` for the host audit. That audit passed
+with the Linux dependency baseline of 51 rows. This packaging run did
+not repeat the full solution, native UI or fresh-person tests. No model
+ran.
+
+The historical preflight proposed taking a file from the reference
+repository. Current builds use the supplementary notice distributed in
+the publisher's signed NuGet package. Whole-kit redistribution review,
+native confinement and formal freeze remain open. Both kit profiles
+continue to report `ReleaseReady=false`. The signed archive, package
+audit and Linux receipts are under
+`D:/Constellate-AgentMemory-NuGet-20261204`. The Windows builder and
+relocated replay receipts are under
+`.relate/agentmemory-notice-88e715f-20261204`.
+[Offline packaging instructions](../../tools/release/README.md)
+
 ### Windows walkthrough kit with the clarified row labels
 
 Clean `e662b83` built a 696-file Windows x64 engineering kit from the
@@ -2392,6 +2454,9 @@ rule keeps that verbatim copy pending owner approval. Include the loose
 migrations in the notice binding when approved. Whole-kit redistribution
 review remains open.
 [Publisher license map](https://github.com/joslat/agent-memory-dotnet/blob/e3af52ecb0d01647474aa562f823787427b895a0/LICENSING.md)
+
+Later builds preserve the same notice through the publisher's signed
+NuGet distribution. [Current package evidence](#package-distributed-agentmemory-notice)
 
 `Read-KitAssets.ps1 -KitDirectory <kit>` verified the actual manifest
 files on each OS. The native Linux container mounted the kit read-only

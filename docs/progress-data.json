@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
-  "sourceFingerprint": "cf1cfddffd9251453efd9de5e606ff9fa9ad2395ee64ec1e6a49a8c0d1f6a613",
-  "updatedAt": "2026-12-04T21:51:50.2920589+00:00",
+  "sourceFingerprint": "a70fc318977ca4ef81e07bd84d71d6eecbe176a53c4698f9d43b31d4f44d0706",
+  "updatedAt": "2026-12-04T22:02:49.3421284+00:00",
   "timezone": "Europe/Zurich",
   "headline": "4 December freeze qualification · D9 UI/UX review",
   "summary": "D9 is the next gate on the live demo path. The pinned Windows viewer is ready for the five-task human walkthrough. Physical Ctrl+3, the remaining specification evidence and the independent final ratings are pending. The earlier live checkpoint run recovered 24 of 24 rows with human approval. The frozen build still needs its own live recording. Native macOS verification is parked. Full Windows confinement remains open.",
@@ -1729,9 +1729,10 @@
           "id": "H5",
           "title": "Self-contained Windows / macOS / Linux builds",
           "status": "planned",
-          "detail": "The d8d45a0 Linux archive passed both shipped replays on SDK-free Ubuntu and matched the current Windows Relate proof, with 81 matching App and Recorder cases. Six signed Windows QuestPDF runtime notices are preserved. Earlier full engineering checks include 3,912 Linux solution cases and 710 same-source Windows App cases on 291b79f. Final notice review, native macOS, Windows confinement and frozen packages remain open.",
+          "detail": "Clean 88e715f preserved notices on all 52 Windows compact and 51 Linux full dependency rows. The signed AgentMemory archive matched three assemblies and 19 migrations on both platforms. Both replays reproduced the same Relate proof. The d8d45a0 case match and 291b79f full tests remain the application baselines. Whole-kit redistribution review, Windows confinement and frozen packages remain open. Native macOS is parked.",
           "phase": "release",
           "evidence": [
+            "tracks/H-release-candidate.md#package-distributed-agentmemory-notice",
             "tracks/H-release-candidate.md#matched-windows-and-linux-qualification-for-retained-source",
             "tracks/H-release-candidate.md#compact-windows-replay-archive-on-e662b83",
             "tracks/H-release-candidate.md#questpdf-windows-runtime-notice-qualification",
@@ -2018,6 +2019,11 @@
     }
   ],
   "activity": [
+    {
+      "date": "2026-12-04",
+      "title": "Preserved the publisher's AgentMemory notice on Windows and Linux",
+      "detail": "Clean 88e715f bound the signed NuGet MIT notice to three DLLs and 19 migrations per platform. The 585-file Windows ZIP passed both shipped commands after fresh extraction. The 669-payload Linux kit passed 150 helpers, 18 qualification checks and 21 artifact refusals offline. Both systems reproduced the same proof. Notice rows now have 52 of 52 Windows and 51 of 51 Linux coverage. Whole-kit redistribution and freeze remain open. No models ran."
+    },
     {
       "date": "2026-12-04",
       "title": "Matched the current Windows and Linux package evidence",

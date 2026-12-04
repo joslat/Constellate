@@ -62,6 +62,14 @@ keyless replays on Ubuntu without the SDK and matched the current
 Windows Relate proof byte for byte.
 [Matched Linux and Windows evidence](tracks/H-release-candidate.md#matched-windows-and-linux-qualification-for-retained-source)
 
+Clean `88e715f` preserved the AgentMemory MIT notice from the publisher's
+signed NuGet package. The Windows compact ZIP and Linux full engineering
+kit have preserved notices on all 52 and 51 dependency rows respectively.
+The audits matched all three AgentMemory assemblies and 19 migrations
+on each platform. Both replays passed on each platform with the same
+read-only Relate proof. Final redistribution review remains open.
+[Package notice verification](tracks/H-release-candidate.md#package-distributed-agentmemory-notice)
+
 The current Windows kit and genuine j11 recording also restored from a
 private D: backup. The standalone source and 822 restored files passed
 verification. The restored launcher prepared a blank participant sheet,
@@ -641,8 +649,10 @@ the chosen kit with `-FrozenSource`. It prints the exact reopen command.
 The `dca945f` standalone source rehearsal verified 1,279 tracked files
 and 638 local document links. The existing private GitHub repository
 still has 30 branches, including 13 outside the candidate's ancestry.
-The current Windows kit has 49 of 52 package notice rows covered.
-The three AgentMemory rows and the publication destination remain open.
+The retained walkthrough kit from that review had 49 of 52 package
+notice rows covered. The later `88e715f` Windows engineering kit has
+preserved notices on all 52 rows. Final redistribution and the
+publication destination remain open.
 [Publication and notice evidence](reviews/2026-12-03-public-source-preflight.md#4-december-current-source-and-publication-boundary)
 
 At the 4 December recheck, the repository had zero registered self-hosted
@@ -805,11 +815,11 @@ full Windows inventory has eight rows without a preserved notice file.
 Clean `ac7fa6c` verified the Agent Framework and PDFsharp/MigraDoc license
 files and all 15 selected DLL versions. The PDFsharp symbols link 916
 recorded source entries to exact bytes in the public tag. The kit inventory
-has three AgentMemory package rows still awaiting a preserved notice.
-All 22 AgentMemory payload files per kit now match NuGet, including 19
-migrations that also match the public source. The proposed publisher
-`LICENSE` is pinned for the owner decision.
-[Publisher notice evidence](tracks/H-release-candidate.md#4-december-agent-framework-and-pdfsharp-package-notices) · [AgentMemory preflight](tracks/H-release-candidate.md#agentmemory-notice-preflight)
+had three AgentMemory package rows awaiting a preserved notice. All 22
+AgentMemory payload files per kit matched NuGet, including 19 migrations
+that also matched the public source. Clean `88e715f` filled the three
+rows using the license distributed in the publisher's signed package.
+[Publisher notice evidence](tracks/H-release-candidate.md#4-december-agent-framework-and-pdfsharp-package-notices) · [AgentMemory package notice](tracks/H-release-candidate.md#package-distributed-agentmemory-notice)
 
 Clean `d85814c` preserves six notices tied to the four QuestPDF Windows
 runtime DLLs matched to signed MSYS2 archives. Full and replay-only
