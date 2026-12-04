@@ -551,6 +551,12 @@ test. Its local launcher, exact imported rule and native startup were
 verified with zero model calls. The live confirmation and its receipt
 remain open. [Memory delivery steps](acceptance/freeze-rehearsal.md#verify-live-rule-delivery-in-memory)
 
+The separate S06 retraction workspace is ready for the human review.
+The `e662b83` App opened the retraction form for the approved fixture
+rule, cancelled a draft and reopened with no recorded retraction. The
+operator needs a disposable GitHub repository and a separate reviewer
+to exercise merged activation. [Retraction operator steps](acceptance/freeze-rehearsal.md#verify-a-retraction-through-shared-review)
+
 ### Next work estimates
 
 [4 December status and all open tasks](submission-status-2026-12-04.html)

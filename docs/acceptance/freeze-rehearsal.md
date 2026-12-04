@@ -197,6 +197,54 @@ The human confirmation and live receipt are pending. Retraction and
 shared pull request verification have their own acceptance evidence.
 [Fixture and launch verification](../reviews/2026-12-03-d9-specification-disposition.md#prepared-human-delivery-workspace)
 
+### Verify a retraction through shared review
+
+Use the separate Windows fixture for **Retract**. Its approved
+`proof.output` rule and empty ledger are ready on the original `main`
+checkout. For the GitHub part, choose a disposable repository and a
+second account with write access that can review the pull request.
+
+```text
+D:\Constellate-D9-Memory-Retraction-20261204\Claude\Open-Memory-Retraction.cmd
+```
+
+1. Give the fixture checkout the disposable repository's GitHub
+   `origin` and publish its initial `main` commit. Use this same checkout
+   and branch for the app's local approval and final verification. For
+   a private repository, use `CONSTELLATE_GITHUB_READ_TOKEN` with read
+   access to the pull request, note and any required collaborator
+   permission data. Start the shortcut from the PowerShell window
+   holding the token.
+2. Open the shortcut. From **Workspace**, choose **Start session…**
+   with **Haiku** and **Review shared rules only** in the signed-in
+   Claude profile. Ask it to call `read_decision` for `proof.output`.
+   Verify that Timeline records a successful packet for this revision,
+   then end the session. In **Memory**, choose **Workspace** scope
+   and select `proof.output` in **List**.
+3. In **Inspector**, choose **Propose retraction…**, enter your reason,
+   and submit with **Propose retraction**. Then choose **Review
+   retraction…** and check the exact reason before choosing **Approve
+   retraction for review**. Record the note's **Ready for shared
+   review** status and the rule's availability while review is pending.
+4. Close the App and create a topic branch from `main`. Commit and
+   push only the generated `.mind` retraction note with its original
+   bytes. Open a pull request into `main` and have the separate
+   reviewer approve its final head before merge. Bring this same
+   fixture's `main` to the reviewed merge commit.
+5. Reopen the shortcut and select the same rule. Choose **Verify
+   merged pull request…**, confirm the GitHub repository ID and base
+   branch, enter the pull request number, and choose **Verify and
+   activate**. Record **Retracted for future delivery** and its
+   review receipt.
+6. In a fresh rule-review-only session, ask Claude to read the same key.
+   Verify the tool reports the revision unavailable and Timeline records
+   zero new packets for it. Rewind to the earlier packet and verify it
+   still shows the original revision and receipt.
+
+The local preview, cancel and reopen passed on the pinned Windows kit
+without model calls. The human approval, real reviewed merge and
+activation are pending. [Fixture verification and expected receipt](../reviews/2026-12-03-shared-retraction-activation.md#prepared-native-retraction-workspace)
+
 ## 2. Record the fresh live run after D9 and freeze
 
 The `d85814c` engineering option carries the six verified Windows

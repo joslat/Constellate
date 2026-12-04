@@ -75,3 +75,40 @@ matched before and after verification. The current App SHA-256 was
 `258EC2E4205D1D0ED57E9E6B851E10E63B2FA754969038E6B0F7E6B8D9DECD4D`.
 The private receipt is `j11-latest-verify.json` under
 `.relate/d9-retraction-activation-20261203`.
+
+## Prepared native retraction workspace
+
+4 December 2026. The `e662b83` Windows App opened a fresh local Git
+checkout containing the controlled approved `proof.output` rule.
+Memory selected the imported `proof-rule-1` revision and opened
+**Propose retraction…** in Inspector. The proposal control was
+disabled for an empty reason, enabled when the test entered a draft,
+and then cancelled. The native window, workspace and Relate process
+all closed. The test used an inactive Windows desktop and made zero
+model calls.
+
+The operator launcher verified all 696 package files and reopened the
+same workspace headlessly through the direct Claude startup route. A read-only
+Relate query on a copy of the closed store found zero sessions, events
+or retractions and the same approved revision. Both the original store
+and the queried snapshot kept their hashes. The separate Copilot setup
+attempt stopped at harness preparation. Its original checkout and
+failure are retained in the parent directory.
+
+The operator fixture and receipts are under
+`D:/Constellate-D9-Memory-Retraction-20261204/Claude`. These commands
+produced the native preview and closed-store receipts.
+
+```powershell
+$fixture = 'D:/Constellate-D9-Memory-Retraction-20261204/Claude'
+python "$fixture/Verify-NativeRetraction.py"
+pwsh -NoProfile -File "$fixture/Verify-ClosedRetractionFixture.ps1"
+```
+
+Both commands exited 0. The native preview receipt SHA-256 is
+`AB7ECC8587FAAC9A65ED64F5CF5A2FC0322FBD667EEB6E87E3691A35DF50E4DA`.
+The closed-store receipt SHA-256 is
+`2126F556EB9F8428492A8AC74BA4DAF04D3422AFF6554983B2B7973AE8692534`.
+No GitHub origin is configured. The human proposal and approval, a
+reviewed and merged pull request, and activation remain open.
+[Operator steps](../acceptance/freeze-rehearsal.md#verify-a-retraction-through-shared-review)
