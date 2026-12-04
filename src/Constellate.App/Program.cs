@@ -67,7 +67,7 @@ public static class Program
                 if (workspaces is not null) return await workspaces.RunWindowAsync(opening, live).ConfigureAwait(false);
                 return await RunLiveDesktopAsync(live, errors, LiveWorkspaceSession.CreateCodingOwner,
                     (owner, _) => opening.PresentAsync(() => App.CreateLiveWindow(owner)),
-                    action => Dispatcher.UIThread.Post(action), opening.Cancellation).ConfigureAwait(false);
+                    action => Dispatcher.UIThread.Post(action), opening.Cancellation, opening.CompleteLiveFailure).ConfigureAwait(false);
             }
             catch (OperationCanceledException) when (opening.Cancellation.IsCancellationRequested) { return 130; }
             finally { opening.CompletePreparation(); }
@@ -132,7 +132,7 @@ public static class Program
 
     internal static async Task<int> RunLiveDesktopAsync(LiveWorkspaceOptions options, TextWriter errors,
         Func<LiveCodingInputs, ILiveCodingOwner> codingFactory, Func<LiveWorkspaceSession, CancellationToken, Task<int>> desktopLifetime,
-        Action<Action> dispatch, CancellationToken ct)
+        Action<Action> dispatch, CancellationToken ct, Action<LiveWorkspaceStartupException>? completeLiveFailure = null)
     {
         LiveWorkspaceSession? live = null;
         var exit = 1;
@@ -148,6 +148,13 @@ public static class Program
             exit = 130;
             if (error.Data["LiveCleanupConfirmed"] is false)
             { errors.WriteLine("Owned workspace cleanup was not fully confirmed."); exit = 1; }
+        }
+        catch (LiveWorkspaceStartupException error) when (live is null)
+        {
+            errors.WriteLine(error.Message);
+            if (error.Data["LiveCleanupConfirmed"] is false)
+                errors.WriteLine("Owned workspace cleanup was not fully confirmed.");
+            completeLiveFailure?.Invoke(error);
         }
         catch (Exception error) when (error is not OutOfMemoryException)
         { errors.WriteLine("Live workspace startup or desktop lifetime was not verified."); exit = 1; }

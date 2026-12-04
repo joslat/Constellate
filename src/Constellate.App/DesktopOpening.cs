@@ -34,6 +34,22 @@ internal sealed partial class DesktopOpening(bool live, CancellationToken ct, bo
         prepared.TrySetResult(null);
     }
 
+    internal void CompleteLiveFailure(LiveWorkspaceStartupException error)
+    {
+        var detail = error.Stage switch
+        {
+            LiveWorkspaceStage.Store => "Workspace storage preparation did not finish.",
+            LiveWorkspaceStage.Host => "Local Mind host setup did not finish.",
+            LiveWorkspaceStage.CodingCreation => "The coding harness could not create its sessions.",
+            LiveWorkspaceStage.Recording => "The session recorder could not confirm startup.",
+            LiveWorkspaceStage.Preparation => "The coding harness could not prepare its sessions.",
+            LiveWorkspaceStage.Ledger => "The live workspace connection could not be verified.",
+            _ => "The startup stage was not reported."
+        };
+        if (error.Data["LiveCleanupConfirmed"] is false) detail += " Cleanup could not be confirmed.";
+        CompletePreparation("Workspace unavailable. " + detail);
+    }
+
     internal void ReportChooserStatus(string message)
     {
         if (chooserStatus is not null) chooserStatus.Text = message;

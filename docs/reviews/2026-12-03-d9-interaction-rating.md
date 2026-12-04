@@ -97,6 +97,45 @@ Private receipts are in `.relate/d9-interactive-startup-20261203`.
 The new live dashboard still needs candidate-native verification and
 the independent human walkthrough. No model ran.
 
+### Live startup failure details
+
+The first native Copilot launch in the [hand-over preview](#native-windows-copilot-to-claude-preview)
+ended with a generic failure. When live startup reports a known failure
+stage, the opening window now names that stage once the original cleanup
+settles. It adds a warning if cleanup remains unconfirmed. The focused
+Close control keeps the failure exit code. The terminal reports the fixed
+stage, operation and error category. Both surfaces use fixed labels.
+
+The two headless preparation-failure cases reproduced the generic message
+before the fix. They use real Relate and a controlled coding harness that
+fails preparation, with both confirmed and unconfirmed cleanup. They
+check four recorded close receipts, safe wording, the Close label and
+exit 1. After the fix the initial four-class run passed 42 cases with zero
+failures or skips. It selected `DesktopOpeningTests`, `DesktopWorkspacesTests`,
+`LiveLaunchTests` and `ReplayStartupCleanupTests` with `dotnet test` and
+the pinned Relate 1.0.1 Windows executable.
+
+The separate native Windows check used isolated workspaces with an invalid
+identity. The retained `ddd4231` App showed only **Workspace unavailable**.
+The final source build showed **Workspace unavailable. Workspace storage
+preparation did not finish.** and logged
+`Store (WorkspaceStorage / InvalidData)`. Both focused **Close**, exited 1
+after Enter, and left the original identity unchanged, no store, and the
+workspace lease available. The error occurs before Relate and the coding
+harness start. This fixture ran no models. The earlier Copilot startup
+failure remains unclassified.
+
+The independent correctness review accepted the direct and managed open
+paths, cleanup and exit behavior. The design review requested broader
+wording for Store, Host and Ledger because each stage contains multiple
+operations. The final wording passed that review and all ten opening tests
+with zero failures or skips. Private receipts are
+under `.relate/native-opening-failure-20261204`. `red.trx` records the two
+original failures, `green.trx` the four-class run, and `green-final.trx`
+the final opening tests. The controlled native runs used
+`Observe-StorageFailure.ps1 -Profile baseline` and `-Profile final` from
+that same directory.
+
 ### Packaged Windows startup candidate
 
 Clean `353042d` produced the current 669-file Windows rehearsal kit.

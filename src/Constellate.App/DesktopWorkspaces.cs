@@ -33,7 +33,7 @@ internal sealed class DesktopWorkspaces(LiveWorkspaceOptions launch, TextWriter 
         {
             exit = await Program.RunLiveDesktopAsync(options, errors, codingFactory,
                 (owner, _) => opening.PresentAsync(() => Attach(owner, settlement.Task)), action => Dispatcher.UIThread.Post(action),
-                opening.Cancellation).ConfigureAwait(false);
+                opening.Cancellation, opening.CompleteLiveFailure).ConfigureAwait(false);
             return exit;
         }
         finally { settlement.TrySetResult(exit); }

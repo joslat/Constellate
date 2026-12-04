@@ -68,6 +68,15 @@ store recorded four paired Copilot sessions, zero requests and zero
 Claude starts.
 [Hand-over readiness](reviews/2026-12-03-d9-interaction-rating.md#4-december-hand-over-readiness-in-a-live-preview) · [Native Windows preview](reviews/2026-12-03-d9-interaction-rating.md#native-windows-copilot-to-claude-preview)
 
+Live startup now reports which stage could not finish, with a separate
+message when cleanup could not be confirmed. A native Windows storage
+fixture showed the generic message in the retained `ddd4231` package and
+the storage-stage message in the source build. The fixture released its
+lease and preserved the original identity. The first Copilot failure
+remains unclassified. The pinned participant viewer is still ready for
+the five-task human review.
+[Startup failure evidence](reviews/2026-12-03-d9-interaction-rating.md#live-startup-failure-details)
+
 Clean `eb32ecb` built on Windows with C: as the checkout and D: as
 disposable build and test scratch. Both source-built keyless replays
 reached 24 rows. The recorded snapshot returned the earlier exact

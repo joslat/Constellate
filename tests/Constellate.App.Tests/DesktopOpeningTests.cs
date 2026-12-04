@@ -211,6 +211,51 @@ public sealed class DesktopOpeningTests
         Assert.False(opening.Cancellation.IsCancellationRequested);
     }
 
+    [AvaloniaTheory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task HarnessPreparationFailureNamesTheStageAndPreservesCleanup(bool failClose)
+    {
+        using var paths = new LiveWorkspaceTests.Paths(shortPath: true);
+        using var errors = new StringWriter();
+        var ct = TestContext.Current.CancellationToken;
+        LiveWorkspaceTests.ControlledCoding? coding = null;
+        using var workspaces = new DesktopWorkspaces(paths.Options, errors, ct,
+            inputs => coding = new(inputs) { Failure = "prepare", FailClose = failClose });
+        using var opening = new DesktopOpening(live: true, ct, closeWithWindow: true);
+        var shell = opening.CreateWindow(_ => throw new InvalidOperationException("A failed startup must not present a workspace."));
+        var status = Named<TextBlock>(shell, "OpeningStatus");
+        var settled = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        status.PropertyChanged += (_, change) =>
+        {
+            if (change.Property == TextBlock.TextProperty) settled.TrySetResult();
+        };
+        shell.Show();
+        try
+        {
+            await opening.WaitForOpenAsync().WaitAsync(ct);
+            var attempt = Task.Run(async () =>
+            {
+                try { return await workspaces.RunWindowAsync(opening, paths.Options).ConfigureAwait(false); }
+                finally { opening.CompletePreparation(); }
+            }, ct);
+            Assert.Equal(1, await attempt.WaitAsync(TimeSpan.FromSeconds(45), ct));
+            await settled.Task.WaitAsync(TimeSpan.FromSeconds(5), ct);
+            Assert.Equal(1, coding!.Closes);
+            Assert.Equal(4, coding.CloseReceipts.Count);
+            var expected = "Workspace unavailable. The coding harness could not prepare its sessions." +
+                (failClose ? " Cleanup could not be confirmed." : "");
+            Assert.Equal(expected, status.Text);
+            Assert.Equal("Close", Named<Button>(shell, "OpeningAction").Content);
+            Assert.Contains("Preparation (NotReported / Io)", errors.ToString(), StringComparison.Ordinal);
+            Assert.DoesNotContain("Controlled startup fault", status.Text + errors);
+            Assert.DoesNotContain(paths.Root, status.Text + errors);
+            Assert.Equal(failClose, errors.ToString().Contains("cleanup was not fully confirmed", StringComparison.Ordinal));
+        }
+        finally { shell.Close(); opening.FinishDesktop(1, TextWriter.Null); }
+        Assert.False(opening.Cancellation.IsCancellationRequested);
+    }
+
     [Fact]
     public async Task FailedDesktopInitializationReleasesTheUnopenedStartGate()
     {
