@@ -12,10 +12,11 @@ remain open.
 
 **4 December current D9 evidence.** The participant shortcut now uses
 `1b8a500` with synchronized Conversation and the original 140-event j11
-recording. The headless preflight passed all 24 tab activations and
-verified the exact approval route and Conversation replay clock at two
-sizes. Human D9 and the fresh frozen recording remain open.
-[Current participant shortcut](reviews/2026-12-03-d9-interaction-rating.md#4-december-participant-viewer-with-synchronized-conversation)
+recording. The exact viewer opened and closed normally at both native
+sizes. Alongside all 24 headless tab activations, the native tests
+verified the approval route, Conversation replay clock and mark motion.
+Human D9 and the fresh frozen recording remain open.
+[Current native participant viewer](reviews/2026-12-03-d9-interaction-rating.md#native-windows-startup-and-playback)
 
 **4 December matching engineering kits.** The same 94 affected App
 cases passed on Windows and Linux from `078f0ce`. Both kits returned the

@@ -119,8 +119,8 @@
 </div>
 <script id="progress-data" type="application/json">{
   "schemaVersion": 2,
-  "sourceFingerprint": "b47ce81c950702e662e57803d747c2672133f960dcce0c38ed3c883ab88725c1",
-  "updatedAt": "2026-12-04T17:20:36.1665511+00:00",
+  "sourceFingerprint": "e80d480b9994f6a707dbff8d553612783bc7ba37602642db56fff8bd3bd86016",
+  "updatedAt": "2026-12-04T17:25:20.0928716+00:00",
   "timezone": "Europe/Zurich",
   "headline": "4 December freeze qualification · D9 UI/UX review",
   "summary": "D9 is the next gate on the live demo path. The pinned Windows viewer is ready for the five-task human walkthrough. Physical Ctrl+3, the remaining specification evidence and the independent final ratings are pending. The earlier live checkpoint run recovered 24 of 24 rows with human approval. The frozen build still needs its own live recording. Native macOS verification is parked. Full Windows confinement remains open.",
@@ -1117,9 +1117,10 @@
           "id": "D9",
           "title": "Native UI / UX / design acceptance: 85/100 gate",
           "status": "active",
-          "detail": "The participant shortcut pins 1b8a500 and verifies all 121 viewer files and 140 original j11 events. At both Windows sizes, headless checks passed all 24 tab activations, exact approval inspection and the Conversation replay clock. Human Start and Send, shared pull request activation, the five-task repeat and physical number-row input remain open.",
+          "detail": "The 1b8a500 participant viewer verifies 121 files and 140 original j11 events. The native viewer opened and closed normally at both sizes. Native playback verified exact approval inspection, the Conversation replay clock and file-mark motion. All 24 headless tab activations passed. Human Start and Send, shared pull request activation, the five-task repeat and physical number-row input remain open.",
           "phase": "release",
           "evidence": [
+            "reviews/2026-12-03-d9-interaction-rating.md#native-windows-startup-and-playback",
             "reviews/2026-12-03-d9-interaction-rating.md#4-december-participant-viewer-with-synchronized-conversation",
             "reviews/2026-12-03-d9-interaction-rating.md#4-december-repaired-participant-viewer",
             "reviews/2026-12-03-d9-interaction-rating.md#4-december-current-participant-shortcut",
@@ -2096,6 +2097,11 @@
     }
   ],
   "activity": [
+    {
+      "date": "2026-12-04",
+      "title": "Verified native startup and playback in the current participant viewer",
+      "detail": "The exact read-only 1b8a500 viewer opened and closed at 1440×900 and 1100×760 without switching the active desktop. Native tests verified the exact approval in Inspector, Conversation following Start, End and four-second playback, transport glow and fade, and Timeline file-mark arrival and departure. The original recording and viewer files kept their hashes."
+    },
     {
       "date": "2026-12-04",
       "title": "Refreshed the participant shortcut to the verified Conversation build",

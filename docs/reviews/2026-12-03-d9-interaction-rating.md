@@ -852,6 +852,45 @@ Get-Content -LiteralPath (Join-Path $results 'headless.stdout.json')
 Get-Content -LiteralPath (Join-Path $results 'participant-pin-verification.json')
 ```
 
-The newer viewer still needs a participant desktop run, physical Ctrl+3
-and final ratings. The earlier native observations keep their recorded
-source. No model call ran.
+### Native Windows startup and playback
+
+The exact viewer executable used by the shortcut opened genuine j11 in
+two native Windows windows at 96 DPI. Each opened on its own inactive
+desktop and closed normally with exit 0. The window's initial and final
+receipts report disconnected replay with the composer unavailable. The
+viewer, binding and original history retained their hashes. The startup
+receipt `native-show-verification.json` has SHA-256
+`91DDEBEE12DFAC21C6623C6C3142ED8E69727164372F8D93175BC1C89F641BAA`.
+
+Separate in-process native checks sampled the Timeline transport's
+entrance glow, intermediate opacity and exit fade. Pause held event 2.
+Start removed Conversation evidence before the session began. End and
+full playback restored the recorded file and passing check at event
+140. The result opened the exact human sentence in Inspector. Less
+motion showed the transport immediately and kept the glow off.
+
+| Native client | Full playback | File-mark opacity from event 36 to 37 |
+| --- | ---: | ---: |
+| 1440×900 | 4.02 s | 0.1506 → 0.1532 |
+| 1100×760 | 4.07 s | 0.1508 → 0.1536 |
+
+The first file-mark probe retained the earlier 0.25 opacity floor and
+stopped on the new curve. The repeat used the current 0.15 floor, then
+verified continuous arrival across the next event and full opacity
+after settling. On rewind the departing glyph remained available to
+animate and its hit target disappeared immediately. Less motion cleared
+the departure. The mark trace records the retained glyph and hit tests.
+The transport trace includes sampled exit opacity. Both repeats closed
+normally. The failed probe and the passing traces remain separate.
+
+```powershell
+$native = 'D:/Constellate-D9-Conversation-1b8a500-20261204/native'
+Get-Content -LiteralPath (Join-Path $native 'native-show-verification.json')
+Get-Content -LiteralPath (Join-Path $native 'transport/native.stdout')
+Get-Content -LiteralPath (Join-Path $native 'marks-current-curve/native.stdout')
+```
+
+Two independent reviewers accepted the native startup, playback and mark
+evidence. The tests used in-process control events on inactive desktops.
+No model call ran. Human participant tasks, physical Ctrl+3 and final
+D9 ratings remain open.

@@ -26,10 +26,11 @@ the verified viewer, recording and task wording.
 [Current participant shortcut](reviews/2026-12-03-d9-interaction-rating.md#4-december-participant-viewer-with-synchronized-conversation)
 
 The Windows participant can now double-click `Open-Constellate-Review.cmd`
-in the repository. The launcher passed `-VerifyOnly` and
-`-PrepareObservation` from D: using the installed PowerShell 7.7.0.
-Conflicting verification switches returned exit 1. The saved run
-verified all 121 viewer files and 140 events.
+in the repository. The refreshed launcher verified all 121 viewer files
+and 140 events. The exact viewer opened and closed normally at both
+Windows sizes on isolated desktops. Native playback took about four
+seconds and kept the recorded Conversation at the same clock.
+[Native startup and playback](reviews/2026-12-03-d9-interaction-rating.md#native-windows-startup-and-playback)
 [Participant tasks](acceptance/ui-ux-legend.md) · [Walkthrough](walkthrough.html#replay)
 
 The [visual status](visual-status.html#motion) shows where playback lives,
