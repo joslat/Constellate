@@ -84,6 +84,12 @@ one stale assertion about the missing-row caption. The native link
 probe still reports missing Windows symbolic-link privileges.
 [Playback and file-source evidence](reviews/2026-12-04-playback-and-selected-source.md)
 
+The current `9fea4a6` Windows replay archive opened all three verified
+source files directly from Timeline at both window sizes. Essential shows
+the exact code, Full detail adds its digest, and rewinding before the Fixer
+removes the corrected file. The walkthrough now shows the narrow Inspector
+and where to scroll. [Current source inspection](reviews/2026-12-04-playback-and-selected-source.md#source-inspection-in-the-current-windows-archive)
+
 In the guided run the Fixer read the importer rule and then asked for
 the unrelated summary rule. The recorder stopped before a corrected
 source was confirmed. The trusted Fixer discovery now exposes only the

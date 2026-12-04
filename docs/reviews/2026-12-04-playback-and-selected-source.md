@@ -91,6 +91,44 @@ failures remain beside the terminal receipts. No paid model started
 during these tests. A successful live Fixer run on the corrected branch
 remains unverified.
 
+### Source inspection in the current Windows archive
+
+The `9fea4a6` replay-only ZIP's exact packaged UI and Relate binary opened
+the bundled 22-event recording at 1440 × 900 and 1100 × 760. The probe used
+routed clicks on the file circles after bringing each into the Timeline
+viewport. The source opened at the top of Inspector without a second
+review action. Essential showed the code and its producer. Full detail
+added the exporter’s artifact ID and digest while retaining its code box
+and exact content.
+
+All three versions matched their bundled SHA-256 values. The verified
+outputs were the Control’s `SummaryExport.cs`, the Importer’s original
+`ImportBatch.cs`, and the Fixer’s corrected `ImportBatch.cs`. Rewinding
+from event 132 with **History Impact** reached the human approval at event
+103. The future Fixer file and its source disappeared. Selecting the
+Control at that clock opened the same exporter bytes. The first probe
+stopped at a combined rewind assertion. The corrected probe verifies
+the clock at event 103 and the absence of the future file separately.
+
+```powershell
+$trial = 'D:/Constellate-Windows-RecordedSource-20261204'
+python (Join-Path $trial 'Verify-RecordedSource.py') --stage
+dotnet build (Join-Path $trial 'probe/RecordedSourceProbe.csproj') -c Release -p:NuGetAudit=false
+python (Join-Path $trial 'Verify-RecordedSource.py') verified
+```
+
+The private `verified-verification.json` receipt SHA-256 is
+`490B54E20434353DE77EFBA49312EB3853A51E48524B5304E3326BB091CCF8C5`.
+The walkthrough shows the narrow native exporter capture. Long lines can
+be scrolled within the code box. Both inactive desktop runs stayed read-only,
+closed their Relate children and preserved the archive and payload hashes.
+Independent correctness and specification reviews checked the archive and
+source hashes, both viewport results, and the route shown in the guide.
+Both scoped reviews passed. The tracked PNG matches the narrow Essential
+capture byte for byte. Windows OCR found zero configured private markers.
+This checks the public recorded file views. The human D9 review and fresh
+live H10 recording remain pending. No model ran.
+
 ## Prepared Windows walkthroughs
 
 `e1eba84` produced a clean 689-file Windows kit, with manifest SHA-256
