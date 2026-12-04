@@ -36,6 +36,12 @@ Memory at event 1 and the selected Archive task at event 14 independently.
 Each workspace kept its exact recorded receipts and Relate process.
 [Two-workspace verification](reviews/2026-12-03-d9-specification-disposition.md#switching-two-saved-claude-workspaces)
 
+One read-only brief on the ordinary Claude route reported
+`claude-haiku-5-5` and delivered a fixture rule through real Relate. The
+client estimated US$0.00087526. The packaged Inspector showed the model
+at its recorded startup and after exit, and rewound it to unreported.
+[First-party Haiku verification](reviews/2026-12-03-claude-owned-settings.md#4-december-first-party-haiku-rule-brief)
+
 The current source labels missing Bitdeer account figures in the chip,
 inspector and Presence. Its unsupported refresh is hidden. A controlled
 headless workspace retained its user-entered reset count of two in Relate

@@ -162,3 +162,53 @@ python "$probe/run_settings.py"
 
 Private traces and captures are under
 `.relate/d9-docking-20261203/native-settings`.
+
+## 4 December first-party Haiku rule brief
+
+The pinned Claude Code 2.1.334 executable reported an active first-party
+sign-in without saving account identity in the preflight. One disposable
+Windows Git workspace ran a read-only brief through the published
+`cbcf591` recorder, mind host and Relate 1.0.1. The probe passed the test-only
+arguments `--max-budget-usd 0.10` and `--max-turns 3` to the native CLI and
+set a 60-second launch timeout. The client reported **US$0.00087526**.
+The threshold and estimate are client figures. Provider billing was
+unreported. [Claude Code CLI flags](https://code.claude.com/docs/en/cli-reference)
+
+The launcher requested `haiku`. The original process reported
+`claude-haiku-5-5`, a connected Mind bridge and no Write tool. It returned
+success with zero tool denials. Relate recorded eight canonical events.
+The exact owned session began at event 4, recorded the native model at
+event 5, received the applied delivery of the controlled fixture revision
+at event 6, and ended at event 8. Both the original session and Relate
+closed cleanly. No file or composer answer was recorded.
+
+The pinned Relate CLI exported all eight events from a byte-matched copy
+of the closed store with `--read-only`. The original and copied files
+retained their hashes. The ten exact packaged `cbcf591` product modules
+then verified the Inspector in a separate Windows headless replay.
+
+| Clock | Inspector model |
+| --- | --- |
+| 4 | Not reported before Claude's startup observation |
+| 5 | `claude-haiku-5-5` · reported at startup |
+| 8 | Same model after the recorded exit |
+| 4 again | Not reported, with the same session selected |
+
+Context, Mode and Effort stayed unreported. The readback was disconnected
+with no composer authority. The XML recorded one passing case with no
+failures or skips. Both independent reviews accepted the bounded model
+and presentation evidence. Native model selection, additional settings,
+account allowance and the D9 participant walkthrough remain open.
+
+```powershell
+pwsh -NoProfile -File .relate/haiku-owned-settings-preflight-20261204/Run-HaikuProbe.ps1
+pwsh -NoProfile -File .relate/haiku-settings-replay-20261204/Run-Readback.ps1 -Attempt attempt-1
+```
+
+The first script guards its single original run directory. The second
+used the saved recording without a model call. The original attempt and
+its initial compile failure are retained under
+`.relate/haiku-owned-settings-preflight-20261204`. The readback and test XML
+are under `.relate/haiku-settings-replay-20261204`. Their SHA-256 values are
+`25951A7C0862C554EDA3AF64B5C4C6A5F82B70DB0CFEDF02D986E55E450841DF`
+and `377AD83D276579036467E6959E092A057A1C32B3793A382561EFC3C6043CC2B5`.

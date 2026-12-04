@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
-  "sourceFingerprint": "dde9b2096cbb00aa9b43a59a2e95853251c7872a2edfda034106231717e1db1e",
-  "updatedAt": "2026-12-04T05:20:55.2334163+00:00",
+  "sourceFingerprint": "6f2aef425c9703709ccb1aeaf9bb5da304066162e85bb81fb68827dbd2bd9c35",
+  "updatedAt": "2026-12-04T05:27:45.3777360+00:00",
   "timezone": "Europe/Zurich",
   "headline": "4 December freeze qualification · D9 UI/UX review",
   "summary": "D9 is the next gate on the live demo path. The pinned Windows viewer is ready for the five-task human walkthrough. Physical Ctrl+3, the remaining specification evidence and the independent final ratings are pending. The earlier live checkpoint run recovered 24 of 24 rows with human approval. The frozen build still needs its own live recording. Full Windows confinement and native macOS remain release requirements.",
@@ -1188,9 +1188,10 @@
           "id": "D19",
           "title": "Start an owned session from a brief",
           "status": "done",
-          "detail": "The Windows form started Claude Code with the exact user brief. Bitdeer GLM-5.3 wrote the requested file. Relate retained task, start, reported model and process end through a credential-free reopen. Rewind shows the task before start. The client estimated US$0.018161.",
+          "detail": "The Windows form started Claude Code with the exact user brief, and Bitdeer GLM-5.3 wrote the requested file. A separate ordinary Claude rule-only brief recorded the actual Haiku model, one applied rule delivery and a clean observed exit. Its client estimate was US$0.00087526. Model readback used the packaged App and the unchanged closed store copy.",
           "phase": "workspace-lifecycle",
           "evidence": [
+            "reviews/2026-12-03-claude-owned-settings.md#4-december-first-party-haiku-rule-brief",
             "reviews/2026-12-03-owned-brief-task-receipt.md",
             "tracks/D-workbench-and-lifecycle.md"
           ],
@@ -1910,6 +1911,11 @@
     }
   ],
   "activity": [
+    {
+      "date": "2026-12-04",
+      "title": "Verified one real first-party Haiku rule brief",
+      "detail": "Claude Code 2.1.334 reported claude-haiku-5-5, read one fixture rule through Relate and exited cleanly. The client estimated US$0.00087526. The packaged headless Inspector showed the recorded model at startup and after exit, then restored not reported on rewind. The D9 participant gate remains open."
+    },
     {
       "date": "2026-12-04",
       "title": "Restored the exact D9 participant kit from private backup",
