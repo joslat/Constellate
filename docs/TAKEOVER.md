@@ -45,6 +45,18 @@ stayed unchanged when the preview closed. The actual Copilot donor and
 human Start remain open.
 [Hand-over readiness](reviews/2026-12-03-d9-interaction-rating.md#4-december-hand-over-readiness-in-a-live-preview)
 
+Clean `eb32ecb` built on Windows with C: as the checkout and D: as
+disposable build and test scratch. Both source-built keyless replays
+reached 24 rows. The recorded snapshot returned the earlier exact
+Relate proof row and preserved all 22 public source receipts. The
+affected suite passed 63 of 64. Both variants of the failed
+store-startup case passed when repeated alone. The official Windows
+qualification still stops on the account's file and directory
+symbolic-link privileges, which fail equally on C: and D:.
+Native Linux passed the same 64 cases on the exact revision with
+networking disabled.
+[Current Windows source verification](tracks/H-release-candidate.md#4-december-windows-verification-from-clean-source) · [Linux repeat](tracks/H-release-candidate.md#native-linux-repeat-of-the-affected-cases)
+
 One read-only brief on the ordinary Claude route reported
 `claude-haiku-5-5` and delivered a fixture rule through real Relate. The
 client estimated US$0.00087526. The packaged Inspector showed the model

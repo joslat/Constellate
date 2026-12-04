@@ -1,5 +1,50 @@
 # Scope/freeze review and release-candidate qualification
 
+## 4 December Windows verification from clean source
+
+The Windows checkout stayed clean at `eb32ecb`. Its build and test
+receipts stayed on C:. A fresh D: scratch directory held generated
+artifacts, disposable fixture roots and the two closed replay stores.
+The .NET 10.0.403 restore used the local NuGet cache with an empty source.
+The build then downloaded the project-pinned Copilot CLI 1.0.109 and
+completed with zero warnings and errors.
+
+| Check | Observed result |
+| --- | --- |
+| `Run-AffectedWindows.ps1` | The run executed all 64 selected cases. The new preview test and revised docking test passed. The run finished with 63 passes and one `StoreOpen / Cancelled` failure before the hand-over recording test reached its action. Both variants of that case passed when repeated alone against the same build. |
+| `Verify-CurrentReplay.ps1` | The current source-built Windows apphost closed both isolated replays. The 22-event recording and 21-event authored preview each reached 24 passing rows. All 22 original receipt identities and metadata matched, as did the recording declaration and both passing provenance chains. |
+| Direct Relate query | The recorded replay snapshot returned the same JSON row as the earlier judge rehearsal. The failed check contained 23 rows with row 17 missing. The passing check contained 24 rows. The authored preview returned zero rows for the same query. Both snapshots retained their own hashes across the read-only query. |
+| `Invoke-ReplayKitQualification.ps1 -RunSolutionTests` | The official command exited 1 at `windows-symbolic-links` before launching solution tests. Separate invocations of its file and directory probes returned `0x80070522` on both C: and D:. This Windows account still needs the required link capability. |
+
+The two native replay routes used no model. The App SHA-256 is
+`D46703314FE88F63EA4653B24D5378B17559CFC53BED3EFF714F1797C7558257`.
+The Windows affected TRX and the isolated repeat SHA-256 values are
+`A7BA909337FA0CD9DB9687D153A1B8D24A1F3DE8987CB72A985B943F73155123`
+and `609C793E06C335CACB2580AD48D6995ECF95F47D16CB0350F886C2D0ACD92688`.
+Both independent reviewers accepted the replay and capability evidence.
+The private commands and receipts are in
+`.relate/windows-affected-eb32ecb-20261204`. This is current source
+evidence. B7, native macOS, D9 scoring, H10 and the final kit remain open.
+
+### Native Linux repeat of the affected cases
+
+After both Windows processes exited, `Run-AffectedLinux.ps1` transferred
+the same `eb32ecb` Git archive by SHA-256 and checked its embedded commit.
+The native Linux x64 run used tmpfs, .NET SDK 10.0.403 and pinned Relate
+as an unprivileged user. Networking was disabled. The source archive and
+NuGet cache were mounted read-only, and the Copilot CLI download was
+disabled. All **64** cases passed, including the exact Windows case that
+had stopped during store initialization. The Windows and Linux TRX
+files have the same 64 distinct test names.
+
+The archive SHA-256 is
+`227ec1acdfe8caa690533c3ca765bf96967f589f111b600486a42afb0ed51de`.
+The Linux TRX SHA-256 is
+`6DF8EECC71FAA1866119A1876761B230D172665BAFE83C348D5B75A78062FBB7`.
+The container exited 0 without running out of memory. This repeat covers
+the affected App cases. The earlier full native Linux solution and kit
+receipts are below.
+
 ## 4 December current Windows engineering candidate
 
 Clean `cbcf591` built a full Windows x64 kit with 689 payload files. It
