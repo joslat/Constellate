@@ -21,6 +21,10 @@ public sealed partial class LiveWorkspaceSession
     internal event Action? OwnedBriefActivityChanged;
 
     internal bool SupportsBriefs => briefExecutable is not null;
+
+    internal Task<byte[]?> ReadOwnedFileSourceAsync(RecordedEvent observation, string artifact, CancellationToken ct) =>
+        ClaudeBriefSource.ReadAsync(Path.GetDirectoryName(RunDirectory)!, storage.Checkout, observation, artifact, ct);
+
     internal string? OwnedBriefLiveStatus
     {
         get
