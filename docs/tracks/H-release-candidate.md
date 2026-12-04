@@ -1973,6 +1973,49 @@ These are engineering kits with `ReleaseReady=false`. Linux and macOS
 native notice coverage, the AgentMemory decision, final Windows
 confinement and whole-kit redistribution review remain open. No model ran.
 
+#### Windows notice kit launch preflight
+
+The 696-file `d85814c` Windows full kit is available as an explicit
+engineering option. The launcher verified the manifest, every payload
+file, the App executable and assembly, Relate, and the pinned Claude
+executable. From outside the checkout, `-VerifyOnly` returned the expected
+source and prospective run directory before reading a key or creating
+that directory. It rejected an unregistered source. The ordinary
+Windows walkthrough uses the 690-file `1b8a500` kit.
+
+```powershell
+pwsh -NoProfile -File 'C:\git\Constellate\tools\release\Start-Constellate-Live.ps1' -FrozenSource d85814c -VerifyOnly
+pwsh -NoProfile -File D:/Constellate-Windows-NoticeKit-Preflight-20261204/Verify-WindowsStartup.ps1
+pwsh -NoProfile -File D:/Constellate-Windows-NoticeKit-Preflight-20261204/Verify-CurrentSavedHistory.ps1
+```
+
+The model-free startup probe verified the missing-key diagnostic before
+workspace writes. With the startup placeholder, the first open and
+reopen both exited 0 and retained the same workspace identity, with zero
+Claude starts. A separate private 121-file viewer copy took the ten
+exact product assemblies from the new kit. It read all 140 original j11
+events and found the pending proposal at 95, both checks at 140, and
+four sessions. The copy stayed disconnected, with approval unavailable.
+The verifier preserved the original recording and participant viewer.
+
+A clone of the closed recorded replay store returned one row from the
+kit's read-only Relate query. The clone and source retained their hashes.
+The proof matched the Windows and Linux reference bytes,
+SHA-256 `4F56227E2619682986DB197073E946AC54BD261469F10179E0BC88EB5E6CF8DE`.
+The package and prior viewer sources have the same 382 tracked product
+and replay inputs. The two build manifests match 381 physical hashes.
+The retained `ClaudeUsageReader.cs` differs only in line endings.
+The seven packaged public replay inputs matched byte for byte.
+
+Receipts are under `D:/Constellate-Windows-NoticeKit-Preflight-20261204`.
+The launcher receipt SHA-256 is
+`353149FD141790F8F6737AAE6B288EA82F9725A15BF52952E0E17760C9B46460`.
+Both independent reviewers accepted the source and evidence bindings
+for this engineering option.
+The D9 participant check uses its own pinned `1b8a500` viewer.
+H10 starts after D9 and explicit freeze selection.
+No GUI or model ran during these checks.
+
 #### Native Linux package and loader check
 
 A clean checkout of `c828e5c` ran the native package qualification as an

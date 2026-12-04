@@ -164,6 +164,11 @@ requires the isolated four-role event sequence.
 
 ## 2. Record the fresh live run after D9 and freeze
 
+The `d85814c` engineering option carries the six verified Windows
+runtime notices. Its package check, headless startup and reopen, original
+recording readback and direct Relate proof passed. The option is available
+for the freeze decision after D9. [Windows notice kit preflight](../tracks/H-release-candidate.md#windows-notice-kit-launch-preflight)
+
 Use the short source revision recorded at the freeze gate. Verify the
 package before opening the fresh live workspace. Replace `REVISION`
 with that recorded revision in both PowerShell commands.

@@ -674,6 +674,11 @@ Windows kits verified the new notice hashes and passed both keyless
 replays. Final redistribution and platform checks remain open.
 [Windows runtime notice qualification](tracks/H-release-candidate.md#questpdf-windows-runtime-notice-qualification)
 
+The full `d85814c` kit also passed the explicit launcher preflight,
+model-free open and reopen, original j11 readback and direct Relate proof.
+It is available for selection after D9.
+[Windows notice kit preflight](tracks/H-release-candidate.md#windows-notice-kit-launch-preflight)
+
 Clean `c828e5c` passed all 146 native Linux package helper checks and
 both relocated 24-row replays. The Linux kit retained its original
 QuestPDF notices, and its two PDF libraries passed a separate loader

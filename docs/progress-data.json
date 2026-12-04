@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
-  "sourceFingerprint": "37a3cc136c0f2c6b9d77d9a1c946360c91a01cae3abac6d733cd836dc832cc64",
-  "updatedAt": "2026-12-04T18:15:59.5453222+00:00",
+  "sourceFingerprint": "80a5d6232a755fb1946a29f5eb41730617b85e923d7a11e264ec683b2664588c",
+  "updatedAt": "2026-12-04T18:19:43.5804166+00:00",
   "timezone": "Europe/Zurich",
   "headline": "4 December freeze qualification · D9 UI/UX review",
   "summary": "D9 is the next gate on the live demo path. The pinned Windows viewer is ready for the five-task human walkthrough. Physical Ctrl+3, the remaining specification evidence and the independent final ratings are pending. The earlier live checkpoint run recovered 24 of 24 rows with human approval. The frozen build still needs its own live recording. Native macOS verification is parked. Full Windows confinement remains open.",
@@ -1836,9 +1836,10 @@
           "id": "H10",
           "title": "Fresh complete recording from the frozen build",
           "status": "planned",
-          "detail": "The Windows shortcut verifies the revision selected at freeze. The private 1b8a500 full kit verified all 690 files, model-free startup and reopen, original j11 readback, both keyless replays and the direct Relate proof. The earlier 092a431 kit retains the packaged long-path cohort evidence. The fresh human-approved recording follows D9 and freeze selection.",
+          "detail": "The d85814c Windows engineering option verified 696 files, model-free startup and reopen, original j11 readback, both keyless replays and the matching direct Relate proof. The 1b8a500 kit remains the walkthrough default. The fresh human-approved recording follows D9 and freeze selection.",
           "phase": "release",
           "evidence": [
+            "tracks/H-release-candidate.md#windows-notice-kit-launch-preflight",
             "tracks/H-release-candidate.md#full-windows-preflight-for-the-conversation-build",
             "tracks/H-release-candidate.md#windows-engineering-kit-with-the-long-path-repair",
             "tracks/H-release-candidate.md#packaged-windows-cohort-repair",
@@ -1982,6 +1983,11 @@
     }
   ],
   "activity": [
+    {
+      "date": "2026-12-04",
+      "title": "Verified the Windows kit with signed runtime notices for conditional launch",
+      "detail": "The explicit d85814c launcher verified all 696 files without a key or new run directory. Headless startup and reopen held one workspace identity with zero Claude starts. The new kit's product modules read all 140 original j11 events in a private disconnected viewer. The direct Relate proof matched the existing row. D9 and H10 remain open."
+    },
     {
       "date": "2026-12-04",
       "title": "Qualified the Windows notice change on native Linux",
