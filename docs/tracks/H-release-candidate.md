@@ -1,5 +1,44 @@
 # Scope/freeze review and release-candidate qualification
 
+## 4 December Windows kit with replay motion
+
+The clean `c6e32db` checkout on C: produced a full Windows engineering
+kit. It includes the fresh Workspace entry and compact replay controls
+with motion. All 689 payload files and 50 published-package bindings
+verified using the pinned 81-archive source. The 113 Copilot files and
+notices, 334 runtime files and notices, and seven public story inputs
+match the preceding verified bindings. The three AgentMemory notice
+rows and final redistribution review remain open.
+
+Both keyless replays reached 24 passing rows, preserved the exact
+sentence and expected stale holders, and closed their Relate children.
+The authored route applied 21 events and the recorded route applied 22.
+The read-only query reproduced the existing proof with SHA-256
+`4F56227E2619682986DB197073E946AC54BD261469F10179E0BC88EB5E6CF8DE`.
+The missing-key check stopped before workspace creation. Two headless
+opens then kept the same workspace identity and started zero models.
+Four Avalonia replay tests passed with the ten packaged product assemblies.
+
+```powershell
+$receipts = 'D:/Constellate-Engineering-c6e32db-20261204'
+$kit = 'C:/git/Constellate/.relate/freeze-engineering-c6e32db-20261204/Windows full kit'
+pwsh -NoProfile -File tools/release/Build-ReplayKit.ps1 -RuntimeIdentifier win-x64 -OutputDirectory $kit
+python (Join-Path $receipts 'Verify-CurrentPackage.py')
+pwsh -NoProfile -File (Join-Path $receipts 'Verify-CurrentKit.ps1')
+dotnet vstest (Join-Path $receipts 'packaged replay fixture/Constellate.App.Tests.dll') /TestCaseFilter:FullyQualifiedName~ReplayTransport
+pwsh -NoProfile -File (Join-Path $receipts 'Verify-H10Recipe.ps1')
+.\Open-Constellate-Review.cmd -VerifyOnly
+```
+
+The manifest SHA-256 is `F94ABCABAC2CB80F22B0B9D19299FE04EF305D2EA209DA021CE6EB98AF6C601B`.
+Both independent reviews accepted the scope as a Windows engineering
+option. The recipe verified its 689 files and the separate D9 launcher
+verified all 121 viewer files and 140 original events. The earlier
+`cf194d7` still carries the matching Windows and Linux qualification.
+The D9 participant review, freeze selection, fresh human-approved H10
+recording, Windows confinement and final release verification remain open.
+[Freeze recipe](../acceptance/freeze-rehearsal.md#2-record-the-fresh-live-run-after-d9-and-freeze)
+
 ## 4 December Windows build with the fresh workspace entry
 
 The official full Windows builder packaged clean `80f6b13` in an

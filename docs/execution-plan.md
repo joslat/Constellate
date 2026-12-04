@@ -1,5 +1,12 @@
 # Constellate execution tracker
 
+**4 December Windows engineering kit.** Clean `c6e32db` passed package
+bindings, both keyless replays, the Relate proof, model-free reopen and
+four packaged replay tests. The H10 recipe verified all 689 files. The
+separate D9 viewer preflight verified all 140 original events. Human D9,
+freeze selection and the fresh H10 recording retain their order.
+[Engineering kit evidence](tracks/H-release-candidate.md#4-december-windows-kit-with-replay-motion)
+
 **4 December native macOS deferral.** The user confirmed no Mac is
 available. Native macOS verification is parked within B7. The Windows
 demo proceeds through D9 and H10. Full portable B7 and its dependent H6

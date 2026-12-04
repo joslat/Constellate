@@ -41,6 +41,13 @@ The Windows `Start-Constellate-Live.cmd` shortcut opens the prepared kit
 for 02, which passed startup and reopen verification.
 [Replay and launcher evidence](reviews/2026-12-03-view-docking-and-walkthrough.md#4-december-replay-transport-and-live-launch-shortcut)
 
+The full `c6e32db` Windows engineering kit includes that replay polish.
+Its 689 payload files, published-package bindings, both keyless replays,
+direct Relate proof, model-free reopen and four packaged replay tests
+passed. Its H10 option verifies from the operator guide. The separate
+`850b624` participant viewer verified all 140 saved events again.
+[Current kit evidence](tracks/H-release-candidate.md#4-december-windows-kit-with-replay-motion)
+
 The native shortcut trace received Ctrl+V when the Windows tool requested
 Ctrl+3. Enter on the focused Timeline button kept event 95 and the
 selected record. The physical participant shortcut remains open.

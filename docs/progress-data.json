@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
-  "sourceFingerprint": "9db484c4bab05d427b1ce86f7674f715bbba53d1c98f497abed6bf1cff1e1ad1",
-  "updatedAt": "2026-12-04T10:19:46.3705451+00:00",
+  "sourceFingerprint": "34fd0a1ebd7992db0de647e4fb1fc996cfc766e00e93612443b27e1dd20fd555",
+  "updatedAt": "2026-12-04T10:24:11.9850367+00:00",
   "timezone": "Europe/Zurich",
   "headline": "4 December freeze qualification · D9 UI/UX review",
   "summary": "D9 is the next gate on the live demo path. The pinned Windows viewer is ready for the five-task human walkthrough. Physical Ctrl+3, the remaining specification evidence and the independent final ratings are pending. The earlier live checkpoint run recovered 24 of 24 rows with human approval. The frozen build still needs its own live recording. Native macOS verification is parked. Full Windows confinement remains open.",
@@ -1791,9 +1791,10 @@
           "id": "H10",
           "title": "Fresh complete recording from the frozen build",
           "status": "planned",
-          "detail": "All four Windows launch options passed read-only verification of their 689 files. The cf194d7 full kit uses published AgentEval, rejects a missing key, opens and reopens with zero model calls, and replays the historical j11 staging with 22 exact receipts and the same Relate proof. Candidate selection and the fresh human-approved recording follow D9 and freeze.",
+          "detail": "All five Windows launch options passed read-only verification of their 689 files. The new c6e32db kit includes replay motion and verified published-package bindings, both keyless replays, the direct Relate proof, model-free startup and reopen, and four packaged replay cases. Candidate selection and the fresh human-approved recording follow D9 and freeze.",
           "phase": "release",
           "evidence": [
+            "tracks/H-release-candidate.md#4-december-windows-kit-with-replay-motion",
             "tracks/H-release-candidate.md#full-h10-package-preflight",
             "reviews/2026-12-03-freeze-recovery.md#4-december-matched-kit-recovery-and-platform-prerequisites",
             "tracks/H-release-candidate.md#full-windows-option-with-published-agenteval",
@@ -1933,6 +1934,11 @@
     }
   ],
   "activity": [
+    {
+      "date": "2026-12-04",
+      "title": "Verified the full Windows engineering kit with replay motion",
+      "detail": "Clean c6e32db verified all 689 payload files and 50 published-package bindings, both keyless replays, the unchanged Relate proof, zero-model startup and reopen, and four packaged replay tests. The H10 recipe passed read-only. The separate D9 viewer verified 121 files and 140 saved events again."
+    },
     {
       "date": "2026-12-04",
       "title": "Separated the replay scrubber and added gentle control motion",

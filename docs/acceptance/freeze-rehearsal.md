@@ -70,6 +70,12 @@ and preparing the public judge kit. The `cf194d7` full Windows option
 uses the published AgentEval archive, as does the separate judge ZIP.
 [Package provenance](../tracks/H-release-candidate.md#full-windows-option-with-published-agenteval)
 
+The `c6e32db` Windows option includes the compact replay controls and the
+fresh Workspace entry. Both keyless replays, published-package bindings,
+the Relate proof and model-free startup and reopen passed on this kit.
+The five-task participant launcher still uses its separate pinned viewer.
+[Current Windows engineering kit](../tracks/H-release-candidate.md#4-december-windows-kit-with-replay-motion)
+
 ## 1. Observe the five-task walkthrough
 
 From the repository root, the operator can check the pinned 121-file
@@ -162,6 +168,12 @@ $candidates = @{
         AppHost = 'C380692647B21795350C35872C9DFE2243D8E4E5D0094363A3F223F670BBD416'
         AppModule = 'A7F7E0FC8F9096EED7D9736C33BEB9AC4A4BE05F330D7E7B130093C8350B9EFF'
     }
+    c6e32db = @{
+        Kit = '.relate/freeze-engineering-c6e32db-20261204/Windows full kit'
+        Manifest = 'F94ABCABAC2CB80F22B0B9D19299FE04EF305D2EA209DA021CE6EB98AF6C601B'
+        AppHost = '65ABE7EEC53F013835D2BBF7E7AA103B8BB35D7429DBA8AFE6BFA9C18C5AD3DC'
+        AppModule = '6F5243B1C4DDE5077A0BAC0D26EA48407DC685948154A06A8916F91A8DE06F2C'
+    }
 }
 $candidate = $candidates[$sourceRevision]
 if ($null -eq $candidate) { throw 'Use the pinned source revision recorded at freeze.' }
@@ -209,7 +221,7 @@ $liveFlags = @('--live','--dotnet',$dotnet,'--relate-binary',$relate,'--live-roo
 
 The read-only path prints the verified source revision and file count.
 Empty or unknown source selections stop before the package or live
-workspace opens. All four listed kits passed with 689 files each. A
+workspace opens. All five listed kits verified 689 files each. A
 changed mind-host assembly and an extra file in a disposable kit copy
 were both refused.
 [Launch preflight evidence](../tracks/H-release-candidate.md#full-h10-package-preflight)
