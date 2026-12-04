@@ -119,8 +119,8 @@
 </div>
 <script id="progress-data" type="application/json">{
   "schemaVersion": 2,
-  "sourceFingerprint": "88d70c03743947f4d362708a7362216316c2f270baefcdb7dcb2944868d3eee5",
-  "updatedAt": "2026-12-04T18:00:54.4216132+00:00",
+  "sourceFingerprint": "5620efe9de0a39d685bf72a12f33139f4759f9da34e16cefd73a373ab1a70bfd",
+  "updatedAt": "2026-12-04T18:10:42.8005629+00:00",
   "timezone": "Europe/Zurich",
   "headline": "4 December freeze qualification · D9 UI/UX review",
   "summary": "D9 is the next gate on the live demo path. The pinned Windows viewer is ready for the five-task human walkthrough. Physical Ctrl+3, the remaining specification evidence and the independent final ratings are pending. The earlier live checkpoint run recovered 24 of 24 rows with human approval. The frozen build still needs its own live recording. Native macOS verification is parked. Full Windows confinement remains open.",
@@ -1822,6 +1822,7 @@
           "detail": "Clean 19c6a3b passed all 3,908 tests across 11 native Linux suites and 706 Windows App cases. Both shipped replay commands returned 24 rows from the same-source SDK-free Linux archive and Windows replay-only ZIP. The separate 1b8a500 ZIP also passed both Windows replays. Notice review, native macOS, Windows confinement and frozen packages remain open.",
           "phase": "release",
           "evidence": [
+            "tracks/H-release-candidate.md#questpdf-windows-runtime-notice-qualification",
             "tracks/H-release-candidate.md#windows-replay-archive-with-conversation-synchronization",
             "tracks/H-release-candidate.md#clean-windows-conversation-replay-archive",
             "tracks/H-release-candidate.md#clean-windows-archive-with-the-replay-shortcut",
@@ -2099,6 +2100,11 @@
     }
   ],
   "activity": [
+    {
+      "date": "2026-12-04",
+      "title": "Preserved and verified signed QuestPDF Windows runtime notices",
+      "detail": "Four Windows DLLs matched QuestPDF NuGet and three signature-verified MSYS2 archives. Clean d85814c preserved six original notice files in both Windows profiles. Both kits passed both keyless replays and Relate notice checks. The full kit passed the CLI notice checks. Redistribution, other platform scope and frozen packages remain open."
+    },
     {
       "date": "2026-12-04",
       "title": "Verified current Windows viewer against three retained specification variants",

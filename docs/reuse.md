@@ -251,6 +251,25 @@ The files stay in the built kit and appear in both its package notice
 inventory and payload manifest. The broader per-target native review remains
 open. [Pinned QuestPDF package](https://www.nuget.org/packages/QuestPDF/2026.2.4)
 
+### 4 December QuestPDF Windows runtime notices
+
+The QuestPDF 2026.2.4 Windows x64 payload includes four DLLs that match
+signed MSYS2 archive members byte for byte. The builder preserves the
+publisher's files alongside the existing QuestPDF notices. It checks the
+six native QuestPDF payload hashes before copying the notices for these
+four DLLs.
+
+| MSYS2 package version | DLLs in the kit | Publisher files |
+| --- | --- | --- |
+| GCC libraries 15.2.0-8 | `libgcc_s_seh-1.dll`, `libstdc++-6.dll` | `COPYING.LIB`, `COPYING.RUNTIME`, `COPYING3`, `README` |
+| winpthreads 13.0.0.r338.gc1c6b0ff3-1 | `libwinpthread-1.dll` | `COPYING` |
+| zlib 1.3.1-1 | `zlib1.dll` | `LICENSE` |
+
+The kit inventory records the versions, archive hashes, signing key and
+DLL hashes. The [Windows profile](../tools/release/notices/questpdf-2026.2.4/win-x64/runtime-notices.json)
+ties each notice to its archive and published component. The complete
+native dependency and redistribution reviews remain open.
+
 ## 3 December Windows x64 Copilot search notices
 
 The replay kit copies nine unchanged notices associated with two

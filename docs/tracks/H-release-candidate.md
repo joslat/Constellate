@@ -1923,6 +1923,56 @@ The audit covers the packages and notices as shipped in these three
 kits. Embedded dependency completeness, native macOS, final kit review
 and redistribution remain open. No product binaries changed or ran.
 
+### QuestPDF Windows runtime notice qualification
+
+The original `1b8a500` Windows kit's six QuestPDF 2026.2.4 native
+files matched their NuGet entries. The PE import table for `qpdf.dll`
+names `libgcc_s_seh-1.dll`, `libstdc++-6.dll` and `zlib1.dll`.
+Both GCC runtime DLLs import `libwinpthread-1.dll`. The four named DLLs
+matched members under `mingw64/bin/` in the official GCC libraries
+15.2.0-8, winpthreads 13.0.0.r338.gc1c6b0ff3-1 and zlib 1.3.1-1
+archives byte for byte. All three detached signatures verified with the
+MSYS2 keyring at `09dd3f6477316d883839ce86288ee7fcd8a0d24b`. The
+published signer fingerprint is
+`5F944B027F7FE2091985AA2EFA11531AA0AA7F57`.
+[MSYS2 keyring](https://www.msys2.org/dev/keyring/) · [Exact archive and file pins](../../tools/release/notices/questpdf-2026.2.4/win-x64/runtime-notices.json)
+
+Clean source `d85814c` built both Windows profiles with the six exact
+archive notices and their own bundle records. The fourteen previously
+shipped QuestPDF notice files also matched NuGet. The pin binds the
+complete selected Windows native asset list and hashes before staging.
+
+| Windows kit | Files | Manifest SHA-256 |
+| --- | ---: | --- |
+| Replay-only | 583 | `7ED14CA3AA3816BDBE712953541BECD37D5D356B8D781EE670295340E355C788` |
+| Full | 696 | `314606F5F027B3C65447738EB31E5C9C339AB7C79B953E95D3294D9D843FA197` |
+
+```powershell
+pwsh -NoProfile -File tools/release/Build-ReplayKit.ps1 -RuntimeIdentifier win-x64 -ReplayOnly -OutputDirectory .relate/qpdfw-20261204/replay
+pwsh -NoProfile -File tools/release/Build-ReplayKit.ps1 -RuntimeIdentifier win-x64 -OutputDirectory .relate/qpdfw-20261204/full
+python D:/Constellate-QuestPDF-Windows-Origin-20261204/Verify-PackagedNotices.py
+```
+
+Both builds and the verifier exited 0. `Test-ReplayKit.ps1` verified
+every file, both keyless replays and the exact sentence on both kits.
+The recorded route applied 22 events and the authored route applied 21,
+each with all 24 rows recovered. The five Relate notice checks passed
+per kit. The full kit passed all eighteen CLI notice checks.
+
+`Test-QuestPdfWindowsNoticeBinding.ps1` verified the exact fixture and
+refused a missing entry, extra entry, changed DLL, changed notice and
+changed profile. The full local helper suite reached its existing
+symbolic-link case after the new runtime cases and stopped at the missing
+Windows privilege. Both independent reviewers accepted the provenance
+and implementation scope. The package binding record, signature receipts
+and test logs are under `D:/Constellate-QuestPDF-Windows-Origin-20261204`.
+`packaged-verification.json` has SHA-256
+`EF1FF3CA7C527C3ED7A7F468690196B77581EEE979CE4B1EA10E9289C09DF40F`.
+
+These are engineering kits with `ReleaseReady=false`. Linux and macOS
+native notice coverage, the AgentMemory decision, final Windows
+confinement and whole-kit redistribution review remain open. No model ran.
+
 ### AgentMemory notice preflight
 
 The Windows full and Linux replay-only kits above each ship 22 files from

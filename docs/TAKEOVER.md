@@ -668,6 +668,12 @@ migrations that also match the public source. The proposed publisher
 `LICENSE` is pinned for the owner decision.
 [Publisher notice evidence](tracks/H-release-candidate.md#4-december-agent-framework-and-pdfsharp-package-notices) · [AgentMemory preflight](tracks/H-release-candidate.md#agentmemory-notice-preflight)
 
+Clean `d85814c` preserves six notices tied to the four QuestPDF Windows
+runtime DLLs matched to signed MSYS2 archives. Full and replay-only
+Windows kits verified the new notice hashes and passed both keyless
+replays. Final redistribution and platform checks remain open.
+[Windows runtime notice qualification](tracks/H-release-candidate.md#questpdf-windows-runtime-notice-qualification)
+
 Clean `ac7fa6c` passed all 3,882 native Linux tests across 11 suites.
 The full Linux kit also passed both relocated and offline SDK-free
 replays and reproduced the direct Relate proof. The exact Windows package
