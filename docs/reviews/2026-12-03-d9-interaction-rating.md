@@ -122,8 +122,10 @@ preparation did not finish.** and logged
 `Store (WorkspaceStorage / InvalidData)`. Both focused **Close**, exited 1
 after Enter, and left the original identity unchanged, no store, and the
 workspace lease available. The error occurs before Relate and the coding
-harness start. This fixture ran no models. The earlier Copilot startup
-failure remains unclassified.
+harness start. This fixture ran no models. The later `e662b83`
+comparison reproduced a Copilot preparation failure by omitting
+`PATHEXT` and verified headless preparation with it present.
+[Copilot startup comparison](2026-11-16-sdk-existing-login.md#4-december-windows-copilot-preparation)
 
 The independent correctness review accepted the direct and managed open
 paths, cleanup and exit behavior. The design review requested broader

@@ -557,6 +557,14 @@ rule, cancelled a draft and reopened with no recorded retraction. The
 operator needs a disposable GitHub repository and a separate reviewer
 to exercise merged activation. [Retraction operator steps](acceptance/freeze-rehearsal.md#verify-a-retraction-through-shared-review)
 
+The packaged `e662b83` Copilot route authenticated and prepared all
+four roles in two headless checks with the ordinary Windows
+`PATHEXT` present. Removing that variable reproduced the retraction
+rehearsal's top-level preparation failure. The new diagnostic located
+the controlled failure at client authentication.
+All original contexts and Relate closed, and neither route ran a model.
+[Copilot startup and environment evidence](reviews/2026-11-16-sdk-existing-login.md#4-december-windows-copilot-preparation)
+
 ### Next work estimates
 
 [4 December status and all open tasks](submission-status-2026-12-04.html)

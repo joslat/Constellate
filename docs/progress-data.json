@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
-  "sourceFingerprint": "76508b7d80d7db40afc256b0bb063ccd4d15d5c6818a5fd90c7950ecad3c8cdb",
-  "updatedAt": "2026-12-04T20:41:58.4308633+00:00",
+  "sourceFingerprint": "e160453a4ed3763b6ad6791e10079a71f9e0630ebbc2304a40af7c1b77cf818d",
+  "updatedAt": "2026-12-04T20:47:47.2373459+00:00",
   "timezone": "Europe/Zurich",
   "headline": "4 December freeze qualification · D9 UI/UX review",
   "summary": "D9 is the next gate on the live demo path. The pinned Windows viewer is ready for the five-task human walkthrough. Physical Ctrl+3, the remaining specification evidence and the independent final ratings are pending. The earlier live checkpoint run recovered 24 of 24 rows with human approval. The frozen build still needs its own live recording. Native macOS verification is parked. Full Windows confinement remains open.",
@@ -2012,6 +2012,11 @@
     }
   ],
   "activity": [
+    {
+      "date": "2026-12-04",
+      "title": "Verified Windows Copilot preparation and reproduced the isolated launch failure",
+      "detail": "The e662b83 package authenticated and prepared four existing-account Copilot roles. Leaving Windows PATHEXT out of the probe environment reproduced the preparation failure at ClientAuthentication, and restoring it returned all four roles to Complete. Relate verified the four starts and four ends with zero model turns. Actual coding and live hand-over remain separate."
+    },
     {
       "date": "2026-12-04",
       "title": "Verified the current standalone source and publication boundary",

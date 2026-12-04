@@ -94,6 +94,7 @@ or retractions and the same approved revision. Both the original store
 and the queried snapshot kept their hashes. The separate Copilot setup
 attempt stopped at harness preparation. Its original checkout and
 failure are retained in the parent directory.
+[Copilot startup comparison](2026-11-16-sdk-existing-login.md#4-december-windows-copilot-preparation)
 
 The operator fixture and receipts are under
 `D:/Constellate-D9-Memory-Retraction-20261204/Claude`. These commands
