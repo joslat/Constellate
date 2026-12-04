@@ -56,6 +56,37 @@ accepted the kit, launcher and native viewer bindings. The local kit stays
 `ReleaseReady=false`. No model ran. D9 human review, formal freeze
 selection, H10 and full release qualification remain open.
 
+### Compact Windows replay archive on e662b83
+
+The clean `e662b83` source also built a compact Windows x64 replay kit
+from the retained published NuGet inputs and the pinned Relate 1.0.1
+binary. Its ZIP has 584 files including the manifest and is 132,120,421
+bytes. The uncompressed payload is 377,524,804 bytes, down from
+721,494,600 for the same-source full kit. The compact profile omits 103
+downloaded Copilot CLI files and ten associated notice paths. The managed
+Copilot SDK stays in the package. Both kits have the same seven public
+replay inputs.
+
+| Artifact | SHA-256 |
+| --- | --- |
+| `constellate-replay-only-win-x64.zip` | `CC929DF34DD23FE1FCAC75B857A1CEDD4EA0582E593BEDA012ECBA32F88E4231` |
+| Compact kit manifest | `DFA5E4D22F3991B61526D77C0B9020350C73D239FF16880FB763D6F68751EB0C` |
+| Direct recorded proof | `4F56227E2619682986DB197073E946AC54BD261469F10179E0BC88EB5E6CF8DE` |
+
+| Command | Observed result |
+| --- | --- |
+| `pwsh -NoProfile -File tools/release/Build-ReplayKit.ps1 -RuntimeIdentifier win-x64 -ReplayOnly -OutputDirectory $kit` | Exit 0 in the clean source copy. It published 583 payload files. |
+| `pwsh -NoProfile -File D:/Constellate-Windows-ReplayOnly-E662B83-20261204/Qualify-ReplayArchive.ps1` | Fresh extraction into a directory with spaces verified every hash. Windows PowerShell 5.1 ran both shipped commands with provider credential environment variables cleared and no SDK or external harness on the process PATH. The 22-event recorded and 21-event authored replays each passed 24 rows, kept their declared origins and closed their Relate children. The direct read-only query matched the full kit proof byte for byte. The snapshot, kit and ZIP kept their hashes. |
+| `pwsh -NoProfile -File tools/release/Test-ReplayKit.ps1 -KitDirectory $extractedKit -ManifestSha256 $manifest` | Both keyless replays and the packaged input checks passed. |
+| `pwsh -NoProfile -File tools/release/Test-ReplayKitRelateNotice.ps1 -KitDirectory $extractedKit -ManifestSha256 $manifest` | Five passed, zero failed. |
+
+The private ZIP and receipts are under
+`D:/Constellate-Windows-ReplayOnly-E662B83-20261204`. Both independent
+reviews accepted the local headless engineering scope. Zero models ran.
+The manifest reports `ReleaseReady=false`. The three AgentMemory 2.3.1
+notice rows still require distribution review. Formal freeze, platform
+qualification, the final snapshot and the fresh-person run remain open.
+
 ### Native Linux qualification for the clarified row labels
 
 The clean `e662b83` source transferred as a standalone one-commit tree

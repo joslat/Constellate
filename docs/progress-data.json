@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
-  "sourceFingerprint": "9a9947b3deb7c6b067fd8600cbe1983e5d3ff560fe30371802213aa5eb317230",
-  "updatedAt": "2026-12-04T21:01:27.8756297+00:00",
+  "sourceFingerprint": "3a3534c2008304ed6ae1006c2cc7f2bed7a9b254cb447b167024a520cc779836",
+  "updatedAt": "2026-12-04T21:07:24.6783501+00:00",
   "timezone": "Europe/Zurich",
   "headline": "4 December freeze qualification · D9 UI/UX review",
   "summary": "D9 is the next gate on the live demo path. The pinned Windows viewer is ready for the five-task human walkthrough. Physical Ctrl+3, the remaining specification evidence and the independent final ratings are pending. The earlier live checkpoint run recovered 24 of 24 rows with human approval. The frozen build still needs its own live recording. Native macOS verification is parked. Full Windows confinement remains open.",
@@ -1725,9 +1725,10 @@
           "id": "H5",
           "title": "Self-contained Windows / macOS / Linux builds",
           "status": "planned",
-          "detail": "Current engineering checks include 3,912 solution cases on Linux and 710 matched Windows App cases from 291b79f. Clean c828e5c passed 146 Linux packaging helpers, both relocated replays and the SDK-free QuestPDF loader check. The Windows full and replay-only kits verified six signed native runtime notices. Final notice review, native macOS, Windows confinement and frozen packages remain open.",
+          "detail": "The current e662b83 Windows compact archive passed both shipped replays from a fresh extraction and reproduced the full kit's exact Relate proof. Six signed Windows QuestPDF runtime notices are preserved. Earlier engineering checks include 3,912 Linux solution cases and 710 same-source Windows App cases on 291b79f. Final notice review, native macOS, Windows confinement and frozen packages remain open.",
           "phase": "release",
           "evidence": [
+            "tracks/H-release-candidate.md#compact-windows-replay-archive-on-e662b83",
             "tracks/H-release-candidate.md#questpdf-windows-runtime-notice-qualification",
             "tracks/H-release-candidate.md#native-linux-package-and-loader-check",
             "tracks/H-release-candidate.md#windows-replay-archive-with-conversation-synchronization",
@@ -2012,6 +2013,11 @@
     }
   ],
   "activity": [
+    {
+      "date": "2026-12-04",
+      "title": "Verified the current compact Windows judge replay archive",
+      "detail": "The 132 MB e662b83 ZIP verified all 584 files after fresh extraction. Both shipped commands ran in Windows PowerShell 5.1 with provider credential environment variables cleared and the SDK and external harnesses off PATH. The 22 recorded and 21 authored events each recovered 24 rows and closed Relate. The direct proof matched the full kit. Release readiness, notice closure and the fresh-person run remain open."
+    },
     {
       "date": "2026-12-04",
       "title": "Verified an actual signed-in Claude follow-up in the same Conversation",

@@ -26,6 +26,13 @@ Windows and offline Linux x64. The operator can use
 the verified viewer, recording and task wording.
 [Current Windows kit and participant shortcut](tracks/H-release-candidate.md#windows-walkthrough-kit-with-the-clarified-row-labels)
 
+The same source produced a 132 MB compact Windows replay ZIP for the
+judge route. From a fresh extraction, both shipped commands recovered 24
+rows with provider credential environment variables cleared. The recorded
+run reproduced the full kit's direct Relate proof. The archive remains
+private while notice, freeze and fresh-person acceptance are open.
+[Compact Windows replay verification](tracks/H-release-candidate.md#compact-windows-replay-archive-on-e662b83)
+
 The current Windows kit and genuine j11 recording also restored from a
 private D: backup. The standalone source and 822 restored files passed
 verification. The restored launcher prepared a blank participant sheet,
