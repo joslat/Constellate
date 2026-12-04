@@ -717,6 +717,12 @@ proposal to the end. **History Passing** selected the 24-row result and
 names the red square with an X and locates the playback controls.
 [Graphical rehearsal](tracks/H-release-candidate.md#graphical-judge-walkthrough-on-the-notice-archive)
 
+The new `9fea4a6` private Windows replay ZIP carries the corrected judge
+guide. Its shipped PowerShell commands, native shortcut and full graphical
+path from the 23-row failure to the exact approval passed. All 584 archive
+files were verified. Final H6 acceptance remains open.
+[Current Windows replay ZIP](tracks/H-release-candidate.md#windows-replay-zip-with-the-corrected-judge-guide)
+
 The walkthrough now has one copyable command for direct Relate proof
 from a source checkout. The exact block ran on Windows x64 and offline
 Ubuntu x64, generated a local `.rl` on each and returned the same proof

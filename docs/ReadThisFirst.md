@@ -20,7 +20,7 @@ Other useful entry points:
 - [Visual progress tracker](progress.html) — milestones, phases and remaining gates.
 - [Current Windows walkthrough kit](tracks/H-release-candidate.md#aligned-local-walkthrough-shortcuts) — both shortcuts use the verified Conversation build, with rule approval in Inspector.
 - [Full Windows App qualification evidence](tracks/H-release-candidate.md#windows-scrubber-test-correction) — all 710 cases pass, including keyboard focus on the replay thumb.
-- [Latest Windows replay-only ZIP](tracks/H-release-candidate.md#windows-replay-archive-with-conversation-synchronization) — both shipped terminal replays on `1b8a500`, with Conversation synchronized to the chart.
+- [Latest Windows replay-only ZIP](tracks/H-release-candidate.md#windows-replay-zip-with-the-corrected-judge-guide) — the revised guide, both shipped terminal commands, the native shortcut and the graphical approval path at both Windows sizes.
 - [Matched Windows and Linux evidence](tracks/H-release-candidate.md#matched-qualification-for-conversation-synchronization) — 710 Windows App cases and 3,912 Linux solution tests on `291b79f`, two SDK-free replays and identical Relate proof.
 - [Cold Windows judge rehearsal](reviews/2026-12-03-public-source-preflight.md#4-december-cold-judge-rehearsal-on-the-aligned-walkthrough) — keyless source fallback, both README routes and direct Relate proof from the standalone clone of the aligned walkthrough.
 - [Visual UI and integration status](visual-status.html) — current views, motion, harnesses, memory and Overseer.

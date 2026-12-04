@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
-  "sourceFingerprint": "cf57cd67dbc862b905ad0b211e1a44f1640e011aeeed83054e35c2383c7fe36d",
-  "updatedAt": "2026-12-04T19:13:28.6560949+00:00",
+  "sourceFingerprint": "9dfc22ffa20abd88c320841d0638ed317244beebff50bec2c647c91ab52f10bb",
+  "updatedAt": "2026-12-04T19:19:52.2241185+00:00",
   "timezone": "Europe/Zurich",
   "headline": "4 December freeze qualification · D9 UI/UX review",
   "summary": "D9 is the next gate on the live demo path. The pinned Windows viewer is ready for the five-task human walkthrough. Physical Ctrl+3, the remaining specification evidence and the independent final ratings are pending. The earlier live checkpoint run recovered 24 of 24 rows with human approval. The frozen build still needs its own live recording. Native macOS verification is parked. Full Windows confinement remains open.",
@@ -1784,9 +1784,10 @@
           "id": "H6",
           "title": "Fresh-user or clean-machine replay run",
           "status": "planned",
-          "detail": "The 203ab8b Windows replay ZIP passed both terminal routes and the native shortcut check. At both Windows sizes, the packaged UI selected the 23-row failure, played from the unapproved proposal to the end, and opened the exact approval from the 24-row result. Final artifacts, fresh-person acceptance and native Git repeatability remain open.",
+          "detail": "The 9fea4a6 Windows replay ZIP ships the corrected judge guide. Both extracted terminal routes and the native shortcut passed. At both Windows sizes, the packaged UI selected the earlier 23-row failure, played the proposal forward, and opened the exact approval from the 24-row result. Final artifacts, fresh-person acceptance and native Git repeatability remain open.",
           "phase": "release",
           "evidence": [
+            "tracks/H-release-candidate.md#windows-replay-zip-with-the-corrected-judge-guide",
             "tracks/H-release-candidate.md#graphical-judge-walkthrough-on-the-notice-archive",
             "tracks/H-release-candidate.md#windows-replay-archive-with-the-runtime-notices",
             "reviews/2026-12-03-public-source-preflight.md#4-december-cold-judge-rehearsal-after-the-windows-repairs",
@@ -2010,6 +2011,11 @@
     }
   ],
   "activity": [
+    {
+      "date": "2026-12-04",
+      "title": "Packaged the corrected replay guide in a verified Windows engineering ZIP",
+      "detail": "Clean 9fea4a6 built a 584-entry replay archive. The shipped guide identifies the red X and Inspector action. Both extracted terminal routes reached 24 rows, the direct Relate proof matched and the native shortcut closed. The full graphical path passed at both Windows sizes. No model ran. Final H6 remains open."
+    },
     {
       "date": "2026-12-04",
       "title": "Recovered two relocated Windows histories on private copies",

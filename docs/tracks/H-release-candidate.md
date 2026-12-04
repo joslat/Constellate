@@ -2101,6 +2101,53 @@ frames and confirmed that the revised instructions match the tested controls.
 This was an automated graphical rehearsal on the existing Windows host with
 zero model calls. Fresh-person and clean-machine evidence remain pending.
 
+##### Windows replay ZIP with the corrected judge guide
+
+Clean `9fea4a6` built a Windows x64 replay-only kit with a fresh package
+cache and the 81 pinned published archives. The extracted `RUN.md`
+matches the revised source template. It identifies the red X in the
+Importer lane, locates the Play triangle and gives the **History Passing**
+and **Inspect recorded sentence** actions. The two terminal instructions
+match the earlier archive.
+
+| Artifact | SHA-256 |
+| --- | --- |
+| 132,120,978-byte Windows ZIP | `516D995C66DDE9A37598796CBD3A98EF1F80A5DCD8942E4E5FAA512147CED6E0` |
+| Kit manifest | `A64F109663AAE71695D6461E1CB0137ABE2F7E8A6382687735183E52B9E1A815` |
+| Shipped `RUN.md` | `71299E49B162166B369A9D390EB2F666F2F0D3B7D3C567CDB4E92F8A35541FAE` |
+
+All 584 entries matched the extraction and retained the six QuestPDF
+runtime notices and reuse disclosure. Both commands from `RUN.md` reached
+24 rows in Windows PowerShell 5.1 with the Windows system PATH and
+credentials cleared. They applied 22 recorded and 21 authored events.
+Both Relate children exited. The query of the closed recorded snapshot
+reproduced the existing proof row. The five Relate notice checks passed.
+
+The exact `Open-Replay.cmd` opened the native replay from outside the kit
+directory. The native UI probe used all ten matching packaged product
+assemblies and the packaged Relate binary. At 1440 × 900 and 1100 × 760,
+it selected the earlier 23-row failure with row 17 missing, viewed the
+unapproved proposal at event 94 and played to event 132. **History Passing**
+then selected the 24-row check and the Inspector action opened the exact
+recorded words. Both windows and their owned Relate children exited.
+
+```powershell
+$trial = 'D:/Constellate-Windows-JudgeGuide-20261204'
+pwsh -NoProfile -File (Join-Path $trial 'Build-Windows.ps1')
+pwsh -NoProfile -File (Join-Path $trial 'Verify-Windows.ps1')
+python (Join-Path $trial 'Verify-PackagedTimeline.py')
+```
+
+The ZIP, checksum and retained traces are under the trial directory.
+The two-size UI receipt SHA-256 is
+`216B1CBEAA2FD56E3F604E1F845CB06EB2FE038FADA4617F3ED61270DED039F2`.
+Both independent reviewers checked the extracted guide, archive pins and
+the scope of the native and terminal evidence.
+The UI probe exercised routed controls on inactive desktops. No model ran.
+This is a private qualification kit with `ReleaseReady=false`. Final H6
+requires the selected release artifacts and a fresh-person or clean-machine
+run after H4, H5 and B7.
+
 #### Native Linux package and loader check
 
 A clean checkout of `c828e5c` ran the native package qualification as an
