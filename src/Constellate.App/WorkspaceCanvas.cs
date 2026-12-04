@@ -7,7 +7,7 @@ using Avalonia.Media;
 namespace Constellate.App;
 
 /// <summary>One vector scene, using the same presentation state as the native Inspector.</summary>
-public sealed partial class WorkspaceCanvas(ReplayController controller) : Control
+public sealed partial class WorkspaceCanvas(ReplayController controller, Action? revealInspector = null) : Control
 {
     private readonly List<(Rect Bounds, string Id, ReplaySelectionKind Kind)> _targets = [];
     private readonly List<string> _ruleCaptions = [];
@@ -114,6 +114,7 @@ public sealed partial class WorkspaceCanvas(ReplayController controller) : Contr
             var highlight = selectedPath.Contains(delivery.Packet) || _hoveredNode == delivery.Packet;
             var isStale = stale.Contains(delivery.Session);
             var brush = highlight ? SelectionBrush : isStale ? Night.Amber : Night.Strong;
+            using var fade = FadeMark(context, delivery.Packet, (ruleX + x) / 2, (ruleY + sessionY) / 2, 11, delivery.Revision);
             Line(context, new Point(ruleX, ruleY + 14), new Point(x, sessionY - 24), brush, highlight ? 2 : 1, isStale);
             var captionY = scene.Worktrees.Bands.Count == 0 ? 195 : (ruleY + sessionY) / 2;
             Text(context, FullDetails ? delivery.Packet : "Rule issued", (ruleX + x) / 2 + 8, captionY + (delivery.Revision == current?.Id ? -16 : 0), 10, highlight ? SelectionBrush : Night.Muted, true, width: 170, singleLine: true);
@@ -122,6 +123,7 @@ public sealed partial class WorkspaceCanvas(ReplayController controller) : Contr
 
         if (previous is not null)
         {
+            using var fade = FadeMark(context, previous.Id, 160, ruleY, 21, previous.State);
             Rule(context, previous, 160, ruleY, previous.State == "superseded", false);
             var caption = previous.ImportedOrigins is { Count: > 0 } ? "Imported history · source claim" :
                 previous.State == "superseded" ? "R1  replaced" : "R1  an assumption";
@@ -131,6 +133,7 @@ public sealed partial class WorkspaceCanvas(ReplayController controller) : Contr
         }
         if (current is not null && current.Id != previous?.Id)
         {
+            using var fade = FadeMark(context, current.Id, 570, ruleY, 21, current.State);
             Rule(context, current, 570, ruleY, false, selectedPath.Contains(current.Id));
             var packagedRecording = controller.Document.RecordingContext is not null;
             var caption = current.ImportedOrigins is { Count: > 0 } ? "Imported history · source claim"
@@ -168,13 +171,17 @@ public sealed partial class WorkspaceCanvas(ReplayController controller) : Contr
             var highlighted = selectedPath.Contains(session.Id) || _hoveredNode == session.Id;
             var identity = HarnessPresentation.Brush(session.Harness, scene);
             var brush = highlighted ? SelectionBrush : identity;
-            if (live) context.DrawEllipse(null, new Pen(PendingFor(session.Id) ? Night.Amber : identity, 2), new Point(x, sessionY), 40, 40);
-            Shape(context, Hexagon(x, sessionY, size), null, brush, live ? 2.5 : 1.5);
-            if (scene.Runs.Groups.Any(group => group.RootSession == session.Id && group.Members.Count > 0))
-                Shape(context, Hexagon(x, sessionY, size + 6), null, identity, 1);
-            MarkOutline(context, session.Id, x, sessionY, live ? 31 : 20);
-            Text(context, HarnessPresentation.Monogram(session.Harness), x - (live ? 9 : 7), sessionY - (live ? 8 : 6), live ? 12 : 9, Night.Text, weight: FontWeight.SemiBold);
-            if (stale.Contains(session.Id)) Badge(context, "worked from R1", x + 22, sessionY - 36, Night.Amber);
+            var sessionVariant = live ? "live" : "ended";
+            using (FadeMark(context, session.Id, x, sessionY, size + 8, sessionVariant))
+            {
+                if (live) context.DrawEllipse(null, new Pen(PendingFor(session.Id) ? Night.Amber : identity, 2), new Point(x, sessionY), 40, 40);
+                Shape(context, Hexagon(x, sessionY, size), null, brush, live ? 2.5 : 1.5);
+                if (scene.Runs.Groups.Any(group => group.RootSession == session.Id && group.Members.Count > 0))
+                    Shape(context, Hexagon(x, sessionY, size + 6), null, identity, 1);
+                MarkOutline(context, session.Id, x, sessionY, live ? 31 : 20);
+                Text(context, HarnessPresentation.Monogram(session.Harness), x - (live ? 9 : 7), sessionY - (live ? 8 : 6), live ? 12 : 9, Night.Text, weight: FontWeight.SemiBold);
+                if (stale.Contains(session.Id)) Badge(context, "worked from R1", x + 22, sessionY - 36, Night.Amber);
+            }
             var role = NodeLabel(session.Id);
             var roleText = FormatText(role, 12, Night.Secondary, width: 170);
             var drawnRole = LargerLabel(role, 12, primaryLabelScale, Night.Secondary, 170) ?? roleText;
@@ -196,15 +203,19 @@ public sealed partial class WorkspaceCanvas(ReplayController controller) : Contr
             var clockY = sessionY + clockOffset + labelOffset;
             var clockBottom = clockY + clockText.Height; clockBottoms[session.Id] = clockBottom;
             Target(new Rect(x - 44, sessionY - 44, 88, 144), session.Id);
-            context.DrawText(drawnRole, new(x - 75, sessionY + 29 + labelOffset + (roleText.Height - drawnRole.Height)));
-            context.DrawText(identityText, new(x - 75, sessionY + identityOffset + labelOffset));
-            context.DrawText(clockText, new(x - 62, clockY));
+            using (context.PushOpacity(MarkOpacity(session.Id, sessionVariant)))
+            {
+                context.DrawText(drawnRole, new(x - 75, sessionY + 29 + labelOffset + (roleText.Height - drawnRole.Height)));
+                context.DrawText(identityText, new(x - 75, sessionY + identityOffset + labelOffset));
+                context.DrawText(clockText, new(x - 62, clockY));
+            }
             if (clockOffset > 72) Target(new Rect(x - 75, sessionY + 51 + labelOffset, 195, clockBottom - sessionY - 51 - labelOffset), session.Id);
             var artifactTargetTop = 411 + trailOffset;
             if (snapshotText is not null)
             {
                 var snapshotY = Math.Max(sessionY + 112, clockBottom + 1);
-                context.DrawText(snapshotText, new(x - 75, snapshotY));
+                using (context.PushOpacity(MarkOpacity(session.Id, sessionVariant)))
+                    context.DrawText(snapshotText, new(x - 75, snapshotY));
                 artifactTargetTop = Math.Max(artifactTargetTop, snapshotY + snapshotText.Height + 2);
                 var snapshotTargetBottom = Math.Min(snapshotY + 18, artifactTargetTop - 1);
                 Target(new Rect(x - 75, snapshotY - 4, 195, snapshotTargetBottom - snapshotY + 4), session.Id);
@@ -213,17 +224,21 @@ public sealed partial class WorkspaceCanvas(ReplayController controller) : Contr
             foreach (var artifact in scene.Artifacts.Values.Where(file => file.Session == session.Id))
             {
                 var pathBrush = (selectedPath.Contains(artifact.Id) || _hoveredNode == artifact.Id) ? SelectionBrush : stale.Contains(session.Id) ? Night.Amber : Night.Secondary;
-                var trailStart = Math.Min(419 + trailOffset, Math.Max(sessionY + (scene.Worktrees.Bands.Count > 0 ? 140 : 96 + labelOffset), clockBottom + 4));
-                Line(context, new Point(x, trailStart), new Point(x, 419 + trailOffset), pathBrush, highlighted ? 2 : 1);
-                context.DrawEllipse(Night.Ground, new Pen(pathBrush, 1.5), new Point(x, 427 + trailOffset), 8, 8);
-                MarkOutline(context, artifact.Id, x, 427 + trailOffset, 12);
-                var file = NodeLabel(artifact.Id);
-                var fileText = LargerLabel(file, 10, primaryLabelScale, Night.Secondary, 180, mono: true)
-                    ?? FormatText(file, 10, Night.Secondary, mono: true, width: 180, singleLine: true);
-                context.DrawText(fileText, new(x + 17, 419 + trailOffset));
+                using (FadeMark(context, artifact.Id, x, 427 + trailOffset, 13))
+                {
+                    var trailStart = Math.Min(419 + trailOffset, Math.Max(sessionY + (scene.Worktrees.Bands.Count > 0 ? 140 : 96 + labelOffset), clockBottom + 4));
+                    Line(context, new Point(x, trailStart), new Point(x, 419 + trailOffset), pathBrush, highlighted ? 2 : 1);
+                    context.DrawEllipse(Night.Ground, new Pen(pathBrush, 1.5), new Point(x, 427 + trailOffset), 8, 8);
+                    MarkOutline(context, artifact.Id, x, 427 + trailOffset, 12);
+                    var file = NodeLabel(artifact.Id);
+                    var fileText = LargerLabel(file, 10, primaryLabelScale, Night.Secondary, 180, mono: true)
+                        ?? FormatText(file, 10, Night.Secondary, mono: true, width: 180, singleLine: true);
+                    context.DrawText(fileText, new(x + 17, 419 + trailOffset));
+                }
                 Target(new Rect(x - 12, artifactTargetTop, 210, 443 + trailOffset - artifactTargetTop), artifact.Id);
                 foreach (var check in scene.Checks.Values.Where(check => check.Artifact == artifact.Id))
                 {
+                    using var fade = FadeMark(context, check.Id, x, 497 + trailOffset, 13);
                     Line(context, new Point(x, 436 + trailOffset), new Point(x, 485 + trailOffset), pathBrush, highlighted ? 2 : 1);
                     var state = check.Passed ? Night.Green : Night.Red;
                     context.DrawRectangle(null, new Pen(state, 2), new Rect(x - 8, 489 + trailOffset, 16, 16), 2, 2);
@@ -292,6 +307,7 @@ public sealed partial class WorkspaceCanvas(ReplayController controller) : Contr
             .Where(bounds => occupied.All(item => !bounds.Inflate(4).Intersects(item))).ToArray();
         if (available.Length == 0) return;
         var bounds = available[0]; var x = bounds.X; _trayBounds.Add(bounds);
+        using var fade = FadeMark(context, group.Id, x + 8, y + 8, 11);
         var identity = HarnessPresentation.Brush(group.Harness, controller.Scene);
         var associationY = Math.Max(y - 2, clockBottom + 2);
         Line(context, new(rootX, associationY), new(x + 93, associationY), identity, dashed: true);
@@ -353,6 +369,7 @@ public sealed partial class WorkspaceCanvas(ReplayController controller) : Contr
         var target = HitTarget(e.GetPosition(this));
         if (target.Id is { } id)
         {
+            if (target.Kind == ReplaySelectionKind.LedgerItem && controller.Scene.Artifacts.ContainsKey(id)) revealInspector?.Invoke();
             if (target.Kind is ReplaySelectionKind.ObservedRun or ReplaySelectionKind.ObservedMember) controller.SelectObserved(id, target.Kind == ReplaySelectionKind.ObservedMember);
             else if (target.Kind == ReplaySelectionKind.RecordedTurn) controller.SelectWords(id);
             else controller.Select(id, InspectorTab.Inspector);

@@ -18,7 +18,8 @@ public sealed record RecordedReplayContext(string WorkspaceName, IReadOnlyList<T
 
 /// <summary>A bounded local package, fully read/validated before opening an isolated replay store.</summary>
 internal sealed record RecordedReplayPackage(string Workspace, WorkspaceBootstrap Bootstrap,
-    RecordedReplayContext Context, IReadOnlyList<RecordedEvent> Records)
+    RecordedReplayContext Context, IReadOnlyList<RecordedEvent> Records,
+    IReadOnlyDictionary<string, ReadOnlyMemory<byte>> SourceFiles)
 {
     private const int MaxManifestBytes = 131_072, MaxEventsBytes = 16_777_216, MaxArtifactBytes = 1_048_576, MaxRecords = 10_000;
 
@@ -88,6 +89,7 @@ internal sealed record RecordedReplayPackage(string Workspace, WorkspaceBootstra
         }).ToArray();
         if (records.Length == 0 || !selected.SequenceEqual(records.Select(r => r.Event.Seq))) throw Invalid();
         RecordingReplay.ValidateRecorded(workspace, records, ct);
+        var sourceFiles = new Dictionary<string, ReadOnlyMemory<byte>>(StringComparer.Ordinal);
         foreach (var artifact in declaredArtifacts)
         {
             var content = await ReadAsync(Confined(root, artifact.File), MaxArtifactBytes, ct).ConfigureAwait(false);
@@ -96,13 +98,15 @@ internal sealed record RecordedReplayPackage(string Workspace, WorkspaceBootstra
                 r.Event.Payload.GetProperty("Artifact").GetProperty("id").GetString() == artifact.ArtifactId).ToArray();
             if (versionsOfFile.Length != 1 || !string.Equals(versionsOfFile[0].Event.Payload.GetProperty("Artifact").GetProperty("digest").GetString(),
                 "sha256:" + artifact.Sha256, StringComparison.OrdinalIgnoreCase)) throw Invalid();
+            sourceFiles.Add(artifact.ArtifactId, content);
         }
         ct.ThrowIfCancellationRequested();
         var taskList = Array.AsReadOnly(tasks); var harnessList = Array.AsReadOnly(harnesses);
         var context = new RecordedReplayContext(name, taskList, harnessList,
             new(commit, launch, originalHash, proofHash, declaredVersions, Array.AsReadOnly(selected), Array.AsReadOnly(limitations)),
             eventsHash, Array.AsReadOnly(declaredArtifacts));
-        return new(workspace, new(name, taskList, harnessList), context, Array.AsReadOnly(records));
+        return new(workspace, new(name, taskList, harnessList), context, Array.AsReadOnly(records),
+            new ReadOnlyDictionary<string, ReadOnlyMemory<byte>>(sourceFiles));
     }
 
     private static JsonDocument Parse(byte[] bytes)

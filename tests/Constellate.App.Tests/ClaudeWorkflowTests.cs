@@ -5,9 +5,11 @@ using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
 using Constellate.Contracts;
+using Constellate.Mind.Host;
 using Constellate.Recorder.Ahp;
 using Constellate.Recorder.Hooks;
 using ModelContextProtocol.Client;
+using ModelContextProtocol.Protocol;
 using Xunit;
 
 namespace Constellate.App.Tests;
@@ -147,6 +149,17 @@ public sealed class ClaudeWorkflowTests
         await Assert.ThrowsAsync<InvalidOperationException>(() => owner.GenerateFixedSourceOnceAsync(TestContext.Current.CancellationToken));
         const string words = "  Save each row and its checkpoint together.\r\nKeep café 🧭 exact.  ";
         Assert.True((await owner.SendAsync(words, TestContext.Current.CancellationToken)).Saved);
+        using (var fixer = Http(coding!.Inputs, coding.Inputs.Scopes[CodingRole.Fixer].Secret))
+        {
+            var ct = TestContext.Current.CancellationToken;
+            using var foreign = await fixer.PostAsJsonAsync("tools/read_decision", new { key = "summary.format" }, ct);
+            Assert.Equal(HttpStatusCode.Forbidden, foreign.StatusCode);
+            using var crossTask = await fixer.PostAsJsonAsync("tools/list_decisions", new { task = "another-task" }, ct);
+            Assert.Equal(HttpStatusCode.Forbidden, crossTask.StatusCode);
+            using var proposalAttempt = await fixer.PostAsJsonAsync("tools/propose_revision",
+                new { key = "import.checkpoint", text = "Untrusted change", evidence = Array.Empty<object>() }, ct);
+            Assert.Equal(HttpStatusCode.Forbidden, proposalAttempt.StatusCode);
+        }
         var fixedSource = await owner.GenerateFixedSourceOnceAsync(TestContext.Current.CancellationToken);
         Assert.Equal(FixedSourceGenerationState.AwaitingFixedSourceInspection, fixedSource.State);
         Assert.Null(fixedSource.Fixer); Assert.NotNull(fixedSource.FixerCli);
@@ -278,6 +291,12 @@ public sealed class ClaudeWorkflowTests
             var arguments = JsonSerializer.Deserialize<Dictionary<string, JsonElement>>(JsonSerializer.Serialize(args))!;
             var result = await mcp.CallToolAsync(name, arguments.ToDictionary(pair => pair.Key, pair => (object?)pair.Value), cancellationToken: ct);
             if (notFound) Assert.True(result.IsError); else Assert.False(result.IsError);
+            if (role == CodingRole.Fixer && name == "list_decisions")
+            {
+                var payload = Assert.Single(result.Content.OfType<TextContentBlock>()).Text;
+                var decisions = JsonSerializer.Deserialize<PublicDecision[]>(payload, SceneEventJson.Options);
+                Assert.Equal("import.checkpoint", Assert.Single(decisions!).Key);
+            }
             if (Fault != "missing-return" || name != "read_decision") await NativeReturn(role, "mcp__constellate__" + name, call, ct);
         }
 

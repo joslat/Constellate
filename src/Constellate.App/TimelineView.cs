@@ -24,7 +24,7 @@ public sealed class TimelineView : Grid
     public bool ReplacedDeliveriesOnly { get; private set; }
     public TimelineProjection Projection => TimelineProjection.Create(controller.Document, controller.Scene, ReplacedDeliveriesOnly, controller.HarnessFilter);
 
-    public TimelineView(ReplayController controller)
+    public TimelineView(ReplayController controller, Action? revealInspector = null)
     {
         this.controller = controller;
         RowDefinitions = new RowDefinitions("Auto,*,Auto");
@@ -36,7 +36,7 @@ public sealed class TimelineView : Grid
         Grid.SetColumn(filter, 1); controls.Children.Add(filter); Children.Add(controls);
         deliveries.Click += (_, _) => controller.Select(null, InspectorTab.Inspector);
         Grid.SetColumn(deliveries, 2); controls.Children.Add(deliveries);
-        canvas = new TimelineCanvas(controller, () => Projection)
+        canvas = new TimelineCanvas(controller, () => Projection, revealInspector)
         { Name = "TimelineCanvas", MinHeight = 470, Focusable = true, FocusAdorner = null };
         Avalonia.Automation.AutomationProperties.SetName(canvas, "Timeline observations");
         Avalonia.Automation.AutomationProperties.SetHelpText(canvas, "Use Up and Down to choose an observation. Enter opens it in the Inspector.");
@@ -82,7 +82,7 @@ public sealed class TimelineView : Grid
     internal static double RunHeight(ObservedGroupNode group) => 65 + (group.Folded ? 24 : Math.Max(1, group.Members.Count) * 18);
 }
 
-public sealed partial class TimelineCanvas(ReplayController controller, Func<TimelineProjection> projection) : Control
+public sealed partial class TimelineCanvas(ReplayController controller, Func<TimelineProjection> projection, Action? revealInspector = null) : Control
 {
     private readonly record struct HitTarget(Rect Bounds, string Id, ReplaySelectionKind Kind, bool IsMarker = false,
         string? Observation = null, string? Description = null)
@@ -150,7 +150,7 @@ public sealed partial class TimelineCanvas(ReplayController controller, Func<Tim
             {
                 var x = X(mark.At!.Value);
                 var appearance = AppearanceOf(mark);
-                DrawArrivalGlow(context, new Point(x, y), appearance);
+                InteractionVisuals.ArrivalGlow(context, new(x, y), 9, appearance);
                 using var arrival = context.PushOpacity(appearance);
                 if (mark.Kind != TimelineMarkKind.Words)
                 {
@@ -183,9 +183,16 @@ public sealed partial class TimelineCanvas(ReplayController controller, Func<Tim
             foreach (var span in model.Rules.Where(item => item.Revision.Key == key))
             {
                 var rule = span.Revision;
-                using var arrival = context.PushOpacity(AppearanceOf(RuleKey(rule)));
-                if (rule.At is null) { Text(context, (FullDetails ? rule.Id : ReplayLabels.Rule(rule.Key)) + " · time not reported", Left, y, Night.Muted, 10); continue; }
+                var appearance = AppearanceOf(RuleKey(rule));
+                if (rule.At is null)
+                {
+                    using var missingTime = context.PushOpacity(appearance);
+                    Text(context, (FullDetails ? rule.Id : ReplayLabels.Rule(rule.Key)) + " · time not reported", Left, y, Night.Muted, 10);
+                    continue;
+                }
                 var x = X(rule.At.Value);
+                InteractionVisuals.ArrivalGlow(context, new(x + 5, y + 11), 8, appearance);
+                using var arrival = context.PushOpacity(appearance);
                 var end = X(span.ReplacedAt ?? model.ObservedThrough ?? rule.At.Value);
                 var brush = rule.State == "superseded" ? Night.Muted : Night.Text;
                 var dash = rule.Basis == "agent-inferred" ? new DashStyle([4,3], 0) : null;
@@ -244,7 +251,7 @@ public sealed partial class TimelineCanvas(ReplayController controller, Func<Tim
                 var glyph = new ObservationGlyph(mark, new(x, markerY), brush);
                 paintedObservations[ObservationKey(mark)] = glyph;
                 var appearance = AppearanceOf(mark);
-                DrawArrivalGlow(context, glyph.Position, appearance);
+                InteractionVisuals.ArrivalGlow(context, glyph.Position, 9, appearance);
                 using (context.PushOpacity(appearance)) DrawObservation(context, glyph);
                 if (mark.Kind == TimelineMarkKind.SessionCommand ? hovered == mark.ObservationSource
                     : controller.LedgerSelection == mark.Id || hovered == mark.Id)
@@ -431,6 +438,7 @@ public sealed partial class TimelineCanvas(ReplayController controller, Func<Tim
     private void Inspect(HitTarget target)
     {
         var id = target.Id;
+        if (target.Kind == ReplaySelectionKind.LedgerItem && controller.Scene.Artifacts.ContainsKey(id)) revealInspector?.Invoke();
         if (target.Kind is ReplaySelectionKind.ObservedRun or ReplaySelectionKind.ObservedMember) controller.SelectObserved(id, target.Kind == ReplaySelectionKind.ObservedMember);
         else if (target.Kind == ReplaySelectionKind.RecordedTurn) controller.SelectWords(id);
         else controller.Select(id, InspectorTab.Inspector);

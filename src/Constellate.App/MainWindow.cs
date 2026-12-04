@@ -29,6 +29,9 @@ public sealed partial class MainWindow : Window
     private readonly Dictionary<ReplayView, Button> _views = [];
     private readonly StackPanel _details = new() { Spacing = 10 };
     private readonly StackPanel _detailsRoot = new() { Spacing = 12, Margin = new Thickness(20) };
+    private readonly ScrollViewer _detailsScroll;
+    private readonly StackPanel _fileSource = new() { Name = "SelectedFileSource", Spacing = 9, IsVisible = false };
+    private (ArtifactNode? File, ReadOnlyMemory<byte> Bytes) _presentedFile;
     private readonly Border _recordedDetailsHost = new() { IsVisible = false };
     private readonly Border _allowanceHost = new() { IsVisible = false };
     private readonly Border _enteredBalancesHost = new() { Name = "EnteredBalancesHost", IsVisible = false };
@@ -70,8 +73,8 @@ public sealed partial class MainWindow : Window
         if (live is not null && !ReferenceEquals(live.Controller, controller)) throw new ArgumentException("The connection must own this controller.", nameof(live));
         _controller = controller;
         _live = live;
-        _canvas = new WorkspaceCanvas(controller) { Name = "WorkspaceCanvas" };
-        _timeline = new TimelineView(controller) { Name = "TimelineView", IsVisible = false };
+        _canvas = new WorkspaceCanvas(controller, RevealInspector) { Name = "WorkspaceCanvas" };
+        _timeline = new TimelineView(controller, RevealInspector) { Name = "TimelineView", IsVisible = false };
         _memory = new MemoryView(controller) { IsVisible = false };
         _presence.Content = _presenceContent;
         _memory.AskRequested += question => BeginMemoryAction(question, retry: false);
@@ -140,6 +143,8 @@ public sealed partial class MainWindow : Window
         _connections.Click += (_, _) => { _showConnections = !_showConnections; Refresh(this, EventArgs.Empty); _canvas.InvalidateVisual(); };
         ToolTip.SetTip(_connections, "TYPE: View control\nNAME: Recorded connections\nUSE: Show or hide the evidence graph without changing selection, history, filters or your draft.");
         viewTools.Children.Add(_connections);
+        _returnToCheckpoint.Click += (_, _) => ReturnToCheckpoint();
+        viewTools.Children.Add(_returnToCheckpoint);
         _resultAction.Click += (_, _) =>
         {
             if (WorkspaceStory.Read(_controller.Document, _controller.Scene, _controller.HarnessFilter).Latest is { Passed: true } result)
@@ -218,7 +223,7 @@ public sealed partial class MainWindow : Window
 
         var side = new Grid { RowDefinitions = new RowDefinitions("40,*,Auto") };
         var tabs = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 3, Margin = new Thickness(8,0,44,0) };
-        var scroll = new ScrollViewer { Content = _detailsRoot, HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled };
+        var scroll = _detailsScroll = new ScrollViewer { Content = _detailsRoot, HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled };
         foreach (var tab in Enum.GetValues<InspectorTab>())
         {
             var button = ActionButton(tab.ToString(), () =>
@@ -445,6 +450,7 @@ public sealed partial class MainWindow : Window
         RefreshComprehension(animateSurfaces);
         _focusedSurfaceBeforeRefresh = null;
         _canvas.PresentSelection();
+        _canvas.PresentMarks(_workspaceScroll.IsEnabled && _controller.View == ReplayView.Workspace, animateSurfaces);
         _canvas.InvalidateVisual();
         RestoreNavigationFocus(navigationFocus);
     }
@@ -458,6 +464,7 @@ public sealed partial class MainWindow : Window
             _detailsPresenceOrder = presence;
             _detailsRoot.Children.Clear(); // Explicit navigation only, never a background refresh.
             _detailsRoot.Children.Add(_selectionLead);
+            _detailsRoot.Children.Add(_fileSource);
             _detailsRoot.Children.Add(_harnessSelectionNote);
             _detailsRoot.Children.Add(_recordedDetailsHost);
             if (presence) _detailsRoot.Children.Add(_details);
@@ -486,6 +493,7 @@ public sealed partial class MainWindow : Window
         RenderHandover(animateSurfaces);
         if (_controller.View == ReplayView.Presence)
         {
+            RenderSelectedSource(null);
             SuspendEnteredResetEditor();
             _enteredBalancesHost.Child = null;
             _enteredBalancesHost.IsVisible = false;
@@ -509,10 +517,13 @@ public sealed partial class MainWindow : Window
         var showMemory = _controller.Tab == InspectorTab.Memory;
         var showConversation = _controller.Tab == InspectorTab.Conversation && _controller.SelectionKind != ReplaySelectionKind.FileCandidate &&
             !scene.PendingProposals.Any(proposal => proposal.Id == id);
+        var selectedFile = _controller.Tab == InspectorTab.Inspector && _controller.SelectionKind == ReplaySelectionKind.LedgerItem &&
+            id is not null && scene.Artifacts.ContainsKey(id);
+        RenderSelectedSource(selectedFile ? scene.Artifacts[id!] : null);
         if (showMemory) RenderContextMemory(id);
         if (showConversation) RenderContextConversation(id);
         RenderOwnedBriefDetails();
-        if (!BrowsingArchive && (_controller.View != ReplayView.Timeline || scene.TaskBriefs.Count == 0)) RenderLiveWorkflow();
+        if (!selectedFile && !BrowsingArchive && (_controller.View != ReplayView.Timeline || scene.TaskBriefs.Count == 0)) RenderLiveWorkflow();
         if (showMemory || showConversation) return;
         if (id is null)
         {
@@ -559,9 +570,6 @@ public sealed partial class MainWindow : Window
         }
         else if (scene.Artifacts.TryGetValue(id, out var artifact))
         {
-            var name = Path.GetFileName(artifact.Path.Replace('\\', '/'));
-            DetailTitle(name);
-            if (name != artifact.Path) Detail(artifact.Path, true);
             FullDetail(artifact.Id); FullDetail("Digest: " + artifact.Digest);
             FullDetail("Commit: " + (artifact.Commit ?? "not reported"));
             Link("Produced by " + TraceLabel(artifact.Session), artifact.Session); FullDetail("Session: " + artifact.Session);
@@ -768,7 +776,7 @@ public sealed partial class MainWindow : Window
         return id;
     }
 
-    private void Section(string text) => _details.Children.Add(new TextBlock { Text = text, FontSize = 11, Foreground = Night.Muted, TextWrapping = TextWrapping.Wrap });
+    private void Section(string text, StackPanel? parent = null) => (parent ?? _details).Children.Add(new TextBlock { Text = text, FontSize = 11, Foreground = Night.Muted, TextWrapping = TextWrapping.Wrap });
     private string? artifactCommitSelection;
     private int artifactCommitPage;
     private void RenderArtifactCommits(string artifact, IReadOnlyList<ObservedArtifactCommit> memberships)
@@ -804,12 +812,12 @@ public sealed partial class MainWindow : Window
         }
         Detail("Exact committed bytes were observed. Commit author, commit time and task success are not reported.");
     }
-    private void DetailTitle(string text) => _details.Children.Add(new TextBlock { Text = text, FontSize = 15, FontWeight = FontWeight.SemiBold, TextWrapping = TextWrapping.Wrap });
-    private void Detail(string text, bool literal = false, string? name = null, bool fullOnly = false)
+    private void DetailTitle(string text, StackPanel? parent = null) => (parent ?? _details).Children.Add(new TextBlock { Text = text, FontSize = 15, FontWeight = FontWeight.SemiBold, TextWrapping = TextWrapping.Wrap });
+    private void Detail(string text, bool literal = false, string? name = null, bool fullOnly = false, StackPanel? parent = null)
     {
         var row = new TextBlock { Name = name, Text = text, Foreground = Night.Secondary, FontFamily = literal ? Night.Mono : Night.Inter, TextWrapping = TextWrapping.Wrap, LineHeight = 20 };
         if (fullOnly) { row.Classes.Add("full-detail"); row.IsVisible = _fullDetails; }
-        _details.Children.Add(row);
+        (parent ?? _details).Children.Add(row);
     }
     private void Divider() => _details.Children.Add(new Border { Height = 1, Background = Night.Line, Margin = new Thickness(0,8) });
     private void Link(string text, string target)

@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
-  "sourceFingerprint": "8b7bf971ce58b34dfda019eb6c9f3d094d9e82e0208ef2cbe94d7a84baf6b31a",
-  "updatedAt": "2026-12-04T14:04:25.4601389+00:00",
+  "sourceFingerprint": "e96f21a8751717a63ca84e412119f37b9404c65d482683cd538b6f6c1e5b5297",
+  "updatedAt": "2026-12-04T14:33:30.6512689+00:00",
   "timezone": "Europe/Zurich",
   "headline": "4 December freeze qualification · D9 UI/UX review",
   "summary": "D9 is the next gate on the live demo path. The pinned Windows viewer is ready for the five-task human walkthrough. Physical Ctrl+3, the remaining specification evidence and the independent final ratings are pending. The earlier live checkpoint run recovered 24 of 24 rows with human approval. The frozen build still needs its own live recording. Native macOS verification is parked. Full Windows confinement remains open.",
@@ -1952,6 +1952,11 @@
     }
   ],
   "activity": [
+    {
+      "date": "2026-12-04",
+      "title": "Connected playback to Workspace marks and file clicks to verified source",
+      "detail": "Workspace Play reveals the graph. New marks share Timeline's short glow and fade. File selection opens the exact verified code when available. The guide shows the corrected review and Essential graph. A real guided Fixer stopped on the unrelated summary rule; the new trusted discovery offers only the importer rule. The 149 affected App cases and the seven focused follow-up cases passed. Live Fixer repeat, human D9, freeze and full Windows confinement remain open."
+    },
     {
       "date": "2026-12-04",
       "title": "Made live source review and the pending-proposal step easier to follow",

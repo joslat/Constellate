@@ -1,4 +1,3 @@
-using System.Security.Cryptography;
 using Constellate.Contracts;
 using Constellate.Recorder.Ahp;
 
@@ -9,6 +8,12 @@ internal sealed class BaselineSourceVersions(string runDirectory)
 {
     private readonly object sync = new();
     private readonly Dictionary<string, BaselineSourceVersion> versions = new(StringComparer.Ordinal);
+    private readonly Dictionary<string, ReadOnlyMemory<byte>> previews = new(StringComparer.Ordinal);
+
+    internal ReadOnlyMemory<byte> Preview(BaselineSourceVersion version)
+    {
+        lock (sync) return previews.GetValueOrDefault(version.Recorded.Event.SourceId);
+    }
 
     internal async Task<RecordedEvent> RecordAsync(CodingRole role, LiveSourceObservation source,
         Func<Task<RecordedEvent>> post)
@@ -49,14 +54,9 @@ internal sealed class BaselineSourceVersions(string runDirectory)
             if (matches.Length != 1 || matches[0].Receipt != version.Recorded.Receipt)
                 throw new InvalidDataException("The exact source receipt was not retained canonically.");
             RequireReceipt(version.Source.Event, matches[0]);
-            var path = version.Source.SnapshotPath;
-            LiveWorkspaceOptions.RequireRealDirectory(Path.GetDirectoryName(path)!);
-            var file = new FileInfo(path);
-            if (!file.Exists || file.Length is < 1 or > 1_048_576 || (file.Attributes & FileAttributes.ReparsePoint) != 0)
-                throw new InvalidDataException("The exact retained source snapshot is unavailable.");
-            await using var input = File.OpenRead(path);
-            var digest = "sha256:" + Convert.ToHexStringLower(await SHA256.HashDataAsync(input, ct).ConfigureAwait(false));
-            if (digest != version.Source.Digest) throw new InvalidDataException("The retained source bytes changed.");
+            var bytes = await BaselineCheckEvidence.VerifiedBytesAsync(version.Source.SnapshotPath, version.Source.Digest, runDirectory, ct)
+                .ConfigureAwait(false);
+            lock (sync) previews.TryAdd(version.Recorded.Event.SourceId, bytes);
         }
         return Array.AsReadOnly(snapshot);
     }

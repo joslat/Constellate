@@ -63,7 +63,7 @@ public sealed class ClaudeCodingOptions(StandardCliOptions launch, ClaudeCodingR
         _ => throw new InvalidDataException("claude_coding_options_invalid")
     };
     internal const string FixerPolicy = "A user message containing only a task identifier requests completion of that task. " +
-        "Discover its current rules using list_decisions with task, then read the relevant current decision using read_decision. " +
+        "Discover the single decision for this coding role using list_decisions with task, then read that decision once using read_decision. " +
         "Read FixtureApi.md using Read with only file_path; it supplies API signatures. Read the existing source when present. Use relative filenames such as FixtureApi.md and ImportBatch.cs; do not reconstruct generated absolute paths. " +
         "After the current rule has returned, use Write exactly once for the permitted source target, supplying only file_path and complete content. " +
         "Use only the offered tools. Do not approve rules, execute code, delegate, or retry uncertain actions. Finish after the confirmed action.";

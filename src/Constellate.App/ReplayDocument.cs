@@ -18,6 +18,7 @@ public sealed class ReplayDocument
     public IReadOnlyList<RecordedEvent>? SourceRecording { get; private init; }
     public long LastSequence => Events.Count == 0 ? 0 : Events[^1].Seq;
     private readonly IReadOnlySet<string>? _projectedSources;
+    private IReadOnlyDictionary<string, ReadOnlyMemory<byte>>? sourceFiles;
     private SharedMindState? sharedMind;
 
     private ReplayDocument(IEnumerable<SceneEvent> events, string? emptyWorkspace = null)
@@ -58,8 +59,13 @@ public sealed class ReplayDocument
     internal static ReplayDocument Connected(string workspace, RecordedEvent[] records, SharedMindState? mind = null) =>
         new(records, ReplayOrigin.ConnectedLedger, workspace) { sharedMind = mind is null ? null : CopyMind(mind) };
 
-    internal static ReplayDocument FromPackage(RecordedEvent[] records, RecordedReplayContext context, IReadOnlyList<RecordedEvent> originals) =>
-        new(records, ReplayOrigin.StoreRecording) { RecordingContext = context, SourceRecording = Array.AsReadOnly(originals.ToArray()) };
+    internal static ReplayDocument FromPackage(RecordedEvent[] records, RecordedReplayContext context, IReadOnlyList<RecordedEvent> originals,
+        IReadOnlyDictionary<string, ReadOnlyMemory<byte>>? sourceFiles = null) => new(records, ReplayOrigin.StoreRecording)
+        { RecordingContext = context, SourceRecording = Array.AsReadOnly(originals.ToArray()), sourceFiles = sourceFiles };
+
+    internal ReadOnlyMemory<byte> CapturedSource(ArtifactNode artifact) => RecordingContext?.Artifacts.Any(file => file.ArtifactId == artifact.Id &&
+        string.Equals("sha256:" + file.Sha256, artifact.Digest, StringComparison.OrdinalIgnoreCase)) == true
+        ? sourceFiles?.GetValueOrDefault(artifact.Id) ?? default : default;
 
     private static SharedMindState CopyMind(SharedMindState state) => state with
     {

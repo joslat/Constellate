@@ -147,8 +147,9 @@ public sealed partial class MainWindow
         var baseline = _workspace.BaselineStatus;
         var proposal = _workspace.BaselineProposalStatus;
         var fixedStatus = _workspace.FixedSourceStatus;
-        if (baseline.State == BaselineGenerationState.Unconfirmed || proposal.State == BaselineProposalState.Unconfirmed ||
-            fixedStatus.State == FixedSourceGenerationState.Unconfirmed)
+        if (fixedStatus.State == FixedSourceGenerationState.Unconfirmed)
+            Detail("No corrected source was confirmed. This attempt has no corrected file to check.");
+        else if (baseline.State == BaselineGenerationState.Unconfirmed || proposal.State == BaselineProposalState.Unconfirmed)
             Detail("Generation or its evidence is not confirmed. This original attempt will not be repeated.");
         if (proposal.State == BaselineProposalState.AwaitingHumanReview && next == LiveWorkflowAction.None &&
             fixedStatus.State == FixedSourceGenerationState.NotStarted)
@@ -196,8 +197,8 @@ public sealed partial class MainWindow
     private void RenderSourceReview(bool fixedSource)
     {
         var inspected = fixedSource ? _fixedInspection is not null : _baselineInspection is not null;
-        Detail(fixedSource ? "The corrected importer and original control await inspection." : "The initial importer and control await inspection.");
-        WorkflowButton(fixedSource ? "ReviewFixedButton" : "ReviewBaselineButton", "Review immutable files", () =>
+        Detail(fixedSource ? "The corrected ImportBatch.cs is ready. Review it with the original SummaryExport.cs." : "The initial importer and control await inspection.");
+        WorkflowButton(fixedSource ? "ReviewFixedButton" : "ReviewBaselineButton", fixedSource ? "Review corrected files" : "Review immutable files", () =>
             BeginLiveAction("Verifying the immutable files…", async ct =>
             {
                 try
@@ -253,15 +254,21 @@ public sealed partial class MainWindow
         Detail(role);
         FullDetail("Artifact: " + source.ArtifactId);
         FullDetail("SHA-256: " + source.Digest);
-        var bytes = source.GetVerifiedBytes();
+        RenderSourceText(name, source.GetVerifiedBytes(), source.CanonicalSequence);
+    }
+
+    private void RenderSourceText(string name, ReadOnlySpan<byte> bytes, long? sequence, StackPanel? parent = null)
+    {
         string text; var format = "UTF-8";
         try { text = new UTF8Encoding(false, true).GetString(bytes); }
-        catch (DecoderFallbackException) { text = Convert.ToHexString(bytes); format = "hexadecimal"; Detail("This file is shown as hexadecimal because it is not valid UTF-8."); }
-        FullDetail(bytes.Length + " verified bytes · " + format + " · canonical sequence " + source.CanonicalSequence);
+        catch (DecoderFallbackException) { text = Convert.ToHexString(bytes); format = "hexadecimal"; Detail("This file is shown as hexadecimal because it is not valid UTF-8.", parent: parent); }
+        Detail(bytes.Length + " verified bytes · " + format + (sequence is { } seq ? " · canonical sequence " + seq : ""),
+            literal: true, fullOnly: true, parent: parent);
         var preview = new TextBox { Name = name, Text = text, IsReadOnly = true, AcceptsReturn = true, FontFamily = Night.Mono,
             FontSize = 11, MinHeight = 140, MaxHeight = 200, TextWrapping = TextWrapping.NoWrap };
+        Avalonia.Automation.AutomationProperties.SetName(preview, "Recorded source code");
         ScrollViewer.SetHorizontalScrollBarVisibility(preview, ScrollBarVisibility.Auto);
-        _details.Children.Add(preview);
+        (parent ?? _details).Children.Add(preview);
     }
 
     private static string Confirmation(bool? fact) => fact == true ? "confirmed" : fact == false ? "not confirmed" : "not reported";

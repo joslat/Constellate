@@ -50,6 +50,23 @@ the two file roles, local check and current selection. The development
 App keeps the reviewed source previews available after the check.
 [Live walkthrough improvements](reviews/2026-12-04-live-walkthrough-clarity.md)
 
+The follow-up corrected Workspace mark arrivals during Play and made
+Timeline file marks open the verified code directly. The live checkpoint
+task can be reached again from the evidence views. The prior `82c9c33`
+kit passed both keyless replays, the exact Relate proof, two headless
+opens and read-only j11 verification. Its broader App follow-up found
+one stale assertion about the missing-row caption. The native link
+probe still reports missing Windows symbolic-link privileges.
+[Playback and file-source evidence](reviews/2026-12-04-playback-and-selected-source.md)
+
+In the guided run the Fixer read the importer rule and then asked for
+the unrelated summary rule. The recorder stopped before a corrected
+source was confirmed. The trusted Fixer discovery now exposes only the
+importer decision. The controlled real-Relate test verified scoped read
+authority and the exact human receipt. The user's original run and the
+fresh H10 requirement remain separate.
+[Fixer stop and regression evidence](reviews/2026-12-04-playback-and-selected-source.md#guided-fixer-stop-and-scoped-discovery)
+
 The guided 01 replay now labels the evidence and history controls by
 their actual text and location. The updated build on D: has read-only
 start, play or pause, and end controls in a compact row with space for

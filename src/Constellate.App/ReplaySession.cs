@@ -54,7 +54,7 @@ public sealed class ReplaySession : IAsyncDisposable
             var records = await ReadCanonicalAsync(store, ct);
             if (records.Count != (package?.Records.Count ?? authored!.Events.Count)) throw new InvalidDataException("Replay did not retain every imported observation.");
             var document = package is null ? ReplayDocument.FromRecordedEvents(records, ReplayOrigin.AuthoredFixture)
-                : ReplayDocument.FromPackage(records.ToArray(), package.Context, package.Records);
+                : ReplayDocument.FromPackage(records.ToArray(), package.Context, package.Records, package.SourceFiles);
             return new ReplaySession(process, store, document, run, data, options.Moment);
         }
         catch (Exception error)

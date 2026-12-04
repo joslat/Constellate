@@ -13,6 +13,7 @@ public sealed class SourceRegistration
     public EventCapabilities Capabilities { get; }
     public bool CanUseTools { get; }
     internal string? OwnedTask { get; init; }
+    internal string? ToolDecisionKey { get; private init; }
     internal bool RuleReadOnly { get; init; }
     /// <summary>Trusted opt-in observer configuration, never supplied by hook/model JSON.</summary>
     public ClaudeSubagentObserverBinding? SubagentObserver { get; init; }
@@ -37,6 +38,15 @@ public sealed class SourceRegistration
             throw new ArgumentException("Tool callers require a registered session.", nameof(session));
         Owner = owner; Session = session; Harness = harness; Capabilities = capabilities; CanUseTools = canUseTools;
         TokenHash = SHA256.HashData(Encoding.UTF8.GetBytes(token));
+    }
+
+    /// <summary>A trusted task role that can discover and read one decision.</summary>
+    public static SourceRegistration ForTaskDecision(string token, string owner, string session, HarnessId harness,
+        string taskId, string decisionKey)
+    {
+        SceneEventValidation.Identifier(taskId);
+        SceneEventValidation.Identifier(decisionKey);
+        return new(token, owner, session, harness, canUseTools: true) { OwnedTask = taskId, ToolDecisionKey = decisionKey };
     }
 }
 

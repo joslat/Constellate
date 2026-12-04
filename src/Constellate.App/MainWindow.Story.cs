@@ -13,6 +13,7 @@ public sealed partial class MainWindow
         ColumnSpacing = 14, RowSpacing = 14, Margin = new Thickness(24,12,24,20), MaxWidth = 960, HorizontalAlignment = HorizontalAlignment.Stretch };
     private readonly ScrollViewer _storyView = new() { Name = "WorkspaceStory", HorizontalScrollBarVisibility = Avalonia.Controls.Primitives.ScrollBarVisibility.Disabled };
     private readonly Button _connections = new() { Name = "ShowConnections", Content = "Show recorded connections", HorizontalAlignment = HorizontalAlignment.Left };
+    private readonly Button _returnToCheckpoint = new() { Name = "ReturnToCheckpoint", Content = "Back to checkpoint task", IsVisible = false };
     private bool _showConnections;
     private bool _storyInspecting;
     private ReplayScene? _storyScene;
@@ -23,6 +24,19 @@ public sealed partial class MainWindow
         _controller.SelectionKind == ReplaySelectionKind.FileCandidate;
     private bool FreshOwnedWorkspace => _workspace?.SupportsBriefs == true && !_controller.IsReplay &&
         _controller.View == ReplayView.Workspace && _controller.Document.LastSequence == 0;
+    private bool CanReturnToCheckpoint => _workspace is { CheckpointHistoryOnly: false } owner &&
+        owner.BaselineStatus.State != BaselineGenerationState.NotStarted && _controller.IsConnected && !BrowsingArchive;
+
+    private void ReturnToCheckpoint()
+    {
+        if (!CanReturnToCheckpoint) return;
+        _showConnections = false;
+        _storyInspecting = false;
+        _workspaceMode = WorkspaceMode.Activity;
+        if (_fullDetails) SetDetailLevel(false);
+        _controller.ReturnToLiveWorkspace();
+        _views[ReplayView.Workspace].Focus(NavigationMethod.Tab);
+    }
 
     private void InspectStory(string id, bool words = false)
     {
@@ -44,6 +58,8 @@ public sealed partial class MainWindow
         SetSurfaceVisible(_presence, _controller.View == ReplayView.Presence, animate);
         _connections.IsVisible = workspace && !BrowsingTasks && !_fullDetails && !fresh;
         _connections.Content = _showConnections ? "Hide recorded connections" : "Show recorded connections";
+        _returnToCheckpoint.IsVisible = CanReturnToCheckpoint && (!story || _controller.IsReplay ||
+            _controller.LedgerSelection is { } selected && _controller.Scene.Artifacts.ContainsKey(selected));
         _footer.IsVisible = workspace && !story && !BrowsingTasks;
         _stage.RowDefinitions[2].Height = _footer.IsVisible ? GridLength.Auto : new GridLength(0);
         var readOnly = _controller.IsReplay || BrowsingArchive || (_workspace?.CheckpointHistoryOnly == true && !ConnectedFileReview);

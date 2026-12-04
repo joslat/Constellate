@@ -29,7 +29,7 @@ public sealed partial class MainWindow
     private int _replayStartPosition, _replayPosition;
     private long _replayStartedAt, _replayNavigationVersion;
 
-    private bool CanPlayRecording => !_windowClosed && _controller.IsReplay && _controller.Document.Events.Count > 0 &&
+    private bool CanPlayRecording => !_windowClosed && _controller.IsReplay && !BrowsingTasks && _controller.Document.Events.Count > 0 &&
         _controller.View is ReplayView.Workspace or ReplayView.Timeline;
 
     private Control BuildReplayTransport(Action<bool> reserveSpace)
@@ -82,6 +82,15 @@ public sealed partial class MainWindow
         }
         else
         {
+            if (_controller.View == ReplayView.Workspace)
+            {
+                _workspaceMode = WorkspaceMode.Activity;
+                if (!_fullDetails && !_showConnections)
+                {
+                    _showConnections = true;
+                    Refresh(this, EventArgs.Empty);
+                }
+            }
             if (_controller.Scene.Seq == _controller.Document.LastSequence) _controller.Seek(0);
             _playingReplay = _controller.Document;
             _replayStartPosition = _replayPosition = _playingReplay.Events.TakeWhile(item => item.Seq <= _controller.Scene.Seq).Count();

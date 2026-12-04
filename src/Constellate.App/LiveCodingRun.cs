@@ -30,7 +30,8 @@ internal interface ILiveCodingRun : ILiveCodingOwner
     CodingRecordingStatus RecordingStatus { get; }
 }
 
-internal sealed class LiveCodingScope(CodingRole role, string session, string grant, string secret, HarnessId harness = HarnessId.Copilot)
+internal sealed class LiveCodingScope(CodingRole role, string session, string grant, string secret, HarnessId harness = HarnessId.Copilot,
+    string? taskId = null)
 {
     internal CodingRole Role { get; } = role;
     internal string Session { get; } = session;
@@ -39,8 +40,10 @@ internal sealed class LiveCodingScope(CodingRole role, string session, string gr
     internal HarnessId Harness { get; } = harness;
     internal string ObserverSecret { get; } = harness == HarnessId.ClaudeCode
         ? Convert.ToHexString(System.Security.Cryptography.RandomNumberGenerator.GetBytes(32)) : secret;
-    internal SourceRegistration Registration { get; } = new(secret, grant, session, harness,
-        harness == HarnessId.Copilot ? EventCapabilities.Lifecycle | EventCapabilities.Files : EventCapabilities.None, canUseTools: true);
+    internal SourceRegistration Registration { get; } = harness == HarnessId.ClaudeCode && role == CodingRole.Fixer
+        ? SourceRegistration.ForTaskDecision(secret, grant, session, harness, taskId ?? throw new ArgumentNullException(nameof(taskId)), "import.checkpoint")
+        : new(secret, grant, session, harness,
+            harness == HarnessId.Copilot ? EventCapabilities.Lifecycle | EventCapabilities.Files : EventCapabilities.None, canUseTools: true);
     internal SourceRegistration? ObserverRegistration => Harness == HarnessId.ClaudeCode
         ? new(ObserverSecret, Grant + ":observer", Session, Harness, EventCapabilities.Lifecycle | EventCapabilities.Files) : null;
     public override string ToString() => "One private fixed coding scope";

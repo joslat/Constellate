@@ -28,6 +28,7 @@ Other useful entry points:
 - [Memory Navigator graph preview](memory-navigator.html) — explore the recorded Relate graph in Graph, List or Mixed view.
 - [Shared memory header and relationship labels](reviews/2026-12-03-workbench-header-and-relationship-labels.md#converging-header-and-selected-relationship-labels) — current native Windows capture and interaction checks.
 - [Windows walkthrough](walkthrough.html) — double-click the keyless replay or live shortcut from the repository and explore the evidence views.
+- [Playback and selected file code](reviews/2026-12-04-playback-and-selected-source.md) — what changes when pressing Play or a Timeline file mark.
 - [Full live checkpoint run](reviews/2026-11-30-native-joint-acceptance.md) — four real Claude Code sessions, a human approval, measured row recovery and reopen in Relate.
 - [Owned task evidence](reviews/2026-12-03-owned-task-evidence.md) — shared Timeline and Memory clock, file verification and the latest live result.
 - [Finish Task and End Session](reviews/2026-12-03-owned-task-finish-and-end.md) — saved outcome, linked evidence, requested end, observed exit and reopened history.

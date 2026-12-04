@@ -113,6 +113,7 @@ public sealed class MemoryGraphTests
             Assert.DoesNotContain(window.GetLogicalDescendants(), node => node is Button { Name: "WorkspaceTaskRow" });
             Assert.DoesNotContain(window.GetLogicalDescendants(), node => node is TextBlock { Name: "RecordedTaskOutcome" });
             Click(Find<Button>(window, "WorkspaceArchive"));
+            Assert.False(Find<Grid>(window, "ReplayTransport").IsEnabled);
             Click(Find<Button>(window, "WorkspaceTaskRow"));
             Assert.Equal(outcome, Find<TextBlock>(window, "RecordedTaskOutcome").Text);
             Assert.Contains("Archived", Find<TextBlock>(window, "RecordedTaskArchiveState").Text, StringComparison.Ordinal);
@@ -142,6 +143,13 @@ public sealed class MemoryGraphTests
             Assert.DoesNotContain(window.GetLogicalDescendants(), node => node is TextBlock { Name: "RecordedTaskBrief" });
             controller.ShowMoment(StoryMoment.Passing);
             Assert.Null(controller.Selection);
+
+            Click(Find<Button>(window, "ReplayPlayPause"));
+            window.AdvanceReplayPlayback(TimeSpan.FromSeconds(16.5 / document.Events.Count));
+            Assert.Equal(4, controller.Scene.Seq);
+            Assert.True(Find<WorkspaceCanvas>(window, "WorkspaceCanvas").IsEnabled);
+            Assert.False(Find<ScrollViewer>(window, "WorkspaceTaskBrowser").IsEnabled);
+            Assert.Equal("Pause recording", Avalonia.Automation.AutomationProperties.GetName(Find<Button>(window, "ReplayPlayPause")));
 
             Button InspectorLink(string id) => window.GetLogicalDescendants().OfType<Button>()
                 .First(item => Equals(item.Tag, id) && item.IsEffectivelyVisible);

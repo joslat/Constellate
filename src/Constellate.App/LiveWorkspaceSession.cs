@@ -198,7 +198,8 @@ public sealed partial class LiveWorkspaceSession : IAsyncDisposable
             await session.store.RecoverExportsAsync(ct).ConfigureAwait(false);
             ct.ThrowIfCancellationRequested(); stage = LiveWorkspaceStage.Host; operation = LiveStoreOperation.NotReported;
             var scopes = Enum.GetValues<CodingRole>().ToDictionary(role => role, role => new LiveCodingScope(role,
-                "session:" + Guid.NewGuid().ToString("N"), "coding:" + Guid.NewGuid().ToString("N"), Convert.ToHexString(RandomNumberGenerator.GetBytes(32)), options.Harness));
+                "session:" + Guid.NewGuid().ToString("N"), "coding:" + Guid.NewGuid().ToString("N"),
+                Convert.ToHexString(RandomNumberGenerator.GetBytes(32)), options.Harness, session.TaskId));
             foreach (var scope in scopes.Values) session.codingSessions.Add(scope.Role, scope.Session);
             var checkSecret = Convert.ToHexString(RandomNumberGenerator.GetBytes(32));
             var checkRegistration = new SourceRegistration(checkSecret, "baseline-check:" + Guid.NewGuid().ToString("N"), null,

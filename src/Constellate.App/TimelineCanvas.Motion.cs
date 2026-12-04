@@ -10,7 +10,7 @@ public sealed partial class TimelineCanvas
 {
     private static readonly StyledProperty<double> ObservationEmphasisProperty =
         AvaloniaProperty.Register<TimelineCanvas, double>(nameof(ObservationEmphasis), 1);
-    private static readonly TimeSpan ObservationDuration = TimeSpan.FromMilliseconds(220);
+    private static readonly TimeSpan ObservationDuration = InteractionVisuals.MarkMotionDuration;
     private readonly record struct ObservationId(string Id, string Lane, TimelineMarkKind? Kind);
     private readonly Dictionary<ObservationId, ObservationGlyph> paintedObservations = [];
     private HashSet<ObservationId> observations = [];
@@ -113,21 +113,9 @@ public sealed partial class TimelineCanvas
         !controller.Document.Records.Any(record => record.Event.Seq > before && record.Event.Seq <= after &&
             record.Metadata.Projection == ProjectionDisposition.Applied && record.Metadata.Late);
 
-    private double AppearanceOf(ObservationId key)
-    {
-        if (!arrivals.TryGetValue(key, out var at)) return 1;
-        var progress = Math.Clamp(Stopwatch.GetElapsedTime(at) / ObservationDuration, 0, 1);
-        return .25 + .75 * progress * progress * (3 - 2 * progress);
-    }
+    private double AppearanceOf(ObservationId key) => arrivals.TryGetValue(key, out var at) ? InteractionVisuals.MarkOpacity(at) : 1;
 
     internal double AppearanceOf(TimelineMark mark) => AppearanceOf(ObservationKey(mark));
-
-    private static void DrawArrivalGlow(DrawingContext context, Point point, double opacity)
-    {
-        if (opacity == 1) return;
-        using var fade = context.PushOpacity(.38 * (1 - opacity));
-        context.DrawEllipse(null, new Pen(Night.Text, 2), point, 9, 9);
-    }
 
     private void DrawDepartures(DrawingContext context, string lane)
     {

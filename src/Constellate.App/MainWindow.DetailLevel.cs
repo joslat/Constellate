@@ -49,7 +49,8 @@ public sealed partial class MainWindow
             button.BorderBrush = selected ? Night.Text : Night.Line;
         }
         // Do not refresh/reparent the sidebar: drafts, focus and open budget controls belong to their existing controls.
-        foreach (var control in _details.GetLogicalDescendants().OfType<Control>().Where(control => control.Classes.Contains("full-detail")))
+        foreach (var control in _details.GetLogicalDescendants().Concat(_fileSource.GetLogicalDescendants()).OfType<Control>()
+            .Where(control => control.Classes.Contains("full-detail")))
             control.IsVisible = full;
         foreach (var button in _details.GetLogicalDescendants().Concat(_selectionLead.GetLogicalDescendants()).OfType<Button>())
             if (button.Tag is string id) ToolTip.SetTip(button, ReplayLabels.Tip(_controller.Scene, id, full, PackagedRecording));

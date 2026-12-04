@@ -187,6 +187,16 @@ public sealed class ReplayController
         Navigated();
     }
 
+    internal void ReturnToLiveWorkspace()
+    {
+        if (!IsConnected) return;
+        View = ReplayView.Workspace;
+        Selection = null;
+        SelectionKind = ReplaySelectionKind.LedgerItem;
+        Tab = InspectorTab.Inspector;
+        ReturnToLive();
+    }
+
     internal void Connect(string? notice, string? selectedFileSource = null)
     {
         fileApprovalSource = selectedFileSource;

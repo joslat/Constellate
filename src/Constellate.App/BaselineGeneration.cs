@@ -40,6 +40,14 @@ public sealed partial class LiveWorkspaceSession
     internal IReadOnlyList<BaselineSourceVersion> BaselineSources { get { lock (sync) return baselineSources; } }
     internal BaselineSourceVersion? BaselineImporter => BaselineSources.LastOrDefault(version => version.Role == CodingRole.Importer);
     internal BaselineSourceVersion? BaselineControl => BaselineSources.LastOrDefault(version => version.Role == CodingRole.Control);
+
+    internal ReadOnlyMemory<byte> RecordedCheckpointSource(ArtifactNode artifact, long through, out long? sequence)
+    {
+        var version = BaselineSources.Concat(FixedSources).FirstOrDefault(candidate => candidate.Source.ArtifactId == artifact.Id &&
+            candidate.Source.Digest == artifact.Digest && candidate.Recorded.Event.Seq <= through);
+        sequence = version?.Recorded.Event.Seq;
+        return version is null ? default : sourceVersions.Preview(version);
+    }
     /// <summary>Explicit trusted application action. Generates two files, then stops before executing their bytes.</summary>
     public Task<BaselineGenerationStatus> GenerateBaselineOnceAsync(CancellationToken ct = default)
     {

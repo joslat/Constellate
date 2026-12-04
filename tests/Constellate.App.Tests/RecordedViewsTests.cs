@@ -397,7 +397,7 @@ public sealed class RecordedViewsTests
             Assert.NotNull(canvas.Transitions);
             Assert.Contains(id, canvas.VisibleNodeIds);
             var arrival = canvas.PositionOf(id);
-            await Task.Delay(250, TestContext.Current.CancellationToken); Settle();
+            await Task.Delay(InteractionVisuals.MarkMotionDuration + TimeSpan.FromMilliseconds(100), TestContext.Current.CancellationToken); Settle();
             Assert.Equal(1, canvas.ObservationEmphasis, 5);
             Assert.Equal(arrival, canvas.PositionOf(id));
 
@@ -438,11 +438,40 @@ public sealed class RecordedViewsTests
             var canvas = Find<TimelineCanvas>(window, "TimelineCanvas");
             controller.Step(1);
             var arrived = timeline.Projection.Marks.Single(mark => mark.Id == "ctx-review-01");
-            Assert.InRange(canvas.AppearanceOf(arrived), .25, .99);
+            Assert.InRange(canvas.AppearanceOf(arrived), .15, .99);
             controller.Step(1);
-            Assert.InRange(canvas.AppearanceOf(arrived), .25, .99);
+            Assert.InRange(canvas.AppearanceOf(arrived), .15, .99);
             Find<CheckBox>(window, "ReducedMotion").IsChecked = true;
             Assert.Equal(1, canvas.AppearanceOf(arrived));
+        }
+        finally { window.Close(); }
+    }
+
+    [AvaloniaFact]
+    public void WorkspaceGraphFadesInNewMarksDuringPlayAndHonorsLessMotion()
+    {
+        var controller = new ReplayController(ReplayTests.Story());
+        controller.Seek(8);
+        var window = App.CreateWindow(controller); window.Show();
+        try
+        {
+            var canvas = Find<WorkspaceCanvas>(window, "WorkspaceCanvas");
+            var play = Find<Button>(window, "ReplayPlayPause");
+            Assert.DoesNotContain("SummaryExport.cs@1", canvas.VisibleNodeIds);
+            Click(window, play);
+            Assert.Equal("Hide recorded connections", Find<Button>(window, "ShowConnections").Content);
+            window.AdvanceReplayPlayback(TimeSpan.FromSeconds(4.5 / controller.Document.Events.Count));
+            Settle();
+            Assert.Equal(9, controller.Scene.Seq);
+            Assert.Contains("SummaryExport.cs@1", canvas.VisibleNodeIds);
+            Assert.InRange(canvas.MarkOpacity("SummaryExport.cs@1"), .15, .99);
+            Assert.Equal(1, canvas.MarkOpacity("chat-2", "live"));
+            window.AdvanceReplayPlayback(TimeSpan.FromSeconds(8.5 / controller.Document.Events.Count));
+            Assert.InRange(canvas.MarkOpacity("SummaryExport.cs@1"), .15, .99);
+            Capture(window, "workspace-play-mark-arrival.png");
+            Find<CheckBox>(window, "ReducedMotion").IsChecked = true;
+            Assert.Equal(1, canvas.MarkOpacity("SummaryExport.cs@1"));
+            Assert.False(controller.CanCompose);
         }
         finally { window.Close(); }
     }

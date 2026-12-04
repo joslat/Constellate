@@ -471,7 +471,11 @@ shows its intended action.
 | 1:41–1:50 | 3030–3299 | Show the tested keyless command from the final judge instructions and the recorded 24-row result after H6. |
 
 After H10, match the captions to the actual run and use the public curated
-recording for repeatable UI takes. The internal rehearsal slates identify
+recording for repeatable UI takes. In Workspace keep Essential selected
+and show recorded connections for the animated passage from rule delivery
+to files and checks. Hold on the passing mark and then open its path to
+the human sentence in Inspector. Use the terminal insert for the exact
+Relate proof. The internal rehearsal slates identify
 where genuine footage belongs. Keep the final video at 1:50 if the recorded
 paths read at that pace. Its verified public link must open without login or
 payment. The official score also weighs usefulness at 20, documentation and

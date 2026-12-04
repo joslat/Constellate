@@ -26,14 +26,18 @@ public sealed class MindDispatcher(IMindStore store, string workspace, HandoffSe
         {
             case "read_decision":
                 WireInput.Object(arguments, "key");
-                return await store.ReadDecisionAsync(session, WireInput.Text(arguments, "key"), ct);
+                var decision = WireInput.Text(arguments, "key");
+                if (caller.ToolDecisionKey is { } allowedDecision && decision != allowedDecision)
+                    throw new MindStoreException(MindStoreError.Forbidden, "This task role reads one decision.");
+                return await store.ReadDecisionAsync(session, decision, ct);
             case "list_decisions":
                 WireInput.Object(arguments, "task");
                 var task = WireInput.Text(arguments, "task");
                 if (caller.OwnedTask is { } ownedTask && task != ownedTask)
                     throw new MindStoreException(MindStoreError.Forbidden, "The request belongs to a different task.");
                 var decisions = await store.ListDecisionsAsync(task, ct);
-                return decisions.Select(d => new PublicDecision(d.Key, d.Head.Basis, d.Head.State, d.Summary, d.Truncated)).ToArray();
+                return decisions.Where(d => caller.ToolDecisionKey is null || d.Key == caller.ToolDecisionKey)
+                    .Select(d => new PublicDecision(d.Key, d.Head.Basis, d.Head.State, d.Summary, d.Truncated)).ToArray();
             case "read_evidence":
                 WireInput.Object(arguments, "check");
                 return await store.ReadEvidenceAsync(WireInput.Text(arguments, "check"), ct);

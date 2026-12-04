@@ -215,6 +215,32 @@ public sealed class RecordedReplayTests
                 t.Text?.Contains("approved the exact proposed correction by reference", StringComparison.Ordinal) is true);
             controller.Seek(101); Assert.Empty(controller.Scene.Words); Assert.False(controller.CanCompose);
             Assert.Equal(22, controller.Document.Records.Count); Assert.Equal(2, controller.Document.At(132).Checks.Count);
+            controller.Seek(132);
+            controller.SetView(ReplayView.Timeline);
+            var exporter = Assert.Single(controller.Scene.Artifacts.Values, artifact => artifact.Path.EndsWith("SummaryExport.cs", StringComparison.Ordinal));
+            Find<Button>(window, "EssentialDetail").RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+            limits.IsExpanded = false;
+            Find<CheckBox>(window, "ReducedMotion").IsChecked = true;
+            Settle();
+            var rail = Find<Border>(window, "InspectorPanel");
+            Assert.True(rail.IsVisible);
+            Find<Button>(window, "ToggleInspectorRail").RaiseEvent(new RoutedEventArgs(Button.ClickEvent)); Settle();
+            Assert.False(rail.IsVisible);
+            var canvas = Find<TimelineCanvas>(window, "TimelineCanvas");
+            var mark = canvas.PositionOf(exporter.Id)!.Value;
+            canvas.BringIntoView(new Rect(mark, new Size(1, 1))); Settle();
+            var point = canvas.TranslatePoint(mark, window)!.Value;
+            window.MouseDown(point, MouseButton.Left, RawInputModifiers.None);
+            window.MouseUp(point, MouseButton.Left, RawInputModifiers.None); Settle();
+            Assert.Equal(exporter.Id, controller.Selection);
+            Assert.True(rail.IsVisible);
+            var preview = Find<TextBox>(window, "RecordedArtifactSource");
+            Assert.True(preview.IsReadOnly);
+            var expected = File.ReadAllText(Path.Combine(Path.GetDirectoryName(PublicManifest)!, "source-evidence", "summary-export.cs.txt"));
+            Assert.Equal(expected, preview.Text);
+            Capture(window, "selected-exporter");
+            controller.Seek(0); Settle();
+            Assert.DoesNotContain(window.GetLogicalDescendants().OfType<TextBox>(), box => box.Name == "RecordedArtifactSource");
         }
         finally { window.Close(); await window.ConnectionShutdown; await replay.DisposeAsync(); } Absent(pid);
     }

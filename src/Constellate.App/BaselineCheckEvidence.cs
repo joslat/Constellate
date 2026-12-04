@@ -14,8 +14,12 @@ internal static class BaselineCheckEvidence
         var file = new FileInfo(path);
         if (!file.Exists || file.Length is < 1 or > 1_048_576 || (file.Attributes & FileAttributes.ReparsePoint) != 0)
             throw new InvalidDataException("The inspected source snapshot is unavailable.");
-        var bytes = await File.ReadAllBytesAsync(path, ct).ConfigureAwait(false);
-        if (bytes.Length is < 1 or > 1_048_576 || "sha256:" + Convert.ToHexStringLower(SHA256.HashData(bytes)) != digest)
+        await using var input = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.Read, 4096, useAsync: true);
+        if (input.Length is < 1 or > 1_048_576) throw new InvalidDataException("The inspected source snapshot is unavailable.");
+        var bytes = new byte[(int)input.Length];
+        await input.ReadExactlyAsync(bytes, ct).ConfigureAwait(false);
+        if (await input.ReadAsync(new byte[1], ct).ConfigureAwait(false) != 0 ||
+            "sha256:" + Convert.ToHexStringLower(SHA256.HashData(bytes)) != digest)
             throw new InvalidDataException("The exact inspected bytes changed.");
         return bytes;
     }
