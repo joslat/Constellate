@@ -119,8 +119,8 @@
 </div>
 <script id="progress-data" type="application/json">{
   "schemaVersion": 2,
-  "sourceFingerprint": "4a31e3bec33c498e620674950469e29c95a7d0b7b29d5f09bb2b51f17a7d02c7",
-  "updatedAt": "2026-12-04T17:45:37.6924100+00:00",
+  "sourceFingerprint": "fdd3294d262792b1fe62e26fe9a272c3d7785e67f30e0863c2c9aa9bb7b7ce98",
+  "updatedAt": "2026-12-04T17:49:47.9208318+00:00",
   "timezone": "Europe/Zurich",
   "headline": "4 December freeze qualification · D9 UI/UX review",
   "summary": "D9 is the next gate on the live demo path. The pinned Windows viewer is ready for the five-task human walkthrough. Physical Ctrl+3, the remaining specification evidence and the independent final ratings are pending. The earlier live checkpoint run recovered 24 of 24 rows with human approval. The frozen build still needs its own live recording. Native macOS verification is parked. Full Windows confinement remains open.",
@@ -2097,6 +2097,11 @@
     }
   ],
   "activity": [
+    {
+      "date": "2026-12-04",
+      "title": "Confirmed current Windows readability with two independent visual reviews",
+      "detail": "Both reviewers rated the 1b8a500 participant viewer 3/4 for visual hierarchy and readability. Sixteen native j11 captures at 1440 by 900 and 1100 by 760 retain the 23- and 24-row results, exact approval and current Conversation. Narrow detail views still require scrolling. Human usability, full specification and the overall D9 score remain open."
+    },
     {
       "date": "2026-12-04",
       "title": "Preserved populated Windows walkthrough histories across copy tests",
@@ -9198,13 +9203,14 @@
         "acceptance/evidence/2026-12-01-d9-native.json",
         "reviews/2026-12-03-compact-workspace-labels.md",
         "reviews/2026-12-03-d9-visual-readability-rating.md#polished-windows-package",
+        "reviews/2026-12-03-d9-visual-readability-rating.md#conversation-build-at-both-windows-sizes",
         "reviews/2026-12-03-checkbox-focus-and-receipts.md",
         "reviews/2026-12-03-retained-sentence-inspector.md"
       ],
-      "ratingStage": "Both independent reviewers confirmed 3/4 on packaged 48220c1",
+      "ratingStage": "Both independent reviewers confirmed 3/4 on packaged 1b8a500 across 16 native captures",
       "reasoning": {
-        "visualA": "Both sizes retain roles, measured outcomes and exact human words. Timeline Full Detail gives the workspace ID prominence and narrow Mixed graph fit leaves room for few labels.",
-        "visualB": "Roles, measured checks and the exact words remain legible at both sizes. The Relate diagram leaves the selected work prominent. Compact secondary graph labels and lower Full Detail scrolling limit the rating."
+        "visualA": "Both sizes retain roles, the 23- and 24-row outcomes and the exact recorded approval in Inspector. Primary evidence leads the reading order. Small graph captions, ID prominence in Full detail and scrolling at minimum size limit the rating.",
+        "visualB": "Both sizes keep the primary facts and the pending-versus-approved distinction legible. Conversation separates the recorded file and result from the rule. Muted annotations and lower Timeline and Memory details require more effort at minimum width."
       }
     },
     {

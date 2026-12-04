@@ -104,3 +104,35 @@ hashes. The two traces and twelve images are bound in
 `C022B4653CD7D1C76090A11728597E655EF16E156C5D2E3BC94EA5003D27E06B`.
 The review used read-only data with no physical input or model call.
 The participant review and overall D9 score remain open.
+
+## Conversation build at both Windows sizes
+
+Both independent reviewers rated visual hierarchy and readability
+**3/4** for the current `1b8a500` participant viewer. Each reviewed the
+same sixteen native frames, eight at 1440×900 and eight at 1100×760, at
+96 DPI. They traced Waiting, Impact, Passing and the exact sentence,
+then examined both Timeline detail levels, Conversation and Memory.
+The 140-event j11 recording supplied every frame.
+
+| Readability check | Reviewer A | Reviewer B |
+| --- | --- | --- |
+| Roles, words and outcomes | The four roles, failed 23-row result, missing row 17 and passing 24-row result are legible. The approval wraps fully in Inspector at both sizes. | The 23-row failure and 24-row pass are distinct. Inspector makes the unapproved proposal and receipts for the current rule clear. Conversation gives the recorded file and result their own place. |
+| Night chart hierarchy | The selected result leads. Full detail gives long identifiers more prominence. Compact graph annotations and timestamps take more effort to read. | Selected cards, result shapes and Inspector create a clear reading order. Muted relationship and clock labels take more effort at minimum width. |
+| Critical content at both sizes | The result, approval, clock and replay controls stay visible. Later Timeline lanes and Memory comparisons require scrolling at minimum size. | Primary facts remain legible. At minimum size the Timeline viewport cuts into the next lane, and part of the Memory comparison is below the fold. |
+
+Both capture processes exited 0 with read-only replay and the composer
+unavailable. The exact App, all 121 viewer files and the original j11
+recording retained their hashes. The traces and image pins are in
+`D:/Constellate-D9-Readability-1b8a500-20261204/verification.json`.
+Its SHA-256 is
+`8E268FDD8B225F345E79BB8721491B8F009C0213CC25085ABE13795CB71723F5`.
+
+```powershell
+$review = 'D:/Constellate-D9-Readability-1b8a500-20261204'
+Get-Content -LiteralPath (Join-Path $review 'verification.json')
+```
+
+Neither reviewer found a blocking defect in this category. The 3/4
+rating contributes 15 of 20 points. The five-task participant review,
+physical Ctrl+3, remaining specification checks and overall D9 score
+remain open. No model call ran.

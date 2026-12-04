@@ -84,6 +84,11 @@ The final reviewers use current evidence for all ratings. The five-task
 human review and applicable live specification checks remain open. The
 aggregate is unassessed, and all hard gates still apply.
 
+Both independent reviewers confirmed **3/4 for visual hierarchy and
+readability** on `1b8a500` using the genuine j11 recording at 1440×900
+and 1100×760. The category still contributes 15 of 20 points.
+[Current native visual review](../reviews/2026-12-03-d9-visual-readability-rating.md#conversation-build-at-both-windows-sizes)
+
 ## Specification comparison matrix
 
 Current screens ABOVE “Earlier set” in screens.md are authoritative. Reference images are

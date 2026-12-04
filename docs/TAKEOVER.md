@@ -25,6 +25,13 @@ Windows and offline Linux x64. The operator can use
 the verified viewer, recording and task wording.
 [Current participant shortcut](reviews/2026-12-03-d9-interaction-rating.md#4-december-participant-viewer-with-synchronized-conversation)
 
+Both independent reviewers rated visual hierarchy and readability 3/4
+on the current viewer. The native captures at both sizes retain the 23-
+and 24-row results and the exact approval. Narrow Timeline and Memory
+still have secondary details below the fold. The overall D9 score is
+unassessed.
+[Current visual review](reviews/2026-12-03-d9-visual-readability-rating.md#conversation-build-at-both-windows-sizes)
+
 The Windows participant can now double-click `Open-Constellate-Review.cmd`
 in the repository. The refreshed launcher verified all 121 viewer files
 and 140 events. The exact viewer opened and closed normally at both
