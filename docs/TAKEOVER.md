@@ -104,7 +104,8 @@ passed both new Windows path tests and the controlled App cohort on a
 72-character root. The fresh `092a431` kit passed both keyless replays,
 the exact Relate proof and the genuine j11 readback. The controlled
 cohort also passed on its packaged modules with a 79-character root.
-The full 705-case Windows App suite is running.
+The full 705-case Windows App suite is running. The same-source Linux
+qualification is queued behind it.
 [Current Windows package](tracks/H-release-candidate.md#windows-engineering-kit-with-the-long-path-repair)
 [Current Windows result](tracks/H-release-candidate.md#unfiltered-windows-app-result-on-49ed5c3)
 

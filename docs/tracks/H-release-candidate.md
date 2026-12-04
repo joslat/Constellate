@@ -376,6 +376,11 @@ and modules. The freeze launcher verified all 689 payload files with
 the fresh live recording remain open. Both independent reviews accepted
 the package and launcher evidence.
 
+The matching offline Linux source packet passed Git integrity checks
+and is queued under `D:/Constellate-Linux-092a431-Full-20261204`.
+Its launcher is waiting for the Windows App process to exit and publish
+its terminal test report.
+
 ```powershell
 $receipts = 'D:/Constellate-Windows-Recovery-Kit-092a431-20261204'
 python (Join-Path $receipts 'Verify-CurrentPackage.py')

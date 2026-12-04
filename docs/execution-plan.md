@@ -53,6 +53,8 @@ The clean `092a431` Windows engineering kit passed both keyless replays,
 the direct Relate proof, headless reopen and the 140-event j11 readback.
 Its eleven modules passed the cohort on a 79-character temporary root.
 The full 705-case Windows App suite is active on those exact modules.
+The matching offline Linux repeat is staged behind the terminal Windows
+result.
 [Current package verification](tracks/H-release-candidate.md#windows-engineering-kit-with-the-long-path-repair)
 
 **4 December cold judge rehearsal.** Both README routes passed from the

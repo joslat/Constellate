@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
-  "sourceFingerprint": "1960626be3f355eaab91d6d85eff3bb738f7a6be73e0c8683c423adc83c96953",
-  "updatedAt": "2026-12-04T13:05:16.9444633+00:00",
+  "sourceFingerprint": "cc798e0036b6bdd64c6936767d314cee45ddd5ef399863f01bd91a5d6c547f2f",
+  "updatedAt": "2026-12-04T13:07:44.5058996+00:00",
   "timezone": "Europe/Zurich",
   "headline": "4 December freeze qualification · D9 UI/UX review",
   "summary": "D9 is the next gate on the live demo path. The pinned Windows viewer is ready for the five-task human walkthrough. Physical Ctrl+3, the remaining specification evidence and the independent final ratings are pending. The earlier live checkpoint run recovered 24 of 24 rows with human approval. The frozen build still needs its own live recording. Native macOS verification is parked. Full Windows confinement remains open.",
@@ -1680,7 +1680,7 @@
           "id": "H5",
           "title": "Self-contained Windows / macOS / Linux builds",
           "status": "planned",
-          "detail": "The 092a431 Windows kit verified 689 files, both keyless replays, the direct Relate proof and the controlled long-path cohort. Its full 705-case App suite is active. The prior same-source 49ed5c3 Linux qualification passed all 3,902 tests. Notice review, native macOS, Windows confinement and frozen packages remain open.",
+          "detail": "The 092a431 Windows kit verified 689 files, both keyless replays, the direct Relate proof and the controlled long-path cohort. Its full 705-case App suite is active and the matching Linux qualification is queued. Exact 49ed5c3 already passed all 3,902 Linux tests. Notice review, native macOS, Windows confinement and frozen packages remain open.",
           "phase": "release",
           "evidence": [
             "tracks/H-release-candidate.md#unfiltered-windows-app-result-on-49ed5c3",
