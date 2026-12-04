@@ -163,7 +163,7 @@ $launch = @('--live','--dotnet',$dotnet,'--relate-binary',$relate,
     <div class="grid two">
       <article class="card"><h3>Workspace</h3><p>Start with the story in Essential. Open Full detail or Show recorded connections to see the graph. Use the right-side Inspector for selected evidence and Conversation for a proposed change.</p></article>
       <article class="card"><h3>Timeline</h3><p>Move along the time strip, then select a session, packet, file or check. Rule deliveries appear above the work that produced the observed files and results.</p></article>
-      <article class="card"><h3>Memory</h3><p>Start in List to browse current and replaced rules. In the development App, choose Mixed, select a node or relationship, then switch to Graph for its detail card. Fit graph shows the full graph. Zooming makes room for more relationship names at arrow midpoints. Open either legend to decode the marks.</p><p><a href="memory-navigator.html">Try the interactive recording</a> · <a href="images/walkthrough/memory-labeled-relationships-recorded.png">See the native Navigator</a></p></article>
+      <article class="card"><h3>Memory</h3><p>Start in List to browse current and replaced rules. Choose Mixed, select a node or relationship, then switch to Graph for its detail card. Fit graph shows the full graph. Zooming makes room for more relationship names at arrow midpoints. Open either legend to decode the marks.</p><p><a href="memory-navigator.html#trace">Trace the passing result in the interactive recording</a> · <a href="images/walkthrough/memory-labeled-relationships-recorded.png">See the native Navigator</a></p></article>
       <article class="card"><h3>Presence</h3><p>Read the loaded workspace and supported harness or account observations. Open workspace returns to your previous context. The view distinguishes unavailable account data from facts that were never reported.</p></article>
       <figure>
         <a href="images/walkthrough/timeline-authored.png"><img src="images/walkthrough/timeline-authored.png" width="1440" height="900" alt="Actual Timeline render with human and agent lanes, deliveries, files and checks"></a>
@@ -183,6 +183,16 @@ $launch = @('--live','--dotnet',$dotnet,'--relate-binary',$relate,
       </figure>
     </div>
     <p>Use <kbd>Tab</kbd> and <kbd>Shift</kbd>+<kbd>Tab</kbd> to move among controls and <kbd>Enter</kbd> to activate a focused button. Enable <strong>Less motion</strong> to switch views without the transition.</p>
+    <details id="memory-scopes">
+      <summary>Explore workspace, task and session memory</summary>
+      <ol class="steps">
+        <li>Open the keyless replay at <strong>Passing</strong>. In <strong>Memory → Workspace → List</strong>, leave <strong>Show replaced</strong> checked to compare the earlier importer assumption with the approved revision.</li>
+        <li>Choose <strong>Task</strong> and select <strong>Resume the checkpoint import safely</strong>. This is the task’s goal. The scope shows the packets issued to sessions attached to this task at the current clock.</li>
+        <li>Choose <strong>Session → Fixer</strong> and compare its packet with <strong>Session → Importer</strong>. Fixer received the approved revision. Importer received the earlier one. Choose <strong>Personal</strong> to see the home-memory connection requirement.</li>
+        <li>In the browser preview, <strong>Trace passing result</strong> highlights the check, file, Fixer, packet, revision and exact sentence. Select any step to inspect that record. The trace opens Workspace when the current filters hide part of the path.</li>
+      </ol>
+      <p>In an owned live workspace, a human-approved proposal can save a new repository rule with the exact words entered in the composer. <strong>Pin rule</strong> marks a selected revision for local retention in Relate. Personal preferences across projects need a connected home mind. <a href="reviews/2026-12-03-d9-specification-disposition.md#keyboard-continuity-on-the-current-package">Pin and reopen evidence</a></p>
+    </details>
     <details>
       <summary>Optional local Ask the mind setup</summary>
       <p>Use the separate ordinary signed-in Claude route in <a href="../README.md#setup-and-run">Setup and run</a> with <code>--memory-ollama http://127.0.0.1:11434</code>, a running Ollama service, and the pinned <code>bge-m3:latest</code> embedding profile. After recording turns, open Memory and choose Ask. A result can open its exact source and seek to that moment. The <a href="reviews/2026-11-19-memory-search.md">memory search review</a> records the bounded original local-provider test.</p>

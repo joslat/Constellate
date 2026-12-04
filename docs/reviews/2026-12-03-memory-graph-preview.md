@@ -52,3 +52,38 @@ Mixed, pointer and keyboard selection, card navigation, spring return, pan,
 zoom, the scope and harness filters, and both legends. Graph card placement and
 document bounds passed at 590, 390 and 320 px. Both review findings on narrow
 card placement and shared context under the filter were fixed and rechecked.
+
+## 4 December guided passing-result trace
+
+[Trace passing result](../memory-navigator.html#trace) uses the existing
+public graph. The browser follows the five typed relationships from the
+passing check to the exact human words. When it moves from a file to its
+producing session it traverses `PRODUCED` against the displayed arrow.
+The six step controls keep selection in sync across the three layouts.
+On a narrow screen a selected step brings the detail heading into view.
+The trace returns to Workspace when the active scope or harness filter
+hides part of the path. Ambiguous paths leave the action unavailable.
+
+The pinned Relate CLI read the snapshot again in read-only mode. Its 33
+relationships matched the retained output and the snapshot SHA-256 stayed
+the same. The browser's embedded objects and the original recording are
+unchanged. Headless Chrome exercised the direct link, keyboard activation,
+all modes, the Control and Personal scope boundaries, harness-filter
+recovery, and the exact sentence at 1440, 1100, 390 and 320 CSS px. It
+refused a disposable ambiguous edge. The overview loaded the native
+archive image from the separately verified 14-receipt run. All 139 local
+links and image references in the four updated guides resolved.
+
+```powershell
+python .relate/memory-proof-path-20261204/check_passing_trace.py
+python .relate/memory-proof-path-20261204/check_memory_graph_geometry.py
+```
+
+Both commands exited 0. The older fixed-delay pixel-fingerprint check
+failed on the previous and current pages. The geometry check measured all
+22 rendered node centers and confirmed spring return and Fit after pan
+within 0.1 CSS px in both versions. Both reviewers accepted the result
+after the narrow Close control and documentary wording were corrected.
+The headless receipts and captures are under
+`.relate/memory-proof-path-20261204`. No model or native usability session
+ran in this browser check.

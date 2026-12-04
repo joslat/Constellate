@@ -29,6 +29,11 @@
   button:disabled, select:disabled { opacity: .55; cursor: default; }
   button[aria-pressed="true"] { background: var(--blue); color: #111b2c; border-color: var(--blue); font-weight: 650; }
   :focus-visible { outline: 2px solid white; outline-offset: 3px; }
+  #trace { align-self: end; padding-inline: 14px; border-color: var(--blue); }
+  .passing-path { padding: 13px; margin-bottom: 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--field); }
+  .passing-path h2 { font-size: 1rem; }
+  .passing-path ol { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; list-style: none; }
+  .passing-path button[aria-current="step"] { background: var(--raised); border-color: var(--blue); }
   #navigator { display: grid; grid-template-columns: minmax(0, 1fr) minmax(270px, 315px); grid-template-rows: minmax(190px, auto) minmax(165px, 1fr); }
   #navigator[data-view="graph"] { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto; }
   #navigator[data-view="list"] { grid-template-columns: minmax(0, 1.1fr) minmax(270px, .9fr); grid-template-rows: auto; }
@@ -76,7 +81,7 @@
   #graph-card { position: absolute; z-index: 3; top: 58px; right: 12px; width: min(305px, calc(100% - 24px));
     max-height: 65%; overflow: auto; background: var(--panel); border: 1px solid var(--blue); border-radius: 10px; padding: 13px;
     box-shadow: 0 12px 35px #0007; animation: dock 145ms ease-out; }
-  #graph-card .close { float: right; min-height: 29px; font-size: .8rem; }
+  #graph-card .close { display: block; margin: 0 0 5px auto; min-height: 29px; font-size: .8rem; }
   @keyframes dock { from { opacity: 0; transform: translateY(6px); } }
   details.schema { margin-top: 20px; border-top: 1px solid var(--line); padding-top: 14px; }
   summary { color: var(--blue); cursor: pointer; font-weight: 650; }
@@ -119,12 +124,17 @@
     <label>Memory scope<select id="scope"><option>Workspace</option><option>Task</option><option>Session</option><option>Personal</option></select></label>
     <label id="target-control" hidden><span id="target-label">Task</span><select id="target"></select></label>
     <label>Harness<select id="harness"><option value="">All harnesses</option><option value="claude-code">Claude Code</option><option value="codex">Codex</option><option value="copilot">GitHub Copilot</option></select></label>
+    <button type="button" id="trace" aria-controls="passing-path" aria-pressed="false" disabled>Trace passing result</button>
     <div class="modes" role="group" aria-label="Memory layout">
       <button type="button" data-view="graph" aria-pressed="false">Graph</button>
       <button type="button" data-view="list" aria-pressed="false">List</button>
       <button type="button" data-view="mixed" aria-pressed="true">Mixed</button>
     </div>
   </div>
+  <section id="passing-path" class="passing-path" aria-labelledby="passing-path-title" hidden>
+    <h2 id="passing-path-title">From the passing check to the approved words</h2>
+    <ol id="path-steps" aria-label="Recorded provenance steps"></ol>
+  </section>
   <section id="navigator" data-view="mixed" aria-label="Memory graph and records">
     <div id="graph-panel">
       <div class="graph-toolbar" aria-label="Graph navigation">
@@ -266,6 +276,9 @@
   const byId = new Map(data.nodes.map(node => [node.id, node]));
   const edges = data.edges.map((edge, index) => ({ ...edge, id: `edge-${index}`, edge: true }));
   const entryById = new Map([...data.nodes, ...edges].map(item => [item.id, item]));
+  const passingPath = findPassingPath();
+  const traceButton = get('trace');
+  const pathButtons = new Map();
   const points = new Map(data.nodes.map(node => [node.id, { x: node.x, y: node.y, vx: 0, vy: 0 }]));
   const modeButtons = [...document.querySelectorAll('button[data-view]')];
   const kindButtons = [...document.querySelectorAll('button[data-kind]')];
@@ -273,6 +286,40 @@
   let selectedTask = '', selectedSession = '', camera = { x: 440, y: 310, scale: 1 }, cameraMotion, pointer, frame, width, height;
   let rowButtons = new Map();
   let relationshipLabels = [];
+  let tracing = false;
+
+  function findPassingPath() {
+    const checks = data.nodes.filter(node => node.type === 'Check' && node.properties.passed === true);
+    if (checks.length !== 1) return null;
+    const steps = [checks[0]], relationships = [];
+    // The traversal walks from a file to its producing session against PRODUCED's arrow.
+    for (const [relation, type, reverse] of [
+      ['CHECKED_AGAINST', 'Artifact'], ['PRODUCED', 'Session', true], ['RECEIVED', 'Packet'],
+      ['INCLUDES', 'Revision'], ['DERIVED_FROM', 'Interaction']
+    ]) {
+      const from = reverse ? 'to' : 'from', to = reverse ? 'from' : 'to';
+      const current = steps.at(-1).id;
+      const matches = edges.filter(edge => edge.type === relation && edge[from] === current && byId.get(edge[to])?.type === type);
+      if (matches.length !== 1) return null;
+      relationships.push(matches[0]);
+      steps.push(byId.get(matches[0][to]));
+    }
+    const [, , , , revision, words] = steps;
+    if (revision.properties.state !== 'approved' || revision.properties.basis !== 'user-stated' ||
+        !words.properties.text || revision.properties.text !== words.properties.text) return null;
+    return { steps, nodes: new Set(steps.map(node => node.id)), edges: new Set(relationships.map(edge => edge.id)) };
+  }
+
+  function setTracing(value) {
+    tracing = value;
+    traceButton.setAttribute('aria-pressed', String(value));
+    get('passing-path').hidden = !value;
+    schedule();
+  }
+
+  function traceIsVisible() {
+    return passingPath.steps.every(step => nodes.includes(step));
+  }
 
   function connectedBy(node, type) { return edges.filter(edge => edge.from === node && edge.type === type).map(edge => edge.to); }
   function setTarget() {
@@ -318,10 +365,12 @@
     }
     nodes = data.nodes.filter(node => visible.has(node.id));
     links = edges.filter(edge => visible.has(edge.from) && visible.has(edge.to));
+    if (tracing && !traceIsVisible()) setTracing(false);
     const message = scope === 'Personal' ? 'Personal memory needs a connected home Relate store.' : 'No recorded nodes match this scope and harness.';
     get('empty').hidden = nodes.length !== 0;
     get('empty').textContent = message;
     if (!nodes.some(node => node.id === selection) && !links.some(edge => edge.id === selection)) selection = null;
+    updatePathSelection();
     get('locate').disabled = selection === null;
     renderRows(message);
     renderDetail();
@@ -415,6 +464,7 @@
   function select(id, origin) {
     const item = nodes.find(node => node.id === id) ?? links.find(edge => edge.id === id);
     selection = item?.id ?? null;
+    if (tracing && item && !passingPath.nodes.has(item.id) && !passingPath.edges.has(item.id)) setTracing(false);
     if (item) {
       const type = item.edge ? 'edge' : 'node';
       if (category !== type) { category = type; renderRows(); }
@@ -422,10 +472,15 @@
       if (origin === 'list' || origin === 'detail') focusSelection();
     }
     for (const [key, button] of rowButtons) button.setAttribute('aria-current', String(key === selection));
+    updatePathSelection();
     get('locate').disabled = !item;
     get('announcement').textContent = item ? `Selected ${item.edge ? item.type : typeName[item.type]}, ${itemTitle(item)}` : 'Selection cleared';
     renderDetail();
     schedule();
+  }
+
+  function updatePathSelection() {
+    for (const [id, button] of pathButtons) button.setAttribute('aria-current', id === selection ? 'step' : 'false');
   }
 
   function revealSelectedRow() {
@@ -543,8 +598,9 @@
     if (distance < 1) return;
     const ux = (b.x - a.x) / distance, uy = (b.y - a.y) / distance;
     const end = { x: b.x - ux * radius(), y: b.y - uy * radius() };
-    ctx.strokeStyle = color(highlighted ? 'blue' : 'line');
-    ctx.lineWidth = edge.id === selection ? 2.8 : highlighted ? 1.8 : 1;
+    const onPath = tracing && passingPath.edges.has(edge.id);
+    ctx.strokeStyle = color(onPath ? 'text' : highlighted ? 'blue' : 'line');
+    ctx.lineWidth = edge.id === selection ? 2.8 : onPath ? 2.2 : highlighted ? 1.8 : 1;
     ctx.setLineDash(edge.type === 'SUPERSEDES' ? [6, 4] : []);
     ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(end.x, end.y); ctx.stroke(); ctx.setLineDash([]);
     ctx.beginPath(); ctx.moveTo(end.x - ux * 7 - uy * 3.5, end.y - uy * 7 + ux * 3.5);
@@ -557,7 +613,8 @@
 
   function drawRelationshipLabels(segments, selectedNodes, occupied) {
     relationshipLabels = [];
-    const priority = edge => edge.id === selection ? 0 : selectedNodes.has(edge.from) || selectedNodes.has(edge.to) ? 1 : 2;
+    const priority = edge => edge.id === selection ? 0 : tracing && passingPath.edges.has(edge.id) ? 1
+      : selectedNodes.has(edge.from) || selectedNodes.has(edge.to) ? 2 : 3;
     const centerDistance = segment => Math.hypot(segment.x - width / 2, segment.y - height / 2);
     const idealSize = Math.max(9, Math.min(14, Math.round(8 + 3 * camera.scale)));
     segments.sort((a, b) => priority(a.edge) - priority(b.edge) || centerDistance(a) - centerDistance(b));
@@ -594,22 +651,23 @@
     const clearance = Math.max(r + 5, 18);
     occupied.push(boxAt(x, y, clearance, clearance));
     const chosen = node.id === selection;
+    const onPath = tracing && passingPath.nodes.has(node.id);
     ctx.save(); ctx.translate(x, y); ctx.beginPath();
     ctx.arc(0, 0, r, 0, 2 * Math.PI);
     let tone = palette[node.type];
     if (node.type === 'Check' && node.properties.passed === false) tone = 'rose';
     ctx.fillStyle = color(related ? 'raised' : 'panel'); ctx.fill();
-    ctx.strokeStyle = color(chosen ? 'text' : tone); ctx.lineWidth = chosen ? 2.75 : 1.35;
+    ctx.strokeStyle = color(chosen || onPath ? 'text' : tone); ctx.lineWidth = chosen ? 2.75 : onPath ? 2 : 1.35;
     if (node.properties.state === 'superseded') ctx.setLineDash([3, 2]);
     ctx.stroke(); ctx.setLineDash([]);
     ctx.font = '600 11px system-ui'; ctx.fillStyle = color(tone); ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
     ctx.fillText(nodeMark(node), 0, 0);
-    if (width > 620 || camera.scale > .83 || related || node.type === 'Workspace') {
+    if (width > 620 || camera.scale > .83 || related || onPath || node.type === 'Workspace') {
       const size = width > 620 ? 12 : 11;
       ctx.font = `${chosen ? '700' : '500'} ${size}px system-ui`;
       occupied.push(boxAt(x, y + r + 12, ctx.measureText(node.short).width / 2 + 3, size / 2 + 3));
       ctx.strokeStyle = color('field'); ctx.lineWidth = 4; ctx.strokeText(node.short, 0, r + 12);
-      ctx.fillStyle = color(chosen ? 'text' : 'muted'); ctx.fillText(node.short, 0, r + 12);
+      ctx.fillStyle = color(chosen || onPath ? 'text' : 'muted'); ctx.fillText(node.short, 0, r + 12);
     }
     ctx.restore();
   }
@@ -701,6 +759,37 @@
   get('close-card').addEventListener('click', closeCard);
   document.addEventListener('keydown', event => { if (event.key === 'Escape' && !get('graph-card').hidden) closeCard(); });
   function closeCard() { select(null); canvas.focus({ preventScroll: true }); }
+  if (passingPath) {
+    traceButton.disabled = false;
+    for (const step of passingPath.steps) {
+      const button = make('button', step.properties.path ?? step.short);
+      button.type = 'button';
+      button.addEventListener('click', () => {
+        select(step.id, 'detail');
+        if (matchMedia('(max-width: 860px)').matches) {
+          const body = get(panel.dataset.view === 'graph' ? 'card-body' : 'inspector-body');
+          body.querySelector('h3')?.focus();
+        }
+      });
+      pathButtons.set(step.id, button);
+      const item = make('li');
+      item.append(button);
+      get('path-steps').append(item);
+    }
+    traceButton.addEventListener('click', () => {
+      if (tracing) { setTracing(false); return; }
+      if (!traceIsVisible()) {
+        get('scope').value = 'Workspace';
+        get('harness').value = '';
+        setTarget();
+        filterGraph();
+      }
+      setTracing(true);
+      select(passingPath.steps[0].id, 'trace');
+      fitGraph();
+      get('announcement').textContent = `Showing the passing result's six linked records in ${get('scope').value}.`;
+    });
+  }
   const nodeKey = get('node-key');
   for (const [kind, label] of Object.entries(typeName)) {
     const item = make('li');
@@ -715,6 +804,7 @@
   for (const [name, meaning] of Object.entries(descriptions)) relationKey.append(make('dt', name), make('dd', meaning));
   filterGraph();
   select(data.nodes.find(node => node.type === 'Check' && node.properties.passed)?.id);
+  if (location.hash === '#trace' && passingPath) traceButton.click();
   new ResizeObserver(adapt).observe(canvas);
   reduced.addEventListener('change', () => { cameraMotion = null; schedule(); });
 })();
