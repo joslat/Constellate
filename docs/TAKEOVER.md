@@ -397,6 +397,12 @@ store recorded four paired Copilot sessions, zero requests and zero
 Claude starts.
 [Hand-over readiness](reviews/2026-12-03-d9-interaction-rating.md#4-december-hand-over-readiness-in-a-live-preview) · [Native Windows preview](reviews/2026-12-03-d9-interaction-rating.md#native-windows-copilot-to-claude-preview)
 
+The current `e662b83` native Timeline preview verified that an
+uncommitted file disables **Hand over to Claude Code** until explicitly
+acknowledged. Clearing the acknowledgement disables it again. The
+verified launcher opens a separate clean fixture.
+[Operator preview](acceptance/freeze-rehearsal.md#inspect-the-native-hand-over-preview)
+
 Live startup now reports which stage could not finish, with a separate
 message when cleanup could not be confirmed. A native Windows storage
 fixture showed the generic message in the retained `ddd4231` package and

@@ -366,6 +366,58 @@ The private successful `closed-ledger.json` SHA-256 is
 No model ran. A task-bearing donor, human Start, actual transfer and
 the participant review remain open.
 
+### Current Windows hand-over consent preview
+
+The exact `e662b83` Windows App opened from a disposable Git checkout
+with four real, idle Copilot roles and the pinned Claude Code 2.1.334
+destination configured for context and current rule reads. In **Timeline**
+→ **Review hand-over**, the live preview showed the named Git branch,
+exact commit and the current `proof.output` rule. The clean checkout
+made **Hand over to Claude Code** available.
+
+The probe created one controlled untracked file in its scratch checkout
+and chose **Refresh preview**. The sheet showed uncommitted changes and
+disabled the hand-over control. Checking **Explicitly allow these
+uncommitted changes for this action** enabled it. Clearing the checkbox
+disabled it again. Closing the sheet preserved the original clock and
+request state. The checked Git bytes and original commit were unchanged
+by the App.
+
+The native probe and closed-store query both exited 0. The read-only
+query found 48 canonical events, including four matched Copilot starts
+and ends, zero hand-over requests, zero Claude recipient starts and
+zero model turns. Both the original store and copied snapshot retained
+their hashes. The native window, its workspace and Relate all closed.
+
+The separate operator launcher passed its model-free, headless preflight
+with all 696 kit files and the same seed commit. It uses a clean checkout
+and preserves Windows `PATHEXT` for Copilot preparation.
+[Operator preview steps](../acceptance/freeze-rehearsal.md#inspect-the-native-hand-over-preview)
+
+```powershell
+$review = 'D:/Constellate-D9-Handover-E662B83-20261204'
+dotnet build "$review/probe/Probe.csproj" -c Release --nologo -p:NuGetAudit=false
+python "$review/Verify-NativeHandoverConsent-Final.py"
+pwsh -NoProfile -File "$review/Verify-ClosedHandoverPreview.ps1"
+pwsh -NoProfile -File "$review/Open-Handover-Preview.ps1" -VerifyStartup
+```
+
+| Private receipt | SHA-256 |
+| --- | --- |
+| Final native preview and image pins | `9C4516932D7B01F2AA7AAA6ADCBAC2FE8D56DB52F8711481CF2ED6A3922DE161` |
+| Closed Relate verification | `E785CA45B3F5FD7F1AF7E340BB1CD9766E7AE863496E294FF27DA657E535A33B` |
+| Separate launcher headless preflight | `BACA0625DCFFF8FD53010D5DEEC03F64BDB01E6DDCA49F8F7253ACB7598EE04D` |
+
+The earlier probes remain retained. **Review hand-over** is available
+from Timeline in this fixture. The first Timeline probe captured the
+three consent states and timed out while checking a detached control.
+The final probe checked the current visible tree and observed closure.
+Both independent reviewers accepted the scoped preview. Input was
+programmatic on an inactive desktop. At the default size the
+note editor needs a scroll. The status text refers to **Start**, and
+the visible action reads **Hand over to Claude Code**. The actual
+task-bearing donor, human Start and native transfer remain open.
+
 ### Presence allowance card focus
 
 On `543c614` at 1440×900 and scale 1, keyboard Enter on the Codex card

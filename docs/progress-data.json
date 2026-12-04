@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
-  "sourceFingerprint": "e160453a4ed3763b6ad6791e10079a71f9e0630ebbc2304a40af7c1b77cf818d",
-  "updatedAt": "2026-12-04T20:47:47.2373459+00:00",
+  "sourceFingerprint": "97d7577466cded2cece2f323c145ab5331b95b165295ffdf19cf48f68f01738e",
+  "updatedAt": "2026-12-04T20:56:11.5083605+00:00",
   "timezone": "Europe/Zurich",
   "headline": "4 December freeze qualification · D9 UI/UX review",
   "summary": "D9 is the next gate on the live demo path. The pinned Windows viewer is ready for the five-task human walkthrough. Physical Ctrl+3, the remaining specification evidence and the independent final ratings are pending. The earlier live checkpoint run recovered 24 of 24 rows with human approval. The frozen build still needs its own live recording. Native macOS verification is parked. Full Windows confinement remains open.",
@@ -2012,6 +2012,11 @@
     }
   ],
   "activity": [
+    {
+      "date": "2026-12-04",
+      "title": "Verified native hand-over consent on the current Windows build",
+      "detail": "The e662b83 native Timeline preview showed a clean checkout ready, blocked a dirty checkout, enabled hand-over after explicit acknowledgement and disabled it again when cleared. Closing preserved the original clock. Relate recorded four paired Copilot sessions, zero hand-over requests, zero Claude recipient starts and zero model turns. A separate clean operator fixture passed headless startup."
+    },
     {
       "date": "2026-12-04",
       "title": "Verified Windows Copilot preparation and reproduced the isolated launch failure",

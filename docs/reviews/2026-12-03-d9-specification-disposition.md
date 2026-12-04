@@ -403,6 +403,13 @@ Start, a task-bearing transfer and the native participant review remain
 open.
 [Actual owned preview evidence](2026-12-03-d9-interaction-rating.md#actual-owned-copilot-hand-over-preview) · [Native Windows preview](2026-12-03-d9-interaction-rating.md#native-windows-copilot-to-claude-preview)
 
+The current `e662b83` native Timeline preview also verifies the
+explicit dirty-checkout acknowledgement. A clean checkout enabled
+hand-over. An uncommitted file disabled it until acknowledged, and
+clearing the acknowledgement disabled it again. Closing preserved the
+clock with zero requests or recipient starts.
+[Current native consent evidence](2026-12-03-d9-interaction-rating.md#current-windows-hand-over-consent-preview)
+
 | Private render receipt | SHA-256 |
 |---|---|
 | `native-c21-6648b4f/render.jsonl` | `43C3268BC1C48C114940142E11AB1F90A67AF10C2501A9E631013297C8120144` |

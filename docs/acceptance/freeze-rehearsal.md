@@ -245,6 +245,29 @@ The local preview, cancel and reopen passed on the pinned Windows kit
 without model calls. The human approval, real reviewed merge and
 activation are pending. [Fixture verification and expected receipt](../reviews/2026-12-03-shared-retraction-activation.md#prepared-native-retraction-workspace)
 
+### Inspect the native hand-over preview
+
+The Windows fixture uses the existing Copilot sign-in and a configured
+Claude Code destination for context and rule reads. It opens an isolated
+Git checkout with the controlled `proof.output` rule.
+
+```text
+D:\Constellate-D9-Handover-E662B83-20261204\Open-Handover-Preview.cmd
+```
+
+1. Open the shortcut, choose **Timeline**, then choose **Review hand-over**.
+2. Check the Copilot source, the configured Claude Code destination and
+   the named Git branch, commit and current rule in the preview. Scroll
+   within the sheet to reach the optional note. Use **Close** to finish
+   inspection without starting a recipient.
+
+In the separate native trial, an uncommitted file disabled **Hand over
+to Claude Code** until the explicit acknowledgement was checked.
+Clearing the acknowledgement disabled it again. View-only inspection
+used zero model calls. A verified task-bearing donor and a human Start
+are still required for live transfer acceptance.
+[Current native consent evidence](../reviews/2026-12-03-d9-interaction-rating.md#current-windows-hand-over-consent-preview)
+
 ## 2. Record the fresh live run after D9 and freeze
 
 The `d85814c` engineering option carries the six verified Windows
