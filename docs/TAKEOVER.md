@@ -90,9 +90,12 @@ sharing violation and an unconfirmed setup approval in Memory Search.
 The Memory Search case passed in isolation on `31bbd1e`. The newest
 `49ed5c3` engineering kit passed all 25 packaged cohort tests, both
 keyless replays and the original j11 readback. Its unfiltered Windows
-App run is active. The matching offline Linux repeat is staged and
-waits for the terminal Windows result before starting.
-[Windows reliability follow-up](tracks/H-release-candidate.md#windows-app-reliability-follow-up)
+App run finished at 700 of 702. All four earlier failures and the new
+command-file regression passed. The two new failures were a missing
+cohort proposal pause and a cancelled `git add .mind`. The matching
+offline Linux repeat started after Windows exited. The two Windows
+cases are queued for a focused repeat on the same package after Linux.
+[Current Windows result](tracks/H-release-candidate.md#unfiltered-windows-app-result-on-49ed5c3)
 
 The full `c6e32db` Windows engineering kit includes that replay polish.
 Its 689 payload files, published-package bindings, both keyless replays,

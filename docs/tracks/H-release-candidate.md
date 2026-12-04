@@ -213,20 +213,37 @@ The package and test receipts are under
 `D:/Constellate-Windows-Cohort-Kit-20261204`. The first package build
 refused an output outside the checkout. The retry used the ignored
 `.relate` directory. The read-only H10 recipe verified all 689 files
-for each of its seven engineering options. The unfiltered Windows
-App suite discovered 702 cases. The run on this exact packaged build
-is active under
-`D:/Constellate-Windows-Packaged-App-49ed5c3-20261204`.
-Participant acceptance and the fresh human-approved recording remain
-open.
+for each of its seven engineering options. Participant acceptance and
+the fresh human-approved recording remain open.
 
-The matching `49ed5c3` Linux source packet has a verified shallow Git
-tree and is staged with the pinned offline Linux image and a read-only
-package cache. The launcher waits for the packaged Windows process to
-exit and checks its terminal TRX before starting Linux. The staged
-runner and future receipts are under
-`D:/Constellate-Linux-49ed5c3-Full-20261204`. No Linux test result exists
-yet for this full repeat.
+#### Unfiltered Windows App result on `49ed5c3`
+
+The exact package finished at **700 passed, two failed and zero skipped**
+from 702 cases in 31 minutes 28 seconds. The process exited 1. The test
+assembly, ten product modules, manifest and Relate executable kept their
+hashes. The comparison matched all 701 earlier test identities and the
+new command-file regression. All four failures from `078f0ce` and the
+new regression passed in this repeat. The TRX SHA-256 is
+`36506FC977FB3F23F8E4F393A30CB8C8F3001772E4FC3D163508C98DA553F0F6`.
+
+| Case | Observed failure |
+| --- | --- |
+| `ControlledCompleteFlowKeepsInspectionAndSyntheticComposerPausesDistinct` | The synthetic cohort ended after the baseline command and before its proposal pause. The prior 25-case packaged run passed this case. The unfiltered result has no failure-stage receipt beyond the missing pause. |
+| `CanonicalApprovalThenCompatibleLinkedImportKeepsPerSourceOriginsAndActualHead` | The wait for `git add .mind` was cancelled. The fixture had already recorded and verified both approvals. This attempt did not reach the linked worktree import. |
+
+The original TRX, output and independent comparison are under
+`D:/Constellate-Windows-Packaged-App-49ed5c3-20261204`. Run
+`python D:/Constellate-Windows-Packaged-App-49ed5c3-20261204/Verify-CurrentWindowsApp.py`
+to reproduce the comparison from the saved results. Both new failures
+remain open for focused diagnosis. The two-case recheck uses the same
+Windows package and is queued after Linux under
+`D:/Constellate-Windows-Reliability-49ed5c3-20261204`.
+
+The matching `49ed5c3` Linux run started at 13:23:32 Zürich time, after
+the Windows process exited. The container reported the exact source
+tree, an isolated Linux overlay filesystem with networking disabled, and
+the official solution build as its first build. The run and receipts are
+under `D:/Constellate-Linux-49ed5c3-Full-20261204`.
 
 ```powershell
 $receipts = 'D:/Constellate-Windows-Cohort-Kit-20261204'

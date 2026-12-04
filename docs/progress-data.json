@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
-  "sourceFingerprint": "f94298c60fdba69465e8079f111114ba197bcabdf3ac7a50aea491623b7a6905",
-  "updatedAt": "2026-12-04T12:16:32.3572053+00:00",
+  "sourceFingerprint": "a8d56ddebbb0ec643e563b91f831fe413946d88a405746d0fe4126eb1c554a43",
+  "updatedAt": "2026-12-04T12:25:48.5842833+00:00",
   "timezone": "Europe/Zurich",
   "headline": "4 December freeze qualification · D9 UI/UX review",
   "summary": "D9 is the next gate on the live demo path. The pinned Windows viewer is ready for the five-task human walkthrough. Physical Ctrl+3, the remaining specification evidence and the independent final ratings are pending. The earlier live checkpoint run recovered 24 of 24 rows with human approval. The frozen build still needs its own live recording. Native macOS verification is parked. Full Windows confinement remains open.",
@@ -1680,9 +1680,10 @@
           "id": "H5",
           "title": "Self-contained Windows / macOS / Linux builds",
           "status": "planned",
-          "detail": "The repaired 31bbd1e passed all 3,901 Linux tests. Its Windows and Linux kits matched 442 canonical build inputs and the direct Relate proof. The full Linux repeat for 49ed5c3 is staged behind that revision's unfiltered Windows App run. The earlier 078f0ce archive retains its SDK-free replay evidence. Notice review, native macOS, Windows confinement and frozen packages remain open.",
+          "detail": "The repaired 31bbd1e passed all 3,901 Linux tests. Its Windows and Linux kits matched 442 canonical build inputs and the direct Relate proof. The 49ed5c3 Windows App repeat finished at 700 of 702 and the same-source offline Linux repeat has started. The earlier 078f0ce archive retains its SDK-free replay evidence. Notice review, native macOS, Windows confinement and frozen packages remain open.",
           "phase": "release",
           "evidence": [
+            "tracks/H-release-candidate.md#unfiltered-windows-app-result-on-49ed5c3",
             "tracks/H-release-candidate.md#full-native-linux-repeat-on-the-repaired-source",
             "tracks/H-release-candidate.md#4-december-matching-windows-and-linux-kits-with-contextual-tabs",
             "tracks/H-release-candidate.md#matching-scoped-linux-checks",
@@ -1943,6 +1944,11 @@
     }
   ],
   "activity": [
+    {
+      "date": "2026-12-04",
+      "title": "Finished the packaged Windows App repeat",
+      "detail": "The exact 49ed5c3 package passed 700 of 702. All four earlier failures and the added command-file case passed. The two new failures stopped before the cohort proposal pause and at a cancelled git add. The terminal TRX and module pins were retained. The offline Linux repeat is running and both Windows cases are queued for a focused recheck."
+    },
     {
       "date": "2026-12-04",
       "title": "Simplified the frozen Windows launch",

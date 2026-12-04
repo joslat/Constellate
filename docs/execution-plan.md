@@ -24,9 +24,11 @@ Windows App suite completed at 697 of 701. Three failures have
 repair evidence. The Memory Search setup failure did not reproduce
 in the isolated five-case repeat. The `49ed5c3` kit passed 25
 packaged cohort cases, both keyless replays and the original j11
-readback. An unfiltered run on its packaged App is active. The matching
-offline Linux repeat is staged behind the terminal Windows result.
-[Packaged Windows cohort repair](tracks/H-release-candidate.md#packaged-windows-cohort-repair)
+readback. Its unfiltered Windows App suite finished at 700 of 702. The
+previous failures passed. Two different cases stopped before the cohort
+proposal pause and while waiting for `git add .mind`. The matching
+offline Linux repeat started after the Windows process exited.
+[Current Windows result](tracks/H-release-candidate.md#unfiltered-windows-app-result-on-49ed5c3)
 
 **4 December cold judge rehearsal.** Both README routes passed from the
 standalone `b42b243` Windows clone with empty private NuGet caches. Both
