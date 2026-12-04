@@ -67,12 +67,30 @@ $replay = @('--recording',$recording,'--relate-binary',$relate,
 
   <section class="section" id="live">
     <p class="eyebrow">02 · Owned live workspace</p>
-    <h2>Configure Claude Code and send the first task</h2>
+    <h2>Run the live checkpoint walkthrough</h2>
     <div class="callout">
-      <p><strong>Start on this PC.</strong> In File Explorer, open <code>C:\git\Constellate</code> and double-click <code>Start-Constellate-Live.cmd</code>. The launcher reuses <code>BITDEER_API_KEY</code> from the launch environment or your saved Windows user variables and shows which source it used. It asks for masked input only when both are empty. In the new workspace, choose <strong>Start checkpoint task</strong> when ready to run the agents.</p>
-      <p>To check which source the shortcut will use without opening the app, run <code>.\Start-Constellate-Live.cmd -VerifyOnly</code> from the repository and look for <strong>CredentialSource</strong>.</p>
+      <h3>Open the live workspace</h3>
+      <p>Paste <code>C:\git\Constellate</code> into the File Explorer address bar. Double-click <strong>Start-Constellate-Live.cmd</strong> in that folder. With extensions hidden, the file appears as <strong>Start-Constellate-Live</strong>.</p>
+      <p>If you cannot find the shortcut, paste this command into PowerShell from any folder and press <kbd>Enter</kbd>.</p>
+      <pre><code id="live-launch-command">pwsh -NoProfile -File 'C:\git\Constellate\tools\release\Start-Constellate-Live.ps1'</code></pre>
+      <div class="command-actions"><button class="copy-command" type="button" hidden>Copy PowerShell command</button><span class="muted" role="status" id="live-command-status"></span></div>
+      <p>Wait for the Constellate window. The launcher checks the prepared kit, creates a new Git workspace, and finds your saved <code>BITDEER_API_KEY</code> automatically. It prints the key source and the command to reopen this workspace. Claude starts when you choose <strong>Start checkpoint task</strong> in the app.</p>
     </div>
     <p>This route uses Claude Code and Bitdeer to run the built-in CheckpointLab task in a fresh local Git workspace. The client limit option sets a US$0.25 estimate threshold per Claude child along with turn, output and context limits. Provider billing is separate. The prior accepted four-role run reported a US$0.206333 client estimate.</p>
+    <h3>What to click in Constellate</h3>
+    <ol class="steps">
+      <li><strong>Start the agents.</strong> Select <strong>Workspace</strong> in the left rail. In the center, find the <strong>Checkpoint demo</strong> card and click <strong>Start checkpoint task</strong>. Wait for the Importer and Control to finish generating their files.</li>
+      <li><strong>Check the initial files.</strong> In the right-hand <strong>Inspector</strong>, find <strong>Checkpoint task</strong>. Choose <strong>Review immutable files</strong>, read the importer and exporter, then choose <strong>Run these inspected files locally</strong>. Read the measured result. The earlier run recovered 23 of 24 rows and missed row 17.</li>
+      <li><strong>Approve a correction.</strong> Choose <strong>Ask for a rule proposal</strong> in Inspector. When the pending-input banner appears under the center pane, click <strong>Inspect pending input</strong>. That opens <strong>Conversation</strong> on the right. Review the proposal, type the rule you want to approve, and use the <strong>Send</strong> arrow beside the composer. The accepted fixture wording was:</li>
+    </ol>
+    <blockquote>The importer must save each row and its checkpoint together.</blockquote>
+    <ol class="steps" start="4">
+      <li><strong>Run the Fixer.</strong> In <strong>Workspace</strong>, return to the right-hand <strong>Inspector</strong> and click <strong>Continue with the approved rule</strong>. Wait for the corrected file, then choose <strong>Review immutable files</strong> and <strong>Run these inspected files locally</strong> again.</li>
+      <li><strong>Follow the result.</strong> In Workspace, click <strong>Show recorded connections</strong> beside Essential and Full detail. Select the passing result and choose <strong>Inspect your exact sentence</strong> in Inspector. Open <strong>Memory</strong> in the left rail and select <strong>Importer recovery rule</strong>. Use <strong>Show replaced</strong> to compare the earlier assumption with the approved words.</li>
+      <li><strong>Reopen the same workspace.</strong> Close Constellate and run the reopen command printed by the launcher. For the source build, use <code>Start-ConstellateSource</code> in the same shell. The reopened window lets you review the saved rule, Timeline, files and checks.</li>
+    </ol>
+    <p>If the right panel is collapsed, open it with its top chevron. If actions are disabled while you are browsing History, choose <strong>Live</strong> or <strong>Return to latest</strong> before continuing.</p>
+    <p class="callout">The composer step above records a repository rule. Personal preferences across projects and facts about a harness need the planned home memory.</p>
     <p>Constellate leaves Bitdeer account usage and reset figures unreported. A Claude reset count you enter in the app is saved with the workspace and labeled <strong>Entered by you</strong>.</p>
     <p>After recording events, choose <strong>Timeline</strong> and select a <strong>History</strong> moment or drag the slider to review them. The playback buttons appear in history. If the ledger updates during playback, the clock holds its current position. Select <strong>Live</strong> to follow incoming events again. A reopened checkpoint with its generation closed uses <strong>Latest</strong>.</p>
     <p class="callout"><strong>Verified live on Windows.</strong> Run j11 used the actual Claude Code CLI with Bitdeer GLM‑5.3, the production mind host and Relate. Four Claude sessions generated real files. A human approved the rule in the composer, the recovery check went from 23 of 24 rows to 24 of 24, and reopening retained all 140 events. <a href="reviews/2026-11-30-native-joint-acceptance.md">Full checkpoint run record</a></p>
@@ -114,18 +132,6 @@ function Start-ConstellateSource {
 Start-ConstellateSource -NewWorkspace</code></pre>
       <p>If <code>claude.exe</code> is outside PATH, set <code>$claude</code> to its trusted absolute executable path.</p>
     </details>
-    <ol class="steps">
-      <li>In <strong>Workspace</strong>, select <strong>Start checkpoint task</strong>. The request runs the Importer and the independent Control. Watch the Workspace and Timeline for the sessions, packets and file observations.</li>
-      <li>Choose <strong>Review immutable files</strong> and inspect the importer and exporter in the Inspector. When ready, choose <strong>Run these inspected files locally</strong>. The accepted baseline recovered 23 of 24 rows and reported row 17 missing. Read the actual result from your run.</li>
-      <li>Select <strong>Ask for a rule proposal</strong>, then review the proposal in <strong>Conversation</strong>. Enter the repository rule in the eligible composer and explicitly send it when satisfied. For this fixture, the accepted wording was:</li>
-    </ol>
-    <blockquote>The importer must save each row and its checkpoint together.</blockquote>
-    <ol class="steps" start="4">
-      <li>Open <strong>Memory</strong> and select <strong>Importer recovery rule</strong>. Use <strong>Show replaced</strong> to compare the original assumption with the approved words. The eligible current rule can also be pinned in this workspace.</li>
-      <li>Back in Workspace, choose <strong>Continue with the approved rule</strong>. A fresh Fixer receives <code>resume-import</code>, reads the current rule, and generates a corrected file. Inspect and run it through the same check. Select the passing result, then follow the Inspector to your exact sentence.</li>
-      <li>Close the window. If you used the double-click launcher, use the reopen command it printed to load the same workspace. If you built from source, run <code>Start-ConstellateSource</code> in the same shell. Check that the rule, files, check and timeline remain available in the reopened workspace.</li>
-    </ol>
-    <p class="callout">The composer step above records a repository rule. Personal preferences across projects and facts about a harness need the planned home memory.</p>
     <details id="workspace-picker">
       <summary>Create or open a workspace in the development build</summary>
       <p>With the current source build, omit <code>--workspace</code> and its folder from <code>$launch</code>, then run <code>Start-ConstellateSource</code>. The app opens <strong>Choose a workspace</strong> before it starts the workspace owner.</p>
@@ -263,5 +269,23 @@ $proof</code></pre>
   </section>
 </main>
 <footer><a href="ReadThisFirst.md">Project entry</a> · <a href="visual-status.html">Current development status</a> · <a href="progress.html">Progress tracker</a></footer>
+<script>
+  const launchCommand = document.getElementById('live-launch-command');
+  const copyCommand = document.querySelector('.copy-command');
+  const copyStatus = document.getElementById('live-command-status');
+  copyCommand.hidden = false;
+  copyCommand.addEventListener('click', async () => {
+    try {
+      await navigator.clipboard.writeText(launchCommand.textContent);
+      copyStatus.textContent = 'Copied. Paste into PowerShell and press Enter.';
+    } catch {
+      const range = document.createRange();
+      range.selectNodeContents(launchCommand);
+      window.getSelection().removeAllRanges();
+      window.getSelection().addRange(range);
+      copyStatus.textContent = 'Command selected. Press Ctrl+C to copy it.';
+    }
+  });
+</script>
 </body>
 </html>

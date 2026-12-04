@@ -72,7 +72,8 @@ details > :nth-child(2) { margin-top: 12px; }
 .sample { display: grid; min-height: 112px; align-content: center; gap: 8px; }
 .sample-panel { padding: 12px; border: 1px solid var(--blue); border-radius: 8px; background: var(--soft); }
 .sample-panel[hidden] { display: none; }
-.sample button { justify-self: start; background: var(--soft); color: var(--text); border: 1px solid #6985a9; padding: 6px 10px; border-radius: 6px; cursor: pointer; font: inherit; }
+.sample button, .copy-command { justify-self: start; background: var(--soft); color: var(--text); border: 1px solid #6985a9; padding: 6px 10px; border-radius: 6px; cursor: pointer; font: inherit; }
+.command-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
 .sample-panel.enter { animation: dock-in 120ms cubic-bezier(.215,.61,.355,1) both; }
 .sample-panel.exit { animation: dock-out 120ms cubic-bezier(.215,.61,.355,1) both; pointer-events: none; }
 @keyframes dock-in { from { opacity: 0; transform: translateY(6px); } }
