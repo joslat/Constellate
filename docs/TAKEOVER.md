@@ -44,6 +44,12 @@ Ubuntu. The direct Relate row exactly matched Windows. The H10 recipe
 checks all five pins together for the explicitly selected source.
 [Current Linux engineering evidence](tracks/H-release-candidate.md#4-december-current-native-linux-engineering-candidate)
 
+The official qualification command at `e4253bb` builds with one MSBuild
+node. A fresh offline Linux checkout passed all 3,882 tests and the
+replay kit checks with that command as its first solution build. The
+local Windows precheck still reports missing symbolic-link capability.
+[Cold qualification result](tracks/H-release-candidate.md#4-december-cold-qualification-from-clean-source)
+
 The five-task human review, physical Ctrl+3 and final specification and
 scoring evidence precede frozen candidate selection and the fresh H10
 recording. The tracker counts 85 completed milestones. D9's separate
@@ -221,10 +227,9 @@ remain local engineering rehearsals.
 
 Both macOS app targets cross-published from Windows. Two bundled QuestPDF
 libraries declare macOS 15.0 on Apple Silicon and Intel. The private native
-runner archive now carries `2a8fe84` with the Mac notice profiles and new
-Unix guide. It restored all 1,244 files offline on Linux, and the
-native Mac qualification commands are ready. Actual Mac runs, signing and
-platform acceptance remain open.
+runner transfer carries `e4253bb` with the Mac notice profiles, Unix guide
+and serial qualification build. It restored all 1,244 tracked files offline
+on Linux. Native Mac execution, signing and platform acceptance remain open.
 [Mac build inputs and runner handoff](reviews/2026-12-03-relate-binary-host-requirements.md#4-december-macos-cross-publish-and-runner-inputs)
 
 All six copies of the Mac Copilot search helpers match the specified

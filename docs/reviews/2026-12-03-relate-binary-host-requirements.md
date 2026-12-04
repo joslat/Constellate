@@ -162,21 +162,32 @@ with a disposable writable home after PowerShell required a cache in its
 first two read-only-home attempts. Both reviewers checked the archive
 identity and the restored source scope.
 
-On a native Mac, these commands restore the refreshed engineering source.
-Record `sw_vers`, architecture and the pinned SDK before qualification.
+The current engineering transfer carries `e4253bb`, including the
+one-node qualification build command. It reuses the one-commit
+`candidate.tar` from the cold Linux qualification. A separate offline extraction verified the
+exact tree `f2853bbc41a3864f62b7f2b79512d27be25e7267`, all 1,244 tracked
+files, both Mac notice profiles, the Unix guide and a current tracker.
+The archive SHA-256 is
+`FB6E09B5C7F9DFF07CD120504DCBEB95129770D0982128887A4CD59EACF7AA33`.
+The archive, `SHA256SUMS.txt` and separate extraction receipt are under
+`.relate/release-cold-build-20261204`.
+
+On a native Mac, run this block from the directory holding those two
+transfer files. Record `sw_vers`, architecture and the pinned SDK before
+qualification.
 
 ```sh
 (
     set -eu
     shasum -a 256 -c SHA256SUMS.txt
     mkdir constellate-native-source
-    tar -xzf constellate-native-source-2a8fe84.tar.gz -C constellate-native-source
+    tar -xf candidate.tar -C constellate-native-source
     cd constellate-native-source
     git config core.bare false
     git config core.filemode true
     git read-tree HEAD
     git checkout-index --all
-    test "$(git rev-parse HEAD)" = 2a8fe84af5adbcd97a8f4e974c7a225496422c13
+    test "$(git rev-parse HEAD)" = e4253bbaea1490e7e5a6850fedc9f154e265571f
     test -z "$(git status --porcelain=v1 --untracked-files=all)"
     sw_vers
     uname -m

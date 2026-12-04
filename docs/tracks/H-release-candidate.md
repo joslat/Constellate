@@ -66,6 +66,33 @@ redistribution review remain open. The source transfer, TRX files,
 archive and receipts are under
 `.relate/freeze-engineering-cbcf591-20261204/linux-current`.
 
+## 4 December cold qualification from clean source
+
+`e4253bb` limits the full qualification build to one MSBuild node.
+A fresh offline Ubuntu 24.04.5 x64 workspace ran the revised
+`Invoke-ReplayKitQualification.ps1 -RunSolutionTests` as its first
+solution build. It used the pinned SDK and Relate, native Linux tmpfs,
+and copies of the retained NuGet and Copilot dependency caches. The
+earlier `cbcf591` cold parallel sharing failure is preserved above.
+
+The revised command exited 0 with **3,882 tests passed across 11 suites**,
+zero failed or unexecuted. It also passed 18 qualification checks, 140
+helper checks and 21 artifact refusal checks. The 668-file Linux kit's
+manifest SHA-256 is
+`4BECA717E01165AA01DE020CBC646151089F96E33A1709DF169DB4FE4B1FB094`.
+Both relocated keyless replays reached 24 rows. Five Relate and 18
+Copilot CLI notice checks passed. The closed recorded replay's read-only
+snapshot query matched the same Windows proof and preserved the snapshot
+bytes.
+
+Both independent reviews accepted the cold Linux engineering result.
+The product, test and demo inputs match `cbcf591`.
+The earlier SDK-free archive and Windows receipts belong to that source.
+The local Windows qualification component check on the revised tool
+stopped at the native symbolic-link prerequisite. The Linux receipts,
+failed Windows check and portable source transfer are under
+`.relate/release-cold-build-20261204`.
+
 ## 3 December Relate loader requirements and clean Linux rehearsal
 
 Static inspection of all five exact Relate binaries corroborates the
