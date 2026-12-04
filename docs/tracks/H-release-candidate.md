@@ -141,22 +141,23 @@ python (Join-Path $transfer 'Compare-RepairedKits.py')
 
 ### Windows App reliability follow-up
 
-The unfiltered Windows App suite on the earlier `078f0ce` source was
-still running when the repaired Linux qualification finished. Its
-stdout reproduced the missing Conversation follow-up and also
-reported a command-file sharing violation in
-`FutureAndNonFileCommandsFailClosedAndAcceptedBytesCannotBeOverwritten`.
-The `feed` case in
-`HeldQueryCannotPublishAcrossExplicitNavigationEvenAfterReturnToLive`
-stopped at its setup approval, which was unconfirmed. These are
-observations from the earlier source. The two reliability paths are
-queued for an isolated repeat on the exact repaired Windows App
-assemblies after that original run exits. No outcome for the complete
-Windows suite or that repeat is inferred from the partial log.
+The unfiltered Windows App run on `078f0ce` completed 701 cases in
+31 minutes 35 seconds. It passed 697 and failed four. No case was
+skipped or unexecuted. The terminal TRX has SHA-256
+`85F7BFC350D01D076AC74ADBEF6E6DB93519980D06CE85F4F9FB542885FCFCB7`.
 
-The original run and the repeat are retained under
+| Outcome on `078f0ce` | Follow-up |
+| --- | --- |
+| Conversation omitted a recorded follow-up and an imported rule’s provenance in two cases. | Both cases passed on the repaired `31bbd1e` Windows package. |
+| `FutureAndNonFileCommandsFailClosedAndAcceptedBytesCannotBeOverwritten` hit a Windows command-file sharing violation. | A native regression reproduced the violation. The source repair and packaged cohort checks verified the fix. |
+| The `feed` case of `HeldQueryCannotPublishAcrossExplicitNavigationEvenAfterReturnToLive` stopped at its unconfirmed setup approval. | The same case passed in the isolated `31bbd1e` repeat. Its original failure remains unexplained. |
+
+The original run and isolated repeat are retained under
 `D:/Constellate-Windows-App-078f0ce-20261204` and
 `D:/Constellate-Windows-Reliability-31bbd1e-20261204`.
+The isolated repeat passed all four Memory Search variants and
+the cohort case on the retained assemblies. Its TRX SHA-256 is
+`CC92CCFA4EEFEC4FE42C359DB2C48B36EAC095B74204AD9168F5F35F79649E24`.
 
 #### Headless cohort sharing repair
 
@@ -188,6 +189,43 @@ retained under `D:/Constellate-Linux-Cohort-Share-20261204`.
 ```powershell
 $evidence = 'D:/Constellate-Windows-Cohort-Share-20261204'
 dotnet test tests/Constellate.App.Tests/Constellate.App.Tests.csproj -c Release --no-restore --artifacts-path (Join-Path $evidence 'artifacts') -m:1 -p:CopilotSkipCliDownload=true --blame-hang-timeout 3m --blame-hang-dump-type none --filter 'FullyQualifiedName~LiveCohortTests' --logger 'trx;LogFileName=corrected.trx' --results-directory $evidence
+```
+
+#### Packaged Windows cohort repair
+
+Clean `49ed5c3` produced a 689-file Windows full kit. All 25 cohort
+cases passed with its ten packaged product assemblies and the pinned
+Relate runtime. The kit’s authored and recorded replays reached 24
+passing rows and returned the prior read-only Relate proof. The
+missing-key guard and two model-free workspace opens also passed.
+
+Compared with `31bbd1e`, the 442 build inputs differ only in the
+headless command reader and the two previously reviewed shortcut pins.
+The public replay inputs are identical. The package’s ten modules
+verified the original 140-event j11 export, including Waiting at
+event 95 and Latest at event 140. The verified readback stayed
+disconnected with Send unavailable. The existing D9 participant
+shortcut records its own source binding.
+
+The package manifest SHA-256 is
+`DB8405008CD1B74D82767E3C45B88E82506FF0E9B461FDE602901EC9A1FB7E4A`.
+The package and test receipts are under
+`D:/Constellate-Windows-Cohort-Kit-20261204`. The first package build
+refused an output outside the checkout. The retry used the ignored
+`.relate` directory. The read-only H10 recipe verified all 689 files
+for each of its seven engineering options. The unfiltered Windows
+App suite discovered 702 cases. The run on this exact packaged build
+is active under
+`D:/Constellate-Windows-Packaged-App-49ed5c3-20261204`.
+Participant acceptance and the fresh human-approved recording remain
+open.
+
+```powershell
+$receipts = 'D:/Constellate-Windows-Cohort-Kit-20261204'
+python (Join-Path $receipts 'Verify-CurrentPackage.py')
+pwsh -NoProfile -File (Join-Path $receipts 'Verify-CurrentKit.ps1')
+pwsh -NoProfile -File (Join-Path $receipts 'Verify-H10-49ed5c3.ps1')
+Get-Content -LiteralPath (Join-Path $receipts 'd9-and-build-input-comparison.json')
 ```
 
 ## 4 December Windows kit with replay motion

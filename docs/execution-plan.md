@@ -19,6 +19,14 @@ The clean `31bbd1e` repair passed 17 focused Windows cases, both Windows
 packaged replays and all 3,901 Linux tests across 11 suites.
 [Full native Linux repeat](tracks/H-release-candidate.md#full-native-linux-repeat-on-the-repaired-source)
 
+**4 December packaged Windows follow-up.** The earlier `078f0ce`
+Windows App suite completed at 697 of 701. Three failures have
+repair evidence. The Memory Search setup failure did not reproduce
+in the isolated five-case repeat. The `49ed5c3` kit passed 25
+packaged cohort cases, both keyless replays and the original j11
+readback. An unfiltered run on its packaged App is active.
+[Packaged Windows cohort repair](tracks/H-release-candidate.md#packaged-windows-cohort-repair)
+
 **4 December Windows engineering kit.** Clean `c6e32db` passed package
 bindings, both keyless replays, the Relate proof, model-free reopen and
 four packaged replay tests. The H10 recipe verified all 689 files. The

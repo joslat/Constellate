@@ -94,6 +94,12 @@ with the same original j11 recording. Both keyless replays and model-free
 startup and reopen passed.
 [Repaired Windows kit and viewer](../tracks/H-release-candidate.md#repaired-conversation-in-the-windows-kit)
 
+The `49ed5c3` engineering option also includes the Windows
+headless command-file repair. Its packaged cohort tests, both keyless
+replays and model-free startup and reopen passed. The ten packaged
+modules verified the original j11 export in the read-only viewer.
+[Packaged cohort repair](../tracks/H-release-candidate.md#packaged-windows-cohort-repair)
+
 ## 1. Observe the five-task walkthrough
 
 From the repository root, the operator can check the pinned 121-file
@@ -198,6 +204,12 @@ $candidates = @{
         AppHost = '159FBEB0BE9CB9B78532A2AB39A43834DA70E42C096655989471B1F4826777D0'
         AppModule = '1B997B7A11F62B858EC6236264133529370A8B01AD5DAE4E6CBF1C636493C2F4'
     }
+    '49ed5c3' = @{
+        Kit = '.relate/freeze-engineering-49ed5c3-20261204/Windows full kit'
+        Manifest = 'DB8405008CD1B74D82767E3C45B88E82506FF0E9B461FDE602901EC9A1FB7E4A'
+        AppHost = 'CF9AF6D9999F7ED074D0880A737E7326D0E9474B353F5AADC0870BB1C5974C1F'
+        AppModule = '631A6B773772AB7EC5CB8DFBF188FB7042A6C583B6AE9B34BF75644A4A148B1C'
+    }
 }
 $candidate = $candidates[$sourceRevision]
 if ($null -eq $candidate) { throw 'Use the pinned source revision recorded at freeze.' }
@@ -245,7 +257,7 @@ $liveFlags = @('--live','--dotnet',$dotnet,'--relate-binary',$relate,'--live-roo
 
 The read-only path prints the verified source revision and file count.
 Empty or unknown source selections stop before the package or live
-workspace opens. All six listed kits verified 689 files each. A
+workspace opens. All seven listed kits verified 689 files each. A
 changed mind-host assembly and an extra file in a disposable kit copy
 were both refused.
 [Launch preflight evidence](../tracks/H-release-candidate.md#full-h10-package-preflight)

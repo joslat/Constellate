@@ -83,13 +83,13 @@ symbolic-link capability. The previous SDK-free archive receipt
 belongs to `078f0ce`.
 [Full native Linux repeat](tracks/H-release-candidate.md#full-native-linux-repeat-on-the-repaired-source)
 
-The earlier Windows App suite also reported a command-file sharing
-violation and an unconfirmed setup approval during a Memory Search
-test. A native regression reproduced the sharing violation and
-verified the repair in all 25 affected Windows tests. The scoped
-Linux suite and both replays also passed from clean `4ff6a58`. The Memory
-Search repeat remains queued on the exact retained `31bbd1e`
-assemblies behind the earlier suite.
+The earlier Windows App suite on `078f0ce` finished at 697 of 701.
+It captured the two Conversation regressions, the command-file
+sharing violation and an unconfirmed setup approval in Memory Search.
+The Memory Search case passed in isolation on `31bbd1e`. The newest
+`49ed5c3` engineering kit passed all 25 packaged cohort tests, both
+keyless replays and the original j11 readback. Its unfiltered Windows
+App run is active.
 [Windows reliability follow-up](tracks/H-release-candidate.md#windows-app-reliability-follow-up)
 
 The full `c6e32db` Windows engineering kit includes that replay polish.
