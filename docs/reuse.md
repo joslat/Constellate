@@ -330,3 +330,22 @@ their project website and source URL. The builder verifies those fields
 and the deployed .NET 10 DLL against the restored package. It records each
 matched assembly and one shared copy of the two MCP notice files. Final
 redistribution review remains open.
+
+## 4 December .NET Extensions notices
+
+Six `Microsoft.Extensions` packages reuse the `.NET Foundation` MIT
+`LICENSE` and `THIRD-PARTY-NOTICES.TXT` from their exact NuGet build
+commits. The two files have the same Git blobs at both commits, so the
+kit carries one byte-exact copy of each and records each version's source
+separately. The license blob is `793ac5e0f2032449e529d1d11a44d95630321efb`.
+The third-party notice blob is `ac67471b6e5d8e36d2bcc8ad29182442b3d42af7`.
+
+| Version | Packages | NuGet build source |
+| --- | --- | --- |
+| 10.10.0 | `Microsoft.Extensions.AI`, `Microsoft.Extensions.AI.Evaluation`, `Microsoft.Extensions.AI.Evaluation.Quality`, `Microsoft.Extensions.Compliance.Abstractions`, `Microsoft.Extensions.VectorData.Abstractions` | `02107c65bab30aad9e35b5133ed643eaa77bccd8`. [Build source](https://github.com/dotnet/extensions/tree/02107c65bab30aad9e35b5133ed643eaa77bccd8) |
+| 10.11.0 | `Microsoft.Extensions.AI.Abstractions` | `25f07afa51034e37b334210642d7dc5f191c142d`. [Build source](https://github.com/dotnet/extensions/tree/25f07afa51034e37b334210642d7dc5f191c142d) |
+
+The public `v10.10.0` tag points to `294665a5ec4eceaa245388cfb70883ea01881081`
+and contains the same two notice blobs. The inventory uses the commit
+reported by NuGet. The builder verifies each deployed .NET 10 assembly
+against its restored package. Final redistribution review remains open.

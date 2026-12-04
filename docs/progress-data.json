@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
-  "sourceFingerprint": "24535225fcb32fc38a62a474fd7d2d0ca38bbfa9ad1b1190131f808a8904ec66",
-  "updatedAt": "2026-12-04T01:32:42.5395879+00:00",
+  "sourceFingerprint": "d376e77475a209a7e1fab841f2ca6658682a1701a7bc5b4631fb73c52d025652",
+  "updatedAt": "2026-12-04T01:36:10.6123901+00:00",
   "timezone": "Europe/Zurich",
   "headline": "4 December freeze qualification · D9 UI/UX review",
   "summary": "D9 is the next gate on the live demo path. The pinned Windows viewer is ready for the five-task human walkthrough. Physical Ctrl+3, the remaining specification evidence and the independent final ratings are pending. The earlier live checkpoint run recovered 24 of 24 rows with human approval. The frozen build still needs its own live recording. Full Windows confinement and native macOS remain release requirements.",
@@ -1894,6 +1894,11 @@
     }
   ],
   "activity": [
+    {
+      "date": "2026-12-04",
+      "title": "Bound the .NET Extensions notices to six restored packages",
+      "detail": "The two NuGet build commits contain the same MIT license and third-party notice. A ten-assembly fixture accepted the six packages and the prior Neo4j/MCP bindings. Changed metadata, DLL and source notice fixtures were refused. Fresh Windows and Linux package verification is pending."
+    },
     {
       "date": "2026-12-04",
       "title": "Repaired two custom canvases missing from the Windows accessibility tree",

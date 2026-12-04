@@ -51,6 +51,15 @@ $noticePins = [ordered]@{
         Path='notices/ModelContextProtocol/2.4.0/THIRD-PARTY-NOTICES.txt'
         Sha256='B9C35F6AB075077D5C2B644FDC58EB5696B8B70F539947F9E1E57331599FC5CE'
     }
+    '.NET Extensions license' = @{
+        Source='tools/release/notices/dotnet-extensions/LICENSE'; Path='notices/Microsoft.Extensions/LICENSE'
+        Sha256='47F0AD8BA753EAE5DE6178291CD8F38BBB42D2368B177F8E11714AD17C701275'
+    }
+    '.NET Extensions third-party notices' = @{
+        Source='tools/release/notices/dotnet-extensions/THIRD-PARTY-NOTICES.TXT'
+        Path='notices/Microsoft.Extensions/THIRD-PARTY-NOTICES.TXT'
+        Sha256='07F3E74329ED32AC9229A75AE994B98B30AADB1D9947EEE926EED3D3FC4CF0C6'
+    }
     'JetBrains Mono 2.304' = @{
         Source='src/Constellate.App/Assets/Fonts/OFL.txt'; Path='notices/JetBrains.Mono/2.304/OFL.txt'
         Sha256='60D55F23C6CE05A81099A762CB67CA2C9B6EA251C7912720998B4C89EBFD4FAA'
@@ -134,7 +143,7 @@ function Copy-CopilotSdkNotice([string]$Stage, [string]$Package, [Xml.XmlElement
         NoticeReview='Publisher release license preserved. Equivalence of the NuGet build source and the public release source remains unverified.'
     }
 }
-function Get-ApachePackageEvidence([string]$Stage, [string]$Package, [Xml.XmlElement]$Metadata, [string]$Id, [hashtable]$Group) {
+function Get-SourceNoticePackageEvidence([string]$Stage, [string]$Package, [Xml.XmlElement]$Metadata, [string]$Id, [hashtable]$Group) {
     if ($null -eq $Metadata) { throw "Restored package metadata for $Id is unavailable." }
     $packageId = $Metadata.SelectSingleNode("*[local-name()='id']")
     $version = $Metadata.SelectSingleNode("*[local-name()='version']")
@@ -142,8 +151,8 @@ function Get-ApachePackageEvidence([string]$Stage, [string]$Package, [Xml.XmlEle
     $project = $Metadata.SelectSingleNode("*[local-name()='projectUrl']")
     $repository = $Metadata.SelectSingleNode("*[local-name()='repository']")
     if ($packageId.InnerText -cne $Id -or $version.InnerText -cne $Group.Version -or
-        $null -eq $license -or $license.GetAttribute('type') -cne 'expression' -or $license.InnerText -cne 'Apache-2.0' -or
-        $project.InnerText -cne $Group.ProjectUrl -or $null -eq $repository -or
+        $null -eq $license -or $license.GetAttribute('type') -cne 'expression' -or $license.InnerText -cne $Group.LicenseDeclaration -or
+        ($Group.ProjectUrl -and $project.InnerText -cne $Group.ProjectUrl) -or $null -eq $repository -or
         $repository.GetAttribute('type') -cne 'git' -or $repository.GetAttribute('url') -cne $Group.PackageRepository -or
         $repository.GetAttribute('commit') -cne $Group.SourceCommit) {
         throw "Restored package metadata for $Id differs from its reviewed notice binding."
@@ -328,22 +337,38 @@ try {
     $avaloniaCommit = 'cf8e564674700348947e93ab19105f27afe859a9'
     $avaloniaPackages = [Collections.Generic.List[string]]::new()
     $avaloniaNotice = $noticePins["Avalonia $avaloniaVersion"]
-    $apacheNoticeGroups = @(
+    $extensionsRepository = 'https://github.com/dotnet/extensions'
+    $extensionsNotices = @($noticePins['.NET Extensions license'], $noticePins['.NET Extensions third-party notices'])
+    $packageNoticeGroups = @(
         @{
-            Id='Neo4j.Driver'; Version='6.3.0'; Packages=@('Neo4j.Driver/6.3.0')
+            Id='Neo4j.Driver'; Version='6.3.0'; LicenseDeclaration='Apache-2.0'; Packages=@('Neo4j.Driver/6.3.0')
             SourceRepository='https://github.com/neo4j/neo4j-dotnet-driver'
             SourceCommit='f8a4020c589489a92c969856d6a624619080d276'
             ProjectUrl='https://github.com/neo4j/neo4j-dotnet-driver'; PackageRepository=''
             Files=@($noticePins['Neo4j.Driver 6.3.0 license'], $noticePins['Neo4j.Driver 6.3.0 notice'])
             Assemblies=[Collections.Generic.List[object]]::new()
         }, @{
-            Id='ModelContextProtocol'; Version='2.4.0'
+            Id='ModelContextProtocol'; Version='2.4.0'; LicenseDeclaration='Apache-2.0'
             Packages=@('ModelContextProtocol/2.4.0','ModelContextProtocol.Core/2.4.0','ModelContextProtocol.AspNetCore/2.4.0')
             SourceRepository='https://github.com/modelcontextprotocol/csharp-sdk'
             SourceCommit='4cbf42ef107763f0bc75c358af8cb2dfe47a769a'
             ProjectUrl='https://csharp.sdk.modelcontextprotocol.io/'; PackageRepository='https://github.com/modelcontextprotocol/csharp-sdk'
             Files=@($noticePins['MCP C# SDK 2.4.0 license'], $noticePins['MCP C# SDK 2.4.0 third-party notices'])
             Assemblies=[Collections.Generic.List[object]]::new()
+        }, @{
+            Id='Microsoft.Extensions'; Version='10.10.0'; LicenseDeclaration='MIT'
+            Packages=@('Microsoft.Extensions.AI/10.10.0','Microsoft.Extensions.AI.Evaluation/10.10.0',
+                'Microsoft.Extensions.AI.Evaluation.Quality/10.10.0','Microsoft.Extensions.Compliance.Abstractions/10.10.0',
+                'Microsoft.Extensions.VectorData.Abstractions/10.10.0')
+            SourceRepository=$extensionsRepository; PackageRepository=$extensionsRepository
+            SourceCommit='02107c65bab30aad9e35b5133ed643eaa77bccd8'
+            Files=$extensionsNotices; Assemblies=[Collections.Generic.List[object]]::new()
+        }, @{
+            Id='Microsoft.Extensions'; Version='10.11.0'; LicenseDeclaration='MIT'
+            Packages=@('Microsoft.Extensions.AI.Abstractions/10.11.0')
+            SourceRepository=$extensionsRepository; PackageRepository=$extensionsRepository
+            SourceCommit='25f07afa51034e37b334210642d7dc5f191c142d'
+            Files=$extensionsNotices; Assemblies=[Collections.Generic.List[object]]::new()
         }
     )
     $sdkNotices = @()
@@ -408,10 +433,10 @@ try {
             $sdkNotices += $sdkNotice
             $copied += $sdkNotice.PreservedNoticeFiles.Path
         }
-        $apacheGroup = $apacheNoticeGroups | Where-Object { $key -cin $_.Packages }
-        if ($apacheGroup) {
-            $apacheGroup.Assemblies.Add((Get-ApachePackageEvidence $stage $package $metadata $id $apacheGroup))
-            $copied += $apacheGroup.Files.Path
+        $packageGroup = $packageNoticeGroups | Where-Object { $key -cin $_.Packages }
+        if ($packageGroup) {
+            $packageGroup.Assemblies.Add((Get-SourceNoticePackageEvidence $stage $package $metadata $id $packageGroup))
+            $copied += $packageGroup.Files.Path
         }
         $dependencyInventory += [pscustomobject]@{Id=$id; Version=$version; Kind=$library.type; PackageLicenseType=$licenseType; PackageLicense=$licenseValue; PreservedNoticeFiles=$copied; NoticeReview='Unresolved: package metadata is not a complete native/bundled-component redistribution review.'}
     }
@@ -423,13 +448,19 @@ try {
             NoticeReview='Pinned upstream license for the listed packages; embedded assets and native dependencies remain separate.'
         }
     })
-    $apacheNotices = @(foreach ($group in $apacheNoticeGroups) {
+    $noticeCopies = [Collections.Generic.Dictionary[string,object]]::new([StringComparer]::Ordinal)
+    $packageSourceNotices = @(foreach ($group in $packageNoticeGroups) {
         if (!$group.Assemblies.Count) { continue }
+        $files = @(foreach ($pin in $group.Files) {
+            if (!$noticeCopies.ContainsKey($pin.Path)) { $noticeCopies[$pin.Path] = Copy-PinnedNotice $stage $pin }
+            if ($noticeCopies[$pin.Path].Sha256 -cne $pin.Sha256) { throw "Conflicting source notices target $($pin.Path)." }
+            $noticeCopies[$pin.Path]
+        })
         [pscustomobject]@{
-            Id=$group.Id; Version=$group.Version; LicenseDeclaration='Apache-2.0'
+            Id=$group.Id; Version=$group.Version; LicenseDeclaration=$group.LicenseDeclaration
             LicenseSource="$($group.SourceRepository)/tree/$($group.SourceCommit)"; SourceCommit=$group.SourceCommit
             Packages=@($group.Assemblies.Package); PackageAssemblies=$group.Assemblies.ToArray()
-            PreservedNoticeFiles=@(foreach ($pin in $group.Files) { Copy-PinnedNotice $stage $pin })
+            PreservedNoticeFiles=$files
             NoticeReview='Pinned upstream license and notices for the listed assemblies. Whole-kit redistribution review remains pending.'
         }
     })
@@ -441,7 +472,7 @@ try {
         ReleaseReady=$false
         SourceLicense='notices/Constellate.LICENSE applies to Constellate source only.'
         Dependencies=$dependencyInventory
-        BundledComponents=@($relateNotice) + $fontNotices + $avaloniaNotices + $apacheNotices + $sdkNotices + $cliNotices + $searchNotices
+        BundledComponents=@($relateNotice) + $fontNotices + $avaloniaNotices + $packageSourceNotices + $sdkNotices + $cliNotices + $searchNotices
         PublishedNoticeFiles=@($appInventory | Where-Object Path -match '(?i)licen[cs]e|notice|copying|copyright|(?:^|/)OFL(?:\.(?:txt|md))?$')
         Unresolved=@(
             'Relate per-binary dependency confirmation and other bundled native dependencies require review before redistribution.'
