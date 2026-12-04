@@ -9,8 +9,9 @@ rows and preserved the exact direct Relate proof. Headless startup and
 reopen preserved the workspace identity with zero Claude starts. Seven
 App cases passed against the eleven packaged modules, and 41 request and
 role cases passed from the same source. The isolated copied viewer read
-all 140 genuine j11 events. The participant shortcut continues to use its
-reviewed `31bbd1e` viewer.
+all 140 genuine j11 events. The participant shortcut uses the
+`1b8a500` viewer with the same recording.
+[Participant viewer preflight](../reviews/2026-12-03-d9-interaction-rating.md#4-december-participant-viewer-with-synchronized-conversation)
 
 The kit remains for local walkthroughs. Full Windows confinement,
 redistribution, D9, freeze selection and the fresh H10 recording are

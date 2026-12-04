@@ -129,6 +129,12 @@ in-process checks used the genuine j11 recording. Human review and final
 ratings are still pending.
 [Native playback](../reviews/2026-12-03-view-docking-and-walkthrough.md#native-playback-and-transport-motion-on-the-participant-viewer) · [Native file mark motion](../reviews/2026-12-03-view-docking-and-walkthrough.md#file-mark-motion-during-adjacent-replay-steps)
 
+The current `1b8a500` participant viewer adds headless evidence for
+S04 and S13 at both sizes. The passing result opens the exact human
+sentence in Inspector. The recorded file and check follow Start and
+End in Conversation. The five participant tasks remain open.
+[Current headless verification](../reviews/2026-12-03-d9-interaction-rating.md#4-december-participant-viewer-with-synchronized-conversation)
+
 Five actual user tasks: find the current importer rule; distinguish pending from approved;
 identify the unaffected control and stale work; follow the passing result to its human sentence;
 and move Workspace→Timeline→Memory→Workspace while retaining context. Record where help was

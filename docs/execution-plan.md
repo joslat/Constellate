@@ -10,12 +10,12 @@ preflight. The five-task participant review, freeze selection and H10
 remain open.
 [Matched engineering qualification](tracks/H-release-candidate.md#matched-qualification-for-conversation-synchronization)
 
-**4 December current D9 evidence.** The repaired `31bbd1e` Windows
-modules passed the original 140-event viewer readback and all 24 headless
-tab activations at the two sizes. The participant shortcut now uses that
-UI with the same genuine recording. Human D9 and the fresh frozen
-recording remain open.
-[Current participant shortcut](reviews/2026-12-03-d9-interaction-rating.md#4-december-repaired-participant-viewer)
+**4 December current D9 evidence.** The participant shortcut now uses
+`1b8a500` with synchronized Conversation and the original 140-event j11
+recording. The headless preflight passed all 24 tab activations and
+verified the exact approval route and Conversation replay clock at two
+sizes. Human D9 and the fresh frozen recording remain open.
+[Current participant shortcut](reviews/2026-12-03-d9-interaction-rating.md#4-december-participant-viewer-with-synchronized-conversation)
 
 **4 December matching engineering kits.** The same 94 affected App
 cases passed on Windows and Linux from `078f0ce`. Both kits returned the

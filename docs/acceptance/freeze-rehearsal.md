@@ -88,9 +88,9 @@ The matching Linux engineering kit passed the same 94 affected App
 cases and returned the same Relate proof as Windows.
 [Matching platform evidence](../tracks/H-release-candidate.md#4-december-matching-windows-and-linux-kits-with-contextual-tabs)
 
-The repaired `31bbd1e` Windows kit restores the session command facts
-and imported rule provenance. The participant shortcut uses this UI
-with the same original j11 recording. Both keyless replays and model-free
+The repaired `31bbd1e` Windows kit restored the session command facts
+and imported rule provenance. The participant shortcut used this UI
+with the original j11 recording. Both keyless replays and model-free
 startup and reopen passed.
 [Repaired Windows kit and viewer](../tracks/H-release-candidate.md#repaired-conversation-in-the-windows-kit)
 
@@ -109,10 +109,12 @@ files when that revision is selected explicitly.
 The local Windows walkthrough shortcuts now use `e1eba84` for mark
 motion, direct file source and scoped Fixer discovery. Its 689-file kit
 passed both keyless replays, the exact Relate proof and headless startup
-and reopen. The participant shortcut continues to use its reviewed
-`31bbd1e` UI and the unchanged j11 recording. Freeze selection and the
-fresh live recording follow the existing gates.
-[Walkthrough candidate evidence](../reviews/2026-12-04-playback-and-selected-source.md)
+and reopen. The participant shortcut uses `1b8a500` with synchronized
+Conversation and the unchanged j11 recording. Its headless preflight
+verified the exact sentence in Inspector and the Conversation clock at
+both Windows sizes. Freeze selection and the fresh live recording
+follow the participant review and remaining D9 checks.
+[Walkthrough candidate evidence](../reviews/2026-12-04-playback-and-selected-source.md) · [Current participant viewer](../reviews/2026-12-03-d9-interaction-rating.md#4-december-participant-viewer-with-synchronized-conversation)
 
 ## 1. Observe the five-task walkthrough
 

@@ -792,14 +792,14 @@ actual session. D9 remains unscored.
 
 ## 4 December repaired participant viewer
 
-The current shortcut uses `31bbd1e` after fixing the two omissions in
+The shortcut used `31bbd1e` after fixing the two omissions in
 Conversation. Its ten Constellate assemblies match the repaired 689-file
 Windows kit. The other 111 viewer files match the prior binding. The
 loaded j11 export has the same 140 events, including the pending proposal
 at event 95 and the passing check at event 140. Both earlier viewers
 remain available for reproducing their observations.
 
-The current binding SHA-256 is
+That binding SHA-256 is
 `6638C7C239F8229DF612366AA9000460674B0C2DFF2F93649C938FDF8FABC960`.
 The same read-only headless probe passed 24 tab activations at the two
 Windows sizes. The participant and live shortcut preflights use the
@@ -807,7 +807,7 @@ new source. A blank observation sheet binds the current viewer to the
 unchanged recording and five tasks. Physical input, participant ratings
 and live D9 actions remain open.
 
-The current launcher passed from a relocated copy. The copy refused
+That launcher passed from a relocated copy. The copy refused
 an altered binding, an altered module, an extra file and an altered
 recording. The original verified inputs kept their hashes.
 
@@ -818,3 +818,40 @@ $results = 'D:/Constellate-Context-Provenance-Kit-20261204'
 pwsh -NoProfile -File (Join-Path $results 'Verify-RepairedParticipantPins.ps1')
 Get-Content -LiteralPath (Join-Path $results 'd9-summary.json')
 ```
+
+## 4 December participant viewer with synchronized Conversation
+
+`Open-Constellate-Review.cmd` now loads ten modules from the qualified
+`1b8a500` Windows full kit. The other 111 viewer files match the previous
+binding. Verification read all 140 original j11 events, with a pending
+proposal at event 95 and the passing result at event 140. The original
+recording and earlier viewer retained their hashes. The new viewer
+binding SHA-256 is
+`C7C570CF0C51020F1F8A6500BD84724EAC98AB53E7BD601FC67D04255D137374`.
+
+The Avalonia headless probe verified 24 tab activations across Workspace,
+Timeline, Memory and Presence at 1100×760 and 1440×900. At both sizes the
+passing result opened the exact recorded human sentence in Inspector at
+the same clock. Conversation showed the selected session's recorded file
+and check. Start hid each item before the session began and End returned
+both at event 140. The viewer stayed disconnected. The approval control
+stayed disabled and the live reply box stayed hidden.
+
+The exact shortcut verified all 121 files when invoked from D:. It also
+prepared a blank observation sheet bound to the new viewer, the original
+recording and the existing five tasks. A disposable relocated copy passed
+verification. Changing the binding, a module, the file inventory or the
+recording each produced exit 1. The original inputs kept their hashes.
+Two independent reviewers accepted the pin and bounded evidence.
+
+```powershell
+.\Open-Constellate-Review.cmd -VerifyOnly
+.\Open-Constellate-Review.cmd -PrepareObservation
+$results = 'D:/Constellate-D9-Conversation-1b8a500-20261204'
+Get-Content -LiteralPath (Join-Path $results 'headless.stdout.json')
+Get-Content -LiteralPath (Join-Path $results 'participant-pin-verification.json')
+```
+
+The newer viewer still needs a participant desktop run, physical Ctrl+3
+and final ratings. The earlier native observations keep their recorded
+source. No model call ran.

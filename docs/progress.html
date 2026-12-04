@@ -119,8 +119,8 @@
 </div>
 <script id="progress-data" type="application/json">{
   "schemaVersion": 2,
-  "sourceFingerprint": "ffe45d3263419a8033aa0ecab68c882a808c99b453324c379bd784e091ba118b",
-  "updatedAt": "2026-12-04T17:16:07.0011032+00:00",
+  "sourceFingerprint": "b47ce81c950702e662e57803d747c2672133f960dcce0c38ed3c883ab88725c1",
+  "updatedAt": "2026-12-04T17:20:36.1665511+00:00",
   "timezone": "Europe/Zurich",
   "headline": "4 December freeze qualification · D9 UI/UX review",
   "summary": "D9 is the next gate on the live demo path. The pinned Windows viewer is ready for the five-task human walkthrough. Physical Ctrl+3, the remaining specification evidence and the independent final ratings are pending. The earlier live checkpoint run recovered 24 of 24 rows with human approval. The frozen build still needs its own live recording. Native macOS verification is parked. Full Windows confinement remains open.",
@@ -1117,9 +1117,10 @@
           "id": "D9",
           "title": "Native UI / UX / design acceptance: 85/100 gate",
           "status": "active",
-          "detail": "The participant shortcut now pins the repaired 31bbd1e UI and verifies all 121 viewer files and the original 140-event j11 recording. All 24 headless tab activations passed at both sizes. On the earlier viewer, native Conversation showed the exact approved sentence. Human Start and Send, shared pull request activation, the five-task repeat and physical number-row input remain open.",
+          "detail": "The participant shortcut pins 1b8a500 and verifies all 121 viewer files and 140 original j11 events. At both Windows sizes, headless checks passed all 24 tab activations, exact approval inspection and the Conversation replay clock. Human Start and Send, shared pull request activation, the five-task repeat and physical number-row input remain open.",
           "phase": "release",
           "evidence": [
+            "reviews/2026-12-03-d9-interaction-rating.md#4-december-participant-viewer-with-synchronized-conversation",
             "reviews/2026-12-03-d9-interaction-rating.md#4-december-repaired-participant-viewer",
             "reviews/2026-12-03-d9-interaction-rating.md#4-december-current-participant-shortcut",
             "reviews/2026-12-03-d9-interaction-rating.md#4-december-updated-ui-on-the-original-j11-history",
@@ -2095,6 +2096,11 @@
     }
   ],
   "activity": [
+    {
+      "date": "2026-12-04",
+      "title": "Refreshed the participant shortcut to the verified Conversation build",
+      "detail": "The 1b8a500 viewer verified 121 files and the same 140 original j11 events. Headless checks at both window sizes verified all 24 tab activations, the exact human sentence in Inspector and linked Conversation evidence following Start and End. The relocated shortcut passed and refused all four altered inputs. A fresh blank observation sheet binds the unchanged five tasks to the new viewer."
+    },
     {
       "date": "2026-12-04",
       "title": "Matched the Conversation build across Windows and Linux",

@@ -15,15 +15,15 @@ node return on the genuine j11 export at both native sizes. Less motion
 restored the node immediately. [Native Memory Navigator evidence](reviews/2026-12-03-workbench-header-and-relationship-labels.md#4-december-native-graph-gestures-on-genuine-history)
 
 Current phase is freeze qualification. D9 is next on the live demo path.
-The participant launcher now pins the repaired `31bbd1e` UI and verifies
-all 121 viewer files and the exact j11 recording. The original `850b624`
-viewer retains its native Timeline and Memory Graph accessibility
+The participant launcher now pins the synchronized Conversation build
+`1b8a500` and verifies all 121 viewer files and the exact j11 recording.
+The original `850b624` viewer retains its native Timeline and Memory Graph accessibility
 evidence, its Windows keyless replays, and its 39 affected cases on
 Windows and offline Linux x64. The operator can use
 `-VerifyOnly` to check the participant inputs after a restart or
 `-PrepareObservation` to make a private blank observation sheet tied to
 the verified viewer, recording and task wording.
-[Current participant shortcut](reviews/2026-12-03-d9-interaction-rating.md#4-december-repaired-participant-viewer)
+[Current participant shortcut](reviews/2026-12-03-d9-interaction-rating.md#4-december-participant-viewer-with-synchronized-conversation)
 
 The Windows participant can now double-click `Open-Constellate-Review.cmd`
 in the repository. The launcher passed `-VerifyOnly` and
