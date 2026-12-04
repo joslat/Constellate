@@ -119,8 +119,8 @@
 </div>
 <script id="progress-data" type="application/json">{
   "schemaVersion": 2,
-  "sourceFingerprint": "618ce5befa333650c55748c420ed34a8dc5cddcdb00ed74fe6601183bfa548d2",
-  "updatedAt": "2026-12-04T11:20:26.3275607+00:00",
+  "sourceFingerprint": "6fd31f5860a5ea345c868d5e261e5ac70397812f41af421b6de02d892944b5f1",
+  "updatedAt": "2026-12-04T11:28:02.4486670+00:00",
   "timezone": "Europe/Zurich",
   "headline": "4 December freeze qualification · D9 UI/UX review",
   "summary": "D9 is the next gate on the live demo path. The pinned Windows viewer is ready for the five-task human walkthrough. Physical Ctrl+3, the remaining specification evidence and the independent final ratings are pending. The earlier live checkpoint run recovered 24 of 24 rows with human approval. The frozen build still needs its own live recording. Native macOS verification is parked. Full Windows confinement remains open.",
@@ -1117,9 +1117,10 @@
           "id": "D9",
           "title": "Native UI / UX / design acceptance: 85/100 gate",
           "status": "active",
-          "detail": "The participant shortcut now pins the 078f0ce UI. It verifies all 121 viewer files and the original 140-event j11 recording. Native Conversation showed the exact approved sentence. All 24 headless tab activations passed at both sizes. The cf194d7 Windows picker started a real Haiku session and the real Copilot-to-Claude preview passed. Human Start and Send, shared pull request activation, the five-task repeat and physical number-row input remain open.",
+          "detail": "The participant shortcut now pins the repaired 31bbd1e UI and verifies all 121 viewer files and the original 140-event j11 recording. All 24 headless tab activations passed at both sizes. On the earlier viewer, native Conversation showed the exact approved sentence. Human Start and Send, shared pull request activation, the five-task repeat and physical number-row input remain open.",
           "phase": "release",
           "evidence": [
+            "reviews/2026-12-03-d9-interaction-rating.md#4-december-repaired-participant-viewer",
             "reviews/2026-12-03-d9-interaction-rating.md#4-december-current-participant-shortcut",
             "reviews/2026-12-03-d9-interaction-rating.md#4-december-updated-ui-on-the-original-j11-history",
             "reviews/2026-11-30-essential-ui-first-pass.md",
@@ -1914,7 +1915,7 @@
           "id": "H10",
           "title": "Fresh complete recording from the frozen build",
           "status": "planned",
-          "detail": "All six Windows launch options passed read-only verification of their 689 files. The latest 078f0ce option includes proportional resizing, Timeline arrival motion and contextual tabs. Its full Windows kit passed both keyless replays, published-package bindings, the direct Relate proof and model-free startup and reopen. The fresh human-approved recording follows D9 and freeze selection.",
+          "detail": "All six H10 options verified 689 files each, including the repaired 31bbd1e Windows engineering kit. Its two keyless replays, 50 published-package bindings, direct Relate proof and model-free startup and reopen passed. The fresh human-approved recording follows D9 and freeze selection.",
           "phase": "release",
           "evidence": [
             "tracks/H-release-candidate.md#4-december-windows-kit-with-replay-motion",
@@ -2057,6 +2058,11 @@
     }
   ],
   "activity": [
+    {
+      "date": "2026-12-04",
+      "title": "Verified the repaired Windows kit and walkthrough shortcuts",
+      "detail": "The exact 31bbd1e rebuild passed 17 Windows cases. The Windows kit passed both keyless replays and kept its workspace identity on a model-free reopen. The new participant viewer verified 121 files, the original 140 events and all 24 tab activations. The 02 shortcut verified 689 files."
+    },
     {
       "date": "2026-12-04",
       "title": "Restored two Conversation details found by full Linux testing",

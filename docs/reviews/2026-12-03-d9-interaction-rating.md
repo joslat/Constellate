@@ -754,7 +754,7 @@ choice blank. [Freeze recipe](../acceptance/freeze-rehearsal.md#2-record-the-fre
 
 ## 4 December current participant shortcut
 
-The existing shortcut now opens the `078f0ce` interface so the participant
+The first shortcut refresh opened the `078f0ce` interface so the participant
 can review the same tabs, proportional Workspace graph and Timeline
 transport as the Windows walkthrough. The new binding verifies 121
 viewer files. Ten Constellate modules match the current Windows kit.
@@ -770,10 +770,9 @@ two window sizes. Physical shortcut observation and participant ratings
 remain open. No model ran.
 
 ```powershell
-.\Open-Constellate-Review.cmd -VerifyOnly
-.\Open-Constellate-Review.cmd -PrepareObservation
 $run = 'D:/Constellate-D9-078f0ce-20261204/native-review-c9fe927008bf40ab8dc5a82c062e9fb5'
-pwsh -NoProfile -File (Join-Path $run 'Verify-CurrentParticipantPins.ps1')
+Get-Content -LiteralPath (Join-Path $run 'shortcut-verify.json')
+Get-Content -LiteralPath (Join-Path $run 'participant-pin-verification.json')
 ```
 
 The shortcut verified the current 121 files and the exact 140 events.
@@ -790,3 +789,32 @@ The native accessibility receipt SHA-256 is
 The participant tasks and rating criteria stay the same. The review
 sheet records the viewer, recording and task wording used for the
 actual session. D9 remains unscored.
+
+## 4 December repaired participant viewer
+
+The current shortcut uses `31bbd1e` after fixing the two omissions in
+Conversation. Its ten Constellate assemblies match the repaired 689-file
+Windows kit. The other 111 viewer files match the prior binding. The
+loaded j11 export has the same 140 events, including the pending proposal
+at event 95 and the passing check at event 140. Both earlier viewers
+remain available for reproducing their observations.
+
+The current binding SHA-256 is
+`6638C7C239F8229DF612366AA9000460674B0C2DFF2F93649C938FDF8FABC960`.
+The same read-only headless probe passed 24 tab activations at the two
+Windows sizes. The participant and live shortcut preflights use the
+new source. A blank observation sheet binds the current viewer to the
+unchanged recording and five tasks. Physical input, participant ratings
+and live D9 actions remain open.
+
+The current launcher passed from a relocated copy. The copy refused
+an altered binding, an altered module, an extra file and an altered
+recording. The original verified inputs kept their hashes.
+
+```powershell
+.\Open-Constellate-Review.cmd -VerifyOnly
+.\Open-Constellate-Review.cmd -PrepareObservation
+$results = 'D:/Constellate-Context-Provenance-Kit-20261204'
+pwsh -NoProfile -File (Join-Path $results 'Verify-RepairedParticipantPins.ps1')
+Get-Content -LiteralPath (Join-Path $results 'd9-summary.json')
+```

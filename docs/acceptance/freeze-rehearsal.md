@@ -80,14 +80,19 @@ The `078f0ce` Windows option includes proportional Workspace resizing,
 Timeline arrival motion and distinct contextual tabs. Its full package
 passed both keyless replays and model-free startup and reopen. A private
 copy of its product assemblies verified the original j11 saved history
-and rendered the new tabs and replay controls at both sizes. The
-five-task participant launcher now uses those product modules and the
-original recording.
-[Current participant shortcut](../reviews/2026-12-03-d9-interaction-rating.md#4-december-current-participant-shortcut)
+and rendered the new tabs and replay controls at both sizes. A full
+Linux run subsequently found two omissions in the Conversation tab.
+[Full-solution finding](../tracks/H-release-candidate.md#full-solution-run-on-the-contextual-tabs)
 
 The matching Linux engineering kit passed the same 94 affected App
 cases and returned the same Relate proof as Windows.
 [Matching platform evidence](../tracks/H-release-candidate.md#4-december-matching-windows-and-linux-kits-with-contextual-tabs)
+
+The repaired `31bbd1e` Windows kit restores the session command facts
+and imported rule provenance. The participant shortcut uses this UI
+with the same original j11 recording. Both keyless replays and model-free
+startup and reopen passed.
+[Repaired Windows kit and viewer](../tracks/H-release-candidate.md#repaired-conversation-in-the-windows-kit)
 
 ## 1. Observe the five-task walkthrough
 
@@ -187,11 +192,11 @@ $candidates = @{
         AppHost = '65ABE7EEC53F013835D2BBF7E7AA103B8BB35D7429DBA8AFE6BFA9C18C5AD3DC'
         AppModule = '6F5243B1C4DDE5077A0BAC0D26EA48407DC685948154A06A8916F91A8DE06F2C'
     }
-    '078f0ce' = @{
-        Kit = '.relate/freeze-engineering-078f0ce-20261204/Windows full kit'
-        Manifest = '6ECBF9866B873C455B087227583D33FFD32EE1E0CE1AC9AC5D5C69434EE8CF5E'
-        AppHost = '136C0A032E171255D82EC8382B5D242079E6499C5EE2904C271F8BE4F1AE4187'
-        AppModule = 'A93670B9D5CF7969EBABA2CCB7868973E0D62D5D8AEC70F604A2DFFD2B8A111E'
+    '31bbd1e' = @{
+        Kit = '.relate/freeze-engineering-31bbd1e-20261204/Windows full kit'
+        Manifest = '96E64F5CB80A100023116BC64F4E7C122CE0B5429AECEA6C91E8173ACCFCD7DE'
+        AppHost = '159FBEB0BE9CB9B78532A2AB39A43834DA70E42C096655989471B1F4826777D0'
+        AppModule = '1B997B7A11F62B858EC6236264133529370A8B01AD5DAE4E6CBF1C636493C2F4'
     }
 }
 $candidate = $candidates[$sourceRevision]

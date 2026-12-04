@@ -2,7 +2,7 @@
 
 ## 4 December matching Windows and Linux kits with contextual tabs
 
-Clean `078f0ce` is the source of the current Windows walkthrough kit
+Clean `078f0ce` is the source of the earlier matching Windows walkthrough kit
 with Timeline arrival motion, proportional Workspace layout and the
 three contextual tabs. The Windows source tests and the offline native
 Linux x64 source tests passed the same 94 affected App cases. The Linux
@@ -62,18 +62,48 @@ facts from the selected clock and harness. The two reviews accepted
 the typed-selection guard, and a regression checks that an observed
 member sharing the session ID cannot pull in those rows.
 
-An initial focused Windows run passed five cases covering both
-reported failures, distinct tabs, packet scope and the imported rule
-caption. Its TRX is
-`D:/Constellate-Context-Provenance-Windows-20261204/context-provenance.trx`.
-The broader focused retry also covers the additional typed-selection
-assertion. Clean packaging and the full Linux retry follow the repair.
+An initial focused Windows run passed five cases. A broader run with
+incremental build outputs passed 16 of 17 and failed the new
+typed-selection assertion.
+A clean rebuild of `31bbd1e`, with both assemblies bound to that
+revision, passed all 17 cases including the assertion. All three
+TRX files are under `D:/Constellate-Context-Provenance-Windows-20261204`.
 
 The original failure receipt is in
 `D:/Constellate-Linux-078f0ce-Full-20261204/transfer/app-original-with-failures.trx`
 with SHA-256
 `DDFFDE7C06AA4A24A6F281AE45F5D9C1CE4375A05A9EE8DBA102AA53C60ADE45`.
 The transfer directory contains the exact runner and container exit.
+
+### Repaired Conversation in the Windows kit
+
+Clean `31bbd1e` built a 689-file Windows engineering kit. The package
+audit verified all 50 published-package bindings. Both keyless replays
+reached 24 passing rows and returned the same read-only Relate proof.
+The missing-key guard exited before opening a workspace, and two
+model-free starts kept the same workspace identity.
+
+The Windows 02 shortcut uses this kit. The D9 shortcut uses its ten
+product assemblies and verifies all 121 saved-history viewer files and
+the same original 140 events. The package-bound viewer passed all 24
+headless tab activations at 1100 × 760 and 1440 × 900.
+Three App cases also passed with the exact packaged assemblies,
+including both recovered details and the four-view tab check.
+[Repaired participant viewer](../reviews/2026-12-03-d9-interaction-rating.md#4-december-repaired-participant-viewer)
+
+```powershell
+$receipts = 'D:/Constellate-Context-Provenance-Kit-20261204'
+python (Join-Path $receipts 'Verify-CurrentPackage.py')
+pwsh -NoProfile -File (Join-Path $receipts 'Verify-CurrentKit.ps1')
+pwsh -NoProfile -File (Join-Path $receipts 'Verify-H10-31bbd1e.ps1')
+.\Open-Constellate-Review.cmd -VerifyOnly
+.\Start-Constellate-Live.cmd -VerifyOnly
+```
+
+The kit manifest SHA-256 is
+`96E64F5CB80A100023116BC64F4E7C122CE0B5429AECEA6C91E8173ACCFCD7DE`.
+This is an engineering launch option. The participant observations,
+freeze selection and fresh H10 recording remain open.
 
 ## 4 December Windows kit with replay motion
 

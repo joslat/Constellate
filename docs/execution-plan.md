@@ -1,11 +1,11 @@
 # Constellate execution tracker
 
-**4 December current D9 evidence.** The `078f0ce` Windows modules passed
-the original 140-event viewer readback, 24 headless tab activations at
-two sizes and the 689-file H10 preflight. The participant shortcut now
-uses that UI with the same genuine recording. Human D9 and the fresh
-frozen recording remain open.
-[Current participant shortcut](reviews/2026-12-03-d9-interaction-rating.md#4-december-current-participant-shortcut)
+**4 December current D9 evidence.** The repaired `31bbd1e` Windows
+modules passed the original 140-event viewer readback and all 24 headless
+tab activations at the two sizes. The participant shortcut now uses that
+UI with the same genuine recording. Human D9 and the fresh frozen
+recording remain open.
+[Current participant shortcut](reviews/2026-12-03-d9-interaction-rating.md#4-december-repaired-participant-viewer)
 
 **4 December matching engineering kits.** The same 94 affected App
 cases passed on Windows and Linux from `078f0ce`. Both kits returned the
@@ -15,10 +15,10 @@ same direct Relate proof. The full Linux suite receipt remains on
 
 **4 December full-solution finding.** The wider Linux run on
 `078f0ce` passed 3,899 cases and found two omissions in Conversation.
-The source repair restores the recorded command rows and the imported
-rule provenance. The earlier participant and H10 kit pins still refer
-to `078f0ce` while a replacement is qualified.
-[Original full-solution findings](tracks/H-release-candidate.md#full-solution-run-on-the-contextual-tabs)
+The clean `31bbd1e` repair passed 17 focused Windows cases and both
+packaged replays. The full Linux repeat follows the same official
+qualification command.
+[Full-solution findings and Windows repair](tracks/H-release-candidate.md#full-solution-run-on-the-contextual-tabs)
 
 **4 December Windows engineering kit.** Clean `c6e32db` passed package
 bindings, both keyless replays, the Relate proof, model-free reopen and

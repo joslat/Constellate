@@ -6,9 +6,9 @@ $ErrorActionPreference = 'Stop'
 if (!$IsWindows) { throw 'This walkthrough uses the prepared Windows kit.' }
 . (Join-Path $PSScriptRoot 'ReplayKit.Common.ps1')
 $repo = Assert-ReplayKitRealPath ([IO.Path]::GetFullPath((Join-Path $PSScriptRoot '../..')))
-$kit = Join-Path $repo '.relate/freeze-engineering-078f0ce-20261204/Windows full kit'
+$kit = Join-Path $repo '.relate/freeze-engineering-31bbd1e-20261204/Windows full kit'
 $manifestPath = Get-ReplayKitFile $kit 'kit.manifest.json'
-if ((Get-FileHash -LiteralPath $manifestPath).Hash -cne '6ECBF9866B873C455B087227583D33FFD32EE1E0CE1AC9AC5D5C69434EE8CF5E') {
+if ((Get-FileHash -LiteralPath $manifestPath).Hash -cne '96E64F5CB80A100023116BC64F4E7C122CE0B5429AECEA6C91E8173ACCFCD7DE') {
     throw 'The local Windows walkthrough kit differs from its verified copy.'
 }
 $manifest = Get-Content -LiteralPath $manifestPath -Raw | ConvertFrom-Json

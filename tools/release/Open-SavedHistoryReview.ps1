@@ -7,10 +7,10 @@ if ($VerifyOnly -and $PrepareObservation) { throw 'Use either -VerifyOnly or -Pr
 if (-not $IsWindows) { throw 'The saved-history review uses the verified Windows viewer.' }
 . (Join-Path $PSScriptRoot 'ReplayKit.Common.ps1')
 $checkout = Assert-ReplayKitRealPath ([IO.Path]::GetFullPath((Join-Path $PSScriptRoot '../..')))
-$prepared = Join-Path $checkout '.relate/d9-contextual-viewer-20261204'
+$prepared = Join-Path $checkout '.relate/d9-provenance-viewer-20261204'
 $binding = Get-ReplayKitFile $prepared 'source-binding.json'
 $bindingHash = (Get-FileHash -LiteralPath $binding).Hash
-if ($bindingHash -cne '53C2D1B88FF153686CF3E114FFC704C999E870DF877FF9A47CA7FE81A77B5546') {
+if ($bindingHash -cne '6638C7C239F8229DF612366AA9000460674B0C2DFF2F93649C938FDF8FABC960') {
     throw 'The saved-history viewer binding differs from the reviewed copy.'
 }
 $pins = Get-Content -LiteralPath $binding -Raw | ConvertFrom-Json -AsHashtable

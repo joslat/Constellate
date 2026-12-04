@@ -15,15 +15,15 @@ node return on the genuine j11 export at both native sizes. Less motion
 restored the node immediately. [Native Memory Navigator evidence](reviews/2026-12-03-workbench-header-and-relationship-labels.md#4-december-native-graph-gestures-on-genuine-history)
 
 Current phase is freeze qualification. D9 is next on the live demo path.
-The participant launcher now pins the `078f0ce` UI and verifies all 121
-viewer files and the exact j11 recording. The original `850b624`
+The participant launcher now pins the repaired `31bbd1e` UI and verifies
+all 121 viewer files and the exact j11 recording. The original `850b624`
 viewer retains its native Timeline and Memory Graph accessibility
 evidence, its Windows keyless replays, and its 39 affected cases on
 Windows and offline Linux x64. The operator can use
 `-VerifyOnly` to check the participant inputs after a restart or
 `-PrepareObservation` to make a private blank observation sheet tied to
 the verified viewer, recording and task wording.
-[Current participant shortcut](reviews/2026-12-03-d9-interaction-rating.md#4-december-current-participant-shortcut)
+[Current participant shortcut](reviews/2026-12-03-d9-interaction-rating.md#4-december-repaired-participant-viewer)
 
 The Windows participant can now double-click `Open-Constellate-Review.cmd`
 in the repository. The launcher passed `-VerifyOnly` and
@@ -69,10 +69,12 @@ receipt stays with `cf194d7`.
 [Latest platform evidence](tracks/H-release-candidate.md#4-december-matching-windows-and-linux-kits-with-contextual-tabs)
 
 The full Linux run on `078f0ce` passed 3,899 cases and found two
-Conversation regressions. The source repair restores recorded follow-up
-facts and imported rule provenance. The current shortcut and H10
-package still pin `078f0ce` while its replacement is qualified.
-[Full-solution finding](tracks/H-release-candidate.md#full-solution-run-on-the-contextual-tabs)
+Conversation regressions. The `31bbd1e` repair restores recorded
+follow-up facts and imported rule provenance. Seventeen Windows cases
+passed on a clean rebuild. The 02 shortcut and the current H10
+engineering option use its 689-file kit, which passed both replays
+and model-free startup and reopen.
+[Repaired Windows kit](tracks/H-release-candidate.md#repaired-conversation-in-the-windows-kit)
 
 The full `c6e32db` Windows engineering kit includes that replay polish.
 Its 689 payload files, published-package bindings, both keyless replays,
