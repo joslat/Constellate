@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
-  "sourceFingerprint": "9c8a78fdf0011df3fc1957da717d1dfe46177016e1a73b450c2ad7d66c3c82f0",
-  "updatedAt": "2026-12-04T04:50:21.9155716+00:00",
+  "sourceFingerprint": "4977083d9b6dc2ad306c60e2683d15e50dd555b8b1c465d977011cd86a47bb8f",
+  "updatedAt": "2026-12-04T04:56:34.8243682+00:00",
   "timezone": "Europe/Zurich",
   "headline": "4 December freeze qualification · D9 UI/UX review",
   "summary": "D9 is the next gate on the live demo path. The pinned Windows viewer is ready for the five-task human walkthrough. Physical Ctrl+3, the remaining specification evidence and the independent final ratings are pending. The earlier live checkpoint run recovered 24 of 24 rows with human approval. The frozen build still needs its own live recording. Full Windows confinement and native macOS remain release requirements.",
@@ -1736,9 +1736,10 @@
           "id": "H8",
           "title": "Final README, release and submission",
           "status": "planned",
-          "detail": "The standalone f029577 source rehearsal removed 17 Windows profile paths and excluded all nine original note blobs. Both Windows README replays passed from empty NuGet caches with exact Relate proof. All 122 checked links resolved. Final artifacts, fresh-person acceptance, publication and submission remain open.",
+          "detail": "The standalone d88f7de rehearsal verified 1,244 files in one parentless commit. Both Windows README replays passed with the exact recorded Relate proof and no new redacted scanner findings. All 166 local links resolved. Final artifacts, fresh-person acceptance, publication and submission remain open.",
           "phase": "release",
           "evidence": [
+            "reviews/2026-12-03-public-source-preflight.md#4-december-current-standalone-judge-source-rehearsal",
             "reviews/2026-12-03-public-source-preflight.md#4-december-profile-and-media-publication-review",
             "reviews/2026-12-03-public-source-preflight.md#4-december-standalone-judge-clone-with-empty-nuget-caches",
             "reviews/2026-12-03-freeze-recovery.md#4-december-standalone-judge-rehearsal",
@@ -1907,6 +1908,11 @@
     }
   ],
   "activity": [
+    {
+      "date": "2026-12-04",
+      "title": "Verified the current standalone judge source",
+      "detail": "The d88f7de source bundle verified all 1,244 files in one parentless commit and excluded nine superseded private note blobs. Both Windows README commands passed from fresh outputs with the installed package cache. The direct recorded proof matched f029577. Redacted scans found zero new alerts, and all 166 local links resolved."
+    },
     {
       "date": "2026-12-04",
       "title": "Verified the captioned demo rehearsal and insert ranges",

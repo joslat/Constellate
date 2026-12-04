@@ -591,7 +591,13 @@ with empty NuGet caches, and all 122 checked local links resolved. Review
 the exact public history and release files. The end-of-day README
 update should name Claude Code with Bitdeer `zai-org/GLM-5.3`, point judges to
 `BITDEER_API_KEY` in their launch process, and link the tested keyless route
-and final inspectable snapshot. [Current public-source rehearsal](../reviews/2026-12-03-public-source-preflight.md#4-december-standalone-judge-clone-with-empty-nuget-caches)
+and final inspectable snapshot. [Earlier empty-cache rehearsal](../reviews/2026-12-03-public-source-preflight.md#4-december-standalone-judge-clone-with-empty-nuget-caches)
+
+The refreshed standalone `d88f7de` clone passed both README commands
+on Windows and returned the same recorded Relate proof. All 166 local
+targets and 56 linked headings or anchors resolved. Use this verified
+tree as the basis for reviewing the final source and media selection.
+[Current standalone judge rehearsal](../reviews/2026-12-03-public-source-preflight.md#4-december-current-standalone-judge-source-rehearsal)
 
 The first shot should answer which instruction reached the agent that
 wrote the passing file. The change from 23 to 24 recovered rows

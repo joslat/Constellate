@@ -125,6 +125,12 @@ NuGet caches. The recorded route returned the same direct Relate proof.
 The original source and scan receipts are retained locally.
 [Portable source rehearsal](reviews/2026-12-03-public-source-preflight.md#4-december-portable-profile-source-rehearsal)
 
+The refreshed `d88f7de` judge bundle verified all 1,244 files from one
+parentless commit. Both keyless README commands passed on Windows from
+fresh build outputs. The recorded proof matched the previous source
+rehearsal byte for byte. All 166 local targets and 56 linked headings or
+anchors resolved. [Current standalone judge rehearsal](reviews/2026-12-03-public-source-preflight.md#4-december-current-standalone-judge-source-rehearsal)
+
 The generated Windows `RUN.md` now waits for the native apphost and
 prints its report. Both replay modes and the missing-recording diagnostic
 passed from a kit in a path with spaces. The H6 observer instructions are

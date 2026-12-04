@@ -425,3 +425,31 @@ the profile pattern. Receipts are under
 `.relate/public-profile-preflight-20261204`. No model or desktop window
 ran. Final source selection, the fresh-person trial, public access and
 submission remain open.
+
+## 4 December current standalone judge source rehearsal
+
+The clean `d88f7de` source tree `15d4a5e9a376a0ba161485b1e2edcfe7560f1144`
+was rehearsed locally as the parentless commit `ed158e5`. The fresh
+Windows clone in a path with spaces matched all 1,244 tracked files and
+contained exactly 1,337 reachable objects, with no remote or object
+alternate. The nine superseded private note blobs were absent. All 80
+previously reviewed raster assets had identical Git blobs. Both redacted
+scans reproduced the three unchanged findings and found zero new ones.
+The private bundle SHA-256 is
+`ECFCF7D6BF211634C9AD879C34184A0C563EAD19F748634772DC36DDE7FA7627`.
+
+| Check | Observed result |
+| --- | --- |
+| `python .relate/judge-source-current-d88f7de-20261204/Build-JudgeBundle.py` | Exit 0. Bundle integrity, exact checkout, object reachability and prior-note absence passed. |
+| `python .relate/judge-source-current-d88f7de-20261204/Verify-JudgeLinks.py` | All 166 local targets from the README and five judge-facing pages resolve. The check also resolved 56 linked headings and HTML anchors. The standalone tracker passed `Update-Progress.ps1 -Check`. |
+| `pwsh -NoProfile -File .relate/judge-source-current-d88f7de-20261204/Verify-JudgeSource.ps1` | Both README commands exited 0 with fresh build outputs on Windows SDK 10.0.403 and the installed NuGet cache. The launcher acquired the pinned Relate binary and closed both owned Relate children. The recorded and authored routes returned 22 and 21 events respectively, 24 passing rows and the exact approval wording. |
+| Read-only queries on each closed replay snapshot | The recorded query returned the same proof row as `f029577`, byte for byte. The authored query returned zero rows. Both snapshots kept their hashes. |
+
+The recorded Windows proof output SHA-256 is
+`7B813CA04F84981656BECEF21E0E99B84A1307600DCC960C1072291B552EE823`.
+Package references and the SDK pin match the earlier empty-cache
+rehearsal. The empty-cache result belongs to `f029577`. The local bundle
+and receipts are under `.relate/judge-source-current-d88f7de-20261204`.
+Both independent reviews accepted the local rehearsal. No model or desktop
+window ran. Final source selection, inspection of the final live and
+release assets, H6 and public delivery remain open.
