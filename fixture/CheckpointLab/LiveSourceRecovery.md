@@ -140,7 +140,12 @@ or cancellation. Each positive deadline is capped at three minutes. Cancellation
 kills the still-running owned process tree and waits for its root to exit. Source inputs and final
 durable state are limited to1MiB, summary strings to8,192 characters and receipts to64KiB; each private
 stdout/stderr log retains at most65,536 characters. There is no filesystem quota or general-purpose
-containment claim. Run files remain for private inspection; the runner does not recursively delete them.
+containment claim. Ordinary run files remain in the owned work parent for private inspection.
+If the generated Windows path is too long for a compiler or worker process to start, the runner
+executes from a shorter owner-only temporary directory. It copies bounded source, compiler and
+worker evidence to the original owned run and measures the retained state there. After a successful
+copy it removes the temporary directory. A copy or cleanup failure can leave private scratch at
+`Data["SourceRecoveryScratchDirectory"]` for inspection.
 
 Compile failure, unavailable tooling, changed sources/binaries, missing fault callbacks, worker errors,
 incorrect/malformed summaries, unstable control output, cancellation and timeout produce **no RecoveryMeasurement**. Exceptions include

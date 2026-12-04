@@ -1,5 +1,8 @@
 using System.Diagnostics;
+using System.Runtime.Versioning;
+using System.Security.AccessControl;
 using System.Security.Cryptography;
+using System.Security.Principal;
 using System.Text;
 using System.Xml.Linq;
 using Constellate.Checks;
@@ -9,6 +12,11 @@ namespace CheckpointLab;
 /// <summary>One fresh build directory, exact source snapshots and owned compiler/worker processes.</summary>
 internal sealed class ObservedSourceBuild
 {
+    private const int WindowsProcessPathLimit = 260;
+    private static readonly string[] EvidenceFiles = ["ImportBatch.cs", "SummaryExport.cs", "Worker.cs", "ObservedRecovery.csproj",
+        "NuGet.Config", "global.json", "control.json", "fault.json", "resumed.json",
+        "build.stdout.log", "build.stderr.log", "control.stdout.log", "control.stderr.log", "interrupt.stdout.log", "interrupt.stderr.log",
+        "resume.stdout.log", "resume.stderr.log", "import-state.json", "import-state.json.pending"];
     private readonly SourceArtifact originalImporter;
     private readonly SourceArtifact originalExporter;
     private readonly string supportPath;
@@ -17,16 +25,18 @@ internal sealed class ObservedSourceBuild
     private readonly string workerPath;
     private readonly string dotnet;
     private readonly bool explicitHost;
+    private (string Path, long Length)[] outputFiles = [];
     public string Directory { get; }
+    public string EvidenceDirectory { get; }
     public SourceArtifact Importer { get; }
     public SourceArtifact Exporter { get; }
     public string AssemblyDigest { get; private set; } = "";
 
-    private ObservedSourceBuild(string directory, SourceArtifact importer, SourceArtifact exporter, string support, string digest,
+    private ObservedSourceBuild(string directory, string evidenceDirectory, SourceArtifact importer, SourceArtifact exporter, string support, string digest,
         string dotnet, bool explicitHost)
     {
         this.dotnet = dotnet; this.explicitHost = explicitHost;
-        Directory = directory; originalImporter = importer; originalExporter = exporter;
+        Directory = directory; EvidenceDirectory = evidenceDirectory; originalImporter = importer; originalExporter = exporter;
         Importer = importer with { Path = Path.Combine(directory, "ImportBatch.cs") };
         Exporter = exporter with { Path = Path.Combine(directory, "SummaryExport.cs") };
         supportPath = support; supportDigest = digest;
@@ -41,19 +51,21 @@ internal sealed class ObservedSourceBuild
         if (!Path.IsPathFullyQualified(parent) || !System.IO.Directory.Exists(parent))
             throw new ArgumentException("An existing absolute app-owned work directory is required.", nameof(parent));
         parent = Path.TrimEndingDirectorySeparator(Path.GetFullPath(parent));
-        for (var ancestor = new DirectoryInfo(parent); ancestor is not null; ancestor = ancestor.Parent)
-            if ((ancestor.Attributes & FileAttributes.ReparsePoint) != 0) throw new IOException("The owned build parent must not be redirected.");
+        RequireRealDirectory(parent);
         var importerBytes = await VerifiedBytesAsync(importer, ct);
         var exporterBytes = await VerifiedBytesAsync(exporter, ct);
         var support = typeof(DurableStateFile).Assembly.Location;
         var digest = await HashAsync(support, ct);
-        var directory = Path.Combine(parent, "source-recovery-" + Guid.NewGuid().ToString("N"));
-        if (System.IO.Directory.Exists(directory)) throw new IOException("A fresh owned source build directory is required.");
-        System.IO.Directory.CreateDirectory(directory);
-        if (!OperatingSystem.IsWindows()) File.SetUnixFileMode(directory, UnixFileMode.UserRead | UnixFileMode.UserWrite | UnixFileMode.UserExecute);
-        var build = new ObservedSourceBuild(directory, importer, exporter, support, digest, dotnet, dotnetPath is not null);
+        var evidence = Path.Combine(parent, "source-recovery-" + Guid.NewGuid().ToString("N"));
+        if (Path.Exists(evidence)) throw new IOException("A fresh owned source build directory is required.");
+        System.IO.Directory.CreateDirectory(evidence);
+        if (!OperatingSystem.IsWindows()) File.SetUnixFileMode(evidence, UnixFileMode.UserRead | UnixFileMode.UserWrite | UnixFileMode.UserExecute);
+        ObservedSourceBuild? build = null;
         try
         {
+            // Both dotnet and its compiler use the project folder as a native process working directory.
+            var directory = OperatingSystem.IsWindows() && evidence.Length >= WindowsProcessPathLimit ? CreateShortWindowsDirectory() : evidence;
+            build = new ObservedSourceBuild(directory, evidence, importer, exporter, support, digest, dotnet, dotnetPath is not null);
             await File.WriteAllBytesAsync(build.Importer.Path, importerBytes, ct);
             await File.WriteAllBytesAsync(build.Exporter.Path, exporterBytes, ct);
             await File.WriteAllTextAsync(Path.Combine(directory, "Worker.cs"), Worker, new UTF8Encoding(false), ct);
@@ -80,9 +92,119 @@ internal sealed class ObservedSourceBuild
             await build.VerifyInputsAsync(ct);
             if (await HashAsync(build.copiedSupportPath, ct) != digest) throw new InvalidDataException("The compiled fixture support differs from the bound support assembly.");
             build.AssemblyDigest = await HashAsync(build.workerPath, ct);
+            if (directory != evidence)
+                build.outputFiles = new DirectoryInfo(Path.Combine(directory, "output")).EnumerateFiles().Select(file => (file.FullName, file.Length)).ToArray();
             return build;
         }
-        catch (Exception error) { error.Data["SourceRecoveryRunDirectory"] = directory; throw; }
+        catch (Exception error)
+        {
+            if (build is null) error.Data["SourceRecoveryRunDirectory"] = evidence;
+            else build.RecordFailure(error);
+            throw;
+        }
+    }
+
+    internal async Task RetainResultAsync(string statePath, CancellationToken ct)
+    {
+        if (Directory == EvidenceDirectory) return;
+        ct.ThrowIfCancellationRequested();
+        CopyEvidence(keepExisting: false, ct);
+        foreach (var source in new[] { Importer, Exporter })
+            if (await HashAsync(EvidencePath(source.Path), ct) != source.Digest) throw new InvalidDataException("The retained observed source differs from the tested bytes.");
+        if (await HashAsync(EvidencePath(workerPath), ct) != AssemblyDigest || await HashAsync(EvidencePath(copiedSupportPath), ct) != supportDigest)
+            throw new InvalidDataException("The retained worker or fixture support differs from the tested bytes.");
+        if (await HashAsync(EvidencePath(statePath), ct) != await HashAsync(statePath, ct))
+            throw new InvalidDataException("The retained recovery state differs from the measured output.");
+        RemoveScratch();
+    }
+
+    internal void RecordFailure(Exception error)
+    {
+        error.Data["SourceRecoveryRunDirectory"] = EvidenceDirectory;
+        if (Directory == EvidenceDirectory || !System.IO.Directory.Exists(Directory)) return;
+        try { CopyEvidence(keepExisting: true, CancellationToken.None); }
+        catch (Exception evidenceError) when (evidenceError is IOException or UnauthorizedAccessException)
+        { error.Data["SourceRecoveryScratchDirectory"] = Directory; return; }
+        try { RemoveScratch(); }
+        catch (Exception cleanupError) when (cleanupError is IOException or UnauthorizedAccessException)
+        { error.Data["SourceRecoveryScratchDirectory"] = Directory; }
+    }
+
+    internal string EvidencePath(string executionPath) => Path.Combine(EvidenceDirectory, Path.GetRelativePath(Directory, executionPath));
+
+    private void CopyEvidence(bool keepExisting, CancellationToken ct)
+    {
+        RequireRealDirectory(Directory);
+        RequireRealDirectory(EvidenceDirectory);
+        foreach (var name in EvidenceFiles)
+        {
+            var file = Path.Combine(Directory, name);
+            if (!File.Exists(file)) continue;
+            if (new FileInfo(file).Length > 1_048_576)
+                throw new IOException("An observed recovery evidence file exceeds the one-MiB copy bound.");
+            Copy(file);
+        }
+        var output = Path.Combine(Directory, "output");
+        if (outputFiles.Length != 0)
+        {
+            RequireRealDirectory(output);
+            var destination = EvidencePath(output);
+            System.IO.Directory.CreateDirectory(destination);
+            RequireRealDirectory(destination);
+            foreach (var (file, length) in outputFiles)
+            {
+                if (new FileInfo(file).Length != length) throw new IOException("A compiled output changed length before evidence was retained.");
+                Copy(file);
+            }
+        }
+
+        void Copy(string path)
+        {
+            ct.ThrowIfCancellationRequested();
+            var destination = EvidencePath(path);
+            if ((File.GetAttributes(path) & FileAttributes.ReparsePoint) != 0 ||
+                (Path.Exists(destination) && (File.GetAttributes(destination) & FileAttributes.ReparsePoint) != 0))
+                throw new IOException("Source recovery evidence must not be redirected.");
+            if (!keepExisting || !File.Exists(destination)) File.Copy(path, destination);
+        }
+    }
+
+    private void RemoveScratch()
+    {
+        RequireRealDirectory(Directory);
+        System.IO.Directory.Delete(Directory, recursive: true);
+    }
+
+    private static void RequireRealDirectory(string directory)
+    {
+        for (var ancestor = new DirectoryInfo(directory); ancestor is not null; ancestor = ancestor.Parent)
+            if ((ancestor.Attributes & FileAttributes.ReparsePoint) != 0) throw new IOException("The owned build directory must not be redirected.");
+    }
+
+    [SupportedOSPlatform("windows")]
+    private static string CreateShortWindowsDirectory()
+    {
+        var name = "cs-" + Guid.NewGuid().ToString("N");
+        var root = Path.GetFullPath(Path.GetTempPath());
+        var directory = Path.Combine(root, name);
+        if (directory.Length >= WindowsProcessPathLimit)
+        {
+            var local = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
+            if (local.Length > 0) { root = Path.Combine(local, "Temp"); directory = Path.Combine(root, name); }
+        }
+        if (directory.Length >= WindowsProcessPathLimit || Path.Exists(directory))
+            throw new IOException("Could not create a fresh temporary source build directory within the Windows process path limit.");
+        RequireRealDirectory(root);
+        using var identity = WindowsIdentity.GetCurrent();
+        var owner = identity.User ?? throw new IOException("Could not identify the source build directory owner.");
+        var security = new DirectorySecurity();
+        security.SetOwner(owner);
+        security.SetAccessRuleProtection(true, false);
+        security.AddAccessRule(new FileSystemAccessRule(owner, FileSystemRights.FullControl,
+            InheritanceFlags.ContainerInherit | InheritanceFlags.ObjectInherit, PropagationFlags.None, AccessControlType.Allow));
+        new DirectoryInfo(directory).Create(security);
+        RequireRealDirectory(directory);
+        return directory;
     }
 
     private static async Task<byte[]> VerifiedBytesAsync(SourceArtifact source, CancellationToken ct)

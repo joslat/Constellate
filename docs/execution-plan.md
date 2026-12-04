@@ -41,6 +41,14 @@ its existing exit deadline from test cancellation. Three targeted
 Windows checks passed. The original failures remain open.
 [Diagnostic verification](tracks/H-release-candidate.md#diagnostics-for-the-two-windows-failures)
 
+**4 December Windows source recovery.** The Windows native working directory
+prevented the SDK and compiler from starting. The fallback uses a private
+short directory and retains the verified evidence in the original run.
+Both new cases and an App cohort with a long root passed. The full fixture
+run retained two ordinary-path worker deadline failures. All three
+ordinary variants passed in the focused repeat.
+[Long-path verification](tracks/H-release-candidate.md#windows-recovery-under-a-long-work-path)
+
 **4 December cold judge rehearsal.** Both README routes passed from the
 standalone `b42b243` Windows clone with empty private NuGet caches. Both
 reached 24 rows. The recorded Relate proof row matched the repaired Windows

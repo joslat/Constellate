@@ -228,6 +228,42 @@ public sealed class SourceRecoveryTests
     [Theory]
     [InlineData(false)]
     [InlineData(true)]
+    public async Task WindowsLongProjectDirectoryRetainsRealRecoveryOrBuildFailureInTheOwnedRun(bool invalidSource)
+    {
+        if (!OperatingSystem.IsWindows()) return;
+        var importer = invalidSource ? "#error controlled path regression"
+            : Importer(false, "if (!File.Exists(\"SummaryExport.cs\")) throw new InvalidOperationException(); " +
+                "File.WriteAllText(Path.Combine(\"output\", \"worker-note.txt\"), \"controlled note\");");
+        var files = await InputsAsync(importer);
+        var owned = Directory.CreateDirectory(Path.Combine(files.Work, new string('a', 95), new string('b', 95))).FullName;
+        Assert.True(owned.Length > 260);
+
+        var run = SourceRecoveryExperiment.RunAsync(files.Importer, files.Exporter, owned, InstalledDotnet());
+        if (invalidSource)
+        {
+            var error = await Assert.ThrowsAsync<InvalidDataException>(() => run);
+            Assert.Contains("did not build", error.Message, StringComparison.Ordinal);
+            var failure = Assert.IsType<string>(error.Data["SourceRecoveryRunDirectory"]);
+            Assert.Equal(owned, Path.GetDirectoryName(failure));
+            Assert.Contains("controlled path regression", await File.ReadAllTextAsync(Path.Combine(failure, "build.stdout.log")), StringComparison.Ordinal);
+            Assert.False(File.Exists(Path.Combine(failure, "fault.json")));
+            return;
+        }
+
+        var result = await run;
+        Assert.Equal(owned, Path.GetDirectoryName(result.RunDirectory));
+        Assert.Equal(23, result.Recovery.Measurement.RowCount);
+        Assert.Equal([17], result.Recovery.Measurement.Missing);
+        Assert.Equal(Path.Combine(result.RunDirectory, "ImportBatch.cs"), result.Recovery.Measurement.Artifact.Path);
+        Assert.Equal(Path.Combine(result.RunDirectory, "SummaryExport.cs"), result.Recovery.Exporter.Path);
+        Assert.Equal(23, new DurableStateFile(result.Recovery.StatePath).Read().Rows.Length);
+        Assert.Equal(result.AssemblyDigest, (await SourceArtifact.ObserveAsync(Path.Combine(result.RunDirectory, "output", "ObservedRecovery.dll"), "worker")).Digest);
+        Assert.False(File.Exists(Path.Combine(result.RunDirectory, "output", "worker-note.txt")));
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
     public async Task ConstantTwentyFourSummaryFailsPrerequisitesBeforeAnyImporterMeasurement(bool atomic)
     {
         var exporter = Exporter("return \"rows=24; first=1; last=24\";");

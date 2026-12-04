@@ -79,20 +79,24 @@ public static class SourceRecoveryExperiment
             RequireSummary(summary.ControlSummary, DurableStateFile.Input());
 
             // The parent measures durable output itself; importer stdout cannot claim a pass or a row count.
-            var stateInfo = new FileInfo(statePath);
+            await build.RetainResultAsync(statePath, ct);
+            var retainedStatePath = build.EvidencePath(statePath);
+            var stateInfo = new FileInfo(retainedStatePath);
             if (!stateInfo.Exists || stateInfo.Length > 1_048_576) throw new InvalidDataException("Observed durable output is absent or exceeds one MiB.");
-            var state = new DurableStateFile(statePath).Read();
+            var state = new DurableStateFile(retainedStatePath).Read();
             var evaluated = RecoveryOutput.Evaluate(state);
             RequireSummary(summary.Summary, state.Rows);
+            var retainedImporter = build.Importer with { Path = build.EvidencePath(build.Importer.Path) };
+            var retainedExporter = build.Exporter with { Path = build.EvidencePath(build.Exporter.Path) };
             var measurement = new RecoveryMeasurement("observed-" + faultRow + "-" + boundary.ToString().ToLowerInvariant() + ":" + Guid.NewGuid().ToString("N"),
-                build.Importer, evaluated.Passed, state.Rows.LongLength, evaluated.Missing, faultRow, boundary.ToString().ToLowerInvariant(), DateTimeOffset.UtcNow);
+                retainedImporter, evaluated.Passed, state.Rows.LongLength, evaluated.Missing, faultRow, boundary.ToString().ToLowerInvariant(), DateTimeOffset.UtcNow);
             return new(new(measurement, state.Cursor, evaluated.Duplicates, evaluated.IncorrectPayloads, interrupted.ExitCode, resumed.ExitCode,
-                statePath, summary.Summary, build.Exporter), build.Directory, build.AssemblyDigest, baseline.ControlSummary,
+                retainedStatePath, summary.Summary, retainedExporter), build.EvidenceDirectory, build.AssemblyDigest, baseline.ControlSummary,
                 interrupted.ProcessId, resumed.ProcessId);
         }
         catch (Exception error)
         {
-            error.Data["SourceRecoveryRunDirectory"] = build.Directory;
+            build.RecordFailure(error);
             throw;
         }
     }

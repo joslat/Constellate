@@ -98,7 +98,11 @@ linked-workspace case and reproduced the missing proposal pause. A new
 test driver using the same product modules located the failure during
 baseline execution, before a measurement or receipt was available. The
 same fixture passed when its temporary root was shortened from 75 to 14
-characters. The affected operation remains under investigation.
+characters. The direct probe isolated the failure to the Windows native
+working directory used by the SDK and compiler. The recovery fallback
+passed both new Windows path tests and the full controlled App cohort
+on a 72-character root. The fresh package and full Windows repeat remain
+open. [Long-path repair](tracks/H-release-candidate.md#windows-recovery-under-a-long-work-path)
 [Current Windows result](tracks/H-release-candidate.md#unfiltered-windows-app-result-on-49ed5c3)
 
 The full `c6e32db` Windows engineering kit includes that replay polish.

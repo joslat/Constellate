@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
-  "sourceFingerprint": "1874d376efd410f0dae6be6f5938ecc2501be0cdd54f8f067a752da8db902e43",
-  "updatedAt": "2026-12-04T12:40:36.8357897+00:00",
+  "sourceFingerprint": "48052f3584ee24db3c6b3a421b2dbf6f6071297eb1971d2e5c14716bee2b0a47",
+  "updatedAt": "2026-12-04T12:58:02.4489347+00:00",
   "timezone": "Europe/Zurich",
   "headline": "4 December freeze qualification · D9 UI/UX review",
   "summary": "D9 is the next gate on the live demo path. The pinned Windows viewer is ready for the five-task human walkthrough. Physical Ctrl+3, the remaining specification evidence and the independent final ratings are pending. The earlier live checkpoint run recovered 24 of 24 rows with human approval. The frozen build still needs its own live recording. Native macOS verification is parked. Full Windows confinement remains open.",
@@ -1684,6 +1684,7 @@
           "phase": "release",
           "evidence": [
             "tracks/H-release-candidate.md#unfiltered-windows-app-result-on-49ed5c3",
+            "tracks/H-release-candidate.md#windows-recovery-under-a-long-work-path",
             "tracks/H-release-candidate.md#same-source-linux-qualification-on-49ed5c3",
             "tracks/H-release-candidate.md#diagnostics-for-the-two-windows-failures",
             "tracks/H-release-candidate.md#full-native-linux-repeat-on-the-repaired-source",
@@ -1946,6 +1947,11 @@
     }
   ],
   "activity": [
+    {
+      "date": "2026-12-04",
+      "title": "Repaired Windows source recovery under long work paths",
+      "detail": "A direct Windows probe isolated the failure to the native SDK and compiler working directory. The repair retains evidence in the original run while using a short private execution directory. Both path regressions and the long-path controlled App cohort passed. The full fixture run retained two ordinary-path worker deadline failures. All three ordinary variants passed in the focused repeat."
+    },
     {
       "date": "2026-12-04",
       "title": "Isolated the Windows cohort failure to baseline execution",

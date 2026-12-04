@@ -306,6 +306,42 @@ The build, test and binding receipts are under
 reproduced the original cohort failure. The Git deadline did not recur
 in either focused run.
 
+#### Windows recovery under a long work path
+
+The direct baseline probe on the retained fixture reproduced Win32 error
+267. Windows rejected `dotnet` startup in a 283-character project working
+directory. Passing the project by absolute path from a shorter directory
+started the pinned SDK, then MSBuild failed to launch `csc.exe` from the
+long project directory. The same controlled sources measured 23 rows
+with row 17 missing from a shorter project path. Both probe commands and
+their receipts are under `D:/Constellate-Windows-Failure-Diagnostics-20261204`.
+
+The long-path fallback runs the pinned SDK, compiler and workers in an
+owner-only temporary directory. Source snapshots, sealed worker output,
+bounded logs and the retained state go back to the original owned run.
+The runner measures the retained state there. The fallback preserves
+compiler rejection diagnostics and omits incidental worker files from
+the evidence. Both independent source reviews accepted the change.
+[Fixture behavior](../../fixture/CheckpointLab/LiveSourceRecovery.md)
+
+The two new Windows path cases passed in the full fixture run. That run
+finished at 70 of 72. Two ordinary experimental variants timed out at the
+existing interrupt-worker deadline. Both used 182-character working
+directories and stopped at durable cursor 8 without a fault receipt.
+The original TRX SHA-256 is
+`11CF699C07BB69B7DB30EE11692AC2365F5A9B76783CC71C04B174DD6F612864`.
+All three ordinary variants passed in the focused repeat on that same
+test assembly. The original full-run timeouts remain in the record.
+
+`pwsh -NoProfile -File 'D:/Constellate-Recovery-LongPath-20261204/Run-LongPathCohort.ps1'`
+passed the previously failing controlled App cohort in 32 seconds with a
+72-character temporary root. It retained the ten `49ed5c3` App module
+hashes and Relate binary, with only the rebuilt CheckpointLab fixture in
+the engineering test packet. The test covered baseline inspection,
+the 23-row result, the synthetic proposal and approval boundary, the
+Fixer, the passing check and the return trace. No provider was called.
+The new module is verified in this packet. A fresh release kit is pending.
+
 ```powershell
 $receipts = 'D:/Constellate-Windows-Cohort-Kit-20261204'
 python (Join-Path $receipts 'Verify-CurrentPackage.py')
