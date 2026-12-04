@@ -295,6 +295,41 @@ This adds the primary Avalonia license to the kit. Broader native and
 embedded component notices, final redistribution review and the frozen
 packages retain their release requirements.
 
+## 4 December Neo4j driver and MCP notices
+
+Clean `7770cad` preserved the Neo4j driver 6.3.0 `LICENSE` and `NOTICE`,
+plus the MCP C# SDK 2.4.0 `LICENSE` and `THIRD-PARTY-NOTICES.txt`.
+The four notice files match the tagged source blobs. The three MCP package
+rows reference the same two files. The four deployed assemblies matched
+the restored .NET 10 packages on both platforms. [Notice origins](../reuse.md#4-december-neo4j-driver-and-mcp-c-sdk-notices)
+
+| Replay-only kit | Payload files | Manifest SHA-256 |
+| --- | ---: | --- |
+| Windows x64 | 562 | `FDCB30E7FB387A817EA112167F9F578D55AE8F17FF5C1335AF03D24DC9AEB941` |
+| Linux x64 | 552 | `0C02DAE6B93908810427741B1E7E9BE29261693E85E476570E6A4E3ACA2DDEC3` |
+
+```powershell
+pwsh -NoProfile -File tools/release/Build-ReplayKit.ps1 -RuntimeIdentifier $nativeRid -ReplayOnly -OutputDirectory $kit
+pwsh -NoProfile -File tools/release/Test-ReplayKit.ps1 -KitDirectory $relocated -ManifestSha256 $manifest
+pwsh -NoProfile -File tools/release/Test-ReplayKitRelateNotice.ps1 -KitDirectory $relocated -ManifestSha256 $manifest
+```
+
+All commands exited 0 on both native platforms. The relocated kits ran
+both keyless routes and passed all five Relate notice checks. Linux replay
+verification ran with networking disabled. Extra checks matched the two
+group records, four package rows, exact files and hashes in each new kit.
+A changed upstream notice failed before staging. A changed package commit
+and a changed DLL were each refused by the package binding. Both
+independent source reviewers accepted this scope.
+
+The Windows replay-only inventory has 20 package rows without preserved
+notice files, down from 24 in the previous kit. That count is an inventory
+observation. This run covers replay-only Windows and Linux x64. The full
+profile shares the notice code, and a fresh full build with these files
+was outside this check. Native macOS, full Windows confinement, final
+redistribution review and frozen release acceptance remain open.
+Receipts are under `.relate/apache-notices-20261204`.
+
 ## 3 December Windows snapshot rehearsal
 
 The closed 22-event public replay store round-tripped through a `.rl` with

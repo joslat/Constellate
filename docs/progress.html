@@ -119,8 +119,8 @@
 </div>
 <script id="progress-data" type="application/json">{
   "schemaVersion": 2,
-  "sourceFingerprint": "754b4777e1b84e5154078ec42cf176cb6f3bafb5c353b9928a790f413a56e3c2",
-  "updatedAt": "2026-12-04T01:16:43.1254894+00:00",
+  "sourceFingerprint": "ec6260195cd99e570608843318d06d98fd1c8f2d6fc4aff7cd116f30dd7f4491",
+  "updatedAt": "2026-12-04T01:19:09.8260140+00:00",
   "timezone": "Europe/Zurich",
   "headline": "4 December freeze qualification · D9 UI/UX review",
   "summary": "D9 is the next gate on the live demo path. The pinned Windows viewer is ready for the five-task human walkthrough. Physical Ctrl+3, the remaining specification evidence and the independent final ratings are pending. The earlier live checkpoint run recovered 24 of 24 rows with human approval. The frozen build still needs its own live recording. Full Windows confinement and native macOS remain release requirements.",
@@ -1780,9 +1780,10 @@
           "id": "H5",
           "title": "Self-contained Windows / macOS / Linux builds",
           "status": "planned",
-          "detail": "Clean c546aab Windows and Linux x64 kits include the exact Avalonia MIT license for all 12 matching packages. Both passed relocated replays and 23 Relate and Copilot notice checks. Earlier 12f3216 verified 72 affected App cases per platform and the offline Linux snapshot query. Final notice review, native macOS, Windows confinement and frozen packages remain open.",
+          "detail": "Clean 7770cad Windows and Linux x64 replay-only kits preserve the exact Neo4j driver and MCP SDK notices, with both relocated replays and five Relate notice checks passing per platform. Earlier clean builds verified the Avalonia and Copilot notice bindings. Final notice review, native macOS, Windows confinement and frozen packages remain open.",
           "phase": "release",
           "evidence": [
+            "tracks/H-release-candidate.md#4-december-neo4j-driver-and-mcp-notices",
             "reviews/2026-12-03-claude-client-limits.md#matching-windows-and-linux-rehearsal-packages",
             "tracks/H-release-candidate.md#4-december-avalonia-package-notice-verification",
             "reviews/2026-12-03-windows-kit-notices.md",
@@ -2014,7 +2015,7 @@
     {
       "date": "2026-12-04",
       "title": "Pinned the Neo4j driver and MCP C# SDK source notices",
-      "detail": "The four upstream notice files match exact tagged Git blobs. All four assemblies in the earlier Windows kit match the restored .NET 10 packages. The source pin, metadata and assembly mutation checks each refused their altered input. Fresh kit verification is pending."
+      "detail": "Clean 7770cad Windows and Linux x64 replay-only kits carry four exact upstream notice files bound to the deployed assemblies. Both relocated replays and all five Relate notice checks passed per platform. The three changed-input cases were refused. Both independent source reviews accepted this scope."
     },
     {
       "date": "2026-12-04",

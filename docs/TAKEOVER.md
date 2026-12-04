@@ -116,6 +116,11 @@ the exact Relate proof from its own recorded `.rl`. Final redistribution
 and portable qualification remain open.
 [Managed SDK kit evidence](reviews/2026-12-04-replay-without-copilot-cli.md#full-windows-and-offline-linux-kit-verification)
 
+Clean `7770cad` also added the exact Neo4j driver and MCP C# SDK license
+and notice files. Four deployed packages link to those notices. Relocated
+Windows and Linux replay-only kits passed both keyless routes and five
+Relate notice checks each. [Neo4j and MCP kit evidence](tracks/H-release-candidate.md#4-december-neo4j-driver-and-mcp-notices)
+
 The revised 1:50 video rehearsal ends with a read-only Relate query on the
 recorded `.rl` and the tested keyless replay command. The private viewing
 cut adds dated native stills of the proposal, saved human sentence and
