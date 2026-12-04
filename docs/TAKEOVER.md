@@ -18,8 +18,9 @@ Current phase is freeze qualification. D9 is next on the live demo path.
 The participant launcher now pins `850b624` and verifies all 121 viewer
 files and the exact j11 recording. In native Windows the Timeline and
 Memory Graph exposed their names, keyboard help and focus to accessibility
-tools. Both keyless replays and 39 affected tests passed. The operator can
-use `-VerifyOnly` to check the inputs after a restart.
+tools. Both Windows keyless replays passed. Windows and offline Linux x64
+each passed all 39 affected headless tests. The operator can use
+`-VerifyOnly` to check the participant inputs after a restart.
 [Current participant and accessibility evidence](reviews/2026-12-03-d9-interaction-rating.md#4-december-native-canvas-accessibility)
 
 The five-task human review, physical Ctrl+3 and final specification and
@@ -41,6 +42,15 @@ review and any fixes found during acceptance can extend the schedule.
 | In parallel | Verify B7 on a symlink-capable Windows runner and a native Mac, and finish the H5 packages. | 2–4 hours once both runners and notice dispositions are available |
 | After H4, H5 and B7 | H6 clean-machine replay with a fresh user. | 30–60 min |
 | After H10 and H6 | H7 final cut and captions, then H8 public source, README and Devpost link checks. | 2–3 hours |
+
+The first available participant slot goes to D9. While waiting, 20–30 minutes
+on the video rehearsal can settle narration timing and the exact shots to
+replace after H10. The shot sequence follows the saved correction through the
+Fixer's new rule receipt to the 23/24 → 24/24 result and its Relate proof.
+Another 15–30 minutes can prepare the exact public source and notice review
+list using the existing standalone clone. Runner scheduling can start in
+parallel. Leave new feature work behind the submission path.
+[Video rehearsal](tracks/H-demo-and-submission.md#historical-live-rehearsal) · [Public source preflight](reviews/2026-12-03-public-source-preflight.md#4-december-standalone-judge-clone-with-empty-nuget-caches)
 
 The D21 seven-step rehearsal is a separate 30–45 minute session. It uses
 real Claude and Relate in one workspace with human composer approval and

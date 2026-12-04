@@ -277,8 +277,8 @@ control exposure failure. Both independent reviewers accepted the scope.
 
 Both new headless cases failed on the old source at `IsControlElement`.
 After the repair, 39 affected keyboard, recorded-view, Memory Graph and
-motion cases passed. The new cases check the name, help, control/content
-roles, focusability and focus.
+motion cases passed on Windows. The new cases check the name, help,
+control/content roles, focusability and focus.
 
 Clean `850b624` built a Windows replay-only kit with manifest SHA-256
 `BBFFC2BE2FAAED603A1D7716615FC8FE102282441DF3D190D815033B325CA932`.
@@ -303,6 +303,24 @@ The four saved native tree captures and focused tests cover Windows
 accessibility exposure. Screen-reader audio, the physical number-row
 shortcut and the five-task human walkthrough require separate evidence.
 Private receipts are under `.relate/d9-accessibility-tree-20261204`.
+
+Native Linux x64 passed the same 39 cases, including both new canvas tests,
+with .NET SDK 10.0.403. The source was clean `ac7fa6c`, with no later source,
+test or build inputs changed at review. Release build exited 0 with zero
+compiler warnings or errors. The test container had networking disabled.
+
+```bash
+dotnet test tests/Constellate.App.Tests/Constellate.App.Tests.csproj \
+  -c Release --no-build --no-restore \
+  --filter 'FullyQualifiedName~KeyboardContinuityTests|FullyQualifiedName~MemoryGraphTests|FullyQualifiedName~RecordedViewsTests|FullyQualifiedName~SurfaceMotionTests' \
+  --logger 'trx;LogFileName=d9-affected.trx' --results-directory /qualification/receipts
+```
+
+The result was 39 passed, 0 failed, 0 skipped. The private TRX in
+`.relate/d9-accessibility-linux-20261204` has SHA-256
+`CB27F632A4F156102A88C0957DD54207838F1CAB8DEE6A3F78380664D849B6C1`.
+The Linux run was headless and used zero models. Native assistive tool
+verification comes from the Windows viewer above.
 
 ### Earlier partial keyboard evidence
 

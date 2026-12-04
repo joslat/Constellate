@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
-  "sourceFingerprint": "4079310183fa7908d81ce68ae6186654455edeb5342d5debcdac3442dff975ed",
-  "updatedAt": "2026-12-04T01:59:47.9703826+00:00",
+  "sourceFingerprint": "7f13d147ac8f921b930c120e8d96b956b3174b0d0d50e0aed72af1fae1e488ca",
+  "updatedAt": "2026-12-04T02:04:35.7258454+00:00",
   "timezone": "Europe/Zurich",
   "headline": "4 December freeze qualification · D9 UI/UX review",
   "summary": "D9 is the next gate on the live demo path. The pinned Windows viewer is ready for the five-task human walkthrough. Physical Ctrl+3, the remaining specification evidence and the independent final ratings are pending. The earlier live checkpoint run recovered 24 of 24 rows with human approval. The frozen build still needs its own live recording. Full Windows confinement and native macOS remain release requirements.",
@@ -1899,6 +1899,11 @@
     }
   ],
   "activity": [
+    {
+      "date": "2026-12-04",
+      "title": "Verified the D9 accessibility cases on offline Linux",
+      "detail": "Clean ac7fa6c built with zero compiler warnings or errors. All 39 affected App cases passed with networking disabled, including both accessibility cases. The Windows participant launcher reverified the 121 viewer files and 140 recorded events. The takeover lists the shortest demo and public source preparation tasks. The human review is ready and open."
+    },
     {
       "date": "2026-12-04",
       "title": "Verified the current standalone judge source and empty-cache replay",
