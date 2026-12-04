@@ -132,6 +132,12 @@ Full Windows confinement remains open.
 [Current Windows package](tracks/H-release-candidate.md#windows-engineering-kit-with-the-long-path-repair)
 [Current Linux package](tracks/H-release-candidate.md#full-native-linux-qualification-on-092a431)
 
+The same-source Windows replay-only ZIP verified all 577 archive
+entries and both shipped commands after fresh extraction. It omits
+the native Copilot CLI and keeps the same direct Relate proof. The
+fresh-person trial and redistribution review remain open.
+[Windows replay-only evidence](tracks/H-release-candidate.md#windows-replay-only-zip-on-092a431)
+
 The full `c6e32db` Windows engineering kit includes that replay polish.
 Its 689 payload files, published-package bindings, both keyless replays,
 direct Relate proof, model-free reopen and four packaged replay tests

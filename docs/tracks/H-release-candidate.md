@@ -440,6 +440,38 @@ archive scope. Human D9, the fresh-person release trial, the fresh frozen
 recording, full Windows confinement, native macOS and redistribution
 remain open.
 
+### Windows replay-only ZIP on `092a431`
+
+The same clean source built a 576-file Windows replay-only kit from the
+verified offline published-package inputs. Compared with the 689-file
+full kit, it omitted 113 paths, exactly the reviewed set of native
+Copilot CLI payload and related notices. It kept the managed Copilot
+SDK and all seven public replay inputs. All five Relate notice checks
+passed. The three AgentMemory 2.3.1 notice entries remain open.
+
+| Pin | SHA-256 |
+| --- | --- |
+| 577-entry Windows replay-only ZIP | `096C616F5F0C7EA44CD7911558B389A31662BC24A5072F7835EB973775FDB5A3` |
+| Extracted `kit.manifest.json` | `8207FCDCCFB526E465E7D49A8A89A6B3AD0F5B99AC1C51E37A68A14ABDF6BDC1` |
+
+Both shipped `RUN.md` commands passed in Windows PowerShell 5.1 after
+extracting the ZIP into a directory with spaces. The recorded and
+authored routes applied 22 and 21 events respectively. Each reached 24
+passing rows and closed its Relate child. The recorded snapshot's direct
+read-only proof matched the full Windows kit. The archive, extracted
+payload and snapshot kept their hashes.
+
+```powershell
+$trial = 'D:/Constellate-Windows-ReplayOnly-092a431-20261204'
+pwsh -NoProfile -File (Join-Path $trial 'Build-ReplayOnlyWindows.ps1')
+pwsh -NoProfile -File (Join-Path $trial 'Verify-WindowsReplayArchive.ps1')
+```
+
+The build and all four archive checks exited 0. Both independent
+reviewers accepted the private engineering archive evidence. The checks
+used the existing Windows host and made zero model calls. The
+fresh-person trial and redistribution review remain open.
+
 ## 4 December Windows kit with replay motion
 
 The clean `c6e32db` checkout on C: produced a full Windows engineering
