@@ -33,8 +33,11 @@ public sealed partial class MainWindow
             return;
         }
 
+        var rule = scene.Rules.GetValueOrDefault(id);
+        if (_controller.LedgerSelection == id && rule?.ImportedOrigins is { Count: > 0 })
+            Detail(ImportedRuleBasis, name: "RuleBasisCaption");
         var quote = scene.Words.GetValueOrDefault(id);
-        if (scene.Rules.GetValueOrDefault(id)?.WordsId is { } wordsId) quote = scene.Words.GetValueOrDefault(wordsId);
+        if (rule?.WordsId is { } wordsId) quote = scene.Words.GetValueOrDefault(wordsId);
         if (scene.Checks.GetValueOrDefault(id) is { } check) quote = HumanSentence(check);
         scene.TaskBriefs.TryGetValue(id, out var brief);
         if (brief is not null) { DetailTitle("Task request"); Detail(brief); }
@@ -45,7 +48,9 @@ public sealed partial class MainWindow
             .Where(source => source.Session is { } session && sessions.Contains(session) && source.InteractionId != quote?.Id)
             .TakeLast(6).ToArray();
         foreach (var turn in turns) ShowTurn(turn);
-        if (quote is null && brief is null && turns.Length == 0)
+        var showsCommands = _controller.LedgerSelection == id && sessions.Contains(id) &&
+            scene.Sessions.TryGetValue(id, out var selectedSession) && RenderOwnedSessionCommands(selectedSession, includeLiveControls: false);
+        if (quote is null && brief is null && turns.Length == 0 && !showsCommands)
             Detail("No conversation was recorded for this selection at this clock position.");
 
         void ShowWords(WordsNode words)

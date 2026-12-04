@@ -68,6 +68,12 @@ offline Ubuntu extraction without a .NET SDK. The full Linux suite
 receipt stays with `cf194d7`.
 [Latest platform evidence](tracks/H-release-candidate.md#4-december-matching-windows-and-linux-kits-with-contextual-tabs)
 
+The full Linux run on `078f0ce` passed 3,899 cases and found two
+Conversation regressions. The source repair restores recorded follow-up
+facts and imported rule provenance. The current shortcut and H10
+package still pin `078f0ce` while its replacement is qualified.
+[Full-solution finding](tracks/H-release-candidate.md#full-solution-run-on-the-contextual-tabs)
+
 The full `c6e32db` Windows engineering kit includes that replay polish.
 Its 689 payload files, published-package bindings, both keyless replays,
 direct Relate proof, model-free reopen and four packaged replay tests

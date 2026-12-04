@@ -15,16 +15,16 @@ public sealed partial class MainWindow
     private Task _sessionCommandAction = Task.CompletedTask;
     private (string Session, string Message)? _sessionCommandStatus;
 
-    private void RenderOwnedSessionCommands(SessionNode session)
+    private bool RenderOwnedSessionCommands(SessionNode session, bool includeLiveControls = true)
     {
         var scene = _controller.Scene;
         var history = scene.SessionCommands.Values.Where(command => command.Session == session.Id).ToArray();
-        var controls = !_controller.IsReplay && !BrowsingArchive && _workspace is { } workspace
-            ? workspace.OwnedBriefControls(session) : default;
-        var status = !_controller.IsReplay && _sessionCommandStatus is { } current && current.Session == session.Id
+        var owner = includeLiveControls && !_controller.IsReplay && !BrowsingArchive ? _workspace : null;
+        var controls = owner is not null ? owner.OwnedBriefControls(session) : default;
+        var status = owner is not null && _sessionCommandStatus is { } current && current.Session == session.Id
             ? current.Message : null;
         if (history.Length == 0 && !controls.Activity.CanFollowUp && !controls.Activity.CanInterrupt && !controls.CanRetry && status is null)
-            return;
+            return false;
         Section("SESSION COMMANDS");
         foreach (var command in history)
         {
@@ -59,7 +59,7 @@ public sealed partial class MainWindow
                 Detail(command.Target is null && InitialBriefResultRecorded(session.Id)
                     ? "The initial brief has a recorded result." : "Target turn result unconfirmed.");
         }
-        if (_controller.IsReplay || BrowsingArchive || _workspace is not { } owner) return;
+        if (owner is null) return true;
         if (status is not null) Detail(status, name: "OwnedSessionCommandStatus");
         if (controls.CanRetry) AddControl("Confirm original request", "ConfirmOwnedCommand", () => SubmitOwnedCommand(owner, session, null, true));
         else
@@ -67,6 +67,7 @@ public sealed partial class MainWindow
             if (controls.Activity.CanFollowUp) AddControl("Follow up…", "FollowUpOwnedSession", () => OpenFollowUp(owner, session));
             if (controls.Activity.CanInterrupt) AddControl("Interrupt turn", "InterruptOwnedSession", () => SubmitOwnedCommand(owner, session, null, false));
         }
+        return true;
 
         void AddControl(string label, string name, Action click)
         {

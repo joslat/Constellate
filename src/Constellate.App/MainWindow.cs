@@ -586,6 +586,8 @@ public sealed partial class MainWindow : Window
         FullDetail("Budget and request telemetry: not reported.");
     }
 
+    private const string ImportedRuleBasis = "Imported shared-mind history · original state is a source claim";
+
     private void RenderRule(RuleNode rule)
     {
         var scene = _controller.Scene;
@@ -595,7 +597,7 @@ public sealed partial class MainWindow : Window
         DetailTitle(rule.Text ?? "Proposal wording not reported");
         FullDetail(rule.Id);
         Detail(RuleTimeCaption(rule), name: "RuleTimeCaption");
-        Detail(rule.ImportedOrigins is { Count: > 0 } ? "Imported shared-mind history · original state is a source claim"
+        Detail(rule.ImportedOrigins is { Count: > 0 } ? ImportedRuleBasis
             : pending ? "Agent proposal · not the current rule" : rule.Basis == "user-stated" ? MemoryProjection.Basis(rule, PackagedRecording) + " · " + ReplayTime.Format(rule.At)
             : rule.Basis == "agent-inferred" ? "An assumption" : "Basis: " + (rule.Basis ?? "not reported"), name: "RuleBasisCaption");
         // Current selection determines the matching lead; never consult the previous rendered lead.

@@ -104,6 +104,7 @@ public sealed class OwnedSessionCommandTests
         try
         {
             Dispatcher.UIThread.RunJobs();
+            Assert.Equal(InspectorTab.Conversation, controller.Tab);
             Assert.Equal(prompt, Text("RecordedFollowUpText"));
             Assert.Empty(controller.Scene.SessionCommandFacts);
             Assert.Single(CurrentMarks());
@@ -133,6 +134,10 @@ public sealed class OwnedSessionCommandTests
             window.KeyPress(Key.Enter, RawInputModifiers.None, PhysicalKey.Enter, null);
             Assert.Equal(session, controller.Selection);
             Assert.Equal(7, controller.Scene.Seq);
+            controller.SelectObserved(session, member: true);
+            controller.SetTab(InspectorTab.Conversation);
+            Dispatcher.UIThread.RunJobs();
+            Assert.DoesNotContain(window.GetLogicalDescendants().OfType<TextBlock>(), text => text.Name == "RecordedFollowUpText");
             controller.Seek(2);
             Assert.Empty(CurrentMarks());
         }

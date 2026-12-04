@@ -42,6 +42,39 @@ The full 3,891-test Linux suite receipt remains on `cf194d7`. Native
 macOS is parked. Human D9, Windows confinement, the fresh frozen
 recording and the final redistribution review remain open.
 
+### Full solution run on the contextual tabs
+
+The offline native Linux run from clean `078f0ce` executed all 3,901
+cases in 11 suites. It passed 3,899 and failed two in the App suite.
+The official qualification exited 1 at the test stage. Its earlier
+94-case result and SDK-free archive check retain their original scope.
+
+| Failing case | Observation |
+| --- | --- |
+| `TimelineAndInspectorShowSeparateFactsAtTheSelectedClock` | Conversation omitted the selected session's recorded follow-up and its acknowledgement facts. |
+| `HeadlessImportedRuleIsLabelledSourceHistoryAndNeverEnablesComposerApproval` | Conversation omitted the provenance caption for an imported rule with no recorded human words. |
+
+Both selections retained the default Conversation tab. The repair
+reuses the recorded command rows for the selected ledger session and
+shows the same imported source-claim caption as Inspector. Follow-up
+and interrupt controls remain in Inspector. Conversation takes its
+facts from the selected clock and harness. The two reviews accepted
+the typed-selection guard, and a regression checks that an observed
+member sharing the session ID cannot pull in those rows.
+
+An initial focused Windows run passed five cases covering both
+reported failures, distinct tabs, packet scope and the imported rule
+caption. Its TRX is
+`D:/Constellate-Context-Provenance-Windows-20261204/context-provenance.trx`.
+The broader focused retry also covers the additional typed-selection
+assertion. Clean packaging and the full Linux retry follow the repair.
+
+The original failure receipt is in
+`D:/Constellate-Linux-078f0ce-Full-20261204/transfer/app-original-with-failures.trx`
+with SHA-256
+`DDFFDE7C06AA4A24A6F281AE45F5D9C1CE4375A05A9EE8DBA102AA53C60ADE45`.
+The transfer directory contains the exact runner and container exit.
+
 ## 4 December Windows kit with replay motion
 
 The clean `c6e32db` checkout on C: produced a full Windows engineering

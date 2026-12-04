@@ -544,6 +544,7 @@ public sealed partial class SelectedWorkspaceTests(ITestOutputHelper output)
         try
         {
             owner.Controller.Select("r1"); Dispatcher.UIThread.RunJobs();
+            Assert.Equal(InspectorTab.Conversation, owner.Controller.Tab);
             var caption = window.GetLogicalDescendants().OfType<TextBlock>().Single(control => control.Name == "RuleBasisCaption").Text!;
             Assert.Contains("Imported shared-mind history", caption, StringComparison.Ordinal);
             Assert.DoesNotContain("Said by you", caption, StringComparison.Ordinal);

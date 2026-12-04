@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
-  "sourceFingerprint": "281ba9bd467746686cba0a21525e0b6c31aa00103e20db02671b5580700faa9a",
-  "updatedAt": "2026-12-04T11:11:30.8538948+00:00",
+  "sourceFingerprint": "618ce5befa333650c55748c420ed34a8dc5cddcdb00ed74fe6601183bfa548d2",
+  "updatedAt": "2026-12-04T11:20:26.3275607+00:00",
   "timezone": "Europe/Zurich",
   "headline": "4 December freeze qualification · D9 UI/UX review",
   "summary": "D9 is the next gate on the live demo path. The pinned Windows viewer is ready for the five-task human walkthrough. Physical Ctrl+3, the remaining specification evidence and the independent final ratings are pending. The earlier live checkpoint run recovered 24 of 24 rows with human approval. The frozen build still needs its own live recording. Native macOS verification is parked. Full Windows confinement remains open.",
@@ -1679,7 +1679,7 @@
           "id": "H5",
           "title": "Self-contained Windows / macOS / Linux builds",
           "status": "planned",
-          "detail": "The 078f0ce Windows and Linux engineering kits passed the same 94 affected App cases and matched 442 build inputs, 47 shared package archives and the Relate proof. Both SDK-free Linux archive commands passed. The full Linux suite remains pinned to cf194d7. Three AgentMemory notice rows, whole-kit review, native macOS, Windows confinement and frozen packages remain open.",
+          "detail": "The 078f0ce engineering kits passed 94 affected cases and both SDK-free Linux archive commands. Its full Linux run passed 3,899 cases and found two App Conversation regressions. The repaired source restores the missing evidence and is being qualified. The last full green Linux suite remains cf194d7. Notice review, native macOS, Windows confinement and frozen packages remain open.",
           "phase": "release",
           "evidence": [
             "tracks/H-release-candidate.md#4-december-matching-windows-and-linux-kits-with-contextual-tabs",
@@ -1938,6 +1938,11 @@
     }
   ],
   "activity": [
+    {
+      "date": "2026-12-04",
+      "title": "Restored two Conversation details found by full Linux testing",
+      "detail": "The full 078f0ce Linux suite ran 3,901 cases and found two missing Conversation details. The source repair uses the selected session's recorded command rows and labels imported rule provenance. Live command controls remain in Inspector."
+    },
     {
       "date": "2026-12-04",
       "title": "Updated the participant shortcut to the current UI",

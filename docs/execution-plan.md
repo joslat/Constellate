@@ -13,6 +13,13 @@ same direct Relate proof. The full Linux suite receipt remains on
 `cf194d7`.
 [Matching platform evidence](tracks/H-release-candidate.md#4-december-matching-windows-and-linux-kits-with-contextual-tabs)
 
+**4 December full-solution finding.** The wider Linux run on
+`078f0ce` passed 3,899 cases and found two omissions in Conversation.
+The source repair restores the recorded command rows and the imported
+rule provenance. The earlier participant and H10 kit pins still refer
+to `078f0ce` while a replacement is qualified.
+[Original full-solution findings](tracks/H-release-candidate.md#full-solution-run-on-the-contextual-tabs)
+
 **4 December Windows engineering kit.** Clean `c6e32db` passed package
 bindings, both keyless replays, the Relate proof, model-free reopen and
 four packaged replay tests. The H10 recipe verified all 689 files. The
