@@ -15,24 +15,25 @@ node return on the genuine j11 export at both native sizes. Less motion
 restored the node immediately. [Native Memory Navigator evidence](reviews/2026-12-03-workbench-header-and-relationship-labels.md#4-december-native-graph-gestures-on-genuine-history)
 
 Current phase is freeze qualification. D9 is next on the live demo path.
-The participant launcher now pins the synchronized Conversation build
-`1b8a500` and verifies all 121 viewer files and the exact j11 recording.
+The participant launcher pins `e662b83` and verifies all 121 viewer files
+and the exact j11 recording. The matched 696-file Windows kit is the
+default for replay, Bitdeer and ordinary Claude account walkthroughs.
 The original `850b624` viewer retains its native Timeline and Memory Graph accessibility
 evidence, its Windows keyless replays, and its 39 affected cases on
 Windows and offline Linux x64. The operator can use
 `-VerifyOnly` to check the participant inputs after a restart or
 `-PrepareObservation` to make a private blank observation sheet tied to
 the verified viewer, recording and task wording.
-[Current participant shortcut](reviews/2026-12-03-d9-interaction-rating.md#4-december-participant-viewer-with-synchronized-conversation)
+[Current Windows kit and participant shortcut](tracks/H-release-candidate.md#windows-walkthrough-kit-with-the-clarified-row-labels)
 
-The participant viewer reached the 1100 × 760 logical minimum at both
+The `1b8a500` participant viewer reached the 1100 × 760 logical minimum at both
 100% and 175% Windows scaling. Inspector retained the passing result
 and exact sentence through the monitor move. A separate rebuilt App
 also corrected **Missing row: 17** across the live and recorded result
 views. [Mixed-DPI and caption evidence](reviews/2026-12-03-d9-specification-disposition.md#mixed-dpi-minimum-and-missing-row-captions)
 
 Both independent reviewers rated visual hierarchy and readability 3/4
-on the current viewer. The native captures at both sizes retain the 23-
+on the `1b8a500` viewer. Its native captures at both sizes retain the 23-
 and 24-row results and the exact approval. Narrow Timeline and Memory
 still have secondary details below the fold. The overall D9 score is
 unassessed.
@@ -329,7 +330,7 @@ Ctrl+3. Enter on the focused Timeline button kept event 95 and the
 selected record. The physical participant shortcut remains open.
 [Native key trace](reviews/2026-12-03-d9-interaction-rating.md#native-trace-of-the-number-row-shortcut-attempts)
 
-The current `1b8a500` participant viewer and matching Windows live kit
+The earlier `1b8a500` participant viewer and matching Windows live kit
 restored with the `21ef8c0` source checkpoint into a fresh D: checkout.
 All 816 private inputs matched. The restored viewer verified the original
 140 events and generated a blank observation sheet. The live preflight

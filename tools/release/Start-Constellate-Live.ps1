@@ -8,7 +8,7 @@ if (!$IsWindows) { throw 'This walkthrough uses the prepared Windows kit.' }
 $repo = Assert-ReplayKitRealPath ([IO.Path]::GetFullPath((Join-Path $PSScriptRoot '../..')))
 $frozen = $PSBoundParameters.ContainsKey('FrozenSource')
 if ($ClaudeAccount -and $frozen) { throw 'The frozen checkpoint launcher uses the verified Bitdeer route. Use the Claude account launcher for an ordinary session.' }
-$revision = if ($frozen) { $FrozenSource } else { '1b8a500' }
+$revision = if ($frozen) { $FrozenSource } else { 'e662b83' }
 $candidates = Import-PowerShellDataFile -LiteralPath (Join-Path $PSScriptRoot 'FrozenCheckpointKits.psd1')
 if ([string]::IsNullOrWhiteSpace($revision) -or !$candidates.ContainsKey($revision)) {
     throw 'Use the pinned source revision recorded at freeze.'

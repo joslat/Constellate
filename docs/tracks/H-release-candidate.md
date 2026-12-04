@@ -2,20 +2,69 @@
 
 ## Current prepared Windows walkthrough kit
 
-The ordinary 01 and 02 walkthrough shortcuts both select the verified
-690-file `1b8a500` Windows kit. See the
-[aligned walkthrough launches](#aligned-local-walkthrough-shortcuts) and
-the [current walkthrough](../walkthrough.html).
+The ordinary replay, Bitdeer checkpoint and Claude account shortcuts
+select the verified 696-file `e662b83` Windows engineering kit. The
+participant shortcut uses the same product modules with the original
+140-event j11 history. [Exact kit and shortcut verification](#windows-walkthrough-kit-with-the-clarified-row-labels) · [Walkthrough](../walkthrough.html)
+
+### Windows walkthrough kit with the clarified row labels
+
+Clean `e662b83` built a 696-file Windows x64 engineering kit from the
+pinned published NuGet inputs. Its six additional files compared with
+`1b8a500` are the reviewed QuestPDF native notices. The native App replay
+commands applied 21 authored and 22 recorded events. Both retained the
+exact approval, expected stale holders and 24-row passing result, and
+closed their Relate children. The default replay shortcut worked from a
+folder outside the checkout. The newly cloned `.rl` returned the same
+direct proof bytes and stayed unchanged.
+
+| Local verification input | SHA-256 |
+| --- | --- |
+| Full kit manifest | `D8C692A834BB2EAFDCFF7D5C3B1A422BAD1672F60F99F462EEE74DCA4526CF28` |
+| App executable | `C27A9926B4BECBAF18894FAFB560DCD760C3C82AEE13412A72B65EA66BEAB6A0` |
+| App assembly | `EFF52CBDB1EC6521B6407E7DABD5BFF5B61F54965F29D6A5A96B92191E1C7C11` |
+| Participant viewer binding | `B215DC94E312AE96FFC16D26E3F78B1F87E578367A157EFF60F67A726A000BF7` |
+| Recorded replay proof row | `4F56227E2619682986DB197073E946AC54BD261469F10179E0BC88EB5E6CF8DE` |
+
+The Bitdeer and Claude account preflights verified the new kit and their
+respective model routes. The explicit `1b8a500` option still verified
+its original 690 files. The packaged startup test rejected a missing
+Bitdeer key before creating an identity. The two subsequent headless
+checks verified startup and reopen with the same identity and zero Claude
+starts. All five Relate and 18 Copilot notice checks passed.
+
+Ten packaged product modules bound the new 121-file participant viewer.
+It verified all 140 original events with approval unavailable and prepared
+a blank observation sheet. Its inactive Windows window kept event 140 and
+the same 24-row selection through the 100% → 175% → 100% display move.
+All five captured frames match the previous corrected-module captures and
+show **Missing row: 17**. The packaged native receipt SHA-256 is
+`2A2C69EECF05BFA95794DF7266692C061DE6653A814A97BFC4EA9806DC685CA6`.
+The earlier viewer and original history retained their hashes.
+
+```powershell
+.\Open-Constellate-Replay.cmd -VerifyOnly
+.\Start-Constellate-Live.cmd -VerifyOnly
+.\Start-Constellate-Claude.cmd -VerifyOnly
+.\Open-Constellate-Review.cmd -VerifyOnly
+pwsh -NoProfile -File tools/release/Start-Constellate-Live.ps1 -FrozenSource e662b83 -VerifyOnly
+```
+
+The private build and qualification receipts are under
+`D:/Constellate-Windows-E662B83-20261204`. Both independent reviews
+accepted the kit, launcher and native viewer bindings. The local kit stays
+`ReleaseReady=false`. No model ran. D9 human review, formal freeze
+selection, H10 and full release qualification remain open.
 
 Clean `e1eba84` adds playback mark motion, direct verified source in
-Inspector, and scoped discovery for the Claude Fixer. New local 01 and
-02 launches verify its 689-file kit. Both keyless routes recovered 24
+Inspector, and scoped discovery for the Claude Fixer. The earlier local
+01 and 02 launches verified its 689-file kit. Both keyless routes recovered 24
 rows and preserved the exact direct Relate proof. Headless startup and
 reopen preserved the workspace identity with zero Claude starts. Seven
 App cases passed against the eleven packaged modules, and 41 request and
 role cases passed from the same source. The isolated copied viewer read
-all 140 genuine j11 events. The participant shortcut uses the
-`1b8a500` viewer with the same recording.
+all 140 genuine j11 events. The following `1b8a500` participant viewer
+used the same recording.
 [Participant viewer preflight](../reviews/2026-12-03-d9-interaction-rating.md#4-december-participant-viewer-with-synchronized-conversation)
 
 The kit remains for local walkthroughs. Full Windows confinement,
@@ -24,8 +73,8 @@ open. [Exact pins, commands and receipts](../reviews/2026-12-04-playback-and-sel
 
 ### Aligned local walkthrough shortcuts
 
-The usual 01 and 02 launches use the same Conversation build as the
-participant viewer. Part 01 still builds from source when the local kit
+The earlier 01 and 02 launches used the `1b8a500` Conversation build with
+the matching participant viewer. Part 01 still builds from source when the local kit
 is unavailable. The exact double-click replay command verified all 690
 files, replayed 22 public recorded observations through Relate, found
 24 passing rows and closed the replay child. It was invoked from D:

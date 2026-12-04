@@ -19,7 +19,7 @@ Other useful entry points:
 
 - [Visual progress tracker](progress.html) — accepted tasks, delivery phases and dated gates.
 - [Submission worklist and estimates](submission-status-2026-12-04.html#tasks) — the open tasks, completion evidence and demo priority.
-- [Current Windows walkthrough kit](tracks/H-release-candidate.md#aligned-local-walkthrough-shortcuts) — the replay and checkpoint shortcuts use the verified Conversation build, with rule approval in Inspector.
+- [Current Windows walkthrough kit](tracks/H-release-candidate.md#windows-walkthrough-kit-with-the-clarified-row-labels) — the replay, checkpoint and Claude account shortcuts use `e662b83`, with the clearer missing-row label.
 - [Use your Claude account](walkthrough.html#claude-account) — `Start-Constellate-Claude.cmd` opens the owned Sonnet or Haiku route. `Start-Constellate-Live.cmd` opens the Bitdeer checkpoint.
 - [Full Windows App qualification evidence](tracks/H-release-candidate.md#windows-scrubber-test-correction) — all 710 cases pass, including keyboard focus on the replay thumb.
 - [Latest Windows replay-only ZIP](tracks/H-release-candidate.md#windows-replay-zip-with-the-corrected-judge-guide) — the revised guide, both shipped terminal commands, the native shortcut and the graphical approval path at both Windows sizes.
@@ -44,7 +44,7 @@ Other useful entry points:
 - [Execution plan](execution-plan.md) — current state and dependency order.
 - [Real joint workflow acceptance](acceptance/README.md) — the accepted Windows run, the case template and the remaining human checks.
 - [Saved history and the five-task walkthrough](acceptance/ui-ux-legend.md) — launch command and usability tasks.
-- [Current Windows participant viewer](reviews/2026-12-03-d9-interaction-rating.md#4-december-participant-viewer-with-synchronized-conversation) — `1b8a500` with synchronized Conversation and all 140 original saved events.
+- [Current Windows participant viewer](tracks/H-release-candidate.md#windows-walkthrough-kit-with-the-clarified-row-labels) — `e662b83` with synchronized Conversation and all 140 original saved events.
 - [Updated UI on the original saved history](reviews/2026-12-03-d9-interaction-rating.md#4-december-updated-ui-on-the-original-j11-history) — `078f0ce` headless tab and scrubber verification at both Windows sizes.
 - [Windows freeze rehearsal](acceptance/freeze-rehearsal.md) — operator guide for the five tasks, the frozen live run and release evidence.
 - [Freeze operator and judge preflight](reviews/2026-12-03-freeze-operator-preflight.md) — verified README commands, direct Relate proof, and conditional launch for `c434a89`.

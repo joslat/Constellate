@@ -134,7 +134,7 @@ in-process checks used the genuine j11 recording. Human review and final
 ratings are still pending.
 [Native playback](../reviews/2026-12-03-view-docking-and-walkthrough.md#native-playback-and-transport-motion-on-the-participant-viewer) · [Native file mark motion](../reviews/2026-12-03-view-docking-and-walkthrough.md#file-mark-motion-during-adjacent-replay-steps)
 
-The current `1b8a500` participant viewer adds headless and native evidence
+The `1b8a500` participant viewer added headless and native evidence
 for S04 and S13 at both sizes. The passing result opens the exact human
 sentence in Inspector. The recorded file and check follow Start, End and
 full playback in Conversation. The five participant tasks and physical
@@ -165,6 +165,11 @@ A separate native check reached the exact 1100 × 760 logical minimum at
 100% and 175% display scaling and kept the selected result visible across
 the monitor move. The immediate 175% arrival and the explicitly requested
 minimum are recorded separately. [Mixed-DPI evidence](../reviews/2026-12-03-d9-specification-disposition.md#mixed-dpi-minimum-and-missing-row-captions)
+
+The prepared `e662b83` viewer reapplied the same five native samples with
+the packaged App and clarified missing-row wording. It kept the original
+j11 history and verified the same selection and clock. The participant
+check remains open. [Current prepared viewer](../tracks/H-release-candidate.md#windows-walkthrough-kit-with-the-clarified-row-labels)
 
 Five actual user tasks: find the current importer rule; distinguish pending from approved;
 identify the unaffected control and stale work; follow the passing result to its human sentence;

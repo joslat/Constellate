@@ -551,7 +551,8 @@ The native repeat used a separate viewer copy with only
 the rebuilt App DLL overlaid. All five frames showed the corrected
 singular label and repeated the display measurements and selection
 retention. The original history and all 121 files of the prepared viewer
-kept their hashes. The prepared kit still uses the earlier App DLL.
+kept their hashes. At this diagnostic the prepared kit still used the
+earlier App DLL. [Later packaged caption verification](../tracks/H-release-candidate.md#windows-walkthrough-kit-with-the-clarified-row-labels)
 
 ```powershell
 $trial = 'D:/Constellate-D9-Mixed-DPI-20261204'

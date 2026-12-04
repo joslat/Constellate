@@ -219,10 +219,12 @@ Agent Host Protocol supports a different entry point. Attaching to a
 VS Code-owned session would use the tools and permissions provided by
 that host. The read-only diagnostic now also subscribes to an existing
 Claude chat. The local host advertises eight Claude models, including
-an Opus entry. The first desktop acceptance case would let the user pick
-an existing VS Code session and display its retained turn in Conversation.
-Sending replies, permission requests and command receipts need separate
-end-to-end verification.
+an Opus entry. Opening a retained VS Code turn in Conversation is an
+attachment checkpoint. A usable shared-session workflow also needs to
+send a reply, surface an actionable approval and show the resulting
+command receipt in both clients. For everyday coding, the owned session
+build-and-test case above gives us an end-to-end target without requiring
+that VS Code attachment first.
 [Windows Claude AHP diagnostic](../reviews/2026-11-16-recorder-feasibility.md#4-december-read-only-claude-session-in-vs-code-insiders)
 
 ## Ownership and verification
