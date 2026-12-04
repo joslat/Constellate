@@ -119,8 +119,8 @@
 </div>
 <script id="progress-data" type="application/json">{
   "schemaVersion": 2,
-  "sourceFingerprint": "be7436c98595cf95d21a6d9d9254ccfdf9fe70ad7c86ce529faa79cc0f07401e",
-  "updatedAt": "2026-12-04T06:53:03.9378529+00:00",
+  "sourceFingerprint": "e87f69d2f5ad2b57ddfe92236cfa7753bc6f25a7ea94c80b19b280b5f0be0216",
+  "updatedAt": "2026-12-04T07:00:52.2546629+00:00",
   "timezone": "Europe/Zurich",
   "headline": "4 December freeze qualification · D9 UI/UX review",
   "summary": "D9 is the next gate on the live demo path. The pinned Windows viewer is ready for the five-task human walkthrough. Physical Ctrl+3, the remaining specification evidence and the independent final ratings are pending. The earlier live checkpoint run recovered 24 of 24 rows with human approval. The frozen build still needs its own live recording. Full Windows confinement and native macOS remain release requirements.",
@@ -1142,6 +1142,7 @@
             "acceptance/ui-ux-legend.md",
             "reviews/2026-12-03-d9-interaction-rating.md#4-december-native-canvas-accessibility",
             "reviews/2026-12-03-d9-interaction-rating.md#actual-owned-copilot-hand-over-preview",
+            "reviews/2026-12-03-claude-owned-settings.md#native-windows-readback-of-the-haiku-model",
             "reviews/2026-12-03-checkbox-focus-and-receipts.md#participant-launch-verification",
             "reviews/2026-12-02-d9-takeover-evidence.md",
             "reviews/2026-12-03-claude-owned-settings.md",
@@ -2037,6 +2038,11 @@
     }
   ],
   "activity": [
+    {
+      "date": "2026-12-04",
+      "title": "Verified the actual Haiku model in the native Windows Inspector",
+      "detail": "The ddd4231 App modules reused the exact eight-event Relate export. The native Timeline slider exposed claude-haiku-5-5 at startup and after exit and restored the unreported state before startup. Context, Effort and Mode stayed unreported. The read-only viewer closed with the same session selected, 511 matching App files and no new model call."
+    },
     {
       "date": "2026-12-04",
       "title": "Verified actual owned Copilot hand-over preview",

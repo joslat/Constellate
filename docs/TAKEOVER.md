@@ -90,7 +90,11 @@ One read-only brief on the ordinary Claude route reported
 `claude-haiku-5-5` and delivered a fixture rule through real Relate. The
 client estimated US$0.00087526. The packaged Inspector showed the model
 at its recorded startup and after exit, and rewound it to unreported.
-[First-party Haiku verification](reviews/2026-12-03-claude-owned-settings.md#4-december-first-party-haiku-rule-brief)
+The native Windows accessibility tree repeated those three states with
+the `ddd4231` kit, preserving the selected session at rewind and closing
+the read-only viewer with unchanged inputs. The native review reused
+the saved export with zero model calls.
+[First-party Haiku verification](reviews/2026-12-03-claude-owned-settings.md#4-december-first-party-haiku-rule-brief) · [Native Haiku readback](reviews/2026-12-03-claude-owned-settings.md#native-windows-readback-of-the-haiku-model)
 
 The current source labels missing Bitdeer account figures in the chip,
 inspector and Presence. Its unsupported refresh is hidden. A controlled

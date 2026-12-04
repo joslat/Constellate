@@ -212,3 +212,45 @@ its initial compile failure are retained under
 are under `.relate/haiku-settings-replay-20261204`. Their SHA-256 values are
 `25951A7C0862C554EDA3AF64B5C4C6A5F82B70DB0CFEDF02D986E55E450841DF`
 and `377AD83D276579036467E6959E092A057A1C32B3793A382561EFC3C6043CC2B5`.
+
+### Native Windows readback of the Haiku model
+
+A private read-only viewer opened the same eight-event Relate export
+with the production Avalonia window and Inspector from the `ddd4231`
+Windows replay-only kit. It preselected the owned session at event 4.
+Windows Computer Use changed the native Timeline slider through UI
+Automation. The accessibility tree reported the clock, selection,
+read-only history and settings at each stop.
+
+| Event | Model exposed by the native Inspector |
+| --- | --- |
+| 4 | Not reported |
+| 5 | `claude-haiku-5-5` · reported at startup |
+| 8 | `claude-haiku-5-5` · reported at startup |
+| 4 after rewind | Not reported |
+
+Context, Effort and Mode stayed unreported. The native window opened at
+1440×832 DIPs and 175% scale. Normal close returned exit 0 at event 4
+with the same session selected. The viewer stayed disconnected and
+read-only, with no composer authority. No model, account refresh or
+new live session ran.
+
+The first helper launch displayed the .NET install or update dialog with
+its framework-dependent configuration. The retry used the kit's existing
+self-contained runtime and closed normally. Both owned processes exited.
+The viewer build passed with zero warnings and errors. All 511 packaged
+App files and the exact original eight-event export matched their pins
+before and after the run.
+
+```powershell
+pwsh -NoProfile -File .relate/haiku-native-20261204/Stage-NativeReview.ps1
+pwsh -NoProfile -File .relate/haiku-native-20261204/Stage-NativeReview.ps1 -CheckOnly
+```
+
+The private evidence directory holds the initial runtime configuration,
+four slider and Inspector receipts, the package checks and the terminal
+lifetime receipt. The latter has SHA-256
+`68E8E3BB636B4901E64DAEDD78058035F8501ADF12EE7ECE7BAA8B0EAE286E49`.
+Both independent reviews accepted the scoped S10 observation. The
+human walkthrough, native model selection and other harness settings
+remain open.
