@@ -39,7 +39,16 @@ The refreshed private recovery pair restored the `f1bb777` source,
 all 815 pinned inputs and the full `ddd4231` Windows option together.
 The restored D9 viewer, H10 inventory check, model-free startup and
 reopen, keyless replay and direct Relate proof all passed.
-[Current Windows freeze recovery](reviews/2026-12-03-freeze-recovery.md#4-december-current-windows-freeze-recovery)
+[Windows freeze recovery at f1bb777](reviews/2026-12-03-freeze-recovery.md#4-december-windows-freeze-recovery-at-f1bb777)
+
+The new private recovery pair restored the complete `d319365` source
+checkpoint and 826 pinned inputs on D:. It contains the matching
+`cf194d7` Windows and Linux kits, the Windows judge ZIP, the native Mac
+handoff and the original D9 participant inputs. The restored viewer and
+H10 preflights passed. Windows reopened the same test workspace identity,
+and both restored platform kits reproduced the direct Relate proof.
+The working repository remains on C:.
+[Matched kit recovery](reviews/2026-12-03-freeze-recovery.md#4-december-matched-kit-recovery-and-platform-prerequisites)
 
 The packaged App also reopened two genuine Claude workspace copies through
 the Windows headless coordinator. Switching between them retained Mixed
@@ -209,9 +218,12 @@ The first available participant slot goes to D9. Its Windows viewer,
 task list and blank observation sheet are ready. Allow 5–10 minutes to
 verify the pins and prepare the sheet before the review. While waiting,
 allow 15–30 minutes to triage the outstanding notices and runner access.
-The GitHub API shows zero registered self-hosted runners. Its latest
-Windows and macOS jobs stopped at billing before any step. The video
-rehearsal already has timed captions and the five replacement shots mapped.
+At the 4 December recheck, the repository had zero registered self-hosted
+runners and the latest Windows and Mac jobs had zero steps. The local
+file and directory symlink probes still failed on both C: and D:.
+[Platform prerequisites](reviews/2026-12-03-freeze-recovery.md#4-december-matched-kit-recovery-and-platform-prerequisites)
+
+The video rehearsal has timed captions and the five replacement shots mapped.
 After H10, lead with the saved correction, the Fixer's new rule receipt,
 and the 23/24 → 24/24 result with its Relate proof. Leave new feature work
 behind the submission path.

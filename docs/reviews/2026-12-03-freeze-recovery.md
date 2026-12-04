@@ -73,7 +73,7 @@ This pair covers the participant kit. The earlier broader backup holds
 the H10 engineering inputs. Both backups stay private and local. The
 participant walkthrough and physical shortcut remain open.
 
-## 4 December current Windows freeze recovery
+## 4 December Windows freeze recovery at f1bb777
 
 One fresh C: checkout restored the current private `main` history and
 the exact private inputs for both the participant review and Windows
@@ -119,6 +119,71 @@ verification receipts are under `.relate/freeze-recovery-f1bb777-20261204`.
 This rehearses local recovery using the installed Windows prerequisites.
 D9 participant acceptance, freeze selection and the authenticated H10
 recording remain open.
+
+## 4 December matched kit recovery and platform prerequisites
+
+The new private recovery pair restored `d319365` and all 1,244 tracked
+files into a disposable D: checkout. Git verified the bundle and its
+reachable objects, and the checkout matched tree
+`9cab747e7e02c41faf9271838493864bf1e9a4c7`. The ZIP restored 826 explicit
+inputs and reverified their original bytes. It includes the full
+`cf194d7` Windows and Linux kits, the `03475e3` published-package
+Windows judge ZIP, the original 140-event D9 recording and its pinned viewer, the
+managed Claude binary, and the Mac handoff and proof receipts.
+
+| Private artifact | SHA-256 |
+| --- | --- |
+| `main-d319365.bundle` | `7B5552E460168E26E79DCE7EF4B4D29106C859DA70FD06C6027D672514798812` |
+| `private-matching-freeze-inputs-d319365.zip` | `4B8A54B523D7F53C4679DDC444C7E28FE100BA5F80B62C31C15B58D5ECF5DAF5` |
+
+The pair, checksum file, recovery index inside the ZIP and verification
+receipts are in `D:/Constellate-Matched-Recovery-20261204`. The working
+repository remains on C:. Use the bundle in a fresh checkout and restore
+the indexed `.relate` paths before running the launcher preflights.
+
+The restored Windows checkout passed both saved-history launcher modes.
+The viewer verified 121 files and the original 140 events with read-only
+authority. The generated observation sheet left the five tasks and
+physical Ctrl+3 fields blank. The guide verified all 689 restored H10
+files. Two headless startup checks kept the same workspace identity,
+and the recorded replay returned 24 passing rows from 22 events.
+The Relate child exited and the direct query left its snapshot unchanged.
+All 826 private input hashes still matched.
+
+A separate offline SDK-free Ubuntu container ran both commands from the
+restored Linux archive. The recorded and authored replays applied 22
+and 21 events, respectively. Both returned 24 passing rows and closed
+their Relate children. All 669 extracted files and the new snapshot kept
+their hashes. Its direct Relate query returned the same proof as the
+restored Windows kit. No model ran in either rehearsal.
+
+```powershell
+python .relate/matched-freeze-recovery-20261204/Prepare-Recovery.py
+python D:/Constellate-Matched-Recovery-20261204/Build-Recovery.py
+pwsh -NoProfile -File D:/Constellate-Matched-Recovery-20261204/Verify-RestoredWindows.ps1
+pwsh -NoProfile -File .relate/matched-freeze-recovery-20261204/Verify-RestoredLinux.ps1
+```
+
+The four final commands exited 0. The first preparation attempt
+stopped on a template substitution before it created a recovery
+directory. The retry bound the exact arguments and completed.
+
+At 09:47 Zürich time, the original Windows qualification probe tried
+both file and directory symbolic links in disposable roots on C: and D:.
+All four checks returned `0x80070522`, the missing privilege error.
+The repository had zero registered self-hosted runners. The latest
+Windows, macOS and Ubuntu CI jobs all ended without a runner assignment
+or a reported step. The native Mac handoff is ready for an available
+runner.
+[CI run](https://github.com/joslat/Constellate/actions/runs/46313521736) ·
+[Mac source handoff](2026-12-03-relate-binary-host-requirements.md#native-source-handoff-rehearsal)
+
+`Verify-PlatformPrerequisites.ps1` exited 0 after collecting those
+results. The local receipt is
+`.relate/matched-freeze-recovery-20261204/platform-prerequisites.json`.
+Current GitHub-hosted entitlement was outside that probe. Full
+Windows qualification, native macOS, human D9, freeze selection and
+the live H10 recording remain open.
 
 ## Standalone source rehearsal
 

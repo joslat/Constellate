@@ -119,8 +119,8 @@
 </div>
 <script id="progress-data" type="application/json">{
   "schemaVersion": 2,
-  "sourceFingerprint": "deb2587cc06eacd09800ac1f9f70b759bd5bfc7c8419443f499f1ff9ca15ba03",
-  "updatedAt": "2026-12-04T08:44:16.2120929+00:00",
+  "sourceFingerprint": "e1a1c092a7f1e2e9892fe01cd4f08567dfcf5f298ffd264a976bcd2f1153ff5f",
+  "updatedAt": "2026-12-04T08:49:59.4997445+00:00",
   "timezone": "Europe/Zurich",
   "headline": "4 December freeze qualification · D9 UI/UX review",
   "summary": "D9 is the next gate on the live demo path. The pinned Windows viewer is ready for the five-task human walkthrough. Physical Ctrl+3, the remaining specification evidence and the independent final ratings are pending. The earlier live checkpoint run recovered 24 of 24 rows with human approval. The frozen build still needs its own live recording. Full Windows confinement and native macOS remain release requirements.",
@@ -524,7 +524,7 @@
           "id": "B7",
           "title": "Full portable initialization and stable-reopen acceptance",
           "status": "blocked",
-          "detail": "Clean cf194d7 matched the full Windows kit source, passed all 3,891 native Linux cases and ran both archive replays on SDK-free Ubuntu. The matching Mac handoff restored all 1,244 source files offline. Windows still stops on both link types before SDK invocation. The 19 Windows link cases, native Mac runs and hosted incident disposition remain open.",
+          "detail": "Clean cf194d7 passed all 3,891 Linux tests and the SDK-free archive replays. The matching Mac handoff restored all 1,244 files offline. The 4 December recheck refused both Windows link types on C: and D:. GitHub reported zero registered repository self-hosted runners, and the latest hosted jobs received no runner or steps. The 19 Windows link cases, native Mac runs and hosted incident disposition remain open.",
           "phase": "release",
           "evidence": [
             "tracks/H-release-candidate.md#4-december-linux-qualification-on-the-full-windows-kit-source",
@@ -533,6 +533,7 @@
             "tracks/H-release-candidate.md",
             "reviews/2026-12-03-relate-binary-host-requirements.md#native-source-handoff-rehearsal",
             "tracks/H-replay-kit-tooling.md#4-december-windows-qualification-link-preflight",
+            "reviews/2026-12-03-freeze-recovery.md#4-december-matched-kit-recovery-and-platform-prerequisites",
             "reviews/2026-12-03-freeze-operator-preflight.md",
             "reviews/2026-12-03-corrected-freeze-candidate.md",
             "reviews/2026-12-03-current-freeze-preflight.md",
@@ -1912,6 +1913,7 @@
           "phase": "release",
           "evidence": [
             "tracks/H-release-candidate.md#full-h10-package-preflight",
+            "reviews/2026-12-03-freeze-recovery.md#4-december-matched-kit-recovery-and-platform-prerequisites",
             "tracks/H-release-candidate.md#full-windows-option-with-published-agenteval",
             "tracks/H-release-candidate.md#4-december-windows-package-pair",
             "acceptance/freeze-rehearsal.md#2-record-the-fresh-live-run-after-d9-and-freeze",
@@ -2049,6 +2051,11 @@
     }
   ],
   "activity": [
+    {
+      "date": "2026-12-04",
+      "title": "Recovered the matching kits and rechecked platform prerequisites",
+      "detail": "A private d319365 bundle and 826-input ZIP restored at exact hashes. The read-only D9 preflight recovered the original 140 events, the H10 guide verified all 689 files, and the restored Windows and Linux replays returned the same direct Relate proof. Windows link privileges and a native Mac runner remain required."
+    },
     {
       "date": "2026-12-04",
       "title": "Qualified Linux on the exact full Windows kit source",
