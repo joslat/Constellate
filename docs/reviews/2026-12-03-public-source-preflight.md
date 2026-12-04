@@ -390,3 +390,38 @@ The scan, image and location receipts are under
 source. The private j11 recording and captures stay in the acceptance
 workspace. Review the final public source set and any new media after
 the frozen run.
+
+## 4 December portable-profile source rehearsal
+
+`f029577` replaced 17 Windows home-directory path occurrences in nine
+tracked notes. Six PowerShell examples resolve their paths through the
+environment. A test executed only those path expressions with a profile
+containing spaces. All six returned a single path. Historical diagnostics
+and quoted command records use a documented `<user-profile>` placeholder.
+The private source still preserves the original versions.
+
+The exact tree `725cb661160109616b6852eb1f268842dd612ee7` was rehearsed as
+a local bundle with one parentless commit, `f7d1060`. All 1,242 checkout
+files matched their Git blobs. The 1,335 reachable objects excluded all
+nine superseded note blobs and both original private commits. A second
+scan read all 1,242 files and found no Windows profile paths. The 80 media
+files matched the earlier metadata and OCR inventory byte for byte.
+Redacted Gitleaks tree and history scans reproduced the three existing
+locations on unchanged blobs and found zero new alerts. The bundle
+SHA-256 is `58B16FD167DCBE457829E4426B3D30925F645B6F3F5D2D33A8D36D207FFB2626`.
+
+| Check | Observed result |
+| --- | --- |
+| `python .relate/public-profile-preflight-20261204/Build-JudgeBundle.py` | Exit 0. The exact tracked tree survived a fresh clone with spaces in its path. Git integrity, object reachability and prior-note absence passed. |
+| `python .relate/public-profile-preflight-20261204/Verify-JudgeLinks.py` | Exit 0. The README, walkthrough, overview and progress tracker resolved all 122 checked local links. |
+| `pwsh -NoProfile -File .relate/public-profile-preflight-20261204/Verify-JudgeSource.ps1` | Exit 0 on Windows SDK 10.0.403. Both README replays passed from the fresh clone with empty NuGet caches. The recorded route applied 22 events and returned one direct Relate proof row. The authored route applied 21 events. Both returned 24 rows and exact approval provenance. Both owned Relate processes exited. |
+| `pwsh -NoProfile -File .relate/public-profile-preflight-20261204/Verify-RestoredPackages.ps1` | Exit 0. Eleven asset manifests used the fresh cache, and the verifier matched 77 NuGet.org archives to their restore metadata and cache hashes. |
+
+Two independent reviewers accepted the profile substitutions and the
+standalone tree evidence. The correctness reviewer also scanned all
+checkout files directly. That scan closed a scope gap in the initial
+private verifier, which now scans all file bytes without exclusions for
+the profile pattern. Receipts are under
+`.relate/public-profile-preflight-20261204`. No model or desktop window
+ran. Final source selection, the fresh-person trial, public access and
+submission remain open.

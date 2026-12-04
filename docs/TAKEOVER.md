@@ -92,8 +92,11 @@ inspection. The configured path and email patterns returned zero OCR
 matches across the PNGs and all 19 GIF frames. The original location list
 identified nine tracked notes. Those notes now use portable
 Windows expressions or a placeholder for paths in historical output.
+The fresh `f029577` rehearsal verified all 1,242 standalone clone files
+and excluded the old note blobs. Both judge replays passed with empty
+NuGet caches. The recorded route returned the same direct Relate proof.
 The original source and scan receipts are retained locally.
-[Source and media review](reviews/2026-12-03-public-source-preflight.md#4-december-profile-and-media-publication-review)
+[Portable source rehearsal](reviews/2026-12-03-public-source-preflight.md#4-december-portable-profile-source-rehearsal)
 
 The generated Windows `RUN.md` now waits for the native apphost and
 prints its report. Both replay modes and the missing-recording diagnostic

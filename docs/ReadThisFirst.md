@@ -42,7 +42,7 @@ Other useful entry points:
 - [Claude startup receipt recovery](reviews/2026-12-03-claude-startup-receipt.md) — changed Windows suites and the recorder fix.
 - [Checkbox focus and proposal receipts](reviews/2026-12-03-checkbox-focus-and-receipts.md) — consistent focus and clearer Waiting Inspector wording.
 - [Morning end-to-end run and demo storyboard](tracks/H-demo-and-submission.md#3-december-morning-rehearsal) — the verified Windows setup, human approval step and Relate proof shot.
-- [Public source preflight](reviews/2026-12-03-public-source-preflight.md#rehearsed-a-standalone-public-source-history) — Windows source replay, direct Relate proof and a verified standalone source history.
+- [Public source preflight](reviews/2026-12-03-public-source-preflight.md#4-december-portable-profile-source-rehearsal) — portable Windows notes, a verified standalone source history, both judge replays and direct Relate proof.
 - [Keyless Linux source replay](reviews/2026-12-03-public-source-preflight.md#native-linux-source-replay-without-the-copilot-cli-download) — both judge commands and a direct Relate proof without the Copilot CLI download.
 - [Windows replay kit notice verification](reviews/2026-12-03-relate-source-notices.md) — the dependency notice archive and remaining redistribution gates.
 - [macOS Copilot search notices](reviews/2026-12-03-copilot-search-notices.md#4-december-macos-search-helper-notice-pins) — verified helper provenance, PCRE2 10.46 and staged notice checks for both targets.
