@@ -30,6 +30,12 @@ proposal pause and while waiting for `git add .mind`. The matching
 offline Linux repeat started after the Windows process exited.
 [Current Windows result](tracks/H-release-candidate.md#unfiltered-windows-app-result-on-49ed5c3)
 
+The two affected fixtures now retain specific failure facts. The cohort
+reports selected controlled receipt fields. The Git fixture distinguishes
+its existing exit deadline from test cancellation. Three targeted
+Windows checks passed. The original failures remain open.
+[Diagnostic verification](tracks/H-release-candidate.md#diagnostics-for-the-two-windows-failures)
+
 **4 December cold judge rehearsal.** Both README routes passed from the
 standalone `b42b243` Windows clone with empty private NuGet caches. Both
 reached 24 rows. The recorded Relate proof row matched the repaired Windows

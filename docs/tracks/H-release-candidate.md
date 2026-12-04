@@ -245,6 +245,24 @@ tree, an isolated Linux overlay filesystem with networking disabled, and
 the official solution build as its first build. The run and receipts are
 under `D:/Constellate-Linux-49ed5c3-Full-20261204`.
 
+#### Diagnostics for the two Windows failures
+
+The controlled cohort fixture now captures the last known stage, failure
+type and baseline check state if it ends before the expected pause. Its
+diagnostic reads only selected fields from the controlled receipts. The
+linked-workspace Git fixture distinguishes the existing ten-second process
+exit deadline from test cancellation. Git's raw streams go to the existing
+ignored fixture diagnostic directory. No timeout, retry or product behavior
+changed.
+
+The test-only Release build passed with zero warnings and errors after
+rebinding the project references to the retained current build. Three
+Windows cases passed for the missing-pause message, varied failure data and
+private-text exclusion. Both independent reviewers accepted the changes.
+The build, test and binding receipts are under
+`D:/Constellate-Windows-Failure-Diagnostics-20261204`. A new Git deadline
+and the original cohort failure have yet to be observed with these diagnostics.
+
 ```powershell
 $receipts = 'D:/Constellate-Windows-Cohort-Kit-20261204'
 python (Join-Path $receipts 'Verify-CurrentPackage.py')

@@ -842,40 +842,56 @@ public sealed partial class SelectedWorkspaceTests(ITestOutputHelper output)
         start.Environment["GIT_CONFIG_NOSYSTEM"] = "1"; start.Environment["GIT_CONFIG_GLOBAL"] = OperatingSystem.IsWindows() ? "NUL" : "/dev/null";
         var fixtureOptions = OperatingSystem.IsWindows() ? new[] { "-c", "core.longpaths=true" } : [];
         foreach (var arg in new[] { "--no-optional-locks", "-c", "core.fsmonitor=false" }.Concat(fixtureOptions).Concat(args)) start.ArgumentList.Add(arg);
+        var verb = args.FirstOrDefault(arg => arg is "init" or "add" or "commit" or "worktree" or "diff") ?? "other";
         using var child = Process.Start(start) ?? throw new IOException("owned_git_fixture_unavailable");
         var stdout = child.StandardOutput.ReadToEndAsync(); var stderr = child.StandardError.ReadToEndAsync();
-        using var deadline = CancellationTokenSource.CreateLinkedTokenSource(TestContext.Current.CancellationToken); deadline.CancelAfter(TimeSpan.FromSeconds(10));
+        var ct = TestContext.Current.CancellationToken;
+        using var deadline = CancellationTokenSource.CreateLinkedTokenSource(ct);
+        var timer = Stopwatch.StartNew();
+        deadline.CancelAfter(TimeSpan.FromSeconds(10));
+        OperationCanceledException? timeout = null;
         try
         {
-            await child.WaitForExitAsync(deadline.Token); await Task.WhenAll(stdout, stderr);
-            var failure = "owned_git_fixture_failed";
-            if (child.ExitCode != 0)
-            {
-                var verb = args.FirstOrDefault(arg => arg is "init" or "add" or "commit" or "worktree" or "diff") ?? "other";
-                var error = await stderr;
-                var category = error.Contains("index.lock", StringComparison.OrdinalIgnoreCase) ? "index_lock"
-                    : error.Contains("Permission denied", StringComparison.OrdinalIgnoreCase) || error.Contains("Access is denied", StringComparison.OrdinalIgnoreCase) ? "access_denied"
-                    : error.Contains("Filename too long", StringComparison.OrdinalIgnoreCase) ? "path_length"
-                    : error.Contains("dubious ownership", StringComparison.OrdinalIgnoreCase) ? "ownership"
-                    : error.Contains("ignored", StringComparison.OrdinalIgnoreCase) ? "ignored_path"
-                    : error.Contains("unable to index", StringComparison.OrdinalIgnoreCase) || error.Contains("adding files failed", StringComparison.OrdinalIgnoreCase) ? "index_failure"
-                    : "unclassified";
-                var diagnostic = Guid.NewGuid().ToString("N");
-                try
-                {
-                    // Raw diagnostics stay only in this ignored controlled-fixture output, never assertion text.
-                    var directory = Path.Combine(AppContext.BaseDirectory, "GitFixtureDiagnostics", diagnostic);
-                    Directory.CreateDirectory(directory);
-                    await File.WriteAllTextAsync(Path.Combine(directory, "stdout.log"), await stdout, CancellationToken.None);
-                    await File.WriteAllTextAsync(Path.Combine(directory, "stderr.log"), error, CancellationToken.None);
-                    await File.WriteAllTextAsync(Path.Combine(directory, "status.json"),
-                        JsonSerializer.Serialize(new { verb, exit = child.ExitCode, status = "nonzero", category }), CancellationToken.None);
-                }
-                catch (Exception errorWriting) when (errorWriting is IOException or UnauthorizedAccessException) { diagnostic = "unavailable"; }
-                failure += $" verb={verb} exit={child.ExitCode} status=nonzero category={category} diagnostic={diagnostic}";
-            }
-            Assert.True(child.ExitCode == 0, failure);
+            await child.WaitForExitAsync(deadline.Token);
         }
+        catch (OperationCanceledException error) when (!ct.IsCancellationRequested) { timer.Stop(); timeout = error; }
         finally { if (!child.HasExited) child.Kill(entireProcessTree: true); await child.WaitForExitAsync(); await Task.WhenAll(stdout, stderr); }
+
+        if (timeout is not null)
+        {
+            var elapsedMilliseconds = timer.ElapsedMilliseconds;
+            var diagnostic = await SaveGitFixtureDiagnosticAsync(verb, "deadline", null, "timeout", elapsedMilliseconds, await stdout, await stderr);
+            throw new TimeoutException($"owned_git_fixture_timeout verb={verb} elapsed_ms={elapsedMilliseconds} diagnostic={diagnostic}", timeout);
+        }
+        if (child.ExitCode == 0) return;
+
+        var stderrText = await stderr;
+        var category = stderrText.Contains("index.lock", StringComparison.OrdinalIgnoreCase) ? "index_lock"
+            : stderrText.Contains("Permission denied", StringComparison.OrdinalIgnoreCase) || stderrText.Contains("Access is denied", StringComparison.OrdinalIgnoreCase) ? "access_denied"
+            : stderrText.Contains("Filename too long", StringComparison.OrdinalIgnoreCase) ? "path_length"
+            : stderrText.Contains("dubious ownership", StringComparison.OrdinalIgnoreCase) ? "ownership"
+            : stderrText.Contains("ignored", StringComparison.OrdinalIgnoreCase) ? "ignored_path"
+            : stderrText.Contains("unable to index", StringComparison.OrdinalIgnoreCase) || stderrText.Contains("adding files failed", StringComparison.OrdinalIgnoreCase) ? "index_failure"
+            : "unclassified";
+        var receipt = await SaveGitFixtureDiagnosticAsync(verb, "nonzero", child.ExitCode, category, timer.ElapsedMilliseconds, await stdout, stderrText);
+        Assert.Fail($"owned_git_fixture_failed verb={verb} exit={child.ExitCode} status=nonzero category={category} diagnostic={receipt}");
+    }
+
+    private static async Task<string> SaveGitFixtureDiagnosticAsync(string verb, string status, int? exit, string category,
+        long elapsedMilliseconds, string stdout, string stderr)
+    {
+        var diagnostic = Guid.NewGuid().ToString("N");
+        try
+        {
+            // Raw diagnostics stay in the ignored controlled-fixture output.
+            var directory = Path.Combine(AppContext.BaseDirectory, "GitFixtureDiagnostics", diagnostic);
+            Directory.CreateDirectory(directory);
+            await File.WriteAllTextAsync(Path.Combine(directory, "stdout.log"), stdout, CancellationToken.None);
+            await File.WriteAllTextAsync(Path.Combine(directory, "stderr.log"), stderr, CancellationToken.None);
+            await File.WriteAllTextAsync(Path.Combine(directory, "status.json"),
+                JsonSerializer.Serialize(new { verb, exit, status, category, elapsedMilliseconds }), CancellationToken.None);
+            return diagnostic;
+        }
+        catch (Exception error) when (error is IOException or UnauthorizedAccessException) { return "unavailable"; }
     }
 }

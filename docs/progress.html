@@ -119,8 +119,8 @@
 </div>
 <script id="progress-data" type="application/json">{
   "schemaVersion": 2,
-  "sourceFingerprint": "a8d56ddebbb0ec643e563b91f831fe413946d88a405746d0fe4126eb1c554a43",
-  "updatedAt": "2026-12-04T12:25:48.5842833+00:00",
+  "sourceFingerprint": "d4ab5cdb0b59aad00c416bcf024f2aed8a3488273677bc42cba4c25e2d758049",
+  "updatedAt": "2026-12-04T12:33:29.2710762+00:00",
   "timezone": "Europe/Zurich",
   "headline": "4 December freeze qualification · D9 UI/UX review",
   "summary": "D9 is the next gate on the live demo path. The pinned Windows viewer is ready for the five-task human walkthrough. Physical Ctrl+3, the remaining specification evidence and the independent final ratings are pending. The earlier live checkpoint run recovered 24 of 24 rows with human approval. The frozen build still needs its own live recording. Native macOS verification is parked. Full Windows confinement remains open.",
@@ -1803,6 +1803,7 @@
           "phase": "release",
           "evidence": [
             "tracks/H-release-candidate.md#unfiltered-windows-app-result-on-49ed5c3",
+            "tracks/H-release-candidate.md#diagnostics-for-the-two-windows-failures",
             "tracks/H-release-candidate.md#full-native-linux-repeat-on-the-repaired-source",
             "tracks/H-release-candidate.md#4-december-matching-windows-and-linux-kits-with-contextual-tabs",
             "tracks/H-release-candidate.md#matching-scoped-linux-checks",
@@ -2063,6 +2064,11 @@
     }
   ],
   "activity": [
+    {
+      "date": "2026-12-04",
+      "title": "Added diagnostics for the two Windows failures",
+      "detail": "The cohort fixture now reports the last known stage and selected baseline-check facts. The Git fixture distinguishes its existing deadline from caller cancellation. A bound Windows build and three controlled diagnostic tests passed. The original failure causes remain open."
+    },
     {
       "date": "2026-12-04",
       "title": "Finished the packaged Windows App repeat",

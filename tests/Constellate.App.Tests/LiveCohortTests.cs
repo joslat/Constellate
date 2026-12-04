@@ -310,25 +310,26 @@ public sealed class LiveCohortTests(ITestOutputHelper diagnostics)
         var output = new StringWriter();
         var run = LiveCohortRun.RunControlledAsync(Options(paths), output, inputs => coding = new(inputs), cancellation.Token);
         const string words = "  Synthetic café 🧭 e\u0301\r\nKeep whitespace.  ";
+        Task<string> PauseAsync(string name) => RequestAsync(paths.Root, name, run, includeControlledExit: true);
         try
         {
-            await CommandAsync(await RequestAsync(paths.Root, "01-start", run));
-            var baseline = await RequestAsync(paths.Root, "02-run-baseline", run);
+            await CommandAsync(await PauseAsync("01-start"));
+            var baseline = await PauseAsync("02-run-baseline");
             Assert.Equal(2, coding!.Attempts);
             Assert.Empty(Directory.EnumerateDirectories(paths.Root, "baseline-check-*", SearchOption.AllDirectories));
             var evidence = Path.Combine(Path.GetDirectoryName(baseline)!, "evidence");
             Assert.Equal(BaselineRecoveryTests.ControlledImporter, await File.ReadAllTextAsync(Path.Combine(evidence, "baseline-importer.cs"), TestContext.Current.CancellationToken));
             Assert.Equal(BaselineRecoveryTests.ControlledExporter, await File.ReadAllTextAsync(Path.Combine(evidence, "baseline-control.cs"), TestContext.Current.CancellationToken));
             await CommandAsync(baseline);
-            var propose = await RequestAsync(paths.Root, "03-propose", run);
+            var propose = await PauseAsync("03-propose");
             Assert.Equal(2, coding.Attempts);
             await CommandAsync(propose);
-            var approve = await RequestAsync(paths.Root, "04-approve", run);
+            var approve = await PauseAsync("04-approve");
             Assert.Equal(3, coding.Attempts);
             using (var request = JsonDocument.Parse(await ReadPublishedRequestAsync(approve)))
                 Assert.False(request.RootElement.GetProperty("Expected").TryGetProperty("text", out _));
             await CommandAsync(approve, words);
-            var fix = await RequestAsync(paths.Root, "05-fix", run);
+            var fix = await PauseAsync("05-fix");
             Assert.Equal(3, coding.Attempts); // Saving words did not implicitly start the Fixer.
             using (var approval = JsonDocument.Parse(await File.ReadAllTextAsync(Path.Combine(evidence, "approval.json"), TestContext.Current.CancellationToken)))
             {
@@ -336,7 +337,7 @@ public sealed class LiveCohortTests(ITestOutputHelper diagnostics)
                 Assert.Equal(words, approval.RootElement.GetProperty("Capture").GetProperty("Event").GetProperty("Payload").GetProperty("Interaction").GetProperty("text").GetString());
             }
             await CommandAsync(fix);
-            var fixedRun = await RequestAsync(paths.Root, "06-run-fixed", run);
+            var fixedRun = await PauseAsync("06-run-fixed");
             Assert.Equal(4, coding.Attempts);
             Assert.Empty(Directory.EnumerateDirectories(paths.Root, "fixed-check-*", SearchOption.AllDirectories));
             Assert.Equal(FixedSourceRecoveryTests.FixedImporter, await File.ReadAllTextAsync(Path.Combine(evidence, "fixed-importer.cs"), TestContext.Current.CancellationToken));
@@ -355,6 +356,30 @@ public sealed class LiveCohortTests(ITestOutputHelper diagnostics)
             Assert.True(report.RootElement.GetProperty("CloseConfirmed").GetBoolean());
         }
         finally { cancellation.Cancel(); await run; }
+    }
+
+    [Theory]
+    [InlineData("\"InvalidDataException\"", true)]
+    [InlineData("{\"Text\":\"private closure text\"}", false)]
+    [InlineData("\"private closure text\"", false)]
+    public async Task MissingPauseReportsTerminalStageAndCheckStatusWithoutSourceText(string failureType, bool recognized)
+    {
+        using var paths = new LiveWorkspaceTests.Paths();
+        var evidence = Directory.CreateDirectory(Path.Combine(paths.Root, "evidence"));
+        File.WriteAllText(Path.Combine(paths.Root, "closure.json"),
+            $$"""{"Outcome":"unconfirmed","Stage":"run-baseline","FailureType":{{failureType}},"Text":"private report text"}""");
+        var status = new BaselineCheckStatus(BaselineCheckState.Unconfirmed, BaselineCheckState.Running, MeasurementAvailable: false);
+        File.WriteAllText(Path.Combine(evidence.FullName, "final.facts.json"), JsonSerializer.Serialize(new { BaselineCheck = status, Text = "private source" }));
+
+        var error = await Assert.ThrowsAsync<InvalidOperationException>(() => RequestAsync(paths.Root, "03-propose", Task.CompletedTask, includeControlledExit: true));
+        Assert.Contains("03-propose", error.Message);
+        Assert.Contains("outcome=unconfirmed stage=run-baseline", error.Message);
+        Assert.Equal(recognized, error.Message.Contains("failure=InvalidDataException", StringComparison.Ordinal));
+        Assert.Contains("baseline=Unconfirmed stoppedAt=Running measurement=False", error.Message);
+        Assert.DoesNotContain("private report text", error.Message, StringComparison.Ordinal);
+        Assert.DoesNotContain("private closure text", error.Message, StringComparison.Ordinal);
+        Assert.DoesNotContain("private source", error.Message, StringComparison.Ordinal);
+        Assert.DoesNotContain(paths.Root, error.Message, StringComparison.Ordinal);
     }
 
     [Theory]
@@ -416,16 +441,50 @@ public sealed class LiveCohortTests(ITestOutputHelper diagnostics)
     private static List<string> Arguments(LiveWorkspaceTests.Paths paths) => ["--run-live-cohort", "--allow-actual-model", "--dotnet", paths.Options.DotnetPath,
         "--relate-binary", ReplayBinary.Resolve(null), "--live-root", paths.Root, "--harness", "claude-code", "--claude-executable", paths.Options.DotnetPath];
 
-    private static async Task<string> RequestAsync(string root, string name, Task run)
+    private static async Task<string> RequestAsync(string root, string name, Task run, bool includeControlledExit = false)
     {
         while (true)
         {
             var request = Directory.EnumerateFiles(root, name + ".request.json", SearchOption.AllDirectories).SingleOrDefault();
             if (request is not null) return request;
-            if (run.IsCompleted) { await run; throw new InvalidOperationException("The cohort ended before the expected pause."); }
+            if (run.IsCompleted)
+            {
+                await run;
+                var evidence = includeControlledExit ? DescribeControlledExit(root) : "";
+                throw new InvalidOperationException($"The cohort ended before the {name} pause.{evidence}");
+            }
             await Task.Delay(20, TestContext.Current.CancellationToken);
         }
     }
+
+    private static string DescribeControlledExit(string root)
+    {
+        var summary = "";
+        try
+        {
+            var path = Directory.EnumerateFiles(root, "closure.json", SearchOption.AllDirectories).FirstOrDefault();
+            if (path is null) return " Closure receipt unavailable.";
+            using var closure = JsonDocument.Parse(File.ReadAllText(path));
+            string? ReadClosure(string name) => closure.RootElement.TryGetProperty(name, out var field) && field.ValueKind == JsonValueKind.String
+                ? field.GetString() : null;
+            var outcome = ReadClosure("Outcome");
+            if (outcome is "completed" or "cancelled" or "unconfirmed" or "non-story" or "cleanup-unconfirmed") summary += $" outcome={outcome}";
+            var stage = ReadClosure("Stage");
+            if (stage is "start" or "run-baseline" or "propose" or "approve" or "fix" or "run-fixed") summary += $" stage={stage}";
+            var failure = ReadClosure("FailureType");
+            if (failure is { Length: <= 80 } && failure.EndsWith("Exception", StringComparison.Ordinal) && failure.All(char.IsAsciiLetterOrDigit))
+                summary += $" failure={failure}";
+            var factsPath = Path.Combine(Path.GetDirectoryName(path)!, "evidence", "final.facts.json");
+            if (!File.Exists(factsPath)) return summary;
+            using var facts = JsonDocument.Parse(File.ReadAllText(factsPath));
+            if (facts.RootElement.TryGetProperty("BaselineCheck", out var value) && value.Deserialize<BaselineCheckStatus>() is { } check)
+                summary += $" baseline={check.State} stoppedAt={check.StoppedAt} measurement={check.MeasurementAvailable} receipt={check.ReceiptConfirmed}";
+        }
+        catch (Exception error) when (error is IOException or UnauthorizedAccessException or JsonException or InvalidOperationException)
+        { summary += $" Receipt read failed ({error.GetType().Name})."; }
+        return summary;
+    }
+
     private static async Task<string> CommandAsync(string request, string? text = null)
     {
         using var document = JsonDocument.Parse(await ReadPublishedRequestAsync(request));
