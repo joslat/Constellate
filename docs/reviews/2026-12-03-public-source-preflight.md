@@ -354,3 +354,39 @@ checked local links. Both independent reviews accepted the source and replay
 scope. Receipts and the local bundle are in
 `.relate/judge-source-current-20261204`. The human H6 trial, exact final
 source and artifact selection, public access and publication remain open.
+
+## 4 December profile and media publication review
+
+The clean `65b6349` source has 1,240 tracked files. Gitleaks 8.30.1 scanned
+the eight commits after the verified standalone `6a1c079` rehearsal with
+redaction enabled. It exited 0 and reported zero new findings. The three
+previously reviewed locations are in the same Git blobs.
+
+The text inventory found nine files containing the current Windows
+profile path, all byte-identical to the earlier candidate. Their exact
+paths and line numbers are retained privately for the final source
+review. The five email-like file matches are a GitHub SSH remote form,
+a test fixture and three upstream notice files. The notice text belongs
+to the publisher's disclosure. The tracked-tree check found no `.relate`
+runtime directory, local reference file, `.rl` database or recorded video.
+
+The metadata check decoded 80 tracked raster assets and matched their
+bytes to Git. It read 78 PNGs, one animated GIF and an ICO. The decoder
+reported zero recognized text metadata fields or EXIF tags. Windows OCR
+recognized text in 74 PNGs and all 19 composited GIF frames. The configured
+profile-path, checkout-path and email markers returned zero matches.
+Visual inspection covered the four PNG graphics with no recognized text.
+
+```powershell
+python .relate/public-source-review-20261204/Inspect-PublicSurface.py
+powershell -NoProfile -File .relate/public-source-review-20261204/Read-TrackedImageText.ps1
+python .relate/public-source-review-20261204/Extract-GifFrames.py
+powershell -NoProfile -File .relate/public-source-review-20261204/Read-TrackedImageText.ps1 -GifFrames
+```
+
+Two independent reviewers checked the redacted evidence and its scope.
+The scan, image and location receipts are under
+`.relate/public-source-review-20261204`. They describe this tracked
+source. The private j11 recording and captures stay in the acceptance
+workspace. Review the final public source set and any new media after
+the frozen run.

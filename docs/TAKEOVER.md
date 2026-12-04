@@ -86,6 +86,14 @@ Devpost draft includes setup and reuse disclosure. The
 working GitHub repository was still private when checked on 4 December.
 [Current standalone judge rehearsal](reviews/2026-12-03-public-source-preflight.md#4-december-standalone-judge-clone-with-empty-nuget-caches) · [Submission runbook](tracks/H-demo-and-submission.md#submission-readiness-on-4-december)
 
+The follow-up at `65b6349` found zero new credential scanner findings
+across eight commits. The 80 tracked raster assets passed metadata
+inspection. The configured path and email patterns returned zero OCR
+matches across the PNGs and all 19 GIF frames. Nine tracked notes still
+contain the same Windows profile path and have a private location list
+for final source review.
+[Source and media review](reviews/2026-12-03-public-source-preflight.md#4-december-profile-and-media-publication-review)
+
 The generated Windows `RUN.md` now waits for the native apphost and
 prints its report. Both replay modes and the missing-recording diagnostic
 passed from a kit in a path with spaces. The H6 observer instructions are

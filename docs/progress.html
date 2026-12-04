@@ -119,8 +119,8 @@
 </div>
 <script id="progress-data" type="application/json">{
   "schemaVersion": 2,
-  "sourceFingerprint": "4d265831d0f68303048747244e13dd3515fe22a2ee1772a0111683f01d646e85",
-  "updatedAt": "2026-12-04T02:40:08.4458877+00:00",
+  "sourceFingerprint": "0bf5d7e42fa73486f5fe7dc4ab0c52418e57704c951dc758096774a973ff5677",
+  "updatedAt": "2026-12-04T02:46:50.9321621+00:00",
   "timezone": "Europe/Zurich",
   "headline": "4 December freeze qualification · D9 UI/UX review",
   "summary": "D9 is the next gate on the live demo path. The pinned Windows viewer is ready for the five-task human walkthrough. Physical Ctrl+3, the remaining specification evidence and the independent final ratings are pending. The earlier live checkpoint run recovered 24 of 24 rows with human approval. The frozen build still needs its own live recording. Full Windows confinement and native macOS remain release requirements.",
@@ -1850,9 +1850,10 @@
           "id": "H8",
           "title": "Final README, release and submission",
           "status": "planned",
-          "detail": "The standalone 6a1c079 source bundle verified 1,240 files with zero new redacted alerts. Both README commands passed from a new Windows clone with empty NuGet caches. The recorded replay returned the expected Relate proof and all 122 checked local links resolved. Final artifacts, public release and submission remain open.",
+          "detail": "The standalone 6a1c079 bundle passed both Windows README replays from an empty NuGet cache. The 65b6349 audit found zero redacted alerts in the eight-commit delta and checked metadata and local path markers in tracked media. Nine unchanged profile-path notes are listed for final source review. Final artifacts, publication and submission remain open.",
           "phase": "release",
           "evidence": [
+            "reviews/2026-12-03-public-source-preflight.md#4-december-profile-and-media-publication-review",
             "reviews/2026-12-03-public-source-preflight.md#4-december-standalone-judge-clone-with-empty-nuget-caches",
             "reviews/2026-12-03-freeze-recovery.md#4-december-standalone-judge-rehearsal",
             "reviews/2026-12-03-public-source-preflight.md#4-december-keyless-source-launcher-check",
@@ -2020,6 +2021,11 @@
     }
   ],
   "activity": [
+    {
+      "date": "2026-12-04",
+      "title": "Reviewed tracked paths and media for the public source decision",
+      "detail": "Clean 65b6349 has 1,240 tracked files and zero new credential scanner findings in the eight-commit delta. The 80 raster files had zero recognized text metadata or EXIF. The configured path and email patterns returned zero OCR hits in 78 PNGs and all 19 GIF frames. Nine unchanged source notes contain the local profile path and are listed privately for final review."
+    },
     {
       "date": "2026-12-04",
       "title": "Rehearsed delivery of the Windows and Linux full kit archives",
