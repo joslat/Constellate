@@ -711,3 +711,43 @@ operator guide and regenerated sheet now include that setup. The
 participant legend stayed unchanged. No native window, participant,
 physical shortcut or model ran in this preflight.
 [Operator guide](../acceptance/freeze-rehearsal.md#1-observe-the-five-task-walkthrough)
+
+## 4 December updated UI on the original j11 history
+
+A private copy of the 121-file viewer used all ten Constellate modules
+from the exact `078f0ce` Windows package. The retained viewer host verified
+the original 140-event export at Waiting event 95 and final event 140.
+The readback found four sessions, two rule heads and the passing check.
+The viewer remained disconnected and the composer stayed read-only.
+
+The Windows headless check used those same packaged modules and the
+unmodified export at 1100 × 760 and 1440 × 900. It activated all three
+tabs in Presence, Workspace, Timeline and Memory. In the three views
+with the passing result selected, Conversation showed the exact source
+sentence and Memory showed its associated rule. Presence showed the
+workspace context. Each of the 24 tab activations kept the selection
+and clock and left Send disabled. The start and end buttons moved the
+clock between events 0 and 140. Both layouts left at least 4 DIP above
+the buttons for the thumb and 7 DIP below the buttons.
+
+Both independent reviews accepted this evidence at its headless scope.
+The settled Timeline captures use Less motion. They establish layout and
+visible Inspector evidence at both sizes. The private receipt is
+`D:/Constellate-D9-078f0ce-20261204/verified-tab-routes/verification.json`
+with SHA-256 `8E182A2089FBEBAF6BAB703EACDF1E396AAA8874B85B11CBE1CB700932A64014`.
+The initial private runner produced unmanaged-reference warnings. The
+final runner selected managed references and built with zero warnings
+or errors. The `850b624` participant shortcut independently reverified
+its original 121 files and 140 events. Physical Ctrl+3, native animation
+timing and the five-task participant review remain open. No model ran.
+
+```powershell
+$run = 'D:/Constellate-D9-078f0ce-20261204'
+$results = Join-Path $run 'verified-tab-routes'
+& (Join-Path $results 'HeadlessSavedHistoryCheck.exe') (Join-Path $run 'j11-canonical-private.json') $results
+.\Open-Constellate-Review.cmd -VerifyOnly
+```
+
+The `078f0ce` Windows engineering option also passed the H10 recipe's
+read-only preflight with all 689 files. The recipe leaves the freeze
+choice blank. [Freeze recipe](../acceptance/freeze-rehearsal.md#2-record-the-fresh-live-run-after-d9-and-freeze)

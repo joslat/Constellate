@@ -1,5 +1,11 @@
 # Constellate execution tracker
 
+**4 December current D9 evidence.** The `078f0ce` Windows modules passed
+the original 140-event viewer readback, 24 headless tab activations at
+two sizes and the 689-file H10 preflight. The `850b624` participant viewer
+verified separately. Human D9 and the fresh frozen recording remain open.
+[Updated saved-history check](reviews/2026-12-03-d9-interaction-rating.md#4-december-updated-ui-on-the-original-j11-history)
+
 **4 December Windows engineering kit.** Clean `c6e32db` passed package
 bindings, both keyless replays, the Relate proof, model-free reopen and
 four packaged replay tests. The H10 recipe verified all 689 files. The

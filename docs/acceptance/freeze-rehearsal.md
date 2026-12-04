@@ -73,8 +73,16 @@ uses the published AgentEval archive, as does the separate judge ZIP.
 The `c6e32db` Windows option includes the compact replay controls and the
 fresh Workspace entry. Both keyless replays, published-package bindings,
 the Relate proof and model-free startup and reopen passed on this kit.
-The five-task participant launcher still uses its separate pinned viewer.
-[Current Windows engineering kit](../tracks/H-release-candidate.md#4-december-windows-kit-with-replay-motion)
+The matching Linux kit uses the same source.
+[Matching Windows and Linux engineering kits](../tracks/H-release-candidate.md#4-december-windows-kit-with-replay-motion)
+
+The `078f0ce` Windows option includes proportional Workspace resizing,
+Timeline arrival motion and distinct contextual tabs. Its full package
+passed both keyless replays and model-free startup and reopen. A private
+copy of its product assemblies verified the original j11 saved history
+and rendered the new tabs and replay controls at both sizes. The
+five-task participant launcher uses its separate `850b624` binding.
+[Updated saved-history verification](../reviews/2026-12-03-d9-interaction-rating.md#4-december-updated-ui-on-the-original-j11-history)
 
 ## 1. Observe the five-task walkthrough
 
@@ -174,6 +182,12 @@ $candidates = @{
         AppHost = '65ABE7EEC53F013835D2BBF7E7AA103B8BB35D7429DBA8AFE6BFA9C18C5AD3DC'
         AppModule = '6F5243B1C4DDE5077A0BAC0D26EA48407DC685948154A06A8916F91A8DE06F2C'
     }
+    '078f0ce' = @{
+        Kit = '.relate/freeze-engineering-078f0ce-20261204/Windows full kit'
+        Manifest = '6ECBF9866B873C455B087227583D33FFD32EE1E0CE1AC9AC5D5C69434EE8CF5E'
+        AppHost = '136C0A032E171255D82EC8382B5D242079E6499C5EE2904C271F8BE4F1AE4187'
+        AppModule = 'A93670B9D5CF7969EBABA2CCB7868973E0D62D5D8AEC70F604A2DFFD2B8A111E'
+    }
 }
 $candidate = $candidates[$sourceRevision]
 if ($null -eq $candidate) { throw 'Use the pinned source revision recorded at freeze.' }
@@ -221,7 +235,7 @@ $liveFlags = @('--live','--dotnet',$dotnet,'--relate-binary',$relate,'--live-roo
 
 The read-only path prints the verified source revision and file count.
 Empty or unknown source selections stop before the package or live
-workspace opens. All five listed kits verified 689 files each. A
+workspace opens. All six listed kits verified 689 files each. A
 changed mind-host assembly and an extra file in a disposable kit copy
 were both refused.
 [Launch preflight evidence](../tracks/H-release-candidate.md#full-h10-package-preflight)

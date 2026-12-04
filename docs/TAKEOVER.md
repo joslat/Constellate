@@ -46,6 +46,14 @@ views. The latest 94 affected Windows cases passed. The full `078f0ce`
 kit passed its 689-file launch preflight and model-free startup and reopen.
 [Replay and launcher evidence](reviews/2026-12-03-view-docking-and-walkthrough.md#4-december-replay-transport-and-live-launch-shortcut)
 
+The same `078f0ce` modules loaded the genuine 140-event j11 export in a
+separate headless viewer. All 24 tab activations passed at the two
+Windows sizes, including the exact recorded sentence, retained
+selection and clock, and read-only replay. Its H10 recipe passed the
+689-file preflight. The original `850b624` participant shortcut still
+verifies independently.
+[Current saved-history evidence](reviews/2026-12-03-d9-interaction-rating.md#4-december-updated-ui-on-the-original-j11-history)
+
 The full `c6e32db` Windows engineering kit includes that replay polish.
 Its 689 payload files, published-package bindings, both keyless replays,
 direct Relate proof, model-free reopen and four packaged replay tests
