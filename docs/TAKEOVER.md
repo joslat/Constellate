@@ -505,6 +505,9 @@ remain open. [Memory delivery steps](acceptance/freeze-rehearsal.md#verify-live-
 
 ### Next work estimates
 
+[4 December status and all open tasks](submission-status-2026-12-04.html)
+shows the last 24 hours, task scopes, demo priorities and suggested order.
+
 These are working estimates for a successful pass. Runner access, notice
 review and any fixes found during acceptance can extend the schedule.
 
