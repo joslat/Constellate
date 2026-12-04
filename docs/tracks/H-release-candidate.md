@@ -693,6 +693,50 @@ macOS, full Windows confinement and frozen release checks remain open.
 [Proposed AgentMemory notice](https://github.com/joslat/agent-memory-dotnet/blob/e3af52ecb0d01647474aa562f823787427b895a0/LICENSE)
 Receipts are under `.relate/publisher-notices-20261204`.
 
+### .NET and ASP.NET Core runtime package provenance
+
+The current Windows full and replay-only kits from `ddd4231` and the
+Linux full archive from `42c3cbb` include `.NET` and `ASP.NET Core`
+runtime packs at `10.0.14`. Each kit's self-contained configuration and
+active RID dependency map identify the two packs. All declared managed
+and native framework files matched their original archive member by
+path, size and SHA-256. In each case the complete pack `RuntimeList.xml`
+matched the scope described by the kit's active `.deps.json`.
+
+| Kit | Whole payload files checked | .NET managed / native | ASP.NET Core managed / native | Framework notices |
+| --- | ---: | ---: | ---: | ---: |
+| Windows full | 689 | 172 / 15 | 142 / 1 | 4 |
+| Windows replay-only | 576 | 172 / 15 | 142 / 1 | 4 |
+| Linux full | 668 | 172 / 15 | 141 / 0 | 4 |
+
+Each pack retains its publisher license and third-party notice at its
+own kit path. Both Windows profiles contain the same four files. The
+Windows and Linux notice bytes differ. The verification confirmed each
+notice against its own RID archive and the kit's notice inventory.
+All three payload manifests and the Linux archive matched their pins.
+The two Linux runtime package files and their cache receipts were copied
+from the retained qualification cache through a read-only mount with
+networking disabled.
+
+```powershell
+pwsh -NoProfile -File .relate/runtime-pack-review-20261204/Verify-NuGetContent.ps1
+python .relate/runtime-pack-review-20261204/Verify-RuntimePacks.py
+```
+
+Both final commands exited 0. The first Python attempt incorrectly
+compared the signed archive's file hash with NuGet's package content
+hash. The retry verified those separately with the archive sidecar and
+the SDK 10.0.403 `PackageArchiveReader`. Four in-memory controls
+rejected a substituted notice, a missing notice, a missing native
+library and a notice assigned to the wrong pack. Both reviewers
+accepted the bounded provenance evidence. The private `runtime-packs.json`
+receipt SHA-256 is
+`54B27199F43152433B6A88536609DC21AB833FBB96B082EAECC66A92E8D8102A`.
+
+The audit covers the packages and notices as shipped in these three
+kits. Embedded dependency completeness, native macOS, final kit review
+and redistribution remain open. No product binaries changed or ran.
+
 ### AgentMemory notice preflight
 
 The Windows full and Linux replay-only kits above each ship 22 files from

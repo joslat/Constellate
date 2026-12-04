@@ -86,6 +86,12 @@ commit. All 1,244 files restored in the offline rehearsal. The Windows
 link requirements and actual macOS run remain open.
 [Current Linux qualification](tracks/H-release-candidate.md#4-december-current-cold-native-linux-qualification) · [Mac source handoff](reviews/2026-12-03-relate-binary-host-requirements.md#native-source-handoff-rehearsal)
 
+The current Windows package pair and Linux archive also verified every
+shipped .NET and ASP.NET Core runtime file against the exact `10.0.14`
+package archives. All four publisher notice files in each kit matched
+its RID source. The whole-kit review and native macOS remain open.
+[Runtime pack evidence](tracks/H-release-candidate.md#net-and-aspnet-core-runtime-package-provenance)
+
 One read-only brief on the ordinary Claude route reported
 `claude-haiku-5-5` and delivered a fixture rule through real Relate. The
 client estimated US$0.00087526. The packaged Inspector showed the model

@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
-  "sourceFingerprint": "e87f69d2f5ad2b57ddfe92236cfa7753bc6f25a7ea94c80b19b280b5f0be0216",
-  "updatedAt": "2026-12-04T07:00:52.2546629+00:00",
+  "sourceFingerprint": "fd534f2e206c20a19fa05529ac030eb259900c47e0fe565c400ed9a49a329986",
+  "updatedAt": "2026-12-04T07:06:59.2814395+00:00",
   "timezone": "Europe/Zurich",
   "headline": "4 December freeze qualification · D9 UI/UX review",
   "summary": "D9 is the next gate on the live demo path. The pinned Windows viewer is ready for the five-task human walkthrough. Physical Ctrl+3, the remaining specification evidence and the independent final ratings are pending. The earlier live checkpoint run recovered 24 of 24 rows with human approval. The frozen build still needs its own live recording. Full Windows confinement and native macOS remain release requirements.",
@@ -1669,11 +1669,12 @@
           "id": "H5",
           "title": "Self-contained Windows / macOS / Linux builds",
           "status": "planned",
-          "detail": "The ddd4231 Windows full and replay-only kits passed both keyless replays. The 42c3cbb Linux archive passed both shipped commands in offline SDK-free Ubuntu and returned the same direct Relate proof as Windows. All package inputs match after four Windows line-ending normalizations. Three AgentMemory notice rows, whole-kit review, native macOS, Windows confinement and frozen packages remain open.",
+          "detail": "The ddd4231 Windows kits and 42c3cbb Linux archive passed both keyless replays with matching direct Relate proof. The exact .NET and ASP.NET Core 10.0.14 runtime files and publisher notices matched in all three current kits. Three AgentMemory notice rows, whole-kit review, native macOS, Windows confinement and frozen packages remain open.",
           "phase": "release",
           "evidence": [
             "tracks/H-release-candidate.md#4-december-current-cold-native-linux-qualification",
             "tracks/H-release-candidate.md#4-december-windows-package-pair",
+            "tracks/H-release-candidate.md#net-and-aspnet-core-runtime-package-provenance",
             "tracks/H-release-candidate.md#same-source-windows-replay-only-zip",
             "tracks/H-release-candidate.md#4-december-windows-replay-only-archive-rehearsal",
             "tracks/H-release-candidate.md#4-december-release-archive-rehearsal",
@@ -1919,6 +1920,11 @@
     }
   ],
   "activity": [
+    {
+      "date": "2026-12-04",
+      "title": "Verified .NET runtime pack files and notices in the three current kits",
+      "detail": "Both ddd4231 Windows profiles matched 330 framework files each and the 42c3cbb Linux archive matched 328. All four notice files per kit matched the original .NET and ASP.NET Core 10.0.14 packages for their RID. Separate NuGet content and archive checks passed. Four substituted or missing records were refused. Whole-kit redistribution and native macOS remain open."
+    },
     {
       "date": "2026-12-04",
       "title": "Verified the actual Haiku model in the native Windows Inspector",
