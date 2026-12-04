@@ -80,9 +80,9 @@
   <section id="scope">
     <h2>How the plan is scoped</h2>
     <div class="narrow">
-      <p><strong>Tracks</strong> assign ownership across A–H. For instance, D owns the desktop and H owns submission. <strong>Phases</strong> order delivery and its exit gates across tracks. A <strong>wave</strong> is a group or sequence of related product tasks. <strong>Tracked tasks</strong> are the individual coded rows such as D17, D9 and H10. The dashboard calls those rows “milestones,” which makes the count harder to read.</p>
-      <p><strong>My assessment.</strong> The checkpoint loop and most individual acceptance tests are clearly defined. The schedule view is too loose. A small feature and a multi-step release gate both count as one row. D9 bundles usability, live checks and scoring, and H5 bundles all platforms and notices. A percentage alone hides the human and platform dependencies.</p>
-      <p>I’d keep the task IDs and acceptance records. For the submission view, I’d give the grouped items a visible checklist, name the next actor and show which checks need a participant or a runner. The table below uses the current statuses and a proposed priority order. Gates and dates still follow the recorded plan. <a href="dependencies.md">Delivery dependencies</a> · <a href="progress.html#delivery-flow">Full phase map</a></p>
+      <p><strong>85 of 101</strong> counts accepted task rows such as D17 (Memory Navigator), D9 (native UI acceptance) and H10 (fresh live recording). <strong>Tracks</strong> assign ownership across A–H. <strong>Phases</strong> order delivery across tracks. A <strong>wave</strong> groups related product tasks in implementation order, as D18–D24 do for the workspace lifecycle. The four dated <strong>milestones</strong> are recorded loop, first live harness loop, feature freeze and submission. <a href="execution-plan.md#how-to-read-the-plan">Plan terminology</a> · <a href="progress.html#delivery-flow">Full phase map</a></p>
+      <p>The checkpoint story has a concrete finish line. A human approves exact wording, a fresh Fixer receives it, the check recovers 24 of 24 rows, and Relate traces the result back to the approval. The schedule is less clear at task-row level. D9 combines a participant session, specification evidence and scoring. H5 combines package and notice reviews across three platforms. Both count once. A percentage alone hides the size, dependencies and availability of each check.</p>
+      <p>Use the open worklist below to plan the submission. The grouped checks identify who acts next, what evidence closes each item, and which work can proceed in parallel. The live tracker gives the current count as the backlog changes. <a href="progress.html">Live progress</a> · <a href="dependencies.md">Delivery dependencies</a></p>
     </div>
     <div class="table-wrap" tabindex="0" role="region" aria-label="Phase scope summary">
       <table>
@@ -196,9 +196,9 @@
     </div>
     <h3 style="margin-top: 20px">What’s still inside the grouped tasks</h3>
     <ul class="narrow">
-      <li><strong>D9.</strong> Five participant tasks and the physical shortcut, then applicable live Memory delivery, retraction and shared review, hand-over, account evidence and named workflow scope. Record two final independent ratings and the decision.</li>
-      <li><strong>Freeze and H10.</strong> Choose one candidate after D9. Capture the fresh approval, Fixer receipt and passing check on that build. Keep this recording separate from the earlier accepted H15 evidence.</li>
-      <li><strong>H5 and B7.</strong> Resolve all notices for the chosen distributions, verify Windows confinement and retain the hosted incident disposition. The native macOS runner remains parked. Final full-portable acceptance stays gated.</li>
+      <li><strong>D9.</strong> The participant attempts five tasks and the physical shortcut. The operator records the results and closes the applicable specification checks for live Memory delivery, retraction and shared review, hand-over, account evidence and workflow scope. Two reviewers record final ratings. The coordinator records the sign-off decision.</li>
+      <li><strong>Freeze and H10.</strong> The coordinator pins one candidate after D9. A human gives the fresh approval during a live Claude run. Close H10 with the exact approved words, Fixer delivery receipt, passing check and reopened history from that candidate. H4 then produces the inspectable Relate snapshot from H10.</li>
+      <li><strong>H5 and B7.</strong> The publisher resolves package scope and notices. A capable Windows runner supplies confinement evidence and the coordinator records the hosted incident disposition. Native macOS is parked and full portable acceptance remains open. H6 needs H4, H5 and B7 under the current plan.</li>
     </ul>
     <p class="muted">The persistent home registry, personal memory overlay, full cross-harness hand-over and expanded Overseer autonomy remain follow-up designs outside the 101-task count. <a href="design/application.md#knowledge-scopes">Memory scope design</a></p>
   </section>

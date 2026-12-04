@@ -1,5 +1,26 @@
 # Constellate execution tracker
 
+## How to read the plan
+
+| Term | Meaning | Example |
+| --- | --- | --- |
+| Track | Ownership area | D owns the desktop. H owns the release and submission. |
+| Phase | Delivery stage with prerequisites across tracks | Freeze qualification leads into release and submission. |
+| Wave | Related product work grouped in implementation order | The workspace lifecycle groups D18–D24. |
+| Tracked task | Coded work item accepted against its documented evidence | D17 covers the native Memory Navigator. D9 covers several UI sign-off checks. |
+| Milestone | Dated delivery gate reached when its exit conditions pass | The four dates are recorded loop, first live harness loop, feature freeze and submission. |
+
+The [live tracker](progress.html) counts each tracked task once. It gives
+an inventory of verified scope. The [submission worklist](submission-status-2026-12-04.html#tasks)
+gives the open items, next actions and estimates. D9's usability score is
+a separate [acceptance rubric](acceptance/ui-ux-gate.md).
+
+The remaining submission path is D9 sign-off, freeze selection, H10 fresh
+live recording, then H4 inspectable Relate snapshot. H6 needs that snapshot,
+H5 package acceptance and B7 portability acceptance. H7 and H8 finish
+from the validated evidence. The [operator guide](acceptance/freeze-rehearsal.md)
+gives the individual checks and records what still needs a participant.
+
 **4 December Conversation build qualification.** The exact `291b79f`
 test source passed all 710 Windows App cases and 3,912 native Linux
 cases across 11 suites. The prepared `1b8a500` Windows full kit has the

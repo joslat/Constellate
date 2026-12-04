@@ -500,8 +500,8 @@ local Windows precheck still reports missing symbolic-link capability.
 
 The five-task human review, physical Ctrl+3 and final specification and
 scoring evidence precede frozen candidate selection and the fresh H10
-recording. The tracker counts 85 completed milestones. D9's separate
-quality score remains unassessed.
+recording. The tracker lists 85 of 101 accepted tasks. D9's usability
+score remains unassessed. [Plan terminology](execution-plan.md#how-to-read-the-plan)
 [D9 operator guide](acceptance/freeze-rehearsal.md#1-observe-the-five-task-walkthrough)
 
 The separate S06 Memory delivery workspace is ready for a human to
@@ -1109,7 +1109,7 @@ and truthful observations.
   fixture failures. Both full results and the Git path probe are retained.
   [Recorder verification](reviews/2026-12-03-claude-startup-receipt.md)
 - **30 November checkpoint, H15 accepted 8/8.** The tracker then stood at 77 of 91
-  milestones. The real j11 workflow used four Claude Code / Bitdeer
+  tracked tasks. The real j11 workflow used four Claude Code / Bitdeer
   GLM-5.3 roles. The user's actual sentence was: "The importer must save each row and its
   checkpoint together." Recovery changed 23 rows with row 17 missing to 24 rows with none
   missing; the control was unchanged. Provenance and the persisted 140-event reopen passed.

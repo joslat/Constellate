@@ -7,7 +7,7 @@ rubric does not start redesign while H15 wiring is active. The fixed dates remai
 
 ## Three different measurements
 
-- Overall delivery counts come from the [progress tracker](../progress.html) and describe each milestone within its recorded scope.
+- The [progress tracker](../progress.html) counts accepted tasks within their recorded scope.
 - H15:8/8 delivery checkpoints accepted. Current source a08e284/j11 passes14/14 actual
   steps,13/13functional criteria and6/6minimum visual checks with actual human composer input,
   four real roles and persisted provenance. See [accepted evidence](../reviews/2026-11-30-native-joint-acceptance.md).
@@ -40,7 +40,7 @@ D9 then requires all of the following, regardless of numeric score:
 5. Both independent final reviews accept source, before/after captures, findings and evidence
    bindings. Mark D9 done only by coordinator acceptance with links to that record.
 
-A computed score never marks the milestone done. Missing evidence, user review, required
+A computed score never marks D9 done. Missing evidence, user review, required
 screen coverage or an unreported category keeps the gate open even at a reported 100/100.
 
 ## Score: 85 required; 92 optional

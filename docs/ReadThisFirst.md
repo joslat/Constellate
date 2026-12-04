@@ -17,7 +17,8 @@ and Relate run. The handover gives the estimates through judge replay, video and
 
 Other useful entry points:
 
-- [Visual progress tracker](progress.html) — milestones, phases and remaining gates.
+- [Visual progress tracker](progress.html) — accepted tasks, delivery phases and dated gates.
+- [Submission worklist and estimates](submission-status-2026-12-04.html#tasks) — the open tasks, completion evidence and demo priority.
 - [Current Windows walkthrough kit](tracks/H-release-candidate.md#aligned-local-walkthrough-shortcuts) — both shortcuts use the verified Conversation build, with rule approval in Inspector.
 - [Full Windows App qualification evidence](tracks/H-release-candidate.md#windows-scrubber-test-correction) — all 710 cases pass, including keyboard focus on the replay thumb.
 - [Latest Windows replay-only ZIP](tracks/H-release-candidate.md#windows-replay-zip-with-the-corrected-judge-guide) — the revised guide, both shipped terminal commands, the native shortcut and the graphical approval path at both Windows sizes.
