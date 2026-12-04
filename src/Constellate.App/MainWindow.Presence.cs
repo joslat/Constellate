@@ -92,14 +92,16 @@ public sealed partial class MainWindow
         body.Children.Add(PresenceText(source.Configuration, 10, Night.Secondary));
         body.Children.Add(PresenceText(SessionFacts(source.Sessions, source.Ended), 10, Night.Muted));
         var snapshot = source.Account; var valid = source.Allowance.Valid;
+        var bitdeer = source.Harness == HarnessId.ClaudeCode && _workspace?.UsesClaudeBitdeerRoute is true;
         var state = !model.CurrentAccounts ? "Current account report not shown at this scope."
+            : bitdeer ? BitdeerFiguresNotReported
             : snapshot?.Pending is true ? "Reading allowance · previous values not current."
             : snapshot?.Cancelled is true ? "Read interrupted · not reported."
             : snapshot?.Report?.ConfigurationNeeded is true ? "Account reader needs configuration."
             : source.Allowance.Future ? "Future acquisition · not current."
             : source.Allowance.Expired ? "Read expired · not current."
             : snapshot?.Reading is null ? "Allowance not read."
-            : !snapshot.Reading.Available ? "Allowance unavailable."
+            : !snapshot.Reading.Available ? AccountFiguresUnavailable
             : valid ? "Account report · match to coding account unverified." : "Source fields not confirmed.";
         body.Children.Add(PresenceText(state, 10, Night.Secondary));
         var used = valid ? source.Allowance.Gauge?.UsedPercentage : null;

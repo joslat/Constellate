@@ -14,6 +14,8 @@ public sealed partial class MainWindow
 {
     private static readonly TimeSpan AllowanceMaxAge = TimeSpan.FromMinutes(5);
     private static readonly HarnessId[] AllowanceSources = [HarnessId.Copilot, HarnessId.ClaudeCode, HarnessId.Codex];
+    private const string BitdeerFiguresNotReported = "Bitdeer account usage and resets are not reported.";
+    private const string AccountFiguresUnavailable = "Account usage figures unavailable.";
     private readonly TextBlock _unreportedHarness = Label("Harness · not reported   ·   usage not reported", 12);
     private readonly Button _allowanceChip = new() { Name = "AllowanceChip", IsVisible = false, Padding = new Thickness(8, 3), MinHeight = 30 };
     private readonly StackPanel _allowanceDetails = new() { Name = "AllowanceDetails", Spacing = 10 };
@@ -75,19 +77,20 @@ public sealed partial class MainWindow
         _unreportedHarness.IsVisible = !current && !_harnessChoices.IsVisible; _allowanceChip.IsVisible = current;
         _allowanceDetails.IsVisible = current && _showAllowance;
         if (!_allowanceDetails.IsVisible) { _allowanceHost.Child = null; _allowanceHost.IsVisible = false; _allowanceSourcePicker = null; }
-        if (!current) { _allowanceChip.Content = null; return; }
+        if (snapshot is null) { _allowanceChip.Content = null; return; }
         var source = _allowanceSource;
         var bitdeer = source == HarnessId.ClaudeCode && _workspace!.UsesClaudeBitdeerRoute;
         var valid = observed.Valid;
         var used = valid ? gauge?.UsedPercentage : null;
-        var state = snapshot!.Pending ? "reading…" : snapshot.Cancelled ? "read interrupted" : snapshot.Report?.ConfigurationNeeded is true ? "configuration needed" :
-            reading is null ? "not reported" : !reading.Available ? "unavailable" : expired ? "read expired" : used is null ? "not reported" :
+        var state = bitdeer ? "Bitdeer figures not reported" :
+            snapshot.Pending ? "reading…" : snapshot.Cancelled ? "read interrupted" : snapshot.Report?.ConfigurationNeeded is true ? "configuration needed" :
+            reading is null ? "not reported" : !reading.Available ? "account figures unavailable" : expired ? "read expired" : used is null ? "not reported" :
             "account " + Number(used) + "% used · reset " + (gauge!.UsableResetAt is null ? "—" : "reported");
         var contents = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8, VerticalAlignment = VerticalAlignment.Center };
         contents.Children.Add(Label(HarnessPresentation.Monogram(source) + " · " + state, 12));
         contents.Children.Add(AllowanceMeter(used, gauge?.State, "AllowanceMeter", "AccountTotalFill", 64, source));
         _allowanceChip.Content = contents;
-        ToolTip.SetTip(_allowanceChip, bitdeer ? "Claude Code with Bitdeer · allowance not reported." : HarnessPresentation.Name(source) + " account report; select for windows and explicit refresh.");
+        ToolTip.SetTip(_allowanceChip, bitdeer ? BitdeerFiguresNotReported : HarnessPresentation.Name(source) + " account report; select for windows and explicit refresh.");
         if (!_allowanceDetails.IsVisible) return;
         EnsureAllowanceControls();
         EnsureAllowanceRefresh(source);
@@ -100,14 +103,16 @@ public sealed partial class MainWindow
         finally { _updatingAllowanceSelector = false; }
         _allowanceSelector!.IsEnabled = !_actionPending && _controller.FeedAvailable;
         _allowanceSourcePicker = _allowanceHost.Child is null ? null : _allowanceSelector;
-        _allowanceIdentity!.Text = bitdeer ? "Configured Bitdeer route · allowance not reported." : source == _workspace!.Harness ? "Account report · coding account match unverified." : "Account report only · no coding attachment added.";
-        _allowanceRefresh!.IsEnabled = !snapshot.Pending && !_actionPending && _controller.FeedAvailable;
-        AllowanceText(snapshot.Pending ? "Reading allowance. Previous values are not current." : snapshot.Cancelled ? "Read interrupted; current allowance not reported." :
+        _allowanceIdentity!.Text = bitdeer ? "Configured Bitdeer route" : source == _workspace!.Harness ? "Account report · coding account match unverified." : "Account report only · no coding attachment added.";
+        _allowanceRefreshHost.IsVisible = !bitdeer;
+        _allowanceRefresh!.IsEnabled = !bitdeer && !snapshot.Pending && !_actionPending && _controller.FeedAvailable;
+        AllowanceText(bitdeer ? BitdeerFiguresNotReported :
+            snapshot.Pending ? "Reading allowance. Previous values are not current." : snapshot.Cancelled ? "Read interrupted; current allowance not reported." :
             snapshot.Report?.ConfigurationNeeded is true ? "Configure this account reader's native executable before refreshing. No login was started." :
-            reading is null ? "Allowance not read. Refresh to request a report." : !reading.Available ? "Allowance unavailable. No values substituted." :
+            reading is null ? "Allowance not read. Refresh to request a report." : !reading.Available ? AccountFiguresUnavailable :
             future ? "Acquisition time is in the future; current allowance not reported." : expired ? "Acquisition is older than five minutes; current allowance not reported." :
             used is not null ? "Reported account allowance." : gauge?.Notice ?? "Allowance not reported.");
-        AllowanceText(bitdeer ? "Bitdeer allowance is not reported here. No first-party account values are substituted." : "Separate default logged-in account report; match to coding account is unverified. Backend freshness is unverified.");
+        if (!bitdeer) AllowanceText("Separate default logged-in account report; match to coding account is unverified. Backend freshness is unverified.");
         AllowanceText("Account total is unsplit. Used before this session: not reported. Added by this session: not reported.");
         AllowanceText("Usable reset: " + (gauge?.UsableResetAt is { } reset && valid ? Timestamp(reset) : "not reported") + ".");
         if (valid)
@@ -121,7 +126,7 @@ public sealed partial class MainWindow
         if (valid && source == HarnessId.Codex)
             foreach (var key in _allowanceCreditExpanders.Keys.Where(key => !_activeCreditKeys.Contains(key)).ToArray())
             { _allowanceCredits.Children.Remove(_allowanceCreditExpanders[key]); _allowanceCreditExpanders.Remove(key); }
-        if (reading is not null && !snapshot.Pending)
+        if (!bitdeer && reading is not null && !snapshot.Pending)
         {
             var details = new StackPanel { Spacing = 6 };
             AllowanceText("Source: " + reading.Source, parent: details); AllowanceText("Acquired: " + Timestamp(reading.ReadAt) + " · local age limit: five minutes.", parent: details);
@@ -168,7 +173,8 @@ public sealed partial class MainWindow
         button = ActionButton("Refresh account allowance", () =>
         {
             if (!ReferenceEquals(_allowanceRefresh, button) || _allowanceSource != source || _windowClosed || _actionPending ||
-                _workspace is null || _controller.IsReplay || !_controller.FeedAvailable || _allowanceSourcePicker is null || _workspace.AllowanceFor(source).Pending) return;
+                _workspace is null || _controller.IsReplay || !_controller.FeedAvailable || _allowanceSourcePicker is null ||
+                !_allowanceRefreshHost.IsVisible || _workspace.AllowanceFor(source).Pending) return;
             BeginLiveAction("Reading reported account allowance…", async ct =>
             {
                 var original = _workspace.RefreshAllowanceAsync(source, ct);

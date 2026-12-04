@@ -132,7 +132,11 @@ public sealed class AllowanceTests
             var chip = Text(Find<Button>(window, "AllowanceChip")); Assert.Contains(label, chip, StringComparison.Ordinal);
             Assert.DoesNotContain('%', chip); Assert.Empty(Named<Avalonia.Controls.Shapes.Rectangle>(window, "AccountTotalFill"));
             Assert.Equal(1, calls);
-            if (kind == "unavailable") { AssertPlainAllowancePane(window); Capture(window, "f4-unavailable-headless-controlled.png"); }
+            if (kind == "unavailable")
+            {
+                Assert.Contains("Account usage figures unavailable.", Labels(window));
+                AssertPlainAllowancePane(window); Capture(window, "f4-unavailable-headless-controlled.png");
+            }
         }
         finally { window.Close(); await window.ConnectionShutdown; }
     }

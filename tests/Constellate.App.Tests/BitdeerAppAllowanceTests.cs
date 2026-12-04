@@ -40,7 +40,7 @@ public sealed class BitdeerAppAllowanceTests
     }
 
     [AvaloniaFact]
-    public async Task ControlledHeadlessBitdeerAllowanceDoesNotPresentFirstPartyValuesOrReaderConfiguration()
+    public async Task BitdeerAllowanceNamesItsSourceAndKeepsWorkspaceResetsSeparate()
     {
         using var paths = new LiveWorkspaceTests.Paths(shortPath: true);
         var reads = 0;
@@ -53,20 +53,46 @@ public sealed class BitdeerAppAllowanceTests
         {
             Assert.False(owner.PresenceFacts.ClaudeAccountConfigured);
             var chip = Assert.Single(window.GetLogicalDescendants().OfType<Button>(), button => button.Name == "AllowanceChip");
+            Assert.Contains(Labels(chip), text => text.EndsWith("Bitdeer figures not reported", StringComparison.Ordinal));
             chip.RaiseEvent(new RoutedEventArgs(Button.ClickEvent)); Dispatcher.UIThread.RunJobs();
+            var controls = window.GetLogicalDescendants().OfType<Control>();
+            var refresh = Assert.Single(controls.OfType<Button>(), button => button.Name == "RefreshAllowanceButton");
+            Assert.False(refresh.IsEffectivelyVisible);
+            refresh.RaiseEvent(new RoutedEventArgs(Button.ClickEvent)); Dispatcher.UIThread.RunJobs();
+            Assert.Null(owner.AllowanceFor(HarnessId.ClaudeCode).Reading);
             await owner.RefreshAllowanceAsync(HarnessId.ClaudeCode, TestContext.Current.CancellationToken);
             window.RefreshAllowancePresentation(DateTimeOffset.UtcNow); Dispatcher.UIThread.RunJobs();
-            var labels = window.GetLogicalDescendants().OfType<TextBlock>().Select(value => value.Text ?? "").ToArray();
+            var labels = Labels(window);
             Assert.Contains(labels, value => value.Contains("Configured Bitdeer route", StringComparison.Ordinal));
-            Assert.Contains(labels, value => value.Contains("No first-party account values are substituted", StringComparison.Ordinal));
+            Assert.Contains("Bitdeer account usage and resets are not reported.", labels);
+            Assert.Contains("Workspace-entered Claude reset balances are separate from Bitdeer allowance.", labels);
             Assert.DoesNotContain(labels, value => value.Contains("Separate default logged-in account report", StringComparison.Ordinal));
-            Assert.DoesNotContain(window.GetLogicalDescendants().OfType<Control>(), value => value.Name is "AccountTotalFill" or "AllowanceWindowFill" or "ReportedResetCount");
+            var sourceDetails = Assert.Single(controls.OfType<Expander>(), detail => detail.Name == "AllowanceSourceDetails");
+            Assert.False(sourceDetails.IsEffectivelyVisible);
+            Assert.DoesNotContain(controls, value => value.Name is "AccountTotalFill" or "AllowanceWindowFill" or "ReportedResetCount");
             Assert.Equal(0, reads);
             Assert.Empty(owner.Controller.Document.Events);
             Assert.Equal(0, owner.Status.Claude!.CanonicalStarts);
+
+            Assert.True((await owner.SaveResetBalanceAsync(new("weekly", 2, "not-reported", null), TestContext.Current.CancellationToken)).Saved);
+            owner.Controller.SetView(ReplayView.Presence); Dispatcher.UIThread.RunJobs();
+            var card = Assert.Single(controls.OfType<Button>(), button => button.Name == "PresenceHarnessClaudeCode");
+            var cardLabels = Labels(card);
+            Assert.Contains("Bitdeer account usage and resets are not reported.", cardLabels);
+            Assert.Contains("Weekly resets: 2", cardLabels);
+            Assert.Contains(cardLabels, text => text.StartsWith("Entered by you", StringComparison.Ordinal));
+
+            card.RaiseEvent(new RoutedEventArgs(Button.ClickEvent)); Dispatcher.UIThread.RunJobs();
+            var selector = Assert.Single(controls.OfType<ComboBox>(), picker => picker.Name == "AllowanceSourceSelector");
+            selector.SelectedIndex = 2; Dispatcher.UIThread.RunJobs();
+            Assert.Contains(controls.OfType<Button>(), button => button.Name == "RefreshAllowanceButton" && button.IsEffectivelyVisible && button.IsEnabled);
+            Assert.Equal(0, reads);
         }
         finally { window.Close(); Dispatcher.UIThread.RunJobs(); await window.ConnectionShutdown; }
     }
+
+    private static string[] Labels(Control parent) => parent.GetLogicalDescendants().OfType<TextBlock>()
+        .Select(value => value.Text ?? "").ToArray();
 
     private static LiveWorkspaceOptions Options(LiveWorkspaceTests.Paths paths) => paths.Options with
     {

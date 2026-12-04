@@ -23,6 +23,13 @@ each passed all 39 affected headless tests. The operator can use
 `-VerifyOnly` to check the participant inputs after a restart.
 [Current participant and accessibility evidence](reviews/2026-12-03-d9-interaction-rating.md#4-december-native-canvas-accessibility)
 
+The current source labels missing Bitdeer account figures in the chip,
+inspector and Presence. Its unsupported refresh is hidden. A controlled
+headless workspace retained its user-entered reset count of two in Relate
+and still offered refresh after switching to a supported account source.
+The pinned saved-history viewer remains `850b624`.
+[S08 provider and workspace evidence](reviews/2026-11-18-allowance-windows.md#4-december-provider-figures-and-workspace-entered-resets)
+
 The five-task human review, physical Ctrl+3 and final specification and
 scoring evidence precede frozen candidate selection and the fresh H10
 recording. The tracker counts 85 completed milestones. D9's separate

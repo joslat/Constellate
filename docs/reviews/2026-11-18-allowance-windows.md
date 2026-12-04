@@ -198,3 +198,37 @@ evidence directory alongside the trace. The trace SHA-256 is
 Both independent reviewers accepted the native account report and tested
 presentation. Coding-account identity, vendor freshness, Bitdeer
 allowance and the human walkthrough remain open.
+
+## 4 December provider figures and workspace-entered resets
+
+The account chip, inspector and Presence now identify the unreported
+Bitdeer account figures. Bitdeer has no account usage reader on this route,
+so the panel omits its refresh control. A local fallback cannot show a
+provider acquisition timestamp. Selecting a supported account source still
+offers its explicit refresh.
+
+The headless regression saves a weekly reset count of two through the
+owned Relate workspace. The Claude card shows **Weekly resets: 2** with
+its **Entered by you** label while the Bitdeer figures remain unreported.
+An unavailable ordinary account report explicitly names the missing
+account usage figures. The known user-entered count and missing account
+figures have separate evidence.
+
+The focused regression run on the previous App had two expected failures
+and six passes. The updated source passed all 61 Allowance and Presence
+checks. Design review found that the defensive Bitdeer fallback could
+still show a locally generated acquisition timestamp. The final source
+hides those details and passed all 10 focused cases, with unchanged
+input hashes and the native Windows Relate 1.0.1 binary. Both independent
+reviews accepted the resulting scope.
+
+```powershell
+dotnet test tests/Constellate.App.Tests/Constellate.App.Tests.csproj -c Release --no-restore --filter 'FullyQualifiedName~AllowanceTests|FullyQualifiedName~PresenceTests' -m:1 -nr:false -p:UseSharedCompilation=false -p:CopilotSkipCliDownload=true -p:CopilotCliBinaryPath=
+```
+
+The narrower final filter, result XML and original output are retained
+under `.relate/d9-provider-allowance-copy-20261204`. No desktop or model
+ran. The earlier native captures keep their exact revision and scope.
+The current labels need native participant review. Bitdeer account figures,
+coding-account identity, vendor freshness and usable reset semantics
+retain their evidence requirements.
