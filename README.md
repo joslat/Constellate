@@ -1,12 +1,12 @@
 <p align="center">
-  <img src="docs/images/logo.png" width="92" alt="Constellate: five marks on an arc, from a passed check back to your words">
+  <img src="docs/images/logo.png" width="92" alt="Constellate logo: a check, a file, a session, a rule and your words on an arc that reads as a C">
 </p>
 
 <h1 align="center">Constellate</h1>
 
 <p align="center">
-  <b>A shared mind for your coding agents, and a visual language to read it.</b><br>
-  See which rule an agent received and trace a passing result to the sentence that approved it.
+  <b>Git blame for the instructions you give your coding agents.</b><br>
+  Change a rule, and one Cypher query shows which work was done under the old one. The fix traces back to the sentence you typed.
 </p>
 
 <p align="center">
@@ -15,15 +15,13 @@
 </p>
 
 <p align="center">
-  <a href="#setup-and-run">Run the recorded demo</a> · <a href="docs/walkthrough.html">Windows walkthrough</a>
-</p>
-
-<p align="center">
-  <img src="docs/images/walkthrough/workspace-recorded.png" width="100%" alt="Constellate replay showing the failed 23-row recovery, the passing 24-row recovery, and the exact approved instruction in Inspector">
+  <img src="docs/images/walkthrough/workspace-recorded.png" width="100%" alt="The Constellate desktop app replaying a recorded run: the failed 23-row check, the passing 24-row check, and the exact approved sentence in the Inspector">
 </p>
 
 <p align="center"><sub>
-  <b>Recorded replay in the Windows app.</b> Open the <a href="demo/recordings/first-live-claude/README.md">public recording and its provenance</a>.
+  A real capture of the Windows app replaying the public recording of a live Claude Code run
+  (<a href="demo/recordings/first-live-claude/README.md">recording and provenance</a>).
+  The mock-ups and the visual language are in <a href="docs/design/screens.md">the design</a>.
 </sub></p>
 
 ---
@@ -35,80 +33,75 @@
 - A check fails, and nobody can say which rule the code was written under.
 
 Coding agents have memory. What they lack is a record of **who was told what, and where it came from**.
+Constellate keeps that record as a graph in a Relate store: which session received which rule, what it made with
+it, which check ran against that file, and which of your sentences the rule came from.
 
-The relationships that matter: which session received which rule, what it made with it, which check ran against
-that file, and which of your sentences the rule came from.
-
-## What Constellate does
+## What it does
 
 | What | How |
 |---|---|
 | **It records every delivery.** | Each time a session is given a rule, the graph keeps which session, which rule, when and how. |
-| **It keeps your words.** | An agent can propose a rule. It becomes a rule when you say it, and your sentence is kept as you typed it. |
+| **It keeps your words.** | An agent can propose a rule. It becomes a rule only when you approve it in the composer, and your sentence is kept as you typed it. |
 | **It finds stale work in one query.** | Change a rule, and you see every session that still holds the old one, with the files it wrote and their checks. |
-| **It shows the way back.** | Select a passing check. A white line runs to the file, the session, the rule and your sentence. Five hops in the graph. |
+| **It shows the way back.** | Select a passing check. A line runs to the file, the session, the packet, the rule and your sentence. |
 
-## A visual language for agent work
+Agents get four tools: `read_decision`, `list_decisions`, `read_evidence` and `propose_revision`. None of them approves.
+The mind host is the only writer of the ledger, and no model sits in its write path.
 
-Constellate is more than a viewer. It is a small language for reading what agents do, with three rules of placement.
+## Four ways to try it
 
-- **Time runs left to right.**
-- **Above a session is what it was given. Below it is what it made.**
-- **Amber needs your eye. White is yours.**
+Each one needs less than the one after it, starting with nothing.
 
-<p align="center"><img src="docs/images/marks.png" width="100%" alt="Fourteen marks: live and ended sessions, a rule said by you, an assumption, a proposal, a replaced rule, a delivery, an old delivery, a file, a check, your words, the path, the gauge and the heart"></p>
+1. **Watch.** The real capture is at the top of this page. The video link is added with the submission.
+2. **Click.** Open <https://joslat.github.io/Constellate/>, served from [`docs/`](docs) by GitHub Pages. It leads to a
+   read-only preview built from the recorded graph and to the
+   [Windows walkthrough](https://joslat.github.io/Constellate/walkthrough.html). No install, no login.
+3. **Query.** Open the shipped store, [`demo/constellate-loop.rl`](demo/constellate-loop.rl), with the `relate`
+   command line. It needs PowerShell 7 to fetch the pinned Relate 1.0.1 binary, and nothing else: no .NET, no app.
 
-The full language is in [`docs/design/agentic-workspace-visual-language.md`](docs/design/agentic-workspace-visual-language.md).
+   ```powershell
+   Set-Alias relate (pwsh tools/relate/Get-Relate.ps1 | Select-Object -Last 1)
+   relate -d demo/constellate-loop.rl --read-only --markdown "MATCH (r:Revision) RETURN r.basis, r.state, r.text"
+   Get-Content -Raw demo/queries/01-stale-work.cypher | relate query -d demo/constellate-loop.rl --read-only --markdown
+   ```
 
-## One loop, on screen
+   ```bash
+   alias relate="$(pwsh tools/relate/Get-Relate.ps1 | tail -1)"
+   relate query -d demo/constellate-loop.rl --read-only --markdown < demo/queries/01-stale-work.cypher
+   ```
 
-The accepted first live loop uses Claude Code under the user's harness replan. The original design
-screens below use GitHub Copilot. Minimal sub-agents, sessions in worktrees and a second harness
-have since passed their bounded Windows/headless checkpoints; release acceptance remains open.
+   Keep `--read-only`: without it Relate rewrites a `.rl` file when it opens it. The three files in
+   [`demo/queries/`](demo/queries) are `01-stale-work.cypher`, `02-path-to-your-words.cypher` and
+   `03-full-proof.cypher`. Their outputs are in [`demo/README.md`](demo/README.md).
+4. **Run.** Replay the recorded run on your machine, with no API key. The first command prints the proof in the
+   terminal; the second opens the desktop app. Live use with Claude Code is under [Setup and run](#setup-and-run).
 
-### 1. An agent proposes. You decide.
+   ```powershell
+   pwsh -File ./demo/replay.ps1 -Recording ./demo/recordings/first-live-claude/manifest.json -Verify -Moment Passing
+   pwsh -File ./demo/replay.ps1 -Recording ./demo/recordings/first-live-claude/manifest.json -Moment Passing
+   ```
 
-Chat 3 read the rule and the failed check, and it proposes a new rule. Nothing changes until you answer, in your own words.
-
-![Workspace now: three chats on a trail, the assumed rule above them, a failed check below, and a proposal that waits on you](docs/mockups/19-now-a-waiting.png)
-
-### 2. See what a change touches.
-
-You stated the rule. Amber marks what was made under the old one: one chat, one file, one failed check.
-
-![Workspace now after you stated the rule: the new rule solid, the old one struck through, and the affected work in amber](docs/mockups/20-now-b-impact.png)
-
-### 3. Follow any result back to your words.
-
-A fresh chat got the task id and nothing else. It read the rule, fixed the importer, and the check passes.
-
-![Workspace now with a white path from the passed check to the file, the chat, the rule and your sentence](docs/mockups/21-now-c-fresh.png)
-
-### 4. The whole morning, to scale.
-
-One lane for each session. The change of rule is a point in time like any other.
-
-![Timeline: lanes for you, the two rules and four chats, with deliveries, files and checks](docs/mockups/24-timeline-a-sessions.png)
-
-### 5. Budgets, hearts and a hand-over.
-
-Each harness shows how much of its allowance is used and when it comes back. Hearts are the limit resets you hold.
-When a harness runs low, the overseer proposes a hand-over, and the rules go with the task.
-
-![The budget sheet for three harnesses, with usage windows, reset times and hearts](docs/mockups/27-budget-1-sheet.png)
-
-![The hand-over sheet: where the task can go, and what goes with it](docs/mockups/28-handover-1.png)
-
-<p align="center"><sub>
-  Every screen above is a mock-up of the design, with example numbers. All 28 are in <a href="docs/design/screens.md">docs/design/screens.md</a>.
-</sub></p>
+Measured on 4 December 2026 on Windows: the keyless recorded replay exits 0 in about half a minute and reports 23 rows
+before the approved rule, 24 rows after, and the exact approved sentence. The shipped store has 49 nodes and 33
+relationships (counted with `relate`); 22 of the nodes are recorded event-log entries. The file is 57 KB, and the proof
+query answers in about 3 ms.
 
 ## How it uses Relate
 
-Relate is the only database. It holds the ledger of who was told what; deliveries, stale work and provenance
-are graph paths. The mind host writes fixed, parameterized Cypher. Models never write or approve ledger facts.
+Relate is the only database. It holds the ledger of who was told what, so deliveries, stale work and provenance are
+graph paths and not application code. The mind host writes fixed Cypher with parameters; no statement is built from
+text that an agent or a model supplied.
 
-**What the graph models.** Ten labels, written by the app and never by a model:
+**Which storage mode, and why.**
+
+| Store | Mode | Why |
+|---|---|---|
+| Working store | A directory, held open by `relate serve` and reached over Bolt | One writer, every query in one place; the memory layer shares it |
+| Shared mind | Markdown files, one for each node (`.mind/`) | A rule travels with `git clone` and is reviewed in a pull request |
+| Snapshot | One `.rl` file made with `relate clone` | A store a judge can open and query without the app |
+
+**What the graph models.** The core of the ledger, written by the host and never by a model. The full schema is in
+[`src/Constellate.Contracts/Ledger.md`](src/Constellate.Contracts/Ledger.md).
 
 ```text
 (Workspace)-[:HAS_TASK]->(Task)
@@ -129,224 +122,115 @@ are graph paths. The mind host writes fixed, parameterized Cypher. Models never 
 **Who still holds a replaced rule, and what did they make with it?**
 
 ```cypher
-MATCH (d:Decision {key: $key})-[:HEAD]->(head:Revision)
-MATCH (head) (()-[:SUPERSEDES]->()){1,5} (old:Revision)
-MATCH (s:Session)-[:RECEIVED]->(p:Packet)-[:INCLUDES]->(old)
-WHERE NOT EXISTS { (s)-[:RECEIVED]->(:Packet)-[:INCLUDES]->(head) }
-OPTIONAL MATCH (s)-[:PRODUCED]->(a:Artifact)
-OPTIONAL MATCH (c:Check)-[:CHECKED_AGAINST]->(a)
-RETURN s.id AS session, s.role AS role, old.id AS holds, p.id AS packet,
-       collect(DISTINCT a.id) AS produced, collect(DISTINCT c.passed) AS checks
+MATCH (:Decision {key: 'import.checkpoint'})-[:HEAD]->(current:Revision)-[:SUPERSEDES]->(replaced:Revision)
+MATCH (holder:Session)-[:RECEIVED]->(:Packet)-[:INCLUDES]->(replaced)
+WHERE NOT EXISTS { (holder)-[:RECEIVED]->(:Packet)-[:INCLUDES]->(current) }
+OPTIONAL MATCH (holder)-[:PRODUCED]->(artifact:Artifact)
+OPTIONAL MATCH (check:Check)-[:CHECKED_AGAINST]->(artifact)
+RETURN holder.role AS session,
+       replaced.text AS replacedRule,
+       artifact.path AS produced,
+       check.passed AS checkPassed,
+       check.rowCount AS rows,
+       check.missing AS missingRows
 ORDER BY session
 ```
+
+On the shipped store this returns two rows: the Importer, with `ImportBatch.cs` and its failed 23-row check, and the
+Proposer, which received the old rule and wrote nothing.
 
 **From a passing check back to your words.**
 
 ```cypher
-MATCH (c:Check {id: $check})-[:CHECKED_AGAINST]->(a:Artifact)<-[:PRODUCED]-(s:Session)
-      -[:RECEIVED]->(p:Packet)-[:INCLUDES]->(r:Revision)-[:DERIVED_FROM]->(i:Interaction)
-RETURN c.passed, a.id, s.id, p.id, r.id, i.author, i.text
+MATCH (check:Check {passed: true})-[:CHECKED_AGAINST]->(artifact:Artifact)
+MATCH (session:Session)-[:PRODUCED]->(artifact)
+MATCH (session)-[:RECEIVED]->(packet:Packet)-[:INCLUDES]->(revision:Revision)
+MATCH (revision)-[:DERIVED_FROM]->(words:Interaction)
+RETURN check.rowCount AS rows,
+       artifact.path AS file,
+       session.role AS session,
+       packet.id AS packet,
+       revision.basis AS basis,
+       words.author AS saidBy,
+       words.text AS words
 ```
 
-Both queries run against Relate 1.0.1 in the replay and integration tests. The illustrative stale query above
-shows five revision hops; the runtime follows the full revision history. The approved schema and queries are
-in [`src/Constellate.Contracts`](src/Constellate.Contracts).
-
-**Which storage mode, and why.**
-
-| Store | Mode | Why |
-|---|---|---|
-| Working store | A directory, held open by `relate serve` and reached over Bolt | One writer, every query in one place, and AgentMemory can share it |
-| Shared mind | Markdown files, one for each node | A rule travels with `git clone` and is reviewed in a pull request |
-| Snapshot (planned) | One `.rl` file | An inspectable release artifact for judges |
-
-A home store in your profile comes later, with the view of all your workspaces.
+One row: 24 rows, `ImportBatch.cs`, the Fixer, its packet, and the sentence as typed. These are the exact texts of
+`demo/queries/01-stale-work.cypher` and `02-path-to-your-words.cypher`; both answer in about 3 ms on Relate 1.0.1.
+`NOT EXISTS` finds the sessions that never received the current rule. The application walks the whole chain of
+replaced revisions; the shipped store has one replacement.
 
 ## Where the data lives
 
 | Path | What | In Git |
 |---|---|---|
-| `.relate/replay/run-*/store/` | A fresh isolated store for each launcher run; retained after exit | No |
-| `.mind/` (live host configuration) | Approved rules, revisions and exact words exported as Markdown | Intended for Git; presentation replay does not create it |
-| Selected repository `.relate/store/` | Live ledger and rebuildable AgentMemory projection on the same served Relate store | No |
-| `demo/checkpoint-story.events.jsonl` | The authored 21-event checkpoint story | Yes; design data, not a live recording |
-| `demo/recordings/first-live-claude/` | Exact22-record public selection of the accepted first live story, manifest and inert source evidence | Yes; original sequence gaps and declared source provenance retained |
-| `tools/relate/bin/` | Downloaded, checksum-verified native Relate binary | No |
-| `demo/checkpoint-story.rl` (planned) | Inspectable release snapshot | Not created yet |
-
-Presentation replay opens its own isolated store and exports no shared mind. Ordinary live mode
-uses the selected repository's working store, or a fresh private workspace when none is selected.
-Tests use their own owned fixtures.
-
-## How it works
-
-<p align="center"><img src="docs/images/how-it-works.png" width="100%" alt="Three harnesses reach one desktop process with recorders, a mind host and an observatory. The process talks over Bolt to relate serve, which holds the working store. The shared mind is Markdown in Git, and a snapshot is one file"></p>
-
-- **Recorders** turn what a harness does into one kind of event.
-- **The mind host** serves four tools to agents: `read_decision`, `list_decisions`, `read_evidence` and `propose_revision`. Agents have no tool that approves.
-- **The observatory** draws every event, and replays a recorded story with no key and no harness.
-- **Relate** is the only database. The ledger uses parameterized Cypher; AgentMemory.Neo4j/Core2.3.1 indexes permitted turns on the same driver/store. Ask the mind returns exact source quotes and provenance. Memory failure cannot block rule approval.
+| `demo/constellate-loop.rl` | The single-file Relate store of the recorded loop, for the Query path | Yes |
+| `demo/queries/` | The three Cypher files for that store | Yes |
+| `demo/recordings/first-live-claude/` | 22 selected records of a live Claude Code run, with manifest and source provenance | Yes |
+| `demo/checkpoint-story.events.jsonl` | The authored 21-event story: design data, not a live recording | Yes |
+| `.relate/replay/run-*/store/` | A fresh isolated store for each replay run, kept after exit | No |
+| `.relate/store/` in a repository | The live ledger and the rebuildable memory index | No |
+| `.mind/` in your own repository | Approved rules and your exact words as Markdown. Empty in this checkout | Yes |
+| `tools/relate/bin/` | The downloaded, checksum-verified Relate binary | No |
 
 ## Setup and run
 
-From a checkout, install the .NET SDK `10.0.400` feature band with its latest
-patch and PowerShell 7.4 or later (`pwsh`).
+Install the .NET SDK `10.0.400` feature band with its latest patch and PowerShell 7.4 or later (`pwsh`).
 
-- **Windows x64** needs the host Visual C++ v14 x64 runtime for Relate.
-  [Microsoft runtime downloads](https://learn.microsoft.com/en-us/cpp/windows/latest-supported-vc-redist)
-- **Linux x64** needs glibc 2.39 or newer for the pinned Relate binary and the .NET
-  system libraries, including ICU. Ubuntu 24.04 supplies glibc 2.39 and
-  provides ICU as `libicu74`. Use `libfontconfig1` for the desktop and App
-  tests. [Verified host requirements](docs/reviews/2026-12-03-relate-binary-host-requirements.md)
+- **Windows x64** needs the host Visual C++ v14 x64 runtime for Relate
+  ([download](https://learn.microsoft.com/en-us/cpp/windows/latest-supported-vc-redist)).
+- **Linux x64** needs glibc 2.39 or newer and ICU (`libicu74` on Ubuntu 24.04), plus `libfontconfig1` for the
+  desktop. See the [verified host requirements](docs/reviews/2026-12-03-relate-binary-host-requirements.md).
 
-Run the public recorded scenario in a terminal:
+The replay commands under "Four ways to try it" download the pinned Relate 1.0.1 binary, verify its SHA-256 and import
+the recorded observations into an isolated store. They print the store path and close the Relate child process.
+The authored design story replays with `pwsh -File ./demo/replay.ps1 -Verify -Moment Passing`.
 
-```powershell
-pwsh -File ./demo/replay.ps1 -Recording ./demo/recordings/first-live-claude/manifest.json -Verify -Moment Passing
-```
-
-The launcher downloads the pinned Relate 1.0.1 binary, verifies its SHA-256
-and imports the 22 selected observations into an isolated store. Look for
-24 recovered rows, the two earlier-rule recipients and a path to the exact
-approved sentence. The command prints the store path and closes its Relate
-child. Omit `-Verify` to open the read-only desktop replay. Use the
-[recording provenance](demo/recordings/first-live-claude/README.md) to see
-what the public recording contains. The replay needs no API key.
-
-Run the authored design story with:
+**Live, with Claude Code.** Windows example; use your own absolute paths. The full run needs a signed-in Claude Code
+(the run in the walkthrough used a Bitdeer model, with `BITDEER_API_KEY` set in the launching PowerShell process).
+The [walkthrough](https://joslat.github.io/Constellate/walkthrough.html#live) shows how to start the roles, approve the rule in the composer and rerun
+the check.
 
 ```powershell
-pwsh -File ./demo/replay.ps1 -Verify -Moment Passing
+dotnet build Constellate.slnx -c Release
+dotnet run --project src/Constellate.App -c Release --no-build -- --live --dotnet 'C:\Program Files\dotnet\dotnet.exe' --harness claude-code --claude-executable 'C:\path\to\claude.exe' --relate-binary './tools/relate/bin/relate-windows-amd64.exe' --workspace 'C:\path\to\repository'
 ```
 
-The authored fixture replays 21 design events. Both replay routes import
-their recorded check facts. For a direct read of the persistent graph,
-clone the closed recorded store and run the Cypher proof.
-[Inspect the Relate graph directly](docs/reviews/2026-12-03-public-source-preflight.md#direct-relate-proof-from-the-readme-replays)
+Optional local search over recorded turns adds `--memory-ollama http://127.0.0.1:11434` and needs a local Ollama
+service with the `bge-m3:latest` model. It is off unless you opt in.
 
-**Live Windows checkpoint.** The full demo ran Claude Code with Bitdeer
-`zai-org/GLM-5.3`. Supply your Bitdeer API key as `BITDEER_API_KEY` in the
-PowerShell process that launches the app. Open `docs/walkthrough.html` from
-the checkout in a browser. Its live steps show how to start the roles,
-approve the rule in the composer and rerun the check.
-[Live setup](docs/walkthrough.html#live) · [Full native run evidence](docs/reviews/2026-11-30-native-joint-acceptance.md)
+To run the tests: `dotnet test Constellate.slnx -c Release`.
 
-To run the actual process recovery checks, host/ledger integration and application tests:
+## What works and what does not
 
-```powershell
-dotnet test Constellate.slnx -c Release
-```
-
-The `c434a89` candidate passed 682 packaged Windows App tests and 3,876 tests
-across 11 native Linux suites. The [candidate report](docs/reviews/2026-12-03-corrected-freeze-candidate.md)
-binds those runs to their inputs and describes the remaining Windows, macOS
-and manual gates. The [execution record](docs/execution-plan.md) preserves
-earlier CI results, process failures and incident reviews.
-
-A public headless startup check uses the existing Copilot login and prepares four fresh private SDK
-contexts without a model task or window. On Windows, after building, run:
-
-```powershell
-dotnet run --project src/Constellate.App -c Release --no-build -- --verify-live-startup --dotnet 'C:\Program Files\dotnet\dotnet.exe' --relate-binary './tools/relate/bin/relate-windows-amd64.exe'
-```
-
-Use your absolute dotnet executable and the pinned binary for your platform. Earlier Windows
-checks verified 46 and 52 persisted observations with owned cleanup. Copilot's later HTTP402/
-QuotaExceeded model failures remain recorded. Under the user's replan, the first actual loop runs
-on Claude Code: four sessions, 23/24 before the user-approved correction, 24/24 after, unchanged
-control and exact passing provenance. [The actual cohort review](docs/reviews/2026-11-18-actual-claude-cohort.md)
-records its scope, including approval by reference rather than physical typing. Bounded Codex,
-sub-agent/worktree and reviewed hand-over checkpoints are also recorded in the execution tracker.
-
-For ordinary live use with Claude Code and local recorded-turn search, substitute your trusted
-absolute executable/repository paths in this Windows example:
-
-```powershell
-dotnet run --project src/Constellate.App -c Release --no-build -- --live --dotnet 'C:\Program Files\dotnet\dotnet.exe' --harness claude-code --claude-executable 'C:\path\to\claude.exe' --relate-binary './tools/relate/bin/relate-windows-amd64.exe' --workspace 'C:\path\to\repository' --memory-ollama http://127.0.0.1:11434
-```
-
-Memory is off unless opted in. It requires an existing local Ollama service and the configured
-`bge-m3:latest` profile: 1024 dimensions and the expected digest in
-[MemoryModels.cs](src/Constellate.Memory/MemoryModels.cs). Mismatches/failures stay visible; no
-fallback or automatic model download runs. Open Memory, type a question and press Ask. Results
-quote recorded turns; Show source is read-only and Show recorded moment moves the clock.
-Replay/verification/cohort CLI modes reject the memory flag and remain independent of the provider.
-An actual local-provider question through headless App controls returns the exact first source
-while preserving ledger/heads and confirming cleanup; [the memory review](docs/reviews/2026-11-19-memory-search.md)
-separates that proof from controlled tests and unrun native/manual acceptance. The ordinary native
-launch above is documented for users; the build agent did not launch a native window.
-
-Presence is available from the first rail button or Ctrl+1. It shows supported-reader cards and
-the workspace loaded in that window. Reported starts, positive ends and unreported ends remain
-distinct; account usage is not presented as workspace spend. Presence is read-only for composer,
-workflow and count edits, including stale controls. Open workspace restores the retained selection
-and clock without starting a session. Only explicit owned-live account Refresh reads an account.
-The persistent machine-wide home registry remains a deferred Should. The bounded feature passes
-full App 481, the replay and both reviews; [Presence evidence](docs/reviews/2026-11-19-presence.md)
-records its scope and unrun native/manual/platform checks.
-
-## How we build it
-
-One loop first, then ordered delivery phases. Tracks name folder owners; each phase must pass
-implementation, integration and two independent reviews before dependent work starts. See
-[execution rules](docs/execution-rules.md) and [the dependency map](docs/dependencies.md).
-
-<p align="center"><img src="docs/figures/build-tracks.png" width="100%" alt="The build as eight tracks over four weeks, with four fixed dates"></p>
-
-| Date | What must be true |
-|---|---|
-| Fri 20 November | The loop runs from recorded events, with no harness attached |
-| Fri 27 November | The loop runs live on Claude Code under the user's replan, or the fallback entry is chosen |
-| Fri 4 December | Feature freeze |
-| Thu 10 December | Submitted, a day before the deadline |
-
-The plan is in [`docs/design/build-plan.md`](docs/design/build-plan.md). A coding agent starts from
-[`AGENTS.md`](AGENTS.md) and [`docs/agent-kickoff.md`](docs/agent-kickoff.md).
-
-## Status
-
-Open the offline [development progress dashboard](docs/progress.html) for every track, milestone,
-review state and next task. It is regenerated after material updates and checked for freshness in CI.
-
-| Part | State |
-|---|---|
-| Design | Done: twelve documents in [`docs/design`](docs/design), 28 mock-ups, one visual language |
-| Recorded and first live loops | The [accepted native Windows run](docs/reviews/2026-11-30-native-joint-acceptance.md) measured 23 of 24 rows before approval and 24 of 24 afterward. It retained the exact human approval, separate Control and full provenance. |
-| Copilot | Earlier startup verified; actual model quota failures retained; broader attachment remains later work |
-| App and memory | The corrected candidate passed 682 packaged Windows App tests and 3,876 native Linux tests. [Current evidence](docs/reviews/2026-12-03-corrected-freeze-candidate.md) |
-| First-live public replay | Curated22 original Applied observations, explicit recorded-input route, safe provenance manifest and inert source evidence; frozen-build recording remains open |
-| Ordered additions | Minimal sub-agents/worktrees, bounded second harness, budget/hand-over, memory and loaded-workspace Presence accepted; home registry remains deferred |
-| Release and platforms | Linux x64 engineering qualification passed. Full Windows confinement, native macOS, the human usability review and final release artifacts remain open. |
-
-## What is in this repository
-
-| Path | What it holds |
-|---|---|
-| [`docs/design`](docs/design) | The design: proposal, application, screens, build plan, how Relate is used, the two visual languages, research and sources |
-| [`docs/mockups`](docs/mockups), [`docs/figures`](docs/figures) | Every screen and diagram as PNG |
-| [`docs/images`](docs/images) | The logo, the animated loop and the figures of this page |
-| [`docs/agent-kickoff.md`](docs/agent-kickoff.md) | The prompts that start a coding agent on the build |
-| [`docs/reuse.md`](docs/reuse.md) | What the build takes from earlier work |
-| [`docs/execution-plan.md`](docs/execution-plan.md) | Current track state, review reports and command evidence |
-| [`docs/progress.html`](docs/progress.html) | Offline visual track/task dashboard, review evidence and next work |
-| [`AGENTS.md`](AGENTS.md) | The standing rules for every coding agent in this repository |
-| [`lab`](lab) | The test code and queries behind every "this ran" in the design |
+- **Works.** The loop ran live on Windows with four Claude Code sessions: 23 of 24 rows before the approved rule, 24 of
+  24 after, an unchanged control, and a path from the passing check to the exact sentence
+  ([run record](docs/reviews/2026-11-30-native-joint-acceptance.md)). The recorded replay runs with no key.
+- **Platforms.** Windows x64 is the verified desktop platform. On Linux x64 the test suites pass. The desktop app is
+  not verified on macOS.
+- **Partial.** Copilot and Codex attachment is partial; Claude Code is the harness the live loop was proven on.
+- **Present, not the point.** Budgets, hand-over, the overseer and presence exist in the app. The entry does not depend
+  on them.
+- **Size.** Built for a task or a week of work. It performs well up to about 20,000 entries.
 
 ## Reuse and tools
 
-The rules ask for this to be explicit.
+The hackathon rules ask for this to be explicit. File-level detail is in [`docs/reuse.md`](docs/reuse.md).
 
 - **Relate capabilities:** Cypher with quantified path patterns, the Bolt server `relate serve`, a directory store,
-  the Markdown store format, a single-file snapshot made with `relate clone`, and unique constraints. Vector
-  search powers source retrieval on that same store.
-- **Earlier work:** AgentMemory.Neo4j/Core2.3.1 supply the product memory library. [AgentMemory.McpHost](https://www.nuget.org/packages/AgentMemory.McpHost) was exercised unchanged as a hook helper; AgentEval1.0.0-rc.2 supplies published behavior assertions. Read-only reference projects informed patterns; no reference file was copied. [`docs/reuse.md`](docs/reuse.md) records the sources and licences.
-- **Third-party:** Relate by Neo4j, the Neo4j driver for .NET, Avalonia/Skia, the MCP SDK for C#, Inter and JetBrains Mono. VS Code's Agent Host protocol informs the local recorder; its source is referenced, not bundled.
-- **AI tools:** the design documents and mock-ups were made with Claude. Codex wrote an implementation brief that gave the demo its story. The code is written with coding agents, which are also the harnesses under test: GitHub Copilot, Claude Code and Codex.
+  the Markdown store format, a single-file snapshot made with `relate clone`, unique constraints, and vector search for
+  source retrieval on the same store.
+- **Earlier work:** AgentMemory.Neo4j and AgentMemory.Core 2.3.1 supply the memory library. AgentMemory.McpHost was
+  exercised unchanged as a hook helper. AgentEval 1.0.0-rc.2 supplies published behavior assertions. Read-only
+  reference projects informed patterns; no reference file was copied. The one file copied byte for byte is
+  `demo/seed.cypher`, from this repository's own `lab/`.
+- **Third-party:** Relate by Neo4j (including its product mark, used as the store identifier), the Neo4j driver for
+  .NET, Avalonia and Skia, the MCP SDK for C#, Inter and JetBrains Mono. VS Code's Agent Host protocol informs the
+  local recorder; its source is referenced, not bundled.
+- **AI tools:** the design documents and mock-ups were made with Claude. Codex wrote an implementation brief that gave
+  the demo its story. The code is written with coding agents, which are also the harnesses under test: GitHub
+  Copilot, Claude Code and Codex.
 
-## The name
+## Licence
 
-*Constellate*, verb: to form into a cluster, as stars form a constellation. Sessions, rules and files do that on the canvas.
-
----
-
-<p align="center"><sub>Every picture on this page is a drawing of the design until this line is removed.</sub></p>
+Apache License 2.0. See [`LICENSE`](LICENSE).
