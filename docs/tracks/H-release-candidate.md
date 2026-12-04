@@ -241,6 +241,27 @@ The prepared pins support a later freeze choice. Participant review,
 release notices and the fresh human approval and Fixer run retain their
 own gates.
 
+### Windows scrubber test correction
+
+The unfiltered Windows App run on `1b8a500` passed 709 of 710 cases.
+`RecordedViewsTests.TimelineKeyboardFocusAndSelectionAreSeparate`
+still expected a full focus outline on the scrubber. The current UI
+uses a local keyboard cue on the thumb. The correction removes the
+superseded equality assertion. The test continues to check standard
+control focus and independent Timeline selection. A dedicated test
+checks the thumb cue, absence of the full outline and arrow-key stepping.
+
+All 42 tests in the two affected classes passed with the correction.
+The original unfiltered TRX remains under
+`D:/Constellate-Windows-Full-App-1b8a500-20261204`, and the focused TRX
+is under `D:/Constellate-Scrubber-Focus-Test-Correction-20261204`.
+The correction changes only a test assertion. The full corrected
+Windows rerun precedes a new matching Linux qualification.
+
+```powershell
+dotnet test tests/Constellate.App.Tests -c Release --no-restore -m:1 -nr:false -p:UseSharedCompilation=false -p:CopilotSkipCliDownload=true --filter 'FullyQualifiedName~RecordedViewsTests|FullyQualifiedName~WindowTests'
+```
+
 ### Same-source native Linux qualification
 
 Clean `e1eba84` passed **3,908 tests across all 11 suites**, including

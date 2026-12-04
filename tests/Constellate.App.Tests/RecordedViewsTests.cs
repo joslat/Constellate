@@ -325,7 +325,6 @@ public sealed class RecordedViewsTests
             Assert.NotNull(nativeFocus);
             Assert.Same(nativeFocus, Find<CheckBox>(window, "ReplacedDeliveriesFilter").FocusAdorner);
             Assert.Same(nativeFocus, Find<Button>(window, "FullDetail").FocusAdorner);
-            Assert.Same(nativeFocus, Find<Slider>(window, "ReplayScrubber").FocusAdorner);
             Assert.True(canvas.Focus(NavigationMethod.Tab));
             Assert.Equal(result, controller.Selection);
 

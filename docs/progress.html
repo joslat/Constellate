@@ -119,8 +119,8 @@
 </div>
 <script id="progress-data" type="application/json">{
   "schemaVersion": 2,
-  "sourceFingerprint": "89e55986914e7661d395cd5f9ed583077a439fbde44a68c9ea2bd9abb1ae4862",
-  "updatedAt": "2026-12-04T16:38:35.0934143+00:00",
+  "sourceFingerprint": "7de65b82541c155bf844680d3a75f6b903b1175a1f52a9bd8999748317f3aff0",
+  "updatedAt": "2026-12-04T16:47:28.3586634+00:00",
   "timezone": "Europe/Zurich",
   "headline": "4 December freeze qualification · D9 UI/UX review",
   "summary": "D9 is the next gate on the live demo path. The pinned Windows viewer is ready for the five-task human walkthrough. Physical Ctrl+3, the remaining specification evidence and the independent final ratings are pending. The earlier live checkpoint run recovered 24 of 24 rows with human approval. The frozen build still needs its own live recording. Native macOS verification is parked. Full Windows confinement remains open.",
@@ -2095,6 +2095,11 @@
     }
   ],
   "activity": [
+    {
+      "date": "2026-12-04",
+      "title": "Corrected a stale scrubber assertion from the full Windows App run",
+      "detail": "The exact 1b8a500 suite passed 709 of 710 cases. The remaining assertion expected the old full-slider outline. Both affected classes passed all 42 cases after the test-only correction, including dedicated thumb focus and keyboard stepping coverage. A corrected full Windows result precedes the matching Linux run."
+    },
     {
       "date": "2026-12-04",
       "title": "Rehearsed the standalone Conversation source from cold caches",

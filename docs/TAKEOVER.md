@@ -141,6 +141,13 @@ optional `-FrozenSource 1b8a500 -VerifyOnly` command checked the local
 launch pins without reading a key or creating a workspace.
 [Full package and launch preflight](tracks/H-release-candidate.md#full-windows-preflight-for-the-conversation-build)
 
+The unfiltered `1b8a500` Windows App run passed 709 of 710 cases. One
+test still expected the earlier full scrubber focus outline. The test-only
+correction keeps the dedicated thumb and keyboard coverage. The two
+affected classes passed all 42 cases. The corrected full Windows run is
+the prerequisite for the matching Linux run.
+[Test correction and retained result](tracks/H-release-candidate.md#windows-scrubber-test-correction)
+
 The separate judge-source rehearsal used a single-commit clone of
 `3cc6986`. The shortcut and both README replays reached 24 rows from
 empty private package caches. The source scan, 553 local references and
