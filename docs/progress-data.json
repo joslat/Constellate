@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
-  "sourceFingerprint": "42dfd4fadde453dfe1e1b30353f11ada9b0d6733a1ceeda692fdc4e6a12f4b38",
-  "updatedAt": "2026-12-04T06:42:56.4865890+00:00",
+  "sourceFingerprint": "be7436c98595cf95d21a6d9d9254ccfdf9fe70ad7c86ce529faa79cc0f07401e",
+  "updatedAt": "2026-12-04T06:53:03.9378529+00:00",
   "timezone": "Europe/Zurich",
   "headline": "4 December freeze qualification · D9 UI/UX review",
   "summary": "D9 is the next gate on the live demo path. The pinned Windows viewer is ready for the five-task human walkthrough. Physical Ctrl+3, the remaining specification evidence and the independent final ratings are pending. The earlier live checkpoint run recovered 24 of 24 rows with human approval. The frozen build still needs its own live recording. Full Windows confinement and native macOS remain release requirements.",
@@ -996,7 +996,7 @@
           "id": "D9",
           "title": "Native UI / UX / design acceptance: 85/100 gate",
           "status": "active",
-          "detail": "The pinned 850b624 participant viewer verified all 121 files and 140 original j11 events. Native Timeline and Memory Graph exposed accessible names, help and focus. All 688 packaged ac7fa6c Windows App cases passed, including both canvas cases. Human Send, actual shared pull request activation, the five-task repeat, physical number-row input and remaining live specification evidence are open.",
+          "detail": "The pinned 850b624 participant viewer verified all 121 files and 140 original j11 events. Native Timeline and Memory Graph exposed accessible names, help and focus. All 688 packaged ac7fa6c Windows App cases passed. A headless test verified an eligible actual Copilot source and the configured Claude hand-over destination. Human Start, human Send, actual shared pull request activation, the five-task repeat and physical number-row input remain open.",
           "phase": "release",
           "evidence": [
             "reviews/2026-11-30-essential-ui-first-pass.md",
@@ -1022,6 +1022,7 @@
             "acceptance/evidence/2026-12-01-d9-native.json",
             "acceptance/ui-ux-legend.md",
             "reviews/2026-12-03-d9-interaction-rating.md#4-december-native-canvas-accessibility",
+            "reviews/2026-12-03-d9-interaction-rating.md#actual-owned-copilot-hand-over-preview",
             "reviews/2026-12-03-checkbox-focus-and-receipts.md#participant-launch-verification",
             "reviews/2026-12-02-d9-takeover-evidence.md",
             "reviews/2026-12-03-claude-owned-settings.md",
@@ -1919,6 +1920,11 @@
   "activity": [
     {
       "date": "2026-12-04",
+      "title": "Verified actual owned Copilot hand-over preview",
+      "detail": "A passing Windows headless test used the signed-in Copilot SDK and real Relate. Four idle owned sources qualified and the sheet offered Start for configured Claude Code. Closing the sheet held event 42. The read-only closed-store query reported 52 events, four starts, four ends and zero requests. All 113 staged package pins held. No recipient or model ran. The human transfer remains open."
+    },
+    {
+      "date": "2026-12-04",
       "title": "Verified the full Windows H10 inventory and historical replay",
       "detail": "All three selectable Windows launch kits passed a read-only check of 689 files. The old five-pin check accepted a changed host assembly in a disposable copy. The full inventory refused that change and an extra file. The current full apphost replayed 22 exact historical j11 receipts and returned the earlier direct Relate proof, with no model calls or live workspace."
     },
@@ -1940,7 +1946,7 @@
     {
       "date": "2026-12-04",
       "title": "Matched hand-over Start to source readiness",
-      "detail": "The previous sheet enabled Start while a source receipt was pending. Current Windows headless checks with the installed Claude Code destination and a controlled Copilot donor kept Start disabled, showed the reason in the fixed header, and enabled Start after refresh. Closing preserved the ledger clock. Nine focused checks passed, including the motion suite with deterministic entry sampling. Actual live Copilot eligibility and human Start remain open."
+      "detail": "The previous sheet enabled Start while a source receipt was pending. Windows headless checks with the installed Claude Code destination and a controlled Copilot donor kept Start disabled, showed the reason in the fixed header, and enabled Start after refresh. Closing preserved the ledger clock. Nine focused checks passed, including the motion suite with deterministic entry sampling. A separate follow-up verified actual Copilot eligibility. Human Start remains open."
     },
     {
       "date": "2026-12-04",

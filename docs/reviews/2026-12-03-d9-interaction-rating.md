@@ -195,7 +195,8 @@ that event and gave no Start action. The read-only viewer closed with exit
 0 and unchanged history. The trace SHA-256 is
 `2BEB6276490481796933C768CFA58912BDB44F2CC3975CD9CA466FDE52BA64DE`.
 Packaged and native receipts are under `.relate/d9-handover-focus-20261203`.
-Eligibility in an actual live Copilot workspace and human Start remain open.
+The later headless preview verifies actual Copilot source eligibility.
+Human Start remains open.
 
 ### 4 December hand-over readiness in a live preview
 
@@ -228,7 +229,8 @@ and `E2CE15F5EADF7DBEEF862AB9D7DEB24BCF2CEFC1B67EEFC6F9C276BD9B2B2532`.
 Correctness review accepted the shared source gate. Design review moved
 the explanation into the fixed header and verified the revision. The
 packaged participant viewer still uses `850b624`. S09 still needs an
-eligible actual Copilot donor and a human Start.
+actual task-bearing hand-over with a human Start. The actual idle source
+preview is recorded below.
 
 The first wider source run on the earlier layout revision recorded 62
 passes and two failures in `green.log`. One startup case failed before
@@ -253,6 +255,37 @@ pwsh -NoProfile -File .relate/d9-handover-source-readiness-20261204/Run-FocusedR
 The original console log and the final focused TRX SHA-256 values are
 `6BD8CC105EC78BB9FA19D3FBB0A2DFC8BD23D770D079393F7B2BA728CF9C11A1`
 and `21A66C1F60EC11A3CF8A465A379826FB4814EAF941674963AB34F363D564186F`.
+
+### Actual owned Copilot hand-over preview
+
+One Windows headless test passed in 39 seconds with the production
+workspace coordinator, real Git and Relate, and the signed-in Copilot SDK.
+It used a fresh Git fixture and the product assemblies and native Copilot
+assets from Windows kit `ddd4231`. All 113 staged files kept their
+package hashes. The managed Copilot SDK assembly also matched the kit.
+Claude Code was configured through the verified local executable path.
+
+At event 42, four idle Copilot sessions had confirmed start receipts and
+were eligible. Review showed the configured Claude destination with Start
+enabled. Closing the preview preserved event 42. The test made no
+handover request, launched no recipient and made no model call. After
+shutdown, a read-only query returned 52 events, including four applied
+Copilot starts and four applied ends, with zero hand-over requests. The
+closed store hashes stayed unchanged during the query. The test owner,
+observed Copilot runtime and observed Relate process had all exited.
+
+```powershell
+pwsh -NoProfile -File .relate/s09-real-copilot-preview-20261204/Run-RealPreview.ps1
+pwsh -NoProfile -File .relate/s09-real-copilot-preview-20261204/Verify-ClosedLedger.ps1
+```
+
+Both commands returned exit 0. Two independent reviews accepted the
+observed scope. The private receipt `preview.trx` has SHA-256
+`FC3B2B5FDA87CB0DDCF70A10570DE35AC56C23286E778BE6F71204EA5A76D65F`.
+The headless capture `configured-preview.png` has SHA-256
+`4FDB25259B7BE04510CD9A4644ABC48B5192F993377C02B3D3CD722028F3A6AD`.
+Human Start, a task-bearing transfer and native participant acceptance
+remain open. D9 remains unscored.
 
 ### Presence allowance card focus
 

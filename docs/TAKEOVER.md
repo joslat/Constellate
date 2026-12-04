@@ -40,10 +40,13 @@ The live hand-over sheet now keeps Start disabled until the selected
 source is idle and its observations are confirmed. The fixed header
 explains the wait while the sheet scrolls. Windows headless verification
 used real Git and Relate, the installed Claude Code executable as the
-configured destination and a controlled Copilot source. The ledger
-stayed unchanged when the preview closed. The actual Copilot donor and
-human Start remain open.
-[Hand-over readiness](reviews/2026-12-03-d9-interaction-rating.md#4-december-hand-over-readiness-in-a-live-preview)
+configured destination and a controlled Copilot source. A follow-up on
+the packaged Windows modules used the signed-in Copilot SDK. Four idle
+owned Copilot sessions qualified. The sheet offered Start and closing
+it preserved the ledger clock. The closed Relate store recorded four
+starts, four ends and zero requests. The preview used no models. Human
+Start and a task-bearing transfer remain open.
+[Hand-over readiness](reviews/2026-12-03-d9-interaction-rating.md#4-december-hand-over-readiness-in-a-live-preview) · [Actual owned preview](reviews/2026-12-03-d9-interaction-rating.md#actual-owned-copilot-hand-over-preview)
 
 Clean `eb32ecb` built on Windows with C: as the checkout and D: as
 disposable build and test scratch. Both source-built keyless replays
@@ -143,8 +146,9 @@ review and any fixes found during acceptance can extend the schedule.
 | After H10 and H6 | H7 final cut and captions, then H8 public source, README and Devpost link checks. | 2–3 hours |
 
 The first available participant slot goes to D9. Its Windows viewer,
-task list and blank observation sheet are ready. While waiting, allow
-15–30 minutes for the outstanding notice decisions and runner access.
+task list and blank observation sheet are ready. Allow 5–10 minutes to
+verify the pins and prepare the sheet before the review. While waiting,
+allow 15–30 minutes to triage the outstanding notices and runner access.
 The GitHub API shows zero registered self-hosted runners. Its latest
 Windows and macOS jobs stopped at billing before any step. The video
 rehearsal already has timed captions and the five replacement shots mapped.
@@ -742,8 +746,9 @@ and truthful observations.
   Preserve the original failure. A later native read-only probe on `3cbc228` confirmed the
   exact historical note at request, context and confirmation. The packaged `6648b4f`
   App repeated all three historical renders and the five grouped-run and checkout renders.
-  S09's current live destination and human Start evidence remain open.
-  [Current historical evidence](reviews/2026-12-03-d9-specification-disposition.md#historical-native-views-on-the-packaged-windows-candidate)
+  A separate actual owned headless preview verified idle Copilot eligibility and the configured
+  Claude destination. Human Start and an actual task-bearing transfer remain open.
+  [Current historical evidence](reviews/2026-12-03-d9-specification-disposition.md#historical-native-views-on-the-packaged-windows-candidate) · [Actual owned preview](reviews/2026-12-03-d9-interaction-rating.md#actual-owned-copilot-hand-over-preview)
 - Controlled native Relate disconnects verified retained results, disabled Send and the
   [visible preserved draft](reviews/2026-12-02-d9-takeover-evidence.md#keep-the-unsent-composer-draft-visible-during-ledger-loss)
   on the repaired App. The same Windows window automatically restored editing after the

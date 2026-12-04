@@ -308,6 +308,13 @@ Start and have no composer authority. The native traces do not cover
 a live eligible destination or a human Start. Named workflow facts
 and other unresolved specification rows keep their prior scope.
 
+The separate S09 live preview observed four eligible idle Copilot sources
+and a configured Claude Code destination on the packaged Windows
+modules in a headless test. The sheet offered Start and closed without a
+request. Human Start, a task-bearing transfer and the native participant
+review remain open.
+[Actual owned preview evidence](2026-12-03-d9-interaction-rating.md#actual-owned-copilot-hand-over-preview)
+
 | Private render receipt | SHA-256 |
 |---|---|
 | `native-c21-6648b4f/render.jsonl` | `43C3268BC1C48C114940142E11AB1F90A67AF10C2501A9E631013297C8120144` |
