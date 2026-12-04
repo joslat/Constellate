@@ -15,6 +15,12 @@ an inventory of verified scope. The [submission worklist](submission-status-2026
 gives the open items, next actions and estimates. D9's usability score is
 a separate [acceptance rubric](acceptance/ui-ux-gate.md).
 
+Work paused at the owner's request on 4 December. The [agent handover](HANDOVER.md)
+lists the current engineering artifacts, each of the 16 open tasks and
+the evidence needed to accept them. Resume with the human D9 walkthrough
+and its remaining specification checks. Keep B7 and H5 verification in
+parallel where the required platform and publication facts are available.
+
 The remaining submission path is D9 sign-off, freeze selection, H10 fresh
 live recording, then H4 inspectable Relate snapshot. H6 needs that snapshot,
 H5 package acceptance and B7 portability acceptance. H7 and H8 finish
@@ -37,13 +43,22 @@ preflight. The five-task participant review, freeze selection and H10
 remain open.
 [Matched engineering qualification](tracks/H-release-candidate.md#matched-qualification-for-conversation-synchronization)
 
-**4 December current D9 evidence.** The participant shortcut now uses
-`1b8a500` with synchronized Conversation and the original 140-event j11
-recording. The exact viewer opened and closed normally at both native
-sizes. Alongside all 24 headless tab activations, the native tests
-verified the approval route, Conversation replay clock and mark motion.
-Human D9 and the fresh frozen recording remain open.
-[Current native participant viewer](reviews/2026-12-03-d9-interaction-rating.md#native-windows-startup-and-playback)
+**4 December current D9 evidence.** The participant shortcut uses
+`e662b83` with all 140 original j11 events. The verified viewer has 121
+files and prepares a blank participant sheet. An earlier `1b8a500`
+check exercised native Conversation playback and approval inspection at
+both Windows sizes. The clean live hand-over fixture verifies four Copilot
+roles linked to the same task in its detached preflight. D9 human review,
+live action evidence and the fresh frozen recording remain open.
+[Current participant kit](tracks/H-release-candidate.md#windows-walkthrough-kit-with-the-clarified-row-labels) · [Hand-over source preflight](reviews/2026-12-03-d9-interaction-rating.md#clean-copilot-source-task-for-live-hand-over)
+
+**4 December current release evidence.** `88e715f` preserved the last
+three AgentMemory package notices. The Windows replay ZIP carries notices
+for all 52 dependency rows. The Linux full kit carries them for all 51.
+Both reproduced the same Relate proof. Graphics and Lato font provenance
+and native library loading were independently checked. H5 whole-kit
+redistribution and frozen builds remain open.
+[Exact kit evidence](tracks/H-release-candidate.md#package-distributed-agentmemory-notice)
 
 **4 December matching engineering kits.** The same 94 affected App
 cases passed on Windows and Linux from `078f0ce`. Both kits returned the

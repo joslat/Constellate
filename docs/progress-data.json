@@ -1,17 +1,17 @@
 {
   "schemaVersion": 2,
-  "sourceFingerprint": "c91f7c840171361d4ed5b59b4c79e87c813a0943030954a8ec336586199208ff",
-  "updatedAt": "2026-12-04T22:08:27.5420566+00:00",
+  "sourceFingerprint": "c06c68e48582e1e7f5d576f50182fe6b7dd7777c242392d81ed8627d8acd7c1d",
+  "updatedAt": "2026-12-04T22:16:59.7392097+00:00",
   "timezone": "Europe/Zurich",
-  "headline": "4 December freeze qualification · D9 UI/UX review",
-  "summary": "D9 is the next gate on the live demo path. The pinned Windows viewer is ready for the five-task human walkthrough. Physical Ctrl+3, the remaining specification evidence and the independent final ratings are pending. The earlier live checkpoint run recovered 24 of 24 rows with human approval. The frozen build still needs its own live recording. Native macOS verification is parked. Full Windows confinement remains open.",
+  "headline": "4 December handover · work paused",
+  "summary": "The owner paused work because credits are low. The Windows viewer is ready for the five-task D9 review with all 140 genuine events. The separate clean Copilot source fixture passed startup preflight. Physical Ctrl+3, live specification checks and independent final ratings remain open. The frozen build still needs its own live recording. Native macOS is parked, and full Windows confinement needs a capable account.",
   "goal": {
-    "status": "active",
-    "controllerStatus": "active",
+    "status": "paused",
+    "controllerStatus": "paused",
     "text": "Drive the Windows takeover to the strongest evidence-backed 4 December freeze and 10 December submission readiness, preserving human-only approval and current evidence.",
     "rules": "execution-rules.md",
     "authority": "build-authority.md",
-    "executionNote": "User directed autonomous work on C:/git/Constellate and made the workspace/session lifecycle and memory exploration the top product priorities. The current development App has native Windows New/Open workspace evidence and Task/Session memory browsing. Use I: as a read-only evidence reference. Useful real runs and evaluations have a US$5 limit per attempt. Existing submission acceptance gates stay in force."
+    "executionNote": "Resume at the owner's signal. Start with docs/HANDOVER.md and work on main in C:/git/Constellate. Use I: as a read-only evidence reference. The D9 participant and release gates retain their current status. After resumption, authorized real runs and evaluations are below US$5 per attempt."
   },
   "constraints": [
     "Keep the preserved saved workspace and original evidence intact. Diagnose relocation from a disposable copy. The D9 repeat and any actual composer approval require the human.",
@@ -1730,9 +1730,10 @@
           "id": "H5",
           "title": "Self-contained Windows / macOS / Linux builds",
           "status": "planned",
-          "detail": "Clean 88e715f preserved notices on all 52 Windows compact and 51 Linux full dependency rows. The signed AgentMemory archive matched three assemblies and 19 migrations on both platforms. Both replays reproduced the same Relate proof. The d8d45a0 case match and 291b79f full tests remain the application baselines. Whole-kit redistribution review, Windows confinement and frozen packages remain open. Native macOS is parked.",
+          "detail": "Clean 88e715f preserved notices on all 52 Windows compact and 51 Linux full dependency rows. Both replays reproduced the same Relate proof. Six signed archives bind 13 graphics and PDF binaries, two symbol files and the Lato font assets. Windows DLL loading and prepared Ubuntu dependency resolution passed. Whole-kit redistribution review, Windows confinement and frozen packages remain open. Native macOS is parked.",
           "phase": "release",
           "evidence": [
+            "tracks/H-release-candidate.md#graphics-and-font-evidence-on-the-current-packages",
             "tracks/H-release-candidate.md#package-distributed-agentmemory-notice",
             "tracks/H-release-candidate.md#matched-windows-and-linux-qualification-for-retained-source",
             "tracks/H-release-candidate.md#compact-windows-replay-archive-on-e662b83",
@@ -2020,6 +2021,11 @@
     }
   ],
   "activity": [
+    {
+      "date": "2026-12-04",
+      "title": "Saved current plan and handover, then paused work",
+      "detail": "The handover records all 16 open tasks, exact viewer and launcher versions, authority and resumption order. Finished the in-progress graphics and font evidence from the 88e715f artifacts. Six signed archives matched 13 native binaries, two symbols and both Lato font sets. All nine Windows DLLs loaded, and Ubuntu resolved all four libraries with the documented Fontconfig prerequisite. No models ran."
+    },
     {
       "date": "2026-12-04",
       "title": "Prepared the clean D9 hand-over source workspace",

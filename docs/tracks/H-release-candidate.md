@@ -73,6 +73,49 @@ relocated replay receipts are under
 `.relate/agentmemory-notice-88e715f-20261204`.
 [Offline packaging instructions](../../tools/release/README.md)
 
+### Graphics and font evidence on the current packages
+
+The Windows compact and Linux full `88e715f` kits matched the native
+graphics and PDF assets to six signed NuGet archives. `dotnet nuget
+verify --all` exited 0. An independent audit matched the selected exact
+archive members and publisher notices to the packaged files and their
+manifest hashes. The reviewers reproduced the result from a separate
+NuGet cache. The notice count covers the selected packages. The earlier
+Windows MSYS2 notices have separate bindings.
+
+| Verified scope | Windows x64 compact | Linux x64 full |
+| --- | --- | --- |
+| Packages | ANGLE, HarfBuzzSharp native, SkiaSharp native, QuestPDF | HarfBuzzSharp native, SkiaSharp native, QuestPDF |
+| Native binaries / companion symbols | 9 / 2 | 4 / 0 |
+| Selected package notices | 19 | 18 |
+| QuestPDF Lato payload | 18 fonts and the exact SIL OFL notice | 18 fonts and the exact SIL OFL notice |
+| Native loading check | All nine DLLs loaded and were released | All four libraries passed `ldd -r` with `libfontconfig1` |
+
+The bare Ubuntu container reproduced SkiaSharp's missing Fontconfig
+failure. The offline Ubuntu 24.04.5 repeat resolved the same library
+with `libfontconfig1` installed, matching the requirement in `RUN.md`.
+The Windows loader check covered load-time imports. SkiaSharp's
+delay-loaded Direct3D paths, graphical behavior and exhaustive embedded
+dependency discovery remain open.
+
+The ANGLE notice in the kit is byte-for-byte the signed package file.
+The source license at the package's recorded commit matches after line
+ending normalization. Both active dependency targets show
+`Constellate.Checks → AgentEval → QuestPDF`. None of the eleven reviewed
+Windows first-party assemblies has a QuestPDF assembly reference. The
+versioned QuestPDF package includes a transitive-use clause. The audit
+records the package terms and observed dependency path. Final rights and
+whole-kit redistribution remain open. [ANGLE source license](https://raw.githubusercontent.com/AvaloniaUI/angle/1c89805903c1482166356d3b950d474973180e61/LICENSE) · [QuestPDF package](https://www.nuget.org/packages/QuestPDF/2026.2.4)
+
+Private records are in `D:/Constellate-Graphics-Notice-88E715F-20261204`.
+`Verify-NativeGraphicsNotices.py`, `Verify-PackagedLato.py`,
+`Verify-WindowsLoad.py` and the configured Linux loader check exited 0.
+The two earlier audit attempts exposed parser-version and ZIP path
+conventions. The final audit checked the original files and matched the
+existing manifest pins. Binding receipt SHA-256 is
+`3CF3766E7792FDA44DF1DCE53715BA93281F52D03D5206DDCC8FEC11D05CB5D1`.
+No model or graphical workflow ran. `ReleaseReady=false` remains.
+
 ### Windows walkthrough kit with the clarified row labels
 
 Clean `e662b83` built a 696-file Windows x64 engineering kit from the

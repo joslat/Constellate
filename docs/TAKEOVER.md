@@ -70,6 +70,12 @@ on each platform. Both replays passed on each platform with the same
 read-only Relate proof. Final redistribution review remains open.
 [Package notice verification](tracks/H-release-candidate.md#package-distributed-agentmemory-notice)
 
+The same kits have exact signed-package bindings for thirteen native
+graphics and PDF binaries, two Windows symbols and the complete Lato font
+payload. The Windows DLLs loaded and released on this PC. The prepared
+Ubuntu loader resolved all four libraries, including SkiaSharp's required
+Fontconfig. [Graphics and font verification](tracks/H-release-candidate.md#graphics-and-font-evidence-on-the-current-packages)
+
 The D9 hand-over rehearsal has a separate clean Windows checkpoint
 workspace for the Copilot source. Its detached startup and read-only
 Relate audit found four Copilot roles linked to `resume-import`, paired

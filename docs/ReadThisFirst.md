@@ -5,6 +5,10 @@
 Start with [TAKEOVER.md](TAKEOVER.md): the complete handover, current development state,
 retained evidence, pending work and instructions for the new Windows PC.
 
+Work is paused at the owner's request. An incoming agent should open the
+[agent handover](HANDOVER.md) for verified startup commands, remaining
+gates and the resumption order.
+
 ## Next on the submission path
 
 Double-click `Open-Constellate-Review.cmd` in the repository for the
