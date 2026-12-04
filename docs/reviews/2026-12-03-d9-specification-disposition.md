@@ -278,6 +278,47 @@ an outstanding S06 acceptance step.
 [Owned session command contract](../../src/Constellate.Contracts/Ledger.md#owned-session-commands) ·
 [Delivery verification](2026-12-03-give-rule-to-session.md)
 
+#### Prepared human delivery workspace
+
+On 4 December the `d85814c` Windows package opened a separate local
+Git workspace with the same controlled `proof.output` rule used in the
+native preview. The commit has three pinned `.mind` files and no Git
+remote. The working ledger read `proof-rule-1`, its exact wording and
+`tool-observed` basis at both opens. Each had zero sessions, commands
+and deliveries, and both kept the same workspace identity.
+
+```powershell
+$trial = 'D:/Constellate-D9-Memory-Delivery-20261204'
+pwsh -NoProfile -File (Join-Path $trial 'Verify-ImportedRule.ps1')
+pwsh -NoProfile -File (Join-Path $trial 'Open-Memory-Delivery.ps1')
+python (Join-Path $trial 'Verify-NativeMemoryShortcut-Final.py')
+```
+
+The launcher verified all 696 files without opening the App or prompting
+for credentials in check mode. A sentinel test verified that both local
+Git checks exclude the inherited Bitdeer key and that the launcher
+restores the parent setting. The separate shortcut test used a startup
+placeholder on an inactive Windows desktop. It opened the owned native
+**connected ledger live** window, observed its Relate child and closed
+the window. The launcher exited 0 and both owned processes exited.
+The package files and workspace identity kept their hashes. A
+post-launch reopen returned the same exact rule and empty delivery
+history. No physical input or model call ran.
+
+The fixture directory holds the scripts and raw receipts. The preflight
+receipt SHA-256 is
+`67725EBD58AA297D5238CD95BAA437FE706D384F770DEA03F85C9CC1279983AF`.
+The repeat native shortcut receipt SHA-256 is
+`FC506EB21270AEE51316B4CA70A11C875C30790FF3898AF5BAE32A8FCFB0F48D`.
+The correctness reviewer verified the credential scoping correction
+and repeat closure. The design reviewer accepted the operator steps
+within the delivery scope.
+The `.mind` import supplies the test revision. S06 still needs the
+actual human **Give these words** action and native acknowledgement.
+[Operator steps](../acceptance/freeze-rehearsal.md#verify-live-rule-delivery-in-memory)
+
+#### Retraction and shared review
+
 **Retract** needs the human's exact reason, the applicable shared-mind
 review, and a retraction state that governs future issuance while keeping
 the original revision and receipts available in history. A successful

@@ -481,6 +481,11 @@ recording. The tracker counts 85 completed milestones. D9's separate
 quality score remains unassessed.
 [D9 operator guide](acceptance/freeze-rehearsal.md#1-observe-the-five-task-walkthrough)
 
+The separate S06 Memory delivery workspace is ready for a human to
+test. Its local launcher, exact imported rule and native startup were
+verified with zero model calls. The live confirmation and its receipt
+remain open. [Memory delivery steps](acceptance/freeze-rehearsal.md#verify-live-rule-delivery-in-memory)
+
 ### Next work estimates
 
 These are working estimates for a successful pass. Runner access, notice

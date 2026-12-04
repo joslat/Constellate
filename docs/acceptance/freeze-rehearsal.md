@@ -162,6 +162,41 @@ for the separate rehearsal with human rule approval and one Overseer rule
 check. Use its own disposable workspace. The frozen checkpoint run below
 requires the isolated four-role event sequence.
 
+### Verify live rule delivery in Memory
+
+Use the prepared local Windows workspace for the separate S06
+**Give to session** check. The fixture imports one controlled
+`proof.output` revision. Its preflight recorded zero sessions and
+deliveries.
+
+```text
+D:\Constellate-D9-Memory-Delivery-20261204\Open-Memory-Delivery.cmd
+```
+
+1. Double-click the shortcut. It opens the disposable workspace in the
+   verified Windows App. The launcher uses the Bitdeer key from the
+   process or Windows user environment and prompts if it is missing.
+2. In **Workspace**, choose **Start session…**. Turn on **Review shared
+   rules only** to keep file tools off. Enter
+   `Reply with the single word READY. Do not use tools.` and choose
+   **Start Claude Code**. Wait for **Claude Code is ready for a follow-up**.
+3. Open **Memory** from the left rail and select `proof.output` in the
+   **Workspace** scope. Use **List** if the graph is open. In **Inspector**
+   on the right, choose **Give to session…**. Check that the dialog names
+   the session you just started and shows these exact words.
+   `Write UTF-8 plain text with one trailing LF for the proof file.`
+4. Choose **Give these words** once. In the session's **Inspector**, look
+   under **Session commands** for **Rule delivery requested**,
+   **Claude acknowledged the rule delivery**, and **Rule packet · sent
+   by you**. Follow the packet to verify its selected revision. Record
+   the turn result separately. Timeline shows the request,
+   acknowledgement and result at their recorded times.
+5. End the session and close the workspace after recording the result.
+
+The human confirmation and live receipt are pending. Retraction and
+shared pull request verification have their own acceptance evidence.
+[Fixture and launch verification](../reviews/2026-12-03-d9-specification-disposition.md#prepared-human-delivery-workspace)
+
 ## 2. Record the fresh live run after D9 and freeze
 
 The `d85814c` engineering option carries the six verified Windows
