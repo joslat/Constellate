@@ -27,6 +27,26 @@ recording. The tracker counts 85 completed milestones. D9's separate
 quality score remains unassessed.
 [D9 operator guide](acceptance/freeze-rehearsal.md#1-observe-the-five-task-walkthrough)
 
+### Next work estimates
+
+These are working estimates for a successful pass. Runner access, notice
+review and any fixes found during acceptance can extend the schedule.
+
+| Priority | Task | Estimated time |
+| --- | --- | --- |
+| First | D9 participant review and physical Ctrl+3. Then close the applicable live specification rows and independent ratings. | 20–30 min with the participant, then 45–90 min for live checks and review |
+| After D9 | Pin the freeze candidate and record H10 with real Claude, one human approval, the fresh Fixer and a workspace reopen. | 45–75 min |
+| After H10 | Curate the H4 `.rl` snapshot and verify the direct Relate proof. | 30–45 min |
+| In parallel | Verify B7 on a symlink-capable Windows runner and a native Mac, and finish the H5 packages. | 2–4 hours once both runners and notice dispositions are available |
+| After H4, H5 and B7 | H6 clean-machine replay with a fresh user. | 30–60 min |
+| After H10 and H6 | H7 final cut and captions, then H8 public source, README and Devpost link checks. | 2–3 hours |
+
+The D21 seven-step rehearsal is a separate 30–45 minute session. It uses
+real Claude and Relate in one workspace with human composer approval and
+explicit Overseer consent. The Windows participant launch and the video
+shot list are ready for use now.
+[Seven-step walkthrough](walkthrough.html#owned-session) · [Video shot list](tracks/H-demo-and-submission.md#the-graph-in-the-video)
+
 The Windows freeze guide contains the conditional live launch for
 `12f3216`. Its relocated apphost passed the captured missing-key
 diagnostic and both headless startup checks. The earlier operator
@@ -87,6 +107,13 @@ or Linux x64 kit with the managed Copilot SDK and without the downloaded
 CLI. Both native relocated kits passed the keyless routes. Final notice
 review and judge packaging remain open.
 [Replay-only publish evidence](reviews/2026-12-04-replay-without-copilot-cli.md)
+
+The shared kit builder now preserves the managed Copilot SDK's publisher
+license. Two scoped fixture checks used the exact prior Windows full and
+replay-only assemblies. Altered metadata and an altered assembly were
+refused. The package build commit and public license commit remain distinct
+in the inventory. Both independent source reviews accepted the binding.
+[Copilot SDK notice binding](reuse.md#4-december-managed-copilot-sdk-notice)
 
 The revised 1:50 video rehearsal ends with a read-only Relate query on the
 recorded `.rl` and the tested keyless replay command. The private viewing

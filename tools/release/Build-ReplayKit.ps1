@@ -30,6 +30,10 @@ $noticePins = [ordered]@{
         Source='tools/release/notices/avalonia-12.1.6/licence.md'; Path='notices/Avalonia/12.1.6/licence.md'
         Sha256='213814D306090074D234D760239FF0F67EB9B8D20EEFB4D5631BB39DBE0B769B'
     }
+    'GitHub.Copilot.SDK 1.0.31' = @{
+        Source='tools/release/notices/copilot-sdk-1.0.31/LICENSE'; Path='notices/GitHub.Copilot.SDK/1.0.31/LICENSE'
+        Sha256='2510B446BC1F0CF9702453075D20CD88631E20E5642658EDB7325D9C1EB534F7'
+    }
     'JetBrains Mono 2.304' = @{
         Source='src/Constellate.App/Assets/Fonts/OFL.txt'; Path='notices/JetBrains.Mono/2.304/OFL.txt'
         Sha256='60D55F23C6CE05A81099A762CB67CA2C9B6EA251C7912720998B4C89EBFD4FAA'
@@ -83,6 +87,35 @@ function Copy-PinnedNotice([string]$Stage, [hashtable]$Pin) {
     [IO.File]::Copy($Pin.Source, $file, $false)
     if ((Get-FileHash -LiteralPath $file).Hash -cne $Pin.Sha256) { throw "The copied license at $($Pin.Path) differs from its pin." }
     return [pscustomobject]@{Path=$Pin.Path; Bytes=[IO.FileInfo]::new($file).Length; Sha256=$Pin.Sha256}
+}
+function Copy-CopilotSdkNotice([string]$Stage, [string]$Package, [Xml.XmlElement]$Metadata, [hashtable]$Pin) {
+    if ($null -eq $Metadata) { throw 'The restored Copilot SDK package metadata is unavailable.' }
+    $id = $Metadata.SelectSingleNode("*[local-name()='id']")
+    $version = $Metadata.SelectSingleNode("*[local-name()='version']")
+    $license = $Metadata.SelectSingleNode("*[local-name()='license']")
+    $project = $Metadata.SelectSingleNode("*[local-name()='projectUrl']")
+    $repository = $Metadata.SelectSingleNode("*[local-name()='repository']")
+    $packageCommit = '6bbff9d354a12fec60642daefce48628722b4ae6'
+    if ($id.InnerText -cne 'GitHub.Copilot.SDK' -or $version.InnerText -cne '1.0.31' -or
+        $null -eq $license -or $license.GetAttribute('type') -cne 'expression' -or $license.InnerText -cne 'MIT' -or
+        $project.InnerText -cne 'https://github.com/github/copilot-sdk' -or $null -eq $repository -or
+        $repository.GetAttribute('url') -cne 'https://github.com/github/copilot-agent-runtime' -or
+        $repository.GetAttribute('commit') -cne $packageCommit) {
+        throw 'The restored Copilot SDK package differs from the reviewed notice binding.'
+    }
+    $assembly = 'app/GitHub.Copilot.SDK.dll'
+    $shippedHash = (Get-FileHash -LiteralPath (Get-ReplayKitFile $Stage $assembly)).Hash
+    $packageHash = (Get-FileHash -LiteralPath (Get-ReplayKitFile $Package 'lib/net10.0/GitHub.Copilot.SDK.dll')).Hash
+    if ($shippedHash -cne $packageHash) { throw 'The published Copilot SDK assembly differs from the restored package.' }
+    $licenseCommit = '15de061c7c871e34698a74e353e9afbf0250a1a3'
+    [pscustomobject]@{
+        Id=$id.InnerText; Version=$version.InnerText; LicenseDeclaration='MIT'
+        LicenseSource="https://github.com/microsoft/copilot-sdk/blob/$licenseCommit/LICENSE"; LicenseSourceCommit=$licenseCommit
+        PackageRepository=$repository.GetAttribute('url'); PackageRepositoryCommit=$packageCommit
+        AssemblyPath=$assembly; AssemblySha256=$shippedHash
+        PreservedNoticeFiles=@(Copy-PinnedNotice $Stage $Pin)
+        NoticeReview='Publisher release license preserved. Equivalence of the NuGet build source and the public release source remains unverified.'
+    }
 }
 function Copy-CopilotSearchNotices([string]$Stage, [string]$CliVersion, [string]$Rid) {
     $root = 'tools/release/notices/copilot-cli-1.0.109/'
@@ -258,6 +291,7 @@ try {
     $avaloniaCommit = 'cf8e564674700348947e93ab19105f27afe859a9'
     $avaloniaPackages = [Collections.Generic.List[string]]::new()
     $avaloniaNotice = $noticePins["Avalonia $avaloniaVersion"]
+    $sdkNotices = @()
     $dependencyInventory = @()
     foreach ($key in @($deps.libraries.Keys | Sort-Object)) {
         $library = $deps.libraries[$key]
@@ -314,6 +348,11 @@ try {
             $copied += $avaloniaNotice.Path
             $avaloniaPackages.Add($key)
         }
+        if ($key -ceq 'GitHub.Copilot.SDK/1.0.31') {
+            $sdkNotice = Copy-CopilotSdkNotice $stage $package $metadata $noticePins['GitHub.Copilot.SDK 1.0.31']
+            $sdkNotices += $sdkNotice
+            $copied += $sdkNotice.PreservedNoticeFiles.Path
+        }
         $dependencyInventory += [pscustomobject]@{Id=$id; Version=$version; Kind=$library.type; PackageLicenseType=$licenseType; PackageLicense=$licenseValue; PreservedNoticeFiles=$copied; NoticeReview='Unresolved: package metadata is not a complete native/bundled-component redistribution review.'}
     }
     $avaloniaNotices = @(if ($avaloniaPackages.Count) {
@@ -332,7 +371,7 @@ try {
         ReleaseReady=$false
         SourceLicense='notices/Constellate.LICENSE applies to Constellate source only.'
         Dependencies=$dependencyInventory
-        BundledComponents=@($relateNotice) + $fontNotices + $avaloniaNotices + $cliNotices + $searchNotices
+        BundledComponents=@($relateNotice) + $fontNotices + $avaloniaNotices + $sdkNotices + $cliNotices + $searchNotices
         PublishedNoticeFiles=@($appInventory | Where-Object Path -match '(?i)licen[cs]e|notice|copying|copyright|(?:^|/)OFL(?:\.(?:txt|md))?$')
         Unresolved=@(
             'Relate per-binary dependency confirmation and other bundled native dependencies require review before redistribution.'

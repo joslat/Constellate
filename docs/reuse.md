@@ -295,3 +295,20 @@ The builder associates that single copy with each listed
 `Avalonia*/12.1.6` dependency after checking the literal MIT declaration
 and repository commit in its restored NuGet metadata. The separately
 versioned ANGLE package and embedded Inter fonts retain their own notices.
+
+## 4 December managed Copilot SDK notice
+
+Both replay-kit profiles preserve the publisher's unchanged MIT
+`LICENSE` from Copilot SDK tag `v1.0.31`, public commit
+`15de061c7c871e34698a74e353e9afbf0250a1a3`. Its Git blob is
+`28a50fa22639e32febe14e4ffc7a732b0ba8c90a` and its SHA-256 is
+`2510B446BC1F0CF9702453075D20CD88631E20E5642658EDB7325D9C1EB534F7`.
+[Publisher license](https://github.com/microsoft/copilot-sdk/blob/15de061c7c871e34698a74e353e9afbf0250a1a3/LICENSE) · [NuGet package](https://www.nuget.org/packages/GitHub.Copilot.SDK/1.0.31)
+
+The builder checks the package's published project URL and MIT
+declaration, then compares the deployed .NET 10 assembly to the restored
+NuGet file. The package names the `github/copilot-agent-runtime` commit
+`6bbff9d354a12fec60642daefce48628722b4ae6` as its build repository. The
+notice inventory records it separately from the public license commit.
+Build-source equivalence and the downloaded Copilot CLI's separate
+redistribution review remain open.
