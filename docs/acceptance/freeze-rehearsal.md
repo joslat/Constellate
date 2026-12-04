@@ -210,12 +210,13 @@ and H4 keep their live-scope acceptance requirements.
 After H10 and A9, curate and verify the direct `.rl` snapshot (H4). Use the
 [H11 replay-kit tooling](../tracks/H-replay-kit-tooling.md) for the final
 packages (H5). The fresh-person run (H6) uses the H4/H5 payloads after
-portable qualification and hosted-incident disposition. This Windows account
-lacks file and directory symlink privileges. The `ac7fa6c` engineering
-candidate passed 3,882 native Linux tests and 688 packaged Windows App
-tests. Both macOS targets cross-published from Windows and the exact
-source handoff was rehearsed offline. Native macOS remains open.
-[Engineering qualification](../tracks/H-release-candidate.md#4-december-ac7fa6c-engineering-qualification) · [Mac runner handoff](../reviews/2026-12-03-relate-binary-host-requirements.md#native-source-handoff-rehearsal)
+portable qualification and hosted-incident disposition. The `092a431`
+engineering candidate passed all 705 packaged Windows App tests. This
+Windows account still lacks the file and directory symlink privileges
+needed for full confinement. Both macOS targets cross-published from
+Windows. The source handoff was rehearsed offline, and the native macOS
+check is parked.
+[Windows engineering qualification](../tracks/H-release-candidate.md#windows-engineering-kit-with-the-long-path-repair) · [Mac runner handoff](../reviews/2026-12-03-relate-binary-host-requirements.md#native-source-handoff-rehearsal)
 The Windows qualification runner now checks both symbolic-link types
 before SDK invocation and records both results in `qualification.json`.
 [Windows link preflight](../tracks/H-replay-kit-tooling.md#4-december-windows-qualification-link-preflight)
@@ -283,7 +284,7 @@ On Linux or macOS, paste the recorded shell block from the same guide.
 The shell block creates its own temporary replay directory. Follow the
 native requirements for the extracted kit. [Judge command verification](../tracks/H-replay-kit-tooling.md#4-december-copyable-unix-judge-replay)
 
-The `ac7fa6c` engineering kit's preflight returned 22 recorded events,
+The `092a431` engineering kit's preflight returned 22 recorded events,
 the exact approved words and 24 recovered rows. Its Relate child exited.
 The receipt records an operator preflight. H6 still needs the fresh
 participant and final kit.

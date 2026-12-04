@@ -121,6 +121,14 @@ record which observations apply to `observed-subagents-v1` and how the live
 Memory acts differ. The specification gate still requires the remaining
 applicable implementation and native evidence.
 
+The `31bbd1e` viewer adds S12 and S13 observations at both Windows sizes.
+It verified four-second playback, Pause, entrance glow and departure of
+the controls. It also verified continued file-mark arrival across the
+next event, removal of its hit target on rewind, and Less motion. The
+in-process checks used the genuine j11 recording. Human review and final
+ratings are still pending.
+[Native playback](../reviews/2026-12-03-view-docking-and-walkthrough.md#native-playback-and-transport-motion-on-the-participant-viewer) · [Native file mark motion](../reviews/2026-12-03-view-docking-and-walkthrough.md#file-mark-motion-during-adjacent-replay-steps)
+
 Five actual user tasks: find the current importer rule; distinguish pending from approved;
 identify the unaffected control and stale work; follow the passing result to its human sentence;
 and move Workspace→Timeline→Memory→Workspace while retaining context. Record where help was

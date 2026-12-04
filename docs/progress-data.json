@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
-  "sourceFingerprint": "9aef5483e10afb5f0831c8dd72b74a191de387dacb3007a6fb47fcbfb8df2e49",
-  "updatedAt": "2026-12-04T13:33:23.1979885+00:00",
+  "sourceFingerprint": "fab70a2326cd664f63a8241bcfbb28eb8c43d7b6c44954e9fe95aaf01bdbd2b5",
+  "updatedAt": "2026-12-04T13:35:34.0626551+00:00",
   "timezone": "Europe/Zurich",
   "headline": "4 December freeze qualification · D9 UI/UX review",
   "summary": "D9 is the next gate on the live demo path. The pinned Windows viewer is ready for the five-task human walkthrough. Physical Ctrl+3, the remaining specification evidence and the independent final ratings are pending. The earlier live checkpoint run recovered 24 of 24 rows with human approval. The frozen build still needs its own live recording. Native macOS verification is parked. Full Windows confinement remains open.",
@@ -1958,7 +1958,7 @@
     {
       "date": "2026-12-04",
       "title": "Verified native Timeline mark motion while stepping and rewinding",
-      "detail": "At both Windows sizes the genuine file mark at event 36 kept its arrival fade across event 37. Rewinding to event 35 retained the departing glyph and immediately removed its hit target. Less motion applied the event without motion. The native probe preserved the saved history."
+      "detail": "At both Windows sizes the genuine file mark at event 36 kept its arrival fade across event 37. Rewinding to event 35 retained the departing glyph and immediately removed its hit target. Less motion applied the event without motion. The D9 specification and controls review now link the native playback and mark evidence."
     },
     {
       "date": "2026-12-04",
