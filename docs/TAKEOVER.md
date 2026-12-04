@@ -25,6 +25,13 @@ each passed all 39 affected headless tests. The operator can use
 the verified viewer, recording and task wording.
 [Current participant and accessibility evidence](reviews/2026-12-03-d9-interaction-rating.md#4-december-native-canvas-accessibility)
 
+The Windows participant can now double-click `Open-Constellate-Review.cmd`
+in the repository. The launcher passed `-VerifyOnly` and
+`-PrepareObservation` from D: using the installed PowerShell 7.7.0.
+Conflicting verification switches returned exit 1. The saved run
+verified all 121 viewer files and 140 events.
+[Participant tasks](acceptance/ui-ux-legend.md) · [Walkthrough](walkthrough.html#replay)
+
 The native shortcut trace received Ctrl+V when the Windows tool requested
 Ctrl+3. Enter on the focused Timeline button kept event 95 and the
 selected record. The physical participant shortcut remains open.
@@ -169,8 +176,13 @@ and exit in six canonical events.
 The Haiku run also exposed misleading first-screen copy. A fresh owned
 workspace now shows its configured name and points to **Start session**.
 The importer example is labelled **Checkpoint demo**, with its existing
-Inspector route and unconfirmed recovery state. This is a source change.
+Inspector route and unconfirmed recovery state.
 [Empty workspace entry](reviews/2026-12-03-claude-owned-settings.md#empty-owned-workspace-entry)
+
+The full Windows engineering build at `80f6b13` includes that entry.
+The package inventory, the keyless replays, the matching direct Relate
+proof and two headless workspace opens passed. The build and receipts
+are on D:. [Packaged verification](tracks/H-release-candidate.md#4-december-windows-build-with-the-fresh-workspace-entry)
 
 The current source labels missing Bitdeer account figures in the chip,
 inspector and Presence. Its unsupported refresh is hidden. A controlled
@@ -983,6 +995,19 @@ new probe output folders, C: had about 2.7 GB free. All 1,470 file hashes
 matched before and after. The byte-check receipt is
 `.relate/scratch-compression-20261204.json`.
 
+The daytime storage audit measured 239.24 GiB of checkout files created
+in the preceding 48 hours by logical length. Windows also reported
+41.06 GiB of recent Constellate Docker container data and approximately
+90.69 GiB in its recent named volumes. Filesystem allocation and
+Docker's virtual disk usage are separate measurements.
+
+Inactive Windows verification copies are being moved to the private
+`D:/Constellate-Archived-Verification-20261204` archive. The archive's
+`receipts/archived-folders.jsonl` maps each completed move back to its
+original location. The current participant viewer and the live demo pins
+are available from C:. Full engineering build and replay scratch work
+uses D:.
+
 `morning-main.bundle` records the reviewed sentence retention,
 demo handover and tracker. The isolated restore record is
 `verification-morning.json`.
@@ -994,4 +1019,5 @@ and a clean Git integrity check.
 compact-label repair. `verification-readability.json` pins its revision
 and bundle hash and records an isolated restore check. `main.bundle`
 preserves the earlier keyboard checkpoint.
-The other ignored stores and native evidence remain in their original local directories.
+Use the D: archive index for relocated verification folders. The pinned
+saved `j11` recording is in its original local directory.

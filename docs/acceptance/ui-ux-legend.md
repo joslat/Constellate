@@ -16,14 +16,13 @@ Constellate records its sessions, instructions, file versions and results.
 - **History:** the selected earlier moment. It is read-only. Saved checkpoint history does not resume the old generation tasks.
 - **Not reported:** the app has no observation for that fact. It is not zero or permission.
 
-Open the saved history from the Constellate folder in PowerShell.
-The launcher checks the saved recording and viewer package, then opens
-a read-only Constellate window. It needs no coding account or API key.
+On this Windows PC, open `C:\git\Constellate` in File Explorer and
+double-click **Open-Constellate-Review.cmd**. It checks the prepared
+viewer and saved recording, then opens Constellate in read-only mode.
+The launcher needs PowerShell 7.4 or later. The review uses the existing
+viewer and needs zero model calls or API keys.
 
-```powershell
-Set-Location C:\git\Constellate
-pwsh -NoProfile -File ./tools/release/Open-SavedHistoryReview.ps1
-```
+From a terminal in the repository, run `.\Open-Constellate-Review.cmd`.
 
 Try these five tasks without hints. The viewer is read-only.
 

@@ -27,7 +27,7 @@ $sourcePaths = @('src', 'tests', 'fixture', 'demo', 'tools/relate', 'tools/progr
     'docs/contract-decisions-handover.md',
     'docs/design/build-plan.md', 'docs/design/application.md', 'docs/design/screens.md',
     'docs/design/agentic-workspace-visual-language.md', 'docs/design/proposal.md', 'AGENTS.md', 'CLAUDE.md', '.mcp.json', '.mind/.gitignore', 'README.md', 'Directory.Build.props', 'global.json',
-    'Constellate.slnx', '.github/workflows/ci.yml')
+    'Constellate.slnx', 'Open-Constellate-Review.cmd', '.github/workflows/ci.yml')
 [string[]]$files = @(& git -C $repo ls-files --cached --others --exclude-standard -- $sourcePaths)
 if ($LASTEXITCODE -ne 0) { throw 'Cannot inspect source files for progress freshness.' }
 [Array]::Sort($files, [StringComparer]::Ordinal)
@@ -36,7 +36,7 @@ try {
     $manifest = New-Object Text.StringBuilder
     foreach ($file in $files) {
         $content = [IO.File]::ReadAllBytes((Join-Path $repo $file))
-        if ([IO.Path]::GetExtension($file) -in @('.cs', '.csproj', '.md', '.json', '.jsonl', '.cypher', '.yml', '.xml', '.ps1', '.slnx', '.props')) {
+        if ([IO.Path]::GetExtension($file) -in @('.cs', '.csproj', '.md', '.json', '.jsonl', '.cypher', '.yml', '.xml', '.ps1', '.cmd', '.slnx', '.props')) {
             $text = [Text.Encoding]::UTF8.GetString($content).TrimStart([char]0xFEFF).Replace("`r`n", "`n")
             $content = [Text.Encoding]::UTF8.GetBytes($text)
         }

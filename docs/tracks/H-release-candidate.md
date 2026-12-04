@@ -1,5 +1,36 @@
 # Scope/freeze review and release-candidate qualification
 
+## 4 December Windows build with the fresh workspace entry
+
+The official full Windows builder packaged clean `80f6b13` in an
+isolated verification checkout on D:. The working checkout is on C:.
+The 439 build inputs include 432 byte-identical inputs, four verified
+line-ending differences and the three App files for the fresh Workspace
+entry. All 689 payload files and the 50 published-package bindings
+verified. The 113 Copilot files and notices, 334 runtime files and notices,
+and seven public story inputs matched the retained checks.
+
+Both keyless replays reached 24 passing rows and closed their Relate
+children. The authored route applied 21 events and the recorded route
+applied 22. All five Relate and 18 Copilot notice checks passed. The
+read-only snapshot query reproduced the direct proof with SHA-256
+`4F56227E2619682986DB197073E946AC54BD261469F10179E0BC88EB5E6CF8DE`.
+The missing-key guard refused startup. Two headless opens kept the same
+workspace identity, closed successfully and made zero model calls.
+
+```powershell
+$receipts = 'D:/Constellate-Desktop-80f6b13-20261204/Source/.relate/current-desktop-kit-20261204'
+pwsh -NoProfile -File (Join-Path $receipts 'Build-CurrentDesktopKit.ps1')
+python (Join-Path $receipts 'Verify-CurrentPackage.py')
+pwsh -NoProfile -File (Join-Path $receipts 'Verify-CurrentKit.ps1')
+```
+
+The commands exited 0. The manifest is pinned by SHA-256
+`D44A81920D5300FA31307EA42CEDE354D6DC3FAD5747E6D738FD8FFA454D8154`.
+This is an engineering build. The D9 participant run, final freeze
+selection, the fresh H10 recording, full Windows confinement and
+redistribution remain open. Native macOS verification is parked.
+
 ## 4 December Linux qualification on the full Windows kit source
 
 The Linux x64 qualification ran clean `cf194d7`, the exact source of
