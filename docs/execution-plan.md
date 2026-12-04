@@ -6,6 +6,12 @@ two sizes and the 689-file H10 preflight. The `850b624` participant viewer
 verified separately. Human D9 and the fresh frozen recording remain open.
 [Updated saved-history check](reviews/2026-12-03-d9-interaction-rating.md#4-december-updated-ui-on-the-original-j11-history)
 
+**4 December matching engineering kits.** The same 94 affected App
+cases passed on Windows and Linux from `078f0ce`. Both kits returned the
+same direct Relate proof. The full Linux suite receipt remains on
+`cf194d7`.
+[Matching platform evidence](tracks/H-release-candidate.md#4-december-matching-windows-and-linux-kits-with-contextual-tabs)
+
 **4 December Windows engineering kit.** Clean `c6e32db` passed package
 bindings, both keyless replays, the Relate proof, model-free reopen and
 four packaged replay tests. The H10 recipe verified all 689 files. The

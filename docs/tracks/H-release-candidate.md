@@ -1,5 +1,47 @@
 # Scope/freeze review and release-candidate qualification
 
+## 4 December matching Windows and Linux kits with contextual tabs
+
+Clean `078f0ce` is the source of the current Windows walkthrough kit
+with Timeline arrival motion, proportional Workspace layout and the
+three contextual tabs. The Windows source tests and the offline native
+Linux x64 source tests passed the same 94 affected App cases. The Linux
+run used a fresh checkout with retained offline dependency caches and
+the pinned .NET SDK 10.0.403. Both independent reviews checked the
+source transfer, case comparison and engineering scope.
+
+The Linux kit passed 18 qualification checks, 140 helper checks and
+21 artifact refusal checks. All 668 payload files verified. Both
+relocated keyless replays reached 24 passing rows, with 21 authored
+events and 22 recorded events. The five Relate and 18 Copilot CLI
+notice checks passed. The Linux manifest SHA-256 is
+`0A6FAFDB1B9229CD6695FDA81565D4017652120E6937A436F8FAD2A9AA87C30B`.
+The corresponding 689-file Windows manifest SHA-256 is
+`6ECBF9866B873C455B087227583D33FFD32EE1E0CE1AC9AC5D5C69434EE8CF5E`.
+
+The archive comparison matched 442 canonical build inputs, 47 published
+package archives and all seven public replay inputs. Four source files
+differed only in Windows line endings. The direct read-only Relate proof
+matched byte for byte with SHA-256
+`4F56227E2619682986DB197073E946AC54BD261469F10179E0BC88EB5E6CF8DE`.
+The Linux archive SHA-256 is
+`0109512DE481869F4CFBF0FE1235F1F457F277FA8773D8FF0612F748091D76A2`.
+
+```powershell
+$transfer = 'D:/Constellate-Linux-078f0ce-20261204/transfer'
+pwsh -NoProfile -File (Join-Path $transfer 'Start-MatchingLinux.ps1')
+pwsh -NoProfile -File (Join-Path $transfer 'Finish-MatchingLinux.ps1')
+```
+
+The native run, platform comparison and SDK-free check exited 0. A
+fresh extraction in offline Ubuntu without a .NET SDK ran both
+commands shipped in `RUN.md`. Both Relate children exited, the same
+proof returned and all 669 archive files kept their hashes.
+
+The full 3,891-test Linux suite receipt remains on `cf194d7`. Native
+macOS is parked. Human D9, Windows confinement, the fresh frozen
+recording and the final redistribution review remain open.
+
 ## 4 December Windows kit with replay motion
 
 The clean `c6e32db` checkout on C: produced a full Windows engineering

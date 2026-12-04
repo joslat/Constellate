@@ -119,8 +119,8 @@
 </div>
 <script id="progress-data" type="application/json">{
   "schemaVersion": 2,
-  "sourceFingerprint": "7021c88efd482bc9a722f3ef58261e0abeff6d757ff2a9258b6785d6e952d0c8",
-  "updatedAt": "2026-12-04T10:57:53.1858753+00:00",
+  "sourceFingerprint": "1ddb91c3b02454b3b45aa324e3c4bd990844104b4136d225a83aaa9e21d906b0",
+  "updatedAt": "2026-12-04T11:02:54.8646933+00:00",
   "timezone": "Europe/Zurich",
   "headline": "4 December freeze qualification · D9 UI/UX review",
   "summary": "D9 is the next gate on the live demo path. The pinned Windows viewer is ready for the five-task human walkthrough. Physical Ctrl+3, the remaining specification evidence and the independent final ratings are pending. The earlier live checkpoint run recovered 24 of 24 rows with human approval. The frozen build still needs its own live recording. Native macOS verification is parked. Full Windows confinement remains open.",
@@ -1797,9 +1797,10 @@
           "id": "H5",
           "title": "Self-contained Windows / macOS / Linux builds",
           "status": "planned",
-          "detail": "The c6e32db Windows and Linux engineering kits matched 441 source inputs, 47 shared published-package bindings and the Relate proof. The scoped Linux repeat passed 54 affected tests and both SDK-free archive replays. The full Linux suite remains pinned to cf194d7. Three AgentMemory notice rows, whole-kit review, native macOS, Windows confinement and frozen packages remain open.",
+          "detail": "The 078f0ce Windows and Linux engineering kits passed the same 94 affected App cases and matched 442 build inputs, 47 shared package archives and the Relate proof. Both SDK-free Linux archive commands passed. The full Linux suite remains pinned to cf194d7. Three AgentMemory notice rows, whole-kit review, native macOS, Windows confinement and frozen packages remain open.",
           "phase": "release",
           "evidence": [
+            "tracks/H-release-candidate.md#4-december-matching-windows-and-linux-kits-with-contextual-tabs",
             "tracks/H-release-candidate.md#matching-scoped-linux-checks",
             "tracks/H-release-candidate.md#4-december-current-cold-native-linux-qualification",
             "tracks/H-release-candidate.md#4-december-windows-package-pair",
@@ -2055,6 +2056,11 @@
     }
   ],
   "activity": [
+    {
+      "date": "2026-12-04",
+      "title": "Verified matching Windows and Linux kits with contextual tabs",
+      "detail": "Exact 078f0ce passed the same 94 affected App cases on both platforms. The kits matched 442 canonical build inputs, 47 shared package archives and the direct Relate proof. Both shipped commands passed on offline SDK-free Ubuntu with all 669 archive files unchanged."
+    },
     {
       "date": "2026-12-04",
       "title": "Verified the updated UI against the original saved history",

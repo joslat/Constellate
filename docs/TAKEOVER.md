@@ -54,6 +54,14 @@ selection and clock, and read-only replay. Its H10 recipe passed the
 verifies independently.
 [Current saved-history evidence](reviews/2026-12-03-d9-interaction-rating.md#4-december-updated-ui-on-the-original-j11-history)
 
+The matching `078f0ce` Linux kit passed the same 94 affected App cases
+and both relocated checkpoint replays. It matched the Windows kit on
+442 canonical build inputs, 47 shared package archives and the exact
+Relate proof. Both shipped replay commands also passed from a fresh
+offline Ubuntu extraction without a .NET SDK. The full Linux suite
+receipt stays with `cf194d7`.
+[Latest platform evidence](tracks/H-release-candidate.md#4-december-matching-windows-and-linux-kits-with-contextual-tabs)
+
 The full `c6e32db` Windows engineering kit includes that replay polish.
 Its 689 payload files, published-package bindings, both keyless replays,
 direct Relate proof, model-free reopen and four packaged replay tests

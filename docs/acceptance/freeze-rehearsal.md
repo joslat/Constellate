@@ -84,6 +84,10 @@ and rendered the new tabs and replay controls at both sizes. The
 five-task participant launcher uses its separate `850b624` binding.
 [Updated saved-history verification](../reviews/2026-12-03-d9-interaction-rating.md#4-december-updated-ui-on-the-original-j11-history)
 
+The matching Linux engineering kit passed the same 94 affected App
+cases and returned the same Relate proof as Windows.
+[Matching platform evidence](../tracks/H-release-candidate.md#4-december-matching-windows-and-linux-kits-with-contextual-tabs)
+
 ## 1. Observe the five-task walkthrough
 
 From the repository root, the operator can check the pinned 121-file
