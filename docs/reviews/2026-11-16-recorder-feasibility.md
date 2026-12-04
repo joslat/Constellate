@@ -135,3 +135,29 @@ observed. The final build's probe assembly SHA-256 is
 `72F25E57FC13DF19520D78862E963752EEE2E5B012D6A23E1718BCEB09399500`.
 Both independent reviewers accepted the passive diagnostic scope. The
 live latency, native desktop attachment and steering checks remain open.
+
+### Native Linux command check
+
+The exact `ad531ab` source passed all 40 affected cases on native Linux
+x64 with .NET SDK 10.0.403. The source archive matched its SHA-256 and
+embedded Git revision. The unprivileged build used tmpfs and a read-only
+package cache, with container networking disabled. The SDK printed its
+workload verification note and completed restore, build and tests.
+The TRX SHA-256 is
+`67F0E7BC4494F591E9C4F08ABD1B21A5F2EEECACE12E83025E4AFB987219077B`.
+
+The source-built command then opened a controlled local Agent Host
+registry and Unix socket. The fixture recorded its full method list.
+
+| Invocation | Exit | Observed requests and result |
+| --- | --- | --- |
+| Catalogue, `0` seconds | 0 | Initialize and list sessions. One catalogue row and no watch row. |
+| Quiet watch, `1` second | 0 | Initialize, list and subscribe. Completed watch with no notifications. |
+| Catalogue with an invalid Copilot channel, `1` second | 1 | Initialize and list. Sanitized `subscribe-session` failure without a completed watch row. |
+
+The fixture saw seven read-only requests across the three invocations.
+Both independent reviews accepted the Linux regression and socket
+evidence. The terminal container receipt, `qualify.sh`, TRX and CLI
+outputs are under `.relate/ahp-watch-linux-ad531ab-20261204`. The real
+VS Code Insiders evidence above is from Windows. The full portable and
+release gates remain open.

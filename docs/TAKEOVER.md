@@ -480,6 +480,10 @@ retained Claude settings at both native Windows sizes, including rewind.
 Live allowance controls stayed hidden in the historical view.
 [AHP passive subscription](reviews/2026-11-16-recorder-feasibility.md#4-december-passive-probe-exit-status) ·
 [Native settings](reviews/2026-12-03-claude-owned-settings.md#settings-replay-on-the-current-packaged-app)
+The same AHP fix passed all 40 affected checks on native Linux x64.
+Its controlled Unix socket check verified list completion, a quiet
+watch and rejection of a malformed channel.
+[Linux AHP command check](reviews/2026-11-16-recorder-feasibility.md#native-linux-command-check)
 An owned native Windows fixture also verified the separate unreported
 Bitdeer allowance and controlled local reset count through rewind and
 reopen. Relate confirmed one applied settings entry.

@@ -119,8 +119,8 @@
 </div>
 <script id="progress-data" type="application/json">{
   "schemaVersion": 2,
-  "sourceFingerprint": "65fad81d31b8213177b4f77f5d88dd8cdc5505dae5b48b96b21d05e22ab79ae6",
-  "updatedAt": "2026-12-04T05:35:36.1374027+00:00",
+  "sourceFingerprint": "62c57ce499123d50ef3853bb16e2e881e995b3435ab4ea8826fd30570b8ad899",
+  "updatedAt": "2026-12-04T05:38:51.4702619+00:00",
   "timezone": "Europe/Zurich",
   "headline": "4 December freeze qualification · D9 UI/UX review",
   "summary": "D9 is the next gate on the live demo path. The pinned Windows viewer is ready for the five-task human walkthrough. Physical Ctrl+3, the remaining specification evidence and the independent final ratings are pending. The earlier live checkpoint run recovered 24 of 24 rows with human approval. The frozen build still needs its own live recording. Full Windows confinement and native macOS remain release requirements.",
@@ -2030,6 +2030,11 @@
     }
   ],
   "activity": [
+    {
+      "date": "2026-12-04",
+      "title": "Verified the AHP probe fix on native Linux",
+      "detail": "Exact ad531ab passed all 40 affected tests on offline Linux x64. The source-built command used a controlled Unix socket, passed catalogue and quiet watch, and returned failure for a malformed channel. The fixture saw only seven passive requests. Windows retains separate real VS Code evidence."
+    },
     {
       "date": "2026-12-04",
       "title": "Fixed VS Code passive watch exit status",
@@ -8239,11 +8244,11 @@
             "key": "mind",
             "label": "Discovery / reads",
             "status": "done",
-            "detail": "Current packaged Windows AHP listed 13 entries from VS Code Insiders at negotiated 1.1.0. Earlier separate evidence covers retained turns.",
+            "detail": "The corrected Windows probe listed 18 entries and completed a passive watch with one retained Copilot turn from real VS Code Insiders at negotiated 1.1.0. The same scope passed offline Linux tests and a controlled Unix socket check.",
             "evidence": [
               {
-                "label": "Current catalogue and earlier read evidence",
-                "href": "reviews/2026-11-16-recorder-feasibility.md#3-december-migrated-windows-catalogue-refresh"
+                "label": "Windows passive probe and Linux check",
+                "href": "reviews/2026-11-16-recorder-feasibility.md#4-december-passive-probe-exit-status"
               }
             ]
           },
