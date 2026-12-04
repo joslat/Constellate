@@ -14,7 +14,7 @@
   </nav>
   <div class="hero">
     <div>
-      <p class="eyebrow">Windows engineering status · 3 December 2026</p>
+      <p class="eyebrow">Windows engineering status · 4 December 2026</p>
       <h1>What you can use in Constellate today</h1>
       <p class="lead">The checkpoint story works on Windows. The desktop has collapsible rails, an illustrated Relate header and a native Memory Navigator. The human UI review, existing VS Code chat control and personal memory remain open.</p>
     </div>
@@ -28,8 +28,8 @@
   <section class="section" aria-label="Verification summary">
     <div class="grid three">
       <article class="card"><span class="state ready">Accepted native workflow</span><span class="metric">23 → 24</span><p>Four real Claude roles, one human-approved rule, the same recovery test, and the control left unchanged.</p></article>
-      <article class="card"><span class="state ready">Windows frame and graph</span><span class="metric">91 focused tests</span><p>Passed on the development build with the illustrated header, rail motion and adaptive relationship labels. Native checks covered 1440×900 and 1100×760.</p></article>
-      <article class="card"><span class="state hold">UI acceptance open</span><span class="metric">77 / 91</span><p>Verified delivery milestones. The D9 score still awaits the human walkthrough and complete specification review.</p></article>
+      <article class="card"><span class="state ready">Windows frame and graph</span><span class="metric">Two window sizes</span><p>Native checks covered the illustrated header, rails and graph at 1440×900 and 1100×760.</p></article>
+      <article class="card"><span class="state hold">UI acceptance open</span><span class="metric">Five user tasks</span><p>The D9 score awaits the human walkthrough and remaining specification and reviewer evidence. The progress dashboard shows the delivery milestone count.</p></article>
     </div>
     <p class="muted"><a href="reviews/2026-11-30-native-joint-acceptance.md">Native workflow acceptance</a> · <a href="reviews/2026-12-03-workbench-header-and-relationship-labels.md">Frame and Navigator verification</a> · <a href="progress.html">Progress dashboard</a></p>
   </section>
@@ -56,15 +56,20 @@
         <thead><tr><th scope="col">Surface</th><th scope="col">What moves or changes</th><th scope="col">Verification boundary</th></tr></thead>
         <tbody>
           <tr><td>Startup</td><td>Opening workspace or Loading recording with Cancel. Ready main-view content docks in.</td><td>The current package verified Workspace entry in isolated native Windows. Earlier packages cover opening-window cancellation.</td></tr>
-          <tr><td>Main views</td><td>Workspace, graph, Timeline, Memory and Presence use the shared entry and exit.</td><td>The native Workspace-to-Timeline transition showed intermediate motion and retained context at 1100×760 and 1440×900. Human acceptance remains open.</td></tr>
+          <tr><td>Main views</td><td>Workspace, Timeline, Memory and Presence use the shared entry and exit. Workspace keeps the graph proportional when the pane resizes.</td><td>The native Workspace-to-Timeline transition showed intermediate motion and retained context at 1100×760 and 1440×900. A resize test verified selection at the new rendered position.</td></tr>
           <tr><td>Desktop rails</td><td>The left rail collapses to icons with labels on hover or focus. The contextual rail minimizes, resizes and restores its last width. Both chevrons stay in view.</td><td>Both native sizes verified the rail layout and toggles. The title bar diagram docks once and respects Less motion.</td></tr>
           <tr><td>Panels and actions</td><td>Inspector, hand-over sheet, pending-input banner and passing-result shortcut use the same transition.</td><td>The current native read-only run verified pending-banner entry and departure. Earlier native runs cover hand-over and Memory focus.</td></tr>
           <tr><td>Interactive controls</td><td>Shared Night focus treatments cover conventional buttons and toggles. Custom selectable marks show a defined focus or selection outline. Removed controls hand focus back to a usable target.</td><td>Verified on selected keyboard routes. Individual controls rebuilt inside an already-visible panel still update directly.</td></tr>
-          <tr><td>Forward time and live updates</td><td>Timeline shows new observed marks with restrained emphasis. The Workspace selection gets a brief emphasis. Banners and the result action appear and depart with the shared motion.</td><td>Two native Windows sizes verified the pending banner’s entry and exit through a connected Relate feed of recorded events. The separate fresh Claude run stopped at source review.</td></tr>
+          <tr><td>Timeline playback</td><td>Below the slider, jump to the start, play or pause, or jump to the end. A full play takes about four seconds. The controls fade in with a brief neutral glow and fade out in place. In a connected workspace, enter History for playback and choose Live to resume following.</td><td>Headless Windows tests checked slider clearance, thumb dragging, playback, focus and Less motion. A native accessibility check found all three buttons. Native timing and participant acceptance remain open.</td></tr>
+          <tr><td>Forward time and live updates</td><td>New Timeline marks fade in, with a short glow on point marks. Marks that leave fade in place while the layout still matches. Their click targets are removed immediately. Less motion applies the clock change immediately.</td><td>Windows App tests sampled entry and successive clock steps. A connected Relate feed of recorded events verified the pending banner’s entry and exit at both native window sizes.</td></tr>
         </tbody>
       </table>
     </div>
-    <p><a href="reviews/2026-12-03-view-docking-and-walkthrough.md#native-motion-on-isolated-windows-desktops">Current native motion verification</a> · <a href="reviews/2026-12-03-view-docking-and-walkthrough.md#pending-banner-on-a-connected-relate-feed">Pending banner on a connected Relate feed</a> · <a href="acceptance/ui-ux-gate.md">Full D9 checklist</a></p>
+    <p><a href="walkthrough.html#public-replay-example">Try the recorded playback</a> · <a href="reviews/2026-12-03-view-docking-and-walkthrough.md#timeline-arrivals-and-contextual-tabs">Timeline motion and tab verification</a> · <a href="reviews/2026-12-03-view-docking-and-walkthrough.md#pending-banner-on-a-connected-relate-feed">Pending banner on a connected Relate feed</a> · <a href="acceptance/ui-ux-gate.md">Full D9 checklist</a></p>
+    <figure>
+      <a href="images/walkthrough/replay-transport.png"><img src="images/walkthrough/replay-transport.png" width="1100" height="760" loading="lazy" alt="Timeline with three playback buttons centered below the history slider and the History buttons to the right"></a>
+      <figcaption>Headless Windows capture of an authored layout fixture at 1100×760, with the Inspector widened. The slider has its own row above the playback buttons.</figcaption>
+    </figure>
   </section>
 
   <section class="section" id="views">
@@ -72,7 +77,7 @@
     <div class="grid two">
       <article class="card"><h3>Workspace and Timeline</h3><p>The recorded failure, pending proposal, changed rule, stale work, control and passing provenance were exercised. Timeline and Workspace retained the selected result or sentence on key native navigation routes.</p></article>
       <article class="card"><h3>Memory and Presence</h3><p>Native Graph, List and Mixed share selection and history. Rule history and live Pin/Remove pin were exercised. Presence retained keyboard focus through card refresh and returned to the same Workspace context.</p></article>
-      <article class="card"><h3>Inspector and Conversation</h3><p>Exact receipt and recorded-sentence drill-ins work. The earlier native live demo proved the actual human composer approval. Controlled outage and lost-response tests exercised draft retention and receipt recovery.</p></article>
+      <article class="card"><h3>Inspector, Conversation and Memory</h3><p>Inspector shows evidence and provenance. Conversation shows recorded words for the selection or harness. Memory shows linked rules and opens the Navigator. Workspace, Timeline, Presence and Memory preserve your selection and clock when you switch tabs. The genuine 140-event recording passed all 24 headless tab checks across both window sizes.</p></article>
       <article class="card"><h3>Settings, allowances and hand-over</h3><p>The current Windows App shows recorded Claude settings as their evidence appears. An owned live fixture kept the unreported Bitdeer allowance separate from a controlled local reset count through rewind and reopen. Positive same-account figures, some hand-over states, physical shortcuts and the human walkthrough remain open.</p></article>
     </div>
     <p><a href="reviews/2026-12-03-d9-specification-disposition.md">Specification evidence and gaps</a> · <a href="reviews/2026-11-18-allowance-windows.md#3-december-native-bitdeer-allowance-and-entered-count">Native allowance evidence</a> · <a href="acceptance/ui-ux-legend.md">Uncoached five-task review</a></p>

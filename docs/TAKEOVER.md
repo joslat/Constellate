@@ -32,6 +32,11 @@ Conflicting verification switches returned exit 1. The saved run
 verified all 121 viewer files and 140 events.
 [Participant tasks](acceptance/ui-ux-legend.md) · [Walkthrough](walkthrough.html#replay)
 
+The [visual status](visual-status.html#motion) shows where playback lives,
+what animates and what each right-hand tab displays. Use the [progress
+dashboard](progress.html) for the current milestone count. D9 remains
+unscored.
+
 The guided 01 replay now labels the evidence and history controls by
 their actual text and location. The updated build on D: has read-only
 start, play or pause, and end controls in a compact row with space for
