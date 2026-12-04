@@ -25,6 +25,12 @@ each passed all 39 affected headless tests. The operator can use
 the verified viewer, recording and task wording.
 [Current participant and accessibility evidence](reviews/2026-12-03-d9-interaction-rating.md#4-december-native-canvas-accessibility)
 
+The packaged App also reopened two genuine Claude workspace copies through
+the Windows headless coordinator. Switching between them retained Mixed
+Memory at event 1 and the selected Archive task at event 14 independently.
+Each workspace kept its exact recorded receipts and Relate process.
+[Two-workspace verification](reviews/2026-12-03-d9-specification-disposition.md#switching-two-saved-claude-workspaces)
+
 The current source labels missing Bitdeer account figures in the chip,
 inspector and Presence. Its unsupported refresh is hidden. A controlled
 headless workspace retained its user-entered reset count of two in Relate

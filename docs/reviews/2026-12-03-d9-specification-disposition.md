@@ -169,6 +169,42 @@ The new evidence uses `c5f97da` unless the row names an earlier package.
 The fresh lifecycle run did not proceed beyond source review. Across these
 checks no new human usability rating or aggregate D9 score is available.
 
+### Switching two saved Claude workspaces
+
+On 4 December, the exact `cbcf591` packaged App and nine related product
+modules opened disposable copies of two earlier real Claude workspaces.
+Each went through the production workspace coordinator and started its
+own pinned Relate process. The test used Avalonia headless controls on
+Windows and the workspace switcher in both directions.
+
+| Source workspace | Verified before and after using the switcher |
+| --- | --- |
+| Eight receipts from the owned [task evidence run](2026-12-03-owned-task-evidence.md#native-close-and-reopen) | Task and Session Memory showed the exact revision delivered to Claude. The Session graph linked the task, delivered rule, file and matching digest check. Personal Memory explained its unavailable state. Switching away at event 1 and back kept Mixed Memory, Task scope, the selected task and its clock. The event 1 graph showed only the task. Returning to latest restored its delivery at event 8. |
+| Fourteen receipts from the owned [archive run](2026-12-03-live-session-through-archive.md) | Switching back kept Workspace Archive, the selected task and event 14. The Archive card showed the supported outcome preview. Inspector showed the exact saved outcome, and its completion retained the original session link. |
+
+Both workspace identities and Relate owners were distinct. Each switch
+restored the minimized destination in the headless window system. Neither
+workspace showed the other's task. The ordered receipt digests matched
+both original acceptance records. Both owners exited 0 and both original
+Relate children closed. All 37 files in the two original inputs retained
+their hashes. The test recorded zero new Claude starts and no human input.
+
+The first test expected the full outcome in the compact Archive card
+and failed there. The second checked the card's intentional preview and
+the complete outcome in Inspector. The probe built with zero warnings
+and errors, and the second run passed one case with no failures or skips.
+
+```powershell
+dotnet build .relate/d9-two-saved-workspaces-20261204/SavedWorkspacesProbe.csproj -c Release --no-restore -m:1 -nr:false -p:UseSharedCompilation=false -p:CopilotSkipCliDownload=true --nologo
+pwsh -NoProfile -File .relate/d9-two-saved-workspaces-20261204/Run-Probe.ps1 -Attempt attempt-2
+```
+
+The second XML receipt SHA-256 is
+`00EF1AF94DD0514263FAFC3C61C2C9B39091DDDC1A8918EA7430028D51C1F9E9`.
+Both independent reviews accepted the bounded S06 and S13 evidence.
+The native participant walkthrough, physical Ctrl+3, human composer
+actions and D9 scoring remain open.
+
 ### Workbench header and Navigator refresh
 
 The recorded Windows refresh advances S01 frame layout, S04 passing-result

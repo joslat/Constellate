@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
-  "sourceFingerprint": "550d1d5874ea2595ee4c9bab0ba97e5e11b1f64e3029bf2429ba500badd52e61",
-  "updatedAt": "2026-12-04T05:09:37.5461003+00:00",
+  "sourceFingerprint": "2c94383897f2d8a65ee4dfd972ce666afa45e7d64e53732b0f0a2a25e1ac7d3b",
+  "updatedAt": "2026-12-04T05:17:16.6648048+00:00",
   "timezone": "Europe/Zurich",
   "headline": "4 December freeze qualification · D9 UI/UX review",
   "summary": "D9 is the next gate on the live demo path. The pinned Windows viewer is ready for the five-task human walkthrough. Physical Ctrl+3, the remaining specification evidence and the independent final ratings are pending. The earlier live checkpoint run recovered 24 of 24 rows with human approval. The frozen build still needs its own live recording. Full Windows confinement and native macOS remain release requirements.",
@@ -1172,9 +1172,10 @@
           "id": "D18",
           "title": "Create, open and switch workspaces",
           "status": "done",
-          "detail": "In Claude Code live, Presence or Ctrl+Shift+O opens the chooser. Windows verified distinct Relate identities, retained history, draft and view, safe owner shutdown, minimized-window restore and zero Claude starts. Use the Git folder picker to reopen a closed workspace.",
+          "detail": "In Claude Code live, Presence or Ctrl+Shift+O opens the chooser. Two genuine saved workspaces kept independent Memory and Archive views, selections and clocks in the Windows headless switcher. Earlier checks verified retained drafts and clean owner shutdown. Use the Git folder picker to reopen a closed workspace.",
           "phase": "workspace-lifecycle",
           "evidence": [
+            "reviews/2026-12-03-d9-specification-disposition.md#switching-two-saved-claude-workspaces",
             "reviews/2026-12-03-workspace-entry.md#in-app-workspace-switching",
             "tracks/D-workbench-and-lifecycle.md"
           ],
@@ -1909,6 +1910,11 @@
     }
   ],
   "activity": [
+    {
+      "date": "2026-12-04",
+      "title": "Verified switching between two saved Claude workspaces",
+      "detail": "The packaged Windows App reopened exact copies of two real Claude ledgers with eight and fourteen receipts. The headless workspace switcher retained the selected task and earlier clock in Mixed Memory, and the archived outcome and selection in the other window. Both Relate owners closed and zero Claude starts were recorded. The D9 participant walkthrough remains open."
+    },
     {
       "date": "2026-12-04",
       "title": "Verified the current Windows replay-only judge archive",
