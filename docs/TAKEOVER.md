@@ -32,6 +32,13 @@ still have secondary details below the fold. The overall D9 score is
 unassessed.
 [Current visual review](reviews/2026-12-03-d9-visual-readability-rating.md#conversation-build-at-both-windows-sizes)
 
+The same `1b8a500` build now has reviewed native evidence at both sizes
+for the retained sub-agent, worktree and hand-over views. The hand-over
+shows the request, context receipt and two rule packets at their recorded
+times. At minimum width, some worktree and Inspector details need
+scrolling. Live confirmation remains a separate acceptance step.
+[Current Windows variant review](reviews/2026-12-03-d9-specification-disposition.md#current-conversation-build-on-the-retained-variants)
+
 The Windows participant can now double-click `Open-Constellate-Review.cmd`
 in the repository. The refreshed launcher verified all 121 viewer files
 and 140 events. The exact viewer opened and closed normally at both

@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
-  "sourceFingerprint": "1f34a4aa295bf628c7d3b3b234b154c60508e96eb80919bdd8d3ce8d96caf3b2",
-  "updatedAt": "2026-12-04T17:56:37.4623180+00:00",
+  "sourceFingerprint": "88d70c03743947f4d362708a7362216316c2f270baefcdb7dcb2944868d3eee5",
+  "updatedAt": "2026-12-04T18:00:54.4216132+00:00",
   "timezone": "Europe/Zurich",
   "headline": "4 December freeze qualification · D9 UI/UX review",
   "summary": "D9 is the next gate on the live demo path. The pinned Windows viewer is ready for the five-task human walkthrough. Physical Ctrl+3, the remaining specification evidence and the independent final ratings are pending. The earlier live checkpoint run recovered 24 of 24 rows with human approval. The frozen build still needs its own live recording. Native macOS verification is parked. Full Windows confinement remains open.",
@@ -1022,6 +1022,7 @@
             "reviews/2026-11-30-d9-story-first.md",
             "reviews/2026-12-01-d9-file-review-context.md",
             "reviews/2026-12-03-d9-specification-disposition.md",
+            "reviews/2026-12-03-d9-specification-disposition.md#current-conversation-build-on-the-retained-variants",
             "reviews/2026-12-03-claude-owned-settings.md#native-haiku-selection-in-an-owned-session",
             "reviews/2026-12-03-workbench-header-and-relationship-labels.md#4-december-native-graph-gestures-on-genuine-history",
             "reviews/2026-12-03-view-docking-and-walkthrough.md",
@@ -1979,6 +1980,11 @@
     }
   ],
   "activity": [
+    {
+      "date": "2026-12-04",
+      "title": "Verified current Windows viewer against three retained specification variants",
+      "detail": "Two reviewers accepted 16 native 1b8a500 captures at both window sizes. The App preserved the observed group/member, physical checkout selection, and separate historical hand-over clocks with 0, 0 and 2 issued packets. All eight App and six scratch Relate processes closed normally. No model or human action ran. Live scope and the D9 score remain open."
+    },
     {
       "date": "2026-12-04",
       "title": "Clarified session resume and rehearsed synchronized Conversation playback",

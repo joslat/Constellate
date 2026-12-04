@@ -395,3 +395,45 @@ The three C16 and WT2 scratch Relate children exited. The probes used
 recorded inputs and programmatic navigation on the inactive desktops.
 No physical input or model call ran. The applicable live actions and
 actual participant observation remain separate.
+
+### Current Conversation build on the retained variants
+
+On 4 December, the exact `1b8a500` participant assemblies rendered the
+retained C16, WT2 and C21 variants at 1440×900 and 1100×760 at 96 DPI.
+The probes used Avalonia on inactive Windows desktops. They opened
+observations through the App's controls and rendered the resulting
+windows. This was programmatic navigation of saved evidence.
+
+| Scope | Observed at both sizes |
+| --- | --- |
+| S05 and S13, C16 at event 6 | Timeline links the observed group of one to the member's Inspector. The source disclosure identifies the historical native child and the presentation-only task context. Workflow name, phase, purpose, child outcome and child Mind delivery remain unreported. |
+| S01 and S13, WT2 at event 13 | Workspace shows the two physical checkout bands. Timeline kept the selected immutable checkout observation. Scrolling Workspace reached the second checkout with its session still selected in Inspector. The source disclosure labels the controlled rule and composer evidence. |
+| S09 and S14, C21 at events 4, 6 and 10 | Hand-over shows the exact read-only note and distinguishes the request, context receipt and native confirmation. The recipient has zero, zero and two distinct host-issued rule packets at those clocks. Start and composer authority stay unavailable. The final view reports the recipient's observed end and leaves task success unreported. The probe adds the banner that identifies the controlled Copilot donor, task and note and the historical native Claude receipts. |
+
+```powershell
+python D:/Constellate-D9-Variants-1b8a500-20261204/Run-CurrentVariants.py
+```
+
+The command exited 0 after all eight App processes and six scratch Relate
+processes exited normally. All 16 captures, ten product assemblies,
+121 viewer files, 127 staged files, and eight input pins were verified.
+The source viewer and historical inputs kept their hashes. The capture
+and process receipt is
+`D:/Constellate-D9-Variants-1b8a500-20261204/verification.json`,
+SHA-256 `605EBA3900CECAB9EC6EE7475EDD5345CBB41B39B1BFCBBF6503CF8C74075936`.
+The driver creates a fresh runtime copy and fresh output folders alongside
+the script. No desktop switch, physical input, approval, or model call ran.
+
+The correctness reviewer rehashed the inputs, modules, traces and images
+and accepted the recorded scope. The visual reviewer inspected all 16
+captures and accepted the observed states at both sizes. The narrow
+Workspace uses small checkout captions. Inspector shows the selected
+branch and checkout at readable size. The expanded source disclosure
+puts some member details below the fold. Narrow Timeline suppresses
+some crowded packet captions, and the hand-over sheet spells the
+destination `ClaudeCode`. The applicable facts remained readable.
+
+The filter was visible. This run exercised selection, clock and scroll.
+Live eligible hand-over with actual human Start, named workflow fields,
+broader failure states, the participant tasks and final D9 acceptance
+remain open.

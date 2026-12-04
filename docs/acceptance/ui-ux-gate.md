@@ -141,6 +141,14 @@ full playback in Conversation. The five participant tasks and physical
 Ctrl+3 remain open.
 [Current native verification](../reviews/2026-12-03-d9-interaction-rating.md#native-windows-startup-and-playback)
 
+Two independent reviewers accepted the retained C16, WT2 and C21
+observations on the same `1b8a500` build at both Windows sizes. The
+captures cover observed child grouping, worktree selection across views
+and the hand-over request, context receipt and final native confirmation
+at separate recorded clocks. The result supplies recorded-state evidence
+for S05, S09, S13 and S14.
+[Current variant checks](../reviews/2026-12-03-d9-specification-disposition.md#current-conversation-build-on-the-retained-variants)
+
 Five actual user tasks: find the current importer rule; distinguish pending from approved;
 identify the unaffected control and stale work; follow the passing result to its human sentence;
 and move Workspace→Timeline→Memory→Workspace while retaining context. Record where help was
