@@ -17,7 +17,8 @@ restored the node immediately. [Native Memory Navigator evidence](reviews/2026-1
 Current phase is freeze qualification. D9 is next on the live demo path.
 The participant launcher checks all 121 viewer files and the exact j11
 recording before opening the window. The operator can use `-VerifyOnly`
-to confirm the same inputs after a restart.
+to confirm the same inputs after a restart. The normal command opened
+and closed quietly on an inactive Windows desktop.
 [Participant preflight](reviews/2026-12-03-checkbox-focus-and-receipts.md#participant-launch-verification)
 
 The five-task human review, physical Ctrl+3 and final specification and

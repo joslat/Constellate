@@ -157,9 +157,20 @@ Both independent reviews accepted the launch preflight.
 The private test and receipts are under `.relate/participant-launch-20261204`.
 The verification summary SHA-256 is
 `97BA7F71E2233EBF607A82E71133A6DCD7932E21C3CCDA24B73A27752EAEE95D`.
-The tests exercised verification and refusal. The next participant still
-opens the native window, attempts the five tasks and provides the physical
-Ctrl+3 input.
+
+The initial native launch revealed that the viewer's startup JSON could
+give the participant a hint about the saved Waiting state. The launcher
+now discards the normal viewer's stdout and retains stderr and the
+original native exit status. A separate process fixture confirmed that
+stderr and native exit 7 still reach the caller.
+
+The corrected command opened the 1440×900, 96 DPI viewer on an inactive
+Windows desktop and closed its owned window. The launcher and viewer
+both exited 0 with empty stdout and stderr. The 121 viewer files, launcher
+and private recording kept their hashes. Both reviewers accepted this
+launch and close check. The receipt SHA-256 is
+`4AFEBA1DAD89B32DF9117F4A9301DF79D4714FA3A717E8E7C780C498D367C690`.
+The five participant tasks and physical Ctrl+3 remain open.
 
 ### Matching Linux x64 package on `0449c16`
 

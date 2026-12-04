@@ -38,7 +38,7 @@ if ($VerifyOnly) {
 }
 Push-Location -LiteralPath $viewer
 try {
-    & $program show $recording
+    & $program show $recording | Out-Null
     if ($LASTEXITCODE -ne 0) { throw "Saved-history viewer exited $LASTEXITCODE." }
 }
 finally { Pop-Location }

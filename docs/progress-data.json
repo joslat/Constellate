@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
-  "sourceFingerprint": "add3304b308ee71be823b19db4f1618e700f61e413357a2d42b6a07b9178f549",
-  "updatedAt": "2026-12-04T00:52:24.0853195+00:00",
+  "sourceFingerprint": "1df60bc06972adbe6282436e2cd70019279c72bb8d46799b74904cb53d173a68",
+  "updatedAt": "2026-12-04T00:57:29.5994578+00:00",
   "timezone": "Europe/Zurich",
   "headline": "4 December freeze qualification · D9 UI/UX review",
   "summary": "D9 is the next gate on the live demo path. The pinned Windows viewer is ready for the five-task human walkthrough. Physical Ctrl+3, the remaining specification evidence and the independent final ratings are pending. The earlier live checkpoint run recovered 24 of 24 rows with human approval. The frozen build still needs its own live recording. Full Windows confinement and native macOS remain release requirements.",
@@ -1892,6 +1892,11 @@
     }
   ],
   "activity": [
+    {
+      "date": "2026-12-04",
+      "title": "Verified the native participant launch without startup hints",
+      "detail": "The exact walkthrough command opened and closed the pinned native viewer with empty stdout and stderr. The wrapper suppresses startup hints, preserves native errors, and kept all 123 inputs unchanged. Physical Ctrl+3 and the five human tasks remain open."
+    },
     {
       "date": "2026-12-04",
       "title": "Verified the Avalonia license in both native replay kits",
