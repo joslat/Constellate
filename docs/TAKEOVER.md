@@ -438,11 +438,12 @@ The native Linux source replay now builds separately from the live App.
 Both keyless commands passed from a fresh checkout without acquiring the
 optional Copilot CLI. The recorded store produced the direct proof row.
 [Linux judge route](reviews/2026-12-03-public-source-preflight.md#native-linux-source-replay-without-the-copilot-cli-download)
-On this PC the packaged AHP tool verified the passive VS Code Insiders
-catalogue. The current App also replayed the retained Claude settings
-at both native Windows sizes, including rewind. Live allowance controls
-stayed hidden in the historical view.
-[AHP catalogue](reviews/2026-11-16-recorder-feasibility.md#3-december-migrated-windows-catalogue-refresh) ·
+On this PC the packaged AHP tool listed 18 VS Code Insiders sessions and
+read one retained turn from an existing Copilot chat. Live arrival latency
+and desktop attachment remain open. The current App also replayed the
+retained Claude settings at both native Windows sizes, including rewind.
+Live allowance controls stayed hidden in the historical view.
+[AHP passive subscription](reviews/2026-11-16-recorder-feasibility.md#4-december-packaged-windows-passive-subscription) ·
 [Native settings](reviews/2026-12-03-claude-owned-settings.md#settings-replay-on-the-current-packaged-app)
 An owned native Windows fixture also verified the separate unreported
 Bitdeer allowance and controlled local reset count through rewind and

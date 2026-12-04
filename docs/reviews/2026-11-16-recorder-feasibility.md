@@ -70,3 +70,34 @@ attachment, steering and end-to-end capture stay open. The new receipts
 are under `.relate/d9-docking-20261203/latest-ahp-catalogue`. The
 invocation record binds the executable, package, arguments and stdout
 digest. Both independent reviewers accepted the catalogue scope.
+
+## 4 December packaged Windows passive subscription
+
+The exact `cbcf591` Windows engineering kit connected to the already-running
+VS Code Insiders Agent Host. Its read-only AHP probe found one endpoint,
+negotiated 1.1.0, and listed 18 sessions including three reporting Copilot.
+The catalogue reported no additional page.
+
+The passive watch subscribed to one existing Copilot chat channel. Its
+one-turn view returned one retained turn. The 20-second watch reported
+three generic notifications and three generic actions. The recorder's
+summary had no recognized new turn or tool-call notification, so this run
+cannot measure arrival time for a new turn. It printed counts and protocol
+fields, with no prompt sent or transcript printed. No model was started.
+
+```powershell
+. ./tools/release/ReplayKit.Common.ps1
+$kit = Join-Path $PWD '.relate/freeze-engineering-cbcf591-20261204/Windows engineering kit'
+$probe = Get-ReplayKitFile $kit 'app/Constellate.Recorder.Ahp.exe'
+$receiptRoot = Join-Path $PWD '.relate/ahp-current-passive-20261204'
+Invoke-ReplayKitProcess $probe @((Join-Path $env:APPDATA 'Code - Insiders'),'20') $receiptRoot ([TimeSpan]::FromSeconds(75))
+```
+
+The actual run exited 0 with empty stderr. The separate watch record
+verified subscription, channel count and retained turns. The manifest,
+recorder executable and assembly matched their pins. The stdout SHA-256
+is `10AE61303DDCA6ED404BCA4409B1FEB69741C1A5E65BB3D63E947A05312626D1`.
+Both independent reviewers accepted the passive subscription evidence.
+Receipts are under `.relate/ahp-current-passive-20261204`. Live chat
+arrival latency, desktop attachment, file-version capture and steering
+remain open.
