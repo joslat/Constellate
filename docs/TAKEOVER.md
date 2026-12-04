@@ -581,6 +581,14 @@ allow 15–30 minutes to triage the outstanding notices and runner access.
 After freeze selection, the existing Windows launcher verifies and opens
 the chosen kit with `-FrozenSource`. It prints the exact reopen command.
 [Frozen launch instructions](acceptance/freeze-rehearsal.md#2-record-the-fresh-live-run-after-d9-and-freeze)
+
+The `dca945f` standalone source rehearsal verified 1,279 tracked files
+and 638 local document links. The existing private GitHub repository
+still has 30 branches, including 13 outside the candidate's ancestry.
+The current Windows kit has 49 of 52 package notice rows covered.
+The three AgentMemory rows and the publication destination remain open.
+[Publication and notice evidence](reviews/2026-12-03-public-source-preflight.md#4-december-current-source-and-publication-boundary)
+
 At the 4 December recheck, the repository had zero registered self-hosted
 runners and the latest Windows and Mac jobs had zero steps. The local
 file and directory symlink probes still failed on both C: and D:.

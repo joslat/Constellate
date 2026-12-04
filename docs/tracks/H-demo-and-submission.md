@@ -708,6 +708,13 @@ wrote the passing file. The change from 23 to 24 recovered rows
 shows the consequence. The earlier-rule traversal and the direct query
 from the persistent snapshot let judges check the evidence themselves.
 
+The refreshed local publication rehearsal used the exact `dca945f`
+tree. It verified a standalone commit, tracked bytes, all checked
+links and the changed screenshot. The existing private repository
+still has 13 branch tips outside that candidate's ancestry. Keep the
+publication destination and final approved source in the H8 record.
+[Current source and publication boundary](../reviews/2026-12-03-public-source-preflight.md#4-december-current-source-and-publication-boundary)
+
 The existing solution verification commands, run by the coordinator from the root, are:
 
 ```powershell

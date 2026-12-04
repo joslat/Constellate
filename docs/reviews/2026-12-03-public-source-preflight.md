@@ -629,3 +629,61 @@ Two independent reviewers accepted the bounded source, replay and
 document checks. The rehearsal ran headlessly without model calls. The
 final source selection, H6 fresh-person replay and public submission
 remain open.
+
+## 4 December current source and publication boundary
+
+The `dca945f` tree restored into a fresh Windows checkout as one
+parentless commit, `6ea53fe`. All 1,279 tracked files matched their
+Git blobs. The checkout held exactly the 1,380 reachable objects and
+had no Git remote or alternate object store. The private source
+commit, nine earlier profile-path note blobs, local runtime folders,
+databases and captured video were absent. The bundle SHA-256 is
+`64E31F0CFE498D781865D6AB02648D4411688988B9A193DF522A25149EBFC202`.
+
+The 8.30.1 Gitleaks redacted tree and single-commit history scans
+returned the same three previously reviewed locations on unchanged
+blobs. They found zero new alerts. All 638 local links and 368
+heading or anchor targets resolved across 13 checked documents. The
+restored progress tracker verified. The previous 92 reviewed raster
+files remained byte-identical. The one updated Timeline screenshot
+showed the controlled source fixture. Windows OCR recognized its
+text and found no configured profile-path, checkout-path or email
+markers.
+
+A read-only GitHub metadata check reported that the existing
+repository is private and its default branch is `main`. Paginated
+branch inventory found 30 branches. All 30 tips resolved to local
+Git objects, and 13 were outside `dca945f` ancestry. The
+`relate` topic was absent. A separate destination for the selected
+standalone source keeps those private branch histories outside the
+submission. The publishing destination still needs selection.
+
+The exact `e662b83` Windows kit's dependency notice inventory
+records a preserved notice in 49 of 52 package rows. The three
+AgentMemory 2.3.1 rows are still open. The kit also lists 24
+bundled component rows and has `ReleaseReady=false`.
+[AgentMemory decision and inspected payload](../tracks/H-release-candidate.md#agentmemory-notice-preflight)
+
+| Private receipt | SHA-256 |
+| --- | --- |
+| Standalone source verification | `B743C0C5D4941C2E366A73ECD95C9353617E261204EE26841CD993851A07122F` |
+| Read-only GitHub branch inventory | `4645000306D57AFA0BE51AAD73B154AC82392708A9C07AC8F1AE6CF6878007B1` |
+| Current document links and anchors | `D90319E140FB06B989A03B4991DBAC4F92243399A319FE2A94B6C40946273F6C` |
+| Updated screenshot OCR | `5283608572EC069F8D6D16C1B48B8A606C1BFE36C9ED1385001B4D863A56D1D0` |
+| Exact Windows notice summary | `216EAD11F09DD1007AD086F6DD45BE3593762AD000984FBC37EE21C1D1217BAD` |
+
+```powershell
+$rehearsal = 'D:/Constellate-Judge-Source-dca945f-20261204'
+python "$rehearsal/Build-JudgeBundle.py"
+python "$rehearsal/Verify-CurrentDocumentation.py"
+powershell -NoProfile -File "$rehearsal/Read-ChangedImageText.ps1"
+```
+
+These commands ran against the clean `dca945f` candidate and exited 0.
+The branch query was read-only. Its first pagination invocation used
+an unsupported CLI flag. The retry checked every returned tip. The
+current local audit used zero models. The earlier cold replay remains
+bound to `fede3cf`. Two independent reviews accepted the bounded
+source, scanner, document, image and notice evidence. Formal freeze, the final public source choice,
+H5 rights review, H6 fresh-person replay and public submission remain
+open.

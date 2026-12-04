@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
-  "sourceFingerprint": "fc5609277580416ad859fac03560935746d710dc0dc6452dff7da6e98a76836d",
-  "updatedAt": "2026-12-04T20:37:40.9182020+00:00",
+  "sourceFingerprint": "76508b7d80d7db40afc256b0bb063ccd4d15d5c6818a5fd90c7950ecad3c8cdb",
+  "updatedAt": "2026-12-04T20:41:58.4308633+00:00",
   "timezone": "Europe/Zurich",
   "headline": "4 December freeze qualification · D9 UI/UX review",
   "summary": "D9 is the next gate on the live demo path. The pinned Windows viewer is ready for the five-task human walkthrough. Physical Ctrl+3, the remaining specification evidence and the independent final ratings are pending. The earlier live checkpoint run recovered 24 of 24 rows with human approval. The frozen build still needs its own live recording. Native macOS verification is parked. Full Windows confinement remains open.",
@@ -2012,6 +2012,11 @@
     }
   ],
   "activity": [
+    {
+      "date": "2026-12-04",
+      "title": "Verified the current standalone source and publication boundary",
+      "detail": "The dca945f local clone verified one parentless commit, 1,279 tracked files, 638 local links and the updated Timeline screenshot. Redacted scans returned the same three reviewed locations. The private GitHub repository has 30 branches, with 13 outside the candidate ancestry. The e662b83 Windows kit has 49 of 52 package notice rows covered. Final source selection, rights review and publication remain open."
+    },
     {
       "date": "2026-12-04",
       "title": "Confirmed readability on the current Windows walkthrough build",
