@@ -20,11 +20,12 @@ public sealed partial class MainWindow
     private readonly Grid _replayTransport = new()
     {
         Name = "ReplayTransport", IsVisible = false, HorizontalAlignment = HorizontalAlignment.Center,
-        Margin = new Thickness(0, 8, 0, 2)
+        Margin = new Thickness(0, 6, 0, 8)
     };
     private readonly Button _playPause = new() { Name = "ReplayPlayPause", Width = 34, MinHeight = ReplayButtonHeight, Padding = new Thickness(3, 1) };
     private readonly PathIcon _playPauseIcon = new() { Width = ReplayIconSize, Height = ReplayIconSize };
     private ReplayDocument? _playingReplay;
+    private ReplayView? _transportView;
     private int _replayStartPosition, _replayPosition;
     private long _replayStartedAt, _replayNavigationVersion;
 
@@ -41,8 +42,8 @@ public sealed partial class MainWindow
         var glow = new Border
         {
             Name = "ReplayEntranceGlow", IsVisible = false, IsHitTestVisible = false, Opacity = 0,
-            Background = Night.Panel,
-            CornerRadius = new CornerRadius(6), BoxShadow = BoxShadows.Parse("0 0 5 1 #80C3C2B7")
+            Background = Night.Panel, Margin = new Thickness(-2, -1),
+            CornerRadius = new CornerRadius(7), BoxShadow = BoxShadows.Parse("0 0 7 1 #AAC3C2B7")
         };
         var buttons = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 3 };
         buttons.Children.Add(start);
@@ -111,7 +112,11 @@ public sealed partial class MainWindow
         var available = CanPlayRecording;
         if (_playingReplay is not null && (!available || !ReferenceEquals(_playingReplay, _controller.Document) ||
             _replayNavigationVersion != _controller.NavigationVersion)) StopReplayPlayback();
+        var enteringTimeline = _transportView == ReplayView.Workspace && _controller.View == ReplayView.Timeline &&
+            available && _replayTransport.IsEnabled;
+        _transportView = _controller.View;
         SetSurfaceVisible(_replayTransport, available);
+        if (enteringTimeline && _windowOpened && !_canvas.ReducedMotion) _surfaceTransitions[_replayTransport].AnimateOpen();
         var glyph = _playingReplay is null ? PlayGlyph : PauseGlyph;
         if (ReferenceEquals(_playPauseIcon.Data, glyph)) return;
         var label = _playingReplay is null ? "Play recording" : "Pause recording";

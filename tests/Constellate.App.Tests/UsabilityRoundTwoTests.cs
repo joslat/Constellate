@@ -99,7 +99,8 @@ public sealed class UsabilityRoundTwoTests
         if (kind == "missing") records = records.Select(item => item.Event.Kind == SceneKind.ToolReturned
             ? item with { Metadata = item.Metadata with { Projection = ProjectionDisposition.RawOnly } } : item).ToList();
         else records.Add(Extra(records.Single(item => item.Event.Seq == 19).Event, "second-importer-packet", "chat-4"));
-        var controller = new ReplayController(ReplayDocument.FromRecordedEvents(records)); controller.Seek(controller.Document.LastSequence); controller.Select("r2-17-before");
+        var controller = new ReplayController(ReplayDocument.FromRecordedEvents(records)); controller.Seek(controller.Document.LastSequence);
+        controller.Select("r2-17-before", InspectorTab.Inspector);
         var window = App.CreateWindow(controller); window.Show(); ShowConnections(window); Settle();
         try
         {

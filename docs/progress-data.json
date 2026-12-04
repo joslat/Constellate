@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
-  "sourceFingerprint": "ae95930821c8955d01b10983d00a4c11c9f95d893e78ef6fbd0cca4fde2cebe9",
-  "updatedAt": "2026-12-04T10:33:38.9233251+00:00",
+  "sourceFingerprint": "f948df72bb207cce61d2de9cb8833cb32014d5c60c545124f39abf076fb5fb49",
+  "updatedAt": "2026-12-04T10:48:37.8522888+00:00",
   "timezone": "Europe/Zurich",
   "headline": "4 December freeze qualification · D9 UI/UX review",
   "summary": "D9 is the next gate on the live demo path. The pinned Windows viewer is ready for the five-task human walkthrough. Physical Ctrl+3, the remaining specification evidence and the independent final ratings are pending. The earlier live checkpoint run recovered 24 of 24 rows with human approval. The frozen build still needs its own live recording. Native macOS verification is parked. Full Windows confinement remains open.",
@@ -1935,6 +1935,11 @@
     }
   ],
   "activity": [
+    {
+      "date": "2026-12-04",
+      "title": "Added Timeline arrival motion and distinct contextual panes",
+      "detail": "New Timeline marks and lanes ease in during replay and on-time live updates. The playback row has bottom clearance and a more visible entrance. The right panel now shows distinct evidence, recorded conversation and linked rules in all four views. The affected Windows verification is in progress."
+    },
     {
       "date": "2026-12-04",
       "title": "Kept Workspace proportional and exposed playback in History",

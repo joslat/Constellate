@@ -21,6 +21,70 @@ public static class HeadlessApp
 public sealed class WindowTests
 {
     [AvaloniaFact]
+    public void ContextTabsShowDifferentContentInEveryViewAndKeepTheSelection()
+    {
+        var controller = new ReplayController(ReplayTests.Story());
+        controller.ShowMoment(StoryMoment.Passing);
+        var selection = controller.Selection;
+        var clock = controller.Scene.Seq;
+        var window = App.CreateWindow(controller); window.Show();
+        try
+        {
+            foreach (var view in Enum.GetValues<ReplayView>())
+            {
+                controller.SetView(view);
+                SelectTab("InspectorTab");
+                Assert.Contains(view == ReplayView.Presence ? "PRESENCE · READ-ONLY" : "INSPECTOR", Labels(window));
+
+                SelectTab("ConversationTab");
+                Assert.Contains("RECORDED CONVERSATION", Labels(window));
+                Assert.Contains("The importer must save each row and its checkpoint together.", Labels(window));
+                Assert.DoesNotContain("LINKED RULES", Labels(window));
+
+                SelectTab("MemoryTab");
+                Assert.Contains(view == ReplayView.Presence ? "WORKSPACE RULES" : "LINKED RULES", Labels(window));
+                var navigator = Find<Button>(window, "OpenContextMemoryNavigator");
+                Assert.True(navigator.IsEnabled);
+                Assert.DoesNotContain("RECORDED CONVERSATION", Labels(window));
+                Assert.Equal(selection, controller.Selection);
+                Assert.Equal(clock, controller.Scene.Seq);
+                Assert.False(controller.CanCompose);
+                if (view is ReplayView.Presence or ReplayView.Workspace)
+                {
+                    navigator.RaiseEvent(new Avalonia.Interactivity.RoutedEventArgs(Button.ClickEvent));
+                    Assert.Equal(ReplayView.Memory, controller.View);
+                    Assert.Equal(clock, controller.Scene.Seq);
+                }
+            }
+        }
+        finally { window.Close(); }
+
+        void SelectTab(string name)
+        {
+            Find<Button>(window, name).RaiseEvent(new Avalonia.Interactivity.RoutedEventArgs(Button.ClickEvent));
+            Settle();
+        }
+    }
+
+    [AvaloniaFact]
+    public void ContextMemoryShowsTheSelectedPacketRatherThanOtherDeliveriesToTheSameSession()
+    {
+        var controller = new ReplayController(ReplayTests.Story());
+        controller.ShowMoment(StoryMoment.Passing);
+        controller.Select("ctx-review-01", InspectorTab.Memory);
+        var window = App.CreateWindow(controller); window.Show();
+        try
+        {
+            Settle();
+            var labels = Find<Border>(window, "InspectorPanel").GetLogicalDescendants().OfType<TextBlock>().Select(text => text.Text).ToArray();
+            Assert.Contains("LINKED RULES", labels);
+            Assert.Contains(controller.Scene.Rules["checkpoint-r1"].Text, labels);
+            Assert.DoesNotContain(controller.Scene.Rules["checkpoint-r2"].Text, labels);
+        }
+        finally { window.Close(); }
+    }
+
+    [AvaloniaFact]
     public void WorkspaceResizesProportionallyAndThePassingMarkStaysClickable()
     {
         var controller = new ReplayController(ReplayTests.Story());

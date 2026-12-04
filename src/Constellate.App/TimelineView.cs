@@ -120,7 +120,6 @@ public sealed partial class TimelineCanvas(ReplayController controller, Func<Tim
         captions.Clear();
         BeginObservationPaint();
         var model = projection();
-        var opacity = ObservationEmphasis;
         if (model.From is null || model.Through is null || Bounds.Width <= Left + Right)
         { Text(context, "No applied observations at this clock position.", 10, 30, Night.Muted); return; }
         var axisWidth = Bounds.Width - Left - Right;
@@ -144,11 +143,15 @@ public sealed partial class TimelineCanvas(ReplayController controller, Func<Tim
             var lane = wordsLanes[index];
             var y = 73 + index * 45;
             var isUser = lane.Author == "you";
-            Text(context, lane.Label, 4, y - 7, isUser ? Night.Text : Night.Secondary, 12, Left - 12);
-            DrawDepartures(context, lane.Id, opacity);
+            using (context.PushOpacity(AppearanceOf(LaneKey(lane))))
+                Text(context, lane.Label, 4, y - 7, isUser ? Night.Text : Night.Secondary, 12, Left - 12);
+            DrawDepartures(context, lane.Id);
             foreach (var mark in model.Marks.Where(item => item.Lane == lane.Id && item.At is not null))
             {
                 var x = X(mark.At!.Value);
+                var appearance = AppearanceOf(mark);
+                DrawArrivalGlow(context, new Point(x, y), appearance);
+                using var arrival = context.PushOpacity(appearance);
                 if (mark.Kind != TimelineMarkKind.Words)
                 {
                     var brush = mark.Kind switch
@@ -158,18 +161,15 @@ public sealed partial class TimelineCanvas(ReplayController controller, Func<Tim
                     };
                     var glyph = new ObservationGlyph(mark, new(x, y), brush);
                     paintedObservations[ObservationKey(mark)] = glyph;
-                    using (context.PushOpacity(AppearanceOf(mark, opacity))) DrawObservation(context, glyph);
+                    DrawObservation(context, glyph);
                     if (controller.LedgerSelection == mark.Id || hovered == mark.Id)
                         InteractionVisuals.Outline(context, new Rect(x - 11, y - 9, 22, 18), controller.LedgerSelection == mark.Id);
                     Target(x, y, mark.Id);
                     continue;
                 }
-                if (isUser)
-                {
-                    context.DrawEllipse(Night.Ground, new Pen(Night.Text, 2), new(x, y), 7, 7);
-                    context.DrawEllipse(Night.Text, null, new(x, y), 2, 2);
-                }
-                else context.DrawEllipse(Night.Secondary, null, new(x, y), 5, 5);
+                var word = new ObservationGlyph(mark, new(x, y), isUser ? Night.Text : Night.Secondary, isUser);
+                paintedObservations[ObservationKey(mark)] = word;
+                DrawObservation(context, word);
                 Text(context, mark.Label, Math.Max(Left, x - 345), y - 27, Night.Secondary, 11, 345);
                 Target(x, y, mark.Id, ReplaySelectionKind.RecordedTurn);
             }
@@ -178,10 +178,12 @@ public sealed partial class TimelineCanvas(ReplayController controller, Func<Tim
         {
             var key = ruleKeys[index];
             var y = ruleTop + index * 45;
-            Text(context, FullDetails ? key : ReplayLabels.Rule(key), 4, y - 3, Night.Secondary, 10, Left - 10, true);
+            using (context.PushOpacity(AppearanceOf(RuleLaneKey(key))))
+                Text(context, FullDetails ? key : ReplayLabels.Rule(key), 4, y - 3, Night.Secondary, 10, Left - 10, true);
             foreach (var span in model.Rules.Where(item => item.Revision.Key == key))
             {
                 var rule = span.Revision;
+                using var arrival = context.PushOpacity(AppearanceOf(RuleKey(rule)));
                 if (rule.At is null) { Text(context, (FullDetails ? rule.Id : ReplayLabels.Rule(rule.Key)) + " · time not reported", Left, y, Night.Muted, 10); continue; }
                 var x = X(rule.At.Value);
                 var end = X(span.ReplacedAt ?? model.ObservedThrough ?? rule.At.Value);
@@ -200,30 +202,34 @@ public sealed partial class TimelineCanvas(ReplayController controller, Func<Tim
         {
             var lane = sessions[index];
             var y = laneY;
-            Text(context, FullDetails ? lane.Label : lane.Role ?? "Role not reported", 4, y - 4, Night.Text, 13, Left - 12);
-            Text(context, FullDetails ? lane.Role ?? "role not reported" : lane.SessionId is { } known && controller.Scene.Sessions.TryGetValue(known, out var observed)
-                ? HarnessPresentation.Name(observed.Harness) : "Harness not reported", 4, y + 16, Night.Muted, 10, Left - 12);
-            if (lane.SessionId is { } sourceSession) targets.Add(new(new Rect(0, y - 8, Left - 10, 47), sourceSession, ReplaySelectionKind.LedgerItem));
-            if (lane.Started is { } started)
+            using (context.PushOpacity(AppearanceOf(LaneKey(lane))))
             {
-                var identity = lane.SessionId is { } id && controller.Scene.Sessions.TryGetValue(id, out var session)
-                    ? HarnessPresentation.Brush(session.Harness, controller.Scene) : Night.Muted;
-                var x = X(started);
-                var end = X(lane.Ended ?? model.ObservedThrough ?? started);
-                if (lane.Ended is not null)
-                    context.DrawRectangle(Night.Panel, new Pen(identity, 1.5), new Rect(x, y, Math.Max(7, end - x), 21), 4, 4);
-                else
-                    context.DrawLine(new Pen(identity, 1.5, new DashStyle([4,4], 0)), new(x, y + 10), new(Math.Max(x + 7, end), y + 10));
-                if (lane.Ended is null) Text(context, "end not reported", 4, y + 34, Night.Muted, 9, Left - 12);
+                Text(context, FullDetails ? lane.Label : lane.Role ?? "Role not reported", 4, y - 4, Night.Text, 13, Left - 12);
+                Text(context, FullDetails ? lane.Role ?? "role not reported" : lane.SessionId is { } known && controller.Scene.Sessions.TryGetValue(known, out var observed)
+                    ? HarnessPresentation.Name(observed.Harness) : "Harness not reported", 4, y + 16, Night.Muted, 10, Left - 12);
+                if (lane.SessionId is { } sourceSession) targets.Add(new(new Rect(0, y - 8, Left - 10, 47), sourceSession, ReplaySelectionKind.LedgerItem));
+                if (lane.Started is { } started)
+                {
+                    var identity = lane.SessionId is { } id && controller.Scene.Sessions.TryGetValue(id, out var session)
+                        ? HarnessPresentation.Brush(session.Harness, controller.Scene) : Night.Muted;
+                    var x = X(started);
+                    var end = X(lane.Ended ?? model.ObservedThrough ?? started);
+                    if (lane.Ended is not null)
+                        context.DrawRectangle(Night.Panel, new Pen(identity, 1.5), new Rect(x, y, Math.Max(7, end - x), 21), 4, 4);
+                    else
+                        context.DrawLine(new Pen(identity, 1.5, new DashStyle([4,4], 0)), new(x, y + 10), new(Math.Max(x + 7, end), y + 10));
+                    if (lane.Ended is null) Text(context, "end not reported", 4, y + 34, Night.Muted, 9, Left - 12);
+                }
             }
             var laneMarks = model.Marks.Where(item => item.Lane == lane.Id).ToArray();
             var groups = model.Runs.Groups.Where(group => group.RootSession == lane.SessionId).ToArray();
             var lowerRowAvailable = groups.Length == 0 && laneMarks.All(mark => mark.At is not null);
-            DrawDepartures(context, lane.Id, opacity);
+            DrawDepartures(context, lane.Id);
             foreach (var mark in laneMarks)
             {
                 if (mark.At is null)
                 {
+                    using var arrival = context.PushOpacity(AppearanceOf(mark));
                     var unknownText = FormatText("◇ " + mark.Label, Night.Amber, 10, Math.Min(axisWidth, 300), false);
                     unknownText.MaxLineCount = 1;
                     context.DrawText(unknownText, new(Left, y + 48));
@@ -237,7 +243,9 @@ public sealed partial class TimelineCanvas(ReplayController controller, Func<Tim
                     : mark.Passed is { } passed ? passed ? Night.Green : Night.Red : Night.Text;
                 var glyph = new ObservationGlyph(mark, new(x, markerY), brush);
                 paintedObservations[ObservationKey(mark)] = glyph;
-                using (context.PushOpacity(AppearanceOf(mark, opacity))) DrawObservation(context, glyph);
+                var appearance = AppearanceOf(mark);
+                DrawArrivalGlow(context, glyph.Position, appearance);
+                using (context.PushOpacity(appearance)) DrawObservation(context, glyph);
                 if (mark.Kind == TimelineMarkKind.SessionCommand ? hovered == mark.ObservationSource
                     : controller.LedgerSelection == mark.Id || hovered == mark.Id)
                     InteractionVisuals.Outline(context, new Rect(x - 10, markerY - 10, 20, 20), controller.LedgerSelection == mark.Id);
@@ -279,6 +287,7 @@ public sealed partial class TimelineCanvas(ReplayController controller, Func<Tim
 
     private void RunBracket(DrawingContext context, ObservedGroupNode group, double y, Func<DateTimeOffset, double> xAt, DateTimeOffset? observedThrough)
     {
+        using var groupFade = context.PushOpacity(AppearanceOf(RunKey(group.Id)));
         var identity = HarnessPresentation.Brush(group.Harness, controller.Scene);
         var x = xAt(group.Attached); var end = xAt(group.Closed ?? observedThrough ?? group.Attached);
         context.DrawLine(new Pen(identity, 1), new(x, y - 10), new(x, y));
@@ -295,6 +304,7 @@ public sealed partial class TimelineCanvas(ReplayController controller, Func<Tim
         for (var i = 0; i < group.Members.Count; i++)
         {
             var member = group.Members[i]; var row = y + 48 + i * 18;
+            using var memberFade = context.PushOpacity(AppearanceOf(MemberKey(group.Id, member.Id)));
             var start = xAt(member.LastStarted);
             var stop = xAt(member.LatestIsStart ? group.Closed ?? observedThrough ?? member.LastStarted : member.LastStopped!.Value);
             var pen = new Pen(identity, 2, member.LatestIsStart ? new DashStyle([3,3], 0) : null);
@@ -459,19 +469,28 @@ public sealed partial class TimelineCanvas(ReplayController controller, Func<Tim
                 captions.Any(other => other.Bounds.Inflate(2).Intersects(bounds))) continue;
 
             if (selected || hovered == mark.Id) InteractionVisuals.Outline(context, bounds, selected);
-            using (context.PushOpacity(AppearanceOf(mark, ObservationEmphasis)))
+            using (context.PushOpacity(AppearanceOf(mark)))
                 context.DrawText(text, bounds.Position + new Vector(2, 0));
             captions.Add(new(bounds, mark.Id, ReplaySelectionKind.LedgerItem));
             return;
         }
     }
 
-    private readonly record struct ObservationGlyph(TimelineMark Mark, Point Position, IBrush Brush);
+    private readonly record struct ObservationGlyph(TimelineMark Mark, Point Position, IBrush Brush, bool UserWords = false);
 
     private static void DrawObservation(DrawingContext context, ObservationGlyph glyph)
     {
-        var (mark, point, brush) = glyph;
-        if (mark.Kind is TimelineMarkKind.Task or TimelineMarkKind.TaskFinished)
+        var (mark, point, brush, userWords) = glyph;
+        if (mark.Kind == TimelineMarkKind.Words)
+        {
+            if (userWords)
+            {
+                context.DrawEllipse(Night.Ground, new Pen(brush, 2), point, 7, 7);
+                context.DrawEllipse(brush, null, point, 2, 2);
+            }
+            else context.DrawEllipse(brush, null, point, 5, 5);
+        }
+        else if (mark.Kind is TimelineMarkKind.Task or TimelineMarkKind.TaskFinished)
             context.DrawRectangle(mark.Kind == TimelineMarkKind.TaskFinished ? brush : Night.Panel, new Pen(brush, 1.5),
                 new Rect(point.X - 9, point.Y - 5, 18, 10), 5, 5);
         else if (mark.Kind is TimelineMarkKind.TaskArchived or TimelineMarkKind.TaskRestored)

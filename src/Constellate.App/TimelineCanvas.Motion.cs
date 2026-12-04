@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using Avalonia;
 using Avalonia.Animation;
 using Avalonia.Media;
@@ -9,11 +10,12 @@ public sealed partial class TimelineCanvas
 {
     private static readonly StyledProperty<double> ObservationEmphasisProperty =
         AvaloniaProperty.Register<TimelineCanvas, double>(nameof(ObservationEmphasis), 1);
-    private readonly record struct ObservationId(string Id, string Lane, TimelineMarkKind Kind);
+    private static readonly TimeSpan ObservationDuration = TimeSpan.FromMilliseconds(220);
+    private readonly record struct ObservationId(string Id, string Lane, TimelineMarkKind? Kind);
     private readonly Dictionary<ObservationId, ObservationGlyph> paintedObservations = [];
     private HashSet<ObservationId> observations = [];
-    private HashSet<ObservationId> arrivals = [];
-    private ObservationGlyph[] departures = [];
+    private readonly Dictionary<ObservationId, long> arrivals = [];
+    private readonly Dictionary<ObservationId, (ObservationGlyph Glyph, long At)> departures = [];
     private (bool Visible, bool ReplacedOnly, HarnessId? Harness, bool Live) observationScope;
     private TimelineProjection? observationProjection;
     private ReplayScene? observationScene;
@@ -41,35 +43,50 @@ public sealed partial class TimelineCanvas
         var sameScope = scope == observationScope;
         if (sameScope && ReferenceEquals(observationScene, controller.Scene)) return;
 
-        var next = visible ? model.Marks.Where(mark => mark.At is not null && mark.Kind != TimelineMarkKind.Words)
-            .Select(ObservationKey).ToHashSet() : [];
+        var next = visible ? model.Marks.Select(ObservationKey)
+            .Concat(model.Rules.Select(rule => RuleKey(rule.Revision)))
+            .Concat(model.Rules.Select(rule => RuleLaneKey(rule.Revision.Key)))
+            .Concat(model.Lanes.Select(LaneKey))
+            .Concat(model.Runs.Groups.Select(group => RunKey(group.Id)))
+            .Concat(model.Runs.Groups.SelectMany(group => group.Members.Select(member => MemberKey(group.Id, member.Id))))
+            .ToHashSet() : [];
         if (!sameScope || observationScene?.Seq != controller.Scene.Seq || !observations.SetEquals(next))
         {
             targets.Clear();
             captions.Clear();
             ClearHover();
-            StopObservationMotion();
             if (!ReducedMotion && visible && sameScope && (controller.IsReplayStepping ||
                 (scope.Live && observationScene is { } prior && IsNewLiveBatch(prior.Seq, controller.Scene.Seq))))
             {
-                arrivals = next.Except(observations).ToHashSet();
+                var appeared = next.Except(observations).ToArray();
+                var now = Stopwatch.GetTimestamp();
+                foreach (var key in arrivals.Keys.Where(key => !next.Contains(key) ||
+                    Stopwatch.GetElapsedTime(arrivals[key], now) >= ObservationDuration).ToArray()) arrivals.Remove(key);
+                foreach (var key in appeared) arrivals[key] = now;
+                var departed = observations.Except(next).Where(paintedObservations.ContainsKey).ToArray();
                 // An old glyph can fade in its last position only while that position still means the same thing.
                 if (ReferenceEquals(paintedScene, observationScene) && observationProjection is { } previous &&
                     previous.From == model.From && previous.Through == model.Through &&
                     previous.Lanes.Select(lane => lane.Id).SequenceEqual(model.Lanes.Select(lane => lane.Id)) &&
                     previous.Rules.Select(rule => rule.Revision.Key).Distinct().SequenceEqual(model.Rules.Select(rule => rule.Revision.Key).Distinct()) &&
-                    previous.Runs.Groups.SequenceEqual(model.Runs.Groups))
+                    previous.Runs.Groups.Select(RunLayout).SequenceEqual(model.Runs.Groups.Select(RunLayout)) &&
+                    (departures.Count == 0 || departureSize == paintedSize))
                 {
-                    departures = observations.Except(next).Where(paintedObservations.ContainsKey).Select(id => paintedObservations[id]).ToArray();
+                    foreach (var key in departures.Keys.Where(key => next.Contains(key) ||
+                        Stopwatch.GetElapsedTime(departures[key].At, now) >= ObservationDuration).ToArray()) departures.Remove(key);
+                    foreach (var key in departed) departures[key] = (paintedObservations[key], now);
                     departureSize = paintedSize;
                 }
-                if (arrivals.Count > 0 || departures.Length > 0)
+                else departures.Clear();
+                if (appeared.Length > 0 || (departed.Length > 0 && departures.Count > 0))
                 {
+                    Transitions = null;
                     SetValue(ObservationEmphasisProperty, 0);
-                    Transitions = new Transitions { InteractionVisuals.EaseIn(ObservationEmphasisProperty) };
+                    Transitions = new Transitions { InteractionVisuals.EaseIn(ObservationEmphasisProperty, ObservationDuration) };
                     SetValue(ObservationEmphasisProperty, 1);
                 }
             }
+            else StopObservationMotion();
         }
         observations = next;
         observationProjection = model;
@@ -85,20 +102,44 @@ public sealed partial class TimelineCanvas
     }
 
     private static ObservationId ObservationKey(TimelineMark mark) => new(mark.ObservationSource ?? mark.Id, mark.Lane, mark.Kind);
+    private static ObservationId RuleKey(RuleNode rule) => new(rule.Id, "rule", null);
+    private static ObservationId RuleLaneKey(string key) => new(key, "rule-lane", null);
+    private static ObservationId LaneKey(TimelineLane lane) => new(lane.Id, "lane", null);
+    private static ObservationId RunKey(string id) => new(id, "run", null);
+    private static ObservationId MemberKey(string group, string id) => new(id, group, null);
+    private static (string Id, string Root, double Height) RunLayout(ObservedGroupNode group) =>
+        (group.Id, group.RootSession, TimelineView.RunHeight(group));
     private bool IsNewLiveBatch(long before, long after) => after > before &&
         !controller.Document.Records.Any(record => record.Event.Seq > before && record.Event.Seq <= after &&
             record.Metadata.Projection == ProjectionDisposition.Applied && record.Metadata.Late);
 
-    private double AppearanceOf(TimelineMark mark, double progress) =>
-        progress < 1 && arrivals.Contains(ObservationKey(mark)) ? 0.65 + 0.35 * progress : 1;
-
-    private void DrawDepartures(DrawingContext context, string lane, double progress)
+    private double AppearanceOf(ObservationId key)
     {
-        if (progress >= 1 || departureSize != Bounds.Size) { departures = []; return; }
-        if (departures.Length == 0) return;
-        using var opacity = context.PushOpacity(0.45 * (1 - progress));
-        foreach (var glyph in departures)
-            if (glyph.Mark.Lane == lane) DrawObservation(context, glyph);
+        if (!arrivals.TryGetValue(key, out var at)) return 1;
+        var progress = Math.Clamp(Stopwatch.GetElapsedTime(at) / ObservationDuration, 0, 1);
+        return .25 + .75 * progress * progress * (3 - 2 * progress);
+    }
+
+    internal double AppearanceOf(TimelineMark mark) => AppearanceOf(ObservationKey(mark));
+
+    private static void DrawArrivalGlow(DrawingContext context, Point point, double opacity)
+    {
+        if (opacity == 1) return;
+        using var fade = context.PushOpacity(.38 * (1 - opacity));
+        context.DrawEllipse(null, new Pen(Night.Text, 2), point, 9, 9);
+    }
+
+    private void DrawDepartures(DrawingContext context, string lane)
+    {
+        if (departureSize != Bounds.Size) return;
+        foreach (var (glyph, at) in departures.Values)
+        {
+            if (glyph.Mark.Lane != lane) continue;
+            var remaining = 1 - Stopwatch.GetElapsedTime(at) / ObservationDuration;
+            if (remaining <= 0) continue;
+            using var fade = context.PushOpacity(.45 * remaining);
+            DrawObservation(context, glyph);
+        }
     }
 
     private void StopObservationMotion()
@@ -106,7 +147,7 @@ public sealed partial class TimelineCanvas
         Transitions = null;
         SetValue(ObservationEmphasisProperty, 1);
         arrivals.Clear();
-        departures = [];
+        departures.Clear();
     }
 
     protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)

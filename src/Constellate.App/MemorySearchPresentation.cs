@@ -12,6 +12,13 @@ public static class MemorySearchPresentation
         source is { Session: not null, Author: not "you", Harness: not HarnessId.None }
         && HarnessPresentation.IncludesSession(scene, source.Harness, source.Session) ? source.Harness : null;
 
+    internal static HashSet<string> WordsOutsideHarness(ReplayDocument document, ReplayScene scene, HarnessId harness) =>
+        Sources(document, scene.Seq).DistinctBy(source => source.InteractionId)
+            .Where(source => SessionHarness(scene, source) is { } owner && owner != harness &&
+                scene.Words.TryGetValue(source.InteractionId, out var words) && words.Author == source.Author &&
+                words.Text == source.Text && words.At.EqualsExact(source.InteractionAt))
+            .Select(source => source.InteractionId).ToHashSet(StringComparer.Ordinal);
+
     internal static IEnumerable<MemoryTurn> Sources(ReplayDocument document, long through)
     {
         foreach (var record in document.Records)

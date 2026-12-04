@@ -181,9 +181,9 @@ public sealed partial class MainWindow : Window
         var regularScrubber = _scrubber.Resources;
         var compactScrubber = new ResourceDictionary
         {
-            ["SliderHorizontalHeight"] = 28d,
-            ["SliderPreContentMargin"] = new GridLength(4),
-            ["SliderPostContentMargin"] = new GridLength(4)
+            ["SliderHorizontalHeight"] = 24d,
+            ["SliderPreContentMargin"] = new GridLength(2),
+            ["SliderPostContentMargin"] = new GridLength(2)
         };
         var replayTransport = BuildReplayTransport(visible =>
         {
@@ -218,14 +218,19 @@ public sealed partial class MainWindow : Window
 
         var side = new Grid { RowDefinitions = new RowDefinitions("40,*,Auto") };
         var tabs = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 3, Margin = new Thickness(8,0,44,0) };
+        var scroll = new ScrollViewer { Content = _detailsRoot, HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled };
         foreach (var tab in Enum.GetValues<InspectorTab>())
         {
-            var button = ActionButton(tab.ToString(), () => controller.SetTab(tab));
+            var button = ActionButton(tab.ToString(), () =>
+            {
+                if (controller.Tab == tab) return;
+                controller.SetTab(tab);
+                scroll.Offset = default;
+            });
             button.Name = tab + "Tab"; button.Classes.Add("quiet"); _tabs[tab] = button; tabs.Children.Add(button);
         }
         side.Children.Add(Surface(tabs, Night.Panel, new Thickness(0,0,0,1)));
         _detailChoicesHost.Child = DetailChoices();
-        var scroll = new ScrollViewer { Content = _detailsRoot, HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled };
         Grid.SetRow(scroll, 1); side.Children.Add(scroll);
         var composer = new StackPanel { Margin = new Thickness(16,10), Spacing = 8 };
         composer.Children.Add(_composerTitle);
@@ -484,14 +489,31 @@ public sealed partial class MainWindow : Window
             SuspendEnteredResetEditor();
             _enteredBalancesHost.Child = null;
             _enteredBalancesHost.IsVisible = false;
-            RenderPresenceDetails(DateTimeOffset.UtcNow); return;
+            var now = DateTimeOffset.UtcNow;
+            var model = PresenceAt(now);
+            Section("PRESENCE · READ-ONLY");
+            DetailTitle(_presenceHarness is { } harness ? HarnessPresentation.Name(harness) : model.Workspace.Name);
+            switch (_controller.Tab)
+            {
+                case InspectorTab.Inspector: RenderPresenceDetails(model, now); return;
+                case InspectorTab.Conversation: RenderContextConversation(null, _presenceHarness); break;
+                case InspectorTab.Memory: RenderContextMemory(null, _presenceHarness); break;
+            }
+            if (_presenceHarness is not null) RenderAllowance(now);
+            return;
         }
         RenderAllowance(DateTimeOffset.UtcNow);
         RenderEnteredResetBalances();
         var scene = _controller.Scene;
+        var id = SelectionMatchesTaskMode() ? _controller.Selection : null;
+        var showMemory = _controller.Tab == InspectorTab.Memory;
+        var showConversation = _controller.Tab == InspectorTab.Conversation && _controller.SelectionKind != ReplaySelectionKind.FileCandidate &&
+            !scene.PendingProposals.Any(proposal => proposal.Id == id);
+        if (showMemory) RenderContextMemory(id);
+        if (showConversation) RenderContextConversation(id);
         RenderOwnedBriefDetails();
         if (!BrowsingArchive && (_controller.View != ReplayView.Timeline || scene.TaskBriefs.Count == 0)) RenderLiveWorkflow();
-        var id = SelectionMatchesTaskMode() ? _controller.Selection : null;
+        if (showMemory || showConversation) return;
         if (id is null)
         {
             if (_controller.View == ReplayView.Timeline)

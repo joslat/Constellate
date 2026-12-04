@@ -12,10 +12,13 @@ namespace Constellate.App;
 internal sealed class SurfaceTransition(Control surface, Action<bool>? reserveSpace, Control? entranceGlow = null)
 {
     internal static readonly TimeSpan Duration = TimeSpan.FromMilliseconds(120);
+    private static readonly TimeSpan GlowDuration = TimeSpan.FromMilliseconds(500);
+    private static readonly TimeSpan GlowFadeDuration = TimeSpan.FromMilliseconds(200);
+    private static readonly TimeSpan InitialGlowDelay = TimeSpan.FromMilliseconds(100);
     private static readonly TransformOperations Below = TransformOperations.Parse("translateY(6px)");
     private static readonly TransformOperations Docked = TransformOperations.Parse("translateY(0px)");
     private bool? shown;
-    private IDisposable? exit;
+    private IDisposable? deferred;
     private CancellationTokenSource? glowMotion;
 
     public void SetVisible(bool visible, bool animate)
@@ -27,7 +30,7 @@ internal sealed class SurfaceTransition(Control surface, Action<bool>? reserveSp
         }
         var initialized = shown is not null;
         shown = visible;
-        CancelExit();
+        CancelDeferred();
         surface.IsEnabled = surface.IsHitTestVisible = visible;
         surface.ZIndex = visible ? 1 : 0;
         if (!animate || !initialized)
@@ -42,19 +45,23 @@ internal sealed class SurfaceTransition(Control surface, Action<bool>? reserveSp
             surface.IsVisible = true;
         }
         AnimateTo(visible);
-        if (!visible) exit = DispatcherTimer.RunOnce(Settle, Duration);
+        if (!visible) deferred = DispatcherTimer.RunOnce(Settle, FadeDuration);
     }
 
-    public void AnimateOpen()
+    public void AnimateOpen(bool delayForWindow = false)
     {
         if (shown != true) return;
+        CancelDeferred();
+        StopGlow();
         PrepareEntrance();
-        AnimateTo(true);
+        if (delayForWindow && entranceGlow is not null)
+            deferred = DispatcherTimer.RunOnce(() => AnimateTo(true), InitialGlowDelay);
+        else AnimateTo(true);
     }
 
     public void Settle()
     {
-        CancelExit();
+        CancelDeferred();
         var visible = shown == true;
         surface.Transitions = null;
         surface.Opacity = visible ? 1 : 0;
@@ -75,7 +82,9 @@ internal sealed class SurfaceTransition(Control surface, Action<bool>? reserveSp
     {
         if (surface.Transitions is null)
         {
-            var transitions = new Transitions { InteractionVisuals.EaseIn(Visual.OpacityProperty, Duration) };
+            var fade = InteractionVisuals.EaseIn(Visual.OpacityProperty, FadeDuration);
+            if (entranceGlow is not null) fade.Easing = new CubicEaseInOut();
+            var transitions = new Transitions { fade };
             if (entranceGlow is null)
             {
                 surface.RenderTransform ??= Docked;
@@ -101,8 +110,8 @@ internal sealed class SurfaceTransition(Control surface, Action<bool>? reserveSp
         glow.IsVisible = true;
         var animation = new Animation
         {
-            Duration = TimeSpan.FromMilliseconds(300),
-            Children = { GlowFrame(0, 0), GlowFrame(.36, .8), GlowFrame(1, 0) }
+            Duration = GlowDuration,
+            Children = { GlowFrame(0, 0), GlowFrame(.3, .85), GlowFrame(.54, .66), GlowFrame(1, 0) }
         };
         try { await animation.RunAsync(glow, motion.Token); }
         catch (OperationCanceledException) when (motion.IsCancellationRequested) { }
@@ -130,9 +139,11 @@ internal sealed class SurfaceTransition(Control surface, Action<bool>? reserveSp
         motion?.Cancel();
     }
 
-    private void CancelExit()
+    private TimeSpan FadeDuration => entranceGlow is null ? Duration : GlowFadeDuration;
+
+    private void CancelDeferred()
     {
-        exit?.Dispose();
-        exit = null;
+        deferred?.Dispose();
+        deferred = null;
     }
 }

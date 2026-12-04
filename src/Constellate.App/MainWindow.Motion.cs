@@ -45,7 +45,7 @@ public sealed partial class MainWindow
     {
         _windowOpened = true;
         if (_canvas.ReducedMotion) return;
-        foreach (var transition in _surfaceTransitions.Values) transition.AnimateOpen();
+        foreach (var transition in _surfaceTransitions.Values) transition.AnimateOpen(delayForWindow: true);
         _ = AnimateMemoryRouteAsync();
     }
 

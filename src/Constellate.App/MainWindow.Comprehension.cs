@@ -126,7 +126,9 @@ public sealed partial class MainWindow
         if (_controller.Selection is not null || _controller.View != ReplayView.Workspace) _showComparison = false;
         var scene = _controller.Scene;
         var ledgerItem = _controller.SelectionKind == ReplaySelectionKind.LedgerItem;
-        _selectionLead.IsVisible = _controller.View != ReplayView.Presence && !BrowsingTasks && (_showComparison ||
+        var showEvidence = _controller.Tab == InspectorTab.Inspector ||
+            _controller.Tab == InspectorTab.Conversation && _controller.ComposerCandidate is not null;
+        _selectionLead.IsVisible = showEvidence && _controller.View != ReplayView.Presence && !BrowsingTasks && (_showComparison ||
             _controller.Selection is { } id && (ledgerItem && (scene.Checks.GetValueOrDefault(id) is { IsFileDigest: false } || scene.Rules.ContainsKey(id)) ||
                 _controller.SelectionKind == ReplaySelectionKind.RecordedTurn && (_controller.SelectedRecordedTurn is not null || scene.Words.ContainsKey(id))));
         if (!_selectionLead.IsVisible) return;

@@ -29,7 +29,7 @@ public sealed class RecordedViewsTests
     public void InspectorAndTimelineLegendDoNotAttributeAnotherAuthorsWordsToTheUser()
     {
         var controller = new ReplayController(WithAssistantWords());
-        controller.Seek(22); controller.Select("assistant-turn"); controller.SetView(ReplayView.Timeline);
+        controller.Seek(22); controller.Select("assistant-turn", InspectorTab.Inspector); controller.SetView(ReplayView.Timeline);
         var window = App.CreateWindow(controller);
         window.Show();
         try
@@ -425,6 +425,29 @@ public sealed class RecordedViewsTests
     }
 
     [AvaloniaFact]
+    public void TimelineKeepsAnArrivingMarkInMotionAcrossConsecutiveClockFrames()
+    {
+        var controller = new ReplayController(ReplayTests.Story());
+        controller.Seek(12);
+        controller.SetView(ReplayView.Timeline);
+        var window = App.CreateWindow(controller); window.Show();
+        try
+        {
+            Settle();
+            var timeline = Find<TimelineView>(window, "TimelineView");
+            var canvas = Find<TimelineCanvas>(window, "TimelineCanvas");
+            controller.Step(1);
+            var arrived = timeline.Projection.Marks.Single(mark => mark.Id == "ctx-review-01");
+            Assert.InRange(canvas.AppearanceOf(arrived), .25, .99);
+            controller.Step(1);
+            Assert.InRange(canvas.AppearanceOf(arrived), .25, .99);
+            Find<CheckBox>(window, "ReducedMotion").IsChecked = true;
+            Assert.Equal(1, canvas.AppearanceOf(arrived));
+        }
+        finally { window.Close(); }
+    }
+
+    [AvaloniaFact]
     public void ReplayTransportPlaysObservedStepsPausesAndReachesTheEnd()
     {
         var controller = new ReplayController(ReplayTests.Story());
@@ -592,6 +615,12 @@ public sealed class RecordedViewsTests
             var controlsTop = transport.TranslatePoint(default, window)!.Value.Y;
             Assert.True(controlsTop - thumbBottom >= 4, $"The drag thumb has {controlsTop - thumbBottom:F1} DIP of clearance.");
             Assert.True(transport.Bounds.Width <= 100);
+            var controlsBottom = controlsTop + transport.Bounds.Height;
+            var stripBottom = sliderColumn.TranslatePoint(new Point(0, sliderColumn.Bounds.Height), window)!.Value.Y;
+            Assert.InRange(stripBottom - controlsBottom, 7, 9);
+            var passing = Find<Button>(window, "PassingMoment");
+            var historyBottom = passing.TranslatePoint(new Point(0, passing.Bounds.Height), window)!.Value.Y;
+            Assert.InRange(Math.Abs(controlsBottom - historyBottom), 0, 6);
             var latest = Find<Button>(window, "LiveButton");
             Assert.Equal("Latest", latest.Content);
             Assert.Contains("128 newer recorded events", ToolTip.GetTip(latest)?.ToString(), StringComparison.Ordinal);

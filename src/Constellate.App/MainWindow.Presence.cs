@@ -138,7 +138,7 @@ public sealed partial class MainWindow
                 : inventory.Credits is null ? "Detail rows unavailable." : inventory.Credits.Count == 0 ? "No detail rows returned."
                 : inventory.Credits.Count + " detail rows · list may be capped; count unchanged", 9, Night.Muted));
         }
-        body.Children.Add(PresenceText("Open allowance details", 10, Night.Secondary));
+        body.Children.Add(PresenceText("Open harness details", 10, Night.Secondary));
         var button = new Button { Name = "PresenceHarness" + source.Harness, Content = body,
             Opacity = _controller.HarnessFilter is { } filter && source.Harness != filter ? 0.82 : 1,
             HorizontalAlignment = HorizontalAlignment.Stretch, HorizontalContentAlignment = HorizontalAlignment.Stretch,
@@ -164,13 +164,10 @@ public sealed partial class MainWindow
     private static TextBlock PresenceText(string text, double size, IBrush color) => new()
     { Text = text, FontSize = size, Foreground = color, TextWrapping = TextWrapping.Wrap, LineHeight = size + 5 };
 
-    private void RenderPresenceDetails(DateTimeOffset now)
+    private void RenderPresenceDetails(PresenceProjection model, DateTimeOffset now)
     {
-        var model = PresenceAt(now);
-        Section("PRESENCE · READ-ONLY");
         if (_presenceHarness is { } harness)
         {
-            DetailTitle(HarnessPresentation.Name(harness));
             var source = model.Harnesses.Single(card => card.Harness == harness);
             Detail(source.Configuration); Detail(SessionFacts(source.Sessions, source.Ended));
             Detail("Configuration and account reports do not establish a coding attachment or current activity.");
@@ -179,7 +176,7 @@ public sealed partial class MainWindow
         }
         else
         {
-            DetailTitle(model.Workspace.Name); Detail("Only this loaded workspace is known in this window.");
+            Detail("Only this loaded workspace is known in this window.");
             if (model.Workspace.Checkout is { } checkout) Detail((model.Workspace.SelectedRepository is true ? "Selected repository: " : "Private workspace: ") + checkout, true);
             Detail("Workspace: " + model.Workspace.Id, true);
             Detail("Source: " + model.Source + " · through event " + model.ThroughSequence);

@@ -328,3 +328,23 @@ update repaired the assertion and preserved its original pixel check.
 The TRX and original failure are under `D:/Constellate-Replay-Transport-20261204`
 in `uniform-final-tests` and `uniform-tests` respectively. Two independent
 reviews verified the layout and the read-only transition.
+
+### Timeline arrivals and contextual tabs
+
+Replay and verified live arrivals give each newly observed Timeline mark
+its own fade, with a short neutral glow on point marks. A subsequent clock
+step keeps earlier in-flight fades. Rules, lanes and observed group rows
+also fade when first drawn. Departing marks fade in their last positions
+while the layout still matches, and their former hit targets are removed
+immediately. Less motion makes the clock update immediate.
+
+The replay buttons now sit eight logical pixels above the time strip's
+bottom, near the lower edge of the History buttons. The thumb has a
+separate row. The entrance starts after the first window frame and runs
+again when the user opens Timeline from Workspace.
+
+In all four views, Inspector shows evidence and provenance, Conversation
+shows the recorded words for the selection or harness, and Memory shows
+linked rules and a route to the navigator. Presence keeps its harness
+heading and account controls. The selected item, clock and live-only
+conditions for composer approval persist across the tabs.

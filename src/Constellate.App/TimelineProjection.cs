@@ -140,11 +140,7 @@ public sealed record TimelineProjection(IReadOnlyList<TimelineLane> Lanes, IRead
                 .Select(session => SessionLane(session.Id)).ToHashSet(StringComparer.Ordinal);
             lanes.RemoveAll(lane => lane.Kind == TimelineLaneKind.Session && !scopedLanes.Contains(lane.Id));
             marks.RemoveAll(mark => mark.Lane.StartsWith("session:", StringComparison.Ordinal) && !scopedLanes.Contains(mark.Lane));
-            var hiddenWords = MemorySearchPresentation.Sources(document, scene.Seq).DistinctBy(source => source.InteractionId)
-                .Where(source => MemorySearchPresentation.SessionHarness(scene, source) is { } owner && owner != harness &&
-                    scene.Words.TryGetValue(source.InteractionId, out var words) && words.Author == source.Author &&
-                    words.Text == source.Text && words.At.EqualsExact(source.InteractionAt))
-                .Select(source => source.InteractionId).ToHashSet(StringComparer.Ordinal);
+            var hiddenWords = MemorySearchPresentation.WordsOutsideHarness(document, scene, harness);
             marks.RemoveAll(mark => mark.Kind == TimelineMarkKind.Words && hiddenWords.Contains(mark.Id));
             var shownWordsLanes = marks.Where(mark => mark.Kind == TimelineMarkKind.Words).Select(mark => mark.Lane).ToHashSet(StringComparer.Ordinal);
             lanes.RemoveAll(lane => lane.Kind == TimelineLaneKind.Words && lane.Author != "you" && !shownWordsLanes.Contains(lane.Id));

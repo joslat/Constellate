@@ -200,27 +200,30 @@ public sealed class SurfaceMotionTests
         var window = App.CreateWindow(controller);
         var transport = Find<Grid>(window, "ReplayTransport");
         var glow = Find<Border>(window, "ReplayEntranceGlow");
-        var fadeStarted = false;
-        var glowShown = false;
-        transport.PropertyChanged += (_, change) =>
-            fadeStarted |= change.Property == Visual.OpacityProperty && transport.IsVisible && transport.Opacity < 1;
-        glow.PropertyChanged += (_, change) =>
-            glowShown |= change.Property == Visual.IsVisibleProperty && glow.IsVisible;
         window.Show(); Settle();
         try
         {
-            Assert.True(fadeStarted);
-            Assert.True(glowShown);
             Assert.False(glow.IsHitTestVisible);
             Assert.Null(transport.RenderTransform);
 
-            await Task.Delay(TimeSpan.FromMilliseconds(420), TestContext.Current.CancellationToken);
-            Settle();
+            var elapsed = System.Diagnostics.Stopwatch.StartNew();
+            var sawFade = false;
+            var sawGlow = false;
+            while (elapsed.Elapsed < TimeSpan.FromSeconds(2))
+            {
+                await Task.Delay(16, TestContext.Current.CancellationToken);
+                Settle();
+                sawFade |= transport.Opacity is > .05 and < .95;
+                sawGlow |= glow.IsVisible && glow.Opacity > .2;
+                if (sawGlow && !glow.IsVisible) break;
+            }
+            Assert.True(sawFade && sawGlow);
             Assert.Equal(1, transport.Opacity, 4);
             Assert.False(glow.IsVisible);
-            controller.SetView(ReplayView.Timeline);
             controller.Seek(12);
             Assert.False(glow.IsVisible);
+            controller.SetView(ReplayView.Timeline);
+            Assert.True(glow.IsVisible);
 
             Assert.True(Find<Button>(window, "ReplayPlayPause").Focus(NavigationMethod.Tab));
             controller.SetView(ReplayView.Memory);
