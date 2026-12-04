@@ -15,6 +15,11 @@ node return on the genuine j11 export at both native sizes. Less motion
 restored the node immediately. [Native Memory Navigator evidence](reviews/2026-12-03-workbench-header-and-relationship-labels.md#4-december-native-graph-gestures-on-genuine-history)
 
 Current phase is freeze qualification. D9 is next on the live demo path.
+The participant launcher checks all 121 viewer files and the exact j11
+recording before opening the window. The operator can use `-VerifyOnly`
+to confirm the same inputs after a restart.
+[Participant preflight](reviews/2026-12-03-checkbox-focus-and-receipts.md#participant-launch-verification)
+
 The five-task human review, physical Ctrl+3 and final specification and
 scoring evidence precede frozen candidate selection and the fresh H10
 recording. The tracker counts 85 completed milestones. D9's separate

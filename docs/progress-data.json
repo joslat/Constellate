@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
-  "sourceFingerprint": "15b5019e691c391247e446e3a37b6af55ab7988040b6ea3c5c9e1c8d3f16114e",
-  "updatedAt": "2026-12-04T00:26:59.6428145+00:00",
+  "sourceFingerprint": "7c27ba7eb33c9e09e59264a93a5fa221e97c4053e86bca2ce6897fd11a471e45",
+  "updatedAt": "2026-12-04T00:31:01.0689849+00:00",
   "timezone": "Europe/Zurich",
   "headline": "4 December freeze qualification · D9 UI/UX review",
   "summary": "D9 is the next gate on the live demo path. The pinned Windows viewer is ready for the five-task human walkthrough. Physical Ctrl+3, the remaining specification evidence and the independent final ratings are pending. The earlier live checkpoint run recovered 24 of 24 rows with human approval. The frozen build still needs its own live recording. Full Windows confinement and native macOS remain release requirements.",
@@ -1019,6 +1019,7 @@
             "reviews/2026-11-18-allowance-windows.md#4-december-ordinary-claude-account-display",
             "acceptance/evidence/2026-12-01-d9-native.json",
             "acceptance/ui-ux-legend.md",
+            "reviews/2026-12-03-checkbox-focus-and-receipts.md#participant-launch-verification",
             "reviews/2026-12-02-d9-takeover-evidence.md",
             "reviews/2026-12-03-claude-owned-settings.md",
             "reviews/2026-12-03-d9-keyboard-route.md",
@@ -1890,6 +1891,11 @@
     }
   ],
   "activity": [
+    {
+      "date": "2026-12-04",
+      "title": "Prepared the verified saved-history launcher for the D9 participant",
+      "detail": "The single launcher checks the binding, all 121 viewer files and the exact j11 export before opening read-only. Headless verification passed on this PC and on a copy in a path with spaces. Five altered-input fixtures stopped before running the viewer. The human walkthrough and physical Ctrl+3 are pending."
+    },
     {
       "date": "2026-12-04",
       "title": "Verified native Memory Navigator gestures at both Windows sizes",

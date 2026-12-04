@@ -48,6 +48,14 @@ The participant guide uses the pinned read-only `0449c16` viewer.
 
 ## 1. Observe the five-task walkthrough
 
+From the repository root, the operator can check the pinned 121-file
+viewer and original 140-event recording before the participant arrives.
+This command prints the source and counts without opening the viewer.
+
+```powershell
+pwsh -NoProfile -File ./tools/release/Open-SavedHistoryReview.ps1 -VerifyOnly
+```
+
 Give the participant the [launch command and task list](ui-ux-legend.md).
 Use that page before showing the demo sequence or its answers. Record what
 they find, where they need help, and their familiarity with the story. After

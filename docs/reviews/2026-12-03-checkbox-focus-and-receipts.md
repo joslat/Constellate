@@ -136,6 +136,31 @@ frozen live execution remain open. The full Windows App suite and full
 Linux qualification stay bound to their earlier `c434a89` inputs.
 [Participant command](../acceptance/ui-ux-legend.md)
 
+### Participant launch verification
+
+The participant command runs `tools/release/Open-SavedHistoryReview.ps1`.
+It verifies the pinned source binding, all 121 viewer files and the
+original j11 export. It then runs the viewer's terminal verification
+and checks that the 140 events came from the saved recording, with the
+pending request at event 95 and composition unavailable. The normal
+launch opens the disconnected viewer after those checks and leaves the
+task answers out of its launch output.
+
+`pwsh -NoProfile -File tools/release/Open-SavedHistoryReview.ps1 -VerifyOnly`
+exited 0 on the actual Windows bundle. The exact script also verified a
+copy in a path with spaces when invoked from outside that copy. Five
+separate fixtures returned exit 1 before running the viewer. They
+covered an extra file, an altered viewer runtime configuration, a
+changed recording, a changed binding and a redirected directory.
+Both independent reviews accepted the launch preflight.
+
+The private test and receipts are under `.relate/participant-launch-20261204`.
+The verification summary SHA-256 is
+`97BA7F71E2233EBF607A82E71133A6DCD7932E21C3CCDA24B73A27752EAEE95D`.
+The tests exercised verification and refusal. The next participant still
+opens the native window, attempts the five tasks and provides the physical
+Ctrl+3 input.
+
 ### Matching Linux x64 package on `0449c16`
 
 The same clean source published a 648-file Linux x64 kit in the pinned
