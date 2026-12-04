@@ -396,6 +396,35 @@ The dated provisional inserts remain. Replace them with the fresh H10
 proposal, human approval and Fixer receipt. Replace the proof shot with
 the query on the H4 snapshot, then record final narration.
 
+#### Captioned edit rehearsal
+
+The private `constellate-captioned-rehearsal.mp4` adds a selectable
+English subtitle track to the provenance cut. The separate SRT uses 17
+cues of up to two lines and 42 characters per line. It preserves the
+scratch narration's full wording. The split points follow the local
+voice's measured word starts. The 16 and 48 kHz reference timestamps agree
+within half a millisecond when converted to playback time. The 48 kHz
+reference waveform aligns with the original scratch audio.
+
+```powershell
+powershell.exe -NoProfile -File .relate/demo-caption-preflight-20261204/Measure-ManagedNarration.ps1 -SampleRate 48000
+powershell.exe -NoProfile -File .relate/demo-caption-preflight-20261204/Measure-ManagedNarration.ps1 -SampleRate 16000
+python .relate/demo-caption-preflight-20261204/Build-CaptionedRehearsal.py
+```
+
+The wrapped cues peaked at 19.55 characters per second. At a 640-pixel
+preview width their longest line measures 352 pixels at 18 pixels. The
+subtitle stream round-tripped to the same SRT cues and timestamps. Both
+encoded media streams matched the 1:50 source. FFmpeg decoded all 3,300
+frames and the full audio with no flagged black interval. The private
+video, SRT, preview and receipts are under
+`.relate/demo-caption-preflight-20261204`. Both independent reviewers
+accepted the private rehearsal scope.
+
+The frame ranges below come from the actual 13 source clips in the edit.
+The final footage and narration depend on the accepted frozen run and
+the judge replay evidence. Time the public captions against that audio.
+
 #### Native capture notes
 
 The parent rehearsal folder also contains `native-region-rehearsal.mp4`, a
@@ -433,13 +462,13 @@ private receipts and test command are under `.relate/demo-capture-check-20261204
 Watch the accepted test take for overlays and confirm each live shot
 shows its intended action.
 
-| Insert | Record during the accepted frozen run |
-|---|---|
-| 0:30–0:39 | Keep the proposal, the failed check and the active workspace in one frame. Wait for the proposal to settle before cutting. |
-| 0:39–0:49 | Use the actual human composer action, its exact words and visible approval. Hold briefly for the persisted revision. |
-| 1:02–1:09 | Capture the fresh session's actual task-only launch, then show the approved revision in its tool receipt. Use `resume-import` as a caption if the capture omits the input. |
-| 1:32–1:41 | Run the packaged read-only query against the final `.rl`. Hold on the counts, missing row, Fixer receipt and exact sentence. |
-| 1:41–1:50 | Show the tested keyless command from the final public instructions and the recorded 24-row result. |
+| Insert | Frames at 30 fps, inclusive | Evidence to capture |
+| --- | ---: | --- |
+| 0:30–0:39 | 900–1169 | During H10, keep the proposal, the failed check and the active workspace in one frame. Wait for the proposal to settle before cutting. |
+| 0:39–0:49 | 1170–1469 | Use the actual H10 human composer action, its exact words and visible approval. Hold briefly for the persisted revision. |
+| 1:02–1:09 | 1860–2069 | Capture the fresh H10 session's actual task-only launch, then show the approved revision in its tool receipt. Use `resume-import` as a caption if the capture omits the input. |
+| 1:32–1:41 | 2760–3029 | Run the packaged read-only query against the final H4 `.rl`. Hold on the counts, missing row, Fixer receipt and exact sentence. |
+| 1:41–1:50 | 3030–3299 | Show the tested keyless command from the final judge instructions and the recorded 24-row result after H6. |
 
 After H10, match the captions to the actual run and use the public curated
 recording for repeatable UI takes. The internal rehearsal slates identify
