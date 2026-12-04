@@ -193,7 +193,8 @@ remain local engineering rehearsals.
 
 Both macOS app targets cross-published from Windows. Two bundled QuestPDF
 libraries declare macOS 15.0 on Apple Silicon and Intel. The private native
-runner archive restored the exact source tree offline on Linux, and the
+runner archive now carries `2a8fe84` with the Mac notice profiles and new
+Unix guide. It restored all 1,244 files offline on Linux, and the
 native Mac qualification commands are ready. Actual Mac runs, signing and
 platform acceptance remain open.
 [Mac build inputs and runner handoff](reviews/2026-12-03-relate-binary-host-requirements.md#4-december-macos-cross-publish-and-runner-inputs)

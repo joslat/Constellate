@@ -150,21 +150,33 @@ files, and an empty status. The extracted source has no Git remote or object
 alternate. The archive and checksum file are under
 `.relate/macos-native-handoff-20261204`.
 
-On a native Mac, these commands restore the engineering source. Record
-`sw_vers`, architecture and the pinned SDK before the qualification run.
+The refreshed handoff carries `2a8fe84`, with both Mac search notice
+profiles and the copyable Unix replay guide. An offline Linux extraction
+verified the exact tree `7b0101f21e24374d3aa1c3fc875f78c43857c4e2`, one
+commit, all 1,244 tracked files, complete object reachability and a
+current tracker. The new archive SHA-256 is
+`A7807260608A5908A3ABB25899DADD827CA4BF952B6754007A07AD0ADA7E1562`.
+The archive, checksum and receipts are under
+`.relate/macos-native-handoff-2a8fe84-20261204`. The offline verifier ran
+with a disposable writable home after PowerShell required a cache in its
+first two read-only-home attempts. Both reviewers checked the archive
+identity and the restored source scope.
+
+On a native Mac, these commands restore the refreshed engineering source.
+Record `sw_vers`, architecture and the pinned SDK before qualification.
 
 ```sh
 (
     set -eu
     shasum -a 256 -c SHA256SUMS.txt
     mkdir constellate-native-source
-    tar -xzf constellate-native-source-8d4c5c4.tar.gz -C constellate-native-source
+    tar -xzf constellate-native-source-2a8fe84.tar.gz -C constellate-native-source
     cd constellate-native-source
     git config core.bare false
     git config core.filemode true
     git read-tree HEAD
     git checkout-index --all
-    test "$(git rev-parse HEAD)" = 8d4c5c413a6389fbd2c4ad039bb08d46ac2737d0
+    test "$(git rev-parse HEAD)" = 2a8fe84af5adbcd97a8f4e974c7a225496422c13
     test -z "$(git status --porcelain=v1 --untracked-files=all)"
     sw_vers
     uname -m

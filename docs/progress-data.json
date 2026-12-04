@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
-  "sourceFingerprint": "73298a353600085619ab792e18c4fce6a92d9fbd3872d1f500f98707a5ab7c58",
-  "updatedAt": "2026-12-04T03:45:53.5033763+00:00",
+  "sourceFingerprint": "f054f1ade3d8e36c6017a91453fc8f7f356ad7845e3e90da2b2f11ad952dfa1b",
+  "updatedAt": "2026-12-04T03:47:46.7937525+00:00",
   "timezone": "Europe/Zurich",
   "headline": "4 December freeze qualification · D9 UI/UX review",
   "summary": "D9 is the next gate on the live demo path. The pinned Windows viewer is ready for the five-task human walkthrough. Physical Ctrl+3, the remaining specification evidence and the independent final ratings are pending. The earlier live checkpoint run recovered 24 of 24 rows with human approval. The frozen build still needs its own live recording. Full Windows confinement and native macOS remain release requirements.",
@@ -1905,6 +1905,11 @@
     }
   ],
   "activity": [
+    {
+      "date": "2026-12-04",
+      "title": "Refreshed the private native Mac runner handoff",
+      "detail": "An offline Linux extraction restored one exact 2a8fe84 commit, 1,244 tracked files, the current progress tracker, both Mac notice profiles and the copyable Unix guide. GitHub reports zero registered self-hosted runners. Native macOS and Windows link qualification remain open."
+    },
     {
       "date": "2026-12-04",
       "title": "Verified copyable Unix replay commands from the judge kit guide",
