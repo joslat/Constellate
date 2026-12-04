@@ -20,9 +20,8 @@
   <section class="section" id="replay">
     <p class="eyebrow">01 · Recorded replay</p>
     <h2>See the result before setting up a harness</h2>
-    <p>Open PowerShell 7.4 or later in the Constellate repository. Have Git and a .NET 10 SDK in the <code>10.0.400</code> feature band available. For the local Windows checkout, run the following from <code>C:\git\Constellate</code>.</p>
-    <pre><code>Set-Location C:\git\Constellate
-$attempt = Join-Path (Get-Location).Path ('.relate/walkthrough-' + [Guid]::NewGuid().ToString('N'))
+    <p>Open PowerShell 7.4 or later at the root of your Constellate checkout. Have Git, a .NET SDK in the <code>10.0.400</code> feature band, and the Windows x64 Visual C++ runtime available.</p>
+    <pre><code>$attempt = Join-Path (Get-Location).Path ('.relate/walkthrough-' + [Guid]::NewGuid().ToString('N'))
 $build = Join-Path $attempt 'build'
 $dotnet = (Get-Command dotnet.exe -CommandType Application).Source
 pwsh -NoProfile -File ./tools/relate/Get-Relate.ps1 -Platform win-x64
@@ -46,7 +45,7 @@ $kitRelate = Join-Path $kit 'relate/relate-windows-amd64.exe'
 $kitStory = Join-Path $kit 'app/Story/recordings/first-live-claude/manifest.json'
 $kitRun = Join-Path (Get-Location).Path ('.relate/walkthrough-kit-' + [Guid]::NewGuid().ToString('N'))
 &amp; $kitApp --recording $kitStory --relate-binary $kitRelate --replay-root $kitRun --moment Passing</code></pre>
-      <p>The <a href="acceptance/freeze-rehearsal.md">freeze rehearsal guide</a> includes the pinned live launch for this package after the human review and freeze.</p>
+      <p>The <a href="acceptance/freeze-rehearsal.md">freeze rehearsal guide</a> names the separately pinned Windows kit for the live recording after the human review and freeze.</p>
     </details>
     <figure>
       <a href="images/walkthrough/workspace-recorded.png"><img src="images/walkthrough/workspace-recorded.png" width="1438" height="896" alt="Constellate Workspace showing the failing 23-row check at left, the passing 24-row check at right, and the exact approved sentence in the Inspector"></a>
@@ -192,21 +191,30 @@ $launch = @('--live','--dotnet',$dotnet,'--relate-binary',$relate,
 
   <section class="section" id="proof">
     <p class="eyebrow">04 · Relate evidence</p>
-    <h2>Read the chain behind the passing check</h2>
+    <h2>See who had the old rule and trace the fix</h2>
     <div class="flow" aria-label="The passing check links to the file version, session, delivered packet, approved revision, and exact human words">
       <span>Passing check</span><span aria-hidden="true">→</span><span>File version</span><span aria-hidden="true">→</span><span>Session</span><span aria-hidden="true">→</span><span>Delivered packet</span><span aria-hidden="true">→</span><span>Approved revision</span><span aria-hidden="true">→</span><span>Human sentence</span>
     </div>
-    <p>The selected repository's working ledger lives in <code>.relate/store/</code>. The shared rule is exported in <code>.mind/</code> when the approval and export complete. Reopen the same workspace to check persistence. A separate read-only query on the prepared Windows snapshot reproduces the proof row for the recorded example.</p>
+    <p>The selected repository's working ledger lives in <code>.relate/store/</code>. The shared rule is exported in <code>.mind/</code> when the approval and export complete. The replay creates its own isolated ledger from the recorded observations.</p>
     <details>
       <summary>Open the replay graph directly with Relate</summary>
-      <p>Run the recorded replay above with <code>--verify-replay</code>. Wait for it to exit and copy the <code>dataPath</code> from its JSON output. The following command clones that closed replay store to an inspectable snapshot and reads one proof row.</p>
-      <pre><code>$store = (Resolve-Path -LiteralPath (Read-Host 'Paste the replay dataPath')).Path
+      <p>After the Windows source build above, use the same PowerShell session to run this block. It verifies the recorded replay, clones its closed store to a new <code>.rl</code> file, then runs the read-only Cypher proof.</p>
+      <pre><code>$replayJson = &amp; $dotnet $app --verify-replay @replay
+if ($LASTEXITCODE -ne 0) { throw 'Recorded replay verification failed.' }
+$result = $replayJson | Out-String | ConvertFrom-Json
+$store = (Resolve-Path -LiteralPath $result.dataPath).Path
 $snapshot = Join-Path (Split-Path -Parent $store) ('walkthrough-' + [Guid]::NewGuid().ToString('N') + '.rl')
-$relate = (Resolve-Path ./tools/relate/bin/relate-windows-amd64.exe).Path
 &amp; $relate clone $store $snapshot
-if ($LASTEXITCODE) { throw 'Could not clone the replay store.' }
-&amp; $relate query (Get-Content ./demo/checkpoint-proof.cypher -Raw) --database $snapshot --read-only --jsonl --no-agent-mode --timeout 15s</code></pre>
-      <p>Look for <code>rowsBefore: 23</code>, <code>rowsAfter: 24</code>, the earlier-rule recipients, the Fixer and the approved words. <a href="reviews/2026-12-03-judge-snapshot-proof.md">Example output</a> · <a href="design/using-relate.md">Ledger schema and queries</a></p>
+if ($LASTEXITCODE -ne 0) { throw 'Could not clone the replay store.' }
+$query = Get-Content -LiteralPath ./demo/checkpoint-proof.cypher -Raw
+$proof = @(&amp; $relate query $query --database $snapshot --read-only --jsonl --no-agent-mode --timeout 15s)
+if ($LASTEXITCODE -ne 0 -or $proof.Count -ne 1) { throw 'Expected one recorded checkpoint proof row.' }
+$proof</code></pre>
+      <ul>
+        <li><strong>Who still held the original rule?</strong> The Importer and Proposer have earlier-rule receipts. Control has its separate <code>summary.format</code> rule.</li>
+        <li><strong>Which rule reached the Fixer?</strong> The passing 24-row result links through the Fixer's packet to the revision and exact approved sentence. The earlier run recovered 23 rows and missed row 17.</li>
+      </ul>
+      <p><a href="reviews/2026-12-03-judge-snapshot-proof.md">Example output</a> · <a href="design/using-relate.md">Ledger schema and queries</a></p>
     </details>
     <p class="muted">For the formal five-task usability review, use the separate participant legend before reading this guided tour. That review opens a different, privately retained 140-event Windows recording.</p>
   </section>

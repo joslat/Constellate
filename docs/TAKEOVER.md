@@ -44,6 +44,13 @@ clone. The current Devpost draft includes setup and reuse disclosure. The
 working GitHub repository was still private when checked on 4 December.
 [Source launcher verification](reviews/2026-12-03-public-source-preflight.md#4-december-keyless-source-launcher-check) · [Submission runbook](tracks/H-demo-and-submission.md#submission-readiness-on-4-december)
 
+The Windows walkthrough now captures the recorded replay's store path
+and queries a new Relate snapshot in one terminal block. Its terminal
+commands passed from a fresh source export in a path with spaces. The Devpost
+draft distinguishes the 30 November desktop story from the 18 November
+keyless recording.
+[Judge walkthrough proof](walkthrough.html#proof) · [Devpost copy draft](tracks/H-demo-and-submission.md#devpost-copy-draft)
+
 The release preflight now ties all five pinned Relate binaries to the
 retained source notices. Windows loaded the host Visual C++ runtime.
 Linux x64 confirmed the glibc 2.39 requirement. The clean `12f3216` kit

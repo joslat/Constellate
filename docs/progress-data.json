@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
-  "sourceFingerprint": "03daf23ead48e26f19ce8ebcbbd29c8ae4106901acaa9fa72974da0a1e4ce7ae",
-  "updatedAt": "2026-12-04T00:14:12.3194136+00:00",
+  "sourceFingerprint": "51c79ead854cfd497d82cbf7c27b77e0b43a0f3c17e1aab6a541966908641ba9",
+  "updatedAt": "2026-12-04T00:18:39.5006946+00:00",
   "timezone": "Europe/Zurich",
   "headline": "4 December freeze qualification · D9 UI/UX review",
   "summary": "D9 is the next gate on the live demo path. The pinned Windows viewer is ready for the five-task human walkthrough. Physical Ctrl+3, the remaining specification evidence and the independent final ratings are pending. The earlier live checkpoint run recovered 24 of 24 rows with human approval. The frozen build still needs its own live recording. Full Windows confinement and native macOS remain release requirements.",
@@ -1719,7 +1719,7 @@
           "id": "H8",
           "title": "Final README, release and submission",
           "status": "planned",
-          "detail": "The standalone d6a60ae source bundle verified 1,218 tracked files with zero new redacted alerts. Both README commands passed from a new Windows clone with a fresh pinned Relate download. The Devpost draft states the Relate capabilities, reuse and optional live setup. Public release, the relate topic, final artifacts and submission remain open.",
+          "detail": "The standalone source bundle verified 1,218 files with zero new redacted alerts. Both README commands passed from a new Windows clone. The walkthrough built from a Windows path with spaces, cloned the closed replay store and returned one expected Relate proof row. The Devpost draft and official checklist were reviewed. Final artifacts, public release and submission remain open.",
           "phase": "release",
           "evidence": [
             "reviews/2026-12-03-freeze-recovery.md#4-december-standalone-judge-rehearsal",
@@ -1888,6 +1888,11 @@
     }
   ],
   "activity": [
+    {
+      "date": "2026-12-04",
+      "title": "Verified the judge walkthrough and refreshed the Devpost draft",
+      "detail": "The exact Windows guide built a fresh source export in a path with spaces. The keyless proof found the expected row on a new snapshot from 22 events and correctly refused the authored story's empty result. The submission draft separates the two recordings and links the tested setup."
+    },
     {
       "date": "2026-12-04",
       "title": "Added an early Windows qualification check for both link types",

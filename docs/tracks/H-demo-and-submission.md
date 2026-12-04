@@ -363,42 +363,58 @@ reproducibility at 15, and creativity at 10. Lead with both graph questions,
 then make the judge's keyless path easy to find.
 [Official rules](https://relate.devpost.com/rules)
 
-**Proposed title** — Constellate · Shared rules for coding agents
+#### Devpost copy draft
 
-**Short description** — See which rule each coding agent received, what it
-built, and how a passing result traces back to a developer's approval.
+**Title**
+
+Constellate · Shared rules for coding agents
+
+**Short description**
+
+See who received an old rule and trace the passing fix back to the exact
+sentence you approved.
 
 **Project description**
 
-When several coding agents work in separate sessions, it is hard to tell
-which instruction reached each session and which work may still reflect an old rule.
-Constellate puts those relationships in one local Relate graph.
+When several coding agents share a repository, changing a rule leaves an
+important question. Which sessions still have the old instruction and
+which files did those sessions produce? Constellate keeps the answer in
+a local Relate graph, connecting sessions, tool receipts, revisions, files
+and checks.
 
-In the recorded demo, an importer recovers 23 of 24 rows after a forced
-stop. A developer approves a revised rule in the desktop composer. A fresh
-Claude Code session receives that revision before producing a version of
-the importer that passes all 24 rows. Relate shows who still held the old
-revision and links the passing check through the file, session, packet and
-revision to the exact human sentence.
+In the live checkpoint demo, a recovery check finds 23 of 24 rows after
+a forced stop. A developer approves a correction in the desktop composer.
+A fresh Claude Code session receives the revised rule and produces an
+importer that recovers all 24 rows. The Timeline reveals the earlier rule's
+recipients and the separate Control session. Select the passing check to
+follow the file, session, packet and revision back to the exact approved words.
 
-Relate serves the working graph locally over Bolt. The mind host uses
-parameterized Cypher for rule delivery and the application uses the graph to
-render provenance. A judge can replay the recorded story without an API key
-and run the read-only Cypher query on its persistent Relate store. The
-query follows the recorded path from the passing result and returns the
-exact approved words, the missing row before the fix and the two earlier
-recipients in one row.
+Relate serves the working graph over Bolt from a local directory. The mind
+host accesses it with parameterized Cypher. The desktop app uses
+graph relationships to find work associated with replaced rules and
+show where a result came from. The keyless replay builds a persistent
+graph from the included recording. The walkthrough has a read-only
+Relate query that returns the exact approved words, missing row 17 and
+the two earlier recipients in one row.
 
 **Tool and reuse disclosure**
 
 Constellate uses Relate 1.0.1, the Neo4j .NET driver, Model Context Protocol,
 Avalonia and the GitHub Copilot SDK. It uses published AgentMemory 2.3.1
 packages for the memory index and AgentEval 1.0.0-rc.2 for behavior checks.
+Optional local memory search uses Ollama with bge-m3 for embeddings.
 Claude and Codex assisted with design, implementation and verification.
 The complete live checkpoint demo uses Claude Code with Bitdeer
 `zai-org/GLM-5.3`. To run it live, a judge supplies their own
 `BITDEER_API_KEY` in the launching PowerShell process. The recorded replay
 runs keylessly. [Reuse and third-party inventory](../reuse.md)
+
+**Judge setup**
+
+Start with the [README replay](../../README.md#setup-and-run). The
+[Windows walkthrough](../walkthrough.html#proof) runs the recorded
+scenario and inspects a generated Relate snapshot without needing to
+copy a path from terminal output.
 
 ### Submission readiness on 4 December
 
@@ -419,6 +435,24 @@ optional key. The final form needs the reviewed public repository, video,
 and judge launch links. Add the final H4 snapshot link once the frozen
 recording has been curated and verified.
 [Operator and judge preflight](../reviews/2026-12-03-freeze-operator-preflight.md)
+
+The draft's live story uses the accepted 30 November desktop run.
+The final video still needs fresh H10 composer footage. The checked-in
+keyless recorded route uses the 18 November headless recording, with
+approval by reference. Verify recording and video provenance on each
+final link. The organizer recommends the additional GitHub topic
+`relate-neo4j-hackathon`. Keep the required `relate` topic on the published
+repository. [Organizer checklist](https://relate.devpost.com/)
+
+The Windows judge walkthrough's exact source-build and proof blocks
+passed from a fresh `e784bda` export in a directory with spaces. The App
+built with zero warnings and errors. The recorded replay applied 22
+events, closed Relate and returned the expected proof row. A second
+read-only query left the new snapshot byte-identical. The proof block
+rejected the authored preview's successful query with zero matching rows.
+Both reviewers accepted the scope and provenance. The command and
+verification receipts are under `.relate/judge-walkthrough-proof-20261204`.
+[Verified walkthrough section](../walkthrough.html#proof)
 
 1. Complete the remaining live and five-task human review. Close the
    eligible freeze decisions and record the actual composer approval and
