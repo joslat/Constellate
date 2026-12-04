@@ -31,10 +31,40 @@ Use this pin set together if the freeze review selects `cbcf591` for the
 | Managed Claude Code 2.1.334 | `2D475C75332DFEB351A5B3596AFDEF2D9C9A221364B8C975C52BF350A3F62886` |
 
 Both independent reviews accepted the scoped evidence. The original
-participant launcher still uses `850b624`. The 688-case Windows App suite
-and 3,882-case Linux solution suite belong to `ac7fa6c`. The new kit is
-Windows engineering evidence. D9 participant scoring, freeze selection,
-H10 human approval, full platform qualification and release remain open.
+participant launcher uses `850b624`. The earlier 688-case packaged
+Windows App suite belongs to `ac7fa6c`. D9 participant scoring, freeze
+selection, H10 human approval, full platform qualification and release
+remain open.
+
+## 4 December current native Linux engineering candidate
+
+The same clean `cbcf591` passed all **3,882 tests** across 11 suites on
+Ubuntu 24.04.5 x64 as an unprivileged user. The native Linux workspace
+used tmpfs, .NET SDK 10.0.403, the pinned Relate binary, and copies of
+the previously qualified NuGet and CLI caches. Networking stayed disabled.
+The offline run used its cached packages without refreshing NuGet advisories.
+
+The first cold parallel build exited 1 during `GenerateDepsFile` while
+`Constellate.Contracts.deps.json` was in use. It reached no solution tests.
+A fresh workspace at the same commit passed `dotnet build Constellate.slnx
+-c Release --no-restore -m:1 -nr:false -p:UseSharedCompilation=false` after
+restore. The unchanged qualification command then passed its build,
+test and packaging stages. The original cold-build failure is retained.
+
+| Check | Observed result |
+| --- | --- |
+| `pwsh -NoProfile -File tools/release/Invoke-ReplayKitQualification.ps1 -RunSolutionTests` | 3,882 passed across 11 TRX suites, with zero failed or unexecuted. All 18 qualification, 140 helper and 21 artifact refusal checks passed. |
+| Full Linux x64 kit | 668 payload files. Manifest SHA-256 `50F830B95BF10C62A1A435096D2B2197889916813CA7BBCE4BEDDED9716E6996`. The relocated apphost passed both replays, and five Relate plus 18 Copilot notice checks passed. |
+| `verify-runtime-guide.sh` on SDK-free Ubuntu with networking disabled | Both exact shell blocks from the extracted `RUN.md` passed with 22 recorded or 21 authored events and 24 passing rows. The separate read-only `.rl` query reproduced the current Windows row byte for byte. The snapshot and all 669 archive file hashes stayed exact. |
+
+The local Linux archive SHA-256 is
+`97DAF7C2F2C70BA904548A37CFC6D142F86A88EF14A3C45CDFE7A3C24B5EA716`.
+Both independent reviewers accepted this engineering qualification. The
+earlier ext-filesystem qualification used `ac7fa6c`. Native macOS,
+Windows confinement, D9 participant review, the frozen live recording and
+redistribution review remain open. The source transfer, TRX files,
+archive and receipts are under
+`.relate/freeze-engineering-cbcf591-20261204/linux-current`.
 
 ## 3 December Relate loader requirements and clean Linux rehearsal
 

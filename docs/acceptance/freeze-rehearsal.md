@@ -45,8 +45,8 @@ Windows accessibility tree with their keyboard help and held named focus
 during the standard-size check. Both keyless replays and 39 affected tests
 passed. [Current participant preflight](../reviews/2026-12-03-d9-interaction-rating.md#4-december-native-canvas-accessibility)
 
-The `ac7fa6c` Windows engineering kit supplies the conditional H10 launch
-below. With stderr redirected, the packaged apphost reported a missing
+The `ac7fa6c` Windows engineering kit is an earlier H10 launch option.
+With stderr redirected, the packaged apphost reported a missing
 key and exited 1 before writing the workspace identity. Two headless
 startup checks kept the same workspace identity with zero Claude starts.
 All 688 packaged Windows App cases passed on that same kit.
@@ -55,9 +55,8 @@ All 688 packaged Windows App cases passed on that same kit.
 Clean `cbcf591` is a newer Windows engineering option. It passed the
 missing-key guard, two headless startup checks, both apphost replays and
 ten package-bound Allowance and Presence cases. Its private read-only
-viewer copy reproduced the original 140-event history. If that source is
-selected at freeze, use its kit directory and complete launch pin set
-with the recipe below. [Current Windows launch pins](../tracks/H-release-candidate.md#current-windows-launch-pins)
+viewer copy reproduced the original 140-event history. The recipe below
+selects the kit and all of its launch pins together. [Current Windows launch pins](../tracks/H-release-candidate.md#current-windows-launch-pins)
 
 ## 1. Observe the five-task walkthrough
 
@@ -104,23 +103,41 @@ requires the isolated four-role event sequence.
 
 ## 2. Record the fresh live run after D9 and freeze
 
-Record the selected source and kit hashes at the 4 December gate. The launch
-below applies if `ac7fa6c` is the frozen candidate. Use a new run folder and
-the verified managed Claude Code 2.1.334 executable. Supply `BITDEER_API_KEY`
-through the operator's process environment. The live route starts a real
-model only when the operator launches a role in the App.
+Record the selected source and kit hashes at the 4 December gate. Set
+`$sourceRevision` to the selected Windows candidate in the block below.
+Use a new run folder and the verified Claude Code 2.1.334 executable.
+Supply `BITDEER_API_KEY` through the operator's process environment. The
+live route starts a real model only when the operator launches a role in
+the App.
 
 ```powershell
 Set-Location C:\git\Constellate
-$kit = (Resolve-Path -LiteralPath '.relate/publisher-notices-20261204/relocated publisher notice kit').Path
+$sourceRevision = '' # Enter the short revision recorded at freeze.
+$candidates = @{
+    ac7fa6c = @{
+        Kit = '.relate/publisher-notices-20261204/relocated publisher notice kit'
+        Manifest = '8074A3838198B2DB1B597A526F5A903B6F4B37E1AD90997D9ECBF0FCEEE7EEBB'
+        AppHost = '8789571D1F482E1AB8A008DB80F7D9423D23032866A38554E97A36D6DF13086E'
+        AppModule = '35384D977953297F06AF1EB5E74BBC85F9AC82BE678EDBC5D6F139E277D88556'
+    }
+    cbcf591 = @{
+        Kit = '.relate/freeze-engineering-cbcf591-20261204/Windows engineering kit'
+        Manifest = '2DEB2C54D21F1C87CF4914F6D11D4EAFE41E0595660742ED855DE400F4AB98B0'
+        AppHost = 'BFCD178271A6C919B369566E07D9FA239572A02DD625C63BE868719E9F8F0B53'
+        AppModule = 'A0BD5069D742007B7E05E9EFC7DC42C0F0CAA4734C3FEABB31DB576F578487A5'
+    }
+}
+$candidate = $candidates[$sourceRevision]
+if ($null -eq $candidate) { throw 'Use the pinned source revision recorded at freeze.' }
+$kit = (Resolve-Path -LiteralPath $candidate.Kit -ErrorAction Stop).Path
 $app = Join-Path $kit 'app/Constellate.App.exe'
 $dotnet = 'C:\Program Files\dotnet\dotnet.exe'
 $relate = Join-Path $kit 'relate/relate-windows-amd64.exe'
 $claude = (Resolve-Path .relate/morning-demo-20261203/claude-2.1.334/claude.exe).Path
 $pins = [ordered]@{
-    (Join-Path $kit 'kit.manifest.json') = '8074A3838198B2DB1B597A526F5A903B6F4B37E1AD90997D9ECBF0FCEEE7EEBB'
-    $app = '8789571D1F482E1AB8A008DB80F7D9423D23032866A38554E97A36D6DF13086E'
-    (Join-Path $kit 'app/Constellate.App.dll') = '35384D977953297F06AF1EB5E74BBC85F9AC82BE678EDBC5D6F139E277D88556'
+    (Join-Path $kit 'kit.manifest.json') = $candidate.Manifest
+    $app = $candidate.AppHost
+    (Join-Path $kit 'app/Constellate.App.dll') = $candidate.AppModule
     $relate = '08F3E1BA00737C4600B73605AD8FA576B5EEE7706BB03DD33E05D9276836AE4A'
     $claude = '2D475C75332DFEB351A5B3596AFDEF2D9C9A221364B8C975C52BF350A3F62886'
 }
@@ -142,6 +159,9 @@ $liveFlags = @('--live','--dotnet',$dotnet,'--relate-binary',$relate,'--live-roo
     '--claude-bitdeer-model','zai-org/GLM-5.3','--claude-bitdeer-client-limits')
 & $app @liveFlags
 ```
+
+The read-only part of the launch block passed all five pins for each
+listed source. An empty or unknown choice stopped before launch.
 
 Use the [live checkpoints](../tracks/H-demo-and-submission.md#live-run-checkpoints)
 to retain the original 23/24 check, the exact sentence the operator sends in

@@ -37,6 +37,13 @@ also reproduced the original j11 waiting and passing states. The review
 records the exact pins if this source is selected at freeze.
 [Current Windows engineering option](tracks/H-release-candidate.md#4-december-current-windows-engineering-candidate)
 
+The same `cbcf591` passed all 3,882 tests on offline native Linux after
+a serial prebuild recovered from an initial parallel file-sharing
+failure. The new archive's shipped shell blocks passed on SDK-free
+Ubuntu. The direct Relate row exactly matched Windows. The H10 recipe
+checks all five pins together for the explicitly selected source.
+[Current Linux engineering evidence](tracks/H-release-candidate.md#4-december-current-native-linux-engineering-candidate)
+
 The five-task human review, physical Ctrl+3 and final specification and
 scoring evidence precede frozen candidate selection and the fresh H10
 recording. The tracker counts 85 completed milestones. D9's separate
