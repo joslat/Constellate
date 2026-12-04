@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
-  "sourceFingerprint": "335dc5fecf3864f0d11b75d152f74490d3ac21a343b4ca2b8335aeee7269df79",
-  "updatedAt": "2026-12-04T12:05:58.7757979+00:00",
+  "sourceFingerprint": "ea0cc45600798234cbd8285dc894dd5d359891fb74b25a35d28521868fede2c1",
+  "updatedAt": "2026-12-04T12:09:55.8907177+00:00",
   "timezone": "Europe/Zurich",
   "headline": "4 December freeze qualification · D9 UI/UX review",
   "summary": "D9 is the next gate on the live demo path. The pinned Windows viewer is ready for the five-task human walkthrough. Physical Ctrl+3, the remaining specification evidence and the independent final ratings are pending. The earlier live checkpoint run recovered 24 of 24 rows with human approval. The frozen build still needs its own live recording. Native macOS verification is parked. Full Windows confinement remains open.",
@@ -1680,7 +1680,7 @@
           "id": "H5",
           "title": "Self-contained Windows / macOS / Linux builds",
           "status": "planned",
-          "detail": "The repaired 31bbd1e passed all 3,901 Linux tests. The Windows and relocated Linux kits matched 442 canonical build inputs and the direct Relate proof. Both keyless routes passed on each platform. The earlier 078f0ce archive retains its SDK-free replay evidence. Notice review, native macOS, Windows confinement and frozen packages remain open.",
+          "detail": "The repaired 31bbd1e passed all 3,901 Linux tests. Its Windows and Linux kits matched 442 canonical build inputs and the direct Relate proof. The full Linux repeat for 49ed5c3 is staged behind that revision's unfiltered Windows App run. The earlier 078f0ce archive retains its SDK-free replay evidence. Notice review, native macOS, Windows confinement and frozen packages remain open.",
           "phase": "release",
           "evidence": [
             "tracks/H-release-candidate.md#full-native-linux-repeat-on-the-repaired-source",
@@ -1943,6 +1943,11 @@
     }
   ],
   "activity": [
+    {
+      "date": "2026-12-04",
+      "title": "Staged the matching offline Linux qualification",
+      "detail": "The 49ed5c3 source packet passed Git integrity and matched the expected commit and tree. The launcher waits for the active 702-case Windows App run and checks its terminal result before starting Linux on a separate filesystem."
+    },
     {
       "date": "2026-12-04",
       "title": "Ran both judge replay routes from empty Windows caches",

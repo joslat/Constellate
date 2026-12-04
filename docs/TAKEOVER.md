@@ -90,7 +90,8 @@ sharing violation and an unconfirmed setup approval in Memory Search.
 The Memory Search case passed in isolation on `31bbd1e`. The newest
 `49ed5c3` engineering kit passed all 25 packaged cohort tests, both
 keyless replays and the original j11 readback. Its unfiltered Windows
-App run is active.
+App run is active. The matching offline Linux repeat is staged and
+waits for the terminal Windows result before starting.
 [Windows reliability follow-up](tracks/H-release-candidate.md#windows-app-reliability-follow-up)
 
 The full `c6e32db` Windows engineering kit includes that replay polish.

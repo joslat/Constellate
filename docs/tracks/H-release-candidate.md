@@ -220,6 +220,14 @@ is active under
 Participant acceptance and the fresh human-approved recording remain
 open.
 
+The matching `49ed5c3` Linux source packet has a verified shallow Git
+tree and is staged with the pinned offline Linux image and a read-only
+package cache. The launcher waits for the packaged Windows process to
+exit and checks its terminal TRX before starting Linux. The staged
+runner and future receipts are under
+`D:/Constellate-Linux-49ed5c3-Full-20261204`. No Linux test result exists
+yet for this full repeat.
+
 ```powershell
 $receipts = 'D:/Constellate-Windows-Cohort-Kit-20261204'
 python (Join-Path $receipts 'Verify-CurrentPackage.py')
