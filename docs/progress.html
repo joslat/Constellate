@@ -119,8 +119,8 @@
 </div>
 <script id="progress-data" type="application/json">{
   "schemaVersion": 2,
-  "sourceFingerprint": "977747114b306028e42fb0c97f520c4a3f4cfed394d2222027e07f8134d36b9e",
-  "updatedAt": "2026-12-04T07:32:21.7986199+00:00",
+  "sourceFingerprint": "66502b0e0ba71354d6aeadaffc58cccfa7dc9787abbd69acdaa8222460f403d9",
+  "updatedAt": "2026-12-04T07:43:58.4900814+00:00",
   "timezone": "Europe/Zurich",
   "headline": "4 December freeze qualification · D9 UI/UX review",
   "summary": "D9 is the next gate on the live demo path. The pinned Windows viewer is ready for the five-task human walkthrough. Physical Ctrl+3, the remaining specification evidence and the independent final ratings are pending. The earlier live checkpoint run recovered 24 of 24 rows with human approval. The frozen build still needs its own live recording. Full Windows confinement and native macOS remain release requirements.",
@@ -1295,10 +1295,11 @@
           "id": "D18",
           "title": "Create, open and switch workspaces",
           "status": "done",
-          "detail": "In Claude Code live, Presence or Ctrl+Shift+O opens the chooser. Two genuine saved workspaces kept independent Memory and Archive views, selections and clocks in the Windows headless switcher. Earlier checks verified retained drafts and clean owner shutdown. Use the Git folder picker to reopen a closed workspace.",
+          "detail": "The ddd4231 native Windows App opened a second genuine saved workspace through the Git folder picker. Both chooser directions preserved the original windows, Memory at event 1 and Timeline at event 14. The earlier headless check also preserved Mixed layout, Task scope and Archive selection. The native Relate copies matched the original receipts and closed cleanly.",
           "phase": "workspace-lifecycle",
           "evidence": [
             "reviews/2026-12-03-d9-specification-disposition.md#switching-two-saved-claude-workspaces",
+            "reviews/2026-12-03-d9-specification-disposition.md#native-windows-switcher-on-the-packaged-app",
             "reviews/2026-12-03-workspace-entry.md#in-app-workspace-switching",
             "tracks/D-workbench-and-lifecycle.md"
           ],
@@ -2040,6 +2041,11 @@
     }
   ],
   "activity": [
+    {
+      "date": "2026-12-04",
+      "title": "Verified native switching between two genuine saved workspaces",
+      "detail": "The ddd4231 Windows App opened a second saved copy through the normal folder picker. The switcher returned to Evidence Memory at event 1 and Archive Timeline at event 14 on their original windows. The closed Relate copies retained eight and fourteen exact ordered receipts. All 37 original workspace files matched and no model ran. The human D9 review remains pending."
+    },
     {
       "date": "2026-12-04",
       "title": "Restored the current Windows participant and freeze inputs together",

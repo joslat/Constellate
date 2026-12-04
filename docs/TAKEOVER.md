@@ -40,7 +40,11 @@ The packaged App also reopened two genuine Claude workspace copies through
 the Windows headless coordinator. Switching between them retained Mixed
 Memory at event 1 and the selected Archive task at event 14 independently.
 Each workspace kept its exact recorded receipts and Relate process.
-[Two-workspace verification](reviews/2026-12-03-d9-specification-disposition.md#switching-two-saved-claude-workspaces)
+The current native App then opened the second archived workspace copy
+through the Windows folder picker. Both switches retained the original
+windows, Evidence Memory at event 1 and Archive Timeline at event 14.
+The closed Relate copies matched both original receipt digests.
+[Two-workspace verification](reviews/2026-12-03-d9-specification-disposition.md#switching-two-saved-claude-workspaces) · [Native Windows switcher](reviews/2026-12-03-d9-specification-disposition.md#native-windows-switcher-on-the-packaged-app)
 
 The live hand-over sheet now keeps Start disabled until the selected
 source is idle and its observations are confirmed. The fixed header

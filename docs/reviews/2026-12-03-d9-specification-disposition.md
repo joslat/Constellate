@@ -205,6 +205,49 @@ Both independent reviews accepted the bounded S06 and S13 evidence.
 The native participant walkthrough, physical Ctrl+3, human composer
 actions and D9 scoring remain open.
 
+#### Native Windows switcher on the packaged App
+
+The full `ddd4231` Windows apphost opened a copy of the genuine Evidence
+workspace through normal live startup. The native workspace chooser and
+Windows folder picker opened a separate copy of the genuine Archive
+workspace. The process owned two distinct Relate children. The Bitdeer
+route used a placeholder credential. No Claude session or account
+refresh ran.
+
+| Workspace | Native state before and after switching |
+| --- | --- |
+| Evidence | Memory in List layout at event 1. The history stayed read-only at that earlier clock. Focus returned to its replay slider. |
+| Archive | Timeline at event 14, the latest event for that workspace. Focus returned to its Timeline navigation control. |
+
+The switcher listed both paths and focused the other workspace each time.
+Enter switched in both directions and returned to the original native
+window handles. The primary evidence is six Windows accessibility
+receipts. A foreground updater partially covered the picker. The test
+moved it aside temporarily and used the visible folder field. The
+injected Ctrl+3 attempt in Archive did not switch views. The focused
+Timeline navigation control worked with Enter. The physical shortcut
+and participant checks remain open.
+
+```powershell
+pwsh -NoProfile -File .relate/native-workspace-switch-20261204/Open-TwoSavedWorkspaces.ps1
+pwsh -NoProfile -File .relate/native-workspace-switch-20261204/Verify-SavedLedgers.ps1
+```
+
+Both commands exited 0. Both native windows closed, and the App and two
+Relate children exited. The 689 package files and all 37 files in the
+original workspaces retained their pins. Read-only queries matched the
+earlier ordered receipt digests for the eight and fourteen events and
+left the copied stores unchanged. The first query wrapper encoded the
+event kind as a number for the digest. The retry preserved its contract
+string and matched. The failure and retry remain alongside
+`closed-ledgers.json`, SHA-256
+`A0DF380055F7EBEB20E4DB715A13B30AE9272A914FAB58ADF7426F4D2CA739BA`.
+
+This native S13 check adds window and clock continuity. The earlier
+headless evidence covers Mixed layout, Task scope and Archive task
+selection. The native test used different view selections. Both
+independent reviewers accepted the evidence within that scope.
+
 ### Workbench header and Navigator refresh
 
 The recorded Windows refresh advances S01 frame layout, S04 passing-result
