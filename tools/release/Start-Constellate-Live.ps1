@@ -90,8 +90,11 @@ try {
     }
     Write-Host "Using the Bitdeer key from $credentialSource."
     Write-Host ('Workspace {0}' -f $checkout)
-    $reopen = if ($frozen) { "-FrozenSource $revision " } else { '' }
-    Write-Host ('To reopen, run .\Start-Constellate-Live.cmd {0}-Workspace "{1}" from the repository.' -f $reopen, $checkout)
+    $sourceArgument = if ($frozen) { " -FrozenSource $revision" } else { '' }
+    $scriptLiteral = [Management.Automation.Language.CodeGeneration]::EscapeSingleQuotedStringContent($PSCommandPath)
+    $workspaceLiteral = [Management.Automation.Language.CodeGeneration]::EscapeSingleQuotedStringContent($checkout)
+    Write-Host 'To reopen this workspace, paste the next line into PowerShell.'
+    Write-Host ("pwsh -NoProfile -File '{0}'{1} -Workspace '{2}'" -f $scriptLiteral, $sourceArgument, $workspaceLiteral)
     $launch = @('--live','--dotnet',$dotnet,'--relate-binary',$relate,
         '--live-root',(Join-Path $attempt 'runs'),'--workspace',$checkout,
         '--harness','claude-code','--claude-executable',$claude,

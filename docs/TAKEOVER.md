@@ -44,6 +44,12 @@ checkout. Both terminal verification routes passed. Part 02 uses
 `Open-Constellate-Review.cmd` with the genuine 140-event j11 export.
 [Walkthrough launch options](walkthrough.html#replay) · [Replay shortcut verification](reviews/2026-12-03-view-docking-and-walkthrough.md#open-part-01-from-the-repository)
 
+The guided Part 02 run reached the baseline check and proposal. The
+expanded walkthrough uses five controlled App captures and explains
+the two file roles, local check and current selection. The development
+App keeps the reviewed source previews available after the check.
+[Live walkthrough improvements](reviews/2026-12-04-live-walkthrough-clarity.md)
+
 The guided 01 replay now labels the evidence and history controls by
 their actual text and location. The updated build on D: has read-only
 start, play or pause, and end controls in a compact row with space for

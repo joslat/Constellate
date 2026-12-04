@@ -1,5 +1,6 @@
 using System.Net.Http.Json;
 using Avalonia.Controls;
+using Avalonia.Controls.Primitives;
 using Avalonia.Headless;
 using Avalonia.Headless.XUnit;
 using Avalonia.Interactivity;
@@ -78,8 +79,14 @@ public sealed class LiveWorkflowTests
             await ClickAction(window, "ReviewBaselineButton");
             Assert.Equal(BaselineRecoveryTests.ControlledImporter, Find<TextBox>(window, "ImporterSourcePreview").Text);
             Assert.Equal(BaselineRecoveryTests.ControlledExporter, Find<TextBox>(window, "ControlSourcePreview").Text);
-            Assert.Contains(Labels(window), label => label.Contains(owner.BaselineImporter!.Source.Digest, StringComparison.Ordinal));
-            Assert.Contains(Labels(window), label => label.Contains(owner.BaselineControl!.Source.ArtifactId, StringComparison.Ordinal));
+            var proofDetails = window.GetLogicalDescendants().OfType<TextBlock>().Where(item =>
+                item.Text?.Contains(owner.BaselineImporter!.Source.Digest, StringComparison.Ordinal) == true ||
+                item.Text?.Contains(owner.BaselineControl!.Source.ArtifactId, StringComparison.Ordinal) == true).ToArray();
+            Assert.NotEmpty(proofDetails);
+            Assert.All(proofDetails, item => Assert.False(item.IsVisible));
+            Find<ToggleButton>(window, "FullDetail").RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+            Assert.All(proofDetails, item => Assert.True(item.IsVisible));
+            Find<ToggleButton>(window, "EssentialDetail").RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
             Assert.DoesNotContain(Labels(window), label => label.Contains(paths.Root, StringComparison.Ordinal));
             Assert.Equal(BaselineCheckState.NotStarted, owner.BaselineCheckStatus.State);
             owner.Controller.Seek(0); Settle();
@@ -92,6 +99,14 @@ public sealed class LiveWorkflowTests
             Assert.Equal(23, owner.BaselineCheckStatus.RowCount); Assert.Equal(new[] { 17 }, owner.BaselineCheckStatus.Missing);
             Assert.True(owner.BaselineCheckStatus.ReceiptConfirmed); Assert.True(owner.BaselineCheckStatus.CanonicalConfirmed);
             Assert.DoesNotContain(window.GetLogicalDescendants().OfType<TextBox>(), item => item.Name == "ImporterSourcePreview");
+            OpenCheckFacts(window);
+            Assert.Contains("Failed · 23 rows recovered. Missing row: 17", Labels(window));
+            await ClickAction(window, "ShowReviewedFilesButton", startsTask: false);
+            Assert.Equal(BaselineRecoveryTests.ControlledImporter, Find<TextBox>(window, "ImporterSourcePreview").Text);
+            Assert.Equal(BaselineRecoveryTests.ControlledExporter, Find<TextBox>(window, "ControlSourcePreview").Text);
+            Assert.Empty(Buttons(window, "RunBaselineCheckButton"));
+            Assert.Single(owner.Controller.Scene.Checks);
+            await ClickAction(window, "HideSourcePreviewButton", startsTask: false);
             await ClickAction(window, "ProposeRevisionButton");
             Assert.Equal(1, coding.Attempts);
             Assert.Equal(BaselineProposalState.AwaitingHumanReview, owner.BaselineProposalStatus.State);
@@ -135,6 +150,12 @@ public sealed class LiveWorkflowTests
             Assert.Equal(Words, Assert.Single(owner.FixedTrace).Words);
             Assert.Equal("you", Assert.Single(owner.FixedTrace).SaidBy);
             Assert.DoesNotContain(window.GetLogicalDescendants().OfType<TextBox>(), item => item.Name == "ImporterSourcePreview");
+            await ClickAction(window, "ShowReviewedFilesButton", startsTask: false);
+            Assert.Equal(FixedSourceRecoveryTests.FixedImporter, Find<TextBox>(window, "ImporterSourcePreview").Text);
+            Assert.Equal(BaselineRecoveryTests.ControlledExporter, Find<TextBox>(window, "ControlSourcePreview").Text);
+            Assert.Empty(Buttons(window, "RunFixedCheckButton"));
+            Assert.Equal(2, owner.Controller.Scene.Checks.Count);
+            await ClickAction(window, "HideSourcePreviewButton", startsTask: false);
             await ClickAction(window, "InspectFixedCheckButton", startsTask: false);
             var finalId = owner.FixedRecovery!.Recovery.Measurement.Id;
             Assert.Equal(finalId, owner.Controller.Selection);
@@ -403,7 +424,7 @@ public sealed class LiveWorkflowTests
         {
             Assert.Equal(22, fixture.Owner.BaselineCheckStatus.RowCount);
             OpenCheckFacts(window);
-            Assert.Contains(Labels(window), label => label == "Failed: 22 rows. Missing: 17, 18");
+            Assert.Contains("Failed · 22 rows recovered. Missing rows: 17, 18", Labels(window));
             Assert.DoesNotContain(Labels(window), label => label.Contains("23 of 24", StringComparison.Ordinal));
             await ClickAction(window, "InspectBaselineCheckButton", startsTask: false);
             Assert.Equal(fixture.Owner.BaselineRecovery!.Recovery.Measurement.Id, fixture.Owner.Controller.Selection);

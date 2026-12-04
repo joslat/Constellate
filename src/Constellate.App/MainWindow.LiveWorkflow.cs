@@ -173,16 +173,21 @@ public sealed partial class MainWindow
                 _details.Children.Add(facts);
             }
         }
-        if (_showSourcePreview && !_controller.IsReplay && _controller.Tab == InspectorTab.Inspector)
+        if (!_controller.IsReplay && _controller.Tab == InspectorTab.Inspector)
         {
-            var fixedPhase = fixedStatus.State != FixedSourceGenerationState.NotStarted;
-            var importer = fixedPhase ? _fixedInspection?.Importer : _baselineInspection?.Importer;
-            var control = fixedPhase ? _fixedInspection?.Control : _baselineInspection?.Control;
+            var importer = _fixedInspection?.Importer ?? _baselineInspection?.Importer;
+            var control = _fixedInspection?.Control ?? _baselineInspection?.Control;
             if (importer is not null && control is not null)
             {
-                SourcePreview("ImportBatch.cs", "ImporterSourcePreview", importer);
-                SourcePreview("SummaryExport.cs · original control", "ControlSourcePreview", control);
-                WorkflowButton("HideSourcePreviewButton", "Hide files", () => { _showSourcePreview = false; Refresh(this, EventArgs.Empty); });
+                if (_showSourcePreview)
+                {
+                    Section(_fixedInspection is null ? "REVIEWED BASELINE FILES" : "REVIEWED CORRECTED FILES");
+                    SourcePreview("ImportBatch.cs", "Importer · the recovery check tests this file.", "ImporterSourcePreview", importer);
+                    SourcePreview("SummaryExport.cs", "Control · the independent exporter stays the same.", "ControlSourcePreview", control);
+                    WorkflowButton("HideSourcePreviewButton", "Hide files", () => { _showSourcePreview = false; Refresh(this, EventArgs.Empty); });
+                }
+                else if (next is not LiveWorkflowAction.InspectBaseline and not LiveWorkflowAction.InspectFixed)
+                    WorkflowButton("ShowReviewedFilesButton", "Show reviewed files", () => { _showSourcePreview = true; Refresh(this, EventArgs.Empty); });
             }
         }
         Divider();
@@ -209,8 +214,8 @@ public sealed partial class MainWindow
             }), !_inspectionUnavailable);
         if (_inspectionUnavailable) Detail("Source inspection is unavailable. These files cannot be run here.");
         if (!inspected || !_showSourcePreview || _controller.Tab != InspectorTab.Inspector || _inspectionUnavailable) return;
-        Detail("Opening these files grants no permission. The next action runs these exact files locally, stopping at row 17 before its write.");
-        WorkflowButton(fixedSource ? "RunFixedCheckButton" : "RunBaselineCheckButton", "Run these inspected files locally", () =>
+        Detail("The local check compiles these reviewed files, stops the importer before writing row 17, then resumes it and measures the recovered rows.");
+        WorkflowButton(fixedSource ? "RunFixedCheckButton" : "RunBaselineCheckButton", "Run local recovery check", () =>
             BeginLiveAction("Running the inspected files locally and confirming the result…", async ct =>
             {
                 if (fixedSource) await _workspace!.RunFixedCheckAfterInspectionOnceAsync(_fixedInspection!, ct).ConfigureAwait(false);
@@ -224,7 +229,8 @@ public sealed partial class MainWindow
         if (check.State == BaselineCheckState.NotStarted) return;
         RecoveryText(panel, title);
         RecoveryText(panel, check.MeasurementAvailable == true
-            ? (check.Passed == true ? "Passed" : "Failed") + ": " + check.RowCount + " rows. Missing: " +
+            ? (check.Passed == true ? "Passed" : "Failed") + " · " + check.RowCount + " rows recovered. " +
+                (check.Missing?.Count == 1 ? "Missing row: " : "Missing rows: ") +
                 (check.Missing is null ? "not reported" : check.Missing.Count == 0 ? "none" : string.Join(", ", check.Missing))
             : "Measurement: not reported.");
         RecoveryText(panel, "Recording receipt: " + Confirmation(check.ReceiptConfirmed) + ". Canonical result: " + Confirmation(check.CanonicalConfirmed) +
@@ -241,16 +247,17 @@ public sealed partial class MainWindow
         ? (check.Passed == true ? "passed, " : "failed, ") + check.RowCount + " rows" : "measurement not reported") +
         (check.State == BaselineCheckState.Recorded ? "" : " · not fully confirmed");
 
-    private void SourcePreview(string title, string name, BaselineInspectionSource source)
+    private void SourcePreview(string title, string role, string name, BaselineInspectionSource source)
     {
         Section(title);
-        Detail("Artifact: " + source.ArtifactId, literal: true);
-        Detail("SHA-256: " + source.Digest, literal: true);
+        Detail(role);
+        FullDetail("Artifact: " + source.ArtifactId);
+        FullDetail("SHA-256: " + source.Digest);
         var bytes = source.GetVerifiedBytes();
         string text; var format = "UTF-8";
         try { text = new UTF8Encoding(false, true).GetString(bytes); }
-        catch (DecoderFallbackException) { text = Convert.ToHexString(bytes); format = "hexadecimal · not valid UTF-8"; }
-        Detail(bytes.Length + " verified bytes · " + format + " · canonical sequence " + source.CanonicalSequence);
+        catch (DecoderFallbackException) { text = Convert.ToHexString(bytes); format = "hexadecimal"; Detail("This file is shown as hexadecimal because it is not valid UTF-8."); }
+        FullDetail(bytes.Length + " verified bytes · " + format + " · canonical sequence " + source.CanonicalSequence);
         var preview = new TextBox { Name = name, Text = text, IsReadOnly = true, AcceptsReturn = true, FontFamily = Night.Mono,
             FontSize = 11, MinHeight = 140, MaxHeight = 200, TextWrapping = TextWrapping.NoWrap };
         ScrollViewer.SetHorizontalScrollBarVisibility(preview, ScrollBarVisibility.Auto);

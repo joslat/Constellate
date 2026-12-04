@@ -62,6 +62,7 @@ tr:last-child td { border-bottom: 0; }
 td:first-child { font-weight: 650; }
 .steps { padding-left: 1.4rem; }
 .steps li { padding-left: 5px; margin: 12px 0; }
+.step-image { margin: 14px 0 20px; }
 pre { padding: 15px 17px; border: 1px solid var(--line); border-radius: 9px; background: #0b1220; overflow-x: auto; }
 code, kbd { font: .88em/1.6 ui-monospace, monospace; }
 kbd { border: 1px solid var(--line); padding: 1px 5px; border-radius: 5px; }

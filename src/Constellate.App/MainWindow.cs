@@ -559,7 +559,10 @@ public sealed partial class MainWindow : Window
         }
         else if (scene.Artifacts.TryGetValue(id, out var artifact))
         {
-            DetailTitle(Path.GetFileName(artifact.Path.Replace('\\', '/'))); Detail(artifact.Path, true); FullDetail(artifact.Id); FullDetail("Digest: " + artifact.Digest);
+            var name = Path.GetFileName(artifact.Path.Replace('\\', '/'));
+            DetailTitle(name);
+            if (name != artifact.Path) Detail(artifact.Path, true);
+            FullDetail(artifact.Id); FullDetail("Digest: " + artifact.Digest);
             FullDetail("Commit: " + (artifact.Commit ?? "not reported"));
             Link("Produced by " + TraceLabel(artifact.Session), artifact.Session); FullDetail("Session: " + artifact.Session);
             if (_workspace is { } owner && owner.CanVerifyFile(artifact))

@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
-  "sourceFingerprint": "1be75a5293b416caa4c5057924d8e26e9451931fed19b2b7abde196bb9597d46",
-  "updatedAt": "2026-12-04T13:51:19.8638291+00:00",
+  "sourceFingerprint": "8b7bf971ce58b34dfda019eb6c9f3d094d9e82e0208ef2cbe94d7a84baf6b31a",
+  "updatedAt": "2026-12-04T14:04:25.4601389+00:00",
   "timezone": "Europe/Zurich",
   "headline": "4 December freeze qualification · D9 UI/UX review",
   "summary": "D9 is the next gate on the live demo path. The pinned Windows viewer is ready for the five-task human walkthrough. Physical Ctrl+3, the remaining specification evidence and the independent final ratings are pending. The earlier live checkpoint run recovered 24 of 24 rows with human approval. The frozen build still needs its own live recording. Native macOS verification is parked. Full Windows confinement remains open.",
@@ -1952,6 +1952,11 @@
     }
   ],
   "activity": [
+    {
+      "date": "2026-12-04",
+      "title": "Made live source review and the pending-proposal step easier to follow",
+      "detail": "Guided user feedback led to illustrated Part 02 steps and clearer file roles, recovery action and missing-row language. The development App can reopen both inspected files and puts digests in Full detail. Four affected App tests passed, and both printed reopen commands kept their workspace identity. The uncoached D9 review remains open."
+    },
     {
       "date": "2026-12-04",
       "title": "Verified the keyless Windows judge ZIP on the matching source",

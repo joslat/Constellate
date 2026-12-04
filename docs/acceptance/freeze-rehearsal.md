@@ -157,13 +157,13 @@ requires the isolated four-role event sequence.
 
 ## 2. Record the fresh live run after D9 and freeze
 
-Use the short source revision recorded at the freeze gate. From the
-repository, verify the package before opening the fresh live workspace.
-Replace `REVISION` with that recorded revision in both commands.
+Use the short source revision recorded at the freeze gate. Verify the
+package before opening the fresh live workspace. Replace `REVISION`
+with that recorded revision in both PowerShell commands.
 
 ```powershell
-.\Start-Constellate-Live.cmd -FrozenSource REVISION -VerifyOnly
-.\Start-Constellate-Live.cmd -FrozenSource REVISION
+pwsh -NoProfile -File 'C:\git\Constellate\tools\release\Start-Constellate-Live.ps1' -FrozenSource REVISION -VerifyOnly
+pwsh -NoProfile -File 'C:\git\Constellate\tools\release\Start-Constellate-Live.ps1' -FrozenSource REVISION
 ```
 
 The first command checks the five launch pins and every packaged file
@@ -178,8 +178,9 @@ Use the [live checkpoints](../tracks/H-demo-and-submission.md#live-run-checkpoin
 to retain the original 23/24 check, the exact sentence the operator sends in
 the composer, the new Fixer's rule receipt, and the new 24/24 result. Keep the
 Control file digest and the path to the exact sentence. After closing, run
-the `-FrozenSource` and `-Workspace` command printed by the launcher to
-compare reopened history in that workspace. The
+the PowerShell line printed under **To reopen this workspace**. It
+includes `-FrozenSource` and `-Workspace` and works from any folder.
+Compare reopened history in that workspace. The
 client threshold is US$0.25 per child. The prior accepted four-role run
 reported a US$0.206333 client estimate. Provider billing remains unreported.
 
