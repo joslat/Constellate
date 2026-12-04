@@ -5,6 +5,7 @@ using Avalonia.Headless.XUnit;
 using Avalonia.Input;
 using Avalonia.LogicalTree;
 using Avalonia.Threading;
+using Avalonia.VisualTree;
 using Constellate.Contracts;
 using Xunit;
 
@@ -434,7 +435,7 @@ public sealed class RecordedViewsTests
         try
         {
             Settle();
-            var transport = Find<StackPanel>(window, "ReplayTransport");
+            var transport = Find<Grid>(window, "ReplayTransport");
             var play = Find<Button>(window, "ReplayPlayPause");
             var canvas = Find<TimelineCanvas>(window, "TimelineCanvas");
             Assert.True(transport.IsEffectivelyVisible);
@@ -492,7 +493,7 @@ public sealed class RecordedViewsTests
             Assert.Equal(0, controller.Scene.Seq);
             controller.Connect("controlled workspace");
             controller.SetView(ReplayView.Workspace);
-            Assert.False(Find<StackPanel>(window, "ReplayTransport").IsVisible);
+            Assert.False(Find<Grid>(window, "ReplayTransport").IsEnabled);
             Assert.True(controller.FollowingLive);
         }
         finally { window.Close(); }
@@ -517,6 +518,7 @@ public sealed class RecordedViewsTests
         window.Width = 1100; window.Height = 760; window.Show();
         try
         {
+            Find<CheckBox>(window, "ReducedMotion").IsChecked = true;
             Click(window, Find<Avalonia.Controls.Primitives.ToggleButton>(window, "FullDetail"));
             var rail = Find<Border>(window, "InspectorRail");
             var initialWidth = rail.Width;
@@ -530,17 +532,33 @@ public sealed class RecordedViewsTests
             Settle();
             Assert.True(rail.Width > initialWidth);
 
-            var transport = Find<StackPanel>(window, "ReplayTransport");
+            var transport = Find<Grid>(window, "ReplayTransport");
             var scrubber = Find<Slider>(window, "ReplayScrubber");
             var sliderColumn = Assert.IsType<Grid>(transport.Parent);
             Assert.InRange(transport.Bounds.X, 0, sliderColumn.Bounds.Width);
             Assert.True(transport.Bounds.Right <= sliderColumn.Bounds.Width);
             Assert.True(transport.Bounds.Top >= scrubber.Bounds.Bottom);
+            var thumb = scrubber.GetVisualDescendants().OfType<Avalonia.Controls.Primitives.Thumb>().Single();
+            var thumbTop = thumb.TranslatePoint(default, scrubber)!.Value.Y;
+            Assert.InRange(thumbTop, 0, scrubber.Bounds.Height - thumb.Bounds.Height);
+            var thumbBottom = thumb.TranslatePoint(new Point(0, thumb.Bounds.Height), window)!.Value.Y;
+            var controlsTop = transport.TranslatePoint(default, window)!.Value.Y;
+            Assert.True(controlsTop - thumbBottom >= 4, $"The drag thumb has {controlsTop - thumbBottom:F1} DIP of clearance.");
+            Assert.True(transport.Bounds.Width <= 100);
             var latest = Find<Button>(window, "LiveButton");
             Assert.Equal("Latest", latest.Content);
             Assert.Contains("128 newer recorded events", ToolTip.GetTip(latest)?.ToString(), StringComparison.Ordinal);
             Assert.True(transport.TranslatePoint(new Point(transport.Bounds.Width, 0), window)!.Value.X < latest.TranslatePoint(default, window)!.Value.X);
             Capture(window, "replay-transport-minimum.png");
+
+            var dragFrom = thumb.TranslatePoint(new Rect(thumb.Bounds.Size).Center, window)!.Value;
+            var dragTo = dragFrom + new Vector(scrubber.Bounds.Width / 4, 0);
+            window.MouseDown(dragFrom, MouseButton.Left, RawInputModifiers.None);
+            Assert.Equal(12, controller.Scene.Seq);
+            window.MouseMove(dragTo, RawInputModifiers.LeftMouseButton);
+            Assert.True(controller.Scene.Seq > 12);
+            window.MouseUp(dragTo, MouseButton.Left, RawInputModifiers.None);
+            Settle();
             Click(window, Find<Button>(window, "ReplayEnd"));
             Assert.Equal(document.LastSequence, controller.Scene.Seq);
         }

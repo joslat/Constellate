@@ -11,17 +11,19 @@ namespace Constellate.App;
 
 public sealed partial class MainWindow
 {
+    private const double ReplayButtonHeight = 24;
+    private const double ReplayIconSize = 11;
     private static readonly TimeSpan ReplayDuration = TimeSpan.FromSeconds(4);
     private static readonly Geometry PlayGlyph = Geometry.Parse("M 4,2 L 13,8 L 4,14 Z");
     private static readonly Geometry PauseGlyph = Geometry.Parse("M 4,3 H 7 V 13 H 4 Z M 9,3 H 12 V 13 H 9 Z");
     private readonly DispatcherTimer _replayTimer = new() { Interval = TimeSpan.FromMilliseconds(60) };
-    private readonly StackPanel _replayTransport = new()
+    private readonly Grid _replayTransport = new()
     {
-        Name = "ReplayTransport", IsVisible = false, Orientation = Orientation.Horizontal,
-        HorizontalAlignment = HorizontalAlignment.Center, Spacing = 4
+        Name = "ReplayTransport", IsVisible = false, HorizontalAlignment = HorizontalAlignment.Center,
+        Margin = new Thickness(0, 8, 0, 2)
     };
-    private readonly Button _playPause = new() { Name = "ReplayPlayPause", Width = 44, MinHeight = 28, Padding = new Thickness(4, 1) };
-    private readonly PathIcon _playPauseIcon = new() { Width = 13, Height = 13 };
+    private readonly Button _playPause = new() { Name = "ReplayPlayPause", Width = 34, MinHeight = ReplayButtonHeight, Padding = new Thickness(3, 1) };
+    private readonly PathIcon _playPauseIcon = new() { Width = ReplayIconSize, Height = ReplayIconSize };
     private ReplayDocument? _playingReplay;
     private int _replayStartPosition, _replayPosition;
     private long _replayStartedAt, _replayNavigationVersion;
@@ -29,16 +31,26 @@ public sealed partial class MainWindow
     private bool CanPlayRecording => !_windowClosed && !_controller.IsConnected && _controller.Document.Events.Count > 0 &&
         _controller.View is ReplayView.Workspace or ReplayView.Timeline;
 
-    private Control BuildReplayTransport()
+    private Control BuildReplayTransport(Action<bool> reserveSpace)
     {
         var start = ReplayJumpButton("ReplayStart", "Go to start", "M 3,3 H 5 V 13 H 3 Z M 13,3 L 6,8 L 13,13 Z", false);
         var end = ReplayJumpButton("ReplayEnd", "Go to end", "M 11,3 H 13 V 13 H 11 Z M 3,3 L 10,8 L 3,13 Z", true);
         _playPause.Content = _playPauseIcon;
         _playPause.Click += (_, _) => ToggleReplayPlayback();
         _replayTimer.Tick += (_, _) => AdvanceReplayPlayback(Stopwatch.GetElapsedTime(_replayStartedAt));
-        _replayTransport.Children.Add(start);
-        _replayTransport.Children.Add(_playPause);
-        _replayTransport.Children.Add(end);
+        var glow = new Border
+        {
+            Name = "ReplayEntranceGlow", IsVisible = false, IsHitTestVisible = false, Opacity = 0,
+            Background = Night.Panel,
+            CornerRadius = new CornerRadius(6), BoxShadow = BoxShadows.Parse("0 0 5 1 #80C3C2B7")
+        };
+        var buttons = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 3 };
+        buttons.Children.Add(start);
+        buttons.Children.Add(_playPause);
+        buttons.Children.Add(end);
+        _replayTransport.Children.Add(glow);
+        _replayTransport.Children.Add(buttons);
+        _surfaceTransitions.Add(_replayTransport, new SurfaceTransition(_replayTransport, reserveSpace, glow));
         return _replayTransport;
     }
 
@@ -51,10 +63,10 @@ public sealed partial class MainWindow
             _controller.Seek(end ? _controller.Document.LastSequence : 0);
         });
         button.Name = name;
-        button.Width = 36;
-        button.MinHeight = 28;
-        button.Padding = new Thickness(4, 1);
-        button.Content = new PathIcon { Width = 13, Height = 13, Data = Geometry.Parse(glyph) };
+        button.Width = 28;
+        button.MinHeight = ReplayButtonHeight;
+        button.Padding = new Thickness(3, 1);
+        button.Content = new PathIcon { Width = ReplayIconSize, Height = ReplayIconSize, Data = Geometry.Parse(glyph) };
         AutomationProperties.SetName(button, label);
         ToolTip.SetTip(button, label);
         return button;
@@ -99,9 +111,7 @@ public sealed partial class MainWindow
         var available = CanPlayRecording;
         if (_playingReplay is not null && (!available || !ReferenceEquals(_playingReplay, _controller.Document) ||
             _replayNavigationVersion != _controller.NavigationVersion)) StopReplayPlayback();
-        var moveFocus = !available && _replayTransport.IsKeyboardFocusWithin;
-        _replayTransport.IsVisible = available;
-        if (moveFocus) _views[_controller.View].Focus(NavigationMethod.Tab);
+        SetSurfaceVisible(_replayTransport, available);
         var glyph = _playingReplay is null ? PlayGlyph : PauseGlyph;
         if (ReferenceEquals(_playPauseIcon.Data, glyph)) return;
         var label = _playingReplay is null ? "Play recording" : "Pause recording";

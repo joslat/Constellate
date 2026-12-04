@@ -178,7 +178,18 @@ public sealed partial class MainWindow : Window
         _scrubber.ValueChanged += (_, _) => { if (!_updating) controller.Seek((long)Math.Round(_scrubber.Value)); };
         var scrubberAndTransport = new Grid { RowDefinitions = new RowDefinitions("*,Auto") };
         scrubberAndTransport.Children.Add(_scrubber);
-        var replayTransport = BuildReplayTransport();
+        var regularScrubber = _scrubber.Resources;
+        var compactScrubber = new ResourceDictionary
+        {
+            ["SliderHorizontalHeight"] = 28d,
+            ["SliderPreContentMargin"] = new GridLength(4),
+            ["SliderPostContentMargin"] = new GridLength(4)
+        };
+        var replayTransport = BuildReplayTransport(visible =>
+        {
+            time.Margin = new Thickness(16, visible ? 0 : 4);
+            _scrubber.Resources = visible ? compactScrubber : regularScrubber;
+        });
         Grid.SetRow(replayTransport, 1); scrubberAndTransport.Children.Add(replayTransport);
         Grid.SetColumn(scrubberAndTransport, 1); time.Children.Add(scrubberAndTransport);
         var moments = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 6, VerticalAlignment = VerticalAlignment.Center };

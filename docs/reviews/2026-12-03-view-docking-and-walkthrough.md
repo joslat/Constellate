@@ -266,3 +266,41 @@ shortcut leaves the model start and any composer approval to the user.
 The receipts are under `D:/Constellate-Replay-Transport-20261204`.
 Native playback timing and the D9 participant walkthrough still need
 their corresponding observations.
+
+### Compact replay controls and motion
+
+The native 1100 × 760 public replay exposed a clipped thumb above the
+transport. The time strip keeps its 64-DIP height. The compact row uses
+28-, 34- and 28-DIP-wide buttons, all 24 DIP high. The replay slider uses
+compact Fluent track margins to give the full thumb its own row. The gap
+above the buttons stays clear when the Inspector widens.
+
+The buttons fade in over 120 ms with a brief neutral glow that settles
+over 300 ms. They fade out in place and release keyboard and pointer input
+as soon as they leave. The cue runs when the controls become available.
+Less motion makes the change immediate. The controls use the shared
+button focus style.
+
+Windows headless verification passed all 53 affected App cases. The
+minimum-size case proves the full thumb fits and mouse movement advances
+the replay clock after pressing the thumb. The motion case covers entry,
+exit, immediate focus transfer, rapid reentry and Less motion. Both
+reviews checked focus and the shared Night styling. The final revision
+uses a neutral halo and applies compact spacing only to the recorded
+replay strip.
+
+```powershell
+$env:CONSTELLATE_RELATE_BINARY = 'C:/git/Constellate/.relate/full-published-kit-20261204/Windows full kit/relate/relate-windows-amd64.exe'
+dotnet test tests/Constellate.App.Tests/Constellate.App.Tests.csproj -c Release --no-restore `
+  --artifacts-path D:/Constellate-Replay-Transport-20261204/compact-build `
+  -m:1 -nr:false -p:UseSharedCompilation=false -p:CopilotSkipCliDownload=true -p:CopilotCliBinaryPath= `
+  --filter 'FullyQualifiedName~RecordedViewsTests|FullyQualifiedName~SurfaceMotionTests|FullyQualifiedName~KeyboardContinuityTests|FullyQualifiedName~UsabilityRoundTwoTests|FullyQualifiedName~SidebarLayoutTests'
+& 'D:/Constellate-Replay-Transport-20261204/Open-Constellate-Replay.cmd' -VerifyOnly
+```
+
+The updated shortcut verified 22 recorded events and the passing 24-row
+result through Relate with zero model calls. The test TRX is under
+`D:/Constellate-Replay-Transport-20261204/scrubber-motion-tests`. The
+shortcut's receipt is `01-compact-summary.json` in its own directory.
+The walkthrough shows the updated headless capture. Native timing of
+the revised controls and D9 participant acceptance remain open.

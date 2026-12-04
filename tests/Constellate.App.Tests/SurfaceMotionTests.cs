@@ -194,6 +194,63 @@ public sealed class SurfaceMotionTests
     }
 
     [AvaloniaFact]
+    public async Task ReplayTransportGlowsOnEntryAndFadesInPlaceWhenItLeaves()
+    {
+        var controller = new ReplayController(ReplayTests.Story());
+        var window = App.CreateWindow(controller);
+        var transport = Find<Grid>(window, "ReplayTransport");
+        var glow = Find<Border>(window, "ReplayEntranceGlow");
+        var fadeStarted = false;
+        var glowShown = false;
+        transport.PropertyChanged += (_, change) =>
+            fadeStarted |= change.Property == Visual.OpacityProperty && transport.IsVisible && transport.Opacity < 1;
+        glow.PropertyChanged += (_, change) =>
+            glowShown |= change.Property == Visual.IsVisibleProperty && glow.IsVisible;
+        window.Show(); Settle();
+        try
+        {
+            Assert.True(fadeStarted);
+            Assert.True(glowShown);
+            Assert.False(glow.IsHitTestVisible);
+            Assert.Null(transport.RenderTransform);
+
+            await Task.Delay(TimeSpan.FromMilliseconds(420), TestContext.Current.CancellationToken);
+            Settle();
+            Assert.Equal(1, transport.Opacity, 4);
+            Assert.False(glow.IsVisible);
+            controller.SetView(ReplayView.Timeline);
+            controller.Seek(12);
+            Assert.False(glow.IsVisible);
+
+            Assert.True(Find<Button>(window, "ReplayPlayPause").Focus(NavigationMethod.Tab));
+            controller.SetView(ReplayView.Memory);
+            Assert.True(transport.IsVisible);
+            Assert.False(transport.IsEnabled || transport.IsHitTestVisible || glow.IsVisible);
+            Assert.True(Find<Button>(window, "MemoryViewButton").IsFocused);
+            Assert.Null(transport.RenderTransform);
+            await FinishMotion();
+            Assert.False(transport.IsVisible);
+
+            controller.SetView(ReplayView.Timeline);
+            Assert.True(transport.IsVisible && glow.IsVisible);
+            controller.SetView(ReplayView.Memory);
+            controller.SetView(ReplayView.Timeline);
+            Assert.True(transport.IsVisible && glow.IsVisible);
+            Find<CheckBox>(window, "ReducedMotion").IsChecked = true;
+            Assert.False(glow.IsVisible);
+            Assert.Equal(1, transport.Opacity);
+            Assert.Null(transport.Transitions);
+            controller.SetView(ReplayView.Memory);
+            Assert.False(transport.IsVisible);
+            controller.SetView(ReplayView.Timeline);
+            Assert.True(transport.IsVisible);
+            Assert.False(glow.IsVisible);
+            Assert.Equal(1, transport.Opacity);
+        }
+        finally { window.Close(); }
+    }
+
+    [AvaloniaFact]
     public async Task PendingInputFadesAtClockChangesWithoutKeepingItsActionEnabled()
     {
         var controller = new ReplayController(ReplayTests.Story());

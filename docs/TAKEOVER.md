@@ -34,10 +34,12 @@ verified all 121 viewer files and 140 events.
 
 The guided 01 replay now labels the evidence and history controls by
 their actual text and location. The updated build on D: has read-only
-start, play or pause, and end controls beneath the slider. The C:
-`Start-Constellate-Live.cmd` shortcut opens the prepared kit for 02.
-Headless playback, minimum layout, public replay, and live startup and
-reopen evidence passed. [Replay and launcher evidence](reviews/2026-12-03-view-docking-and-walkthrough.md#4-december-replay-transport-and-live-launch-shortcut)
+start, play or pause, and end controls in a compact row with space for
+the full slider thumb. The controls fade in with a subtle glow and fade
+out in place. The final 53 affected tests and the 22-event replay passed.
+The Windows `Start-Constellate-Live.cmd` shortcut opens the prepared kit
+for 02, which passed startup and reopen verification.
+[Replay and launcher evidence](reviews/2026-12-03-view-docking-and-walkthrough.md#4-december-replay-transport-and-live-launch-shortcut)
 
 The native shortcut trace received Ctrl+V when the Windows tool requested
 Ctrl+3. Enter on the focused Timeline button kept event 95 and the
