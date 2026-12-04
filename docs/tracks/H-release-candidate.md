@@ -98,7 +98,7 @@ including both recovered details and the four-view tab check.
 $receipts = 'D:/Constellate-Context-Provenance-Kit-20261204'
 python (Join-Path $receipts 'Verify-CurrentPackage.py')
 pwsh -NoProfile -File (Join-Path $receipts 'Verify-CurrentKit.ps1')
-pwsh -NoProfile -File (Join-Path $receipts 'Verify-H10-31bbd1e.ps1')
+.\Start-Constellate-Live.cmd -FrozenSource 31bbd1e -VerifyOnly
 & 'D:/Constellate-Replay-Transport-20261204/Open-Constellate-Replay.cmd' -VerifyOnly
 .\Open-Constellate-Review.cmd -VerifyOnly
 .\Start-Constellate-Live.cmd -VerifyOnly
@@ -232,7 +232,7 @@ yet for this full repeat.
 $receipts = 'D:/Constellate-Windows-Cohort-Kit-20261204'
 python (Join-Path $receipts 'Verify-CurrentPackage.py')
 pwsh -NoProfile -File (Join-Path $receipts 'Verify-CurrentKit.ps1')
-pwsh -NoProfile -File (Join-Path $receipts 'Verify-H10-49ed5c3.ps1')
+.\Start-Constellate-Live.cmd -FrozenSource 49ed5c3 -VerifyOnly
 Get-Content -LiteralPath (Join-Path $receipts 'd9-and-build-input-comparison.json')
 ```
 
@@ -610,6 +610,23 @@ The `ddd4231` and `cf194d7` full apphosts replayed the staged historical
 j11 recording and reproduced its direct proof. The human D9
 observation and fresh frozen recording remain open.
 [Historical replay evidence](../reviews/2026-12-04-recording-curation-rehearsal.md#replay-with-the-current-windows-full-kit)
+
+The [freeze guide](../acceptance/freeze-rehearsal.md#2-record-the-fresh-live-run-after-d9-and-freeze)
+now uses the existing Windows launcher. `Start-Constellate-Live.cmd
+-FrozenSource 49ed5c3 -VerifyOnly` returned the exact source, manifest hash
+and 689 files without opening the app. All seven listed revisions passed
+the shared preflight. The launcher refused unknown revisions, a blank
+reopen path and a workspace under another revision's run directory.
+
+`pwsh -NoProfile -File 'D:/Verify-Constellate-FrozenLaunch-20261204.ps1'`
+exercised startup and reopen through the selected packaged App in its
+headless verification mode. Inherited Git settings did not redirect
+initialization. Both opens retained the workspace identity and closed
+successfully with zero model starts. The targeted helper check also
+passed. Disposable receipts are under
+`D:/Constellate-FrozenLaunch-Probe-360ba05744d34b6fac1a9600fe2c10fc`.
+Both independent reviews accepted the launch and staging changes. Native
+desktop interaction, freeze selection and the H10 recording remain open.
 
 ## 4 December Windows verification from clean source
 

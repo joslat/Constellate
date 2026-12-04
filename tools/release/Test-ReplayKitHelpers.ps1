@@ -277,6 +277,17 @@ try {
     [IO.File]::WriteAllText($worker, 'param([string]$Value) [Console]::Out.Write($Value); [Console]::Error.Write("err"); exit 7')
     $run = Invoke-ReplayKitProcess $shell @('-NoProfile','-File',$worker,'space ; $(no-shell)') $root ([TimeSpan]::FromSeconds(10))
     Check ($run.Exit -eq 7 -and $run.Output -ceq 'space ; $(no-shell)' -and $run.Error -ceq 'err') 'Original exit, arguments and both streams must be preserved.'
+
+    $originalGitDirectory = $env:GIT_DIR
+    try {
+        $gitRedirect = Join-Path $root 'redirected.git'
+        $env:GIT_DIR = $gitRedirect
+        [IO.File]::WriteAllText($worker, '[Console]::Out.WriteLine(($env:GIT_DIR ?? "") + "|" + $env:GIT_CONFIG_NOSYSTEM + "|" + $env:GIT_CONFIG_GLOBAL)')
+        $run = Invoke-ReplayKitProcess $shell @('-NoProfile','-File',$worker) $root ([TimeSpan]::FromSeconds(10)) -CleanGitEnvironment
+        $emptyGitConfig = if ($IsWindows) { 'NUL' } else { '/dev/null' }
+        Check ($run.Exit -eq 0 -and $run.Output.Trim() -ceq "|1|$emptyGitConfig" -and $env:GIT_DIR -ceq $gitRedirect) 'Clean Git launch must ignore inherited repository and config settings without changing its parent environment.'
+    } finally { $env:GIT_DIR = $originalGitDirectory }
+
     [IO.File]::WriteAllText($worker, 'param([string]$PidFile) [IO.File]::WriteAllText($PidFile,[string]$PID); Start-Sleep -Seconds 60')
     $pidFile = Join-Path $root 'child.pid'
     $failure = $null

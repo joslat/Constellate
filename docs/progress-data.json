@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
-  "sourceFingerprint": "ea0cc45600798234cbd8285dc894dd5d359891fb74b25a35d28521868fede2c1",
-  "updatedAt": "2026-12-04T12:09:55.8907177+00:00",
+  "sourceFingerprint": "f94298c60fdba69465e8079f111114ba197bcabdf3ac7a50aea491623b7a6905",
+  "updatedAt": "2026-12-04T12:16:32.3572053+00:00",
   "timezone": "Europe/Zurich",
   "headline": "4 December freeze qualification · D9 UI/UX review",
   "summary": "D9 is the next gate on the live demo path. The pinned Windows viewer is ready for the five-task human walkthrough. Physical Ctrl+3, the remaining specification evidence and the independent final ratings are pending. The earlier live checkpoint run recovered 24 of 24 rows with human approval. The frozen build still needs its own live recording. Native macOS verification is parked. Full Windows confinement remains open.",
@@ -1799,7 +1799,7 @@
           "id": "H10",
           "title": "Fresh complete recording from the frozen build",
           "status": "planned",
-          "detail": "All seven H10 options verified 689 files each, including the 49ed5c3 kit with the cohort sharing repair. It passed all 25 packaged cohort cases, both keyless replays, the direct Relate proof, original j11 readback and model-free startup and reopen. The fresh human-approved recording follows D9 and freeze selection.",
+          "detail": "The Windows shortcut now verifies and opens the revision selected at freeze. All seven options verified 689 files each. The 49ed5c3 route passed model-free startup and reopen with a stable workspace identity, in addition to 25 packaged cohort cases, both replays and original j11 readback. The fresh human-approved recording follows D9 and freeze selection.",
           "phase": "release",
           "evidence": [
             "tracks/H-release-candidate.md#packaged-windows-cohort-repair",
@@ -1943,6 +1943,11 @@
     }
   ],
   "activity": [
+    {
+      "date": "2026-12-04",
+      "title": "Simplified the frozen Windows launch",
+      "detail": "The existing shortcut now verifies a pinned revision and prints the manifest hash and reopen command. All seven preflights passed. The packaged headless startup and reopen kept the same workspace identity when inherited Git settings tried to redirect initialization. No model calls were made."
+    },
     {
       "date": "2026-12-04",
       "title": "Staged the matching offline Linux qualification",

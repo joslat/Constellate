@@ -35,6 +35,13 @@ package. The inspected tree has 1,250 tracked files. The final source and
 fresh-person release gates remain open.
 [Cold judge rehearsal](reviews/2026-12-03-public-source-preflight.md#4-december-cold-judge-rehearsal-after-the-windows-repairs)
 
+**4 December frozen Windows launch preparation.** The existing shortcut
+now verifies and opens the revision selected at freeze. All seven kit
+options verified 689 files each. Headless startup and reopen on `49ed5c3`
+kept the same workspace identity with zero model starts. Human D9 and
+the new live recording remain open.
+[Frozen launch evidence](tracks/H-release-candidate.md#full-h10-package-preflight)
+
 **4 December Windows engineering kit.** Clean `c6e32db` passed package
 bindings, both keyless replays, the Relate proof, model-free reopen and
 four packaged replay tests. The H10 recipe verified all 689 files. The

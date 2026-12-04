@@ -151,122 +151,29 @@ requires the isolated four-role event sequence.
 
 ## 2. Record the fresh live run after D9 and freeze
 
-Run this block in PowerShell 7.4 or newer. Record the selected source
-and kit hashes at the 4 December gate. Set
-`$sourceRevision` to the selected Windows candidate in the block below.
-Set `$verifyOnly` to `$true` to check the five launch pins and every
-packaged file before the session. This check needs no key and creates no
-workspace.
-Use a new run folder and the verified Claude Code 2.1.334 executable.
-Supply `BITDEER_API_KEY` through the operator's process environment. The
-live route starts a real model only when the operator launches a role in
-the App.
+Use the short source revision recorded at the freeze gate. From the
+repository, verify the package before opening the fresh live workspace.
+Replace `REVISION` with that recorded revision in both commands.
 
 ```powershell
-Set-Location C:\git\Constellate
-$sourceRevision = '' # Enter the short revision recorded at freeze.
-$verifyOnly = $false # Set true to stop after checking the package.
-. ./tools/release/ReplayKit.Common.ps1
-$candidates = @{
-    ac7fa6c = @{
-        Kit = '.relate/publisher-notices-20261204/relocated publisher notice kit'
-        Manifest = '8074A3838198B2DB1B597A526F5A903B6F4B37E1AD90997D9ECBF0FCEEE7EEBB'
-        AppHost = '8789571D1F482E1AB8A008DB80F7D9423D23032866A38554E97A36D6DF13086E'
-        AppModule = '35384D977953297F06AF1EB5E74BBC85F9AC82BE678EDBC5D6F139E277D88556'
-    }
-    cbcf591 = @{
-        Kit = '.relate/freeze-engineering-cbcf591-20261204/Windows engineering kit'
-        Manifest = '2DEB2C54D21F1C87CF4914F6D11D4EAFE41E0595660742ED855DE400F4AB98B0'
-        AppHost = 'BFCD178271A6C919B369566E07D9FA239572A02DD625C63BE868719E9F8F0B53'
-        AppModule = 'A0BD5069D742007B7E05E9EFC7DC42C0F0CAA4734C3FEABB31DB576F578487A5'
-    }
-    ddd4231 = @{
-        Kit = '.relate/windows-kits-ddd4231-20261204/Windows full kit'
-        Manifest = '961FFB5A4FDADD8102CD30641F26F21BA7E9629603CDA368C54E237545DF7632'
-        AppHost = '910B65E5F053DEEF38B1564F596DB3A785EA1529E56402D6A170C3FE5C8A9334'
-        AppModule = '3FB6B1D11C5813FDB55D9347664F7112116F76A24D162DE66E901CA9ACD8C93F'
-    }
-    cf194d7 = @{
-        Kit = '.relate/full-published-kit-20261204/Windows full kit'
-        Manifest = 'EBA49091896769E537221ADD24901261A00A00CE075C6C779DCC3C90CD224D12'
-        AppHost = 'C380692647B21795350C35872C9DFE2243D8E4E5D0094363A3F223F670BBD416'
-        AppModule = 'A7F7E0FC8F9096EED7D9736C33BEB9AC4A4BE05F330D7E7B130093C8350B9EFF'
-    }
-    c6e32db = @{
-        Kit = '.relate/freeze-engineering-c6e32db-20261204/Windows full kit'
-        Manifest = 'F94ABCABAC2CB80F22B0B9D19299FE04EF305D2EA209DA021CE6EB98AF6C601B'
-        AppHost = '65ABE7EEC53F013835D2BBF7E7AA103B8BB35D7429DBA8AFE6BFA9C18C5AD3DC'
-        AppModule = '6F5243B1C4DDE5077A0BAC0D26EA48407DC685948154A06A8916F91A8DE06F2C'
-    }
-    '31bbd1e' = @{
-        Kit = '.relate/freeze-engineering-31bbd1e-20261204/Windows full kit'
-        Manifest = '96E64F5CB80A100023116BC64F4E7C122CE0B5429AECEA6C91E8173ACCFCD7DE'
-        AppHost = '159FBEB0BE9CB9B78532A2AB39A43834DA70E42C096655989471B1F4826777D0'
-        AppModule = '1B997B7A11F62B858EC6236264133529370A8B01AD5DAE4E6CBF1C636493C2F4'
-    }
-    '49ed5c3' = @{
-        Kit = '.relate/freeze-engineering-49ed5c3-20261204/Windows full kit'
-        Manifest = 'DB8405008CD1B74D82767E3C45B88E82506FF0E9B461FDE602901EC9A1FB7E4A'
-        AppHost = 'CF9AF6D9999F7ED074D0880A737E7326D0E9474B353F5AADC0870BB1C5974C1F'
-        AppModule = '631A6B773772AB7EC5CB8DFBF188FB7042A6C583B6AE9B34BF75644A4A148B1C'
-    }
-}
-$candidate = $candidates[$sourceRevision]
-if ($null -eq $candidate) { throw 'Use the pinned source revision recorded at freeze.' }
-$kit = (Resolve-Path -LiteralPath $candidate.Kit -ErrorAction Stop).Path
-$manifestPath = Join-Path $kit 'kit.manifest.json'
-$app = Join-Path $kit 'app/Constellate.App.exe'
-$dotnet = 'C:\Program Files\dotnet\dotnet.exe'
-$relate = Join-Path $kit 'relate/relate-windows-amd64.exe'
-$claude = (Resolve-Path .relate/morning-demo-20261203/claude-2.1.334/claude.exe).Path
-$pins = [ordered]@{
-    $manifestPath = $candidate.Manifest
-    $app = $candidate.AppHost
-    (Join-Path $kit 'app/Constellate.App.dll') = $candidate.AppModule
-    $relate = '08F3E1BA00737C4600B73605AD8FA576B5EEE7706BB03DD33E05D9276836AE4A'
-    $claude = '2D475C75332DFEB351A5B3596AFDEF2D9C9A221364B8C975C52BF350A3F62886'
-}
-foreach ($pin in $pins.GetEnumerator()) {
-    if ((Get-FileHash -LiteralPath $pin.Key -ErrorAction Stop).Hash -cne $pin.Value) {
-        throw "Verify the frozen input at $($pin.Key)."
-    }
-}
-$manifest = Get-Content -LiteralPath $manifestPath -Raw -Encoding UTF8 | ConvertFrom-Json
-$inventory = @(Get-ReplayKitInventory $kit @('kit.manifest.json'))
-if ((ConvertTo-Json -InputObject $inventory -Compress) -cne
-    (ConvertTo-Json -InputObject @($manifest.Files) -Compress)) {
-    throw 'The selected Windows kit payload differs from its manifest.'
-}
-if ($verifyOnly) {
-    [pscustomobject]@{ Source = $manifest.Source.Revision; VerifiedPayloadFiles = $inventory.Count }
-    return
-}
-if ([string]::IsNullOrWhiteSpace($env:BITDEER_API_KEY)) { throw 'Set BITDEER_API_KEY in this process.' }
-$attempt = Join-Path (Get-Location) ('.relate/freeze-live-20261204/' + [Guid]::NewGuid().ToString('N'))
-$workspace = Join-Path $attempt 'workspace'
-$template = Join-Path $attempt 'empty-template'
-New-Item -ItemType Directory -Path $workspace,$template -ErrorAction Stop | Out-Null
-git -c core.fsmonitor=false init --quiet --initial-branch=main "--template=$template" $workspace
-if ($LASTEXITCODE -ne 0) { throw 'Could not initialize the fresh demo workspace.' }
-$runs = Join-Path $attempt 'runs'
-$liveFlags = @('--live','--dotnet',$dotnet,'--relate-binary',$relate,'--live-root',$runs,
-    '--workspace',$workspace,'--harness','claude-code','--claude-executable',$claude,
-    '--claude-bitdeer-model','zai-org/GLM-5.3','--claude-bitdeer-client-limits')
-& $app @liveFlags
+.\Start-Constellate-Live.cmd -FrozenSource REVISION -VerifyOnly
+.\Start-Constellate-Live.cmd -FrozenSource REVISION
 ```
 
-The read-only path prints the verified source revision and file count.
-Empty or unknown source selections stop before the package or live
-workspace opens. All seven listed kits verified 689 files each. A
-changed mind-host assembly and an extra file in a disposable kit copy
-were both refused.
+The first command checks the five launch pins and every packaged file
+without reading a key or creating a workspace. The second opens a fresh
+workspace for that revision on D:. It reuses `BITDEER_API_KEY` from the
+launch environment or Windows user variables. The selected model starts
+when the operator launches a role in the app. Keep the verified source,
+manifest hash and printed workspace path with the run record.
 [Launch preflight evidence](../tracks/H-release-candidate.md#full-h10-package-preflight)
 
 Use the [live checkpoints](../tracks/H-demo-and-submission.md#live-run-checkpoints)
 to retain the original 23/24 check, the exact sentence the operator sends in
 the composer, the new Fixer's rule receipt, and the new 24/24 result. Keep the
-Control file digest and the path to the exact sentence. After closing, use
-`& $app @liveFlags` to compare reopened history in the same workspace. The
+Control file digest and the path to the exact sentence. After closing, run
+the `-FrozenSource` and `-Workspace` command printed by the launcher to
+compare reopened history in that workspace. The
 client threshold is US$0.25 per child. The prior accepted four-role run
 reported a US$0.206333 client estimate. Provider billing remains unreported.
 
@@ -329,9 +236,11 @@ records `scope` as `frozen-live-run`, the observed `claudeCodeCli` and
 `directProof`, `final-bindings.json`, `human-action.json`,
 `native-results.json`, `check-results.json` and `reopen-query.json`.
 Record the SHA-256 of the reviewed staging-inputs receipt as well.
+Run the stager from the Constellate repository so its output goes under
+the checkout's private `.relate` directory.
 
 ```powershell
-$prepared = Join-Path $attempt 'private-replay-staging'
+$prepared = Join-Path '.relate' ('frozen-recording-staging-' + [Guid]::NewGuid().ToString('N'))
 python tools/acceptance/stage_checkpoint_recording.py `
     --inputs $reviewedInputs --inputs-sha256 $reviewedInputsSha256 `
     --canonical-export $canonicalExport --proof $directProof --run-directory $acceptedRun `

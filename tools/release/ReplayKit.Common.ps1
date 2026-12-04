@@ -151,7 +151,7 @@ function New-ReplayKitRuntimeDirectory([string[]]$ExcludedRoots) {
     return (Assert-ReplayKitRealPath $candidate)
 }
 
-function Invoke-ReplayKitProcess([string]$Executable, [string[]]$Arguments, [string]$WorkingDirectory, [TimeSpan]$Timeout, [switch]$ResolveTrustedTool) {
+function Invoke-ReplayKitProcess([string]$Executable, [string[]]$Arguments, [string]$WorkingDirectory, [TimeSpan]$Timeout, [switch]$ResolveTrustedTool, [switch]$CleanGitEnvironment) {
     if ($Timeout -le [TimeSpan]::Zero -or $Timeout.TotalMilliseconds -gt [int]::MaxValue) { throw 'Invalid process deadline.' }
     $start = [Diagnostics.ProcessStartInfo]::new()
     $start.FileName = if ($ResolveTrustedTool) { Resolve-ReplayKitTrustedTool $Executable }
@@ -160,6 +160,13 @@ function Invoke-ReplayKitProcess([string]$Executable, [string[]]$Arguments, [str
     if (-not [IO.Directory]::Exists($start.WorkingDirectory)) { throw 'Process working directory is missing.' }
     $start.UseShellExecute = $false; $start.CreateNoWindow = $true
     $start.RedirectStandardOutput = $true; $start.RedirectStandardError = $true
+    if ($CleanGitEnvironment) {
+        foreach ($name in @($start.Environment.Keys)) {
+            if ($name.StartsWith('GIT_', [StringComparison]::OrdinalIgnoreCase)) { [void]$start.Environment.Remove($name) }
+        }
+        $start.Environment['GIT_CONFIG_NOSYSTEM'] = '1'
+        $start.Environment['GIT_CONFIG_GLOBAL'] = if ($IsWindows) { 'NUL' } else { '/dev/null' }
+    }
     foreach ($argument in $Arguments) { $start.ArgumentList.Add($argument) }
     $process = [Diagnostics.Process]::new(); $process.StartInfo = $start
     $started = $false; $primary = $null; $cleanup = [Collections.Generic.List[string]]::new()

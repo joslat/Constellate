@@ -313,6 +313,9 @@ The first available participant slot goes to D9. Its Windows viewer,
 task list and blank observation sheet are ready. Allow 5–10 minutes to
 verify the pins and prepare the sheet before the review. While waiting,
 allow 15–30 minutes to triage the outstanding notices and runner access.
+After freeze selection, the existing Windows launcher verifies and opens
+the chosen kit with `-FrozenSource`. It prints the exact reopen command.
+[Frozen launch instructions](acceptance/freeze-rehearsal.md#2-record-the-fresh-live-run-after-d9-and-freeze)
 At the 4 December recheck, the repository had zero registered self-hosted
 runners and the latest Windows and Mac jobs had zero steps. The local
 file and directory symlink probes still failed on both C: and D:.
