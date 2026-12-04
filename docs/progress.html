@@ -119,8 +119,8 @@
 </div>
 <script id="progress-data" type="application/json">{
   "schemaVersion": 2,
-  "sourceFingerprint": "66502b0e0ba71354d6aeadaffc58cccfa7dc9787abbd69acdaa8222460f403d9",
-  "updatedAt": "2026-12-04T07:43:58.4900814+00:00",
+  "sourceFingerprint": "5c58aba6bffed33488b78605d0c46cdaa8cbc279172919ee43712c96263ac0af",
+  "updatedAt": "2026-12-04T07:48:25.4842129+00:00",
   "timezone": "Europe/Zurich",
   "headline": "4 December freeze qualification · D9 UI/UX review",
   "summary": "D9 is the next gate on the live demo path. The pinned Windows viewer is ready for the five-task human walkthrough. Physical Ctrl+3, the remaining specification evidence and the independent final ratings are pending. The earlier live checkpoint run recovered 24 of 24 rows with human approval. The frozen build still needs its own live recording. Full Windows confinement and native macOS remain release requirements.",
@@ -1142,6 +1142,7 @@
             "acceptance/evidence/2026-12-01-d9-native.json",
             "acceptance/ui-ux-legend.md",
             "reviews/2026-12-03-d9-interaction-rating.md#4-december-native-canvas-accessibility",
+            "reviews/2026-12-03-d9-interaction-rating.md#native-trace-of-the-number-row-shortcut-attempts",
             "reviews/2026-12-03-d9-interaction-rating.md#actual-owned-copilot-hand-over-preview",
             "reviews/2026-12-03-claude-owned-settings.md#native-windows-readback-of-the-haiku-model",
             "reviews/2026-12-03-checkbox-focus-and-receipts.md#participant-launch-verification",
@@ -2041,6 +2042,11 @@
     }
   ],
   "activity": [
+    {
+      "date": "2026-12-04",
+      "title": "Traced the native Ctrl+3 software input",
+      "detail": "The exact ddd4231 App received Ctrl+V for the Windows tool's requested Ctrl+3 and Ctrl+4, and received NumPad3 for the explicit keypad chord. Enter on the focused Timeline button switched views at event 95 without losing selection. All 511 App files and the original j11 recording matched. The physical shortcut and participant review remain open."
+    },
     {
       "date": "2026-12-04",
       "title": "Verified native switching between two genuine saved workspaces",

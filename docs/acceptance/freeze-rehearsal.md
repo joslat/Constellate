@@ -92,6 +92,10 @@ composer. Use physical top-row **Ctrl+3** and record whether Timeline opens
 with the same selection and clock. The saved viewer opens disconnected and
 keeps its copy read-only.
 
+In the native diagnostic, the Windows tool's synthetic Ctrl+3 request
+reached the App as Ctrl+V. Use the physical top row for this observation.
+[Native key trace](../reviews/2026-12-03-d9-interaction-rating.md#native-trace-of-the-number-row-shortcut-attempts)
+
 Keep the notes with the private acceptance evidence. Record the review date,
 window size, display scale, prior exposure to the story, and who timed the
 tasks. For each task, measure from when the participant starts

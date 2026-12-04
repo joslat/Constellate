@@ -25,6 +25,11 @@ each passed all 39 affected headless tests. The operator can use
 the verified viewer, recording and task wording.
 [Current participant and accessibility evidence](reviews/2026-12-03-d9-interaction-rating.md#4-december-native-canvas-accessibility)
 
+The native shortcut trace received Ctrl+V when the Windows tool requested
+Ctrl+3. Enter on the focused Timeline button kept event 95 and the
+selected record. The physical participant shortcut remains open.
+[Native key trace](reviews/2026-12-03-d9-interaction-rating.md#native-trace-of-the-number-row-shortcut-attempts)
+
 The current participant inputs also restored into a separate C: checkout
 from the private `13ccd3a` source bundle and the exact 123-file viewer
 archive. Both launcher preflight modes and the restored tracker passed.

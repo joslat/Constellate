@@ -227,6 +227,7 @@ moved it aside temporarily and used the visible folder field. The
 injected Ctrl+3 attempt in Archive did not switch views. The focused
 Timeline navigation control worked with Enter. The physical shortcut
 and participant checks remain open.
+[Follow-up native key trace](2026-12-03-d9-interaction-rating.md#native-trace-of-the-number-row-shortcut-attempts)
 
 ```powershell
 pwsh -NoProfile -File .relate/native-workspace-switch-20261204/Open-TwoSavedWorkspaces.ps1

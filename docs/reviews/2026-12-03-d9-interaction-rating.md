@@ -412,6 +412,39 @@ The result was 39 passed, 0 failed, 0 skipped. The private TRX in
 The Linux run was headless and used zero models. Native assistive tool
 verification comes from the Windows viewer above.
 
+### Native trace of the number-row shortcut attempts
+
+The `ddd4231` Windows App modules opened the original 140-event j11
+recording in a private native viewer. It started in Workspace at event
+95, with the pending record selected and the Timeline button focused.
+The viewer recorded the logical and physical keys delivered to its
+Avalonia window in both the tunnel and bubble routes.
+
+| Windows tool request | What reached the native App with Control held | View afterward |
+| --- | --- | --- |
+| `Control_L+3` | `V` with physical key `V`, following left and right Control | Workspace at 95 |
+| `Control_L+KP_3` | `NumPad3` with physical key `NumPad3` | Workspace at 95 |
+| `Control_L+4` | `V` with physical key `V`, following left and right Control | Workspace at 95 |
+
+The trace recorded no Control+D3 or Control+D4 event. The separate
+accessibility check for Enter on the focused Timeline button showed
+Timeline after it settled. The event clock stayed at 95 and the
+original selection survived through close. Enter is outside the key
+trace filter. This explains the reproduced software input and leaves
+the actual physical top-row Ctrl+3 check open.
+
+```powershell
+pwsh -NoProfile -File .relate/native-shortcut-trace-20261204/Stage-ShortcutReview.ps1
+pwsh -NoProfile -File .relate/native-shortcut-trace-20261204/Stage-ShortcutReview.ps1 -CheckOnly
+pwsh -NoProfile -File .relate/native-shortcut-trace-20261204/Verify-ShortcutTrace.ps1
+```
+
+The viewer and verifier exited 0. All 511 App files and the original
+j11 export matched their pins. The viewer stayed read-only and
+disconnected. No model ran. Both independent reviews accepted the
+scope. The private native trace has SHA-256
+`F6D04A4C1B82E8B27206ADC1F6C29540A0A03381DDA1C81187327231CAB5EE4B`.
+
 ### Earlier partial keyboard evidence
 
 Both reviewers found usable evidence for the sampled focus, contrast
