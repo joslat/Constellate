@@ -101,3 +101,37 @@ Both independent reviewers accepted the passive subscription evidence.
 Receipts are under `.relate/ahp-current-passive-20261204`. Live chat
 arrival latency, desktop attachment, file-version capture and steering
 remain open.
+
+## 4 December passive probe exit status
+
+The read-only command now returns success after at least one endpoint
+completes the requested operation. With `0` seconds, a successful session
+catalogue read is sufficient. With a positive duration, the endpoint
+must subscribe and finish the watch interval. A quiet completed watch
+still succeeds. Missing Copilot entries, malformed channel identifiers,
+rejected subscriptions and early transport closure produce a per-endpoint
+diagnostic and no completed watch row. The output uses fixed errors and
+counts while keeping session content private.
+
+The original exit logic returned 0 in three controlled failures after
+a successful list. The first repair exposed a malformed channel URI that
+escaped the per-endpoint handler. The final run passed all 40 focused
+reader, diagnostic and registry cases. The paired failures remain in
+`red-runtime` and `malformed-before` under `.relate/ahp-watch-exit-20261204`.
+The final TRX SHA-256 is
+`8EFB5093825CCB6162110EDF6294B8DC8FD5A11C61AC987101D634DD4AB95097`.
+
+```powershell
+dotnet test tests/Constellate.Recorder.Ahp.Tests/Constellate.Recorder.Ahp.Tests.csproj -c Release --no-restore -m:1 -p:CopilotSkipCliDownload=true --filter 'FullyQualifiedName~AgentHostReadClientTests|FullyQualifiedName~ProbeDiagnosticsTests|FullyQualifiedName~LocalAgentHostRegistryTests'
+pwsh -NoProfile -File .relate/ahp-watch-exit-20261204/Check-VsCode.ps1
+```
+
+The source-built Windows probe returned exit 1 against an empty registry.
+Against the existing VS Code Insiders endpoint, catalogue-only returned
+exit 0 with 18 sessions, three reporting Copilot and no next page.
+A separate five-second watch returned exit 0 with one chat channel and
+one retained turn. No new notification, prompt or model start was
+observed. The final build's probe assembly SHA-256 is
+`72F25E57FC13DF19520D78862E963752EEE2E5B012D6A23E1718BCEB09399500`.
+Both independent reviewers accepted the passive diagnostic scope. The
+live latency, native desktop attachment and steering checks remain open.

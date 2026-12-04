@@ -1,3 +1,4 @@
+using System.Net.WebSockets;
 using System.Text.Json;
 
 namespace Constellate.Recorder.Ahp;
@@ -13,28 +14,47 @@ public static class Program
         }
         var watchSeconds = args.Length == 2 ? int.Parse(args[1], System.Globalization.CultureInfo.InvariantCulture) : 10;
         var endpoints = await LocalAgentHostRegistry.ReadAsync(args[0]);
-        Console.WriteLine(JsonSerializer.Serialize(new { EndpointCount = endpoints.Count, Client = "Constellate read-only AHP spike 0.1.0" }));
-        var connected = 0;
+        return await ProbeAsync(endpoints, watchSeconds, AgentHostReadClient.ConnectAsync, Console.Out);
+    }
+
+    internal static async Task<int> ProbeAsync(IReadOnlyList<AgentHostEndpoint> endpoints, int watchSeconds,
+        Func<AgentHostEndpoint, CancellationToken, Task<AgentHostReadClient>> connect, TextWriter output)
+    {
+        output.WriteLine(JsonSerializer.Serialize(new { EndpointCount = endpoints.Count, Client = "Constellate read-only AHP spike 0.1.0" }));
+        var completed = false;
         foreach (var endpoint in endpoints)
         {
             var stage = "connect";
             try
             {
                 using var deadline = new CancellationTokenSource(TimeSpan.FromSeconds(8));
-                await using var client = await AgentHostReadClient.ConnectAsync(endpoint, deadline.Token);
+                await using var client = await connect(endpoint, deadline.Token);
                 stage = "initialize";
                 var initialized = await client.InitializeAsync(deadline.Token);
                 stage = "listSessions";
                 var catalogue = await client.ListSessionsAsync(ct: deadline.Token);
                 var items = catalogue.GetProperty("items").EnumerateArray().ToArray();
-                connected++;
-                Console.WriteLine(FormatCatalogueDiagnostics(endpoint, initialized, items,
+                output.WriteLine(FormatCatalogueDiagnostics(endpoint, initialized, items,
                     catalogue.TryGetProperty("nextCursor", out var cursor) && cursor.ValueKind == JsonValueKind.String));
+                if (watchSeconds == 0)
+                {
+                    completed = true;
+                    continue;
+                }
+
+                stage = "subscribe-session";
                 var session = items.Where(IsCopilot).OrderBy(item => (StatusFlags(item).GetValueOrDefault() & 64) != 0)
                     .ThenByDescending(item => (StatusFlags(item).GetValueOrDefault() & 8) != 0)
                     .FirstOrDefault();
-                if (watchSeconds == 0 || session.ValueKind != JsonValueKind.Object) continue;
-                stage = "subscribe-session";
+                if (session.ValueKind != JsonValueKind.Object)
+                {
+                    output.WriteLine(JsonSerializer.Serialize(new
+                    {
+                        endpoint.ProcessId, Stage = stage, Outcome = "No Copilot session in the returned catalogue."
+                    }));
+                    continue;
+                }
+
                 using var subscriptionDeadline = new CancellationTokenSource(TimeSpan.FromSeconds(20));
                 var snapshot = await client.SubscribeAsync(session.GetProperty("resource").GetString()!, subscriptionDeadline.Token);
                 var state = snapshot.GetProperty("snapshot").GetProperty("state");
@@ -64,20 +84,23 @@ public static class Program
                         actions[type] = actions.GetValueOrDefault(type) + 1;
                     }
                 }
-                catch (OperationCanceledException) when (watching.IsCancellationRequested) { }
-                Console.WriteLine(JsonSerializer.Serialize(new
+                catch (OperationCanceledException error) when (error.CancellationToken == watching.Token && watching.IsCancellationRequested) { }
+                if (!watching.IsCancellationRequested) throw new EndOfStreamException("Agent Host watch ended before the requested interval.");
+                output.WriteLine(JsonSerializer.Serialize(new
                 {
                     endpoint.ProcessId, PassiveWatchSeconds = watchSeconds, ChatChannels = chatCount,
                     SnapshotRetainedTurns = retainedTurns, LiveNotifications = actions,
                     TranscriptPrinted = false, PromptSent = false
                 }));
+                completed = true;
             }
-            catch (Exception error) when (error is IOException or InvalidDataException or OperationCanceledException or JsonException or InvalidOperationException or KeyNotFoundException)
+            catch (Exception error) when (error is IOException or InvalidDataException or OperationCanceledException or
+                JsonException or InvalidOperationException or KeyNotFoundException or WebSocketException or ArgumentException)
             {
-                Console.WriteLine(JsonSerializer.Serialize(new { endpoint.ProcessId, Stage = stage, Outcome = "read-only probe unavailable", ErrorType = error.GetType().Name }));
+                output.WriteLine(JsonSerializer.Serialize(new { endpoint.ProcessId, Stage = stage, Outcome = "read-only probe unavailable", ErrorType = error.GetType().Name }));
             }
         }
-        return connected > 0 ? 0 : 1;
+        return completed ? 0 : 1;
     }
 
     private static bool IsCopilot(JsonElement session) => session.TryGetProperty("provider", out var provider) &&

@@ -8,6 +8,60 @@ namespace Constellate.Recorder.Ahp.Tests;
 
 public sealed class AgentHostReadClientTests
 {
+    [Theory]
+    [InlineData("catalogue-only", 0, 0)]
+    [InlineData("no-copilot", 1, 1)]
+    [InlineData("invalid-resource", 1, 1)]
+    [InlineData("subscribe-rejected", 1, 1)]
+    [InlineData("disconnected", 1, 1)]
+    [InlineData("quiet", 1, 0)]
+    public async Task ProbeExitCertifiesTheRequestedMode(string scenario, int watchSeconds, int expectedExit)
+    {
+        var (clientSocket, serverSocket) = await Pair.CreateSocketsAsync();
+        using var server = serverSocket;
+        using var output = new StringWriter();
+        var endpoint = new AgentHostEndpoint("editor", 42, "probe", "1.1.0", @"\\.\pipe\test", "synthetic-token");
+        var probe = Program.ProbeAsync([endpoint], watchSeconds,
+            (_, _) => Task.FromResult(new AgentHostReadClient(clientSocket)), output);
+
+        var initialize = await ReceiveAsync(server);
+        Assert.Equal("initialize", initialize.GetProperty("method").GetString());
+        await ReplyAsync(server, initialize, """{"protocolVersion":"1.1.0"}""");
+        var list = await ReceiveAsync(server);
+        Assert.Equal("listSessions", list.GetProperty("method").GetString());
+        await ReplyAsync(server, list, scenario switch
+        {
+            "no-copilot" => """{"items":[]}""",
+            "invalid-resource" => """{"items":[{"resource":"not-a-channel","provider":"copilot"}]}""",
+            _ => """{"items":[{"resource":"ahp-session:/one","provider":"copilot"}]}"""
+        });
+
+        if (watchSeconds > 0 && scenario is not ("no-copilot" or "invalid-resource"))
+        {
+            var subscribe = await ReceiveAsync(server);
+            Assert.Equal("subscribe", subscribe.GetProperty("method").GetString());
+            Assert.Equal("ahp-session:/one", subscribe.GetProperty("params").GetProperty("channel").GetString());
+            if (scenario == "subscribe-rejected")
+                await SendAsync(server, $$$"""{"jsonrpc":"2.0","id":{{{subscribe.GetProperty("id").GetInt64()}}},"error":{"code":-32603,"message":"synthetic-private-message"}}""");
+            else
+                await ReplyAsync(server, subscribe, """{"snapshot":{"state":{"turns":[]}}}""");
+            if (scenario == "disconnected")
+            {
+                using var closing = new CancellationTokenSource(TimeSpan.FromSeconds(5));
+                await server.CloseOutputAsync(WebSocketCloseStatus.NormalClosure, "test close", closing.Token);
+            }
+        }
+
+        Assert.Equal(expectedExit, await probe.WaitAsync(TimeSpan.FromSeconds(5)));
+        var diagnostics = output.ToString();
+        Assert.Contains("SessionCount", diagnostics, StringComparison.Ordinal);
+        Assert.Equal(scenario == "quiet", diagnostics.Contains("PassiveWatchSeconds", StringComparison.Ordinal));
+        if (scenario == "no-copilot") Assert.Contains("No Copilot session in the returned catalogue.", diagnostics, StringComparison.Ordinal);
+        if (scenario is "subscribe-rejected" or "invalid-resource") Assert.Contains("subscribe-session", diagnostics, StringComparison.Ordinal);
+        if (scenario == "disconnected") Assert.Contains("passive-watch", diagnostics, StringComparison.Ordinal);
+        Assert.DoesNotContain("synthetic-private-message", diagnostics, StringComparison.Ordinal);
+    }
+
     [Fact]
     public async Task ReadOnlyRequestsAndFragmentedNotificationsUseThePublishedRpcShapes()
     {
@@ -165,11 +219,17 @@ public sealed class AgentHostReadClientTests
 
         public static async Task<Pair> CreateAsync()
         {
+            var (client, server) = await CreateSocketsAsync();
+            return new Pair(new AgentHostReadClient(client), server);
+        }
+
+        public static async Task<(WebSocket Client, WebSocket Server)> CreateSocketsAsync()
+        {
             var name = "ca" + Guid.NewGuid().ToString("N")[..8];
             var server = new NamedPipeServerStream(name, PipeDirection.InOut, 1, PipeTransmissionMode.Byte, PipeOptions.Asynchronous);
             var client = new NamedPipeClientStream(".", name, PipeDirection.InOut, PipeOptions.Asynchronous);
             await Task.WhenAll(server.WaitForConnectionAsync(), client.ConnectAsync());
-            return new Pair(new AgentHostReadClient(WebSocket.CreateFromStream(client, isServer: false, subProtocol: null, System.Threading.Timeout.InfiniteTimeSpan)),
+            return (WebSocket.CreateFromStream(client, isServer: false, subProtocol: null, System.Threading.Timeout.InfiniteTimeSpan),
                 WebSocket.CreateFromStream(server, isServer: true, subProtocol: null, System.Threading.Timeout.InfiniteTimeSpan));
         }
 

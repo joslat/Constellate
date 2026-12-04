@@ -472,12 +472,13 @@ The native Linux source replay now builds separately from the live App.
 Both keyless commands passed from a fresh checkout without acquiring the
 optional Copilot CLI. The recorded store produced the direct proof row.
 [Linux judge route](reviews/2026-12-03-public-source-preflight.md#native-linux-source-replay-without-the-copilot-cli-download)
-On this PC the packaged AHP tool listed 18 VS Code Insiders sessions and
-read one retained turn from an existing Copilot chat. Live arrival latency
-and desktop attachment remain open. The current App also replayed the
+On this PC the AHP tool listed 18 VS Code Insiders sessions and read one
+retained turn from an existing Copilot chat. The corrected probe now
+requires a completed watch before returning success in watch mode. Live
+arrival latency and desktop attachment remain open. The App also replayed the
 retained Claude settings at both native Windows sizes, including rewind.
 Live allowance controls stayed hidden in the historical view.
-[AHP passive subscription](reviews/2026-11-16-recorder-feasibility.md#4-december-packaged-windows-passive-subscription) ·
+[AHP passive subscription](reviews/2026-11-16-recorder-feasibility.md#4-december-passive-probe-exit-status) ·
 [Native settings](reviews/2026-12-03-claude-owned-settings.md#settings-replay-on-the-current-packaged-app)
 An owned native Windows fixture also verified the separate unreported
 Bitdeer allowance and controlled local reset count through rewind and
@@ -830,6 +831,11 @@ The restored viewer verified all 140 saved events, the restored package
 verified startup and reopen, and the restored snapshot returned the
 original proof directly in Relate. The copies live on C:.
 [Freeze recovery receipt](reviews/2026-12-03-freeze-recovery.md)
+
+On 4 December, C: had about 424 MB free. After NTFS compression of five
+new probe output folders, C: had about 2.7 GB free. All 1,470 file hashes
+matched before and after. The byte-check receipt is
+`.relate/scratch-compression-20261204.json`.
 
 `morning-main.bundle` records the reviewed sentence retention,
 demo handover and tracker. The isolated restore record is
