@@ -1,6 +1,6 @@
 # Constellate takeover
 
-The `0449c16` Windows kit supplies the pinned viewer for the five-task
+The `0449c16` Windows kit supplied the earlier viewer for the five-task
 review with the checkmark contrast repair. Both native sizes, both
 headless keyboard routes, both keyless replays, no-model startup and reopen,
 and the direct Relate proof passed. The five-task guide uses the original
@@ -15,11 +15,12 @@ node return on the genuine j11 export at both native sizes. Less motion
 restored the node immediately. [Native Memory Navigator evidence](reviews/2026-12-03-workbench-header-and-relationship-labels.md#4-december-native-graph-gestures-on-genuine-history)
 
 Current phase is freeze qualification. D9 is next on the live demo path.
-The participant launcher checks all 121 viewer files and the exact j11
-recording before opening the window. The operator can use `-VerifyOnly`
-to confirm the same inputs after a restart. The normal command opened
-and closed quietly on an inactive Windows desktop.
-[Participant preflight](reviews/2026-12-03-checkbox-focus-and-receipts.md#participant-launch-verification)
+The participant launcher now pins `850b624` and verifies all 121 viewer
+files and the exact j11 recording. In native Windows the Timeline and
+Memory Graph exposed their names, keyboard help and focus to accessibility
+tools. Both keyless replays and 39 affected tests passed. The operator can
+use `-VerifyOnly` to check the inputs after a restart.
+[Current participant and accessibility evidence](reviews/2026-12-03-d9-interaction-rating.md#4-december-native-canvas-accessibility)
 
 The five-task human review, physical Ctrl+3 and final specification and
 scoring evidence precede frozen candidate selection and the fresh H10

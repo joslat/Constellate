@@ -6,9 +6,9 @@ $ErrorActionPreference = 'Stop'
 if (-not $IsWindows) { throw 'The saved-history review uses the verified Windows viewer.' }
 . (Join-Path $PSScriptRoot 'ReplayKit.Common.ps1')
 $checkout = Assert-ReplayKitRealPath ([IO.Path]::GetFullPath((Join-Path $PSScriptRoot '../..')))
-$prepared = Join-Path $checkout '.relate/native-checkmark-0449c16-20261204'
+$prepared = Join-Path $checkout '.relate/d9-accessibility-tree-20261204'
 $binding = Get-ReplayKitFile $prepared 'source-binding.json'
-if ((Get-FileHash -LiteralPath $binding).Hash -cne '56248B04F6174F131F8356D75394FD417DB01771C9F07A0927CFED00CCB1A6F4') {
+if ((Get-FileHash -LiteralPath $binding).Hash -cne '8B4EDD6C95D3BBD768C7944112BD4FB13B8B3B320BFC5C7A257D29C7152F4B1B') {
     throw 'The saved-history viewer binding differs from the reviewed copy.'
 }
 $pins = Get-Content -LiteralPath $binding -Raw | ConvertFrom-Json -AsHashtable

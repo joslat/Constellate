@@ -278,9 +278,31 @@ control exposure failure. Both independent reviewers accepted the scope.
 Both new headless cases failed on the old source at `IsControlElement`.
 After the repair, 39 affected keyboard, recorded-view, Memory Graph and
 motion cases passed. The new cases check the name, help, control/content
-roles, focusability and focus. The native after-check and actual human
-walkthrough remain separate. Private tree and test receipts are under
-`.relate/d9-accessibility-tree-20261204`.
+roles, focusability and focus.
+
+Clean `850b624` built a Windows replay-only kit with manifest SHA-256
+`BBFFC2BE2FAAED603A1D7716615FC8FE102282441DF3D190D815033B325CA932`.
+Both keyless replays passed. The participant viewer reuses the verified
+read-only host and loads the exact ten Constellate assemblies from that
+kit. It verified the original 140-event export with one pending proposal at
+event 95. The standard-size native Timeline and Memory Graph each exposed
+their name, keyboard help and actual focus. Down moved the focus marker in
+Timeline and selected the next rule in Memory with event 140 preserved.
+The native candidate opened and closed with exit 0.
+
+The participant launcher now pins this viewer, with binding SHA-256
+`8B4EDD6C95D3BBD768C7944112BD4FB13B8B3B320BFC5C7A257D29C7152F4B1B`.
+`pwsh -NoProfile -File ./tools/release/Open-SavedHistoryReview.ps1 -VerifyOnly`
+passed from the repository and from a copy in a path with spaces. The
+altered binding, changed assembly, extra file and changed recording each
+exited 1 before launching the viewer. All 121 original viewer files and
+the history kept their hashes. The normal launcher started the verified
+viewer. The operator stopped computer use while that instance was open.
+
+The four saved native tree captures and focused tests cover Windows
+accessibility exposure. Screen-reader audio, the physical number-row
+shortcut and the five-task human walkthrough require separate evidence.
+Private receipts are under `.relate/d9-accessibility-tree-20261204`.
 
 ### Earlier partial keyboard evidence
 

@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
-  "sourceFingerprint": "7416ba0e6206d1fe79af2e0ac210abab3c379c9a8d946472a30f50b49abd7723",
-  "updatedAt": "2026-12-04T01:25:56.0211347+00:00",
+  "sourceFingerprint": "24535225fcb32fc38a62a474fd7d2d0ca38bbfa9ad1b1190131f808a8904ec66",
+  "updatedAt": "2026-12-04T01:32:42.5395879+00:00",
   "timezone": "Europe/Zurich",
   "headline": "4 December freeze qualification · D9 UI/UX review",
   "summary": "D9 is the next gate on the live demo path. The pinned Windows viewer is ready for the five-task human walkthrough. Physical Ctrl+3, the remaining specification evidence and the independent final ratings are pending. The earlier live checkpoint run recovered 24 of 24 rows with human approval. The frozen build still needs its own live recording. Full Windows confinement and native macOS remain release requirements.",
@@ -994,7 +994,7 @@
           "id": "D9",
           "title": "Native UI / UX / design acceptance: 85/100 gate",
           "status": "active",
-          "detail": "The pinned 0449c16 participant viewer verified the original 140-event j11 history with ten checks at each native size and two headless keyboard paths. Both checkmarks passed the native contrast comparison. Give to session passed native preview and Cancel with real Claude. Retract verified Git and Relate with controlled GitHub responses. Human Send, actual shared pull request activation, the five-task repeat, physical number-row input and remaining live specification evidence are open.",
+          "detail": "The pinned 850b624 participant viewer passed headless verification of all 121 files and 140 original j11 events. The standard-size native Timeline and Memory Graph exposed their names, keyboard help and focus. Earlier 0449c16 native contrast and both-size results remain recorded. Human Send, actual shared pull request activation, the five-task repeat, physical number-row input and remaining live specification evidence are open.",
           "phase": "release",
           "evidence": [
             "reviews/2026-11-30-essential-ui-first-pass.md",
@@ -1019,6 +1019,7 @@
             "reviews/2026-11-18-allowance-windows.md#4-december-ordinary-claude-account-display",
             "acceptance/evidence/2026-12-01-d9-native.json",
             "acceptance/ui-ux-legend.md",
+            "reviews/2026-12-03-d9-interaction-rating.md#4-december-native-canvas-accessibility",
             "reviews/2026-12-03-checkbox-focus-and-receipts.md#participant-launch-verification",
             "reviews/2026-12-02-d9-takeover-evidence.md",
             "reviews/2026-12-03-claude-owned-settings.md",
@@ -1896,7 +1897,7 @@
     {
       "date": "2026-12-04",
       "title": "Repaired two custom canvases missing from the Windows accessibility tree",
-      "detail": "The genuine j11 viewer kept its navigation names and event 140 across views, but Windows exposed neither custom canvas. Standard Avalonia automation peers now expose the existing names and keyboard help. Two regressions failed before the repair and 39 affected tests passed after it. Native after-check remains pending."
+      "detail": "On the genuine j11 replay, Windows exposed both canvas names, keyboard help and named focus on 850b624. Two regressions failed before the fix and 39 affected tests and both keyless replays passed after it. The refreshed participant launcher verified 121 files and 140 events and rejected four altered copies. Human acceptance remains open."
     },
     {
       "date": "2026-12-04",

@@ -32,18 +32,23 @@ Timeline positions headlessly. Select the fresh-recording source at the
 freeze gate.
 [Current candidate preflight](../reviews/2026-12-03-current-freeze-preflight.md)
 
-The participant guide uses the new pinned `0449c16` viewer with the same
-original j11 export. Native checks at 1440×900 and 1100×760 verified the
+The earlier `0449c16` viewer used the same original j11 export. Native
+checks at 1440×900 and 1100×760 verified the
 checkmark repair and both headless keyboard routes passed. The matching
 kit passed both replays, no-model startup and reopen, and the direct Relate
 proof. The earlier `c434a89` engineering and platform receipts are retained.
-[Current viewer and package evidence](../reviews/2026-12-03-checkbox-focus-and-receipts.md#windows-participant-viewer-with-the-contrast-repair)
+[Earlier viewer and package evidence](../reviews/2026-12-03-checkbox-focus-and-receipts.md#windows-participant-viewer-with-the-contrast-repair)
+
+The participant launcher uses `850b624` with the same original recording.
+The named Timeline and Memory Graph controls appeared in the native
+Windows accessibility tree with their keyboard help and held named focus
+during the standard-size check. Both keyless replays and 39 affected tests
+passed. [Current participant preflight](../reviews/2026-12-03-d9-interaction-rating.md#4-december-native-canvas-accessibility)
 
 The `12f3216` engineering kit supplies the refreshed conditional H10
 launch below. With stderr redirected, the Windows apphost reported the
 missing key and returned exit 1 before opening a workspace. Two headless
 startup checks kept the same workspace identity with zero Claude starts.
-The participant guide uses the pinned read-only `0449c16` viewer.
 [Packaged startup verification](../reviews/2026-12-03-claude-client-limits.md#matching-windows-and-linux-rehearsal-packages)
 
 ## 1. Observe the five-task walkthrough
