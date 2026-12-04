@@ -615,10 +615,49 @@ try {
         $profileNote = "Replay-only profile. The managed Copilot SDK is included. The downloaded Copilot CLI is omitted.$([Environment]::NewLine)"
     }
     [IO.File]::WriteAllText((Join-Path $stage 'dependency-notices.json'), ($noticeInventory|ConvertTo-Json -Depth 12), $utf8)
-    $suffix = if ($RuntimeIdentifier.StartsWith('win-')) { '.exe' } else { '' }
-    $nativePrerequisites = if ($RuntimeIdentifier.StartsWith('linux-')) {
+    $nativePrerequisites = if ($RuntimeIdentifier -ceq 'win-x64') {
+        "The Relate binary needs the Windows Visual C++ v14 x64 runtime.$([Environment]::NewLine)"
+    } elseif ($RuntimeIdentifier.StartsWith('linux-')) {
         "The Linux desktop needs Fontconfig (libfontconfig.so.1, from the libfontconfig1 package on Ubuntu and Debian).$([Environment]::NewLine)"
     } else { '' }
+    $replayInstructions = if ($RuntimeIdentifier.StartsWith('win-')) {
+        @'
+Recorded observations (22 events; original declared provenance retained). Paste this block into PowerShell from the kit directory.
+
+```powershell
+& {
+    param([switch]$Authored)
+    $tempName = 'constellate-replay-' + [Guid]::NewGuid().ToString('N')
+    $runtime = [IO.Directory]::CreateDirectory((Join-Path ([IO.Path]::GetTempPath()) $tempName)).FullName
+    $stdout = Join-Path $runtime 'replay.json'
+    $stderr = Join-Path $runtime 'replay.stderr'
+    $scenarioArguments = if ($Authored) { '--events ./app/Story/checkpoint-story.events.jsonl' }
+        else { '--recording ./app/Story/recordings/first-live-claude/manifest.json' }
+    $arguments = '--verify-replay {0} --relate-binary ./relate/__RELATE_ASSET__ --moment Passing --replay-root "{1}"' -f $scenarioArguments,(Join-Path $runtime 'replay')
+    $process = Start-Process -FilePath './app/Constellate.App.exe' -ArgumentList $arguments -WorkingDirectory (Get-Location).Path `
+        -WindowStyle Hidden -Wait -PassThru -RedirectStandardOutput $stdout -RedirectStandardError $stderr
+    Get-Content -LiteralPath $stdout -Raw
+    if ((Get-Item -LiteralPath $stderr).Length) { Write-Warning (Get-Content -LiteralPath $stderr -Raw).Trim() }
+    if ($process.ExitCode -ne 0) { throw "Constellate replay exited $($process.ExitCode)." }
+}
+```
+
+For the authored design preview (21 events), append `-Authored` after the closing `}`.
+'@.Replace('__RELATE_ASSET__', $release.asset)
+    } else {
+        @"
+Choose a new runtime directory outside this kit and outside any source checkout.
+
+Authored design preview (21 events):
+``````text
+./app/Constellate.App --verify-replay --events ./app/Story/checkpoint-story.events.jsonl --relate-binary ./relate/$($release.asset) --moment Passing --replay-root <fresh-outside-kit-directory>
+``````
+Recorded observations (22 events; original declared provenance retained):
+``````text
+./app/Constellate.App --verify-replay --recording ./app/Story/recordings/first-live-claude/manifest.json --relate-binary ./relate/$($release.asset) --moment Passing --replay-root <another-fresh-outside-kit-directory>
+``````
+"@
+    }
     $run = @"
 # Constellate qualification replay kit
 
@@ -626,16 +665,8 @@ This is internal qualification output, not a final frozen release or redistribut
 The .NET runtime is included. Native OS libraries, notices, macOS, GUI and clean-person evidence remain separate requirements.
 $($profileNote)$($nativePrerequisites)The optional repository builder/verifier scripts require PowerShell 7.4 or newer.
 Run the native app from this directory; no SDK, harness, account or API key is used by verification.
-Choose a new runtime directory outside this kit and outside any source checkout.
 
-Authored design preview (21 events):
-``````text
-./app/Constellate.App$suffix --verify-replay --events ./app/Story/checkpoint-story.events.jsonl --relate-binary ./relate/$($release.asset) --moment Passing --replay-root <fresh-outside-kit-directory>
-``````
-Recorded observations (22 events; original declared provenance retained):
-``````text
-./app/Constellate.App$suffix --verify-replay --recording ./app/Story/recordings/first-live-claude/manifest.json --relate-binary ./relate/$($release.asset) --moment Passing --replay-root <another-fresh-outside-kit-directory>
-``````
+$replayInstructions
 
 Both verification routes are headless and make no model calls. Expected result: correct origin/event count, passing24 and provenance to the exact approved sentence, UiInitialized=false, then owned Relate child closure.
 

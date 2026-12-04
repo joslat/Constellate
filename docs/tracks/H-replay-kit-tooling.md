@@ -98,3 +98,27 @@ those declarations to agree and checks the pinned managed SDK and payload
 paths. The default full profile keeps its CLI notice gate. Final packaging
 and redistribution review remain open.
 [Replay-only publish evidence](../reviews/2026-12-04-replay-without-copilot-cli.md)
+
+## 4 December waited Windows judge replay
+
+The direct PowerShell launch returned with empty stdout and no shell exit
+receipt while the Windows apphost replayed in the background. The generated
+`RUN.md` now gives Windows one PowerShell block that starts the apphost
+hidden, waits, displays the returned JSON and diagnostics, and reports a
+nonzero native exit. Recorded replay is the default. `-Authored` uses the
+separate design preview. Each invocation gets a fresh temp directory.
+
+`pwsh -NoProfile -File .relate/freeze-engineering-ac7fa6c-20261204/Verify-WaitedInstructions.ps1`
+extracted the generated Windows block and ran it from the pinned kit in
+a path with spaces. The recorded and authored commands exited 0 and
+reported 22 and 21 events respectively, 24 passing rows and closed Relate
+children. The missing-recording case reported native exit 1. The Linux
+command text matched the earlier template. Both independent reviews
+accepted the change. The technical rehearsal does not supply the H6
+participant result.
+
+`Build-ReplayKit.ps1 -RuntimeIdentifier win-x64 -ReplayOnly -AllowDirtySource`
+also built a 576-file kit from the reviewed working changes. Running
+`Verify-WaitedInstructions.ps1 -BuiltKit` against the emitted `RUN.md`
+passed both origins and the missing-input control. This package records
+its working-tree inputs and remains an engineering kit.

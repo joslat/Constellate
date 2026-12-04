@@ -45,11 +45,11 @@ Windows accessibility tree with their keyboard help and held named focus
 during the standard-size check. Both keyless replays and 39 affected tests
 passed. [Current participant preflight](../reviews/2026-12-03-d9-interaction-rating.md#4-december-native-canvas-accessibility)
 
-The `12f3216` engineering kit supplies the refreshed conditional H10
-launch below. With stderr redirected, the Windows apphost reported the
-missing key and returned exit 1 before opening a workspace. Two headless
+The `ac7fa6c` Windows engineering kit supplies the conditional H10 launch
+below. With stderr redirected, the packaged apphost reported a missing
+key and exited 1 before writing the workspace identity. Two headless
 startup checks kept the same workspace identity with zero Claude starts.
-[Packaged startup verification](../reviews/2026-12-03-claude-client-limits.md#matching-windows-and-linux-rehearsal-packages)
+[Current packaged startup verification](../tracks/H-release-candidate.md#ac7fa6c-windows-startup)
 
 ## 1. Observe the five-task walkthrough
 
@@ -97,22 +97,22 @@ requires the isolated four-role event sequence.
 ## 2. Record the fresh live run after D9 and freeze
 
 Record the selected source and kit hashes at the 4 December gate. The launch
-below applies if `12f3216` is the frozen candidate. Use a new run folder and
+below applies if `ac7fa6c` is the frozen candidate. Use a new run folder and
 the verified managed Claude Code 2.1.334 executable. Supply `BITDEER_API_KEY`
 through the operator's process environment. The live route starts a real
 model only when the operator launches a role in the App.
 
 ```powershell
 Set-Location C:\git\Constellate
-$kit = (Resolve-Path .relate/bitdeer-candidate-12f3216-20261204/windows/kit).Path
+$kit = (Resolve-Path -LiteralPath '.relate/publisher-notices-20261204/relocated publisher notice kit').Path
 $app = Join-Path $kit 'app/Constellate.App.exe'
 $dotnet = 'C:\Program Files\dotnet\dotnet.exe'
 $relate = Join-Path $kit 'relate/relate-windows-amd64.exe'
 $claude = (Resolve-Path .relate/morning-demo-20261203/claude-2.1.334/claude.exe).Path
 $pins = [ordered]@{
-    (Join-Path $kit 'kit.manifest.json') = '03BCFDB4FCCB8B1567ECD6677B49C847A49A9B7A331C68996B8E85D18C8EC5C2'
-    $app = 'D77B830DDF42A74710010057B69ED0424C200E45539F3AF5380879F61D6BCC59'
-    (Join-Path $kit 'app/Constellate.App.dll') = '80D6D6BC6B7649F1245CEE9AAF97CE899A8FA5DAC80C4D479FC14B4B49FA6DEA'
+    (Join-Path $kit 'kit.manifest.json') = '8074A3838198B2DB1B597A526F5A903B6F4B37E1AD90997D9ECBF0FCEEE7EEBB'
+    $app = '8789571D1F482E1AB8A008DB80F7D9423D23032866A38554E97A36D6DF13086E'
+    (Join-Path $kit 'app/Constellate.App.dll') = '35384D977953297F06AF1EB5E74BBC85F9AC82BE678EDBC5D6F139E277D88556'
     $relate = '08F3E1BA00737C4600B73605AD8FA576B5EEE7706BB03DD33E05D9276836AE4A'
     $claude = '2D475C75332DFEB351A5B3596AFDEF2D9C9A221364B8C975C52BF350A3F62886'
 }
@@ -192,3 +192,21 @@ records the exact export query and the verified Windows and Linux path.
 
 Then update the [1:50 video and submission draft](../tracks/H-demo-and-submission.md#offline-rehearsal-and-submission-draft)
 from the frozen recording and tested public replay.
+
+### Observe the fresh-person replay
+
+After H4, H5 and B7, give the participant the candidate kit and its
+`RUN.md`. Use the recorded route. The observer records the kit manifest
+hash, OS and architecture, prior exposure, exact command, elapsed time,
+exit or error, and any help the participant needed. Check the returned
+recording origin, the event count declared for that kit, the passing
+24-row result, and the exact approval in its provenance.
+
+On Windows, use the PowerShell block in `RUN.md` from the extracted
+kit. It chooses a fresh temp folder, waits for the packaged apphost,
+and displays the replay output before returning.
+
+The `ac7fa6c` engineering kit's preflight returned 22 recorded events,
+the exact approved words and 24 recovered rows. Its Relate child exited.
+The receipt records an operator preflight. H6 still needs the fresh
+participant and final kit.

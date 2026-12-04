@@ -59,7 +59,7 @@ shot list are ready for use now.
 [Seven-step walkthrough](walkthrough.html#owned-session) · [Video shot list](tracks/H-demo-and-submission.md#the-graph-in-the-video)
 
 The Windows freeze guide contains the conditional live launch for
-`12f3216`. Its relocated apphost passed the captured missing-key
+`ac7fa6c`. Its packaged apphost passed the captured missing-key
 diagnostic and both headless startup checks. The earlier operator
 preflight verified both judge replay commands from
 a fresh Windows source extraction. Windows and Linux read the same exact
@@ -68,7 +68,7 @@ component runs passed 3,175 of 3,194 tests. The remaining fixtures depend
 on Windows symlink privilege. The qualification runner now records both
 link probes before invoking the SDK or tests and stopped early in both
 Windows modes on this account.
-[Matching rehearsal packages](reviews/2026-12-03-claude-client-limits.md#matching-windows-and-linux-rehearsal-packages) · [Earlier operator and judge preflight](reviews/2026-12-03-freeze-operator-preflight.md)
+[Current Windows preflight](tracks/H-release-candidate.md#ac7fa6c-windows-startup) · [Earlier operator and judge preflight](reviews/2026-12-03-freeze-operator-preflight.md)
 [Windows link preflight](tracks/H-replay-kit-tooling.md#4-december-windows-qualification-link-preflight)
 
 The current App source gives an actionable terminal diagnostic for missing
@@ -85,6 +85,12 @@ The recorded replay produced the expected direct Relate proof. The current
 Devpost draft includes setup and reuse disclosure. The
 working GitHub repository was still private when checked on 4 December.
 [Current standalone judge rehearsal](reviews/2026-12-03-public-source-preflight.md#4-december-standalone-judge-clone-with-empty-nuget-caches) · [Submission runbook](tracks/H-demo-and-submission.md#submission-readiness-on-4-december)
+
+The generated Windows `RUN.md` now waits for the native apphost and
+prints its report. Both replay modes and the missing-recording diagnostic
+passed from a kit in a path with spaces. The H6 observer instructions are
+ready for the final kit and a fresh participant.
+[Windows judge command](tracks/H-replay-kit-tooling.md#4-december-waited-windows-judge-replay)
 
 The Windows walkthrough now captures the recorded replay's store path
 and queries a new Relate snapshot in one terminal block. Its terminal

@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
-  "sourceFingerprint": "fe2c19e206f2bd34ff123b6d22e37e619f426a5e1f80fd134f57e18fcaf7493a",
-  "updatedAt": "2026-12-04T02:14:36.9473037+00:00",
+  "sourceFingerprint": "a78f3273b910b8f4ee0e0ffa28162e9f85f45fc2a9726908d8cd4c58c53a905f",
+  "updatedAt": "2026-12-04T02:27:37.1125421+00:00",
   "timezone": "Europe/Zurich",
   "headline": "4 December freeze qualification · D9 UI/UX review",
   "summary": "D9 is the next gate on the live demo path. The pinned Windows viewer is ready for the five-task human walkthrough. Physical Ctrl+3, the remaining specification evidence and the independent final ratings are pending. The earlier live checkpoint run recovered 24 of 24 rows with human approval. The frozen build still needs its own live recording. Full Windows confinement and native macOS remain release requirements.",
@@ -1900,6 +1900,16 @@
     }
   ],
   "activity": [
+    {
+      "date": "2026-12-04",
+      "title": "Made the Windows judge replay wait for its real result",
+      "detail": "The generated Windows RUN.md waits on the native apphost and prints its actual report. The pinned and newly built replay kits each returned 22 and 21 events with 24 passing rows, and reported native exit 1 for a missing recording. Linux instructions are unchanged. H6 remains open."
+    },
+    {
+      "date": "2026-12-04",
+      "title": "Prepared and checked the current Windows H10 launch pins",
+      "detail": "The packaged ac7fa6c apphost refused a missing key before workspace identity creation. Two headless startup checks kept the same identity and all five input hashes. No UI or model initialized. The conditional freeze recipe now uses this kit."
+    },
     {
       "date": "2026-12-04",
       "title": "Verified the AgentMemory assemblies, migrations and proposed notice",

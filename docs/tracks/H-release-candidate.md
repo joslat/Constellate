@@ -458,6 +458,22 @@ NuGet package reader to match each signed archive's content hash to the
 clean restore manifest. Both scripts and receipts are in
 `.relate/agentmemory-notice-preflight-20261204`.
 
+### ac7fa6c Windows startup
+
+`pwsh -NoProfile -File .relate/freeze-engineering-ac7fa6c-20261204/Verify-WindowsStartup.ps1`
+exercised the pinned Windows full kit's apphost from a new Git
+workspace with a space in its path. The missing-key case exited 1 with
+the expected terminal message before creating the workspace identity.
+The first open and reopen under `--verify-live-startup` each exited 0,
+reported ready and disposed, and used the same identity. Both recorded
+zero sessions or role results, zero model calls and no initialized UI.
+The five file pins and the empty visible Git status stayed stable.
+
+The [conditional H10 recipe](../acceptance/freeze-rehearsal.md#2-record-the-fresh-live-run-after-d9-and-freeze)
+now uses those five exact pins. The original receipts are under
+`.relate/freeze-engineering-ac7fa6c-20261204/windows-startup`. D9, frozen
+candidate selection and the live approval sequence remain open.
+
 ## 3 December Windows snapshot rehearsal
 
 The closed 22-event public replay store round-tripped through a `.rl` with
