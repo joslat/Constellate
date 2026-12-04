@@ -312,3 +312,21 @@ NuGet file. The package names the `github/copilot-agent-runtime` commit
 notice inventory records it separately from the public license commit.
 Build-source equivalence and the downloaded Copilot CLI's separate
 redistribution review remain open.
+
+## 4 December Neo4j driver and MCP C# SDK notices
+
+The kit preserves four upstream files byte for byte, bound to the
+published packages and their tagged source commits.
+
+| Packages | Source commit | Preserved files |
+| --- | --- | --- |
+| `Neo4j.Driver` 6.3.0 | `f8a4020c589489a92c969856d6a624619080d276` | `LICENSE` and `NOTICE`. [Neo4j driver source](https://github.com/neo4j/neo4j-dotnet-driver/tree/f8a4020c589489a92c969856d6a624619080d276) |
+| `ModelContextProtocol`, `ModelContextProtocol.Core` and `ModelContextProtocol.AspNetCore` 2.4.0 | `4cbf42ef107763f0bc75c358af8cb2dfe47a769a` | `LICENSE` and `THIRD-PARTY-NOTICES.txt`. [MCP C# SDK source](https://github.com/modelcontextprotocol/csharp-sdk/tree/4cbf42ef107763f0bc75c358af8cb2dfe47a769a) |
+
+Each restored NuGet manifest declares Apache-2.0 and the exact commit
+above. `Neo4j.Driver` reports the repository's address in `projectUrl` and
+leaves the repository URL attribute absent. The MCP packages report both
+their project website and source URL. The builder verifies those fields
+and the deployed .NET 10 DLL against the restored package. It records each
+matched assembly and one shared copy of the two MCP notice files. Final
+redistribution review remains open.
