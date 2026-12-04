@@ -164,6 +164,13 @@ replays and reproduced the direct Relate proof. The exact Windows package
 passed all 688 App cases, including both accessibility regressions.
 [Current Linux qualification](tracks/H-release-candidate.md#ac7fa6c-native-linux-solution-and-full-kit) · [Windows App suite](tracks/H-release-candidate.md#ac7fa6c-packaged-windows-app-suite)
 
+A clean Windows full kit and the qualified Linux full kit also round-tripped
+through a ZIP and a native tar.gz with checked SHA-256 values. Both fresh
+extractions passed both replays. The unpacked Windows `RUN.md` command and
+SDK-free Linux run returned the same direct Relate proof. The archives
+remain local engineering rehearsals.
+[Archive rehearsal](tracks/H-release-candidate.md#4-december-release-archive-rehearsal)
+
 The revised 1:50 video rehearsal ends with a read-only Relate query on the
 recorded `.rl` and the tested keyless replay command. The private viewing
 cut adds dated native stills of the proposal, saved human sentence and

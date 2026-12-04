@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
-  "sourceFingerprint": "c80470414c158939d763a8cfb74bf7f09f50d7b678c9ca16967b224eafd53c5b",
-  "updatedAt": "2026-12-04T02:33:26.9343794+00:00",
+  "sourceFingerprint": "4d265831d0f68303048747244e13dd3515fe22a2ee1772a0111683f01d646e85",
+  "updatedAt": "2026-12-04T02:40:08.4458877+00:00",
   "timezone": "Europe/Zurich",
   "headline": "4 December freeze qualification · D9 UI/UX review",
   "summary": "D9 is the next gate on the live demo path. The pinned Windows viewer is ready for the five-task human walkthrough. Physical Ctrl+3, the remaining specification evidence and the independent final ratings are pending. The earlier live checkpoint run recovered 24 of 24 rows with human approval. The frozen build still needs its own live recording. Full Windows confinement and native macOS remain release requirements.",
@@ -405,7 +405,7 @@
           "id": "B7",
           "title": "Full portable initialization and stable-reopen acceptance",
           "status": "blocked",
-          "detail": "Clean c434a89 passed 3,876 Linux cases and relocated kit verification. Windows passed 682 packaged App and 3,175 of 3,194 additional component cases. The new runner stops before SDK invocation when either link probe fails. Recorder's 19 link cases, native macOS and hosted incident disposition remain open.",
+          "detail": "Clean ac7fa6c passed 3,882 native Linux cases and both full-kit replays. The packaged Windows App suite passed all 688 cases. An earlier Windows component run passed 3,175 of 3,194. The runner stops before the SDK when either link probe fails. Recorder's 19 Windows link cases, native macOS and hosted incident disposition remain open.",
           "phase": "release",
           "evidence": [
             "tracks/B-stable-reopen-acceptance.md",
@@ -994,7 +994,7 @@
           "id": "D9",
           "title": "Native UI / UX / design acceptance: 85/100 gate",
           "status": "active",
-          "detail": "The pinned 850b624 participant viewer passed headless verification of all 121 files and 140 original j11 events. The standard-size native Timeline and Memory Graph exposed their names, keyboard help and focus. Earlier 0449c16 native contrast and both-size results remain recorded. Human Send, actual shared pull request activation, the five-task repeat, physical number-row input and remaining live specification evidence are open.",
+          "detail": "The pinned 850b624 participant viewer verified all 121 files and 140 original j11 events. Native Timeline and Memory Graph exposed accessible names, help and focus. All 688 packaged ac7fa6c Windows App cases passed, including both canvas cases. Human Send, actual shared pull request activation, the five-task repeat, physical number-row input and remaining live specification evidence are open.",
           "phase": "release",
           "evidence": [
             "reviews/2026-11-30-essential-ui-first-pass.md",
@@ -1662,9 +1662,10 @@
           "id": "H5",
           "title": "Self-contained Windows / macOS / Linux builds",
           "status": "planned",
-          "detail": "Clean ac7fa6c Windows full and Linux x64 replay-only kits verify Agent Framework and PDFsharp/MigraDoc notices, 31 selected assemblies in the reviewed groups and both keyless routes. Three AgentMemory DLLs and 19 migrations per kit match the fresh NuGet archives. The proposed shared license still needs owner disposition. Final notice review, native macOS, Windows confinement and frozen packages remain open.",
+          "detail": "The clean c821211 Windows full ZIP and qualified ac7fa6c Linux full tar.gz passed checksum, extraction, both keyless replays and direct Relate proof. Their product and test source match. The proposed AgentMemory notice still needs owner disposition. Final notice review, native macOS, Windows confinement and frozen packages remain open.",
           "phase": "release",
           "evidence": [
+            "tracks/H-release-candidate.md#4-december-release-archive-rehearsal",
             "tracks/H-release-candidate.md#4-december-agent-framework-and-pdfsharp-package-notices",
             "tracks/H-release-candidate.md#4-december-additional-managed-package-notices",
             "tracks/H-release-candidate.md#4-december-net-extensions-package-notices",
@@ -1900,6 +1901,11 @@
     }
   ],
   "activity": [
+    {
+      "date": "2026-12-04",
+      "title": "Rehearsed delivery of the Windows and Linux full kit archives",
+      "detail": "The Windows ZIP and native Linux tar.gz passed both checksum readers, exact archive membership and verified extraction to fresh paths. The extracted Windows judge command and SDK-free Linux replay returned the same direct Relate proof. The two full kits retain their exact distinct source commits and the archives stay local."
+    },
     {
       "date": "2026-12-04",
       "title": "Passed the complete App suite against the current Windows package",

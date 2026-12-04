@@ -525,6 +525,38 @@ Private receipts are in the `windows-suite` directory beside the runner.
 The full Windows qualification still needs a runner with working file
 and directory symbolic links. D9 still needs the observed Windows tasks.
 
+## 4 December release archive rehearsal
+
+The clean `c821211` full Windows kit includes the waited PowerShell
+instructions. The already qualified `ac7fa6c` full Linux kit supplied the
+native tar archive. Their product source, tests and SDK build inputs
+match. Each archive retains its own exact commit and kit manifest.
+
+| Archive | Payload plus manifest | Bytes | SHA-256 |
+| --- | ---: | ---: | --- |
+| `constellate-engineering-win-x64.zip` | 690 | 273,454,762 | `ed8c68d933c5511a8396d1f4e1cc50d62a19b6f7a1114beda439c051e956b57d` |
+| `constellate-engineering-linux-x64.tar.gz` | 669 | 244,818,736 | `cf5e5a61694d6c618eaa9c8953e35ef9c3207bf125f185e16a4e727faf66ca19` |
+
+Windows checked `SHA256SUMS.txt` with `Get-FileHash`, and native Linux
+checked both archives with `sha256sum --check SHA256SUMS.txt`. Each archive's
+file list matched its manifest plus the manifest file. The Linux extraction
+as an unprivileged user preserved mode `755` on the App and Relate.
+
+`Test-ReplayKit.ps1` checked the extracted files before and after replay.
+Both native kits unpacked into fresh paths with spaces and replayed the
+21 authored and 22 recorded events. The App returned 24 passing rows and
+the exact approval. Linux repeated both replays in an SDK-free container
+with networking disabled. Windows PowerShell 5.1 ran the recorded block
+from the extracted `RUN.md`. Both extracted kits produced the same single
+direct Relate proof row from their own cloned `.rl` files. The extracted
+Windows full kit also passed five Relate and 18 Copilot CLI notice checks.
+
+The archives, checksum list, pack scripts, extraction and replay receipts
+are under `.relate/judge-archive-rehearsal-20261204`. Both independent
+reviewers accepted this local archive rehearsal for H5 and H6. The final
+source, native platforms, shareable notice inventory, fresh participant
+and frozen story remain open.
+
 ## 3 December Windows snapshot rehearsal
 
 The closed 22-event public replay store round-tripped through a `.rl` with
