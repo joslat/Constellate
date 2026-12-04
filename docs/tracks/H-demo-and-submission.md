@@ -582,10 +582,11 @@ runs keylessly. [Reuse and third-party inventory](../reuse.md)
 
 **Judge setup**
 
-Start with the [README replay](../../README.md#setup-and-run). The
-[Windows walkthrough](../walkthrough.html#proof) runs the recorded
-scenario and inspects a generated Relate snapshot without needing to
-copy a path from terminal output.
+Start with the README replay. To inspect the graph directly, copy the
+single proof block from the walkthrough into PowerShell at the checkout
+root on Windows x64 or Linux x64. It runs the keyless recorded replay,
+saves a `.rl` snapshot and returns the evidence for both graph questions.
+[README replay](../../README.md#setup-and-run) · [Copy the proof command](../walkthrough.html#proof-from-source)
 
 ### Submission readiness on 4 December
 
@@ -594,8 +595,9 @@ period. A read-only GitHub check on 4 December reported
 `joslat/Constellate` as private with no topics. Registration and submission
 are through Devpost. The public entry
 needs the `relate` topic through judging and announcement, a runnable README,
-the disclosure and a demo. The rules checked on 4 December require the demo
-to show the paid feature in use. The planned 1:50 video fits the two-minute
+the disclosure and a demo. The rules checked on 4 December call for showing
+key-dependent features running in the demo and documenting the provider,
+model and key location. The planned 1:50 video fits the two-minute
 limit and needs a judge-accessible link without a login or payment.
 The internal 10 December target leaves time before the official deadline of
 11 December 18:00 PST, which is 12 December 03:00 in Zürich.
@@ -617,7 +619,7 @@ final link. The organizer recommends the additional GitHub topic
 `relate-neo4j-hackathon`. Keep the required `relate` topic on the published
 repository. [Organizer checklist](https://relate.devpost.com/)
 
-The Windows judge walkthrough's exact source-build and proof blocks
+The earlier Windows judge walkthrough's source-build and proof blocks
 passed from a fresh `e784bda` export in a directory with spaces. The App
 built with zero warnings and errors. The recorded replay applied 22
 events, closed Relate and returned the expected proof row. A second
@@ -625,7 +627,45 @@ read-only query left the new snapshot byte-identical. The proof block
 rejected the authored preview's successful query with zero matching rows.
 Both reviewers accepted the scope and provenance. The command and
 verification receipts are under `.relate/judge-walkthrough-proof-20261204`.
-[Verified walkthrough section](../walkthrough.html#proof)
+[Current walkthrough section](../walkthrough.html#proof)
+
+#### Copyable judge proof on Windows and Linux
+
+The current proof block starts in a fresh PowerShell session from the
+checkout root. It uses the source launcher and the checksum-verified
+platform Relate binary, then prints the new local `.rl` path and one
+read-only proof row. This avoids carrying shell variables from the desktop
+build section. The Copy proof command button copies the exact tested block.
+
+```powershell
+$trial = 'D:/Constellate-Judge-Copyable-Proof-20261204'
+pwsh -NoProfile -File (Join-Path $trial 'Windows.ps1')
+pwsh -NoProfile -File (Join-Path $trial 'Linux.ps1')
+python (Join-Path $trial 'Verify-CopyButton.py')
+```
+
+The commands used fresh `28542d7` source extractions in paths with spaces,
+PowerShell 7.6.9, the 10.0.403 SDK and existing package caches. Linux ran
+unprivileged on Ubuntu 24.04 x64 with networking disabled. Both first
+attempts exposed a case-sensitive mismatch between the proof block and the
+launcher's `Origin` field. The corrected block exited 0 on both platforms.
+Both returned the existing proof row with SHA-256
+`4F56227E2619682986DB197073E946AC54BD261469F10179E0BC88EB5E6CF8DE`.
+It contains the 23-row failure with row 17 missing, the passing 24-row
+result, the Fixer delivery and the exact approved sentence. Repeat reads
+matched and left both snapshots and all recorded inputs unchanged.
+The offline SDK reported a workload verification notice after the proof.
+
+The browser check compared the copied text after newline normalization
+with the tested block. It verified the selectable text fallback when
+clipboard access was denied. Windows and Linux receipts are under
+`windows-final` and `linux-final`. The proof uses the public 18 November
+recording. Both independent reviewers checked the proof bytes, command and
+scope. Frozen H4 snapshot, H6 fresh-person replay and final publication
+remain pending. No model ran.
+[Current source proof block](../walkthrough.html#proof-from-source)
+
+#### Remaining submission steps
 
 1. Complete the remaining live and five-task human review. Close the
    eligible freeze decisions and record the actual composer approval and

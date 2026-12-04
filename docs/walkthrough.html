@@ -300,20 +300,28 @@ Start-ConstellateSource -NewWorkspace</code></pre>
       <span>Passing check</span><span aria-hidden="true">→</span><span>File version</span><span aria-hidden="true">→</span><span>Session</span><span aria-hidden="true">→</span><span>Delivered packet</span><span aria-hidden="true">→</span><span>Approved revision</span><span aria-hidden="true">→</span><span>Human sentence</span>
     </div>
     <p>The selected repository's working ledger lives in <code>.relate/store/</code>. The shared rule is exported in <code>.mind/</code> when the approval and export complete. The replay creates its own isolated ledger from the recorded observations.</p>
-    <details>
+    <details id="proof-from-source">
       <summary>Open the replay graph directly with Relate</summary>
-      <p>After the Windows source build above, use the same PowerShell session to run this block. It verifies the recorded replay, clones its closed store to a new <code>.rl</code> file, then runs the read-only Cypher proof.</p>
-      <pre><code>$replayJson = &amp; $dotnet $app --verify-replay @replay
-if ($LASTEXITCODE -ne 0) { throw 'Recorded replay verification failed.' }
-$result = $replayJson | Out-String | ConvertFrom-Json
-$store = (Resolve-Path -LiteralPath $result.dataPath).Path
-$snapshot = Join-Path (Split-Path -Parent $store) ('walkthrough-' + [Guid]::NewGuid().ToString('N') + '.rl')
-&amp; $relate clone $store $snapshot
-if ($LASTEXITCODE -ne 0) { throw 'Could not clone the replay store.' }
-$query = Get-Content -LiteralPath ./demo/checkpoint-proof.cypher -Raw
-$proof = @(&amp; $relate query $query --database $snapshot --read-only --jsonl --no-agent-mode --timeout 15s)
-if ($LASTEXITCODE -ne 0 -or $proof.Count -ne 1) { throw 'Expected one recorded checkpoint proof row.' }
-$proof</code></pre>
+      <p>Open PowerShell 7.4 or later (<code>pwsh</code>) at the root of a Windows x64 or Linux x64 checkout with the <a href="../README.md#setup-and-run">source prerequisites</a>. Paste this block. It runs the recorded replay with no API key, saves its closed store as a new <code>.rl</code> file and queries that snapshot directly.</p>
+      <pre><code id="relate-proof-command">&amp; {
+    $replayText = &amp; ./demo/replay.ps1 -Recording ./demo/recordings/first-live-claude/manifest.json -Verify -Moment Passing | Out-String
+    $reportJson = [regex]::Match($replayText, '(?ms)^\{\s*"Origin"\s*:.*?^\}\s*$')
+    if (!$reportJson.Success) { throw 'Could not read the recorded replay report.' }
+    $report = $reportJson.Value | ConvertFrom-Json
+    if ($report.Origin -ne 'Store recording' -or !$report.DataPath) { throw 'Expected the recorded replay store.' }
+
+    $relate = $env:CONSTELLATE_RELATE_BINARY
+    $store = (Resolve-Path -LiteralPath $report.DataPath).Path
+    $snapshot = Join-Path (Split-Path -Parent $store) 'checkpoint-proof.rl'
+    &amp; $relate clone $store $snapshot | Out-Null
+    if ($LASTEXITCODE -ne 0) { throw 'Could not clone the replay store.' }
+    $query = Get-Content -LiteralPath ./demo/checkpoint-proof.cypher -Raw
+    $proof = @(&amp; $relate query $query --database $snapshot --read-only --jsonl --no-agent-mode --timeout 15s)
+    if ($LASTEXITCODE -ne 0 -or $proof.Count -ne 1) { throw 'Expected one recorded checkpoint proof row.' }
+    Write-Host "Snapshot saved at $snapshot"
+    $proof
+}</code></pre>
+      <div class="command-actions"><button class="copy-command" type="button" data-command="relate-proof-command" data-status="relate-proof-status" hidden>Copy proof command</button><span class="muted" role="status" id="relate-proof-status"></span></div>
       <ul>
         <li><strong>Who still held the original rule?</strong> The Importer and Proposer have earlier-rule receipts. Control has its separate <code>summary.format</code> rule.</li>
         <li><strong>Which rule reached the Fixer?</strong> The passing 24-row result links through the Fixer's packet to the revision and exact approved sentence. The earlier run recovered 23 rows and missed row 17.</li>

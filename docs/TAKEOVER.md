@@ -708,6 +708,12 @@ proposal to the end. **History Passing** selected the 24-row result and
 names the red square with an X and locates the playback controls.
 [Graphical rehearsal](tracks/H-release-candidate.md#graphical-judge-walkthrough-on-the-notice-archive)
 
+The walkthrough now has one copyable command for direct Relate proof
+from a source checkout. The exact block ran on Windows x64 and offline
+Ubuntu x64, generated a local `.rl` on each and returned the same proof
+row. The frozen H4 snapshot remains a separate deliverable.
+[Direct judge proof](tracks/H-demo-and-submission.md#copyable-judge-proof-on-windows-and-linux)
+
 Clean `c828e5c` passed all 146 native Linux package helper checks and
 both relocated 24-row replays. The Linux kit retained its original
 QuestPDF notices, and its two PDF libraries passed a separate loader

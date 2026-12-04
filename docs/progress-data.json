@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
-  "sourceFingerprint": "c2b503b02c8a602b28cc4fa7edccd887bfe9f5a6feab36b9a5cee845b803693e",
-  "updatedAt": "2026-12-04T18:51:49.1943964+00:00",
+  "sourceFingerprint": "31bec62cfb45ae13e5ead0f648645c85cc3fbf64d71ef9a4b60ae473ee0face8",
+  "updatedAt": "2026-12-04T18:58:11.8990277+00:00",
   "timezone": "Europe/Zurich",
   "headline": "4 December freeze qualification · D9 UI/UX review",
   "summary": "D9 is the next gate on the live demo path. The pinned Windows viewer is ready for the five-task human walkthrough. Physical Ctrl+3, the remaining specification evidence and the independent final ratings are pending. The earlier live checkpoint run recovered 24 of 24 rows with human approval. The frozen build still needs its own live recording. Native macOS verification is parked. Full Windows confinement remains open.",
@@ -1804,9 +1804,10 @@
           "id": "H8",
           "title": "Final README, release and submission",
           "status": "planned",
-          "detail": "The standalone 3cc6986 clone verified 1,269 tracked paths, 553 local references and 294 fragments with zero new scan alerts. OCR read all 11 new walkthrough images with no configured markers. The shortcut and both README routes reached 24 rows with initially empty private NuGet caches. All 77 published package archives were verified. Final artifacts, fresh-person acceptance, publication and submission remain open.",
+          "detail": "The standalone 3cc6986 clone passed source, link, media and keyless replay checks. The walkthrough now has a single copyable direct proof tested on Windows and offline Ubuntu. It generated local snapshots and the same Relate row. Final artifacts, fresh-person acceptance, publication and submission remain open.",
           "phase": "release",
           "evidence": [
+            "tracks/H-demo-and-submission.md#copyable-judge-proof-on-windows-and-linux",
             "reviews/2026-12-03-public-source-preflight.md#4-december-source-preflight-after-the-long-path-repair",
             "reviews/2026-12-03-public-source-preflight.md#4-december-cold-judge-rehearsal-after-the-windows-repairs",
             "reviews/2026-12-03-public-source-preflight.md#4-december-current-standalone-judge-source-rehearsal",
@@ -1988,6 +1989,11 @@
     }
   ],
   "activity": [
+    {
+      "date": "2026-12-04",
+      "title": "Made the direct Relate proof copyable on Windows and Linux",
+      "detail": "The exact walkthrough block ran from fresh source extractions on Windows and offline Ubuntu x64. It uses the keyless recorded replay to generate a local snapshot and verify one proof row with both outcomes and the exact approval. Both snapshots remained unchanged on re-read. The browser copied the tested block and selected it if clipboard access was denied. H4 and H6 remain open. No model ran."
+    },
     {
       "date": "2026-12-04",
       "title": "Verified native rail docking and width restoration on genuine history",
