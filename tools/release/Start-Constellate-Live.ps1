@@ -7,7 +7,7 @@ if (!$IsWindows) { throw 'This walkthrough uses the prepared Windows kit.' }
 . (Join-Path $PSScriptRoot 'ReplayKit.Common.ps1')
 $repo = Assert-ReplayKitRealPath ([IO.Path]::GetFullPath((Join-Path $PSScriptRoot '../..')))
 $frozen = $PSBoundParameters.ContainsKey('FrozenSource')
-$revision = if ($frozen) { $FrozenSource } else { '31bbd1e' }
+$revision = if ($frozen) { $FrozenSource } else { 'e1eba84' }
 $candidates = Import-PowerShellDataFile -LiteralPath (Join-Path $PSScriptRoot 'FrozenCheckpointKits.psd1')
 if ([string]::IsNullOrWhiteSpace($revision) -or !$candidates.ContainsKey($revision)) {
     throw 'Use the pinned source revision recorded at freeze.'

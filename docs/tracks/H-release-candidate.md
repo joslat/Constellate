@@ -1,5 +1,21 @@
 # Scope/freeze review and release-candidate qualification
 
+## Current prepared Windows walkthrough kit
+
+Clean `e1eba84` adds playback mark motion, direct verified source in
+Inspector, and scoped discovery for the Claude Fixer. New local 01 and
+02 launches verify its 689-file kit. Both keyless routes recovered 24
+rows and preserved the exact direct Relate proof. Headless startup and
+reopen preserved the workspace identity with zero Claude starts. Seven
+App cases passed against the eleven packaged modules, and 41 request and
+role cases passed from the same source. The isolated copied viewer read
+all 140 genuine j11 events. The participant shortcut continues to use its
+reviewed `31bbd1e` viewer.
+
+The kit remains for local walkthroughs. Full Windows confinement,
+redistribution, D9, freeze selection and the fresh H10 recording are
+open. [Exact pins, commands and receipts](../reviews/2026-12-04-playback-and-selected-source.md#prepared-windows-walkthroughs)
+
 ## 4 December matching Windows and Linux kits with contextual tabs
 
 Clean `078f0ce` is the source of the earlier matching Windows walkthrough kit
@@ -83,7 +99,7 @@ reached 24 passing rows and returned the same read-only Relate proof.
 The missing-key guard exited before opening a workspace, and two
 model-free starts kept the same workspace identity.
 
-The Windows 01 and 02 shortcuts use this kit. The 01 shortcut replayed
+The Windows 01 and 02 shortcuts used this kit for these checks. The 01 shortcut replayed
 22 recorded events and recovered all 24 rows. The 02 shortcut reused
 the saved Windows user key and reopened without a prompt in the
 model-free startup check. The D9 shortcut uses its ten
@@ -101,7 +117,6 @@ pwsh -NoProfile -File (Join-Path $receipts 'Verify-CurrentKit.ps1')
 .\Start-Constellate-Live.cmd -FrozenSource 31bbd1e -VerifyOnly
 & 'D:/Constellate-Replay-Transport-20261204/Open-Constellate-Replay.cmd' -VerifyOnly
 .\Open-Constellate-Review.cmd -VerifyOnly
-.\Start-Constellate-Live.cmd -VerifyOnly
 ```
 
 The kit manifest SHA-256 is

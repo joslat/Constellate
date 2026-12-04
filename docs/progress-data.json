@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
-  "sourceFingerprint": "e96f21a8751717a63ca84e412119f37b9404c65d482683cd538b6f6c1e5b5297",
-  "updatedAt": "2026-12-04T14:33:30.6512689+00:00",
+  "sourceFingerprint": "aea73255a9dcc24639347c7888ab8e6126fd5f93463886462dc06afe9136ae93",
+  "updatedAt": "2026-12-04T14:38:36.0449067+00:00",
   "timezone": "Europe/Zurich",
   "headline": "4 December freeze qualification · D9 UI/UX review",
   "summary": "D9 is the next gate on the live demo path. The pinned Windows viewer is ready for the five-task human walkthrough. Physical Ctrl+3, the remaining specification evidence and the independent final ratings are pending. The earlier live checkpoint run recovered 24 of 24 rows with human approval. The frozen build still needs its own live recording. Native macOS verification is parked. Full Windows confinement remains open.",
@@ -1952,6 +1952,11 @@
     }
   ],
   "activity": [
+    {
+      "date": "2026-12-04",
+      "title": "Prepared the updated Windows walkthrough shortcuts",
+      "detail": "New replay and live launches use e1eba84. Both keyless routes, same-workspace headless reopen, original j11 readback, seven packaged App cases and 41 Claude request and role cases passed. The genuine D9 participant viewer keeps its existing pin. The active live run was left open."
+    },
     {
       "date": "2026-12-04",
       "title": "Connected playback to Workspace marks and file clicks to verified source",

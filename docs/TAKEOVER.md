@@ -67,6 +67,12 @@ authority and the exact human receipt. The user's original run and the
 fresh H10 requirement remain separate.
 [Fixer stop and regression evidence](reviews/2026-12-04-playback-and-selected-source.md#guided-fixer-stop-and-scoped-discovery)
 
+New walkthrough launches use the prepared `e1eba84` Windows kit. Its
+seven exact packaged cases, both keyless replays and same-workspace
+headless reopen passed. Both Windows walkthrough shortcuts verified
+the new kit. The participant review retains the pinned j11 viewer.
+[Updated Windows shortcuts](reviews/2026-12-04-playback-and-selected-source.md#prepared-windows-walkthroughs)
+
 The guided 01 replay now labels the evidence and history controls by
 their actual text and location. The updated build on D: has read-only
 start, play or pause, and end controls in a compact row with space for
@@ -115,9 +121,9 @@ receipt stays with `cf194d7`.
 The full Linux run on `078f0ce` passed 3,899 cases and found two
 Conversation regressions. The `31bbd1e` repair restores recorded
 follow-up facts and imported rule provenance. Seventeen Windows cases
-passed on a clean rebuild. The 02 shortcut and the current H10
-engineering option use its 689-file kit, which passed both replays
-and model-free startup and reopen.
+passed on a clean rebuild. This earlier 02 kit passed both replays and
+model-free startup and reopen. It remains available as an explicit
+engineering option. New walkthrough launches use `e1eba84`.
 [Repaired Windows kit](tracks/H-release-candidate.md#repaired-conversation-in-the-windows-kit)
 
 The matching `49ed5c3` Linux repeat passed all 3,902 tests, including

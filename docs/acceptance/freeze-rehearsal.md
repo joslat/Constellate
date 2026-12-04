@@ -106,6 +106,14 @@ and packaged long-path cohort passed. The launcher verifies all 689
 files when that revision is selected explicitly.
 [Long-path kit verification](../tracks/H-release-candidate.md#windows-engineering-kit-with-the-long-path-repair)
 
+The local Windows walkthrough shortcuts now use `e1eba84` for mark
+motion, direct file source and scoped Fixer discovery. Its 689-file kit
+passed both keyless replays, the exact Relate proof and headless startup
+and reopen. The participant shortcut continues to use its reviewed
+`31bbd1e` UI and the unchanged j11 recording. Freeze selection and the
+fresh live recording follow the existing gates.
+[Walkthrough candidate evidence](../reviews/2026-12-04-playback-and-selected-source.md)
+
 ## 1. Observe the five-task walkthrough
 
 From the repository root, the operator can check the pinned 121-file

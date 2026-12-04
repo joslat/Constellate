@@ -90,3 +90,40 @@ The two runners used the verified Windows Relate binary from the
 failures remain beside the terminal receipts. No paid model started
 during these tests. A successful live Fixer run on the corrected branch
 remains unverified.
+
+## Prepared Windows walkthroughs
+
+`e1eba84` produced a clean 689-file Windows kit, with manifest SHA-256
+`B72E079F36D092965E45D8C19DF57F092BE7BD6AC5B8DB5FC2F9C09E7FA044CC`.
+Both packaged keyless routes reached 24 rows, closed their Relate
+children and kept the exact direct proof from `092a431`. The missing-key
+guard refused startup before writing a workspace. Two headless opens
+preserved one workspace identity with zero Claude starts. A copied
+viewer bound to the eleven package modules read the original 140-event
+j11 history with the composer unavailable.
+
+Seven tests ran against the eleven matching package modules with zero
+failures or skips. The TRX SHA-256 is
+`DB6703F53F021CEC205575120B5496C3AD8BC57FF7D553DB5D75D0B303D7EEFE`.
+Forty-one Claude request and role tests passed on the same source. Their
+first attempt placed the artifact directory outside the repository and
+failed fixture checkout lookup. Running with artifacts under the
+checkout supplied that existing dependency. Both attempts are retained.
+
+```powershell
+$trial = 'D:/Constellate-Windows-Playback-Fixer-e1eba84-20261204'
+pwsh -NoProfile -File (Join-Path $trial 'Verify-CurrentKit.ps1')
+pwsh -NoProfile -File (Join-Path $trial 'Verify-KitAndSavedHistory.ps1')
+pwsh -NoProfile -File (Join-Path $trial 'Run-PackageAppTests.ps1')
+& 'C:/git/Constellate/Open-Constellate-Replay.cmd' -VerifyOnly
+& 'C:/git/Constellate/Start-Constellate-Live.cmd' -VerifyOnly
+& 'C:/git/Constellate/Start-Constellate-Live.cmd' -FrozenSource e1eba84 -VerifyOnly
+& 'C:/git/Constellate/Open-Constellate-Review.cmd' -VerifyOnly
+```
+
+The four shortcut preflights exited 0 from D:. The replay and live
+shortcuts now select `e1eba84` for new launches. The participant shortcut
+still verifies the 121-file `31bbd1e` viewer and original 140 events.
+Already-open windows kept their process and kit. The updated launch
+preflights used no models or native windows. The formal freeze selection,
+fresh H10 recording, full confinement and redistribution remain open.
