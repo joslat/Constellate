@@ -317,3 +317,40 @@ The clone's SHA-256 stayed unchanged during the query. All receipts and
 both validator logs are under `.relate/source-replay-keyless-20261203`.
 Both reviewers accepted the exact source-replay evidence. The final
 snapshot, binary packaging and fresh-person release check remain open.
+
+## 4 December standalone judge clone with empty NuGet caches
+
+A local bundle of current source `6a1c079` yielded a standalone clone in
+a path with spaces. It had one parentless commit `a799f96`, the exact
+source tree, 1,240 verified tracked files and 1,331 reachable objects.
+Strict Git integrity verification passed. The bundle SHA-256 is
+`FBDEECBA8AECE959E21BC5BE28904B6F9476A82BA71CE5C7765B49070EE9A79D`.
+Redacted source-tree and bundle-history scans reproduced the three
+reviewed alerts on unchanged blobs. They found zero new alerts.
+
+Both README commands exited 0 on Windows SDK 10.0.403 with empty stderr
+and the downloaded Relate 1.0.1 binary matching its pin. The clone started
+with empty dedicated NuGet package and HTTP caches. All 11 project
+restore manifests declared the new cache. The fresh cache contained 77
+referenced package/version archives from NuGet.org across 70 package IDs.
+Their raw SHA-512 records and NuGet content hashes matched their respective
+cache and restore records. The host also advertised a Visual Studio
+fallback directory. [NuGet package extraction](https://github.com/NuGet/NuGet.Client/blob/dev/src/NuGet.Core/NuGet.Packaging/PackageExtractor.cs)
+
+| Source route | Events | Relate proof rows |
+| --- | ---: | ---: |
+| Curated recording | 22 | 1, byte-for-byte the prior proof |
+| Authored design preview | 21 | 0 |
+
+Both reported 24 passing rows and the exact approved sentence. Both owned
+Relate children exited. The direct queries left the two `.rl` files
+byte-identical. The recorded snapshot SHA-256 is
+`FA9D3221E1F2E0B6151E10FD9D7BEC4E80084E41EB53B097C67E6220EDDFECBC`.
+The recorded query reports 23 rows with row 17 missing before the fix and
+24 rows with none missing afterward. No model or desktop window opened.
+
+The README, walkthrough, overview and progress page resolved all 122
+checked local links. Both independent reviews accepted the source and replay
+scope. Receipts and the local bundle are in
+`.relate/judge-source-current-20261204`. The human H6 trial, exact final
+source and artifact selection, public access and publication remain open.

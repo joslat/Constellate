@@ -69,11 +69,12 @@ no-model startup and reopen kept the same workspace identity.
 
 The one-command judge replay now tolerates a stale or existing local Copilot
 CLI path. Both Windows and Linux source exports passed both replay routes.
-The local standalone `d6a60ae` bundle verified 1,218 tracked files and both
-README commands worked after downloading the pinned Relate in a new Windows
-clone. The current Devpost draft includes setup and reuse disclosure. The
+The local standalone `6a1c079` rehearsal verified 1,240 tracked files and
+both README commands from a new Windows clone with empty NuGet caches.
+The recorded replay produced the expected direct Relate proof. The current
+Devpost draft includes setup and reuse disclosure. The
 working GitHub repository was still private when checked on 4 December.
-[Source launcher verification](reviews/2026-12-03-public-source-preflight.md#4-december-keyless-source-launcher-check) · [Submission runbook](tracks/H-demo-and-submission.md#submission-readiness-on-4-december)
+[Current standalone judge rehearsal](reviews/2026-12-03-public-source-preflight.md#4-december-standalone-judge-clone-with-empty-nuget-caches) · [Submission runbook](tracks/H-demo-and-submission.md#submission-readiness-on-4-december)
 
 The Windows walkthrough now captures the recorded replay's store path
 and queries a new Relate snapshot in one terminal block. Its terminal

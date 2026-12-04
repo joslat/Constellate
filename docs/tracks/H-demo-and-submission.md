@@ -488,12 +488,13 @@ Both README verification routes passed from a fresh tracked-source export on
 the Windows SDK host. A read-only query against a clone of the resulting
 recorded store returned the same proof as the relocated Windows kit. The
 credential and history preflight found 30 remote heads, including 13 outside
-the proposed main's ancestry. A fresh local rehearsal verified a standalone
-Git source history with 1,135 tracked files and the reviewed provenance
-trailer. Review the exact public history and release files. The end-of-day README
+the proposed main's ancestry. The local `6a1c079` rehearsal verified a
+standalone Git bundle with 1,240 tracked files. Both README commands passed
+with empty NuGet caches, and all 122 checked local links resolved. Review
+the exact public history and release files. The end-of-day README
 update should name Claude Code with Bitdeer `zai-org/GLM-5.3`, point judges to
 `BITDEER_API_KEY` in their launch process, and link the tested keyless route
-and final inspectable snapshot. [Public source preflight](../reviews/2026-12-03-public-source-preflight.md#rehearsed-a-standalone-public-source-history)
+and final inspectable snapshot. [Current public-source rehearsal](../reviews/2026-12-03-public-source-preflight.md#4-december-standalone-judge-clone-with-empty-nuget-caches)
 
 The first shot should answer which instruction reached the agent that
 wrote the passing file. The change from 23 to 24 recovered rows
