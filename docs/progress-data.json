@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
-  "sourceFingerprint": "fe0d1a25cd97cbfe87938dd9c89a1ab62b554ad06f079f0fb28848d2f2640707",
-  "updatedAt": "2026-12-04T17:05:31.7419899+00:00",
+  "sourceFingerprint": "ffe45d3263419a8033aa0ecab68c882a808c99b453324c379bd784e091ba118b",
+  "updatedAt": "2026-12-04T17:16:07.0011032+00:00",
   "timezone": "Europe/Zurich",
   "headline": "4 December freeze qualification · D9 UI/UX review",
   "summary": "D9 is the next gate on the live demo path. The pinned Windows viewer is ready for the five-task human walkthrough. Physical Ctrl+3, the remaining specification evidence and the independent final ratings are pending. The earlier live checkpoint run recovered 24 of 24 rows with human approval. The frozen build still needs its own live recording. Native macOS verification is parked. Full Windows confinement remains open.",
@@ -22,13 +22,13 @@
     "Authored replay, controlled tests and actual harness recordings stay clearly labelled."
   ],
   "checkpoint": {
-    "revision": "19c6a3b",
+    "revision": "291b79f",
     "platform": "Native Linux x64",
     "command": "pwsh -NoProfile -File tools/release/Invoke-ReplayKitQualification.ps1 -RunSolutionTests",
-    "passed": 3908,
+    "passed": 3912,
     "failed": 0,
     "skipped": 0,
-    "note": "The clean 19c6a3b Linux solution passed all 11 suites. The same source passed all 706 Windows App cases with the same case identities. The matched archives passed both keyless replays and reproduced the same Relate proof. Full Windows confinement, native macOS, human D9 and the frozen live recording remain open.",
+    "note": "The clean 291b79f Linux solution passed all 11 suites. The same source passed all 710 Windows App cases with matching case identities. Both commands from the exact Linux archive passed on offline SDK-free Ubuntu and reproduced the Windows Relate proof. Full Windows confinement, native macOS, human D9 and the frozen live recording remain open.",
     "suites": [
       [
         "CheckpointLab",
@@ -36,7 +36,7 @@
       ],
       [
         "App",
-        706
+        710
       ],
       [
         "Budget",
@@ -1978,8 +1978,13 @@
   "activity": [
     {
       "date": "2026-12-04",
+      "title": "Matched the Conversation build across Windows and Linux",
+      "detail": "Exact 291b79f passed 710 Windows App cases and 3,912 Linux solution tests across 11 suites. Both platforms ran identical App case identities. The staged kits matched 382 product and replay build inputs, seven public inputs and the direct Relate proof. The 669-file Linux archive passed both keyless replays on SDK-free Ubuntu. The Windows participant viewer and live launcher passed their preflights."
+    },
+    {
+      "date": "2026-12-04",
       "title": "Passed all 710 Windows App cases after the scrubber test correction",
-      "detail": "The exact 1b8a500 suite passed 709 of 710 cases. The remaining assertion expected the old full-slider outline. The test-only correction retained thumb focus and keyboard stepping coverage. The full 291b79f repeat passed all 710 cases and retained all 706 baseline cases. Matching offline Linux qualification started after Windows passed."
+      "detail": "The exact 1b8a500 suite passed 709 of 710 cases. The remaining assertion expected the old full-slider outline. The test-only correction retained thumb focus and keyboard stepping coverage. The full 291b79f repeat passed all 710 cases and retained all 706 baseline cases."
     },
     {
       "date": "2026-12-04",

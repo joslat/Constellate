@@ -1,5 +1,15 @@
 # Constellate execution tracker
 
+**4 December Conversation build qualification.** The exact `291b79f`
+test source passed all 710 Windows App cases and 3,912 native Linux
+cases across 11 suites. The prepared `1b8a500` Windows full kit has the
+same product and replay build inputs and direct proof. Both commands
+from the extracted Linux archive passed on offline SDK-free Ubuntu.
+The pinned participant viewer and optional live launcher passed
+preflight. The five-task participant review, freeze selection and H10
+remain open.
+[Matched engineering qualification](tracks/H-release-candidate.md#matched-qualification-for-conversation-synchronization)
+
 **4 December current D9 evidence.** The repaired `31bbd1e` Windows
 modules passed the original 140-event viewer readback and all 24 headless
 tab activations at the two sizes. The participant shortcut now uses that

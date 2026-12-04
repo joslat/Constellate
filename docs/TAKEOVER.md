@@ -132,8 +132,7 @@ replays and reproduced the Windows Relate proof.
 
 The new Conversation synchronization has a separate `1b8a500` Windows
 replay-only engineering ZIP. Both shipped keyless commands returned
-24 rows and the same proof. The earlier full Windows and Linux results
-remain pinned to `19c6a3b`.
+24 rows and the same proof.
 [Latest Windows keyless package](tracks/H-release-candidate.md#windows-replay-archive-with-conversation-synchronization)
 
 The matching 690-file full kit also passed both replays, notice checks,
@@ -147,9 +146,13 @@ The first unfiltered Windows App run passed 709 of 710 cases. One test
 still expected the earlier full scrubber focus outline. The correction
 keeps the dedicated thumb and keyboard coverage. The full Windows repeat
 on `291b79f` passed all 710 cases, retaining all 706 baseline cases and
-adding four. The matching offline Linux run started from the sealed
-`291b79f` source.
-[Test correction and retained result](tracks/H-release-candidate.md#windows-scrubber-test-correction)
+adding four. The matching offline Linux run passed all 3,912 cases
+across 11 suites and has the same 710 App case identities. The Linux
+kit and the prepared Windows `1b8a500` full kit matched all 382 shared
+product and replay build inputs, seven public inputs and the direct
+Relate proof. Both shipped Linux replay commands passed from a fresh
+extraction in offline SDK-free Ubuntu, with all 669 files unchanged.
+[Test correction and retained result](tracks/H-release-candidate.md#windows-scrubber-test-correction) · [Matched qualification](tracks/H-release-candidate.md#matched-qualification-for-conversation-synchronization)
 
 The separate judge-source rehearsal used a single-commit clone of
 `3cc6986`. The shortcut and both README replays reached 24 rows from

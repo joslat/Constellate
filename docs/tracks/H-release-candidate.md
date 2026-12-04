@@ -269,6 +269,55 @@ result passed its prerequisite check. No model calls ran.
 dotnet test tests/Constellate.App.Tests -c Release --no-restore -m:1 -nr:false -p:UseSharedCompilation=false -p:CopilotSkipCliDownload=true --filter 'FullyQualifiedName~RecordedViewsTests|FullyQualifiedName~WindowTests'
 ```
 
+### Matched qualification for Conversation synchronization
+
+The clean `291b79f` source passed **710 Windows App tests** and **3,912
+native Linux x64 tests across 11 suites**, with zero failures or skips.
+Both runs contain the same 710 App case identities. The four additions
+from `19c6a3b` cover selecting Conversation evidence by type, scroll and
+Less motion, synchronization with the replay clock, and keyboard focus
+on the scrubber thumb. All other solution suite case identities matched
+the previous native Linux run.
+
+The Linux run started after the Windows result passed its prerequisite
+check. It used .NET SDK 10.0.403, empty build outputs, copied dependency
+caches and disabled networking. The Linux manifest has 668 payload files
+and SHA-256 `94B7BCE84D4CA0C6CBF69C38AFABCD3254DE5D92833CA1E402156B4C98AB9EF2`.
+Its 382 product and replay build inputs and seven public replay inputs
+match the prepared Windows full kit built from `1b8a500`. The source
+test runs use `291b79f` with the corrected assertion.
+
+The Linux kit passed both relocated replays at 24 rows, 18 qualification
+checks, 142 helper checks, 21 artifact refusal checks and 23 notice
+checks. The first comparison used the 141-helper count from an older
+run. The corrected comparison checks the retained `19c6a3b` baseline,
+which also passed 142. The saved Relate proof matched Windows byte for
+byte, with SHA-256
+`4F56227E2619682986DB197073E946AC54BD261469F10179E0BC88EB5E6CF8DE`.
+
+An independent runtime container extracted the exact Linux archive. On
+Ubuntu 24.04 without the SDK or network access, both shipped `RUN.md`
+commands reached 24 rows and closed their Relate children. The recorded
+route applied 22 events. The authored preview applied 21. A read-only
+query reproduced the Windows proof. The snapshot and all 669 archive
+files, including the manifest, kept their hashes. Archive SHA-256 is
+`8BB1B8759320E05E313935FA5DC3CE68C4FDEC02CBB06B920E391E520B8015E6`.
+
+```powershell
+# In the sealed native Linux checkout
+pwsh -NoProfile -File tools/release/Invoke-ReplayKitQualification.ps1 -RunSolutionTests
+# From the Windows operator shell
+$qualification = 'D:/Constellate-Linux-291b79f-Full-20261204/transfer'
+python (Join-Path $qualification 'Verify-MatchedQualification.py')
+python (Join-Path $qualification 'Verify-SdkFreeRuntime.py')
+```
+
+Both independent reviewers accepted the paired test and package evidence.
+The design reviewer separately verified the SDK-free terminal receipt,
+archive hash and direct proof. No model call ran. Human D9, freeze
+selection, the fresh H10 recording, portable acceptance, redistribution
+and the fresh-person judge replay remain open.
+
 ### Same-source native Linux qualification
 
 Clean `e1eba84` passed **3,908 tests across all 11 suites**, including
