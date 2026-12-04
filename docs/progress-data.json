@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
-  "sourceFingerprint": "784c142d5f2042f86366877c67c75bd8fd511072cce756df29914a638579cfa2",
-  "updatedAt": "2026-12-04T16:12:47.3455794+00:00",
+  "sourceFingerprint": "b51e65c1875b11d30881a06c66f692622c8120c5f2941c05e7210fcf6d741476",
+  "updatedAt": "2026-12-04T16:22:40.2265763+00:00",
   "timezone": "Europe/Zurich",
   "headline": "4 December freeze qualification · D9 UI/UX review",
   "summary": "D9 is the next gate on the live demo path. The pinned Windows viewer is ready for the five-task human walkthrough. Physical Ctrl+3, the remaining specification evidence and the independent final ratings are pending. The earlier live checkpoint run recovered 24 of 24 rows with human approval. The frozen build still needs its own live recording. Native macOS verification is parked. Full Windows confinement remains open.",
@@ -22,13 +22,13 @@
     "Authored replay, controlled tests and actual harness recordings stay clearly labelled."
   ],
   "checkpoint": {
-    "revision": "e1eba84",
+    "revision": "19c6a3b",
     "platform": "Native Linux x64",
     "command": "pwsh -NoProfile -File tools/release/Invoke-ReplayKitQualification.ps1 -RunSolutionTests",
     "passed": 3908,
     "failed": 0,
     "skipped": 0,
-    "note": "The clean e1eba84 Linux solution passed all 11 suites. The same source passed seven focused packaged Windows App cases, and both kits returned identical Relate proof. The earlier full Windows App run passed 705 cases on 092a431. Full Windows confinement, native macOS, human D9 and the frozen live recording remain open.",
+    "note": "The clean 19c6a3b Linux solution passed all 11 suites. The same source passed all 706 Windows App cases with the same case identities. The matched archives passed both keyless replays and reproduced the same Relate proof. Full Windows confinement, native macOS, human D9 and the frozen live recording remain open.",
     "suites": [
       [
         "CheckpointLab",
@@ -1697,9 +1697,10 @@
           "id": "H5",
           "title": "Self-contained Windows / macOS / Linux builds",
           "status": "planned",
-          "detail": "Clean e1eba84 passed all 3,908 tests across 11 native Linux suites. Both shipped replay commands returned 24 rows from the exact Linux archive without the SDK and from the matching Windows replay-only ZIP. The direct Relate proof matched. The earlier full packaged Windows App run passed 705 cases on 092a431. Notice review, native macOS, Windows confinement and frozen packages remain open.",
+          "detail": "Clean 19c6a3b passed all 3,908 tests across 11 native Linux suites and 706 Windows App cases. Both shipped replay commands returned 24 rows from the same-source SDK-free Linux archive and Windows replay-only ZIP. The separate 1b8a500 ZIP also passed both Windows replays. Notice review, native macOS, Windows confinement and frozen packages remain open.",
           "phase": "release",
           "evidence": [
+            "tracks/H-release-candidate.md#windows-replay-archive-with-conversation-synchronization",
             "tracks/H-release-candidate.md#clean-windows-conversation-replay-archive",
             "tracks/H-release-candidate.md#clean-windows-archive-with-the-replay-shortcut",
             "tracks/H-release-candidate.md#windows-replay-shortcut-rehearsal",
@@ -1976,13 +1977,23 @@
   "activity": [
     {
       "date": "2026-12-04",
+      "title": "Made a native Conversation replay preview for the demo",
+      "detail": "A 10.2-second private video shows the real live reply box, the matching file in reopened history and the replayed reply. It uses eleven timed native screenshots from the saved Claude workspace. All 306 encoded frames decoded. No new model ran. The final cut still needs fresh H10 footage."
+    },
+    {
+      "date": "2026-12-04",
+      "title": "Verified the Windows replay archive with Conversation synchronization",
+      "detail": "The clean 1b8a500 replay-only ZIP passed both shipped PowerShell 5.1 commands at 24 rows. All 577 payload hashes and the recorded snapshot stayed exact. The Relate proof matched and all five Relate notice checks passed. This is an optional engineering package."
+    },
+    {
+      "date": "2026-12-04",
       "title": "Synced the Conversation with the charts and replay clock",
       "detail": "A native Windows Claude Code and Relate run verified that the file mark highlights its exact Conversation row. Rewind hides future replies, Play and End restore the recorded thread, and Live restores the reply box. The walkthrough shows the active composer. The scrubber keeps keyboard focus on the thumb. All 55 focused Windows checks passed."
     },
     {
       "date": "2026-12-04",
-      "title": "Passed the full Windows App suite after the Inspector correction",
-      "detail": "Exact source 19c6a3b passed all 706 Windows App cases with zero failures or skips. Its sealed same-source Linux qualification began offline. The earlier native approval and package evidence remain linked to their source revision."
+      "title": "Matched full Windows App and native Linux evidence",
+      "detail": "Exact source 19c6a3b passed 706 Windows App cases and 3,908 native Linux cases across 11 suites. The App case identities, 447 build inputs and seven public inputs matched. The Linux archive passed both shipped routes in a separate SDK-free container and returned the Windows Relate proof byte for byte."
     },
     {
       "date": "2026-12-04",
@@ -2012,7 +2023,7 @@
     {
       "date": "2026-12-04",
       "title": "Passed the full Linux solution run on the updated Windows kit source",
-      "detail": "Exact e1eba84 passed all 3,908 tests across 11 Linux suites. The 668-file kit passed both relocated replays, then both shipped commands passed in the offline SDK-free archive and matched the Windows Relate proof. This is the current local solution checkpoint."
+      "detail": "Exact e1eba84 passed all 3,908 tests across 11 Linux suites. The 668-file kit passed both relocated replays, then both shipped commands passed in the offline SDK-free archive and matched the Windows Relate proof."
     },
     {
       "date": "2026-12-04",

@@ -122,9 +122,17 @@ Conversation route, and one caught missing receipts for the current rule
 when a proposal was selected. The correction keeps those receipts visible
 in Inspector and tests that Conversation cannot submit an approval. The
 25 focused Inspector and ledger cases passed on the corrected source.
-The exact `19c6a3b` source then passed all 706 Windows App cases. Its
-offline Linux qualification started against the sealed same-source transfer.
-[Conversation replay kit](tracks/H-release-candidate.md#clean-windows-conversation-replay-archive)
+The exact `19c6a3b` source then passed all 706 Windows App cases and
+all 3,908 tests across 11 offline Linux suites. Both App runs contain the
+same test identities. The SDK-free Linux archive passed both shipped
+replays and reproduced the Windows Relate proof.
+[Matched Windows and Linux evidence](tracks/H-release-candidate.md#clean-windows-conversation-replay-archive)
+
+The new Conversation synchronization has a separate `1b8a500` Windows
+replay-only engineering ZIP. Both shipped keyless commands returned
+24 rows and the same proof. The earlier full Windows and Linux results
+remain pinned to `19c6a3b`.
+[Latest Windows keyless package](tracks/H-release-candidate.md#windows-replay-archive-with-conversation-synchronization)
 
 The guided 01 replay now labels the evidence and history controls by
 their actual text and location. The updated build on D: has read-only
@@ -453,6 +461,9 @@ can proceed in order. Full portable B7 and its dependent H6 release
 acceptance remain open. [B7 scope](tracks/B-stable-reopen-acceptance.md#native-macos-deferral)
 
 The video rehearsal has timed captions and the five replacement shots mapped.
+A 10.2-second private Conversation preview rehearses file selection and
+recorded playback using the actual Claude workspace.
+[Conversation shot and verification](tracks/H-demo-and-submission.md#replay-motion-in-the-rehearsal-cut)
 After H10, lead with the saved correction, the Fixer's new rule receipt,
 and the 23/24 → 24/24 result with its Relate proof. Leave new feature work
 behind the submission path.

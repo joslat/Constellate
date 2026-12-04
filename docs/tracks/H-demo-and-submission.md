@@ -344,6 +344,17 @@ can use the real `hello.txt` recording as a rehearsal. The checkpoint
 submission cut still needs its fresh H10 approval and Fixer footage.
 [Native Conversation capture](../walkthrough.html#owned-session)
 
+The 10.2-second private cut is
+`D:/Constellate-Conversation-Replay-Clip-20261204/constellate-conversation-replay-rehearsal-reviewed.mp4`.
+It opens on the real owned Claude reply box. It then uses a reopened
+recording from that exact disposable `hello.txt` workspace to show
+selection, rewind and the restored reply. Eleven timed captures from the
+`1b8a500` source App sample the actual replay. On-screen captions identify
+the live, reopened and recorded states. The take used zero new model
+calls. Full decode passed for all 306 video frames. The receipt
+`rehearsal-proof.json` binds the frames and the encoded MP4, with SHA-256
+`7686D1F1921F1F6DC63D8AE28C19F693D2B64BADD7828B90D23E74142EE20B78`.
+
 The private 1:50 cut at `.relate/demo-video-rehearsal-20261203/native-motion-cut/constellate-motion-rehearsal.mp4`
 uses the earlier native foreground replay capture for two shots. The
 0:12–0:21 shot rewinds from Passing to Impact and selects the 23-row

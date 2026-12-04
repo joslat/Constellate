@@ -143,12 +143,59 @@ pwsh -NoProfile -File (Join-Path $trial 'Verify-Clean-Archive.ps1')
 ```
 
 The corrected `19c6a3b` source passed all **706 Windows App cases** in
-14 min 46 s, with zero failures or skips. Its independent keyless archive
-reran both shipped routes at 24 rows and reproduced the established
-Relate proof. The native Inspector opened the pending proposal and
-its current-rule Importer receipt read-only. The matching offline Linux
-qualification is running against the exact source. The Windows TRX is
-under `D:/Constellate-Windows-Full-App-19c6a3b-20261204`.
+14 min 46 s, with zero failures or skips. Its keyless Windows archive
+reran both shipped routes at 24 rows. The native Inspector showed the
+pending proposal and its current-rule Importer receipt read-only.
+
+The completed offline Linux run used the same clean source and passed
+**3,908 tests in 11 suites**. All 706 App test identities matched the
+Windows run. The full Linux kit and replay-only Windows kit matched all
+447 build inputs and seven public replay inputs. The Linux kit passed
+both relocated routes, 18 qualification checks, 142 helper checks,
+21 artifact refusals, five Relate notice checks and 18 CLI notice checks.
+
+The exact Linux archive also passed both shipped commands as a non-root
+user in a separate SDK-free Ubuntu container with no network. All 669
+archive files kept their hashes. Linux and Windows each reached 24
+rows, closed both Relate children, and returned the same direct read-only
+proof row with SHA-256
+`4F56227E2619682986DB197073E946AC54BD261469F10179E0BC88EB5E6CF8DE`.
+
+| `19c6a3b` artifact | SHA-256 |
+| --- | --- |
+| Windows replay-only ZIP | `E1E9B2FDD8ADC9DBE84175D1952E9226116A91084D30003C281A147776FFB5FE` |
+| Windows full App TRX | `119369A1D19DEE32F5E40EF0BEC7077DA7CDF724BAC6FEE2EB7FFD7719535FF6` |
+| Linux full manifest | `CC1B1592E75FE0FF2D33BDF2D86C512834C3FCC656E44EE5084D2A06F7B36B66` |
+| Linux SDK-free rehearsal archive | `5FE1DE26011121FD5BC047E31DCAA1FDB1F4BA16EB9E69A1FD39CFE0A6FEC0C5` |
+
+Both reviewers verified the exact operating system and source claims. The
+Windows App TRX is under `D:/Constellate-Windows-Full-App-19c6a3b-20261204`.
+The Linux receipts and SDK-free driver are under
+`D:/Constellate-Linux-19c6a3b-Full-20261204`. D9, H6, Windows confinement,
+native macOS, H10 and redistribution remain open.
+
+### Windows replay archive with Conversation synchronization
+
+Clean `1b8a500` built a separate optional Windows x64 replay-only kit.
+It includes chart-to-Conversation selection and the replay clock changes.
+Both actual `RUN.md` commands passed in Windows PowerShell 5.1 from a
+fresh extraction path with spaces. The recorded and authored entries
+played 22 and 21 events, respectively, and each reached 24 passing rows.
+Both Relate children closed. All 577 payload files and the read-only
+recorded snapshot kept their hashes. The direct query returned the same
+proof row, and five Relate notice checks passed.
+
+The ZIP is `D:/Constellate-Windows-Replay-1b8a500-20261204/constellate-replay-only-win-x64.zip`.
+Its SHA-256 is
+`542EF2098F01A9AD748D9DE9B4609BE2CF7513F29261B5EA1B01BBB3F568DCD8`.
+The manifest SHA-256 is
+`00ACACA77ADDDCEA8E0B7CFBE205CAD87812A14790500B9B701B52C539BCC978`.
+The package omits the native Copilot CLI. Its managed SDK and the existing
+three AgentMemory notice gaps remain. Both reviewers accepted this exact
+keyless scope. The 55 affected source checks and the native live
+Conversation trial have their own receipts. The full App, Linux and
+participant evidence above retain their original source pins.
+[Conversation interaction evidence](D-workbench-and-lifecycle.md#conversation-and-timeline-synchronization)
 
 ### Same-source native Linux qualification
 
