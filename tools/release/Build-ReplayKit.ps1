@@ -96,6 +96,18 @@ $noticePins = [ordered]@{
         Source='tools/release/notices/yamldotnet-16.3.0/LICENSE-libyaml'; Path='notices/YamlDotNet/16.3.0/LICENSE-libyaml'
         Sha256='CB65F46DF0D9125BA60862117200EC6631FEF3A8169CD0B4513FFCAD4EF5CB9B'
     }
+    'Microsoft Agent Framework 1.27.0' = @{
+        Source='tools/release/notices/agent-framework-1.27.0/LICENSE'; Path='notices/Microsoft.Agents.AI/1.27.0/LICENSE'
+        Sha256='C2CFCCB812FE482101A8F04597DFC5A9991A6B2748266C47AC91B6A5AAE15383'
+    }
+    'PDFsharp and MigraDoc 6.2.4' = @{
+        Source='tools/release/notices/pdfsharp-6.2.4/LICENSE'; Path='notices/PDFsharp/6.2.4/LICENSE'
+        Sha256='3C648A5072BD7F7386CA28687780489A708A57ED75F13927BC16DD3E34AF3BF7'
+    }
+    'PDFsharp 6.2.4 BigGustave' = @{
+        Source='tools/release/notices/pdfsharp-6.2.4/BigGustave/LICENSE'; Path='notices/PDFsharp/6.2.4/BigGustave/LICENSE'
+        Sha256='79D0FC44716007DDDC375601BCA8879AD45BC1165BF9342B7A16572B4F41ABE8'
+    }
     'JetBrains Mono 2.304' = @{
         Source='src/Constellate.App/Assets/Fonts/OFL.txt'; Path='notices/JetBrains.Mono/2.304/OFL.txt'
         Sha256='60D55F23C6CE05A81099A762CB67CA2C9B6EA251C7912720998B4C89EBFD4FAA'
@@ -187,22 +199,40 @@ function Get-SourceNoticePackageEvidence([string]$Stage, [string]$Package, [Xml.
     $license = $Metadata.SelectSingleNode("*[local-name()='license']")
     $project = $Metadata.SelectSingleNode("*[local-name()='projectUrl']")
     $repository = $Metadata.SelectSingleNode("*[local-name()='repository']")
+    $metadataCommit = if ($Group.AssemblyProductVersion) { '' } else { $Group.SourceCommit }
     if ($packageId.InnerText -cne $Id -or $version.InnerText -cne $Group.Version -or
         $null -eq $license -or $license.GetAttribute('type') -cne 'expression' -or $license.InnerText -cne $Group.LicenseDeclaration -or
         ($Group.ProjectUrl -and $project.InnerText -cne $Group.ProjectUrl) -or $null -eq $repository -or
         $repository.GetAttribute('type') -cne 'git' -or $repository.GetAttribute('url') -cne $Group.PackageRepository -or
-        $repository.GetAttribute('commit') -cne $Group.SourceCommit) {
+        $repository.GetAttribute('commit') -cne $metadataCommit) {
         throw "Restored package metadata for $Id differs from its reviewed notice binding."
     }
-    if ($RuntimeAssets.Count -ne 1 -or $RuntimeAssets[0] -cnotmatch '^lib/[A-Za-z0-9][A-Za-z0-9._+-]*/[A-Za-z0-9][A-Za-z0-9._+-]*\.dll$') {
+    if ($Group.ManagedAssetsByPackage) {
+        $pinnedAssets = $Group.ManagedAssetsByPackage[$Id]
+        if ($RuntimeAssets.Count -ne $pinnedAssets.Count -or
+            (Compare-Object $pinnedAssets $RuntimeAssets -CaseSensitive)) {
+            throw "The published $Id package differs from its reviewed managed runtime asset list."
+        }
+    } elseif ($RuntimeAssets.Count -ne 1) {
         throw "The published $Id package must identify a single managed runtime asset."
     }
-    $runtimeAsset = $RuntimeAssets[0]
-    $assembly = 'app/' + [IO.Path]::GetFileName($runtimeAsset)
-    $publishedHash = (Get-FileHash -LiteralPath (Get-ReplayKitFile $Stage $assembly)).Hash
-    $restoredHash = (Get-FileHash -LiteralPath (Get-ReplayKitFile $Package $runtimeAsset)).Hash
-    if ($publishedHash -cne $restoredHash) { throw "The published $Id assembly differs from the restored package." }
-    [pscustomobject]@{Package="$Id/$($Group.Version)"; PackageAsset=$runtimeAsset; Path=$assembly; Sha256=$publishedHash}
+    foreach ($runtimeAsset in $RuntimeAssets) {
+        if ($runtimeAsset -cnotmatch '^lib/[A-Za-z0-9][A-Za-z0-9._+-]*/[A-Za-z0-9][A-Za-z0-9._+-]*\.dll$') {
+            throw "The published $Id package includes an unsupported managed runtime asset."
+        }
+        $assembly = 'app/' + [IO.Path]::GetFileName($runtimeAsset)
+        $publishedPath = Get-ReplayKitFile $Stage $assembly
+        $publishedHash = (Get-FileHash -LiteralPath $publishedPath).Hash
+        $restoredHash = (Get-FileHash -LiteralPath (Get-ReplayKitFile $Package $runtimeAsset)).Hash
+        if ($publishedHash -cne $restoredHash) { throw "The published $Id assembly differs from the restored package." }
+        $record = [ordered]@{Package="$Id/$($Group.Version)"; PackageAsset=$runtimeAsset; Path=$assembly; Sha256=$publishedHash}
+        if ($Group.AssemblyProductVersion) {
+            $productVersion = [Diagnostics.FileVersionInfo]::GetVersionInfo($publishedPath).ProductVersion
+            if ($productVersion -cne $Group.AssemblyProductVersion) { throw "The published $Id assembly reports an unexpected product version." }
+            $record.AssemblyProductVersion = $productVersion
+        }
+        [pscustomobject]$record
+    }
 }
 function Copy-CopilotSearchNotices([string]$Stage, [string]$CliVersion, [string]$Rid) {
     $root = 'tools/release/notices/copilot-cli-1.0.109/'
@@ -443,6 +473,27 @@ try {
             SourceCommit='ae480660f4fb26f3eb0b41c1d1fcf21c0e9d9e73'
             Files=@($noticePins['YamlDotNet 16.3.0'], $noticePins['YamlDotNet 16.3.0 libyaml'])
             Assemblies=[Collections.Generic.List[object]]::new()
+        }, @{
+            Id='Microsoft.Agents.AI'; Version='1.27.0'; LicenseDeclaration='MIT'
+            Packages=@('Microsoft.Agents.AI/1.27.0','Microsoft.Agents.AI.Abstractions/1.27.0','Microsoft.Agents.AI.Workflows/1.27.0')
+            SourceRepository='https://github.com/microsoft/agent-framework'; PackageRepository='https://github.com/microsoft/agent-framework'
+            SourceCommit='4d1674b78951d6fd127ada532660514637f906e9'
+            AssemblyProductVersion='1.27.0+4d1674b78951d6fd127ada532660514637f906e9'
+            Files=@($noticePins['Microsoft Agent Framework 1.27.0']); Assemblies=[Collections.Generic.List[object]]::new()
+        }, @{
+            Id='PDFsharp'; Version='6.2.4'; LicenseDeclaration='MIT'; Packages=@('PDFsharp/6.2.4','PDFsharp-MigraDoc/6.2.4')
+            SourceRepository='https://github.com/empira/PDFsharp'; PackageRepository='https://github.com/empira/PDFsharp'
+            SourceCommit='9c3863a71b12067ff36e68a92c1a1f260114e2d1'
+            AssemblyProductVersion='6.2.4+362d80539100d2d5bba04d58dd13ae14e12cd780'
+            ManagedAssetsByPackage=@{
+                'PDFsharp'=@('lib/net10.0/PdfSharp.BarCodes.dll','lib/net10.0/PdfSharp.Charting.dll','lib/net10.0/PdfSharp.Cryptography.dll',
+                    'lib/net10.0/PdfSharp.Quality.dll','lib/net10.0/PdfSharp.Shared.dll','lib/net10.0/PdfSharp.Snippets.dll',
+                    'lib/net10.0/PdfSharp.System.dll','lib/net10.0/PdfSharp.WPFonts.dll','lib/net10.0/PdfSharp.dll')
+                'PDFsharp-MigraDoc'=@('lib/net10.0/MigraDoc.DocumentObjectModel.dll','lib/net10.0/MigraDoc.Rendering.dll','lib/net10.0/MigraDoc.RtfRendering.dll')
+            }
+            Files=@($noticePins['PDFsharp and MigraDoc 6.2.4'], $noticePins['PDFsharp 6.2.4 BigGustave'])
+            Assemblies=[Collections.Generic.List[object]]::new()
+            NoticeReview='Publisher release notices preserved. Equivalence of the reported build commit and the public release source remains unverified.'
         }
     )
     $sdkNotices = @()
@@ -510,7 +561,7 @@ try {
         $packageGroup = $packageNoticeGroups | Where-Object { $key -cin $_.Packages }
         if ($packageGroup) {
             $runtimeAssets = @($publishedTarget[$key].runtime.Keys)
-            $packageGroup.Assemblies.Add((Get-SourceNoticePackageEvidence $stage $package $metadata $id $packageGroup $runtimeAssets))
+            $packageGroup.Assemblies.AddRange(@(Get-SourceNoticePackageEvidence $stage $package $metadata $id $packageGroup $runtimeAssets))
             $copied += $packageGroup.Files.Path
         }
         $dependencyInventory += [pscustomobject]@{Id=$id; Version=$version; Kind=$library.type; PackageLicenseType=$licenseType; PackageLicense=$licenseValue; PreservedNoticeFiles=$copied; NoticeReview='Unresolved: package metadata is not a complete native/bundled-component redistribution review.'}
@@ -534,9 +585,9 @@ try {
         [pscustomobject]@{
             Id=$group.Id; Version=$group.Version; LicenseDeclaration=$group.LicenseDeclaration
             LicenseSource="$($group.SourceRepository)/tree/$($group.SourceCommit)"; SourceCommit=$group.SourceCommit
-            Packages=@($group.Assemblies.Package); PackageAssemblies=$group.Assemblies.ToArray()
+            Packages=@($group.Assemblies.Package | Sort-Object -CaseSensitive -Unique); PackageAssemblies=$group.Assemblies.ToArray()
             PreservedNoticeFiles=$files
-            NoticeReview='Pinned upstream license and notices for the listed assemblies. Whole-kit redistribution review remains pending.'
+            NoticeReview=($group.NoticeReview ?? 'Pinned upstream license and notices for the listed assemblies. Whole-kit redistribution review remains pending.')
         }
     })
     $cliNotices = @(if (-not $ReplayOnly) { Copy-ReplayKitCliNotice $checkout $stage $deps $assets $RuntimeIdentifier })

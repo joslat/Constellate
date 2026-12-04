@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
-  "sourceFingerprint": "a436afadd4bc09a274f9e0567426c59268dd723ea88e82e4e1dfc20063525a02",
-  "updatedAt": "2026-12-04T01:45:27.4195334+00:00",
+  "sourceFingerprint": "8306d0950cb149d4684a9733646b0199f699ff98f2ee96394c2c0760c1d16b0c",
+  "updatedAt": "2026-12-04T01:49:35.8470089+00:00",
   "timezone": "Europe/Zurich",
   "headline": "4 December freeze qualification · D9 UI/UX review",
   "summary": "D9 is the next gate on the live demo path. The pinned Windows viewer is ready for the five-task human walkthrough. Physical Ctrl+3, the remaining specification evidence and the independent final ratings are pending. The earlier live checkpoint run recovered 24 of 24 rows with human approval. The frozen build still needs its own live recording. Full Windows confinement and native macOS remain release requirements.",
@@ -1896,6 +1896,11 @@
     }
   ],
   "activity": [
+    {
+      "date": "2026-12-04",
+      "title": "Bound Agent Framework and PDFsharp notices to shipped assemblies",
+      "detail": "The notices cover five packages and 15 selected DLLs. The archive fixture matched 31 DLLs across the reviewed package groups and refused five altered inputs. The builder also refused a changed BigGustave notice. PDFsharp's public notice source and reported assembly build commit are recorded separately. Exact kit verification is pending."
+    },
     {
       "date": "2026-12-04",
       "title": "Pinned notices for six more managed packages",

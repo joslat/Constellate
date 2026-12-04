@@ -372,3 +372,21 @@ The restored packages declare MIT except `Google.Protobuf`, which declares
 BSD-3-Clause. The builder checks that declaration and the package's
 repository commit before staging its notice files. Final redistribution
 review remains open.
+
+## 4 December Agent Framework, PDFsharp and MigraDoc notices
+
+The three Microsoft Agent Framework 1.27.0 packages and the two
+PDFsharp/MigraDoc 6.2.4 packages declare MIT and omit the repository commit
+in their NuGet manifests. The kit compares the deployed assemblies to the
+restored package assets and records the literal product versions read
+from the assemblies. Both publishers' notices remain byte-exact.
+
+| Packages | Assembly build commit | Notice source |
+| --- | --- | --- |
+| `Microsoft.Agents.AI`, `Microsoft.Agents.AI.Abstractions` and `Microsoft.Agents.AI.Workflows` 1.27.0 | `4d1674b78951d6fd127ada532660514637f906e9` | The matching `dotnet-1.27.0` tag's MIT `LICENSE`. [Source](https://github.com/microsoft/agent-framework/blob/4d1674b78951d6fd127ada532660514637f906e9/LICENSE) |
+| `PDFsharp` and `PDFsharp-MigraDoc` 6.2.4 | `362d80539100d2d5bba04d58dd13ae14e12cd780` | The publisher's `v6.2.4` tag at `9c3863a71b12067ff36e68a92c1a1f260114e2d1`. It provides the root MIT license and the BigGustave notice. [Release source](https://github.com/empira/PDFsharp/tree/9c3863a71b12067ff36e68a92c1a1f260114e2d1) |
+
+The PDFsharp public tag and reported assembly build commit differ. The
+inventory preserves the public release notices and keeps their provenance
+separate from the observed assembly build. Equivalence of the assembly
+source and the public tag remains unverified, as does final redistribution.
