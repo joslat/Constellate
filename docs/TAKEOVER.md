@@ -696,6 +696,13 @@ the graphical shortcut opened and closed its native recorded window.
 The ZIP carries the six new notices and the updated reuse disclosure.
 [Windows archive rehearsal](tracks/H-release-candidate.md#windows-replay-archive-with-the-runtime-notices)
 
+The same archive's packaged UI and recording passed the guided path at both
+Windows sizes. Timeline showed the 23-row failure and played from the pending
+proposal to the end. **History Passing** selected the 24-row result and
+**Inspect recorded sentence** opened its exact approval. The next kit's guide
+names the red square with an X and locates the playback controls.
+[Graphical rehearsal](tracks/H-release-candidate.md#graphical-judge-walkthrough-on-the-notice-archive)
+
 Clean `c828e5c` passed all 146 native Linux package helper checks and
 both relocated 24-row replays. The Linux kit retained its original
 QuestPDF notices, and its two PDF libraries passed a separate loader

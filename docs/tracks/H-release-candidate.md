@@ -2064,6 +2064,43 @@ host. Both independent reviewers accepted the archive, replay and
 shortcut evidence within that scope. H6 fresh-person or clean-machine
 acceptance uses the final release artifacts after H4, H5 and B7. No model ran.
 
+##### Graphical judge walkthrough on the notice archive
+
+The Windows probe ran the packaged App with all ten product assemblies staged
+and verified from the extracted `203ab8b` archive. The packaged Relate binary
+imported all 22 public recorded events into a fresh private store per window.
+Routed UI actions ran in an inactive Windows desktop at 1440 × 900 and 1100 × 760.
+The earlier shortcut check covers the packaged executable entry point.
+
+At both sizes, Workspace opened on the 24-row result. In Timeline the red
+square with an X in the Importer lane was visible without scrolling. Clicking
+it selected the earlier 23-row failure and identified row 17 as missing.
+**History Waiting** showed the unapproved proposal at event 94.
+**Play recording** advanced through eight subsequent observed clocks to event
+132 in about 1.5 seconds. **History Passing** reselected the 24-row result.
+**Inspect recorded sentence** opened the exact recorded words at the end of
+their six-observation path. Both windows stayed read-only and closed normally.
+Their Relate children exited, and all archive and extracted payload hashes held.
+
+The source template for the next Windows `RUN.md` now describes the visible
+failure mark, gives the location of Play and shows how to reach the approved
+words. The released-copy test still belongs to H6 after H4, H5 and B7.
+
+```powershell
+$trial = 'D:/Constellate-Windows-NoticeArchive-Visual-20261204'
+python (Join-Path $trial 'Verify-JudgeReplay.py') --stage
+dotnet build (Join-Path $trial 'probe/JudgeReplayProbe.csproj') -c Release -p:NuGetAudit=false
+python (Join-Path $trial 'Verify-JudgeReplay.py') first
+pwsh -NoProfile -File (Join-Path $trial 'Verify-RunGuide.ps1')
+```
+
+The private receipt and five native frames per size are under that directory.
+Receipt SHA-256 `1B79F0666C8A3185A21C6DFDA045FD407FA1E5E9F6AF4B2C18CFF91382366C5B`.
+Independent correctness and design reviews checked the retained traces and
+frames and confirmed that the revised instructions match the tested controls.
+This was an automated graphical rehearsal on the existing Windows host with
+zero model calls. Fresh-person and clean-machine evidence remain pending.
+
 #### Native Linux package and loader check
 
 A clean checkout of `c828e5c` ran the native package qualification as an

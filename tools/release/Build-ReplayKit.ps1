@@ -665,9 +665,15 @@ try {
 
 Extract the entire ZIP to a folder, then double-click **Open-Replay.cmd** in the
 extracted folder. Workspace shows the recorded passing check. Select **Timeline**
-on the left and the red check on the **Importer** lane to inspect the earlier
-failure. If the Inspector is collapsed, open it with the arrow at the top right.
-**History Waiting** goes back in time. **Play recording** plays forward.
+on the left, then select the red square with an X in the **Importer** lane.
+**Inspector** shows 23 rows and identifies row 17 as missing. The arrow at the
+top right opens Inspector if it is collapsed.
+
+Choose **History Waiting** below Timeline to see the proposal before approval.
+Use the center triangle below the slider (**Play recording**) to play forward.
+At the end, choose **History Passing** at the bottom right of the center pane,
+then **Inspect recorded sentence** in Inspector to see the wording linked to
+the 24-row result.
 
 ### Verify from the terminal
 

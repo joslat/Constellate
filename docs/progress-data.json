@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
-  "sourceFingerprint": "9cb5e661dd0561acf61491685993c7ca4e5c694493b77f2ecaba9186ddf5daa4",
-  "updatedAt": "2026-12-04T18:42:05.3981013+00:00",
+  "sourceFingerprint": "d6bcf1d3a10ed6cc6859f9baa9fbe4f1ac38bcf20489db1dbc9d17f9f1d2bf60",
+  "updatedAt": "2026-12-04T18:47:12.7284436+00:00",
   "timezone": "Europe/Zurich",
   "headline": "4 December freeze qualification · D9 UI/UX review",
   "summary": "D9 is the next gate on the live demo path. The pinned Windows viewer is ready for the five-task human walkthrough. Physical Ctrl+3, the remaining specification evidence and the independent final ratings are pending. The earlier live checkpoint run recovered 24 of 24 rows with human approval. The frozen build still needs its own live recording. Native macOS verification is parked. Full Windows confinement remains open.",
@@ -1762,9 +1762,10 @@
           "id": "H6",
           "title": "Fresh-user or clean-machine replay run",
           "status": "planned",
-          "detail": "The 203ab8b private Windows ZIP verified all 584 archive files with the six new notices. Both shipped terminal routes reached 24 rows, the direct proof matched, and the native shortcut opened and closed. The SDK-free Ubuntu rehearsal and standalone Windows source checks remain available. Final artifacts, fresh-person acceptance and native Git repeatability remain open.",
+          "detail": "The 203ab8b Windows replay ZIP passed both terminal routes and the native shortcut check. At both Windows sizes, the packaged UI selected the 23-row failure, played from the unapproved proposal to the end, and opened the exact approval from the 24-row result. Final artifacts, fresh-person acceptance and native Git repeatability remain open.",
           "phase": "release",
           "evidence": [
+            "tracks/H-release-candidate.md#graphical-judge-walkthrough-on-the-notice-archive",
             "tracks/H-release-candidate.md#windows-replay-archive-with-the-runtime-notices",
             "reviews/2026-12-03-public-source-preflight.md#4-december-cold-judge-rehearsal-after-the-windows-repairs",
             "reviews/2026-12-03-public-source-preflight.md#4-december-standalone-judge-clone-with-empty-nuget-caches",
@@ -1986,6 +1987,11 @@
     }
   ],
   "activity": [
+    {
+      "date": "2026-12-04",
+      "title": "Verified the graphical Windows judge walkthrough at both window sizes",
+      "detail": "The extracted 203ab8b product assemblies selected the earlier 23-row result, played the recording from the proposal at event 94 to event 132, and followed the passing 24-row check to its exact recorded approval. All inputs held their hashes and both native windows and stores closed. The next kit's guide now names the visible marks and controls. Final H6 remains open. No model ran."
+    },
     {
       "date": "2026-12-04",
       "title": "Verified Inspector draft recovery on the current Windows viewer",
