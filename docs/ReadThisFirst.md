@@ -2,7 +2,11 @@
 
 **Project: `C:\git\Constellate` · branch: `main`.**
 
-Start with [TAKEOVER.md](TAKEOVER.md): the complete handover, current development state,
+**Current plan (adopted late on 4 December 2026):** [direction.md](direction.md) says what
+changed and why, and [submission-plan.json](submission-plan.json) lists the phases and tasks in
+the order they are built. They supersede the "Next on the submission path" section below.
+
+For history, [TAKEOVER.md](TAKEOVER.md) is the earlier handover: development state,
 retained evidence, pending work and instructions for the new Windows PC.
 
 Work is paused at the owner's request. An incoming agent should open the

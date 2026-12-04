@@ -1,5 +1,10 @@
 # Constellate agent handover
 
+**Superseded for the final week.** Late on 4 December the owner adopted a judge-first replan.
+Follow [submission-plan.json](submission-plan.json) in phase order and read
+[direction.md](direction.md) for the reasons. The resume order and open-task table below are
+kept as the record of the pause; their gates (D9, H10, H6, H5, B7) are parked as "not now".
+
 **4 December 2026. Work paused at the owner's request because credits are low.**
 The internal submission target is 10 December. The tracker records **85 of
 101 tasks accepted**. D9's separate UI/UX score is unassessed. The formal

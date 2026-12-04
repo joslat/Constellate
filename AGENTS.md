@@ -52,6 +52,19 @@ open/click the app and useful model runs under US$5. This is the later GUI excep
 docs/build-authority.md. Do not resurrect the superseded NoGUI/shared-total budget blocker.
 Keep real evidence, affected checks, bounded reviews and human-only composer approval.
 
+On 4 December the user adopted the judge-first replan and stated the goal: "the main goal is to
+win the hackathon and make a shocking entry that wows the neo4j jury". Follow
+`docs/submission-plan.json` in phase order; `docs/direction.md` says why. Where they conflict
+with the resume order in `docs/HANDOVER.md`, `docs/TAKEOVER.md` or `docs/execution-plan.md`,
+the plan wins. Rank work by what the judges see and score: the video, the README, the
+inspectable `.rl` stores and the graph use. The parked tasks listed in the plan are "not now",
+not deleted: leave their code and records in place and do not resume them before submission.
+D9, H10, H6, H5 and B7 gate nothing this week. The user approved publishing `main` with its
+full history. The build-history graph is a separate demonstration store that a tool writes
+with parameterized Cypher from Git facts; it is labelled as derived from Git and is not the
+workspace ledger. The product's protected semantics stay as they are. See
+`docs/build-authority.md` for the user's words.
+
 ## The loop
 
 Everything else waits until this works on one harness, now Claude Code under the user's

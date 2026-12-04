@@ -31,6 +31,30 @@ product requirements. Reference repositories remain read only. Review/fix/re-rev
 integration evidence remain required. External actions still follow applicable authorization and
 tool boundaries; this build delegation is not a request to send messages to other people.
 
+## 4 December judge-first replan
+
+On 4 December 2026 the user asked the incoming agent to assess the project and challenge it:
+
+> feel free to replan, re-discuss the implementation and the direction and propose what you think is that we should do. feel free to challenge the previous agent, me and the docs.
+
+The user then stated the goal:
+
+> challenging the plan and also what we are trying to build - the main goal is to win the hackathon and make a shocking entry that wows the neo4j jury
+
+The agent proposed the replan recorded in [direction.md](direction.md) and
+[submission-plan.json](submission-plan.json). The user answered:
+
+> do it!
+> 1. yes, replan adopted and cuts adopted - do not delete them just "not now" ok? do you agree?
+> 3. publishwith full history is ok,.
+> 4. yes, is this better than the previous pitch?
+
+This adopts the phase order of the plan, parks the listed tasks as "not now" without deleting
+their code or records, authorizes publishing `main` with its full history, and adopts the pitch
+"git blame for the instructions you give your coding agents". The agent read "do it!" as also
+accepting its recommendation to build the Git-derived graph and the bring-your-own-agent path.
+Task G1 asks the user to confirm the build graph's labels before it is shown to judges.
+
 ## Goal and execution records
 
 The delegated authority is part of [execution-rules.md](execution-rules.md) and the delivery goal.
