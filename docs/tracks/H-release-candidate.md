@@ -91,6 +91,56 @@ The manifest reports `ReleaseReady=false`. The three AgentMemory 2.3.1
 notice rows still require distribution review. Formal freeze, platform
 qualification, the final snapshot and the fresh-person run remain open.
 
+### Matched Windows and Linux qualification for retained source
+
+Clean `d8d45a0` built a full 668-file engineering kit in an Ubuntu
+24.04 x64 container. It used .NET SDK 10.0.403, copied pinned caches and
+no network. All 18 qualification, 146 helper, 21 artifact refusal,
+five Relate notice and 18 Copilot notice checks passed. The 68 App and
+13 Recorder test case names and results match the Windows tests at
+the same source. The Windows signed-in account kit has 583 payload
+files and uses the compact profile. All seven public replay inputs
+match between the kits.
+
+The Linux test staged the actual packaged managed hook and used the
+installed `dotnet` to dispatch both fixture Write boundaries. The
+retained-source reader then resolved the captured bytes from a
+controlled applied receipt after the fixture checkout changed. The
+test kept the original packaged runtime configuration and managed
+assembly bytes. It used no model or editor.
+
+A separate Ubuntu container with networking disabled and no SDK
+extracted the exact 669-file archive, including its manifest. It ran
+both commands shipped in `RUN.md`. The recorded replay applied 22
+events and the authored preview applied 21. Both reached 24 passing
+rows and closed their Relate children. A read-only query on a fresh
+recorded store clone returned the exact proof from the current
+`d8d45a0` Windows kit. The archive, extracted files and query snapshot
+kept their hashes.
+
+| Artifact | SHA-256 |
+| --- | --- |
+| Linux manifest | `B2AECD229D5693F82A2CF9A7EFEB334183A27564C155B04251007B3AED6F456F` |
+| Windows compact manifest | `64122A6E93EF11CDA22C348F6B21717E849CD75067254C374A8C46B97A17EE6E` |
+| Linux archive, 269,070,027 bytes | `78EE142363DF6E53094F4EF4E3458792B88C7C4A2E5EC8754A2F80E180B42094` |
+| Matching recorded proof | `4F56227E2619682986DB197073E946AC54BD261469F10179E0BC88EB5E6CF8DE` |
+
+The private archive and receipts are under
+`D:/Constellate-Linux-D8D45A0-20261204`. Both independent reviewers
+accepted the scoped package and runtime evidence. The builds report
+`ReleaseReady=false`. The full solution baseline is `291b79f`.
+Native Linux UI, native macOS, Windows confinement, notice closure,
+D9, H10 and the fresh-person rehearsal remain open.
+
+```powershell
+# Linux container entry point for the package, tests and hook probe
+bash /transfer/qualify-cold.sh
+# From Windows, after that container exits
+$evidence = 'D:/Constellate-Linux-D8D45A0-20261204/transfer'
+python (Join-Path $evidence 'Verify-MatchedQualification.py')
+python (Join-Path $evidence 'Verify-SdkFreeRuntime.py')
+```
+
 ### Native Linux qualification for the clarified row labels
 
 The clean `e662b83` source transferred as a standalone one-commit tree

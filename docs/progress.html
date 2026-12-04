@@ -119,8 +119,8 @@
 </div>
 <script id="progress-data" type="application/json">{
   "schemaVersion": 2,
-  "sourceFingerprint": "065683851bc99b0a966912ab91fb7b938c1ac8cb95f50f9b2a66f028b43581ae",
-  "updatedAt": "2026-12-04T21:44:09.3781941+00:00",
+  "sourceFingerprint": "cf1cfddffd9251453efd9de5e606ff9fa9ad2395ee64ec1e6a49a8c0d1f6a613",
+  "updatedAt": "2026-12-04T21:51:50.2920589+00:00",
   "timezone": "Europe/Zurich",
   "headline": "4 December freeze qualification · D9 UI/UX review",
   "summary": "D9 is the next gate on the live demo path. The pinned Windows viewer is ready for the five-task human walkthrough. Physical Ctrl+3, the remaining specification evidence and the independent final ratings are pending. The earlier live checkpoint run recovered 24 of 24 rows with human approval. The frozen build still needs its own live recording. Native macOS verification is parked. Full Windows confinement remains open.",
@@ -1848,9 +1848,10 @@
           "id": "H5",
           "title": "Self-contained Windows / macOS / Linux builds",
           "status": "planned",
-          "detail": "The current e662b83 Windows compact archive passed both shipped replays from a fresh extraction and reproduced the full kit's exact Relate proof. Six signed Windows QuestPDF runtime notices are preserved. Earlier engineering checks include 3,912 Linux solution cases and 710 same-source Windows App cases on 291b79f. Final notice review, native macOS, Windows confinement and frozen packages remain open.",
+          "detail": "The d8d45a0 Linux archive passed both shipped replays on SDK-free Ubuntu and matched the current Windows Relate proof, with 81 matching App and Recorder cases. Six signed Windows QuestPDF runtime notices are preserved. Earlier full engineering checks include 3,912 Linux solution cases and 710 same-source Windows App cases on 291b79f. Final notice review, native macOS, Windows confinement and frozen packages remain open.",
           "phase": "release",
           "evidence": [
+            "tracks/H-release-candidate.md#matched-windows-and-linux-qualification-for-retained-source",
             "tracks/H-release-candidate.md#compact-windows-replay-archive-on-e662b83",
             "tracks/H-release-candidate.md#questpdf-windows-runtime-notice-qualification",
             "tracks/H-release-candidate.md#native-linux-package-and-loader-check",
@@ -2136,6 +2137,11 @@
     }
   ],
   "activity": [
+    {
+      "date": "2026-12-04",
+      "title": "Matched the current Windows and Linux package evidence",
+      "detail": "Clean d8d45a0 built 668 Linux payload files without networking. The same 68 App and 13 Recorder cases passed on both platforms. The packaged Linux hook captured fixture Write boundaries and recovered the exact retained source. SDK-free Ubuntu extracted the exact archive, replayed 22 recorded and 21 authored events to 24 passing rows, and reproduced the Windows Relate proof. No models ran."
+    },
     {
       "date": "2026-12-04",
       "title": "Ran a fresh signed-in Sonnet file task through archive",

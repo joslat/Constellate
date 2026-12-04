@@ -55,6 +55,13 @@ with the session, file and check attached to the outcome. Both Relate
 exports contained the same 11 receipts and the reopen started zero models.
 [Signed-in Sonnet lifecycle evidence](reviews/2026-12-03-live-session-through-archive.md#signed-in-sonnet-file-through-archive-on-windows)
 
+The same `d8d45a0` source passed 81 matched App and Recorder cases on
+Windows and Linux x64. A model-free Linux test verified the packaged
+hook and retained-source readback. The exact Linux archive ran both
+keyless replays on Ubuntu without the SDK and matched the current
+Windows Relate proof byte for byte.
+[Matched Linux and Windows evidence](tracks/H-release-candidate.md#matched-windows-and-linux-qualification-for-retained-source)
+
 The current Windows kit and genuine j11 recording also restored from a
 private D: backup. The standalone source and 822 restored files passed
 verification. The restored launcher prepared a blank participant sheet,
