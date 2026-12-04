@@ -172,6 +172,11 @@ Claude Code resumes inside Constellate. The same thread opens its usual
 reply box when Claude confirms it is ready. New turns and their evidence
 follow the thread in Timeline.
 
+Closing Constellate leaves a saved, opted-in conversation eligible to
+resume. **End Session** ends the conversation and keeps its history available.
+Reopening a workspace loads its history immediately and waits for the
+user to choose **Resume session** before launching Claude.
+
 Today the workspace restores its recorded conversation and evidence. The
 current launcher uses `--no-session-persistence` and cleans its private
 run directory. On 4 December, `claude --help` on 2.1.336 listed resume by
@@ -186,7 +191,9 @@ Windows acceptance run, close the app, reopen the workspace and verify that
 Claude recalls context from the earlier conversation without repeating it
 in the new prompt. Confirm the reply and any new evidence at the live
 Timeline clock. With two sessions in the same workspace, confirm that
-resume picks the one selected. If Claude's saved context is unavailable,
+resume picks the one selected. Verify that reopening alone launches no
+harness and that an explicitly ended session offers history for review.
+If Claude's saved context is unavailable,
 explain why in the thread and offer **Start new session** with evidence
 the user chooses. Archive and replay remain read-only. Reopen leaves
 recorded requests and pending approvals visible. The next message requires

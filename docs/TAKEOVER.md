@@ -139,9 +139,10 @@ All 55 focused Windows checks passed.
 
 D25 is the next owned-session lifecycle feature after freeze. The saved
 thread should offer **Resume session** in Conversation, then restore the reply box
-when the original Claude conversation is ready. Today reopen restores the
-recorded conversation and evidence. The current launcher disables native
-session persistence.
+when the original Claude conversation is ready. Closing the app should leave
+saved sessions eligible to resume. **End Session** should end the thread and
+keep its history available. Today reopen restores recorded history. The current
+launcher disables native session persistence.
 [Resume scope and acceptance](tracks/D-workbench-and-lifecycle.md#continue-a-reopened-session)
 
 The clean `9d2b7b6` replay-only ZIP passed both shipped commands and the
