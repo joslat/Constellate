@@ -39,6 +39,52 @@ The ordered receipt digest is
 The last command recaptured the archive after its entrance transition
 without starting a model. [Reopened native archive](../images/walkthrough/owned-session-live-archive.png)
 
+## Signed-in Sonnet file through archive on Windows
+
+On 4 December the signed-in Claude account route ran on the
+`d8d45a0` Windows package in a disposable Git workspace. The
+checkout was initialized with Git. From **Start session**, Claude Code
+2.1.334 reported `claude-sonnet-5-5` and wrote one small C# file.
+**Conversation** linked the file. **Inspector** showed the exact
+captured source and **Verify checkout file against this version**
+recorded a matching digest.
+
+The probe clicked **End Session** after the successful turn. Relate
+recorded the explicit request at event 8 and the observed exit 0 at
+event 9. The relay confirmed the original Claude process also exited 0.
+**Finish Task** recorded the test outcome at event 10 with the exact
+session, file version and digest check attached. **Archive Task**
+recorded the transition at event 11.
+
+A second native window reopened the same workspace with zero new
+model starts and showed the archive, outcome and file link. All 11
+canonical receipts remained byte-identical. A read-only Relate query
+confirmed the check, artifact, session and task path and all three
+completion evidence links. Both windows and Relate children closed.
+One initial brief used a three-turn limit and a US$0.20 client
+threshold. Provider billing was unreported.
+
+```powershell
+$proof = 'D:/Constellate-D8D45A0-Owned-Claude-Lifecycle-20261204'
+python "$proof/Run-NativeLifecycle.py" coding E0D26F6496B00969077F108131ADD645119F12EA0482A46AA5A0A4931E277CA2
+pwsh -NoProfile -File "$proof/Copy-ClosedLedger.ps1"
+python "$proof/Run-NativeLifecycle.py" reopen
+pwsh -NoProfile -File "$proof/Copy-ClosedLedger.ps1" -AfterReopen
+python "$proof/Verify-Lifecycle.py"
+```
+
+| Private evidence | SHA-256 |
+| --- | --- |
+| Windows package manifest | `64122A6E93EF11CDA22C348F6B21717E849CD75067254C374A8C46B97A17EE6E` |
+| Native live trace | `0C18973899B56C990E9BB969106B6936A3FF949BBA627AD778D5223A1320BC20` |
+| Native reopen trace | `D7107B9F28920D1F7FCBF4C814C8FC18287CBE8CA80C105558DD0279BCA74DDF` |
+| Canonical export before and after reopen | `4D37877328E86E6A32FA26D72415D621989F7756863CF8657BB84DB6BF2B6947` |
+
+Both independent reviewers accepted the signed-in file and archive
+evidence from native controls and a synthetic outcome. The workspace chooser, follow-up,
+interrupt and Overseer have separate evidence. The human walkthrough,
+fresh checkpoint approval and release acceptance remain open.
+
 ## Windows replay kit from the same source
 
 Clean `678e94e` published and relocated a 669-file Windows x64 kit.

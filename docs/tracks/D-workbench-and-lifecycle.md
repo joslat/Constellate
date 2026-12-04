@@ -212,9 +212,12 @@ The corrected `bbeb34f` Windows package captured one real Sonnet Write
 and showed the recorded file in Conversation. The same workspace reopened
 without a model call and verified the file against its recorded digest.
 The later `d8d45a0` Windows package opened the exact retained version in
-Inspector despite a changed file in the copied checkout. A normal exit in
-the signed-in writing run remains open.
+Inspector despite a changed file in the copied checkout. A fresh
+signed-in Sonnet session wrote a file, showed its exact captured source,
+passed the digest check and exited 0. The finished archive reopened with
+the original session, file and check links.
 [Signed-in Sonnet evidence](../reviews/2026-12-03-claude-owned-settings.md#signed-in-sonnet-file-capture-on-windows)
+· [Live lifecycle evidence](../reviews/2026-12-03-live-session-through-archive.md#signed-in-sonnet-file-through-archive-on-windows)
 
 The next coding capability is a workspace-bound command route for an
 owned session. A first acceptance case should edit a real test fixture,

@@ -48,6 +48,13 @@ The read-only query returned all eight original receipts with zero new
 model calls.
 [Retained Sonnet preview](reviews/2026-12-03-claude-owned-settings.md#previewing-retained-sonnet-source-in-inspector)
 
+A fresh signed-in Sonnet run on that kit passed from **Start session**
+through file capture, Inspector preview and digest verification. The
+App recorded **End Session** and Claude exited 0. The archive reopened
+with the session, file and check attached to the outcome. Both Relate
+exports contained the same 11 receipts and the reopen started zero models.
+[Signed-in Sonnet lifecycle evidence](reviews/2026-12-03-live-session-through-archive.md#signed-in-sonnet-file-through-archive-on-windows)
+
 The current Windows kit and genuine j11 recording also restored from a
 private D: backup. The standalone source and 822 restored files passed
 verification. The restored launcher prepared a blank participant sheet,

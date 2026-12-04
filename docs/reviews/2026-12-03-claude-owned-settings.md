@@ -605,9 +605,10 @@ rows byte for byte. The test started zero models.
 All 13 focused Recorder and 68 targeted App tests passed. The 583-file
 Windows engineering kit passed both keyless replays and reports
 `ReleaseReady=false`. Both independent reviewers accepted the retained
-source readback. A fresh live writing run on this exact package, normal
-live closure, shell and build tools, VS Code attachment, human D9 and H10
-remain open.
+source readback. A later run on the same package verified a fresh live
+write, exact source preview, normal Claude exit and archive reopen.
+Shell and build tools, VS Code attachment, human D9 and H10 remain open.
+[Signed-in Sonnet through archive](2026-12-03-live-session-through-archive.md#signed-in-sonnet-file-through-archive-on-windows)
 
 | Private receipt | SHA-256 |
 | --- | --- |

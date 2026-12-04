@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
-  "sourceFingerprint": "41381460d6874a5eeb91ae12de137977c2d429a679d7d23b1d8680447a02832f",
-  "updatedAt": "2026-12-04T21:36:37.6977689+00:00",
+  "sourceFingerprint": "065683851bc99b0a966912ab91fb7b938c1ac8cb95f50f9b2a66f028b43581ae",
+  "updatedAt": "2026-12-04T21:44:09.3781941+00:00",
   "timezone": "Europe/Zurich",
   "headline": "4 December freeze qualification · D9 UI/UX review",
   "summary": "D9 is the next gate on the live demo path. The pinned Windows viewer is ready for the five-task human walkthrough. Physical Ctrl+3, the remaining specification evidence and the independent final ratings are pending. The earlier live checkpoint run recovered 24 of 24 rows with human approval. The frozen build still needs its own live recording. Native macOS verification is parked. Full Windows confinement remains open.",
@@ -1301,11 +1301,12 @@
           "id": "D23",
           "title": "Finish a task and end its session explicitly",
           "status": "done",
-          "detail": "Native Windows retained the exact outcome with its session, file version and digest check. The capped real Claude run recorded an end request and then the observed exit. Both histories reopened with no new model call.",
+          "detail": "The d8d45a0 signed-in Sonnet run recorded explicit End Session, observed Claude exit 0, and the exact outcome with its session, file version and digest check. The outcome reopened with no new model call.",
           "phase": "workspace-lifecycle",
           "evidence": [
             "tracks/D-workbench-and-lifecycle.md",
-            "reviews/2026-12-03-owned-task-finish-and-end.md"
+            "reviews/2026-12-03-owned-task-finish-and-end.md",
+            "reviews/2026-12-03-live-session-through-archive.md#signed-in-sonnet-file-through-archive-on-windows"
           ],
           "dependsOn": [
             "D22"
@@ -1316,11 +1317,12 @@
           "id": "D24",
           "title": "Archive and reopen the retained history",
           "status": "done",
-          "detail": "The Windows owned-task workflow passed Archive, Restore, read-only rewind, and reopen with all 11 receipts and no new model calls. Whole-workspace archive and portable export remain future extensions.",
+          "detail": "The d8d45a0 signed-in Sonnet archive reopened with all 11 original receipts and the exact session, file and check links. The Windows Restore and read-only rewind also passed separately. Whole-workspace archive and portable export remain future extensions.",
           "phase": "workspace-lifecycle",
           "evidence": [
             "tracks/D-workbench-and-lifecycle.md",
-            "reviews/2026-12-03-task-archive-and-restart-recovery.md"
+            "reviews/2026-12-03-task-archive-and-restart-recovery.md",
+            "reviews/2026-12-03-live-session-through-archive.md#signed-in-sonnet-file-through-archive-on-windows"
           ],
           "dependsOn": [
             "D23"
@@ -2015,6 +2017,11 @@
     }
   ],
   "activity": [
+    {
+      "date": "2026-12-04",
+      "title": "Ran a fresh signed-in Sonnet file task through archive",
+      "detail": "The d8d45a0 Windows App showed the exact real Sonnet-written source in Inspector and recorded a matching digest check. Explicit End Session led to observed exit 0. The task outcome retained the file, session and check, and Archive reopened with the same 11 Relate receipts and zero new model starts. Human D9 and the frozen checkpoint recording remain open."
+    },
     {
       "date": "2026-12-04",
       "title": "Showed the exact retained Sonnet file in Inspector",
