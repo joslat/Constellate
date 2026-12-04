@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
-  "sourceFingerprint": "5c1e72147f7c621e55d45bc1872e72a948800913132a031b218b52fcc071259d",
-  "updatedAt": "2026-12-04T20:17:02.8074312+00:00",
+  "sourceFingerprint": "ca5e26d0b402f8627e22f213c86f4e5fab616902255c75100200b9f00babd38b",
+  "updatedAt": "2026-12-04T20:19:38.7596546+00:00",
   "timezone": "Europe/Zurich",
   "headline": "4 December freeze qualification · D9 UI/UX review",
   "summary": "D9 is the next gate on the live demo path. The pinned Windows viewer is ready for the five-task human walkthrough. Physical Ctrl+3, the remaining specification evidence and the independent final ratings are pending. The earlier live checkpoint run recovered 24 of 24 rows with human approval. The frozen build still needs its own live recording. Native macOS verification is parked. Full Windows confinement remains open.",
@@ -2012,6 +2012,11 @@
     }
   ],
   "activity": [
+    {
+      "date": "2026-12-04",
+      "title": "Restored the current Windows walkthrough and source off C:",
+      "detail": "A fresh D: checkout restored c8e75f9 and all 822 private pins for the e662b83 Windows kit, viewer and original j11 recording. The participant launcher verified all 140 events and prepared a blank sheet. Two direct Claude headless opens, the 24-row recorded replay and an exact read-only Relate proof passed with zero model calls. Human D9 and H10 remain open."
+    },
     {
       "date": "2026-12-04",
       "title": "Verified direct Claude startup and isolated a Conversation test failure",

@@ -1,8 +1,51 @@
 # Freeze recovery and standalone source rehearsal
 
+## 4 December recovery of the e662b83 Windows walkthrough
+
+The current Windows walkthrough and its source checkpoint restored into a
+standalone checkout on D:. The Git bundle restored `c8e75f9`, which
+includes the current shortcut pins and first-party startup evidence.
+Strict Git integrity, the commit and tree, and all 1,279 tracked file
+bytes passed. The restored source contains the packaged `e662b83`
+revision and has a clean working tree.
+
+The private ZIP restored and reverified 822 files. It holds the original
+140-event j11 recording, the 121-file viewer and its binding, the
+696-file Windows engineering kit and its manifest, pinned Claude Code
+2.1.334, and the expected Relate proof. The original input hashes matched
+after restoration, and all 822 restored files still matched after use.
+
+| Private local artifact | SHA-256 |
+| --- | --- |
+| `main-c8e75f9.bundle` | `B38FC2E0DC996AA058FCCDE3A717B42375521937D8D838B24C78525D541158CF` |
+| `private-windows-inputs-c8e75f9.zip` | `6A9F6F22DB265106A18225616B1A352F4E7C80FEE7738300F1F5AC809C36B73A` |
+| `restore-runtime/verification.json` | `3738D767113432831171F439A36AD431FD9CB6B4A87035958B46AB800380DB90` |
+
+From the recovered checkout, the participant launcher verified the
+disconnected, read-only viewer and generated a blank observation sheet.
+The progress check and named H10 kit preflight passed. The packaged
+direct Claude launch path opened and reopened a disposable workspace with
+the same identity and zero Claude starts. The recorded replay applied
+22 events, recovered 24 rows, and closed its Relate child. A direct
+read-only query on a cloned `.rl` matched the expected proof byte for
+byte and preserved the snapshot.
+
+These were the commands used on the clean `c8e75f9` source checkpoint.
+The backup, verification outputs and SHA-256 list remain private on D:.
+
+```powershell
+$recovery = 'D:/Constellate-E662-Release-Recovery-20261204'
+python (Join-Path $recovery 'Build-Recovery.py')
+pwsh -NoProfile -File (Join-Path $recovery 'Verify-RestoredWindows.ps1')
+```
+
+Both commands and all seven recorded child checks exited 0. The check
+was headless and executed zero model turns. The five-task human
+walkthrough, formal freeze and H10 recording remain open.
+
 ## 4 December recovery of the current Windows viewer and live kit
 
-The `21ef8c0` main checkpoint and the current `1b8a500` Windows
+The `21ef8c0` main checkpoint and the then-current `1b8a500` Windows
 participant viewer and live kit restored into a fresh checkout on D:.
 Git verified the standalone bundle, strict object integrity, the commit
 and tree, and all 1,278 tracked file bytes. The private ZIP restored 816

@@ -26,6 +26,13 @@ Windows and offline Linux x64. The operator can use
 the verified viewer, recording and task wording.
 [Current Windows kit and participant shortcut](tracks/H-release-candidate.md#windows-walkthrough-kit-with-the-clarified-row-labels)
 
+The current Windows kit and genuine j11 recording also restored from a
+private D: backup. The standalone source and 822 restored files passed
+verification. The restored launcher prepared a blank participant sheet,
+the direct Claude route reopened the same workspace with zero model
+calls, and the recorded replay reproduced the Relate proof.
+[Current Windows recovery](reviews/2026-12-03-freeze-recovery.md#4-december-recovery-of-the-e662b83-windows-walkthrough)
+
 The same `e662b83` source passed native Linux package qualification offline.
 The 668-file engineering kit passed both relocated replays and returned the same
 direct Relate proof as Windows. All 41 affected App case outcomes

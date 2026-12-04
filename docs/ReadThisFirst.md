@@ -49,7 +49,7 @@ Other useful entry points:
 - [Updated UI on the original saved history](reviews/2026-12-03-d9-interaction-rating.md#4-december-updated-ui-on-the-original-j11-history) — `078f0ce` headless tab and scrubber verification at both Windows sizes.
 - [Windows freeze rehearsal](acceptance/freeze-rehearsal.md) — operator guide for the five tasks, the frozen live run and release evidence.
 - [Freeze operator and judge preflight](reviews/2026-12-03-freeze-operator-preflight.md) — verified README commands, direct Relate proof, and conditional launch for `c434a89`.
-- [Current Windows freeze recovery](reviews/2026-12-03-freeze-recovery.md#4-december-recovery-of-the-current-windows-viewer-and-live-kit) — verified off-C: recovery of the current viewer, original recording, source and live kit.
+- [Current Windows freeze recovery](reviews/2026-12-03-freeze-recovery.md#4-december-recovery-of-the-e662b83-windows-walkthrough) — verified off-C: recovery of the current viewer, original recording, source and live kit.
 - [Live recording curation rehearsal](reviews/2026-12-04-recording-curation-rehearsal.md) — exact j11 export, staged replay and matching Windows and Linux Relate proof.
 - [Corrected freeze candidate](reviews/2026-12-03-corrected-freeze-candidate.md) — package, replay, genuine history and direct Relate proof on `c434a89`.
 - [Previous freeze preflight](reviews/2026-12-03-current-freeze-preflight.md) — earlier package and the test corrections.
