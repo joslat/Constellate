@@ -106,8 +106,10 @@ The current source labels missing Bitdeer account figures in the chip,
 inspector and Presence. Its unsupported refresh is hidden. A controlled
 headless workspace retained its user-entered reset count of two in Relate
 and still offered refresh after switching to a supported account source.
-The pinned saved-history viewer remains `850b624`.
-[S08 provider and workspace evidence](reviews/2026-11-18-allowance-windows.md#4-december-provider-figures-and-workspace-entered-resets)
+The packaged native `ddd4231` App repeated the separation and retained
+one applied, sessionless settings event after closing. The pinned
+saved-history viewer remains `850b624`.
+[S08 provider and workspace evidence](reviews/2026-11-18-allowance-windows.md#4-december-provider-figures-and-workspace-entered-resets) · [Native Bitdeer labels](reviews/2026-11-18-allowance-windows.md#current-native-windows-bitdeer-labels)
 
 Clean `cbcf591` packages that wording in a 689-file Windows kit. Ten
 package-bound checks, both keyless replays, the exact Relate proof and two

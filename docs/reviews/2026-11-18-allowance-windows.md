@@ -229,6 +229,45 @@ dotnet test tests/Constellate.App.Tests/Constellate.App.Tests.csproj -c Release 
 The narrower final filter, result XML and original output are retained
 under `.relate/d9-provider-allowance-copy-20261204`. No desktop or model
 ran. The earlier native captures keep their exact revision and scope.
-The current labels need native participant review. Bitdeer account figures,
-coding-account identity, vendor freshness and usable reset semantics
-retain their evidence requirements.
+The native follow-up below verifies those labels on the current Windows
+kit. Bitdeer account figures, coding-account identity, vendor freshness,
+usable reset semantics and participant review remain open.
+
+### Current native Windows Bitdeer labels
+
+The full `ddd4231` Windows kit used its normal App launch with a fresh
+disposable Git workspace, real local Relate, the installed Claude
+executable path and a placeholder Bitdeer credential. Windows Computer
+Use checked the native accessibility tree. The chip, account details
+and Presence all reported that Bitdeer account usage and resets were
+unreported. The account details omitted Refresh and an acquisition time
+and identified workspace-entered balances as separate.
+
+The test entered a five-hour reset count of two and activated the focused
+Save control with Enter. Workspace confirmed the save with the entered
+basis and unknown expiry. Presence reported **5-hour resets: 2** and
+**Entered by you** beside the same unreported Bitdeer figures and zero
+observed coding starts. A foreground updater covered part of the
+window. The test used the unobstructed navigation rail and keyboard and
+retained accessibility receipts. The normal window Close control
+closed the App and Relate, with App exit 0.
+
+```powershell
+pwsh -NoProfile -File .relate/bitdeer-native-current-20261204/Open-NativeFixture.ps1
+pwsh -NoProfile -File .relate/bitdeer-native-current-20261204/Verify-ClosedBalance.ps1
+```
+
+Both commands exited 0. A read-only query returned one applied,
+sessionless `SettingsChanged` at event 1. Its `user-entered` five-hour
+count was two, expiry was unreported and export was `not-applicable`.
+The closed store stayed byte-identical and all 689 kit files kept their
+hashes. The original runner mislabeled the manifest hash as `Source`.
+The retained package identity check confirms revision `ddd4231`, the
+separate manifest hash and both observed processes exited. The runner
+now records revision and manifest hash separately.
+
+Both independent reviewers accepted this controlled native S08 scope.
+No Claude session, model, account refresh or composer action ran. The
+physical participant walkthrough and any actual Bitdeer account figures
+remain open. The private `closed-ledger.json` receipt SHA-256 is
+`179C065B6E04C594EE47F26F3D3DFDE994C90D27D2150B50816CF3D2A5C03F2E`.
