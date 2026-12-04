@@ -487,11 +487,13 @@ and exit in six canonical events.
 [Native Haiku selection](reviews/2026-12-03-claude-owned-settings.md#native-haiku-selection-in-an-owned-session)
 
 On `e662b83`, the direct Claude route passed two model-free packaged
-opens. A separate native attempt configured with a one-turn US$0.20
-client limit reached `SessionStarted` without an observed Claude reply.
-A local reproducer confirmed that its temporary budget executable failed
-to forward Windows process streams.
-[Current package and Conversation retest](reviews/2026-12-03-claude-owned-settings.md#4-december-current-package-and-conversation-retest)
+opens. The first native test exposed a fault in its budget wrapper's
+stream forwarding. With forwarding repaired, one signed-in Haiku turn
+appeared in native **Conversation** and the composer reached **Ready**.
+Relate retained the exact reply and observed exit 0 in seven canonical
+events. The client estimate was US$0.0007518. The run covered the initial
+reply on the owned Claude route.
+[Current first-party Haiku reply](reviews/2026-12-03-claude-owned-settings.md#first-party-haiku-reply-on-the-current-windows-app)
 
 The Haiku run also exposed misleading first-screen copy. A fresh owned
 workspace now shows its configured name and points to **Start session**.

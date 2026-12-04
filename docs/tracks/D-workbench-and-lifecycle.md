@@ -205,7 +205,8 @@ Constellate starts its own Claude Code CLI session. That route offers file
 tools and the Constellate MCP bridge. The Windows account launcher can use
 the signed-in Claude Code account with Sonnet or Haiku. Its current tool
 policy omits shell commands and loads only the supplied MCP configuration.
-[Claude account walkthrough](../walkthrough.html#claude-account)
+[Claude account walkthrough](../walkthrough.html#claude-account) ·
+[Verified first-party initial reply on the Windows App](../reviews/2026-12-03-claude-owned-settings.md#first-party-haiku-reply-on-the-current-windows-app)
 
 The next coding capability is a workspace-bound command route for an
 owned session. A first acceptance case should edit a real test fixture,

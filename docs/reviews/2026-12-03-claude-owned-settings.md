@@ -391,8 +391,8 @@ intermediate process used by the budget executable, the child timed out
 and neither output stream reached the parent. Explicit forwarding restored
 the input, acknowledgement and both output streams. This reproduces a
 defect in the test setup. The normal launcher uses the direct Claude
-executable. A first-party live Conversation reply on this revision
-remains unverified. The earlier native `cf194d7` receipt records a
+executable. That first attempt left live Conversation unverified. The
+earlier native `cf194d7` receipt records a
 successful first-party Haiku rule-review turn on that revision.
 
 Private engineering receipts remain under
@@ -417,3 +417,55 @@ The direct startup script requires a fresh output path. Copy the
 `relay-check` fixture before rerunning it to preserve its receipt.
 The native attempt was made once. D9 human acceptance and the H10 fresh
 approved run remain open.
+
+### First-party Haiku reply on the current Windows App
+
+The same packaged `e662b83` App submitted one **Haiku** brief with
+**Review shared rules only** selected on the signed-in Claude Code
+account. The test used a fresh Git workspace and a separate inactive
+Windows desktop. The corrected budget wrapper forwarded all three process
+streams to the same pinned Claude Code 2.1.334 executable. Two independent
+reviewers approved the exact 18-pin attempt manifest. No-model checks
+verified the Haiku form, two-way stream traffic and EOF, and forced
+cleanup of a test process and its descendant.
+
+The native App displayed the expected initial reply in **Conversation**
+and the **Message this session** composer reported **Ready**. The native
+startup reported `claude-haiku-5-5` and the rule-only tool policy. After
+the test requested session end, Claude exited 0, the App closed and
+disposed the workspace, and Relate exited. The turn reported a client
+cost estimate of **US$0.0007518**. The wrapper configured one turn at a
+US$0.20 client threshold. Provider billing remains unreported.
+
+The read-only query on a verified copy of the closed Relate store found
+seven events. The task, session start, exact Claude reply, end request
+and observed exit were applied. The native initialization and result
+were raw-only observations. The reply and exit belonged to the same
+session. The test recorded no file change, user follow-up, or human
+rule approval. The copied snapshot and original store kept their hashes,
+and the disposable Git workspace had zero visible changes.
+
+These commands produced the retained one-turn receipts.
+
+```powershell
+$evidence = 'D:/Constellate-E662-FirstParty-Piped-20261204'
+python "$evidence/Run-LiveReply.py" one-turn 6B2C63252103FF520B34BD1538373AE583652E15315D71735818238E5016810E
+pwsh -NoProfile -File "$evidence/Copy-ClosedLedger.ps1"
+python "$evidence/Verify-Observation.py"
+```
+
+The one-turn probe and the read-only query exited 0. The first local
+summarizer used the wrong event field casing. The corrected summarizer
+exited 0 on the same retained export. The sealed run remains single-use.
+
+| Private receipt | SHA-256 |
+| --- | --- |
+| Native trace | `4E2A697B12E18D24A9565A17962BC3DDADBAEA43CC369DCEFE87A8BFACC11F5E` |
+| Closed canonical export | `EEF6BA7CDD27725A2491B8B4909F8CABB433DA12BBA0DB34BB39BA1E7662BDE5` |
+| Sanitized ledger observation | `B83F982151E09DF95FC71CD7E6ABCE29833A36455D777085680C5367A5A18633` |
+
+This verifies the packaged App's first-party initial reply through the
+test budget wrapper. The direct production launcher has its own
+model-free verification above. Current-build first-party follow-up
+sending, VS Code attachment, human D9 and the complete fresh H10
+recording remain open.
