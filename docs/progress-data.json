@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
-  "sourceFingerprint": "3b612dd57532f58b053d5c64faa6cca11b3de523f5fc8e6fbb1c505a47153349",
-  "updatedAt": "2026-12-04T06:22:20.0855812+00:00",
+  "sourceFingerprint": "8b5c5608152f8cd9da42f9957124baac5e77f0990e647d1f6861626e1f0f17f0",
+  "updatedAt": "2026-12-04T06:37:25.0630905+00:00",
   "timezone": "Europe/Zurich",
   "headline": "4 December freeze qualification · D9 UI/UX review",
   "summary": "D9 is the next gate on the live demo path. The pinned Windows viewer is ready for the five-task human walkthrough. Physical Ctrl+3, the remaining specification evidence and the independent final ratings are pending. The earlier live checkpoint run recovered 24 of 24 rows with human approval. The frozen build still needs its own live recording. Full Windows confinement and native macOS remain release requirements.",
@@ -405,9 +405,10 @@
           "id": "B7",
           "title": "Full portable initialization and stable-reopen acceptance",
           "status": "blocked",
-          "detail": "Clean ac7fa6c passed 3,882 native Linux cases and all 688 packaged Windows App cases. The Windows runner checks both link types before SDK invocation. Both Mac targets cross-published and the native runner source archive restored offline on Linux. The 19 Windows link cases, native Mac runs and hosted incident disposition remain open.",
+          "detail": "Clean 42c3cbb passed all 3,889 native Linux cases and SDK-free archive replay with networking disabled. Its current Mac runner handoff restored all 1,244 source files offline. Windows still stops on both link types before SDK invocation. The 19 Windows link cases, native Mac runs and hosted incident disposition remain open.",
           "phase": "release",
           "evidence": [
+            "tracks/H-release-candidate.md#4-december-current-cold-native-linux-qualification",
             "tracks/B-stable-reopen-acceptance.md",
             "tracks/H-release-candidate.md",
             "reviews/2026-12-03-relate-binary-host-requirements.md#native-source-handoff-rehearsal",
@@ -1666,9 +1667,10 @@
           "id": "H5",
           "title": "Self-contained Windows / macOS / Linux builds",
           "status": "planned",
-          "detail": "The ddd4231 Windows full and replay-only kits passed both keyless replays. The fresh judge ZIP extraction ran both shipped commands in Windows PowerShell 5.1 and reproduced the direct Relate proof. Earlier Linux archive and Mac cross-publish evidence is retained. Three AgentMemory notice rows, whole-kit review, native macOS, Windows confinement and frozen packages remain open.",
+          "detail": "The ddd4231 Windows full and replay-only kits passed both keyless replays. The 42c3cbb Linux archive passed both shipped commands in offline SDK-free Ubuntu and returned the same direct Relate proof as Windows. All package inputs match after four Windows line-ending normalizations. Three AgentMemory notice rows, whole-kit review, native macOS, Windows confinement and frozen packages remain open.",
           "phase": "release",
           "evidence": [
+            "tracks/H-release-candidate.md#4-december-current-cold-native-linux-qualification",
             "tracks/H-release-candidate.md#4-december-windows-package-pair",
             "tracks/H-release-candidate.md#same-source-windows-replay-only-zip",
             "tracks/H-release-candidate.md#4-december-windows-replay-only-archive-rehearsal",
@@ -1914,6 +1916,11 @@
     }
   ],
   "activity": [
+    {
+      "date": "2026-12-04",
+      "title": "Qualified current native Linux and refreshed the Mac source handoff",
+      "detail": "Clean 42c3cbb passed 3,889 tests in 11 suites and all Linux qualification stages from cold outputs. Offline SDK-free archive replay matched the current Windows Relate proof byte for byte. The package inputs match after four Windows line-ending normalizations. The exact Mac source archive restored 1,244 files offline. Native macOS and Windows confinement remain open."
+    },
     {
       "date": "2026-12-04",
       "title": "Verified the current full Windows kit and keyless judge ZIP",

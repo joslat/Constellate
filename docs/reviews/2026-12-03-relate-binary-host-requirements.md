@@ -162,7 +162,7 @@ with a disposable writable home after PowerShell required a cache in its
 first two read-only-home attempts. Both reviewers checked the archive
 identity and the restored source scope.
 
-The current engineering transfer carries `e4253bb`, including the
+The earlier engineering transfer carried `e4253bb`, including the
 one-node qualification build command. It reuses the one-commit
 `candidate.tar` from the cold Linux qualification. A separate offline extraction verified the
 exact tree `f2853bbc41a3864f62b7f2b79512d27be25e7267`, all 1,244 tracked
@@ -172,13 +172,23 @@ The archive SHA-256 is
 The archive, `SHA256SUMS.txt` and separate extraction receipt are under
 `.relate/release-cold-build-20261204`.
 
-On a native Mac, run this block from the directory holding those two
+The current transfer carries `42c3cbb`. A fresh offline extraction
+reopened the single commit at tree
+`58b89a184791700fe4ba5ef075d648ce729d653e` and verified all 1,244
+tracked files, object reachability, both Mac notice profiles, the Unix
+guide and the tracker. The source archive's SHA-256 is
+`C0FF805FCDE4FB8C5ED553183EEE446301A071A135D730DCF2857058EEF61279`.
+Use `candidate.tar` and `SHA256SUMS.txt` from
+`.relate/release-cold-build-42c3cbb-20261204`.
+
+On a native Mac, run this block from the directory holding the current
 transfer files. Record `sw_vers`, architecture and the pinned SDK before
 qualification.
 
 ```sh
 (
     set -eu
+    test "$(uname -s)" = Darwin
     shasum -a 256 -c SHA256SUMS.txt
     mkdir constellate-native-source
     tar -xf candidate.tar -C constellate-native-source
@@ -187,7 +197,8 @@ qualification.
     git config core.filemode true
     git read-tree HEAD
     git checkout-index --all
-    test "$(git rev-parse HEAD)" = e4253bbaea1490e7e5a6850fedc9f154e265571f
+    test "$(git rev-parse HEAD)" = 42c3cbb083228e34760b80d7c3a7e933809a1fb2
+    test "$(git rev-parse 'HEAD^{tree}')" = 58b89a184791700fe4ba5ef075d648ce729d653e
     test -z "$(git status --porcelain=v1 --untracked-files=all)"
     sw_vers
     uname -m

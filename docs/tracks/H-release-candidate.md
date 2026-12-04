@@ -1,5 +1,42 @@
 # Scope/freeze review and release-candidate qualification
 
+## 4 December current cold native Linux qualification
+
+Clean `42c3cbb` ran the official solution qualification as its first
+build. The native Linux x64 runner used Ubuntu 24.04.5, .NET SDK
+10.0.403, an unprivileged user and tmpfs for the fresh checkout. The
+source archive and retained dependency cache were mounted read-only.
+The run used copies of the NuGet and CLI caches with networking disabled.
+
+| Check | Observed result |
+| --- | --- |
+| `Invoke-ReplayKitQualification.ps1 -RunSolutionTests` | All 3,889 tests passed in 11 suites with no failures or unexecuted cases. All 18 qualification checks, 140 helper checks and 21 artifact refusal checks passed. |
+| Relocated full kit | All 668 payload files were verified. Both replay paths reached 24 passing rows and closed their Relate children. All five Relate and 18 Copilot CLI notice checks passed. |
+| SDK-free archive extraction | Offline Ubuntu with no .NET SDK ran both shell blocks shipped in `RUN.md` from a fresh extraction. The two replays reached 24 passing rows and closed their Relate children. All 669 archive files retained their hashes. A freshly cloned snapshot produced the same direct proof. |
+| Current Windows–Linux comparison | The package revisions differ only in six documentation files. Of 439 package inputs, 435 match byte for byte. The other four match the committed bytes after Windows line endings are normalized. All seven public replay inputs match exactly. |
+| Direct Relate proof | The recorded snapshot query returned the same JSONL bytes as the current Windows judge archive. The snapshot kept its hash. |
+
+The Linux manifest SHA-256 is
+`85FE74342C0F0F46980CCEC008744CED3E3DB45015707753B6519C2B3659D693`.
+The 244,811,177-byte engineering archive SHA-256 is
+`6EC27CC68057CFF781B3C2102AF9B1BD8DC85FAD11DC50EECD8082F2F2E49E67`.
+The cross-platform proof SHA-256 is
+`4F56227E2619682986DB197073E946AC54BD261469F10179E0BC88EB5E6CF8DE`.
+The current Mac handoff restores the same source archive and all 1,244
+tracked files. [Mac runner handoff](../reviews/2026-12-03-relate-binary-host-requirements.md#native-source-handoff-rehearsal)
+
+The first SDK-free invocation also checked a separate restricted
+snapshot and stopped before extraction. The successful retry bound only
+the archive, its checksum and the Windows proof row. It created its own
+snapshot and preserved its bytes during the read-only query. Both
+attempts are retained.
+
+The private archive, commands and qualification receipts are under
+`.relate/release-cold-build-42c3cbb-20261204`. Both independent
+reviews accepted the Linux qualification and archive evidence. The manifest keeps
+`ReleaseReady=false`. Full Windows qualification, native macOS, D9,
+H10, fresh-person replay and redistribution remain open.
+
 ## 4 December Windows package pair
 
 The official replay-kit builder produced two private Windows x64 kits

@@ -67,6 +67,14 @@ selection. D9, native platform gates and final redistribution review
 remain open.
 [Windows package pair](tracks/H-release-candidate.md#4-december-windows-package-pair)
 
+Clean `42c3cbb` passed all 3,889 tests across 11 suites in an offline
+native Linux run. The fresh Linux archive ran both shipped replay
+commands on SDK-free Ubuntu. Its direct Relate proof matched Windows
+byte for byte. The native Mac source transfer now carries the same
+commit. All 1,244 files restored in the offline rehearsal. The Windows
+link requirements and actual macOS run remain open.
+[Current Linux qualification](tracks/H-release-candidate.md#4-december-current-cold-native-linux-qualification) · [Mac source handoff](reviews/2026-12-03-relate-binary-host-requirements.md#native-source-handoff-rehearsal)
+
 One read-only brief on the ordinary Claude route reported
 `claude-haiku-5-5` and delivered a fixture rule through real Relate. The
 client estimated US$0.00087526. The packaged Inspector showed the model
