@@ -134,6 +134,18 @@ replay-only engineering ZIP. Both shipped keyless commands returned
 remain pinned to `19c6a3b`.
 [Latest Windows keyless package](tracks/H-release-candidate.md#windows-replay-archive-with-conversation-synchronization)
 
+The matching 690-file full kit also passed both replays, notice checks,
+model-free startup and reopen, and private read-only j11 verification.
+The latter kept all 140 events and the original history unchanged.
+[Full package and launch preflight](tracks/H-release-candidate.md#full-windows-preflight-for-the-conversation-build)
+
+The separate judge-source rehearsal used a single-commit clone of
+`3cc6986`. The shortcut and both README replays reached 24 rows from
+empty private package caches. The source scan, 553 local references and
+11 new walkthrough images passed their checks. The final public source
+still follows the frozen run and participant review.
+[Latest judge-source rehearsal](reviews/2026-12-03-public-source-preflight.md#4-december-cold-judge-rehearsal-on-the-conversation-source)
+
 The guided 01 replay now labels the evidence and history controls by
 their actual text and location. The updated build on D: has read-only
 start, play or pause, and end controls in a compact row with space for

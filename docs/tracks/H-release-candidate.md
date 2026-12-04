@@ -197,6 +197,41 @@ Conversation trial have their own receipts. The full App, Linux and
 participant evidence above retain their original source pins.
 [Conversation interaction evidence](D-workbench-and-lifecycle.md#conversation-and-timeline-synchronization)
 
+### Full Windows preflight for the Conversation build
+
+The matching full `1b8a500` Windows kit built from a clean checkout with
+690 verified payload files. Compared with the earlier full Windows kit,
+the file list adds `Open-Replay.cmd`. The App assembly and all seven
+public replay inputs match the same-source replay-only kit. Both full-kit
+replays reached 24 rows and closed their Relate children. Five Relate
+and 18 Copilot CLI notice checks passed. A read-only query on a new
+clone of the full kit's recorded replay returned the same proof row,
+and the snapshot hash stayed unchanged.
+
+The packaged startup verifier rejected a missing key before creating a
+workspace identity. It then opened and reopened one disposable Git
+workspace headlessly with a local placeholder. The identity stayed the
+same and no Claude session started. A separate 121-file private viewer
+copy loaded ten product assemblies from the kit and read the original j11
+recording. It found 140 events, including the one pending proposal at
+event 95 and the final state at 140. This check left the original history
+and viewer unchanged and showed disconnected replay with approval
+unavailable.
+
+| Local preflight input | SHA-256 |
+| --- | --- |
+| Full kit manifest | `2163037FAAD9FB3592F4EEC04F963EBBFEDE32E7352DB008CF39CA9394E5232B` |
+| App executable | `C1367CE6E3DDCC6FD5E685DA882079DFC22B6B539FD6595AE1A4AABC654E804A` |
+| App assembly | `7E0A453FB829B358066FB9259AD41772D4FE7C8952C6B745D71AA7F8FCA16C50` |
+| Cloned proof snapshot | `E039A95D25ABA3A3FE49DB3B669798EA957405330FE3AF85D0317920B424B932` |
+
+The startup and replay receipts are under
+`D:/Constellate-Windows-Full-Kit-1b8a500-20261204`. The builder rejected
+the first output location outside its checkout. The retry used the
+checkout's ignored `.relate` folder. The prepared pins support a later
+freeze choice. Participant review, release notices and the fresh human
+approval and Fixer run retain their own gates.
+
 ### Same-source native Linux qualification
 
 Clean `e1eba84` passed **3,908 tests across all 11 suites**, including

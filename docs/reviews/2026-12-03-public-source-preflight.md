@@ -544,3 +544,41 @@ All four checks returned exit 0. Both independent reviewers accepted the
 source and result bindings within this Windows rehearsal. No desktop
 window or model was used. Final source selection, H6 fresh-person
 acceptance and publication remain open.
+
+## 4 December cold judge rehearsal on the Conversation source
+
+The local `3cc6986` bundle restored one parentless commit from the
+exact candidate tree. The clone had 1,269 tracked paths, no Git remote
+or alternate object store, and no local runtime data or video. The two
+redacted credential scans found the same three previously reviewed
+locations on unchanged blobs. All 553 local links and their 294
+fragment references resolved, and the cloned progress page passed its
+verification.
+
+The 81 previously reviewed raster assets matched their Git blobs. The
+11 new walkthrough images decoded and passed visual review. Windows OCR
+recognized text in all 11 and found none of the configured profile-path,
+checkout-path, or email markers. The native Relate product mark matched
+the organizer's PNG byte for byte. The executable uses the separate
+Constellate mark. [Reuse disclosure](../reuse.md)
+
+| Replay from the standalone clone | Events | Passing rows | Direct proof rows |
+| --- | ---: | ---: | ---: |
+| Repository replay shortcut | 22 | 24 | 1 |
+| README recorded replay | 22 | 24 | 1 |
+| README authored preview | 21 | 24 | 0 |
+
+The shortcut built from initially empty private NuGet package and HTTP
+caches. All 11 restore manifests named that package root and the auditor
+verified 77 NuGet.org archives by SHA-512. One fallback directory was
+listed. All owned Relate processes closed. The recorded proof row from
+the shortcut and README matched byte for byte, with SHA-256
+`7B813CA04F84981656BECEF21E0E99B84A1307600DCC960C1072291B552EE823`.
+All three proof snapshots kept their hashes.
+
+The source bundle has SHA-256
+`6804E607603DAEDB5D8FA4F73E6139E3F5D3E0D9E89E137A80DA28E2246663E7`.
+Commands and receipts are under
+`D:/Constellate-Judge-Source-3cc6986-20261204`. This local rehearsal used
+no desktop or model. The final source choice, H6 participant trial,
+public GitHub destination and submission remain open.
