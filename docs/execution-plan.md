@@ -2,9 +2,10 @@
 
 **4 December current D9 evidence.** The `078f0ce` Windows modules passed
 the original 140-event viewer readback, 24 headless tab activations at
-two sizes and the 689-file H10 preflight. The `850b624` participant viewer
-verified separately. Human D9 and the fresh frozen recording remain open.
-[Updated saved-history check](reviews/2026-12-03-d9-interaction-rating.md#4-december-updated-ui-on-the-original-j11-history)
+two sizes and the 689-file H10 preflight. The participant shortcut now
+uses that UI with the same genuine recording. Human D9 and the fresh
+frozen recording remain open.
+[Current participant shortcut](reviews/2026-12-03-d9-interaction-rating.md#4-december-current-participant-shortcut)
 
 **4 December matching engineering kits.** The same 94 affected App
 cases passed on Windows and Linux from `078f0ce`. Both kits returned the

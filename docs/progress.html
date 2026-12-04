@@ -119,8 +119,8 @@
 </div>
 <script id="progress-data" type="application/json">{
   "schemaVersion": 2,
-  "sourceFingerprint": "9ac6825a3824f4cffde1ff103a230f442ee56c0bd8171105e71dfffe196a7c92",
-  "updatedAt": "2026-12-04T11:06:04.3214194+00:00",
+  "sourceFingerprint": "281ba9bd467746686cba0a21525e0b6c31aa00103e20db02671b5580700faa9a",
+  "updatedAt": "2026-12-04T11:11:30.8538948+00:00",
   "timezone": "Europe/Zurich",
   "headline": "4 December freeze qualification · D9 UI/UX review",
   "summary": "D9 is the next gate on the live demo path. The pinned Windows viewer is ready for the five-task human walkthrough. Physical Ctrl+3, the remaining specification evidence and the independent final ratings are pending. The earlier live checkpoint run recovered 24 of 24 rows with human approval. The frozen build still needs its own live recording. Native macOS verification is parked. Full Windows confinement remains open.",
@@ -1117,9 +1117,10 @@
           "id": "D9",
           "title": "Native UI / UX / design acceptance: 85/100 gate",
           "status": "active",
-          "detail": "The pinned 850b624 viewer verified 121 files and 140 original j11 events. The newer 078f0ce modules independently loaded the exact export and passed 24 headless tab activations at both sizes. The cf194d7 Windows picker started a real Haiku session and the real Copilot-to-Claude preview passed. Human Start and Send, shared pull request activation, the five-task repeat and physical number-row input remain open.",
+          "detail": "The participant shortcut now pins the 078f0ce UI. It verifies all 121 viewer files and the original 140-event j11 recording. Native Conversation showed the exact approved sentence. All 24 headless tab activations passed at both sizes. The cf194d7 Windows picker started a real Haiku session and the real Copilot-to-Claude preview passed. Human Start and Send, shared pull request activation, the five-task repeat and physical number-row input remain open.",
           "phase": "release",
           "evidence": [
+            "reviews/2026-12-03-d9-interaction-rating.md#4-december-current-participant-shortcut",
             "reviews/2026-12-03-d9-interaction-rating.md#4-december-updated-ui-on-the-original-j11-history",
             "reviews/2026-11-30-essential-ui-first-pass.md",
             "reviews/2026-12-03-give-rule-to-session.md",
@@ -2056,6 +2057,11 @@
     }
   ],
   "activity": [
+    {
+      "date": "2026-12-04",
+      "title": "Updated the participant shortcut to the current UI",
+      "detail": "The read-only viewer now uses ten exact 078f0ce product modules and verifies the original 140-event recording. The native viewer showed the approved sentence in Conversation and closed cleanly. The prior viewer and its evidence remain available."
+    },
     {
       "date": "2026-12-04",
       "title": "Reused the saved Windows Bitdeer key in the live walkthrough",

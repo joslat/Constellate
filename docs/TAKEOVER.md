@@ -15,15 +15,15 @@ node return on the genuine j11 export at both native sizes. Less motion
 restored the node immediately. [Native Memory Navigator evidence](reviews/2026-12-03-workbench-header-and-relationship-labels.md#4-december-native-graph-gestures-on-genuine-history)
 
 Current phase is freeze qualification. D9 is next on the live demo path.
-The participant launcher now pins `850b624` and verifies all 121 viewer
-files and the exact j11 recording. In native Windows the Timeline and
-Memory Graph exposed their names, keyboard help and focus to accessibility
-tools. Both Windows keyless replays passed. Windows and offline Linux x64
-each passed all 39 affected headless tests. The operator can use
+The participant launcher now pins the `078f0ce` UI and verifies all 121
+viewer files and the exact j11 recording. The original `850b624`
+viewer retains its native Timeline and Memory Graph accessibility
+evidence, its Windows keyless replays, and its 39 affected cases on
+Windows and offline Linux x64. The operator can use
 `-VerifyOnly` to check the participant inputs after a restart or
 `-PrepareObservation` to make a private blank observation sheet tied to
 the verified viewer, recording and task wording.
-[Current participant and accessibility evidence](reviews/2026-12-03-d9-interaction-rating.md#4-december-native-canvas-accessibility)
+[Current participant shortcut](reviews/2026-12-03-d9-interaction-rating.md#4-december-current-participant-shortcut)
 
 The Windows participant can now double-click `Open-Constellate-Review.cmd`
 in the repository. The launcher passed `-VerifyOnly` and
@@ -56,8 +56,8 @@ The same `078f0ce` modules loaded the genuine 140-event j11 export in a
 separate headless viewer. All 24 tab activations passed at the two
 Windows sizes, including the exact recorded sentence, retained
 selection and clock, and read-only replay. Its H10 recipe passed the
-689-file preflight. The original `850b624` participant shortcut still
-verifies independently.
+689-file preflight. The earlier `850b624` viewer and binding remain
+available for checking earlier observations.
 [Current saved-history evidence](reviews/2026-12-03-d9-interaction-rating.md#4-december-updated-ui-on-the-original-j11-history)
 
 The matching `078f0ce` Linux kit passed the same 94 affected App cases
@@ -234,8 +234,7 @@ inspector and Presence. Its unsupported refresh is hidden. A controlled
 headless workspace retained its user-entered reset count of two in Relate
 and still offered refresh after switching to a supported account source.
 The packaged native `ddd4231` App repeated the separation and retained
-one applied, sessionless settings event after closing. The pinned
-saved-history viewer remains `850b624`.
+one applied, sessionless settings event after closing.
 [S08 provider and workspace evidence](reviews/2026-11-18-allowance-windows.md#4-december-provider-figures-and-workspace-entered-resets) · [Native Bitdeer labels](reviews/2026-11-18-allowance-windows.md#current-native-windows-bitdeer-labels)
 
 Clean `cbcf591` packages that wording in a 689-file Windows kit. Ten

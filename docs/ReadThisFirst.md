@@ -38,7 +38,7 @@ Other useful entry points:
 - [Execution plan](execution-plan.md) — current state and dependency order.
 - [Real joint workflow acceptance](acceptance/README.md) — the accepted Windows run, the case template and the remaining human checks.
 - [Saved history and the five-task walkthrough](acceptance/ui-ux-legend.md) — launch command and usability tasks.
-- [Current Windows participant viewer](reviews/2026-12-03-d9-interaction-rating.md#4-december-native-canvas-accessibility) — pinned `850b624` package, native Timeline and Memory Graph accessibility, and saved-history verification.
+- [Current Windows participant viewer](reviews/2026-12-03-d9-interaction-rating.md#4-december-current-participant-shortcut) — pinned `078f0ce` product modules and all 140 original saved events.
 - [Updated UI on the original saved history](reviews/2026-12-03-d9-interaction-rating.md#4-december-updated-ui-on-the-original-j11-history) — `078f0ce` headless tab and scrubber verification at both Windows sizes.
 - [Windows freeze rehearsal](acceptance/freeze-rehearsal.md) — operator guide for the five tasks, the frozen live run and release evidence.
 - [Freeze operator and judge preflight](reviews/2026-12-03-freeze-operator-preflight.md) — verified README commands, direct Relate proof, and conditional launch for `c434a89`.

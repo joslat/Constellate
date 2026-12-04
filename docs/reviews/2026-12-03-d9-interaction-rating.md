@@ -745,9 +745,48 @@ timing and the five-task participant review remain open. No model ran.
 $run = 'D:/Constellate-D9-078f0ce-20261204'
 $results = Join-Path $run 'verified-tab-routes'
 & (Join-Path $results 'HeadlessSavedHistoryCheck.exe') (Join-Path $run 'j11-canonical-private.json') $results
-.\Open-Constellate-Review.cmd -VerifyOnly
+Get-Content -LiteralPath (Join-Path $run 'participant-original.stdout')
 ```
 
 The `078f0ce` Windows engineering option also passed the H10 recipe's
 read-only preflight with all 689 files. The recipe leaves the freeze
 choice blank. [Freeze recipe](../acceptance/freeze-rehearsal.md#2-record-the-fresh-live-run-after-d9-and-freeze)
+
+## 4 December current participant shortcut
+
+The existing shortcut now opens the `078f0ce` interface so the participant
+can review the same tabs, proportional Workspace graph and Timeline
+transport as the Windows walkthrough. The new binding verifies 121
+viewer files. Ten Constellate modules match the current Windows kit.
+The other 111 files match the older viewer, including the read-only
+review host. Both bindings use the same original 140-event j11 export.
+The old viewer remains available for reproducing its earlier observations.
+
+The native Windows viewer opened and closed with exit 0 and reported
+disconnected replay with composer disabled. The accessibility tree
+exposed all three tabs and the exact approved sentence in Conversation.
+The earlier headless run exercised all 24 tab activations across the
+two window sizes. Physical shortcut observation and participant ratings
+remain open. No model ran.
+
+```powershell
+.\Open-Constellate-Review.cmd -VerifyOnly
+.\Open-Constellate-Review.cmd -PrepareObservation
+$run = 'D:/Constellate-D9-078f0ce-20261204/native-review-c9fe927008bf40ab8dc5a82c062e9fb5'
+pwsh -NoProfile -File (Join-Path $run 'Verify-CurrentParticipantPins.ps1')
+```
+
+The shortcut verified the current 121 files and the exact 140 events.
+Preparation created a blank sheet with all five tasks, the recording
+and task hashes and the physical Ctrl+3 fields. A relocated copy
+passed. The four altered input cases each exited 1. They changed the
+binding, a viewer assembly, the file inventory and the recording
+respectively. The original verified files retained their hashes.
+
+The current binding SHA-256 is
+`53C2D1B88FF153686CF3E114FFC704C999E870DF877FF9A47CA7FE81A77B5546`.
+The native accessibility receipt SHA-256 is
+`6A929BEA0F809E92279E8BE6DDC2869FF7F9C550123DF1D5A0BAAABFDD8499CB`.
+The participant tasks and rating criteria stay the same. The review
+sheet records the viewer, recording and task wording used for the
+actual session. D9 remains unscored.

@@ -39,11 +39,11 @@ kit passed both replays, no-model startup and reopen, and the direct Relate
 proof. The earlier `c434a89` engineering and platform receipts are retained.
 [Earlier viewer and package evidence](../reviews/2026-12-03-checkbox-focus-and-receipts.md#windows-participant-viewer-with-the-contrast-repair)
 
-The participant launcher uses `850b624` with the same original recording.
+The earlier participant launcher used `850b624` with the same original recording.
 The named Timeline and Memory Graph controls appeared in the native
 Windows accessibility tree with their keyboard help and held named focus
 during the standard-size check. Both keyless replays and 39 affected tests
-passed. [Current participant preflight](../reviews/2026-12-03-d9-interaction-rating.md#4-december-native-canvas-accessibility)
+passed. [Earlier native viewer evidence](../reviews/2026-12-03-d9-interaction-rating.md#4-december-native-canvas-accessibility)
 
 The `ac7fa6c` Windows engineering kit is an earlier H10 launch option.
 With stderr redirected, the packaged apphost reported a missing
@@ -81,8 +81,9 @@ Timeline arrival motion and distinct contextual tabs. Its full package
 passed both keyless replays and model-free startup and reopen. A private
 copy of its product assemblies verified the original j11 saved history
 and rendered the new tabs and replay controls at both sizes. The
-five-task participant launcher uses its separate `850b624` binding.
-[Updated saved-history verification](../reviews/2026-12-03-d9-interaction-rating.md#4-december-updated-ui-on-the-original-j11-history)
+five-task participant launcher now uses those product modules and the
+original recording.
+[Current participant shortcut](../reviews/2026-12-03-d9-interaction-rating.md#4-december-current-participant-shortcut)
 
 The matching Linux engineering kit passed the same 94 affected App
 cases and returned the same Relate proof as Windows.
