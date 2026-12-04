@@ -83,6 +83,12 @@ symbolic-link capability. The previous SDK-free archive receipt
 belongs to `078f0ce`.
 [Full native Linux repeat](tracks/H-release-candidate.md#full-native-linux-repeat-on-the-repaired-source)
 
+The earlier Windows App suite also reported a command-file sharing
+violation and an unconfirmed setup approval during a Memory Search
+test. An isolated repeat on the repaired source will run after that
+suite exits.
+[Windows reliability follow-up](tracks/H-release-candidate.md#windows-app-reliability-follow-up)
+
 The full `c6e32db` Windows engineering kit includes that replay polish.
 Its 689 payload files, published-package bindings, both keyless replays,
 direct Relate proof, model-free reopen and four packaged replay tests

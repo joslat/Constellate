@@ -139,6 +139,25 @@ pwsh -NoProfile -File (Join-Path $transfer 'Finish-SolutionQualification.ps1')
 python (Join-Path $transfer 'Compare-RepairedKits.py')
 ```
 
+### Windows App reliability follow-up
+
+The unfiltered Windows App suite on the earlier `078f0ce` source was
+still running when the repaired Linux qualification finished. Its
+stdout reproduced the missing Conversation follow-up and also
+reported a command-file sharing violation in
+`FutureAndNonFileCommandsFailClosedAndAcceptedBytesCannotBeOverwritten`.
+The `feed` case in
+`HeldQueryCannotPublishAcrossExplicitNavigationEvenAfterReturnToLive`
+stopped at its setup approval, which was unconfirmed. These are
+observations from the earlier source. The two reliability paths are
+queued for an isolated repeat on the exact repaired Windows App
+assemblies after that original run exits. No outcome for the complete
+Windows suite or that repeat is inferred from the partial log.
+
+The original run and the repeat are retained under
+`D:/Constellate-Windows-App-078f0ce-20261204` and
+`D:/Constellate-Windows-Reliability-31bbd1e-20261204`.
+
 ## 4 December Windows kit with replay motion
 
 The clean `c6e32db` checkout on C: produced a full Windows engineering

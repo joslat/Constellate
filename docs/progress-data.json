@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
-  "sourceFingerprint": "76b31c2cb729f7cad831292bb3a29177a5897cf3f7041a13147ced9e0d7ff755",
-  "updatedAt": "2026-12-04T11:34:40.1719853+00:00",
+  "sourceFingerprint": "7d2cfee026343e0e041b4a1225de81c2ae7d4697eff9596de2d6d292cdab6116",
+  "updatedAt": "2026-12-04T11:36:07.6158428+00:00",
   "timezone": "Europe/Zurich",
   "headline": "4 December freeze qualification · D9 UI/UX review",
   "summary": "D9 is the next gate on the live demo path. The pinned Windows viewer is ready for the five-task human walkthrough. Physical Ctrl+3, the remaining specification evidence and the independent final ratings are pending. The earlier live checkpoint run recovered 24 of 24 rows with human approval. The frozen build still needs its own live recording. Native macOS verification is parked. Full Windows confinement remains open.",
@@ -1940,6 +1940,11 @@
     }
   ],
   "activity": [
+    {
+      "date": "2026-12-04",
+      "title": "Isolated two additional Windows reliability checks",
+      "detail": "The still-running 078f0ce Windows App suite reported a command-file sharing violation and an unconfirmed approval in Memory Search test setup. The exact 31bbd1e recheck is queued behind that run. Full Windows qualification remains open."
+    },
     {
       "date": "2026-12-04",
       "title": "Passed the full Linux repeat with both Conversation repairs",
