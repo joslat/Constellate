@@ -9,6 +9,17 @@
     "internalTarget": "2026-12-10",
     "deadline": "2026-12-12T02:00:00Z",
     "deadlineWords": "Friday 11 December 2026, 18:00 Pacific (Saturday 03:00 in Zurich)",
+    "waves": [
+      { "name": "Wave A", "phases": [0, 1], "lanes": ["Snapshot and queries", "README and pages", "Publish and CI"], "note": "Publishing the repository (O4) stays with the coordinator and the owner." },
+      { "name": "Wave B", "phases": [2, 3], "lanes": ["Build graph", "Explorer", "App", "Agent kit"], "note": "G1 is written by the coordinator first; Q1 and Q2 follow the importer." }
+    ],
+    "agents": {
+      "coordinator": "Fable 5.2 at high effort: specs, review, merge, findings, README voice.",
+      "routineLanes": "Sonnet 5.5 at medium effort: Snapshot and queries, README and pages, Publish and CI, Agent kit.",
+      "hardLanes": "Opus 5.5 at high effort: Build graph, Explorer, App.",
+      "checkers": "Opus 5.5 at high effort: one per lane, runs the lane's commands and tries to break its claims.",
+      "notParallel": "Publishing, recording, the video cut and the final README pass."
+    },
     "rules": [
       "Rank work by what the judges see and score: the video, the README, the inspectable .rl stores and the graph use.",
       "Parked tasks are not now, not deleted. Their code and records stay; nobody resumes them before submission.",
