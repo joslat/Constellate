@@ -107,6 +107,12 @@ receipts, approved heads and original files were preserved. Separate
 private read-only viewers open those two histories for inspection.
 [Populated workspace copy evidence](reviews/2026-12-04-playback-and-selected-source.md#reopen-and-read-only-review-for-populated-workspace-copies)
 
+The two refused histories also passed startup and a repeat reopen on fresh
+private copies once their existing decision history was pinned in local
+Git commits. All 129 and 109 events, both original approvals and both
+workspace identities survived. The original workspaces were untouched.
+[Copy recovery evidence](reviews/2026-12-04-playback-and-selected-source.md#restore-a-committed-baseline-on-a-private-copy)
+
 The matching Windows replay-only ZIP passed both shipped commands from a
 fresh extraction with spaces in its path. Both replays returned 24 rows,
 and the recorded route returned the same Relate proof as the full kit.

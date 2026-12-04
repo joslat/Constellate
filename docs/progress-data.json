@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
-  "sourceFingerprint": "31bec62cfb45ae13e5ead0f648645c85cc3fbf64d71ef9a4b60ae473ee0face8",
-  "updatedAt": "2026-12-04T18:58:11.8990277+00:00",
+  "sourceFingerprint": "906c8233d3f6e116b3312de93ee34814ebc7d720ce3b7f476003596f150415cc",
+  "updatedAt": "2026-12-04T19:03:59.9294294+00:00",
   "timezone": "Europe/Zurich",
   "headline": "4 December freeze qualification · D9 UI/UX review",
   "summary": "D9 is the next gate on the live demo path. The pinned Windows viewer is ready for the five-task human walkthrough. Physical Ctrl+3, the remaining specification evidence and the independent final ratings are pending. The earlier live checkpoint run recovered 24 of 24 rows with human approval. The frozen build still needs its own live recording. Native macOS verification is parked. Full Windows confinement remains open.",
@@ -408,6 +408,7 @@
           "detail": "Clean 49ed5c3 passed all 3,902 Linux tests and both relocated replays. SDK-free archive replay passed independently on 078f0ce. The 4 December recheck refused both Windows link types on C: and D:. The 19 Windows link cases and hosted incident disposition remain open. Native macOS verification is parked by the user.",
           "phase": "release",
           "evidence": [
+            "reviews/2026-12-04-playback-and-selected-source.md#restore-a-committed-baseline-on-a-private-copy",
             "tracks/H-release-candidate.md#4-december-linux-qualification-on-the-full-windows-kit-source",
             "tracks/H-release-candidate.md#4-december-current-cold-native-linux-qualification",
             "tracks/B-stable-reopen-acceptance.md",
@@ -1989,6 +1990,11 @@
     }
   ],
   "activity": [
+    {
+      "date": "2026-12-04",
+      "title": "Recovered two relocated Windows histories on private copies",
+      "detail": "Each copy refused startup with no Git HEAD, then opened twice on d85814c after a local commit pinned its exact decision history. Read-only queries verified all 129 or 109 events, original word lineage and retained workspace identity. Both originals were unchanged. No model ran. Full portable B7 remains open."
+    },
     {
       "date": "2026-12-04",
       "title": "Made the direct Relate proof copyable on Windows and Linux",

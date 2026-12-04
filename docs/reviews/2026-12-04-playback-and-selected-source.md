@@ -179,3 +179,51 @@ and `Open checkpoint history (109 events).cmd`. Two independent reviewers
 accepted the copy, reconciliation and native read-only evidence. The
 test covers relocation and review of these copies. Live resume, formal
 D9 and full portable B7 remain open.
+
+### Restore a committed baseline on a private copy
+
+On 4 December the exact `d85814c` Windows kit verified headless live
+workspace startup and shutdown on new private copies of the 129- and
+109-event workspaces.
+On the same copies, startup first refused while Git had no committed HEAD
+and the working `.mind` contained the already approved revision history.
+The retained source check identified two working revisions and one human
+interaction in each case.
+
+For each copy, a local Git commit pinned the existing `.mind/.gitignore`
+and the four exact note files for the decision, two revisions and human
+interaction. The commit used a disposable local identity and disabled
+hooks and signing. Each committed blob matched the bytes in the original
+working copy. The two copies had no remote. The normal startup and
+shutdown check then passed twice per copy with zero Claude turns.
+
+Read-only queries of before, refused and recovered Relate snapshots
+verified the entire canonical prefixes, all event receipts, both heads,
+one original approval and its exact backward lineage in each case. The
+workspace identities stayed the same, and the original source checkpoints
+were preserved. Each recovery added one checkpoint pinned to its new
+local commit. The second startup kept the same recorded facts and
+checkpoint. All original workspace files, retained copies and 696 kit
+payload files were unchanged. One retained research copy already had a
+different WAL hash from the older inventory, so the new trials used the
+verified original bytes as their copy source.
+
+```powershell
+$trial = 'D:/Constellate-Migrated-Workspace-Baseline-20261204'
+python (Join-Path $trial 'Verify-LocalBaselineRecovery.py')
+python (Join-Path $trial 'Verify-RecoveredLineage.py')
+```
+
+| Private receipt | SHA-256 |
+| --- | --- |
+| `verification.json` | `5878F9A86C04CBE902746540A038E7AE6ECED1AF34A7A44A258E1104E528F8C8` |
+| `lineage-verification.json` | `270973A36D6CEE780E98F2891BB9AC4850A1ABA53A1249CC32E98204DE4FA496` |
+
+This establishes a bounded Windows recovery for the tested relocated
+copies with no pending exports and exact already approved notes. A
+recovery with divergent notes needs separate review. The product's
+startup guard and human-only approval path were unchanged. The check
+exercised headless startup. Resuming a prior Claude chat, the D9 review
+and full portable B7 remain open.
+Both independent reviewers checked the pinned source, original approval
+and copy boundaries.

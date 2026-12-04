@@ -36,6 +36,14 @@ This evidence applies to relocation, with original-path reopening and
 the R8 acceptance cases tracked separately.
 [Populated workspace copy evidence](../reviews/2026-12-04-playback-and-selected-source.md#reopen-and-read-only-review-for-populated-workspace-copies)
 
+An independent Windows recovery check pinned the exact pre-existing `.mind`
+decision history as a local Git baseline on each of the two refused
+copies. Both reopened twice in the verified `d85814c` kit with every
+canonical record, approval and workspace identity retained. The new
+source checkpoints coexist with their originals. This covers the specific
+relocated histories with no pending exports. Full portable B7 remains open.
+[Baseline recovery verification](../reviews/2026-12-04-playback-and-selected-source.md#restore-a-committed-baseline-on-a-private-copy)
+
 ## Ownership and safe working baseline
 
 - Root owns this brief/evidence, shared integration and the Host real-transport clean-clone test.
