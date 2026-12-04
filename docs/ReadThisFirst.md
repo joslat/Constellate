@@ -5,6 +5,16 @@
 Start with [TAKEOVER.md](TAKEOVER.md): the complete handover, current development state,
 retained evidence, pending work and instructions for the new Windows PC.
 
+## Next on the submission path
+
+The first available participant should spend 20–30 minutes on the five-task Windows
+walkthrough and the physical Ctrl+3 check. The pinned viewer opens the genuine 140-event
+recording read-only and uses zero model calls. [Participant tasks](acceptance/ui-ux-legend.md) · [Operator guide](acceptance/freeze-rehearsal.md#1-observe-the-five-task-walkthrough)
+
+After the remaining D9 checks and ratings, freeze the candidate and record the fresh Claude
+and Relate run. The handover gives the estimates through judge replay, video and submission.
+[Next work estimates](TAKEOVER.md#next-work-estimates)
+
 Other useful entry points:
 
 - [Visual progress tracker](progress.html) — milestones, phases and remaining gates.
@@ -26,7 +36,7 @@ Other useful entry points:
 - [Execution plan](execution-plan.md) — current state and dependency order.
 - [Real joint workflow acceptance](acceptance/README.md) — the accepted Windows run, the case template and the remaining human checks.
 - [Saved history and the five-task walkthrough](acceptance/ui-ux-legend.md) — launch command and usability tasks.
-- [Refreshed Windows participant viewer](reviews/2026-12-03-checkbox-focus-and-receipts.md#windows-participant-viewer-with-the-contrast-repair) — exact `0449c16` package, native contrast and keyboard verification.
+- [Current Windows participant viewer](reviews/2026-12-03-d9-interaction-rating.md#4-december-native-canvas-accessibility) — pinned `850b624` package, native Timeline and Memory Graph accessibility, and saved-history verification.
 - [Windows freeze rehearsal](acceptance/freeze-rehearsal.md) — operator guide for the five tasks, the frozen live run and release evidence.
 - [Freeze operator and judge preflight](reviews/2026-12-03-freeze-operator-preflight.md) — verified README commands, direct Relate proof, and conditional launch for `c434a89`.
 - [Freeze recovery rehearsal](reviews/2026-12-03-freeze-recovery.md) — verified private Windows restore and a separate standalone source bundle.
@@ -53,8 +63,9 @@ Other useful entry points:
 - [Consolidation report](reviews/2026-12-01-travel-consolidation.md) — what was preserved,
   retired and verified.
 
-**Development resumed on 2 December 2026 with the Windows takeover assessment.** The real
-demo is accepted. D9 UI/UX acceptance and the final release gates remain open.
+**Development resumed on 2 December 2026 with the Windows takeover assessment.** The
+30 November live checkpoint run is accepted. D9 UI/UX acceptance, the fresh frozen-build
+recording and the final release gates remain open.
 See the [Windows takeover assessment](reviews/2026-12-02-windows-takeover.md) for current evidence.
 The saved-history walkthrough opens the current candidate with visible keyboard focus and
 Timeline motion. The latest live App also confirms a saved approval when its exact
