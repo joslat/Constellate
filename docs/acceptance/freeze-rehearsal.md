@@ -39,6 +39,13 @@ kit passed both replays, no-model startup and reopen, and the direct Relate
 proof. The earlier `c434a89` engineering and platform receipts are retained.
 [Current viewer and package evidence](../reviews/2026-12-03-checkbox-focus-and-receipts.md#windows-participant-viewer-with-the-contrast-repair)
 
+The `12f3216` engineering kit supplies the refreshed conditional H10
+launch below. With stderr redirected, the Windows apphost reported the
+missing key and returned exit 1 before opening a workspace. Two headless
+startup checks kept the same workspace identity with zero Claude starts.
+The participant guide uses the pinned read-only `0449c16` viewer.
+[Packaged startup verification](../reviews/2026-12-03-claude-client-limits.md#matching-windows-and-linux-rehearsal-packages)
+
 ## 1. Observe the five-task walkthrough
 
 Give the participant the [launch command and task list](ui-ux-legend.md).
@@ -77,22 +84,22 @@ requires the isolated four-role event sequence.
 ## 2. Record the fresh live run after D9 and freeze
 
 Record the selected source and kit hashes at the 4 December gate. The launch
-below applies if `0449c16` is the frozen candidate. Use a new run folder and
+below applies if `12f3216` is the frozen candidate. Use a new run folder and
 the verified managed Claude Code 2.1.334 executable. Supply `BITDEER_API_KEY`
 through the operator's process environment. The live route starts a real
 model only when the operator launches a role in the App.
 
 ```powershell
 Set-Location C:\git\Constellate
-$kit = (Resolve-Path .relate/native-checkmark-0449c16-20261204/kit).Path
+$kit = (Resolve-Path .relate/bitdeer-candidate-12f3216-20261204/windows/kit).Path
 $app = Join-Path $kit 'app/Constellate.App.exe'
 $dotnet = 'C:\Program Files\dotnet\dotnet.exe'
 $relate = Join-Path $kit 'relate/relate-windows-amd64.exe'
 $claude = (Resolve-Path .relate/morning-demo-20261203/claude-2.1.334/claude.exe).Path
 $pins = [ordered]@{
-    (Join-Path $kit 'kit.manifest.json') = '5FAB3C20DCC3224C8D3E7F7A9E85A0E8DC80335CD61F7BCD8F590A372B4EBF5D'
-    $app = '01BC2DEC92D005427EA1BF0118005045BBDF32E40A9270EA03037295945D8D7E'
-    (Join-Path $kit 'app/Constellate.App.dll') = '8F9426958444EE94529EE03D9192A8DAD3F93FD4E8352C401259944835B1DB37'
+    (Join-Path $kit 'kit.manifest.json') = '03BCFDB4FCCB8B1567ECD6677B49C847A49A9B7A331C68996B8E85D18C8EC5C2'
+    $app = 'D77B830DDF42A74710010057B69ED0424C200E45539F3AF5380879F61D6BCC59'
+    (Join-Path $kit 'app/Constellate.App.dll') = '80D6D6BC6B7649F1245CEE9AAF97CE899A8FA5DAC80C4D479FC14B4B49FA6DEA'
     $relate = '08F3E1BA00737C4600B73605AD8FA576B5EEE7706BB03DD33E05D9276836AE4A'
     $claude = '2D475C75332DFEB351A5B3596AFDEF2D9C9A221364B8C975C52BF350A3F62886'
 }

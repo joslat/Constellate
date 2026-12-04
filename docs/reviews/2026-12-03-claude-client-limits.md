@@ -69,6 +69,46 @@ and Linux affected XML SHA-256 values are respectively
 `976723C11E701AD7D38046CF0E5F58844208614611E61814571712446A38F8AA`.
 Both independent reviewers accepted the source and validation scope.
 
-The checks cover local startup validation. The
-conditional `0449c16` freeze command has its own verified missing-key guard.
-Freeze selection and a fresh H10 live recording still need their own evidence.
+The checks cover local startup validation. Freeze selection and a fresh
+H10 live recording still need their own evidence.
+
+### Matching Windows and Linux rehearsal packages
+
+Clean `12f3216afde37d9983f388a84a80b7c8a7988e63` built self-contained x64
+engineering packages on Windows and Linux. Both relocated kits passed the
+21-event authored and 22-event recorded replay routes with 24 passing
+rows, the exact expected sentence and the original Relate children gone.
+Each passed 18 Copilot and five Relate notice checks. The 72 affected
+App cases on each platform loaded the ten exact packaged product modules.
+
+| Platform | Files | Manifest SHA-256 | Affected App results SHA-256 |
+| --- | ---: | --- | --- |
+| Windows x64 | 669 | `03BCFDB4FCCB8B1567ECD6677B49C847A49A9B7A331C68996B8E85D18C8EC5C2` | `0608F631794E3D903B4715F211B11021384AC4CF4132716BB0F13E0D92CF66CF` |
+| Linux x64 | 648 | `8D2FEBC896D3CB94DBB78D53989934B3EB24B90CE68ADDD01B1C8C5347FAE2A2` | `CA32D8C8E423BBF185EAA2CD8A82BFB60047DC71F8D400337B61AAAA44F99878` |
+
+The relocated Windows apphost returned exit 1 with its actionable message
+on captured stderr and no run directory for the missing-key case. The
+valid-shaped local fixture passed startup and reopen with the same
+workspace identity and zero Claude starts. The Linux runtime-only container
+ran both replays offline and independently read the new Windows `.rl`
+copy. Its one-row output matched Windows and the input SHA-256 stayed at
+`EC26A82F42D9A82F25525BD0BEB454ABCA6911E9B9FB0CA892A54F5AF977E834`.
+
+The [conditional H10 guide](../acceptance/freeze-rehearsal.md#2-record-the-fresh-live-run-after-d9-and-freeze)
+now names the `12f3216` Windows package. The operator preflight verified
+all five hashes and stopped at the documented missing-key guard before
+launching the App or creating a workspace. The D9 participant guide uses
+the read-only `0449c16` viewer.
+
+```powershell
+pwsh -NoProfile -File tools/release/Build-ReplayKit.ps1 -RuntimeIdentifier win-x64 -OutputDirectory .relate/bitdeer-candidate-12f3216-20261204/windows/kit
+pwsh -NoProfile -File .relate/bitdeer-candidate-12f3216-20261204/windows/Verify-PackagedStartup.ps1
+pwsh -NoProfile -File .relate/bitdeer-candidate-12f3216-20261204/windows/Verify-OperatorPins.ps1
+```
+
+The Linux runner used `linux/qualify.sh`, and the isolated Linux replay used
+`offline/verify-offline-kit.sh`. Both scripts and their receipts are under
+`.relate/bitdeer-candidate-12f3216-20261204`.
+Both independent reviewers accepted the bounded evidence.
+Freeze selection, full platform qualification and the fresh human-approved
+recording remain open. Both kits report `ReleaseReady: false`.

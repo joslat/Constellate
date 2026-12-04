@@ -18,13 +18,14 @@ quality score remains unassessed.
 [D9 operator guide](acceptance/freeze-rehearsal.md#1-observe-the-five-task-walkthrough)
 
 The Windows freeze guide contains the conditional live launch for
-`0449c16`. The earlier operator preflight passed the missing-key guard and
-no-model startup and reopen on `c434a89`. Both judge replay commands also passed from
+`12f3216`. Its relocated apphost passed the captured missing-key
+diagnostic and both headless startup checks. The earlier operator
+preflight verified both judge replay commands from
 a fresh Windows source extraction. Windows and Linux read the same exact
 proof from the Windows-created `.rl` snapshot. The additional Windows
 component runs passed 3,175 of 3,194 tests. The remaining fixtures depend
 on Windows symlink privilege.
-[Operator and judge preflight](reviews/2026-12-03-freeze-operator-preflight.md)
+[Matching rehearsal packages](reviews/2026-12-03-claude-client-limits.md#matching-windows-and-linux-rehearsal-packages) · [Earlier operator and judge preflight](reviews/2026-12-03-freeze-operator-preflight.md)
 
 The current App source gives an actionable terminal diagnostic for missing
 or malformed Bitdeer setup. Windows and Linux each passed 72 affected
@@ -42,11 +43,11 @@ working GitHub repository was still private when checked on 4 December.
 
 The release preflight now ties all five pinned Relate binaries to the
 retained source notices. Windows loaded the host Visual C++ runtime.
-Linux x64 confirmed the glibc 2.39 requirement. The clean `0449c16` kit
+Linux x64 confirmed the glibc 2.39 requirement. The clean `12f3216` kit
 ran both keyless routes and matched the direct proof in SDK-free, offline
 Ubuntu 24.04 with ICU. The setup guide records these prerequisites for
 judges.
-[Host requirement evidence](reviews/2026-12-03-relate-binary-host-requirements.md)
+[Host requirement evidence](reviews/2026-12-03-relate-binary-host-requirements.md) · [Current offline package proof](reviews/2026-12-03-claude-client-limits.md#matching-windows-and-linux-rehearsal-packages)
 
 The private j11 curation rehearsal verified how to take the closed live
 store through exact event selection, replay, and a portable `.rl` query.
