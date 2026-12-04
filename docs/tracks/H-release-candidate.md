@@ -69,6 +69,25 @@ notice rows, whole-kit redistribution review, full Windows and native
 macOS qualification, the frozen live run and fresh-person replay
 remain open.
 
+### Full H10 package preflight
+
+The H10 launch recipe now verifies the entire inventory against the
+pinned manifest before checking a key, creating a workspace or opening
+the App. In read-only mode all three listed full Windows kits verified
+689 files each. Empty and unknown source selections were refused.
+
+In a disposable D: copy of `ddd4231`, the old five-pin check passed
+after one byte was added to `Constellate.Mind.Host.dll`. The full
+inventory refused the modified assembly and, in a separate check, an
+extra file. The original C: kit verified again and the live run roots
+stayed unchanged. The private test and receipt are under
+`.relate/h10-launch-inventory-20261204`. The test made zero model calls.
+
+The full `ddd4231` apphost also replayed the staged historical j11
+recording and reproduced its direct proof. The human D9 observation and
+fresh frozen recording remain open.
+[Historical replay evidence](../reviews/2026-12-04-recording-curation-rehearsal.md#replay-with-the-current-windows-full-kit)
+
 ## 4 December Windows verification from clean source
 
 The Windows checkout stayed clean at `eb32ecb`. Its build and test

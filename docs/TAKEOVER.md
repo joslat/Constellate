@@ -67,6 +67,14 @@ selection. D9, native platform gates and final redistribution review
 remain open.
 [Windows package pair](tracks/H-release-candidate.md#4-december-windows-package-pair)
 
+The H10 read-only preflight now checks all 689 files in each launch
+option. It refused a changed mind-host DLL and an extra file in a
+disposable copy. The latest full Windows apphost also replayed the
+staged historical j11 story with 22 exact receipts, 24 passing rows
+and the original direct Relate proof. Both checks used zero model
+calls. Candidate selection and the human session are still ahead.
+[H10 preflight](tracks/H-release-candidate.md#full-h10-package-preflight)
+
 Clean `42c3cbb` passed all 3,889 tests across 11 suites in an offline
 native Linux run. The fresh Linux archive ran both shipped replay
 commands on SDK-free Ubuntu. Its direct Relate proof matched Windows

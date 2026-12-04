@@ -101,3 +101,22 @@ Fixer's exact `read_decision` check after those checks were tightened.
 The receipts are under `.relate/h10-pinned-staging-preflight-20261204`. No model
 or desktop session ran. A fresh accepted H10 run still supplies the
 inputs for the final H4 snapshot.
+
+## Replay with the current Windows full kit
+
+The independently reviewed historical j11 staging package also ran on
+the pinned `ddd4231` full Windows apphost. All 22 original receipts and
+their metadata matched, both earlier-rule recipients remained visible in
+the replay report, and the passing check returned 24 rows. The owned
+Relate child exited. The fresh replay store used a disposable D:
+directory. The original staged files remained byte-identical on C:.
+
+The direct read-only Relate query on the newly cloned `.rl` returned
+the same proof row as the earlier closed-store rehearsal. Its SHA-256 is
+`4F56227E2619682986DB197073E946AC54BD261469F10179E0BC88EB5E6CF8DE`.
+The snapshot kept SHA-256
+`E60498296651B8F12B405005FD3BE47DE331A9EA4C3A4337877DD64E6C32C73F`
+across that query. The App initialized no UI and made zero model calls.
+The command and receipts are in `.relate/h10-launch-inventory-20261204`.
+The accepted fresh H10 recording remains the source for the final H4
+snapshot.

@@ -111,8 +111,12 @@ requires the isolated four-role event sequence.
 
 ## 2. Record the fresh live run after D9 and freeze
 
-Record the selected source and kit hashes at the 4 December gate. Set
+Run this block in PowerShell 7.4 or newer. Record the selected source
+and kit hashes at the 4 December gate. Set
 `$sourceRevision` to the selected Windows candidate in the block below.
+Set `$verifyOnly` to `$true` to check the five launch pins and every
+packaged file before the session. This check needs no key and creates no
+workspace.
 Use a new run folder and the verified Claude Code 2.1.334 executable.
 Supply `BITDEER_API_KEY` through the operator's process environment. The
 live route starts a real model only when the operator launches a role in
@@ -121,6 +125,8 @@ the App.
 ```powershell
 Set-Location C:\git\Constellate
 $sourceRevision = '' # Enter the short revision recorded at freeze.
+$verifyOnly = $false # Set true to stop after checking the package.
+. ./tools/release/ReplayKit.Common.ps1
 $candidates = @{
     ac7fa6c = @{
         Kit = '.relate/publisher-notices-20261204/relocated publisher notice kit'
@@ -144,12 +150,13 @@ $candidates = @{
 $candidate = $candidates[$sourceRevision]
 if ($null -eq $candidate) { throw 'Use the pinned source revision recorded at freeze.' }
 $kit = (Resolve-Path -LiteralPath $candidate.Kit -ErrorAction Stop).Path
+$manifestPath = Join-Path $kit 'kit.manifest.json'
 $app = Join-Path $kit 'app/Constellate.App.exe'
 $dotnet = 'C:\Program Files\dotnet\dotnet.exe'
 $relate = Join-Path $kit 'relate/relate-windows-amd64.exe'
 $claude = (Resolve-Path .relate/morning-demo-20261203/claude-2.1.334/claude.exe).Path
 $pins = [ordered]@{
-    (Join-Path $kit 'kit.manifest.json') = $candidate.Manifest
+    $manifestPath = $candidate.Manifest
     $app = $candidate.AppHost
     (Join-Path $kit 'app/Constellate.App.dll') = $candidate.AppModule
     $relate = '08F3E1BA00737C4600B73605AD8FA576B5EEE7706BB03DD33E05D9276836AE4A'
@@ -159,6 +166,16 @@ foreach ($pin in $pins.GetEnumerator()) {
     if ((Get-FileHash -LiteralPath $pin.Key -ErrorAction Stop).Hash -cne $pin.Value) {
         throw "Verify the frozen input at $($pin.Key)."
     }
+}
+$manifest = Get-Content -LiteralPath $manifestPath -Raw -Encoding UTF8 | ConvertFrom-Json
+$inventory = @(Get-ReplayKitInventory $kit @('kit.manifest.json'))
+if ((ConvertTo-Json -InputObject $inventory -Compress) -cne
+    (ConvertTo-Json -InputObject @($manifest.Files) -Compress)) {
+    throw 'The selected Windows kit payload differs from its manifest.'
+}
+if ($verifyOnly) {
+    [pscustomobject]@{ Source = $manifest.Source.Revision; VerifiedPayloadFiles = $inventory.Count }
+    return
 }
 if ([string]::IsNullOrWhiteSpace($env:BITDEER_API_KEY)) { throw 'Set BITDEER_API_KEY in this process.' }
 $attempt = Join-Path (Get-Location) ('.relate/freeze-live-20261204/' + [Guid]::NewGuid().ToString('N'))
@@ -174,8 +191,12 @@ $liveFlags = @('--live','--dotnet',$dotnet,'--relate-binary',$relate,'--live-roo
 & $app @liveFlags
 ```
 
-The read-only part of the launch block passed all five pins for each
-listed source. An empty or unknown choice stopped before launch.
+The read-only path prints the verified source revision and file count.
+Empty or unknown source selections stop before the package or live
+workspace opens. All three listed kits passed with 689 files each. A
+changed mind-host assembly and an extra file in a disposable kit copy
+were both refused.
+[Launch preflight evidence](../tracks/H-release-candidate.md#full-h10-package-preflight)
 
 Use the [live checkpoints](../tracks/H-demo-and-submission.md#live-run-checkpoints)
 to retain the original 23/24 check, the exact sentence the operator sends in

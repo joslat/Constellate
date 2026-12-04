@@ -119,8 +119,8 @@
 </div>
 <script id="progress-data" type="application/json">{
   "schemaVersion": 2,
-  "sourceFingerprint": "8b5c5608152f8cd9da42f9957124baac5e77f0990e647d1f6861626e1f0f17f0",
-  "updatedAt": "2026-12-04T06:37:25.0630905+00:00",
+  "sourceFingerprint": "42dfd4fadde453dfe1e1b30353f11ada9b0d6733a1ceeda692fdc4e6a12f4b38",
+  "updatedAt": "2026-12-04T06:42:56.4865890+00:00",
   "timezone": "Europe/Zurich",
   "headline": "4 December freeze qualification · D9 UI/UX review",
   "summary": "D9 is the next gate on the live demo path. The pinned Windows viewer is ready for the five-task human walkthrough. Physical Ctrl+3, the remaining specification evidence and the independent final ratings are pending. The earlier live checkpoint run recovered 24 of 24 rows with human approval. The frozen build still needs its own live recording. Full Windows confinement and native macOS remain release requirements.",
@@ -1896,9 +1896,10 @@
           "id": "H10",
           "title": "Fresh complete recording from the frozen build",
           "status": "planned",
-          "detail": "The prior j11 run retained 140 events and an actual human approval. The current ddd4231 Windows full kit passed missing-key diagnostics and model-free startup and reopen. Its five pins are available in the operator recipe as an option. The fresh recording still requires candidate selection and actual human approval after D9 and freeze.",
+          "detail": "The three Windows launch options pass read-only verification of all 689 files. The preflight refuses a changed mind-host DLL or an extra file before launch. The current ddd4231 apphost also replayed the historical j11 staging with 22 exact receipts and the earlier Relate proof. The fresh recording still requires candidate selection and actual human approval after D9 and freeze.",
           "phase": "release",
           "evidence": [
+            "tracks/H-release-candidate.md#full-h10-package-preflight",
             "tracks/H-release-candidate.md#4-december-windows-package-pair",
             "acceptance/freeze-rehearsal.md#2-record-the-fresh-live-run-after-d9-and-freeze",
             "tracks/H-release-readiness.md",
@@ -2035,6 +2036,11 @@
     }
   ],
   "activity": [
+    {
+      "date": "2026-12-04",
+      "title": "Verified the full Windows H10 inventory and historical replay",
+      "detail": "All three selectable Windows launch kits passed a read-only check of 689 files. The old five-pin check accepted a changed host assembly in a disposable copy. The full inventory refused that change and an extra file. The current full apphost replayed 22 exact historical j11 receipts and returned the earlier direct Relate proof, with no model calls or live workspace."
+    },
     {
       "date": "2026-12-04",
       "title": "Qualified current native Linux and refreshed the Mac source handoff",
