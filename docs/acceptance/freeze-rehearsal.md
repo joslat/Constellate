@@ -49,7 +49,8 @@ The `ac7fa6c` Windows engineering kit supplies the conditional H10 launch
 below. With stderr redirected, the packaged apphost reported a missing
 key and exited 1 before writing the workspace identity. Two headless
 startup checks kept the same workspace identity with zero Claude starts.
-[Current packaged startup verification](../tracks/H-release-candidate.md#ac7fa6c-windows-startup)
+All 688 packaged Windows App cases passed on that same kit.
+[Current packaged startup verification](../tracks/H-release-candidate.md#ac7fa6c-windows-startup) · [Packaged Windows App suite](../tracks/H-release-candidate.md#ac7fa6c-packaged-windows-app-suite)
 
 ## 1. Observe the five-task walkthrough
 

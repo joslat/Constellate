@@ -506,6 +506,25 @@ Both independent reviewers accepted the engineering evidence scope.
 The result qualifies this Linux engineering candidate. Full Windows
 confinement, native macOS, human D9, H6 and frozen release remain open.
 
+### ac7fa6c packaged Windows App suite
+
+The native Windows x64 App suite ran against the pinned `ac7fa6c` full
+kit, with 114 staged product, symbol and native runtime files verified
+against its manifest. The xUnit executable exited 0 with **688 passed**,
+including both canvas accessibility cases. It reported zero errors,
+failures, skipped or unrun tests. All 118 run input hash checks stayed
+stable. The XML SHA-256 is
+`3001BFF7655C3F75A8D9DB8568745D6046C7DEC39A48E62CCC5DA009A7F7C87F`.
+
+```powershell
+pwsh -NoProfile -File .relate/freeze-engineering-ac7fa6c-20261204/Run-WindowsAppCases.ps1
+```
+
+The headless run used the package's pinned Relate and no live credentials.
+Private receipts are in the `windows-suite` directory beside the runner.
+The full Windows qualification still needs a runner with working file
+and directory symbolic links. D9 still needs the observed Windows tasks.
+
 ## 3 December Windows snapshot rehearsal
 
 The closed 22-event public replay store round-tripped through a `.rl` with

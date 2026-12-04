@@ -160,9 +160,9 @@ migrations that also match the public source. The proposed publisher
 
 Clean `ac7fa6c` passed all 3,882 native Linux tests across 11 suites.
 The full Linux kit also passed both relocated and offline SDK-free
-replays and reproduced the direct Relate proof. The exact Windows App
-suite for this source was started separately.
-[Current Linux qualification](tracks/H-release-candidate.md#ac7fa6c-native-linux-solution-and-full-kit)
+replays and reproduced the direct Relate proof. The exact Windows package
+passed all 688 App cases, including both accessibility regressions.
+[Current Linux qualification](tracks/H-release-candidate.md#ac7fa6c-native-linux-solution-and-full-kit) · [Windows App suite](tracks/H-release-candidate.md#ac7fa6c-packaged-windows-app-suite)
 
 The revised 1:50 video rehearsal ends with a read-only Relate query on the
 recorded `.rl` and the tested keyless replay command. The private viewing
