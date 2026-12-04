@@ -9,16 +9,15 @@ recording remain open.
 
 **4 December matching engineering kits.** The same 94 affected App
 cases passed on Windows and Linux from `078f0ce`. Both kits returned the
-same direct Relate proof. The full Linux suite receipt remains on
+same direct Relate proof. The preceding full Linux suite passed on
 `cf194d7`.
 [Matching platform evidence](tracks/H-release-candidate.md#4-december-matching-windows-and-linux-kits-with-contextual-tabs)
 
 **4 December full-solution finding.** The wider Linux run on
 `078f0ce` passed 3,899 cases and found two omissions in Conversation.
-The clean `31bbd1e` repair passed 17 focused Windows cases and both
-packaged replays. The full Linux repeat follows the same official
-qualification command.
-[Full-solution findings and Windows repair](tracks/H-release-candidate.md#full-solution-run-on-the-contextual-tabs)
+The clean `31bbd1e` repair passed 17 focused Windows cases, both Windows
+packaged replays and all 3,901 Linux tests across 11 suites.
+[Full native Linux repeat](tracks/H-release-candidate.md#full-native-linux-repeat-on-the-repaired-source)
 
 **4 December Windows engineering kit.** Clean `c6e32db` passed package
 bindings, both keyless replays, the Relate proof, model-free reopen and

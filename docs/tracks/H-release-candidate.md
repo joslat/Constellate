@@ -83,7 +83,10 @@ reached 24 passing rows and returned the same read-only Relate proof.
 The missing-key guard exited before opening a workspace, and two
 model-free starts kept the same workspace identity.
 
-The Windows 02 shortcut uses this kit. The D9 shortcut uses its ten
+The Windows 01 and 02 shortcuts use this kit. The 01 shortcut replayed
+22 recorded events and recovered all 24 rows. The 02 shortcut reused
+the saved Windows user key and reopened without a prompt in the
+model-free startup check. The D9 shortcut uses its ten
 product assemblies and verifies all 121 saved-history viewer files and
 the same original 140 events. The package-bound viewer passed all 24
 headless tab activations at 1100 × 760 and 1440 × 900.
@@ -96,6 +99,7 @@ $receipts = 'D:/Constellate-Context-Provenance-Kit-20261204'
 python (Join-Path $receipts 'Verify-CurrentPackage.py')
 pwsh -NoProfile -File (Join-Path $receipts 'Verify-CurrentKit.ps1')
 pwsh -NoProfile -File (Join-Path $receipts 'Verify-H10-31bbd1e.ps1')
+& 'D:/Constellate-Replay-Transport-20261204/Open-Constellate-Replay.cmd' -VerifyOnly
 .\Open-Constellate-Review.cmd -VerifyOnly
 .\Start-Constellate-Live.cmd -VerifyOnly
 ```
@@ -104,6 +108,36 @@ The kit manifest SHA-256 is
 `96E64F5CB80A100023116BC64F4E7C122CE0B5429AECEA6C91E8173ACCFCD7DE`.
 This is an engineering launch option. The participant observations,
 freeze selection and fresh H10 recording remain open.
+
+### Full native Linux repeat on the repaired source
+
+Clean `31bbd1e` ran the official full solution qualification on
+offline native Linux x64. All 3,901 tests in the 11 suites passed,
+including all 701 App cases and both cases that failed on `078f0ce`.
+The test stage exited 0. The original 3,899-pass receipt remains
+available with the two failed cases and their exact source.
+
+The full qualification exited 0. Its relocated 668-file Linux kit
+passed both keyless replays with all 24 rows and closed each Relate
+child. It passed 18 qualification checks, 140 helper checks, 21
+artifact refusal checks, and the Relate and Copilot CLI notice
+checks. The Linux manifest SHA-256 is
+`D901CA021C3F5ABE7FBB6B8F74D08924BEDC5E77888DF539E4161F39EE9F2112`.
+
+The Linux and Windows kits match all 442 canonical build inputs,
+including four Windows line-ending differences, and all seven public
+replay inputs. The direct read-only Relate result matches byte for
+byte with SHA-256
+`4F56227E2619682986DB197073E946AC54BD261469F10179E0BC88EB5E6CF8DE`.
+The SDK-free extraction receipt remains tied to the earlier
+`078f0ce` archive. Full Windows confinement, native macOS, D9
+participant acceptance and fresh H10 remain open.
+
+```powershell
+$transfer = 'D:/Constellate-Linux-31bbd1e-Full-20261204/transfer'
+pwsh -NoProfile -File (Join-Path $transfer 'Finish-SolutionQualification.ps1')
+python (Join-Path $transfer 'Compare-RepairedKits.py')
+```
 
 ## 4 December Windows kit with replay motion
 

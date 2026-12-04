@@ -119,8 +119,8 @@
 </div>
 <script id="progress-data" type="application/json">{
   "schemaVersion": 2,
-  "sourceFingerprint": "6fd31f5860a5ea345c868d5e261e5ac70397812f41af421b6de02d892944b5f1",
-  "updatedAt": "2026-12-04T11:28:02.4486670+00:00",
+  "sourceFingerprint": "76b31c2cb729f7cad831292bb3a29177a5897cf3f7041a13147ced9e0d7ff755",
+  "updatedAt": "2026-12-04T11:34:40.1719853+00:00",
   "timezone": "Europe/Zurich",
   "headline": "4 December freeze qualification · D9 UI/UX review",
   "summary": "D9 is the next gate on the live demo path. The pinned Windows viewer is ready for the five-task human walkthrough. Physical Ctrl+3, the remaining specification evidence and the independent final ratings are pending. The earlier live checkpoint run recovered 24 of 24 rows with human approval. The frozen build still needs its own live recording. Native macOS verification is parked. Full Windows confinement remains open.",
@@ -524,7 +524,7 @@
           "id": "B7",
           "title": "Full portable initialization and stable-reopen acceptance",
           "status": "blocked",
-          "detail": "Clean cf194d7 passed all 3,891 Linux tests and the SDK-free archive replays. The 4 December recheck refused both Windows link types on C: and D:. The 19 Windows link cases and hosted incident disposition remain open. Native macOS verification is parked by the user. The verified 1,244-file Mac handoff is ready when a runner becomes available.",
+          "detail": "Clean 31bbd1e passed all 3,901 Linux tests and both relocated replays. SDK-free archive replay passed independently on 078f0ce. The 4 December recheck refused both Windows link types on C: and D:. The 19 Windows link cases and hosted incident disposition remain open. Native macOS verification is parked by the user.",
           "phase": "release",
           "evidence": [
             "tracks/H-release-candidate.md#4-december-linux-qualification-on-the-full-windows-kit-source",
@@ -1799,9 +1799,10 @@
           "id": "H5",
           "title": "Self-contained Windows / macOS / Linux builds",
           "status": "planned",
-          "detail": "The 078f0ce engineering kits passed 94 affected cases and both SDK-free Linux archive commands. Its full Linux run passed 3,899 cases and found two App Conversation regressions. The repaired source restores the missing evidence and is being qualified. The last full green Linux suite remains cf194d7. Notice review, native macOS, Windows confinement and frozen packages remain open.",
+          "detail": "The repaired 31bbd1e passed all 3,901 Linux tests. The Windows and relocated Linux kits matched 442 canonical build inputs and the direct Relate proof. Both keyless routes passed on each platform. The earlier 078f0ce archive retains its SDK-free replay evidence. Notice review, native macOS, Windows confinement and frozen packages remain open.",
           "phase": "release",
           "evidence": [
+            "tracks/H-release-candidate.md#full-native-linux-repeat-on-the-repaired-source",
             "tracks/H-release-candidate.md#4-december-matching-windows-and-linux-kits-with-contextual-tabs",
             "tracks/H-release-candidate.md#matching-scoped-linux-checks",
             "tracks/H-release-candidate.md#4-december-current-cold-native-linux-qualification",
@@ -2058,6 +2059,11 @@
     }
   ],
   "activity": [
+    {
+      "date": "2026-12-04",
+      "title": "Passed the full Linux repeat with both Conversation repairs",
+      "detail": "Exact 31bbd1e passed all 3,901 tests across 11 suites and both relocated replays. The 668-file Linux kit matched the 689-file Windows kit on 442 canonical build inputs and the exact Relate proof. Both Windows walkthrough shortcuts use the repaired kit."
+    },
     {
       "date": "2026-12-04",
       "title": "Verified the repaired Windows kit and walkthrough shortcuts",

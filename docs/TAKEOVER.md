@@ -76,6 +76,13 @@ engineering option use its 689-file kit, which passed both replays
 and model-free startup and reopen.
 [Repaired Windows kit](tracks/H-release-candidate.md#repaired-conversation-in-the-windows-kit)
 
+The clean `31bbd1e` Linux repeat passed all 3,901 tests, including the
+701 App cases. Both relocated replays and the exact Windows Relate
+proof passed. Windows full solution qualification still needs the
+symbolic-link capability. The previous SDK-free archive receipt
+belongs to `078f0ce`.
+[Full native Linux repeat](tracks/H-release-candidate.md#full-native-linux-repeat-on-the-repaired-source)
+
 The full `c6e32db` Windows engineering kit includes that replay polish.
 Its 689 payload files, published-package bindings, both keyless replays,
 direct Relate proof, model-free reopen and four packaged replay tests
