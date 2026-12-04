@@ -501,6 +501,12 @@ events. The client estimate was US$0.0007518. The run covered the initial
 reply on the owned Claude route.
 [Current first-party Haiku reply](reviews/2026-12-03-claude-owned-settings.md#first-party-haiku-reply-on-the-current-windows-app)
 
+A separate two-message run on the same package verified **Send** in
+Conversation. The signed-in Haiku session recalled the test code from
+the initial message. Relate kept the exact follow-up, native input
+echo, successful result, both replies and exit in the original thread.
+[First-party follow-up and recall](reviews/2026-12-03-claude-owned-settings.md#follow-up-and-recall-in-the-signed-in-haiku-conversation)
+
 The Haiku run also exposed misleading first-screen copy. A fresh owned
 workspace now shows its configured name and points to **Start session**.
 The importer example is labelled **Checkpoint demo**, with its existing

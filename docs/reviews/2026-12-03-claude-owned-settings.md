@@ -464,8 +464,59 @@ exited 0 on the same retained export. The sealed run remains single-use.
 | Closed canonical export | `EEF6BA7CDD27725A2491B8B4909F8CABB433DA12BBA0DB34BB39BA1E7662BDE5` |
 | Sanitized ledger observation | `B83F982151E09DF95FC71CD7E6ABCE29833A36455D777085680C5367A5A18633` |
 
-This verifies the packaged App's first-party initial reply through the
-test budget wrapper. The direct production launcher has its own
-model-free verification above. Current-build first-party follow-up
-sending, VS Code attachment, human D9 and the complete fresh H10
-recording remain open.
+This one-turn test verifies the packaged App's first-party initial reply
+through the test budget wrapper. The direct production launcher has its
+own model-free verification above.
+
+### Follow-up and recall in the signed-in Haiku conversation
+
+The same packaged Windows App from `e662b83` started one Haiku
+session with **Review shared rules only** on the signed-in Claude
+account in a fresh Git workspace.
+The initial brief supplied a synthetic code and asked for a fixed reply.
+After **Message this session** reached **Ready**, the test entered one
+follow-up in Conversation and clicked **Send**. Claude recalled the code
+from the first brief. The second reply and the initial reply both
+remained visible in the original thread.
+
+The native probe verified one exact follow-up command targeted the
+original session. It observed Claude's input echo and successful turn
+result before the second visible reply. A read-only query on a verified
+copy of the closed Relate store confirmed the same ordering and exact
+reply. Both native initialization frames reported `claude-haiku-5-5`
+and rule-only operation for the same native session. Relate kept 12
+canonical events, including two applied reply observations, the request,
+echo, result and the observed exit 0. It recorded zero rule approvals
+or file-write events. The original store and snapshot kept their hashes,
+and the Git workspace had zero visible changes.
+
+The Windows probe used an inactive desktop and the reviewed budget
+wrapper. The wrapper allowed one process and configured a US$0.20
+client threshold. The probe sent the initial brief and exactly one
+follow-up. Claude's final result reported **US$0.00034759** in the
+client cost field. That field is a reported value at close. The combined
+provider bill is unreported. The wrapper, App and Relate closed
+normally.
+
+```powershell
+$evidence = 'D:/Constellate-E662-FirstParty-FollowUp-20261204'
+python "$evidence/Run-NativeFollowUp.py" two-turn 4C442D83DEC17C0996526298E61D31499E7B805338331F93AE478E95804580DA
+pwsh -NoProfile -File "$evidence/Copy-ClosedLedger.ps1"
+python "$evidence/Verify-FollowUp.py"
+```
+
+These commands produced the retained receipts and exited 0. The first
+local ledger summary assumed a single initialization frame and did not
+report its model. The corrected summary verified both frames against
+the same native session on the original read-only export. Both
+independent reviews accepted the active-session evidence.
+
+| Private receipt | SHA-256 |
+| --- | --- |
+| Native two-turn trace | `710356E4EB8C1F2B6B411CF98ADF702A71E23D78F099C0C189D8DD08C60D0343` |
+| Closed canonical export | `2AC6AA92CEA1D8A8F74F7857862D88F93AA8389980DC3E37F0D156C443A598F9` |
+| Sanitized ledger verification | `A3C2723CA48AA5B02AB84587D3D9945F0F7452E4B94970E883488FABFFB44721` |
+
+This verifies follow-up and retained context during one active owned
+session. Resume after closing the app, VS Code attachment, human D9
+and the fresh H10 recording remain separate.

@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
-  "sourceFingerprint": "97d7577466cded2cece2f323c145ab5331b95b165295ffdf19cf48f68f01738e",
-  "updatedAt": "2026-12-04T20:56:11.5083605+00:00",
+  "sourceFingerprint": "9a9947b3deb7c6b067fd8600cbe1983e5d3ff560fe30371802213aa5eb317230",
+  "updatedAt": "2026-12-04T21:01:27.8756297+00:00",
   "timezone": "Europe/Zurich",
   "headline": "4 December freeze qualification · D9 UI/UX review",
   "summary": "D9 is the next gate on the live demo path. The pinned Windows viewer is ready for the five-task human walkthrough. Physical Ctrl+3, the remaining specification evidence and the independent final ratings are pending. The earlier live checkpoint run recovered 24 of 24 rows with human approval. The frozen build still needs its own live recording. Native macOS verification is parked. Full Windows confinement remains open.",
@@ -2012,6 +2012,11 @@
     }
   ],
   "activity": [
+    {
+      "date": "2026-12-04",
+      "title": "Verified an actual signed-in Claude follow-up in the same Conversation",
+      "detail": "The e662b83 Windows App sent one initial rule-only brief and one follow-up from Conversation. Haiku recalled the first-turn test code. Relate kept the exact request, bound input echo, successful result and two replies in the same session, with observed exit 0 and zero visible Git changes. The final client cost field was US$0.00034759. Restart resume and human gates remain open."
+    },
     {
       "date": "2026-12-04",
       "title": "Verified native hand-over consent on the current Windows build",
