@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
-  "sourceFingerprint": "f948df72bb207cce61d2de9cb8833cb32014d5c60c545124f39abf076fb5fb49",
-  "updatedAt": "2026-12-04T10:48:37.8522888+00:00",
+  "sourceFingerprint": "bd0cc262c3e74853ee00b3bb0ca5433cb9a6d769b46cb10b4f9c3fc8e074e35d",
+  "updatedAt": "2026-12-04T10:51:29.8081273+00:00",
   "timezone": "Europe/Zurich",
   "headline": "4 December freeze qualification · D9 UI/UX review",
   "summary": "D9 is the next gate on the live demo path. The pinned Windows viewer is ready for the five-task human walkthrough. Physical Ctrl+3, the remaining specification evidence and the independent final ratings are pending. The earlier live checkpoint run recovered 24 of 24 rows with human approval. The frozen build still needs its own live recording. Native macOS verification is parked. Full Windows confinement remains open.",
@@ -1938,7 +1938,7 @@
     {
       "date": "2026-12-04",
       "title": "Added Timeline arrival motion and distinct contextual panes",
-      "detail": "New Timeline marks and lanes ease in during replay and on-time live updates. The playback row has bottom clearance and a more visible entrance. The right panel now shows distinct evidence, recorded conversation and linked rules in all four views. The affected Windows verification is in progress."
+      "detail": "New Timeline marks and lanes ease in during replay and on-time live updates. The higher playback row retains scrubber clearance and its own entrance. The right panel has distinct content in all four views. All 94 affected Windows cases passed. The updated 01 replay applied 22 observations, and 02 verified all 689 files and model-free reopen on 078f0ce."
     },
     {
       "date": "2026-12-04",

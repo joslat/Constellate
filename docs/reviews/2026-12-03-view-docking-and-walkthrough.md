@@ -340,11 +340,32 @@ immediately. Less motion makes the clock update immediate.
 
 The replay buttons now sit eight logical pixels above the time strip's
 bottom, near the lower edge of the History buttons. The thumb has a
-separate row. The entrance starts after the first window frame and runs
-again when the user opens Timeline from Workspace.
+separate row. The window-opening entrance waits 100 ms and runs again
+when the user opens Timeline from Workspace.
 
 In all four views, Inspector shows evidence and provenance, Conversation
 shows the recorded words for the selection or harness, and Memory shows
 linked rules and a route to the navigator. Presence keeps its harness
 heading and account controls. The selected item, clock and live-only
 conditions for composer approval persist across the tabs.
+
+All 94 affected Windows App tests passed on `078f0ce`. They sampled the
+entrance opacity, checked that a mark retains its fade across consecutive
+clock steps, measured both scrubber clearance and bottom spacing, and
+exercised the tabs across all four views. The source review checked the
+same-clock rule and conversation scope. The earlier failing runs are
+retained beside `context-motion-reviewed/context-motion.trx` under
+`D:/Constellate-Replay-Transport-20261204`.
+
+```powershell
+& 'D:/Constellate-Replay-Transport-20261204/Open-Constellate-Replay.cmd' -VerifyOnly
+.\Start-Constellate-Live.cmd -VerifyOnly
+```
+
+The first shortcut replayed 22 observations through Relate with a
+passing 24-row result. The updated native window exposed the slider and
+all three buttons to accessibility tools. The second shortcut verified
+all 689 files of the `078f0ce` Windows engineering kit. That kit passed
+published-package checks, both keyless replays, the unchanged Relate
+proof, and model-free startup and reopen. The separate participant and
+frozen-live acceptance gates remain open.

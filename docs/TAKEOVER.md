@@ -40,7 +40,10 @@ out in place. Workspace fits the graph proportionally on resize, and
 connected Timeline exposes playback while reviewing History. All 116
 affected App cases passed, including resized selection and return to Live.
 The Windows `Start-Constellate-Live.cmd` shortcut opens the prepared kit
-for 02, which passed startup and reopen verification.
+for 02. Both walkthrough shortcuts now use the Timeline arrival motion
+and the distinct Inspector, Conversation and Memory tabs in all four
+views. The latest 94 affected Windows cases passed. The full `078f0ce`
+kit passed its 689-file launch preflight and model-free startup and reopen.
 [Replay and launcher evidence](reviews/2026-12-03-view-docking-and-walkthrough.md#4-december-replay-transport-and-live-launch-shortcut)
 
 The full `c6e32db` Windows engineering kit includes that replay polish.
