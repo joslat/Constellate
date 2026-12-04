@@ -107,3 +107,32 @@ Private receipts are under `.relate/h11-replay-only-20261204`.
 Neither profile is release-ready. This work exercised headless replay
 and did not start Claude, Copilot, a model, or the GUI. Native macOS,
 Windows confinement, final notice review, and H5/H6 remain open.
+
+## Managed SDK notice in a fresh Windows kit
+
+Clean `d7a1975` built a 558-file Windows x64 replay-only kit. Its manifest
+SHA-256 is `833CF6015B71B3DD722F34D4A43A4FC261545193974BEF3DC18EB8082C7DAE89`.
+The manifest and dependency inventory reference a single byte-exact
+managed SDK license. The deployed assembly matches the restored NuGet
+assembly. The component record keeps the public license commit and the
+NuGet build commit distinct. [Upstream binding and hashes](../reuse.md#4-december-managed-copilot-sdk-notice)
+
+```powershell
+pwsh -NoProfile -File tools/release/Build-ReplayKit.ps1 -RuntimeIdentifier win-x64 -ReplayOnly -OutputDirectory $kit
+pwsh -NoProfile -File tools/release/Test-ReplayKit.ps1 -KitDirectory $relocated -ManifestSha256 $manifest
+pwsh -NoProfile -File tools/release/Test-ReplayKitRelateNotice.ps1 -KitDirectory $relocated -ManifestSha256 $manifest
+```
+
+Build and both verifiers exited 0. The relocated kit in a path with spaces
+passed both keyless routes with 21 and 22 events, 24 passing rows and closed
+Relate children. All five Relate notice checks passed. Both earlier Windows
+profile DLLs passed the focused notice check. Changed package metadata and
+a changed assembly were refused before copying a license. Both independent
+source reviewers accepted the scope and documented source distinction.
+
+The fresh integration run covered the Windows replay-only profile. Full-kit
+and Linux evidence for this notice is limited to the recorded scoped checks.
+The full Windows fixture used an earlier deployed SDK assembly. Linux did
+not rebuild with this notice. No model or native GUI opened. Redistribution,
+source equivalence, native macOS and final frozen packages remain open.
+Receipts are under `.relate/copilot-sdk-notice-20261204`.

@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
-  "sourceFingerprint": "0302084f6f5d17ca56f43e4b8f56d2336b11993f63a65a7759f43ce459d6ad60",
-  "updatedAt": "2026-12-04T01:06:57.3176792+00:00",
+  "sourceFingerprint": "3b09519db482aef9973ff95b0f49f0b6b87bd775741e592d3e40193570f57b35",
+  "updatedAt": "2026-12-04T01:08:48.7093943+00:00",
   "timezone": "Europe/Zurich",
   "headline": "4 December freeze qualification · D9 UI/UX review",
   "summary": "D9 is the next gate on the live demo path. The pinned Windows viewer is ready for the five-task human walkthrough. Physical Ctrl+3, the remaining specification evidence and the independent final ratings are pending. The earlier live checkpoint run recovered 24 of 24 rows with human approval. The frozen build still needs its own live recording. Full Windows confinement and native macOS remain release requirements.",
@@ -1895,7 +1895,7 @@
     {
       "date": "2026-12-04",
       "title": "Bound the managed Copilot SDK's publisher license to both kit profiles",
-      "detail": "The exact prior full and replay-only Windows SDK assemblies passed the common notice binding. An altered assembly and altered package build commit were refused. Both reviewers accepted the scope. A fresh package integration check and redistribution review remain open."
+      "detail": "Clean d7a1975 built a 558-file Windows replay-only kit. Both relocated keyless routes and all five Relate notice checks passed. Exact prior full and replay-only DLLs passed the scoped binding, and changed metadata and DLL fixtures were refused. Both source reviews accepted. Final redistribution review remains open."
     },
     {
       "date": "2026-12-04",
