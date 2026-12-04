@@ -9,9 +9,11 @@ $runner=Join-Path $PSScriptRoot 'Invoke-ReplayKitQualification.ps1'
 $tokens=$null; $errors=$null
 $ast=[Management.Automation.Language.Parser]::ParseFile($runner,[ref]$tokens,[ref]$errors)
 if ($errors.Count) { throw 'Qualification entrypoint does not parse.' }
-$reader=$ast.Find({param($node) $node -is [Management.Automation.Language.FunctionDefinitionAst] -and $node.Name -ceq 'Read-ReplayKitTestResults'},$true)
-if ($null -eq $reader) { throw 'Qualification result reader is absent.' }
-. ([scriptblock]::Create($reader.Extent.Text))
+foreach ($functionName in @('Read-ReplayKitTestResults', 'Test-ReplayKitSymbolicLinks')) {
+    $definition=$ast.Find({param($node) $node -is [Management.Automation.Language.FunctionDefinitionAst] -and $node.Name -ceq $functionName},$true)
+    if ($null -eq $definition) { throw "Qualification function is absent: $functionName" }
+    . ([scriptblock]::Create($definition.Extent.Text))
+}
 $checks=0
 function Require([bool]$Condition,[string]$Name) { if (-not $Condition) { throw $Name }; $script:checks++ }
 function Refuses([scriptblock]$Operation,[string]$Name) { $refused=$false; try { & $Operation | Out-Null } catch { $refused=$true }; Require $refused $Name }
@@ -43,6 +45,18 @@ foreach ($mutation in $mutations) {
     $index++
 }
 [IO.File]::WriteAllText($first,$normal)
+
+$linkProbe=Join-Path $root 'link-probe'
+[void][IO.Directory]::CreateDirectory($linkProbe)
+$links=Test-ReplayKitSymbolicLinks $linkProbe
+Require ($links.File.Passed -and $links.Directory.Passed) 'Both native symbolic link round trips must pass.'
+Require (-not ([IO.Path]::Exists((Join-Path $linkProbe 'probe-File')) -or [IO.Path]::Exists((Join-Path $linkProbe 'probe-Directory')))) 'The probe must remove only the links it created.'
+Require ([IO.File]::ReadAllText((Join-Path $linkProbe 'link-target/sentinel.txt')) -ceq 'Constellate qualification probe') 'The probe must retain the original target and its contents.'
+$existing=Join-Path $linkProbe 'probe-File'
+[IO.File]::WriteAllText($existing,'existing file')
+$links=Test-ReplayKitSymbolicLinks $linkProbe
+Require (-not $links.File.Passed -and $links.Directory.Passed -and $links.File.Error) 'An individual link failure must retain its reason and still check the other link type.'
+Require ([IO.File]::ReadAllText($existing) -ceq 'existing file') 'A failed link creation must preserve existing data.'
 
 # Exercise real entrypoint refusal before evidence writes using an owned fixture checkout.
 $fixture=Join-Path $root 'checkout'

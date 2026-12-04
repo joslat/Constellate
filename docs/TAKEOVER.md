@@ -24,8 +24,11 @@ preflight verified both judge replay commands from
 a fresh Windows source extraction. Windows and Linux read the same exact
 proof from the Windows-created `.rl` snapshot. The additional Windows
 component runs passed 3,175 of 3,194 tests. The remaining fixtures depend
-on Windows symlink privilege.
+on Windows symlink privilege. The qualification runner now records both
+link probes before invoking the SDK or tests and stopped early in both
+Windows modes on this account.
 [Matching rehearsal packages](reviews/2026-12-03-claude-client-limits.md#matching-windows-and-linux-rehearsal-packages) · [Earlier operator and judge preflight](reviews/2026-12-03-freeze-operator-preflight.md)
+[Windows link preflight](tracks/H-replay-kit-tooling.md#4-december-windows-qualification-link-preflight)
 
 The current App source gives an actionable terminal diagnostic for missing
 or malformed Bitdeer setup. Windows and Linux each passed 72 affected

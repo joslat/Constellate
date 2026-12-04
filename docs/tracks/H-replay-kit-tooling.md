@@ -60,6 +60,32 @@ Run appropriate affected checks and both final correctness/design reviews. Prese
 Windows Store298/1 and all earlier failures; packaged replay success cannot repair them or
 synthesize a new whole-solution result. No macOS or formal freeze/release acceptance is inferred.
 
+## 4 December Windows qualification link preflight
+
+`Invoke-ReplayKitQualification.ps1` now creates and reads back a real file
+symlink and a real directory symlink in its private evidence directory on
+Windows. Both qualification modes stop at `windows-symbolic-links` if a probe
+fails, before invoking the SDK, restoring packages or starting tests.
+`qualification.json` retains the outcome and native error for each link.
+The normal confinement tests still run on a capable host.
+
+The fixture at `.relate/qualification-link-preflight-20261204/final/Verify-Windows.ps1`
+called the exact runner from a clean, disposable Git checkout with and
+without `-RunSolutionTests`. Both returned exit 1 with `0x80070522` for both
+link types. Both receipts recorded zero SDK and test stages. The full-mode
+receipt SHA-256 is
+`436A4D0FBFE21AB45EBC2070045DAB638D3C23B37456D9744633C5E8EA7A57EB`.
+The tooling-only receipt is
+`AB5DB4C3920DB6C6CD4673620C38F699F8AE6D5E91D10830BD5AF369EC6FA098`.
+
+`pwsh -NoProfile -File tools/release/Test-ReplayKitQualification.ps1` passed
+18 checks in the cached native Linux SDK container with networking
+disabled. These checks include both link readbacks, cleanup with the target
+intact, an occupied path failure and the existing redirected-evidence
+refusals. Both independent reviews accepted the scoped preflight.
+No Windows settings changed. The 19 Recorder cases and full Windows
+confinement remain open on a Windows runner with the required privileges.
+
 ## 4 December replay-only profile
 
 The existing SDK property `CopilotSkipCliDownload=true` produced

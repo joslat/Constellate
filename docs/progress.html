@@ -119,8 +119,8 @@
 </div>
 <script id="progress-data" type="application/json">{
   "schemaVersion": 2,
-  "sourceFingerprint": "9c4253b41c0a17c7f8fdf4ab13f61cdc34377e4f8f8b578b8812b302a3777a30",
-  "updatedAt": "2026-12-04T00:09:42.8360992+00:00",
+  "sourceFingerprint": "03daf23ead48e26f19ce8ebcbbd29c8ae4106901acaa9fa72974da0a1e4ce7ae",
+  "updatedAt": "2026-12-04T00:14:12.3194136+00:00",
   "timezone": "Europe/Zurich",
   "headline": "4 December freeze qualification · D9 UI/UX review",
   "summary": "D9 is the next gate on the live demo path. The pinned Windows viewer is ready for the five-task human walkthrough. Physical Ctrl+3, the remaining specification evidence and the independent final ratings are pending. The earlier live checkpoint run recovered 24 of 24 rows with human approval. The frozen build still needs its own live recording. Full Windows confinement and native macOS remain release requirements.",
@@ -524,11 +524,12 @@
           "id": "B7",
           "title": "Full portable initialization and stable-reopen acceptance",
           "status": "blocked",
-          "detail": "Clean c434a89 passed 3,876 Linux cases and relocated kit verification. Windows passed 682 packaged App cases, then 3,175 of 3,194 additional component cases across ten projects. Recorder's 19 link-fixture failures remain recorded. Full Windows confinement, native macOS and hosted incident disposition remain open.",
+          "detail": "Clean c434a89 passed 3,876 Linux cases and relocated kit verification. Windows passed 682 packaged App and 3,175 of 3,194 additional component cases. The new runner stops before SDK invocation when either link probe fails. Recorder's 19 link cases, native macOS and hosted incident disposition remain open.",
           "phase": "release",
           "evidence": [
             "tracks/B-stable-reopen-acceptance.md",
             "tracks/H-release-candidate.md",
+            "tracks/H-replay-kit-tooling.md#4-december-windows-qualification-link-preflight",
             "reviews/2026-12-03-freeze-operator-preflight.md",
             "reviews/2026-12-03-corrected-freeze-candidate.md",
             "reviews/2026-12-03-current-freeze-preflight.md",
@@ -1893,10 +1894,11 @@
           "id": "H11",
           "title": "Reusable self-contained replay-kit tooling",
           "status": "done",
-          "detail": "Original Windows/Linux tooling qualification passed on 7df09c7. The opt-in replay-only builder and verifier passed native relocated replays on Windows and Linux x64 with explicit profile declarations. The legacy Windows full-kit replay and CLI notices passed. Release readiness remains false.",
+          "detail": "Original Windows/Linux tooling qualification passed on 7df09c7. Both x64 replay-only kits passed relocated verification. Windows qualification now probes file and directory links before invoking the SDK. Both missing-privilege modes stopped early and all 18 Linux tooling checks passed. Final release readiness stays open.",
           "phase": "release",
           "evidence": [
             "tracks/H-replay-kit-tooling.md",
+            "tracks/H-replay-kit-tooling.md#4-december-windows-qualification-link-preflight",
             "reviews/2026-11-20-replay-kit-plan.md",
             "reviews/2026-11-20-replay-kit-tooling.md",
             "reviews/2026-11-24-cloud-architecture.md",
@@ -2005,6 +2007,11 @@
     }
   ],
   "activity": [
+    {
+      "date": "2026-12-04",
+      "title": "Added an early Windows qualification check for both link types",
+      "detail": "Both real Windows entrypoints exited 1 before SDK invocation and retained 0x80070522 for file and directory links. All 18 native Linux tooling checks passed. The 19 Recorder cases still require a Windows runner with link privileges."
+    },
     {
       "date": "2026-12-04",
       "title": "Added live evidence to the private demo rehearsal",

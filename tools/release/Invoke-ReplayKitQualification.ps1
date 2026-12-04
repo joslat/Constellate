@@ -42,6 +42,42 @@ function Invoke-Stage([string]$Name, [string]$Executable, [string[]]$Parameters,
     if ($failure) { throw $failure }
     return $result
 }
+function Test-ReplayKitSymbolicLinks([string]$EvidenceDirectory) {
+    $target = Join-Path $EvidenceDirectory 'link-target'
+    [void][IO.Directory]::CreateDirectory($target)
+    $sentinel = Join-Path $target 'sentinel.txt'
+    $content = 'Constellate qualification probe'
+    [IO.File]::WriteAllText($sentinel, $content)
+    $results = [ordered]@{}
+    foreach ($kind in @('File', 'Directory')) {
+        $link = Join-Path $EvidenceDirectory ("probe-$kind")
+        try {
+            if ($kind -eq 'File') {
+                $info = [IO.File]::CreateSymbolicLink($link, $sentinel)
+                $readPath = $link
+            }
+            else {
+                $info = [IO.Directory]::CreateSymbolicLink($link, $target)
+                $readPath = Join-Path $link 'sentinel.txt'
+            }
+            try {
+                if (-not $info.LinkTarget -or [IO.File]::ReadAllText($readPath) -cne $content) {
+                    throw 'The symbolic link did not read back the qualification sentinel.'
+                }
+            }
+            finally {
+                if ($kind -eq 'File') { [IO.File]::Delete($link) }
+                else { [IO.Directory]::Delete($link) }
+            }
+            $results[$kind] = @{ Passed = $true }
+        }
+        catch {
+            $cause = $_.Exception.GetBaseException()
+            $results[$kind] = @{ Passed = $false; HResult = $cause.HResult; Error = $cause.Message }
+        }
+    }
+    return $results
+}
 function Read-ReplayKitTestResults([string]$ResultsDirectory) {
     $trx = @(Get-ChildItem -LiteralPath $ResultsDirectory -Filter '*.trx' -File)
     $counts = [ordered]@{Suites=$trx.Count; Executed=0L; Passed=0L; Failed=0L; NotExecuted=0L}
@@ -74,6 +110,13 @@ function Read-ReplayKitTestResults([string]$ResultsDirectory) {
     return $counts
 }
 try {
+    if ($nativeRid.StartsWith('win-')) {
+        $stage = 'windows-symbolic-links'
+        $summary.WindowsSymbolicLinks = Test-ReplayKitSymbolicLinks $root
+        if (-not ($summary.WindowsSymbolicLinks.File.Passed -and $summary.WindowsSymbolicLinks.Directory.Passed)) {
+            throw "Windows qualification could not create and verify file and directory symbolic links. Check the filesystem and permissions. See qualification.json in $root."
+        }
+    }
     $sdk = Invoke-Stage 'sdk' $dotnet @('--version') ([TimeSpan]::FromMinutes(1))
     $summary.Sdk = $sdk.Output.Trim()
     if ($RunSolutionTests) {

@@ -147,6 +147,9 @@ lacks file and directory symlink privileges. The corrected `c434a89`
 candidate passed 3,876 native Linux tests and the relocated kit checks,
 plus 682 packaged Windows App tests. A native macOS runner remains
 unavailable. [Corrected candidate evidence](../reviews/2026-12-03-corrected-freeze-candidate.md)
+The Windows qualification runner now checks both symbolic-link types
+before SDK invocation and records both results in `qualification.json`.
+[Windows link preflight](../tracks/H-replay-kit-tooling.md#4-december-windows-qualification-link-preflight)
 For the clean replay, verify the host Visual C++ runtime on Windows x64.
 The Linux x64 rehearsal used Ubuntu 24.04 with glibc 2.39 and `libicu74`.
 [Host libraries and isolated replay evidence](../reviews/2026-12-03-relate-binary-host-requirements.md)
