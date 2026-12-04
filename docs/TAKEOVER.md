@@ -63,12 +63,14 @@ review and judge packaging remain open.
 [Replay-only publish evidence](reviews/2026-12-04-replay-without-copilot-cli.md)
 
 The revised 1:50 video rehearsal ends with a read-only Relate query on the
-recorded `.rl` and the tested keyless replay command. The native-replay
-thumbnail and timed narration draft are ready for review. The final
-footage still depends on the frozen live run and the final snapshot.
-[Rehearsal and capture plan](tracks/H-demo-and-submission.md#offline-rehearsal-and-submission-draft)
+recorded `.rl` and the tested keyless replay command. The private viewing
+cut adds dated native stills of the proposal, saved human sentence and
+later Fixer receipt from the accepted 30 November run. The thumbnail and
+timed narration draft are ready for review. The final footage still
+depends on the frozen live run and the final snapshot.
+[Historical cut and capture plan](tracks/H-demo-and-submission.md#historical-live-rehearsal)
 
-Updated 3 December 2026. **Use `C:\git\Constellate`, branch `main`.** At takeover the checkout
+Updated 4 December 2026. **Use `C:\git\Constellate`, branch `main`.** At takeover the checkout
 was clean at `828451b` and matched its local `origin/main` reference. The reviewed App includes
 keyboard repair `4eaae42`, narrow-width and attribution fixes at `3cbc228`, the
 ledger-loss draft visibility repair at `e84c4d1`, read-only Claude settings at `c4a59d6`,

@@ -299,6 +299,38 @@ sit beside the video. The draft leaves the three live footage markers
 visible. Record the final narration against the captured frozen run and
 the final direct Relate query.
 
+#### Historical live rehearsal
+
+The private viewing cut is
+`.relate/demo-video-rehearsal-20261203/historical-j11-cut/constellate-historical-live-rehearsal.mp4`.
+It holds the same 1:50 runtime and places three dated native stills from the
+[accepted 30 November live run](../reviews/2026-11-30-native-joint-acceptance.md)
+into the earlier rehearsal. The Relate proof and keyless judge launch
+remain the closing shots.
+
+| Time | What the native still shows |
+|---|---|
+| 0:30–0:39 | The pending proposal beside the failed 23-row check and missing row 17. |
+| 0:39–0:49 | The saved decision and the developer's exact sentence after the composer approval. |
+| 1:02–1:09 | The later passing path through the Fixer session and recorded packet to the approved rule. |
+
+`python .relate/demo-video-rehearsal-20261203/historical-j11-cut/render.py`
+matched all three JPEGs to the original artifact index and recorded their
+crop bounds. FFmpeg decoded all 3,300 frames. Frame hashes confirm the
+780 replacements and equality for the other 2,520 frames. The local
+scratch narration's encoded audio and the SRT transcript matched the
+prior draft. `verification.json` records the input, output and media
+hashes beside the cut.
+
+Both reviewers checked the dated stills and the visible evidence at
+review size. The approval still includes an internal revision ID. Frame
+the sentence and the approval control in the final public take.
+
+The final edit needs fresh H10 motion footage of the proposal, the human
+typing and approving the decision, and the actual task-only Fixer launch
+and receipt. It also needs the final H4 terminal shot and the approved
+public version of the video.
+
 The parent rehearsal folder also contains `native-region-rehearsal.mp4`, a
 32-second Windows screen recording of the keyless replay. It shows the
 passing path, a rewind to the earlier recipients, the 23-row failed
