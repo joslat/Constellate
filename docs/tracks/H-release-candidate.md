@@ -370,16 +370,21 @@ The clean App test driver used those eleven exact package modules. The
 long-path controlled cohort passed in 32 seconds with a 79-character
 temporary root. Its TRX SHA-256 is
 `4CF75448D782A27CC15DA98762A5C3F3AFF78DDECDEC0648111E8A04EAA1BBEC`.
-The unfiltered run discovered 705 tests and is active on the same driver
-and modules. The freeze launcher verified all 689 payload files with
-`-FrozenSource 092a431 -VerifyOnly`. Human D9, final freeze selection and
-the fresh live recording remain open. Both independent reviews accepted
-the package and launcher evidence.
+The unfiltered App run passed all 705 tests with zero failures or skips
+in 27 min 42 s. It used the same eleven packaged modules and a
+71-character temporary root. All 702 prior case names and three new
+diagnostic cases passed, including both earlier failures. The runner
+rechecked the driver and module hashes before recording exit 0. Both
+independent reviews accepted the App result. The TRX SHA-256 is
+`CDF86AA22F261AB162E70957F0929C100FDB36F555163E647BC31C89C1985E12`.
+The freeze launcher verified all 689 payload files with
+`-FrozenSource 092a431 -VerifyOnly`. Human D9, full Windows confinement,
+final freeze selection and the fresh live recording remain open.
 
-The matching offline Linux source packet passed Git integrity checks
-and is queued under `D:/Constellate-Linux-092a431-Full-20261204`.
-Its launcher is waiting for the Windows App process to exit and publish
-its terminal test report.
+The matching offline Linux source packet passed Git integrity checks.
+The queue accepted the Windows terminal report and launched its pinned
+container with networking disabled. The live handle and receipts are
+under `D:/Constellate-Linux-092a431-Full-20261204`.
 
 ```powershell
 $receipts = 'D:/Constellate-Windows-Recovery-Kit-092a431-20261204'
@@ -387,6 +392,7 @@ python (Join-Path $receipts 'Verify-CurrentPackage.py')
 pwsh -NoProfile -File (Join-Path $receipts 'Verify-CurrentKit.ps1')
 pwsh -NoProfile -File (Join-Path $receipts 'Verify-KitAndSavedHistory.ps1')
 .\Start-Constellate-Live.cmd -FrozenSource 092a431 -VerifyOnly
+pwsh -NoProfile -File (Join-Path $receipts 'Run-PackageAppTests.ps1') -Full
 ```
 
 ## 4 December Windows kit with replay motion

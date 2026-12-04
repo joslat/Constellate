@@ -52,17 +52,16 @@ ordinary variants passed in the focused repeat.
 The clean `092a431` Windows engineering kit passed both keyless replays,
 the direct Relate proof, headless reopen and the 140-event j11 readback.
 Its eleven modules passed the cohort on a 79-character temporary root.
-The full 705-case Windows App suite is active on those exact modules.
-The matching offline Linux repeat is staged behind the terminal Windows
-result.
+The full Windows App suite passed 705 of 705 on those exact modules.
+The matching offline Linux repeat started after the Windows result.
 [Current package verification](tracks/H-release-candidate.md#windows-engineering-kit-with-the-long-path-repair)
 
-**4 December cold judge rehearsal.** Both README routes passed from the
-standalone `b42b243` Windows clone with empty private NuGet caches. Both
-reached 24 rows. The recorded Relate proof row matched the repaired Windows
-package. The inspected tree has 1,250 tracked files. The final source and
-fresh-person release gates remain open.
-[Cold judge rehearsal](reviews/2026-12-03-public-source-preflight.md#4-december-cold-judge-rehearsal-after-the-windows-repairs)
+**4 December cold judge rehearsal.** The new shortcut and both README
+routes passed from the standalone `d72f677` Windows clone with empty
+private NuGet caches. All three reached 24 rows. Both recorded proof
+files matched. The inspected tree has 1,253 tracked files. The final
+source and fresh-person release gates remain open.
+[Cold judge rehearsal](reviews/2026-12-03-public-source-preflight.md#4-december-cold-replay-with-the-repository-shortcut)
 
 **4 December frozen Windows launch preparation.** The existing shortcut
 now verifies and opens the revision selected at freeze. All seven kit

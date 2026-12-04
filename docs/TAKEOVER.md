@@ -61,8 +61,10 @@ kit passed its 689-file launch preflight and model-free startup and reopen.
 The `31bbd1e` participant viewer replayed genuine j11 history in 4.02 s
 and 4.03 s at the two native Windows sizes. The in-process test observed
 the controls' entrance glow, pause, exit fade and Less motion. It left
-the desktop and saved history untouched.
-[Native playback evidence](reviews/2026-12-03-view-docking-and-walkthrough.md#native-playback-and-transport-motion-on-the-participant-viewer)
+the desktop and saved history untouched. Both sizes also verified the
+first file mark’s arrival across events 36 and 37 and immediate removal
+of its hit target on rewind to 35.
+[Native playback evidence](reviews/2026-12-03-view-docking-and-walkthrough.md#native-playback-and-transport-motion-on-the-participant-viewer) · [File mark motion](reviews/2026-12-03-view-docking-and-walkthrough.md#file-mark-motion-during-adjacent-replay-steps)
 
 The 02 shortcut also reuses a saved Windows user `BITDEER_API_KEY` when
 its launching process has no key. The inherited key takes precedence.
@@ -122,10 +124,11 @@ passed both new Windows path tests and the controlled App cohort on a
 72-character root. The fresh `092a431` kit passed both keyless replays,
 the exact Relate proof and the genuine j11 readback. The controlled
 cohort also passed on its packaged modules with a 79-character root.
-The full 705-case Windows App suite is running. The same-source Linux
-qualification is queued behind it.
+The full packaged Windows App suite passed all 705 tests on `092a431`.
+The matching offline Linux qualification started after the Windows
+runner closed. Full Windows confinement remains open.
 [Current Windows package](tracks/H-release-candidate.md#windows-engineering-kit-with-the-long-path-repair)
-[Current Windows result](tracks/H-release-candidate.md#unfiltered-windows-app-result-on-49ed5c3)
+[Earlier Windows result](tracks/H-release-candidate.md#unfiltered-windows-app-result-on-49ed5c3)
 
 The full `c6e32db` Windows engineering kit includes that replay polish.
 Its 689 payload files, published-package bindings, both keyless replays,

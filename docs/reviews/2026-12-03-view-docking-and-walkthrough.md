@@ -464,3 +464,37 @@ The test DLL SHA-256 was
 `09372504E6EED57B7929E28723E11953405AEA1D3F37598761B54AC3293C69BD`.
 Both attempts are retained in that receipt directory. The five-task
 participant review and physical shortcut check remain open.
+
+### File mark motion during adjacent replay steps
+
+The same packaged `31bbd1e` viewer loaded its copy of the genuine j11
+history in two inactive native Windows windows. The test opened Timeline
+at event 35. Stepping to 36 added the first file mark without changing
+the timeline layout. Its arrival opacity was between 0.25 and 1 and
+continued increasing across event 37. It reached 1 after settling.
+
+After stepping back to 36 and observing the file mark painted, the test
+rewound to 35. The canvas kept one departing glyph and removed its hit
+target immediately. The target stayed absent at the later sample while
+the glyph remained available for the fade. Less motion cleared the
+departure, and the next forward step showed the mark at full opacity.
+The test sampled arrival opacity and departure state. Departure alpha
+and physical pointer input remain outside this observation.
+
+| Native client at scale 1 | Arrival opacity at 36 → 37 | Trace SHA-256 |
+| --- | --- | --- |
+| 1440×900 | 0.255 → 0.279 | `275BDD3E8BF72B154AAE535F938226415D96A2A4B8B4DFF3E2C3BDD6D20F8727` |
+| 1100×760 | 0.253 → 0.273 | `F3C6C7BEC46422FBA8DE57E88C925DAEA9BAEC03B6094D3D9AF5ED3F5EE4EEDE` |
+
+```powershell
+$trial = 'D:/Constellate-Native-Replay-Motion-20261204/timeline-mark-observations'
+dotnet build "$trial/probe/Constellate.NativeDockingReview.csproj" -c Release -m:1 -nr:false -p:UseSharedCompilation=false
+python "$trial/run_native_marks.py"
+```
+
+The probe built with zero warnings and errors. Both windows passed six
+observations, stayed read-only and returned exit 0. The active desktop
+was untouched, all 121 runtime files and both history copies matched
+their pins, and no model call ran. Both independent reviewers accepted
+the native observations within this scope. The test DLL SHA-256 is
+`565187E509EAFCD62AD416B8B35392668C21305F04D6B260EE2B2F6A2EC903CC`.

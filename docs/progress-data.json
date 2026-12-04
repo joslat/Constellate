@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
-  "sourceFingerprint": "811ea2452724615cb9549be80befff2d4ad1c0f9fc2981d3d62a20accf61acc8",
-  "updatedAt": "2026-12-04T13:29:49.5886782+00:00",
+  "sourceFingerprint": "9aef5483e10afb5f0831c8dd72b74a191de387dacb3007a6fb47fcbfb8df2e49",
+  "updatedAt": "2026-12-04T13:33:23.1979885+00:00",
   "timezone": "Europe/Zurich",
   "headline": "4 December freeze qualification · D9 UI/UX review",
   "summary": "D9 is the next gate on the live demo path. The pinned Windows viewer is ready for the five-task human walkthrough. Physical Ctrl+3, the remaining specification evidence and the independent final ratings are pending. The earlier live checkpoint run recovered 24 of 24 rows with human approval. The frozen build still needs its own live recording. Native macOS verification is parked. Full Windows confinement remains open.",
@@ -1680,7 +1680,7 @@
           "id": "H5",
           "title": "Self-contained Windows / macOS / Linux builds",
           "status": "planned",
-          "detail": "The 092a431 Windows kit verified 689 files, both keyless replays, the direct Relate proof and the controlled long-path cohort. Its full 705-case App suite is active and the matching Linux qualification is queued. Exact 49ed5c3 already passed all 3,902 Linux tests. Notice review, native macOS, Windows confinement and frozen packages remain open.",
+          "detail": "The 092a431 Windows kit verified 689 files, both keyless replays, the direct Relate proof and the controlled long-path cohort. All 705 packaged Windows App tests passed. The matching offline Linux qualification is running. Notice review, native macOS, Windows confinement and frozen packages remain open.",
           "phase": "release",
           "evidence": [
             "tracks/H-release-candidate.md#unfiltered-windows-app-result-on-49ed5c3",
@@ -1950,6 +1950,16 @@
     }
   ],
   "activity": [
+    {
+      "date": "2026-12-04",
+      "title": "Passed the full packaged Windows App suite",
+      "detail": "Exact 092a431 passed all 705 App tests with zero failures or skips on the eleven packaged modules. The Windows runner closed cleanly and the matching offline Linux qualification started. Full Windows confinement remains open."
+    },
+    {
+      "date": "2026-12-04",
+      "title": "Verified native Timeline mark motion while stepping and rewinding",
+      "detail": "At both Windows sizes the genuine file mark at event 36 kept its arrival fade across event 37. Rewinding to event 35 retained the departing glyph and immediately removed its hit target. Less motion applied the event without motion. The native probe preserved the saved history."
+    },
     {
       "date": "2026-12-04",
       "title": "Verified native playback and transport motion on genuine history",
