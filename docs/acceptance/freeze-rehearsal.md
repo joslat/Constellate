@@ -138,6 +138,11 @@ Control file digest and the path to the exact sentence. After closing, use
 client threshold is US$0.25 per child. The prior accepted four-role run
 reported a US$0.206333 client estimate. Provider billing remains unreported.
 
+Before starting the first live role, make a short silent take with the
+measured capture rectangle. Check it with the capture verifier and watch
+it for foreground overlays. Keep recording through the actual human
+approval and through the Fixer launch and receipt. [Capture and edit plan](../tracks/H-demo-and-submission.md#offline-rehearsal-and-submission-draft)
+
 ## 3. Qualify and package the release
 
 If the live gate falls short, record what ran and use the reviewed scope

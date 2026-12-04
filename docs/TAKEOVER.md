@@ -96,6 +96,11 @@ timed narration draft are ready for review. The final footage still
 depends on the frozen live run and the final snapshot.
 [Historical cut and capture plan](tracks/H-demo-and-submission.md#historical-live-rehearsal)
 
+The operator capture check now verifies silent clips by decoding every
+frame and flagging black intervals. It passed the actual 32-second replay
+take and rejected the earlier blank window capture.
+[Operator capture check](tracks/H-demo-and-submission.md#offline-rehearsal-and-submission-draft)
+
 Updated 4 December 2026. **Use `C:\git\Constellate`, branch `main`.** At takeover the checkout
 was clean at `828451b` and matched its local `origin/main` reference. The reviewed App includes
 keyboard repair `4eaae42`, narrow-width and attribution fixes at `3cbc228`, the

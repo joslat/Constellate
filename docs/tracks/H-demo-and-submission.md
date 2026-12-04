@@ -347,6 +347,25 @@ changing displays. Review the full final capture for foreground overlays.
 ffmpeg -nostdin -n -f gdigrab -framerate 30 -draw_mouse 0 -offset_x $captureX -offset_y $captureY -video_size $captureSize -i desktop -t 32 -an -c:v libx264 -pix_fmt yuv420p -movflags +faststart $captureFile
 ```
 
+Record a short test take with the measured rectangle before the live run.
+After FFmpeg closes the file, run the capture check with the same size.
+Run it again on each silent source take before adding narration.
+
+```powershell
+pwsh -NoProfile -File tools/release/Test-DemoCapture.ps1 -CapturePath $captureFile -ExpectedSize $captureSize
+```
+
+The tool checks dimensions and audio, decodes the entire capture and
+flags nearly black intervals of 0.4 seconds or longer. It verified
+all 921 frames of the 32-second foreground rehearsal and rejected the
+48-second blank window capture whose recorder had exited 0. The fixture
+also rejected a one-second blank inside a clip, a truncated source,
+an unexpected audio stream and a different rectangle. The originals
+kept their hashes. Both reviewers accepted the preflight scope. The
+private receipts and test command are under `.relate/demo-capture-check-20261204`.
+Watch the accepted test take for overlays and confirm each live shot
+shows its intended action.
+
 | Insert | Record during the accepted frozen run |
 |---|---|
 | 0:30–0:39 | Keep the proposal, the failed check and the active workspace in one frame. Wait for the proposal to settle before cutting. |
