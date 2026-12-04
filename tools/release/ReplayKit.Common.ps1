@@ -202,6 +202,19 @@ function Invoke-ReplayKitProcess([string]$Executable, [string[]]$Arguments, [str
     return $result
 }
 
+function Get-ReplayKitSearchExecutableBindings([string]$Kit, [string]$Rid, [System.Collections.IDictionary]$Component) {
+    foreach ($pin in @($Component) + @($Component['AlternateExecutables'] ?? @())) {
+        $relative = "app/runtimes/$Rid/native/" + $pin.Executable
+        $file = Get-ReplayKitFile $Kit $relative
+        $length = [IO.FileInfo]::new($file).Length
+        $hash = (Get-FileHash -LiteralPath $file).Hash
+        if ($length -ne $pin.ExecutableBytes -or $hash -cne $pin.ExecutableSha256) {
+            throw "Published executable differs from the reviewed $Rid search notice pin for $($Component.Id): $relative."
+        }
+        [pscustomobject]@{ Path=$relative; Bytes=$length; Sha256=$hash }
+    }
+}
+
 # Supplemental CLI terms are separate from the SDK package's license metadata.
 function Copy-ReplayKitCliNotice([string]$Checkout,[string]$Stage,[hashtable]$Dependencies,[hashtable]$Assets,[string]$RuntimeIdentifier) {
     $checkoutRoot=Assert-ReplayKitRealPath $Checkout

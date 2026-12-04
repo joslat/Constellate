@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
-  "sourceFingerprint": "cb33eb0f68b90128500c78a0d27e2c8d13465e7f9a3dfa3eea85ed059e9ba06b",
-  "updatedAt": "2026-12-04T02:57:10.7326298+00:00",
+  "sourceFingerprint": "af70d29318051406c99b27895137deefd86024759811ae04ff26a3487482c39b",
+  "updatedAt": "2026-12-04T03:09:27.8309054+00:00",
   "timezone": "Europe/Zurich",
   "headline": "4 December freeze qualification · D9 UI/UX review",
   "summary": "D9 is the next gate on the live demo path. The pinned Windows viewer is ready for the five-task human walkthrough. Physical Ctrl+3, the remaining specification evidence and the independent final ratings are pending. The earlier live checkpoint run recovered 24 of 24 rows with human approval. The frozen build still needs its own live recording. Full Windows confinement and native macOS remain release requirements.",
@@ -1663,7 +1663,7 @@
           "id": "H5",
           "title": "Self-contained Windows / macOS / Linux builds",
           "status": "planned",
-          "detail": "The clean c821211 Windows full ZIP and qualified ac7fa6c Linux full tar.gz passed checksum, extraction, both keyless replays and direct Relate proof. Their product and test source match. The proposed AgentMemory notice still needs owner disposition. Final notice review, native macOS, Windows confinement and frozen packages remain open.",
+          "detail": "The Windows and Linux full archives passed checksum, extraction, both keyless replays and direct Relate proof. Both macOS cross-published App payloads passed the nine-notice staging checks, including PCRE2 10.46 and the Intel kit's Arm64 alternates. Final notice disposition, native macOS, Windows confinement and frozen packages remain open.",
           "phase": "release",
           "evidence": [
             "tracks/H-release-candidate.md#4-december-release-archive-rehearsal",
@@ -1903,6 +1903,11 @@
     }
   ],
   "activity": [
+    {
+      "date": "2026-12-04",
+      "title": "Verified macOS Copilot search helper provenance and notice staging",
+      "detail": "All six helpers matched the Microsoft releases outside verified signing-related ranges. Three macOS rg files carry PCRE2 10.46. Both staged Mac payloads and the retained Windows and Linux kits passed 18 notice checks each. Five changed helper or inventory cases were refused. Native Mac and full redistribution remain open."
+    },
     {
       "date": "2026-12-04",
       "title": "Verified macOS build inputs and the native runner handoff",

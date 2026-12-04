@@ -1,0 +1,89 @@
+{
+  "SchemaVersion": 1,
+  "RuntimeIdentifier": "osx-arm64",
+  "CliVersion": "1.0.109",
+  "Components": [
+    {
+      "Id": "tgrep",
+      "Version": "1.2.7",
+      "Executable": "tgrep/bin/darwin-arm64/tgrep",
+      "ExecutableBytes": 14716640,
+      "ExecutableSha256": "B3B191BD9D6763E611BC1A1F6A1F7241EBD92C3C1C049768B90141D203733CCA",
+      "Upstream": "https://github.com/microsoft/tgrep/tree/70c3b0a7cd2c3becae0d613fc08df6b74a483731",
+      "Evidence": "The Arm64 Mach-O matches Microsoft tgrep v1.2.7 outside the signature blob, signature size field and __LINKEDIT extents.",
+      "NoticeFiles": [
+        {
+          "Path": "LICENSE",
+          "Bytes": 1160,
+          "Sha256": "5BAA259FFD1A975780869D7D2925212224C92206CEFB96FB2BF0B146650E5029"
+        },
+        {
+          "Path": "vendor/ignore/COPYING",
+          "Bytes": 126,
+          "Sha256": "01C266BCED4A434DA0051174D6BEE16A4C82CF634E2679B6155D40D75012390F"
+        },
+        {
+          "Path": "vendor/ignore/LICENSE-MIT",
+          "Bytes": 1081,
+          "Sha256": "0F96A83840E146E43C0EC96A22EC1F392E0680E6C1226E6F3BA87E0740AF850F"
+        },
+        {
+          "Path": "vendor/ignore/UNLICENSE",
+          "Bytes": 1211,
+          "Sha256": "7E12E5DF4BAE12CB21581BA157CED20E1986A0508DD10D0E8A4AB9A4CF94E85C"
+        }
+      ],
+      "NoticeSourceRid": "win-x64"
+    },
+    {
+      "Id": "ripgrep",
+      "Version": "15.0.0",
+      "Executable": "ripgrep/bin/darwin-arm64/rg",
+      "ExecutableBytes": 4520448,
+      "ExecutableSha256": "60F532DF99C092CDB8F63A7166D0FF4B5DC7F7A4CD29C1D0C1FBFB35F40D7451",
+      "Upstream": "https://github.com/BurntSushi/ripgrep/tree/15.0.0",
+      "Evidence": "The Arm64 Mach-O matches Microsoft ripgrep-prebuilt v15.0.0 outside the signature blob, signature size field and __LINKEDIT extents.",
+      "NoticeFiles": [
+        {
+          "Path": "COPYING",
+          "Bytes": 126,
+          "Sha256": "01C266BCED4A434DA0051174D6BEE16A4C82CF634E2679B6155D40D75012390F"
+        },
+        {
+          "Path": "LICENSE-MIT",
+          "Bytes": 1081,
+          "Sha256": "0F96A83840E146E43C0EC96A22EC1F392E0680E6C1226E6F3BA87E0740AF850F"
+        },
+        {
+          "Path": "UNLICENSE",
+          "Bytes": 1211,
+          "Sha256": "7E12E5DF4BAE12CB21581BA157CED20E1986A0508DD10D0E8A4AB9A4CF94E85C"
+        }
+      ],
+      "NoticeSourceRid": "linux-x64"
+    },
+    {
+      "Id": "PCRE2",
+      "Version": "10.46",
+      "Executable": "ripgrep/bin/darwin-arm64/rg",
+      "ExecutableBytes": 4520448,
+      "ExecutableSha256": "60F532DF99C092CDB8F63A7166D0FF4B5DC7F7A4CD29C1D0C1FBFB35F40D7451",
+      "Upstream": "https://github.com/PCRE2Project/pcre2/releases/tag/pcre2-10.46",
+      "Evidence": "The matched macOS rg embeds the PCRE2 version marker 10.46 2025-08-27 and declares no dynamic PCRE2 library. The tagged 10.46 notice files match the preserved 10.45 source bytes.",
+      "NoticeFiles": [
+        {
+          "Path": "COPYING",
+          "Bytes": 97,
+          "Sha256": "99272C55F3DCFA07A8A7E15A5C1A33096E4727DE74241D65FA049FCCFDD59507"
+        },
+        {
+          "Path": "LICENCE.md",
+          "Bytes": 3867,
+          "Sha256": "9CF7AC6976099A1D856826D3EF1B093BD6B84489DC6100628AC79E740CF9885A"
+        }
+      ],
+      "NoticeSourceRid": "win-x64",
+      "NoticeSourceVersion": "10.45"
+    }
+  ]
+}

@@ -79,3 +79,55 @@ actual run. The receipts are in
 `.relate/portable-fixtures-20261203/relocated-kit`. This covers the native
 Linux x64 package and its declared notices. The package remains internal
 qualification evidence with `ReleaseReady=false`.
+
+## 4 December macOS search helper notice pins
+
+Copilot CLI 1.0.109 carries two search executables in the Arm64 package
+and four in the Intel package. The Intel package carries an Arm64 copy
+of each helper as well. All six Mach-O files from the Windows cross-publish
+at `8d4c5c4` matched Microsoft's `tgrep` 1.2.7 and `ripgrep-prebuilt`
+15.0.0 release by architecture outside the verified signing-related bytes.
+The comparison accounts for the terminal code signature, its load command
+and the `__LINKEDIT` extents. The unsigned Intel originals also required
+accounting for the changed header command counts and 8 or 12 bytes of
+zero padding. The original files stayed intact.
+[Microsoft tgrep release](https://github.com/microsoft/tgrep/releases/expanded_assets/v1.2.7) ·
+[Microsoft ripgrep prebuilt release](https://github.com/microsoft/ripgrep-prebuilt/releases/expanded_assets/v15.0.0) ·
+[Apple Mach-O definitions](https://github.com/apple-oss-distributions/xnu/blob/main/EXTERNAL_HEADERS/mach-o/loader.h)
+
+All three macOS ripgrep executables contain `10.46 2025-08-27` as a
+null-terminated string in `__TEXT,__cstring` and declare no dynamic PCRE2
+library. The checksum-pinned `pcre2-sys` 0.2.10 crate in ripgrep's lockfile
+contains the same version and date in its vendored header. The official
+10.46 archive's `COPYING` and `LICENCE.md` match both the 10.46 source tag
+and the exact bytes already pinned under 10.45. The Mac profiles reuse
+those bytes and package them under `notices/PCRE2/10.46/`. Both upstream
+ripgrep macOS archives include the same three notice files as the Linux
+profile. The version pins and inventory tie the two Intel alternate
+executables to their actual file bytes as well as the kit manifest.
+[ripgrep lockfile](https://github.com/BurntSushi/ripgrep/blob/15.0.0/Cargo.lock) ·
+[Microsoft build inputs](https://github.com/microsoft/ripgrep-prebuilt/blob/5c302c331f59f578fd90e024a8f374012c40e8b4/build/build.sh) ·
+[PCRE2 10.46 release](https://github.com/PCRE2Project/pcre2/releases/tag/pcre2-10.46) ·
+[Arm64 pins](../../tools/release/notices/copilot-cli-1.0.109/osx-arm64/search-notices.json) ·
+[Intel pins](../../tools/release/notices/copilot-cli-1.0.109/osx-x64/search-notices.json)
+
+| Check | Observed result |
+| --- | --- |
+| `python .relate/macos-search-notices-20261204/Verify-SearchHelperProvenance.py` | Exit 0. All six strict Mach-O comparisons matched. The version marker was in the compared bytes of all three ripgrep executables. |
+| `pwsh -NoProfile -File .relate/macos-search-notices-20261204/Test-MacSearchNoticeStaging.ps1` | Exit 0 on Windows. The production copy functions and standalone notice checker verified 18 checks, three components and nine search notice files for each actual Mac publish. The Intel inventory included three alternate bindings across two distinct files, with ripgrep and PCRE2 sharing the same executable. |
+| Five disposable staging negatives | Modified Intel alternate bytes were refused by both copy and verification. Verification also refused an omitted alternate in either the component record or the manifest, and an omitted primary executable in the Arm64 manifest. |
+| `Test-ReplayKitCliNotice.ps1 -KitDirectory <retained-kit>` | Retained `c821211` Windows x64 and `1b7c4e7` Linux x64 kits passed 18 checks each. |
+| `pwsh -NoProfile -File tools/release/Test-ReplayKitHelpers.ps1` | Offline Linux in `constellate-local/sdk:10.0.403-fontconfig-git2.56.1-20261203` passed 124 checks. The local Windows run exited 1 when creating its file symlink fixture at line 89 because the account lacks that privilege. |
+
+The independent correctness review reproduced the raw binary and notice
+pins. It found that the standalone verifier required exact manifest
+entries for alternates and could miss a missing primary entry. The shared
+manifest check and the new primary omission case resolved that finding.
+The independent design review also tightened the wording of the Arm64
+comparison. Both reviewers accepted the final scoped verification.
+
+The native-runner checklist adds `rg --version`, `tgrep --version`, and
+the notice checker on the actual kit. Native loader, signing, replay and
+runtime selection evidence are pending, along with full redistribution
+review. The Mac staging runs exercised the notice functions on Windows.
+No desktop interaction or model call ran.

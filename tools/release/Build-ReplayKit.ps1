@@ -242,28 +242,28 @@ function Copy-CopilotSearchNotices([string]$Stage, [string]$CliVersion, [string]
         ($profile.Components.Id -join ',') -cne 'tgrep,ripgrep,PCRE2') { throw "Unsupported Copilot search notice profile for $Rid." }
 
     foreach ($component in $profile.Components) {
-        $relative = 'app/runtimes/' + $Rid + '/native/' + $component.Executable
-        $executable = Get-ReplayKitFile $Stage $relative
-        if ([IO.FileInfo]::new($executable).Length -ne $component.ExecutableBytes -or
-            (Get-FileHash -LiteralPath $executable).Hash -cne $component.ExecutableSha256) {
-            throw "Published executable differs from the reviewed $Rid search notice pin for $($component.Id)."
-        }
+        $primary, $alternates = @(Get-ReplayKitSearchExecutableBindings $Stage $Rid $component)
         $noticePrefix = $component.Id + '/' + $component.Version + '/'
         $noticeRid = $component['NoticeSourceRid'] ?? $Rid
-        if ($noticeRid -cnotin @('win-x64','linux-x64')) { throw 'Unsupported search notice source RID.' }
+        $noticeVersion = $component['NoticeSourceVersion'] ?? $component.Version
+        if ($noticeRid -cnotin @('win-x64','linux-x64') -or $noticeVersion -cnotmatch '^\d+(\.\d+)+$') {
+            throw 'Unsupported search notice source.'
+        }
         $preserved = @(foreach ($notice in $component.NoticeFiles) {
-            $file = Get-ReplayKitFile $checkout ($root + $noticeRid + '/' + $noticePrefix + $notice.Path)
+            $file = Get-ReplayKitFile $checkout "$root$noticeRid/$($component.Id)/$noticeVersion/$($notice.Path)"
             if ([IO.FileInfo]::new($file).Length -ne $notice.Bytes -or $notice.Bytes -le 0 -or $notice.Sha256 -cnotmatch '^[0-9A-F]{64}$') {
                 throw "Unsupported $Rid search notice pin for $($component.Id)."
             }
             Copy-PinnedNotice $Stage @{Source=$file; Path=('notices/' + $noticePrefix + $notice.Path); Sha256=$notice.Sha256}
         })
-        [pscustomobject]@{
+        $record = [ordered]@{
             Id=$component.Id; Version=$component.Version; IntroducedBy="GitHub.Copilot.CLI/$CliVersion"
-            LicenseSource=$component.Upstream; Executable=$relative; ExecutableSha256=$component.ExecutableSha256
+            LicenseSource=$component.Upstream; Executable=$primary.Path; ExecutableSha256=$primary.Sha256
             IdentificationEvidence=$component.Evidence; PreservedNoticeFiles=$preserved
             NoticeReview='Unresolved: upstream notices preserved for the identified components; complete embedded and downstream notices remain unverified.'
         }
+        if ($alternates) { $record.AlternateExecutables = @($alternates) }
+        [pscustomobject]$record
     }
 }
 $sourceIdentity = Source-Identity
@@ -591,7 +591,7 @@ try {
         }
     })
     $cliNotices = @(if (-not $ReplayOnly) { Copy-ReplayKitCliNotice $checkout $stage $deps $assets $RuntimeIdentifier })
-    $searchNotices = @(if ($RuntimeIdentifier -cin @('win-x64','linux-x64') -and $cliNotices.Count -eq 1) {
+    $searchNotices = @(if ($RuntimeIdentifier -cin @('win-x64','linux-x64','osx-arm64','osx-x64') -and $cliNotices.Count -eq 1) {
         Copy-CopilotSearchNotices $stage $cliNotices[0].Version $RuntimeIdentifier
     })
     $noticeInventory = [ordered]@{

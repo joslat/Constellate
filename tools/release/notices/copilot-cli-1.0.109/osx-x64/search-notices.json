@@ -1,0 +1,110 @@
+{
+  "SchemaVersion": 1,
+  "RuntimeIdentifier": "osx-x64",
+  "CliVersion": "1.0.109",
+  "Components": [
+    {
+      "Id": "tgrep",
+      "Version": "1.2.7",
+      "Executable": "tgrep/bin/darwin-x64/tgrep",
+      "ExecutableBytes": 15694384,
+      "ExecutableSha256": "AA0CEFC0FED531F4E79CB3352C080C75076EEA5D32B9A4D8128AB3A00CBB0BAB",
+      "AlternateExecutables": [
+        {
+          "Executable": "tgrep/bin/darwin-arm64/tgrep",
+          "ExecutableBytes": 14716640,
+          "ExecutableSha256": "897409A5898CE535596339F7F754A5DAE3E23B200BFD172AA9DB3139E716175F"
+        }
+      ],
+      "Upstream": "https://github.com/microsoft/tgrep/tree/70c3b0a7cd2c3becae0d613fc08df6b74a483731",
+      "Evidence": "Each Mach-O matches Microsoft tgrep v1.2.7 for its architecture outside the signature blob and related load-command fields. The Intel copy also differs in command counts and signature alignment padding.",
+      "NoticeFiles": [
+        {
+          "Path": "LICENSE",
+          "Bytes": 1160,
+          "Sha256": "5BAA259FFD1A975780869D7D2925212224C92206CEFB96FB2BF0B146650E5029"
+        },
+        {
+          "Path": "vendor/ignore/COPYING",
+          "Bytes": 126,
+          "Sha256": "01C266BCED4A434DA0051174D6BEE16A4C82CF634E2679B6155D40D75012390F"
+        },
+        {
+          "Path": "vendor/ignore/LICENSE-MIT",
+          "Bytes": 1081,
+          "Sha256": "0F96A83840E146E43C0EC96A22EC1F392E0680E6C1226E6F3BA87E0740AF850F"
+        },
+        {
+          "Path": "vendor/ignore/UNLICENSE",
+          "Bytes": 1211,
+          "Sha256": "7E12E5DF4BAE12CB21581BA157CED20E1986A0508DD10D0E8A4AB9A4CF94E85C"
+        }
+      ],
+      "NoticeSourceRid": "win-x64"
+    },
+    {
+      "Id": "ripgrep",
+      "Version": "15.0.0",
+      "Executable": "ripgrep/bin/darwin-x64/rg",
+      "ExecutableBytes": 4798128,
+      "ExecutableSha256": "63B7020CFC4ADFE22A2AB178EC36DA75976EC772687F3513F59C8DA0C26B1F05",
+      "AlternateExecutables": [
+        {
+          "Executable": "ripgrep/bin/darwin-arm64/rg",
+          "ExecutableBytes": 4520448,
+          "ExecutableSha256": "C30A6A809E23579E90796ECAD87D2C8E2C5B5D3AAE0206BC15ED2A5965F14CDA"
+        }
+      ],
+      "Upstream": "https://github.com/BurntSushi/ripgrep/tree/15.0.0",
+      "Evidence": "Each Mach-O matches Microsoft ripgrep-prebuilt v15.0.0 for its architecture outside the signature blob and related load-command fields. The Intel copy also differs in command counts and signature alignment padding.",
+      "NoticeFiles": [
+        {
+          "Path": "COPYING",
+          "Bytes": 126,
+          "Sha256": "01C266BCED4A434DA0051174D6BEE16A4C82CF634E2679B6155D40D75012390F"
+        },
+        {
+          "Path": "LICENSE-MIT",
+          "Bytes": 1081,
+          "Sha256": "0F96A83840E146E43C0EC96A22EC1F392E0680E6C1226E6F3BA87E0740AF850F"
+        },
+        {
+          "Path": "UNLICENSE",
+          "Bytes": 1211,
+          "Sha256": "7E12E5DF4BAE12CB21581BA157CED20E1986A0508DD10D0E8A4AB9A4CF94E85C"
+        }
+      ],
+      "NoticeSourceRid": "linux-x64"
+    },
+    {
+      "Id": "PCRE2",
+      "Version": "10.46",
+      "Executable": "ripgrep/bin/darwin-x64/rg",
+      "ExecutableBytes": 4798128,
+      "ExecutableSha256": "63B7020CFC4ADFE22A2AB178EC36DA75976EC772687F3513F59C8DA0C26B1F05",
+      "AlternateExecutables": [
+        {
+          "Executable": "ripgrep/bin/darwin-arm64/rg",
+          "ExecutableBytes": 4520448,
+          "ExecutableSha256": "C30A6A809E23579E90796ECAD87D2C8E2C5B5D3AAE0206BC15ED2A5965F14CDA"
+        }
+      ],
+      "Upstream": "https://github.com/PCRE2Project/pcre2/releases/tag/pcre2-10.46",
+      "Evidence": "The matched macOS rg embeds the PCRE2 version marker 10.46 2025-08-27 and declares no dynamic PCRE2 library. The tagged 10.46 notice files match the preserved 10.45 source bytes.",
+      "NoticeFiles": [
+        {
+          "Path": "COPYING",
+          "Bytes": 97,
+          "Sha256": "99272C55F3DCFA07A8A7E15A5C1A33096E4727DE74241D65FA049FCCFDD59507"
+        },
+        {
+          "Path": "LICENCE.md",
+          "Bytes": 3867,
+          "Sha256": "9CF7AC6976099A1D856826D3EF1B093BD6B84489DC6100628AC79E740CF9885A"
+        }
+      ],
+      "NoticeSourceRid": "win-x64",
+      "NoticeSourceVersion": "10.45"
+    }
+  ]
+}

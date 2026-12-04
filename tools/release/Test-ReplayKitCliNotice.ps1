@@ -29,22 +29,35 @@ if($inventory.ReleaseReady -ne $false -or $manifest.ReleaseReady -ne $false -or 
 
 $searchComponentCount = 0
 $searchNoticeCount = 0
-if ($rid -cin @('win-x64','linux-x64')) {
+if ($rid -cin @('win-x64','linux-x64','osx-arm64','osx-x64')) {
     $pinFile = Get-ReplayKitFile $PSScriptRoot ("notices/copilot-cli-1.0.109/$rid/search-notices.json")
     $profile = Get-Content -LiteralPath $pinFile -Raw -Encoding UTF8 | ConvertFrom-Json -AsHashtable
     if ($profile.SchemaVersion -ne 1 -or $profile.RuntimeIdentifier -cne $rid -or $profile.CliVersion -cne $cli[0].Version -or
         ($profile.Components.Id -join ',') -cne 'tgrep,ripgrep,PCRE2') { throw "Unsupported Copilot search notice profile for $rid." }
     foreach ($component in $profile.Components) {
         $published = @($inventory.BundledComponents | Where-Object Id -CEQ $component.Id)
-        $executable = 'app/runtimes/' + $rid + '/native/' + $component.Executable
-        $binary = Get-ReplayKitFile $kit $executable
+        $primary, $alternates = @(Get-ReplayKitSearchExecutableBindings $kit $rid $component)
         if ($published.Count -ne 1 -or $published[0].Version -cne $component.Version -or
             $published[0].IntroducedBy -cne 'GitHub.Copilot.CLI/1.0.109' -or
-            $published[0].Executable -cne $executable -or $published[0].ExecutableSha256 -cne $component.ExecutableSha256 -or
+            $published[0].Executable -cne $primary.Path -or $published[0].ExecutableSha256 -cne $primary.Sha256 -or
             $published[0].LicenseSource -cne $component.Upstream -or $published[0].IdentificationEvidence -cne $component.Evidence -or
-            [IO.FileInfo]::new($binary).Length -ne $component.ExecutableBytes -or
-            (Get-FileHash -LiteralPath $binary).Hash -cne $component.ExecutableSha256 -or
             !$published[0].NoticeReview.StartsWith('Unresolved:')) { throw "Search component evidence differs for $($component.Id) on $rid." }
+        $listedAlternates = @($published[0]['AlternateExecutables'] ?? @())
+        if ($listedAlternates.Count -ne @($alternates ?? @()).Count) {
+            throw "Incorrect $rid alternate executable count for $($component.Id)."
+        }
+        foreach ($binding in @($primary) + @($alternates ?? @())) {
+            $bound = @($manifest.Files | Where-Object Path -CEQ $binding.Path)
+            if ($bound.Count -ne 1 -or $bound[0].Bytes -ne $binding.Bytes -or $bound[0].Sha256 -cne $binding.Sha256) {
+                throw "Search executable manifest binding differs for $($binding.Path) on $rid."
+            }
+        }
+        foreach ($alternate in $alternates) {
+            $recorded = @($listedAlternates | Where-Object Path -CEQ $alternate.Path)
+            if ($recorded.Count -ne 1 -or $recorded[0].Bytes -ne $alternate.Bytes -or $recorded[0].Sha256 -cne $alternate.Sha256) {
+                throw "Alternate executable evidence differs for $($alternate.Path) on $rid."
+            }
+        }
         if (@($published[0].PreservedNoticeFiles).Count -ne @($component.NoticeFiles).Count) {
             throw "Incorrect $rid search notice count for $($component.Id)."
         }

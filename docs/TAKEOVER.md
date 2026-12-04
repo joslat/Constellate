@@ -186,6 +186,13 @@ native Mac qualification commands are ready. Actual Mac runs, signing and
 platform acceptance remain open.
 [Mac build inputs and runner handoff](reviews/2026-12-03-relate-binary-host-requirements.md#4-december-macos-cross-publish-and-runner-inputs)
 
+All six copies of the Mac Copilot search helpers match the specified
+Microsoft releases outside signature-related fields and padding. The
+Mac ripgrep build carries PCRE2 10.46. Both staged App payloads pass
+18 notice checks, including the Intel package's alternate Arm64 files.
+Use the native runner to confirm version output, runtime selection, and
+the complete kit. [Mac search notice verification](reviews/2026-12-03-copilot-search-notices.md#4-december-macos-search-helper-notice-pins)
+
 The revised 1:50 video rehearsal ends with a read-only Relate query on the
 recorded `.rl` and the tested keyless replay command. The private viewing
 cut adds dated native stills of the proposal, saved human sentence and

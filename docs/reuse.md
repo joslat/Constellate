@@ -282,6 +282,18 @@ PCRE2 10.45 notices listed above. Only these three new notice files are
 copied into Git. [Linux profile](../tools/release/notices/copilot-cli-1.0.109/linux-x64/search-notices.json) ·
 [Official ripgrep release assets](https://github.com/BurntSushi/ripgrep/releases/expanded_assets/15.0.0)
 
+## 4 December macOS Copilot search notices
+
+The two Mac profiles reuse the four tagged tgrep notices and three
+ripgrep notices above. Both published ripgrep macOS archives have the
+same three notice bytes as the Linux profile. The PCRE2 10.46 release
+archive contains `COPYING` and `LICENCE.md` with the same bytes as the
+existing 10.45 notices. The Mac kit records 10.46 and uses its own
+versioned destination. The profiles pin the executables supplied by the
+existing SDK download. This change adds no third-party binaries or notice
+copies to Git. [Mac search notice verification](reviews/2026-12-03-copilot-search-notices.md#4-december-macos-search-helper-notice-pins) ·
+[PCRE2 10.46 release](https://github.com/PCRE2Project/pcre2/releases/tag/pcre2-10.46)
+
 ## 4 December Avalonia package notice
 
 The replay kit preserves the unmodified upstream Avalonia MIT

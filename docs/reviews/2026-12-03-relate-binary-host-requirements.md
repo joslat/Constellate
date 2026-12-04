@@ -129,7 +129,8 @@ under separate `darwin-x64` and `darwin-arm64` directories. Each helper
 matches its directory's architecture and the corresponding file in the
 SDK extraction. The Arm64 package carries the Arm64 pair. Both root CLI
 license files match the existing pin. Native helper selection and the
-Mac-specific search notice inventory remain open.
+loader evidence remain open. Separate staged checks covered the Mac
+search notice inventory for both targets. [Mac search notice pins](2026-12-03-copilot-search-notices.md#4-december-macos-search-helper-notice-pins)
 
 Both inspection scripts read the actual native headers. The first parser
 reported unsupported loader commands and its first Intel pass flagged the
@@ -174,3 +175,17 @@ On a native Mac, these commands restore the engineering source. Record
 
 The transfer rehearsal qualifies the archive and checkout procedure.
 The native Mac command, replay, signing and release acceptance are open.
+
+With a native kit built from source containing the Mac notice profiles,
+run the checker and record direct version output from that kit. The
+`$kit` variable is the completed native kit path. These probes use local
+binaries without launching a harness or sending a prompt.
+
+```powershell
+$rid = if ([Runtime.InteropServices.RuntimeInformation]::OSArchitecture -eq 'Arm64') { 'osx-arm64' } else { 'osx-x64' }
+$arch = $rid.Substring(4)
+$native = Join-Path $kit "app/runtimes/$rid/native"
+pwsh -NoProfile -File tools/release/Test-ReplayKitCliNotice.ps1 -KitDirectory $kit
+& (Join-Path $native "ripgrep/bin/darwin-$arch/rg") --version
+& (Join-Path $native "tgrep/bin/darwin-$arch/tgrep") --version
+```
