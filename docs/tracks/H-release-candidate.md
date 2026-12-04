@@ -228,9 +228,18 @@ unavailable.
 The startup and replay receipts are under
 `D:/Constellate-Windows-Full-Kit-1b8a500-20261204`. The builder rejected
 the first output location outside its checkout. The retry used the
-checkout's ignored `.relate` folder. The prepared pins support a later
-freeze choice. Participant review, release notices and the fresh human
-approval and Fixer run retain their own gates.
+checkout's ignored `.relate` folder. The optional local launcher verified
+all 690 files and the exact manifest with the command below. It used no
+key and created no workspace. The default verifies `e1eba84` separately,
+and the launcher rejected an unregistered revision before opening an App.
+
+```powershell
+pwsh -NoProfile -File tools/release/Start-Constellate-Live.ps1 -FrozenSource 1b8a500 -VerifyOnly
+```
+
+The prepared pins support a later freeze choice. Participant review,
+release notices and the fresh human approval and Fixer run retain their
+own gates.
 
 ### Same-source native Linux qualification
 

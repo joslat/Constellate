@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
-  "sourceFingerprint": "c407b37180ac79781152d172129fd8be98f195d54fd04e86bcf7a004a1a4484e",
-  "updatedAt": "2026-12-04T16:34:28.5626320+00:00",
+  "sourceFingerprint": "89e55986914e7661d395cd5f9ed583077a439fbde44a68c9ea2bd9abb1ae4862",
+  "updatedAt": "2026-12-04T16:38:35.0934143+00:00",
   "timezone": "Europe/Zurich",
   "headline": "4 December freeze qualification · D9 UI/UX review",
   "summary": "D9 is the next gate on the live demo path. The pinned Windows viewer is ready for the five-task human walkthrough. Physical Ctrl+3, the remaining specification evidence and the independent final ratings are pending. The earlier live checkpoint run recovered 24 of 24 rows with human approval. The frozen build still needs its own live recording. Native macOS verification is parked. Full Windows confinement remains open.",
@@ -1984,7 +1984,7 @@
     {
       "date": "2026-12-04",
       "title": "Prepared the full Windows kit for a later freeze choice",
-      "detail": "The clean 1b8a500 full kit verified 690 payloads, both keyless replays and 23 notice checks. Model-free startup and reopen preserved the workspace identity. A private viewer copy with ten kit assemblies read the original 140-event j11 history without changing it. The launch pins are staged for later review."
+      "detail": "The clean 1b8a500 full kit verified 690 payloads, both keyless replays and 23 notice checks. Model-free startup and reopen preserved the workspace identity. A private viewer copy with ten kit assemblies read the original 140-event j11 history. The opt-in launcher verified all local files and exact source without making a workspace."
     },
     {
       "date": "2026-12-04",

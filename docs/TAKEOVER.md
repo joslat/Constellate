@@ -136,7 +136,9 @@ remain pinned to `19c6a3b`.
 
 The matching 690-file full kit also passed both replays, notice checks,
 model-free startup and reopen, and private read-only j11 verification.
-The latter kept all 140 events and the original history unchanged.
+The latter kept all 140 events and the original history unchanged. The
+optional `-FrozenSource 1b8a500 -VerifyOnly` command checked the local
+launch pins without reading a key or creating a workspace.
 [Full package and launch preflight](tracks/H-release-candidate.md#full-windows-preflight-for-the-conversation-build)
 
 The separate judge-source rehearsal used a single-commit clone of
