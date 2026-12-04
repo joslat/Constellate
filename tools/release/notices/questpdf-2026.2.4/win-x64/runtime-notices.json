@@ -1,0 +1,70 @@
+{
+  "Package": "QuestPDF/2026.2.4",
+  "RuntimeIdentifier": "win-x64",
+  "ArchiveSigner": "5F944B027F7FE2091985AA2EFA11531AA0AA7F57",
+  "NativeAssets": {
+    "runtimes/win-x64/native/QuestPdfSkia.dll": "0F70BAA4F66682C27CF81ECA1488B1A53FAC7BFC27B6416CA4F1B318F71F1B25",
+    "runtimes/win-x64/native/libgcc_s_seh-1.dll": "2DE4355648441DB0230A9ABA1A149FC829B094F83C14C37EA3F775356D33D8B1",
+    "runtimes/win-x64/native/libstdc++-6.dll": "428D22A8A4D25E39EDAD36851122701B3460C2BCF628884CDD2664530D2DD634",
+    "runtimes/win-x64/native/libwinpthread-1.dll": "3F5F72FA68AA1CEEEE6AB67DC37A6F246D07CE3AE047806FE2DCE16A6FA415E0",
+    "runtimes/win-x64/native/qpdf.dll": "A65E4A14DB293A8711477D0D27D9E60C44E38C3DCA68AAA2F28C339EF59B4C36",
+    "runtimes/win-x64/native/zlib1.dll": "CB7AB3788D10940DF874ACD97B1821BBB5EE4A91F3EEC11982BB5BF7A3C96443"
+  },
+  "Components": [
+    {
+      "Id": "mingw-w64-x86_64-gcc-libs",
+      "Version": "15.2.0-8",
+      "LicenseDeclaration": "GPL-3.0-or-later WITH GCC-exception-3.1 AND LGPL-2.1-or-later",
+      "Archive": "https://repo.msys2.org/mingw/mingw64/mingw-w64-x86_64-gcc-libs-15.2.0-8-any.pkg.tar.zst",
+      "ArchiveSha256": "4DC1BEBA0C5EE542D432363514CB800EDF8AB081670A48756345443E1FBD1843",
+      "RuntimeFiles": [
+        {
+          "Path": "app/libgcc_s_seh-1.dll",
+          "Sha256": "2DE4355648441DB0230A9ABA1A149FC829B094F83C14C37EA3F775356D33D8B1"
+        },
+        {
+          "Path": "app/libstdc++-6.dll",
+          "Sha256": "428D22A8A4D25E39EDAD36851122701B3460C2BCF628884CDD2664530D2DD634"
+        }
+      ],
+      "NoticeFiles": {
+        "COPYING.LIB": "A9BDDE5616ECDD1E980B44F360600EE8783B1F99B8CC83A2BEB163A0A390E861",
+        "COPYING.RUNTIME": "9D6B43CE4D8DE0C878BF16B54D8E7A10D9BD42B75178153E3AF6A815BDC90F74",
+        "COPYING3": "8CEB4B9EE5ADEDDE47B31E975C1D90C73AD27B6B165A1DCD80C7C545EB65B903",
+        "README": "33400D067FA3E2BD670A0868DCDB60C9486E8F559B675CF9FF1FF55D4E0D06AB"
+      }
+    },
+    {
+      "Id": "mingw-w64-x86_64-libwinpthread",
+      "Version": "13.0.0.r338.gc1c6b0ff3-1",
+      "LicenseDeclaration": "MIT AND BSD-3-Clause-Clear",
+      "Archive": "https://repo.msys2.org/mingw/mingw64/mingw-w64-x86_64-libwinpthread-13.0.0.r338.gc1c6b0ff3-1-any.pkg.tar.zst",
+      "ArchiveSha256": "7311972DFD8B5284601210336742DBDF7663F33E8A4A6414A91D945C6E39A3C3",
+      "RuntimeFiles": [
+        {
+          "Path": "app/libwinpthread-1.dll",
+          "Sha256": "3F5F72FA68AA1CEEEE6AB67DC37A6F246D07CE3AE047806FE2DCE16A6FA415E0"
+        }
+      ],
+      "NoticeFiles": {
+        "COPYING": "63263614CDD29F2F93CBA85E992F041B31F9FC7B4033692F31269489A8A1B177"
+      }
+    },
+    {
+      "Id": "mingw-w64-x86_64-zlib",
+      "Version": "1.3.1-1",
+      "LicenseDeclaration": "Zlib",
+      "Archive": "https://repo.msys2.org/mingw/mingw64/mingw-w64-x86_64-zlib-1.3.1-1-any.pkg.tar.zst",
+      "ArchiveSha256": "CA04CAAFD73E15DE216502D53038406E79D29B20C47D9A409E9B2D12858105F0",
+      "RuntimeFiles": [
+        {
+          "Path": "app/zlib1.dll",
+          "Sha256": "CB7AB3788D10940DF874ACD97B1821BBB5EE4A91F3EEC11982BB5BF7A3C96443"
+        }
+      ],
+      "NoticeFiles": {
+        "LICENSE": "845EFC77857D485D91FB3E0B884AAA929368C717AE8186B66FE1ED2495753243"
+      }
+    }
+  ]
+}

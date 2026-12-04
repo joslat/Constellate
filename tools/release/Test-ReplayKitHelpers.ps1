@@ -33,6 +33,28 @@ try {
     $builderAst = [System.Management.Automation.Language.Parser]::ParseFile(
         (Join-Path $PSScriptRoot 'Build-ReplayKit.ps1'), [ref]$parseTokens, [ref]$parseErrors)
     Check (!$parseErrors.Count) 'The replay kit builder must parse.'
+    $copyQuestPdfNotices = $builderAst.Find({ param($node)
+        $node -is [System.Management.Automation.Language.FunctionDefinitionAst] -and
+        $node.Name -ceq 'Copy-QuestPdfWindowsRuntimeNotices'
+    }, $false)
+    . ([scriptblock]::Create($copyQuestPdfNotices.Extent.Text))
+    $questProfile = Get-Content -LiteralPath (Join-Path $checkout 'tools/release/notices/questpdf-2026.2.4/win-x64/runtime-notices.json') -Raw | ConvertFrom-Json -AsHashtable
+    $questAssets = @($questProfile.NativeAssets.Keys)
+    $questStage = Join-Path $root 'questpdf'
+    $questApp = Join-Path $questStage 'app'
+    [void][IO.Directory]::CreateDirectory($questApp)
+    foreach ($asset in $questAssets) {
+        [IO.File]::WriteAllText((Join-Path $questApp ([IO.Path]::GetFileName($asset))), 'unrelated runtime bytes')
+    }
+    foreach ($scenario in @(
+        @{ Assets=$questAssets[1..($questAssets.Count - 1)]; Message='runtime asset list differs' }
+        @{ Assets=$questAssets; Message='differs from its reviewed pin' }
+    )) {
+        $fault = $null
+        try { Copy-QuestPdfWindowsRuntimeNotices $questStage $scenario.Assets | Out-Null } catch { $fault = $_ }
+        Check ($null -ne $fault -and $fault.Exception.Message.Contains($scenario.Message)) 'QuestPDF notice binding must reject a changed runtime payload.'
+        Check (!(Test-Path -LiteralPath (Join-Path $questStage 'notices'))) 'QuestPDF runtime refusal must precede any notice copy.'
+    }
     $runAssignments = @($builderAst.FindAll({ param($node)
         $node -is [System.Management.Automation.Language.AssignmentStatementAst] -and
         $node.Left.Extent.Text -cin @('$nativePrerequisites','$replayInstructions','$run')

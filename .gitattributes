@@ -9,3 +9,4 @@
 tools/release/notices/fuzzysharp-2.0.2/LICENSE whitespace=-blank-at-eol
 tools/release/notices/pdfsharp-6.2.4/LICENSE whitespace=-blank-at-eol
 tools/release/notices/yamldotnet-16.3.0/LICENSE-libyaml -text whitespace=cr-at-eol
+tools/release/notices/questpdf-2026.2.4/win-x64/mingw-*/** -text whitespace=cr-at-eol,-blank-at-eol,-blank-at-eof

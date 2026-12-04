@@ -162,6 +162,39 @@ function Copy-PinnedNotice([string]$Stage, [hashtable]$Pin) {
     if ((Get-FileHash -LiteralPath $file).Hash -cne $Pin.Sha256) { throw "The copied license at $($Pin.Path) differs from its pin." }
     return [pscustomobject]@{Path=$Pin.Path; Bytes=[IO.FileInfo]::new($file).Length; Sha256=$Pin.Sha256}
 }
+function Copy-QuestPdfWindowsRuntimeNotices([string]$Stage, [string[]]$NativeAssets) {
+    $root = 'tools/release/notices/questpdf-2026.2.4/win-x64'
+    $profilePath = Get-ReplayKitFile $checkout "$root/runtime-notices.json"
+    if ((Get-FileHash -LiteralPath $profilePath).Hash -cne 'CA5E46C9D0D097ACC6B08AFBEDBB41D4E58363B99E8D646AAFA515ACDF1D40C4') {
+        throw 'The QuestPDF Windows runtime notice profile differs from the reviewed pin.'
+    }
+    $profile = Get-Content -LiteralPath $profilePath -Raw -Encoding UTF8 | ConvertFrom-Json -AsHashtable
+    $expected = @($profile.NativeAssets.Keys)
+    if ($NativeAssets.Count -ne $expected.Count -or (Compare-Object $expected $NativeAssets -CaseSensitive)) {
+        throw 'The QuestPDF Windows runtime asset list differs from the reviewed profile.'
+    }
+    foreach ($asset in $expected) {
+        $published = Get-ReplayKitFile $Stage ('app/' + [IO.Path]::GetFileName($asset))
+        if ((Get-FileHash -LiteralPath $published).Hash -cne $profile.NativeAssets[$asset]) {
+            throw "The QuestPDF Windows runtime asset $asset differs from its reviewed pin."
+        }
+    }
+    foreach ($component in $profile.Components) {
+        $prefix = "$($component.Id)/$($component.Version)"
+        $notices = @(foreach ($notice in $component.NoticeFiles.GetEnumerator()) {
+            $source = Get-ReplayKitFile $checkout "$root/$prefix/$($notice.Key)"
+            Copy-PinnedNotice $Stage @{
+                Source=$source; Path="notices/QuestPDF/2026.2.4/win-x64/$prefix/$($notice.Key)"; Sha256=$notice.Value
+            }
+        })
+        [pscustomobject]@{
+            Id=$component.Id; Version=$component.Version; IntroducedBy=$profile.Package; RuntimeIdentifier=$profile.RuntimeIdentifier
+            LicenseDeclaration=$component.LicenseDeclaration; Archive=$component.Archive; ArchiveSha256=$component.ArchiveSha256
+            ArchiveSigner=$profile.ArchiveSigner; RuntimeFiles=$component.RuntimeFiles; PreservedNoticeFiles=$notices
+            NoticeReview='Publisher archive notices preserved for the matched Windows DLLs. Redistribution review remains pending.'
+        }
+    }
+}
 function Copy-CopilotSdkNotice([string]$Stage, [string]$Package, [Xml.XmlElement]$Metadata, [hashtable]$Pin) {
     if ($null -eq $Metadata) { throw 'The restored Copilot SDK package metadata is unavailable.' }
     $id = $Metadata.SelectSingleNode("*[local-name()='id']")
@@ -594,11 +627,14 @@ try {
     $searchNotices = @(if ($RuntimeIdentifier -cin @('win-x64','linux-x64','osx-arm64','osx-x64') -and $cliNotices.Count -eq 1) {
         Copy-CopilotSearchNotices $stage $cliNotices[0].Version $RuntimeIdentifier
     })
+    $questPdfRuntimeNotices = @(if ($RuntimeIdentifier -ceq 'win-x64' -and $publishedTarget.ContainsKey('QuestPDF/2026.2.4')) {
+        Copy-QuestPdfWindowsRuntimeNotices $stage @($publishedTarget['QuestPDF/2026.2.4'].native.Keys)
+    })
     $noticeInventory = [ordered]@{
         ReleaseReady=$false
         SourceLicense='notices/Constellate.LICENSE applies to Constellate source only.'
         Dependencies=$dependencyInventory
-        BundledComponents=@($relateNotice) + $fontNotices + $avaloniaNotices + $packageSourceNotices + $sdkNotices + $cliNotices + $searchNotices
+        BundledComponents=@($relateNotice) + $fontNotices + $avaloniaNotices + $packageSourceNotices + $sdkNotices + $cliNotices + $searchNotices + $questPdfRuntimeNotices
         PublishedNoticeFiles=@($appInventory | Where-Object Path -match '(?i)licen[cs]e|notice|copying|copyright|(?:^|/)OFL(?:\.(?:txt|md))?$')
         Unresolved=@(
             'Relate per-binary dependency confirmation and other bundled native dependencies require review before redistribution.'
