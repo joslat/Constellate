@@ -2016,6 +2016,54 @@ The D9 participant check uses its own pinned `1b8a500` viewer.
 H10 starts after D9 and explicit freeze selection.
 No GUI or model ran during these checks.
 
+#### Windows replay archive with the runtime notices
+
+Clean `203ab8b` built the replay-only Windows kit using the checked
+81-archive local NuGet feed and retained package cache. The private ZIP
+contains 583 payload files plus the manifest. All entries matched their
+extracted copies. The six QuestPDF Windows runtime notices match the
+signed-archive pins, and the shipped `REUSE.md` contains the updated
+disclosure. The seven public replay inputs match the preceding kit.
+
+| Archive input | SHA-256 |
+| --- | --- |
+| `constellate-replay-only-win-x64.zip` | `4A0C280756DA5F63B98FE6045494DD2FB017F177813846A6A30CC4A29BBB181F` |
+| Extracted `kit.manifest.json` | `3D56BBCFE779E1FE6B6D3613C886BE1AE7FA1519BEE8C8C62ADCF6BA205F9A2E` |
+
+```powershell
+$trial = 'D:/Constellate-Windows-NoticeArchive-20261204'
+pwsh -NoProfile -File (Join-Path $trial 'Pack-Windows.ps1')
+pwsh -NoProfile -File (Join-Path $trial 'Verify-Extracted.ps1')
+python (Join-Path $trial 'Verify-ArchiveNoticeScope.py')
+python (Join-Path $trial 'Verify-NativeArchiveShortcut.py')
+```
+
+Both shipped `RUN.md` invocations exited 0 in Windows PowerShell 5.1
+from the extracted folder with spaces. The process used the Windows
+system PATH and cleared inherited credentials. The recorded and authored
+routes applied 22 and 21 events respectively. Each recovered 24 rows,
+showed the exact sentence and closed its owned Relate child. The direct
+read-only query on the recorded copy matched the reference row. All
+five Relate notice checks passed on the extracted kit.
+
+In a separate inactive Windows desktop, the extracted `Open-Replay.cmd`
+was invoked from the repository directory. The owned App received the
+recording and `Passing` arguments and showed a native **Checkpoint Lab ·
+store recording replay** window. Closing that window returned exit 0
+from the shortcut. Both owned processes exited and the archive and
+extracted payload kept their hashes. This test exercised launch and
+shutdown. The terminal checks establish the recorded result.
+
+The ZIP, SHA-256 sidecar and evidence are under
+`D:/Constellate-Windows-NoticeArchive-20261204`. The file and notice
+receipt SHA-256 is `303BC46A712E60983F030E1F8C14ABCCF8D7F2766138A45F5DC3035FD2B32594`.
+The native shortcut receipt SHA-256 is
+`F4E8810B147A4C67798D674681646F134679FC0CB6D7B8CDDF7237C85C97E511`.
+The archive is a private engineering rehearsal on the existing Windows
+host. Both independent reviewers accepted the archive, replay and
+shortcut evidence within that scope. H6 fresh-person or clean-machine
+acceptance uses the final release artifacts after H4, H5 and B7. No model ran.
+
 #### Native Linux package and loader check
 
 A clean checkout of `c828e5c` ran the native package qualification as an

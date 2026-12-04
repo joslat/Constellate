@@ -679,6 +679,12 @@ model-free open and reopen, original j11 readback and direct Relate proof.
 It is available for selection after D9.
 [Windows notice kit preflight](tracks/H-release-candidate.md#windows-notice-kit-launch-preflight)
 
+The `203ab8b` private Windows replay ZIP verified all 584 archive files
+after extraction. The two keyless judge commands reached 24 rows and
+the graphical shortcut opened and closed its native recorded window.
+The ZIP carries the six new notices and the updated reuse disclosure.
+[Windows archive rehearsal](tracks/H-release-candidate.md#windows-replay-archive-with-the-runtime-notices)
+
 Clean `c828e5c` passed all 146 native Linux package helper checks and
 both relocated 24-row replays. The Linux kit retained its original
 QuestPDF notices, and its two PDF libraries passed a separate loader

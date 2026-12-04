@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
-  "sourceFingerprint": "80a5d6232a755fb1946a29f5eb41730617b85e923d7a11e264ec683b2664588c",
-  "updatedAt": "2026-12-04T18:19:43.5804166+00:00",
+  "sourceFingerprint": "39686cdb7d262d1e2607f76aec861b934be42f3a06e7f30499d1ed32330a0671",
+  "updatedAt": "2026-12-04T18:25:03.4280667+00:00",
   "timezone": "Europe/Zurich",
   "headline": "4 December freeze qualification · D9 UI/UX review",
   "summary": "D9 is the next gate on the live demo path. The pinned Windows viewer is ready for the five-task human walkthrough. Physical Ctrl+3, the remaining specification evidence and the independent final ratings are pending. The earlier live checkpoint run recovered 24 of 24 rows with human approval. The frozen build still needs its own live recording. Native macOS verification is parked. Full Windows confinement remains open.",
@@ -1760,9 +1760,10 @@
           "id": "H6",
           "title": "Fresh-user or clean-machine replay run",
           "status": "planned",
-          "detail": "Both generated judge commands passed on Windows and in a fresh SDK-free offline Ubuntu extraction. The Linux proof matched and all 669 files kept their hashes. The standalone b42b243 Windows clone passed both README routes from empty private NuGet caches. Final artifacts, fresh-person acceptance and the native Git repeatability disposition remain open.",
+          "detail": "The 203ab8b private Windows ZIP verified all 584 archive files with the six new notices. Both shipped terminal routes reached 24 rows, the direct proof matched, and the native shortcut opened and closed. The SDK-free Ubuntu rehearsal and standalone Windows source checks remain available. Final artifacts, fresh-person acceptance and native Git repeatability remain open.",
           "phase": "release",
           "evidence": [
+            "tracks/H-release-candidate.md#windows-replay-archive-with-the-runtime-notices",
             "reviews/2026-12-03-public-source-preflight.md#4-december-cold-judge-rehearsal-after-the-windows-repairs",
             "reviews/2026-12-03-public-source-preflight.md#4-december-standalone-judge-clone-with-empty-nuget-caches",
             "tracks/H-replay-kit-tooling.md#4-december-copyable-unix-judge-replay",
@@ -1983,6 +1984,11 @@
     }
   ],
   "activity": [
+    {
+      "date": "2026-12-04",
+      "title": "Verified the Windows replay ZIP with the signed runtime notices",
+      "detail": "Clean 203ab8b verified all 584 archive entries and extracted files, including six signed-origin notices and the reuse disclosure. Both shipped terminal routes reached 24 rows and the direct proof matched. Open-Replay.cmd opened the native recorded window from outside the kit and exited cleanly. No model ran. Final H6 remains open."
+    },
     {
       "date": "2026-12-04",
       "title": "Verified the Windows kit with signed runtime notices for conditional launch",
