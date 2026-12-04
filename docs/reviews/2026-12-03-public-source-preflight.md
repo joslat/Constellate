@@ -476,3 +476,29 @@ Commands and receipts are under `D:/Constellate-Judge-Source-b42b243-20261204`.
 Both independent reviewers accepted the local rehearsal. It ran with zero
 model calls and no desktop window. Final source and media selection, the
 fresh-person trial, publication and submission remain open.
+
+## 4 December source preflight after the long-path repair
+
+The `1031a28` tree `59fc5084b1a9bf38d95773221aea63ce8781af7e` verified
+from a standalone Windows clone in a path containing spaces. Its single
+parentless rehearsal commit, `18da37b`, contains 1,251 tracked files and
+1,344 reachable objects. Git integrity passed. The original private
+source commit and nine superseded note blobs are absent. The clone has
+no remote or object alternate. The local bundle SHA-256 is
+`EA65FA8ECCEBB9E77BCA2EE3E5959E61EF39F6F6AFA454A8A815FF78CB426427`.
+
+- `python Build-JudgeBundle.py` exited 0. Both redacted scans reproduced
+  the same three findings on unchanged Git blobs and found zero new
+  alerts. All 81 reviewed media files matched byte for byte.
+- `python Verify-JudgeLinks.py` exited 0. All 500 local references,
+  including 259 links to headings or anchors, resolved across twelve
+  documents. The expanded scope includes the takeover, freeze guide,
+  release and submission tracks, and source-recovery notes.
+- `pwsh -NoProfile -File tools/progress/Update-Progress.ps1 -Check`
+  passed inside the standalone clone.
+
+The commands and receipts are under `D:/Constellate-Judge-Source-1031a28-20261204`.
+Both independent reviewers accepted the static rehearsal.
+The cold replay and cache verifier are staged against this exact clone.
+The completed empty-cache Windows result still belongs to `b42b243`.
+The final source selection, fresh-person trial and publication remain open.

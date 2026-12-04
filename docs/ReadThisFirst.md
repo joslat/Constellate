@@ -19,8 +19,9 @@ Other useful entry points:
 
 - [Visual progress tracker](progress.html) — milestones, phases and remaining gates.
 - [Current Windows package evidence](tracks/H-release-candidate.md#windows-engineering-kit-with-the-long-path-repair) — verified Windows kit, keyless replay and read-only saved history.
-- [Current Linux evidence](tracks/H-release-candidate.md#same-source-linux-qualification-on-49ed5c3) — the exact Windows candidate's full Linux repeat and matching Relate proof.
+- [Current Linux evidence](tracks/H-release-candidate.md#same-source-linux-qualification-on-49ed5c3) — the full `49ed5c3` Linux repeat and matching Relate proof.
 - [Cold Windows judge rehearsal](reviews/2026-12-03-public-source-preflight.md#4-december-cold-judge-rehearsal-after-the-windows-repairs) — both keyless README routes and the direct Relate proof from a fresh source clone.
+- [Updated judge source preflight](reviews/2026-12-03-public-source-preflight.md#4-december-source-preflight-after-the-long-path-repair) — current isolated source and verified submission guide links.
 - [Visual UI and integration status](visual-status.html) — current views, motion, harnesses, memory and Overseer.
 - [What is Constellate?](what-is-constellate.html) — the workspace lifecycle today and at full scope, with a real Timeline capture and an interactive visual language guide.
 - [Interactive main window design](main-window-design.html) — the center views, collapsible navigation and contextual details.
