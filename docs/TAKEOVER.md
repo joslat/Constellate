@@ -57,6 +57,16 @@ Native Linux passed the same 64 cases on the exact revision with
 networking disabled.
 [Current Windows source verification](tracks/H-release-candidate.md#4-december-windows-verification-from-clean-source) · [Linux repeat](tracks/H-release-candidate.md#native-linux-repeat-of-the-affected-cases)
 
+Clean `ddd4231` built a 689-file full Windows kit and a 577-entry
+keyless judge ZIP. Both profiles passed the official replay checks.
+The extracted ZIP's shipped commands passed in Windows PowerShell 5.1
+and returned the earlier direct Relate proof. The full kit's missing-key
+guard and two headless workspace opens passed with zero model calls.
+The H10 recipe now includes its exact pins as an option for freeze
+selection. D9, native platform gates and final redistribution review
+remain open.
+[Windows package pair](tracks/H-release-candidate.md#4-december-windows-package-pair)
+
 One read-only brief on the ordinary Claude route reported
 `claude-haiku-5-5` and delivered a fixture rule through real Relate. The
 client estimated US$0.00087526. The packaged Inspector showed the model

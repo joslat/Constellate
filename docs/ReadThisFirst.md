@@ -18,6 +18,7 @@ and Relate run. The handover gives the estimates through judge replay, video and
 Other useful entry points:
 
 - [Visual progress tracker](progress.html) — milestones, phases and remaining gates.
+- [Current Windows package evidence](tracks/H-release-candidate.md#4-december-windows-package-pair) — verified keyless judge archive and the full Windows option for freeze review.
 - [Visual UI and integration status](visual-status.html) — current views, motion, harnesses, memory and Overseer.
 - [What is Constellate?](what-is-constellate.html) — the workspace lifecycle today and at full scope, with a real Timeline capture and an interactive visual language guide.
 - [Interactive main window design](main-window-design.html) — the center views, collapsible navigation and contextual details.

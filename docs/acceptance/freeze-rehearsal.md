@@ -52,11 +52,17 @@ startup checks kept the same workspace identity with zero Claude starts.
 All 688 packaged Windows App cases passed on that same kit.
 [Earlier packaged startup verification](../tracks/H-release-candidate.md#ac7fa6c-windows-startup) · [Packaged Windows App suite](../tracks/H-release-candidate.md#ac7fa6c-packaged-windows-app-suite)
 
-Clean `cbcf591` is a newer Windows engineering option. It passed the
+Clean `cbcf591` is another Windows engineering option. It passed the
 missing-key guard, two headless startup checks, both apphost replays and
 ten package-bound Allowance and Presence cases. Its private read-only
 viewer copy reproduced the original 140-event history. The recipe below
 selects the kit and all of its launch pins together. [Current Windows launch pins](../tracks/H-release-candidate.md#current-windows-launch-pins)
+
+The full `ddd4231` Windows kit passed the missing-key guard, headless
+startup and reopen with zero Claude starts, and both apphost replays.
+Its same-source keyless archive passed after fresh extraction. The recipe
+below accepts the full kit if the freeze review selects it.
+[Current Windows package pair](../tracks/H-release-candidate.md#4-december-windows-package-pair)
 
 ## 1. Observe the five-task walkthrough
 
@@ -127,6 +133,12 @@ $candidates = @{
         Manifest = '2DEB2C54D21F1C87CF4914F6D11D4EAFE41E0595660742ED855DE400F4AB98B0'
         AppHost = 'BFCD178271A6C919B369566E07D9FA239572A02DD625C63BE868719E9F8F0B53'
         AppModule = 'A0BD5069D742007B7E05E9EFC7DC42C0F0CAA4734C3FEABB31DB576F578487A5'
+    }
+    ddd4231 = @{
+        Kit = '.relate/windows-kits-ddd4231-20261204/Windows full kit'
+        Manifest = '961FFB5A4FDADD8102CD30641F26F21BA7E9629603CDA368C54E237545DF7632'
+        AppHost = '910B65E5F053DEEF38B1564F596DB3A785EA1529E56402D6A170C3FE5C8A9334'
+        AppModule = '3FB6B1D11C5813FDB55D9347664F7112116F76A24D162DE66E901CA9ACD8C93F'
     }
 }
 $candidate = $candidates[$sourceRevision]

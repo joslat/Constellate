@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
-  "sourceFingerprint": "7b5d26d0515f6e1d5019174dbdcfca1dea4e700fc1d8037efc5d88aaa9a6f854",
-  "updatedAt": "2026-12-04T06:13:19.7690800+00:00",
+  "sourceFingerprint": "3b612dd57532f58b053d5c64faa6cca11b3de523f5fc8e6fbb1c505a47153349",
+  "updatedAt": "2026-12-04T06:22:20.0855812+00:00",
   "timezone": "Europe/Zurich",
   "headline": "4 December freeze qualification · D9 UI/UX review",
   "summary": "D9 is the next gate on the live demo path. The pinned Windows viewer is ready for the five-task human walkthrough. Physical Ctrl+3, the remaining specification evidence and the independent final ratings are pending. The earlier live checkpoint run recovered 24 of 24 rows with human approval. The frozen build still needs its own live recording. Full Windows confinement and native macOS remain release requirements.",
@@ -1666,9 +1666,10 @@
           "id": "H5",
           "title": "Self-contained Windows / macOS / Linux builds",
           "status": "planned",
-          "detail": "The cbcf591 Windows replay-only ZIP passed extraction, both keyless replays and the same direct Relate proof as the full kit. The full Windows and Linux archive rehearsals and both Mac notice cross-publishes also passed. Three AgentMemory package rows, whole-kit review, native macOS, Windows confinement and frozen packages remain open.",
+          "detail": "The ddd4231 Windows full and replay-only kits passed both keyless replays. The fresh judge ZIP extraction ran both shipped commands in Windows PowerShell 5.1 and reproduced the direct Relate proof. Earlier Linux archive and Mac cross-publish evidence is retained. Three AgentMemory notice rows, whole-kit review, native macOS, Windows confinement and frozen packages remain open.",
           "phase": "release",
           "evidence": [
+            "tracks/H-release-candidate.md#4-december-windows-package-pair",
             "tracks/H-release-candidate.md#same-source-windows-replay-only-zip",
             "tracks/H-release-candidate.md#4-december-windows-replay-only-archive-rehearsal",
             "tracks/H-release-candidate.md#4-december-release-archive-rehearsal",
@@ -1774,9 +1775,11 @@
           "id": "H10",
           "title": "Fresh complete recording from the frozen build",
           "status": "planned",
-          "detail": "The prior j11 run retained 140 events and an actual human approval. The conditional 12f3216 Windows kit passed missing-key diagnostics, no-model startup and reopen. The operator export method passed on j11. The fresh recording requires the selected frozen build and actual human approval after D9 and freeze.",
+          "detail": "The prior j11 run retained 140 events and an actual human approval. The current ddd4231 Windows full kit passed missing-key diagnostics and model-free startup and reopen. Its five pins are available in the operator recipe as an option. The fresh recording still requires candidate selection and actual human approval after D9 and freeze.",
           "phase": "release",
           "evidence": [
+            "tracks/H-release-candidate.md#4-december-windows-package-pair",
+            "acceptance/freeze-rehearsal.md#2-record-the-fresh-live-run-after-d9-and-freeze",
             "tracks/H-release-readiness.md",
             "tracks/H-demo-and-submission.md",
             "reviews/2026-12-04-recording-curation-rehearsal.md",
@@ -1911,6 +1914,11 @@
     }
   ],
   "activity": [
+    {
+      "date": "2026-12-04",
+      "title": "Verified the current full Windows kit and keyless judge ZIP",
+      "detail": "Clean ddd4231 produced both native profiles. The 577-entry archive ran both shipped Windows PowerShell 5.1 commands from a fresh extraction and reproduced the direct recorded Relate proof. The full kit passed the missing-key guard and two model-free startup checks. Its exact launch pins are an option after D9. Final packaging, native platform and redistribution gates remain open."
+    },
     {
       "date": "2026-12-04",
       "title": "Verified the current replays and repeated the affected App suite",

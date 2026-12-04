@@ -1,5 +1,37 @@
 # Scope/freeze review and release-candidate qualification
 
+## 4 December Windows package pair
+
+The official replay-kit builder produced two private Windows x64 kits
+from clean `ddd4231`. Both recorded the same 439 source inputs. Of those,
+435 matched the committed archive byte for byte. The four other files
+matched after Windows line endings were normalized.
+
+| Check | Observed result |
+| --- | --- |
+| Full kit | 689 payload files. Both keyless replays reached 24 passing rows and closed Relate. All five Relate and 18 Copilot CLI notice checks passed. |
+| Replay-only kit | 576 payload files. Both keyless replays and all five Relate notice checks passed. The 113 omitted paths matched the earlier reviewed profile and the older full kit's bytes. The two new kits had 574 byte-identical shared files, including the App executable, its managed assembly and the seven public replay inputs. The other two shared paths were `RUN.md` and `dependency-notices.json`. |
+| Fresh replay-only ZIP extraction | The 577-entry archive matched the manifest pin and all payload hashes. Windows PowerShell 5.1 ran both commands shipped in `RUN.md` from an extraction path with spaces. The recorded and authored replays returned 24 passing rows and left no Relate child. The separate read-only query on the recorded `.rl` returned the earlier proof row, and the snapshot kept its hash. |
+| Full kit startup | The missing-key guard exited 1 before writing workspace identity. With a local placeholder, headless startup and reopen kept the workspace identity unchanged. Zero Claude sessions or model calls started. |
+
+| Input | SHA-256 |
+| --- | --- |
+| Full `kit.manifest.json` | `961FFB5A4FDADD8102CD30641F26F21BA7E9629603CDA368C54E237545DF7632` |
+| Replay-only `kit.manifest.json` | `C0B67CB74B2D21B68EA238D64910A767B832C2BCD2AD6024B7C63D0E33968087` |
+| `constellate-replay-only-win-x64.zip` (132,062,090 bytes) | `3F34736FBE6213BDB08E74EC13C13C755752FEF3E7135BE6376451AA60AF25FB` |
+| Recorded Relate proof row | `4F56227E2619682986DB197073E946AC54BD261469F10179E0BC88EB5E6CF8DE` |
+
+The private kits, archive and receipts are under
+`.relate/windows-kits-ddd4231-20261204`. The verified extraction and
+scratch replay stores used a separate D: directory. Both independent
+reviews accepted the package and startup evidence. The
+[H10 launch recipe](../acceptance/freeze-rehearsal.md#2-record-the-fresh-live-run-after-d9-and-freeze)
+includes the full kit's pins for selection after D9 and freeze review.
+Both manifests retain `ReleaseReady=false`. The three AgentMemory
+notice rows, whole-kit redistribution review, full Windows and native
+macOS qualification, the frozen live run and fresh-person replay
+remain open.
+
 ## 4 December Windows verification from clean source
 
 The Windows checkout stayed clean at `eb32ecb`. Its build and test
