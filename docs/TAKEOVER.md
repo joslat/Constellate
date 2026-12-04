@@ -125,10 +125,12 @@ passed both new Windows path tests and the controlled App cohort on a
 the exact Relate proof and the genuine j11 readback. The controlled
 cohort also passed on its packaged modules with a 79-character root.
 The full packaged Windows App suite passed all 705 tests on `092a431`.
-The matching offline Linux qualification started after the Windows
-runner closed. Full Windows confinement remains open.
+The matching offline Linux qualification passed 3,907 tests across all
+11 suites. Both kits produced the exact same Relate proof. The Linux
+archive ran both shipped commands in a separate SDK-free container.
+Full Windows confinement remains open.
 [Current Windows package](tracks/H-release-candidate.md#windows-engineering-kit-with-the-long-path-repair)
-[Earlier Windows result](tracks/H-release-candidate.md#unfiltered-windows-app-result-on-49ed5c3)
+[Current Linux package](tracks/H-release-candidate.md#full-native-linux-qualification-on-092a431)
 
 The full `c6e32db` Windows engineering kit includes that replay polish.
 Its 689 payload files, published-package bindings, both keyless replays,

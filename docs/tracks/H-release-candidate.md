@@ -382,9 +382,8 @@ The freeze launcher verified all 689 payload files with
 final freeze selection and the fresh live recording remain open.
 
 The matching offline Linux source packet passed Git integrity checks.
-The queue accepted the Windows terminal report and launched its pinned
-container with networking disabled. The live handle and receipts are
-under `D:/Constellate-Linux-092a431-Full-20261204`.
+The queue accepted the Windows terminal report before launching the
+pinned Linux container. [Matching Linux qualification](#full-native-linux-qualification-on-092a431)
 
 ```powershell
 $receipts = 'D:/Constellate-Windows-Recovery-Kit-092a431-20261204'
@@ -394,6 +393,52 @@ pwsh -NoProfile -File (Join-Path $receipts 'Verify-KitAndSavedHistory.ps1')
 .\Start-Constellate-Live.cmd -FrozenSource 092a431 -VerifyOnly
 pwsh -NoProfile -File (Join-Path $receipts 'Run-PackageAppTests.ps1') -Full
 ```
+
+### Full native Linux qualification on `092a431`
+
+The matching non-root Linux x64 run passed **3,907 tests across 11
+suites** with zero failures or skips. It built clean solution outputs
+with SDK 10.0.403, copied retained dependency caches, and ran with
+networking disabled. All 3,902 previous case names were retained, with
+three App diagnostic cases and two Windows-specific fixture cases added.
+The Windows-specific fixture bodies are gated on their platform. The
+705 App case names matched the separate Windows package run exactly.
+
+The 668-file Linux kit passed both relocated replays at 24 rows, 18
+qualification checks, 141 helper checks, 21 artifact refusals and the
+Relate and Copilot CLI notice checks. The 689-file Windows kit matched
+443 canonical build inputs and seven public replay inputs. Four source
+paths differed only in line endings. The read-only proof was identical
+on both platforms and kept its snapshot unchanged. The Linux manifest
+SHA-256 is `6DB8F7601664E8AC9E36389610A4FEA04CD38B94050F373328407263A198366A`.
+
+The exact Linux archive also passed both shipped `RUN.md` commands in
+a separate offline Ubuntu 24.04 container without the SDK. The recorded
+route applied 22 events and the authored route applied 21. Both reached
+24 rows and closed their Relate children. All 669 archive files and the
+snapshot retained their hashes. The recorded proof matched the Windows
+row byte for byte at SHA-256
+`4F56227E2619682986DB197073E946AC54BD261469F10179E0BC88EB5E6CF8DE`.
+
+The native SDK-free process exited 0. The initial outer wrapper exited
+1 on its empty-stderr assertion after Relate printed one informational
+telemetry banner during the proof step. The two replay commands had
+empty stderr. The receipt audit accepted that one exact banner,
+rechecked the archive, proof and container settings, and exited 0
+without running the replays again. The original logs and exit are
+retained. The archive SHA-256 is
+`4A401A1A58DDE4EF3E7F402236BA02CB0C12442B13DFF95F2E7F16C9779CD15D`.
+
+```powershell
+$transfer = 'D:/Constellate-Linux-092a431-Full-20261204/transfer'
+python (Join-Path $transfer 'Verify-FullQualification.py')
+python (Join-Path $transfer 'Verify-SdkFreeReceipt.py')
+```
+
+Both independent reviewers accepted the Linux solution and engineering
+archive scope. Human D9, the fresh-person release trial, the fresh frozen
+recording, full Windows confinement, native macOS and redistribution
+remain open.
 
 ## 4 December Windows kit with replay motion
 

@@ -53,8 +53,11 @@ The clean `092a431` Windows engineering kit passed both keyless replays,
 the direct Relate proof, headless reopen and the 140-event j11 readback.
 Its eleven modules passed the cohort on a 79-character temporary root.
 The full Windows App suite passed 705 of 705 on those exact modules.
-The matching offline Linux repeat started after the Windows result.
+The matching offline Linux repeat passed 3,907 tests across 11 suites.
+Both produced the same direct Relate proof. An SDK-free Linux container
+verified both shipped commands from the exact archive.
 [Current package verification](tracks/H-release-candidate.md#windows-engineering-kit-with-the-long-path-repair)
+[Matching Linux verification](tracks/H-release-candidate.md#full-native-linux-qualification-on-092a431)
 
 **4 December cold judge rehearsal.** The new shortcut and both README
 routes passed from the standalone `d72f677` Windows clone with empty

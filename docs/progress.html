@@ -119,8 +119,8 @@
 </div>
 <script id="progress-data" type="application/json">{
   "schemaVersion": 2,
-  "sourceFingerprint": "fab70a2326cd664f63a8241bcfbb28eb8c43d7b6c44954e9fe95aaf01bdbd2b5",
-  "updatedAt": "2026-12-04T13:40:03.1225763+00:00",
+  "sourceFingerprint": "676be104bd5cef88bd09e652faaae1f86dc457a134045e6f50a6b42c655214f3",
+  "updatedAt": "2026-12-04T13:45:43.4565990+00:00",
   "timezone": "Europe/Zurich",
   "headline": "4 December freeze qualification · D9 UI/UX review",
   "summary": "D9 is the next gate on the live demo path. The pinned Windows viewer is ready for the five-task human walkthrough. Physical Ctrl+3, the remaining specification evidence and the independent final ratings are pending. The earlier live checkpoint run recovered 24 of 24 rows with human approval. The frozen build still needs its own live recording. Native macOS verification is parked. Full Windows confinement remains open.",
@@ -141,21 +141,21 @@
     "Authored replay, controlled tests and actual harness recordings stay clearly labelled."
   ],
   "checkpoint": {
-    "revision": "bcb90cc",
-    "platform": "Native Windows x64 / non-elevated",
+    "revision": "092a431",
+    "platform": "Native Linux x64",
     "command": "pwsh -NoProfile -File tools/release/Invoke-ReplayKitQualification.ps1 -RunSolutionTests",
-    "passed": 3511,
+    "passed": 3907,
     "failed": 0,
     "skipped": 0,
-    "note": "Accepted cleanWindows bcb90cc (productionownedfile608c5f6/integration6e99e5a):3511/0/0 across11suites, all12stages,13/113/21checks. Bothreviews accept andall2048preservedsourcefiles acrossmain+supplementverified. Ownedfile8/8 only; wholeC9/UI/human/nativeMac/currentotherplatform/releaseopen. Originalcheckout/failedruns preserved, about7GiB generatedoutputs cleaned.",
+    "note": "The clean 092a431 Linux solution passed all 11 suites. The same source passed 705 packaged Windows App tests, and both kits returned identical Relate proof. Full Windows confinement, native macOS, human D9 and the frozen live recording remain open.",
     "suites": [
       [
         "CheckpointLab",
-        61
+        72
       ],
       [
         "App",
-        563
+        705
       ],
       [
         "Budget",
@@ -167,7 +167,7 @@
       ],
       [
         "Contracts",
-        387
+        452
       ],
       [
         "Memory",
@@ -175,7 +175,7 @@
       ],
       [
         "Host",
-        427
+        480
       ],
       [
         "Mind",
@@ -183,15 +183,15 @@
       ],
       [
         "AHP recorder",
-        585
+        591
       ],
       [
         "Hook recorder",
-        820
+        905
       ],
       [
         "Store",
-        325
+        359
       ]
     ],
     "latestAttempt": {
@@ -1799,11 +1799,12 @@
           "id": "H5",
           "title": "Self-contained Windows / macOS / Linux builds",
           "status": "planned",
-          "detail": "The 092a431 Windows kit verified 689 files, both keyless replays, the direct Relate proof and the controlled long-path cohort. All 705 packaged Windows App tests passed. The matching offline Linux qualification is running. Notice review, native macOS, Windows confinement and frozen packages remain open.",
+          "detail": "Clean 092a431 passed 705 packaged Windows App tests and all 3,907 tests across 11 native Linux suites. The 689-file and 668-file kits matched 443 canonical build inputs and the direct Relate proof. The exact Linux archive also passed both shipped SDK-free commands. Notice review, native macOS, Windows confinement and frozen packages remain open.",
           "phase": "release",
           "evidence": [
             "tracks/H-release-candidate.md#unfiltered-windows-app-result-on-49ed5c3",
             "tracks/H-release-candidate.md#windows-engineering-kit-with-the-long-path-repair",
+            "tracks/H-release-candidate.md#full-native-linux-qualification-on-092a431",
             "tracks/H-release-candidate.md#windows-recovery-under-a-long-work-path",
             "tracks/H-release-candidate.md#same-source-linux-qualification-on-49ed5c3",
             "tracks/H-release-candidate.md#diagnostics-for-the-two-windows-failures",
@@ -2069,6 +2070,11 @@
     }
   ],
   "activity": [
+    {
+      "date": "2026-12-04",
+      "title": "Passed the full Linux solution run on the Windows kit source",
+      "detail": "Exact 092a431 passed all 3,907 Linux tests across 11 suites and both relocated replays. The same archive passed both shipped commands in an offline SDK-free container. The kit proof matched Windows byte for byte. This is the current local solution checkpoint."
+    },
     {
       "date": "2026-12-04",
       "title": "Clarified the Windows live walkthrough launch and first clicks",
@@ -9594,7 +9600,7 @@
     [total('done'),'Milestones verified',`${tasks.length} milestones explicitly tracked`,'primary'],
     [total('active') + total('review'),'Active or in review',`${total('blocked')} blocked · ${total('planned')} planned`,''],
     [`${complete} / ${data.tracks.length}`,'Whole tracks signed off','Core increments can pass while later scope remains.',''],
-    [data.checkpoint.passed,'Latest full Windows run',`${data.checkpoint.failed} unresolved locally · current CI shown separately`,'']
+    [new Intl.NumberFormat('en-GB').format(data.checkpoint.passed),'Latest full solution run',`${data.checkpoint.platform} · ${data.checkpoint.revision}`,'']
   ];
   document.getElementById('stats').innerHTML = stats.map(([number,label,sub,style]) => `<div class="stat ${style}"><div class="number">${esc(number)}</div><div class="label">${esc(label)}</div><div class="sub">${esc(sub)}</div></div>`).join('');
   document.getElementById('gates').innerHTML = data.gates.map(gate => `<article class="gate ${gate.state}"><div class="date">${new Intl.DateTimeFormat('en-GB',{day:'numeric',month:'short',timeZone:'UTC'}).format(new Date(gate.date+'T12:00:00Z'))} 2026</div><div class="gate-top"><h3>${esc(gate.title)}</h3><span class="badge ${gate.state === 'verified'?'done':gate.state === 'open'?'active':'planned'}">${gate.state === 'verified'?'Recorded proof':gate.state === 'open'?'Current focus':'Ahead'}</span></div><p>${esc(gate.note)}</p></article>`).join('');
@@ -9636,7 +9642,7 @@
   document.getElementById('auto-refresh').addEventListener('change',remember);
   document.getElementById('next').innerHTML = data.next.map(item=>`<li><a href="#task-${item.task}" data-next="${item.task}">${esc(item.title)}</a><p>${esc(item.reason)}</p></li>`).join('');
   document.addEventListener('click',event=>{const link=event.target.closest('[data-next]');if(!link)return;event.preventDefault();mode='all';search.value='';select.value='all';const id=link.dataset.next;expanded.add(id[0]);document.querySelectorAll('[data-filter]').forEach(item=>item.setAttribute('aria-pressed',String(item.dataset.filter==='all')));render();document.getElementById('task-'+id)?.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'center'});});
-  document.getElementById('test-summary').textContent = `${data.checkpoint.passed} passed · ${data.checkpoint.failed} failed · ${data.checkpoint.skipped} skipped. ${data.checkpoint.revision}.`;
+  document.getElementById('test-summary').textContent = `${data.checkpoint.passed} passed · ${data.checkpoint.failed} failed · ${data.checkpoint.skipped} skipped. ${data.checkpoint.platform} · ${data.checkpoint.revision}.`;
   document.getElementById('test-command').textContent = data.checkpoint.command;
   document.getElementById('suites').innerHTML = data.checkpoint.suites.map(([name,count])=>`<div class="suite"><span>${esc(name)}</span><span>${count}</span></div>`).join('');
   document.getElementById('test-note').textContent = data.checkpoint.note;

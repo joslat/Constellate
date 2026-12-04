@@ -241,7 +241,7 @@
     [total('done'),'Milestones verified',`${tasks.length} milestones explicitly tracked`,'primary'],
     [total('active') + total('review'),'Active or in review',`${total('blocked')} blocked · ${total('planned')} planned`,''],
     [`${complete} / ${data.tracks.length}`,'Whole tracks signed off','Core increments can pass while later scope remains.',''],
-    [data.checkpoint.passed,'Latest full Windows run',`${data.checkpoint.failed} unresolved locally · current CI shown separately`,'']
+    [new Intl.NumberFormat('en-GB').format(data.checkpoint.passed),'Latest full solution run',`${data.checkpoint.platform} · ${data.checkpoint.revision}`,'']
   ];
   document.getElementById('stats').innerHTML = stats.map(([number,label,sub,style]) => `<div class="stat ${style}"><div class="number">${esc(number)}</div><div class="label">${esc(label)}</div><div class="sub">${esc(sub)}</div></div>`).join('');
   document.getElementById('gates').innerHTML = data.gates.map(gate => `<article class="gate ${gate.state}"><div class="date">${new Intl.DateTimeFormat('en-GB',{day:'numeric',month:'short',timeZone:'UTC'}).format(new Date(gate.date+'T12:00:00Z'))} 2026</div><div class="gate-top"><h3>${esc(gate.title)}</h3><span class="badge ${gate.state === 'verified'?'done':gate.state === 'open'?'active':'planned'}">${gate.state === 'verified'?'Recorded proof':gate.state === 'open'?'Current focus':'Ahead'}</span></div><p>${esc(gate.note)}</p></article>`).join('');
@@ -283,7 +283,7 @@
   document.getElementById('auto-refresh').addEventListener('change',remember);
   document.getElementById('next').innerHTML = data.next.map(item=>`<li><a href="#task-${item.task}" data-next="${item.task}">${esc(item.title)}</a><p>${esc(item.reason)}</p></li>`).join('');
   document.addEventListener('click',event=>{const link=event.target.closest('[data-next]');if(!link)return;event.preventDefault();mode='all';search.value='';select.value='all';const id=link.dataset.next;expanded.add(id[0]);document.querySelectorAll('[data-filter]').forEach(item=>item.setAttribute('aria-pressed',String(item.dataset.filter==='all')));render();document.getElementById('task-'+id)?.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'center'});});
-  document.getElementById('test-summary').textContent = `${data.checkpoint.passed} passed · ${data.checkpoint.failed} failed · ${data.checkpoint.skipped} skipped. ${data.checkpoint.revision}.`;
+  document.getElementById('test-summary').textContent = `${data.checkpoint.passed} passed · ${data.checkpoint.failed} failed · ${data.checkpoint.skipped} skipped. ${data.checkpoint.platform} · ${data.checkpoint.revision}.`;
   document.getElementById('test-command').textContent = data.checkpoint.command;
   document.getElementById('suites').innerHTML = data.checkpoint.suites.map(([name,count])=>`<div class="suite"><span>${esc(name)}</span><span>${count}</span></div>`).join('');
   document.getElementById('test-note').textContent = data.checkpoint.note;
