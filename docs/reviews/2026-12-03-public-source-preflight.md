@@ -499,6 +499,48 @@ no remote or object alternate. The local bundle SHA-256 is
 
 The commands and receipts are under `D:/Constellate-Judge-Source-1031a28-20261204`.
 Both independent reviewers accepted the static rehearsal.
-The cold replay and cache verifier are staged against this exact clone.
-The completed empty-cache Windows result still belongs to `b42b243`.
+The cold replay and cache verifier were staged against this exact clone.
+The next completed cold run used `d72f677`.
 The final source selection, fresh-person trial and publication remain open.
+
+## 4 December cold replay with the repository shortcut
+
+The standalone `d72f677` clone restores source tree
+`eaa6c845b3c6b7208914a7918ab4e4f2d5713d78` from one parentless rehearsal
+commit, `9af4f8f2`. Integrity passed for 1,253 files and 1,346 reachable
+objects. The checkout has no remote or alternate store. The local bundle
+SHA-256 is `2ED4645937BEE9BB0E2F1E117A56B8194B6B1926F880E9AC9E63C982E41E5214`.
+
+The redacted scans reproduced three unchanged findings and zero new
+ones. All 81 reviewed media files retained their hashes. The twelve
+operator and judge documents resolved 507 local links, including 265
+heading or anchor references. The cloned progress snapshot passed.
+
+| Verification on Windows SDK 10.0.403 | Recorded events applied | Passing rows | Direct Relate proof rows |
+| --- | ---: | ---: | ---: |
+| `Open-Constellate-Replay.cmd -VerifyOnly` from source | 22 | 24 | 1 |
+| README recorded replay | 22 | 24 | 1 |
+| README authored replay | 21 | 24 | 0 |
+
+The shortcut ran first with empty private NuGet package and HTTP caches.
+The two recorded proof files matched byte for byte, with SHA-256
+`7B813CA04F84981656BECEF21E0E99B84A1307600DCC960C1072291B552EE823`.
+Their proof row matched the earlier Windows reference after trimming the
+trailing line ending. The three cloned snapshots kept their hashes during
+the read-only queries. All owned Relate children exited. Eleven restore
+manifests declared the private cache, and the verifier matched all 77
+restored NuGet.org archives against the cache and manifests. One fallback
+directory remained configured.
+
+```powershell
+$trial = 'D:/Constellate-Judge-Source-d72f677-20261204'
+python (Join-Path $trial 'Build-JudgeBundle.py')
+python (Join-Path $trial 'Verify-JudgeLinks.py')
+pwsh -NoProfile -File (Join-Path $trial 'Verify-JudgeSource.ps1')
+pwsh -NoProfile -File (Join-Path $trial 'Verify-RestoredPackages.ps1')
+```
+
+All four checks returned exit 0. Both independent reviewers accepted the
+source and result bindings within this Windows rehearsal. No desktop
+window or model was used. Final source selection, H6 fresh-person
+acceptance and publication remain open.

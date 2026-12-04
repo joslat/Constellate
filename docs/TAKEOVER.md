@@ -411,12 +411,13 @@ private NuGet caches and reached 24 passing rows. The recorded Relate
 proof row matched the repaired Windows package. All 169 local targets and
 58 linked headings or anchors resolved. [Cold judge rehearsal](reviews/2026-12-03-public-source-preflight.md#4-december-cold-judge-rehearsal-after-the-windows-repairs)
 
-The post-repair `1031a28` source preflight verified 1,251 files in a
-standalone clone. All 500 local references and 259 headings or anchors
-resolved across the judge and operator guides. The reviewed media kept
-their hashes and the redacted scans found zero new alerts. The current
-cold replay is staged.
-[Updated source preflight](reviews/2026-12-03-public-source-preflight.md#4-december-source-preflight-after-the-long-path-repair)
+The `d72f677` standalone source rehearsal verified 1,253 files and all
+81 reviewed media. The new shortcut and both README replay routes passed
+on Windows from initially empty private NuGet caches. Both recorded
+routes returned identical Relate proof. All 507 references in the checked
+guides resolved. The final source selection and fresh participant review
+remain open.
+[Current cold source rehearsal](reviews/2026-12-03-public-source-preflight.md#4-december-cold-replay-with-the-repository-shortcut)
 
 The generated Windows `RUN.md` now waits for the native apphost and
 prints its report. Both replay modes and the missing-recording diagnostic

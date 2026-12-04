@@ -602,11 +602,11 @@ linked headings or anchors resolved. Review the selected final source
 and media against this rehearsal.
 [Cold Windows judge rehearsal](../reviews/2026-12-03-public-source-preflight.md#4-december-cold-judge-rehearsal-after-the-windows-repairs)
 
-The refreshed `1031a28` source bundle passed its static review after the
-long-path repair. The extended link check covered the operator and
-submission guides, and all 500 local references resolved. Its cold
-runtime rehearsal is staged.
-[Current source preflight](../reviews/2026-12-03-public-source-preflight.md#4-december-source-preflight-after-the-long-path-repair)
+The `d72f677` source bundle passed a cold Windows rehearsal of the new
+shortcut and both README commands. The two recorded routes returned the
+same direct proof. All 507 local references resolved across the operator
+and submission guides. The fresh-person check remains open.
+[Current source rehearsal](../reviews/2026-12-03-public-source-preflight.md#4-december-cold-replay-with-the-repository-shortcut)
 
 The first shot should answer which instruction reached the agent that
 wrote the passing file. The change from 23 to 24 recovered rows
