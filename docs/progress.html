@@ -119,8 +119,8 @@
 </div>
 <script id="progress-data" type="application/json">{
   "schemaVersion": 2,
-  "sourceFingerprint": "d4ab5cdb0b59aad00c416bcf024f2aed8a3488273677bc42cba4c25e2d758049",
-  "updatedAt": "2026-12-04T12:33:29.2710762+00:00",
+  "sourceFingerprint": "1874d376efd410f0dae6be6f5938ecc2501be0cdd54f8f067a752da8db902e43",
+  "updatedAt": "2026-12-04T12:40:36.8357897+00:00",
   "timezone": "Europe/Zurich",
   "headline": "4 December freeze qualification · D9 UI/UX review",
   "summary": "D9 is the next gate on the live demo path. The pinned Windows viewer is ready for the five-task human walkthrough. Physical Ctrl+3, the remaining specification evidence and the independent final ratings are pending. The earlier live checkpoint run recovered 24 of 24 rows with human approval. The frozen build still needs its own live recording. Native macOS verification is parked. Full Windows confinement remains open.",
@@ -524,7 +524,7 @@
           "id": "B7",
           "title": "Full portable initialization and stable-reopen acceptance",
           "status": "blocked",
-          "detail": "Clean 31bbd1e passed all 3,901 Linux tests and both relocated replays. SDK-free archive replay passed independently on 078f0ce. The 4 December recheck refused both Windows link types on C: and D:. The 19 Windows link cases and hosted incident disposition remain open. Native macOS verification is parked by the user.",
+          "detail": "Clean 49ed5c3 passed all 3,902 Linux tests and both relocated replays. SDK-free archive replay passed independently on 078f0ce. The 4 December recheck refused both Windows link types on C: and D:. The 19 Windows link cases and hosted incident disposition remain open. Native macOS verification is parked by the user.",
           "phase": "release",
           "evidence": [
             "tracks/H-release-candidate.md#4-december-linux-qualification-on-the-full-windows-kit-source",
@@ -1799,10 +1799,11 @@
           "id": "H5",
           "title": "Self-contained Windows / macOS / Linux builds",
           "status": "planned",
-          "detail": "The repaired 31bbd1e passed all 3,901 Linux tests. Its Windows and Linux kits matched 442 canonical build inputs and the direct Relate proof. The 49ed5c3 Windows App repeat finished at 700 of 702 and the same-source offline Linux repeat has started. The earlier 078f0ce archive retains its SDK-free replay evidence. Notice review, native macOS, Windows confinement and frozen packages remain open.",
+          "detail": "The matching 49ed5c3 Linux qualification passed all 3,902 tests and both keyless replays. Its Windows and Linux kits matched 442 canonical build inputs and the direct Relate proof. A focused Windows run passed the linked-workspace case. The cohort failed before baseline measurement with a long temporary root and passed with a short root. Notice review, native macOS, Windows confinement and frozen packages remain open.",
           "phase": "release",
           "evidence": [
             "tracks/H-release-candidate.md#unfiltered-windows-app-result-on-49ed5c3",
+            "tracks/H-release-candidate.md#same-source-linux-qualification-on-49ed5c3",
             "tracks/H-release-candidate.md#diagnostics-for-the-two-windows-failures",
             "tracks/H-release-candidate.md#full-native-linux-repeat-on-the-repaired-source",
             "tracks/H-release-candidate.md#4-december-matching-windows-and-linux-kits-with-contextual-tabs",
@@ -2064,6 +2065,16 @@
     }
   ],
   "activity": [
+    {
+      "date": "2026-12-04",
+      "title": "Isolated the Windows cohort failure to baseline execution",
+      "detail": "The instrumented Windows run reproduced an unconfirmed baseline check before measurement. The same cohort test failed with a 75-character temporary root and passed with a 14-character root. The product modules and Relate stayed pinned. The exact failing operation remains open."
+    },
+    {
+      "date": "2026-12-04",
+      "title": "Passed the full Linux repeat on the same source as Windows",
+      "detail": "Exact 49ed5c3 passed all 3,902 cases in eleven suites, both relocated replays, the kit artifact checks and the Relate and Copilot CLI notice checks. The 668-file Linux and 689-file Windows kits matched 442 canonical inputs and returned the same Relate proof. The Windows recheck passed linked-workspace import and located the cohort failure before baseline measurement."
+    },
     {
       "date": "2026-12-04",
       "title": "Added diagnostics for the two Windows failures",

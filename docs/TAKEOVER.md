@@ -77,12 +77,12 @@ engineering option use its 689-file kit, which passed both replays
 and model-free startup and reopen.
 [Repaired Windows kit](tracks/H-release-candidate.md#repaired-conversation-in-the-windows-kit)
 
-The clean `31bbd1e` Linux repeat passed all 3,901 tests, including the
-701 App cases. Both relocated replays and the exact Windows Relate
-proof passed. Windows full solution qualification still needs the
-symbolic-link capability. The previous SDK-free archive receipt
-belongs to `078f0ce`.
-[Full native Linux repeat](tracks/H-release-candidate.md#full-native-linux-repeat-on-the-repaired-source)
+The matching `49ed5c3` Linux repeat passed all 3,902 tests, including
+the 702 App cases. Both relocated replays returned 24 rows and the same
+direct Relate proof as Windows. The previous SDK-free archive receipt
+belongs to `078f0ce`. Full Windows qualification still needs the
+symbolic-link capability.
+[Full native Linux repeat](tracks/H-release-candidate.md#same-source-linux-qualification-on-49ed5c3)
 
 The earlier Windows App suite on `078f0ce` finished at 697 of 701.
 It captured the two Conversation regressions, the command-file
@@ -92,9 +92,13 @@ The Memory Search case passed in isolation on `31bbd1e`. The newest
 keyless replays and the original j11 readback. Its unfiltered Windows
 App run finished at 700 of 702. All four earlier failures and the new
 command-file regression passed. The two new failures were a missing
-cohort proposal pause and a cancelled `git add .mind`. The matching
-offline Linux repeat started after Windows exited. The two Windows
-cases are queued for a focused repeat on the same package after Linux.
+cohort proposal pause and a cancelled `git add .mind`. Both passed on
+the matching Linux build. The focused Windows repeat passed the
+linked-workspace case and reproduced the missing proposal pause. A new
+test driver using the same product modules located the failure during
+baseline execution, before a measurement or receipt was available. The
+same fixture passed when its temporary root was shortened from 75 to 14
+characters. The affected operation remains under investigation.
 [Current Windows result](tracks/H-release-candidate.md#unfiltered-windows-app-result-on-49ed5c3)
 
 The full `c6e32db` Windows engineering kit includes that replay polish.

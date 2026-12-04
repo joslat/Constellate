@@ -27,8 +27,13 @@ packaged cohort cases, both keyless replays and the original j11
 readback. Its unfiltered Windows App suite finished at 700 of 702. The
 previous failures passed. Two different cases stopped before the cohort
 proposal pause and while waiting for `git add .mind`. The matching
-offline Linux repeat started after the Windows process exited.
+offline Linux repeat passed all 3,902 tests and both relocated replays.
+The focused Windows repeat passed the linked-workspace case and reproduced
+the missing cohort pause. The instrumented repeat located the failure in
+baseline execution before any measurement. The same controlled cohort
+passed after shortening its temporary root.
 [Current Windows result](tracks/H-release-candidate.md#unfiltered-windows-app-result-on-49ed5c3)
+[Current Linux result](tracks/H-release-candidate.md#same-source-linux-qualification-on-49ed5c3)
 
 The two affected fixtures now retain specific failure facts. The cohort
 reports selected controlled receipt fields. The Git fixture distinguishes

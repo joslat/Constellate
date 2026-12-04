@@ -236,14 +236,56 @@ The original TRX, output and independent comparison are under
 `python D:/Constellate-Windows-Packaged-App-49ed5c3-20261204/Verify-CurrentWindowsApp.py`
 to reproduce the comparison from the saved results. Both new failures
 remain open for focused diagnosis. The two-case recheck uses the same
-Windows package and is queued after Linux under
-`D:/Constellate-Windows-Reliability-49ed5c3-20261204`.
+Windows package. It ran after Linux and finished with one pass and one
+failure. The linked-workspace case passed; the controlled cohort stopped
+before the same proposal pause. The package and test assembly kept their
+hashes. Its TRX SHA-256 is
+`D86153E556D6B7B6BEDBBD383B3A89B858FC6BB9257F7535ACF6D9B751059FA7`.
+The receipts are under `D:/Constellate-Windows-Reliability-49ed5c3-20261204`.
 
-The matching `49ed5c3` Linux run started at 13:23:32 Zürich time, after
-the Windows process exited. The container reported the exact source
-tree, an isolated Linux overlay filesystem with networking disabled, and
-the official solution build as its first build. The run and receipts are
-under `D:/Constellate-Linux-49ed5c3-Full-20261204`.
+The instrumented driver used the same ten product modules and again
+finished at one pass and one failure. The controlled cohort stopped in
+the running baseline check, before obtaining a measurement or receipt.
+The closure reported `InvalidDataException` and an unconfirmed outcome.
+The linked-workspace case passed. A single-case repeat confirmed that
+boundary again. The test output and TRX are under
+`D:/Constellate-Windows-Failure-Diagnostics-20261204`.
+
+That single cohort case failed with a 75-character temporary root and
+passed in 33 seconds with a fresh 14-character root. The test driver,
+product modules and Relate runtime were the same. The short-root TRX
+SHA-256 is `EF884491A377F610724860DDC6C447355DA92F4908D2E3B6FAC5A446A8CD1319`.
+This establishes a difference between the tested roots. The failing
+filesystem or worker operation within baseline execution is still open.
+
+#### Same-source Linux qualification on `49ed5c3`
+
+The matching Linux run started at 13:23:32 Zürich time, after the
+Windows process exited. It used the exact source tree in an isolated
+Linux overlay filesystem with networking disabled. The official
+`Invoke-ReplayKitQualification.ps1 -RunSolutionTests` command exited 0.
+The eleven suites reported **3,902 passed, zero failed and zero
+unexecuted**. Both cases that failed on Windows passed on Linux. The
+added command sharing case exercises that behavior only on Windows.
+
+Both relocated keyless replays reached 24 passing rows and closed their
+owned Relate children. The 668-file Linux kit passed the 18 qualification,
+140 helper and 21 artifact refusal checks, and the Relate and Copilot CLI
+notice verifiers. Its manifest SHA-256 is
+`7C986B5303A9675EF2365EDD9BE165C358FACDAE444E6734B951535A7ECDED53`.
+
+The Windows and Linux kits matched 442 canonical build inputs and all
+seven public replay inputs. Four inputs had line-ending differences.
+Comparing against the bytes pinned by the Windows manifest verified those
+differences. The recorded Relate proof matches byte for byte, SHA-256
+`4F56227E2619682986DB197073E946AC54BD261469F10179E0BC88EB5E6CF8DE`.
+No model calls were made. Full Windows confinement, human D9, freeze
+selection and the fresh H10 run remain open.
+
+```powershell
+$transfer = 'D:/Constellate-Linux-49ed5c3-Full-20261204/transfer'
+python (Join-Path $transfer 'Verify-FullQualification.py')
+```
 
 #### Diagnostics for the two Windows failures
 
@@ -260,8 +302,9 @@ rebinding the project references to the retained current build. Three
 Windows cases passed for the missing-pause message, varied failure data and
 private-text exclusion. Both independent reviewers accepted the changes.
 The build, test and binding receipts are under
-`D:/Constellate-Windows-Failure-Diagnostics-20261204`. A new Git deadline
-and the original cohort failure have yet to be observed with these diagnostics.
+`D:/Constellate-Windows-Failure-Diagnostics-20261204`. The diagnostic
+reproduced the original cohort failure. The Git deadline did not recur
+in either focused run.
 
 ```powershell
 $receipts = 'D:/Constellate-Windows-Cohort-Kit-20261204'
