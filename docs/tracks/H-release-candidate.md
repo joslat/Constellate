@@ -1,5 +1,41 @@
 # Scope/freeze review and release-candidate qualification
 
+## 4 December current Windows engineering candidate
+
+Clean `cbcf591` built a full Windows x64 kit with 689 payload files. It
+contains the updated Bitdeer account labels and hides the unsupported
+refresh. Both PowerShell verifier routes ran the packaged apphost and
+rechecked the complete kit inventory after each replay.
+
+| Check | Observed result |
+| --- | --- |
+| `Build-ReplayKit.ps1 -RuntimeIdentifier win-x64` | Exit 0 on clean source with manifest SHA-256 `2DEB2C54D21F1C87CF4914F6D11D4EAFE41E0595660742ED855DE400F4AB98B0`. |
+| `Test-ReplayKit.ps1` and the two notice verifiers | The 21 authored and 22 recorded events each reached 24 passing rows and closed their Relate children. Five Relate and 18 Copilot CLI notice checks passed. The first CLI notice invocation supplied an unsupported argument. The corrected invocation and original failure are retained. |
+| Direct query from the closed recorded replay | The read-only `.rl` query returned the earlier proof byte for byte, with row 17 absent in the 23-row check and present in the 24-row fix. Both the cloned snapshot and kit kept their hashes. |
+| `Verify-CurrentSavedHistory.ps1` | A separate 121-file copy with ten pinned product modules reproduced all 140 genuine events, one waiting proposal at event 95 and the passing state at event 140. It reported disconnected replay and unavailable composer. The original `850b624` viewer and original recording kept their hashes. |
+| `Verify-WindowsStartup.ps1` | Missing key exited 1 before creating the workspace identity. With a local placeholder the same apphost opened and reopened one workspace headlessly, preserved its identity and closed normally. Zero Claude starts, role results or model calls were recorded. |
+| `Verify-PackagedAllowance.ps1` | Ten focused Allowance and Presence cases passed against ten packaged product assemblies and the matching App symbol file. All 14 staged input pins remained stable. |
+
+### Current Windows launch pins
+
+The kit is under `.relate/freeze-engineering-cbcf591-20261204/Windows engineering kit`.
+Use this pin set together if the freeze review selects `cbcf591` for the
+[H10 launch](../acceptance/freeze-rehearsal.md#2-record-the-fresh-live-run-after-d9-and-freeze).
+
+| Input | SHA-256 |
+| --- | --- |
+| `kit.manifest.json` | `2DEB2C54D21F1C87CF4914F6D11D4EAFE41E0595660742ED855DE400F4AB98B0` |
+| `app/Constellate.App.exe` | `BFCD178271A6C919B369566E07D9FA239572A02DD625C63BE868719E9F8F0B53` |
+| `app/Constellate.App.dll` | `A0BD5069D742007B7E05E9EFC7DC42C0F0CAA4734C3FEABB31DB576F578487A5` |
+| `relate/relate-windows-amd64.exe` | `08F3E1BA00737C4600B73605AD8FA576B5EEE7706BB03DD33E05D9276836AE4A` |
+| Managed Claude Code 2.1.334 | `2D475C75332DFEB351A5B3596AFDEF2D9C9A221364B8C975C52BF350A3F62886` |
+
+Both independent reviews accepted the scoped evidence. The original
+participant launcher still uses `850b624`. The 688-case Windows App suite
+and 3,882-case Linux solution suite belong to `ac7fa6c`. The new kit is
+Windows engineering evidence. D9 participant scoring, freeze selection,
+H10 human approval, full platform qualification and release remain open.
+
 ## 3 December Relate loader requirements and clean Linux rehearsal
 
 Static inspection of all five exact Relate binaries corroborates the

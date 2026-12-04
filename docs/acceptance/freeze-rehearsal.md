@@ -50,7 +50,14 @@ below. With stderr redirected, the packaged apphost reported a missing
 key and exited 1 before writing the workspace identity. Two headless
 startup checks kept the same workspace identity with zero Claude starts.
 All 688 packaged Windows App cases passed on that same kit.
-[Current packaged startup verification](../tracks/H-release-candidate.md#ac7fa6c-windows-startup) · [Packaged Windows App suite](../tracks/H-release-candidate.md#ac7fa6c-packaged-windows-app-suite)
+[Earlier packaged startup verification](../tracks/H-release-candidate.md#ac7fa6c-windows-startup) · [Packaged Windows App suite](../tracks/H-release-candidate.md#ac7fa6c-packaged-windows-app-suite)
+
+Clean `cbcf591` is a newer Windows engineering option. It passed the
+missing-key guard, two headless startup checks, both apphost replays and
+ten package-bound Allowance and Presence cases. Its private read-only
+viewer copy reproduced the original 140-event history. If that source is
+selected at freeze, use its kit directory and complete launch pin set
+with the recipe below. [Current Windows launch pins](../tracks/H-release-candidate.md#current-windows-launch-pins)
 
 ## 1. Observe the five-task walkthrough
 

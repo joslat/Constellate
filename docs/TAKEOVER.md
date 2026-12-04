@@ -30,6 +30,13 @@ and still offered refresh after switching to a supported account source.
 The pinned saved-history viewer remains `850b624`.
 [S08 provider and workspace evidence](reviews/2026-11-18-allowance-windows.md#4-december-provider-figures-and-workspace-entered-resets)
 
+Clean `cbcf591` packages that wording in a 689-file Windows kit. Ten
+package-bound checks, both keyless replays, the exact Relate proof and two
+headless startup checks passed. A private copy using the current modules
+also reproduced the original j11 waiting and passing states. The review
+records the exact pins if this source is selected at freeze.
+[Current Windows engineering option](tracks/H-release-candidate.md#4-december-current-windows-engineering-candidate)
+
 The five-task human review, physical Ctrl+3 and final specification and
 scoring evidence precede frozen candidate selection and the fresh H10
 recording. The tracker counts 85 completed milestones. D9's separate
