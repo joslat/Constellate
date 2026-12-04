@@ -391,3 +391,12 @@ no key, the parent environment returned to its starting state, and
 the app reported zero model starts and confirmed cleanup in all three
 cases. The empty-both masked prompt was reviewed in code. The native
 window and provider authentication were outside this check.
+
+The launcher now names the credential source during startup and in the
+`CredentialSource` field from `Start-Constellate-Live.cmd -VerifyOnly`.
+The exact shortcut reported the inherited source in one run and the
+Windows user source in a second run with a blank process variable.
+Neither preflight included the key or started the app. The same headless
+probe command above passed both startup routes and saved-key reopen on
+the updated launcher, with zero model starts. Provider authentication
+was outside this check.

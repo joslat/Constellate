@@ -48,8 +48,9 @@ kit passed its 689-file launch preflight and model-free startup and reopen.
 
 The 02 shortcut also reuses a saved Windows user `BITDEER_API_KEY` when
 its launching process has no key. The inherited key takes precedence.
-Fresh startup and reopen passed without a prompt in the saved-key route,
-and the inherited route passed separately.
+The shortcut now names the source it used. `-VerifyOnly` shows the same
+choice without opening the app. Both source checks passed, along with
+model-free startup and saved-key reopen.
 [Live walkthrough](walkthrough.html#live)
 
 The same `078f0ce` modules loaded the genuine 140-event j11 export in a

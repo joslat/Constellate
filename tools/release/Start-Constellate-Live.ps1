@@ -31,8 +31,17 @@ $git = (Get-Command git.exe -CommandType Application | Select-Object -First 1).S
 $dotnet = (Get-Command dotnet.exe -CommandType Application | Select-Object -First 1).Source
 $runRoot = Assert-ReplayKitRealPath 'D:/Constellate-Live-Walkthrough'
 if (!(Test-Path -LiteralPath 'D:/' -PathType Container)) { throw 'The live walkthrough needs the local D: drive.' }
+$originalKey = $env:BITDEER_API_KEY
+$key = $originalKey
+$credentialSource = 'the launch environment'
+if ([string]::IsNullOrWhiteSpace($key)) {
+    $key = [Environment]::GetEnvironmentVariable('BITDEER_API_KEY', 'User')
+    $credentialSource = 'your Windows user environment'
+}
+$needsPrompt = [string]::IsNullOrWhiteSpace($key)
+if ($needsPrompt) { $credentialSource = 'manual entry' }
 if ($VerifyOnly) {
-    [pscustomobject]@{ Source=$manifest.Source.Revision; VerifiedFiles=$inventory.Count; RunRoot=$runRoot; Model='zai-org/GLM-5.3' }
+    [pscustomobject]@{ Source=$manifest.Source.Revision; VerifiedFiles=$inventory.Count; RunRoot=$runRoot; Model='zai-org/GLM-5.3'; CredentialSource=$credentialSource }
     return
 }
 
@@ -47,13 +56,11 @@ if ($Workspace) {
     $checkout = Join-Path $attempt 'workspace'
 }
 
-$originalKey = $env:BITDEER_API_KEY
-$key = $originalKey
 try {
-    if ([string]::IsNullOrWhiteSpace($key)) {
-        $key = [Environment]::GetEnvironmentVariable('BITDEER_API_KEY', 'User')
+    if ($needsPrompt) {
+        Write-Host 'Set BITDEER_API_KEY as a Windows user environment variable to skip this prompt on future launches.'
+        $key = Read-Host 'Bitdeer API key' -MaskInput
     }
-    if ([string]::IsNullOrWhiteSpace($key)) { $key = Read-Host 'Bitdeer API key' -MaskInput }
     if ([string]::IsNullOrWhiteSpace($key)) { throw 'Enter a Bitdeer API key to open the live walkthrough.' }
     if (!$Workspace) {
         $env:BITDEER_API_KEY = $null
@@ -63,6 +70,7 @@ try {
         & $git -c core.fsmonitor=false init --quiet --initial-branch=main "--template=$template" $checkout
         if ($LASTEXITCODE -ne 0) { throw 'Could not initialize the walkthrough workspace.' }
     }
+    Write-Host "Using the Bitdeer key from $credentialSource."
     Write-Host ('Workspace {0}' -f $checkout)
     Write-Host ('To reopen, run .\Start-Constellate-Live.cmd -Workspace "{0}" from the repository.' -f $checkout)
     $launch = @('--live','--dotnet',$dotnet,'--relate-binary',$relate,
