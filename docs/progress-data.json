@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
-  "sourceFingerprint": "ec6260195cd99e570608843318d06d98fd1c8f2d6fc4aff7cd116f30dd7f4491",
-  "updatedAt": "2026-12-04T01:19:09.8260140+00:00",
+  "sourceFingerprint": "7416ba0e6206d1fe79af2e0ac210abab3c379c9a8d946472a30f50b49abd7723",
+  "updatedAt": "2026-12-04T01:25:56.0211347+00:00",
   "timezone": "Europe/Zurich",
   "headline": "4 December freeze qualification · D9 UI/UX review",
   "summary": "D9 is the next gate on the live demo path. The pinned Windows viewer is ready for the five-task human walkthrough. Physical Ctrl+3, the remaining specification evidence and the independent final ratings are pending. The earlier live checkpoint run recovered 24 of 24 rows with human approval. The frozen build still needs its own live recording. Full Windows confinement and native macOS remain release requirements.",
@@ -1893,6 +1893,11 @@
     }
   ],
   "activity": [
+    {
+      "date": "2026-12-04",
+      "title": "Repaired two custom canvases missing from the Windows accessibility tree",
+      "detail": "The genuine j11 viewer kept its navigation names and event 140 across views, but Windows exposed neither custom canvas. Standard Avalonia automation peers now expose the existing names and keyboard help. Two regressions failed before the repair and 39 affected tests passed after it. Native after-check remains pending."
+    },
     {
       "date": "2026-12-04",
       "title": "Pinned the Neo4j driver and MCP C# SDK source notices",

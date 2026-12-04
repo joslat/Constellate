@@ -257,6 +257,31 @@ five-task user repeat remain open.
 [Contrast evidence](2026-12-02-d9-takeover-evidence.md#settled-full-detail-contrast) ·
 [Recovery evidence](2026-12-02-d9-takeover-evidence.md#automatic-recovery-in-the-same-windows-window)
 
+### 4 December native canvas accessibility
+
+On the pinned `0449c16` Windows viewer, Windows UI Automation exposed all
+four icon-only navigation controls by name. The Collapse control became
+Expand and retained focus after the transition. Workspace, Timeline,
+Memory Graph and the Workspace return kept the same recorded sentence and
+event 140. Graph zoom, Fit graph, and the separate Node and Relationship
+legends also appeared in the native accessibility tree.
+
+Neither custom canvas appeared as an accessibility control. Selecting the
+recorded words on Timeline left Windows reporting focus on the unnamed
+scrolling pane. The two canvases already had accessible names and keyboard
+help, and both inherited Avalonia's peer for non-interactive controls.
+Each now supplies a standard `ControlAutomationPeer` so those properties
+reach assistive clients. This is a targeted repair for the observed native
+control exposure failure. Both independent reviewers accepted the scope.
+[Avalonia peer API](https://docs.avaloniaui.net/api/avalonia/automation/peers/controlautomationpeer)
+
+Both new headless cases failed on the old source at `IsControlElement`.
+After the repair, 39 affected keyboard, recorded-view, Memory Graph and
+motion cases passed. The new cases check the name, help, control/content
+roles, focusability and focus. The native after-check and actual human
+walkthrough remain separate. Private tree and test receipts are under
+`.relate/d9-accessibility-tree-20261204`.
+
 ### Earlier partial keyboard evidence
 
 Both reviewers found usable evidence for the sampled focus, contrast

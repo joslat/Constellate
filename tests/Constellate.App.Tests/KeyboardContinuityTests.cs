@@ -1,7 +1,9 @@
+using Avalonia.Automation.Peers;
 using Avalonia.Controls;
 using Avalonia.Headless;
 using Avalonia.Headless.XUnit;
 using Avalonia.Input;
+using Avalonia.Interactivity;
 using Avalonia.LogicalTree;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
@@ -12,6 +14,41 @@ namespace Constellate.App.Tests;
 // Real headless key input; native keyboard acceptance remains separate.
 public sealed class KeyboardContinuityTests
 {
+    [AvaloniaTheory]
+    [InlineData(ReplayView.Timeline, "TimelineCanvas", "Timeline observations", "Up and Down")]
+    [InlineData(ReplayView.Memory, "MemoryGraphCanvas", "Recorded memory graph", "Arrow keys")]
+    public void RecordedCanvasesExposeKeyboardHelpToAssistiveTools(
+        ReplayView view, string controlName, string accessibleName, string keyHelp)
+    {
+        var controller = new ReplayController(ReplayTests.Story());
+        controller.ShowMoment(StoryMoment.Passing);
+        controller.SetView(view);
+        var window = App.CreateWindow(controller);
+        window.Show();
+        try
+        {
+            Settle();
+            if (view == ReplayView.Memory)
+            {
+                Find<Button>(window, "MemoryLayoutGraph").RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+                Settle();
+            }
+            var canvas = Find<Control>(window, controlName);
+            var peer = ControlAutomationPeer.CreatePeerForElement(canvas);
+            Assert.True(peer.IsControlElement());
+            Assert.True(peer.IsContentElement());
+            Assert.True(peer.IsKeyboardFocusable());
+            Assert.Equal(accessibleName, peer.GetName());
+            Assert.Contains(keyHelp, peer.GetHelpText());
+            peer.SetFocus();
+            Assert.True(peer.HasKeyboardFocus());
+        }
+        finally
+        {
+            window.Close();
+        }
+    }
+
     [AvaloniaTheory]
     [InlineData(ReplayView.Workspace, ReplayView.Timeline, RawInputModifiers.None)]
     [InlineData(ReplayView.Memory, ReplayView.Timeline, RawInputModifiers.Shift)]
