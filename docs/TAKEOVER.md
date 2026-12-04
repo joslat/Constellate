@@ -39,6 +39,11 @@ times. At minimum width, some worktree and Inspector details need
 scrolling. Live confirmation remains a separate acceptance step.
 [Current Windows variant review](reviews/2026-12-03-d9-specification-disposition.md#current-conversation-build-on-the-retained-variants)
 
+The `1b8a500` Inspector kept an unsent draft and its selected proposal
+through a controlled local Relate outage at both Windows sizes. The same
+window restored editing after recovery. Both closed stores contained
+zero approvals. [Inspector reconnect evidence](reviews/2026-12-02-d9-takeover-evidence.md#current-inspector-draft-through-a-ledger-outage)
+
 The Windows participant can now double-click `Open-Constellate-Review.cmd`
 in the repository. The refreshed launcher verified all 121 viewer files
 and 140 events. The exact viewer opened and closed normally at both

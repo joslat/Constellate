@@ -516,6 +516,47 @@ the window closed, both child processes exited, and stderr stayed empty. The nat
 borrowed-ledger case exercises recovery from a local process outage. The owned operational
 host, an unconfirmed acknowledgement and actual human interaction remain outside this case.
 
+### Current Inspector draft through a ledger outage
+
+The `1b8a500` participant build repeated the approved local fault
+scenario at 1440×900 and 1100×760 at 96 DPI. The proposal and rule
+approval draft now appear in **Inspector**. The test used the 15-record
+prefix of the repository's checkpoint recording through event 101, before
+the recorded approval. It entered its own unsent draft on a borrowed
+connection to a disposable Relate store.
+
+| State | What the current Windows App showed |
+| --- | --- |
+| Connected | The pending proposal stayed selected. The exact draft was editable and **Approve rule** was enabled. |
+| Relate process unavailable | The same draft remained visible and read-only. **Approve rule** was disabled. The header identified the outage, and Workspace explained that it was showing the last verified observations. |
+| Connection restored | A new Relate process served the same scratch store at the same local endpoint. The existing window's periodic reader recovered without a manual refresh. It restored editability and the approval control at the same proposal and clock. |
+
+```powershell
+python D:/Constellate-D9-Inspector-Reconnect-20261204/Run-VerifiedInspectorReconnect.py
+pwsh -NoProfile -File D:/Constellate-D9-Inspector-Reconnect-20261204/Verify-ClosedReconnectStores.ps1
+```
+
+Both final commands exited 0. The two native windows and their four
+owned Relate processes closed. The ready and restored captures differ
+only in a 5×5 area in the animated header at each size. The first probe
+used an outdated approval caption and stopped before the outage. Its
+trace is retained. The corrected probe rendered six frames with the
+current caption. At minimum size, the prior 23-row failure, pending
+proposal, outage warning, exact draft and approval control are legible.
+
+The original recording and all 121 viewer files kept their hashes.
+The canonical prefix kept the same preflight and recovered digest
+`CCD1EEF8302828E5430E1D84275E610EA02DC2691713C75194469747E07942ED`.
+Read-only queries after closure found 15 events at clock 101, zero
+composer-word records and zero ledger approvals in each scratch store.
+Those queries kept the closed stores unchanged. File and process pins
+are in `D:/Constellate-D9-Inspector-Reconnect-20261204/verification.json`,
+SHA-256 `E31FED066BA0B17DA295D99150DF5E26A0880DD731F1C37B6AF00FE2939EC531`.
+The probe blocked hit testing and invoked no human action or model call.
+Both independent reviewers verified the captures and accepted this
+controlled fault evidence. Actual human submission and D9 acceptance
+keep their own evidence requirements.
+
 ### Lost check receipt on the current App
 
 Two existing affected tests passed on the Windows Release `c4a59d6` runner. Both use an

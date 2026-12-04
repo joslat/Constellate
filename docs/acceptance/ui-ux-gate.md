@@ -149,6 +149,12 @@ at separate recorded clocks. The result supplies recorded-state evidence
 for S05, S09, S13 and S14.
 [Current variant checks](../reviews/2026-12-03-d9-specification-disposition.md#current-conversation-build-on-the-retained-variants)
 
+The same viewer preserves a controlled unsent draft in Inspector during
+a local Relate outage at both Windows sizes. Approval is disabled during
+the outage. Reconnection restores editing at the same recorded clock.
+This supplies current S02, S11 and S14 fault evidence.
+[Inspector reconnect evidence](../reviews/2026-12-02-d9-takeover-evidence.md#current-inspector-draft-through-a-ledger-outage)
+
 Five actual user tasks: find the current importer rule; distinguish pending from approved;
 identify the unaffected control and stale work; follow the passing result to its human sentence;
 and move Workspace→Timeline→Memory→Workspace while retaining context. Record where help was

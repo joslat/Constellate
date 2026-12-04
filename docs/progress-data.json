@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
-  "sourceFingerprint": "88112f97668c5c1b8d9e02cd486bb79f8e044fba58d83661d6075bf263508cc1",
-  "updatedAt": "2026-12-04T18:33:49.9987126+00:00",
+  "sourceFingerprint": "10d5bbbe08736255be30d27cc94cb465f3f88636a2fb8907092a70ad65e4e1bd",
+  "updatedAt": "2026-12-04T18:38:46.2364365+00:00",
   "timezone": "Europe/Zurich",
   "headline": "4 December freeze qualification · D9 UI/UX review",
   "summary": "D9 is the next gate on the live demo path. The pinned Windows viewer is ready for the five-task human walkthrough. Physical Ctrl+3, the remaining specification evidence and the independent final ratings are pending. The earlier live checkpoint run recovered 24 of 24 rows with human approval. The frozen build still needs its own live recording. Native macOS verification is parked. Full Windows confinement remains open.",
@@ -1040,6 +1040,7 @@
             "reviews/2026-12-03-claude-owned-settings.md#native-windows-readback-of-the-haiku-model",
             "reviews/2026-12-03-checkbox-focus-and-receipts.md#participant-launch-verification",
             "reviews/2026-12-02-d9-takeover-evidence.md",
+            "reviews/2026-12-02-d9-takeover-evidence.md#current-inspector-draft-through-a-ledger-outage",
             "reviews/2026-12-03-claude-owned-settings.md",
             "reviews/2026-12-03-d9-keyboard-route.md",
             "reviews/2026-12-03-d9-startup-focus.md",
@@ -1985,6 +1986,11 @@
     }
   ],
   "activity": [
+    {
+      "date": "2026-12-04",
+      "title": "Verified Inspector draft recovery on the current Windows viewer",
+      "detail": "At 1440 by 900 and 1100 by 760, 1b8a500 kept the exact controlled draft, selected proposal and clock 101 through a real local Relate outage. Approval was disabled until the same window recovered automatically. Both closed stores retained 15 events, zero composer words and zero approvals. No model or human action ran."
+    },
     {
       "date": "2026-12-04",
       "title": "Prepared the live Memory rule delivery check for a human",
