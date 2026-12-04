@@ -265,6 +265,10 @@ An owned native Windows fixture also verified the separate unreported
 Bitdeer allowance and controlled local reset count through rewind and
 reopen. Relate confirmed one applied settings entry.
 [Native allowance evidence](reviews/2026-11-18-allowance-windows.md#3-december-native-bitdeer-allowance-and-entered-count)
+The `12f3216` native App also verified one refresh from the separate
+signed-in Claude Code account. It displayed two real usage windows and
+their reported reset timestamps, with the coding-account match unverified.
+[Ordinary Claude account display](reviews/2026-11-18-allowance-windows.md#4-december-ordinary-claude-account-display)
 The [morning rehearsal and demo storyboard](tracks/H-demo-and-submission.md#3-december-morning-rehearsal)
 points to the pinned Windows launch with optional Claude client limits,
 the separate human walkthrough and the tested read-only Relate query for the

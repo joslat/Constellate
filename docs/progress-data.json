@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
-  "sourceFingerprint": "51c79ead854cfd497d82cbf7c27b77e0b43a0f3c17e1aab6a541966908641ba9",
-  "updatedAt": "2026-12-04T00:18:39.5006946+00:00",
+  "sourceFingerprint": "d8f3be073932267482d9c11d5f6c60ce828bb16d28eebd75f81b9633226853c9",
+  "updatedAt": "2026-12-04T00:23:25.0508877+00:00",
   "timezone": "Europe/Zurich",
   "headline": "4 December freeze qualification · D9 UI/UX review",
   "summary": "D9 is the next gate on the live demo path. The pinned Windows viewer is ready for the five-task human walkthrough. Physical Ctrl+3, the remaining specification evidence and the independent final ratings are pending. The earlier live checkpoint run recovered 24 of 24 rows with human approval. The frozen build still needs its own live recording. Full Windows confinement and native macOS remain release requirements.",
@@ -1015,6 +1015,7 @@
             "reviews/2026-12-03-d9-specification-disposition.md",
             "reviews/2026-12-03-view-docking-and-walkthrough.md",
             "reviews/2026-11-18-allowance-windows.md#3-december-native-bitdeer-allowance-and-entered-count",
+            "reviews/2026-11-18-allowance-windows.md#4-december-ordinary-claude-account-display",
             "acceptance/evidence/2026-12-01-d9-native.json",
             "acceptance/ui-ux-legend.md",
             "reviews/2026-12-02-d9-takeover-evidence.md",
@@ -1888,6 +1889,11 @@
     }
   ],
   "activity": [
+    {
+      "date": "2026-12-04",
+      "title": "Verified native display of reported Claude account usage",
+      "detail": "One real allowance refresh in the native 12f3216 App displayed two percentage windows and literal reset times for the signed-in Claude account. A controlled clock advance verified expiry. Coding-account match and usable reset stayed unverified. The separate Bitdeer allowance remains unreported. No coding turn or ledger event occurred."
+    },
     {
       "date": "2026-12-04",
       "title": "Verified the judge walkthrough and refreshed the Devpost draft",

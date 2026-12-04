@@ -157,3 +157,44 @@ values are presented separately from a local entered count. Both
 independent reviewers accepted this controlled Windows scope. A same-account
 numerical allowance, its freshness and reset timing, and actual human
 usability retain their own evidence requirements.
+
+## 4 December ordinary Claude account display
+
+The Bitdeer route can run coding sessions while its provider allowance
+stays unreported. Constellate has no reported Bitdeer percentage or reset
+time on this route. A workspace-entered reset count has its own basis.
+
+The exact `12f3216` Windows App opened a new ordinary Claude workspace
+at 1440×900 and scale 1. Before refresh the account chip reported no
+allowance. One activation of **Refresh account allowance** called the
+normal owned Claude Code 2.1.334 reader. The native report showed two
+real windows with observed percentages and literal reset timestamps.
+The probe compared the rendered text with the returned values. It also
+verified the acquisition timestamp and, with an advanced presentation
+clock, confirmed that the UI hides the percentages after five minutes.
+
+The displayed report attributes the figures to the separate default
+signed-in Claude account. The match to the coding account and the
+provider's freshness remain unverified. Both reported reset timestamps
+were visible as source metadata. The usable reset stayed unreported
+because the reader has no reset-semantics attestation. The Bitdeer
+account and the workspace-entered count retain their separate scopes.
+
+```powershell
+$probe = '.relate/d9-ordinary-claude-allowance-20261204'
+dotnet build "$probe/probe/Constellate.NativeOrdinaryAllowance.csproj" -c Release -m:1 -nr:false -p:UseSharedCompilation=false
+python "$probe/run_probe.py"
+```
+
+Both commands exited 0. The refresh used only CLI initialization and
+the allowance request. The original CLI exited 0 with both pipes closed.
+The App and Relate closed normally. The ledger stayed at fence 0 with
+zero canonical coding starts. All 614 staged package files and the pinned
+source package, Relate binary and Claude executable kept their hashes.
+The native probe used internal control activation on an inactive test
+desktop. The capture shows account details and stays in the private
+evidence directory alongside the trace. The trace SHA-256 is
+`B21F36911F881692E06C3588BA1D4E72F3C5F29CBE522E8FE4ECF56ACFEAC38D`.
+Both independent reviewers accepted the native account report and tested
+presentation. Coding-account identity, vendor freshness, Bitdeer
+allowance and the human walkthrough remain open.
