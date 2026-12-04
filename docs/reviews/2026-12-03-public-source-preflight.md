@@ -582,3 +582,50 @@ Commands and receipts are under
 `D:/Constellate-Judge-Source-3cc6986-20261204`. This local rehearsal used
 no desktop or model. The final source choice, H6 participant trial,
 public GitHub destination and submission remain open.
+
+## 4 December cold judge rehearsal on the aligned walkthrough
+
+The exact `fede3cf` tree restored as one parentless commit in a fresh
+Windows clone with spaces in its path. The verifier matched all 1,270
+tracked files to their Git objects and verified the bundle without a
+remote, an alternate object store or prepared local kit. Redacted scans
+of the tree and standalone history returned the same three previously
+reviewed locations on unchanged blobs.
+
+All 563 local links and 304 heading or anchor references resolved across
+the twelve checked documents. The progress snapshot verified in the
+clone. The 92 previously reviewed raster assets matched their exact
+blobs. Windows OCR recognized the new Inspector walkthrough image with
+no matches for the configured local-path and email patterns.
+
+| Source route | Events | Passing rows | Direct Relate proof rows |
+| --- | ---: | ---: | ---: |
+| Repository shortcut invoked from outside the clone | 22 | 24 | 1 |
+| README recorded replay | 22 | 24 | 1 |
+| README authored preview | 21 | 24 | 0 |
+
+The shortcut took its source fallback against initially empty private
+NuGet package and HTTP caches on the Windows SDK 10.0.403 host. All 11
+restore manifests identified that cache. Their 77 referenced NuGet.org
+archives verified by SHA-512. One fallback directory was listed. Both
+recorded routes produced byte-identical direct proof at SHA-256
+`7B813CA04F84981656BECEF21E0E99B84A1307600DCC960C1072291B552EE823`.
+With LF line endings the row matches the Windows and Linux kit proof.
+All three Relate children closed, and each read-only proof query
+preserved its snapshot hash.
+
+The local source bundle has SHA-256
+`6933A34329FE2FB36A3E3675F823ACFD91299123EF3B10D09270896071C78901`.
+The commands and receipts are in `D:/Constellate-Judge-Source-fede3cf-20261204`.
+
+```powershell
+$rehearsal = 'D:/Constellate-Judge-Source-fede3cf-20261204'
+Get-Content -LiteralPath (Join-Path $rehearsal 'verification.json')
+Get-Content -LiteralPath (Join-Path $rehearsal 'judge-replay-verification.json')
+Get-Content -LiteralPath (Join-Path $rehearsal 'cold-cache-verification.json')
+```
+
+Two independent reviewers accepted the bounded source, replay and
+document checks. The rehearsal ran headlessly without model calls. The
+final source selection, H6 fresh-person replay and public submission
+remain open.

@@ -22,7 +22,7 @@ Other useful entry points:
 - [Full Windows App qualification evidence](tracks/H-release-candidate.md#windows-scrubber-test-correction) — all 710 cases pass, including keyboard focus on the replay thumb.
 - [Latest Windows replay-only ZIP](tracks/H-release-candidate.md#windows-replay-archive-with-conversation-synchronization) — both shipped terminal replays on `1b8a500`, with Conversation synchronized to the chart.
 - [Matched Windows and Linux evidence](tracks/H-release-candidate.md#matched-qualification-for-conversation-synchronization) — 710 Windows App cases and 3,912 Linux solution tests on `291b79f`, two SDK-free replays and identical Relate proof.
-- [Cold Windows judge rehearsal](reviews/2026-12-03-public-source-preflight.md#4-december-cold-judge-rehearsal-on-the-conversation-source) — the keyless shortcut, both README routes and direct Relate proof from the latest standalone source clone.
+- [Cold Windows judge rehearsal](reviews/2026-12-03-public-source-preflight.md#4-december-cold-judge-rehearsal-on-the-aligned-walkthrough) — keyless source fallback, both README routes and direct Relate proof from the standalone clone of the aligned walkthrough.
 - [Visual UI and integration status](visual-status.html) — current views, motion, harnesses, memory and Overseer.
 - [What is Constellate?](what-is-constellate.html) — the workspace lifecycle today and at full scope, with a real Timeline capture and an interactive visual language guide.
 - [Interactive main window design](main-window-design.html) — the center views, collapsible navigation and contextual details.

@@ -155,12 +155,14 @@ Relate proof. Both shipped Linux replay commands passed from a fresh
 extraction in offline SDK-free Ubuntu, with all 669 files unchanged.
 [Test correction and retained result](tracks/H-release-candidate.md#windows-scrubber-test-correction) · [Matched qualification](tracks/H-release-candidate.md#matched-qualification-for-conversation-synchronization)
 
-The separate judge-source rehearsal used a single-commit clone of
-`3cc6986`. The shortcut and both README replays reached 24 rows from
-empty private package caches. The source scan, 553 local references and
-11 new walkthrough images passed their checks. The final public source
-still follows the frozen run and participant review.
-[Latest judge-source rehearsal](reviews/2026-12-03-public-source-preflight.md#4-december-cold-judge-rehearsal-on-the-conversation-source)
+The standalone judge-source rehearsal used a single-commit clone of
+`fede3cf`. The shortcut fell back to source and both README replays ran
+from the same initially empty private package caches. All three reached
+24 rows and the two recorded routes gave identical direct Relate proof.
+The source scan, 563 local references and new Inspector walkthrough
+image passed their checks. Final source selection follows the participant
+review and frozen run.
+[Latest judge-source rehearsal](reviews/2026-12-03-public-source-preflight.md#4-december-cold-judge-rehearsal-on-the-aligned-walkthrough)
 
 The guided 01 replay now labels the evidence and history controls by
 their actual text and location. The updated build on D: has read-only
