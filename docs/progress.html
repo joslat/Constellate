@@ -119,8 +119,8 @@
 </div>
 <script id="progress-data" type="application/json">{
   "schemaVersion": 2,
-  "sourceFingerprint": "a386179e1f77fe08abfbe1d4e8bc2970ca163459bb9b2bd46dc6bdc11aa54f6b",
-  "updatedAt": "2026-12-04T05:01:40.6007496+00:00",
+  "sourceFingerprint": "550d1d5874ea2595ee4c9bab0ba97e5e11b1f64e3029bf2429ba500badd52e61",
+  "updatedAt": "2026-12-04T05:09:37.5461003+00:00",
   "timezone": "Europe/Zurich",
   "headline": "4 December freeze qualification · D9 UI/UX review",
   "summary": "D9 is the next gate on the live demo path. The pinned Windows viewer is ready for the five-task human walkthrough. Physical Ctrl+3, the remaining specification evidence and the independent final ratings are pending. The earlier live checkpoint run recovered 24 of 24 rows with human approval. The frozen build still needs its own live recording. Full Windows confinement and native macOS remain release requirements.",
@@ -1783,9 +1783,10 @@
           "id": "H5",
           "title": "Self-contained Windows / macOS / Linux builds",
           "status": "planned",
-          "detail": "The Windows and Linux full archives and the clean Windows replay-only ZIP passed extraction, both keyless replays and direct Relate proof. Both Mac cross-publishes passed notice staging. Three AgentMemory package rows, whole-kit review, native macOS, Windows confinement and frozen packages remain open.",
+          "detail": "The cbcf591 Windows replay-only ZIP passed extraction, both keyless replays and the same direct Relate proof as the full kit. The full Windows and Linux archive rehearsals and both Mac notice cross-publishes also passed. Three AgentMemory package rows, whole-kit review, native macOS, Windows confinement and frozen packages remain open.",
           "phase": "release",
           "evidence": [
+            "tracks/H-release-candidate.md#same-source-windows-replay-only-zip",
             "tracks/H-release-candidate.md#4-december-windows-replay-only-archive-rehearsal",
             "tracks/H-release-candidate.md#4-december-release-archive-rehearsal",
             "tracks/H-release-candidate.md#4-december-agent-framework-and-pdfsharp-package-notices",
@@ -2027,6 +2028,11 @@
     }
   ],
   "activity": [
+    {
+      "date": "2026-12-04",
+      "title": "Verified the current Windows replay-only judge archive",
+      "detail": "The clean cbcf591 Windows ZIP has 577 entries at 132 MB. Both shipped commands passed from an extraction with spaces and returned 24 rows. The direct Relate proof matched the full kit. The replay-only profile omits 103 Copilot CLI files and ten related notices. Whole-kit rights, native runners and final acceptance remain open."
+    },
     {
       "date": "2026-12-04",
       "title": "Prepared the D9 observer sheet",

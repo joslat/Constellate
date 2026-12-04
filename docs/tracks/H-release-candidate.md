@@ -36,6 +36,43 @@ Windows App suite belongs to `ac7fa6c`. D9 participant scoring, freeze
 selection, H10 human approval, full platform qualification and release
 remain open.
 
+### Same-source Windows replay-only ZIP
+
+The clean `cbcf591` Windows replay-only build produced 576 payload files.
+Its 577-entry ZIP, including the manifest, is 132,060,582 bytes.
+
+| Pin | SHA-256 |
+| --- | --- |
+| `constellate-replay-only-win-x64.zip` | `310E407438F0D73DCDC97F8C04F4D966A92F70ECBD3A17A3485605FDEE7DF85A` |
+| `kit.manifest.json` | `BC01A715213FCA8F95470C915AF9B7D65DE6C777A2EAE1690E405C266E037FC7` |
+| Direct recorded proof row | `4F56227E2619682986DB197073E946AC54BD261469F10179E0BC88EB5E6CF8DE` |
+
+| Command | Observed result |
+| --- | --- |
+| `Build-ReplayKit.ps1 -RuntimeIdentifier win-x64 -ReplayOnly -OutputDirectory ./.relate/replay-kit` | Exit 0 in a clean `cbcf591` checkout extracted from the Linux handoff archive. All 439 recorded build inputs match the Git blobs. |
+| `Compare-Payload.ps1` | The same-commit full kit has 689 payload files. The 113 omitted paths match the earlier reviewed archives by path, size and hash. They are the 103 downloaded Copilot CLI payload files and ten CLI or search-helper notice paths. The replay kit keeps the managed SDK and seven public replay inputs. |
+| `Test-ReplayKit.ps1` and `Test-ReplayKitRelateNotice.ps1` with the replay-kit manifest pin | Both replays passed. All five Relate notice checks passed. |
+| `Pack-Windows.ps1` and `Verify-Extracted.ps1` | The ZIP extracted into a path with spaces and matched every manifest file. Both shipped `RUN.md` replays ran in Windows PowerShell 5.1. The store recording applied 22 events and the authored preview applied 21. Both returned 24 passing rows and closed their Relate children. The direct query on the recorded `.rl` matched the full kit's proof byte for byte. The snapshot, ZIP and extracted files kept their hashes. |
+
+The kits have 551 byte-identical paths in common and 25 common paths
+with differing bytes. The latter include rebuilt assemblies and symbols,
+`RUN.md`, the dependency inventory and Constellate's license line endings.
+Four full-kit build input hashes differ from the Git blobs only by Windows
+line endings, including one CRLF in `ClaudeUsageReader.cs`. The two App
+assemblies retain separate payload hashes.
+
+The remaining notice rows without a preserved file are the three
+AgentMemory 2.3.1 packages. Its reviewed license input and 19 loose
+migrations remain in the [AgentMemory preflight](#agentmemory-notice-preflight).
+QuestPDF is present through `Constellate.Checks` → AgentEval 1.0.0-rc.2.
+The replay-only profile limits the CLI exposure. It still needs whole-kit
+redistribution review for the payload it ships.
+
+Both independent reviewers accepted the engineering scope. The private
+archive and receipts are under `.relate/rc-replay-cbcf591-20261204`.
+`ReleaseReady` is false. Native macOS, full Windows confinement, frozen
+artifacts, fresh-person acceptance and publication remain open.
+
 ## 4 December current native Linux engineering candidate
 
 The same clean `cbcf591` passed all **3,882 tests** across 11 suites on
@@ -92,6 +129,14 @@ The local Windows qualification component check on the revised tool
 stopped at the native symbolic-link prerequisite. The Linux receipts,
 failed Windows check and portable source transfer are under
 `.relate/release-cold-build-20261204`.
+
+On 4 December, the repository runner API reported zero registered
+self-hosted runners. The latest hosted CI run was 29 November. The Windows
+and macOS job records both contain zero steps and a billing or spending
+limit annotation. This check made no configuration changes and queued no
+jobs. The qualification scripts still match the source of the local
+Windows symbolic-link refusal. The runner receipt is in
+`.relate/rc-replay-cbcf591-20261204/runner-availability.json`.
 
 ## 3 December Relate loader requirements and clean Linux rehearsal
 

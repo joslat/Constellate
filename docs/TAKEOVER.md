@@ -39,6 +39,12 @@ also reproduced the original j11 waiting and passing states. The review
 records the exact pins if this source is selected at freeze.
 [Current Windows engineering option](tracks/H-release-candidate.md#4-december-current-windows-engineering-candidate)
 
+The same commit also built a private Windows replay-only ZIP. Both
+shipped judge commands passed from a fresh extraction, and the direct
+Relate row matched the full kit. The downloaded Copilot CLI is omitted.
+The package still carries the managed SDK and needs redistribution review.
+[Windows replay-only archive](tracks/H-release-candidate.md#same-source-windows-replay-only-zip)
+
 The same `cbcf591` passed all 3,882 tests on offline native Linux after
 a serial prebuild recovered from an initial parallel file-sharing
 failure. The new archive's shipped shell blocks passed on SDK-free
@@ -74,8 +80,9 @@ review and any fixes found during acceptance can extend the schedule.
 
 The first available participant slot goes to D9. Its Windows viewer,
 task list and blank observation sheet are ready. While waiting, allow
-15–30 minutes to check the remaining notice decisions against the
-verified standalone clone and locate the two required runners. The video
+15–30 minutes for the outstanding notice decisions and runner access.
+The GitHub API shows zero registered self-hosted runners. Its latest
+Windows and macOS jobs stopped at billing before any step. The video
 rehearsal already has timed captions and the five replacement shots mapped.
 After H10, lead with the saved correction, the Fixer's new rule receipt,
 and the 23/24 → 24/24 result with its Relate proof. Leave new feature work
