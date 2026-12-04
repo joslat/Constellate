@@ -69,6 +69,75 @@ notice rows, whole-kit redistribution review, full Windows and native
 macOS qualification, the frozen live run and fresh-person replay
 remain open.
 
+### Package archive provenance and the published AgentEval rebuild
+
+The two `ddd4231` Windows profiles contain a retained local build of
+`AgentEval/1.0.0-rc.2`. All 15 selected assemblies and
+`THIRD-PARTY-NOTICES.md` match the local archive at repository commit
+`652d9b361a6632fcce121c15359b9f31e6a4b60e`. The `42c3cbb` Linux
+archive matches the NuGet.org package at commit
+`6442da18659a666aa859472594bb917e4258d74b`. The package ID, version and
+MIT declaration are the same. The assemblies, third-party notice and
+NuGet content hashes differ. The cold-cache Windows source replay and
+the engineering kit results each keep their own evidence. Keep the old
+Windows packages private for their recorded rehearsals.
+
+The Windows full inventory matched 689 files. The Windows replay ZIP
+matched 576 payload files, and the Linux archive matched 668. For each
+Windows kit, 82 runtime entries, 11 native entries and 19 loose
+AgentMemory migrations matched the selected package members. Linux
+matched 82 runtime entries, four native entries and the same 19
+migrations. The SDK 10.0.403 NuGet reader calculated the content hashes
+of 52 public package archives and the retained local AgentEval archive.
+The audit matched each package's NuGet content hash to the published
+`Constellate.App.deps.json` and each selected asset to the archive bytes.
+
+The Windows profiles each verified 30 package notice links directly
+against archive bytes. Linux verified 29. Each also has 49 references
+to component notices present in its manifest. Those references keep
+their existing source-specific review. The three AgentMemory notice
+rows still need the publisher license decision and all kits retain
+`ReleaseReady=false`.
+
+The replacement Windows replay-only kit was built from clean `03475e3`
+with an isolated offline restore using retained NuGet.org archives. Its
+AgentEval archive SHA-256 input was
+`336333649B49658625F0B9088443039154DC5250706D962A0E5419EB8FD15D93`.
+The 576-file manifest SHA-256 is
+`376C54CC46DAEEF43ACC8F1B43191B0879E87BB9EB295EF47F55A09B4F781CBD`.
+The 577-entry ZIP SHA-256 is
+`30B093B9DA5CB55FDC753AB47C907B45C87CE0A6CB17A52723B830D886A5DB50`.
+The audit matched all 15 replacement assemblies and the notice to
+the published archive. All seven public story inputs kept their hashes.
+Both commands shipped with the new ZIP passed from a fresh extraction
+in Windows PowerShell 5.1. The recorded and authored routes replayed
+22 and 21 events, reached 24 passing rows, and closed the Relate
+children. The read-only query on the new snapshot returned the same
+proof row, with SHA-256
+`4F56227E2619682986DB197073E946AC54BD261469F10179E0BC88EB5E6CF8DE`.
+The query preserved the snapshot bytes. The official replay verifier
+also passed both routes, and all five Relate notice checks passed.
+No models ran.
+
+```powershell
+python .relate/kit-package-audit-20261204/Verify-KitPackages.py
+pwsh -NoProfile -File .relate/kit-package-audit-20261204/Verify-PackageContentHashes.ps1
+pwsh -NoProfile -File .relate/kit-package-audit-20261204/Build-PublishedPackages.ps1
+pwsh -NoProfile -File .relate/kit-package-audit-20261204/Verify-PublishedWindowsJudge.ps1
+python .relate/kit-package-audit-20261204/Verify-KitPackages.py --candidate
+```
+
+The initial isolated restore reported `NU1101` for the Windows Desktop
+runtime pack. The retry used the retained NuGet.org runtime archive in
+the isolated source and published successfully. The prior verifier
+attempt also exposed the AgentEval hash difference and the doubled slash
+in the QuestPDF notice archive paths. Both reviewers confirmed the
+historical split and the bounded verification scope. The historical
+and replacement inventories have separate private receipts under
+`.relate/kit-package-audit-20261204`. The replacement is for public kit
+review and retains the redistribution, full Windows, native Mac and
+fresh-person gates.
+
 ### Full H10 package preflight
 
 The H10 launch recipe now verifies the entire inventory against the

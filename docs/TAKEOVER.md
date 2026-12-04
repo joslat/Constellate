@@ -121,6 +121,16 @@ package archives. All four publisher notice files in each kit matched
 its RID source. The whole-kit review and native macOS remain open.
 [Runtime pack evidence](tracks/H-release-candidate.md#net-and-aspnet-core-runtime-package-provenance)
 
+The package audit found that both retained `ddd4231` Windows kits
+contain the local AgentEval build, while the Linux archive contains
+the NuGet.org build at the same version. All 15 AgentEval assemblies
+and the package notice differ. The private Windows rehearsal evidence
+stays tied to its original packages. Clean `03475e3` built a separate
+Windows replay-only kit with the published archive in an isolated
+restore. The new ZIP verified all 15 published assemblies and ran both
+judge routes from a fresh extraction. The direct Relate proof matched.
+[Package provenance](tracks/H-release-candidate.md#package-archive-provenance-and-the-published-agenteval-rebuild)
+
 One read-only brief on the ordinary Claude route reported
 `claude-haiku-5-5` and delivered a fixture rule through real Relate. The
 client estimated US$0.00087526. The packaged Inspector showed the model

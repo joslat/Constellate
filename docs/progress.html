@@ -119,8 +119,8 @@
 </div>
 <script id="progress-data" type="application/json">{
   "schemaVersion": 2,
-  "sourceFingerprint": "67fc43ce7d6f2107df87d6ca6884e875db0289c6f6c9b7ce5a46c8498bab98d1",
-  "updatedAt": "2026-12-04T08:13:09.5380272+00:00",
+  "sourceFingerprint": "07f1d6fe00b10b1a30c3ffe8878a3818b67ac0c488d274d1471c28c4b2940f76",
+  "updatedAt": "2026-12-04T08:24:18.7158283+00:00",
   "timezone": "Europe/Zurich",
   "headline": "4 December freeze qualification · D9 UI/UX review",
   "summary": "D9 is the next gate on the live demo path. The pinned Windows viewer is ready for the five-task human walkthrough. Physical Ctrl+3, the remaining specification evidence and the independent final ratings are pending. The earlier live checkpoint run recovered 24 of 24 rows with human approval. The frozen build still needs its own live recording. Full Windows confinement and native macOS remain release requirements.",
@@ -1793,11 +1793,12 @@
           "id": "H5",
           "title": "Self-contained Windows / macOS / Linux builds",
           "status": "planned",
-          "detail": "The ddd4231 Windows kits and 42c3cbb Linux archive passed both keyless replays with matching direct Relate proof. The exact .NET and ASP.NET Core 10.0.14 runtime files and publisher notices matched in all three current kits. Three AgentMemory notice rows, whole-kit review, native macOS, Windows confinement and frozen packages remain open.",
+          "detail": "Both ddd4231 Windows profiles contained a local AgentEval build at the same version as NuGet.org. The audited Linux archive used the published build. The 03475e3 replacement Windows ZIP matched all 15 published assemblies and the notice. Both judge routes passed from a fresh extraction. The recorded replay returned the same direct Relate proof. Three AgentMemory notice rows, whole-kit review, native macOS, Windows confinement and frozen packages remain open.",
           "phase": "release",
           "evidence": [
             "tracks/H-release-candidate.md#4-december-current-cold-native-linux-qualification",
             "tracks/H-release-candidate.md#4-december-windows-package-pair",
+            "tracks/H-release-candidate.md#package-archive-provenance-and-the-published-agenteval-rebuild",
             "tracks/H-release-candidate.md#net-and-aspnet-core-runtime-package-provenance",
             "tracks/H-release-candidate.md#same-source-windows-replay-only-zip",
             "tracks/H-release-candidate.md#4-december-windows-replay-only-archive-rehearsal",
@@ -2044,6 +2045,11 @@
     }
   ],
   "activity": [
+    {
+      "date": "2026-12-04",
+      "title": "Rebuilt the Windows judge kit with published AgentEval",
+      "detail": "The package audit matched the older Windows assemblies and notice to the local AgentEval archive and Linux to the different NuGet.org archive. Clean 03475e3 restored the published archive in isolation. All 15 assemblies and the notice matched. Both keyless routes passed from the new 577-entry ZIP, and the direct Relate proof matched. The kit remains private pending release review."
+    },
     {
       "date": "2026-12-04",
       "title": "Explained known stages of live desktop startup failures",

@@ -64,6 +64,12 @@ Its same-source keyless archive passed after fresh extraction. The recipe
 below accepts the full kit if the freeze review selects it.
 [Current Windows package pair](../tracks/H-release-candidate.md#4-december-windows-package-pair)
 
+Both retained `ddd4231` Windows profiles used a local AgentEval build.
+Use the package provenance record when selecting the frozen candidate
+and preparing the public judge kit. The separate published-package
+Windows kit is replay-only and has its own evidence.
+[Package provenance](../tracks/H-release-candidate.md#package-archive-provenance-and-the-published-agenteval-rebuild)
+
 ## 1. Observe the five-task walkthrough
 
 From the repository root, the operator can check the pinned 121-file
