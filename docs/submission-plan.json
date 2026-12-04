@@ -14,7 +14,8 @@
       "Parked tasks are not now, not deleted. Their code and records stay; nobody resumes them before submission.",
       "After phase 1 a valid entry exists. Every later phase only makes it better.",
       "Protected product semantics stay: human-only composer approval, exact human words, truthful observations, Relate as the only database.",
-      "One lane, one folder, one worktree. A lane's tests ship with its change."
+      "One lane, one folder, one worktree. A lane's tests ship with its change.",
+      "Constellate performs well up to about 20,000 entries and is meant for short and medium tasks. Every store we ship stays under that, and nothing claims more."
     ]
   },
   "phases": [
@@ -100,14 +101,14 @@
       "owner": "Both", "lane": "Build graph", "est": 1, "deps": ["R1"], "status": "todo", "needs": "yes", "needsWhat": "Read one page and confirm the labels, and that a separate tool may write this demonstration store with parameters only (rule 4). 10 minutes.", "jury": ["graph"], "stretch": "" },
     { "id": "G2", "phase": 2, "order": 14, "title": "Import the repository's history into Relate",
       "what": "tools/buildgraph: one command reads Git (commits, parents, files), the tracker's tasks and the review records that cite commits, and writes a Relate store through parameterized Cypher. It needs only Git, PowerShell and the relate binary, so a judge can rebuild it.",
-      "doneWhen": "demo/constellate-build.rl exists, a rebuild from a fresh clone gives the same node and relationship counts, and the importer has tests.",
+      "doneWhen": "demo/constellate-build.rl exists, a rebuild from a fresh clone gives the same node and relationship counts, the build prints that the store is under 20,000 entries (nodes plus relationships), and the importer has tests.",
       "owner": "Claude", "lane": "Build graph", "est": 5, "deps": ["G1"], "status": "todo", "needs": "", "needsWhat": "", "jury": ["graph", "working"], "stretch": "" },
     { "id": "G3", "phase": 2, "order": 15, "title": "Rules as revisions, read from Git",
       "what": "A small manifest names each rule and where its text lives. The importer reads that text at every commit and creates a revision whenever it changes, with SUPERSEDES between them. Each commit links to the brief that was in its tree.",
       "doneWhen": "The 17 November harness change, the 29 November lean rule and the 4 December replan each appear as a revision with their committed words.",
       "owner": "Claude", "lane": "Build graph", "est": 2.5, "deps": ["G1"], "status": "todo", "needs": "", "needsWhat": "", "jury": ["graph", "original"], "stretch": "" },
     { "id": "Q1", "phase": 2, "order": 16, "title": "Queries that find something",
-      "what": "Four queries on the build graph: what was built under a rule that was later replaced, the path from a file back to the rule in force, finished tasks whose evidence is older than their code, and the share of commits that touched no code. Each under 15 lines.",
+      "what": "Four queries on the build graph: what was built under a rule that was later replaced, the path from a file back to the rule in force, finished tasks whose evidence is older than their code, and the share of commits that touched no code. Each under 15 lines, with its time recorded at the store's real size.",
       "doneWhen": "Each query returns in milliseconds on the committed store and its result is written down.",
       "owner": "Claude", "lane": "Snapshot and queries", "est": 3, "deps": ["G2", "G3"], "status": "todo", "needs": "", "needsWhat": "", "jury": ["graph", "benefit"], "stretch": "" },
     { "id": "Q2", "phase": 2, "order": 17, "title": "Choose the findings, or stop",
@@ -144,7 +145,7 @@
       "doneWhen": "Every picture on the README's first two screens is a real recording.",
       "owner": "Claude", "lane": "App", "est": 1, "deps": ["A3"], "status": "todo", "needs": "", "needsWhat": "", "jury": ["docs"], "stretch": "" },
     { "id": "A5", "phase": 3, "order": 25, "title": "The desktop app opens the build graph",
-      "what": "Memory Navigator reads the build store read-only. Cut first if time runs short.",
+      "what": "Memory Navigator reads the build store read-only. Only if the store is well under the 20,000-entry limit and the views stay fast. Cut first if time runs short.",
       "doneWhen": "The app shows the build graph without writing to it.",
       "owner": "Claude", "lane": "App", "est": 4, "deps": ["G2", "A3"], "status": "later", "needs": "", "needsWhat": "", "jury": ["graph"], "stretch": "yes" },
 

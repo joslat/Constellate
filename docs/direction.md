@@ -70,7 +70,7 @@ Cypher. If not, the exported files stay.
 | Store | Holds | Size | Words |
 | --- | --- | --- | --- |
 | `demo/constellate-loop.rl` | The recorded loop: four Claude Code sessions, the failed and passing checks, the approval | 48 nodes, 33 relationships | The owner's sentence, kept as typed |
-| `demo/constellate-build.rl` | The build of this repository, read from Git | About 2,900 nodes and 13,000 relationships (estimate; parts below are measured) | Rule text as committed |
+| `demo/constellate-build.rl` | The build of this repository, read from Git | About 2,900 nodes and 11,000 relationships (estimate; parts below are measured) | Rule text as committed |
 
 ## The build graph
 
@@ -81,17 +81,16 @@ with one command.
 | --- | --- | --- | --- |
 | `Commit` | Each commit on `main` | Git | 1,089 measured |
 | `File` | Each path ever changed | Git | 1,295 measured |
-| `Brief` | Each committed version of `AGENTS.md`, `docs/execution-rules.md`, `docs/build-authority.md` | Git | About 33 |
+| `Brief` | Each distinct state of the standing briefs: `AGENTS.md`, `docs/execution-rules.md` and `docs/build-authority.md` together | Git | About 33 |
 | `Decision`, `Revision` | Each rule named in the manifest, and each change of its text | Text at a named anchor, per commit | To be measured |
 | `Task`, `Track` | The tracker's tasks and tracks | `docs/progress-data.json` | 101 and 8 |
 | `Record` | Each review, track or acceptance note that cites a commit | Text | 247 measured |
-| `Day` | Each day with a commit | Git | 16 |
 
 | Relationship | Meaning | Basis |
 | --- | --- | --- |
 | `(Commit)-[:PARENT]->(Commit)` | History | Git |
 | `(Commit)-[:TOUCHED {status}]->(File)` | The commit changed the file | Git; 6,704 measured |
-| `(Commit)-[:MADE_UNDER]->(Brief)` | That version of the brief was in the commit's parent tree | Git |
+| `(Commit)-[:MADE_UNDER]->(Brief)` | That state of the briefs was in the commit's parent tree | Git; one per commit |
 | `(Brief)-[:INCLUDES]->(Revision)` | The brief contained these words | Text |
 | `(Revision)-[:SUPERSEDES]->(Revision)` | The text at one anchor changed | Derived from two versions |
 | `(Revision)-[:INTRODUCED_BY]->(Commit)` | The commit that first carried the words | Git |
@@ -124,8 +123,21 @@ Git facts; no model supplies statement text. Task G1 asks the owner to confirm t
 | --- | --- | --- | --- |
 | 0 | The recorded loop | 48 | Measured |
 | 1 | Git history, briefs, rules, tasks, records | About 2,900 | Estimate from measured parts; task G2 |
-| 2 | One recorded test run as `Check` nodes on the submitted commit | About 6,800 | Estimate; uses the baseline run of R4 |
+| 2 | One recorded test run on the submitted commit, as one `Check` per test class | About 3,200 | Estimate; uses the baseline run of R4 |
 | 3 | Real sessions from the final days, attached through the hook floor | Not known | Optional, after the core |
+
+### The size limit
+
+The owner stated on 5 December that Constellate performs well up to about 20,000 entries and
+degrades beyond that; it is meant for short and medium tasks. We read "entries" as nodes plus
+relationships in one store. Consequences:
+
+- The build store is designed for about 14,000 entries: one `MADE_UNDER` per commit, the day
+  as a property and not a node, and test results per class and not per test.
+- The importer prints the store's size and fails above 20,000 entries.
+- Query times are recorded at the real size (task Q1). The README states the measured size
+  and says what Constellate is for: a task or a week of work, not years of history.
+- The desktop app does not load the build store unless it stays well under the limit (A5).
 
 ### First findings, measured from Git
 
