@@ -66,6 +66,24 @@ at least3/4 in EVERY category AND all hard gates passed. Null means unassessed; 
 aggregate score until every category has both ratings. Weights and denominator stay fixed.
 92 is a stretch target within the same budget, never a reason to reopen a passed gate.
 
+### 4 December review planning
+
+The four currently scoped lower ratings contribute 37.5 points across
+categories with a combined weight of 50. The two remaining categories
+each weigh 25. Holding the existing scoped ratings for this calculation,
+the possible totals at or above the category floor are below.
+
+| Lower specification rating | Lower task usability rating | Hypothetical total |
+| ---: | ---: | ---: |
+| 3 | 3 | 75.00 |
+| 3 | 4 | 81.25 |
+| 4 | 3 | 81.25 |
+| 4 | 4 | 87.50 |
+
+The final reviewers use current evidence for all ratings. The five-task
+human review and applicable live specification checks remain open. The
+aggregate is unassessed, and all hard gates still apply.
+
 ## Specification comparison matrix
 
 Current screens ABOVE “Earlier set” in screens.md are authoritative. Reference images are

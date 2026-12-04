@@ -179,6 +179,13 @@ SDK-free Linux run returned the same direct Relate proof. The archives
 remain local engineering rehearsals.
 [Archive rehearsal](tracks/H-release-candidate.md#4-december-release-archive-rehearsal)
 
+Both macOS app targets cross-published from Windows. Two bundled QuestPDF
+libraries declare macOS 15.0 on Apple Silicon and Intel. The private native
+runner archive restored the exact source tree offline on Linux, and the
+native Mac qualification commands are ready. Actual Mac runs, signing and
+platform acceptance remain open.
+[Mac build inputs and runner handoff](reviews/2026-12-03-relate-binary-host-requirements.md#4-december-macos-cross-publish-and-runner-inputs)
+
 The revised 1:50 video rehearsal ends with a read-only Relate query on the
 recorded `.rl` and the tested keyless replay command. The private viewing
 cut adds dated native stills of the proposal, saved human sentence and

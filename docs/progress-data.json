@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
-  "sourceFingerprint": "0bf5d7e42fa73486f5fe7dc4ab0c52418e57704c951dc758096774a973ff5677",
-  "updatedAt": "2026-12-04T02:46:50.9321621+00:00",
+  "sourceFingerprint": "cb33eb0f68b90128500c78a0d27e2c8d13465e7f9a3dfa3eea85ed059e9ba06b",
+  "updatedAt": "2026-12-04T02:57:10.7326298+00:00",
   "timezone": "Europe/Zurich",
   "headline": "4 December freeze qualification · D9 UI/UX review",
   "summary": "D9 is the next gate on the live demo path. The pinned Windows viewer is ready for the five-task human walkthrough. Physical Ctrl+3, the remaining specification evidence and the independent final ratings are pending. The earlier live checkpoint run recovered 24 of 24 rows with human approval. The frozen build still needs its own live recording. Full Windows confinement and native macOS remain release requirements.",
@@ -405,11 +405,12 @@
           "id": "B7",
           "title": "Full portable initialization and stable-reopen acceptance",
           "status": "blocked",
-          "detail": "Clean ac7fa6c passed 3,882 native Linux cases and both full-kit replays. The packaged Windows App suite passed all 688 cases. An earlier Windows component run passed 3,175 of 3,194. The runner stops before the SDK when either link probe fails. Recorder's 19 Windows link cases, native macOS and hosted incident disposition remain open.",
+          "detail": "Clean ac7fa6c passed 3,882 native Linux cases and all 688 packaged Windows App cases. The Windows runner checks both link types before SDK invocation. Both Mac targets cross-published and the native runner source archive restored offline on Linux. The 19 Windows link cases, native Mac runs and hosted incident disposition remain open.",
           "phase": "release",
           "evidence": [
             "tracks/B-stable-reopen-acceptance.md",
             "tracks/H-release-candidate.md",
+            "reviews/2026-12-03-relate-binary-host-requirements.md#native-source-handoff-rehearsal",
             "tracks/H-replay-kit-tooling.md#4-december-windows-qualification-link-preflight",
             "reviews/2026-12-03-freeze-operator-preflight.md",
             "reviews/2026-12-03-corrected-freeze-candidate.md",
@@ -1902,6 +1903,11 @@
     }
   ],
   "activity": [
+    {
+      "date": "2026-12-04",
+      "title": "Verified macOS build inputs and the native runner handoff",
+      "detail": "Clean 8d4c5c4 cross-published both full macOS app targets on Windows. Two published QuestPDF libraries declare macOS 15.0 in each target. Both SDK-selected Copilot bundles and their native search layout were checked statically. The SHA-pinned source handoff restored all 1,240 tracked files and the exact tree offline on Linux. Native macOS and final release remain open."
+    },
     {
       "date": "2026-12-04",
       "title": "Reviewed tracked paths and media for the public source decision",

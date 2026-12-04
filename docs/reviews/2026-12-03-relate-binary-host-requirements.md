@@ -98,3 +98,79 @@ See `verify-offline-kit.sh`, `offline.stdout`, `offline.exit` and the
 container settings in `.relate/judge-readiness-d6a60ae-20261204`. This
 checks the headless engineering kit on a clean runtime. H6 still depends
 on the final artifacts and fresh-person acceptance.
+
+## 4 December macOS cross-publish and runner inputs
+
+Clean `8d4c5c4` self-contained app publishes for `osx-arm64` and
+`osx-x64` both exited 0 on Windows with .NET SDK `10.0.403`. The normal
+publish restored each `.NET 10.0.14` runtime and downloaded the matching
+Copilot CLI 1.0.109 bundle. No App, Relate or Copilot binary ran on macOS.
+[Copilot CLI release](https://github.com/github/copilot-cli/releases/tag/v1.0.109)
+
+```powershell
+dotnet publish src/Constellate.App/Constellate.App.csproj -c Release -r $rid --self-contained true --nologo -m:1 -nr:false `
+    -p:UseSharedCompilation=false -p:UseArtifactsOutput=true "-p:ArtifactsPath=$build" -p:CopilotCliDownloadTimeout=90 -o $publish
+```
+
+| Target | Published app files | Mach-O files inspected | Apphost deployment field | Pinned Relate field | Highest field for this target |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| `osx-arm64` | 610 | 36 | 12.0 | 11.0 | 15.0 |
+| `osx-x64` | 612 | 38 | 12.0 | 10.12 | 15.0 |
+
+Both `libQuestPdfSkia.dylib` and `libqpdf.dylib` declare macOS 15.0 for
+both architectures. Each file matches the selected entry in the QuestPDF
+2026.2.4 archive. Use macOS 15 or newer for the first native full-kit
+qualification. Apple defines these values in the version load commands.
+The completed runtime and platform checks still need a native Mac.
+[Apple Mach-O load command source](https://github.com/apple-oss-distributions/xnu/blob/main/EXTERNAL_HEADERS/mach-o/loader.h) · [Microsoft .NET support on macOS](https://learn.microsoft.com/en-us/dotnet/core/install/macos#supported-versions)
+
+The Intel Copilot package includes both architectures of `rg` and `tgrep`
+under separate `darwin-x64` and `darwin-arm64` directories. Each helper
+matches its directory's architecture and the corresponding file in the
+SDK extraction. The Arm64 package carries the Arm64 pair. Both root CLI
+license files match the existing pin. Native helper selection and the
+Mac-specific search notice inventory remain open.
+
+Both inspection scripts read the actual native headers. The first parser
+reported unsupported loader commands and its first Intel pass flagged the
+alternate Arm64 search helper. A raw header reader confirmed the deployment
+and signature-command fields for all 74 recorded paths. Actual signature
+validation and downloaded archive behavior require the native host. The
+cross-publish logs and static inventories are under
+`.relate/macos-cross-preflight-20261204`. Independent reviews checked the
+loader evidence and the source-transfer boundary.
+
+### Native source handoff rehearsal
+
+The private `constellate-native-source-8d4c5c4.tar.gz` contains a shallow
+Git clone with one visible commit. A fresh offline Linux extraction proved
+the SHA-256, exact `8d4c5c4` commit and tree, all 1,240 restored tracked
+files, and an empty status. The extracted source has no Git remote or object
+alternate. The archive and checksum file are under
+`.relate/macos-native-handoff-20261204`.
+
+On a native Mac, these commands restore the engineering source. Record
+`sw_vers`, architecture and the pinned SDK before the qualification run.
+
+```sh
+(
+    set -eu
+    shasum -a 256 -c SHA256SUMS.txt
+    mkdir constellate-native-source
+    tar -xzf constellate-native-source-8d4c5c4.tar.gz -C constellate-native-source
+    cd constellate-native-source
+    git config core.bare false
+    git config core.filemode true
+    git read-tree HEAD
+    git checkout-index --all
+    test "$(git rev-parse HEAD)" = 8d4c5c413a6389fbd2c4ad039bb08d46ac2737d0
+    test -z "$(git status --porcelain=v1 --untracked-files=all)"
+    sw_vers
+    uname -m
+    dotnet --version
+    pwsh -NoProfile -File tools/release/Invoke-ReplayKitQualification.ps1 -RunSolutionTests
+)
+```
+
+The transfer rehearsal qualifies the archive and checkout procedure.
+The native Mac command, replay, signing and release acceptance are open.

@@ -166,10 +166,11 @@ After H10 and A9, curate and verify the direct `.rl` snapshot (H4). Use the
 [H11 replay-kit tooling](../tracks/H-replay-kit-tooling.md) for the final
 packages (H5). The fresh-person run (H6) uses the H4/H5 payloads after
 portable qualification and hosted-incident disposition. This Windows account
-lacks file and directory symlink privileges. The corrected `c434a89`
-candidate passed 3,876 native Linux tests and the relocated kit checks,
-plus 682 packaged Windows App tests. A native macOS runner remains
-unavailable. [Corrected candidate evidence](../reviews/2026-12-03-corrected-freeze-candidate.md)
+lacks file and directory symlink privileges. The `ac7fa6c` engineering
+candidate passed 3,882 native Linux tests and 688 packaged Windows App
+tests. Both macOS targets cross-published from Windows and the exact
+source handoff was rehearsed offline. Native macOS remains open.
+[Engineering qualification](../tracks/H-release-candidate.md#4-december-ac7fa6c-engineering-qualification) · [Mac runner handoff](../reviews/2026-12-03-relate-binary-host-requirements.md#native-source-handoff-rehearsal)
 The Windows qualification runner now checks both symbolic-link types
 before SDK invocation and records both results in `qualification.json`.
 [Windows link preflight](../tracks/H-replay-kit-tooling.md#4-december-windows-qualification-link-preflight)
