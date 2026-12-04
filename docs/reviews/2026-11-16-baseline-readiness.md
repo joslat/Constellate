@@ -52,12 +52,12 @@ rg -n 'Status: proposed|Await an explicit response' docs/contract-decisions-v1.m
 Write-Output 'No Git index, commit, worktree, source or protected-file mutation was performed.'
 ````
 
-Exit code: 0. Full output:
+Exit code: 0. The recorded warnings use `<user-profile>` for the Windows home directory.
 
 ```text
 Current tracked baseline:
 61127d0 Initial commit
-warning: unable to access 'C:\Users\josla/.config/git/ignore': Permission denied
+warning: unable to access '<user-profile>/.config/git/ignore': Permission denied
 Tracked files: 1
 Candidate untracked files: 180
 Candidate files by top-level folder:
@@ -79,7 +79,7 @@ tools: 1
 PASS: no forbidden/private path names in candidate baseline.
 PASS: no generated/runtime binaries, stores or logs in candidate baseline.
 Ignore rules for local reference index, executable, checksum and databases:
-warning: unable to access 'C:\Users\josla/.config/git/ignore': Permission denied
+warning: unable to access '<user-profile>/.config/git/ignore': Permission denied
 references.local.md
 lab/09-agentmemory-on-relate/relate.exe
 lab/09-agentmemory-on-relate/SHA256SUMS

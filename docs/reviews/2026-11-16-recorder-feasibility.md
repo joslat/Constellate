@@ -17,7 +17,7 @@ Implementation worker commands/results:
 ```
 dotnet test tests/Constellate.Recorder.Ahp.Tests/Constellate.Recorder.Ahp.Tests.csproj -c Release --no-restore
 Passed:17, Failed:0, exit0.
-dotnet src/Constellate.Recorder.Ahp/bin/Release/net10.0/Constellate.Recorder.Ahp.dll "C:\Users\josla\AppData\Roaming\Code - Insiders" 0
+dotnet src/Constellate.Recorder.Ahp/bin/Release/net10.0/Constellate.Recorder.Ahp.dll (Join-Path $env:APPDATA 'Code - Insiders') 0
 exit0; EndpointCount2; stale endpoint timed out; live VS Code Insiders negotiated AHP1.1.0;
 34 sessions,3 Copilot, no further pages.
 ```

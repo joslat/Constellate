@@ -168,7 +168,7 @@ pwsh -NoProfile -ExecutionPolicy Bypass -File .relate/memory/g3-integrated-v1/ru
 Its build/test/replay commands (each terminal0) were:
 
 ```powershell
-dotnet restore tests/Constellate.Mind.Host.Tests/Constellate.Mind.Host.Tests.csproj --source 'C:\Users\josla\.nuget\packages' --ignore-failed-sources --nologo
+dotnet restore tests/Constellate.Mind.Host.Tests/Constellate.Mind.Host.Tests.csproj --source (Join-Path $env:USERPROFILE '.nuget/packages') --ignore-failed-sources --nologo
 dotnet build Constellate.slnx -c Release --no-restore -m:1 --nologo
 dotnet test tests/Constellate.Mind.Host.Tests/Constellate.Mind.Host.Tests.csproj -c Release --no-build --no-restore -m:1 --logger 'trx;LogFileName=host.trx' --results-directory .relate/memory/g3-integrated-v1 --logger 'console;verbosity=minimal' --blame-hang-timeout 5m --blame-hang-dump-type none
 dotnet test tests/Constellate.Memory.Tests/Constellate.Memory.Tests.csproj -c Release --no-build --no-restore -m:1 --logger 'trx;LogFileName=memory.trx' --results-directory .relate/memory/g3-integrated-v1 --logger 'console;verbosity=minimal' --blame-hang-timeout 5m --blame-hang-dump-type none

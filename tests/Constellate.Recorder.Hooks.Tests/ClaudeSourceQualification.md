@@ -4,10 +4,11 @@ Tests-only helper introduced from Main1011011. This composition uses production
 ClaudeCodingRun and production Host.dll bridge-owned. No product references Tests. C14's
 opt-in command, native protocol and production source remain unchanged.
 
-After separate review and runtime authorization, Root executed this Windows command:
+After separate review and runtime authorization, Root executed the Windows command below.
+The recorded argument uses `<user-profile>` for the operator's Windows home directory.
 
 ```text
-dotnet tests/Constellate.Recorder.Hooks.Tests/bin/Release/net10.0/Constellate.Recorder.Hooks.Tests.dll --qualify-claude-source --allow-actual-model C:/Users/josla/AppData/Roaming/npm/node_modules/@anthropic-ai/claude-code/bin/claude.exe
+dotnet tests/Constellate.Recorder.Hooks.Tests/bin/Release/net10.0/Constellate.Recorder.Hooks.Tests.dll --qualify-claude-source --allow-actual-model <user-profile>/AppData/Roaming/npm/node_modules/@anthropic-ai/claude-code/bin/claude.exe
 ```
 
 The command requires exactly that mode, explicit opt-in and one absolute existing native Claude

@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
-  "sourceFingerprint": "af70d29318051406c99b27895137deefd86024759811ae04ff26a3487482c39b",
-  "updatedAt": "2026-12-04T03:09:27.8309054+00:00",
+  "sourceFingerprint": "0b55ad5cfcca7ed145d94d5da27c060b86fb5e97772d0c23b746c6c34ee8019c",
+  "updatedAt": "2026-12-04T03:12:48.4878675+00:00",
   "timezone": "Europe/Zurich",
   "headline": "4 December freeze qualification · D9 UI/UX review",
   "summary": "D9 is the next gate on the live demo path. The pinned Windows viewer is ready for the five-task human walkthrough. Physical Ctrl+3, the remaining specification evidence and the independent final ratings are pending. The earlier live checkpoint run recovered 24 of 24 rows with human approval. The frozen build still needs its own live recording. Full Windows confinement and native macOS remain release requirements.",
@@ -1732,7 +1732,7 @@
           "id": "H8",
           "title": "Final README, release and submission",
           "status": "planned",
-          "detail": "The standalone 6a1c079 bundle passed both Windows README replays from an empty NuGet cache. The 65b6349 audit found zero redacted alerts in the eight-commit delta and checked metadata and local path markers in tracked media. Nine unchanged profile-path notes are listed for final source review. Final artifacts, publication and submission remain open.",
+          "detail": "The standalone 6a1c079 bundle passed both Windows README replays from an empty NuGet cache. The source audit checked metadata and local path markers in tracked media. Seventeen Windows profile paths in nine notes are now portable expressions or redacted examples. Final artifacts, publication and submission remain open.",
           "phase": "release",
           "evidence": [
             "reviews/2026-12-03-public-source-preflight.md#4-december-profile-and-media-publication-review",

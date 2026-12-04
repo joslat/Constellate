@@ -29,9 +29,9 @@ own frozen source reviews and runtime evidence.
 Normal-owner command invocations:
 
 ```powershell
-& C:/Users/josla/AppData/Roaming/npm/claude.cmd --version
+& (Join-Path $env:APPDATA 'npm/claude.cmd') --version
 & codex --version
-& C:/Users/josla/AppData/Roaming/npm/claude.cmd auth status --json
+& (Join-Path $env:APPDATA 'npm/claude.cmd') auth status --json
 & codex login status
 ```
 
@@ -146,7 +146,7 @@ harness, sequentially, using the existing first-party logins. No actual result i
 Root invokes the frozen Release helper once from the recorder worktree:
 
 ```powershell
-dotnet tests/Constellate.Recorder.Hooks.Tests/bin/Release/net10.0/Constellate.Recorder.Hooks.Tests.dll --qualify-standard-cli --allow-actual-model claude C:/Users/josla/AppData/Roaming/npm/node_modules/@anthropic-ai/claude-code/bin/claude.exe
+dotnet tests/Constellate.Recorder.Hooks.Tests/bin/Release/net10.0/Constellate.Recorder.Hooks.Tests.dll --qualify-standard-cli --allow-actual-model claude (Join-Path $env:APPDATA 'npm/node_modules/@anthropic-ai/claude-code/bin/claude.exe')
 ```
 
 The original is terminal exit 1 after 4.5 seconds. Fixed console output reports InvalidProtocol,

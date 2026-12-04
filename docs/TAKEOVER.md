@@ -89,9 +89,10 @@ working GitHub repository was still private when checked on 4 December.
 The follow-up at `65b6349` found zero new credential scanner findings
 across eight commits. The 80 tracked raster assets passed metadata
 inspection. The configured path and email patterns returned zero OCR
-matches across the PNGs and all 19 GIF frames. Nine tracked notes still
-contain the same Windows profile path and have a private location list
-for final source review.
+matches across the PNGs and all 19 GIF frames. The original location list
+identified nine tracked notes. Those notes now use portable
+Windows expressions or a placeholder for paths in historical output.
+The original source and scan receipts are retained locally.
 [Source and media review](reviews/2026-12-03-public-source-preflight.md#4-december-profile-and-media-publication-review)
 
 The generated Windows `RUN.md` now waits for the native apphost and

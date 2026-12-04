@@ -2,6 +2,8 @@
 
 15 November 2026. Full output of executable preflight, solution checks, the local data audit and final inventory. Read-only file inspection and file creation are summarized in the [report](build-start-report.md); reference-project source is not reproduced.
 
+In the recorded diagnostics, `<user-profile>` stands for the operator's Windows home directory.
+
 Preflight working directory: `C:\git\joslat\Constellate\lab\09-agentmemory-on-relate`. Solution working directory: `C:\git\joslat\Constellate`. Normal-user retries used identical commands after sandbox access failures. No check source, package version or database route changed. Both hidden servers were stopped; both startup shells then exited 0 with no additional shell output.
 
 ## Windows preflight
@@ -173,8 +175,8 @@ dotnet run -c Release --project BoltFromDotNet -p:DriverVersion=6.3.0 -- bolt://
 Exit code: 1.
 
 ```text
-C:\Program Files\dotnet\sdk\10.0.403\NuGet.targets(782,5): error : Failed to read NuGet.Config due to unauthorized access. Path: 'C:\Users\josla\AppData\Roaming\NuGet\NuGet.Config'. [C:\git\joslat\Constellate\lab\09-agentmemory-on-relate\BoltFromDotNet\BoltFromDotNet.csproj]
-C:\Program Files\dotnet\sdk\10.0.403\NuGet.targets(782,5): error :   Access to the path 'C:\Users\josla\AppData\Roaming\NuGet\NuGet.Config' is denied. [C:\git\joslat\Constellate\lab\09-agentmemory-on-relate\BoltFromDotNet\BoltFromDotNet.csproj]
+C:\Program Files\dotnet\sdk\10.0.403\NuGet.targets(782,5): error : Failed to read NuGet.Config due to unauthorized access. Path: '<user-profile>\AppData\Roaming\NuGet\NuGet.Config'. [C:\git\joslat\Constellate\lab\09-agentmemory-on-relate\BoltFromDotNet\BoltFromDotNet.csproj]
+C:\Program Files\dotnet\sdk\10.0.403\NuGet.targets(782,5): error :   Access to the path '<user-profile>\AppData\Roaming\NuGet\NuGet.Config' is denied. [C:\git\joslat\Constellate\lab\09-agentmemory-on-relate\BoltFromDotNet\BoltFromDotNet.csproj]
 
 The build failed. Fix the build errors and run again.
 ```
@@ -528,8 +530,8 @@ git status --short --branch; git diff --check; git diff --exit-code -- LICENSE; 
 Exit code: 0.
 
 ```text
-warning: unable to access 'C:\Users\josla/.config/git/ignore': Permission denied
-warning: unable to access 'C:\Users\josla/.config/git/ignore': Permission denied
+warning: unable to access '<user-profile>/.config/git/ignore': Permission denied
+warning: unable to access '<user-profile>/.config/git/ignore': Permission denied
 ## main...origin/main
 ?? .github/
 ?? .gitignore
@@ -546,7 +548,7 @@ warning: unable to access 'C:\Users\josla/.config/git/ignore': Permission denied
 ?? src/
 ?? tests/
 ?? tools/
-warning: unable to access 'C:\Users\josla/.config/git/ignore': Permission denied
+warning: unable to access '<user-profile>/.config/git/ignore': Permission denied
 lab/09-agentmemory-on-relate/relate.exe
 lab/09-agentmemory-on-relate/SHA256SUMS
 lab/09-agentmemory-on-relate/db

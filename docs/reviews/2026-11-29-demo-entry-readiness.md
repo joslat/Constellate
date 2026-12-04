@@ -23,7 +23,7 @@ From the qualified published App host, Root ran the ordinary public console path
 selected owned repository:
 
 ~~~powershell
-& 'D:\cq\q2\t\constellate-replay-kit-c3b2fcd3ca53447ea772209b57a6fd50\kit\app\Constellate.App.exe' '--verify-live-startup' '--dotnet' 'C:\Program Files\dotnet\dotnet.exe' '--relate-binary' 'C:\git\Constellate\lab\09-agentmemory-on-relate\relate.exe' '--live-root' 'D:\cq\j1\r' '--workspace' 'D:\cq\j1\p' '--harness' 'claude-code' '--claude-executable' 'C:\Users\josla\.local\bin\claude.exe' '--claude-bitdeer-model' 'zai-org/GLM-5.3'
+& 'D:\cq\q2\t\constellate-replay-kit-c3b2fcd3ca53447ea772209b57a6fd50\kit\app\Constellate.App.exe' '--verify-live-startup' '--dotnet' 'C:\Program Files\dotnet\dotnet.exe' '--relate-binary' 'C:\git\Constellate\lab\09-agentmemory-on-relate\relate.exe' '--live-root' 'D:\cq\j1\r' '--workspace' 'D:\cq\j1\p' '--harness' 'claude-code' '--claude-executable' (Join-Path $env:USERPROFILE '.local/bin/claude.exe') '--claude-bitdeer-model' 'zai-org/GLM-5.3'
 ~~~
 
 [Sanitized actual startup evidence](../acceptance/evidence/2026-11-29-public-startup.json).

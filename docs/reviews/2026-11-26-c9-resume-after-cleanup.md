@@ -154,7 +154,7 @@ Release/source composition after the producer and native gates pass. Overall rem
 
 ## Native compatibility research: still unqualified
 
-Read-only PE metadata identifies C:\Users\josla\.local\bin\claude.exe, file/product version
+Read-only PE metadata identifies `~/.local/bin/claude.exe`, file/product version
 2.1.332.0, 403,083,424 bytes, SHA256
 E6652F9170A07DF45F1DB3E0520F1DF0F7B385181FF74F70F49398A67B5FD320. The executable was
 not invoked, so this is not a version-command result or installed-schema proof.

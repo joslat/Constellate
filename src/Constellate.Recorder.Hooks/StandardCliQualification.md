@@ -274,11 +274,12 @@ hashes remain ignored in the v7 obj leaf. No actual model mode ran in this verif
 Root ran the following machine-specific commands in normal-owner context from
 `C:/git/joslat/Constellate/.worktrees/recorder`. Both used the separately reviewed
 Release helper and explicit native executable; argv contained no credentials.
+The recorded commands use `<user-profile>` for the operator's Windows home directory.
 
 Claude, frozen `4aea8c33afe26f17717f59c271d914f33e35fdeb`:
 
 ```text
-dotnet tests/Constellate.Recorder.Hooks.Tests/bin/Release/net10.0/Constellate.Recorder.Hooks.Tests.dll --qualify-standard-cli --allow-actual-model claude C:/Users/josla/AppData/Roaming/npm/node_modules/@anthropic-ai/claude-code/bin/claude.exe
+dotnet tests/Constellate.Recorder.Hooks.Tests/bin/Release/net10.0/Constellate.Recorder.Hooks.Tests.dll --qualify-standard-cli --allow-actual-model claude <user-profile>/AppData/Roaming/npm/node_modules/@anthropic-ai/claude-code/bin/claude.exe
 ```
 
 Terminal helper exit 0 in 9.6 s: Completed, correlated=true, legacy bridgeClosed=true,
@@ -293,7 +294,7 @@ Codex, frozen `0a3907158f80c91007cd394cb9dc862a6374ccb1`, after both final sourc
 review closures:
 
 ```text
-dotnet tests/Constellate.Recorder.Hooks.Tests/bin/Release/net10.0/Constellate.Recorder.Hooks.Tests.dll --qualify-standard-cli --allow-actual-model codex C:/Users/josla/AppData/Roaming/npm/node_modules/@openai/codex/node_modules/@openai/codex-win32-x64/vendor/x86_64-pc-windows-msvc/bin/codex.exe
+dotnet tests/Constellate.Recorder.Hooks.Tests/bin/Release/net10.0/Constellate.Recorder.Hooks.Tests.dll --qualify-standard-cli --allow-actual-model codex <user-profile>/AppData/Roaming/npm/node_modules/@openai/codex/node_modules/@openai/codex-win32-x64/vendor/x86_64-pc-windows-msvc/bin/codex.exe
 ```
 
 Original 75761 reached terminal helper exit 0: Completed, correlated=true,
