@@ -117,8 +117,8 @@ Actual human composer approval remains the user's action. No model or agent appr
 ## Current Windows takeover · 2 December 2026
 
 The user directed work on `C:/git/Constellate`, with `I:/git/Constellate` available as a
-read-only reference. The user approved computer use and useful real runs or evaluations up
-to US$5 per attempt, asked for autonomous development, and then explicitly asked to continue
+read-only reference. The user approved computer use and useful real runs or evaluations below
+US$5 per attempt, asked for autonomous development, and then explicitly asked to continue
 UI/UX improvement. The open D9 round covers the observed narrow-window readability,
 recorded attribution, ledger-loss draft visibility and the required read-only Claude settings
 display. Keep the original captures, human-only
@@ -129,6 +129,10 @@ work. The active Windows desktop-control session ended when the user pressed
 Escape. Repository changes, local tests and headless qualification continued
 under the same approval. The user later handed the desktop back explicitly
 for continued Constellate verification.
+
+On 4 December the user confirmed the cost approval threshold. Ask before
+starting any run or evaluation that could reach US$5. Account usage shown
+by a harness is a separate observation from the user's spending permission.
 
 ## Product priority update · 3 December 2026
 

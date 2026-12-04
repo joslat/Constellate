@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
-  "sourceFingerprint": "d8f3be073932267482d9c11d5f6c60ce828bb16d28eebd75f81b9633226853c9",
-  "updatedAt": "2026-12-04T00:23:25.0508877+00:00",
+  "sourceFingerprint": "15b5019e691c391247e446e3a37b6af55ab7988040b6ea3c5c9e1c8d3f16114e",
+  "updatedAt": "2026-12-04T00:26:59.6428145+00:00",
   "timezone": "Europe/Zurich",
   "headline": "4 December freeze qualification · D9 UI/UX review",
   "summary": "D9 is the next gate on the live demo path. The pinned Windows viewer is ready for the five-task human walkthrough. Physical Ctrl+3, the remaining specification evidence and the independent final ratings are pending. The earlier live checkpoint run recovered 24 of 24 rows with human approval. The frozen build still needs its own live recording. Full Windows confinement and native macOS remain release requirements.",
@@ -1013,6 +1013,7 @@
             "reviews/2026-11-30-d9-story-first.md",
             "reviews/2026-12-01-d9-file-review-context.md",
             "reviews/2026-12-03-d9-specification-disposition.md",
+            "reviews/2026-12-03-workbench-header-and-relationship-labels.md#4-december-native-graph-gestures-on-genuine-history",
             "reviews/2026-12-03-view-docking-and-walkthrough.md",
             "reviews/2026-11-18-allowance-windows.md#3-december-native-bitdeer-allowance-and-entered-count",
             "reviews/2026-11-18-allowance-windows.md#4-december-ordinary-claude-account-display",
@@ -1889,6 +1890,11 @@
     }
   ],
   "activity": [
+    {
+      "date": "2026-12-04",
+      "title": "Verified native Memory Navigator gestures at both Windows sizes",
+      "detail": "Routed pointer input on the pinned 0449c16 viewer verified wheel zoom, pan, Fit graph, animated node return and immediate return with Less motion. Both runs kept the same selected result and event 140. Physical input and the five-task participant review remain open."
+    },
     {
       "date": "2026-12-04",
       "title": "Verified native display of reported Claude account usage",

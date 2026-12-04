@@ -10,6 +10,10 @@ query on the Windows-created replay snapshot. The earlier `c434a89`
 kit owns the full 682 packaged Windows App and 3,876 native Linux results.
 [Refreshed Windows evidence](reviews/2026-12-03-checkbox-focus-and-receipts.md#windows-participant-viewer-with-the-contrast-repair) · [Earlier platform evidence](reviews/2026-12-03-corrected-freeze-candidate.md)
 
+The same viewer also verified cursor-anchored zoom, pan, Fit graph and
+node return on the genuine j11 export at both native sizes. Less motion
+restored the node immediately. [Native Memory Navigator evidence](reviews/2026-12-03-workbench-header-and-relationship-labels.md#4-december-native-graph-gestures-on-genuine-history)
+
 Current phase is freeze qualification. D9 is next on the live demo path.
 The five-task human review, physical Ctrl+3 and final specification and
 scoring evidence precede frozen candidate selection and the fresh H10

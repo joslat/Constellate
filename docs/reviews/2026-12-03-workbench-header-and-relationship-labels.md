@@ -227,3 +227,35 @@ polished replay kit, including its header and relationship labels. Headless
 Chrome checked the capture, motion sample, walkthrough link and page width
 at 1440, 1100, 390 and 320 CSS pixels. The two smaller runs also exercised
 the sample with reduced motion.
+
+### 4 December native graph gestures on genuine history
+
+The exact `0449c16` participant App rendered the original 140-event j11
+export on separate inactive Windows desktops at 1440×900 and 1100×760,
+both at scale 1. The probe used routed Avalonia pointer events on the
+native graph control. It did not start a model or operate the active desktop.
+
+| Gesture | Result at both sizes |
+| --- | --- |
+| Wheel zoom | Zoom in kept the node under the pointer fixed. Zoom out restored the original scale. |
+| Pan and Fit graph | Dragging empty graph space shifted the camera at the same scale. Fit returned it to the original position. |
+| Move a node | The workspace node moved 58 DIP right and 27 DIP up under the pointer. On release it began returning and settled at its original anchor. |
+| Less motion | The same drag stayed available. Release restored the node immediately. |
+
+The selected passing result and event 140 remained in place, with
+composition unavailable. Both processes and the probe build exited 0.
+All 121 staged viewer files and the private export held their hashes.
+
+```powershell
+$probe = '.relate/d9-native-memory-gestures-20261204'
+dotnet build "$probe/probe/Constellate.NativeMemoryGestures.csproj" -c Release -m:1 -nr:false -p:UseSharedCompilation=false
+python "$probe/run_probe.py"
+```
+
+The default-size trace SHA-256 is
+`09519DE14071D15FD3DB7FDF286FD8241DD0BF0A36982E438F9AE9C183370B5C`.
+The minimum-size trace SHA-256 is
+`8EB8AEE2700C7AB42E965217E89651D257EDD7DBB4AB5E5CD5370A453D5B08C1`.
+Both reviewers verified the traces and all six private capture hashes.
+Physical input and the five-task user walkthrough retain their own
+acceptance steps.
