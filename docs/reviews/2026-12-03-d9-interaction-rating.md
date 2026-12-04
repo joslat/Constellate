@@ -287,6 +287,44 @@ The headless capture `configured-preview.png` has SHA-256
 Human Start, a task-bearing transfer and native participant acceptance
 remain open. D9 remains unscored.
 
+#### Native Windows Copilot-to-Claude preview
+
+The full `ddd4231` Windows apphost first stayed on **Opening workspace…**
+from its C: kit path. Closing returned exit 1 with a generic startup or
+desktop-lifetime error. A read-only query found 26 retained events,
+four applied Copilot starts and ends, and zero hand-over requests. The
+Git checkout and all 689 package files stayed unchanged. Separate
+headless startup diagnostics using the packaged App files succeeded
+from paths both with and without spaces. All four contexts reached
+Complete. The original native startup failure remains unexplained.
+
+A fresh run from a byte-identical D: kit opened the native workspace
+with normal signed-in Copilot SDK metadata and the pinned local Claude
+Code destination. Keyboard input opened **Review hand-over**. The
+native accessibility tree showed Start disabled while it loaded and
+enabled when the clean Git preview and configured destination were
+ready. Close held focus. Escape disabled the outgoing controls, then
+the sheet disappeared and focus returned to Review. The clock stayed
+at event 42 throughout.
+
+Both App children and the apphost exited. The positive run returned
+exit 0 and no stderr. A read-only query confirmed 48 events in its
+closed Relate store, with four paired Copilot starts and ends, zero
+hand-over requests and zero Claude starts. The closed store kept its
+hashes. The first query verification attempt failed and the repeated
+query passed. Both independent reviewers accepted the native preview
+within its observed scope.
+
+```powershell
+pwsh -NoProfile -File .relate/s09-native-copilot-preview-20261204/Open-NativePreview.ps1 -NoSpaces
+pwsh -NoProfile -File .relate/s09-native-copilot-preview-20261204/Verify-ClosedNativePreview.ps1 -NoSpaces
+```
+
+The private successful `closed-ledger.json` SHA-256 is
+`FE11BB1C5EF7009C22E116E7F318A54CF4F64F4D8024411254B64CB76C115C62`.
+No model ran. A task-bearing donor, human Start, actual transfer and
+the participant review remain open.
+
 ### Presence allowance card focus
 
 On `543c614` at 1440×900 and scale 1, keyboard Enter on the Codex card

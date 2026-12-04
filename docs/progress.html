@@ -119,8 +119,8 @@
 </div>
 <script id="progress-data" type="application/json">{
   "schemaVersion": 2,
-  "sourceFingerprint": "5c58aba6bffed33488b78605d0c46cdaa8cbc279172919ee43712c96263ac0af",
-  "updatedAt": "2026-12-04T07:48:25.4842129+00:00",
+  "sourceFingerprint": "cc9da768dd75919270d2c1ff231f8a9d2a5789436758c8a691c39f7c48c4b24a",
+  "updatedAt": "2026-12-04T08:01:42.9915977+00:00",
   "timezone": "Europe/Zurich",
   "headline": "4 December freeze qualification · D9 UI/UX review",
   "summary": "D9 is the next gate on the live demo path. The pinned Windows viewer is ready for the five-task human walkthrough. Physical Ctrl+3, the remaining specification evidence and the independent final ratings are pending. The earlier live checkpoint run recovered 24 of 24 rows with human approval. The frozen build still needs its own live recording. Full Windows confinement and native macOS remain release requirements.",
@@ -1115,7 +1115,7 @@
           "id": "D9",
           "title": "Native UI / UX / design acceptance: 85/100 gate",
           "status": "active",
-          "detail": "The pinned 850b624 participant viewer verified all 121 files and 140 original j11 events. Native Timeline and Memory Graph exposed accessible names, help and focus. All 688 packaged ac7fa6c Windows App cases passed. A headless test verified an eligible actual Copilot source and the configured Claude hand-over destination. Human Start, human Send, actual shared pull request activation, the five-task repeat and physical number-row input remain open.",
+          "detail": "The pinned 850b624 participant viewer verified 121 files and 140 original j11 events. Native Timeline and Memory Graph exposed names, help and focus. All 688 packaged ac7fa6c Windows App cases passed. The native App verified an eligible real Copilot source and a configured Claude preview on the relocated kit. Human Start, human Send, actual shared pull request activation, the five-task repeat and physical number-row input remain open.",
           "phase": "release",
           "evidence": [
             "reviews/2026-11-30-essential-ui-first-pass.md",
@@ -1144,6 +1144,7 @@
             "reviews/2026-12-03-d9-interaction-rating.md#4-december-native-canvas-accessibility",
             "reviews/2026-12-03-d9-interaction-rating.md#native-trace-of-the-number-row-shortcut-attempts",
             "reviews/2026-12-03-d9-interaction-rating.md#actual-owned-copilot-hand-over-preview",
+            "reviews/2026-12-03-d9-interaction-rating.md#native-windows-copilot-to-claude-preview",
             "reviews/2026-12-03-claude-owned-settings.md#native-windows-readback-of-the-haiku-model",
             "reviews/2026-12-03-checkbox-focus-and-receipts.md#participant-launch-verification",
             "reviews/2026-12-02-d9-takeover-evidence.md",
@@ -2042,6 +2043,11 @@
     }
   ],
   "activity": [
+    {
+      "date": "2026-12-04",
+      "title": "Verified the actual Copilot-to-Claude preview in the native App",
+      "detail": "The relocated ddd4231 Windows kit showed Start disabled during review and enabled for the configured Claude destination. Escape restored Review focus and preserved event 42. The closed Relate ledger recorded four paired Copilot sessions and zero hand-over requests or Claude starts. The earlier native startup failure remains unexplained because both headless path diagnostics passed. No model ran."
+    },
     {
       "date": "2026-12-04",
       "title": "Traced the native Ctrl+3 software input",

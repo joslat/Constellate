@@ -61,7 +61,12 @@ owned Copilot sessions qualified. The sheet offered Start and closing
 it preserved the ledger clock. The closed Relate store recorded four
 starts, four ends and zero requests. The preview used no models. Human
 Start and a task-bearing transfer remain open.
-[Hand-over readiness](reviews/2026-12-03-d9-interaction-rating.md#4-december-hand-over-readiness-in-a-live-preview) · [Actual owned preview](reviews/2026-12-03-d9-interaction-rating.md#actual-owned-copilot-hand-over-preview)
+The native App repeated the preview from a byte-identical D: kit after
+an unresolved startup failure from the C: kit path. Start enabled when
+ready, and Escape returned focus to Review at the same clock. The closed
+store recorded four paired Copilot sessions, zero requests and zero
+Claude starts.
+[Hand-over readiness](reviews/2026-12-03-d9-interaction-rating.md#4-december-hand-over-readiness-in-a-live-preview) · [Native Windows preview](reviews/2026-12-03-d9-interaction-rating.md#native-windows-copilot-to-claude-preview)
 
 Clean `eb32ecb` built on Windows with C: as the checkout and D: as
 disposable build and test scratch. Both source-built keyless replays

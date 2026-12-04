@@ -354,10 +354,13 @@ and other unresolved specification rows keep their prior scope.
 
 The separate S09 live preview observed four eligible idle Copilot sources
 and a configured Claude Code destination on the packaged Windows
-modules in a headless test. The sheet offered Start and closed without a
-request. Human Start, a task-bearing transfer and the native participant
-review remain open.
-[Actual owned preview evidence](2026-12-03-d9-interaction-rating.md#actual-owned-copilot-hand-over-preview)
+modules in a headless test. The successful native run from the full
+identical Windows kit also verified Start disabled while reviewing and
+enabled when ready. Escape restored focus without a request or clock
+change. The earlier native startup failure remains unexplained. Human
+Start, a task-bearing transfer and the native participant review remain
+open.
+[Actual owned preview evidence](2026-12-03-d9-interaction-rating.md#actual-owned-copilot-hand-over-preview) · [Native Windows preview](2026-12-03-d9-interaction-rating.md#native-windows-copilot-to-claude-preview)
 
 | Private render receipt | SHA-256 |
 |---|---|
