@@ -130,9 +130,38 @@ profile DLLs passed the focused notice check. Changed package metadata and
 a changed assembly were refused before copying a license. Both independent
 source reviewers accepted the scope and documented source distinction.
 
-The fresh integration run covered the Windows replay-only profile. Full-kit
-and Linux evidence for this notice is limited to the recorded scoped checks.
-The full Windows fixture used an earlier deployed SDK assembly. Linux did
-not rebuild with this notice. No model or native GUI opened. Redistribution,
-source equivalence, native macOS and final frozen packages remain open.
-Receipts are under `.relate/copilot-sdk-notice-20261204`.
+## Full Windows and offline Linux kit verification
+
+Clean `b57c9ad` changed only documentation after `d7a1975`. The complete
+Windows kit and smaller Linux kit each preserve the same pinned managed
+SDK notice and assembly. The full Windows package preserves the separate
+native Copilot CLI notice. Linux replay-only has no CLI payload or notice.
+
+| Kit | Payload files | Manifest SHA-256 |
+| --- | ---: | --- |
+| Windows x64, full | 671 | `A9EF67DF5A1A02E04D818622BC61A02D8F9ECBD64E3D2C3BD6EC58DF8D4931C5` |
+| Linux x64, replay-only | 548 | `D9BFCF1BF346CA671CC51D28F8B6A076DA10B11E4ED4BB047B74380CBB60D88E` |
+
+Both `Build-ReplayKit.ps1` invocations exited 0. Windows used the default
+full profile. Linux used `-ReplayOnly` on a Linux filesystem with the
+pinned Relate binary and a verified shallow Git archive. A scoped
+inventory check confirmed the exact license, SDK assembly, package and
+license commits, manifest binding and CLI count on both relocated kits.
+Both passed `Test-ReplayKit.ps1` and the five
+`Test-ReplayKitRelateNotice.ps1` checks. The full Windows kit also passed
+all 18 `Test-ReplayKitCliNotice.ps1` checks.
+
+The Linux replays ran again in Ubuntu 24.04 with glibc 2.39 and ICU 74.
+The container ran unprivileged with a read-only root and no network.
+The host tools `dotnet`, `git`, `pwsh` and `copilot` were absent. The
+packaged App returned the expected 21-event authored and 22-event recorded
+results. The recorded replay's Relate store cloned to an `.rl` and the
+read-only proof returned the exact Windows proof row, including missing
+row 17 before the fix, 24 rows after and the human's exact words. The
+relocated payload and snapshot hashes stayed stable. The replay used the
+same published recording and ran no model or native GUI.
+
+Receipts are under `.relate/copilot-sdk-notice-20261204`. This verification
+covers the managed SDK notice in both profiles. A fresh full Linux package,
+native macOS, Windows confinement, build-source equivalence, redistribution
+and formal freeze acceptance remain open.

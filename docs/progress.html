@@ -119,8 +119,8 @@
 </div>
 <script id="progress-data" type="application/json">{
   "schemaVersion": 2,
-  "sourceFingerprint": "3b09519db482aef9973ff95b0f49f0b6b87bd775741e592d3e40193570f57b35",
-  "updatedAt": "2026-12-04T01:08:48.7093943+00:00",
+  "sourceFingerprint": "fe569ecf22eeabd04f5f1f2c745b04b631cf915f14d4ebc8b7185a84583b0ebf",
+  "updatedAt": "2026-12-04T01:13:10.3807882+00:00",
   "timezone": "Europe/Zurich",
   "headline": "4 December freeze qualification · D9 UI/UX review",
   "summary": "D9 is the next gate on the live demo path. The pinned Windows viewer is ready for the five-task human walkthrough. Physical Ctrl+3, the remaining specification evidence and the independent final ratings are pending. The earlier live checkpoint run recovered 24 of 24 rows with human approval. The frozen build still needs its own live recording. Full Windows confinement and native macOS remain release requirements.",
@@ -2011,6 +2011,11 @@
     }
   ],
   "activity": [
+    {
+      "date": "2026-12-04",
+      "title": "Verified the SDK notice in full Windows and offline Linux replay kits",
+      "detail": "Clean b57c9ad built the 671-file Windows full and 548-file Linux replay-only kits. Both passed relocated replay and notice checks. The full Windows kit passed 18 separate CLI notice checks. SDK-free offline Ubuntu replayed both stories and read the exact Windows proof row from its own cloned .rl. Portable and redistribution gates remain open."
+    },
     {
       "date": "2026-12-04",
       "title": "Bound the managed Copilot SDK's publisher license to both kit profiles",

@@ -108,12 +108,13 @@ CLI. Both native relocated kits passed the keyless routes. Final notice
 review and judge packaging remain open.
 [Replay-only publish evidence](reviews/2026-12-04-replay-without-copilot-cli.md)
 
-The shared kit builder now preserves the managed Copilot SDK's publisher
-license. Clean `d7a1975` built a 558-file Windows replay-only kit. Both
-relocated keyless routes and all five Relate notice checks passed. The
-package build commit and public license commit remain distinct in the
-inventory. Both independent source reviews accepted the binding.
-[Managed SDK kit evidence](reviews/2026-12-04-replay-without-copilot-cli.md#managed-sdk-notice-in-a-fresh-windows-kit)
+The managed Copilot SDK notice passed in the clean Windows full and
+replay-only kits and Linux replay-only kit. Both keyless routes and notice
+checks passed, including the separate CLI checks for Windows full. The
+Linux replay-only kit also passed in SDK-free, offline Ubuntu and returned
+the exact Relate proof from its own recorded `.rl`. Final redistribution
+and portable qualification remain open.
+[Managed SDK kit evidence](reviews/2026-12-04-replay-without-copilot-cli.md#full-windows-and-offline-linux-kit-verification)
 
 The revised 1:50 video rehearsal ends with a read-only Relate query on the
 recorded `.rl` and the tested keyless replay command. The private viewing
