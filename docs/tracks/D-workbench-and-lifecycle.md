@@ -199,6 +199,29 @@ the user chooses. Archive and replay remain read-only. Reopen leaves
 recorded requests and pending approvals visible. The next message requires
 an explicit **Send**.
 
+## Coding tools and VS Code attachment
+
+Constellate starts its own Claude Code CLI session. That route offers file
+tools and the Constellate MCP bridge. The Windows account launcher can use
+the signed-in Claude Code account with Sonnet or Haiku. Its current tool
+policy omits shell commands and loads only the supplied MCP configuration.
+[Claude account walkthrough](../walkthrough.html#claude-account)
+
+The next coding capability is a workspace-bound command route for an
+owned session. A first acceptance case should edit a real test fixture,
+run its build and tests, and show the command, output and exit status in
+Conversation and Timeline. An embedded terminal can follow as its own UI
+decision. Workspace tool settings should show which skills and MCP servers
+are available to the selected harness, where they came from, and what the
+session is allowed to use.
+
+Agent Host Protocol supports a different entry point. Attaching to a
+VS Code-owned session would use the tools and permissions provided by
+that host. The current diagnostic has read and passively subscribed to a
+Copilot chat. Supported Claude attachment, replies, permission requests
+and command receipts require positive verification.
+[VS Code diagnostic](../reviews/2026-11-16-recorder-feasibility.md#4-december-packaged-windows-passive-subscription)
+
 ## Ownership and verification
 
 - **D19 contract decision, 3 December.** The owned app captures the user's brief as `TaskCreated` before attempting the harness launch. The mind host persists the task and its workspace relationship. `SessionStarted` attaches a positively observed process to that task using the existing `WORKS_ON` relationship. This keeps workspace identity, receipt retries and the user's exact brief available for Timeline, Finish and Archive. The new event has its own host authority, leaving the replay bootstrap and composer approval paths intact. [Ledger contract](../../src/Constellate.Contracts/Ledger.md#user-created-workspace-tasks)

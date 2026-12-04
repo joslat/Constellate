@@ -223,6 +223,12 @@ views. The latest 94 affected Windows cases passed. The full `078f0ce`
 kit passed its 689-file launch preflight and model-free startup and reopen.
 [Replay and launcher evidence](reviews/2026-12-03-view-docking-and-walkthrough.md#4-december-replay-transport-and-live-launch-shortcut)
 
+The separate `Start-Constellate-Claude.cmd` opens the signed-in Claude
+Code route on the same Windows kit. Choose Sonnet or Haiku under
+**Start session**. The app offers file tools. Terminal Opus uses the
+ordinary CLI's own tool permissions. The Windows VS Code diagnostic can
+observe existing Copilot sessions passively. [Launcher and terminal verification](reviews/2026-12-03-claude-owned-settings.md#claude-account-shortcut-and-live-terminal-opus)
+
 The `31bbd1e` participant viewer replayed genuine j11 history in 4.02 s
 and 4.03 s at the two native Windows sizes. The in-process test observed
 the controls' entrance glow, pause, exit fade and Less motion. It left

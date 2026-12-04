@@ -1,5 +1,41 @@
 # Owned Claude settings on Windows
 
+## Claude account shortcut and live terminal Opus
+
+The checkpoint shortcut selects Bitdeer GLM-5.3. The new
+`Start-Constellate-Claude.cmd` checks the default local Claude Code sign-in
+and opens a separate local workspace with the same pinned `1b8a500`
+Windows App. The ordinary route uses the same inherited environment
+allowlist as its owned Claude process. It prints only the credential source
+label and restores the caller's environment. The in-app picker offers
+Sonnet and Haiku. Its coding tool policy permits Read, Write and Edit plus
+the scoped Constellate MCP bridge.
+
+```powershell
+.\Start-Constellate-Claude.cmd -VerifyOnly
+pwsh -NoProfile -File ./tools/release/Start-Constellate-Live.ps1 -FrozenSource 1b8a500 -VerifyOnly
+```
+
+The batch shortcut also passed from D:. The first-party and frozen
+preflights each verified 690 files. The mixed provider selection and
+wrong-root reopen were refused. Dummy provider and proxy overrides did
+not reach the auth probe and the caller's values were restored. The
+pinned App passed `--verify-live-startup` twice with the ordinary launch
+arguments and retained the same workspace identity. Those startup checks
+were headless and ran no model. The earlier native Haiku selection below
+remains the in-app live evidence.
+
+A separate one-turn terminal run with the same native Claude Code 2.1.334
+client used the signed-in Claude account, `--model opus`, `--tools ''`,
+`--max-turns 1`, and `--max-budget-usd 0.20`. It returned the expected
+single-word reply with `claude-opus-5-5` and exit 0. The client estimated
+US$0.0198258. Provider billing is unreported. The private sanitized receipt
+`D:/Constellate-Claude-Account-Verification-20261204/opus-terminal.json`
+has SHA-256 `72A7A0D17F97DB5FE88E5350EF3565E7DB302BF739CBBE5CC224FBC096C7836E`.
+Opus was exercised in the terminal. The Windows desktop picker and AHP
+attachment were outside that run.
+[Claude Code model aliases](https://code.claude.com/docs/en/model-config)
+
 On 3 December, the Windows App at `6ef73ff` prepared a fresh isolated
 workspace with the real Mind host and pinned Relate 1.0.1. The probe used
 the App's production coding owner for one Importer phase, with zero starts

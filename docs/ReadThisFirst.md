@@ -19,7 +19,8 @@ Other useful entry points:
 
 - [Visual progress tracker](progress.html) — accepted tasks, delivery phases and dated gates.
 - [Submission worklist and estimates](submission-status-2026-12-04.html#tasks) — the open tasks, completion evidence and demo priority.
-- [Current Windows walkthrough kit](tracks/H-release-candidate.md#aligned-local-walkthrough-shortcuts) — both shortcuts use the verified Conversation build, with rule approval in Inspector.
+- [Current Windows walkthrough kit](tracks/H-release-candidate.md#aligned-local-walkthrough-shortcuts) — the replay and checkpoint shortcuts use the verified Conversation build, with rule approval in Inspector.
+- [Use your Claude account](walkthrough.html#claude-account) — `Start-Constellate-Claude.cmd` opens the owned Sonnet or Haiku route. `Start-Constellate-Live.cmd` opens the Bitdeer checkpoint.
 - [Full Windows App qualification evidence](tracks/H-release-candidate.md#windows-scrubber-test-correction) — all 710 cases pass, including keyboard focus on the replay thumb.
 - [Latest Windows replay-only ZIP](tracks/H-release-candidate.md#windows-replay-zip-with-the-corrected-judge-guide) — the revised guide, both shipped terminal commands, the native shortcut and the graphical approval path at both Windows sizes.
 - [Matched Windows and Linux evidence](tracks/H-release-candidate.md#matched-qualification-for-conversation-synchronization) — 710 Windows App cases and 3,912 Linux solution tests on `291b79f`, two SDK-free replays and identical Relate proof.

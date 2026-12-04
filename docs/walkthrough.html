@@ -9,7 +9,7 @@
 <body>
 <header><div>
   <nav aria-label="Walkthrough sections">
-    <a href="#replay">Open the replay</a><a href="#live">Start a live run</a>
+    <a href="#replay">Open the replay</a><a href="#claude-account">Use your Claude account</a><a href="#live">Run the checkpoint demo</a>
     <a href="#views">Explore the views</a><a href="#proof">Inspect Relate</a>
     <a href="visual-status.html">Development status</a><a href="what-is-constellate.html">Visual language</a>
   </nav>
@@ -67,7 +67,18 @@ $replay = @('--recording',$recording,'--relate-binary',$relate,
 
   <section class="section" id="live">
     <p class="eyebrow">02 · Owned live workspace</p>
-    <h2>Run the live checkpoint walkthrough</h2>
+    <h2>Choose how to run Claude Code</h2>
+    <div class="callout" id="claude-account">
+      <h3>Use your Claude account in Constellate</h3>
+      <p>Double-click <strong>Start-Constellate-Claude.cmd</strong> in <code>C:\git\Constellate</code>. The launcher checks your existing sign-in and creates a fresh local Git workspace. If it asks you to sign in, use your installed CLI to run <code>claude auth login</code> in the default Claude Code profile, then open the shortcut again.</p>
+      <ol class="steps">
+        <li>In <strong>Workspace</strong>, choose <strong>Start session…</strong>, select <strong>Sonnet</strong> or <strong>Haiku</strong>, and enter a brief. Leave <strong>Review shared rules only</strong> off if the session should edit files. Choose <strong>Start Claude Code</strong>.</li>
+        <li>In the new session's Inspector, choose <strong>Open in Conversation</strong>. Wait until Conversation shows <strong>Ready</strong>, type in <strong>Message this session</strong> at the bottom of the right panel, then choose <strong>Send</strong>.</li>
+      </ol>
+      <p>For Opus and Claude Code's normal tool permissions, run <code>claude --model opus</code> from your project folder. The app's owned coding sessions offer Read, Write and Edit. Use the terminal route for shell and build commands. Sessions started in the terminal stay in Claude Code. <a href="https://code.claude.com/docs/en/model-config">Claude model selection</a></p>
+      <p>The separate VS Code Insiders diagnostic has observed an existing Copilot chat through Agent Host Protocol. Constellate's Conversation currently opens Claude sessions it starts directly. Connecting that Conversation to a VS Code chat remains future work. <a href="reviews/2026-11-16-recorder-feasibility.md#4-december-packaged-windows-passive-subscription">VS Code diagnostic scope</a></p>
+    </div>
+    <h3>Run the live checkpoint walkthrough with Bitdeer</h3>
     <div class="callout">
       <h3>Open the live workspace</h3>
       <p>Paste <code>C:\git\Constellate</code> into the File Explorer address bar. Double-click <strong>Start-Constellate-Live.cmd</strong> in that folder. With extensions hidden, the file appears as <strong>Start-Constellate-Live</strong>.</p>
@@ -194,10 +205,10 @@ Start-ConstellateSource -NewWorkspace</code></pre>
     </details>
     <details id="owned-session">
       <summary>Run the seven-step Claude workspace walkthrough</summary>
-      <p>The steps below use the <a href="#build-live">live source build</a>. Open <strong>Conversation</strong> beside Timeline to see the file selection and replay stay in sync.</p>
+      <p>Use the <a href="#claude-account">Claude account shortcut</a> to start from a fresh workspace. The <a href="#build-live">live source build</a> can also open the workspace chooser at startup. Open <strong>Conversation</strong> beside Timeline to see the file selection and replay stay in sync.</p>
       <p class="callout"><strong>Verified in separate runs. The continuous seven-step rehearsal is pending.</strong> One native Windows run used real Claude Code, Bitdeer GLM‑5.3 and Relate for starting a session, following up, interrupting, viewing Timeline, finishing, archiving and reopening. The workspace chooser passed separately. The Overseer lookup used a real Claude turn and Relate, with its consent and replacement approval supplied by a test fixture. The continuous rehearsal pairs those steps with human approval and consent in the same workspace. <a href="reviews/2026-12-03-live-session-through-archive.md">Live session evidence</a> · <a href="reviews/2026-12-03-workspace-entry.md">Workspace creation</a> · <a href="reviews/2026-12-03-overseer-rule-read.md">Overseer rule check</a></p>
       <ol class="steps">
-        <li><strong>Create or open a workspace.</strong> Launch the development App with the Claude and Relate setup above. Omit <code>--workspace</code> to open the <a href="#workspace-picker">workspace chooser</a>. Create a disposable Git workspace or open an existing Git folder.</li>
+        <li><strong>Create or open a workspace.</strong> The Claude account shortcut creates a disposable Git workspace. For the source-build route, omit <code>--workspace</code> to open the <a href="#workspace-picker">workspace chooser</a>, then create a workspace or select an existing Git folder.</li>
         <li><strong>Start a session.</strong> In Workspace or Timeline, choose <strong>Start session…</strong>. Confirm the checkout and model, then enter a brief such as “Create <code>hello.txt</code> containing <code>Hello, Constellate.</code>” and choose <strong>Start Claude Code</strong>.</li>
         <li><strong>Drive the session.</strong> In the session’s Inspector, choose <strong>Open in Conversation</strong>. Read Claude’s reply, type a follow-up and choose <strong>Send</strong>. To inspect a file, select its link in the thread. Choose <strong>Conversation</strong> to return to the same thread and draft. During an active turn, <strong>Interrupt turn</strong> uses the owned session controls. Timeline records the request, acknowledgement and result separately.</li>
         <li><strong>Review Overseer guidance.</strong> In the keyless checkpoint replay, choose <strong>Timeline</strong>, go to the latest recorded time, and select the Importer to see the earlier packet and approved replacement. In an eligible live thread, use the suggestion in <strong>Conversation</strong> or review the one-reply permission in Inspector. Use the rehearsal below to try the authorized check.</li>
