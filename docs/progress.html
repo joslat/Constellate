@@ -119,8 +119,8 @@
 </div>
 <script id="progress-data" type="application/json">{
   "schemaVersion": 2,
-  "sourceFingerprint": "a70fc318977ca4ef81e07bd84d71d6eecbe176a53c4698f9d43b31d4f44d0706",
-  "updatedAt": "2026-12-04T22:02:49.3421284+00:00",
+  "sourceFingerprint": "c91f7c840171361d4ed5b59b4c79e87c813a0943030954a8ec336586199208ff",
+  "updatedAt": "2026-12-04T22:08:27.5420566+00:00",
   "timezone": "Europe/Zurich",
   "headline": "4 December freeze qualification · D9 UI/UX review",
   "summary": "D9 is the next gate on the live demo path. The pinned Windows viewer is ready for the five-task human walkthrough. Physical Ctrl+3, the remaining specification evidence and the independent final ratings are pending. The earlier live checkpoint run recovered 24 of 24 rows with human approval. The frozen build still needs its own live recording. Native macOS verification is parked. Full Windows confinement remains open.",
@@ -1138,9 +1138,10 @@
           "id": "D9",
           "title": "Native UI / UX / design acceptance: 85/100 gate",
           "status": "active",
-          "detail": "The e662b83 participant viewer verifies 121 files and 140 original j11 events. Its packaged App reproduced the mixed-DPI layout with the clearer missing-row label. The prior 1b8a500 build verified native approval inspection, Conversation replay and mark motion. Human Start and Send, shared pull request activation, the five-task repeat and physical number-row input remain open.",
+          "detail": "The e662b83 participant viewer reverified 121 files and 140 original j11 events and prepared a blank task sheet. A new clean hand-over workspace passed detached startup with four real Copilot roles linked to one task and no model turns. The live source work, human Start and Send, shared pull request activation, the five-task repeat and physical number-row input remain open.",
           "phase": "release",
           "evidence": [
+            "reviews/2026-12-03-d9-interaction-rating.md#clean-copilot-source-task-for-live-hand-over",
             "reviews/2026-12-03-d9-specification-disposition.md#docking-and-width-restoration-on-the-participant-viewer",
             "reviews/2026-12-03-d9-interaction-rating.md#native-windows-startup-and-playback",
             "reviews/2026-12-03-d9-interaction-rating.md#4-december-participant-viewer-with-synchronized-conversation",
@@ -2138,6 +2139,11 @@
     }
   ],
   "activity": [
+    {
+      "date": "2026-12-04",
+      "title": "Prepared the clean D9 hand-over source workspace",
+      "detail": "The consent preview starts with a seeded rule, so a separate clean Git workspace is ready for checkpoint generation. The detached Windows preflight found four real Copilot roles linked to resume-import, four applied starts and ends, zero decisions and no model turns. The genuine participant viewer reverified all 121 files and 140 events. Actual source work, human Start and the participant tasks remain open."
+    },
     {
       "date": "2026-12-04",
       "title": "Preserved the publisher's AgentMemory notice on Windows and Linux",

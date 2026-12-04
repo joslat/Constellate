@@ -418,6 +418,47 @@ note editor needs a scroll. The status text refers to **Start**, and
 the visible action reads **Hand over to Claude Code**. The actual
 task-bearing donor, human Start and native transfer remain open.
 
+### Clean Copilot source task for live hand-over
+
+The prepared consent-preview checkout imports `proof.output`. The App's
+checkpoint generation requires zero pre-existing decisions. A separate
+Windows launcher now opens a disposable main checkout with a real commit,
+one tracked README, no Git remote, and no prior `.mind` or Relate data.
+It uses the same 696-file `e662b83` App, the installed Copilot profile
+and the pinned Claude Code 2.1.334 recipient. The operator opens this
+workspace only for the live run.
+
+The headless preflight made a separate Git copy. It verified startup and
+observed completed disposal. A read-only query on a clone of its closed
+Relate store found 46 canonical events, comprising 38 harness observations,
+four applied starts and four applied ends. All four Copilot sessions had
+`WORKS_ON` links to `resume-import`. The evidence contained zero decisions,
+model turns or hand-over requests. The original preflight store and the
+query snapshot kept their hashes, and the operator workspace stayed empty
+of Constellate data. The final audit checked the case-sensitive role names
+and allowed only the three observed startup event kinds.
+
+```powershell
+$fixture = 'D:/Constellate-D9-Handover-Donor-20261204'
+pwsh -NoProfile -File "$fixture/Open-Handover-Donor.ps1" -VerifyStartup
+pwsh -NoProfile -File "$fixture/Verify-ClosedDonorPreflight.ps1"
+```
+
+| Verification input | SHA-256 or Git ID |
+| --- | --- |
+| Seed commit | `287178bfa414ec16a5736ac155141fe5566dbddb` |
+| Launcher SHA-256 | `A96933AF18180A0FD76C3EBDA8058C6AAE24EAF99BBB4E5E1792FBB1D5C4F6BA` |
+| Startup report SHA-256 | `C022193A21E6C402CA1678053B3CDC72F61F64E6F7B12512B8CE4B776FB804C1` |
+| Read-only audit SHA-256 | `FDD50EBAFA3968D7E1A0AEAB72E60A6D5DFD4B66C1BF9FA13EBED1E76FC9F01E` |
+
+Both independent reviewers accepted the startup evidence for S09. In a
+separate run, the participant viewer reverified all 121 bound files
+and all 140 genuine events and prepared a blank observation sheet. The
+source task still needs a real Copilot response and file receipt in the
+original window. Human Start, actual recipient delivery, the five-task
+participant review and physical Ctrl+3 remain open.
+[Operator steps](../acceptance/freeze-rehearsal.md#prepare-the-source-task-for-a-live-hand-over)
+
 ### Presence allowance card focus
 
 On `543c614` at 1440×900 and scale 1, keyboard Enter on the Codex card

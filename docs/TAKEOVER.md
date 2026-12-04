@@ -70,6 +70,15 @@ on each platform. Both replays passed on each platform with the same
 read-only Relate proof. Final redistribution review remains open.
 [Package notice verification](tracks/H-release-candidate.md#package-distributed-agentmemory-notice)
 
+The D9 hand-over rehearsal has a separate clean Windows checkpoint
+workspace for the Copilot source. Its detached startup and read-only
+Relate audit found four Copilot roles linked to `resume-import`, paired
+starts and ends, and zero model turns or hand-over requests. The operator
+checkout stayed fresh. The source model response and the human Start
+remain open. The participant viewer also reverified all 121 files and 140
+genuine events and prepared a blank observation sheet.
+[Source preflight](reviews/2026-12-03-d9-interaction-rating.md#clean-copilot-source-task-for-live-hand-over) · [Operator walkthrough](acceptance/freeze-rehearsal.md#prepare-the-source-task-for-a-live-hand-over)
+
 The current Windows kit and genuine j11 recording also restored from a
 private D: backup. The standalone source and 822 restored files passed
 verification. The restored launcher prepared a blank participant sheet,

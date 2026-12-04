@@ -7,9 +7,10 @@ retained evidence, pending work and instructions for the new Windows PC.
 
 ## Next on the submission path
 
-The first available participant should spend 20–30 minutes on the five-task Windows
-walkthrough and the physical Ctrl+3 check. The pinned viewer opens the genuine 140-event
-recording read-only and uses zero model calls. [Participant tasks](acceptance/ui-ux-legend.md) · [Operator guide](acceptance/freeze-rehearsal.md#1-observe-the-five-task-walkthrough)
+Double-click `Open-Constellate-Review.cmd` in the repository for the
+five-task Windows walkthrough and physical Ctrl+3 check. Allow 20–30
+minutes. The viewer opens the genuine 140-event recording read-only and
+uses zero model calls. [Participant tasks](acceptance/ui-ux-legend.md) · [Operator guide](acceptance/freeze-rehearsal.md#1-observe-the-five-task-walkthrough)
 
 After the remaining D9 checks and ratings, freeze the candidate and record the fresh Claude
 and Relate run. The handover gives the estimates through judge replay, video and submission.
@@ -19,11 +20,11 @@ Other useful entry points:
 
 - [Visual progress tracker](progress.html) — accepted tasks, delivery phases and dated gates.
 - [Submission worklist and estimates](submission-status-2026-12-04.html#tasks) — the open tasks, completion evidence and demo priority.
-- [Current Windows walkthrough kit](tracks/H-release-candidate.md#windows-walkthrough-kit-with-the-clarified-row-labels) — the replay, checkpoint and Claude account shortcuts use `e662b83`, with the clearer missing-row label.
+- [Current Windows walkthrough kit](tracks/H-release-candidate.md#windows-walkthrough-kit-with-the-clarified-row-labels) — the replay and Bitdeer checkpoint shortcuts use `e662b83`, with the clearer missing-row label. The signed-in Claude shortcut uses `d8d45a0`, with the retained file preview.
 - [Matched Linux qualification](tracks/H-release-candidate.md#native-linux-qualification-for-the-clarified-row-labels) — the same source passed both replays, the direct Relate proof and the 41 affected App cases on Ubuntu.
 - [Use your Claude account](walkthrough.html#claude-account) — `Start-Constellate-Claude.cmd` opens the owned Sonnet or Haiku route. `Start-Constellate-Live.cmd` opens the Bitdeer checkpoint.
 - [Full Windows App qualification evidence](tracks/H-release-candidate.md#windows-scrubber-test-correction) — all 710 cases pass, including keyboard focus on the replay thumb.
-- [Latest Windows replay-only ZIP](tracks/H-release-candidate.md#windows-replay-zip-with-the-corrected-judge-guide) — the revised guide, both shipped terminal commands, the native shortcut and the graphical approval path at both Windows sizes.
+- [Latest Windows replay-only ZIP](tracks/H-release-candidate.md#package-distributed-agentmemory-notice) — the `88e715f` engineering package preserves all 52 dependency notices and passes both shipped terminal replays.
 - [Matched Windows and Linux evidence](tracks/H-release-candidate.md#matched-qualification-for-conversation-synchronization) — 710 Windows App cases and 3,912 Linux solution tests on `291b79f`, two SDK-free replays and identical Relate proof.
 - [Cold Windows judge rehearsal](reviews/2026-12-03-public-source-preflight.md#4-december-cold-judge-rehearsal-on-the-aligned-walkthrough) — keyless source fallback, both README routes and direct Relate proof from the standalone clone of the aligned walkthrough.
 - [Visual UI and integration status](visual-status.html) — current views, motion, harnesses, memory and Overseer.
@@ -41,6 +42,7 @@ Other useful entry points:
 - [Claude session controls](reviews/2026-12-03-claude-session-control-qualification.md#verified-windows-desktop-flow) — native follow-up, interrupt, EOF shutdown and reopened command evidence.
 - [One real Claude session through task archive](reviews/2026-12-03-live-session-through-archive.md) — start, drive, finish, archive and reopen in one Windows workspace.
 - [Prepared retraction walkthrough](acceptance/freeze-rehearsal.md#verify-a-retraction-through-shared-review) — use the controlled Windows fixture and verify a genuinely reviewed note.
+- [Prepared Copilot-to-Claude hand-over](acceptance/freeze-rehearsal.md#prepare-the-source-task-for-a-live-hand-over) — open a clean checkpoint workspace and generate the source task before using the live hand-over sheet.
 - [One permitted Overseer rule check](reviews/2026-12-03-overseer-rule-read.md) — original permission, real Claude acknowledgement and the exact linked Relate packet.
 - [Execution plan](execution-plan.md) — current state and dependency order.
 - [Real joint workflow acceptance](acceptance/README.md) — the accepted Windows run, the case template and the remaining human checks.

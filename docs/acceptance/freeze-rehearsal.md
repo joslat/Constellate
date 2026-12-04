@@ -268,6 +268,37 @@ used zero model calls. A verified task-bearing donor and a human Start
 are still required for live transfer acceptance.
 [Current native consent evidence](../reviews/2026-12-03-d9-interaction-rating.md#current-windows-hand-over-consent-preview)
 
+### Prepare the source task for a live hand-over
+
+Use this separate clean checkpoint workspace to generate real Copilot
+task evidence. Keep the seeded preview above for viewing the consent sheet.
+The checkpoint startup checks that the workspace has no earlier decisions.
+
+```text
+D:\Constellate-D9-Handover-Donor-20261204\Open-Handover-Donor.cmd
+```
+
+1. Open the shortcut. In **Workspace**, choose **Start checkpoint task**
+   once. This runs the Copilot Importer and Control. Wait until the App
+   says the initial importer and control await inspection. If generation
+   is unconfirmed, record what the App reports and leave hand-over open.
+2. Verify the Copilot Importer received `import.checkpoint` and produced
+   `ImportBatch.cs`. The Control receives `summary.format` and produces
+   `SummaryExport.cs`. Keep this same window open for hand-over.
+3. Open **Timeline → Review hand-over**. Select **Importer** as the
+   source. Review the Git context, the rule keys and the configured fresh
+   Claude Code recipient. The recipient is scoped to context and rule
+   reads. Enter an optional note if it helps identify the task.
+4. The operator chooses **Hand over to Claude Code**. Record the request,
+   the recipient's context and rule receipts, and the final confirmation
+   on Timeline. Record the recipient's end separately if it is observed.
+
+The headless preflight used a separate checkout and found four linked
+Copilot roles with matched start and end receipts. The operator workspace
+stayed fresh. The source model turn and the human Start still need to
+be observed for live acceptance.
+[Clean source preflight](../reviews/2026-12-03-d9-interaction-rating.md#clean-copilot-source-task-for-live-hand-over)
+
 ## 2. Record the fresh live run after D9 and freeze
 
 The `d85814c` engineering option carries the six verified Windows
