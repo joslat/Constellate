@@ -78,6 +78,13 @@ fresh extraction with spaces in its path. Both replays returned 24 rows,
 and the recorded route returned the same Relate proof as the full kit.
 [Current keyless archive evidence](tracks/H-release-candidate.md#same-source-windows-keyless-archive)
 
+The Windows kit builder now has **Open-Replay.cmd**. The extracted
+rehearsal opened the recorded passing check, showed missing row 17 in
+Inspector, played Timeline forward, and closed its own Relate process.
+The standalone terminal commands passed from the same ZIP. The final
+clean candidate and H6 remain open.
+[Native shortcut rehearsal](tracks/H-release-candidate.md#windows-replay-shortcut-rehearsal)
+
 The same `e1eba84` source passed all 3,908 native Linux tests across 11
 suites, including 706 App tests. Both shipped replay commands passed
 from its exact archive in an offline SDK-free container and reproduced
@@ -87,7 +94,10 @@ the Windows Relate proof byte for byte.
 The Conversation view design now keeps the active chat open while selection
 updates the Inspector. The target is inline owned Claude follow-ups and an
 explicit rule approval. The walkthrough build still uses a follow-up dialog
-and shows selection-linked history in Conversation.
+and shows selection-linked history in Conversation. The native replay
+reproduced this when **History Waiting** opened Conversation with proposal
+details. The first owned Claude check should send a follow-up, inspect the
+file it produces, and return to the same thread with any draft intact.
 [Conversation and Inspector design](design/application.md#conversation-and-inspector)
 
 The guided 01 replay now labels the evidence and history controls by

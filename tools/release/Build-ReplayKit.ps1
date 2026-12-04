@@ -625,6 +625,16 @@ try {
     } else { '' }
     $replayInstructions = if ($RuntimeIdentifier.StartsWith('win-')) {
         @'
+### See the recording
+
+Extract the entire ZIP to a folder, then double-click **Open-Replay.cmd** in the
+extracted folder. Workspace shows the recorded passing check. Select **Timeline**
+on the left and the red check on the **Importer** lane to inspect the earlier
+failure. If the Inspector is collapsed, open it with the arrow at the top right.
+**History Waiting** goes back in time. **Play recording** plays forward.
+
+### Verify from the terminal
+
 Recorded observations (22 events; original declared provenance retained). Paste this block into PowerShell from the kit directory.
 
 ```powershell
@@ -683,9 +693,13 @@ Run the native app from this directory; no SDK, harness, account or API key is u
 
 $replayInstructions
 
-Both verification routes are headless and make no model calls. Expected result: correct origin/event count, passing24 and provenance to the exact approved sentence, UiInitialized=false, then owned Relate child closure.
+Both verification routes are headless and make no model calls. Each reports its
+origin, event count, 24 passing rows, UiInitialized=false and the Relate process
+ID. The app closes that process before exit. The recorded route traces the saved
+human approval. The authored preview traces the sentence supplied by its fixture.
 
-To inspect the graph in a separately supplied curated checkpoint .rl snapshot, run the command for your shell from the kit with the path to that snapshot.
+To inspect the graph in a separately supplied recorded checkpoint .rl snapshot,
+run the command for your shell from the kit with the path to that snapshot.
 
 ``````powershell
 ./relate/$($release.asset) query (Get-Content ./relate/checkpoint-proof.cypher -Raw) --database ./checkpoint-story.rl --read-only --jsonl --no-agent-mode --timeout 15s
@@ -700,6 +714,10 @@ Relate source dependency notices are in notices/Relate/1.0.1/source-dependency-n
 See dependency-notices.json and notices/: unresolved inventories block redistribution readiness. No final H4/H5/H6/H10/macOS/B7/freeze/release acceptance is implied.
 "@
     [IO.File]::WriteAllText((Join-Path $stage 'RUN.md'), $run, $utf8)
+    if ($RuntimeIdentifier -ceq 'win-x64') {
+        $launcher = Get-ReplayKitFile $checkout 'tools/release/Open-PackagedReplay.cmd'
+        [IO.File]::Copy($launcher, (Join-Path $stage 'Open-Replay.cmd'), $false)
+    }
     $after = @(Source-Inputs)
     if (($inputs|ConvertTo-Json -Depth 5 -Compress) -cne ($after|ConvertTo-Json -Depth 5 -Compress)) { throw 'Source/build inputs changed during publish.' }
     $manifest = [ordered]@{SchemaVersion=1; Purpose='H11 qualification'; ReleaseReady=$false; RuntimeIdentifier=$RuntimeIdentifier; CreatedUtc=[DateTimeOffset]::UtcNow.ToString('O'); Source=[ordered]@{Revision=$revision; Clean=($dirtyFacts.Count -eq 0); StatusSha256=$sourceIdentity.StatusSha256; DirtyPaths=$dirtyFacts; BuildInputs=$inputs}; Build=[ordered]@{Sdk=$sdk.Output.Trim(); SelfContained=$true; FolderBased=$true; PublishExit=$published.Exit; OS=[Runtime.InteropServices.RuntimeInformation]::OSDescription}; AppHost=$appHost; Relate=[ordered]@{Version=$releases.version; Path='relate/'+$release.asset; Sha256=$release.sha256.ToUpperInvariant()}; PublicInputs=$publicInputs; Files=@(Get-ReplayKitInventory $stage @('.incomplete'))}

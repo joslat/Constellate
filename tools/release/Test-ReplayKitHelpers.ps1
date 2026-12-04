@@ -47,6 +47,7 @@ try {
         Check ($guide.Contains("./relate/$($release.asset)")) "RUN.md must use the pinned binary for $RuntimeIdentifier."
         if ($RuntimeIdentifier.StartsWith('win-')) {
             Check ($guide.Contains('Visual C++ v14 x64') -and $guide.Contains('-Wait -PassThru')) 'Windows must document its loader and wait for the native apphost.'
+            Check ($guide.Contains('Open-Replay.cmd') -and $guide.IndexOf('Open-Replay.cmd') -lt $guide.IndexOf('--verify-replay')) 'Windows must put the interactive recording before terminal proof.'
         } else {
             Check ([regex]::Matches($guide,'mktemp -d').Count -eq 2 -and $guide.Contains('pwd -P') -and
                 $guide.Contains('--verify-replay --recording') -and $guide.Contains('--verify-replay --events') -and

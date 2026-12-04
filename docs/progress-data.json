@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
-  "sourceFingerprint": "ec4b9419185ff47e4db56a113e982e745faeaf318b0ba64c8815a006e72f6dcc",
-  "updatedAt": "2026-12-04T14:56:45.9248874+00:00",
+  "sourceFingerprint": "090ac2ff2fb5b2b9cb022d6aa549a27c0e1678ee502471fd67e8f9026d6d8b7c",
+  "updatedAt": "2026-12-04T15:02:50.5207514+00:00",
   "timezone": "Europe/Zurich",
   "headline": "4 December freeze qualification · D9 UI/UX review",
   "summary": "D9 is the next gate on the live demo path. The pinned Windows viewer is ready for the five-task human walkthrough. Physical Ctrl+3, the remaining specification evidence and the independent final ratings are pending. The earlier live checkpoint run recovered 24 of 24 rows with human approval. The frozen build still needs its own live recording. Native macOS verification is parked. Full Windows confinement remains open.",
@@ -1683,6 +1683,7 @@
           "detail": "Clean e1eba84 passed all 3,908 tests across 11 native Linux suites. Both shipped replay commands returned 24 rows from the exact Linux archive without the SDK and from the matching Windows replay-only ZIP. The direct Relate proof matched. The earlier full packaged Windows App run passed 705 cases on 092a431. Notice review, native macOS, Windows confinement and frozen packages remain open.",
           "phase": "release",
           "evidence": [
+            "tracks/H-release-candidate.md#windows-replay-shortcut-rehearsal",
             "tracks/H-release-candidate.md#same-source-native-linux-qualification",
             "tracks/H-release-candidate.md#same-source-windows-keyless-archive",
             "tracks/H-release-candidate.md#unfiltered-windows-app-result-on-49ed5c3",
@@ -1954,6 +1955,11 @@
     }
   ],
   "activity": [
+    {
+      "date": "2026-12-04",
+      "title": "Rehearsed one-click replay from the extracted Windows kit",
+      "detail": "The new Open-Replay.cmd opened the recorded 24-row check. Timeline reached the failed 23-row check, Inspector identified row 17, and Play returned to the latest event. Close ended the packaged App and Relate processes. Both terminal routes and 142 Linux helper checks passed. The clean frozen build and fresh-person H6 remain open."
+    },
     {
       "date": "2026-12-04",
       "title": "Passed the full Linux solution run on the updated Windows kit source",

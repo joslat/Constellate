@@ -43,12 +43,46 @@ pwsh -NoProfile -File (Join-Path $trial 'Build-ReplayOnlyWindows.ps1')
 pwsh -NoProfile -File (Join-Path $trial 'Verify-WindowsReplayArchive.ps1')
 ```
 
-This verifies the standalone terminal route. The final judge guide still
-needs a tested interactive launch from the extracted kit. Its result
-text should distinguish the curated recorded sentence from the authored
-fixture sentence and identify the optional `.rl` as a separately supplied
-recorded snapshot. Three AgentMemory notice entries, redistribution and
-the H6 fresh-person walkthrough remain open.
+This archive verifies the standalone terminal route. Three AgentMemory
+notice entries, redistribution and the H6 fresh-person walkthrough
+remain open.
+
+### Windows replay shortcut rehearsal
+
+The Windows kit builder now includes **Open-Replay.cmd**. The guide leads
+with the recorded desktop replay, then gives the two terminal routes and
+the optional read-only query on a separately supplied recorded snapshot.
+The packaged launcher uses the bundled App and Relate binary and opens
+an isolated temporary replay store.
+
+The Windows rehearsal built the replay-only kit from `e140e6a` with the
+three recorded tooling edits. The 578-entry ZIP was extracted under a
+path with spaces. Running **Open-Replay.cmd** from outside that folder
+opened Checkpoint Lab as a read-only store recording. Workspace showed
+24 passing rows. Timeline opened the earlier failed check at 23 rows
+and Inspector identified missing row 17. **History Waiting** moved to
+event 94 and **Play recording** returned to event 132. Closing the app
+left neither the App nor its Relate child running. The shortcut exited
+0 and all 577 payload hashes stayed intact.
+
+Both original terminal commands passed from the extraction in Windows
+PowerShell 5.1 with 22 recorded and 21 authored events, 24 rows each,
+and the existing Relate proof. A separate offline Linux run passed 142
+release helper checks. The full Windows helper suite stopped at its
+existing symlink privilege requirement. Two independent reviewers
+accepted the launcher and guide scope. The final guide incorporates
+the Inspector arrow, actual JSON field names and recorded snapshot
+wording observed in review. The launcher and terminal blocks are the
+same as the rehearsed artifact. No new model or fresh-person H6 ran.
+
+```powershell
+$trial = 'D:/Constellate-Judge-OpenReplay-20261204'
+pwsh -NoProfile -File (Join-Path $trial 'Pack-And-Verify-Replay.ps1')
+& (Join-Path $trial 'Judge extraction with spaces/Open-Replay.cmd')
+```
+
+The dirty-source rehearsal archive is an engineering artifact. The Windows
+frozen archive still needs a clean build and H6 acceptance.
 
 ### Same-source native Linux qualification
 
