@@ -1,14 +1,16 @@
 #Requires -Version 7.4
 [CmdletBinding()]
-param([switch]$VerifyOnly)
+param([switch]$VerifyOnly, [switch]$PrepareObservation)
 
 $ErrorActionPreference = 'Stop'
+if ($VerifyOnly -and $PrepareObservation) { throw 'Use either -VerifyOnly or -PrepareObservation.' }
 if (-not $IsWindows) { throw 'The saved-history review uses the verified Windows viewer.' }
 . (Join-Path $PSScriptRoot 'ReplayKit.Common.ps1')
 $checkout = Assert-ReplayKitRealPath ([IO.Path]::GetFullPath((Join-Path $PSScriptRoot '../..')))
 $prepared = Join-Path $checkout '.relate/d9-accessibility-tree-20261204'
 $binding = Get-ReplayKitFile $prepared 'source-binding.json'
-if ((Get-FileHash -LiteralPath $binding).Hash -cne '8B4EDD6C95D3BBD768C7944112BD4FB13B8B3B320BFC5C7A257D29C7152F4B1B') {
+$bindingHash = (Get-FileHash -LiteralPath $binding).Hash
+if ($bindingHash -cne '8B4EDD6C95D3BBD768C7944112BD4FB13B8B3B320BFC5C7A257D29C7152F4B1B') {
     throw 'The saved-history viewer binding differs from the reviewed copy.'
 }
 $pins = Get-Content -LiteralPath $binding -Raw | ConvertFrom-Json -AsHashtable
@@ -32,8 +34,69 @@ if ($facts.Origin -cne 'Store recording' -or $facts.Events -ne 140 -or $facts.Wa
     throw 'Expected the verified disconnected, read-only saved-history review.'
 }
 
-if ($VerifyOnly) {
-    [pscustomobject]@{Source=$pins.Revision; VerifiedFiles=$files.Count; Events=$facts.Events; ReadOnly=$true}
+if ($VerifyOnly -or $PrepareObservation) {
+    $result = [ordered]@{Source=$pins.Revision; VerifiedFiles=$files.Count; Events=$facts.Events; ReadOnly=$true}
+    if ($PrepareObservation) {
+        $taskSheet = Get-ReplayKitFile $checkout 'docs/acceptance/ui-ux-legend.md'
+        $taskSheetHash = (Get-FileHash -LiteralPath $taskSheet).Hash
+        $verifiedAt = [DateTimeOffset]::UtcNow.ToString('o')
+        $folder = Join-Path $checkout ('.relate/d9-observations/' + [Guid]::NewGuid().ToString('N'))
+        [void](Assert-ReplayKitRealPath $folder)
+        [void][IO.Directory]::CreateDirectory($folder)
+        $path = Join-Path (Assert-ReplayKitRealPath $folder) 'observation.md'
+        $body = @"
+# D9 participant observation
+
+Prepared for the observer. Fill in the observations during the participant review.
+
+- **Preflight verified at** $verifiedAt
+- **Viewer source** $($pins.Revision)
+- **Viewer binding SHA-256** $bindingHash
+- **Viewer files verified** $($files.Count)
+- **Saved history SHA-256** $($pins.HistorySha256)
+- **Saved history events** $($facts.Events)
+- **Task sheet SHA-256** $taskSheetHash
+
+## Participant session
+
+- Review date and time:
+- Participant familiarity with this version and story:
+- Observer and timing method:
+- Window size and display scale:
+
+Use the five tasks in docs/acceptance/ui-ux-legend.md. Record what the
+participant finds, how long it takes, and any help used. Use unmeasured
+where timing was missed.
+
+| Task | What the participant found or did | Unaided, needed help, or stopped | Elapsed time | Help or friction |
+| --- | --- | --- | --- | --- |
+| 1 | | | | |
+| 2 | | | | |
+| 3 | | | | |
+| 4 | | | | |
+| 5 | | | | |
+
+## Physical top-row Ctrl+3
+
+After the tasks, start in Workspace with a visible selected record at a
+known replay clock and focus outside the composer.
+
+| State | View | Focus | Selection | Clock |
+| --- | --- | --- | --- | --- |
+| Before | | | | |
+| After | | | | |
+
+- Physical keypress observed:
+- Result or friction:
+
+Reviewers use these observations with docs/acceptance/ui-ux-gate.md.
+"@
+        $writer = [IO.StreamWriter]::new([IO.File]::Open($path, [IO.FileMode]::CreateNew), [Text.UTF8Encoding]::new($false))
+        try { $writer.WriteLine($body) }
+        finally { $writer.Dispose() }
+        $result['ObservationPath'] = $path
+    }
+    [pscustomobject]$result
     return
 }
 Push-Location -LiteralPath $viewer

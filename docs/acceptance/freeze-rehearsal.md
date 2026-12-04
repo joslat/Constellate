@@ -68,27 +68,29 @@ This command prints the source and counts without opening the viewer.
 pwsh -NoProfile -File ./tools/release/Open-SavedHistoryReview.ps1 -VerifyOnly
 ```
 
+The operator can use the same preflight to prepare a blank observation
+sheet. The command prints its private path under `.relate/d9-observations/`
+and leaves the viewer closed. The sheet records the exact viewer and
+recording verified at preparation and the participant task sheet hash.
+
+```powershell
+pwsh -NoProfile -File ./tools/release/Open-SavedHistoryReview.ps1 -PrepareObservation
+```
+
 Give the participant the [launch command and task list](ui-ux-legend.md).
 Use that page before showing the demo sequence or its answers. Record what
 they find, where they need help, and their familiarity with the story. After
-the participant has reported all five tasks, use physical top-row **Ctrl+3**
-from a view without composer focus. Record whether Timeline opens with the
-same selection and clock. The saved viewer opens disconnected and keeps
-its copy read-only.
+the participant has reported all five tasks, start in Workspace with a
+visible selected record at a known replay clock and focus outside the
+composer. Use physical top-row **Ctrl+3** and record whether Timeline opens
+with the same selection and clock. The saved viewer opens disconnected and
+keeps its copy read-only.
 
 Keep the notes with the private acceptance evidence. Record the review date,
 window size, display scale, prior exposure to the story, and who timed the
 tasks. For each task, measure from when the participant starts
 it to when they answer or stop. Write down their answer and any help they
 used. If timing was missed, record it as unmeasured.
-
-| Task from the participant legend | What the participant found or did | Completed unaided, needed help, or stopped | Elapsed time and friction |
-| --- | --- | --- | --- |
-| 1 | | | |
-| 2 | | | |
-| 3 | | | |
-| 4 | | | |
-| 5 | | | |
 
 Record the result against the existing [85/100 gate](ui-ux-gate.md) with the
 applicable specification rows. The review still tracks the live composer

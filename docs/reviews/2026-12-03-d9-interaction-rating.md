@@ -490,3 +490,24 @@ viewer are under `.relate/d9-inspector-published-20261203`. Independent
 reviewers accepted the recorded keyboard and Windows kit claims.
 Candidate-native interaction, the user walkthrough, full platform
 qualification and the fresh frozen recording retain their own gates.
+
+## 4 December participant observation preparation
+
+From the Windows checkout root,
+`pwsh -NoProfile -File tools/release/Open-SavedHistoryReview.ps1 -VerifyOnly`
+returned source `850b624`, 121 verified viewer files, 140 recorded events
+and `ReadOnly=True`. Running the same command with `-PrepareObservation`
+also printed a unique private observation path. Two preparations left
+the first sheet and the original j11 recording byte-identical. The sheet
+included the verified binding, recording and task-sheet digests, five
+blank participant rows and two blank physical Ctrl+3 state rows. A
+disposable copy with an altered binding refused preparation before
+creating an observation. Supplying both switches was refused.
+
+Correctness review found no required changes. The design review required
+the shortcut to start in Workspace with a visible selection and known
+clock so the observer can verify Timeline opens and retains both. The
+operator guide and regenerated sheet now include that setup. The
+participant legend stayed unchanged. No native window, participant,
+physical shortcut or model ran in this preflight.
+[Operator guide](../acceptance/freeze-rehearsal.md#1-observe-the-five-task-walkthrough)
