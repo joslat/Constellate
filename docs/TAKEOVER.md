@@ -68,16 +68,17 @@ authority and the exact human receipt. The user's original run and the
 fresh H10 requirement remain separate.
 [Fixer stop and regression evidence](reviews/2026-12-04-playback-and-selected-source.md#guided-fixer-stop-and-scoped-discovery)
 
-New walkthrough launches use the prepared `e1eba84` Windows kit. Its
-seven exact packaged cases, both keyless replays and same-workspace
-headless reopen passed. Both Windows walkthrough shortcuts verified
-the new kit. The participant review retains the pinned j11 viewer.
-[Updated Windows shortcuts](reviews/2026-12-04-playback-and-selected-source.md#prepared-windows-walkthroughs)
+Walkthroughs 01 and 02 now use the verified `1b8a500` Windows kit and
+show the same Conversation interface as the participant viewer. Part 01
+verified all 690 files and recovered 24 rows from the public recording.
+Part 02 preflight verified the same kit, and headless reopen preserved
+the identity of workspaces prepared by the new and previous kits.
+[Updated Windows shortcuts](tracks/H-release-candidate.md#aligned-local-walkthrough-shortcuts)
 
 The matching Windows replay-only ZIP passed both shipped commands from a
 fresh extraction with spaces in its path. Both replays returned 24 rows,
 and the recorded route returned the same Relate proof as the full kit.
-[Current keyless archive evidence](tracks/H-release-candidate.md#same-source-windows-keyless-archive)
+[Earlier keyless archive evidence](tracks/H-release-candidate.md#same-source-windows-keyless-archive)
 
 The Windows kit builder now has **Open-Replay.cmd**. The extracted
 rehearsal opened the recorded passing check, showed missing row 17 in
@@ -91,12 +92,11 @@ The same `e1eba84` source passed all 3,908 native Linux tests across 11
 suites, including 706 App tests. Both shipped replay commands passed
 from its exact archive in an offline SDK-free container and reproduced
 the Windows Relate proof byte for byte.
-[Current native Linux evidence](tracks/H-release-candidate.md#same-source-native-linux-qualification)
+[Earlier native Linux evidence](tracks/H-release-candidate.md#same-source-native-linux-qualification)
 
-The native source replay now opens Inspector from **History Waiting** and
-shows the pending proposal there with approval disabled. The pinned
-walkthrough build still has the earlier layout. The source App now shows a
-live Claude thread, replies, linked file evidence and inline Send. A real
+The walkthrough replay opens Inspector from **History Waiting** and shows
+the pending proposal there in read-only mode. A live owned Claude session
+shows a thread, replies, linked file evidence and inline Send. A real
 follow-up wrote a file, returned a reply, and kept the unsent draft while
 Inspector verified the file digest. The scoped Overseer grant remains in
 Inspector. Fresh Overseer and memory approval checks remain open.
@@ -212,7 +212,7 @@ Conversation regressions. The `31bbd1e` repair restores recorded
 follow-up facts and imported rule provenance. Seventeen Windows cases
 passed on a clean rebuild. This earlier 02 kit passed both replays and
 model-free startup and reopen. It remains available as an explicit
-engineering option. New walkthrough launches use `e1eba84`.
+engineering option.
 [Repaired Windows kit](tracks/H-release-candidate.md#repaired-conversation-in-the-windows-kit)
 
 The matching `49ed5c3` Linux repeat passed all 3,902 tests, including

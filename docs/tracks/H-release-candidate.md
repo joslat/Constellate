@@ -2,6 +2,11 @@
 
 ## Current prepared Windows walkthrough kit
 
+The ordinary 01 and 02 walkthrough shortcuts both select the verified
+690-file `1b8a500` Windows kit. See the
+[aligned walkthrough launches](#aligned-local-walkthrough-shortcuts) and
+the [current walkthrough](../walkthrough.html).
+
 Clean `e1eba84` adds playback mark motion, direct verified source in
 Inspector, and scoped discovery for the Claude Fixer. New local 01 and
 02 launches verify its 689-file kit. Both keyless routes recovered 24
@@ -16,6 +21,47 @@ all 140 genuine j11 events. The participant shortcut uses the
 The kit remains for local walkthroughs. Full Windows confinement,
 redistribution, D9, freeze selection and the fresh H10 recording are
 open. [Exact pins, commands and receipts](../reviews/2026-12-04-playback-and-selected-source.md#prepared-windows-walkthroughs)
+
+### Aligned local walkthrough shortcuts
+
+The usual 01 and 02 launches use the same Conversation build as the
+participant viewer. Part 01 still builds from source when the local kit
+is unavailable. The exact double-click replay command verified all 690
+files, replayed 22 public recorded observations through Relate, found
+24 passing rows and closed the replay child. It was invoked from D:
+outside the checkout.
+
+The 02 preflight verified the same installed kit. It resolved the
+inherited and Windows user key locations without printing credentials.
+An explicitly selected `e1eba84` still verified its earlier 689-file
+kit. The explicit `1b8a500` option uses the frozen-run directory for that
+selection. An unregistered source was refused.
+
+The model-free startup variant opened a disposable workspace in the new
+build and reopened it with the same identity. It also created a separate
+workspace using `e1eba84` and reopened it on `1b8a500` with its identity
+unchanged. These fixtures exercise startup compatibility. The user's
+existing workspaces were left untouched. No model call ran.
+
+The [updated approval step](../walkthrough.html#live-proposal) follows
+**Inspect pending input** to **Inspector**, where the human uses
+**Approve rule** in the live workspace. Its new image was captured from
+the actual App rendering the public 22-event recording. The captured
+recording shows the proposal with the composer read-only. The guide
+check verified 66 links and 24 image references. Two independent
+reviewers verified the launch pins, startup evidence and instructions.
+This change sets the local walkthrough default. The formal freeze and
+the fresh human H10 recording remain open.
+
+```powershell
+.\Open-Constellate-Replay.cmd -VerifyOnly
+.\Start-Constellate-Live.cmd -VerifyOnly
+.\Start-Constellate-Live.cmd -FrozenSource e1eba84 -VerifyOnly
+$checks = 'D:/Constellate-Walkthrough-1b8a500-20261204'
+Get-Content -LiteralPath (Join-Path $checks 'part-01-verification.json')
+Get-Content -LiteralPath (Join-Path $checks 'part-02-verification.json')
+Get-Content -LiteralPath (Join-Path $checks 'workspace-reopen-verification.json')
+```
 
 ### Same-source Windows keyless archive
 
@@ -231,8 +277,9 @@ The startup and replay receipts are under
 the first output location outside its checkout. The retry used the
 checkout's ignored `.relate` folder. The optional local launcher verified
 all 690 files and the exact manifest with the command below. It used no
-key and created no workspace. The default verifies `e1eba84` separately,
-and the launcher rejected an unregistered revision before opening an App.
+key and created no workspace. At that stage the default verified
+`e1eba84`. The launcher rejected an unregistered revision before opening
+an App.
 
 ```powershell
 pwsh -NoProfile -File tools/release/Start-Constellate-Live.ps1 -FrozenSource 1b8a500 -VerifyOnly

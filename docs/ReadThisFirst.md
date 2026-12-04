@@ -18,7 +18,7 @@ and Relate run. The handover gives the estimates through judge replay, video and
 Other useful entry points:
 
 - [Visual progress tracker](progress.html) — milestones, phases and remaining gates.
-- [Current Windows walkthrough kit](tracks/H-release-candidate.md#current-prepared-windows-walkthrough-kit) — prepared shortcuts, mark motion, direct file source and scoped Fixer discovery.
+- [Current Windows walkthrough kit](tracks/H-release-candidate.md#aligned-local-walkthrough-shortcuts) — both shortcuts use the verified Conversation build, with rule approval in Inspector.
 - [Full Windows App qualification evidence](tracks/H-release-candidate.md#windows-scrubber-test-correction) — all 710 cases pass, including keyboard focus on the replay thumb.
 - [Latest Windows replay-only ZIP](tracks/H-release-candidate.md#windows-replay-archive-with-conversation-synchronization) — both shipped terminal replays on `1b8a500`, with Conversation synchronized to the chart.
 - [Matched Windows and Linux evidence](tracks/H-release-candidate.md#matched-qualification-for-conversation-synchronization) — 710 Windows App cases and 3,912 Linux solution tests on `291b79f`, two SDK-free replays and identical Relate proof.

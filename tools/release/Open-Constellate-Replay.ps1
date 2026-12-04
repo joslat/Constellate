@@ -6,7 +6,7 @@ $ErrorActionPreference = 'Stop'
 if (!$IsWindows) { throw 'Use demo/replay.ps1 for source replay on this platform.' }
 . (Join-Path $PSScriptRoot 'ReplayKit.Common.ps1')
 $repo = Assert-ReplayKitRealPath (Join-Path $PSScriptRoot '../..')
-$revision = 'e1eba84'
+$revision = '1b8a500'
 $candidate = (Import-PowerShellDataFile -LiteralPath (Join-Path $PSScriptRoot 'FrozenCheckpointKits.psd1'))[$revision]
 $kit = Assert-ReplayKitRealPath (Join-Path $repo $candidate.Kit)
 $originalKey = $env:BITDEER_API_KEY

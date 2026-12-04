@@ -106,15 +106,12 @@ and packaged long-path cohort passed. The launcher verifies all 689
 files when that revision is selected explicitly.
 [Long-path kit verification](../tracks/H-release-candidate.md#windows-engineering-kit-with-the-long-path-repair)
 
-The local Windows walkthrough shortcuts now use `e1eba84` for mark
-motion, direct file source and scoped Fixer discovery. Its 689-file kit
-passed both keyless replays, the exact Relate proof and headless startup
-and reopen. The participant shortcut uses `1b8a500` with synchronized
-Conversation and the unchanged j11 recording. Its headless preflight
-verified the exact sentence in Inspector and the Conversation clock at
-both Windows sizes. Freeze selection and the fresh live recording
+The local walkthroughs use the verified `1b8a500` Windows kit. Its
+690 files, public replay and model-free startup and reopen passed. The
+participant shortcut uses the same Conversation interface with the
+original j11 recording. Freeze selection and the fresh live recording
 follow the participant review and remaining D9 checks.
-[Walkthrough candidate evidence](../reviews/2026-12-04-playback-and-selected-source.md) · [Current participant viewer](../reviews/2026-12-03-d9-interaction-rating.md#4-december-participant-viewer-with-synchronized-conversation)
+[Current walkthrough launch checks](../tracks/H-release-candidate.md#aligned-local-walkthrough-shortcuts) · [Current participant viewer](../reviews/2026-12-03-d9-interaction-rating.md#4-december-participant-viewer-with-synchronized-conversation)
 
 ## 1. Observe the five-task walkthrough
 
