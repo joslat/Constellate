@@ -6,8 +6,8 @@ Adopted by the owner on 4 December 2026. The ordered tasks are in
 ## In one paragraph
 
 Constellate becomes **git blame for the instructions you give your coding agents**. Change a
-rule, and one Cypher query shows which code is now wrong; every result traces back to the
-sentence you typed. The recorded loop proves the mechanism with exact words. A second store,
+rule, and one Cypher query shows which work was done under the old one; the fix traces back to
+the sentence you typed. The recorded loop proves the mechanism with exact words. A second store,
 built from this repository's own Git history, proves it at scale. A judge can inspect both
 with nothing but the `relate` binary, a browser or their own agent.
 
@@ -18,7 +18,7 @@ Run and measured on 4 December from `main` at `b260e39`:
 | Finding | Evidence |
 | --- | --- |
 | The core loop is real | `demo/replay.ps1 -Recording … -Verify -Moment Passing` exits 0 in 26 s: 23 rows, the exact sentence, 24 rows |
-| The store a judge would inspect is small | 48 nodes and 33 relationships; 22 of the nodes are event-log entries |
+| The store a judge would inspect is small | 49 nodes and 33 relationships; 22 of the nodes are event-log entries |
 | The hard requirements were last in a chain | Public repository, committed store, video and README waited behind D9, H10, H5 and B7 |
 | The store takes a minute to ship | `relate clone` gives a 57 KB `.rl`; the proof query on it answers in 3 ms with only the `relate` binary |
 | Most commits did not touch code | 576 of 1,089 commits changed only documentation; on 4 December, 124 of 194 |
@@ -54,8 +54,8 @@ can open. `relate` is Neo4j's command-line binary. One command runs Cypher on th
 server, no .NET and no app:
 
 ```powershell
-relate -d demo/constellate-loop.rl "MATCH (c:Check {passed:true})-[:CHECKED_AGAINST]->(a)<-[:PRODUCED]-(s)-[:RECEIVED]->(:Packet)-[:INCLUDES]->(r)-[:DERIVED_FROM]->(i) RETURN a.path, s.role, i.text"
-Get-Content demo/queries/01-stale-work.cypher | relate query -d demo/constellate-loop.rl
+relate -d demo/constellate-loop.rl --read-only --markdown "MATCH (c:Check {passed:true})-[:CHECKED_AGAINST]->(a)<-[:PRODUCED]-(s)-[:RECEIVED]->(:Packet)-[:INCLUDES]->(r)-[:DERIVED_FROM]->(i) RETURN a.path, s.role, i.text"
+Get-Content -Raw demo/queries/01-stale-work.cypher | relate query -d demo/constellate-loop.rl --read-only --markdown
 ```
 
 **The explorer.** GitHub Pages serves the repository's `docs/` folder as a static website. The
@@ -69,7 +69,7 @@ Cypher. If not, the exported files stay.
 
 | Store | Holds | Size | Words |
 | --- | --- | --- | --- |
-| `demo/constellate-loop.rl` | The recorded loop: four Claude Code sessions, the failed and passing checks, the approval | 48 nodes, 33 relationships | The owner's sentence, kept as typed |
+| `demo/constellate-loop.rl` | The recorded loop: four Claude Code sessions, the failed and passing checks, the approval | 49 nodes, 33 relationships | The owner's sentence, kept as typed |
 | `demo/constellate-build.rl` | The build of this repository, read from Git | About 2,900 nodes and 11,000 relationships (estimate; parts below are measured) | Rule text as committed |
 
 ## The build graph
@@ -121,7 +121,7 @@ Git facts; no model supplies statement text. Task G1 asks the owner to confirm t
 
 | Level | Adds | Nodes after | Status |
 | --- | --- | --- | --- |
-| 0 | The recorded loop | 48 | Measured |
+| 0 | The recorded loop | 49 | Measured |
 | 1 | Git history, briefs, rules, tasks, records | About 2,900 | Estimate from measured parts; task G2 |
 | 2 | One recorded test run on the submitted commit, as one `Check` per test class | About 3,200 | Estimate; uses the baseline run of R4 |
 | 3 | Real sessions from the final days, attached through the hook floor | Not known | Optional, after the core |
