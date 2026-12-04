@@ -142,6 +142,14 @@ pwsh -NoProfile -File (Join-Path $trial 'Verify-Clean-Archive.ps1')
 & (Join-Path $trial 'Judge extraction with spaces/Open-Replay.cmd')
 ```
 
+The corrected `19c6a3b` source passed all **706 Windows App cases** in
+14 min 46 s, with zero failures or skips. Its independent keyless archive
+reran both shipped routes at 24 rows and reproduced the established
+Relate proof. The native Inspector opened the pending proposal and
+its current-rule Importer receipt read-only. The matching offline Linux
+qualification is running against the exact source. The Windows TRX is
+under `D:/Constellate-Windows-Full-App-19c6a3b-20261204`.
+
 ### Same-source native Linux qualification
 
 Clean `e1eba84` passed **3,908 tests across all 11 suites**, including

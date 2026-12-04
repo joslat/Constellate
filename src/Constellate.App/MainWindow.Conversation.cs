@@ -1,9 +1,12 @@
 using Avalonia;
+using Avalonia.Animation;
+using Avalonia.Animation.Easings;
 using Avalonia.Automation;
 using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Layout;
 using Avalonia.Media;
+using Avalonia.Threading;
 using Constellate.Contracts;
 
 namespace Constellate.App;
@@ -12,6 +15,9 @@ public sealed partial class MainWindow
 {
     private string? _conversationSession;
     private bool _chooseConversation;
+    private long? _conversationClock;
+    private long _conversationNavigation;
+    private (SceneKind Kind, string Id)? _conversationSelectedRow;
     private Border _conversationFoot = null!;
     private readonly TextBox _conversationInput = new()
     {
@@ -46,8 +52,10 @@ public sealed partial class MainWindow
     {
         _conversationSession = session.Id;
         _chooseConversation = false;
+        _conversationSelectedRow = null;
         RevealInspector();
         _controller.SetTab(InspectorTab.Conversation);
+        _detailsScroll.Transitions = null;
         _detailsScroll.Offset = default;
         _tabs[InspectorTab.Conversation].Focus(NavigationMethod.Tab);
     }
@@ -56,6 +64,17 @@ public sealed partial class MainWindow
     {
         if (_controller.View == ReplayView.Presence) Section("PRESENCE · READ-ONLY");
         var scene = _controller.Scene;
+        var jump = _controller.ConversationSelection is { } selection && selection.Navigation == _controller.NavigationVersion &&
+            selection.Navigation != _conversationNavigation;
+        if (jump && _controller.ConversationSelection is { } target)
+        {
+            _conversationNavigation = target.Navigation;
+            _conversationSession = target.Session;
+            _conversationSelectedRow = target.Row;
+            _chooseConversation = false;
+        }
+        var followHistory = _controller.IsReplay && _conversationClock is { } prior && prior != scene.Seq && !jump;
+        _conversationClock = scene.Seq;
         var available = scene.Sessions.Values.OrderByDescending(item => item.Started).ToArray();
         if (_conversationSession is null && !_chooseConversation)
         {
@@ -83,30 +102,34 @@ public sealed partial class MainWindow
         {
             Detail("This session has not appeared at the selected time.");
             _details.Children.Add(switchThread);
+            if (followHistory)
+            {
+                _conversationSelectedRow = null;
+                ScrollConversation();
+            }
             return;
         }
         Detail(ConversationLabel(session), name: "ConversationSessionLabel");
         if (_controller.IsReplay) Detail("Read-only at this point in history.");
         _details.Children.Add(switchThread);
 
-        var lines = new List<(long Sequence, Action Render)>();
+        var lines = new List<(long Sequence, (SceneKind Kind, string Id) Key, Func<Control> Render)>();
         var ownsSession = _workspace?.OwnsActiveConversation(session) == true;
         var userAuthor = ownsSession ? "You" : "Recorded author";
         var commands = scene.SessionCommands.Values.Where(command => command.Session == session.Id && command.Text is not null)
             .ToDictionary(command => command.Source, StringComparer.Ordinal);
         if (session.Task is { } task && scene.TaskBriefs.TryGetValue(task, out var brief))
-            lines.Add((0, () => Bubble("Task brief", brief, "ConversationBrief")));
+            lines.Add((0, (SceneKind.TaskCreated, task), () => Bubble("Task brief", brief, "ConversationBrief")));
         var turns = MemorySearchPresentation.Sources(_controller.Document, scene.Seq)
             .Where(turn => turn.Session == session.Id && turn.Kind == SceneKind.TurnEnded).ToArray();
         var replyIds = turns.Select(turn => turn.InteractionId).ToHashSet(StringComparer.Ordinal);
         foreach (var turn in turns)
         {
             var author = turn.Author == "claude-code" ? "Claude Code" : turn.Author == "you" ? userAuthor : turn.Author;
-            lines.Add((turn.Sequence, () => Bubble(author, turn.Text, "ConversationReply")));
+            lines.Add((turn.Sequence, (SceneKind.TurnEnded, turn.InteractionId), () => Bubble(author, turn.Text, "ConversationReply")));
         }
-        foreach (var record in _controller.Document.Records.TakeWhile(item => item.Event.Seq <= scene.Seq))
+        foreach (var item in _controller.Document.ProjectedEvents.TakeWhile(item => item.Seq <= scene.Seq))
         {
-            var item = record.Event;
             if (commands.TryGetValue(item.SourceId, out var command))
             {
                 var facts = scene.SessionCommandFacts.Where(fact => fact.Id == command.Id).ToArray();
@@ -118,16 +141,24 @@ public sealed partial class MainWindow
                 var caption = skipped ? "Request skipped before dispatch" : status is not null ? SessionCommandPresentation.Fact(status) :
                     echoed ? "Delivered · reply pending" : "Requested · delivery unconfirmed";
                 if (status is not null && !replyIds.Contains("claude-reply:" + command.Id.ToString("N"))) caption += " · reply text unavailable";
-                lines.Add((item.Seq, () => Bubble(author, command.Text!, "RecordedFollowUpText", caption)));
+                lines.Add((item.Seq, (SceneKind.SessionCommandRequested, command.Source), () => Bubble(author, command.Text!, "RecordedFollowUpText", caption)));
             }
             if (item.Kind == SceneKind.CheckRecorded && item.Payload.TryGetProperty("Check", out var checkPayload) &&
                 checkPayload.TryGetProperty("id", out var checkId) && checkId.GetString() is { } key && scene.Checks.GetValueOrDefault(key) is { } check &&
                 scene.Artifacts.GetValueOrDefault(check.Artifact)?.Session == session.Id)
-                lines.Add((item.Seq, () => Link(ReplayLabels.Result(check), check.Id)));
+                lines.Add((item.Seq, (SceneKind.CheckRecorded, check.Id), () => Link(ReplayLabels.Result(check), check.Id, SceneKind.CheckRecorded)));
         }
         foreach (var file in scene.Artifacts.Values.Where(file => file.Session == session.Id))
-            lines.Add((file.ObservationSequence, () => Link(file.Path, file.Id)));
-        foreach (var line in lines.OrderBy(item => item.Sequence)) line.Render();
+            lines.Add((file.ObservationSequence, (SceneKind.FileWritten, file.Id), () => Link(file.Path, file.Id, SceneKind.FileWritten)));
+        var ordered = lines.OrderBy(item => item.Sequence).ToArray();
+        var previousRow = _conversationSelectedRow;
+        if (followHistory) _conversationSelectedRow = ordered.Length > 0 ? ordered[^1].Key : null;
+        foreach (var line in ordered)
+        {
+            var row = line.Render();
+            if (line.Key == _conversationSelectedRow) EmphasizeConversationRow(row);
+        }
+        if (jump || followHistory && previousRow != _conversationSelectedRow) ScrollConversation();
         if (lines.Count == 0) Detail("No messages were recorded for this session at this time.");
 
         var suggestion = OverseerGuidance.At(scene, session)?.Draft;
@@ -152,14 +183,67 @@ public sealed partial class MainWindow
     private static string ConversationLabel(SessionNode session) =>
         HarnessPresentation.Name(session.Harness) + " · " + (session.Role ?? "Session") + " · " + ReplayTime.Format(session.Started);
 
-    private void Bubble(string author, string words, string name, string? status = null)
+    private Border Bubble(string author, string words, string name, string? status = null)
     {
         var caption = Label(author, 12, Night.Secondary);
         caption.TextWrapping = TextWrapping.Wrap;
         var message = new StackPanel { Spacing = 4, Margin = new Thickness(9,6), Children = { caption } };
         Detail(words, name: name, parent: message);
         if (status is not null) message.Children.Add(Label(status, 10, Night.Muted));
-        _details.Children.Add(Surface(message, Night.Raised, new Thickness(0)));
+        var bubble = Surface(message, Night.Raised, new Thickness(1));
+        bubble.BorderBrush = Brushes.Transparent;
+        _details.Children.Add(bubble);
+        return bubble;
+    }
+
+    private static void EmphasizeConversationRow(Control row)
+    {
+        row.Classes.Add("conversation-current");
+        if (row is Border bubble) bubble.BorderBrush = Night.Copilot;
+        else if (row is Button link)
+        {
+            link.Classes.Remove("quiet");
+            link.BorderBrush = Night.Copilot;
+        }
+    }
+
+    private void ScrollConversation()
+    {
+        _detailsScroll.LayoutUpdated -= ScrollConversationAfterLayout;
+        _detailsScroll.LayoutUpdated += ScrollConversationAfterLayout;
+    }
+
+    private void ScrollConversationAfterLayout(object? sender, EventArgs e)
+    {
+        _detailsScroll.LayoutUpdated -= ScrollConversationAfterLayout;
+        Dispatcher.UIThread.Post(ApplyConversationScroll, DispatcherPriority.Background);
+    }
+
+    private void ApplyConversationScroll()
+    {
+        if (_windowClosed || _chooseConversation || _controller.Tab != InspectorTab.Conversation || !_detailsScroll.IsEffectivelyVisible) return;
+        var row = _details.Children.FirstOrDefault(control => control.Classes.Contains("conversation-current"));
+        if (row is null || !_windowOpened || _canvas.ReducedMotion)
+        {
+            _detailsScroll.Transitions = null;
+            if (row is null) _detailsScroll.ScrollToHome();
+            else row.BringIntoView();
+            return;
+        }
+        var offset = row.TranslatePoint(default, _detailsRoot)?.Y ?? 0;
+        var destination = new Vector(0, Math.Clamp(offset - 12, 0, _detailsScroll.ScrollBarMaximum.Y));
+        if (_detailsScroll.Offset == destination) return;
+        var duration = TimeSpan.FromMilliseconds(160);
+        var transitions = new Transitions
+        {
+            new VectorTransition { Property = ScrollViewer.OffsetProperty, Duration = duration, Easing = new CubicEaseOut() }
+        };
+        _detailsScroll.Transitions = transitions;
+        _detailsScroll.SetCurrentValue(ScrollViewer.OffsetProperty, destination);
+        DispatcherTimer.RunOnce(() =>
+        {
+            if (ReferenceEquals(_detailsScroll.Transitions, transitions)) _detailsScroll.Transitions = null;
+        }, duration);
     }
 
     private void RefreshConversationComposer()

@@ -113,9 +113,9 @@ There are two kinds of model to talk to. **Agents** are the models inside Copilo
 
 ### Conversation and Inspector
 
-The Conversation view is the chat for the active session. Open a session explicitly to switch threads. Selecting a file, graph node, memory item or timeline event updates the Inspector. A recorded turn tied to the selection belongs in the Inspector, with an explicit **Open in Conversation** action when the message is available in a session thread.
+The Conversation view keeps the selected session and its draft. With Conversation open, select a session, file version, check or recorded reply in Workspace or Timeline to open the recorded owner’s thread and bring the matching row into view. Inspector shows selected evidence when its tab is open. File links in the thread open the recorded file details in Inspector, with source text when captured. Proposals and approvals open in Inspector.
 
-In an owned live session, read prompts and replies in order, follow file and check links, and send a follow-up from the same view. Replay keeps the explicitly opened thread and shows only recorded messages at or before the replay clock. Its input is read-only. The first implementation should reuse the owned Claude session controls.
+In an owned live session, read prompts and replies in order, follow file and check links, and send a follow-up from the same view. Play, scrubbing and the start and end controls keep the thread at the same clock as the charts. The thread follows recorded rows at or before that clock. Less motion brings the row into view immediately. Reply input appears only for an active owned live session.
 
 A suggestion to save a fact, preference or instruction can appear in the chat with the exact text and proposed scope. The user chooses whether to save it. Shared rules and saved memory are written only after explicit confirmation. A rule approval stores the exact approved instruction and retains its evidence link.
 
@@ -124,7 +124,7 @@ Overseer appears as a third participant under its own name. It can offer an edit
 ### The composer
 
 - **It sits below the chat.** It grows from two lines to six. Enter sends, and Shift+Enter breaks the line.
-- **The open thread determines the addressee.** Switch sessions or open the mind or Overseer explicitly. Selecting evidence leaves the recipient in place.
+- **The open thread determines the addressee.** Open another session with the thread chooser or select an observation recorded for that session while Conversation is open. Drafts stay with their session.
 - **The delivery line says when.** Under the input, one line states where the message goes and when it will arrive, before you send it. Two examples: "To Copilot, session 3: answers its question now" and "To Claude Code, session 1: arrives at its next stop".
 - **Everything sent is recorded.** A message becomes an intervention in the graph, with you as its author, the session as its target, the route it took and the time of each stage. The overseer's messages are recorded the same way. When the route is the Copilot SDK, an overseer message is also labelled as coming from an automation and not from a person.
 

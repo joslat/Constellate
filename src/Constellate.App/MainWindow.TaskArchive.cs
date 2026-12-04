@@ -5,6 +5,7 @@ using Avalonia.Input;
 using Avalonia.Layout;
 using Avalonia.Media;
 using Avalonia.Threading;
+using Constellate.Contracts;
 
 namespace Constellate.App;
 
@@ -117,12 +118,17 @@ public sealed partial class MainWindow
     private bool SelectionMatchesTaskMode()
     {
         if (_controller.View != ReplayView.Workspace || _controller.Selection is null) return true;
-        return TaskModeIncludes(_controller.LedgerSelection);
+        return TaskModeIncludes(_controller.LedgerSelection, _controller.SelectedLedgerObservation);
     }
 
-    private bool TaskModeIncludes(string? id)
+    private bool TaskModeIncludes(string? id, SceneKind? observation = null)
     {
         var scene = _controller.Scene;
+        if (id is not null && observation is not null)
+        {
+            var session = observation == SceneKind.SessionStarted ? id : ContextArtifact(id, observation)?.Session;
+            return scene.IsArchivedTask(session is null ? null : scene.Sessions.GetValueOrDefault(session)?.Task) == BrowsingArchive;
+        }
         var task = id is null ? null : scene.TaskBriefs.ContainsKey(id) ? id : scene.Sessions.GetValueOrDefault(id)?.Task;
         if (task is null && id is not null)
         {

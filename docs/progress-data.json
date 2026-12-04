@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
-  "sourceFingerprint": "8eaa3b96673b75e49c1989f69dbbd841e0dd6f2cf2f4d5b4f47ccf79c6c241ee",
-  "updatedAt": "2026-12-04T15:44:54.0633191+00:00",
+  "sourceFingerprint": "784c142d5f2042f86366877c67c75bd8fd511072cce756df29914a638579cfa2",
+  "updatedAt": "2026-12-04T16:12:47.3455794+00:00",
   "timezone": "Europe/Zurich",
   "headline": "4 December freeze qualification · D9 UI/UX review",
   "summary": "D9 is the next gate on the live demo path. The pinned Windows viewer is ready for the five-task human walkthrough. Physical Ctrl+3, the remaining specification evidence and the independent final ratings are pending. The earlier live checkpoint run recovered 24 of 24 rows with human approval. The frozen build still needs its own live recording. Native macOS verification is parked. Full Windows confinement remains open.",
@@ -1296,6 +1296,21 @@
             "D23"
           ],
           "requiresGate": "native-navigator"
+        },
+        {
+          "id": "D25",
+          "title": "Continue a reopened owned Claude session",
+          "status": "planned",
+          "detail": "After freeze, qualify explicit native resume with opt-in private session retention. Verify the same Claude conversation, fresh command ownership, and linked process start and exit receipts. The current launcher disables native session persistence. Reopen therefore shows recorded history.",
+          "phase": "workspace-lifecycle",
+          "evidence": [
+            "tracks/D-workbench-and-lifecycle.md#continue-a-reopened-session"
+          ],
+          "dependsOn": [
+            "D20",
+            "D24"
+          ],
+          "requiresGate": "native-navigator"
         }
       ]
     },
@@ -1959,6 +1974,16 @@
     }
   ],
   "activity": [
+    {
+      "date": "2026-12-04",
+      "title": "Synced the Conversation with the charts and replay clock",
+      "detail": "A native Windows Claude Code and Relate run verified that the file mark highlights its exact Conversation row. Rewind hides future replies, Play and End restore the recorded thread, and Live restores the reply box. The walkthrough shows the active composer. The scrubber keeps keyboard focus on the thumb. All 55 focused Windows checks passed."
+    },
+    {
+      "date": "2026-12-04",
+      "title": "Passed the full Windows App suite after the Inspector correction",
+      "detail": "Exact source 19c6a3b passed all 706 Windows App cases with zero failures or skips. Its sealed same-source Linux qualification began offline. The earlier native approval and package evidence remain linked to their source revision."
+    },
     {
       "date": "2026-12-04",
       "title": "Verified the Conversation replay kit and corrected Inspector receipts",

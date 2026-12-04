@@ -14,6 +14,9 @@ public sealed class ReplayController
     public ReplayScene Scene { get; private set; }
     public string? Selection { get; private set; }
     public ReplaySelectionKind SelectionKind { get; private set; }
+    private SceneKind? selectedLedgerObservation;
+    internal SceneKind? SelectedLedgerObservation => SelectionKind == ReplaySelectionKind.LedgerItem ? selectedLedgerObservation : null;
+    internal (string Session, (SceneKind Kind, string Id)? Row, long Navigation)? ConversationSelection { get; private set; }
     internal string? LedgerSelection => View != ReplayView.Presence && SelectionKind == ReplaySelectionKind.LedgerItem ? Selection : null;
     private string? fileApprovalSource;
     private MemoryTurn? recordedTurn;
@@ -33,7 +36,8 @@ public sealed class ReplayController
     public string? FeedError { get; private set; }
     public string? ComposerStatus { get; private set; }
     public bool IsReplay => !IsConnected || !FollowingLive;
-    public RuleNode? ComposerCandidate => Scene.PendingProposals.FirstOrDefault(rule => rule.Id == LedgerSelection);
+    public RuleNode? ComposerCandidate => SelectedLedgerObservation is null
+        ? Scene.PendingProposals.FirstOrDefault(rule => rule.Id == LedgerSelection) : null;
     public FileCandidateNode? SelectedFileCandidate => SelectionKind == ReplaySelectionKind.FileCandidate && Selection is { } id
         ? Scene.FileCandidates.GetValueOrDefault(id) : null;
     internal ComposerTarget? ComposerTarget => View == ReplayView.Presence ? null : SelectionKind == ReplaySelectionKind.FileCandidate
@@ -99,12 +103,51 @@ public sealed class ReplayController
         finally { IsReplayStepping = wasStepping; }
     }
 
-    public void Select(string? id, InspectorTab? tab = null)
+    public void Select(string? id, InspectorTab? tab = null) => SelectLedger(id, tab);
+
+    internal void SelectLedger(string? id, InspectorTab? tab, SceneKind? observation = null)
     {
         Selection = id;
         SelectionKind = ReplaySelectionKind.LedgerItem;
+        selectedLedgerObservation = observation;
         if (tab is not null) Tab = tab.Value;
         Navigated();
+    }
+
+    internal void SelectVisual(string id, ReplaySelectionKind kind, SceneKind? observation, Action? revealDetails = null)
+    {
+        if (kind is ReplaySelectionKind.ObservedRun or ReplaySelectionKind.ObservedMember)
+        {
+            SelectObserved(id, kind == ReplaySelectionKind.ObservedMember);
+            return;
+        }
+        if (Tab == InspectorTab.Conversation)
+        {
+            var turn = kind == ReplaySelectionKind.RecordedTurn ? MemorySearchPresentation.Find(Document, Scene.Seq, id) : null;
+            var session = observation switch
+            {
+                SceneKind.SessionStarted => id,
+                SceneKind.FileWritten => Scene.Artifacts.GetValueOrDefault(id)?.Session,
+                SceneKind.CheckRecorded when Scene.Checks.GetValueOrDefault(id) is { } check => Scene.Artifacts.GetValueOrDefault(check.Artifact)?.Session,
+                _ when turn is { Kind: SceneKind.TurnEnded } => turn.Session,
+                _ => null
+            };
+            if (session is not null && Scene.Sessions.ContainsKey(session))
+            {
+                var rowKind = kind == ReplaySelectionKind.RecordedTurn ? SceneKind.TurnEnded : observation;
+                revealDetails?.Invoke();
+                recordedTurn = turn;
+                Selection = id;
+                SelectionKind = kind;
+                selectedLedgerObservation = observation;
+                ConversationSelection = (session, rowKind is { } row && row != SceneKind.SessionStarted ? (row, id) : null, NavigationVersion + 1);
+                Navigated();
+                return;
+            }
+        }
+        if (observation == SceneKind.FileWritten) revealDetails?.Invoke();
+        if (kind == ReplaySelectionKind.RecordedTurn) SelectWords(id);
+        else SelectLedger(id, InspectorTab.Inspector, observation);
     }
 
     public void SelectFileCandidate(string id, InspectorTab? tab = null)
@@ -175,6 +218,7 @@ public sealed class ReplayController
         Selection = moment == StoryMoment.Passing ? Scene.Checks.Values.LastOrDefault(check => !check.IsFileDigest && check.Passed)?.Id
             : Scene.Rules.Values.LastOrDefault(rule => rule.Key == "import.checkpoint")?.Id;
         SelectionKind = ReplaySelectionKind.LedgerItem;
+        selectedLedgerObservation = null;
         Tab = InspectorTab.Inspector;
         Navigated();
     }
@@ -193,6 +237,7 @@ public sealed class ReplayController
         View = ReplayView.Workspace;
         Selection = null;
         SelectionKind = ReplaySelectionKind.LedgerItem;
+        selectedLedgerObservation = null;
         Tab = InspectorTab.Inspector;
         ReturnToLive();
     }

@@ -181,6 +181,7 @@ public sealed partial class MainWindow : Window
         _clock.Width = 92; time.Children.Add(_clock);
         _scrubber = new Slider { Name = "ReplayScrubber", Minimum = 0, Maximum = controller.Document.LastSequence,
             TickFrequency = 1, IsSnapToTickEnabled = true, VerticalAlignment = VerticalAlignment.Center };
+        _scrubber.Classes.Add("replay-scrubber");
         _scrubber.ValueChanged += (_, _) => { if (!_updating) controller.Seek((long)Math.Round(_scrubber.Value)); };
         var scrubberAndTransport = new Grid { RowDefinitions = new RowDefinitions("*,Auto") };
         scrubberAndTransport.Children.Add(_scrubber);
@@ -228,7 +229,7 @@ public sealed partial class MainWindow : Window
 
         var side = new Grid { RowDefinitions = new RowDefinitions("40,*,Auto") };
         var tabs = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 3, Margin = new Thickness(8,0,44,0) };
-        var scroll = _detailsScroll = new ScrollViewer { Content = _detailsRoot, HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled };
+        var scroll = _detailsScroll = new ScrollViewer { Name = "ContextDetailsScroll", Content = _detailsRoot, HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled };
         foreach (var tab in Enum.GetValues<InspectorTab>())
         {
             var button = ActionButton(tab.ToString(), () =>
@@ -510,6 +511,8 @@ public sealed partial class MainWindow : Window
             RenderConversation();
             return;
         }
+        _detailsScroll.Transitions = null;
+        _conversationClock = null;
         if (_controller.View == ReplayView.Presence)
         {
             RenderSelectedSource(null);
@@ -535,9 +538,10 @@ public sealed partial class MainWindow : Window
         RenderEnteredResetBalances();
         var scene = _controller.Scene;
         var id = SelectionMatchesTaskMode() ? _controller.Selection : null;
+        var observation = _controller.SelectedLedgerObservation;
         var showMemory = _controller.Tab == InspectorTab.Memory;
         var selectedFile = _controller.Tab == InspectorTab.Inspector && _controller.SelectionKind == ReplaySelectionKind.LedgerItem &&
-            id is not null && scene.Artifacts.ContainsKey(id);
+            observation is null or SceneKind.FileWritten && id is not null && scene.Artifacts.ContainsKey(id);
         RenderSelectedSource(selectedFile ? scene.Artifacts[id!] : null);
         if (showMemory) RenderContextMemory(id);
         RenderOwnedBriefDetails();
@@ -573,11 +577,11 @@ public sealed partial class MainWindow : Window
             if (scene.FileCandidates.TryGetValue(id, out var file)) RenderFileCandidate(file);
             else { DetailTitle(id); Detail("This file edit is not available at the current clock position."); }
         }
-        else if (scene.Rules.TryGetValue(id, out var rule)) RenderRule(rule);
-        else if (scene.TaskBriefs.TryGetValue(id, out var brief)) RenderTaskRequest(id, brief);
-        else if (scene.Checks.TryGetValue(id, out var check)) RenderCheck(check);
-        else if (scene.Sessions.TryGetValue(id, out var session)) RenderSession(session);
-        else if (scene.Handovers.TryGetValue(id, out var handover))
+        else if (observation is null && scene.Rules.TryGetValue(id, out var rule)) RenderRule(rule);
+        else if (observation is null && scene.TaskBriefs.TryGetValue(id, out var brief)) RenderTaskRequest(id, brief);
+        else if (observation is null or SceneKind.CheckRecorded && scene.Checks.TryGetValue(id, out var check)) RenderCheck(check);
+        else if (observation is null or SceneKind.SessionStarted && scene.Sessions.TryGetValue(id, out var session)) RenderSession(session);
+        else if (observation is null && scene.Handovers.TryGetValue(id, out var handover))
         {
             DetailTitle("Observed hand-over");
             Detail(handover.Details.GetProperty("goal").GetString()!);
@@ -586,7 +590,7 @@ public sealed partial class MainWindow : Window
             Detail("Exact note: " + handover.Details.GetProperty("note").GetString());
             Detail("Task success and file capture: not reported.");
         }
-        else if (scene.Artifacts.TryGetValue(id, out var artifact))
+        else if (observation is null or SceneKind.FileWritten && scene.Artifacts.TryGetValue(id, out var artifact))
         {
             FullDetail(artifact.Id); FullDetail("Digest: " + artifact.Digest);
             FullDetail("Commit: " + (artifact.Commit ?? "not reported"));
@@ -598,9 +602,9 @@ public sealed partial class MainWindow : Window
             { Link(TraceLabel(result.Id), result.Id); FullDetail(result.Id); }
             RenderArtifactCommits(id, scene.ArtifactCommits.GetValueOrDefault(id) ?? Array.Empty<ObservedArtifactCommit>());
         }
-        else if (scene.Words.TryGetValue(id, out var words))
+        else if (observation is null && scene.Words.TryGetValue(id, out var words))
         { DetailTitle(words.Author == "you" && !PackagedRecording ? "Your recorded words" : "Recorded words"); Detail(RecordedAuthorPrefix + words.Author); Detail(words.Text); FullDetail(words.Id); Detail(ReplayTime.Format(words.At)); }
-        else if (scene.Deliveries.FirstOrDefault(delivery => delivery.Packet == id) is { } delivery)
+        else if (observation is null && scene.Deliveries.FirstOrDefault(delivery => delivery.Packet == id) is { } delivery)
         {
             DetailTitle("Recorded rule packet"); FullDetail(delivery.Packet); Detail(delivery.Basis + " · " + ReplayTime.Format(delivery.At, seconds: true));
             Link("Given to " + (scene.Sessions.GetValueOrDefault(delivery.Session)?.Role ?? "role not reported"), delivery.Session);
@@ -845,12 +849,12 @@ public sealed partial class MainWindow : Window
         (parent ?? _details).Children.Add(row);
     }
     private void Divider() => _details.Children.Add(new Border { Height = 1, Background = Night.Line, Margin = new Thickness(0,8) });
-    private void Link(string text, string target)
-        => DetailLink(text, target, () => _controller.Select(target, InspectorTab.Inspector));
+    private Button Link(string text, string target, SceneKind? observation = null)
+        => DetailLink(text, target, () => _controller.SelectLedger(target, InspectorTab.Inspector, observation), observation);
     private void WordsLink(string text, string target) => DetailLink(text, target, () => _controller.SelectWords(target));
-    private void DetailLink(string text, string target, Action select)
+    private Button DetailLink(string text, string target, Action select, SceneKind? observation = null)
     {
-        var timelineLink = BrowsingArchive && !TaskModeIncludes(target);
+        var timelineLink = BrowsingArchive && !TaskModeIncludes(target, observation);
         if (timelineLink) text += " · Timeline";
         var button = ActionButton(text, () =>
         {
@@ -863,6 +867,7 @@ public sealed partial class MainWindow : Window
         button.Content = new TextBlock { Text = text, TextWrapping = TextWrapping.Wrap };
         button.Tag = target; ToolTip.SetTip(button, ReplayLabels.Tip(_controller.Scene, target, _fullDetails, PackagedRecording));
         button.Classes.Add("quiet"); _details.Children.Add(button);
+        return button;
     }
     private static TextBlock Label(string text, double size = 13, IBrush? brush = null) => new() { Text = text, FontSize = size, Foreground = brush ?? Night.Text, VerticalAlignment = VerticalAlignment.Center };
     private static Border Surface(Control child, IBrush brush, Thickness border) => new() { Background = brush, BorderBrush = Night.Line, BorderThickness = border, Child = child };

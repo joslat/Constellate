@@ -75,6 +75,41 @@ The private Windows receipts are under
 records the exact reply texts, command count, file check, observed exit,
 and copied snapshot hash. The test workspace and receipt files stay local.
 
+### Conversation and Timeline synchronization
+
+With Conversation open, selecting a file version, check or recorded
+session reply in Workspace or Timeline targets the corresponding row in
+its thread. A link inside Conversation opens Inspector. Timeline scrubbing,
+Play, **Go to start** and **Go to end** move the open thread through the same
+event fence. The thread follows its newest visible row during history review.
+Less motion brings the row into view immediately. Keyboard focus enlarges
+the scrubber thumb, leaving the track unobstructed.
+
+The native Windows check used one real Claude Code turn with Bitdeer
+GLM‑5.3 and pinned Relate in a disposable Git folder. Claude wrote
+`hello.txt` with the requested contents and replied “Done.” Clicking
+the file mark highlighted that row with the live reply box visible.
+Rewind hid the later rows and reply input. Play and the end button restored
+the recorded reply, and returning to Live restored the composer. The native
+run used a US$0.25 client limit. The provider did not report the billed cost.
+[Live screenshot and instructions](../walkthrough.html#owned-session)
+
+The 55 focused Windows checks passed. They cover animated scrolling in an
+overflowing thread, immediate Less motion navigation, a collapsed panel,
+file and check observations sharing an ID, replay fences,
+keyboard scrubbing and the existing human approval route. The motion
+timing and shared-ID regression use headless App fixtures.
+
+The design review kept the live capture and the overflow test separate.
+The correctness review found that a collapsed panel could conceal a
+selected check or reply, and that a shared ID could select the wrong
+evidence. The final route opens the panel and carries the observation
+type through Conversation, Inspector and the Workspace archive filter.
+
+```powershell
+dotnet test tests/Constellate.App.Tests -c Release --no-restore -m:1 -nr:false -p:UseSharedCompilation=false -p:CopilotSkipCliDownload=true --filter 'FullyQualifiedName~WindowTests|FullyQualifiedName~SurfaceMotionTests|FullyQualifiedName~OwnedSessionCommandTests|FullyQualifiedName~HarnessFilterTests|FullyQualifiedName~DetailLevelPresentationTests|FullyQualifiedName~LiveLedgerTests'
+```
+
 ### Windows approval and Inspector regression check
 
 The full Windows App run on `9d2b7b6` passed 699 of 706 cases. Six
@@ -127,6 +162,25 @@ Complete D18 → D19 → D22 → D23 → D24 on one owned Claude Code workspace.
 | 5. See what happened in Timeline | D22 · History | A native Windows run showed a rule delivery, Claude-written file and matching digest on the same Timeline and Memory clock. Rewind showed the task before the session started. Clean native close and reopen retained all eight receipt identities. [D22 evidence](../reviews/2026-12-03-owned-task-evidence.md#native-close-and-reopen) | Extend the route as other harness observations qualify. |
 | 6. Finish it | D23 · Finish and end | **Finish Task** saved an exact outcome and three linked evidence items, retained through reopen. **End Session** recorded a separate request and observed exit for a real owned Claude process. Both events reopened. [Windows verification](../reviews/2026-12-03-owned-task-finish-and-end.md) | Extend Finish and End as additional harness ownership is qualified. |
 | 7. Archive it | D24 · Archive and reopen | **Archive Task** moves a finished task to the Workspace Archive list. Its read-only evidence remains accessible, including the session and rule packet. **Restore Task** returns it to Tasks. Reopen retained both transitions and all prior receipts. [Windows verification](../reviews/2026-12-03-task-archive-and-restart-recovery.md) | Add whole-workspace archive and reviewed portable export. |
+
+### Continue a reopened session
+
+D25 adds **Resume in Claude Code** to the saved thread for an eligible
+owned session. Reopening the workspace loads its recorded history.
+Resuming requires the user to select that action. The current launcher
+uses `--no-session-persistence` and cleans its private run directory, so
+the saved Constellate thread alone cannot restore Claude's conversation.
+The pinned CLI (2.1.334) reports `--resume <session-id>` and explains
+that `--no-session-persistence` disables resume.
+
+Qualify opt-in private harness retention after freeze. Tie the retained
+native session to the exact workspace, checkout and owned run. Resume with
+fresh process ownership and a fresh scoped tool registration. Record the
+new process boundaries on the same thread and preserve its earlier exit.
+Reopen and verify the same native conversation before enabling reply.
+If the harness cannot recover it, explain that in the thread and offer
+to start a new session from evidence the user chooses. Keep archives and
+replay read-only and never resend a pending message or approval on reopen.
 
 ## Ownership and verification
 

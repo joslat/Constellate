@@ -7,6 +7,7 @@ using Avalonia.Layout;
 using Avalonia.LogicalTree;
 using Avalonia.Media;
 using Avalonia.Threading;
+using Constellate.Contracts;
 
 namespace Constellate.App;
 
@@ -39,7 +40,7 @@ public sealed class TimelineView : Grid
         canvas = new TimelineCanvas(controller, () => Projection, revealInspector)
         { Name = "TimelineCanvas", MinHeight = 470, Focusable = true, FocusAdorner = null };
         Avalonia.Automation.AutomationProperties.SetName(canvas, "Timeline observations");
-        Avalonia.Automation.AutomationProperties.SetHelpText(canvas, "Use Up and Down to choose an observation. Enter opens it in the Inspector.");
+        Avalonia.Automation.AutomationProperties.SetHelpText(canvas, "Use Up and Down to choose an observation. Enter opens its details.");
         var scroll = new ScrollViewer { Content = canvas, HorizontalScrollBarVisibility = Avalonia.Controls.Primitives.ScrollBarVisibility.Disabled };
         Grid.SetRow(scroll, 1); Children.Add(scroll);
         var footer = new StackPanel { Spacing = 6, Margin = new Thickness(0,8,0,0) };
@@ -85,9 +86,9 @@ public sealed class TimelineView : Grid
 public sealed partial class TimelineCanvas(ReplayController controller, Func<TimelineProjection> projection, Action? revealInspector = null) : Control
 {
     private readonly record struct HitTarget(Rect Bounds, string Id, ReplaySelectionKind Kind, bool IsMarker = false,
-        string? Observation = null, string? Description = null)
+        string? Observation = null, string? Description = null, SceneKind? ObservationKind = null)
     {
-        internal (string Id, ReplaySelectionKind Kind) Identity => (Observation ?? Id, Kind);
+        internal (string Id, ReplaySelectionKind Kind, SceneKind? ObservationKind) Identity => (Observation ?? Id, Kind, ObservationKind);
     }
     private readonly List<HitTarget> targets = [];
     private readonly List<HitTarget> captions = [];
@@ -105,7 +106,7 @@ public sealed partial class TimelineCanvas(ReplayController controller, Func<Tim
         }
     }
     private string? hovered;
-    private (string Id, ReplaySelectionKind Kind)? keyboardTarget;
+    private (string Id, ReplaySelectionKind Kind, SceneKind? ObservationKind)? keyboardTarget;
     public IReadOnlyList<string> VisibleNodeIds => targets.Select(item => item.Id).Distinct(StringComparer.Ordinal).ToArray();
     public Point? PositionOf(string id) => targets.Where(item => item.Id == id).Select(item => (Point?)item.Bounds.Center).FirstOrDefault();
     internal Rect? CaptionBounds(string id) => captions.Where(item => item.Id == id).Select(item => (Rect?)item.Bounds).FirstOrDefault();
@@ -214,7 +215,8 @@ public sealed partial class TimelineCanvas(ReplayController controller, Func<Tim
                 Text(context, FullDetails ? lane.Label : lane.Role ?? "Role not reported", 4, y - 4, Night.Text, 13, Left - 12);
                 Text(context, FullDetails ? lane.Role ?? "role not reported" : lane.SessionId is { } known && controller.Scene.Sessions.TryGetValue(known, out var observed)
                     ? HarnessPresentation.Name(observed.Harness) : "Harness not reported", 4, y + 16, Night.Muted, 10, Left - 12);
-                if (lane.SessionId is { } sourceSession) targets.Add(new(new Rect(0, y - 8, Left - 10, 47), sourceSession, ReplaySelectionKind.LedgerItem));
+                if (lane.SessionId is { } sourceSession) targets.Add(new(new Rect(0, y - 8, Left - 10, 47), sourceSession, ReplaySelectionKind.LedgerItem,
+                    ObservationKind: SceneKind.SessionStarted));
                 if (lane.Started is { } started)
                 {
                     var identity = lane.SessionId is { } id && controller.Scene.Sessions.TryGetValue(id, out var session)
@@ -240,7 +242,8 @@ public sealed partial class TimelineCanvas(ReplayController controller, Func<Tim
                     var unknownText = FormatText("◇ " + mark.Label, Night.Amber, 10, Math.Min(axisWidth, 300), false);
                     unknownText.MaxLineCount = 1;
                     context.DrawText(unknownText, new(Left, y + 48));
-                    targets.Add(new(new Rect(Left, y + 43, Math.Min(axisWidth, 300), 22), mark.Id, ReplaySelectionKind.LedgerItem));
+                    targets.Add(new(new Rect(Left, y + 43, Math.Min(axisWidth, 300), 22), mark.Id, ReplaySelectionKind.LedgerItem,
+                        ObservationKind: ConversationObservation(mark.Kind)));
                     continue;
                 }
                 var x = X(mark.At.Value);
@@ -259,7 +262,7 @@ public sealed partial class TimelineCanvas(ReplayController controller, Func<Tim
                 if (mark.Kind == TimelineMarkKind.SessionCommand)
                     targets.Add(new(new Rect(x - 10, markerY - 10, 20, 20), mark.Id, ReplaySelectionKind.LedgerItem,
                         IsMarker: true, Observation: mark.ObservationSource, Description: mark.Label));
-                else Target(x, markerY, mark.Id);
+                else Target(x, markerY, mark.Id, observation: ConversationObservation(mark.Kind));
             }
             foreach (var mark in laneMarks.Where(item => item.At is not null).OrderBy(item => item.Kind == TimelineMarkKind.Check ? 0 : 1)
                 .ThenBy(item => item.At).ThenBy(item => item.Id, StringComparer.Ordinal))
@@ -325,8 +328,15 @@ public sealed partial class TimelineCanvas(ReplayController controller, Func<Tim
         }
     }
 
-    private void Target(double x, double y, string id, ReplaySelectionKind kind = ReplaySelectionKind.LedgerItem) =>
-        targets.Add(new(new Rect(x - 10, y - 10, 20, 20), id, kind, IsMarker: true));
+    private static SceneKind? ConversationObservation(TimelineMarkKind kind) => kind switch
+    {
+        TimelineMarkKind.Artifact => SceneKind.FileWritten,
+        TimelineMarkKind.Check => SceneKind.CheckRecorded,
+        _ => null
+    };
+
+    private void Target(double x, double y, string id, ReplaySelectionKind kind = ReplaySelectionKind.LedgerItem, SceneKind? observation = null) =>
+        targets.Add(new(new Rect(x - 10, y - 10, 20, 20), id, kind, IsMarker: true, ObservationKind: observation));
 
     private HitTarget? TargetAt(Point point)
     {
@@ -432,16 +442,12 @@ public sealed partial class TimelineCanvas(ReplayController controller, Func<Tim
 
     private void DescribeKeyboardTarget(HitTarget target) =>
         Avalonia.Automation.AutomationProperties.SetHelpText(this, target.Description is { } label
-            ? label + ". Enter opens its session in the Inspector."
-            : "Use Up and Down to choose an observation. Enter opens it in the Inspector.");
+            ? label + ". Enter opens its session details."
+            : "Use Up and Down to choose an observation. Enter opens its details.");
 
     private void Inspect(HitTarget target)
     {
-        var id = target.Id;
-        if (target.Kind == ReplaySelectionKind.LedgerItem && controller.Scene.Artifacts.ContainsKey(id)) revealInspector?.Invoke();
-        if (target.Kind is ReplaySelectionKind.ObservedRun or ReplaySelectionKind.ObservedMember) controller.SelectObserved(id, target.Kind == ReplaySelectionKind.ObservedMember);
-        else if (target.Kind == ReplaySelectionKind.RecordedTurn) controller.SelectWords(id);
-        else controller.Select(id, InspectorTab.Inspector);
+        controller.SelectVisual(target.Id, target.Kind, target.ObservationKind, revealInspector);
     }
     private static void Diamond(DrawingContext context, Point p, IBrush brush)
     {
@@ -479,7 +485,7 @@ public sealed partial class TimelineCanvas(ReplayController controller, Func<Tim
             if (selected || hovered == mark.Id) InteractionVisuals.Outline(context, bounds, selected);
             using (context.PushOpacity(AppearanceOf(mark)))
                 context.DrawText(text, bounds.Position + new Vector(2, 0));
-            captions.Add(new(bounds, mark.Id, ReplaySelectionKind.LedgerItem));
+            captions.Add(new(bounds, mark.Id, ReplaySelectionKind.LedgerItem, ObservationKind: ConversationObservation(mark.Kind)));
             return;
         }
     }

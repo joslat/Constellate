@@ -1,10 +1,13 @@
+using System.Text.Json;
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Controls.Primitives;
 using Avalonia.Headless;
 using Avalonia.Headless.XUnit;
 using Avalonia.Input;
 using Avalonia.LogicalTree;
 using Avalonia.Threading;
+using Avalonia.VisualTree;
 using Constellate.Contracts;
 using Xunit;
 
@@ -386,6 +389,191 @@ public sealed class WindowTests
             Assert.Equal(21, controller.Scene.Seq);
             Assert.Equal("ImportBatch.cs@1", controller.Selection);
             Assert.False(Find<TextBox>(window, "ComposerInput").IsEnabled);
+        }
+        finally { window.Close(); }
+    }
+
+    [AvaloniaFact]
+    public void ConversationTracksExactChartEvidenceAndReplayClock()
+    {
+        var controller = new ReplayController(ReplayTests.Story());
+        controller.ShowMoment(StoryMoment.Passing);
+        var window = App.CreateWindow(controller);
+        window.Show();
+        try
+        {
+            Find<CheckBox>(window, "ReducedMotion").IsChecked = true;
+            controller.SetTab(InspectorTab.Conversation);
+            ShowConnections(window);
+            var workspace = Find<WorkspaceCanvas>(window, "WorkspaceCanvas");
+            SelectAt(workspace, workspace.PositionOf("ImportBatch.cs@1"));
+            Assert.Equal(InspectorTab.Conversation, controller.Tab);
+            Assert.Equal("ImportBatch.cs@1", CurrentRow().Tag);
+
+            controller.SetView(ReplayView.Timeline);
+            Settle();
+            var timeline = Find<TimelineCanvas>(window, "TimelineCanvas");
+            SelectAt(timeline, timeline.PositionOf("ImportBatch.cs@2"));
+            Assert.Equal(InspectorTab.Conversation, controller.Tab);
+            Assert.Contains("Implementer", Find<TextBlock>(window, "ConversationSessionLabel").Text);
+            Assert.Equal("ImportBatch.cs@2", CurrentRow().Tag);
+            Click("ToggleInspectorRail");
+            Assert.False(Find<Border>(window, "InspectorPanel").IsEffectivelyVisible);
+            using (var frame = window.CaptureRenderedFrame()) Assert.NotNull(frame);
+            var checkPoint = timeline.PositionOf("r2-17-before")!.Value;
+            timeline.BringIntoView(new Rect(checkPoint.X - 12, checkPoint.Y - 12, 24, 24));
+            Settle();
+            SelectAt(timeline, checkPoint);
+            Assert.Equal("r2-17-before", controller.Selection);
+            Assert.True(Find<Border>(window, "InspectorPanel").IsEffectivelyVisible);
+            Assert.Equal("r2-17-before", CurrentRow().Tag);
+
+            Click("ReplayStart");
+            Assert.Equal(0, controller.Scene.Seq);
+            Assert.Contains("This session has not appeared at the selected time.", Labels(window));
+            Assert.DoesNotContain(Find<ScrollViewer>(window, "ContextDetailsScroll").GetLogicalDescendants().OfType<Button>(),
+                button => button.IsEffectivelyVisible && Equals(button.Tag, "ImportBatch.cs@2"));
+            Click("ReplayPlayPause");
+            window.AdvanceReplayPlayback(TimeSpan.FromSeconds(4));
+            Settle();
+            Assert.Equal(controller.Document.LastSequence, controller.Scene.Seq);
+            Assert.Equal("r2-17-before", CurrentRow().Tag);
+            Click("ReplayStart");
+            Click("ReplayEnd");
+            Assert.Equal("r2-17-before", CurrentRow().Tag);
+            Assert.False(Find<TextBox>(window, "OwnedFollowUpInput").IsEffectivelyVisible);
+            Assert.False(Find<Button>(window, "SendOwnedFollowUp").IsEnabled);
+
+            CurrentRow().RaiseEvent(new Avalonia.Interactivity.RoutedEventArgs(Button.ClickEvent));
+            Assert.Equal(InspectorTab.Inspector, controller.Tab);
+            Assert.Equal("r2-17-before", controller.Selection);
+        }
+        finally { window.Close(); }
+
+        Button CurrentRow() => Assert.Single(window.GetLogicalDescendants().OfType<Button>(),
+            row => row.Classes.Contains("conversation-current"));
+
+        void Click(string name)
+        {
+            Find<Button>(window, name).RaiseEvent(new Avalonia.Interactivity.RoutedEventArgs(Button.ClickEvent));
+            Settle();
+        }
+
+        void SelectAt(Control canvas, Point? location)
+        {
+            Assert.NotNull(location);
+            var point = canvas.TranslatePoint(location.Value, window)!.Value;
+            window.MouseDown(point, MouseButton.Left, RawInputModifiers.None);
+            window.MouseUp(point, MouseButton.Left, RawInputModifiers.None);
+            Settle();
+        }
+    }
+
+    [AvaloniaFact]
+    public void ScrubberKeepsKeyboardFocusOnItsThumbWithoutTheFullFocusOverlay()
+    {
+        var controller = new ReplayController(ReplayTests.Story());
+        var window = App.CreateWindow(controller);
+        window.Show();
+        try
+        {
+            Settle();
+            var scrubber = Find<Slider>(window, "ReplayScrubber");
+            var thumb = Assert.Single(scrubber.GetVisualDescendants().OfType<Thumb>());
+            Assert.Null(scrubber.FocusAdorner);
+            Assert.Null(thumb.RenderTransform);
+            Assert.True(scrubber.Focus(NavigationMethod.Tab));
+            Settle();
+            Assert.NotNull(thumb.RenderTransform);
+            Assert.True(thumb.RenderTransform!.Value.M11 > 1);
+            var start = controller.Scene.Seq;
+            window.KeyPress(Key.Right, RawInputModifiers.None, PhysicalKey.ArrowRight, null);
+            Assert.Equal(start + 1, controller.Scene.Seq);
+        }
+        finally { window.Close(); }
+    }
+
+    [AvaloniaFact]
+    public void ConversationRoutesAnIdentifierSharedByAFileAndCheckToTheVisualKind()
+    {
+        var story = ReplayTests.Story();
+        var check = story.Events[^1];
+        var payload = System.Text.Json.Nodes.JsonNode.Parse(check.Payload.GetRawText())!;
+        payload["Check"]!["id"] = "ImportBatch.cs@1";
+        var controller = new ReplayController(ReplayDocument.FromAuthoredEvents(
+            [.. story.Events.Take(story.Events.Count - 1), check with { Payload = JsonSerializer.SerializeToElement(payload) }]));
+        controller.Seek(check.Seq);
+        controller.SetView(ReplayView.Timeline);
+        controller.SetTab(InspectorTab.Conversation);
+        var window = App.CreateWindow(controller);
+        window.Show();
+        try
+        {
+            CheckRoute(SceneKind.FileWritten, "chat-1");
+            Assert.True(Find<TextBlock>(window, "ArtifactSourceUnavailable").IsEffectivelyVisible);
+            Assert.False(Find<Border>(window, "SelectedEvidenceFirst").IsEffectivelyVisible);
+            CheckRoute(SceneKind.CheckRecorded, "chat-4");
+            Assert.True(Find<Border>(window, "SelectedEvidenceFirst").IsEffectivelyVisible);
+            Assert.DoesNotContain(window.GetLogicalDescendants().OfType<TextBlock>(), item =>
+                item.Name == "ArtifactSourceUnavailable" && item.IsEffectivelyVisible);
+        }
+        finally { window.Close(); }
+
+        void CheckRoute(SceneKind kind, string session)
+        {
+            controller.SetTab(InspectorTab.Conversation);
+            controller.SelectVisual("ImportBatch.cs@1", ReplaySelectionKind.LedgerItem, kind);
+            Assert.Equal(session, controller.ConversationSelection!.Value.Session);
+            var row = Assert.Single(window.GetLogicalDescendants().OfType<Button>(), button => button.Classes.Contains("conversation-current"));
+            row.RaiseEvent(new Avalonia.Interactivity.RoutedEventArgs(Button.ClickEvent));
+            Assert.Equal(InspectorTab.Inspector, controller.Tab);
+            Assert.Equal(kind, controller.SelectedLedgerObservation);
+        }
+    }
+
+    [AvaloniaFact]
+    public async Task ConversationScrollsToEvidenceAndSnapsWithLessMotion()
+    {
+        var story = ReplayTests.Story();
+        var file = story.Events.Single(item => item.Seq == 20);
+        var extraFiles = Enumerable.Range(1, 30).Select(index => file with
+        {
+            Seq = story.LastSequence + index, SourceId = "more-files:" + index, At = file.At.AddSeconds(index),
+            Payload = JsonSerializer.SerializeToElement(new { Artifact = new { id = "file-" + index, path = "file-" + index + ".txt", digest = "sha256:9a7e" } })
+        });
+        var controller = new ReplayController(ReplayDocument.FromAuthoredEvents(story.Events.Concat(extraFiles)));
+        controller.Seek(controller.Document.LastSequence);
+        controller.SetView(ReplayView.Timeline);
+        controller.SetTab(InspectorTab.Conversation);
+        var window = App.CreateWindow(controller);
+        window.Show();
+        try
+        {
+            Settle();
+            var scroll = Find<ScrollViewer>(window, "ContextDetailsScroll");
+            controller.SelectVisual("file-30", ReplaySelectionKind.LedgerItem, SceneKind.FileWritten);
+            Settle();
+            Assert.True(scroll.ScrollBarMaximum.Y > 0);
+            var elapsed = System.Diagnostics.Stopwatch.StartNew();
+            double destination = scroll.ScrollBarMaximum.Y;
+            var sawMotion = false;
+            while (elapsed.Elapsed < TimeSpan.FromSeconds(2) && scroll.Offset.Y < destination - 1)
+            {
+                sawMotion |= scroll.Offset.Y > 1;
+                await Task.Delay(12, TestContext.Current.CancellationToken);
+                Settle();
+            }
+            Assert.True(sawMotion);
+            Assert.InRange(scroll.Offset.Y, destination - 1, destination);
+            Find<CheckBox>(window, "ReducedMotion").IsChecked = true;
+            controller.Seek(0);
+            Settle();
+            Assert.Equal(0, scroll.Offset.Y);
+            controller.Seek(controller.Document.LastSequence);
+            Settle();
+            var selected = Assert.Single(scroll.GetLogicalDescendants().OfType<Button>(), row => row.Classes.Contains("conversation-current"));
+            var bottom = selected.TranslatePoint(new Point(0, selected.Bounds.Height), scroll)!.Value.Y;
+            Assert.InRange(bottom, 1, scroll.Viewport.Height + 1);
         }
         finally { window.Close(); }
     }

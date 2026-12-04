@@ -101,6 +101,19 @@ Inspector verified the file digest. The scoped Overseer grant remains in
 Inspector. Fresh Overseer and memory approval checks remain open.
 [Native owned Conversation evidence](tracks/D-workbench-and-lifecycle.md#verified-owned-claude-conversation) · [Captured conversation and current guide](visual-status.html#conversation)
 
+The development App now matches chart selections to the corresponding
+Conversation row. Play, scrubbing and the start and end controls keep
+the thread at the same recorded time. The scrubber shows keyboard focus
+at the thumb. A fresh native Claude turn verified file selection, replay
+and return to Live. The walkthrough now shows the live reply box.
+All 55 focused Windows checks passed.
+[Conversation synchronization evidence](tracks/D-workbench-and-lifecycle.md#conversation-and-timeline-synchronization)
+
+D25 plans explicit resume for a reopened owned Claude session after
+freeze. The current owned launcher disables native session persistence.
+Reopening today restores the recorded conversation and evidence.
+[Resume scope and acceptance](tracks/D-workbench-and-lifecycle.md#continue-a-reopened-session)
+
 The clean `9d2b7b6` replay-only ZIP passed both shipped commands and the
 native check. **History Waiting** selected the proposal in Inspector, and
 Conversation opened the recorded session chooser. The first full Windows
@@ -109,6 +122,8 @@ Conversation route, and one caught missing receipts for the current rule
 when a proposal was selected. The correction keeps those receipts visible
 in Inspector and tests that Conversation cannot submit an approval. The
 25 focused Inspector and ledger cases passed on the corrected source.
+The exact `19c6a3b` source then passed all 706 Windows App cases. Its
+offline Linux qualification started against the sealed same-source transfer.
 [Conversation replay kit](tracks/H-release-candidate.md#clean-windows-conversation-replay-archive)
 
 The guided 01 replay now labels the evidence and history controls by

@@ -3,13 +3,14 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Media;
+using Constellate.Contracts;
 
 namespace Constellate.App;
 
 /// <summary>One vector scene, using the same presentation state as the native Inspector.</summary>
 public sealed partial class WorkspaceCanvas(ReplayController controller, Action? revealInspector = null) : Control
 {
-    private readonly List<(Rect Bounds, string Id, ReplaySelectionKind Kind)> _targets = [];
+    private readonly List<(Rect Bounds, string Id, ReplaySelectionKind Kind, SceneKind? Observation)> _targets = [];
     private readonly List<string> _ruleCaptions = [];
     private readonly List<string> _checkCaptions = [];
     internal IReadOnlyList<string> VisibleCheckCaptions => _checkCaptions;
@@ -202,14 +203,14 @@ public sealed partial class WorkspaceCanvas(ReplayController controller, Action?
             }
             var clockY = sessionY + clockOffset + labelOffset;
             var clockBottom = clockY + clockText.Height; clockBottoms[session.Id] = clockBottom;
-            Target(new Rect(x - 44, sessionY - 44, 88, 144), session.Id);
+            Target(new Rect(x - 44, sessionY - 44, 88, 144), session.Id, observation: SceneKind.SessionStarted);
             using (context.PushOpacity(MarkOpacity(session.Id, sessionVariant)))
             {
                 context.DrawText(drawnRole, new(x - 75, sessionY + 29 + labelOffset + (roleText.Height - drawnRole.Height)));
                 context.DrawText(identityText, new(x - 75, sessionY + identityOffset + labelOffset));
                 context.DrawText(clockText, new(x - 62, clockY));
             }
-            if (clockOffset > 72) Target(new Rect(x - 75, sessionY + 51 + labelOffset, 195, clockBottom - sessionY - 51 - labelOffset), session.Id);
+            if (clockOffset > 72) Target(new Rect(x - 75, sessionY + 51 + labelOffset, 195, clockBottom - sessionY - 51 - labelOffset), session.Id, observation: SceneKind.SessionStarted);
             var artifactTargetTop = 411 + trailOffset;
             if (snapshotText is not null)
             {
@@ -218,7 +219,7 @@ public sealed partial class WorkspaceCanvas(ReplayController controller, Action?
                     context.DrawText(snapshotText, new(x - 75, snapshotY));
                 artifactTargetTop = Math.Max(artifactTargetTop, snapshotY + snapshotText.Height + 2);
                 var snapshotTargetBottom = Math.Min(snapshotY + 18, artifactTargetTop - 1);
-                Target(new Rect(x - 75, snapshotY - 4, 195, snapshotTargetBottom - snapshotY + 4), session.Id);
+                Target(new Rect(x - 75, snapshotY - 4, 195, snapshotTargetBottom - snapshotY + 4), session.Id, observation: SceneKind.SessionStarted);
             }
 
             foreach (var artifact in scene.Artifacts.Values.Where(file => file.Session == session.Id))
@@ -235,7 +236,7 @@ public sealed partial class WorkspaceCanvas(ReplayController controller, Action?
                         ?? FormatText(file, 10, Night.Secondary, mono: true, width: 180, singleLine: true);
                     context.DrawText(fileText, new(x + 17, 419 + trailOffset));
                 }
-                Target(new Rect(x - 12, artifactTargetTop, 210, 443 + trailOffset - artifactTargetTop), artifact.Id);
+                Target(new Rect(x - 12, artifactTargetTop, 210, 443 + trailOffset - artifactTargetTop), artifact.Id, observation: SceneKind.FileWritten);
                 foreach (var check in scene.Checks.Values.Where(check => check.Artifact == artifact.Id))
                 {
                     using var fade = FadeMark(context, check.Id, x, 497 + trailOffset, 13);
@@ -251,7 +252,7 @@ public sealed partial class WorkspaceCanvas(ReplayController controller, Action?
                     else Text(context, result, x + 18, 483 + trailOffset, 12, state, weight: FontWeight.SemiBold);
                     Text(context, (check.FaultRow is null ? "Fault location not reported" : "Stopped at row " + check.FaultRow) +
                         (FullDetails ? " · " + ReplayTime.Short(check.At) : ""), x + 18, 503 + trailOffset, 10, Night.Muted, true);
-                    Target(new Rect(x - 16, 481 + trailOffset, 216, 48), check.Id);
+                    Target(new Rect(x - 16, 481 + trailOffset, 216, 48), check.Id, observation: SceneKind.CheckRecorded);
                 }
             }
         }
@@ -343,10 +344,11 @@ public sealed partial class WorkspaceCanvas(ReplayController controller, Action?
         }
     }
 
-    private void Target(Rect bounds, string id, ReplaySelectionKind kind = ReplaySelectionKind.LedgerItem) => _targets.Add((bounds, id, kind));
+    private void Target(Rect bounds, string id, ReplaySelectionKind kind = ReplaySelectionKind.LedgerItem, SceneKind? observation = null) =>
+        _targets.Add((bounds, id, kind, observation));
     public string? NodeAt(Point point) => HitTarget(point).Id;
 
-    private (Rect Bounds, string Id, ReplaySelectionKind Kind) HitTarget(Point point)
+    private (Rect Bounds, string Id, ReplaySelectionKind Kind, SceneKind? Observation) HitTarget(Point point)
     {
         if (!SceneToCanvas.TryInvert(out var canvasToScene)) return default;
         var local = point.Transform(canvasToScene);
@@ -369,10 +371,7 @@ public sealed partial class WorkspaceCanvas(ReplayController controller, Action?
         var target = HitTarget(e.GetPosition(this));
         if (target.Id is { } id)
         {
-            if (target.Kind == ReplaySelectionKind.LedgerItem && controller.Scene.Artifacts.ContainsKey(id)) revealInspector?.Invoke();
-            if (target.Kind is ReplaySelectionKind.ObservedRun or ReplaySelectionKind.ObservedMember) controller.SelectObserved(id, target.Kind == ReplaySelectionKind.ObservedMember);
-            else if (target.Kind == ReplaySelectionKind.RecordedTurn) controller.SelectWords(id);
-            else controller.Select(id, InspectorTab.Inspector);
+            controller.SelectVisual(id, target.Kind, target.Observation, revealInspector);
             PresentSelection();
             e.Handled = true;
         }

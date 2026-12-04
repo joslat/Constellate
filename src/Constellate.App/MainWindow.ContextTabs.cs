@@ -33,13 +33,14 @@ public sealed partial class MainWindow
             return;
         }
 
-        var rule = scene.Rules.GetValueOrDefault(id);
+        var observation = _controller.SelectedLedgerObservation;
+        var rule = observation is null ? scene.Rules.GetValueOrDefault(id) : null;
         if (_controller.LedgerSelection == id && rule?.ImportedOrigins is { Count: > 0 })
             Detail(ImportedRuleBasis, name: "RuleBasisCaption");
-        var quote = scene.Words.GetValueOrDefault(id);
+        var quote = observation is null ? scene.Words.GetValueOrDefault(id) : null;
         if (rule?.WordsId is { } wordsId) quote = scene.Words.GetValueOrDefault(wordsId);
-        if (scene.Checks.GetValueOrDefault(id) is { } check) quote = HumanSentence(check);
-        scene.TaskBriefs.TryGetValue(id, out var brief);
+        if (observation is null or SceneKind.CheckRecorded && scene.Checks.GetValueOrDefault(id) is { } check) quote = HumanSentence(check);
+        var brief = observation is null ? scene.TaskBriefs.GetValueOrDefault(id) : null;
         if (brief is not null) { DetailTitle("Task request"); Detail(brief); }
         if (quote is not null) ShowWords(quote);
 
@@ -70,7 +71,7 @@ public sealed partial class MainWindow
         Section(harness is { } owner ? "RULES FOR " + HarnessPresentation.Name(owner) : id is null ? "WORKSPACE RULES" : "LINKED RULES");
         var key = id is null ? null : _controller.SelectedFileCandidate?.Key ?? MemoryProjection.SelectedKey(scene, id);
         var sessions = id is null ? null : ContextSessions(id);
-        var artifact = id is null ? null : ContextArtifact(id);
+        var artifact = id is null ? null : ContextArtifact(id, _controller.SelectedLedgerObservation);
         var isPacket = id is not null && scene.Deliveries.Any(delivery => delivery.Packet == id);
         var received = scene.Deliveries.Where(delivery => (isPacket ? delivery.Packet == id : harness is { } scope
             ? HarnessPresentation.IncludesSession(scene, scope, delivery.Session) : sessions?.Contains(delivery.Session) == true) &&
@@ -99,17 +100,23 @@ public sealed partial class MainWindow
         _details.Children.Add(open);
     }
 
-    private ArtifactNode? ContextArtifact(string id)
+    private ArtifactNode? ContextArtifact(string id, SceneKind? observation)
     {
         var scene = _controller.Scene;
-        return scene.Artifacts.GetValueOrDefault(id) ?? (scene.Checks.GetValueOrDefault(id) is { } check
-            ? scene.Artifacts.GetValueOrDefault(check.Artifact) : null);
+        if (observation is null or SceneKind.FileWritten && scene.Artifacts.GetValueOrDefault(id) is { } artifact) return artifact;
+        return observation is null or SceneKind.CheckRecorded && scene.Checks.GetValueOrDefault(id) is { } check
+            ? scene.Artifacts.GetValueOrDefault(check.Artifact) : null;
     }
 
     private HashSet<string> ContextSessions(string id)
     {
         var scene = _controller.Scene;
-        var artifact = ContextArtifact(id);
+        var artifact = ContextArtifact(id, _controller.SelectedLedgerObservation);
+        if (_controller.SelectedLedgerObservation is { } observation)
+        {
+            var session = observation == SceneKind.SessionStarted ? id : artifact?.Session;
+            return session is not null && HarnessPresentation.IncludesSession(scene, _controller.HarnessFilter, session) ? [session] : [];
+        }
         var task = scene.TaskBriefs.ContainsKey(id);
         var recipients = scene.Deliveries.Where(delivery => delivery.Packet == id).Select(delivery => delivery.Session).ToHashSet(StringComparer.Ordinal);
         return scene.Sessions.Values.Where(session => (session.Id == id || session.Id == artifact?.Session ||

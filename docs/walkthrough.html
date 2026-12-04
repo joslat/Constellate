@@ -137,7 +137,7 @@ $replay = @('--recording',$recording,'--relate-binary',$relate,
     <p>If the right panel is collapsed, open it with its top chevron. If actions are disabled while you are browsing History, choose <strong>Live</strong> or <strong>Return to latest</strong> before continuing.</p>
     <p class="callout">The composer step above records a repository rule. Personal preferences across projects and facts about a harness need the planned home memory.</p>
     <p>Constellate leaves Bitdeer account usage and reset figures unreported. A Claude reset count you enter in the app is saved with the workspace and labeled <strong>Entered by you</strong>.</p>
-    <p>After recording events, choose <strong>Timeline</strong> and select a <strong>History</strong> moment or drag the slider to review them. The playback buttons appear in history. If the ledger updates during playback, the clock holds its current position. Select <strong>Live</strong> to follow incoming events again. A reopened checkpoint with its generation closed uses <strong>Latest</strong>.</p>
+    <p>After recording events, choose <strong>Timeline</strong> and select a <strong>History</strong> moment or drag the slider to review them. The playback buttons appear in history. With <strong>Conversation</strong> open, select a file mark to find its exact version in the session thread. Play and the start and end controls move the open thread through the same recorded time. If the ledger updates during playback, the clock holds its current position. Select <strong>Live</strong> to follow incoming events again. A reopened checkpoint with its generation closed uses <strong>Latest</strong>.</p>
     <p class="callout"><strong>Verified live on Windows.</strong> Run j11 used the actual Claude Code CLI with Bitdeer GLM‑5.3, the production mind host and Relate. Four Claude sessions generated real files. A human approved the rule in the composer, the recovery check went from 23 of 24 rows to 24 of 24, and reopening retained all 140 events. <a href="reviews/2026-11-30-native-joint-acceptance.md">Full checkpoint run record</a></p>
     <p>For a first installation, use the Windows native CLI and create a Bitdeer API key. Constellate configures the owned CLI process from the launch flags below. <a href="https://code.claude.com/docs/en/setup">Claude Code setup</a> · <a href="https://developers.bitdeer.ai/docs/guides/integrations/claude-code-cli">Bitdeer Claude Code setup</a></p>
     <details id="build-live">
@@ -192,7 +192,7 @@ Start-ConstellateSource -NewWorkspace</code></pre>
     </details>
     <details id="owned-session">
       <summary>Run the seven-step Claude workspace walkthrough</summary>
-      <p>The steps below use the development App.</p>
+      <p>The steps below use the <a href="#build-live">live source build</a>. Open <strong>Conversation</strong> beside Timeline to see the file selection and replay stay in sync.</p>
       <p class="callout"><strong>Verified in separate runs. The continuous seven-step rehearsal is pending.</strong> One native Windows run used real Claude Code, Bitdeer GLM‑5.3 and Relate for starting a session, following up, interrupting, viewing Timeline, finishing, archiving and reopening. The workspace chooser passed separately. The Overseer lookup used a real Claude turn and Relate, with its consent and replacement approval supplied by a test fixture. The continuous rehearsal pairs those steps with human approval and consent in the same workspace. <a href="reviews/2026-12-03-live-session-through-archive.md">Live session evidence</a> · <a href="reviews/2026-12-03-workspace-entry.md">Workspace creation</a> · <a href="reviews/2026-12-03-overseer-rule-read.md">Overseer rule check</a></p>
       <ol class="steps">
         <li><strong>Create or open a workspace.</strong> Launch the development App with the Claude and Relate setup above. Omit <code>--workspace</code> to open the <a href="#workspace-picker">workspace chooser</a>. Create a disposable Git workspace or open an existing Git folder.</li>
@@ -204,8 +204,12 @@ Start-ConstellateSource -NewWorkspace</code></pre>
         <li><strong>Archive and reopen.</strong> Choose <strong>Archive Task</strong> once its linked sessions have recorded exits. Open <strong>Workspace → Archive</strong> to inspect the evidence. Close and reopen the same Git folder to check it persists. Choose <strong>Restore Task</strong> to return it to Tasks.</li>
       </ol>
       <figure>
+        <a href="images/walkthrough/owned-claude-live-composer.jpg"><img src="images/walkthrough/owned-claude-live-composer.jpg" width="1442" height="901" loading="lazy" alt="Active Claude Code Conversation with hello.txt selected on Timeline and the reply box at the lower right"></a>
+        <figcaption>Live Conversation. Choose <strong>Open in Conversation</strong> from the session’s Inspector, then find <strong>Message this session</strong> in the lower right. Selecting the <code>hello.txt</code> mark on Timeline highlights that version in the thread.</figcaption>
+      </figure>
+      <figure>
         <a href="images/walkthrough/owned-claude-conversation.jpg"><img src="images/walkthrough/owned-claude-conversation.jpg" width="1442" height="901" loading="lazy" alt="Conversation showing the task brief, two Claude replies, a generated file and its matching digest check"></a>
-        <figcaption>The same owned Claude Conversation after reopening its workspace. <a href="tracks/D-workbench-and-lifecycle.md#verified-owned-claude-conversation">Native test evidence</a></figcaption>
+        <figcaption>This screenshot shows the saved Conversation after Claude exited. The <strong>Message this session</strong> box appears at the bottom of Conversation while Constellate owns an active live session. <a href="tracks/D-workbench-and-lifecycle.md#verified-owned-claude-conversation">Native test evidence</a></figcaption>
       </figure>
       <h3>Rehearse the Overseer with a human rule approval</h3>
       <p>This sequence is prepared for the combined live rehearsal. Use a separate new workspace for the checkpoint demo that goes through the Fixer. That demo verifies an isolated event sequence and extra session activity in this rehearsal falls outside it.</p>

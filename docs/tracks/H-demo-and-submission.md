@@ -333,6 +333,17 @@ public version of the video.
 
 #### Replay motion in the rehearsal cut
 
+For the conversation close-up, allow about nine seconds. With
+**Conversation** open, hold the live reply box on screen and select the
+file mark on Timeline. Hold the matching file row long enough to read it.
+Use **Go to start**, then **Play** through the four-second replay until the
+file and reply return to the chat. Keep the **Recorded replay** caption
+over historical footage. Finish on the recorded result and use the next
+shot for the Relate proof behind it. The separate owned-session example
+can use the real `hello.txt` recording as a rehearsal. The checkpoint
+submission cut still needs its fresh H10 approval and Fixer footage.
+[Native Conversation capture](../walkthrough.html#owned-session)
+
 The private 1:50 cut at `.relate/demo-video-rehearsal-20261203/native-motion-cut/constellate-motion-rehearsal.mp4`
 uses the earlier native foreground replay capture for two shots. The
 0:12–0:21 shot rewinds from Passing to Impact and selects the 23-row

@@ -2,6 +2,7 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Layout;
 using Avalonia.Media;
+using Constellate.Contracts;
 
 namespace Constellate.App;
 
@@ -12,7 +13,7 @@ public sealed partial class MainWindow
     private readonly Button _resultAction = new() { Name = "InspectPassingResult", HorizontalAlignment = HorizontalAlignment.Left };
     private readonly Border _selectionLead = new() { Name = "SelectedEvidenceFirst", IsVisible = false, Padding = new Thickness(12), Background = Night.Raised,
         BorderBrush = Night.Strong, BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(6) };
-    private (ReplayScene? Scene, string? Selection, ReplaySelectionKind Kind, bool Comparison) _leadKey;
+    private (ReplayScene? Scene, string? Selection, ReplaySelectionKind Kind, SceneKind? Observation, bool Comparison) _leadKey;
     private bool _showComparison;
     private string _sourceFull = "";
     private string _sourceEssential = "";
@@ -118,20 +119,23 @@ public sealed partial class MainWindow
     }
 
     private RuleNode? SelectedRuleForLead => _controller.View != ReplayView.Presence &&
-        _controller.SelectionKind == ReplaySelectionKind.LedgerItem && _controller.Selection is { } id
+        _controller.SelectionKind == ReplaySelectionKind.LedgerItem && _controller.SelectedLedgerObservation is null && _controller.Selection is { } id
             ? _controller.Scene.Rules.GetValueOrDefault(id) : null;
 
     private void RefreshSelectionLead()
     {
         if (_controller.Selection is not null || _controller.View != ReplayView.Workspace) _showComparison = false;
         var scene = _controller.Scene;
-        var ledgerItem = _controller.SelectionKind == ReplaySelectionKind.LedgerItem;
+        var observation = _controller.SelectedLedgerObservation;
+        var check = observation is null or SceneKind.CheckRecorded && _controller.LedgerSelection is { } selected
+            ? scene.Checks.GetValueOrDefault(selected) : null;
+        var selectionRule = SelectedRuleForLead;
         var showEvidence = _controller.Tab == InspectorTab.Inspector;
         _selectionLead.IsVisible = showEvidence && _controller.View != ReplayView.Presence && !BrowsingTasks && (_showComparison ||
-            _controller.Selection is { } id && (ledgerItem && (scene.Checks.GetValueOrDefault(id) is { IsFileDigest: false } || scene.Rules.ContainsKey(id)) ||
+            _controller.Selection is { } id && (check is { IsFileDigest: false } || selectionRule is not null ||
                 _controller.SelectionKind == ReplaySelectionKind.RecordedTurn && (_controller.SelectedRecordedTurn is not null || scene.Words.ContainsKey(id))));
         if (!_selectionLead.IsVisible) return;
-        var key = (scene, _controller.Selection, _controller.SelectionKind, _showComparison);
+        var key = (scene, _controller.Selection, _controller.SelectionKind, observation, _showComparison);
         if (key == _leadKey) return;
         _leadKey = key;
         var panel = new StackPanel { Spacing = 9 };
@@ -144,7 +148,7 @@ public sealed partial class MainWindow
             button.HorizontalAlignment = HorizontalAlignment.Stretch; button.HorizontalContentAlignment = HorizontalAlignment.Left;
             button.Tag = id; button.Classes.Add("quiet"); ToolTip.SetTip(button, ReplayLabels.Tip(_controller.Scene, id, _fullDetails)); panel.Children.Add(button);
         }
-        if (!_showComparison && SelectedRuleForLead is null && ledgerItem && scene.Checks.TryGetValue(_controller.Selection!, out var check))
+        if (!_showComparison && selectionRule is null && check is not null)
         {
             Text("SELECTED RESULT · " + ReplayLabels.Result(check), true);
             Text((check.FaultRow is null ? "Fault location: not reported." : "Stopped at row " + check.FaultRow + ", " + (check.Boundary ?? "boundary not reported") + " its write.") +
@@ -163,7 +167,7 @@ public sealed partial class MainWindow
             Link("File · " + ReplayLabels.Item(scene, check.Artifact), check.Artifact);
             Text("Full detail shows the recorded audit path. Approval remains an explicit composer action.");
         }
-        else if (!_showComparison && SelectedRuleForLead is { } selectedRule)
+        else if (!_showComparison && selectionRule is { } selectedRule)
         {
             Text(ReplayLabels.Rule(selectedRule.Key), true); Text(RuleTimeCaption(selectedRule));
             Text(selectedRule.Text ?? "Proposal wording not reported");
