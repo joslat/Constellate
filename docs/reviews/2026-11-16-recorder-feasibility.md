@@ -136,7 +136,52 @@ observed. The final build's probe assembly SHA-256 is
 Both independent reviewers accepted the passive diagnostic scope. The
 live latency, native desktop attachment and steering checks remain open.
 
-### Native Linux command check
+## 4 December read-only Claude session in VS Code Insiders
+
+The current Windows `1b8a500` package's AHP reader connected to the
+running VS Code Insiders Agent Host. One endpoint advertised protocol
+1.2.0 and negotiated 1.1.0. The diagnostic read the root agent catalogue,
+listed sessions, and subscribed to one existing Claude session and one
+chat channel. The chat snapshot returned one retained turn.
+
+| Host adapter | Advertised model entries | Sessions in the returned catalogue |
+| --- | ---: | ---: |
+| Claude | 8 | 11 |
+| Codex | 11 | 4 |
+| Copilot | 34 | 3 |
+
+The host returned all 18 sessions in one page. Claude advertised one
+Opus entry with policy reported enabled. The selected Claude session
+advertised 22 server tool definitions, with its customizations list
+unreported in that snapshot. Model and tool advertisements describe the
+host's catalogue. Actual use, account routing and billing remain
+unverified. [AHP root catalogue and model policy](https://microsoft.github.io/agent-host-protocol/reference/root.html) · [AHP session tool definitions](https://microsoft.github.io/agent-host-protocol/reference/session.html)
+
+```powershell
+$probe = 'D:/Constellate-AHP-Provider-Catalogue-20261204'
+dotnet build (Join-Path $probe 'Probe.csproj') -c Release --nologo -p:NuGetAudit=false
+dotnet (Join-Path $probe 'bin/Release/net10.0/Probe.dll') (Join-Path $env:APPDATA 'Code - Insiders')
+```
+
+Both commands exited 0 with zero build warnings or errors and empty
+runtime stderr. The reused AHP assembly matched the package SHA-256
+`EEDCE6978636A142CA756523B93DC22DC593B16040EE82950128C18BA4DC7838`.
+The sanitized `model-catalogue.json` receipt SHA-256 is
+`9E4287ACA5522EB1FC8F79B17880B3C7727236F23DECE4CA6671123A8B1CD6B0`.
+The initial diagnostic grouped the `copilotcli` provider as Other. The
+corrected run classifies it as Copilot from the documented provider
+metadata. Opus classification uses the advertised model ID and name.
+Earlier outputs stay private with the final receipt.
+
+The diagnostic saved counts and safe protocol labels. It sent zero
+prompts, created no sessions, and wrote no transcript, account details,
+tool arguments or workspace paths. Both independent reviews accepted the
+receipt and the scope of the read-only Claude evidence on this installation.
+The actual positive evidence is the subscribed session and retained turn in
+the receipt. Desktop Conversation attachment, sending replies, live event
+delivery, permissions and shell execution remain unverified.
+
+## Native Linux command check
 
 The exact `ad531ab` source passed all 40 affected cases on native Linux
 x64 with .NET SDK 10.0.403. The source archive matched its SHA-256 and

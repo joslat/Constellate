@@ -119,8 +119,8 @@
 </div>
 <script id="progress-data" type="application/json">{
   "schemaVersion": 2,
-  "sourceFingerprint": "c4e6c908b7e7a2589885b51258171fbb27eed8b1e00da559c0ba72022269a6dc",
-  "updatedAt": "2026-12-04T19:40:10.7761562+00:00",
+  "sourceFingerprint": "aa2db83a9e6d0da9f28aaf0ba212489a955d417f929addb6f468f2a8c7aefc61",
+  "updatedAt": "2026-12-04T19:44:41.3074158+00:00",
   "timezone": "Europe/Zurich",
   "headline": "4 December freeze qualification · D9 UI/UX review",
   "summary": "D9 is the next gate on the live demo path. The pinned Windows viewer is ready for the five-task human walkthrough. Physical Ctrl+3, the remaining specification evidence and the independent final ratings are pending. The earlier live checkpoint run recovered 24 of 24 rows with human approval. The frozen build still needs its own live recording. Native macOS verification is parked. Full Windows confinement remains open.",
@@ -679,9 +679,9 @@
           "id": "C1",
           "title": "Read Agent Host sessions and retained turns",
           "status": "done",
-          "detail": "Observed installed VS Code's catalogue and retained turns; idle observation is not live latency proof.",
+          "detail": "The installed VS Code Insiders host returned 18 sessions. The packaged AHP reader subscribed to an existing Claude chat and received one retained turn. The host advertised Opus. Live delivery, desktop attachment and sending remain open.",
           "phase": "recorded",
-          "evidence": [],
+          "evidence": ["reviews/2026-11-16-recorder-feasibility.md#4-december-read-only-claude-session-in-vs-code-insiders"],
           "dependsOn": []
         },
         {
@@ -2131,6 +2131,11 @@
     }
   ],
   "activity": [
+    {
+      "date": "2026-12-04",
+      "title": "Read an existing VS Code Claude chat through AHP",
+      "detail": "The 1b8a500 packaged reader found 11 Claude, 4 Codex and 3 Copilot sessions. One Claude chat returned a retained turn. The host advertised eight Claude models with one policy-enabled Opus entry. No prompt, model start or transcript output. Desktop Conversation attachment remains open."
+    },
     {
       "date": "2026-12-04",
       "title": "Added a separate signed-in Claude Code launcher",

@@ -217,10 +217,13 @@ session is allowed to use.
 
 Agent Host Protocol supports a different entry point. Attaching to a
 VS Code-owned session would use the tools and permissions provided by
-that host. The current diagnostic has read and passively subscribed to a
-Copilot chat. Supported Claude attachment, replies, permission requests
-and command receipts require positive verification.
-[VS Code diagnostic](../reviews/2026-11-16-recorder-feasibility.md#4-december-packaged-windows-passive-subscription)
+that host. The read-only diagnostic now also subscribes to an existing
+Claude chat. The local host advertises eight Claude models, including
+an Opus entry. The first desktop acceptance case would let the user pick
+an existing VS Code session and display its retained turn in Conversation.
+Sending replies, permission requests and command receipts need separate
+end-to-end verification.
+[Windows Claude AHP diagnostic](../reviews/2026-11-16-recorder-feasibility.md#4-december-read-only-claude-session-in-vs-code-insiders)
 
 ## Ownership and verification
 
