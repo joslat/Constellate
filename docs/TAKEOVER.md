@@ -127,6 +127,11 @@ the full Windows kit and offline Linux replay-only kit. Six packages point
 to two exact files. The Windows kit also passed the 18 separate CLI notice
 checks. [Extensions kit evidence](tracks/H-release-candidate.md#4-december-net-extensions-package-notices)
 
+Clean `13fa63f` added nine notices for six further managed packages. Both
+keyless routes passed on Windows full and offline Linux replay-only. The
+full Windows inventory has eight rows without a preserved notice file.
+[Managed package evidence](tracks/H-release-candidate.md#4-december-additional-managed-package-notices)
+
 The revised 1:50 video rehearsal ends with a read-only Relate query on the
 recorded `.rl` and the tested keyless replay command. The private viewing
 cut adds dated native stills of the proposal, saved human sentence and

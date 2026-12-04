@@ -357,6 +357,35 @@ The full Windows dependency inventory has 14 rows without a preserved
 notice file. Final redistribution review, native macOS, Windows
 confinement and frozen release checks remain open.
 
+## 4 December additional managed package notices
+
+Clean `13fa63f` preserves nine original upstream files across six packages.
+Both kit manifests record the actual runtime asset selected in `.deps.json`.
+The verifier matched all 16 managed assemblies in the reviewed groups to
+their NuGet archives, including `Humanizer.dll` for `Humanizer.Core` and
+the earlier Neo4j driver, MCP and .NET Extensions bindings. The staged
+Humanizer component notices and YamlDotNet libyaml CRLF bytes match their
+upstream hashes. [Source and license inventory](../reuse.md#4-december-additional-managed-package-notices)
+
+| Kit | Payload files | Manifest SHA-256 |
+| --- | ---: | --- |
+| Windows x64 full | 686 | `4D6F46B3ADB15E522955ECA80D6DE360F976E3CA2E29719E6F4CB7515947FCE4` |
+| Linux x64 replay-only | 563 | `5257815D0BB7FABE8D84F2E7E7FD613CD7A4F9E8A6865DDD20E6F585B901CDE0` |
+
+Both `Build-ReplayKit.ps1` runs exited 0. Windows used the full profile
+and Linux used `-ReplayOnly`. After relocation, `Test-ReplayKit.ps1`
+passed both keyless routes and `Test-ReplayKitRelateNotice.ps1` passed
+five checks on each platform. Linux replay ran without networking.
+Windows passed all 18 `Test-ReplayKitCliNotice.ps1` checks. The builder
+refused a fixture with normalized libyaml line endings before staging.
+A changed package commit, a changed DLL and an extra runtime asset were
+also refused. Both independent source reviews accepted this scope.
+
+The Windows inventory now has eight rows without preserved notice files,
+from AgentMemory, Microsoft Agent Framework, PDFsharp and MigraDoc.
+Portable qualification and redistribution review remain open.
+Receipts are under `.relate/managed-notice-next-20261204`.
+
 ## 3 December Windows snapshot rehearsal
 
 The closed 22-event public replay store round-tripped through a `.rl` with
