@@ -4,11 +4,11 @@
 
 The official full Windows builder packaged clean `80f6b13` in an
 isolated verification checkout on D:. The working checkout is on C:.
-The 439 build inputs include 432 byte-identical inputs, four verified
-line-ending differences and the three App files for the fresh Workspace
-entry. All 689 payload files and the 50 published-package bindings
-verified. The 113 Copilot files and notices, 334 runtime files and notices,
-and seven public story inputs matched the retained checks.
+Compared with `cf194d7`, the 439 build inputs include 432 byte-identical
+inputs, four verified line-ending differences and the three App files
+for the fresh Workspace entry. All 689 payload files and 50 package
+bindings verified. The 113 Copilot files and notices, 334 runtime files
+and notices, and seven public story inputs matched the retained checks.
 
 Both keyless replays reached 24 passing rows and closed their Relate
 children. The authored route applied 21 events and the recorded route
@@ -27,6 +27,24 @@ pwsh -NoProfile -File (Join-Path $receipts 'Verify-CurrentKit.ps1')
 
 The commands exited 0. The manifest is pinned by SHA-256
 `D44A81920D5300FA31307EA42CEDE354D6DC3FAD5747E6D738FD8FFA454D8154`.
+The focused fresh-workspace regression also passed with ten verified
+product assemblies from this kit, using a source-built Avalonia test
+runner, real Relate and controlled Claude. The test took 35 seconds and
+kept the zero-event state through unconfirmed inspection. An initial
+run of the broader desktop-workspace class timed out after three
+minutes. The focused TRX SHA-256 is
+`17779E80EC9EDDD638E9D1292EEDC48961EAE58BD3ACFD455518BC0AE5EB4949`.
+
+```powershell
+$root = 'D:/Constellate-Desktop-80f6b13-20261204'
+$receipts = Join-Path $root 'Source/.relate/current-desktop-kit-20261204'
+$env:CONSTELLATE_RELATE_BINARY = Join-Path $receipts 'Windows full kit/relate/relate-windows-amd64.exe'
+$fixture = Join-Path $root 'Disposable packaged workspace fixture/Constellate.App.Tests.dll'
+dotnet vstest $fixture `
+  /TestCaseFilter:FullyQualifiedName~FreshOwnedWorkspaceLeadsWithSessionStartAndKeepsTheCheckpointDemo `
+  '/Logger:trx;LogFileName=packaged-fresh-workspace.trx' '/Logger:console;Verbosity=normal' "/ResultsDirectory:$receipts"
+```
+
 This is an engineering build. The D9 participant run, final freeze
 selection, the fresh H10 recording, full Windows confinement and
 redistribution remain open. Native macOS verification is parked.

@@ -230,3 +230,39 @@ All six existing acceptance renderer checks passed.
 
 Current native human D9, the fresh frozen live run, complete VS Code
 attachment and cross-workspace personal memory remain open.
+
+## 4 December replay transport and live launch shortcut
+
+The read-only Workspace and Timeline share a compact set of controls
+below the slider. Play advances recorded events on a four-second clock
+with the existing Timeline and pending-state motion. Playback can
+coalesce observations in longer histories. Pause preserves the selected
+clock, direct navigation stops playback, and the first and last controls
+seek to the ends. A new play at the final event starts at the beginning.
+
+The initial layout added height to the time strip and clipped markers in
+two existing cases. The revised layout keeps the 64-DIP strip and leaves
+focus on the selected view when the transport hides. The final test run
+passed 52 cases, including the original marker clicks, pause and resume,
+read-only behavior, and 1100 × 760 Full detail with a widened Inspector.
+The [headless capture](../images/walkthrough/replay-transport.png) shows
+the revised strip with the authored layout fixture.
+
+```powershell
+$env:CONSTELLATE_RELATE_BINARY = 'C:/git/Constellate/.relate/full-published-kit-20261204/Windows full kit/relate/relate-windows-amd64.exe'
+dotnet test tests/Constellate.App.Tests/Constellate.App.Tests.csproj -c Release --no-restore `
+  --artifacts-path D:/Constellate-Opening-Failure-20261204/final-artifacts `
+  -m:1 -nr:false -p:UseSharedCompilation=false -p:CopilotSkipCliDownload=true -p:CopilotCliBinaryPath= `
+  --filter 'FullyQualifiedName~RecordedViewsTests|FullyQualifiedName~SurfaceMotionTests|FullyQualifiedName~KeyboardContinuityTests|FullyQualifiedName~UsabilityRoundTwoTests|FullyQualifiedName~SidebarLayoutTests'
+& 'D:/Constellate-Replay-Transport-20261204/Open-Constellate-Replay.cmd' -VerifyOnly
+.\Start-Constellate-Live.cmd -VerifyOnly
+```
+
+The prepared public replay applied 22 events and passed at 24 rows.
+The live shortcut verified the 689-file `cf194d7` kit. A headless copy
+of its launcher created and reopened the same workspace with real
+Relate, retaining the exact identity with zero model starts. The live
+shortcut leaves the model start and any composer approval to the user.
+The receipts are under `D:/Constellate-Replay-Transport-20261204`.
+Native playback timing and the D9 participant walkthrough still need
+their corresponding observations.

@@ -88,9 +88,15 @@ public sealed class ReplayController
         if (direction is not (-1 or 1)) throw new ArgumentOutOfRangeException(nameof(direction));
         var target = direction > 0 ? Document.Events.FirstOrDefault(item => item.Seq > Scene.Seq)?.Seq ?? Document.LastSequence
             : Document.Events.LastOrDefault(item => item.Seq < Scene.Seq)?.Seq ?? 0;
+        SeekWithReplayMotion(target);
+    }
+
+    internal void SeekWithReplayMotion(long sequence)
+    {
+        var wasStepping = IsReplayStepping;
         IsReplayStepping = true;
-        try { Seek(target); }
-        finally { IsReplayStepping = false; }
+        try { Seek(sequence); }
+        finally { IsReplayStepping = wasStepping; }
     }
 
     public void Select(string? id, InspectorTab? tab = null)

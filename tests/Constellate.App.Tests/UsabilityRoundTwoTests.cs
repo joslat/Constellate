@@ -26,13 +26,13 @@ public sealed class UsabilityRoundTwoTests
             Assert.Contains("Proposal at the selected time", Find<TextBlock>(window, "RuleTimeCaption").Text, StringComparison.Ordinal);
             Assert.Contains("Return to latest", Find<TextBlock>(window, "RuleTimeCaption").Text, StringComparison.Ordinal);
             Assert.Contains("7 newer recorded events", ToolTip.GetTip(Find<Button>(window, "LiveButton"))?.ToString(), StringComparison.Ordinal);
-            Assert.Equal("Return to latest", Find<Button>(window, "LiveButton").Content);
+            Assert.Equal("Latest", Find<Button>(window, "LiveButton").Content);
             Assert.DoesNotContain("10:", Find<TextBlock>(window, "HistoryState").Text, StringComparison.Ordinal);
             Assert.Equal("Importer recovery", window.GetLogicalDescendants().OfType<TextBlock>().Single(row => row.FontSize == 20).Text);
             foreach (var moment in Enum.GetValues<StoryMoment>()) Assert.Contains("History", Assert.IsType<TextBlock>(Find<Button>(window, moment + "Moment").Content).Text, StringComparison.Ordinal);
             Click(window, "LiveButton");
             Assert.Equal(document.LastSequence, controller.Scene.Seq); Assert.False(controller.FollowingLive); Assert.False(controller.CanCompose);
-            Assert.Equal("Latest recorded", Find<Button>(window, "LiveButton").Content);
+            Assert.Equal("Latest", Find<Button>(window, "LiveButton").Content);
             Assert.False(Find<Button>(window, "LiveButton").IsEnabled);
             controller.ShowMoment(StoryMoment.Impact); Settle();
             Assert.Contains("Rule at the selected time", Find<TextBlock>(window, "RuleTimeCaption").Text, StringComparison.Ordinal);

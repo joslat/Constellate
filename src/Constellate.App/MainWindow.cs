@@ -176,7 +176,11 @@ public sealed partial class MainWindow : Window
         _scrubber = new Slider { Name = "ReplayScrubber", Minimum = 0, Maximum = controller.Document.LastSequence,
             TickFrequency = 1, IsSnapToTickEnabled = true, VerticalAlignment = VerticalAlignment.Center };
         _scrubber.ValueChanged += (_, _) => { if (!_updating) controller.Seek((long)Math.Round(_scrubber.Value)); };
-        Grid.SetColumn(_scrubber, 1); time.Children.Add(_scrubber);
+        var scrubberAndTransport = new Grid { RowDefinitions = new RowDefinitions("*,Auto") };
+        scrubberAndTransport.Children.Add(_scrubber);
+        var replayTransport = BuildReplayTransport();
+        Grid.SetRow(replayTransport, 1); scrubberAndTransport.Children.Add(replayTransport);
+        Grid.SetColumn(scrubberAndTransport, 1); time.Children.Add(scrubberAndTransport);
         var moments = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 6, VerticalAlignment = VerticalAlignment.Center };
         _liveButton = ActionButton("Latest", ReturnToLatest);
         _liveButton.Name = "LiveButton"; moments.Children.Add(_liveButton);
@@ -234,6 +238,7 @@ public sealed partial class MainWindow : Window
         Closed += (_, _) =>
         {
             controller.Changed -= Refresh;
+            StopReplayPlayback();
             SettleSurfaces();
             CloseConnection();
         };
@@ -332,6 +337,7 @@ public sealed partial class MainWindow : Window
 
     private void Refresh(object? sender, EventArgs args)
     {
+        RefreshReplayTransport();
         AdvanceOverseerGrant();
         var navigationFocus = NavigationActionFocus();
         var animateSurfaces = BeginSurfaceRefresh();

@@ -32,6 +32,13 @@ Conflicting verification switches returned exit 1. The saved run
 verified all 121 viewer files and 140 events.
 [Participant tasks](acceptance/ui-ux-legend.md) · [Walkthrough](walkthrough.html#replay)
 
+The guided 01 replay now labels the evidence and history controls by
+their actual text and location. The updated build on D: has read-only
+start, play or pause, and end controls beneath the slider. The C:
+`Start-Constellate-Live.cmd` shortcut opens the prepared kit for 02.
+Headless playback, minimum layout, public replay, and live startup and
+reopen evidence passed. [Replay and launcher evidence](reviews/2026-12-03-view-docking-and-walkthrough.md#4-december-replay-transport-and-live-launch-shortcut)
+
 The native shortcut trace received Ctrl+V when the Windows tool requested
 Ctrl+3. Enter on the focused Timeline button kept event 95 and the
 selected record. The physical participant shortcut remains open.
@@ -1001,12 +1008,13 @@ in the preceding 48 hours by logical length. Windows also reported
 90.69 GiB in its recent named volumes. Filesystem allocation and
 Docker's virtual disk usage are separate measurements.
 
-Inactive Windows verification copies are being moved to the private
-`D:/Constellate-Archived-Verification-20261204` archive. The archive's
-`receipts/archived-folders.jsonl` maps each completed move back to its
-original location. The current participant viewer and the live demo pins
-are available from C:. Full engineering build and replay scratch work
-uses D:.
+Twenty inactive verification folders, 70,291 files and 67.23 GiB by
+logical length, are archived on D:. C: showed 113.75 GiB free after the
+pass. The archive at `D:/Constellate-Archived-Verification-20261204`
+maps each move back to its source in `receipts/archived-folders.jsonl`.
+One additional folder was absent when the pass reached it. The current
+participant viewer and the live demo pins are available from C:.
+Full engineering build and replay scratch work uses D:.
 
 `morning-main.bundle` records the reviewed sentence retention,
 demo handover and tracker. The isolated restore record is

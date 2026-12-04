@@ -27,7 +27,7 @@ $sourcePaths = @('src', 'tests', 'fixture', 'demo', 'tools/relate', 'tools/progr
     'docs/contract-decisions-handover.md',
     'docs/design/build-plan.md', 'docs/design/application.md', 'docs/design/screens.md',
     'docs/design/agentic-workspace-visual-language.md', 'docs/design/proposal.md', 'AGENTS.md', 'CLAUDE.md', '.mcp.json', '.mind/.gitignore', 'README.md', 'Directory.Build.props', 'global.json',
-    'Constellate.slnx', 'Open-Constellate-Review.cmd', '.github/workflows/ci.yml')
+    'Constellate.slnx', 'Open-Constellate-Review.cmd', 'Start-Constellate-Live.cmd', '.github/workflows/ci.yml')
 [string[]]$files = @(& git -C $repo ls-files --cached --others --exclude-standard -- $sourcePaths)
 if ($LASTEXITCODE -ne 0) { throw 'Cannot inspect source files for progress freshness.' }
 [Array]::Sort($files, [StringComparer]::Ordinal)

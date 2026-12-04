@@ -424,6 +424,130 @@ public sealed class RecordedViewsTests
     }
 
     [AvaloniaFact]
+    public void ReplayTransportPlaysObservedStepsPausesAndReachesTheEnd()
+    {
+        var controller = new ReplayController(ReplayTests.Story());
+        controller.SetView(ReplayView.Timeline);
+        controller.Seek(12);
+        controller.Select("ctx-review-01");
+        var window = App.CreateWindow(controller); window.Show();
+        try
+        {
+            Settle();
+            var transport = Find<StackPanel>(window, "ReplayTransport");
+            var play = Find<Button>(window, "ReplayPlayPause");
+            var canvas = Find<TimelineCanvas>(window, "TimelineCanvas");
+            Assert.True(transport.IsEffectivelyVisible);
+            Assert.True(play.Focus(NavigationMethod.Tab));
+            Press(play);
+            Assert.Equal("Pause recording", Avalonia.Automation.AutomationProperties.GetName(play));
+            window.AdvanceReplayPlayback(TimeSpan.FromSeconds(4.5 / controller.Document.Events.Count));
+            Assert.Equal(13, controller.Scene.Seq);
+            Assert.NotNull(canvas.Transitions);
+            Assert.True(play.IsFocused);
+
+            Press(play);
+            window.AdvanceReplayPlayback(TimeSpan.FromSeconds(4));
+            Assert.Equal(13, controller.Scene.Seq);
+            Press(play);
+            window.AdvanceReplayPlayback(TimeSpan.FromSeconds(4));
+            Assert.Equal(controller.Document.LastSequence, controller.Scene.Seq);
+            Assert.Equal("ctx-review-01", controller.Selection);
+            Assert.Equal("Play recording", Avalonia.Automation.AutomationProperties.GetName(play));
+            Assert.False(controller.CanCompose);
+        }
+        finally { window.Close(); }
+
+        static void Press(Button button) => button.RaiseEvent(new Avalonia.Interactivity.RoutedEventArgs(Button.ClickEvent));
+    }
+
+    [AvaloniaFact]
+    public void ReplayTransportJumpsAcrossSparseHistoryAndStopsForManualNavigation()
+    {
+        var document = ReplayDocument.FromAuthoredEvents(ReplayTests.Story().Events.Select(item => item with { Seq = item.Seq * 10 }));
+        var controller = new ReplayController(document);
+        controller.Seek(document.LastSequence);
+        var window = App.CreateWindow(controller); window.Show();
+        try
+        {
+            Settle();
+            Press("ReplayPlayPause");
+            Assert.Equal(0, controller.Scene.Seq);
+            window.AdvanceReplayPlayback(TimeSpan.FromSeconds(9 / (double)document.Events.Count));
+            Assert.Equal(document.Events[1].Seq, controller.Scene.Seq);
+            controller.ShowMoment(StoryMoment.Waiting);
+            var waiting = controller.Scene.Seq;
+            window.AdvanceReplayPlayback(TimeSpan.FromSeconds(4));
+            Assert.Equal(waiting, controller.Scene.Seq);
+            Press("ReplayEnd");
+            Assert.Equal(document.LastSequence, controller.Scene.Seq);
+            Press("ReplayStart");
+            Assert.Equal(0, controller.Scene.Seq);
+
+            Assert.True(Find<Button>(window, "ReplayPlayPause").Focus(NavigationMethod.Tab));
+            Press("ReplayPlayPause");
+            controller.SetView(ReplayView.Memory);
+            Assert.True(Find<Button>(window, "MemoryViewButton").IsFocused);
+            window.AdvanceReplayPlayback(TimeSpan.FromSeconds(4));
+            Assert.Equal(0, controller.Scene.Seq);
+            controller.Connect("controlled workspace");
+            controller.SetView(ReplayView.Workspace);
+            Assert.False(Find<StackPanel>(window, "ReplayTransport").IsVisible);
+            Assert.True(controller.FollowingLive);
+        }
+        finally { window.Close(); }
+
+        void Press(string name) => Find<Button>(window, name).RaiseEvent(new Avalonia.Interactivity.RoutedEventArgs(Button.ClickEvent));
+    }
+
+    [AvaloniaFact]
+    public void ReplayTransportFitsAtMinimumWidthWithFullDetailAndWidenedInspector()
+    {
+        var story = ReplayTests.Story().Events;
+        var tail = Enumerable.Range(22, 119).Select(sequence => story[^1] with
+        {
+            Seq = sequence, SourceId = "transport-layout:" + sequence, At = story[^1].At.AddSeconds(sequence),
+            Kind = SceneKind.UsageRead, Payload = System.Text.Json.JsonSerializer.SerializeToElement(new { notReported = true })
+        });
+        var document = ReplayDocument.FromAuthoredEvents(story.Concat(tail));
+        var controller = new ReplayController(document);
+        controller.SetView(ReplayView.Timeline);
+        controller.Seek(12);
+        var window = App.CreateWindow(controller);
+        window.Width = 1100; window.Height = 760; window.Show();
+        try
+        {
+            Click(window, Find<Avalonia.Controls.Primitives.ToggleButton>(window, "FullDetail"));
+            var rail = Find<Border>(window, "InspectorRail");
+            var initialWidth = rail.Width;
+            var grip = Find<Border>(window, "ResizeInspectorRail");
+            Assert.True(grip.Focus(NavigationMethod.Tab));
+            for (var index = 0; index < 4; index++)
+            {
+                window.KeyPress(Key.Left, RawInputModifiers.None, PhysicalKey.ArrowLeft, null);
+                window.KeyRelease(Key.Left, RawInputModifiers.None, PhysicalKey.ArrowLeft, null);
+            }
+            Settle();
+            Assert.True(rail.Width > initialWidth);
+
+            var transport = Find<StackPanel>(window, "ReplayTransport");
+            var scrubber = Find<Slider>(window, "ReplayScrubber");
+            var sliderColumn = Assert.IsType<Grid>(transport.Parent);
+            Assert.InRange(transport.Bounds.X, 0, sliderColumn.Bounds.Width);
+            Assert.True(transport.Bounds.Right <= sliderColumn.Bounds.Width);
+            Assert.True(transport.Bounds.Top >= scrubber.Bounds.Bottom);
+            var latest = Find<Button>(window, "LiveButton");
+            Assert.Equal("Latest", latest.Content);
+            Assert.Contains("128 newer recorded events", ToolTip.GetTip(latest)?.ToString(), StringComparison.Ordinal);
+            Assert.True(transport.TranslatePoint(new Point(transport.Bounds.Width, 0), window)!.Value.X < latest.TranslatePoint(default, window)!.Value.X);
+            Capture(window, "replay-transport-minimum.png");
+            Click(window, Find<Button>(window, "ReplayEnd"));
+            Assert.Equal(document.LastSequence, controller.Scene.Seq);
+        }
+        finally { window.Close(); }
+    }
+
+    [AvaloniaFact]
     public void TimelineLiveArrivalsEaseAndLateReceiptsCut()
     {
         var events = ReplayTests.Story().Events;

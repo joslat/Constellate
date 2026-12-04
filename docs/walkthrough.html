@@ -42,40 +42,44 @@ $replay = @('--recording',$recording,'--relate-binary',$relate,
       <p>The build uses an isolated directory and skips the Copilot CLI download. The replay uses the pinned Relate binary and opens read-only. The tracked package contains 22 selected observations from the 18 November headless Claude run, when the user approved the exact wording by reference. It needs no harness account or model call. For terminal-only verification, use <code>&amp; $dotnet $app --verify-replay @replay</code> as the last line.</p>
     </details>
     <details id="local-kit">
-      <summary>Open the public example from the local Windows package</summary>
-      <p>The polished local package includes the illustrated header, docking motion and native Memory Navigator. These commands open its public recording without a build or model call.</p>
-      <pre><code>Set-Location C:\git\Constellate
-$kit = (Resolve-Path ./.relate/freeze-polished-20261203/kit).Path
-$kitApp = Join-Path $kit 'app/Constellate.App.exe'
-$kitRelate = Join-Path $kit 'relate/relate-windows-amd64.exe'
-$kitStory = Join-Path $kit 'app/Story/recordings/first-live-claude/manifest.json'
-$kitRun = Join-Path (Get-Location).Path ('.relate/walkthrough-kit-' + [Guid]::NewGuid().ToString('N'))
-&amp; $kitApp --recording $kitStory --relate-binary $kitRelate --replay-root $kitRun --moment Passing</code></pre>
-      <p>The <a href="acceptance/freeze-rehearsal.md">freeze rehearsal guide</a> names the separately pinned Windows kit for the live recording after the human review and freeze.</p>
+      <summary>Open the prepared public replay on this PC</summary>
+      <p>In File Explorer, open <code>D:\Constellate-Replay-Transport-20261204</code> and double-click <code>Open-Constellate-Replay.cmd</code>. This opens the recorded example with the playback controls and uses the existing build on D:.</p>
     </details>
     <details id="public-replay-example">
       <summary>Explore the public replay and its controls</summary>
       <figure>
         <a href="images/walkthrough/workspace-recorded.png"><img src="images/walkthrough/workspace-recorded.png" width="1438" height="896" alt="Constellate Workspace showing the failing 23-row check at left, the passing 24-row check at right, and the exact approved sentence in the Inspector"></a>
-        <figcaption>Native Windows capture of the public recorded replay. Select Passing to see the result, then Show recorded connections to see the checks, sessions and rule revisions.</figcaption>
+        <figcaption>Native Windows capture of the public replay with the evidence graph open. The history buttons sit at the bottom right of the center pane.</figcaption>
       </figure>
       <ol class="steps">
-        <li><strong>Passing</strong> opens the fixed run. Select the green check and use <strong>Inspect recorded sentence</strong> to read its source words.</li>
-        <li><strong>Impact</strong> surfaces recipients of the earlier rule. Use <strong>Explain exporter</strong> to see the control and its separate summary rule.</li>
-        <li><strong>Waiting</strong> shows the historical proposal. Use the time strip to step between moments and see which controls are available in history.</li>
+        <li>Choose <strong>Workspace</strong> in the left rail. Under the title, beside <strong>Essential</strong> and <strong>Full detail</strong>, click <strong>Show recorded connections</strong> to open the evidence graph.</li>
+        <li>If you are at another moment, click <strong>History / Passing</strong> at the bottom right of the center pane. Above the graph, select <strong>Passed · 24 rows · see result and exact recorded sentence</strong>. You can also select <strong>Passed · 24 rows</strong> below <strong>Fixer</strong> on the right of the graph.</li>
+        <li>In the right-hand <strong>Inspector</strong>, choose <strong>Inspect recorded sentence</strong> to follow the result to the recorded words.</li>
+        <li>Use <strong>History / Impact</strong> at the bottom right to see who received the earlier rule. <strong>Explain exporter</strong>, below the graph, opens the separate summary rule used by the control.</li>
+        <li><strong>History / Waiting</strong> in the same strip jumps back to the recorded proposal. <strong>History / Passing</strong> returns to the passing result.</li>
       </ol>
+      <p>To play the recording, choose <strong>Timeline</strong> in the left rail. Under the time slider, the centered controls jump to the start, play or pause, and jump to the end. A full play takes about four seconds. Play at the end starts the recording again. Dragging the slider or choosing a history moment stops playback at your chosen position. The same controls are available in read-only Workspace.</p>
+      <figure>
+        <a href="images/walkthrough/replay-transport.png"><img src="images/walkthrough/replay-transport.png" width="1100" height="760" loading="lazy" alt="Timeline with three replay controls directly below the time slider and the History buttons on their right"></a>
+        <figcaption>Playback controls at 1100 × 760 in a headless Windows layout test with an authored fixture and a widened Inspector.</figcaption>
+      </figure>
     </details>
   </section>
 
   <section class="section" id="live">
     <p class="eyebrow">02 · Owned live workspace</p>
     <h2>Configure Claude Code and send the first task</h2>
+    <div class="callout">
+      <p><strong>Start on this PC.</strong> In File Explorer, open <code>C:\git\Constellate</code> and double-click <code>Start-Constellate-Live.cmd</code>. If prompted, enter the Bitdeer API key in the masked PowerShell prompt. The launcher opens a fresh workspace on D: with the prepared app and Claude Code. In Workspace, choose <strong>Start checkpoint task</strong> when ready to run the agents.</p>
+    </div>
     <p>Use the already installed Claude Code executable and a Bitdeer API key in the current PowerShell session. This route runs the built-in CheckpointLab task in a fresh local Git workspace. The client limit option sets a US$0.25 estimate threshold per Claude child along with turn, output and context limits. Provider billing is separate. The prior accepted four-role run reported a US$0.206333 client estimate.</p>
     <p>Constellate leaves Bitdeer account usage and reset figures unreported. A Claude reset count you enter in the app is saved with the workspace and labeled <strong>Entered by you</strong>.</p>
     <p class="callout"><strong>Verified live on Windows.</strong> Run j11 used the actual Claude Code CLI with Bitdeer GLM‑5.3, the production mind host and Relate. Four Claude sessions generated real files. A human approved the rule in the composer, the recovery check went from 23 of 24 rows to 24 of 24, and reopening retained all 140 events. <a href="reviews/2026-11-30-native-joint-acceptance.md">Full checkpoint run record</a></p>
     <p>For a first installation, use the Windows native CLI and create a Bitdeer API key. Constellate configures the owned CLI process from the launch flags below. <a href="https://code.claude.com/docs/en/setup">Claude Code setup</a> · <a href="https://developers.bitdeer.ai/docs/guides/integrations/claude-code-cli">Bitdeer Claude Code setup</a></p>
-    <p>Use the PowerShell window from the <a href="#build-replay">fresh checkout setup</a> after closing the public replay. To go straight to live mode, open that setup and run it through the <code>$replay</code> assignment, then continue here.</p>
-    <pre><code>$claude = (Get-Command claude.exe -CommandType Application -ErrorAction Stop).Source
+    <details id="build-live">
+      <summary>Launch live mode from a source build</summary>
+      <p>Use the PowerShell window from the <a href="#build-replay">fresh checkout setup</a> after closing the public replay. To go straight to live mode, open that setup and run it through the <code>$replay</code> assignment, then continue here.</p>
+      <pre><code>$claude = (Get-Command claude.exe -CommandType Application -ErrorAction Stop).Source
 if (-not $env:BITDEER_API_KEY) {
     $env:BITDEER_API_KEY = Read-Host 'Bitdeer API key' -MaskInput
 }
@@ -90,7 +94,8 @@ $launch = @('--live','--dotnet',$dotnet,'--relate-binary',$relate,
     '--harness','claude-code','--claude-executable',$claude,
     '--claude-bitdeer-model','zai-org/GLM-5.3','--claude-bitdeer-client-limits')
 &amp; $dotnet $app @launch</code></pre>
-    <p>If <code>claude.exe</code> is outside PATH, set <code>$claude</code> to its trusted absolute executable path. The repository also has a <a href="tracks/H-demo-and-submission.md#3-december-morning-rehearsal">local kit command for this PC</a>.</p>
+      <p>If <code>claude.exe</code> is outside PATH, set <code>$claude</code> to its trusted absolute executable path.</p>
+    </details>
     <ol class="steps">
       <li>In <strong>Workspace</strong>, select <strong>Start checkpoint task</strong>. The request runs the Importer and the independent Control. Watch the Workspace and Timeline for the sessions, packets and file observations.</li>
       <li>Choose <strong>Review immutable files</strong> and inspect the importer and exporter in the Inspector. When ready, choose <strong>Run these inspected files locally</strong>. The accepted baseline recovered 23 of 24 rows and reported row 17 missing. Read the actual result from your run.</li>
@@ -100,7 +105,7 @@ $launch = @('--live','--dotnet',$dotnet,'--relate-binary',$relate,
     <ol class="steps" start="4">
       <li>Open <strong>Memory</strong> and select <strong>Importer recovery rule</strong>. Use <strong>Show replaced</strong> to compare the original assumption with the approved words. The eligible current rule can also be pinned in this workspace.</li>
       <li>Back in Workspace, choose <strong>Continue with the approved rule</strong>. A fresh Fixer receives <code>resume-import</code>, reads the current rule, and generates a corrected file. Inspect and run it through the same check. Select the passing result, then follow the Inspector to your exact sentence.</li>
-      <li>Close the window and repeat <code>&amp; $dotnet $app @launch</code> in the same shell. Check that the rule, files, check and timeline remain available in the reopened workspace. A fresh independent demo needs its own empty Git workspace.</li>
+      <li>Close the window. If you used the double-click launcher, use the reopen command it printed to load the same workspace. If you built from source, repeat <code>&amp; $dotnet $app @launch</code> in the same shell. Check that the rule, files, check and timeline remain available in the reopened workspace.</li>
     </ol>
     <p class="callout">The composer step above records a repository rule. Personal preferences across projects and facts about a harness need the planned home memory.</p>
     <details id="workspace-picker">

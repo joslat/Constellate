@@ -39,7 +39,10 @@ public sealed partial class MainWindow
             : ConnectedFileReview ? "Checkpoint history · file review" : "Checkpoint history · generation unavailable";
         _liveButton.IsVisible = true;
         _liveButton.IsEnabled = _controller.IsConnected ? !latest : newer > 0;
-        _liveButton.Content = latest ? savedRun ? "Latest recorded" : "Latest" : newer > 0 ? _fullDetails ? "Return to latest · " + newer + " newer" : "Return to latest" : "Latest recorded";
+        _liveButton.Content = CanPlayRecording ? "Latest"
+            : latest ? savedRun ? "Latest recorded" : "Latest"
+            : newer > 0 ? _fullDetails ? "Return to latest · " + newer + " newer" : "Return to latest"
+            : "Latest recorded";
         ToolTip.SetTip(_liveButton, "TYPE: History navigation\nNAME: Return to latest\nUSE: Show the latest loaded observations. This does not start work or approve anything.\n" + newer + " newer recorded events.");
         var importer = scene.Rules.Values.Any(rule => rule.Key == "import.checkpoint");
         _ruleMeaning.IsVisible = importer && _controller.View != ReplayView.Presence;

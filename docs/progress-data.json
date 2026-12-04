@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
-  "sourceFingerprint": "b56191330d2165fbcb7f1a2b3e6adc5338851f0b157fdc12ffb3c5eaeebca7eb",
-  "updatedAt": "2026-12-04T09:38:20.6620950+00:00",
+  "sourceFingerprint": "5ebcb68c077481a4d79551d9a4fc4559480cf18e976e48e243d88d8fb5a3e138",
+  "updatedAt": "2026-12-04T10:06:49.7822452+00:00",
   "timezone": "Europe/Zurich",
   "headline": "4 December freeze qualification · D9 UI/UX review",
   "summary": "D9 is the next gate on the live demo path. The pinned Windows viewer is ready for the five-task human walkthrough. Physical Ctrl+3, the remaining specification evidence and the independent final ratings are pending. The earlier live checkpoint run recovered 24 of 24 rows with human approval. The frozen build still needs its own live recording. Native macOS verification is parked. Full Windows confinement remains open.",
@@ -1935,13 +1935,23 @@
   "activity": [
     {
       "date": "2026-12-04",
+      "title": "Added replay playback controls and a live walkthrough shortcut",
+      "detail": "The recorded view plays from its current clock in about four seconds for a full recording, with pause and jumps under the slider. All 52 affected App cases passed, including a widened Inspector at 1100 by 760. The ready D: public launch replayed 22 events. The 02 shortcut verified 689 kit files and its headless rehearsal opened and reopened the same workspace with zero model calls."
+    },
+    {
+      "date": "2026-12-04",
+      "title": "Archived inactive verification copies off C:",
+      "detail": "Twenty inactive folders containing 70,291 files and 67.23 GiB by logical length were archived on D:. C: reported 113.75 GiB free after the pass. The current participant viewer and live demo pins stay available from the checkout."
+    },
+    {
+      "date": "2026-12-04",
       "title": "Added a double-click launcher for the Windows participant review",
       "detail": "Open-Constellate-Review.cmd opens the existing pinned viewer. VerifyOnly and PrepareObservation passed from D: with PowerShell 7.7.0. The walkthrough puts the local launch before its expandable clean-checkout build instructions."
     },
     {
       "date": "2026-12-04",
       "title": "Qualified the fresh workspace build on Windows",
-      "detail": "The full private 80f6b13 kit on D: verified its 689 files and all 50 package bindings. Both keyless replays passed at 24 rows with the matching direct Relate proof. The missing-key guard and two model-free opens passed. D9 and formal freeze selection remain open."
+      "detail": "The full private 80f6b13 kit on D: verified its 689 files and all 50 package bindings. Both keyless replays passed at 24 rows with the matching direct Relate proof. The missing-key guard, two model-free opens and the focused first-screen test with ten packaged product assemblies passed. D9 and formal freeze selection remain open."
     },
     {
       "date": "2026-12-04",
