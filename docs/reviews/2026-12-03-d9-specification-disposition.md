@@ -478,3 +478,43 @@ The filter was visible. This run exercised selection, clock and scroll.
 Live eligible hand-over with actual human Start, named workflow fields,
 broader failure states, the participant tasks and final D9 acceptance
 remain open.
+
+### Docking and width restoration on the participant viewer
+
+On 4 December the pinned `1b8a500` App opened the same genuine 140-event
+j11 history in an inactive Windows desktop at 100% display scale. This
+check covers the side panel and navigation behaviors in S01 and the
+retained selection in S13. It used routed pointer and button events
+inside the native window.
+
+At 1440 × 900, a leftward drag on the Inspector grip widened the panel
+from 360 to 478 DIPs. The grip captured and released the pointer. Both
+top chevrons collapsed their rails to 52 DIPs. The left rail hid its
+labels and kept the icons actionable with their names and tooltips.
+Timeline and Memory stayed reachable in that state. All four collapse
+and expand transitions used a 120 ms cubic ease-in-out and had measured
+intermediate widths.
+
+Expansion restored the 115-DIP navigation width and the 478-DIP Inspector
+width. Reducing the same native client to 1100 × 760 clamped Inspector to
+401 DIPs and kept the Memory tab clear of the top chevron. Restoring the
+client to 1440 × 900 restored the 478-DIP width. All six captures retained
+the selected check and event 140. The Conversation tab stayed selected
+after the panel reopened.
+
+```powershell
+$trial = 'D:/Constellate-D9-Panel-Roundtrip-20261204'
+dotnet build (Join-Path $trial 'probe/PanelProbe.csproj') -c Release -p:NuGetAudit=false
+python (Join-Path $trial 'Verify-Panels.py') second
+```
+
+The first run stopped at the initial expanded-layout assertion. The
+verified run opened Inspector through its top chevron before measurement.
+It exited 0 and preserved all 121 viewer files and the saved history hash.
+Six native PNGs and `verification.json` are in `second`.
+Receipt SHA-256 `BC4AD0135DCD3A17A0B6943DE9F2BD53096247D70140D71946504035B5B3ABAE`.
+Both independent reviewers accepted the measured panel and selection behavior.
+The fourth capture shows the rail restored during the Workspace transition.
+The minimum and restored window captures show the settled layout.
+The window remained read-only. No physical input or model ran. Participant
+usability and final D9 scoring remain pending.

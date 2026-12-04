@@ -155,6 +155,12 @@ the outage. Reconnection restores editing at the same recorded clock.
 This supplies current S02, S11 and S14 fault evidence.
 [Inspector reconnect evidence](../reviews/2026-12-02-d9-takeover-evidence.md#current-inspector-draft-through-a-ledger-outage)
 
+The current viewer also exercised the native panel actions in S01 and S13.
+Both rails animated in and out. The Inspector grip changed the width, and
+the preferred width returned after a minimum-size window round trip. Both
+the selected check and replay clock were retained across docked navigation.
+[Native panel evidence](../reviews/2026-12-03-d9-specification-disposition.md#docking-and-width-restoration-on-the-participant-viewer)
+
 Five actual user tasks: find the current importer rule; distinguish pending from approved;
 identify the unaffected control and stale work; follow the passing result to its human sentence;
 and move Workspace→Timeline→Memory→Workspace while retaining context. Record where help was

@@ -44,6 +44,11 @@ through a controlled local Relate outage at both Windows sizes. The same
 window restored editing after recovery. Both closed stores contained
 zero approvals. [Inspector reconnect evidence](reviews/2026-12-02-d9-takeover-evidence.md#current-inspector-draft-through-a-ledger-outage)
 
+The same viewer verified both animated rails and the Inspector's drag width.
+At the minimum Windows size, the panel narrowed to fit. Expanding the window
+restored the dragged width and retained the selected check, Conversation tab
+and replay clock. [Native panel evidence](reviews/2026-12-03-d9-specification-disposition.md#docking-and-width-restoration-on-the-participant-viewer)
+
 The Windows participant can now double-click `Open-Constellate-Review.cmd`
 in the repository. The refreshed launcher verified all 121 viewer files
 and 140 events. The exact viewer opened and closed normally at both

@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
-  "sourceFingerprint": "d6bcf1d3a10ed6cc6859f9baa9fbe4f1ac38bcf20489db1dbc9d17f9f1d2bf60",
-  "updatedAt": "2026-12-04T18:47:12.7284436+00:00",
+  "sourceFingerprint": "c2b503b02c8a602b28cc4fa7edccd887bfe9f5a6feab36b9a5cee845b803693e",
+  "updatedAt": "2026-12-04T18:51:49.1943964+00:00",
   "timezone": "Europe/Zurich",
   "headline": "4 December freeze qualification · D9 UI/UX review",
   "summary": "D9 is the next gate on the live demo path. The pinned Windows viewer is ready for the five-task human walkthrough. Physical Ctrl+3, the remaining specification evidence and the independent final ratings are pending. The earlier live checkpoint run recovered 24 of 24 rows with human approval. The frozen build still needs its own live recording. Native macOS verification is parked. Full Windows confinement remains open.",
@@ -1001,6 +1001,7 @@
           "detail": "The 1b8a500 participant viewer verifies 121 files and 140 original j11 events. The native viewer opened and closed normally at both sizes. Native playback verified exact approval inspection, the Conversation replay clock and file-mark motion. All 24 headless tab activations passed. Human Start and Send, shared pull request activation, the five-task repeat and physical number-row input remain open.",
           "phase": "release",
           "evidence": [
+            "reviews/2026-12-03-d9-specification-disposition.md#docking-and-width-restoration-on-the-participant-viewer",
             "reviews/2026-12-03-d9-interaction-rating.md#native-windows-startup-and-playback",
             "reviews/2026-12-03-d9-interaction-rating.md#4-december-participant-viewer-with-synchronized-conversation",
             "reviews/2026-12-03-d9-interaction-rating.md#4-december-repaired-participant-viewer",
@@ -1987,6 +1988,11 @@
     }
   ],
   "activity": [
+    {
+      "date": "2026-12-04",
+      "title": "Verified native rail docking and width restoration on genuine history",
+      "detail": "The pinned Windows viewer widened Inspector from 360 to 478 DIPs by drag. Both icon rails animated to 52 DIPs and back. At 1100 by 760 Inspector clamped to 401 DIPs and returned to 478 at 1440 by 900. The passing check, Conversation tab and event 140 stayed selected. This supplies bounded S01 and S13 evidence. Participant review remains open."
+    },
     {
       "date": "2026-12-04",
       "title": "Verified the graphical Windows judge walkthrough at both window sizes",
