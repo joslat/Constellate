@@ -75,6 +75,25 @@ The private Windows receipts are under
 records the exact reply texts, command count, file check, observed exit,
 and copied snapshot hash. The test workspace and receipt files stay local.
 
+### Windows approval and Inspector regression check
+
+The full Windows App run on `9d2b7b6` passed 699 of 706 cases. Six
+approval cases opened the former Conversation path. The remaining case
+found that reviewing a pending proposal hid the receipts for the rule in
+effect. The corrected Inspector keeps the proposal evidence and current
+rule receipts visible at the same clock. Approval stays in Inspector. A
+test checks that Conversation rejects a stale approval click and that
+returning to Inspector restores the exact draft.
+
+The isolated ledger run passed 18 cases. The combined run after the
+Inspector correction passed 25 cases with zero failures or skips. The
+original full receipt is retained under `D:/Constellate-Windows-Full-App-9d2b7b6-20261204`.
+The corrected run is under `D:/Constellate-Inspector-Receipts-20261204`.
+
+```powershell
+dotnet test tests/Constellate.App.Tests -c Release --no-restore -m:1 -nr:false -p:UseSharedCompilation=false -p:CopilotSkipCliDownload=true --filter 'FullyQualifiedName~DetailLevelPresentationTests|FullyQualifiedName~LiveLedgerTests'
+```
+
 | Order | Change | Acceptance |
 | --- | --- | --- |
 | 1 | Route proposals, file-edit evidence and the Waiting replay moment to Inspector. Name the exact human action **Approve rule**. | The Waiting moment shows the earlier proposal in Inspector. The Composer stays read-only in replay. An owned live approval records the exact human sentence through the existing path. |

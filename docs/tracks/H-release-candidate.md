@@ -111,6 +111,37 @@ $trial = 'D:/Constellate-Judge-OpenReplay-Clean-20261204'
 pwsh -NoProfile -File (Join-Path $trial 'Verify-Clean-Archive.ps1')
 ```
 
+### Clean Windows Conversation replay archive
+
+Clean `9d2b7b6` includes the owned Claude Conversation and the separate
+Inspector approval route. It built a 578-entry Windows replay-only ZIP
+from the 81 pinned offline packages and the same seven public replay
+inputs. Both shipped commands ran in Windows PowerShell 5.1 from a fresh
+extraction. The recorded route played 22 events and the authored route
+played 21. Both returned 24 passing rows. A direct query on the recorded
+snapshot matched the established Relate proof. All five Relate notice
+checks passed.
+
+| File | SHA-256 |
+| --- | --- |
+| `constellate-replay-only-win-x64.zip` | `67B69D9F7E919B9201EE49322529B1647D06688F8EA03583A910744A8618F33C` |
+| `kit.manifest.json` | `1AD1262F0C5A96820875017F7A4BEE3F5381A197C230D2C0923DCF96D773A35E` |
+
+The operator ran **Open-Replay.cmd** from outside the extracted folder.
+The native replay opened the recorded passing check. **History Waiting**
+opened the pending proposal in Inspector. Conversation opened its own
+session chooser and the Proposer thread was read-only at that time.
+The shortcut exited 0, its owned Relate child closed and all 577 payload
+files still matched their manifest. No model ran. This is local replay
+qualification. The paid live Conversation trial, the human D9 viewer,
+and the frozen release remain separate evidence.
+
+```powershell
+$trial = 'D:/Constellate-Windows-Replay-9d2b7b6-20261204'
+pwsh -NoProfile -File (Join-Path $trial 'Verify-Clean-Archive.ps1')
+& (Join-Path $trial 'Judge extraction with spaces/Open-Replay.cmd')
+```
+
 ### Same-source native Linux qualification
 
 Clean `e1eba84` passed **3,908 tests across all 11 suites**, including

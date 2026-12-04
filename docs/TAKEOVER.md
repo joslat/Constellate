@@ -99,7 +99,17 @@ live Claude thread, replies, linked file evidence and inline Send. A real
 follow-up wrote a file, returned a reply, and kept the unsent draft while
 Inspector verified the file digest. The scoped Overseer grant remains in
 Inspector. Fresh Overseer and memory approval checks remain open.
-[Native owned Conversation evidence](tracks/D-workbench-and-lifecycle.md#verified-owned-claude-conversation)
+[Native owned Conversation evidence](tracks/D-workbench-and-lifecycle.md#verified-owned-claude-conversation) · [Captured conversation and current guide](visual-status.html#conversation)
+
+The clean `9d2b7b6` replay-only ZIP passed both shipped commands and the
+native check. **History Waiting** selected the proposal in Inspector, and
+Conversation opened the recorded session chooser. The first full Windows
+App run passed 699 of 706 cases. Six approval tests still used the former
+Conversation route, and one caught missing receipts for the current rule
+when a proposal was selected. The correction keeps those receipts visible
+in Inspector and tests that Conversation cannot submit an approval. The
+25 focused Inspector and ledger cases passed on the corrected source.
+[Conversation replay kit](tracks/H-release-candidate.md#clean-windows-conversation-replay-archive)
 
 The guided 01 replay now labels the evidence and history controls by
 their actual text and location. The updated build on D: has read-only

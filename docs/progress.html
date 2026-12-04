@@ -119,8 +119,8 @@
 </div>
 <script id="progress-data" type="application/json">{
   "schemaVersion": 2,
-  "sourceFingerprint": "8f08fb8f42f806ca746d8d2de966f0b9af1bb76a9208c91bca2ccce5d52c4878",
-  "updatedAt": "2026-12-04T15:24:33.5134987+00:00",
+  "sourceFingerprint": "8eaa3b96673b75e49c1989f69dbbd841e0dd6f2cf2f4d5b4f47ccf79c6c241ee",
+  "updatedAt": "2026-12-04T15:44:54.0633191+00:00",
   "timezone": "Europe/Zurich",
   "headline": "4 December freeze qualification · D9 UI/UX review",
   "summary": "D9 is the next gate on the live demo path. The pinned Windows viewer is ready for the five-task human walkthrough. Physical Ctrl+3, the remaining specification evidence and the independent final ratings are pending. The earlier live checkpoint run recovered 24 of 24 rows with human approval. The frozen build still needs its own live recording. Native macOS verification is parked. Full Windows confinement remains open.",
@@ -1804,6 +1804,7 @@
           "detail": "Clean e1eba84 passed all 3,908 tests across 11 native Linux suites. Both shipped replay commands returned 24 rows from the exact Linux archive without the SDK and from the matching Windows replay-only ZIP. The direct Relate proof matched. The earlier full packaged Windows App run passed 705 cases on 092a431. Notice review, native macOS, Windows confinement and frozen packages remain open.",
           "phase": "release",
           "evidence": [
+            "tracks/H-release-candidate.md#clean-windows-conversation-replay-archive",
             "tracks/H-release-candidate.md#clean-windows-archive-with-the-replay-shortcut",
             "tracks/H-release-candidate.md#windows-replay-shortcut-rehearsal",
             "tracks/H-release-candidate.md#same-source-native-linux-qualification",
@@ -2077,6 +2078,11 @@
     }
   ],
   "activity": [
+    {
+      "date": "2026-12-04",
+      "title": "Verified the Conversation replay kit and corrected Inspector receipts",
+      "detail": "The clean 9d2b7b6 Windows kit passed both keyless replays, reproduced the Relate proof and opened Inspector and Conversation separately in the extracted App. The 699/706 full App trial identified six old approval fixtures and one genuine pending-receipt regression. All 25 affected Inspector and ledger cases passed after the correction. The visual guide includes the real reopened chat. D9 still needs its participant and physical Ctrl+3."
+    },
     {
       "date": "2026-12-04",
       "title": "Verified a live inline Claude thread in Conversation",

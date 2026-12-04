@@ -644,13 +644,15 @@ public sealed partial class MainWindow : Window
                 : "Proposal time: " + ReplayTime.Format(rule.At) + ". Duration: not reported.");
             if (rule.Evidence is not null) { Link("Evidence · " + TraceLabel(rule.Evidence), rule.Evidence); FullDetail(rule.Evidence); }
             Detail("Only your explicit approval in an eligible live workspace can save the exact sentence as a rule.");
-            return;
         }
-        if (rule.WordsId is not null) WordsLink(RecordedSentenceCaption, rule.WordsId);
-        RenderGiveRule(rule);
-        RenderRuleRetraction(rule);
-        if (rule.Proposer is not null) { Link("Proposed by " + TraceLabel(rule.Proposer), rule.Proposer); FullDetail(rule.Proposer); }
-        if (rule.Evidence is not null) { Link("Supported by " + TraceLabel(rule.Evidence), rule.Evidence); FullDetail(rule.Evidence); }
+        else
+        {
+            if (rule.WordsId is not null) WordsLink(RecordedSentenceCaption, rule.WordsId);
+            RenderGiveRule(rule);
+            RenderRuleRetraction(rule);
+            if (rule.Proposer is not null) { Link("Proposed by " + TraceLabel(rule.Proposer), rule.Proposer); FullDetail(rule.Proposer); }
+            if (rule.Evidence is not null) { Link("Supported by " + TraceLabel(rule.Evidence), rule.Evidence); FullDetail(rule.Evidence); }
+        }
         Divider();
         var stale = scene.StaleHolders(rule.Key);
         var previous = scene.Heads.TryGetValue(rule.Key, out var currentRevision) ? scene.Ancestors(currentRevision) : null;

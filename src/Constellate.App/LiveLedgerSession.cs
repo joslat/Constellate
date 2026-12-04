@@ -252,7 +252,7 @@ public sealed class LiveLedgerSession : IAsyncDisposable
     private static string RuleSavedMessage(ExportStatus export, bool previousSend = false)
     {
         var message = previousSend
-            ? "Your previous Send was confirmed in the ledger. Your current draft was kept."
+            ? "Your previous approval was confirmed in the ledger. Your current draft was kept."
             : "Your exact sentence was saved in the ledger.";
         return export switch
         {

@@ -37,7 +37,7 @@ public sealed class LiveLedgerTests
         await using var fixture = await ConnectedFixture.OpenAsync();
         await using var live = await fixture.ConnectAsync(action => Dispatcher.UIThread.Post(action));
         var controller = live.Controller;
-        controller.Select(fixture.Pending.Id, InspectorTab.Conversation);
+        controller.Select(fixture.Pending.Id, InspectorTab.Inspector);
         var window = App.CreateConnectedWindow(live);
         window.Show(); Settle();
         var input = Find<TextBox>(window, "ComposerInput");
@@ -49,6 +49,14 @@ public sealed class LiveLedgerTests
             input.Focus(); window.KeyTextInput(words); Settle();
             Assert.Equal(words, input.Text);
             Assert.Empty(controller.Scene.Words);
+            controller.SetTab(InspectorTab.Conversation); Settle();
+            Assert.False(input.IsEffectivelyVisible || send.IsEnabled);
+            send.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+            Assert.True(window.ActionCompletion.IsCompleted);
+            Assert.Empty(controller.Scene.Words);
+            controller.SetTab(InspectorTab.Inspector); Settle();
+            Assert.Equal(words, input.Text);
+            Assert.True(send.IsEnabled);
             Assert.Equal(fixture.Initial.Id, Assert.Single(await fixture.Store.ListDecisionsAsync(null, CancellationToken.None)).Head.Id);
             SaveRender(window, "live-pending-controlled.png");
             Assert.Contains(window.GetLogicalDescendants().OfType<TextBlock>(), block => block.Text?.Contains("Controlled test · no harness attached", StringComparison.Ordinal) == true);
@@ -93,7 +101,7 @@ public sealed class LiveLedgerTests
             package.Workspace, action => Dispatcher.UIThread.Post(action), ct: ct);
         var controller = live.Controller;
         var proposal = Assert.Single(controller.Scene.PendingProposals);
-        controller.Select(proposal.Id, InspectorTab.Conversation);
+        controller.Select(proposal.Id, InspectorTab.Inspector);
         var window = App.CreateConnectedWindow(live);
         window.Show();
         Settle();
@@ -148,7 +156,7 @@ public sealed class LiveLedgerTests
     {
         await using var fixture = await ConnectedFixture.OpenAsync();
         await using var live = await fixture.ConnectAsync(action => Dispatcher.UIThread.Post(action));
-        live.Controller.Select(fixture.Pending.Id, InspectorTab.Conversation);
+        live.Controller.Select(fixture.Pending.Id, InspectorTab.Inspector);
         var window = App.CreateConnectedWindow(live); window.Show(); Settle();
         try
         {
@@ -245,7 +253,7 @@ public sealed class LiveLedgerTests
             ConnectedFixture.Workspace, action => Dispatcher.UIThread.Post(action), ct: ct);
         live.Start(TimeSpan.FromHours(1)); // Exercise the exact failed and succeeding reads under test control.
         live.Controller.SetView(ReplayView.Timeline);
-        live.Controller.Select(fixture.Pending.Id, InspectorTab.Conversation);
+        live.Controller.Select(fixture.Pending.Id, InspectorTab.Inspector);
         var window = App.CreateConnectedWindow(live); window.Show(); Settle();
         try
         {
@@ -281,7 +289,7 @@ public sealed class LiveLedgerTests
             Assert.Equal(words, Assert.Single(await fixture.Store.ListDecisionsAsync(null, ct)).Head.Text);
             Assert.Equal(1, boundary.ApprovalCalls);
             var expected = loseFirstReadback
-                ? "Your previous Send was confirmed in the ledger. Your current draft was kept."
+                ? "Your previous approval was confirmed in the ledger. Your current draft was kept."
                 : "Your exact sentence was saved in the ledger.";
             Assert.StartsWith(expected, live.Controller.ComposerStatus, StringComparison.Ordinal);
             Assert.Equal(loseFirstReadback ? editedDraft : "", input.Text);
@@ -401,7 +409,7 @@ public sealed class LiveLedgerTests
             story.Workspace, action => Dispatcher.UIThread.Post(action), ct: TestContext.Current.CancellationToken);
         var controller = live.Controller;
         var waiting = Assert.Single(controller.Scene.PendingProposals);
-        controller.Select(waiting.Id, InspectorTab.Conversation);
+        controller.Select(waiting.Id, InspectorTab.Inspector);
         var target = controller.ComposerTarget;
         var window = App.CreateConnectedWindow(live);
         window.Show(); Settle();
