@@ -126,7 +126,7 @@ All 55 focused Windows checks passed.
 [Conversation synchronization evidence](tracks/D-workbench-and-lifecycle.md#conversation-and-timeline-synchronization)
 
 D25 is the next owned-session lifecycle feature after freeze. The saved
-thread should offer **Resume in Claude Code**, then restore the reply box
+thread should offer **Resume session** in Conversation, then restore the reply box
 when the original Claude conversation is ready. Today reopen restores the
 recorded conversation and evidence. The current launcher disables native
 session persistence.
@@ -704,6 +704,12 @@ The private cut also plays the native rewind to 23 rows and the return to
 identifies the five final inserts. The freeze guide calls for starting the
 Fixer take before launch so the short gap to its rule receipt is visible.
 [Caption rehearsal and frame ranges](tracks/H-demo-and-submission.md#captioned-edit-rehearsal)
+
+The 1:59.2 alternate private cut adds a clearly labelled separate
+Claude session after the Relate proof. It shows file selection,
+rewind and the recorded reply in Conversation and Timeline. The
+original 3,300 frames and the keyless judge close remain in order.
+[Private Conversation playback cut](tracks/H-demo-and-submission.md#conversation-playback-in-the-captioned-rehearsal)
 
 The operator capture check now verifies silent clips by decoding every
 frame and flagging black intervals. It passed the actual 32-second replay

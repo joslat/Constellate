@@ -447,6 +447,35 @@ The frame ranges below come from the actual 13 source clips in the edit.
 The final footage and narration depend on the accepted frozen run and
 the judge replay evidence. Time the public captions against that audio.
 
+#### Conversation playback in the captioned rehearsal
+
+The alternate private cut runs 1:59.2. At 1:41.0, after the direct
+Relate proof, a 9.2-second insert labelled **Separate Claude Code
+session** shows the live reply box, the matching file selection in the
+reopened thread, and sampled replay in both views. The keyless judge
+launch starts at 1:50.2. This keeps the checkpoint's proof sequence
+together. The insert is silent and the rest uses the scratch narration.
+The 18 selectable cues include one short line during the replay. The
+buttons and scrubber remain visible in the 640×360 caption check. Some
+in-app labels are easier to read at full size.
+
+```powershell
+python D:/Constellate-Demo-Conversation-Insert-20261204/readable-captions/Render-ConversationInsert.py
+```
+
+The render writes beside the script and exits if the outputs already
+exist. This run exited 0 and decoded 3,576 frames at 1920×1080 and 30 fps.
+All 3,300 original decoded frames matched in order. The insert accounts
+for 276 frames, the 119.2-second audio decoded with silence in the
+insert, and the embedded captions matched the SRT. Both independent
+reviews accepted the private picture edit. The reviewed caption adjustment
+kept both encoded media streams byte-identical to that edit. The MP4,
+SRT, previews and `verification.json` are in the command's directory.
+The MP4 SHA-256 is
+`70AE1ADC6557E56A9A5E0302201E662D9D29FB94F283D685426F100393AF5278`.
+The edit used zero model calls. The submission still requires fresh H10
+human approval and Fixer footage, final H4 proof and the H6 judge run.
+
 #### Native capture notes
 
 The parent rehearsal folder also contains `native-region-rehearsal.mp4`, a

@@ -166,15 +166,17 @@ Complete D18 → D19 → D22 → D23 → D24 on one owned Claude Code workspace.
 ### Continue a reopened session
 
 D25 is the next owned-session lifecycle feature after freeze. Reopen the
-workspace, select the saved session in Conversation, and choose **Resume in
-Claude Code** when its native state is available. The same thread opens
-its usual reply box when Claude confirms it is ready. New turns and their
-evidence follow the thread in Timeline.
+workspace, select the saved session in Conversation, and choose **Resume
+session** beneath its messages when Claude's saved context is available.
+Claude Code resumes inside Constellate. The same thread opens its usual
+reply box when Claude confirms it is ready. New turns and their evidence
+follow the thread in Timeline.
 
 Today the workspace restores its recorded conversation and evidence. The
 current launcher uses `--no-session-persistence` and cleans its private
-run directory. The pinned CLI (2.1.334) reports `--resume <session-id>` and
-explains that `--no-session-persistence` disables resume.
+run directory. On 4 December, `claude --help` on 2.1.336 listed resume by
+session ID and stated that `--no-session-persistence` disables resume.
+[Claude Code CLI reference](https://code.claude.com/docs/en/cli-reference#cli-flags)
 
 Qualify opt-in private harness retention. Tie the retained native session
 to the exact workspace, checkout and owned run. Resume with fresh
@@ -183,10 +185,12 @@ exit and record the new process boundaries on the same thread. In a real
 Windows acceptance run, close the app, reopen the workspace and verify that
 Claude recalls context from the earlier conversation without repeating it
 in the new prompt. Confirm the reply and any new evidence at the live
-Timeline clock. A session with unavailable native state keeps its recorded
-history and offers a clearly labelled new session using evidence the user
-chooses. Archive and replay remain read-only. Reopening never resends a
-pending message or approval.
+Timeline clock. With two sessions in the same workspace, confirm that
+resume picks the one selected. If Claude's saved context is unavailable,
+explain why in the thread and offer **Start new session** with evidence
+the user chooses. Archive and replay remain read-only. Reopen leaves
+recorded requests and pending approvals visible. The next message requires
+an explicit **Send**.
 
 ## Ownership and verification
 
