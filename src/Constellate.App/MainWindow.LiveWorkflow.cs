@@ -153,7 +153,7 @@ public sealed partial class MainWindow
             Detail("Generation or its evidence is not confirmed. This original attempt will not be repeated.");
         if (proposal.State == BaselineProposalState.AwaitingHumanReview && next == LiveWorkflowAction.None &&
             fixedStatus.State == FixedSourceGenerationState.NotStarted)
-            Detail("Review the proposal in Conversation. Only your explicit Send can make your sentence the rule.");
+            Detail("Review the proposal in Inspector. Approve rule saves your exact sentence.");
         var final = _workspace.FixedCheckStatus;
         var baselineCheck = _workspace.BaselineCheckStatus;
         if (baselineCheck.State != BaselineCheckState.NotStarted)

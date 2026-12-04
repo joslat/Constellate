@@ -276,7 +276,7 @@ public sealed class LiveLedgerSession : IAsyncDisposable
 
     internal void SelectPendingProposal(string candidate) => Publish(() =>
     {
-        if (Controller.Scene.PendingProposals.Any(item => item.Id == candidate)) Controller.Select(candidate, InspectorTab.Conversation);
+        if (Controller.Scene.PendingProposals.Any(item => item.Id == candidate)) Controller.Select(candidate, InspectorTab.Inspector);
     });
 
     private static async Task<RecordedEvent[]> ReadAsync(IMindStore store, string workspace, CancellationToken ct)

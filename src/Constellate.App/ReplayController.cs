@@ -53,7 +53,7 @@ public sealed class ReplayController
         : SelectionKind == ReplaySelectionKind.FileCandidate ? SelectedFileCandidate is { } file
             ? FileCandidateReason(file) : "This file edit is not available at the current clock position."
         : ComposerCandidate is null ? "Select a pending proposal to answer."
-        : "Send your exact sentence to approve this proposal.";
+        : "Approve the proposal in your own words. Your exact sentence becomes the rule.";
 
     public string FileCandidateReason(FileCandidateNode file) => !IsConnected || !FollowingLive
         ? "Replay is read-only. Return to Live to review file edits."
@@ -64,7 +64,7 @@ public sealed class ReplayController
         : Scene.Heads.GetValueOrDefault(file.Key) != file.Candidate.ExpectedHead ? "The rule changed. Review the current file edit before approving."
         : fileApprovalSource is null ? "File approval is unavailable on this borrowed connection."
         : file.SourceId != fileApprovalSource ? "This source is read-only in the selected workspace."
-        : "Only your explicit Send approves. Your exact sentence becomes a fresh revision.";
+        : "Approve rule saves your exact sentence as a fresh revision.";
     public event EventHandler? Changed;
     internal void MarkNavigation() => Interlocked.Increment(ref navigationVersion);
     private void Navigated() { MarkNavigation(); Changed?.Invoke(this, EventArgs.Empty); }
@@ -175,7 +175,7 @@ public sealed class ReplayController
         Selection = moment == StoryMoment.Passing ? Scene.Checks.Values.LastOrDefault(check => !check.IsFileDigest && check.Passed)?.Id
             : Scene.Rules.Values.LastOrDefault(rule => rule.Key == "import.checkpoint")?.Id;
         SelectionKind = ReplaySelectionKind.LedgerItem;
-        Tab = moment == StoryMoment.Waiting ? InspectorTab.Conversation : InspectorTab.Inspector;
+        Tab = InspectorTab.Inspector;
         Navigated();
     }
 

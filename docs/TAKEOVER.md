@@ -81,9 +81,10 @@ and the recorded route returned the same Relate proof as the full kit.
 The Windows kit builder now has **Open-Replay.cmd**. The extracted
 rehearsal opened the recorded passing check, showed missing row 17 in
 Inspector, played Timeline forward, and closed its own Relate process.
-The standalone terminal commands passed from the same ZIP. The final
-clean candidate and H6 remain open.
-[Native shortcut rehearsal](tracks/H-release-candidate.md#windows-replay-shortcut-rehearsal)
+The clean `d7815dc` extraction shipped the identical shortcut. Both
+terminal commands passed from its final guide and returned the same
+Relate proof. Freeze selection and H6 remain open.
+[Clean archive and native shortcut evidence](tracks/H-release-candidate.md#clean-windows-archive-with-the-replay-shortcut)
 
 The same `e1eba84` source passed all 3,908 native Linux tests across 11
 suites, including 706 App tests. Both shipped replay commands passed
@@ -91,14 +92,13 @@ from its exact archive in an offline SDK-free container and reproduced
 the Windows Relate proof byte for byte.
 [Current native Linux evidence](tracks/H-release-candidate.md#same-source-native-linux-qualification)
 
-The Conversation view design now keeps the active chat open while selection
-updates the Inspector. The target is inline owned Claude follow-ups and an
-explicit rule approval. The walkthrough build still uses a follow-up dialog
-and shows selection-linked history in Conversation. The native replay
-reproduced this when **History Waiting** opened Conversation with proposal
-details. The first owned Claude check should send a follow-up, inspect the
-file it produces, and return to the same thread with any draft intact.
-[Conversation and Inspector design](design/application.md#conversation-and-inspector)
+The native source replay now opens Inspector from **History Waiting** and
+shows the pending proposal there with approval disabled. The pinned
+walkthrough build still has the earlier layout. Inline owned Claude replies,
+session drafts and the visible Overseer role are the next product slice.
+Test one real follow-up, inspect the file it produces, and return to the
+same thread with any draft intact.
+[Conversation and Inspector implementation plan](tracks/D-workbench-and-lifecycle.md#conversation-and-inspector-correction)
 
 The guided 01 replay now labels the evidence and history controls by
 their actual text and location. The updated build on D: has read-only

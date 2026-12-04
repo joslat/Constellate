@@ -104,7 +104,7 @@ public sealed class OwnedSessionCommandTests
         try
         {
             Dispatcher.UIThread.RunJobs();
-            Assert.Equal(InspectorTab.Conversation, controller.Tab);
+            Assert.Equal(InspectorTab.Inspector, controller.Tab);
             Assert.Equal(prompt, Text("RecordedFollowUpText"));
             Assert.Empty(controller.Scene.SessionCommandFacts);
             Assert.Single(CurrentMarks());

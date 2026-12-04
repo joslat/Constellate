@@ -81,8 +81,35 @@ pwsh -NoProfile -File (Join-Path $trial 'Pack-And-Verify-Replay.ps1')
 & (Join-Path $trial 'Judge extraction with spaces/Open-Replay.cmd')
 ```
 
-The dirty-source rehearsal archive is an engineering artifact. The Windows
-frozen archive still needs a clean build and H6 acceptance.
+The dirty-source rehearsal archive is an engineering artifact. Its launcher
+was carried unchanged into the clean engineering build below.
+
+### Clean Windows archive with the replay shortcut
+
+Clean `d7815dc` rebuilt the 578-entry Windows replay-only ZIP using the
+81 pinned offline NuGet archives. The extracted **Open-Replay.cmd** is
+byte-identical to the native rehearsal. The seven public replay inputs
+match as well. `RUN.md` includes the tested Inspector route and describes
+the recorded snapshot and the two terminal routes separately.
+
+| File | SHA-256 |
+| --- | --- |
+| `constellate-replay-only-win-x64.zip` | `C6C4A89B13FB52284BC1D22D4CED589B0E1519348A276864BA99161D3ADC41C5` |
+| `kit.manifest.json` | `A353E2D05B463050C29A144E1A6DF9F9B9CF37D3D72DDC85A8D2E1A71FD1EB83` |
+
+The two commands copied from the fresh extraction passed in Windows
+PowerShell 5.1. The recorded route replayed 22 events and the authored
+preview replayed 21. Both reached 24 rows and closed their Relate child.
+The direct recorded proof matched the earlier Windows and Linux result
+and preserved its snapshot. All 577 payload files kept their hashes.
+All five Relate notice checks passed. Native desktop use of the shortcut
+was exercised in the rehearsal above. Freeze selection, fresh-person
+H6, redistribution and full Windows confinement remain open.
+
+```powershell
+$trial = 'D:/Constellate-Judge-OpenReplay-Clean-20261204'
+pwsh -NoProfile -File (Join-Path $trial 'Verify-Clean-Archive.ps1')
+```
 
 ### Same-source native Linux qualification
 

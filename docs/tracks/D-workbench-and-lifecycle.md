@@ -4,6 +4,42 @@ The seven lifecycle steps are product work. The verified checkpoint loop remains
 
 D16 and D17 passed the bounded Windows verification, including the converging title route and zoom-aware midpoint labels. D18, D19, D20, D22, D23, and D24 passed for the owned Claude Code task route on Windows. D21 remains open for opt-in supervision. [Desktop and Navigator evidence](../reviews/2026-12-03-workbench-header-and-relationship-labels.md#converging-header-and-selected-relationship-labels) · [Workspace switching verification](../reviews/2026-12-03-workspace-entry.md#in-app-workspace-switching) · [Native command verification](../reviews/2026-12-03-claude-session-control-qualification.md#verified-windows-desktop-flow)
 
+## Conversation and Inspector correction
+
+The native Windows replay reproduced the gap. **History Waiting** opened
+Conversation and replaced the displayed material with a rule proposal.
+The same pane showed selected archived turns, while an owned Claude
+follow-up still used a separate dialog. [Design](../design/application.md#conversation-and-inspector)
+
+The first source adjustment now opens the collapsed Inspector from
+**History Waiting**. On a native Windows replay of the bundled recording,
+it showed the earlier proposal and failed check, with replay read-only.
+An explicitly selected Conversation tab still has its older presentation.
+The live **Approve rule** label uses the existing human composer command.
+
+The first Windows test invocation hit a compiler output lock. The
+serialized repeat passed 82 affected cases. A fresh build of the final
+routing patch then passed five sidebar and harness-filter tests, including
+opening the collapsed Inspector from History Waiting. The native replay
+closed with exit 0. No model ran for this routing check.
+
+```powershell
+dotnet test tests/Constellate.App.Tests/Constellate.App.Tests.csproj -c Release --no-restore -m:1 -nr:false -p:UseSharedCompilation=false --filter 'FullyQualifiedName~SidebarLayoutTests|FullyQualifiedName~HarnessFilterTests'
+```
+
+| Order | Change | Acceptance |
+| --- | --- | --- |
+| 1 | Route proposals, file-edit evidence and the Waiting replay moment to Inspector. Name the exact human action **Approve rule**. | The Waiting moment shows the earlier proposal in Inspector. The Composer stays read-only in replay. An owned live approval records the exact human sentence through the existing path. |
+| 2 | Put one explicitly opened session in Conversation with its own thread, draft and inline **Send**. Start with owned Claude and reuse D20 request, echo, result and retry handling. Show observed replies, with file and check links back to Inspector and Timeline. | Start a real low-cost owned Claude session, send a follow-up, see its reply and file, inspect the file, then return to the same thread with any unsent draft preserved. Reopen verified recorded messages and rewind without sending. A missing reply shows as unavailable. |
+| 3 | Show Overseer suggestions as a third participant in the same thread. A user can review and send the suggestion with the normal reply control. An explicit, revocable permission can let Overseer send one bounded reply to this session. Start with the verified rule-read case. | The thread shows the exact suggestion, who sent it, what was authorized, the evidence and the independent Claude receipt. The grant ends after one use or invalidated evidence. It carries no rule-approval authority. |
+| 4 | Offer separate suggestions to save an exact fact, preference or instruction to its proposed memory scope. | The user chooses the scope and confirms the exact wording. Graph and Memory can link back to the source. |
+
+Keep inspected evidence independent of the active chat recipient. The first
+real chat test uses one owned Claude session within the US$5 run limit.
+Overseer remains suggestion-only unless a user grants the scoped reply.
+The judged checkpoint recording keeps its separately pinned acceptance
+route until the changed desktop behavior is verified.
+
 ## Priorities 1 and 2 · Desktop workbench and Memory Navigator
 
 | Priority and task | Scope and acceptance |

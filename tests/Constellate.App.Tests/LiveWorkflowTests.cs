@@ -137,7 +137,7 @@ public sealed class LiveWorkflowTests
             await ClickAction(window, "ProposeRevisionButton");
             Assert.Equal(1, coding.Attempts);
             Assert.Equal(BaselineProposalState.AwaitingHumanReview, owner.BaselineProposalStatus.State);
-            Assert.Equal(InspectorTab.Conversation, owner.Controller.Tab);
+            Assert.Equal(InspectorTab.Inspector, owner.Controller.Tab);
             Assert.Null(fixer); Assert.Empty(owner.Controller.Scene.Words);
             Assert.Empty(Buttons(window, "GenerateFixedSourceButton"));
             Assert.Equal("", Find<TextBox>(window, "ComposerInput").Text ?? "");
@@ -145,6 +145,7 @@ public sealed class LiveWorkflowTests
 
             var input = Find<TextBox>(window, "ComposerInput");
             input.Focus(); window.KeyTextInput(Words); Settle();
+            Assert.Equal("Approve rule", Find<Button>(window, "SendButton").Content);
             owner.Controller.Seek(0); Settle();
             Assert.False(Find<Button>(window, "SendButton").IsEnabled);
             Assert.Equal(Words, input.Text);

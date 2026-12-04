@@ -122,6 +122,15 @@ public sealed class SidebarLayoutTests
             Assert.Equal(InspectorTab.Inspector, controller.Tab);
             Assert.Equal("r2-17-before", controller.Selection);
 
+            controller.SetTab(InspectorTab.Conversation);
+            Click(toggle);
+            Assert.False(panel.IsVisible);
+            Click(Find<Button>(window, "WaitingMoment"));
+            Assert.True(panel.IsVisible);
+            Assert.Equal(InspectorTab.Inspector, controller.Tab);
+            Assert.NotNull(controller.ComposerCandidate);
+            Assert.False(Find<Button>(window, "SendButton").IsEnabled);
+
             motion.IsChecked = false;
             Click(toggle);
             var transition = Assert.Single(rail.Transitions!.OfType<DoubleTransition>());

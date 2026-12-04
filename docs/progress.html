@@ -119,8 +119,8 @@
 </div>
 <script id="progress-data" type="application/json">{
   "schemaVersion": 2,
-  "sourceFingerprint": "090ac2ff2fb5b2b9cb022d6aa549a27c0e1678ee502471fd67e8f9026d6d8b7c",
-  "updatedAt": "2026-12-04T15:02:50.5207514+00:00",
+  "sourceFingerprint": "c9926b4a43ead7fcac7e7696bd01e5a35523f7c2ebbf1d758471cb8ae68af9a2",
+  "updatedAt": "2026-12-04T15:12:23.2610570+00:00",
   "timezone": "Europe/Zurich",
   "headline": "4 December freeze qualification · D9 UI/UX review",
   "summary": "D9 is the next gate on the live demo path. The pinned Windows viewer is ready for the five-task human walkthrough. Physical Ctrl+3, the remaining specification evidence and the independent final ratings are pending. The earlier live checkpoint run recovered 24 of 24 rows with human approval. The frozen build still needs its own live recording. Native macOS verification is parked. Full Windows confinement remains open.",
@@ -1337,9 +1337,10 @@
           "id": "D20",
           "title": "Drive and interrupt an owned session",
           "status": "done",
-          "detail": "Native Windows sent an interrupt and follow-up on the same owned Claude Code process. Exact text, three command facts and all 12 receipts survived reopen. End used EOF and exited 0. Both independent reviews, 28 Recorder cases and the full 678-case Windows App suite passed.",
+          "detail": "Native Windows sent an interrupt and follow-up on the same owned Claude Code process. Exact text, three command facts and all 12 receipts survived reopen. End used EOF and exited 0. The accepted modal route remains available. The follow-up now planned for the Conversation view must keep the thread and draft while Inspector follows evidence selection.",
           "phase": "workspace-lifecycle",
           "evidence": [
+            "tracks/D-workbench-and-lifecycle.md#conversation-and-inspector-correction",
             "tracks/D-workbench-and-lifecycle.md",
             "reviews/2026-12-03-claude-session-control-qualification.md#verified-windows-desktop-flow",
             "reviews/2026-12-03-windows-app-source-suite.md#full-source-suite-with-owned-claude-session-controls"
@@ -1802,6 +1803,7 @@
           "detail": "Clean e1eba84 passed all 3,908 tests across 11 native Linux suites. Both shipped replay commands returned 24 rows from the exact Linux archive without the SDK and from the matching Windows replay-only ZIP. The direct Relate proof matched. The earlier full packaged Windows App run passed 705 cases on 092a431. Notice review, native macOS, Windows confinement and frozen packages remain open.",
           "phase": "release",
           "evidence": [
+            "tracks/H-release-candidate.md#clean-windows-archive-with-the-replay-shortcut",
             "tracks/H-release-candidate.md#windows-replay-shortcut-rehearsal",
             "tracks/H-release-candidate.md#same-source-native-linux-qualification",
             "tracks/H-release-candidate.md#same-source-windows-keyless-archive",
@@ -2074,6 +2076,16 @@
     }
   ],
   "activity": [
+    {
+      "date": "2026-12-04",
+      "title": "Moved proposal review from Conversation to Inspector",
+      "detail": "A native Windows source replay verified that History Waiting opens the collapsed Inspector and shows the recorded proposal read-only. Live review uses the explicit Approve rule label. The independent plan covers real owned Claude chat, its reply and draft, and a visible Overseer with optional one-reply permission."
+    },
+    {
+      "date": "2026-12-04",
+      "title": "Verified the clean Windows archive with the replay shortcut",
+      "detail": "The 578-entry d7815dc ZIP retained the native-rehearsed launcher and seven public replay inputs. The two terminal commands passed from the clean extraction at 24 rows and reproduced the direct Relate proof. All five Relate notice checks passed. Freeze selection and H6 remain open."
+    },
     {
       "date": "2026-12-04",
       "title": "Rehearsed one-click replay from the extracted Windows kit",

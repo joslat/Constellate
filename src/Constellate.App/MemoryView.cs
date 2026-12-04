@@ -221,7 +221,7 @@ public sealed partial class MemoryView : Grid
                     HorizontalAlignment = HorizontalAlignment.Stretch, HorizontalContentAlignment = HorizontalAlignment.Stretch,
                     Padding = new Thickness(12), Background = selectedFile ? Night.Raised : Night.Panel,
                     BorderBrush = selectedFile ? Night.Text : Night.Strong, BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(6) };
-                button.Click += (_, _) => controller.SelectFileCandidate(file.Id, InspectorTab.Conversation);
+                button.Click += (_, _) => controller.SelectFileCandidate(file.Id, InspectorTab.Inspector);
                 content.Children.Add(button);
             }
         }

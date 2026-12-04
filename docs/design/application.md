@@ -103,7 +103,7 @@ Presence is the widest stop of the same zoom. That is why it has no narrower for
 5. **Follow a line.** Arcs, ties and the Given rows are links. Selecting one end offers the other.
 6. **Go back.** Each place is an address made of scope, view, selection, time and filter. Alt+Left and Alt+Right walk your history. An address can be copied, and a tool result can carry one, so an agent can point you at a place.
 7. **Jump.** Ctrl+K searches every workspace, task, session, decision, fact and file by name. A line that starts with ? asks the mind.
-8. **Answer.** A click on a card in the attention lane selects the waiting agent, opens its conversation and puts the cursor in the composer.
+8. **Answer.** Click a session question to open that session's Conversation. Open a rule proposal or file edit from the attention lane to review it in Inspector.
 
 Zooming the canvas never changes the scope. Pinch and scroll change how much detail is drawn. Only a deliberate move changes where you are.
 
@@ -118,6 +118,8 @@ The Conversation view is the chat for the active session. Open a session explici
 In an owned live session, read prompts and replies in order, follow file and check links, and send a follow-up from the same view. Replay keeps the explicitly opened thread and shows only recorded messages at or before the replay clock. Its input is read-only. The first implementation should reuse the owned Claude session controls.
 
 A suggestion to save a fact, preference or instruction can appear in the chat with the exact text and proposed scope. The user chooses whether to save it. Shared rules and saved memory are written only after explicit confirmation. A rule approval stores the exact approved instruction and retains its evidence link.
+
+Overseer appears as a third participant under its own name. It can offer an editable reply and cite the observation that triggered it. A user can send the edited reply or explicitly let Overseer send one bounded reply to this session. Show the pending permission, provide **Revoke**, and label the resulting message **Overseer · sent on your behalf**. Bind the first implementation to the verified one-rule read, and record its acknowledgement and outcome. Rule approval remains a separate human action. [Build and acceptance order](../tracks/D-workbench-and-lifecycle.md#conversation-and-inspector-correction)
 
 ### The composer
 

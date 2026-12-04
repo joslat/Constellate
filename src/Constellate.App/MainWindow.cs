@@ -202,7 +202,11 @@ public sealed partial class MainWindow : Window
         _liveButton.Name = "LiveButton"; moments.Children.Add(_liveButton);
         foreach (var moment in Enum.GetValues<StoryMoment>())
         {
-            var button = ActionButton(moment.ToString(), () => controller.ShowMoment(moment));
+            var button = ActionButton(moment.ToString(), () =>
+            {
+                if (moment == StoryMoment.Waiting) RevealInspector();
+                controller.ShowMoment(moment);
+            });
             button.Content = new TextBlock { Text = "History\n" + moment, TextAlignment = TextAlignment.Center, FontSize = 11 };
             ToolTip.SetTip(button, "TYPE: History navigation\nNAME: " + moment + "\nUSE: Inspect a recorded past moment. The composer is read-only while viewing history.");
             button.Name = moment + "Moment"; moments.Children.Add(button);
@@ -214,8 +218,8 @@ public sealed partial class MainWindow : Window
         var inspect = ActionButton("Inspect pending input", () =>
         {
             RevealInspector();
-            if (Pending() is { } proposal) controller.Select(proposal.Id, InspectorTab.Conversation);
-            else if (PendingFile() is { } file) { controller.SetView(ReplayView.Memory); controller.SelectFileCandidate(file.Id, InspectorTab.Conversation); }
+            if (Pending() is { } proposal) controller.Select(proposal.Id, InspectorTab.Inspector);
+            else if (PendingFile() is { } file) { controller.SetView(ReplayView.Memory); controller.SelectFileCandidate(file.Id, InspectorTab.Inspector); }
         });
         inspect.Classes.Add("quiet"); Grid.SetColumn(inspect, 1); attentionContent.Children.Add(inspect);
         _attention = Surface(attentionContent, Night.Panel, new Thickness(0,1,0,0)); Grid.SetRow(_attention, 2); center.Children.Add(_attention);
@@ -246,7 +250,7 @@ public sealed partial class MainWindow : Window
         var composerFoot = new Grid { ColumnDefinitions = new ColumnDefinitions("*,Auto,Auto"), ColumnSpacing = 6 };
         composerFoot.Children.Add(_composerState);
         var mic = _dictation = new Button { Content = "◉", IsEnabled = false, Name = "DictationButton" }; Grid.SetColumn(mic, 1); composerFoot.Children.Add(mic);
-        _send = new Button { Content = "↑", IsEnabled = false, Name = "SendButton" }; Grid.SetColumn(_send, 2); composerFoot.Children.Add(_send);
+        _send = new Button { Content = "Approve rule", IsEnabled = false, Name = "SendButton" }; Grid.SetColumn(_send, 2); composerFoot.Children.Add(_send);
         _send.Click += (_, _) => Send();
         composer.Children.Add(composerFoot);
         var composerBorder = Surface(composer, Night.Panel, new Thickness(0,1,0,0)); Grid.SetRow(composerBorder, 2); side.Children.Add(composerBorder);
@@ -321,8 +325,8 @@ public sealed partial class MainWindow : Window
         _input.IsReadOnly = !enabled;
         _send.IsEnabled = enabled && !string.IsNullOrWhiteSpace(_input.Text) && _input.Text.Length <= ContractLimits.MaxRevisionTextLength &&
             (_controller.CanCompose || _live!.MatchesFileAcknowledgement(_input.Text));
-        _send.Content = retryOnly ? "Retry" : "↑";
-        _composerTitle.Text = _controller.IsReplay ? "COMPOSER · REPLAY" : retryOnly ? "COMPOSER · ACKNOWLEDGEMENT RETRY" : "COMPOSER · YOUR ANSWER";
+        _send.Content = retryOnly ? "Retry" : "Approve rule";
+        _composerTitle.Text = _controller.IsReplay ? "COMPOSER · REPLAY" : retryOnly ? "COMPOSER · ACKNOWLEDGEMENT RETRY" : "COMPOSER · RULE APPROVAL";
         _composerState.Text = _controller.ComposerStatus ?? (_controller.IsConnected ? _controller.ComposerReason : "Replay is read-only");
         if (retryOnly) _composerState.Text = _live!.MatchesFileAcknowledgement(_input.Text ?? "")
             ? "Retry the original approval acknowledgement with the unchanged sentence. Its interaction and capture time are retained."
@@ -614,7 +618,7 @@ public sealed partial class MainWindow : Window
         // Current selection determines the matching lead; never consult the previous rendered lead.
         if (SelectedRuleForLead?.Id == rule.Id)
             foreach (var control in _details.Children.Skip(headingStart)) { control.Classes.Add("full-detail"); control.IsVisible = _fullDetails; }
-        if (_controller.Tab == InspectorTab.Conversation && pending)
+        if (pending)
         {
             Detail("Proposed by " + (rule.Proposer is { } proposer ? TraceLabel(proposer) : "not reported") + ". The existing rule remains in place.");
             if (rule.Proposer is not null) FullDetail("Proposer: " + rule.Proposer);
@@ -622,8 +626,7 @@ public sealed partial class MainWindow : Window
                 ? "Proposal time and duration: not reported. The fixture stages this gate at the approval anchor."
                 : "Proposal time: " + ReplayTime.Format(rule.At) + ". Duration: not reported.");
             if (rule.Evidence is not null) { Link("Evidence · " + TraceLabel(rule.Evidence), rule.Evidence); FullDetail(rule.Evidence); }
-            Detail(_controller.IsReplay ? "Only your answer in the live composer can approve. Replay cannot change the rule."
-                : "Only your explicit Send approves. Your sentence becomes the rule exactly as typed.");
+            Detail("Only your explicit approval in an eligible live workspace can save the exact sentence as a rule.");
             return;
         }
         if (rule.WordsId is not null) WordsLink(RecordedSentenceCaption, rule.WordsId);

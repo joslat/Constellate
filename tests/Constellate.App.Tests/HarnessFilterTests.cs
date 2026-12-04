@@ -134,7 +134,7 @@ public sealed class HarnessFilterTests
             Assert.True(all.IsChecked);
             Assert.Equal(14, controller.Scene.Seq);
             Assert.Equal(waiting.Id, controller.Selection);
-            Assert.Equal(InspectorTab.Conversation, controller.Tab);
+            Assert.Equal(InspectorTab.Inspector, controller.Tab);
             Assert.Equal(3, Find<TimelineView>(window, "TimelineView").Projection.Lanes.Count(lane => lane.SessionId is not null));
             controller.Seek(1);
             Settle();

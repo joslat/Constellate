@@ -186,12 +186,12 @@ public sealed partial class MainWindow
         {
             var file = pendingFiles[0]; Text(next, "Review the current file edit. Its source and permission checks determine whether you may answer.");
             Text(next, _controller.FileCandidateReason(file));
-            next.Children.Add(ActionButton("Review the file edit", () => { RevealInspector(); _controller.SelectFileCandidate(file.Id, InspectorTab.Conversation); }));
+            next.Children.Add(ActionButton("Review the file edit", () => { RevealInspector(); _controller.SelectFileCandidate(file.Id, InspectorTab.Inspector); }));
         }
         else if ((saved || _controller.IsReplay) && (pendingFiles.Length > 0 || proposals.Length > 0))
         {
             Text(next, _controller.IsReplay ? "A proposal or file edit is recorded. This saved/history view is read-only." : "A checkpoint proposal is recorded. This run cannot resume or approve it here.");
-            if (pendingFiles.Length == 1) { var file = pendingFiles[0]; next.Children.Add(ActionButton("Inspect the recorded file edit", () => { RevealInspector(); _controller.SelectFileCandidate(file.Id, InspectorTab.Conversation); })); }
+            if (pendingFiles.Length == 1) { var file = pendingFiles[0]; next.Children.Add(ActionButton("Inspect the recorded file edit", () => { RevealInspector(); _controller.SelectFileCandidate(file.Id, InspectorTab.Inspector); })); }
             else if (proposals.Length == 1) Link(next, "Inspect the recorded proposal", proposals[0].Id);
             else Text(next, "Several items need separate review in the recorded evidence.");
         }
@@ -206,8 +206,8 @@ public sealed partial class MainWindow
         }
         else if (_workspace?.ProposalReadyForComposer == true && proposals.Length == 1 && proposals[0] is { } proposal)
         {
-            Text(next, "Review the proposal, then answer in the composer. Only your explicit Send approves your exact sentence.");
-            var answer = ActionButton("Review and answer the proposal", () => { RevealInspector(); _controller.Select(proposal.Id, InspectorTab.Conversation); if (_input is { IsEnabled: true } input) input.Focus(); }); next.Children.Add(answer);
+            Text(next, "Review the proposal in Inspector. Approve rule saves your exact sentence.");
+            var answer = ActionButton("Review and answer the proposal", () => { RevealInspector(); _controller.Select(proposal.Id, InspectorTab.Inspector); if (_input is { IsEnabled: true } input) input.Focus(); }); next.Children.Add(answer);
         }
         else if (pendingFiles.Length > 0 || proposals.Length > 0)
         {
