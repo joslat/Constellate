@@ -100,6 +100,15 @@ public sealed partial class MainWindow
         (parent ?? _details).Children.Add(button);
     }
 
+    private void RenderCheckpointStart(LiveWorkspaceSession workspace, StackPanel? parent = null) =>
+        WorkflowButton(parent is null ? "StartTaskButton" : "StoryStartCheckpointTask", "Start checkpoint task",
+            () =>
+            {
+                if (parent is not null) RevealInspector();
+                BeginLiveAction("Generating the initial files\u2026", async ct =>
+                { await workspace.GenerateBaselineOnceAsync(ct).ConfigureAwait(false); return null; });
+            }, parent: parent);
+
     private void RenderLiveWorkflow()
     {
         if (_workspace is null) return; // A borrowed ledger keeps its composer, but has no generation/check authority.
@@ -119,8 +128,7 @@ public sealed partial class MainWindow
         {
             case LiveWorkflowAction.Start:
                 Detail("Generate the importer and control files, then stop for your review.");
-                WorkflowButton("StartTaskButton", "Start checkpoint task", () => BeginLiveAction("Generating the initial files…", async ct =>
-                { await _workspace.GenerateBaselineOnceAsync(ct).ConfigureAwait(false); return null; }));
+                RenderCheckpointStart(_workspace);
                 break;
             case LiveWorkflowAction.InspectBaseline:
                 RenderSourceReview(fixedSource: false);

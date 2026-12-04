@@ -21,6 +21,8 @@ public sealed partial class MainWindow
     // Review context keeps drafts/feedback visible; it never grants permission to Send or retry.
     private bool ConnectedFileReview => !_controller.IsReplay && _controller.View != ReplayView.Presence &&
         _controller.SelectionKind == ReplaySelectionKind.FileCandidate;
+    private bool FreshOwnedWorkspace => _workspace?.SupportsBriefs == true && !_controller.IsReplay &&
+        _controller.View == ReplayView.Workspace && _controller.Document.LastSequence == 0;
 
     private void InspectStory(string id, bool words = false)
     {
@@ -31,6 +33,7 @@ public sealed partial class MainWindow
     private void RefreshStory(bool animate = true)
     {
         var workspace = _controller.View == ReplayView.Workspace;
+        var fresh = FreshOwnedWorkspace;
         if (workspace && _lastStoryView is { } previous && previous != ReplayView.Workspace && _controller.Selection is not null) _storyInspecting = true;
         _lastStoryView = _controller.View;
         var story = workspace && !BrowsingTasks && !_fullDetails && !_showConnections;
@@ -39,13 +42,16 @@ public sealed partial class MainWindow
         SetSurfaceVisible(_timeline, _controller.View == ReplayView.Timeline, animate);
         SetSurfaceVisible(_memory, _controller.View == ReplayView.Memory, animate);
         SetSurfaceVisible(_presence, _controller.View == ReplayView.Presence, animate);
-        _connections.IsVisible = workspace && !BrowsingTasks && !_fullDetails;
+        _connections.IsVisible = workspace && !BrowsingTasks && !_fullDetails && !fresh;
         _connections.Content = _showConnections ? "Hide recorded connections" : "Show recorded connections";
         _footer.IsVisible = workspace && !story && !BrowsingTasks;
         _stage.RowDefinitions[2].Height = _footer.IsVisible ? GridLength.Auto : new GridLength(0);
         var readOnly = _controller.IsReplay || BrowsingArchive || (_workspace?.CheckpointHistoryOnly == true && !ConnectedFileReview);
         var unconfirmedCheck = _workspace?.BaselineCheckStatus.State == BaselineCheckState.Unconfirmed ||
             _workspace?.FixedCheckStatus.Recovery.State == BaselineCheckState.Unconfirmed;
+        var unconfirmedWorkflow = _workspace?.BaselineStatus.State == BaselineGenerationState.Unconfirmed ||
+            _workspace?.BaselineProposalStatus.State == BaselineProposalState.Unconfirmed ||
+            _workspace?.FixedSourceStatus.State == FixedSourceGenerationState.Unconfirmed;
         var retainedDraft = !readOnly && !_controller.FeedAvailable && !string.IsNullOrEmpty(_input?.Text);
         var inspect = !story || _storyInspecting || _showAllowance || ConnectedFileReview || _input?.IsEnabled == true || retainedDraft;
         RefreshInspectorRail(inspect, animate);
@@ -54,14 +60,18 @@ public sealed partial class MainWindow
         if (_dictation is not null) _dictation.IsVisible = !readOnly;
         _ruleMeaning.IsVisible = !story && !BrowsingTasks && _controller.View != ReplayView.Presence && _controller.Scene.Rules.Values.Any(rule => rule.Key == "import.checkpoint");
         _reviewHandover.IsVisible = _controller.View != ReplayView.Presence && !story && !BrowsingArchive;
-        if (!_fullDetails && (!workspace || story))
+        if (fresh)
+            _subtitle.Text = _controller.FeedAvailable
+                ? "Start a session with a task brief and follow its work in Timeline."
+                : "The ledger connection is unavailable. Session actions are disabled.";
+        else if (!_fullDetails && (!workspace || story))
         {
             _subtitle.Text = workspace ? "What happened · what changed · what next" : _controller.View == ReplayView.Timeline
                 ? "Recorded work in time. Select an item to inspect its evidence." : _controller.View == ReplayView.Memory
                 ? "Shared instructions and their recorded history." : _subtitle.Text;
         }
         if (!story) return;
-        var state = string.Join("|", _workspace?.CheckpointHistoryOnly, _actionPending, _controller.CanCompose, _workspace?.NextWorkflowAction,
+        var state = string.Join("|", fresh, _workspace?.CheckpointHistoryOnly, _actionPending, _controller.CanCompose, _workspace?.NextWorkflowAction,
             _workspace?.ProposalReadyForComposer, _controller.IsReplay, _controller.FeedAvailable, _controller.IsSending, _actionNotice,
             ConnectedFileReview, unconfirmedCheck, _controller.HarnessFilter, _controller.SelectionKind, _controller.Selection, _live?.CanRetryFileAcknowledgement, _controller.ComposerReason,
             _workspace?.BaselineStatus.State, _workspace?.BaselineProposalStatus.State, _workspace?.FixedSourceStatus.State,
@@ -70,7 +80,7 @@ public sealed partial class MainWindow
         if (ReferenceEquals(_storyScene, _controller.Scene) && _storyState == state) return;
         _storyScene = _controller.Scene; _storyState = state;
         _storyContent.Children.Clear();
-        var scene = _controller.Scene; var model = WorkspaceStory.Read(_controller.Document, scene, _controller.HarnessFilter);
+        var scene = _controller.Scene;
         var cardIndex = 0;
         StackPanel Card(string title)
         {
@@ -82,6 +92,23 @@ public sealed partial class MainWindow
             return content;
         }
         void Text(StackPanel card, string text, bool strong = false) => card.Children.Add(new TextBlock { Text = text, TextWrapping = TextWrapping.Wrap, Foreground = strong ? Night.Text : Night.Secondary, FontWeight = strong ? FontWeight.SemiBold : FontWeight.Normal, FontSize = 14 });
+        void ShowUnconfirmedTask(StackPanel card)
+        {
+            Text(card, "An attempt or its evidence is unconfirmed. Inspect the retained state; it will not be repeated automatically.");
+            card.Children.Add(ActionButton("Inspect the unconfirmed task", () => { RevealInspector(); RefreshStory(); }));
+        }
+        if (fresh && _workspace is { } owner)
+        {
+            var demo = Card("Checkpoint demo");
+            if (unconfirmedWorkflow) ShowUnconfirmedTask(demo);
+            else
+            {
+                Text(demo, _actionNotice ?? "Try the importer recovery example to see a shared rule, coding sessions and their recorded checks.");
+                if (owner.NextWorkflowAction == LiveWorkflowAction.Start) RenderCheckpointStart(owner, demo);
+            }
+            return;
+        }
+        var model = WorkspaceStory.Read(_controller.Document, scene, _controller.HarnessFilter);
         void Link(StackPanel card, string text, string id)
         {
             var button = ActionButton(text, () => InspectStory(id)); button.HorizontalAlignment = HorizontalAlignment.Left;
@@ -128,11 +155,7 @@ public sealed partial class MainWindow
             if (model.Instruction is { } retained) Link(next, "Inspect retained instruction", retained.Id);
         }
         else if (_actionPending || _controller.IsSending) Text(next, "The current action is still in progress. Wait for its recorded outcome.");
-        else if (_workspace is not null && (_workspace.BaselineStatus.State == BaselineGenerationState.Unconfirmed || _workspace.BaselineProposalStatus.State == BaselineProposalState.Unconfirmed || _workspace.FixedSourceStatus.State == FixedSourceGenerationState.Unconfirmed))
-        {
-            Text(next, "An attempt or its evidence is unconfirmed. Inspect the retained state; it will not be repeated automatically.");
-            next.Children.Add(ActionButton("Inspect the unconfirmed task", () => { RevealInspector(); RefreshStory(); }));
-        }
+        else if (unconfirmedWorkflow) ShowUnconfirmedTask(next);
         else if (_actionNotice is not null)
         {
             Text(next, _actionNotice);

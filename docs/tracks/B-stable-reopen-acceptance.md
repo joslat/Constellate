@@ -19,6 +19,15 @@ AGENTS.md and execution-rules.md. These are existing requirements, not a new dat
 watcher, parser, harness or approval route. Current audits justify acceptance coverage first;
 change production only after a concrete failing requirement identifies a defect.
 
+## Native macOS deferral
+
+On 4 December the user confirmed that no Mac is available and parked
+native macOS verification. The verified source handoff is ready to use
+when a native runner becomes available. The Windows demo proceeds through
+D9 and H10. The Windows confinement checks and the full portable B7 and
+H6 release gates remain open.
+[Verified source handoff](../reviews/2026-12-03-relate-binary-host-requirements.md#native-source-handoff-rehearsal)
+
 ## Ownership and safe working baseline
 
 - Root owns this brief/evidence, shared integration and the Host real-transport clean-clone test.

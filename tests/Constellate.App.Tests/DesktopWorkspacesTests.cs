@@ -13,6 +13,44 @@ namespace Constellate.App.Tests;
 public sealed class DesktopWorkspacesTests
 {
     [AvaloniaFact]
+    public async Task FreshOwnedWorkspaceLeadsWithSessionStartAndKeepsTheCheckpointDemo()
+    {
+        using var paths = new LiveWorkspaceTests.Paths(shortPath: true);
+        var ct = TestContext.Current.CancellationToken;
+        var checkout = Path.Combine(paths.Root, "First workspace");
+        await SelectedWorkspaceTests.InitializeAsync(checkout);
+        var choice = await WorkspaceSelection.OpenAsync(checkout, ct);
+        var options = paths.Options with { WorkspacePath = checkout, DesktopSelection = choice,
+            Harness = HarnessId.ClaudeCode, ClaudeExecutablePath = paths.Options.DotnetPath };
+        await using var owner = await LiveWorkspaceSession.OpenAsync(options, action => Dispatcher.UIThread.Post(action),
+            inputs => new ClaudeWorkflowTests.ControlledClaude(inputs), ct);
+        var window = App.CreateLiveWindow(owner);
+        window.Show();
+        Dispatcher.UIThread.RunJobs();
+        try
+        {
+            Assert.Contains("First workspace", Named<TextBlock>(window, "ScopeBreadcrumb").Text);
+            Assert.True(Named<Button>(window, "StartOwnedSession").IsEffectivelyVisible);
+            var initialStory = Named<ScrollViewer>(window, "WorkspaceStory").GetLogicalDescendants().ToArray();
+            Assert.Contains(initialStory.OfType<TextBlock>(), label => label.Text == "Checkpoint demo");
+            Assert.DoesNotContain(initialStory.OfType<TextBlock>(), label =>
+                label.Text?.Contains("A linked importer check is not reported", StringComparison.Ordinal) == true);
+            Assert.Single(initialStory.OfType<Button>(), button => button.Name == "StoryStartCheckpointTask");
+            Assert.Empty(owner.Controller.Document.Events);
+
+            var unconfirmed = await owner.GenerateBaselineOnceAsync(new CancellationToken(canceled: true));
+            Assert.Equal(BaselineGenerationState.Unconfirmed, unconfirmed.State);
+            owner.Controller.SetView(ReplayView.Workspace);
+
+            var retainedStory = Named<ScrollViewer>(window, "WorkspaceStory").GetLogicalDescendants().ToArray();
+            Assert.Contains(retainedStory.OfType<Button>(), button => (button.Content as string) == "Inspect the unconfirmed task");
+            Assert.DoesNotContain(retainedStory.OfType<Button>(), button => button.Name == "StoryStartCheckpointTask");
+            Assert.Empty(owner.Controller.Document.Events);
+        }
+        finally { window.Close(); Dispatcher.UIThread.RunJobs(); await window.ConnectionShutdown; }
+    }
+
+    [AvaloniaFact]
     public async Task OpenCreateAndSwitchKeepTheExistingHistoryAndUnsentDraft()
     {
         using var paths = new LiveWorkspaceTests.Paths(shortPath: true);

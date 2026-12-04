@@ -54,6 +54,13 @@ public sealed partial class MainWindow
             ToolTip.SetTip(_heading, "Inspect the brief, session and evidence at the selected time.");
             ToolTip.SetTip(_breadcrumb, "Shows the selected workspace and session.");
         }
+        else if (FreshOwnedWorkspace && _workspace is { } owner)
+        {
+            _heading.Text = owner.ConfiguredWorkspaceName;
+            _breadcrumb.Text = "Constellate  \u203a  " + owner.ConfiguredWorkspaceName;
+            ToolTip.SetTip(_heading, "The selected local workspace.");
+            ToolTip.SetTip(_breadcrumb, "Shows the selected workspace.");
+        }
         else if (!_fullDetails && _controller.View != ReplayView.Presence)
         {
             ToolTip.SetTip(_heading, "TYPE: Task view\nNAME: Importer recovery\nUSE: Understand the rule, result and next action. Full detail retains recorded identifiers.");

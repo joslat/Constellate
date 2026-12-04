@@ -292,3 +292,39 @@ accepted the bounded native run and readback. The export SHA-256 is
 Provider spend for the first-party turn is unreported. This evidence
 covers native Haiku selection. Other model choices and harness settings
 retain their applicable scope, and the human D9 walkthrough remains open.
+
+### Empty owned workspace entry
+
+The native model-selection run opened a fresh workspace whose breadcrumb
+said **Recorded workspace**. The Workspace view showed a missing importer
+check before any task had run. The source fix uses the configured workspace
+name and explains **Start session** before the first ledger event. It
+keeps the importer example accessible as **Checkpoint demo**. Starting
+the demo reveals the Inspector. An attempt that becomes unconfirmed
+before recording a receipt offers inspection of the retained state.
+
+The focused test reproduced the breadcrumb failure before the fix. Its
+controlled cancellation covers the unconfirmed state at zero events.
+Both independent reviewers accepted the revised interaction and its
+scope. The walkthrough uses the pinned `850b624` viewer and the native
+Haiku evidence uses the `cf194d7` H10 option.
+
+The initial correction passed all 35 filtered App tests across desktop
+workspaces, live workflow, runtime, keyboard continuity and harness
+filtering. The first focused rerun used a round trip to Timeline and
+stalled. The retry refreshed the current view
+directly and passed in nine seconds with the pinned Relate binary and a
+controlled Claude executor. This verifies the source change. Native
+packaging and a repeat of the Haiku turn were outside this check.
+
+```powershell
+$env:TEMP = 'D:/Constellate-Opening-Failure-20261204/temp'
+$env:TMP = $env:TEMP
+$env:CONSTELLATE_RELATE_BINARY = 'C:/git/Constellate/.relate/full-published-kit-20261204/Windows full kit/relate/relate-windows-amd64.exe'
+dotnet test tests/Constellate.App.Tests/Constellate.App.Tests.csproj -c Release --no-restore `
+  --artifacts-path D:/Constellate-Opening-Failure-20261204/final-artifacts `
+  -m:1 -nr:false -p:UseSharedCompilation=false -p:CopilotSkipCliDownload=true -p:CopilotCliBinaryPath= `
+  --filter 'FullyQualifiedName~FreshOwnedWorkspaceLeadsWithSessionStartAndKeepsTheCheckpointDemo' `
+  --logger 'trx;LogFileName=green-verified.trx' --logger 'console;verbosity=normal' `
+  --blame-hang-timeout 45s --blame-hang-dump-type none --results-directory .relate/fresh-workspace-entry-20261204
+```

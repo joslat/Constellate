@@ -1,5 +1,10 @@
 # Constellate execution tracker
 
+**4 December native macOS deferral.** The user confirmed no Mac is
+available. Native macOS verification is parked within B7. The Windows
+demo proceeds through D9 and H10. Full portable B7 and its dependent H6
+release gate remain open. [B7 scope](tracks/B-stable-reopen-acceptance.md#native-macos-deferral)
+
 **4 December Windows replay-only archive.** Clean `7eb404d` produced a
 577-file ZIP. Its extracted instructions passed both keyless routes in
 Windows PowerShell 5.1 and reproduced the earlier full kit's direct Relate

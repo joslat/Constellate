@@ -166,6 +166,12 @@ The closed Relate store kept the exact brief, model, successful turn
 and exit in six canonical events.
 [Native Haiku selection](reviews/2026-12-03-claude-owned-settings.md#native-haiku-selection-in-an-owned-session)
 
+The Haiku run also exposed misleading first-screen copy. A fresh owned
+workspace now shows its configured name and points to **Start session**.
+The importer example is labelled **Checkpoint demo**, with its existing
+Inspector route and unconfirmed recovery state. This is a source change.
+[Empty workspace entry](reviews/2026-12-03-claude-owned-settings.md#empty-owned-workspace-entry)
+
 The current source labels missing Bitdeer account figures in the chip,
 inspector and Presence. Its unsupported refresh is hidden. A controlled
 headless workspace retained its user-entered reset count of two in Relate
@@ -217,7 +223,7 @@ review and any fixes found during acceptance can extend the schedule.
 | First | D9 participant review and physical Ctrl+3. Then close the applicable live specification rows and independent ratings. | 20–30 min with the participant, then 45–90 min for live checks and review |
 | After D9 | Pin the freeze candidate and record H10 with real Claude, one human approval, the fresh Fixer and a workspace reopen. | 45–75 min |
 | After H10 | Curate the H4 `.rl` snapshot and verify the direct Relate proof. | 30–45 min |
-| In parallel | Verify B7 on a symlink-capable Windows runner and a native Mac, and finish the H5 packages. | 2–4 hours once both runners and notice dispositions are available |
+| In parallel | Complete Windows confinement on a symlink-capable account and review the H5 package notices. | Depends on Windows privileges and notice dispositions |
 | After H4, H5 and B7 | H6 clean-machine replay with a fresh user. | 30–60 min |
 | After H10 and H6 | H7 final cut and captions, then H8 public source, README and Devpost link checks. | 2–3 hours |
 
@@ -229,6 +235,11 @@ At the 4 December recheck, the repository had zero registered self-hosted
 runners and the latest Windows and Mac jobs had zero steps. The local
 file and directory symlink probes still failed on both C: and D:.
 [Platform prerequisites](reviews/2026-12-03-freeze-recovery.md#4-december-matched-kit-recovery-and-platform-prerequisites)
+
+The user confirmed that no Mac is available. Native macOS verification
+is parked within B7. The Windows participant review and H10 recording
+can proceed in order. Full portable B7 and its dependent H6 release
+acceptance remain open. [B7 scope](tracks/B-stable-reopen-acceptance.md#native-macos-deferral)
 
 The video rehearsal has timed captions and the five replacement shots mapped.
 After H10, lead with the saved correction, the Fixer's new rule receipt,

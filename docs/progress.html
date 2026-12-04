@@ -119,11 +119,11 @@
 </div>
 <script id="progress-data" type="application/json">{
   "schemaVersion": 2,
-  "sourceFingerprint": "f57361b393a520679eebea6769d2983b8f45ce726378a7d6d59fadbae2e5b452",
-  "updatedAt": "2026-12-04T08:58:50.5431268+00:00",
+  "sourceFingerprint": "da6600c7e8b63cba901f6405737a4a7a15b55114f16e5320b9d161fd937e33ff",
+  "updatedAt": "2026-12-04T09:12:42.7753091+00:00",
   "timezone": "Europe/Zurich",
   "headline": "4 December freeze qualification · D9 UI/UX review",
-  "summary": "D9 is the next gate on the live demo path. The pinned Windows viewer is ready for the five-task human walkthrough. Physical Ctrl+3, the remaining specification evidence and the independent final ratings are pending. The earlier live checkpoint run recovered 24 of 24 rows with human approval. The frozen build still needs its own live recording. Full Windows confinement and native macOS remain release requirements.",
+  "summary": "D9 is the next gate on the live demo path. The pinned Windows viewer is ready for the five-task human walkthrough. Physical Ctrl+3, the remaining specification evidence and the independent final ratings are pending. The earlier live checkpoint run recovered 24 of 24 rows with human approval. The frozen build still needs its own live recording. Native macOS verification is parked. Full Windows confinement remains open.",
   "goal": {
     "status": "active",
     "controllerStatus": "active",
@@ -280,8 +280,8 @@
       "task": "H10"
     },
     {
-      "title": "B7 · Complete Windows confinement and native macOS checks",
-      "reason": "Budget 2–4 hours for portable qualification and package checks once a symlink-capable Windows account, a native Mac runner and the remaining notice dispositions are available.",
+      "title": "B7 · Complete Windows confinement checks",
+      "reason": "The remaining Windows cases need an account that can create file and directory symbolic links. Native macOS verification is deferred until a runner is available.",
       "task": "B7"
     },
     {
@@ -524,7 +524,7 @@
           "id": "B7",
           "title": "Full portable initialization and stable-reopen acceptance",
           "status": "blocked",
-          "detail": "Clean cf194d7 passed all 3,891 Linux tests and the SDK-free archive replays. The matching Mac handoff restored all 1,244 files offline. The 4 December recheck refused both Windows link types on C: and D:. GitHub reported zero registered repository self-hosted runners, and the latest hosted jobs received no runner or steps. The 19 Windows link cases, native Mac runs and hosted incident disposition remain open.",
+          "detail": "Clean cf194d7 passed all 3,891 Linux tests and the SDK-free archive replays. The 4 December recheck refused both Windows link types on C: and D:. The 19 Windows link cases and hosted incident disposition remain open. Native macOS verification is parked by the user. The verified 1,244-file Mac handoff is ready when a runner becomes available.",
           "phase": "release",
           "evidence": [
             "tracks/H-release-candidate.md#4-december-linux-qualification-on-the-full-windows-kit-source",
@@ -547,8 +547,8 @@
           ],
           "requiresGate": "backend",
           "blocker": {
-            "reason": "No native Mac runner is established. The last hosted macOS job stopped before setup with an account payment or spending-limit annotation. The current Windows account lacks file and directory symbolic-link privileges for the remaining confinement checks.",
-            "unblocksWhen": "Run the reviewed candidate and its declared workload, replays and stability checks on a native macOS runner. Complete the Windows symbolic-link confinement checks and the hosted-incident disposition. Keep manual UI, human/new-person, H10 and release acceptance in their recorded scopes.",
+            "reason": "The current Windows account lacks file and directory symbolic-link privileges for the remaining confinement checks. The native macOS portion is deferred until a runner is available.",
+            "unblocksWhen": "Complete the Windows symbolic-link confinement checks and hosted incident disposition. Full portable acceptance also requires the reviewed workload, replays and stability checks on native macOS once that portion resumes.",
             "evidence": [
               "tracks/H-release-candidate.md",
               "test-workload-profile.md",
@@ -2052,6 +2052,16 @@
     }
   ],
   "activity": [
+    {
+      "date": "2026-12-04",
+      "title": "Parked native macOS verification within B7",
+      "detail": "The user confirmed no Mac is available. The Windows walkthrough and frozen recording stay on the active demo path. Native macOS remains unverified, and the portable B7 and H6 release gates remain open."
+    },
+    {
+      "date": "2026-12-04",
+      "title": "Clarified the first screen of a new owned workspace",
+      "detail": "Before the first ledger event, Workspace shows the checkout name and guides the user to Start session. Checkpoint demo has its own action and retained inspection when an attempt is unconfirmed. The final focused test passed with real Relate and controlled Claude. D9 still needs the five-task participant walkthrough."
+    },
     {
       "date": "2026-12-04",
       "title": "Verified native Haiku selection on the full Windows kit",
@@ -8629,13 +8639,13 @@
       },
       {
         "id": "B7",
-        "title": "Native macOS acceptance",
+        "title": "Windows symbolic-link confinement",
         "status": "blocked",
-        "why": "No native Mac runner is established. Earlier Windows/Linux acceptance cannot prove native macOS behavior.",
-        "nextAction": "Obtain a native Mac runner, then run the pinned current acceptance command and preserve its actual source, environment and results. Continue the Windows demo independently.",
-        "owner": "External native Mac runner + agent.",
-        "proof": "Actual native macOS initialization/reopen and required qualification evidence; no cross-compile or borrowed platform claim.",
-        "demoImpact": "Release / portability gate. Does not block a Windows demo.",
+        "why": "This Windows account could not create file or directory links on C: or D:. The native macOS portion of B7 is parked until a Mac is available.",
+        "nextAction": "Run the current qualification command on a Windows account with permission to create both types of symbolic link.",
+        "owner": "Portable qualification on a symlink-capable Windows account.",
+        "proof": "Passing Windows link preflight and the 19 confinement cases on the reviewed source.",
+        "demoImpact": "The Windows demo can proceed. Full portability release acceptance stays open.",
         "taskIds": [
           "B7"
         ],
@@ -8643,7 +8653,11 @@
         "evidence": [
           {
             "label": "Portable acceptance",
-            "href": "tracks/B-stable-reopen-acceptance.md"
+            "href": "tracks/B-stable-reopen-acceptance.md#native-macos-deferral"
+          },
+          {
+            "label": "Windows link prerequisite",
+            "href": "tracks/H-replay-kit-tooling.md#4-december-windows-qualification-link-preflight"
           }
         ]
       },
