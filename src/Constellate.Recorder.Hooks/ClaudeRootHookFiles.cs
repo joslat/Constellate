@@ -12,8 +12,6 @@ internal sealed record ClaudeRootHookRow(ClaudeRootHookCandidate Value, byte[] D
 
 internal static class ClaudeRootHookFiles
 {
-    internal static readonly string[] HelperNames = ["Constellate.Recorder.Hooks.dll", "Constellate.Recorder.Hooks.deps.json",
-        "Constellate.Recorder.Hooks.runtimeconfig.json", "Constellate.Contracts.dll"];
     internal static readonly JsonSerializerOptions Json = new() { UnmappedMemberHandling = JsonUnmappedMemberHandling.Disallow };
     internal static async Task<ClaudeRootHookConfiguration> ConfigurationAsync(string path, CancellationToken ct)
     {
@@ -24,14 +22,14 @@ internal static class ClaudeRootHookFiles
             !Guid.TryParseExact(value.Run["standard-cli-".Length..], "N", out var id) || id == Guid.Empty ||
             !Path.IsPathFullyQualified(value.Checkout) || !ClaudeFileCaptureFiles.Same(Path.GetDirectoryName(path)!, value.Directory) ||
             Path.GetFileName(value.Directory) != "root-hook-capture" || Path.GetFileName(Path.GetDirectoryName(value.Directory)) != value.Run ||
-            value.HelperDigests is null || !value.HelperDigests.Keys.Order(StringComparer.Ordinal).SequenceEqual(HelperNames.Order(StringComparer.Ordinal))) throw ClaudeRootHookObservation.Invalid();
+            value.HelperDigests is null || !value.HelperDigests.Keys.Order(StringComparer.Ordinal).SequenceEqual(ClaudeHookHelper.Names.Order(StringComparer.Ordinal))) throw ClaudeRootHookObservation.Invalid();
         var root = Path.GetDirectoryName(value.Directory)!;
         if (!ClaudeFileCaptureFiles.Same(value.HelperDirectory, Path.Combine(value.Directory, "helper")) &&
             !ClaudeFileCaptureFiles.Same(value.HelperDirectory, Path.Combine(root, "file-capture", "helper"))) throw ClaudeRootHookObservation.Invalid();
         ClaudeFileCaptureFiles.Separate(value.Checkout, value.Directory);
         foreach (var directory in new[] { value.Directory, value.HelperDirectory, Path.Combine(value.Directory, "candidates") }) ClaudeSubagentHookFiles.RequireDirectory(directory);
         StandardCliLaunch.RealPath(value.Checkout);
-        foreach (var name in HelperNames)
+        foreach (var name in ClaudeHookHelper.Names)
             if (ClaudeFileCaptureFiles.Digest(await ClaudeFileCaptureFiles.ReadPrivateAsync(Path.Combine(value.HelperDirectory, name), 16 * 1024 * 1024, ct)) != value.HelperDigests[name]) throw ClaudeRootHookObservation.Invalid();
         return value;
     }

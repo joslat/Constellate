@@ -54,20 +54,7 @@ internal sealed class ClaudeFileCapturePlan
         var helper = Path.Combine(directory, "helper"); ClaudeSubagentHookFiles.CreateDirectory(helper);
         ClaudeSubagentHookFiles.CreateDirectory(Path.Combine(directory, "boundaries"));
         await ClaudeSubagentHookFiles.WriteNewAsync(Path.Combine(directory, "capture.lock"), [], ct);
-        var digests = new Dictionary<string, string>(StringComparer.Ordinal);
-        var source = Path.GetDirectoryName(hooksAssembly)!;
-        if (Path.GetFileName(hooksAssembly) != "Constellate.Recorder.Hooks.dll") throw ClaudeFileCaptureFiles.Invalid();
-        foreach (var name in new[] { "Constellate.Recorder.Hooks.dll", "Constellate.Recorder.Hooks.deps.json",
-                     "Constellate.Recorder.Hooks.runtimeconfig.json", "Constellate.Contracts.dll" })
-        {
-            var path = Path.Combine(source, name); StandardCliLaunch.RealPath(path);
-            if ((File.GetAttributes(path) & (FileAttributes.Directory | FileAttributes.ReparsePoint)) != 0) throw ClaudeFileCaptureFiles.Invalid();
-            var bytes = await File.ReadAllBytesAsync(path, ct);
-            if (bytes.Length is < 1 or > 16 * 1024 * 1024) throw ClaudeFileCaptureFiles.Invalid();
-            var target = Path.Combine(helper, name);
-            await ClaudeSubagentHookFiles.WriteNewAsync(target, bytes, ct);
-            digests.Add(name, ClaudeFileCaptureFiles.Digest(bytes));
-        }
+        var digests = await ClaudeHookHelper.StageAsync(hooksAssembly, helper, null, ct);
         var config = new ClaudeFileHookConfiguration(1, Path.GetFileName(launch.Directory), checkout, directory, helper, digests);
         var plan = new ClaudeFileCapturePlan(launch.Directory, launch.Options.Dotnet, config);
         await ClaudeSubagentHookFiles.WriteNewAsync(plan.ConfigurationPath, JsonSerializer.SerializeToUtf8Bytes(config, ClaudeFileCaptureFiles.Json), ct);

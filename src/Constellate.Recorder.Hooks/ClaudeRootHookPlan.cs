@@ -20,19 +20,8 @@ internal sealed class ClaudeRootHookPlan
         if (launch.FileCapture is null) ClaudeSubagentHookFiles.CreateDirectory(helper);
         ClaudeSubagentHookFiles.CreateDirectory(Path.Combine(directory, "candidates"));
         await ClaudeSubagentHookFiles.WriteNewAsync(Path.Combine(directory, "capture.lock"), [], ct);
-        if (Path.GetFileName(selected.HooksAssembly) != "Constellate.Recorder.Hooks.dll") throw ClaudeRootHookObservation.Invalid();
-        var source = Path.GetDirectoryName(selected.HooksAssembly)!; var digests = new Dictionary<string, string>(StringComparer.Ordinal);
-        foreach (var name in ClaudeRootHookFiles.HelperNames)
-        {
-            var path = Path.Combine(source, name); StandardCliLaunch.RealPath(path);
-            if (!File.Exists(path) || (File.GetAttributes(path) & (FileAttributes.Directory | FileAttributes.ReparsePoint)) != 0) throw ClaudeRootHookObservation.Invalid();
-            var info = new FileInfo(path); if (info.Length > 16 * 1024 * 1024) throw ClaudeRootHookObservation.Invalid();
-            var bytes = await File.ReadAllBytesAsync(path, ct); var digest = ClaudeFileCaptureFiles.Digest(bytes);
-            if (launch.FileCapture is { } files)
-            { if (files.Configuration.HelperDigests[name] != digest) throw ClaudeRootHookObservation.Invalid(); }
-            else await ClaudeSubagentHookFiles.WriteNewAsync(Path.Combine(helper, name), bytes, ct);
-            digests.Add(name, digest);
-        }
+        var digests = await ClaudeHookHelper.StageAsync(selected.HooksAssembly, helper,
+            launch.FileCapture?.Configuration.HelperDigests, ct);
         var config = new ClaudeRootHookConfiguration(1, Path.GetFileName(launch.Directory), options.Checkout, directory, helper, digests);
         var plan = new ClaudeRootHookPlan(launch.Directory, options.Launch.Dotnet, config);
         await ClaudeSubagentHookFiles.WriteNewAsync(plan.ConfigurationPath, JsonSerializer.SerializeToUtf8Bytes(config, ClaudeRootHookFiles.Json), ct);
@@ -48,7 +37,7 @@ internal sealed class ClaudeRootHookPlan
     internal async Task SealAsync(CancellationToken ct)
     {
         foreach (var path in new[] { ConfigurationPath, Path.Combine(root, "settings.json"), Path.Combine(root, "mcp.json"), Path.Combine(root, "connection.json") }
-            .Concat(ClaudeRootHookFiles.HelperNames.Select(name => Path.Combine(Configuration.HelperDirectory, name))))
+            .Concat(ClaudeHookHelper.Names.Select(name => Path.Combine(Configuration.HelperDirectory, name))))
             fixedFiles.Add(path, ClaudeFileCaptureFiles.Digest(await ClaudeFileCaptureFiles.ReadPrivateAsync(path, 16 * 1024 * 1024, ct)));
         await RequireAsync(ct);
     }
