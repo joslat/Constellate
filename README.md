@@ -199,7 +199,15 @@ dotnet run --project src/Constellate.App -c Release --no-build -- --live --dotne
 Optional local search over recorded turns adds `--memory-ollama http://127.0.0.1:11434` and needs a local Ollama
 service with the `bge-m3:latest` model. It is off unless you opt in.
 
-To run the tests: `dotnet test Constellate.slnx -c Release`.
+To run the tests, point them at the pinned Relate binary first:
+
+```powershell
+$env:CONSTELLATE_RELATE_BINARY = pwsh tools/relate/Get-Relate.ps1 | Select-Object -Last 1
+dotnet test Constellate.slnx -c Release
+```
+
+On Windows, 19 of the 3,918 tests need the symbolic-link privilege and fail without it
+([baseline](docs/reviews/2026-12-05-baseline.md)).
 
 ## What works and what does not
 

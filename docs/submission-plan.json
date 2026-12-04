@@ -72,7 +72,7 @@
     { "id": "R4", "phase": 0, "order": 5, "title": "One clean baseline",
       "what": "Build the solution and run the test suites once on main, so every later change is measured against a known state.",
       "doneWhen": "The build passes and the test counts are written into this plan with the command that produced them.",
-      "owner": "Claude", "lane": "Publish and CI", "est": 0.75, "deps": ["R1"], "status": "doing", "needs": "", "needsWhat": "", "jury": ["working"], "stretch": "" },
+      "owner": "Claude", "lane": "Publish and CI", "est": 0.75, "deps": ["R1"], "status": "done", "needs": "", "needsWhat": "", "jury": ["working"], "stretch": "" },
     { "id": "R5", "phase": 0, "order": 6, "title": "Scan the full history before it goes public",
       "what": "Search every commit on main and every remote branch for credentials, keys and transcripts, and list personal paths. Fix or exclude what is found.",
       "doneWhen": "Zero credential findings on main's history, reported with the command and its output.",
