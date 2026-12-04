@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
-  "sourceFingerprint": "8299cb76801af9feb2f7e719c008350cf88bcbde0085301d9e37829f060fce80",
-  "updatedAt": "2026-12-04T20:34:46.9710155+00:00",
+  "sourceFingerprint": "fc5609277580416ad859fac03560935746d710dc0dc6452dff7da6e98a76836d",
+  "updatedAt": "2026-12-04T20:37:40.9182020+00:00",
   "timezone": "Europe/Zurich",
   "headline": "4 December freeze qualification · D9 UI/UX review",
   "summary": "D9 is the next gate on the live demo path. The pinned Windows viewer is ready for the five-task human walkthrough. Physical Ctrl+3, the remaining specification evidence and the independent final ratings are pending. The earlier live checkpoint run recovered 24 of 24 rows with human approval. The frozen build still needs its own live recording. Native macOS verification is parked. Full Windows confinement remains open.",
@@ -2012,6 +2012,11 @@
     }
   ],
   "activity": [
+    {
+      "date": "2026-12-04",
+      "title": "Confirmed readability on the current Windows walkthrough build",
+      "detail": "Both independent reviewers rated e662b83 3/4 across 16 native captures at 1440 by 900 and 1100 by 760. The failed check names missing row 17, and the passing result and exact approval remain legible. Some secondary graph labels and lower Timeline lanes take more effort at minimum width. Human usability and the aggregate D9 score remain open."
+    },
     {
       "date": "2026-12-04",
       "title": "Prepared the native Memory retraction review",

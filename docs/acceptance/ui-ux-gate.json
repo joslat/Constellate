@@ -151,13 +151,14 @@
         "reviews/2026-12-03-compact-workspace-labels.md",
         "reviews/2026-12-03-d9-visual-readability-rating.md#polished-windows-package",
         "reviews/2026-12-03-d9-visual-readability-rating.md#conversation-build-at-both-windows-sizes",
+        "reviews/2026-12-03-d9-visual-readability-rating.md#current-windows-walkthrough-at-both-client-sizes",
         "reviews/2026-12-03-checkbox-focus-and-receipts.md",
         "reviews/2026-12-03-retained-sentence-inspector.md"
       ],
-      "ratingStage": "Both independent reviewers confirmed 3/4 on packaged 1b8a500 across 16 native captures",
+      "ratingStage": "Both independent reviewers confirmed 3/4 on packaged e662b83 across 16 native captures",
       "reasoning": {
-        "visualA": "Both sizes retain roles, the 23- and 24-row outcomes and the exact recorded approval in Inspector. Primary evidence leads the reading order. Small graph captions, ID prominence in Full detail and scrolling at minimum size limit the rating.",
-        "visualB": "Both sizes keep the primary facts and the pending-versus-approved distinction legible. Conversation separates the recorded file and result from the rule. Muted annotations and lower Timeline and Memory details require more effort at minimum width."
+        "visualA": "Both sizes retain the roles, the 23- and 24-row outcomes, the specific missing row and the exact approval in Inspector. Small graph captions, technical IDs in Full detail and scrolling at minimum size limit the rating.",
+        "visualB": "Both sizes keep the roles, outcomes, tabs and replay legible. A passing Inspector still needs context for its row-17 test interruption wording. Full detail gives IDs weight and lower Timeline lanes require scrolling at minimum width."
       }
     },
     {

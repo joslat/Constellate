@@ -136,3 +136,47 @@ Neither reviewer found a blocking defect in this category. The 3/4
 rating contributes 15 of 20 points. The five-task participant review,
 physical Ctrl+3, remaining specification checks and overall D9 score
 remain open. No model call ran.
+
+## Current Windows walkthrough at both client sizes
+
+The exact `e662b83` participant viewer rendered the original 140-event
+j11 history at 1440×900 and 1100×760, both at 96 DPI. Each size has
+native captures of Workspace Passing, Workspace Impact, Waiting, the
+exact approval, both Timeline detail levels, Conversation and Memory.
+The change since the previous readability review is the shared
+missing-row wording. The failed result now shows **Missing row: 17**
+in Inspector. The passing result and its approval remain visible at both
+sizes.
+
+Both independent reviewers rated the current viewer **3/4** for visual
+hierarchy and readability, contributing 15 of 20 points.
+
+| Frozen check | Reviewer A | Reviewer B |
+| --- | --- | --- |
+| Roles, words and outcomes | Workspace distinguishes the 23-row failure with row 17 missing from the 24-row pass. Waiting and Passing preserve full words and authorship in Inspector. | Both sizes show all four roles and both results. Waiting marks the proposal unapproved. The exact-sentence and Memory views show the approval in full. |
+| Night chart reading order | Inspector leads with selected facts. Result glyphs and text distinguish outcomes. Conversation keeps read-only session, file and check information separate from rule evidence. | The selected evidence leads, with colour supported by text and glyphs. Technical IDs draw attention in Full detail. The passing Inspector says **Stopped at row 17** alongside **Missing rows: none**, so the recovery test interruption needs context. |
+| Critical content at both sizes | The main facts and controls stay visible. Narrow Timeline lanes and Memory history need scrolling, and small graph annotations take more effort to read. | The selected result, exact words, tabs and replay controls stay legible. Lower Timeline lanes need scrolling at minimum width. Some graph annotations and one secondary Workspace line need Inspector or scrolling. |
+
+The reviewers found no blocking defect in the sampled readability
+scope. The remaining secondary detail and interruption wording limited
+the rating.
+
+The capture processes exited 0 with empty stderr. The 121 viewer files,
+App module and original recording kept their hashes. The trace checks
+confirmed a disconnected, read-only viewer with the composer unavailable.
+No physical keyboard input or model call ran. The image and trace pins
+are in `D:/Constellate-D9-Readability-E662B83-20261204/verification.json`
+with SHA-256
+`CD4A80810009C7A0370404432D796BDA75533415A44B208FF14DB6881BCD55A5`.
+
+```powershell
+$review = 'D:/Constellate-D9-Readability-E662B83-20261204'
+dotnet build "$review/probe/Constellate.NativeReadabilityReview.csproj" -c Release --nologo -p:NuGetAudit=false
+python "$review/run_verified_readability.py"
+python "$review/Verify-ReadabilityCaptures.py"
+```
+
+The build had zero warnings and errors. Both Python commands exited 0.
+These commands used a fresh evidence directory for the capture outputs.
+The five-task participant review, physical Ctrl+3, remaining applicable
+live specification and overall D9 score remain open.

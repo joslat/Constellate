@@ -45,11 +45,11 @@ also corrected **Missing row: 17** across the live and recorded result
 views. [Mixed-DPI and caption evidence](reviews/2026-12-03-d9-specification-disposition.md#mixed-dpi-minimum-and-missing-row-captions)
 
 Both independent reviewers rated visual hierarchy and readability 3/4
-on the `1b8a500` viewer. Its native captures at both sizes retain the 23-
+on the current `e662b83` viewer. Its native captures at both sizes retain the 23-
 and 24-row results and the exact approval. Narrow Timeline and Memory
 still have secondary details below the fold. The overall D9 score is
 unassessed.
-[Current visual review](reviews/2026-12-03-d9-visual-readability-rating.md#conversation-build-at-both-windows-sizes)
+[Current visual review](reviews/2026-12-03-d9-visual-readability-rating.md#current-windows-walkthrough-at-both-client-sizes)
 
 The same `1b8a500` build now has reviewed native evidence at both sizes
 for the retained sub-agent, worktree and hand-over views. The hand-over
