@@ -124,6 +124,41 @@ public sealed class LiveCohortTests(ITestOutputHelper diagnostics)
     }
 
     [Fact]
+    public async Task WindowsCommandWaitsForThePublishedFileToBecomeReadable()
+    {
+        if (!OperatingSystem.IsWindows()) return;
+        using var paths = new LiveWorkspaceTests.Paths();
+        await using var control = new LiveCohortControl(paths.Root);
+        var ct = TestContext.Current.CancellationToken;
+        using var cancellation = CancellationTokenSource.CreateLinkedTokenSource(ct);
+        var waiting = control.WaitAsync("start", null, cancellation.Token);
+        try
+        {
+            var requestPath = await RequestAsync(paths.Root, "01-start", waiting);
+            using var request = JsonDocument.Parse(await ReadPublishedRequestAsync(requestPath));
+            var pending = Path.Combine(control.DirectoryPath, "start.pending");
+            var command = Path.Combine(control.DirectoryPath, "01-start.command.json");
+            var expected = JsonSerializer.SerializeToUtf8Bytes(request.RootElement.GetProperty("Expected"));
+            await LiveCohortControl.PublishAsync(pending, expected, ct);
+            using (var lockHandle = new FileStream(pending, FileMode.Open, FileAccess.Read, FileShare.Delete))
+            {
+                File.Move(pending, command);
+                await Assert.ThrowsAsync<TimeoutException>(() => waiting.WaitAsync(TimeSpan.FromSeconds(1), ct));
+                Assert.Empty(control.Receipts);
+            }
+            Assert.Null(await waiting.WaitAsync(TimeSpan.FromSeconds(10), ct));
+            Assert.Single(control.Receipts);
+            Assert.Equal(expected, await File.ReadAllBytesAsync(Path.Combine(control.DirectoryPath, "01-start.accepted.bytes"), ct));
+            Assert.Throws<IOException>(() => File.Open(command, FileMode.Open, FileAccess.Write, FileShare.Read).Dispose());
+        }
+        finally
+        {
+            cancellation.Cancel();
+            try { await waiting; } catch (OperationCanceledException) { }
+        }
+    }
+
+    [Fact]
     public async Task WindowsOwnedNullDaclDirectoryIsNotClassifiedAsPrivate()
     {
         if (!OperatingSystem.IsWindows()) return;

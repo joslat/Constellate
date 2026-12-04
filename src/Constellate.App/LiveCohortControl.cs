@@ -10,6 +10,8 @@ namespace Constellate.App;
 internal sealed class LiveCohortControl : IAsyncDisposable
 {
     internal const int MaxCommandBytes = 65_536;
+    private const int WindowsSharingViolation = unchecked((int)0x80070020);
+    private static readonly TimeSpan PollInterval = TimeSpan.FromMilliseconds(200);
     private readonly string directory;
     private readonly string run = Guid.NewGuid().ToString("N");
     private readonly Dictionary<string, (FileStream Stream, byte[] Bytes)> consumed = new(StringComparer.Ordinal);
@@ -46,7 +48,17 @@ internal sealed class LiveCohortControl : IAsyncDisposable
             if (Path.Exists(commandPath))
             {
                 RequirePrivateFile(commandPath);
-                var stream = new FileStream(commandPath, FileMode.Open, FileAccess.Read, FileShare.Read, 4096, FileOptions.Asynchronous);
+                FileStream stream;
+                try
+                {
+                    stream = new(commandPath, FileMode.Open, FileAccess.Read, FileShare.Read, 4096, FileOptions.Asynchronous);
+                }
+                catch (IOException error) when (OperatingSystem.IsWindows() && error.HResult == WindowsSharingViolation)
+                {
+                    // A newly published command may still have a conflicting Windows handle.
+                    await Task.Delay(PollInterval, ct).ConfigureAwait(false);
+                    continue;
+                }
                 try
                 {
                     var bytes = await ReadCommandAsync(stream, ct).ConfigureAwait(false);
@@ -61,7 +73,7 @@ internal sealed class LiveCohortControl : IAsyncDisposable
                 }
                 finally { if (stream is not null) await stream.DisposeAsync().ConfigureAwait(false); }
             }
-            await Task.Delay(TimeSpan.FromMilliseconds(200), ct).ConfigureAwait(false);
+            await Task.Delay(PollInterval, ct).ConfigureAwait(false);
         }
     }
 

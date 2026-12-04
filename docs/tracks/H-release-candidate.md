@@ -158,6 +158,32 @@ The original run and the repeat are retained under
 `D:/Constellate-Windows-App-078f0ce-20261204` and
 `D:/Constellate-Windows-Reliability-31bbd1e-20261204`.
 
+#### Headless cohort sharing repair
+
+A Windows test exposed the same sharing violation by holding a read
+handle across publication of an actual cohort test command. The
+original app failed at the command open with Win32 sharing violation
+32. The repaired app polls at its existing interval until that
+pending command can open for reading. It then validates the exact
+bytes and holds that original read handle until close. A blocked
+command produces no receipt. The test also checks that the accepted
+handle excludes a writer.
+
+All 25 affected Windows App tests passed with the pinned Relate
+runtime. The corrected App's authored and recorded replays applied 21
+and 22 events respectively, each recovered 24 rows, and neither
+initialized the UI. Both independent reviews accepted the retry
+scope. The traces under `D:/Constellate-Windows-Cohort-Share-20261204`
+retain the original failure, corrected run and both replay receipts.
+This is a headless operator-path repair. The D9 participant package
+continues to verify its previously reviewed UI and original j11
+recording. No model or human approval ran in this check.
+
+```powershell
+$evidence = 'D:/Constellate-Windows-Cohort-Share-20261204'
+dotnet test tests/Constellate.App.Tests/Constellate.App.Tests.csproj -c Release --no-restore --artifacts-path (Join-Path $evidence 'artifacts') -m:1 -p:CopilotSkipCliDownload=true --blame-hang-timeout 3m --blame-hang-dump-type none --filter 'FullyQualifiedName~LiveCohortTests' --logger 'trx;LogFileName=corrected.trx' --results-directory $evidence
+```
+
 ## 4 December Windows kit with replay motion
 
 The clean `c6e32db` checkout on C: produced a full Windows engineering

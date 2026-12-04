@@ -85,8 +85,10 @@ belongs to `078f0ce`.
 
 The earlier Windows App suite also reported a command-file sharing
 violation and an unconfirmed setup approval during a Memory Search
-test. An isolated repeat on the repaired source will run after that
-suite exits.
+test. A native regression reproduced the sharing violation and
+verified the repair in all 25 affected Windows tests. The Memory
+Search repeat remains queued on the exact retained `31bbd1e`
+assemblies behind the earlier suite.
 [Windows reliability follow-up](tracks/H-release-candidate.md#windows-app-reliability-follow-up)
 
 The full `c6e32db` Windows engineering kit includes that replay polish.
