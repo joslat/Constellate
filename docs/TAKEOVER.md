@@ -68,6 +68,12 @@ Ubuntu 24.04 with ICU. The setup guide records these prerequisites for
 judges.
 [Host requirement evidence](reviews/2026-12-03-relate-binary-host-requirements.md) · [Current offline package proof](reviews/2026-12-03-claude-client-limits.md#matching-windows-and-linux-rehearsal-packages)
 
+The matching `c546aab` Windows and Linux x64 kits carry the pinned
+upstream license for all 12 Avalonia packages. Both passed the relocated
+keyless replays and 23 Relate and Copilot notice checks. Final
+redistribution review remains open.
+[Avalonia notice verification](tracks/H-release-candidate.md#4-december-avalonia-package-notice-verification)
+
 The private j11 curation rehearsal verified how to take the closed live
 store through exact event selection, replay, and a portable `.rl` query.
 The original store and the staged snapshot returned the same proof row

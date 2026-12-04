@@ -119,8 +119,8 @@
 </div>
 <script id="progress-data" type="application/json">{
   "schemaVersion": 2,
-  "sourceFingerprint": "7c27ba7eb33c9e09e59264a93a5fa221e97c4053e86bca2ce6897fd11a471e45",
-  "updatedAt": "2026-12-04T00:31:01.0689849+00:00",
+  "sourceFingerprint": "add3304b308ee71be823b19db4f1618e700f61e413357a2d42b6a07b9178f549",
+  "updatedAt": "2026-12-04T00:52:24.0853195+00:00",
   "timezone": "Europe/Zurich",
   "headline": "4 December freeze qualification · D9 UI/UX review",
   "summary": "D9 is the next gate on the live demo path. The pinned Windows viewer is ready for the five-task human walkthrough. Physical Ctrl+3, the remaining specification evidence and the independent final ratings are pending. The earlier live checkpoint run recovered 24 of 24 rows with human approval. The frozen build still needs its own live recording. Full Windows confinement and native macOS remain release requirements.",
@@ -1780,10 +1780,11 @@
           "id": "H5",
           "title": "Self-contained Windows / macOS / Linux builds",
           "status": "planned",
-          "detail": "Clean 12f3216 Windows and Linux x64 kits passed both relocated replays, 23 notice checks and 72 affected App tests each. SDK-free offline Linux read the latest Windows-created snapshot without changing its bytes. Final notice review, native macOS, Windows confinement and frozen packages remain open.",
+          "detail": "Clean c546aab Windows and Linux x64 kits include the exact Avalonia MIT license for all 12 matching packages. Both passed relocated replays and 23 Relate and Copilot notice checks. Earlier 12f3216 verified 72 affected App cases per platform and the offline Linux snapshot query. Final notice review, native macOS, Windows confinement and frozen packages remain open.",
           "phase": "release",
           "evidence": [
             "reviews/2026-12-03-claude-client-limits.md#matching-windows-and-linux-rehearsal-packages",
+            "tracks/H-release-candidate.md#4-december-avalonia-package-notice-verification",
             "reviews/2026-12-03-windows-kit-notices.md",
             "reviews/2026-12-03-questpdf-package-notices.md",
             "reviews/2026-12-03-copilot-archive-audit.md",
@@ -2010,6 +2011,11 @@
     }
   ],
   "activity": [
+    {
+      "date": "2026-12-04",
+      "title": "Verified the Avalonia license in both native replay kits",
+      "detail": "The clean c546aab Windows and Linux x64 packages preserved one exact upstream notice and linked 12 Avalonia NuGet dependencies to it. Both passed the relocated keyless replays and 23 Relate and Copilot notice checks. The altered license fixture was refused before staging."
+    },
     {
       "date": "2026-12-04",
       "title": "Prepared the verified saved-history launcher for the D9 participant",

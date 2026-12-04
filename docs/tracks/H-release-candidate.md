@@ -261,6 +261,40 @@ covered the package guide, all six Windows native members and the Lato
 OFL. The Windows symbolic-link privilege and full redistribution and
 platform reviews remain open. See the [archive and replay audit](../reviews/2026-12-03-questpdf-package-notices.md).
 
+## 4 December Avalonia package notice verification
+
+The clean `c546aab` builds added the exact upstream Avalonia 12.1.6 MIT
+license to both native x64 kits. Each kit contains one identical copy
+and links all 12 Avalonia packages to it after validating the restored
+NuGet metadata. Inter and the separately versioned ANGLE package keep
+their own notices. An altered license failed the builder's hash check
+before it created a kit. Both source reviewers accepted this scope.
+[Upstream notice and reuse record](../reuse.md#4-december-avalonia-package-notice)
+
+| Kit | Payload files | Manifest SHA-256 |
+| --- | ---: | --- |
+| Windows x64 | 670 | `62E1D3D2B73C1EBA24B71788DB91250EDCA791AE8AF17BE61F8680EA26289FE1` |
+| Linux x64 | 649 | `1C87ABD8371485DD894E00155D3B6FC0C1D974BBE366A50851DE4DF5600DF36E` |
+
+The relocated kits passed both keyless replays, the five Relate notice
+checks and 18 Copilot notice checks on each platform. Both kit verifiers
+reported stable payload hashes and the closed Relate children. The
+Linux verification ran with networking disabled. The native Linux
+build used a verified shallow-source archive after a slow Windows
+bind-mounted Git transfer. Build, guard and verifier receipts are
+under `.relate/avalonia-notice-20261204`.
+
+```powershell
+pwsh -NoProfile -File tools/release/Build-ReplayKit.ps1 -OutputDirectory $kit
+pwsh -NoProfile -File tools/release/Test-ReplayKit.ps1 -KitDirectory $relocated -ManifestSha256 $manifest
+pwsh -NoProfile -File tools/release/Test-ReplayKitRelateNotice.ps1 -KitDirectory $relocated -ManifestSha256 $manifest
+pwsh -NoProfile -File tools/release/Test-ReplayKitCliNotice.ps1 -KitDirectory $relocated
+```
+
+This adds the primary Avalonia license to the kit. Broader native and
+embedded component notices, final redistribution review and the frozen
+packages retain their release requirements.
+
 ## 3 December Windows snapshot rehearsal
 
 The closed 22-event public replay store round-tripped through a `.rl` with
