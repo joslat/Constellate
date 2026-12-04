@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
-  "sourceFingerprint": "906c8233d3f6e116b3312de93ee34814ebc7d720ce3b7f476003596f150415cc",
-  "updatedAt": "2026-12-04T19:08:47.4989234+00:00",
+  "sourceFingerprint": "cf57cd67dbc862b905ad0b211e1a44f1640e011aeeed83054e35c2383c7fe36d",
+  "updatedAt": "2026-12-04T19:13:28.6560949+00:00",
   "timezone": "Europe/Zurich",
   "headline": "4 December freeze qualification · D9 UI/UX review",
   "summary": "D9 is the next gate on the live demo path. The pinned Windows viewer is ready for the five-task human walkthrough. Physical Ctrl+3, the remaining specification evidence and the independent final ratings are pending. The earlier live checkpoint run recovered 24 of 24 rows with human approval. The frozen build still needs its own live recording. Native macOS verification is parked. Full Windows confinement remains open.",
@@ -138,8 +138,8 @@
       "id": "freeze",
       "title": "Feature freeze",
       "date": "2026-12-04",
-      "state": "planned",
-      "note": "Finish or cut additions in order, stabilize, then record the frozen build."
+      "state": "open",
+      "note": "D9 still needs the participant walkthrough, applicable specification checks and independent final ratings. Candidate selection and the fresh H10 recording follow D9."
     },
     {
       "id": "submit",
@@ -161,14 +161,34 @@
       "task": "H10"
     },
     {
-      "title": "B7 · Complete Windows confinement checks",
-      "reason": "The remaining Windows cases need an account that can create file and directory symbolic links. Native macOS verification is deferred until a runner is available.",
+      "title": "B7 · In parallel, qualify Windows confinement",
+      "reason": "The remaining Windows cases need an account that can create file and directory symbolic links. Native macOS verification is parked until a runner is available.",
       "task": "B7"
     },
     {
-      "title": "D21 · Rehearse the full workflow in one workspace",
-      "reason": "Allow 30–45 minutes for the continuous real Claude and Relate walkthrough, including human composer approval and explicit Overseer consent.",
-      "task": "D21"
+      "title": "H5 · In parallel, resolve the package notices and release scope",
+      "reason": "Complete the remaining AgentMemory notice decision and verify the selected package contents. Final packages use the selected frozen build.",
+      "task": "H5"
+    },
+    {
+      "title": "H4 · Curate the inspectable Relate snapshot",
+      "reason": "Allow 30–45 minutes after H10 to export the recorded graph and verify the direct proof.",
+      "task": "H4"
+    },
+    {
+      "title": "H6 · Verify the final judge path",
+      "reason": "Allow 30–60 minutes after H4, H5 and B7 for a fresh person or clean-machine run of the final instructions and graph proof.",
+      "task": "H6"
+    },
+    {
+      "title": "H7 · Finish the video and Devpost copy",
+      "reason": "Use the fresh H10 footage, the exact H4 proof and the judge route verified in H6.",
+      "task": "H7"
+    },
+    {
+      "title": "H8 · Verify publication and submit",
+      "reason": "Check the reviewed public source, notices, links and final assets before the 10 December internal submission target.",
+      "task": "H8"
     }
   ],
   "tracks": [
@@ -8210,69 +8230,71 @@
     ],
     "countLabel": "Demo path checkpoints",
     "scope": "Active · Freeze qualification and D9",
-    "summary": "The earlier live checkpoint demo passed H15. The tracker counts closed milestones. The separate D9 quality score is unassessed. D9 human and specification evidence comes before the fresh frozen-build recording."
+    "summary": "The earlier live checkpoint demo passed H15. The overall D9 usability score awaits the remaining assessments. D9 human and specification evidence comes before the fresh frozen-build recording."
   },
   "overview": {
     "priority": {
-      "title": "Windows takeover on C:",
-      "summary": "The C: checkout has the retained demo and reviewed UI fixes. Windows keyless replay and the two measured native read-only routes passed. The D9 human repeat and live acceptance remain active.",
-      "cutLine": "Broader capture, general attachment, latency metrics, Unicode breadth and extra polish wait behind the first usable demo. Permission, recovery, newer-edit and truthful-evidence protections remain required.",
+      "title": "What the submission needs",
+      "summary": "The accepted Windows Claude checkpoint is ready for rehearsal. Finish D9, select the Windows candidate, then capture the fresh H10 approval and recovery for the final Relate proof.",
+      "cutLine": "Keep the submission focused on the approved rule, the fresh Fixer, the 24-row result and the keyless judge route. Broader harness attachment and optional product polish wait.",
       "next": [
         {
-          "title": "Close the current App wiring fixes",
-          "status": "done",
-          "detail": "Acceptedc320898:38 affected App cases compositionally,9 Host cases, two rendered component frames and both reviews.",
-          "taskIds": [
-            "C9"
-          ],
-          "evidence": [
-            {
-              "label": "Current Git/App gate",
-              "href": "reviews/2026-11-29-c9-git-commit-observation.md"
-            }
-          ]
-        },
-        {
-          "title": "Verify the keyless recorded story (console)",
-          "status": "done",
-          "detail": "Currentc320898 recorded22 observations verified through real Relate. Clean3657tests and packaging coverage accepted compositionally by both reviews after disk-capacity recovery; original full-command report remains failed. No GUI/new harness/model/check execution from replay.",
-          "taskIds": [
-            "H3"
-          ],
-          "evidence": [
-            {
-              "label": "Evidence",
-              "href": "reviews/2026-11-19-recorded-replay.md"
-            }
-          ]
-        },
-        {
-          "title": "Complete the real native demo",
-          "status": "done",
-          "detail": "ACCEPTED a08e284/j11:14/14steps,13/13functional,6/6visualminimum;actualhumanR2,freshFixer,23-to-24,provenance,reopen,bothreviews.",
-          "taskIds": [
-            "H15"
-          ],
-          "evidence": [
-            {
-              "label": "Accepted real native workflow",
-              "href": "reviews/2026-11-30-native-joint-acceptance.md"
-            }
-          ]
-        },
-        {
-          "title": "Finish UI specification and usability acceptance",
+          "title": "Finish the D9 acceptance review",
           "status": "active",
-          "detail": "The current R2 source has rubric ratings of 3/4 for visual readability, story clarity and controls. Accessibility, specification, task usability and the actual five-task repeat remain open. The required score is 85/100 with all hard gates met.",
+          "detail": "The pinned Windows viewer opens the original 140-event recording. Observe the five participant tasks and physical Ctrl+3, then record the applicable live checks and both reviewers’ final ratings.",
           "taskIds": [
-            "D9",
-            "H7",
-            "H10"
+            "D9"
           ],
           "evidence": [
             {
-              "label": "UI/UX gate",
-              "href": "acceptance/ui-ux-gate.md"
+              "label": "Participant and operator steps",
+              "href": "acceptance/freeze-rehearsal.md#1-observe-the-five-task-walkthrough"
+            }
+          ]
+        },
+        {
+          "title": "Prepare package and platform acceptance in parallel",
+          "status": "blocked",
+          "detail": "The Windows confinement tests need symlink privileges. The notice decision remains open and native macOS is parked. Keep the accepted engineering replays available while resolving release scope.",
+          "taskIds": [
+            "H5",
+            "B7"
+          ],
+          "evidence": [
+            {
+              "label": "Package notice preflight",
+              "href": "tracks/H-release-candidate.md#agentmemory-notice-preflight"
+            }
+          ]
+        },
+        {
+          "title": "Record the frozen run and export its graph",
+          "status": "planned",
+          "detail": "After D9 and candidate selection, capture one real human approval, the fresh Fixer’s delivery and both recovery outcomes. Bind the final snapshot to that run.",
+          "taskIds": [
+            "H10",
+            "H4"
+          ],
+          "evidence": [
+            {
+              "label": "Frozen recording steps",
+              "href": "acceptance/freeze-rehearsal.md#2-record-the-fresh-live-run-after-d9-and-freeze"
+            }
+          ]
+        },
+        {
+          "title": "Verify the judge experience and finish the entry",
+          "status": "planned",
+          "detail": "After the final snapshot and package prerequisites, test the judge route with a fresh person or clean machine. Finish the video and public entry with those verified assets.",
+          "taskIds": [
+            "H6",
+            "H7",
+            "H8"
+          ],
+          "evidence": [
+            {
+              "label": "Priority table and estimates",
+              "href": "submission-status-2026-12-04.html#tasks"
             }
           ]
         }

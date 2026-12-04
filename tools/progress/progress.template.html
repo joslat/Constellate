@@ -86,12 +86,12 @@
     <section class="overview" id="overview" aria-label="Build overview">
       <div class="overview-top">
         <section class="orbit-panel" aria-labelledby="orbit-heading">
-          <div class="orbit-head"><h2 id="orbit-heading">Eight tracks. Every milestone.</h2><a href="#track-browser">Explore tasks ↓</a></div>
+          <div class="orbit-head"><h2 id="orbit-heading">Tracked tasks by ownership</h2><a href="#track-browser">Explore tasks ↓</a></div>
           <div id="track-orbit"></div><div class="track-key" id="track-key" aria-label="Choose a track"></div>
           <div class="overview-legend" id="overview-legend"></div>
-          <p class="orbit-note">One outer segment is one tracked milestone. Select a segment for its task, or a letter for its track. Milestone counts do not measure effort or product readiness. <a href="#red-zones" data-show-red-zones>Show red zones →</a></p>
+          <p class="orbit-note">One segment represents one task. Tracks group owners, and delivery phases show what must happen in order. Tasks vary in size. <a href="#delivery-flow">See phase dependencies →</a></p>
         </section>
-        <section class="priority-panel" id="build-priority" aria-labelledby="priority-title"><div class="eyebrow">Current priority · build to the first real demo</div><h2 id="priority-title"></h2><p class="priority-copy" id="priority-summary"></p><div class="priority-cut" id="priority-cut"></div><ol class="priority-next" id="priority-next"></ol></section>
+        <section class="priority-panel" id="build-priority" aria-labelledby="priority-title"><div class="eyebrow">Current priority · freeze and submission</div><h2 id="priority-title"></h2><p class="priority-copy" id="priority-summary"></p><div class="priority-cut" id="priority-cut"></div><ol class="priority-next" id="priority-next"></ol></section>
       </div>
       <section class="overview-section" id="demo-readiness" aria-labelledby="demo-heading"><div class="overview-heading"><h2 id="demo-heading">What can we demonstrate?</h2><p>Recorded replay, real CLI evidence and a current native App rehearsal are separate claims. Each card keeps its own scope.</p></div><div class="demo-grid" id="demo-grid"></div></section>
 
@@ -110,8 +110,8 @@
     <section class="stats" id="stats" aria-label="Progress totals"></section>
     <section class="gates" id="gates" aria-label="Delivery gates"></section>
     <section class="delivery" aria-labelledby="delivery-heading"><h2 id="delivery-heading">Delivery order, across the tracks</h2><p id="dependency-note"></p><ol class="delivery-flow" id="delivery-flow" aria-label="Phase dependency chain"></ol><div class="dependency-picker"><label for="dependency-task">Explore a task's direct dependencies</label><select id="dependency-task"></select></div><div class="dependency-graph" id="dependency-graph" aria-label="Direct task prerequisite graph"></div><div class="dependency-state" id="dependency-state" aria-live="polite"></div></section>
-    <section class="workboard" id="quality-gate" aria-labelledby="quality-title"><div class="eyebrow">D9 · after real joint H15 acceptance</div><h2 id="quality-title">UI / UX and design acceptance</h2><p class="fine">Compare the actual native app with the approved specifications. Missing observations stay unassessed. A score alone never accepts the milestone.</p><div class="work-evidence" id="quality-summary"></div><div id="quality-categories" class="quality-categories"></div><ul id="quality-hard-checks" class="fine"></ul><p id="quality-stop" class="fine"></p><p class="work-links"><a href="acceptance/ui-ux-gate.md">Rubric, specification matrix and stop rule</a> · <a href="acceptance/ui-ux-gate.json">Current unassessed scorecard</a></p></section>
-    <div class="layout" id="track-browser"><section aria-labelledby="track-heading"><div class="section-head"><div><h2 id="track-heading">Ownership tracks and milestones</h2><p>A–H group component owners; the phase chain above sets delivery order. Reviews cover named increments. Counts do not estimate effort or whole-product completion.</p></div><button id="expand-all" type="button">Expand all</button></div><div class="toolbar"><input id="search" type="search" placeholder="Find a track, task or evidence…" aria-label="Search tracks and tasks"><select id="track-filter" aria-label="Filter by track"><option value="all">All tracks</option></select></div><div class="filters" id="filters" aria-label="Filter task status"></div><div class="legend" id="legend"></div><div class="tracks" id="tracks"></div></section>
+    <section class="workboard" id="quality-gate" aria-labelledby="quality-title"><div class="eyebrow">D9 · after real joint H15 acceptance</div><h2 id="quality-title">UI / UX and design acceptance</h2><p class="fine">Compare the actual native app with the approved specifications. Missing observations stay unassessed. D9 acceptance requires a passing score, the hard gates and reviewed evidence.</p><div class="work-evidence" id="quality-summary"></div><div id="quality-categories" class="quality-categories"></div><ul id="quality-hard-checks" class="fine"></ul><p id="quality-stop" class="fine"></p><p class="work-links"><a href="acceptance/ui-ux-gate.md">Rubric, specification matrix and stop rule</a> · <a href="acceptance/ui-ux-gate.json">Current D9 scorecard</a></p></section>
+    <div class="layout" id="track-browser"><section aria-labelledby="track-heading"><div class="section-head"><div><h2 id="track-heading">Ownership tracks and tasks</h2><p>A–H group component owners; the phase chain above sets delivery order. Reviews cover named increments. Counts do not estimate effort or whole-product completion.</p></div><button id="expand-all" type="button">Expand all</button></div><div class="toolbar"><input id="search" type="search" placeholder="Find a track, task or evidence…" aria-label="Search tracks and tasks"><select id="track-filter" aria-label="Filter by track"><option value="all">All tracks</option></select></div><div class="filters" id="filters" aria-label="Filter task status"></div><div class="legend" id="legend"></div><div class="tracks" id="tracks"></div></section>
     <aside class="side" aria-label="Next work and verification"><section class="side-panel"><div class="eyebrow" style="margin-bottom:8px">Critical path</div><h2>What comes next</h2><ol class="next" id="next"></ol></section><section class="side-panel evidence"><h2>Local test evidence</h2><p id="test-summary"></p><code id="test-command"></code><div id="suites"></div><p id="test-note"></p></section><section class="side-panel evidence"><h2>Hosted CI history</h2><div id="ci-latest"></div><h3>Last accepted hosted build</h3><div class="ci-tags" id="ci-platforms"></div><p id="ci-summary"></p><a id="ci-link" target="_blank" rel="noopener noreferrer">Open accepted CI evidence ↗</a><div class="constraints" id="constraints"></div></section></aside></div>
     <section class="activity" aria-labelledby="activity-heading"><h2 id="activity-heading">Latest evidence and decisions</h2><div class="activity-grid" id="activity"></div></section>
     <noscript>This dashboard needs JavaScript for local filters and task details. The complete data is available in <a href="progress-data.json">progress-data.json</a> and the narrative is in <a href="execution-plan.md">execution-plan.md</a>.</noscript>
@@ -171,7 +171,7 @@
     if(waiting.length) reasons.push(`Unfinished predecessors: ${waiting.join(', ')}.`);
     if(gate && !gatePassed(gate.id)) reasons.push(`Phase gate still open: ${gate.title}.`);
     if(task.blocker) reasons.push(task.blocker.reason);
-    if(task.status==='done') return 'Verified within the stated milestone scope; this does not sign off its whole track.';
+    if(task.status==='done') return 'Verified within the task scope. Whole-track acceptance is tracked separately.';
     if(task.status==='deferred') return task.deferralReason || task.blocker?.reason || 'Deferred by the recorded scope decision.';
     return reasons.join(' ') || (task.status==='active' || task.status==='review' ? 'This task is active; completion still requires its recorded evidence and reviews.' : 'Prerequisites are recorded as satisfied; ready to schedule within the active work package, not automatically started.');
   }
@@ -237,9 +237,14 @@
   const date = new Date(data.updatedAt);
   document.getElementById('updated').textContent = 'Updated ' + new Intl.DateTimeFormat('en-GB',{dateStyle:'medium',timeStyle:'short',timeZone:data.timezone}).format(date) + ' · '+data.timezone+' · local development snapshot';
   const complete = data.tracks.filter(track => track.wholeTrackComplete).length;
+  const verifiedTasks = total('done');
+  const openSummary = ['active','review','planned','blocked','deferred']
+    .map(status => [total(status), labels[status].toLowerCase()])
+    .filter(([count]) => count > 0)
+    .map(([count,label]) => `${count} ${label}`).join(' · ');
   const stats = [
-    [total('done'),'Milestones verified',`${tasks.length} milestones explicitly tracked`,'primary'],
-    [total('active') + total('review'),'Active or in review',`${total('blocked')} blocked · ${total('planned')} planned`,''],
+    [`${verifiedTasks} / ${tasks.length}`,'Tracked tasks verified','Each task counts once. Acceptance covers its recorded scope.','primary'],
+    [tasks.length - verifiedTasks,'Open tasks',openSummary || 'All tracked tasks verified.',''],
     [`${complete} / ${data.tracks.length}`,'Whole tracks signed off','Core increments can pass while later scope remains.',''],
     [new Intl.NumberFormat('en-GB').format(data.checkpoint.passed),'Latest full solution run',`${data.checkpoint.platform} · ${data.checkpoint.revision}`,'']
   ];
@@ -269,9 +274,9 @@
       const done = track.tasks.filter(task=>task.status==='done').length;
       const segments = Object.keys(labels).map(status=>({status,count:track.tasks.filter(task=>task.status===status).length})).filter(item=>item.count);
       const rows = visible.map(task=>`<article class="task" id="task-${task.id}"><div class="task-top"><div class="task-name"><span class="task-id">${task.id}</span>${esc(task.title)}</div>${badge(task.status)}</div><p>${esc(task.detail)}</p>${blockerDetails(task)}${task.status!=="done"?`<p><strong>Readiness:</strong> ${esc(readiness(task))}</p>`:""}<p class="prerequisites"><strong>Predecessors:</strong> ${dependencyLinks(task)}</p>${task.requiresGate?`<p><strong>Phase gate:</strong> ${esc(gateById.get(task.requiresGate)?.title)}</p>`:""}<span class="phase">${phases[task.phase]}</span></article>`).join('');
-      return `<details class="track" id="track-${track.id}" data-track="${track.id}" ${expanded.has(track.id)||query||select.value!=='all'?'open':''}><summary><span class="letter">${track.id}</span><div><div class="name">${esc(track.name)}</div><div class="track-summary">${esc(track.summary)}</div><div class="meter" role="img" aria-label="${done} of ${track.tasks.length} tracked milestones verified">${segments.map(item=>`<i class="${item.status}" style="width:${100*item.count/track.tasks.length}%" title="${item.count} ${labels[item.status]}"></i>`).join('')}</div><div class="counts">${done} / ${track.tasks.length} verified · whole-track acceptance ${track.wholeTrackComplete?'complete':'still open'}</div></div><span class="chevron" aria-hidden="true">›</span></summary><div class="task-list">${rows}</div><div class="review-row"><div>Latest increment reviews<br>Correctness: ${esc(track.reviews.correctness)} · Design: ${esc(track.reviews.design)}</div><a href="${esc(safeHref(track.reviews.report))}">Evidence →</a></div></details>`;
+      return `<details class="track" id="track-${track.id}" data-track="${track.id}" ${expanded.has(track.id)||query||select.value!=='all'?'open':''}><summary><span class="letter">${track.id}</span><div><div class="name">${esc(track.name)}</div><div class="track-summary">${esc(track.summary)}</div><div class="meter" role="img" aria-label="${done} of ${track.tasks.length} tracked tasks verified">${segments.map(item=>`<i class="${item.status}" style="width:${100*item.count/track.tasks.length}%" title="${item.count} ${labels[item.status]}"></i>`).join('')}</div><div class="counts">${done} / ${track.tasks.length} verified · whole-track acceptance ${track.wholeTrackComplete?'complete':'still open'}</div></div><span class="chevron" aria-hidden="true">›</span></summary><div class="task-list">${rows}</div><div class="review-row"><div>Latest increment reviews<br>Correctness: ${esc(track.reviews.correctness)} · Design: ${esc(track.reviews.design)}</div><a href="${esc(safeHref(track.reviews.report))}">Evidence →</a></div></details>`;
     }).join('');
-    document.getElementById('tracks').innerHTML = cards || '<div class="empty">No milestones match these filters.</div>';
+    document.getElementById('tracks').innerHTML = cards || '<div class="empty">No tasks match these filters.</div>';
     document.querySelectorAll('.track').forEach(element => element.addEventListener('toggle',()=>{element.open?expanded.add(element.dataset.track):expanded.delete(element.dataset.track);remember();}));
     document.body.dataset.mode = select.value === 'all' ? 'all' : 'focus';
     document.querySelectorAll('#track-key button').forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.viewTrack===select.value)));
@@ -330,7 +335,7 @@
     target?.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
     const heading = index >= 0 ? document.getElementById('red-zone-heading-' + (index + 1)) : document.getElementById('red-zones-heading');
     heading?.focus({ preventScroll: true });
-    document.getElementById('red-zone-selection').textContent = index >= 0 ? 'Showing unblock actions for ' + zones[index].title + '. The task browser below is filtered to blocked milestones.' : 'Showing every recorded red zone. The task browser below is filtered to blocked milestones.';
+    document.getElementById('red-zone-selection').textContent = index >= 0 ? 'Showing unblock actions for ' + zones[index].title + '. The task browser below is filtered to blocked tasks.' : 'Showing every recorded red zone. The task browser below is filtered to blocked tasks.';
   }
   document.addEventListener('click', event => {
     const trigger = event.target.closest('[data-show-red-zones], [data-blocked-task], [data-blocked-node]');
@@ -360,7 +365,7 @@
     const point = value => value.map(number => number.toFixed(2)).join(' ');
     return `M ${point(a)} A ${outer} ${outer} 0 ${end - start > 180 ? 1 : 0} 1 ${point(b)} L ${point(c)} A ${inner} ${inner} 0 ${end - start > 180 ? 1 : 0} 0 ${point(d)} Z`;
   };
-  const verified = tasks.filter(task => task.status === 'done').length;
+  const verified = verifiedTasks;
   const sweep = 360 / Math.max(data.tracks.length, 1);
   const wheel = data.tracks.map((track, index) => {
     const start = -90 + index * sweep + 2, end = -90 + (index + 1) * sweep - 2;
@@ -370,14 +375,14 @@
       const gap = Math.min(.65, step / 5);
       return `<a href="${task.status === 'blocked' ? '#red-zones' : '#task-' + esc(task.id)}" ${task.status === 'blocked' ? 'data-blocked-task' : 'data-next'}="${esc(task.id)}" tabindex="-1" aria-label="${esc(task.id + ': ' + task.title + ', ' + (labels[task.status] || 'Not reported') + (task.status === 'blocked' ? ', show how to unblock' : ''))}"><path class="task-tick ${normalizedStatus(task.status)}" d="${ring(204, 222, start + step * taskIndex + gap, start + step * (taskIndex + 1) - gap)}"><title>${esc(task.id + ' · ' + task.title + ' · ' + (labels[task.status] || 'Not reported'))}</title></path></a>`;
     }).join('');
-    return `<a href="#track-${esc(track.id)}" data-view-track="${esc(track.id)}" tabindex="0" aria-label="${esc(track.id + ', ' + track.name + ': ' + complete + ' of ' + track.tasks.length + ' milestones verified')}"><path class="track-band" d="${ring(154, 195, start, end)}"></path><text class="track-letter" x="${middle[0].toFixed(2)}" y="${(middle[1] + 7).toFixed(2)}" text-anchor="middle">${esc(track.id)}</text></a>${ticks}`;
+    return `<a href="#track-${esc(track.id)}" data-view-track="${esc(track.id)}" tabindex="0" aria-label="${esc(track.id + ', ' + track.name + ': ' + complete + ' of ' + track.tasks.length + ' tasks verified')}"><path class="track-band" d="${ring(154, 195, start, end)}"></path><text class="track-letter" x="${middle[0].toFixed(2)}" y="${(middle[1] + 7).toFixed(2)}" text-anchor="middle">${esc(track.id)}</text></a>${ticks}`;
   }).join('');
-  document.getElementById('track-orbit').innerHTML = `<div class="orbit-wrap"><svg class="orbit" viewBox="0 0 520 520" role="group" aria-labelledby="wheel-title wheel-description"><title id="wheel-title">${verified} of ${tasks.length} tracked milestones verified</title><desc id="wheel-description">Eight ownership tracks, with each milestone shown as a separate colored segment. The count is not a product-readiness percentage. Use the track buttons below to open details.</desc>${wheel}<circle cx="260" cy="260" r="132" fill="var(--bg)" stroke="var(--line)"></circle></svg><div class="wheel-center" aria-hidden="true"><span>TRACKED MILESTONES</span><strong>${verified} / ${tasks.length}</strong><div>milestones verified</div><small>not product readiness</small></div></div>`;
+  document.getElementById('track-orbit').innerHTML = `<div class="orbit-wrap"><svg class="orbit" viewBox="0 0 520 520" role="group" aria-labelledby="wheel-title wheel-description"><title id="wheel-title">${verified} of ${tasks.length} tracked tasks verified</title><desc id="wheel-description">Eight ownership tracks, with each task shown as a separate colored segment. Each task contributes one segment. Use the track buttons below to open details.</desc>${wheel}<circle cx="260" cy="260" r="132" fill="var(--bg)" stroke="var(--line)"></circle></svg><div class="wheel-center" aria-hidden="true"><span>TRACKED TASKS</span><strong>${verified} / ${tasks.length}</strong><div>tasks verified</div><small>each task counts once</small></div></div>`;
   document.getElementById('track-key').innerHTML = data.tracks.map(track => `<button type="button" data-view-track="${esc(track.id)}" aria-pressed="false"><span class="key-letter">${esc(track.id)}</span><span class="key-name">${esc(track.name)}</span><span class="key-count">${track.tasks.filter(task => task.status === 'done').length}/${track.tasks.length}</span></button>`).join('');
   document.getElementById('overview-legend').innerHTML = Object.keys(labels).map(status => `<span class="${status}"><i class="dot" aria-hidden="true"></i>${esc(labels[status])} ${tasks.filter(task => task.status === status).length}</span>`).join('');
   const priority = overview.priority;
   document.getElementById('priority-title').textContent = priority?.title || 'Current build priority is not reported';
-  document.getElementById('priority-summary').textContent = priority?.summary || 'Explore the recorded milestones below. A current demo-readiness claim needs its own named evidence.';
+  document.getElementById('priority-summary').textContent = priority?.summary || 'Explore the recorded tasks below. A current demo-readiness claim needs its own named evidence.';
   const cut = document.getElementById('priority-cut');
   cut.hidden = !priority?.cutLine;
   if (priority?.cutLine) cut.innerHTML = `<strong>Keep the scope clear.</strong> ${esc(priority.cutLine)}`;

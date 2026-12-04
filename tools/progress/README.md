@@ -1,7 +1,7 @@
 # Development progress dashboard
 
 Open [docs/progress.html](../../docs/progress.html) directly. No web server, account, network or
-build is needed. It shows milestone states, whole-track acceptance, review evidence, fixed gates,
+build is needed. It shows tracked task states, whole-track acceptance, review evidence, fixed gates,
 next tasks and the exact scope of the latest local and cross-platform test results.
 
 The coordinator updates [progress-data.json](../../docs/progress-data.json) after every material

@@ -22,5 +22,10 @@ check('malformed or changed denominator/rating policy fails closed',()=>{const v
 check('fixed category weights cannot be redistributed while retaining total100',()=>{const g=complete();g.categories.find(c=>c.id==='spec').weight-=5;g.categories.find(c=>c.id==='demo').weight+=5;assert.equal(score(g).valid,false);assert.equal(score(g).score,null);assert.equal(score(g).readyForReview,false);});
 check('third silent fix round fails policy',()=>{const g=complete();g.fixRoundsCompleted=3;assert.equal(score(g).valid,false);});
 check('stretch target is nonblocking and calculator never grants acceptance',()=>{const g=complete();g.categories.find(c=>c.id==='spec').ratings.visualA=3;g.categories.find(c=>c.id==='controls').ratings.visualA=3;const r=score(g);assert.equal(r.score,90);assert.equal(r.readyForReview,true);assert.equal(Object.hasOwn(r,'accepted'),false);});
-check('dashboard distinguishes delivery checkpoints, actual workflow and quality',()=>{assert.ok(template.includes('work-count-label'));assert.ok(template.includes('work-actual'));assert.ok(template.includes('quality-hard-checks'));assert.ok(template.includes('A score alone never accepts'));});
+check('dashboard distinguishes delivery checkpoints, actual workflow and quality', () => {
+  assert.ok(template.includes('work-count-label'));
+  assert.ok(template.includes('work-actual'));
+  assert.ok(template.includes('quality-hard-checks'));
+  assert.ok(template.includes('D9 acceptance requires a passing score, the hard gates and reviewed evidence.'));
+});
 process.stdout.write(JSON.stringify({passed:checks,failed:0,scope:'Controlled policy calculator; no actual UI quality or acceptance'})+'\n');

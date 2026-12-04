@@ -164,9 +164,9 @@ if ($Check) {
     if (-not [IO.File]::Exists($outputPath) -or [IO.File]::ReadAllText($outputPath).Replace("`r`n", "`n") -cne $rendered) {
         throw 'Progress HTML is stale. Run tools/progress/Update-Progress.ps1 after updating progress-data.json.'
     }
-    Write-Output "Progress snapshot current: 8 tracks, $($ids.Count) milestones, $testSum recorded passing tests."
+    Write-Output "Progress snapshot current: 8 tracks, $($ids.Count) tracked tasks, $testSum recorded passing tests."
 } else {
     if ($Stamp) { [IO.File]::WriteAllText($dataPath, $raw, $utf8) }
     [IO.File]::WriteAllText($outputPath, $rendered, $utf8)
-    Write-Output "Updated docs/progress.html: 8 tracks, $($ids.Count) milestones."
+    Write-Output "Updated docs/progress.html: 8 tracks, $($ids.Count) tracked tasks."
 }
