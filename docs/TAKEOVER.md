@@ -73,6 +73,23 @@ headless reopen passed. Both Windows walkthrough shortcuts verified
 the new kit. The participant review retains the pinned j11 viewer.
 [Updated Windows shortcuts](reviews/2026-12-04-playback-and-selected-source.md#prepared-windows-walkthroughs)
 
+The matching Windows replay-only ZIP passed both shipped commands from a
+fresh extraction with spaces in its path. Both replays returned 24 rows,
+and the recorded route returned the same Relate proof as the full kit.
+[Current keyless archive evidence](tracks/H-release-candidate.md#same-source-windows-keyless-archive)
+
+The same `e1eba84` source passed all 3,908 native Linux tests across 11
+suites, including 706 App tests. Both shipped replay commands passed
+from its exact archive in an offline SDK-free container and reproduced
+the Windows Relate proof byte for byte.
+[Current native Linux evidence](tracks/H-release-candidate.md#same-source-native-linux-qualification)
+
+The Conversation view design now keeps the active chat open while selection
+updates the Inspector. The target is inline owned Claude follow-ups and an
+explicit rule approval. The walkthrough build still uses a follow-up dialog
+and shows selection-linked history in Conversation.
+[Conversation and Inspector design](design/application.md#conversation-and-inspector)
+
 The guided 01 replay now labels the evidence and history controls by
 their actual text and location. The updated build on D: has read-only
 start, play or pause, and end controls in a compact row with space for

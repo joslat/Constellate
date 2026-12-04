@@ -16,6 +16,85 @@ The kit remains for local walkthroughs. Full Windows confinement,
 redistribution, D9, freeze selection and the fresh H10 recording are
 open. [Exact pins, commands and receipts](../reviews/2026-12-04-playback-and-selected-source.md#prepared-windows-walkthroughs)
 
+### Same-source Windows keyless archive
+
+Clean `e1eba84` also built a Windows replay-only ZIP from the same
+source packet prepared for native Linux. All seven public replay inputs
+match the full Windows kit. The archive has 577 entries, including the
+manifest. Its 576-file payload omits 103 downloaded Copilot CLI files
+and ten related notice files. The managed Copilot SDK remains included.
+
+| Archive pin | SHA-256 |
+| --- | --- |
+| `constellate-replay-only-win-x64.zip` | `70D9A1CA72F88DDEECCC7DABC420A6887E3CC24BB7AF25C4B912718B8C44DBFC` |
+| Extracted `kit.manifest.json` | `D60CFE177608A26655FCA062B800C88835FB110A5549CEEA03C033C6CF13A5ED` |
+
+Both shipped `RUN.md` commands exited 0 in Windows PowerShell 5.1
+from a new extraction with spaces in its path. The recorded route
+applied 22 observations and the authored preview applied 21. Both
+returned 24 passing rows, closed Relate, and left the archive and payload
+hashes stable. The recorded snapshot returned the same direct proof row
+as the full `e1eba84` kit. All five Relate notice checks passed. Two
+independent reviewers verified the archive and its scope.
+
+```powershell
+$trial = 'D:/Constellate-Windows-ReplayOnly-e1eba84-20261204'
+pwsh -NoProfile -File (Join-Path $trial 'Build-ReplayOnlyWindows.ps1')
+pwsh -NoProfile -File (Join-Path $trial 'Verify-WindowsReplayArchive.ps1')
+```
+
+This verifies the standalone terminal route. The final judge guide still
+needs a tested interactive launch from the extracted kit. Its result
+text should distinguish the curated recorded sentence from the authored
+fixture sentence and identify the optional `.rl` as a separately supplied
+recorded snapshot. Three AgentMemory notice entries, redistribution and
+the H6 fresh-person walkthrough remain open.
+
+### Same-source native Linux qualification
+
+Clean `e1eba84` passed **3,908 tests across all 11 suites**, including
+706 App tests, with zero failures or skips. The run used .NET SDK
+10.0.403, a non-root user, native Linux x64 storage and disabled
+networking. It copied the retained dependency caches and built from
+empty solution output folders. The 3,907 preceding case identities
+were all retained. The added case covers Workspace Graph playback
+arrivals and Less motion.
+
+The 668-file kit passed both relocated replays at 24 rows and passed
+18 qualification checks, 141 helper checks, 21 artifact refusals,
+five Relate notice checks and 18 Copilot CLI notice checks. Linux
+manifest SHA-256 is
+`D4233A34EDFB8DF2B9A041ABB58ADF5032BEB2253FDF468F66A9B75761520350`.
+All 445 canonical build inputs and seven public replay inputs matched
+the Windows kit. The first outer comparison rejected a file that
+mixed LF with one CRLF. The comparison audit reproduced the Windows
+manifest digest from the file bytes and matched the normalized Git
+bytes. The four differing Windows hashes were all due to line endings.
+The direct Relate proof matched Windows byte for byte and kept the
+snapshot hash stable.
+
+The Linux archive also passed both shipped `RUN.md` commands as a
+non-root user in a separate offline Ubuntu 24.04 container without
+the SDK. All 669 archive files verified. The recorded route applied
+22 events and the authored route applied 21. Both reached 24 rows
+and closed their Relate children. The read-only query reproduced the
+same proof and left the extracted snapshot unchanged. The archive
+SHA-256 is `8ACC20534D9167794D62D9F9792F2D2F8F5D38B2A7F0ED4F3EA3E34CF1AFADF1`.
+
+```powershell
+# In the sealed native Linux checkout:
+pwsh -NoProfile -File tools/release/Invoke-ReplayKitQualification.ps1 -RunSolutionTests
+# From the Windows operator shell:
+$trial = 'D:/Constellate-Linux-e1eba84-Full-20261204/transfer'
+python (Join-Path $trial 'Verify-FullQualification.py')
+python (Join-Path $trial 'Verify-SdkFreeRuntime.py')
+```
+
+Two independent reviewers verified the test set, exact package and
+SDK-free replay evidence. Native GUI acceptance, human D9, the fresh
+frozen recording, H6, full Windows confinement, native macOS and
+redistribution remain open.
+
 ## 4 December matching Windows and Linux kits with contextual tabs
 
 Clean `078f0ce` is the source of the earlier matching Windows walkthrough kit

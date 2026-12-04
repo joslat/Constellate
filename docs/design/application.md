@@ -6,6 +6,8 @@ Constellate is one window with fixed places, one composer for everything you say
 
 This tab decides the questions behind those two sentences and specifies the result. The two visual-language tabs define what is drawn inside the views. This tab defines everything around them: the window, how you move through it, how you talk to agents, where knowledge is kept, and what the interface looks like.
 
+The Conversation and Inspector sections describe the target interaction. The current build still shows selection-linked history in Conversation and uses a separate follow-up dialog for owned Claude sessions.
+
 ## Decisions
 
 Each row is one of the questions you asked, what was decided, and the reason. The sections below give the detail.
@@ -15,8 +17,8 @@ Each row is one of the questions you asked, what was decided, and the reason. Th
 | Which harnesses are in the first release? | GitHub Copilot, Claude Code and Codex, attached in that order. Copilot goes deepest | Copilot's command line, VS Code and desktop app share one harness and one hook format, and its SDK for .NET can start, steer and answer a session from C# |
 | How is the window laid out? | One window with six fixed regions: scope bar, view rail, stage, side panel, time strip and attention lane | Fixed places are already a rule of the visual language. When nothing rearranges, position can carry meaning |
 | How do I move between views? | Where you are has four parts: how wide, whose, when, and which view. Each has one control, and changing one keeps the other three | The decision you selected stays selected on the canvas, in the timeline and in the memory list, so you keep your place |
-| How do I talk to a model? | One composer at the foot of the side panel, under the conversation. The selection is the addressee, and a line under the input says how and when the message arrives | Three harnesses take input in different ways and at different moments. The composer hides the route and always shows the timing |
-| Where do I read the replies? | In the Conversation tab of the side panel. A waiting agent's question is also printed on its gate | Chat text stays on demand, as the workspace language already rules |
+| How do I talk to a model? | Open a session in the Conversation view and type directly below its thread. A line under the input identifies the recipient and delivery timing | Three harnesses take input in different ways and at different moments. The composer keeps the recipient visible |
+| Where do I read the replies? | In the Conversation view for the active session. The Inspector shows recorded turns associated with the evidence you select | You can examine a file or event while keeping your conversation in place |
 | Can I speak to it? | Yes, as dictation: hold a key, speak, read the words, send. Voice never sends or approves by itself. It is a stretch for 11 December | A misheard approval costs more than a typed one |
 | Does the layering make sense? | Yes, with one change. Session, task, workspace and you form a ladder. Harness is a filter across the ladder, and is not a rung on it | A harness does not contain workspaces. Knowledge is neutral unless it is marked for one harness |
 | Can a workspace be several repositories? | Yes. A workspace is one or more repositories that ship together, and one of them is its home. One repository is built by 11 December, and the graph allows several from the start | Each repository keeps its own .mind/, so cloning one still brings its knowledge |
@@ -27,7 +29,7 @@ Each row is one of the questions you asked, what was decided, and the reason. Th
 | How does a harness plug in? | One connector per harness behind one interface, with a state for each capability. The only wrapper is a launcher. | All three publish hooks and a programmatic surface. Reading a terminal's screen breaks with each release. |
 | Which settings read the same on every harness? | Model, Context, Effort and Mode, with an Orchestration read-out. Everything else keeps the harness's own name. | All three have these four. Ultracode, Autopilot, fleet and goals have no true counterpart, and a shared name would hide the difference. |
 | How are harnesses really used, and what does the first screen show? | One harness, one session after another. Then sub-agents and workflow runs, then sessions in worktrees, then a second harness. The scope bar shows only the harnesses attached to what is on screen. | Two harnesses in one repository at the same moment is the rare case, and the first screens drew it as the normal one. |
-| Who can change a rule? | An agent proposes, with evidence. You approve in the composer, in your own words, and the rule points at your recorded sentence. | A rule that a model rewrote cannot be shown as yours. |
+| Who can change a rule? | An agent proposes, with evidence. You explicitly approve the exact words in the rule approval control, and the rule points at your recorded sentence. | A rule that a model rewrote cannot be shown as yours. |
 | Relate directly, or through AgentMemory? | Both, split by what is stored. The ledger is written directly, over Bolt, with the Neo4j driver for .NET. AgentMemory runs unchanged on the same store as the memory layer. | Both ran on Relate 1.0.1 on 15 November. The ledger is less code written directly, and recall is less code taken from AgentMemory. |
 | Which recorder comes first? | The Agent Host Protocol, for sessions inside VS Code, if a half-day spike says yes by 19 November. Hooks and the mind's tools stay as the floor for every harness. | With Copilot first, the sessions to watch live in VS Code's Agent Host, and Microsoft ships a .NET client for it. |
 | How is the budget shown? | A gauge on each attached harness: used before, used by this session, left, and when it comes back. Hearts for limit resets, on Claude Code and Codex. | Each harness reports enough to draw the gauge. Only Codex reports its resets, so Claude's are the count you enter. |
@@ -48,7 +50,7 @@ The scope bar shows the architecture as a compact diagram. Coding harnesses conn
 | Scope bar | Back and forward, the breadcrumb, one chip for each harness with its state, Live or Replay, and search | 40 px, across the top. It doubles as the title bar | Presence |
 | View rail | The four views: Presence, Workspace now, Timeline, Memory. A dot marks a view that holds something waiting on you. The rail can show icons and names or icons with name and purpose available as a tooltip. | Left edge. Expanded width fits its longest name. |  |
 | Stage | The current view at full size. Workspace now is the home view of a workspace | Everything that is left |  |
-| Side panel | Three tabs. Inspector: the selected item, its source and its acts. Conversation: the thread with whatever is selected. Memory: what is known about the selection. The composer is pinned to the panel's foot, under whichever tab shows. Drag the inner edge to resize. Minimize restores the stage and reopening uses the most recent width that fits. | Right edge. Default expanded width 360 px. | Memory |
+| Side panel | Three tabs. Inspector shows the selected item, its source, its recorded turns and its related evidence. Conversation holds the active chat and its input. Memory browses saved knowledge by scope. Drag the inner edge to resize. Minimize restores the stage and reopening uses the most recent width that fits. | Right edge. Default expanded width 360 px. | Memory |
 | Time strip | A scrubber over a thin trace of each agent's activity, and the Live button | 48 px, under the stage. Collapses | Timeline |
 | Attention lane | One card for each thing waiting on you. It is absent when nothing is | 40 px, under the time strip, and only when something waits |  |
 
@@ -109,10 +111,18 @@ Zooming the canvas never changes the scope. Pinch and scroll change how much det
 
 There are two kinds of model to talk to. **Agents** are the models inside Copilot, Claude Code and Codex, and you reach each one through its session. **The overseer** is Constellate's own agent: it reads the mind, drafts answers and turns a question into a query. One composer reaches both. You can still type in a harness's own window whenever you like, and Constellate sees that through the same hooks.
 
+### Conversation and Inspector
+
+The Conversation view is the chat for the active session. Open a session explicitly to switch threads. Selecting a file, graph node, memory item or timeline event updates the Inspector. A recorded turn tied to the selection belongs in the Inspector, with an explicit **Open in Conversation** action when the message is available in a session thread.
+
+In an owned live session, read prompts and replies in order, follow file and check links, and send a follow-up from the same view. Replay keeps the explicitly opened thread and shows only recorded messages at or before the replay clock. Its input is read-only. The first implementation should reuse the owned Claude session controls.
+
+A suggestion to save a fact, preference or instruction can appear in the chat with the exact text and proposed scope. The user chooses whether to save it. Shared rules and saved memory are written only after explicit confirmation. A rule approval stores the exact approved instruction and retains its evidence link.
+
 ### The composer
 
-- **It is always there.** It is pinned to the foot of the side panel, under the Conversation tab's thread, and it stays there whichever tab is showing. It grows from two lines to six. Enter sends, and Shift+Enter breaks the line.
-- **The selection is the addressee.** With nothing selected you talk to the mind. With a session selected you talk to its agent. With a task selected you talk to every session on it. Typing @ changes the addressee by name: @copilot, @claude, @codex, @overseer, @mind.
+- **It sits below the chat.** It grows from two lines to six. Enter sends, and Shift+Enter breaks the line.
+- **The open thread determines the addressee.** Switch sessions or open the mind or Overseer explicitly. Selecting evidence leaves the recipient in place.
 - **The delivery line says when.** Under the input, one line states where the message goes and when it will arrive, before you send it. Two examples: "To Copilot, session 3: answers its question now" and "To Claude Code, session 1: arrives at its next stop".
 - **Everything sent is recorded.** A message becomes an intervention in the graph, with you as its author, the session as its target, the route it took and the time of each stage. The overseer's messages are recorded the same way. When the route is the Copilot SDK, an overseer message is also labelled as coming from an automation and not from a person.
 
@@ -122,15 +132,14 @@ The nine acts change the graph. The composer adds speech, which changes an agent
 
 - **You read and write in one place.** The thread is directly above the input, as in every chat you already use. A reply appears where you typed.
 - **The canvas keeps its width.** The foot of the stage holds only the attention lane. A card there opens the thread and puts the cursor in the composer.
-- **It is still one composer for everything.** The Conversation tab is the thread with whatever is selected, so the same input talks to an agent, a task, the mind or the overseer.
+- **The recipient stays visible.** The same input handles the open thread and shows the recipient before sending.
 
-| You select | The Conversation tab shows | The composer is addressed to |
+| You open | The Conversation view shows | The composer is addressed to |
 | --- | --- | --- |
-| Nothing | Your questions to the mind, and its answers | The mind |
+| The mind | Your questions to the mind, and its answers | The mind |
 | A session | That session's turns, tool calls and gates | Its agent |
-| A task | The notes left for the task, and the last line of each of its sessions | Every session on the task |
+| A task thread | Notes left for the task | Every session on the task, when explicitly sending a task note |
 | The overseer | Your standing instructions, and what it did with them | The overseer |
-| A decision, a fact or a file | The mind's thread, with the item quoted | The mind, about that item |
 
 Sending brings the Conversation tab forward. The search field in the scope bar is a second door to the mind: press Ctrl+K, type a question, and the answer lands in the same thread.
 
@@ -142,7 +151,7 @@ Sending brings the Conversation tab forward. The search field in the scope bar i
 | An agent | Waiting on your reply to a question | Gives your reply as its next prompt | Now and in place while the stop is held. After that, as a new turn |
 | An agent | Working | Leaves a note. You choose: at its next stop, or now where the route can steer | At the next stop on every harness. Now on Copilot sessions that Constellate started, and on VS Code sessions through the Agent Host |
 | An agent | Resting, stalled or failed | Starts a new turn. For a stalled agent the overseer's suggested nudge is already in the input | Now |
-| A task | Any | Leaves the note for every session on the task. Marked as a decision or a fact, it is also written to the mind | Each session at its next stop |
+| A task | Any | Leaves the note for every session on the task. Saving it as a decision or fact requires a separate explicit confirmation | Each session at its next stop |
 | The mind |  | A question is answered with a path lit on the canvas, and the query behind it is shown and can be edited. A line that starts with MATCH runs as Cypher. A line that starts with Decision: or Fact: drafts a memory item for you to confirm | Now |
 | The overseer |  | Sets a standing instruction, such as "keep going until the tests pass, and ask me before any migration". Or asks why something stopped | Now. A standing instruction is kept in the mind and listed in Memory |
 

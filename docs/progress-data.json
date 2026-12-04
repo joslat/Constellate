@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
-  "sourceFingerprint": "c6b4ae438221bfe4829fdc39c0308b5d5508a95b1857ee2eb152cff4ec982a51",
-  "updatedAt": "2026-12-04T14:41:43.9242703+00:00",
+  "sourceFingerprint": "ec4b9419185ff47e4db56a113e982e745faeaf318b0ba64c8815a006e72f6dcc",
+  "updatedAt": "2026-12-04T14:56:45.9248874+00:00",
   "timezone": "Europe/Zurich",
   "headline": "4 December freeze qualification · D9 UI/UX review",
   "summary": "D9 is the next gate on the live demo path. The pinned Windows viewer is ready for the five-task human walkthrough. Physical Ctrl+3, the remaining specification evidence and the independent final ratings are pending. The earlier live checkpoint run recovered 24 of 24 rows with human approval. The frozen build still needs its own live recording. Native macOS verification is parked. Full Windows confinement remains open.",
@@ -22,13 +22,13 @@
     "Authored replay, controlled tests and actual harness recordings stay clearly labelled."
   ],
   "checkpoint": {
-    "revision": "092a431",
+    "revision": "e1eba84",
     "platform": "Native Linux x64",
     "command": "pwsh -NoProfile -File tools/release/Invoke-ReplayKitQualification.ps1 -RunSolutionTests",
-    "passed": 3907,
+    "passed": 3908,
     "failed": 0,
     "skipped": 0,
-    "note": "The clean 092a431 Linux solution passed all 11 suites. The same source passed 705 packaged Windows App tests, and both kits returned identical Relate proof. Full Windows confinement, native macOS, human D9 and the frozen live recording remain open.",
+    "note": "The clean e1eba84 Linux solution passed all 11 suites. The same source passed seven focused packaged Windows App cases, and both kits returned identical Relate proof. The earlier full Windows App run passed 705 cases on 092a431. Full Windows confinement, native macOS, human D9 and the frozen live recording remain open.",
     "suites": [
       [
         "CheckpointLab",
@@ -36,7 +36,7 @@
       ],
       [
         "App",
-        705
+        706
       ],
       [
         "Budget",
@@ -1680,9 +1680,11 @@
           "id": "H5",
           "title": "Self-contained Windows / macOS / Linux builds",
           "status": "planned",
-          "detail": "Clean 092a431 passed 705 packaged Windows App tests and all 3,907 tests across 11 native Linux suites. Both shipped replay commands passed from the Windows replay-only ZIP and the exact SDK-free Linux archive. The direct Relate proof matched. Notice review, native macOS, Windows confinement and frozen packages remain open.",
+          "detail": "Clean e1eba84 passed all 3,908 tests across 11 native Linux suites. Both shipped replay commands returned 24 rows from the exact Linux archive without the SDK and from the matching Windows replay-only ZIP. The direct Relate proof matched. The earlier full packaged Windows App run passed 705 cases on 092a431. Notice review, native macOS, Windows confinement and frozen packages remain open.",
           "phase": "release",
           "evidence": [
+            "tracks/H-release-candidate.md#same-source-native-linux-qualification",
+            "tracks/H-release-candidate.md#same-source-windows-keyless-archive",
             "tracks/H-release-candidate.md#unfiltered-windows-app-result-on-49ed5c3",
             "tracks/H-release-candidate.md#windows-engineering-kit-with-the-long-path-repair",
             "tracks/H-release-candidate.md#full-native-linux-qualification-on-092a431",
@@ -1954,6 +1956,21 @@
   "activity": [
     {
       "date": "2026-12-04",
+      "title": "Passed the full Linux solution run on the updated Windows kit source",
+      "detail": "Exact e1eba84 passed all 3,908 tests across 11 Linux suites. The 668-file kit passed both relocated replays, then both shipped commands passed in the offline SDK-free archive and matched the Windows Relate proof. This is the current local solution checkpoint."
+    },
+    {
+      "date": "2026-12-04",
+      "title": "Recorded the Conversation view and Inspector design",
+      "detail": "Evidence selection belongs in Inspector. Conversation keeps the active session and sends follow-ups inline in the target design. Rule approval stays explicit. The current walkthrough still uses the separate Claude follow-up dialog."
+    },
+    {
+      "date": "2026-12-04",
+      "title": "Verified the Windows keyless archive for the updated walkthrough source",
+      "detail": "Both shipped replay commands passed from the extracted 577-entry e1eba84 archive in Windows PowerShell 5.1. Each returned 24 rows, and the direct Relate proof matched the same-source full kit. Two independent reviews verified the scoped archive evidence."
+    },
+    {
+      "date": "2026-12-04",
       "title": "Made the passing result and workspace reopen explicit",
       "detail": "Part 02 now points to the passing check in both the header and the Essential graph. The reopen step includes a PowerShell command and a copy helper for the saved folder. Parser and clipboard checks passed, and the original guided workspace retained its identity and Relate store."
     },
@@ -1980,7 +1997,7 @@
     {
       "date": "2026-12-04",
       "title": "Passed the full Linux solution run on the Windows kit source",
-      "detail": "Exact 092a431 passed all 3,907 Linux tests across 11 suites and both relocated replays. The same archive passed both shipped commands in an offline SDK-free container. The kit proof matched Windows byte for byte. This is the current local solution checkpoint."
+      "detail": "Exact 092a431 passed all 3,907 Linux tests across 11 suites and both relocated replays. The same archive passed both shipped commands in an offline SDK-free container. The kit proof matched Windows byte for byte."
     },
     {
       "date": "2026-12-04",
