@@ -1,5 +1,12 @@
 # Constellate execution tracker
 
+**4 December Windows replay-only archive.** Clean `7eb404d` produced a
+577-file ZIP. Its extracted instructions passed both keyless routes in
+Windows PowerShell 5.1 and reproduced the earlier full kit's direct Relate
+proof. The three AgentMemory notice rows and whole-kit review remain open.
+D9 still precedes freeze and this engineering rehearsal leaves H5 and H6
+open. [Archive and publication review scope](tracks/H-release-candidate.md#4-december-windows-replay-only-archive-rehearsal)
+
 **3 December corrected candidate.** Clean `c434a89` passed all 3,876 Linux
 tests and relocated kit qualification, plus all 682 packaged Windows App
 tests. Its Windows viewer passed the original j11 replay at both native

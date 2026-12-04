@@ -146,6 +146,13 @@ CLI. Both native relocated kits passed the keyless routes. Final notice
 review and judge packaging remain open.
 [Replay-only publish evidence](reviews/2026-12-04-replay-without-copilot-cli.md)
 
+Clean `7eb404d` also produced a 132 MB Windows replay-only ZIP. Its
+extracted `RUN.md` passed both keyless routes in Windows PowerShell 5.1,
+with 24 passing rows and the same direct Relate proof as the earlier full
+kit. The archive omits 113 Copilot CLI and related notice paths. The
+release review lists the three remaining AgentMemory package notice rows
+and the native and frozen release gates. [Replay-only archive and review scope](tracks/H-release-candidate.md#4-december-windows-replay-only-archive-rehearsal)
+
 The managed Copilot SDK notice passed in the clean Windows full and
 replay-only kits and Linux replay-only kit. Both keyless routes and notice
 checks passed, including the separate CLI checks for Windows full. The

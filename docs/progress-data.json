@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
-  "sourceFingerprint": "f054f1ade3d8e36c6017a91453fc8f7f356ad7845e3e90da2b2f11ad952dfa1b",
-  "updatedAt": "2026-12-04T03:47:46.7937525+00:00",
+  "sourceFingerprint": "69e13e1e1dbadd86680d57b9546531afa2c93e514c627b5a01c7eafe7044363e",
+  "updatedAt": "2026-12-04T03:56:18.7583417+00:00",
   "timezone": "Europe/Zurich",
   "headline": "4 December freeze qualification · D9 UI/UX review",
   "summary": "D9 is the next gate on the live demo path. The pinned Windows viewer is ready for the five-task human walkthrough. Physical Ctrl+3, the remaining specification evidence and the independent final ratings are pending. The earlier live checkpoint run recovered 24 of 24 rows with human approval. The frozen build still needs its own live recording. Full Windows confinement and native macOS remain release requirements.",
@@ -1664,9 +1664,10 @@
           "id": "H5",
           "title": "Self-contained Windows / macOS / Linux builds",
           "status": "planned",
-          "detail": "The Windows and Linux full archives passed checksum, extraction, both keyless replays and direct Relate proof. Both macOS cross-published App payloads passed the nine-notice staging checks, including PCRE2 10.46 and the Intel kit's Arm64 alternates. Final notice disposition, native macOS, Windows confinement and frozen packages remain open.",
+          "detail": "The Windows and Linux full archives and the clean Windows replay-only ZIP passed extraction, both keyless replays and direct Relate proof. Both Mac cross-publishes passed notice staging. Three AgentMemory package rows, whole-kit review, native macOS, Windows confinement and frozen packages remain open.",
           "phase": "release",
           "evidence": [
+            "tracks/H-release-candidate.md#4-december-windows-replay-only-archive-rehearsal",
             "tracks/H-release-candidate.md#4-december-release-archive-rehearsal",
             "tracks/H-release-candidate.md#4-december-agent-framework-and-pdfsharp-package-notices",
             "tracks/H-release-candidate.md#4-december-additional-managed-package-notices",
@@ -1905,6 +1906,11 @@
     }
   ],
   "activity": [
+    {
+      "date": "2026-12-04",
+      "title": "Verified a clean Windows replay-only ZIP and its notice scope",
+      "detail": "The clean 7eb404d ZIP contains 577 files. The extracted guide ran the 22 recorded and 21 authored events in Windows PowerShell 5.1. Both reported 24 passing rows. The direct Relate query matched the full archive's exact proof. 113 CLI-related paths are absent and three AgentMemory rows still need reviewed notice preservation."
+    },
     {
       "date": "2026-12-04",
       "title": "Refreshed the private native Mac runner handoff",

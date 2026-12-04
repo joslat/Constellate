@@ -557,6 +557,36 @@ reviewers accepted this local archive rehearsal for H5 and H6. The final
 source, native platforms, shareable notice inventory, fresh participant
 and frozen story remain open.
 
+## 4 December Windows replay-only archive rehearsal
+
+Clean `7eb404d` built a Windows x64 replay-only engineering kit with 576
+payload files. Its 577-file ZIP is 132,061,124 bytes and its SHA-256 is
+`C7325502B0EA163ADA4ED8596C7B0EF062DE6C340D1BFE2ED40DECFED77F31A9`.
+The kit manifest SHA-256 is
+`8A8AE127825263AA1EDA674CB8B878124A015CDB1AFF0ECE0417714311C768F3`.
+The prior full Windows rehearsal archive is 273,454,762 bytes.
+
+| Command | Observed result |
+| --- | --- |
+| `pwsh -NoProfile -File tools/release/Build-ReplayKit.ps1 -RuntimeIdentifier win-x64 -ReplayOnly -OutputDirectory $kit` | Exit 0 from clean source. The inventory records the managed Copilot SDK and omission of the downloaded CLI. |
+| `pwsh -NoProfile -File tools/release/Test-ReplayKit.ps1 -KitDirectory $kit -ManifestSha256 $manifest` | Both keyless routes passed with their original event provenance, 24 passing rows and closed Relate children. All payload hashes stayed stable. |
+| `pwsh -NoProfile -File tools/release/Test-ReplayKitRelateNotice.ps1 -KitDirectory $kit -ManifestSha256 $manifest` | Five passed, zero failed. |
+| `pwsh -NoProfile -File .relate/replay-publication-scope-20261204/Verify-Extracted.ps1` | The 577 files verified in a new extraction path with spaces. The shipped `RUN.md` block ran in Windows PowerShell 5.1 for the recorded and authored routes, returning 22 and 21 events respectively and 24 passing rows each. Both Relate children exited. The direct read-only `.rl` query reproduced the earlier full archive's proof row, and the snapshot, ZIP and extracted files kept their hashes. |
+
+### Scope for publication review
+
+| Surface | Verified scope and disposition |
+| --- | --- |
+| Windows replay-only ZIP | Relative to the retained `c821211` full kit, 113 paths are absent. All 103 omitted CLI payload paths match the verified 1.0.109 archive inventory by path, size and hash. The remaining 10 paths are CLI or search-helper notices. There are 545 byte-identical paths and 31 common paths with new bytes, covering the rebuilt first-party outputs, `RUN.md`, `dependency-notices.json` and the reuse record. [CLI archive audit](../reviews/2026-12-03-copilot-archive-audit.md) |
+| Package notice rows | 49 of 52 dependency rows have a preserved notice. The remaining three are AgentMemory 2.3.1. Review the proposed publisher notice against all three assemblies and the 19 loose migration files. The verbatim reference-file decision remains open. [AgentMemory notice binding](#agentmemory-notice-preflight) |
+| Native payload and other platforms | The replay-only kit still carries Relate, the managed Copilot SDK and bundled desktop dependencies. Its notice inventory remains open for whole-kit review. The full profile also requires the separate Copilot CLI review. Both native Mac targets and full Windows confinement retain their qualification gates. [Native evidence](../reviews/2026-12-03-relate-binary-host-requirements.md) |
+| Final judge delivery | Pin the frozen source after D9. After H10 and H4, verify the selected archive through the existing H5 and B7 gates, then run the H6 fresh-person test. The earlier standalone source replay and this local binary rehearsal cover distinct judge entry points. [Standalone source rehearsal](../reviews/2026-12-03-public-source-preflight.md#4-december-portable-profile-source-rehearsal) |
+
+Both independent reviewers accepted this Windows x64 engineering scope.
+The private ZIP, comparison, exact proof and command receipts are under
+`.relate/replay-publication-scope-20261204`. This run used no models.
+`ReleaseReady` remains false.
+
 ## 3 December Windows snapshot rehearsal
 
 The closed 22-event public replay store round-tripped through a `.rl` with
