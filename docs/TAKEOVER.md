@@ -157,6 +157,12 @@ timed narration draft are ready for review. The final footage still
 depends on the frozen live run and the final snapshot.
 [Historical cut and capture plan](tracks/H-demo-and-submission.md#historical-live-rehearsal)
 
+The latest private cut also plays the native rewind to 23 rows and the
+return to 24 rows as labelled replay motion. The 1:50 runtime, scratch
+narration and captions are unchanged. The freeze guide calls for starting
+the Fixer take before launch so the short gap to its rule receipt is visible.
+[Motion rehearsal and verification](tracks/H-demo-and-submission.md#replay-motion-in-the-rehearsal-cut)
+
 The operator capture check now verifies silent clips by decoding every
 frame and flagging black intervals. It passed the actual 32-second replay
 take and rejected the earlier blank window capture.

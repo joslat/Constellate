@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
-  "sourceFingerprint": "7f13d147ac8f921b930c120e8d96b956b3174b0d0d50e0aed72af1fae1e488ca",
-  "updatedAt": "2026-12-04T02:04:35.7258454+00:00",
+  "sourceFingerprint": "ab767e25f379f0d1882615f02b3d1e50dde313cc645406917edc6396653bca85",
+  "updatedAt": "2026-12-04T02:10:00.3012765+00:00",
   "timezone": "Europe/Zurich",
   "headline": "4 December freeze qualification · D9 UI/UX review",
   "summary": "D9 is the next gate on the live demo path. The pinned Windows viewer is ready for the five-task human walkthrough. Physical Ctrl+3, the remaining specification evidence and the independent final ratings are pending. The earlier live checkpoint run recovered 24 of 24 rows with human approval. The frozen build still needs its own live recording. Full Windows confinement and native macOS remain release requirements.",
@@ -1713,11 +1713,12 @@
           "id": "H7",
           "title": "Video, thumbnail and submission text",
           "status": "planned",
-          "detail": "The 1:50 private cut includes three dated live stills, the direct Relate proof and keyless launch. The operator capture check passed the actual foreground take and rejected the black window attempt and four other invalid clips. Final motion footage needs H10 and the final H4 snapshot.",
+          "detail": "The 1:50 private cut includes two labelled native replay motion shots, three dated live stills, the direct Relate proof and keyless launch. Full decode verified 540 replaced frames and equality for 2,760 retained frames. Final live inserts need H10 and the proof shot needs the final H4 snapshot.",
           "phase": "release",
           "evidence": [
             "tracks/H-demo-and-submission.md#the-graph-in-the-video",
-            "tracks/H-demo-and-submission.md#historical-live-rehearsal"
+            "tracks/H-demo-and-submission.md#historical-live-rehearsal",
+            "tracks/H-demo-and-submission.md#replay-motion-in-the-rehearsal-cut"
           ],
           "dependsOn": [
             "H10",
@@ -1899,6 +1900,11 @@
     }
   ],
   "activity": [
+    {
+      "date": "2026-12-04",
+      "title": "Rehearsed both result transitions with native replay motion",
+      "detail": "The labelled Windows replay shows the rewind to the first failure and the return to the passing result using the verified foreground capture. The 1:50 private cut decoded all 3,300 frames. Only 540 intended frames changed. Captions and scratch narration match the previous cut. A read-only query on the take's closed store copy matched the closing snapshot proof byte for byte. The frozen live footage and final snapshot remain open."
+    },
     {
       "date": "2026-12-04",
       "title": "Verified the D9 accessibility cases on offline Linux",

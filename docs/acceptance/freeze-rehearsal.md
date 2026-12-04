@@ -145,8 +145,12 @@ reported a US$0.206333 client estimate. Provider billing remains unreported.
 
 Before starting the first live role, make a short silent take with the
 measured capture rectangle. Check it with the capture verifier and watch
-it for foreground overlays. Keep recording through the actual human
-approval and through the Fixer launch and receipt. [Capture and edit plan](../tracks/H-demo-and-submission.md#offline-rehearsal-and-submission-draft)
+it for foreground overlays. Capture the proposal and approval in their
+own takes if the operator needs review time. Start the approval take
+before the human begins typing. Start the Fixer take before launching the
+task. The accepted j11 run recorded its new rule receipt about three
+seconds after Fixer started. Keep the exact receipt and launch in the
+same source take. [Capture and edit plan](../tracks/H-demo-and-submission.md#offline-rehearsal-and-submission-draft)
 
 ## 3. Qualify and package the release
 

@@ -331,6 +331,41 @@ typing and approving the decision, and the actual task-only Fixer launch
 and receipt. It also needs the final H4 terminal shot and the approved
 public version of the video.
 
+#### Replay motion in the rehearsal cut
+
+The private 1:50 cut at `.relate/demo-video-rehearsal-20261203/native-motion-cut/constellate-motion-rehearsal.mp4`
+uses the earlier native foreground replay capture for two shots. The
+0:12–0:21 shot rewinds from Passing to Impact and selects the 23-row
+failure from before the approval. Impact shows the earlier rule's effects
+after approval and before Fixer starts. The 1:09–1:18 shot returns from the
+failed check to all 24 rows and the exact stored sentence. Both shots show
+**Recorded replay** throughout. The following close-ups show the missing
+row and provenance detail.
+
+```powershell
+python .relate/demo-video-rehearsal-20261203/native-motion-cut/render.py
+```
+
+The render verified the source capture and prior cut hashes and decoded
+all 3,300 output frames at 1920×1080. Only the two intended windows changed,
+for 540 frames total. The other 2,760 frames, encoded scratch narration
+and SRT captions match the previous cut. The local `verification.json`
+records the source times and output hashes. The replay motion and proof
+use the 18 November judge recording. The three dated live stills come from
+the separate 30 November run. Use the fresh H10 motion and final H4 proof
+in the submission cut.
+
+The same pinned proof query also ran on a byte-matched copy of the closed
+store from the native capture. It returned the same single JSON row as the
+closing snapshot shot, byte for byte. Relate exited 0. All five files in
+the original store and in its read-only verification copy kept their hashes.
+The local `motion-source-proof-receipt.json` binds the proof to the source
+take. Independent review confirmed the timing, evidence, and replay labels.
+
+```powershell
+& $relate query (Get-Content -LiteralPath $query -Raw) --database $copy --read-only --jsonl --no-agent-mode --timeout 15s
+```
+
 The parent rehearsal folder also contains `native-region-rehearsal.mp4`, a
 32-second Windows screen recording of the keyless replay. It shows the
 passing path, a rewind to the earlier recipients, the 23-row failed
