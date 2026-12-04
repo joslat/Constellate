@@ -208,6 +208,13 @@ policy omits shell commands and loads only the supplied MCP configuration.
 [Claude account walkthrough](../walkthrough.html#claude-account) ·
 [Verified first-party follow-up and recall on the Windows App](../reviews/2026-12-03-claude-owned-settings.md#follow-up-and-recall-in-the-signed-in-haiku-conversation)
 
+The corrected `bbeb34f` Windows package captured one real Sonnet Write
+and showed the recorded file in Conversation. The same workspace reopened
+without a model call and verified the file against its recorded digest.
+The ordinary owned-session source preview and a normal closure in this
+run's path still need work.
+[Signed-in Sonnet evidence](../reviews/2026-12-03-claude-owned-settings.md#signed-in-sonnet-file-capture-on-windows)
+
 The next coding capability is a workspace-bound command route for an
 owned session. A first acceptance case should edit a real test fixture,
 run its build and tests, and show the command, output and exit status in

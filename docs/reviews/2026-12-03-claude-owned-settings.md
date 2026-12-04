@@ -520,3 +520,67 @@ independent reviews accepted the active-session evidence.
 This verifies follow-up and retained context during one active owned
 session. Resume after closing the app, VS Code attachment, human D9
 and the fresh H10 recording remain separate.
+
+## Signed-in Sonnet file capture on Windows
+
+The `e662b83` Windows full kit started an owned session through the
+signed-in Claude account and observed `claude-sonnet-5-5`. The model
+wrote the requested disposable C# file and returned a successful turn.
+Relate retained six events and no file observation. The native probe
+timed out waiting for the linked file. Its bounded relay recorded exit
+3 in Relate after the original process timed out.
+
+A model-free launch of the exact packaged helper reproduced the failure.
+The self-contained App publish gave the four-file helper a runtime
+configuration that required a nearby `hostpolicy.dll`. Converting that
+configuration by itself still left a bundled runtime-pack entry in the
+dependency manifest and failed to resolve CoreCLR. The `bbeb34f` fix
+stages both metadata files for the supplied installed .NET runtime.
+It seals the private copies and preserves the managed DLL bytes. A
+synthetic control on Windows ran both staged hook commands. It
+recorded the file as absent before Write and captured the same bytes
+as the checkout after Write. All 28 focused source tests passed.
+
+The clean `bbeb34f` Windows package verified its 583 payload files and
+both keyless replays. A single signed-in Sonnet run then produced two real
+matching Write boundaries, one applied `FileWritten` receipt and a file
+link in Conversation. The link opened the file in Inspector. The native
+probe stopped waiting for an exact source preview. Ordinary owned-session
+files show **Source code is unavailable for this file version**. The
+model returned a successful turn. The probe never reached **End Session**.
+The relay timeout again led to recorded exit 3.
+
+A separate native reopen started zero models and retained all seven
+original receipts. **Verify checkout file against this version** appended
+one passing digest check. A query on the closed Relate copy verified
+`WORKS_ON`, `PRODUCED` and `CHECKED_AGAINST` on the same task,
+session and artifact. The recorded and measured SHA-256 values and the
+post-Write snapshot bytes matched the checkout. The two live attempts
+each used a US$0.20 client threshold and three-turn limit. Provider billing
+was unreported.
+
+```powershell
+$before = 'D:/Constellate-E662-Sonnet-File-20261204'
+$after = 'D:/Constellate-BBEB34F-Sonnet-File-20261204'
+$env:CONSTELLATE_RELATE_BINARY = 'C:/git/Constellate/.relate/freeze-engineering-e662b83-20261204/Windows full kit/relate/relate-windows-amd64.exe'
+pwsh -NoProfile -File "$before/Verify-PatchedPackageHelper.ps1"
+dotnet test tests/Constellate.Recorder.Hooks.Tests/Constellate.Recorder.Hooks.Tests.csproj -c Release --no-restore -m:1 -p:CopilotSkipCliDownload=true -p:CopilotCliBinaryPath= --filter 'FullyQualifiedName~ClaudeHookHelperTests|FullyQualifiedName~ClaudeBriefRunTests|FullyQualifiedName~ClaudeHandoffFileVersionTests|FullyQualifiedName~RootHookObservations'
+python "$after/Run-NativeCoding.py" coding F1FE96133DB71171C464705AE64E175DE6B7C5642D568352ECBB75A0ECF0327E
+python "$after/Run-Readback.py"
+pwsh -NoProfile -File "$after/Copy-CheckedLedger.ps1"
+python "$after/Verify-FileReadback.py"
+```
+
+| Private receipt | SHA-256 |
+| --- | --- |
+| Corrected Windows package manifest | `2914AA4241231F7C3978A0B75F8289070BD76A78072EBD292440B7516DBF0838` |
+| Synthetic packaged-helper control | `438E8827E4AE9227174FDE49F822559D5EB3F51642700EB99A36199D7BA19983` |
+| Corrected live trace | `7E8788832B120EDAF5B402B621F61D16F0365B75E92E6A2A06A0FF874044FCAC` |
+| Model-free native readback | `40A906D7F5E8906C9132ACEDAECA763ED8E4FE638C1058C036ED2CAA68B11098` |
+| Relate graph query | `AFB78140CA1E76787830E365AFADE245ADF02BA8BA36345630C51534B06A8702` |
+
+Both independent reviewers accepted the signed-in Windows file capture
+and digest evidence for one owned session. The corrected kit reports
+`ReleaseReady=false`. The ordinary source preview, a clean
+live closure on this route, shell and build tools, VS Code attachment,
+human D9 and H10 remain open.

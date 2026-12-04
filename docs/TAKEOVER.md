@@ -33,6 +33,14 @@ run reproduced the full kit's direct Relate proof. The archive remains
 private while notice, freeze and fresh-person acceptance are open.
 [Compact Windows replay verification](tracks/H-release-candidate.md#compact-windows-replay-archive-on-e662b83)
 
+The separate `bbeb34f` Windows engineering build fixes private Claude
+hook startup in a self-contained package. A signed-in Sonnet session
+produced a recorded file and Conversation link. A model-free reopen
+retained all seven receipts and appended a passing checkout digest
+check. The preview for ordinary owned-session source and a normal live
+exit remain open.
+[Signed-in Sonnet and packaged-hook evidence](reviews/2026-12-03-claude-owned-settings.md#signed-in-sonnet-file-capture-on-windows)
+
 The current Windows kit and genuine j11 recording also restored from a
 private D: backup. The standalone source and 822 restored files passed
 verification. The restored launcher prepared a blank participant sheet,
