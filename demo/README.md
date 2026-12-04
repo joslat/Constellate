@@ -1,0 +1,128 @@
+# Demo
+
+## Inspect the store
+
+`demo/constellate-loop.rl` is the ledger of the recorded loop, as one Relate single-file store. It is made
+by `tools/snapshot/New-LoopSnapshot.ps1` from the public recording `demo/recordings/first-live-claude/manifest.json`.
+The script replays the recording, clones the replay store to a `.rl` file, runs `demo/checkpoint-proof.cypher`
+on the clone and refuses to write the file unless the proof row is exactly right (23 rows before with row 17
+missing, 24 after, approved by `you`, your exact sentence). With only the `relate` binary you can read it.
+
+### What is in it
+
+49 nodes and 33 relationships (counted with `relate`). 22 of the nodes are `SceneEvent`, the recorded event log.
+
+| Node label | Count | | Relationship | Count |
+| --- | --- | --- | --- | --- |
+| SceneEvent | 22 | | CHECKED_AGAINST | 2 |
+| Packet | 4 | | DERIVED_FROM | 1 |
+| Session | 4 | | HAS_DECISION | 2 |
+| Artifact | 3 | | HAS_TASK | 1 |
+| LedgerProposal | 3 | | HEAD | 2 |
+| Revision | 3 | | INCLUDES | 4 |
+| Check | 2 | | PRODUCED | 3 |
+| Decision | 2 | | PROPOSED_BY | 3 |
+| ConstellateSchema | 1 | | RECEIVED | 4 |
+| Harness | 1 | | RUN_ON | 4 |
+| Interaction | 1 | | SUPERSEDES | 2 |
+| LedgerApproval | 1 | | SUPPORTED_BY | 1 |
+| Task | 1 | | WORKS_ON | 4 |
+| Workspace | 1 | | | |
+
+The file is 57,344 bytes. It is small on purpose: Constellate performs well up to about 20,000 entries and is
+meant for short and medium tasks. The store holds no file path of this machine, no e-mail address and no
+machine name.
+
+### Get the relate binary
+
+Relate 1.0.1 is pinned in `tools/relate/releases.json`, with the download address and SHA-256 for each system.
+From the repository root, `pwsh tools/relate/Get-Relate.ps1` downloads the right one into `tools/relate/bin/`,
+checks the SHA-256 and prints its path. The upstream project is the one named in `releases.json`:
+<https://github.com/relatedb/relate/releases/tag/v1.0.1>.
+
+Below, `relate` means that binary. The file is named for its system (for example `relate-windows-amd64.exe`), so give the shell an alias first:
+
+```powershell
+Set-Alias relate (pwsh tools/relate/Get-Relate.ps1 | Select-Object -Last 1)
+```
+
+```bash
+alias relate="$(pwsh tools/relate/Get-Relate.ps1 | tail -1)"
+```
+
+On Windows, Relate 1.0.1 sometimes did not return to the prompt after printing a correct result. The output is complete; press Ctrl+C.
+
+### Open it read-only
+
+Always pass `--read-only`. Without it, Relate writes to a `.rl` file when it opens it: plain queries changed the
+file's SHA-256 every time we ran them. With `--read-only` the SHA-256 stayed the same after every query we ran.
+
+Pass `--markdown` (or `--json`) too. When the output is piped, `relate` otherwise prints a compact format for
+agents, not a table.
+
+### Three queries
+
+Run these from the repository root. Each file starts with a comment that says what it answers.
+
+| File | Question | Rows |
+| --- | --- | --- |
+| `demo/queries/01-stale-work.cypher` | Who still holds a replaced rule for `import.checkpoint`, what did they make, how did its checks go? | 2 |
+| `demo/queries/02-path-to-your-words.cypher` | From the passing check to the artifact, the session, the packet, the revision and your words | 1 |
+| `demo/queries/03-full-proof.cypher` | The whole proof in one row (same query as `demo/checkpoint-proof.cypher`) | 1 |
+
+PowerShell 7.3 or later (stdin form, then argument form):
+
+```powershell
+Get-Content -Raw demo/queries/01-stale-work.cypher | relate query -d demo/constellate-loop.rl --read-only --markdown
+relate -d demo/constellate-loop.rl --read-only --markdown (Get-Content -Raw demo/queries/02-path-to-your-words.cypher)
+```
+
+bash (stdin form, then argument form):
+
+```bash
+relate query -d demo/constellate-loop.rl --read-only --markdown < demo/queries/01-stale-work.cypher
+relate -d demo/constellate-loop.rl --read-only --markdown "$(cat demo/queries/02-path-to-your-words.cypher)"
+```
+
+Replace the file name to run the other queries. All four forms were run on Windows (PowerShell 7 and Git Bash) and
+returned the rows below with exit code 0. Linux and macOS were not run here.
+
+#### 01-stale-work
+
+The Importer worked from revision 1, which was replaced. Its file failed the check. The Proposer holds the same
+old rule and made no file.
+
+```text
+| session    | replacedRule                                                                                                                                                                                  | produced         | checkPassed | rows   | missingRows |
+|------------|-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|------------------|-------------|--------|-------------|
+| "Importer" | "Before saving each row, durably advance the checkpoint cursor to that row's ID in a separate commit. Resume by skipping every input row whose ID is less than or equal to the saved cursor." | "ImportBatch.cs" | false       | 23     | [17]        |
+| "Proposer" | "Before saving each row, durably advance the checkpoint cursor to that row's ID in a separate commit. Resume by skipping every input row whose ID is less than or equal to the saved cursor." | <null>           | <null>      | <null> | <null>      |
+```
+
+#### 02-path-to-your-words
+
+```text
+| rows | file             | session | packet                                    | basis         | saidBy | words                                                          |
+|------|------------------|---------|-------------------------------------------|---------------|--------|----------------------------------------------------------------|
+| 24   | "ImportBatch.cs" | "Fixer" | "packet:67652e8768ce481586a6f266af51e385" | "user-stated" | "you"  | "The importer must save each row and its checkpoint together." |
+```
+
+#### 03-full-proof
+
+```text
+| rowsBefore | missingBefore | rowsAfter | missingAfter | earlierRuleRecipients    | correctedRecipient | correctedFile    | deliveryBasis   | controlRule      | controlFile        | approvedBy | approvedInstruction                                            |
+|------------|---------------|-----------|--------------|--------------------------|--------------------|------------------|-----------------|------------------|--------------------|------------|----------------------------------------------------------------|
+| 23         | [17]          | 24        | []           | ["Importer", "Proposer"] | "Fixer"            | "ImportBatch.cs" | "tool returned" | "summary.format" | "SummaryExport.cs" | "you"      | "The importer must save each row and its checkpoint together." |
+```
+
+With `--json`, `relate` also prints its own timing. On the committed file, `elapsed_ms` was 2.7 for query 01,
+2.3 for query 02 and 3.0 for query 03.
+
+### Rebuild the file
+
+```powershell
+pwsh tools/snapshot/New-LoopSnapshot.ps1
+```
+
+This needs PowerShell 7 and the .NET SDK, and takes about 30 seconds. It fails if the proof row is not exactly the
+expected one. The file is committed, so rebuild it only when the recording changes.
