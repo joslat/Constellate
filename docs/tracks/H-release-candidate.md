@@ -39,6 +39,33 @@ The D9 participant review, freeze selection, fresh human-approved H10
 recording, Windows confinement and final release verification remain open.
 [Freeze recipe](../acceptance/freeze-rehearsal.md#2-record-the-fresh-live-run-after-d9-and-freeze)
 
+### Matching scoped Linux checks
+
+The exact `c6e32db` source in the pinned Ubuntu x64 runner passed 54
+affected App cases. These were the 53 Windows replay and layout cases
+and the fresh Workspace entry case. The original TRX counters and
+individual cases verified. The offline Linux run used a clean tmpfs
+checkout and copied package caches.
+
+The official tooling checks passed, along with both relocated keyless
+replays and the Relate and Copilot notices. The Linux 668-file kit
+matched Windows on 441 canonical source inputs, 47 shared packages and
+the Relate proof. Four Windows input files had only line-ending
+differences. A fresh offline Ubuntu container without a .NET SDK ran
+both shipped commands from the archive. It reproduced the same proof
+with all 669 archive files unchanged.
+
+```powershell
+$transfer = 'D:/Constellate-Linux-c6e32db-20261204/transfer'
+pwsh -NoProfile -File (Join-Path $transfer 'Start-MatchingLinux.ps1')
+pwsh -NoProfile -File (Join-Path $transfer 'Finish-MatchingLinux.ps1')
+```
+
+The start, container, comparison and SDK-free runtime exited 0. Both
+independent reviews accepted this scoped repeat. The full Linux suite
+receipt remains on `cf194d7`. Native macOS, full Windows confinement,
+the human participant review and the fresh frozen capture remain open.
+
 ## 4 December Windows build with the fresh workspace entry
 
 The official full Windows builder packaged clean `80f6b13` in an

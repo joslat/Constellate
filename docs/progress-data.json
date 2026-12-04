@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
-  "sourceFingerprint": "34fd0a1ebd7992db0de647e4fb1fc996cfc766e00e93612443b27e1dd20fd555",
-  "updatedAt": "2026-12-04T10:24:11.9850367+00:00",
+  "sourceFingerprint": "ae95930821c8955d01b10983d00a4c11c9f95d893e78ef6fbd0cca4fde2cebe9",
+  "updatedAt": "2026-12-04T10:33:38.9233251+00:00",
   "timezone": "Europe/Zurich",
   "headline": "4 December freeze qualification · D9 UI/UX review",
   "summary": "D9 is the next gate on the live demo path. The pinned Windows viewer is ready for the five-task human walkthrough. Physical Ctrl+3, the remaining specification evidence and the independent final ratings are pending. The earlier live checkpoint run recovered 24 of 24 rows with human approval. The frozen build still needs its own live recording. Native macOS verification is parked. Full Windows confinement remains open.",
@@ -1677,9 +1677,10 @@
           "id": "H5",
           "title": "Self-contained Windows / macOS / Linux builds",
           "status": "planned",
-          "detail": "The cf194d7 full Windows and Linux kits match the same source, 47 shared package archives including published AgentEval, and the direct Relate proof. The earlier published-package Windows judge ZIP and matching SDK-free Linux archive both passed their shipped replays. Three AgentMemory notice rows, whole-kit review, native macOS, Windows confinement and frozen packages remain open.",
+          "detail": "The c6e32db Windows and Linux engineering kits matched 441 source inputs, 47 shared published-package bindings and the Relate proof. The scoped Linux repeat passed 54 affected tests and both SDK-free archive replays. The full Linux suite remains pinned to cf194d7. Three AgentMemory notice rows, whole-kit review, native macOS, Windows confinement and frozen packages remain open.",
           "phase": "release",
           "evidence": [
+            "tracks/H-release-candidate.md#matching-scoped-linux-checks",
             "tracks/H-release-candidate.md#4-december-current-cold-native-linux-qualification",
             "tracks/H-release-candidate.md#4-december-windows-package-pair",
             "tracks/H-release-candidate.md#package-archive-provenance-and-the-published-agenteval-rebuild",
@@ -1934,6 +1935,16 @@
     }
   ],
   "activity": [
+    {
+      "date": "2026-12-04",
+      "title": "Kept Workspace proportional and exposed playback in History",
+      "detail": "Workspace uses the same proportional transform for rendering and selection as the pane resizes. Connected Timeline shows playback while reviewing history and requires Live to resume following. All 116 affected Windows App cases passed. The walkthrough puts the public replay launcher first."
+    },
+    {
+      "date": "2026-12-04",
+      "title": "Matched the replay-motion Windows kit on Linux",
+      "detail": "Exact c6e32db passed 54 affected App cases on native offline Linux, both relocated replays and both SDK-free archive commands. The kits matched 441 source inputs, 47 shared package bindings and the exact Relate proof."
+    },
     {
       "date": "2026-12-04",
       "title": "Verified the full Windows engineering kit with replay motion",

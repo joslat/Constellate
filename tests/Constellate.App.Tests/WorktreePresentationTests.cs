@@ -245,7 +245,7 @@ public sealed class WorktreePresentationTests
     private static RecordedEvent Run(long seq, SceneKind kind, object payload) => Applied(Root(seq, "a").Event with { Kind = kind, Payload = JsonSerializer.SerializeToElement(payload) });
     private static string[] Labels(Window window) => window.GetLogicalDescendants().OfType<TextBlock>().Select(block => block.Text ?? "").ToArray();
     private static Point Marker(WorkspaceCanvas canvas, string root, double belowRoot) => new(canvas.PositionOf(root)!.Value.X,
-        canvas.PositionOf(root)!.Value.Y + (belowRoot - 28) * canvas.Bounds.Height / canvas.ContentHeight);
+        canvas.PositionOf(root)!.Value.Y + (belowRoot - 28) * canvas.SceneToCanvas.M11);
     private static void Click(Window window, WorkspaceCanvas canvas, Point point)
     {
         var target = canvas.TranslatePoint(point, window)!.Value;

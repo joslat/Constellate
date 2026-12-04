@@ -28,7 +28,7 @@ public sealed partial class MainWindow
     private int _replayStartPosition, _replayPosition;
     private long _replayStartedAt, _replayNavigationVersion;
 
-    private bool CanPlayRecording => !_windowClosed && !_controller.IsConnected && _controller.Document.Events.Count > 0 &&
+    private bool CanPlayRecording => !_windowClosed && _controller.IsReplay && _controller.Document.Events.Count > 0 &&
         _controller.View is ReplayView.Workspace or ReplayView.Timeline;
 
     private Control BuildReplayTransport(Action<bool> reserveSpace)

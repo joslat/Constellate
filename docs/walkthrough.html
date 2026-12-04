@@ -20,9 +20,10 @@
   <section class="section" id="replay">
     <p class="eyebrow">01 · Recorded replay</p>
     <h2>See the result before setting up a harness</h2>
-    <div class="callout">
-      <p><strong>Doing the five-task Windows review?</strong> Open <code>C:\git\Constellate</code> in File Explorer and double-click <code>Open-Constellate-Review.cmd</code>. It opens the prepared read-only viewer with the genuine saved run and uses zero model calls. Use the standalone task sheet for the review, then return here for the examples. <a href="acceptance/ui-ux-legend.md">Participant tasks</a></p>
+    <div class="callout" id="local-kit">
+      <p><strong>Start the replay on this PC.</strong> In File Explorer, open <code>D:\Constellate-Replay-Transport-20261204</code> and double-click <code>Open-Constellate-Replay.cmd</code>. Choose <strong>Timeline</strong> in the left rail. The three buttons below the time slider jump to the start, play or pause, and jump to the end.</p>
     </div>
+    <p>For the five-task Windows review, use the separate <a href="acceptance/ui-ux-legend.md">participant task sheet and launcher</a>.</p>
     <details id="build-replay">
       <summary>Build and run the public example from a fresh checkout</summary>
       <p>Open PowerShell 7.4 or later at the root of your Constellate checkout. Have Git, a .NET SDK in the <code>10.0.400</code> feature band, and the Windows x64 Visual C++ runtime available.</p>
@@ -40,10 +41,6 @@ $replay = @('--recording',$recording,'--relate-binary',$relate,
     '--replay-root',(Join-Path $attempt 'replays'),'--moment','Passing')
 &amp; $dotnet $app @replay</code></pre>
       <p>The build uses an isolated directory and skips the Copilot CLI download. The replay uses the pinned Relate binary and opens read-only. The tracked package contains 22 selected observations from the 18 November headless Claude run, when the user approved the exact wording by reference. It needs no harness account or model call. For terminal-only verification, use <code>&amp; $dotnet $app --verify-replay @replay</code> as the last line.</p>
-    </details>
-    <details id="local-kit">
-      <summary>Open the prepared public replay on this PC</summary>
-      <p>In File Explorer, open <code>D:\Constellate-Replay-Transport-20261204</code> and double-click <code>Open-Constellate-Replay.cmd</code>. This opens the recorded example with the playback controls and uses the existing build on D:.</p>
     </details>
     <details id="public-replay-example">
       <summary>Explore the public replay and its controls</summary>
@@ -74,6 +71,7 @@ $replay = @('--recording',$recording,'--relate-binary',$relate,
     </div>
     <p>Use the already installed Claude Code executable and a Bitdeer API key in the current PowerShell session. This route runs the built-in CheckpointLab task in a fresh local Git workspace. The client limit option sets a US$0.25 estimate threshold per Claude child along with turn, output and context limits. Provider billing is separate. The prior accepted four-role run reported a US$0.206333 client estimate.</p>
     <p>Constellate leaves Bitdeer account usage and reset figures unreported. A Claude reset count you enter in the app is saved with the workspace and labeled <strong>Entered by you</strong>.</p>
+    <p>After recording events, choose <strong>Timeline</strong> and select a <strong>History</strong> moment or drag the slider to review them. The playback buttons appear in history. If the ledger updates during playback, the clock holds its current position. Select <strong>Live</strong> to follow incoming events again. A reopened checkpoint with its generation closed uses <strong>Latest</strong>.</p>
     <p class="callout"><strong>Verified live on Windows.</strong> Run j11 used the actual Claude Code CLI with Bitdeer GLM‑5.3, the production mind host and Relate. Four Claude sessions generated real files. A human approved the rule in the composer, the recovery check went from 23 of 24 rows to 24 of 24, and reopening retained all 140 events. <a href="reviews/2026-11-30-native-joint-acceptance.md">Full checkpoint run record</a></p>
     <p>For a first installation, use the Windows native CLI and create a Bitdeer API key. Constellate configures the owned CLI process from the launch flags below. <a href="https://code.claude.com/docs/en/setup">Claude Code setup</a> · <a href="https://developers.bitdeer.ai/docs/guides/integrations/claude-code-cli">Bitdeer Claude Code setup</a></p>
     <details id="build-live">

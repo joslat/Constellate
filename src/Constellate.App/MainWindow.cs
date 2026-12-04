@@ -410,7 +410,7 @@ public sealed partial class MainWindow : Window
             visible => _center.RowDefinitions[2].Height = new GridLength(visible ? 40 : 0));
         _control.Text = narrative.ControlSummary;
         _workspaceScroll.VerticalScrollBarVisibility = scene.Worktrees.Bands.Count > 0 ? ScrollBarVisibility.Auto : ScrollBarVisibility.Disabled;
-        _canvas.Height = scene.Worktrees.Bands.Count > 0 ? _canvas.ContentHeight : double.NaN;
+        _canvas.InvalidateMeasure();
         _reviewHandover.IsVisible = _controller.View != ReplayView.Presence;
         RefreshOwnedBrief(scene);
         RefreshFileCheck(scene);

@@ -26,12 +26,30 @@ public sealed partial class WorkspaceCanvas(ReplayController controller) : Contr
     private bool IsActiveSession(SessionNode session) => !controller.Scene.IsArchivedTask(session.Task) &&
         !controller.Scene.Runs.Members.ContainsKey(session.Id);
     private double SceneHeight => ContentHeight;
+    internal Matrix SceneToCanvas
+    {
+        get
+        {
+            var width = SceneWidth;
+            var height = SceneHeight;
+            var scale = Math.Min(Bounds.Width / width, Bounds.Height / height);
+            return Matrix.CreateScale(scale, scale) * Matrix.CreateTranslation(
+                (Bounds.Width - width * scale) / 2, (Bounds.Height - height * scale) / 2);
+        }
+    }
     public IReadOnlyList<string> VisibleNodeIds => _targets.Select(target => target.Id).ToArray();
     internal IReadOnlyList<string> VisibleRuleCaptions => _ruleCaptions.AsReadOnly();
     public Point? PositionOf(string id) => _targets.Where(target => target.Id == id).Select(target =>
-        (Point?)new Point(target.Bounds.Center.X * Bounds.Width / SceneWidth, target.Bounds.Center.Y * Bounds.Height / SceneHeight)).FirstOrDefault();
+        (Point?)target.Bounds.Center.Transform(SceneToCanvas)).FirstOrDefault();
     public string? PathGuidance => controller.LedgerSelection is not null && controller.Scene.Trace(controller.LedgerSelection).Count > 0
         ? null : ReplayNarrative.For(controller.Scene, controller.Document.RecordingContext is not null, controller.HarnessFilter).PassingPathGuidance;
+
+    protected override Size MeasureOverride(Size availableSize)
+    {
+        if (controller.Scene.Worktrees.Bands.Count == 0) return base.MeasureOverride(availableSize);
+        var width = double.IsFinite(availableSize.Width) ? availableSize.Width : SceneWidth;
+        return new Size(width, SceneHeight * width / SceneWidth);
+    }
 
     public override void Render(DrawingContext context)
     {
@@ -41,12 +59,11 @@ public sealed partial class WorkspaceCanvas(ReplayController controller) : Contr
         _ruleCaptions.Clear(); _checkCaptions.Clear();
         _trayBounds.Clear();
         if (Bounds.Width <= 0 || Bounds.Height <= 0) return;
-        var scaleX = Bounds.Width / SceneWidth;
-        var scaleY = Bounds.Height / SceneHeight;
-        using var scale = context.PushTransform(Matrix.CreateScale(scaleX, scaleY));
+        var transform = SceneToCanvas;
+        using var placement = context.PushTransform(transform);
         // Keep the primary captions legible when the Inspector compresses the graph.
         // Leave the scene coordinates and secondary metadata at their original scale.
-        var primaryLabelScale = Math.Clamp(.82 / Math.Min(scaleX, scaleY), 1, 1.6);
+        var primaryLabelScale = Math.Clamp(.82 / transform.M11, 1, 1.6);
         var scene = controller.Scene;
         var rules = scene.Rules.Values.Where(rule => rule.Key == "import.checkpoint").ToArray();
         var sessions = scene.Sessions.Values.Where(IsActiveSession).OrderBy(session => session.Started).ToArray();
@@ -311,10 +328,13 @@ public sealed partial class WorkspaceCanvas(ReplayController controller) : Contr
     }
 
     private void Target(Rect bounds, string id, ReplaySelectionKind kind = ReplaySelectionKind.LedgerItem) => _targets.Add((bounds, id, kind));
-    public string? NodeAt(Point point)
+    public string? NodeAt(Point point) => HitTarget(point).Id;
+
+    private (Rect Bounds, string Id, ReplaySelectionKind Kind) HitTarget(Point point)
     {
-        var local = new Point(point.X * SceneWidth / Bounds.Width, point.Y * SceneHeight / Bounds.Height);
-        return _targets.LastOrDefault(target => target.Bounds.Contains(local)).Id;
+        if (!SceneToCanvas.TryInvert(out var canvasToScene)) return default;
+        var local = point.Transform(canvasToScene);
+        return _targets.LastOrDefault(target => target.Bounds.Contains(local));
     }
     protected override void OnPointerMoved(PointerEventArgs e)
     {
@@ -330,9 +350,7 @@ public sealed partial class WorkspaceCanvas(ReplayController controller) : Contr
     protected override void OnPointerPressed(PointerPressedEventArgs e)
     {
         base.OnPointerPressed(e);
-        var point = e.GetPosition(this);
-        var local = new Point(point.X * SceneWidth / Bounds.Width, point.Y * SceneHeight / Bounds.Height);
-        var target = _targets.LastOrDefault(target => target.Bounds.Contains(local));
+        var target = HitTarget(e.GetPosition(this));
         if (target.Id is { } id)
         {
             if (target.Kind is ReplaySelectionKind.ObservedRun or ReplaySelectionKind.ObservedMember) controller.SelectObserved(id, target.Kind == ReplaySelectionKind.ObservedMember);

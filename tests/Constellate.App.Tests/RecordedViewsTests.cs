@@ -463,6 +463,53 @@ public sealed class RecordedViewsTests
     }
 
     [AvaloniaFact]
+    public void ConnectedTimelinePlaysHistoryAndReturnsToLiveOnlyOnRequest()
+    {
+        var controller = new ReplayController(ReplayTests.Story());
+        controller.Connect("controlled workspace");
+        controller.SetView(ReplayView.Timeline);
+        var window = App.CreateWindow(controller); window.Show();
+        try
+        {
+            Settle();
+            var transport = Find<Grid>(window, "ReplayTransport");
+            Assert.False(transport.IsVisible);
+
+            controller.ShowMoment(StoryMoment.Waiting);
+            Assert.True(transport.IsVisible && transport.IsEnabled);
+            Assert.False(controller.CanCompose);
+            var play = Find<Button>(window, "ReplayPlayPause");
+            PressPlay();
+            window.AdvanceReplayPlayback(TimeSpan.FromSeconds(4));
+            Assert.Equal(controller.Document.LastSequence, controller.Scene.Seq);
+            Assert.True(controller.IsConnected && !controller.FollowingLive && !controller.CanCompose);
+
+            controller.ShowMoment(StoryMoment.Waiting);
+            var waiting = controller.Scene.Seq;
+            PressPlay();
+            var temporalTail = controller.Document.Events[^1];
+            var arriving = temporalTail with
+            {
+                Seq = temporalTail.Seq + 1, SourceId = "connected-transport-arrival", At = temporalTail.At.AddSeconds(1),
+                Kind = SceneKind.UsageRead, Payload = System.Text.Json.JsonSerializer.SerializeToElement(new { notReported = true })
+            };
+            controller.Receive(ReplayDocument.FromAuthoredEvents(controller.Document.Events.Append(arriving)));
+            window.AdvanceReplayPlayback(TimeSpan.FromSeconds(4));
+            Assert.Equal(waiting, controller.Scene.Seq);
+            Assert.Equal("Play recording", Avalonia.Automation.AutomationProperties.GetName(play));
+
+            var live = Find<Button>(window, "LiveButton");
+            Assert.Equal("Live", live.Content);
+            Click(window, live);
+            Assert.False(transport.IsEnabled || transport.IsHitTestVisible);
+            Assert.True(controller.FollowingLive);
+
+            void PressPlay() => play.RaiseEvent(new Avalonia.Interactivity.RoutedEventArgs(Button.ClickEvent));
+        }
+        finally { window.Close(); }
+    }
+
+    [AvaloniaFact]
     public void ReplayTransportJumpsAcrossSparseHistoryAndStopsForManualNavigation()
     {
         var document = ReplayDocument.FromAuthoredEvents(ReplayTests.Story().Events.Select(item => item with { Seq = item.Seq * 10 }));

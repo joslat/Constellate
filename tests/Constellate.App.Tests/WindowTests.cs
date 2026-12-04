@@ -21,6 +21,36 @@ public static class HeadlessApp
 public sealed class WindowTests
 {
     [AvaloniaFact]
+    public void WorkspaceResizesProportionallyAndThePassingMarkStaysClickable()
+    {
+        var controller = new ReplayController(ReplayTests.Story());
+        controller.ShowMoment(StoryMoment.Passing);
+        var window = App.CreateWindow(controller);
+        window.Width = 1440; window.Height = 900; window.Show(); ShowConnections(window);
+        try
+        {
+            var canvas = Find<WorkspaceCanvas>(window, "WorkspaceCanvas");
+            var wide = MarkSpacing();
+            window.Width = 1100; window.Height = 1020; Settle();
+            var narrow = MarkSpacing();
+            Assert.True(narrow.X < wide.X);
+            Assert.Equal(wide.X / wide.Y, narrow.X / narrow.Y, 6);
+
+            controller.Select(null);
+            Settle();
+            var check = canvas.PositionOf("r2-17-before")!.Value;
+            Assert.Equal("r2-17-before", canvas.NodeAt(check));
+            var point = canvas.TranslatePoint(check, window)!.Value;
+            window.MouseDown(point, MouseButton.Left, RawInputModifiers.None);
+            window.MouseUp(point, MouseButton.Left, RawInputModifiers.None);
+            Assert.Equal("r2-17-before", controller.Selection);
+
+            Vector MarkSpacing() => canvas.PositionOf("chat-2")!.Value - canvas.PositionOf("checkpoint-r1")!.Value;
+        }
+        finally { window.Close(); }
+    }
+
+    [AvaloniaFact]
     public void InstalledAssumptionHasNeutralStrokeWhileWaitingReplacementHasAmberStroke()
     {
         var controller = new ReplayController(ReplayTests.AssumptionAndPendingReplacement());
@@ -41,7 +71,7 @@ public sealed class WindowTests
         int AmberPixelsAtRule(double sceneX)
         {
             var canvas = Find<WorkspaceCanvas>(window, "WorkspaceCanvas");
-            var center = canvas.TranslatePoint(new Point(canvas.Bounds.Width * sceneX / 1000, canvas.Bounds.Height * 105 / 550), window)!.Value;
+            var center = canvas.TranslatePoint(new Point(sceneX, 105).Transform(canvas.SceneToCanvas), window)!.Value;
             using var frame = window.CaptureRenderedFrame()!;
             using var stream = new MemoryStream();
             frame.Save(stream, Avalonia.Media.Imaging.PngBitmapEncoderOptions.Default);
@@ -278,7 +308,7 @@ public sealed class WindowTests
         {
             Settle();
             var canvas = Find<WorkspaceCanvas>(window, "WorkspaceCanvas");
-            var point = canvas.TranslatePoint(new Point(canvas.Bounds.Width * .14, canvas.Bounds.Height * 427 / 550), window)!.Value;
+            var point = canvas.TranslatePoint(new Point(140, 427).Transform(canvas.SceneToCanvas), window)!.Value;
             window.MouseDown(point, MouseButton.Left, RawInputModifiers.None);
             window.MouseUp(point, MouseButton.Left, RawInputModifiers.None);
             Assert.Equal("ImportBatch.cs@1", controller.Selection);

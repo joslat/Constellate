@@ -304,3 +304,27 @@ result through Relate with zero model calls. The test TRX is under
 shortcut's receipt is `01-compact-summary.json` in its own directory.
 The walkthrough shows the updated headless capture. Native timing of
 the revised controls and D9 participant acceptance remain open.
+
+### Proportional Workspace and connected history playback
+
+Workspace fits the graph into the pane using one scale, keeping shapes
+and text proportional when the window or sidebar changes size. Pointer
+selection uses the inverse of that same transform. Worktree bands still
+scroll to the lower runs, with the scroll extent scaled to the pane.
+
+The walkthrough now puts the current replay shortcut before the separate
+five-task participant viewer. In a connected workspace, moving the clock
+into History exposes the playback buttons. Reaching the final recorded
+event keeps the composer read-only. A changed ledger snapshot pauses
+playback at the current position, and the Live button resumes following.
+
+Windows passed all 116 affected App cases. The resize case changes the
+window aspect ratio and clicks the passing result at its rendered
+position. Existing tests still select files, check marks and lower
+worktree rows after layout changes. The connected case drives playback,
+injects a new controlled snapshot and clicks Live. The first run exposed
+one test's old stretch-based pointer coordinates. The shared-transform
+update repaired the assertion and preserved its original pixel check.
+The TRX and original failure are under `D:/Constellate-Replay-Transport-20261204`
+in `uniform-final-tests` and `uniform-tests` respectively. Two independent
+reviews verified the layout and the read-only transition.

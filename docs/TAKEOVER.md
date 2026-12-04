@@ -36,7 +36,9 @@ The guided 01 replay now labels the evidence and history controls by
 their actual text and location. The updated build on D: has read-only
 start, play or pause, and end controls in a compact row with space for
 the full slider thumb. The controls fade in with a subtle glow and fade
-out in place. The final 53 affected tests and the 22-event replay passed.
+out in place. Workspace fits the graph proportionally on resize, and
+connected Timeline exposes playback while reviewing History. All 116
+affected App cases passed, including resized selection and return to Live.
 The Windows `Start-Constellate-Live.cmd` shortcut opens the prepared kit
 for 02, which passed startup and reopen verification.
 [Replay and launcher evidence](reviews/2026-12-03-view-docking-and-walkthrough.md#4-december-replay-transport-and-live-launch-shortcut)
@@ -46,7 +48,9 @@ Its 689 payload files, published-package bindings, both keyless replays,
 direct Relate proof, model-free reopen and four packaged replay tests
 passed. Its H10 option verifies from the operator guide. The separate
 `850b624` participant viewer verified all 140 saved events again.
-[Current kit evidence](tracks/H-release-candidate.md#4-december-windows-kit-with-replay-motion)
+The matching `c6e32db` Linux kit passed 54 affected App cases and both
+shipped replays in an offline Ubuntu extraction without a .NET SDK.
+[Matching kit evidence](tracks/H-release-candidate.md#matching-scoped-linux-checks)
 
 The native shortcut trace received Ctrl+V when the Windows tool requested
 Ctrl+3. Enter on the focused Timeline button kept event 95 and the

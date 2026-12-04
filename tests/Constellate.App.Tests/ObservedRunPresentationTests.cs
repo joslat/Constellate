@@ -246,7 +246,7 @@ public sealed class ObservedRunPresentationTests
             Assert.Equal(root, canvas.PositionOf("chat-1")); Assert.Equal(unrelated, canvas.PositionOf("chat-2"));
             Assert.Equal(before, new[] { 140d, 360d, 800d }.Select(x => TrailDigest(window, canvas, x)).ToArray());
             Capture(window, "observed-group-checkpoint-composite-controlled-preview.png");
-            Point OriginalCenter(double y) => canvas.TranslatePoint(new Point(canvas.Bounds.Width * 140 / 1000, canvas.Bounds.Height * y / 550), window)!.Value;
+            Point OriginalCenter(double y) => canvas.TranslatePoint(new Point(140, y).Transform(canvas.SceneToCanvas), window)!.Value;
             Click(window, OriginalCenter(427)); Assert.Equal("ImportBatch.cs@1", controller.Selection); Assert.Equal(ReplaySelectionKind.LedgerItem, controller.SelectionKind);
             Click(window, OriginalCenter(497)); Assert.Equal("r1-17-before", controller.Selection); Assert.Equal(ReplaySelectionKind.LedgerItem, controller.SelectionKind);
             Assert.Contains("23 rows", Labels(window).First(text => text.StartsWith("× Failed", StringComparison.Ordinal)), StringComparison.Ordinal);
@@ -282,8 +282,8 @@ public sealed class ObservedRunPresentationTests
         using var stream = new MemoryStream(); frame.Save(stream, Avalonia.Media.Imaging.PngBitmapEncoderOptions.Default);
         using var bitmap = SkiaSharp.SKBitmap.Decode(stream.ToArray());
         var scale = frame.PixelSize.Width / window.ClientSize.Width;
-        var top = canvas.TranslatePoint(new Point(canvas.Bounds.Width * (rootX - 20) / 1000, canvas.Bounds.Height * 405 / 550), window)!.Value;
-        var bottom = canvas.TranslatePoint(new Point(canvas.Bounds.Width * (rootX + 200) / 1000, canvas.Bounds.Height * 533 / 550), window)!.Value;
+        var top = canvas.TranslatePoint(new Point(rootX - 20, 405).Transform(canvas.SceneToCanvas), window)!.Value;
+        var bottom = canvas.TranslatePoint(new Point(rootX + 200, 533).Transform(canvas.SceneToCanvas), window)!.Value;
         var bytes = new List<byte>();
         for (var y = (int)(top.Y * scale); y < (int)(bottom.Y * scale); y++)
         for (var x = (int)(top.X * scale); x < (int)(bottom.X * scale); x++)

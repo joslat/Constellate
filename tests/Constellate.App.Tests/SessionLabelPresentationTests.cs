@@ -44,8 +44,8 @@ public sealed class SessionLabelPresentationTests
             HashSet<int> Rows(Color color, Color other)
             {
                 var rows = new HashSet<int>();
-                var top = canvas.TranslatePoint(new Point(canvas.Bounds.Width * 60 / 1000, canvas.Bounds.Height * 309 / 550), window)!.Value;
-                var bottom = canvas.TranslatePoint(new Point(canvas.Bounds.Width * 250 / 1000, canvas.Bounds.Height * 418 / 550), window)!.Value;
+                var top = canvas.TranslatePoint(new Point(60, 309).Transform(canvas.SceneToCanvas), window)!.Value;
+                var bottom = canvas.TranslatePoint(new Point(250, 418).Transform(canvas.SceneToCanvas), window)!.Value;
                 var scale = frame.PixelSize.Width / window.ClientSize.Width;
                 for (var y = (int)(top.Y * scale); y < (int)(bottom.Y * scale); y++)
                 for (var x = (int)(top.X * scale); x < (int)(bottom.X * scale); x++)
@@ -92,7 +92,7 @@ public sealed class SessionLabelPresentationTests
             Assert.Equal("r1-17-before", canvas.NodeAt(At(140, 497)));
             Assert.Equal("r2-17-before", canvas.NodeAt(At(800, 497)));
 
-            Point At(double x, double y) => new(x * canvas.Bounds.Width / 1000, y * canvas.Bounds.Height / 550);
+            Point At(double x, double y) => new Point(x, y).Transform(canvas.SceneToCanvas);
 
             static bool PaleInk(SkiaSharp.SKColor pixel) => pixel.Red > 80 && pixel.Green > 80 && pixel.Blue > 85;
 
@@ -154,7 +154,7 @@ public sealed class SessionLabelPresentationTests
             Assert.Contains("long-role-child", canvas.VisibleNodeIds);
             Click(canvas.PositionOf("chat-4")!.Value); Assert.Equal("chat-4", controller.Selection);
             Click(canvas.PositionOf("long-role-child")!.Value); Assert.Equal(ReplaySelectionKind.ObservedMember, controller.SelectionKind);
-            Point Marker(double dy) => new(anchor!.Value.X, anchor.Value.Y + (dy - 28) * canvas.Bounds.Height / canvas.ContentHeight);
+            Point Marker(double dy) => anchor!.Value + new Vector(0, (dy - 28) * canvas.SceneToCanvas.M11);
             Click(Marker(147)); Assert.Equal("ImportBatch.cs@2", controller.Selection);
             Click(Marker(217)); Assert.Equal("r2-17-before", controller.Selection); Assert.Equal(6, controller.Scene.Trace("r2-17-before").Count);
             using var frame = window.CaptureRenderedFrame(); Assert.NotNull(frame);
@@ -209,8 +209,7 @@ public sealed class SessionLabelPresentationTests
             Assert.Equal(anchor, canvas.PositionOf("caption-root"));
             Assert.Equal(role, controller.Scene.Sessions["caption-root"].Role);
 
-            Point Marker(double dx, double dy) => new(anchor.X + dx * canvas.Bounds.Width / 1000,
-                anchor.Y + (dy - 28) * canvas.Bounds.Height / canvas.ContentHeight);
+            Point Marker(double dx, double dy) => anchor + new Vector(dx, dy - 28) * canvas.SceneToCanvas.M11;
             void Click(Point point)
             { window.MouseMove(point); window.MouseDown(point, MouseButton.Left); window.MouseUp(point, MouseButton.Left); Settle(); }
         }
@@ -226,8 +225,7 @@ public sealed class SessionLabelPresentationTests
         using var stream = new MemoryStream(); frame.Save(stream, Avalonia.Media.Imaging.PngBitmapEncoderOptions.Default);
         using var bitmap = SkiaSharp.SKBitmap.Decode(stream.ToArray());
         var anchor = canvas.PositionOf("chat-4")!.Value; var role = ((ISolidColorBrush)Night.Secondary).Color; var clock = ((ISolidColorBrush)Night.Muted).Color;
-        Point Local(double x, double y) => canvas.TranslatePoint(new Point(anchor.X + x * canvas.Bounds.Width / 1000,
-            anchor.Y + (y - 28) * canvas.Bounds.Height / canvas.ContentHeight), window)!.Value;
+        Point Local(double x, double y) => canvas.TranslatePoint(anchor + new Vector(x, y - 28) * canvas.SceneToCanvas.M11, window)!.Value;
         var from = Local(-75, 43); var through = Local(120, 138); var scale = frame.PixelSize.Width / window.ClientSize.Width; var pixels = new List<byte>();
         for (var y = (int)(from.Y * scale); y < (int)(through.Y * scale); y++)
         for (var x = (int)(from.X * scale); x < (int)(through.X * scale); x++)

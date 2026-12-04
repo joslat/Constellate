@@ -32,6 +32,7 @@ public sealed partial class MainWindow
         var newer = _controller.Document.Events.Count(item => item.Seq > scene.Seq);
         var latest = _controller.IsConnected && _controller.FollowingLive;
         var savedRun = _workspace?.CheckpointHistoryOnly == true;
+        var resumeLive = _controller.IsConnected && !latest && !savedRun;
         _historyState.Text = savedRun ? (ConnectedFileReview ? "Checkpoint history · current file review · " : "Checkpoint history · generation unavailable · ") +
             (latest || newer == 0 ? "viewing latest recorded moment" : "viewing an earlier recorded moment · read-only")
             : latest ? "Latest observed ledger" : newer > 0 ? "History · earlier recorded moment · read-only" : "History · latest recorded moment · read-only";
@@ -39,11 +40,12 @@ public sealed partial class MainWindow
             : ConnectedFileReview ? "Checkpoint history · file review" : "Checkpoint history · generation unavailable";
         _liveButton.IsVisible = true;
         _liveButton.IsEnabled = _controller.IsConnected ? !latest : newer > 0;
-        _liveButton.Content = CanPlayRecording ? "Latest"
+        _liveButton.Content = resumeLive ? "Live" : CanPlayRecording ? "Latest"
             : latest ? savedRun ? "Latest recorded" : "Latest"
             : newer > 0 ? _fullDetails ? "Return to latest · " + newer + " newer" : "Return to latest"
             : "Latest recorded";
-        ToolTip.SetTip(_liveButton, "TYPE: History navigation\nNAME: Return to latest\nUSE: Show the latest loaded observations. This does not start work or approve anything.\n" + newer + " newer recorded events.");
+        ToolTip.SetTip(_liveButton, (resumeLive ? "TYPE: History navigation\nNAME: Return to live\nUSE: Follow incoming observations again.\n"
+            : "TYPE: History navigation\nNAME: Return to latest\nUSE: Show the latest loaded observations. This does not start work or approve anything.\n") + newer + " newer recorded events.");
         var importer = scene.Rules.Values.Any(rule => rule.Key == "import.checkpoint");
         _ruleMeaning.IsVisible = importer && _controller.View != ReplayView.Presence;
         _ruleMeaning.Text = "Explanation: the importer writes rows and saves its position. If the position is saved before its row, a restart can skip that row. The exact rule is shown separately.";
