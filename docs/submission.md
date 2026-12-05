@@ -6,27 +6,64 @@ number below comes from the committed stores; the query file is named beside it.
 
 ## Video script
 
-Two minutes at most. Captions burned in. Voice-over lines are final wording candidates; the
-shots name where the footage comes from.
+Second draft, 5 December 2026, after the owner's direction: value first, in few strong words; then the product
+live; Relate and graphs in every shot; creativity loud; a question at the start that the end answers. Two minutes
+is the limit in the rules; this runs 1:58. The final wording is fixed in task V1, once the views stop changing.
 
-| Time | Shot | Voice-over |
-| --- | --- | --- |
-| 0:00 | The constellation page, opening on the amber field ([explore](https://joslat.github.io/Constellate/explore/)) | Every point is a commit a coding agent made for this entry. The stars above are the rules they worked under. One rule changed on day two. The amber is what was built before it did. |
-| 0:14 | Title card: Constellate. Git blame for the instructions you give your coding agents. | Constellate. Git blame for the instructions you give your coding agents. |
-| 0:20 | Desktop app, live take: session 1 writes the importer; the rule above it is marked as an assumption | An agent works from a rule nobody stated. Constellate records which rule each session was given. |
-| 0:32 | The check fails: 23 of 24 rows, row 17 missing. A second session proposes a rule; it waits | A check fails. Another session proposes a rule, with the check as evidence. It can propose. It cannot decide. |
-| 0:46 | The owner types the sentence in the composer and sends it | You state the rule in your own words. They are kept as typed. |
-| 0:56 | The first screen: "You changed one rule. Here is who still holds the old one, and what they made." Then the query in a terminal ([01](../demo/queries/01-stale-work.cypher)) | One Cypher query finds who still holds the old rule, and what they made with it. |
-| 1:08 | A fresh session starts with the task id only, reads the rule, fixes the importer; 24 of 24 | A fresh session was told nothing. It received the rule from the store and fixed the code. |
-| 1:20 | Select the passing check; the path lights to the sentence. "Five hops." | From a passing result back to your sentence, in five hops. |
-| 1:30 | Back to the constellation: pick the first-harness rule; the fan and the count | The same query on our own build. 233 files were made under a rule we replaced and never touched since. 115 are code, and the largest group is the Copilot recorder. |
-| 1:44 | Terminal: one `relate` command on the `.rl` file; then an agent answering through Relate's MCP server ([transcript](../demo/agent/transcript.md)) | It is one Relate file. Query it with the command line, or point your own agent at it. |
-| 1:54 | End card: the repository address and the explorer address | Open it yourself. |
+**The arc.** The video opens on a question no tool answers today, shows the product answering it, and closes on
+the same picture with the answer drawn in. The hook and the last shot are the same green check.
 
-Shots that already exist as real material: the constellation (live page), the terminal query,
-the agent transcript. Shots that need the owner: the live take in the desktop app, 0:20 to 1:20.
-A capture of the app's new first screen (task A4) comes from the same session.
+| Time | Picture | On screen | Voice-over |
+| --- | --- | --- | --- |
+| 0:00 | Black. One green check fades up, alone | `24 of 24 rows · passed` then, typed under it: **Which instruction made this pass?** | Your agent's check just passed. Which of your instructions made it pass? |
+| 0:06 | Amber marks light around the check, one by one | **And what is still built on the one you replaced?** | And when you changed your mind last week: what is still built on the old one? |
+| 0:11 | The marks hold. Nothing answers | Git cannot say. Your agent does not remember. | Git can't say. Your agent doesn't remember. |
+| 0:14 | The opening animation, cut to five seconds: the white line draws from the check back to your words; the name; "Built with Relate" | **Constellate** · Git blame for the instructions you give your coding agents. | Constellate. Git blame for the instructions you give your coding agents. |
+| 0:20 | Three short clips of the app's graphs drawing in (Workspace, Timeline, Memory Navigator), one statement each | **Every instruction, kept word for word.** / **Every session, tied to the words it received.** / **Change a rule. See what went stale.** | Every instruction, kept word for word. Every session, tied to the words it received. Change a rule, and see what just went stale. |
+| 0:32 | Live take in the desktop app, the window tilted a few degrees and drifting slowly. Session 1 writes the importer; the rule above it is marked as an assumption; the check fails | 23 of 24 rows · row 17 lost | Watch. An agent builds on a rule nobody stated. The check fails. |
+| 0:41 | A second session proposes a rule. The amber diamond waits | It can propose. It cannot decide. | Another agent proposes a fix to the rule. It can propose. It cannot decide. |
+| 0:47 | The owner types one sentence in the composer and sends it. The rule changes | Your sentence becomes the rule, as typed. | You decide. One sentence, kept exactly as you typed it. |
+| 0:54 | The amber marks light: two sessions received the replaced rule. The Cypher of query 01 slides in beside the graph | `MATCH … -[:RECEIVED]-> … -[:INCLUDES]-> (old)` · 2 rows | One Cypher query: who still holds the old rule, and what they made with it. |
+| 1:02 | A fresh session starts with a task id only, receives the rule, fixes the importer | 24 of 24 rows | A fresh agent is told nothing. It receives the rule from the graph, and fixes the code. |
+| 1:09 | Select the passing check. The white path lights hop by hop to the sentence | **Five hops.** Check → file → session → delivery → rule → your sentence | And the question we started with? Five hops, from the passing check back to your sentence. |
+| 1:17 | Three panels, each a real capture: the working store over Bolt, the `.mind` Markdown files in a pull request, one `.rl` file under a terminal query | **One database. Three shapes.** Working store · Shared mind · Snapshot | Underneath, it is all Relate. A live store the app writes to. A shared mind in Markdown that travels with git clone. And one file anyone can open. |
+| 1:29 | Cut to black, then the constellation sweeps in: rules as stars, commits below | **Then we pointed it at itself.** | Then we pointed Constellate at itself. |
+| 1:33 | The constellation fills | 1,102 commits · 47 rules · three weeks of agents building this entry | Three weeks of coding agents building this entry. 1,102 commits, under 47 rules that kept changing. |
+| 1:40 | Pick the first-harness rule. The amber fan opens; the count lands | **233 files.** Made under a rule we replaced on day two. Not touched since. | One rule changed on day two. 233 files were made under it, and never touched since. Our own product found them. |
+| 1:47 | Four quick cuts of the same store: the desktop app's Build history, Neo4j Browser, a terminal, an agent answering over Relate's MCP server | One Relate file. Four ways in. | One Relate file. Open it in the app, in Neo4j Browser, in a terminal, or hand it to your own agent. |
+| 1:53 | Back to the first picture: the green check, alone. This time the white line draws from it to the sentence | **Which instruction made this pass? Now you can ask.** Then the repository address and "Built with Relate by Neo4j" | Which instruction made this pass? Now you can ask. |
 
+**What carries each score.**
+
+- *Relate and connected context (30).* Every shot from 0:20 on is a graph read from a Relate store. The Cypher is
+  on screen at 0:54, the three storage modes at 1:17, and four Relate surfaces (Bolt, CLI, MCP, the app) at 1:47.
+- *Functionality (25).* 0:32 to 1:17 is one unbroken live take of the real app.
+- *Usefulness (20).* The two questions at 0:00 and 0:06 are the use; 0:54 and 1:09 answer them.
+- *Creativity (10).* 1:29 to 1:47: the product run on its own build, with a finding it did not expect. The title
+  "Then we pointed it at itself" is the largest type in the video.
+
+**How it is made.**
+
+- The opening (0:14) is built: `docs/images/brand/intro/`, rendered to video. The cold open and the last shot are
+  made the same way, from the same vector marks, so the first and the last picture match exactly.
+- The live take (0:32 to 1:17) is the owner's screen recording (task V2). The tilt and the slow drift are added in
+  the edit, not in the app.
+- The graph clips at 0:20 and the four cuts at 1:47 are screen recordings of the real views (task V3).
+- Music: one track, licensed, low under the voice, with a lift at 1:29. The rules ask for permission for music.
+- The Relate mark appears whole and still, as Neo4j publishes it.
+
+**Lines to choose from, for the owner.**
+
+- Hook, alternative: "You gave your agent an instruction three weeks ago. Is it still following it, or the one
+  before?"
+- Statement, alternative: "Agents forget. The graph does not."
+- Close, alternative: "Every result has a sentence behind it. Constellate keeps the path."
+
+**What is real today and what waits.** Real captures exist of the constellation, the terminal query and the agent
+transcript. The app's Build history view (1:47) is being built on 5 December. Neo4j Browser (1:47) needs the
+owner's click on a browser permission. The live take needs the owner. Until the new take replaces the public
+recording, "as you typed it" at 0:47 is true of the take, not of the 18 November recording, where the sentence was
+proposed by an agent and approved by the owner.
 ## Devpost text
 
 **Name.** Constellate
@@ -59,7 +96,7 @@ with no API key.
 **Constellate on Constellate.** Coding agents built this entry in three weeks under rules
 that changed. We read our own Git history into the same shape and asked the product's
 questions of it. 233 files were made under a rule we replaced on day two and never touched
-since. 584 of 1,102 commits changed only documentation, which made us change our plan. A
+since; 115 are code and tests. 584 of 1,102 commits changed only documentation, which made us change our plan. A
 lean-delivery rule entered the brief on 29 November, and the share of documentation-only
 commits went up after it, from 50% to 58%: the graph shows what was in the brief, not whether
 it was followed.

@@ -19,12 +19,12 @@
 </p>
 
 <p align="center">
-  <img src="docs/images/app/replay-path.png" width="100%" alt="The Constellate desktop app replaying a recorded run. Two sessions are marked in amber as having worked from the replaced rule, one with a failed 23-row check. A white line runs from the passing 24-row check through the file, the session and the rule to the recorded sentence, shown in the Inspector">
+  <img src="docs/images/app/replay-path.png" width="100%" alt="The Constellate desktop app replaying a recorded run. Two sessions are marked in amber as having received the replaced rule, one with a failed 23-row check. A white line runs from the passing 24-row check through the file, the session and the rule to the recorded sentence, shown in the Inspector">
 </p>
 
 <p align="center"><sub>
   A real capture of the Windows app on 5 December 2026, replaying the public recording of a live Claude Code run
-  (<a href="demo/recordings/first-live-claude/README.md">recording and provenance</a>). Amber: who worked from the
+  (<a href="demo/recordings/first-live-claude/README.md">recording and provenance</a>). Amber: who received the
   replaced rule. White: the path from the passing check back to the sentence. The app opens on
   <a href="docs/images/app/replay-first-screen.png">this first screen</a>; the moment the rule changed is
   <a href="docs/images/app/replay-impact.png">here</a>. The mock-ups and the visual language are in
@@ -88,7 +88,7 @@ Each one needs less than the one after it, starting with nothing.
    MCP server, with no code of ours in between.
 4. **Run.** Replay the recorded run on your machine, with no API key. This one needs the .NET 10 SDK (the `10.0.400`
    band) as well as PowerShell 7.4; see [Setup and run](#setup-and-run). The first command verifies the recording and
-   prints its report; the second opens the desktop app. Live use with Claude Code is under [Setup and run](#setup-and-run).
+   prints its report as JSON, followed in a terminal by a short summary in plain words; the second opens the desktop app on the graph. Live use with Claude Code is under [Setup and run](#setup-and-run).
 
    ```powershell
    pwsh -File ./demo/replay.ps1 -Recording ./demo/recordings/first-live-claude/manifest.json -Verify -Moment Passing

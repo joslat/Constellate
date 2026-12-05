@@ -90,7 +90,7 @@ path workflow runs the same queries on Linux and macOS runners.
 
 #### 01-stale-work
 
-The Importer worked from revision 1, which was replaced. Its file failed the check. The Proposer holds the same
+The Importer received revision 1, which was replaced, and wrote a file. That file failed the check. The Proposer holds the same
 old rule and made no file.
 
 ```text
