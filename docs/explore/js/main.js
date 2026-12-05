@@ -1001,12 +1001,15 @@ function playReplay() {
   if (state.loopIndex >= LT.last) setLoopIndex(0, 'play', null);
   else refreshLoop(null);
   announce(`Playing the recording from ${hms(LT.moments[state.loopIndex].at)} UTC.`);
+  const sky = $('#loopsky'), box = sky.getBoundingClientRect();
+  if (box.height <= window.innerHeight && (box.top < 0 || box.bottom > window.innerHeight)) sky.scrollIntoView({ block: 'nearest', behavior: still() ? 'auto' : 'smooth' });
   scheduleReplay();
 }
 function scheduleReplay() {
   clearTimeout(replay.timer);
   replay.timer = setTimeout(() => {
     if (!replay.playing) return;
+    if (document.hidden) { scheduleReplay(); return; }      // a background tab keeps its place
     const next = state.loopIndex + 1;
     if (next >= LT.last) replay.playing = false;
     setLoopIndex(next, 'play', stepAt(next) || next >= LT.last ? 'moment' : null);
@@ -1027,7 +1030,20 @@ function openLoop() {
   replay.opened = true;
   if (still()) { setLoopIndex(LT.last, 'none', 'mode'); return; }
   setLoopIndex(0, 'play', null);
-  playReplay();
+  whenSeen($('#loopsky'), () => { if (!replay.playing && state.loopIndex === 0 && !still()) playReplay(); });
+}
+
+/** Runs fn once, when a good part of el is on screen in a visible tab: a replay nobody can see tells nothing. */
+function whenSeen(el, fn) {
+  let seen = false, done = false;
+  const run = () => {
+    if (done || !seen || document.hidden) return;
+    done = true; io.disconnect(); document.removeEventListener('visibilitychange', run);
+    fn();
+  };
+  const io = new IntersectionObserver((es) => { seen = es[es.length - 1].isIntersecting; run(); }, { threshold: 0.35 });
+  io.observe(el);
+  document.addEventListener('visibilitychange', run);
 }
 
 /** One or two plain sentences for what the moment on screen recorded, built from the recorded values. */
@@ -1052,7 +1068,7 @@ function momentText(sc) {
     }
     else if (x.kind === 'artifact') out.push(`The ${roleOf(v.session)} session wrote ${v.props.path}.`);
     else if (x.kind === 'check') out.push(`The check of ${LP.outs(v, 'CHECKED_AGAINST')[0]?.props.path ?? 'a file'} ${v.props.passed ? 'passed' : 'failed'}: ${v.props.rowCount} rows arrived, ${missingOf(v)}.`);
-    else if (x.kind === 'words') out.push(`The owner's sentence was recorded: “${v.props.text}”`);
+    else if (x.kind === 'words') out.push(`The owner's answer was recorded: “${v.props.text}”`);
     else if (x.kind === 'state' && x.record.state === 'approved') out.push(`The owner approved it, and it became ${revName(v)}.`);
     else if (x.kind === 'state' && x.record.state === 'superseded') out.push(`${revName(v)[0].toUpperCase()}${revName(v).slice(1)} is replaced.`);
   }
@@ -1066,8 +1082,8 @@ function stepText(step, sc) {
   if (step.id === 'proposal') {
     const by = LP.outs(v, 'PROPOSED_BY')[0], evidence = LP.outs(v, 'SUPPORTED_BY')[0];
     const old = v.decision.revisions[v.decision.revisions.indexOf(v) - 1], oldRec = old ? sc.revisions.get(old) : null;
-    return `The ${roleOf(by)} session proposed a new revision of ${v.decision.props.key}${evidence ? `, with the failed check as its evidence: ${evidence.props.rowCount} rows arrived, ${missingOf(evidence)}` : ''}. `
-      + `It waits for the owner${oldRec && oldRec.state === 'proposed' && oldRec.basis === 'agent-inferred' ? '; until then the rule is still revision 1, an assumption nobody approved' : ''}.`;
+    return `The ${roleOf(by)} session proposed a new revision of ${v.decision.props.key}${evidence ? `, with the ${evidence.props.passed ? 'passing' : 'failed'} check as its evidence: ${evidence.props.rowCount} rows arrived, ${missingOf(evidence)}` : ''}. `
+      + `It waits for the owner${oldRec && oldRec.state === 'proposed' && oldRec.basis === 'agent-inferred' ? `; until then the rule is still revision ${n(v.decision.revisions.indexOf(old) + 1)}, an assumption nobody approved` : ''}.`;
   }
   if (step.id === 'approval') {
     const held = sc.stale.filter((x) => x.decision === v.decision);

@@ -322,7 +322,7 @@ export function createLoopView(canvas, loop, timeline, { onPick, onHover, reduce
       const [x, y] = pos.get(a);
       const amber = showStale && staleSessions.has(s);
       ctx.beginPath(); ctx.arc(x, y, 7, 0, Math.PI * 2); ctx.fillStyle = C.bg; ctx.fill(); ctx.strokeStyle = amber ? C.amber : C.muted; ctx.lineWidth = 1.4; ctx.stroke();
-      if (narrow) label(a.props.path, x, y + 17, C.text, { mono: true, size: 10, align: 'center', max: 96 });
+      if (narrow) label(a.props.path, x, y + 17, C.text, { mono: true, size: 9.5, align: 'center', max: Math.min(96, (right - left) / Math.max(1, loop.sessions.length - 1) - 8) });
       else label(a.props.path, x + 12, y, C.text, { mono: true, size: 11.5 });
       for (const c of a.checks) {
         if (!vis(c)) continue;

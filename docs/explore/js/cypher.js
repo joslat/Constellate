@@ -150,7 +150,7 @@ ORDER BY relationship, other;
 export function loopMoment(at, label) {
   const t = `datetime(${lit(at)})`;
   return {
-    title: `What the store had recorded by ${at.slice(11, 19)} UTC${label ? `, the moment “${label}”` : ''}: the marks on screen, each with the recorded value that places it in time.`,
+    title: `What the store had recorded by ${at.slice(11, 19)} UTC${label ? `, the moment “${label}”` : ''}: its sessions, deliveries, rule states, files, checks and event log, each with the recorded value that places it in time.`,
     store: LOOP_STORE,
     text: `// What demo/constellate-loop.rl had recorded by ${at}${label ? ` (${label})` : ''}.
 // Sessions, by Session.started.

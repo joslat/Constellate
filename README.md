@@ -20,12 +20,14 @@
 
 <p align="center">
   <b><a href="https://joslat.github.io/Constellate/explore/?repo=relate">Open it in your browser</a></b>, on Relate's own repository. Nothing to install, no key.<br>
-  Or get a <a href="#first-result-in-30-seconds">first result with one line</a>. The video link is added with the submission.
+  <a href="https://joslat.github.io/Constellate/explore/#loop">Watch the recorded run replay in your browser</a>,
+  or get a <a href="#first-result-in-30-seconds">first result with one line</a>. The video link is added with the submission.
 </p>
 
 Two views of one idea. The **desktop app** keeps a ledger while agents work: which session was given which rule,
 and what it made with it (the recording below). The **browser explorer** asks the same question of plain Git
-history, where no ledger exists: what did the instruction files say when each commit was made?
+history, where no ledger exists: what did the instruction files say when each commit was made? It also replays
+the app's recorded run, step by step, from the times the ledger holds.
 
 <p align="center">
   <img src="docs/images/app/replay.gif" width="100%" alt="Ten seconds of the Constellate desktop app replaying a recorded run. Four sessions appear on a line in time order. The first works from an assumed rule and its check fails with 23 rows. The third proposes a rule. An approved sentence replaces the rule, and two sessions are marked in amber as having received the replaced one. The fourth session receives the new rule and its check passes with 24 rows. A white line then runs from the passing check through the file, the session and the rule to the approved sentence.">
@@ -46,7 +48,7 @@ history, where no ledger exists: what did the instruction files say when each co
 | Criterion | Where to look first | Time |
 |---|---|---|
 | Relate and connected context | [First result in 30 seconds](#first-result-in-30-seconds), then [How it uses Relate](#how-it-uses-relate): the storage modes, the graph model and the two path queries | 2 min |
-| Functionality and completeness | The recording above is the real app replaying a real run. [What works and what does not](#what-works-and-what-does-not) says what is verified, and where | 2 min |
+| Functionality and completeness | The recording above is the real app replaying a real run; [the same run replays in your browser](https://joslat.github.io/Constellate/explore/#loop). [What works and what does not](#what-works-and-what-does-not) says what is verified, and where | 2 min |
 | Usefulness | [Use case](#use-case), then [What it found](#what-it-found) in three public repositories and in its own build | 2 min |
 | Documentation and reproducibility | [Setup and run](#setup-and-run): the browser, one line, your own agent, the desktop replay. Provider, model and key are there and in [`.env.example`](.env.example) | 1 min |
 | Creativity | The product's question, asked of [Relate's own repository](https://joslat.github.io/Constellate/explore/?repo=relate) and of [the three weeks in which coding agents built this entry](https://joslat.github.io/Constellate/explore/) | 1 min |
@@ -182,7 +184,9 @@ Five ways in. Each needs more than the one before it, starting with nothing.
 
 **1. In your browser.** Open [the explorer](https://joslat.github.io/Constellate/explore/?repo=relate), served from
 [`docs/`](docs) by GitHub Pages. Choose a repository, click a finding, and read the Cypher behind what you see.
-The recorded run is the second view. A box at the foot runs Cypher in the page on Relate's WebAssembly build, on
+The second view, [the recorded loop](https://joslat.github.io/Constellate/explore/#loop), replays the app's
+recorded run: press Play, or one of the three steps, and each mark appears at the time the store recorded for it,
+with the Cypher that asks the store what it held by then. A box at the foot runs Cypher in the page on Relate's WebAssembly build, on
 an in-memory copy of the store you are looking at; for Relate's repository that copy equals the committed store
 node for node. No install, no login, no key.
 
