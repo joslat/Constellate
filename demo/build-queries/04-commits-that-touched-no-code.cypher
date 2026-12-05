@@ -1,6 +1,7 @@
 // Per day: commits, commits that changed only documentation (docs/ or a root *.md), and merges,
 // which list no files of their own and so never count as documentation-only.
-// Observed at 6728032: 583 of 1,098 commits changed only documentation; 4 December: 125 of 195 (64%).
+// docsOnly is decided by path, so it is a lower bound for commits that changed no code (LICENSE or a .md under
+// src/ is not docs/). Observed at 1795fbc: 584 of 1,102 commits changed only documentation; 4 December: 125 of 195 (64%).
 MATCH (c:Commit)
 RETURN c.day AS day, count(c) AS commits,
        sum(CASE WHEN c.docsOnly THEN 1 ELSE 0 END) AS docsOnly,

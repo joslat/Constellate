@@ -13,65 +13,76 @@ composer. Every fact in it is derived from Git, and the labels below say how.
 
 ## Rebuild it
 
-You need Git, PowerShell 7 and the pinned relate binary. From the repository root:
+You need Git, PowerShell 7 and the pinned relate binary. The shipped store is pinned: it was
+built from one named commit, recorded in its `BuildGraph` node, and it is rebuilt deliberately,
+not on every commit. To check it, ask the store which commit it was built from, build that
+commit into a scratch file, and compare the counts. From the repository root:
 
 ```powershell
-./tools/relate/Get-Relate.ps1                           # downloads and checks the pinned binary, sets $env:CONSTELLATE_RELATE_BINARY
-pwsh -NoProfile -File tools/buildgraph/Build-Graph.ps1 # writes demo/constellate-build.rl from HEAD
+./tools/relate/Get-Relate.ps1      # downloads and checks the pinned binary, sets $env:CONSTELLATE_RELATE_BINARY
+& $env:CONSTELLATE_RELATE_BINARY query -d demo/constellate-build.rl --read-only --json 'MATCH (b:BuildGraph) RETURN b.builtFrom AS builtFrom'
+pwsh -NoProfile -File tools/buildgraph/Build-Graph.ps1 -Ref <builtFrom> -Destination .relate/check-build.rl
+```
+
+The build prints its counts by label and relationship type and the total; they should equal the
+table below. To count the shipped store the same way:
+
+```powershell
+"MATCH (n) RETURN labels(n)[0] AS label, count(*) AS n ORDER BY label;`nMATCH ()-[r]->() RETURN type(r) AS type, count(*) AS n ORDER BY type;" |
+  & $env:CONSTELLATE_RELATE_BINARY query -d demo/constellate-build.rl --read-only --json
 ```
 
 `Build-Graph.ps1` takes `-Ref <commit>` (default `HEAD`) and `-Destination <path>` (default
 `demo/constellate-build.rl`). It builds into a scratch directory store under
 `.relate/buildgraph-work`, clones that to one `.rl` file, checks the counts in the clone against
-the counts it planned, and only then replaces the destination. It stops before writing anything
-if the store would hold more than 20,000 entries (nodes plus relationships), and prints the
-counts by label and relationship type and the total. The same `-Ref` gives the same counts. A
-shallow clone does not work: the importer needs every parent.
+the counts it planned, and only then replaces the destination. The same `-Ref` gives the same
+counts; the bytes of the `.rl` file differ from build to build. A shallow clone does not work:
+the importer needs every parent.
 
-The committed store was built from `67280325960bad39b9ec28eb831c9d2817569ece`. Each later commit
-adds to the history, so a build from a newer `HEAD` has more entries. To reproduce the committed
-counts exactly, ask the store what it was built from and pass that commit:
-
-```powershell
-'MATCH (b:BuildGraph) RETURN b.builtFrom' | & $env:CONSTELLATE_RELATE_BINARY query -d demo/constellate-build.rl --read-only --json
-pwsh -NoProfile -File tools/buildgraph/Build-Graph.ps1 -Ref 67280325960bad39b9ec28eb831c9d2817569ece -Destination ./check.rl
-```
+**Build from `HEAD` instead.** `pwsh -NoProfile -File tools/buildgraph/Build-Graph.ps1` with no
+arguments builds the current `HEAD` and overwrites `demo/constellate-build.rl`. Do this only to
+move the pin on purpose. Every commit adds to the store: a build at `1795fbc~200` (`d6a60ae`, 902 commits) held
+12,360 entries and the build at `1795fbc` (1,102 commits) holds 14,740, about 12 entries per
+commit. The importer refuses, before it writes anything, to build a store above 20,000 entries
+(nodes plus relationships), so a build from a much later `HEAD` stops with an error instead of
+writing a larger store.
 
 Always open a committed `.rl` file with `--read-only`: relate rewrites a `.rl` file it opens for
 writing. On Windows, relate 1.0.1 sometimes hangs or ends with an access violation after it has
-printed a correct result. The importer therefore runs every relate call with a time limit and
+printed a correct result; if a command has printed its result and does not return, stop it with
+Ctrl+C and keep the result. The importer therefore runs every relate call with a time limit and
 judges it by its output, and it checks the finished store by counting.
 
-### What the build printed on 5 December 2026
+### What the shipped store holds
 
-`pwsh -NoProfile -File tools/buildgraph/Build-Graph.ps1` at `6728032`, in 9 seconds on the
-owner's Windows machine:
+Built on 5 December 2026 from `1795fbcac88520db7bba7490ec9edf0269981a1d` with
+`Build-Graph.ps1 -Ref 1795fbcac88520db7bba7490ec9edf0269981a1d`, in 8 seconds on the owner's
+Windows machine. The file is 356,352 bytes.
 
 | Label | Count | Relationship | Count |
 | --- | ---: | --- | ---: |
-| `Commit` | 1,098 | `PARENT` | 1,186 |
-| `File` | 1,307 | `TOUCHED` | 6,742 |
-| `Brief` | 26 | `MADE_UNDER` | 1,097 |
-| `Decision` | 48 | `FIRST_SEEN_IN` | 26 |
-| `Revision` | 70 | `INCLUDES` | 999 |
-| `Track` | 8 | `INTRODUCED_BY` | 70 |
-| `Task` | 101 | `SUPERSEDES` | 22 |
-| `Record` | 263 | `HEAD` | 48 |
+| `Commit` | 1,102 | `PARENT` | 1,190 |
+| `File` | 1,326 | `TOUCHED` | 6,768 |
+| `Brief` | 26 | `MADE_UNDER` | 1,101 |
+| `Decision` | 47 | `FIRST_SEEN_IN` | 26 |
+| `Revision` | 68 | `INCLUDES` | 975 |
+| `Track` | 8 | `INTRODUCED_BY` | 68 |
+| `Task` | 101 | `SUPERSEDES` | 21 |
+| `Record` | 274 | `HEAD` | 47 |
 | `BuildGraph` | 1 | `IN_TRACK` | 101 |
 | | | `DEPENDS_ON` | 189 |
-| | | `CITES` | 1,000 |
-| | | `EVIDENCED_BY` | 224 |
-| **Nodes** | **2,922** | **Relationships** | **11,704** |
+| | | `CITES` | 1,074 |
+| | | `EVIDENCED_BY` | 227 |
+| **Nodes** | **2,953** | **Relationships** | **11,787** |
 
-Total: 14,626 entries, under the limit of 20,000. `TOUCHED` is the largest part (6,742). The
-same counts came from a second build at the same commit and from a build of a fresh clone.
+Total: 14,740 entries, under the limit of 20,000. `TOUCHED` is the largest part (6,768).
 
-13 of the 48 decisions have more than one revision: `agents.loop.first-harness` (2),
-`agents.delivery.tracker` (2), `agents.delivery.2026-11-17` (2), `execution.02-order` (6),
-`execution.coordination` (3), `execution.06-integration` (2), `execution.07-progress` (2),
-`execution.storage-hygiene` (2), `execution.08-gates` (2), `execution.09-human-decisions` (3),
-`authority.2026-11-29-spending` (2), `authority.2026-12-02-takeover` (5) and
-`authority.2026-12-03-priority` (2).
+12 of the 47 decisions have more than one revision: `agents.loop.first-harness` (2),
+`agents.delivery.2026-11-17` (2), `execution.02-order` (6), `execution.coordination` (3),
+`execution.06-integration` (2), `execution.07-progress` (2), `execution.storage-hygiene` (2),
+`execution.08-gates` (2), `execution.09-human-decisions` (3), `authority.2026-11-29-spending` (2),
+`authority.2026-12-02-takeover` (5) and `authority.2026-12-03-priority` (2). Every decision is in
+every brief state from the one where it first appears to the last one, with no gap.
 
 ## Schema as built
 
@@ -107,12 +118,12 @@ that write; `Build-Graph.ps1` runs it once, unchanged, and binds each list from 
 | `(Revision)-[:INTRODUCED_BY]->(Commit)` | | The first commit whose tree carried the words |
 | `(Task)-[:IN_TRACK]->(Track)` | | As the tracker nests them |
 | `(Task)-[:DEPENDS_ON]->(Task)` | | The task's `dependsOn` field, split on spaces. Ids the tracker does not list are skipped with a warning |
-| `(Record)-[:CITES]->(Commit)` | | The record's text holds a run of 7 to 40 lowercase hex characters that is the start of exactly one commit hash in the graph. A run counts even when a letter is glued to it, because the tracker's text often drops spaces (`at6d24d6cb`). Runs that match no commit, or more than one, are counted and dropped; at `6728032` there were 3,535 such runs |
-| `(Task)-[:EVIDENCED_BY]->(Record)` | | A path in the task's `evidence` field, read relative to `docs/` with any `#anchor` removed, is a `Record`. At `6728032`, 56 evidence items point to files that cite no commit or are not under the record folders, and so link to nothing |
+| `(Record)-[:CITES]->(Commit)` | | The record's text holds a run of 7 to 40 lowercase hex characters that is the start of exactly one commit hash in the graph. The records often drop spaces, so a hash is often glued to a word. A letter g to z ends the run by itself (`at6d24d6cb`). A letter a to f does not (`merged4835036`), so a run that resolves to no commit is tried again with 1 to 3 leading letters a to f removed, and is kept when the rest has at least 7 characters and resolves to exactly one commit. At `1795fbc`, 162 runs resolved that way and added 74 (record, commit) pairs; a hand check of 25 of those pairs found 25 real citations. 3,427 runs matched no commit, or more than one, and were dropped |
+| `(Task)-[:EVIDENCED_BY]->(Record)` | | A path in the task's `evidence` field, read relative to `docs/` with any `#anchor` removed, is a `Record`. At `1795fbc`, 53 evidence items point to files that cite no commit or are not under the record folders, and so link to nothing |
 
 ### The manifest, `rules.json`
 
-`rules.json` names the brief files, the tracker, the record folders and 48 decisions. Each
+`rules.json` names the brief files, the tracker, the record folders and 47 decisions. Each
 decision names one brief file and an anchor that locates its text mechanically:
 
 | Anchor | Locates |
@@ -127,16 +138,17 @@ A section runs from its heading to the next heading of the same or a higher leve
 code fences are never headings.
 
 The manifest was written by reading the history of the three files (`git log -p --follow`).
-Two entries carry a judgment that the reader should know about:
+One entry carries a judgment, and one rule was left out:
 
 - `execution.coordination` follows two headings. On 29 November, commit `506c2bf` replaced the
   section "Proportionate coordination" (added 18 November) with "Lean delivery" in the same
   place, so the manifest treats them as one decision: revision 1 is the proportionate text and
   revisions 2 and 3 are the lean text.
-- `agents.delivery.tracker` follows the sentence "Keep docs/progress-data.json and
-  docs/progress.html current". From 16 November it was its own paragraph. On 29 November the
-  lean-delivery sentences were written directly above it, so its paragraph became the 29 November
-  paragraph, and revision 2 has the same text as `agents.delivery.2026-11-29-lean#1`.
+- The sentence "Keep docs/progress-data.json and docs/progress.html current" is not a decision
+  of its own. Until 29 November it was its own paragraph in `AGENTS.md`. On 29 November the
+  lean-delivery sentences were written directly above it with no blank line between, so from
+  then on it is part of `agents.delivery.2026-11-29-lean`. A paragraph anchor on it would have
+  recorded a second revision, and a `SUPERSEDES` edge, for words that did not change.
 
 The three dates the plan asks for are revisions with their committed words:
 `agents.loop.first-harness#2` (17 November, `121df27`: "now Claude Code under the user's 17
@@ -146,7 +158,7 @@ December, `d249a74`).
 
 ## The queries
 
-Four queries in `demo/build-queries/`. Each starts with a comment that says what it answers and
+Five files in `demo/build-queries/`. Each starts with a comment that says what it answers and
 what was observed. Run one with:
 
 ```powershell
@@ -154,15 +166,38 @@ Get-Content demo/build-queries/01-work-under-a-replaced-rule.cypher -Raw |
   & $env:CONSTELLATE_RELATE_BINARY query -d demo/constellate-build.rl --read-only --json --max-rows 0
 ```
 
-Times are relate's `elapsed_ms` on the committed store, two runs each, on the owner's Windows
-machine on 5 December 2026:
+Times are relate's `elapsed_ms` on the shipped store, two runs each, on the owner's Windows
+machine on 5 December 2026. `01b` holds two statements; its times are given per statement.
 
-| Query | Rows | elapsed_ms | Result at `6728032` |
+| Query | Rows | elapsed_ms | Result at `1795fbc` |
 | --- | ---: | --- | --- |
-| `01-work-under-a-replaced-rule` | 26 | 205.9, 215.2 | 233 files still in the tree, in 26 areas, were changed by 200 commits made on 16 and 17 November while the brief said the loop's first harness was GitHub Copilot, and by no commit made after the brief said Claude Code. Most are in `docs/reviews` (69) and `src/Constellate.Recorder.Ahp` (29). 12 of the file names say Copilot, for example `src/Constellate.Recorder.Ahp/CopilotSdkMindBridge.cs` and `src/Constellate.Budget/StrictCopilotQuotaReader.cs`. 306 commits were made under the replaced revision and 790 under the current one |
-| `02-file-back-to-its-rules` | 47 | 3.6, 3.5 | `demo/constellate-loop.rl` was last changed by `6b11315` on 5 December, under `brief-025`. That brief holds 47 revisions; the newest two were introduced by `d249a74`, the 4 December judge-first replan |
-| `03-evidence-older-than-code` | 7 | 270.2, 232.8 | Of the 47 done tasks in tracks A to G whose tracker evidence cites a commit, 38 cite only commits older than the newest commit in their track's project folders. This says the code changed after the evidence; it does not say the evidence is wrong. The graph has no link from a track to its folders, so the query carries the map from the Layout section of `AGENTS.md` as a literal. Track H (6 such tasks) has no folder there and is left out |
-| `04-commits-that-touched-no-code` | 17 | 9.2, 4.0 | 583 of 1,098 commits changed only documentation. On 4 December, 125 of 195 (64%) did. 89 merges list no files and are not counted as documentation-only |
+| `01-work-under-a-replaced-rule` | 18 | 54.6, 72.9 | 115 code and test files (any file under `src/`, `tests/` or `fixture/` that is not `.md`) are still in the tree, were changed on 16 and 17 November while the brief said the loop's first harness was GitHub Copilot, and were changed by no commit made after the brief said Claude Code. They are in 18 areas; most are in `src/Constellate.Recorder.Ahp` (25) and `tests/Constellate.Store.Relate.Tests` (20). 12 of them have Copilot in the file name (any case), for example `src/Constellate.Recorder.Ahp/CopilotCodingRun.cs` and `src/Constellate.Budget/StrictCopilotQuotaReader.cs`. Dated review records are left out: a record of a past day is not expected to change |
+| `01b-work-under-a-replaced-rule-totals` | 1 and 3 | 177.8 and 54.7; 152.2 and 48.4 | Before the code-and-test filter, 233 files in the tree: 112 `.md` files, 69 of them dated review records. 200 commits changed the 233 files; 67 of them changed the code and test files. 306 commits were made under the replaced revision, 794 under the current one, and the first 2 under no brief that holds the rule |
+| `02-file-back-to-its-rules` | 5 | 3.2, 3.5 | The path from a file to the brief in force. `demo/constellate-loop.rl` was last changed by `6b11315` on 5 December, under `brief-025`, which holds 46 revisions. The five newest are listed; the newest two were introduced by `d249a74`, the 4 December judge-first replan. The query shows lineage; it does not pick out the rules that bear on the file |
+| `03-evidence-older-than-code` | 7 | 79.3, 78.9 | Of the 48 done tasks in tracks A to G whose tracker evidence cites a commit, 47 cite only commits older than the newest commit in their track's areas. This is a weak signal: it shows that the code changed after the evidence, not that the evidence is wrong, and any change counts, however small. The graph has no link from a track to its folders, so the query carries the map from the Layout section of `AGENTS.md` as a literal, with `fixture` in track E. Track H (6 such tasks) has no folder there and is left out |
+| `04-commits-that-touched-no-code` | 17 | 3.8, 3.5 | 584 of 1,102 commits changed only documentation. On 4 December, 125 of 195 (64%) did. 89 merges list no files and are not counted as documentation-only |
+
+## Explorer data
+
+```powershell
+pwsh -NoProfile -File tools/buildgraph/Export-ExplorerData.ps1
+```
+
+runs fixed `--read-only` queries on `demo/constellate-build.rl` and `demo/constellate-loop.rl`
+and writes three files: `docs/explore/data/build.json`, `docs/explore/data/loop.json` and
+`docs/explore/data/queries.json`, which holds the text of the committed query files. `build.json` holds
+the commits (with their parents, touched files and status letters, and the brief each was made
+under), files, briefs, decisions, revisions (with the commit that introduced each, the revision
+it supersedes and the briefs that include it), records with their cited commits, tracks and
+tasks. `loop.json` holds every node and relationship of the loop store. Tables are
+`{columns, rows}`, and a reference to another table is a row index, so no string repeats. Each
+file has a `meta` block with the store, `builtFrom` (build store), counts by label and type, the
+total entries, the queries that drew it and the script that wrote it. The output is ordered and
+carries no time stamp: deleting both files and running the script again gave the same SHA-256.
+On 5 December, from the shipped stores, `build.json` was 422,073 bytes and `loop.json` 40,356.
+
+To review citations by hand, `Build-Graph.ps1 -CitationLog <file>` writes one line per resolved
+hex run: the record, the run, the commit, and `exact` or `stripped`.
 
 ## Tests
 
@@ -172,12 +207,13 @@ pwsh -NoProfile -File tools/buildgraph/Test-BuildGraph.ps1
 
 The test builds a repository of six commits in a temporary folder (fixed dates, one merge, a rule
 that changes on the main line and another that changes on the merged side branch, a tracker with
-two tasks, a review that cites a commit three ways and a deleted file). It runs the importer and
+two tasks, a review that cites a commit three ways, a review that cites two commits with letters
+a to f glued in front of their hashes, and a deleted file). It runs the importer and
 checks the exact count of every label and relationship type, the `SUPERSEDES` chain and verbatim
-text of the changed rule, the brief each commit was made under (first parent, not last), a build
+text of the changed rule, the glued citations, the brief each commit was made under (first parent, not last), a build
 at an earlier commit, that the same commit gives the same counts, and that a build above
 `-MaxEntries` fails without writing a file. It uses no test framework and exits 1 on any failure.
-On 5 December it printed `PASSED: 64 checks`.
+On 5 December it printed `PASSED: 66 checks`.
 
 ## What this graph does not know
 
@@ -191,12 +227,31 @@ On 5 December it printed `PASSED: 64 checks`.
 - **Tasks and evidence links are what the tracker declares.** `Task`, `Track`, `DEPENDS_ON` and
   `EVIDENCED_BY` repeat `docs/progress-data.json` at the built commit. A citation is a hash in a
   record's text, not a check that the record verified that commit.
-- **Which decisions exist is a reading of the briefs.** The 48 anchors in `rules.json` were
+- **Which decisions exist is a reading of the briefs.** The 47 anchors in `rules.json` were
   chosen by reading the history. Text outside them is not in the store.
+- **Only three brief files are modelled as rules.** `AGENTS.md`, `docs/execution-rules.md` and
+  `docs/build-authority.md`. The 4 December paragraph of `AGENTS.md` tells agents to follow
+  `docs/submission-plan.json` and `docs/direction.md`; neither is modelled, and neither are
+  `CLAUDE.md` or the track briefs in `docs/tracks`.
+- **A revision is a change of text at an anchor, not a change of meaning.** A paragraph anchor
+  takes the whole paragraph, so words written into or against it make a new revision even when
+  the rule's own words did not change. A text that returns to an earlier version makes no new
+  revision: the importer matches it to the revision it had before.
+- **`docsOnly` is decided by path.** It is true only when every changed path is under `docs/` or
+  is a `*.md` file at the root. A commit that changed only `LICENSE`, a `.md` file under `src/`
+  or a font licence is not counted, so the documentation-only count (584) is a lower bound for
+  commits that touched no code.
+- **Citations can be missed.** Only tracked `.md` files under `docs/reviews`, `docs/tracks` and
+  `docs/acceptance` at the built commit are read. A hash with letters a to f glued after it, or
+  more than three glued in front, is missed, and so is an abbreviation that matches more than
+  one commit. A citation is also not a check that the record verified that commit.
+- **Tasks and tracks have no folders.** The graph does not link a track to its project folders;
+  query 03 carries the map from the Layout section of `AGENTS.md` as a literal.
 - **Merges carry no files.** A merge's own conflict resolutions, if any, are not recorded.
+  `MADE_UNDER` follows the first parent only.
 
 ## Size
 
 Constellate performs well up to about 20,000 entries in one store and is meant for short and
-medium tasks. This store holds 14,626 entries for three weeks of one repository. The importer
-fails above 20,000 rather than write a larger store.
+medium tasks. This store holds 14,740 entries for three weeks of one repository, 5,260 below the
+limit. The importer fails above 20,000 rather than write a larger store.

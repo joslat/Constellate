@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The constellation · Constellate</title>
+<meta name="description" content="Git blame for the instructions you give your coding agents. Explore the build of this repository and the recorded loop as graphs, and run Cypher on them in your browser.">
+<link rel="stylesheet" href="explore.css">
+<script type="module" src="js/main.js"></script>
+</head>
+<body>
+<a class="skip" href="#stage">Skip to the graph</a>
+<header class="top">
+  <p class="crumb"><a href="../">Constellate</a> <span aria-hidden="true">/</span> the constellation</p>
+  <div class="title-row">
+  <div>
+  <h1>The constellation</h1>
+  <p class="pitch">Git blame for the instructions you give your coding agents.</p>
+  </div>
+  <div class="switch" role="group" aria-label="Which graph to show">
+    <button type="button" data-view="build" aria-pressed="true">The build of this repository</button>
+    <button type="button" data-view="loop" aria-pressed="false">The recorded loop</button>
+  </div>
+  </div>
+</header>
+
+<main>
+  <p id="status" role="status">Loading the data files…</p>
+  <noscript><p>This page draws the graphs with JavaScript. The data is in <a href="data/build.json">data/build.json</a> and <a href="data/loop.json">data/loop.json</a>.</p></noscript>
+
+  <p class="lede" id="build-lede"></p>
+  <p class="lede" id="loop-lede" hidden></p>
+
+  <div class="findings" id="findings" role="group" aria-label="Findings: each button sets up a view"></div>
+
+  <div class="stage" id="stage">
+    <div class="sky-col">
+      <div class="tools" id="loop-tools" hidden>
+        <div class="modes" id="loop-modes" role="group" aria-label="What to light">
+          <button type="button" data-mode="path" aria-pressed="true">The white path <span>query 02</span></button>
+          <button type="button" data-mode="stale" aria-pressed="false">Who held the replaced rule <span>query 01</span></button>
+          <button type="button" data-mode="proof" aria-pressed="false">The whole proof <span>query 03</span></button>
+        </div>
+      </div>
+
+      <div class="key" id="build-legend">
+        <h2 class="key-h">What am I looking at</h2>
+        <ul class="legend" aria-label="Key to the sky">
+          <li><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="7" fill="rgba(162,202,255,.22)"/><circle cx="8" cy="8" r="3.6" fill="#e3eeff"/></svg>star: a rule's words at one moment</li>
+          <li><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="4" fill="none" stroke="#a9b6cc" stroke-dasharray="2 1.6" stroke-width="1.3"/><path d="M2 8h12" stroke="#a9b6cc" stroke-width="1.3"/></svg>hollow, struck star: replaced words</li>
+          <li><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="2.8" fill="#86aee6"/></svg>dot: a commit that changed more than docs</li>
+          <li><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="2.8" fill="none" stroke="#b9adf0" stroke-width="1.3"/></svg>ring: a commit that changed only docs</li>
+          <li><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="3.2" fill="#ffc46b"/></svg>amber: work done under replaced words, not touched since</li>
+          <li><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 13L14 3" stroke="#fff" stroke-width="2"/></svg>white line: the path from a commit or file back to the rules in force</li>
+          <li><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2v12M8 2l-5 12M8 2l5 12" stroke="rgba(232,241,255,.55)" stroke-width="1"/></svg>fan: the commits made under a picked star</li>
+          <li><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 4l4 4-4 4-4-4z" fill="#0f1829" stroke="#a2caff"/></svg>diamond: a state of the brief files</li>
+        </ul>
+      </div>
+      <canvas id="sky" tabindex="0" role="img" aria-label="The sky: rules above the horizon, commits and files below it, time from left to right. Use the list of rules, the search box or the arrow keys to pick." aria-describedby="sky-help"></canvas>
+      <canvas id="loopsky" tabindex="0" role="img" aria-label="The recorded loop: four sessions on a trail, rules above, files and checks below." aria-describedby="loop-help" hidden></canvas>
+      <p id="sky-help" class="help">Point at a mark, or focus the sky and use the arrow keys: ← → step through commits, ↑ ↓ through rule revisions, Esc clears. Times are UTC.</p>
+      <p id="loop-help" class="help" hidden>Point at a mark, or focus the drawing and use the arrow keys to step through its marks. The list below the drawing does the same.</p>
+
+      <div class="tools" id="build-tools">
+        <label for="find">Find a file, a rule revision or a commit hash</label>
+        <div class="find-row">
+          <input id="find" list="find-list" autocomplete="off" spellcheck="false" placeholder="for example demo/constellate-loop.rl">
+          <button type="button" id="clear">Clear</button>
+        </div>
+        <datalist id="find-list"></datalist>
+        <p id="find-msg" class="muted" role="status"></p>
+      </div>
+      <ul class="legend" id="loop-legend" aria-label="Key" hidden>
+        <li><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.5l5.6 3.2v6.6L8 14.5 2.4 11.3V4.7z" fill="none" stroke="#a2caff"/></svg>session (Claude Code)</li>
+        <li><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2l6 6-6 6-6-6z" fill="#fff"/><circle cx="8" cy="8" r="1.8" fill="#0f1829"/></svg>rule said by you</li>
+        <li><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2l6 6-6 6-6-6z" fill="none" stroke="#93a0b6" stroke-dasharray="3 2"/></svg>replaced</li>
+        <li><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2l6 6-6 6-6-6z" fill="none" stroke="#ffc46b" stroke-dasharray="3 2"/></svg>assumption, waits on you</li>
+        <li><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="5.5" fill="none" stroke="#fff"/><circle cx="8" cy="8" r="1.8" fill="#fff"/></svg>your words</li>
+        <li><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="4.5" fill="none" stroke="#b5c3d8"/></svg>file written</li>
+        <li><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="3" y="3" width="10" height="10" fill="none" stroke="#ffa8b2"/><path d="M5.5 5.5l5 5m0-5l-5 5" stroke="#ffa8b2"/></svg><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="3" y="3" width="10" height="10" fill="none" stroke="#9ae3c4"/><path d="M5 8l2 2 4-4" fill="none" stroke="#9ae3c4"/></svg>check failed, passed</li>
+        <li><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 8h12" stroke="#ffc46b" stroke-dasharray="4 3" stroke-width="1.5"/></svg>received a rule since replaced</li>
+      </ul>
+
+      <div class="honesty" id="build-honesty">
+        <h2>What this graph knows, and what it does not</h2>
+        <ul>
+          <li>It is read from Git. Git records commits, not agent sessions: no harness, model or session is attached to a commit.</li>
+          <li>“Made under” means the brief was in the commit's parent tree, not that an agent read it.</li>
+          <li>Rule text is the text as committed to <code>AGENTS.md</code>, <code>docs/execution-rules.md</code> and <code>docs/build-authority.md</code>, not words the owner typed. Which rules exist is a reading of those three files.</li>
+          <li>A file counts as documentation by its path only. More limits are in <a href="https://github.com/joslat/Constellate/blob/main/tools/buildgraph/README.md#what-this-graph-does-not-know">What this graph does not know</a>.</li>
+        </ul>
+        <p id="build-store"></p>
+      </div>
+      <div class="honesty" id="loop-honesty" hidden>
+        <h2>What this recording is</h2>
+        <p id="loop-store"></p>
+      </div>
+
+      <div id="loop-nodes-box" hidden>
+        <h2 class="small">Every mark in the drawing</h2>
+        <ul class="nodelist" id="loop-nodes"></ul>
+      </div>
+    </div>
+
+    <aside class="side" aria-label="What is on screen, and the Cypher behind it">
+      <section id="inspector" class="inspector" aria-live="polite"></section>
+      <section class="cypher" aria-labelledby="cy-h">
+        <h2 id="cy-h">The Cypher behind this view</h2>
+        <p id="cy-title"></p>
+        <p id="cy-file" class="muted"></p>
+        <pre class="code"><code id="cy-text"></code></pre>
+        <div class="row">
+          <button type="button" id="cy-copy">Copy the query</button>
+          <button type="button" id="cy-run">Run it in this page</button>
+          <span id="cy-copied" class="muted" role="status"></span>
+        </div>
+        <p class="muted">Run it on the committed store with the <code>relate</code> binary, from the repository root:</p>
+        <p class="cmd-label">bash</p>
+        <div class="cmd"><code id="cy-bash"></code><button type="button" class="mini" data-copy="cy-bash" aria-label="Copy the bash command">Copy</button></div>
+        <p class="cmd-label">PowerShell</p>
+        <div class="cmd"><code id="cy-ps"></code><button type="button" class="mini" data-copy="cy-ps" aria-label="Copy the PowerShell command">Copy</button></div>
+      </section>
+    </aside>
+  </div>
+
+  <details class="rules" id="rules">
+    <summary id="rules-sum">All rules and their revisions, as a list</summary>
+    <div id="rules-list"></div>
+  </details>
+
+  <section class="live" id="live" aria-labelledby="live-h">
+    <h2 id="live-h">Run Cypher here</h2>
+    <p>This box runs Cypher in your browser with Relate's own WebAssembly build, <code id="live-version"></code>, loaded from jsDelivr the first time you press Run (about 2 to 3 MB compressed). The committed <code>.rl</code> stores were written with Relate 1.0.1. This build cannot open a <code>.rl</code> file, so the page fills an in-memory store from the same data files the drawings use, with fixed statements whose values are all parameters, and then checks its counts against the committed store's. Nothing you type leaves this tab.</p>
+    <p class="muted">The engine's read-only mode is set when a store is created, and the page has to write to fill its store, so this box does not block a statement that writes. After every run the page reads the engine's own write counters and counts the store again; if anything changed, it says so and offers a reset. “Run it in this page” beside the sky always runs on an unchanged store.</p>
+    <div class="row" id="live-sets" role="group" aria-label="Which store">
+      <button type="button" data-set="loop" aria-pressed="true">The recorded loop (<span id="live-loop-count"></span> entries)</button>
+      <button type="button" data-set="build" aria-pressed="false">The build graph (<span id="live-build-count"></span> entries, filled on first run)</button>
+    </div>
+    <label for="live-examples" class="muted">Start from a committed query</label>
+    <select id="live-examples"><option value="">Choose a file…</option></select>
+    <label for="live-q" class="sr-only">Cypher</label>
+    <textarea id="live-q" rows="9" spellcheck="false" autocomplete="off" autocapitalize="off"></textarea>
+    <div class="row">
+      <button type="button" id="live-run" class="primary">Run <span class="muted-on">Ctrl+Enter</span></button>
+      <span id="live-time" class="muted" role="status"></span>
+    </div>
+    <progress id="live-progress" hidden></progress>
+    <p id="live-status" class="muted" role="status"></p>
+    <div id="live-changed" class="changed" role="alert" hidden>
+      <p id="live-changed-text"></p>
+      <button type="button" id="live-reset">Reset the store from the data files</button>
+    </div>
+    <div id="live-out"></div>
+  </section>
+
+  <footer>
+    <p><a href="../">Constellate</a> · <a href="https://github.com/joslat/Constellate">the repository</a> · <a href="../memory-navigator.html">a read-only preview of the product</a>. The data files beside this page, <code>data/build.json</code>, <code>data/loop.json</code> and <code>data/queries.json</code>, are written by <code>tools/buildgraph/Export-ExplorerData.ps1</code> with fixed read-only queries on the two committed stores. The page makes no other request, except the WebAssembly package when you first run Cypher.</p>
+  </footer>
+</main>
+<div id="tip" class="tip" role="tooltip" hidden></div>
+</body>
+</html>

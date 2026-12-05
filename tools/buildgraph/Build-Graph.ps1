@@ -12,7 +12,7 @@ planned counts, and only then replaces -Destination. Fails if the store would ho
 
 .EXAMPLE
 pwsh -NoProfile -File tools/buildgraph/Build-Graph.ps1
-pwsh -NoProfile -File tools/buildgraph/Build-Graph.ps1 -Ref 6728032 -Destination ./build.rl
+pwsh -NoProfile -File tools/buildgraph/Build-Graph.ps1 -Ref <builtFrom> -Destination .relate/check.rl
 #>
 [CmdletBinding()]
 param(
@@ -23,7 +23,9 @@ param(
     [string]$WorkRoot = (Join-Path $PSScriptRoot '../../.relate/buildgraph-work'),
     [string]$Relate,
     [int]$MaxEntries = 20000,
-    [int]$TimeoutSeconds = 300
+    [int]$TimeoutSeconds = 300,
+    # Optional: writes one line per resolved hex run (record, run, commit, exact or stripped), for review by hand.
+    [string]$CitationLog
 )
 $ErrorActionPreference = 'Stop'
 Set-StrictMode -Version 3.0
@@ -392,6 +394,9 @@ try {
 
     # 7. Records that cite commits: every maximal run of 7 to 40 lowercase hex characters in the
     # tracked Markdown files of the record folders, kept when it resolves to exactly one commit.
+    # A run that does not resolve may start with a word's last letters a-f glued to a hash
+    # ("merged4835036"): then 1 to 3 leading letters a-f are removed, and the rest is kept when it
+    # has at least 7 characters and all the candidates resolve to one and the same commit.
     $prefixes = @{}
     foreach ($c in $commits) {
         for ($length = 7; $length -le $c.hash.Length; $length++) {
@@ -402,17 +407,33 @@ try {
     $grep = Invoke-Git -Arguments (@('grep', '-I', '-o', '-E', '[0-9a-f]{7,}', $builtFrom, '--') + @($rules.recordFolders)) -AllowedExitCodes @(0, 1)
     $citations = [Collections.Specialized.OrderedDictionary]::new([StringComparer]::Ordinal)
     $unresolved = 0
+    $resolvedByStripping = 0
+    $citationLines = [Collections.Generic.List[string]]::new()
     foreach ($line in $grep) {
         if (-not $line.StartsWith("${builtFrom}:", [StringComparison]::Ordinal)) { continue }
         $rest = $line.Substring($builtFrom.Length + 1)
         $cut = $rest.LastIndexOf(':')
         $path = $rest.Substring(0, $cut); $token = $rest.Substring($cut + 1)
-        if (-not $path.EndsWith('.md', [StringComparison]::OrdinalIgnoreCase) -or $token.Length -gt 40) { continue }
-        $hash = $prefixes[$token]
+        if (-not $path.EndsWith('.md', [StringComparison]::OrdinalIgnoreCase) -or $token.Length -gt 43) { continue }
+        $hash = if ($token.Length -le 40) { $prefixes[$token] } else { $null }
+        $how = 'exact'
+        if (-not $hash) {
+            $found = [Collections.Generic.HashSet[string]]::new([StringComparer]::Ordinal)
+            for ($strip = 1; $strip -le 3; $strip++) {
+                if ($token[$strip - 1] -notmatch '[a-f]') { break }
+                $remainder = $token.Substring($strip)
+                if ($remainder.Length -lt 7 -or $remainder.Length -gt 40) { continue }
+                $candidate = $prefixes[$remainder]
+                if ($candidate) { $found.Add($candidate) | Out-Null }
+            }
+            if ($found.Count -eq 1) { $hash = @($found)[0]; $how = 'stripped'; $resolvedByStripping++ }
+        }
         if (-not $hash) { $unresolved++; continue }
+        $citationLines.Add("$path`t$token`t$hash`t$how")
         if (-not $citations.Contains($path)) { $citations[$path] = [Collections.Generic.SortedSet[string]]::new([StringComparer]::Ordinal) }
         $citations[$path].Add($hash) | Out-Null
     }
+    if ($CitationLog) { [IO.File]::WriteAllLines([IO.Path]::GetFullPath($CitationLog), [string[]]$citationLines, $utf8) }
     $recordRows = [Collections.Generic.List[object]]::new()
     $citeRows = [Collections.Generic.List[object]]::new()
     foreach ($entry in $citations.GetEnumerator()) {
@@ -505,6 +526,7 @@ try {
     Write-Host "Entries: $nodes nodes + $relationships relationships = $total, under the limit of $MaxEntries."
     $multi = @($revisionsByDecision.GetEnumerator() | Where-Object { $_.Value.Count -gt 1 } | ForEach-Object { "$($_.Key) ($($_.Value.Count))" })
     Write-Host "Decisions with more than one revision: $($multi.Count) of $($decisionRows.Count): $($multi -join ', ')"
+    Write-Host "Hex words that resolved only after removing 1 to 3 leading letters a-f: $resolvedByStripping."
     Write-Host "Hex words that resolved to no single commit: $unresolved. Tracker evidence items that are not a citing record: $evidenceMissed."
 }
 finally {

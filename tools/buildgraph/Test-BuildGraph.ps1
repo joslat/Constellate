@@ -4,7 +4,8 @@ Tests Build-Graph.ps1 on a tiny Git repository with known commits. Exits non-zer
 
 .DESCRIPTION
 Creates a repository in a temporary folder: six commits with fixed dates, one of them a merge, a
-brief whose second rule changes once, a tracker with two tasks and a review that cites a commit.
+brief whose second rule changes once, a tracker with two tasks, a review that cites a commit and one that cites two commits
+with letters a-f glued in front of their hashes.
 Runs the importer and checks the exact counts by label and relationship type, the SUPERSEDES
 chain of the changed rule, the brief each commit was made under, a build at an earlier commit,
 that the same commit gives the same counts, and that the size limit stops a build. Needs Git,
@@ -96,7 +97,10 @@ try {
     $c2 = New-Commit 'Add the review' '2026-01-02T10:00:00+01:00'
     Set-File 'AGENTS.md' $rulesV2; Set-File 'src/A/a.cs' "class A { }`n"
     $c3 = New-Commit 'Change rule two' '2026-01-03T10:00:00+01:00'
-    Set-File 'docs/notes.md' "Notes.`n"; Remove-Item -LiteralPath (Join-Path $repo 'docs/reviews/2026-01-02-empty.md')
+    Set-File 'docs/notes.md' "Notes.`n"
+    # Hashes glued to a word whose last letters are hex (a-f): 'Merged' + c3 and 'Old' + c2. 'cafe1234567' is no commit.
+    Set-File 'docs/reviews/2026-01-04-glued.md' "Merged$($c3.Substring(0, 8)) after Old$($c2.Substring(0, 7)). Not a commit: cafe1234567.`n"
+    Remove-Item -LiteralPath (Join-Path $repo 'docs/reviews/2026-01-02-empty.md')
     $c4 = New-Commit 'Docs only' '2026-01-04T10:00:00+01:00'
     # A side commit and a merge, made with plumbing so that no branch is switched.
     Set-File 'src/A/b.cs' "class B {}`n"; Set-File 'AGENTS.md' $rulesV2.Replace('First rule.', 'First rule, from the side.')
@@ -127,13 +131,14 @@ try {
     $full = Invoke-Build $c6 'full'
     Assert-Equal 0 $full.ExitCode "Build at the merge exits 0. Output:`n$($full.Output -join "`n")"
     $expected = [ordered]@{
-        BuildGraph = 1; Commit = 6; File = 7; Brief = 3; Decision = 2; Revision = 4; Track = 1; Task = 2; Record = 1
-        PARENT = 6; TOUCHED = 11; FIRST_SEEN_IN = 3; MADE_UNDER = 5; INTRODUCED_BY = 4; SUPERSEDES = 2; HEAD = 2; INCLUDES = 6
-        IN_TRACK = 2; DEPENDS_ON = 1; CITES = 1; EVIDENCED_BY = 1
+        BuildGraph = 1; Commit = 6; File = 8; Brief = 3; Decision = 2; Revision = 4; Track = 1; Task = 2; Record = 2
+        PARENT = 6; TOUCHED = 12; FIRST_SEEN_IN = 3; MADE_UNDER = 5; INTRODUCED_BY = 4; SUPERSEDES = 2; HEAD = 2; INCLUDES = 6
+        IN_TRACK = 2; DEPENDS_ON = 1; CITES = 3; EVIDENCED_BY = 1
     }
     $counts = Get-Counts $full.Destination
     Assert-Counts $expected $counts 'Full build'
-    Assert-Equal 'True' (@($full.Output | Where-Object { $_ -match '^Entries: 27 nodes \+ 44 relationships = 71, under the limit of 20000\.$' }).Count -eq 1) 'The build prints its entry total'
+    Assert-Equal 'True' (@($full.Output | Where-Object { $_ -match '^Entries: 29 nodes \+ 47 relationships = 76, under the limit of 20000\.$' }).Count -eq 1) 'The build prints its entry total'
+    Assert-Equal 'True' (@($full.Output | Where-Object { $_ -match 'after removing 1 to 3 leading letters a-f: 2\.$' }).Count -eq 1) 'The build counts the two glued hashes'
 
     $chain = Invoke-Read $full.Destination @"
 MATCH (:Decision {key: 'rule.two'})-[:HEAD]->(h:Revision)-[:SUPERSEDES]->(o:Revision)
@@ -146,8 +151,9 @@ MATCH (f:File) WHERE NOT f.inTree RETURN collect(f.path) AS gone;
 MATCH (:Commit {subject: 'Merge side work'})-[p:PARENT]->(c:Commit) RETURN p.index AS i, c.subject AS parent ORDER BY i;
 MATCH (r:Record)-[:CITES]->(c:Commit) MATCH (t:Task)-[:EVIDENCED_BY]->(r) RETURN r.path AS path, r.kind AS kind, r.date AS date, c.subject AS cited, t.id AS task;
 MATCH (:Commit {subject: 'Docs only'})-[t:TOUCHED]->(f:File) RETURN f.path AS path, t.status AS status, f.area AS area ORDER BY path;
+MATCH (:Record {path: 'docs/reviews/2026-01-04-glued.md'})-[:CITES]->(c:Commit) RETURN c.subject AS cited ORDER BY c.at;
 "@
-    Assert-Equal 7 $chain.Count 'All seven check queries ran'
+    Assert-Equal 8 $chain.Count 'All eight check queries ran'
     $row = @($chain[0].data)[0]
     Assert-Equal 'rule.two#2' $row.head 'HEAD of rule.two'
     Assert-Equal "2. **Beta.** Second rule, changed.`n   With a continuation line." $row.headText 'Text of the current revision, verbatim with its continuation line'
@@ -165,7 +171,8 @@ MATCH (:Commit {subject: 'Docs only'})-[t:TOUCHED]->(f:File) RETURN f.path AS pa
     Assert-Equal '1=Docs only; 2=Side work' ((@($chain[4].data) | ForEach-Object { "$($_.i)=$($_.parent)" }) -join '; ') 'Merge parents in order'
     $row = @($chain[5].data)[0]
     Assert-Equal 'docs/reviews/2026-01-02-check.md review 2026-01-02 Add the brief T1' "$($row.path) $($row.kind) $($row.date) $($row.cited) $($row.task)" 'Record, its citation and its evidence link'
-    Assert-Equal 'docs/notes.md A docs; docs/reviews/2026-01-02-empty.md D docs/reviews' ((@($chain[6].data) | ForEach-Object { "$($_.path) $($_.status) $($_.area)" }) -join '; ') 'Status letters and areas'
+    Assert-Equal 'docs/notes.md A docs; docs/reviews/2026-01-02-empty.md D docs/reviews; docs/reviews/2026-01-04-glued.md A docs/reviews' ((@($chain[6].data) | ForEach-Object { "$($_.path) $($_.status) $($_.area)" }) -join '; ') 'Status letters and areas'
+    Assert-Equal 'Add the review; Change rule two' ((@($chain[7].data) | ForEach-Object { $_.cited }) -join '; ') 'Hashes glued to leading letters a-f are cited once the letters are removed'
 
     # 2. The same commit gives the same counts.
     $again = Invoke-Build $c6 'again'
@@ -184,7 +191,7 @@ MATCH (:Commit {subject: 'Docs only'})-[t:TOUCHED]->(f:File) RETURN f.path AS pa
     $limited = Invoke-Build $c6 'limited' 50
     Assert-Equal 'True' ($limited.ExitCode -ne 0) 'A build above the limit fails'
     Assert-Equal 'False' (Test-Path -LiteralPath $limited.Destination) 'A failed build writes no destination'
-    Assert-Equal 'True' (@($limited.Output | Where-Object { $_ -match 'would hold 71 entries .* above the limit of 50' }).Count -ge 1) 'The failure names the size and the limit'
+    Assert-Equal 'True' (@($limited.Output | Where-Object { $_ -match 'would hold 76 entries .* above the limit of 50' }).Count -ge 1) 'The failure names the size and the limit'
 }
 finally {
     foreach ($entry in $savedEnvironment.GetEnumerator()) { [Environment]::SetEnvironmentVariable($entry.Key, $entry.Value) }
