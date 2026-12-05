@@ -118,12 +118,18 @@ public sealed partial class WorkspaceCanvas(ReplayController controller, Action?
             Target(new Rect(x - 10, from.Y - 10, 20, 20), handover.Id);
         }
 
+        // Every delivery line is planned first, so each caption can be placed clear of all the other lines.
+        var planned = new List<(DeliveryNode Delivery, Point Start, Point End)>();
         foreach (var delivery in scene.Deliveries)
         {
             if (!positions.TryGetValue(delivery.Session, out var position) || !scene.Rules.TryGetValue(delivery.Revision, out var given) || given.Key != "import.checkpoint") continue;
-            var x = position.X; var sessionY = position.Y;
             if (delivery.Revision != previous?.Id && delivery.Revision != current?.Id) continue;
             var ruleX = delivery.Revision == previous?.Id ? 160 : 570;
+            planned.Add((delivery, new Point(ruleX, ruleY + 14), new Point(position.X, position.Y - 24)));
+        }
+        for (var index = 0; index < planned.Count; index++)
+        {
+            var (delivery, start, end) = planned[index];
             var highlight = selectedPath.Contains(delivery.Packet) || _hoveredNode == delivery.Packet;
             var isStale = stale.Contains(delivery.Session);
             var brush = highlight ? SelectionBrush : isStale ? Night.Amber : Night.Strong;
@@ -131,13 +137,19 @@ public sealed partial class WorkspaceCanvas(ReplayController controller, Action?
             // A delivery reads from the rule to the session that received it. It leaves the rule straight down,
             // clear of the rule's words, then runs to the session.
             var reveal = LineReveal(delivery.Packet, delivery.Revision);
-            var path = RuleLine(context, new Point(ruleX, ruleY + 14), new Point(x, sessionY - 24), ruleY + RuleWordsDepth, brush, highlight ? 2 : 1, isStale, reveal);
+            var deliveryCaption = FormatText(FullDetails ? delivery.Packet : "Delivery", 10, highlight ? SelectionBrush : Night.Muted, true, width: 170, singleLine: true);
+            var captionSize = new Size(deliveryCaption.Width, deliveryCaption.Height);
+            // The place is planned for the wider of the two detail levels' captions, so a caption and its target stay put
+            // when the detail level changes.
+            var fullCaption = FullDetails ? deliveryCaption : FormatText(delivery.Packet, 10, Night.Muted, true, width: 170, singleLine: true);
+            var at = CaptionPlace(start, end, ruleY + RuleWordsDepth, new Size(Math.Max(captionSize.Width, fullCaption.Width), Math.Max(captionSize.Height, fullCaption.Height)),
+                planned.Where((_, other) => other != index).Select(other => (other.Start, other.End)));
+            var path = RuleLine(context, start, end, ruleY + RuleWordsDepth, brush, highlight ? 2 : 1, isStale, reveal, at);
             // The caption sits beside its line, never on it, and its halo lights when the line's tip gets there.
             HaloAlongLine(context, reveal, path.CaptionFraction, path.Anchor, 11, brush);
-            var deliveryCaption = FormatText(FullDetails ? delivery.Packet : "Delivery", 10, highlight ? SelectionBrush : Night.Muted, true, width: 170, singleLine: true);
             using (RevealLabel(context, reveal, path.CaptionFraction))
                 context.DrawText(deliveryCaption, path.Caption);
-            _deliveryLines.Add((new Point(ruleX, ruleY + 14), path.Bend, new Point(x, sessionY - 24), new Rect(path.Caption, new Size(deliveryCaption.Width, deliveryCaption.Height))));
+            _deliveryLines.Add((start, path.Bend, end, new Rect(path.Caption, captionSize)));
             Target(new Rect(path.Caption.X - 8, path.Caption.Y - 7, 145, 26), delivery.Packet);
         }
 
@@ -442,21 +454,57 @@ public sealed partial class WorkspaceCanvas(ReplayController controller, Action?
     /// <summary>The path a line from a rule takes: straight down from <paramref name="start"/> to <paramref name="clearY"/>,
     /// below the rule's words, then straight to <paramref name="end"/>. The caption is placed beside the second leg, on the
     /// side the line does not run through, so the line never crosses the rule's words or its own caption.</summary>
-    internal static RulePath PlanRuleLine(Point start, Point end, double clearY)
+    internal static RulePath PlanRuleLine(Point start, Point end, double clearY, double at = 0.5)
     {
         var bend = new Point(start.X, Math.Clamp(clearY, start.Y, Math.Max(start.Y, end.Y)));
         var stub = bend.Y - start.Y;
         var leg = Math.Sqrt((end.X - bend.X) * (end.X - bend.X) + (end.Y - bend.Y) * (end.Y - bend.Y));
         var total = stub + leg;
-        var anchor = new Point((bend.X + end.X) / 2, (bend.Y + end.Y) / 2);
+        var anchor = new Point(bend.X + (end.X - bend.X) * at, bend.Y + (end.Y - bend.Y) * at);
         // A text line is about 13 high. Down-right: above the line. Down-left: below it. Straight down: beside it.
         var caption = new Point(anchor.X + 8, end.X > bend.X ? anchor.Y - 17 : end.X < bend.X ? anchor.Y + 4 : anchor.Y - 6);
-        return new(bend, anchor, caption, total <= 0 ? 1 : (stub + leg / 2) / total);
+        return new(bend, anchor, caption, total <= 0 ? 1 : (stub + leg * at) / total);
     }
 
-    private static RulePath RuleLine(DrawingContext c, Point start, Point end, double clearY, IBrush brush, double width, bool dashed, double reveal)
+    /// <summary>Where along its second leg a delivery's caption goes: the middle, unless another delivery line runs
+    /// through the caption there, then the nearest place along the leg where no line does.</summary>
+    internal static double CaptionPlace(Point start, Point end, double clearY, Size caption, IEnumerable<(Point Start, Point End)> others)
     {
-        var path = PlanRuleLine(start, end, clearY);
+        var legs = new List<(Point From, Point To)>();
+        foreach (var other in others)
+        {
+            var bend = PlanRuleLine(other.Start, other.End, clearY).Bend;
+            legs.Add((other.Start, bend)); legs.Add((bend, other.End));
+        }
+        foreach (var at in (ReadOnlySpan<double>)[0.5, 0.4, 0.6, 0.3, 0.7, 0.2, 0.8])
+        {
+            var path = PlanRuleLine(start, end, clearY, at);
+            var area = new Rect(path.Caption, caption);
+            if (SegmentCrosses(start, path.Bend, area) || SegmentCrosses(path.Bend, end, area)) continue;
+            var clear = true;
+            foreach (var leg in legs) if (SegmentCrosses(leg.From, leg.To, area)) { clear = false; break; }
+            if (clear) return at;
+        }
+        return 0.5;
+    }
+
+    /// <summary>Whether the segment from <paramref name="a"/> to <paramref name="b"/> passes through the area (Liang-Barsky clipping).</summary>
+    private static bool SegmentCrosses(Point a, Point b, Rect area)
+    {
+        double dx = b.X - a.X, dy = b.Y - a.Y, low = 0, high = 1;
+        foreach (var (p, q) in (ReadOnlySpan<(double, double)>)[(-dx, a.X - area.Left), (dx, area.Right - a.X), (-dy, a.Y - area.Top), (dy, area.Bottom - a.Y)])
+        {
+            if (p == 0) { if (q < 0) return false; continue; }
+            var t = q / p;
+            if (p < 0) low = Math.Max(low, t); else high = Math.Min(high, t);
+            if (low > high) return false;
+        }
+        return true;
+    }
+
+    private static RulePath RuleLine(DrawingContext c, Point start, Point end, double clearY, IBrush brush, double width, bool dashed, double reveal, double at = 0.5)
+    {
+        var path = PlanRuleLine(start, end, clearY, at);
         var stub = path.Bend.Y - start.Y;
         var leg = Math.Sqrt((end.X - path.Bend.X) * (end.X - path.Bend.X) + (end.Y - path.Bend.Y) * (end.Y - path.Bend.Y));
         if (stub > 0) Line(c, start, path.Bend, brush, width, dashed, ArrivalMotion.SegmentReveal(reveal, 0, stub, stub + leg));

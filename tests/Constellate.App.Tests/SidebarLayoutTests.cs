@@ -116,6 +116,13 @@ public sealed class SidebarLayoutTests
             Click(toggle);
             Assert.False(panel.IsVisible);
             Assert.Equal(MainWindow.ShowSummaryLabel, Find<Button>(window, "ShowConnections").Content);
+            // Switching to the summary and back to the graph does not reopen a collapsed Inspector.
+            Click(Find<Button>(window, "ShowConnections"));
+            Assert.False(panel.IsVisible);
+            Assert.NotEqual(MainWindow.ShowSummaryLabel, Find<Button>(window, "ShowConnections").Content);
+            Click(Find<Button>(window, "ShowConnections"));
+            Assert.False(panel.IsVisible);
+            Assert.Equal(MainWindow.ShowSummaryLabel, Find<Button>(window, "ShowConnections").Content);
             Click(Find<Button>(window, "InspectPassingResult"));
             Assert.True(panel.IsVisible);
             Assert.Equal(InspectorTab.Inspector, controller.Tab);

@@ -215,10 +215,12 @@ public sealed class RecordedReplayTests
         var holders = report.GetProperty("StaleHolders").EnumerateArray().ToArray();
         var importer = Assert.Single(holders, holder => holder.GetProperty("Role").GetString() == "Importer");
         Assert.Equal(5, lines.Length);
-        Assert.Equal("Before: 23 rows, row 17 missing (Importer, rule " + importer.GetProperty("Holds").GetString() + ").", lines[1]);
-        Assert.Equal("After: " + after.GetProperty("RowCount").GetInt64() + " rows, no rows missing (Fixer, rule " + trace.GetProperty("Revision").GetString() + ").", lines[2]);
-        Assert.Equal("Rule: \"" + trace.GetProperty("Words").GetString() + "\", approved by " + trace.GetProperty("SaidBy").GetString() + ".", lines[3]);
-        Assert.Equal("Rule: \"The importer must save each row and its checkpoint together.\", approved by you.", lines[3]);
+        // The revision before is the one the store links to the failed file; here the importer still holds it.
+        Assert.Equal("Before: 23 rows, row 17 missing (Importer, rule " + importer.GetProperty("Holds").GetString() + " (R1)).", lines[1]);
+        Assert.Equal("After: " + after.GetProperty("RowCount").GetInt64() + " rows, no rows missing (Fixer, rule " + trace.GetProperty("Revision").GetString() + " (R2)).", lines[2]);
+        // The trace returns who said the words, not an approval record.
+        Assert.Equal("Rule: \"" + trace.GetProperty("Words").GetString() + "\", said by " + trace.GetProperty("SaidBy").GetString() + ".", lines[3]);
+        Assert.Equal("Rule: \"The importer must save each row and its checkpoint together.\", said by you.", lines[3]);
         Assert.Equal("Still holding a replaced revision: " + string.Join(", ", holders.Select(holder =>
             holder.GetProperty("Role").GetString() + " (" + holder.GetProperty("Holds").GetString() + ")")) + ".", lines[4]);
         Assert.Contains("Importer (", lines[4], StringComparison.Ordinal); Assert.Contains("Proposer (", lines[4], StringComparison.Ordinal);

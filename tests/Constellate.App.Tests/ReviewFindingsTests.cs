@@ -21,6 +21,8 @@ public sealed class ReviewFindingsTests
         Assert.Equal("Stop injected at row 17 · recovered", ReplayLabels.InjectedStop(new("c", "a", true, 24, [], 17, "before", at)));
         Assert.Equal("Stop injected at row 5 · rows 5, 6 lost", ReplayLabels.InjectedStop(new("c", "a", false, 22, [5, 6], 5, "before", at)));
         Assert.Equal("Stop injected at row 9 · lost rows not reported", ReplayLabels.InjectedStop(new("c", "a", false, null, null, 9, null, at)));
+        // A pass that does not report its missing rows claims no recovery.
+        Assert.Equal("Stop injected at row 9 · lost rows not reported", ReplayLabels.InjectedStop(new("c", "a", true, 24, null, 9, "before", at)));
         Assert.Equal("Stop injected at row 9, after its write · no rows lost", ReplayLabels.InjectedStop(new("c", "a", false, 24, [], 9, "after", at), boundary: true));
         Assert.Equal("Fault location not reported", ReplayLabels.InjectedStop(new("c", "a", true, 24, [], null, null, at)));
         Assert.Equal("Fault location: not reported", ReplayLabels.InjectedStop(new("c", "a", true, 24, [], null, null, at), boundary: true));
@@ -49,7 +51,9 @@ public sealed class ReviewFindingsTests
                     Assert.False(Crosses(start, bend, words), "A delivery line leaves its rule through the rule's words.");
                     Assert.False(Crosses(bend, end, words), "A delivery line crosses a rule's words.");
                 }
-                Assert.False(Crosses(start, bend, caption) || Crosses(bend, end, caption), "A delivery caption sits on its own line.");
+                // A caption sits clear of its own line and of every other delivery line.
+                foreach (var (otherStart, otherBend, otherEnd, _) in canvas.DeliveryLines)
+                    Assert.False(Crosses(otherStart, otherBend, caption) || Crosses(otherBend, otherEnd, caption), "A delivery line runs through a delivery caption.");
             }
         }
         finally { window.Close(); }
@@ -80,6 +84,37 @@ public sealed class ReviewFindingsTests
         Assert.Equal("R2 · current", revisions["checkpoint-r2"].Label);
         // The rule's name stays in the node card.
         Assert.Contains(revisions["checkpoint-r2"].Facts, fact => fact.Label == "Rule" && fact.Value == "Importer recovery rule · import.checkpoint");
+
+        // While the proposal waits, it has no recorded predecessor yet. It still takes the number after the current rule.
+        var controller = new ReplayController(ReplayTests.Story()); controller.ShowMoment(StoryMoment.Waiting);
+        var waiting = MemoryGraph.At(controller.Scene, controller.Document, MemoryScope.Workspace, null, null).Nodes.Values
+            .Where(node => node.Key.Kind == MemoryGraphKind.Revision && node.Key.Id.StartsWith("checkpoint-", StringComparison.Ordinal))
+            .ToDictionary(node => node.Key.Id, node => node.Label);
+        Assert.Equal("R1 · current", waiting["checkpoint-r1"]);
+        Assert.Equal("R2 · proposed", waiting["checkpoint-r2"]);
+    }
+
+    [AvaloniaFact]
+    public void MemoryGraphKeepsAmberForRevisionsThatNeedYourEye()
+    {
+        Assert.NotEqual(Night.Amber, MemoryGraphCanvas.NodeTone(MemoryGraphKind.Revision));
+        Assert.NotEqual(Night.Amber, MemoryGraphCanvas.NodeTone(MemoryGraphKind.Decision));
+        Assert.Equal(Night.Amber, MemoryGraphCanvas.NodeTone(MemoryGraphKind.Revision, attention: true));
+    }
+
+    [Fact]
+    public void VerifySummaryNamesTheRevisionTheStoreLinksToTheFailedFileAndWhoSaidTheWords()
+    {
+        var scene = ReplayTests.Story().At(ReplayTests.Story().LastSequence);
+        var failed = new Constellate.Contracts.Evidence(new("c1", false, 17, "before", 23, [17]), new("a1"));
+        var passed = new Constellate.Contracts.Evidence(new("c2", true, 17, "before", 24, []), new("a2"));
+        var path = new Constellate.Contracts.Provenance(true, "a2", "chat-4", "p", "checkpoint-r2", "you", "The words.", null, null);
+        // No session still holds the replaced revision: the line still names the revision the store linked to the file.
+        var lines = ReplayVerification.Summarize(scene, failed, "checkpoint-r1", passed, [], [path]);
+        Assert.EndsWith("rule checkpoint-r1 (R1)).", lines[1], StringComparison.Ordinal);
+        Assert.EndsWith("rule checkpoint-r2 (R2)).", lines[2], StringComparison.Ordinal);
+        Assert.Equal("Rule: \"The words.\", said by you.", lines[3]);
+        Assert.EndsWith("rule revision not reported).", ReplayVerification.Summarize(scene, failed, null, passed, [], [path])[1], StringComparison.Ordinal);
     }
 
     [AvaloniaFact]

@@ -42,8 +42,16 @@ public static class ReplayVerification
             {
                 var failed = WorkspaceStory.Read(replay.Document, scene).EarlierFailure;
                 var before = failed is null ? null : await replay.Store.ReadEvidenceAsync(failed.Id, ct);
+                // The revision the failed file was written under, as the store links it: the recorded recipients of
+                // each revision of the rule whose artifact is the failed check's file.
+                var beforeRevisions = new HashSet<string>(StringComparer.Ordinal);
+                if (before is not null)
+                    foreach (var rule in scene.Rules.Values.Where(rule => rule.Key == "import.checkpoint"))
+                        if ((await replay.Store.FindRecipientsAsync(rule.Id, ct)).Any(recipient => recipient.Artifact == before.Artifact.Id))
+                            beforeRevisions.Add(rule.Id);
                 await output.WriteLineAsync();
-                foreach (var line in Summarize(scene, before, evidence, stale, provenance)) await output.WriteLineAsync(line);
+                foreach (var line in Summarize(scene, before, beforeRevisions.Count == 1 ? beforeRevisions.Single() : null, evidence, stale, provenance))
+                    await output.WriteLineAsync(line);
             }
             return 0;
         }
@@ -56,12 +64,16 @@ public static class ReplayVerification
     }
 
     /// <summary>The proof in a few plain lines, built only from what the store returned: the failed and the passing
-    /// check's evidence, the trace to the approved sentence, and the sessions that still hold a replaced revision.
+    /// check's evidence, the revision each was written under, the trace to the rule's recorded sentence and who said it,
+    /// and the sessions that still hold a replaced revision.
     /// Anything the store did not return is said to be not reported.</summary>
-    internal static IReadOnlyList<string> Summarize(ReplayScene scene, Evidence? before, Evidence? after,
+    internal static IReadOnlyList<string> Summarize(ReplayScene scene, Evidence? before, string? beforeRevision, Evidence? after,
         IReadOnlyList<StaleHolder> stale, IReadOnlyList<Provenance> provenance)
     {
         string Role(string? session) => session is not null && scene.Sessions.TryGetValue(session, out var known) ? known.Role ?? "role not reported" : "session not reported";
+        // The R number is the revision's place in the recorded chain of replacements.
+        string Revision(string? revision) => revision is null ? "revision not reported"
+            : scene.Rules.ContainsKey(revision) ? revision + " (R" + (scene.Ancestors(revision).Count + 1) + ")" : revision;
         static string Rows(Check check) => check.RowCount is { } rows ? rows + (rows == 1 ? " row" : " rows") : "row count not reported";
         static string Missing(Check check) => check.Missing switch
         {
@@ -75,16 +87,16 @@ public static class ReplayVerification
         else
         {
             var session = scene.Artifacts.GetValueOrDefault(before.Artifact.Id)?.Session;
-            var holds = stale.FirstOrDefault(holder => holder.Produced.Contains(before.Artifact.Id))?.Holds ?? "revision not reported";
-            lines.Add($"Before: {Rows(before.Check)}, {Missing(before.Check)} ({Role(session)}, rule {holds}).");
+            lines.Add($"Before: {Rows(before.Check)}, {Missing(before.Check)} ({Role(session)}, rule {Revision(beforeRevision)}).");
         }
         var path = provenance.Count == 1 ? provenance[0] : null;
         if (after is null || path is null)
             lines.Add(after is null ? "After: no passing check is reported." : "After: a unique path from the passing check to a sentence is not reported.");
         else
         {
-            lines.Add($"After: {Rows(after.Check)}, {Missing(after.Check)} ({Role(path.Session)}, rule {path.Revision}).");
-            lines.Add($"Rule: \"{path.Words}\", approved by {path.SaidBy}.");
+            lines.Add($"After: {Rows(after.Check)}, {Missing(after.Check)} ({Role(path.Session)}, rule {Revision(path.Revision)}).");
+            // The trace returns who said the words, not an approval record.
+            lines.Add($"Rule: \"{path.Words}\", said by {path.SaidBy}.");
         }
         lines.Add(stale.Count == 0 ? "Still holding a replaced revision: none reported."
             : "Still holding a replaced revision: " + string.Join(", ", stale.Select(holder => (holder.Role ?? Role(holder.Session)) + " (" + holder.Holds + ")")) + ".");

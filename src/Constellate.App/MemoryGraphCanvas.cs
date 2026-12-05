@@ -435,7 +435,8 @@ internal sealed class MemoryGraphCanvas : Control
         var kind = node.Key.Kind;
         var failed = kind == MemoryGraphKind.Check && node.Facts.Contains(("Result", "Failed"));
         var mark = harnessMarks.GetValueOrDefault(node.Key);
-        var brush = mark.Brush ?? NodeTone(kind, failed);
+        var attention = kind == MemoryGraphKind.Revision && (node.Facts.Contains(("State", "superseded")) || node.Facts.Contains(("State", "proposed")));
+        var brush = mark.Brush ?? NodeTone(kind, failed, attention);
         var pen = new Pen(selected ? Night.Text : brush, selected ? 2.5 : 1.35);
         var fill = selected || related ? Night.Raised : Night.Panel;
         // Placement is the same before and after the wave, so labels and captions never jump.
@@ -703,9 +704,11 @@ internal sealed class MemoryGraphCanvas : Control
         _ => 5
     };
 
-    internal static IBrush NodeTone(MemoryGraphKind kind, bool failed = false) => kind switch
+    // Amber is kept for what needs your eye: a revision that was replaced or a proposal that waits.
+    internal static IBrush NodeTone(MemoryGraphKind kind, bool failed = false, bool attention = false) => kind switch
     {
-        MemoryGraphKind.Decision or MemoryGraphKind.Revision => Night.Amber,
+        MemoryGraphKind.Revision when attention => Night.Amber,
+        MemoryGraphKind.Decision or MemoryGraphKind.Revision => Night.Text,
         MemoryGraphKind.Packet => Night.Green,
         MemoryGraphKind.Check => failed ? Night.Red : Night.Green,
         MemoryGraphKind.Session or MemoryGraphKind.Harness => Night.Copilot,

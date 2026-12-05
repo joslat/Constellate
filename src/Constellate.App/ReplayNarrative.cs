@@ -88,8 +88,9 @@ internal static class ReplayLabels
         {
             { Count: 1 } missing => "row " + missing[0] + " lost",
             { Count: > 1 } missing => "rows " + string.Join(", ", missing) + " lost",
-            _ when check.Passed => "recovered",
+            // A pass whose missing rows are not reported does not show a recovery.
             null => "lost rows not reported",
+            _ when check.Passed => "recovered",
             _ => "no rows lost"
         };
         return "Stop injected at row " + row + (boundary ? ", " + (check.Boundary ?? "boundary not reported") + " its write" : "") + " · " + outcome;

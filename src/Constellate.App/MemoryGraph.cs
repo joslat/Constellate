@@ -108,7 +108,12 @@ internal sealed class MemoryGraph
             // The part that tells revisions apart comes first: its place in the recorded chain and its state.
             // The rule's name stays in the node card.
             var status = head ? "current" : rule.State == "superseded" ? "replaced" : rule.State;
-            Node(MemoryGraphKind.Revision, rule.Id, "R" + (scene.Ancestors(rule.Id).Count + 1) + " · " + status, rule.Text,
+            // A pending proposal has no recorded predecessor until it is answered, so it takes the number after
+            // its rule's current head, as the Workspace graph shows it.
+            var number = scene.Ancestors(rule.Id).Count + 1;
+            if (!head && rule.State == "proposed" && number == 1 && scene.Heads.TryGetValue(rule.Key, out var keyHead) && keyHead != rule.Id)
+                number = scene.Ancestors(keyHead).Count + 2;
+            Node(MemoryGraphKind.Revision, rule.Id, "R" + number + " · " + status, rule.Text,
                 ("Rule", ReplayLabels.Rule(rule.Key) == rule.Key ? rule.Key : ReplayLabels.Rule(rule.Key) + " · " + rule.Key), ("State", rule.State), ("Basis", rule.ImportedOrigins is { Count: > 0 } ? "Imported source claim · " + rule.Basis : rule.Basis),
                 ("Recorded", Time(rule.At)), ("Retention", scene.IsRulePinned(rule.Id) ? "Pinned in this workspace" : null));
         }

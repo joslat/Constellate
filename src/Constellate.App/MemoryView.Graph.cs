@@ -155,8 +155,10 @@ public sealed partial class MemoryView
             var row = new WrapPanel { ItemSpacing = 6, LineSpacing = 2 };
             row.Children.Add(Badge(MemoryGraphCanvas.Mark(kind), MemoryGraphCanvas.NodeTone(kind)));
             if (kind == MemoryGraphKind.Check) row.Children.Add(Badge(MemoryGraphCanvas.Mark(kind, failed: true), MemoryGraphCanvas.NodeTone(kind, failed: true)));
+            if (kind == MemoryGraphKind.Revision) row.Children.Add(Badge(MemoryGraphCanvas.Mark(kind), MemoryGraphCanvas.NodeTone(kind, attention: true)));
             var label = kind switch
             {
+                MemoryGraphKind.Revision => "Revision · amber when replaced or waiting",
                 MemoryGraphKind.Session => "Session · tone follows harness",
                 MemoryGraphKind.Harness => "Harness · CP, CC or CX",
                 MemoryGraphKind.Check => "Check · passed or failed",
