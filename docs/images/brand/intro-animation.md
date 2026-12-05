@@ -9,6 +9,23 @@ What was built differs from the storyboard below in one way: it runs seven secon
 earlier, so that the last lines stay on screen long enough to be read (the name from 3.3 s, "Built with" from 4.0 s,
 Relate's mark and name from 4.6 s).
 
+## The cold open and the last shot
+
+Built on 5 December 2026 for the second draft of the video script (`docs/submission.md`). Both are made from the same
+marks and the same sky as the opening, so the three pieces cut together without a seam.
+
+- **Cold open, 20.8 seconds** ([intro/open/](intro/open/)): the green check alone with `24 of 24 rows · passed`;
+  the question "Which instruction made this pass?"; six amber marks and "And what is still built on the one you
+  replaced?"; "Git cannot say. Your agent does not remember."; then the check travels to where the logo's path
+  begins and the opening plays. Rendered to `D:\Constellate-scratch\video\constellate-cold-open.mp4`.
+- **Last shot, 8.5 seconds** ([intro/close/](intro/close/)): the first picture again, in the same place. This time
+  the white line draws from the check to "your sentence", the question gives way to "Now you can ask.", and the
+  repository address and "Built with Relate by Neo4j" follow. Rendered to
+  `D:\Constellate-scratch\video\constellate-close.mp4`.
+
+Amber is used in the cold open for what it means in the product: work under a rule that was replaced. It is not in
+the logo. The numbers on screen (24 of 24) are the recorded run's; if the new take differs, change the one variable.
+
 ## What it says
 
 The logo is the product's path. So the animation is the product, in a few seconds: a line runs from a passing check back
