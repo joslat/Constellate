@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
-  "sourceFingerprint": "b895300d6096e1f0f25596e5ed146c759e57e9b4a7f389597b4c17ee04238def",
-  "updatedAt": "2026-12-05T07:32:00.1137387+00:00",
+  "sourceFingerprint": "1f9dac2ef7954ec4f7913d97344013d7986150efac7131f3a59c12beeb72bf96",
+  "updatedAt": "2026-12-05T07:35:55.6679409+00:00",
   "timezone": "Europe/Zurich",
   "headline": "The live plan is docs/submission-plan.json. 4 December handover · work paused",
   "summary": "The owner paused work because credits are low. The Windows viewer is ready for the five-task D9 review with all 140 genuine events. The separate clean Copilot source fixture passed startup preflight. Physical Ctrl+3, live specification checks and independent final ratings remain open. The frozen build still needs its own live recording. Native macOS is parked, and full Windows confinement needs a capable account.",

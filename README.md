@@ -19,13 +19,16 @@
 </p>
 
 <p align="center">
-  <img src="docs/images/walkthrough/workspace-recorded.png" width="100%" alt="The Constellate desktop app replaying a recorded run: the failed 23-row check, the passing 24-row check, and the exact approved sentence in the Inspector">
+  <img src="docs/images/app/replay-path.png" width="100%" alt="The Constellate desktop app replaying a recorded run. Two sessions are marked in amber as having worked from the replaced rule, one with a failed 23-row check. A white line runs from the passing 24-row check through the file, the session and the rule to the recorded sentence, shown in the Inspector">
 </p>
 
 <p align="center"><sub>
-  A real capture of the Windows app replaying the public recording of a live Claude Code run
-  (<a href="demo/recordings/first-live-claude/README.md">recording and provenance</a>).
-  The mock-ups and the visual language are in <a href="docs/design/screens.md">the design</a>.
+  A real capture of the Windows app on 5 December 2026, replaying the public recording of a live Claude Code run
+  (<a href="demo/recordings/first-live-claude/README.md">recording and provenance</a>). Amber: who worked from the
+  replaced rule. White: the path from the passing check back to the sentence. The app opens on
+  <a href="docs/images/app/replay-first-screen.png">this first screen</a>; the moment the rule changed is
+  <a href="docs/images/app/replay-impact.png">here</a>. The mock-ups and the visual language are in
+  <a href="docs/design/screens.md">the design</a>.
 </sub></p>
 
 ---

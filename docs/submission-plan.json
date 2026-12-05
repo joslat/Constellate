@@ -155,7 +155,7 @@
     { "id": "A4", "phase": 3, "order": 24, "title": "Real captures replace the mock-ups",
       "what": "A short capture of the amber impact and the white path from the replay, for the README and the thumbnail.",
       "doneWhen": "Every picture on the README's first two screens is a real recording.",
-      "owner": "Claude", "lane": "App", "est": 1, "deps": ["A3"], "status": "todo", "needs": "", "needsWhat": "", "jury": ["docs"], "stretch": "" },
+      "owner": "Claude", "lane": "App", "est": 1, "deps": ["A3"], "status": "done", "needs": "", "needsWhat": "", "jury": ["docs"], "stretch": "" },
     { "id": "A5", "phase": 3, "order": 25, "title": "The desktop app opens the build graph",
       "what": "Memory Navigator reads the build store read-only. Only if the store is well under the 20,000-entry limit and the views stay fast. Cut first if time runs short.",
       "doneWhen": "The app shows the build graph without writing to it.",
