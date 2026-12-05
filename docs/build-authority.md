@@ -72,6 +72,26 @@ stall the work: the build graph's labels and the reading of rule 4 (task G1), an
 findings lead (task Q2). Each such decision is recorded in `docs/direction.md` or the plan and
 stays open to the owner's correction. Recording the live take, approving the video, submitting
 on Devpost and re-reading the Devpost rules remain the owner's.
+
+## 5 December: private until submission
+
+After the repository had been public for about six hours, the user wrote:
+
+> why not make the repository public at the end, right before publishing? otherwise this can inspire other contestants... didnt you think of that? its' basic common sense, right?
+
+and then:
+
+> I propose we make this private until we are about to submit
+
+The agent's publication advice had not weighed that risk. The repository was set to private on
+5 December 2026. It becomes public again shortly before submission (task S0 in
+[submission-plan.json](submission-plan.json)). Until then nothing is pushed to `main` and nothing
+that shows the idea is made public. Unpublishing the GitHub Pages site was left to the user: the
+agent's command for it was declined and then blocked. The same day the user wrote:
+
+> just take meaningful decisions and go and advance... the best decisions are the ones that make most sense... right? so just go with them
+
+and asked for glow, moving particles and hover explanations in the constellation explorer.
 ## Goal and execution records
 
 The delegated authority is part of [execution-rules.md](execution-rules.md) and the delivery goal.
