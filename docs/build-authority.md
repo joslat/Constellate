@@ -55,6 +55,23 @@ their code or records, authorizes publishing `main` with its full history, and a
 accepting its recommendation to build the Git-derived graph and the bring-your-own-agent path.
 Task G1 asks the user to confirm the build graph's labels before it is shown to judges.
 
+## 5 December publication and overnight delegation
+
+Asked whether to publish `main` with the owner's commit e-mail address in its history or to
+rewrite the history first, the user answered:
+
+> accept
+
+and then:
+
+> i am goin to sleep, please work autonomoustly and take decisions when needed.
+
+The agent published the repository with its full history on 5 December 2026. Under this
+delegation it also decides the items the plan had marked for the owner where waiting would
+stall the work: the build graph's labels and the reading of rule 4 (task G1), and which
+findings lead (task Q2). Each such decision is recorded in `docs/direction.md` or the plan and
+stays open to the owner's correction. Recording the live take, approving the video, submitting
+on Devpost and re-reading the Devpost rules remain the owner's.
 ## Goal and execution records
 
 The delegated authority is part of [execution-rules.md](execution-rules.md) and the delivery goal.
