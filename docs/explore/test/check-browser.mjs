@@ -11,6 +11,11 @@
 // itself) and animates (frame times are measured); each finding card, clicked, shows the numbers the data file
 // gives (computed here with the page's own model.js); the screenshot is saved.
 //
+// Then the replay of the recorded loop (checkReplay): opened by its address it plays once from the start to the end;
+// at every moment it passes, the canvas shows what the model says the store had recorded by then; each story step,
+// Start and End go to their recorded moments; the step's Cypher and each mode's query run in the page and return
+// the store's rows; a narrow screen and reduced motion are checked.
+//
 // Then the box "Run Cypher here", which loads Relate's WebAssembly build from jsDelivr, so the browser needs the
 // network. What the box shows is compared with what the relate binary returns for the same text on the committed
 // store, opened with --read-only (the binary defaults to $CONSTELLATE_RELATE_BINARY, then
@@ -27,7 +32,7 @@ import { readFileSync, mkdirSync, existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import net from 'node:net';
 import path from 'node:path';
-import { decodeBuild, staleWork, docsShare, findDecision, shareUnder, mostRewritten, rulesOlderThanFiles, commitsMadeUnderBoth } from '../js/model.js';
+import { decodeBuild, staleWork, docsShare, findDecision, shareUnder, mostRewritten, rulesOlderThanFiles, commitsMadeUnderBoth, decodeLoop, loopTimeline, loopAt } from '../js/model.js';
 import { outsideIsWhole } from '../js/live.js';
 
 const args = Object.fromEntries(process.argv.slice(2).reduce((acc, a, i, all) => (a.startsWith('--') ? [...acc, [a.slice(2), all[i + 1]]] : acc), []));
@@ -277,6 +282,204 @@ async function checkLive(page, ds, raw, m) {
   return perf;
 }
 
+// ---- The replay of the recorded loop -------------------------------------------------------------
+// The loop view opened by its address plays the recorded run once, from its first recorded moment to its last.
+// What the canvas shows at each moment is read from its data attributes and compared with the page's own model
+// (model.js loopAt), which check-model.mjs compares with the store moment by moment.
+
+const LOOP = decodeLoop(read('docs/explore/data/loop.json'));
+const TL = loopTimeline(LOOP);
+/** What the canvas says it shows, in the same words as showReplay in main.js, computed here from the model. */
+function expectedAt(i) {
+  const sc = loopAt(LOOP, TL, i), role = (s) => s.props.role;
+  return { moment: String(i), at: sc.at, sessions: sc.sessions.map(role).join(','), checks: sc.checks.map((c) => `${c.props.rowCount}:${c.props.passed ? 'passed' : 'failed'}`).join(','),
+    stale: sc.stale.map((x) => role(x.session)).join(','), rules: [...sc.revisions].map(([v, r]) => `${v.decision.props.key} R${v.decision.revisions.indexOf(v) + 1}:${r.state}`).join(','),
+    path: sc.path && sc.atEnd ? 'yes' : 'no' };
+}
+const readLoop = (page) => page.evaluate(() => {
+  const c = document.querySelector('#loopsky');
+  return { ...c.dataset, head: document.querySelector('#rp-head').textContent, caption: document.querySelector('#rp-text').textContent, sr: document.querySelector('#sr-status').textContent,
+    play: document.querySelector('#rp-play').textContent, time: document.querySelector('#rp-time').textContent, clock: document.querySelector('#rp-clock').value,
+    modes: [...document.querySelectorAll('#loop-modes button')].filter((b) => b.getAttribute('aria-pressed') === 'true').map((b) => b.dataset.mode),
+    steps: [...document.querySelectorAll('#rp-steps button')].filter((b) => b.getAttribute('aria-pressed') === 'true').map((b) => b.dataset.step) };
+});
+const sameAs = (got, want) => Object.keys(want).every((k) => got[k] === want[k]);
+const diffOf = (got, want) => Object.keys(want).filter((k) => got[k] !== want[k]).map((k) => `${k}: page ${got[k]}, model ${want[k]}`).join('; ');
+
+async function checkReplay(browser, base) {
+  const problems = [];
+  const watch = (page) => {
+    page.on('console', (msg) => { if (msg.type() === 'error') problems.push(`console: ${msg.text()}`); });
+    page.on('pageerror', (e) => problems.push(`page error: ${e.message}`));
+    page.on('requestfailed', (r) => problems.push(`request failed: ${r.url()} ${r.failure()?.errorText}`));
+  };
+  const steps = Object.fromEntries(TL.steps.map((s) => [s.id, s]));
+  const page = await browser.newPage();
+  watch(page);
+  await page.setViewport({ width: 1440, height: 900 });
+  await page.goto(`${base}#loop`, { waitUntil: 'load' });
+  await page.waitForFunction(() => document.body.classList.contains('ready') && document.querySelector('#loopsky').dataset.moment != null, { timeout: 30000 });
+
+  // It plays by itself, from the start, and runs to the end. Every moment it passes is recorded here.
+  const first = await readLoop(page);
+  check('replay: opened by its address, the loop view plays by itself from the first recorded moment', first.play === 'Pause' && Number(first.moment) <= 1 && first.frames === 'on',
+    `moment ${first.moment}, ${first.time}, button “${first.play}”`);
+  check('replay: the first line of the view is the product\'s line', (await page.$eval('#loop-line', (el) => el.textContent)) === 'A recorded approval changed one rule. Here is who still holds the old one, and what they made.');
+  const seen = [], said = new Set();
+  const t0 = Date.now();
+  let now = first;
+  while (Date.now() - t0 < 60000) {
+    now = await readLoop(page);
+    if (!seen.length || seen[seen.length - 1].moment !== now.moment) seen.push(now);
+    said.add(now.sr);
+    if (now.moment === String(TL.last) && now.play === 'Play again') break;
+    await new Promise((r) => setTimeout(r, 60));
+  }
+  const ms = Date.now() - t0;
+  const order = seen.map((x) => Number(x.moment));
+  check('replay: it runs to the last recorded moment and stops there', now.moment === String(TL.last) && now.play === 'Play again', `${(ms / 1000).toFixed(1)} s; moments seen ${order.join(' ')}`);
+  check('replay: the clock only moves forward, through every moment', order.every((m, i) => !i || m === order[i - 1] + 1) && order[order.length - 1] === TL.last, order.join(' '));
+  const wrong = seen.filter((x) => !sameAs(x, expectedAt(Number(x.moment))));
+  check('replay: at every moment it passed, the canvas showed exactly what the store had recorded by then', !wrong.length, wrong.length ? diffOf(wrong[0], expectedAt(Number(wrong[0].moment))) : `${seen.length} moments`);
+  for (const s of TL.steps) {
+    check(`replay: playing, the status line said step “${s.name}” in one sentence`, [...said].some((x) => x.startsWith(`Step ${s.name}, ${s.at.slice(11, 19)} UTC: `) && x.split('. ').length === 1), [...said].find((x) => x.startsWith(`Step ${s.name}`)) ?? 'not said');
+  }
+  check('replay: at the end the white path is lit and its mode is pressed', now.path === 'yes' && now.modes.join() === 'path', `path ${now.path}, modes ${now.modes.join()}`);
+
+  // Each story step, pressed: the moment it names, what the canvas shows, the caption and the status line.
+  const fails = LOOP.outs(TL.changed, 'SUPPORTED_BY')[0];
+  const captions = {
+    proposal: [`${fails.props.rowCount} rows arrived, row ${fails.props.missing.join(', ')} missing`, 'It waits for the owner'],
+    approval: [`“${TL.changed.props.text}”`, `${n(loopAt(LOOP, TL, steps.approval.index).stale.length)} sessions received the replaced revision 1`, 'marked in amber'],
+    pass: [`${LOOP.paths[0].check.props.rowCount} rows arrived, none missing`, `The ${LOOP.paths[0].session.props.role} session`],
+  };
+  for (const id of ['approval', 'proposal', 'pass']) {
+    const s = steps[id];
+    await page.click(`#rp-steps [data-step="${id}"]`);
+    await new Promise((r) => setTimeout(r, 2600));
+    const got = await readLoop(page), want = expectedAt(s.index);
+    check(`replay: “${s.name}” goes to ${s.at} and shows the sessions, checks, holders and rule states of that moment`, sameAs(got, want) && got.at === s.at && got.steps.join() === id, diffOf(got, want) || `${got.sessions}; checks ${got.checks}; amber ${got.stale || 'none'}; ${got.rules}`);
+    check(`replay: “${s.name}” caption, from the recorded values`, got.head === s.name && captions[id].every((w) => got.caption.includes(w)), got.caption);
+    check(`replay: “${s.name}” status line, one sentence`, got.sr.startsWith(`Step ${s.name}, ${s.at.slice(11, 19)} UTC: `), got.sr);
+    await page.screenshot({ path: path.join(out, `replay-${s.index === TL.last ? 'end' : id}.png`) });
+  }
+  // The Cypher beside a step asks the store what it had recorded by then, and runs in the page.
+  await page.click('#rp-steps [data-step="approval"]');
+  await new Promise((r) => setTimeout(r, 400));
+  const cy = await page.evaluate(() => ({ title: document.querySelector('#cy-title').textContent, text: document.querySelector('#cy-text').textContent, run: document.querySelector('#cy-run').hidden }));
+  check('replay: beside a step, the Cypher is the store\'s answer for that moment, and it can run in the page', cy.title.startsWith(`What the store had recorded by ${steps.approval.at.slice(11, 19)} UTC`) && !cy.run, cy.title);
+  const shown = await liveRun(page, '#cy-run');
+  const diff = difference(shown.envs, storeRows('demo/constellate-loop.rl', cy.text));
+  check('replay: that query, run in the page, returns the store\'s rows for all six statements', diff === '' && shown.envs.length === 6, diff || timing(shown));
+  await page.evaluate(() => window.scrollTo(0, 0));
+
+  // Start and End, then the three modes after the replay, each with its query running in the page.
+  await page.click('#rp-start');
+  await new Promise((r) => setTimeout(r, 300));
+  const atStart = await readLoop(page);
+  check('replay: Start goes to the first recorded moment', sameAs(atStart, expectedAt(0)) && atStart.at === TL.moments[0].at && atStart.sr.startsWith('Start of the recording'), `${atStart.at}; ${atStart.sr}`);
+  await page.click('#rp-end');
+  await new Promise((r) => setTimeout(r, 3200));
+  const atEnd = await readLoop(page);
+  check('replay: End goes to the last recorded moment', sameAs(atEnd, expectedAt(TL.last)), diffOf(atEnd, expectedAt(TL.last)) || atEnd.at);
+  const modeFiles = { path: 'demo/queries/02-path-to-your-words.cypher', stale: 'demo/queries/01-stale-work.cypher', proof: 'demo/queries/03-full-proof.cypher' };
+  for (const mode of ['stale', 'proof', 'path']) {
+    // From an earlier moment a mode goes to the end first.
+    await page.click('#rp-steps [data-step="proposal"]');
+    await new Promise((r) => setTimeout(r, 300));
+    await page.click(`#loop-modes [data-mode="${mode}"]`);
+    await new Promise((r) => setTimeout(r, 3200));
+    const got = await readLoop(page);
+    const file = await page.$eval('#cy-file', (el) => el.textContent);
+    check(`replay: the mode “${mode}” goes to the end, is pressed, and shows ${modeFiles[mode]}`, got.moment === String(TL.last) && got.modes.join() === mode && file.includes(modeFiles[mode]), `moment ${got.moment}, modes ${got.modes.join()}, ${file}`);
+    await page.screenshot({ path: path.join(out, `replay-mode-${mode}.png`) });
+    const text = queries.files.find((f) => f.path === modeFiles[mode]).text;
+    const r = await liveRun(page, '#cy-run');
+    const d = difference(r.envs, storeRows('demo/constellate-loop.rl', text));
+    check(`replay: after the replay, “Run it in this page” for ${modeFiles[mode]} returns the store's rows`, d === '', d || timing(r));
+    await page.evaluate(() => window.scrollTo(0, 0));
+  }
+  // A visitor can replay it, and the page's Pause button stops it.
+  await page.click('#rp-play');
+  await new Promise((r) => setTimeout(r, 1600));
+  const again = await readLoop(page);
+  await page.click('#motion');
+  await new Promise((r) => setTimeout(r, 1200));
+  const held = await readLoop(page);
+  await new Promise((r) => setTimeout(r, 1200));
+  const still = await readLoop(page);
+  check('replay: Play again starts from the start, and the page\'s Pause button stops it where it is', Number(again.moment) >= 1 && Number(again.moment) < TL.steps[0].index && held.play !== 'Pause' && held.moment === still.moment,
+    `after 1.6 s at moment ${again.moment}; paused at ${held.moment}, then ${still.moment}; button “${held.play}”`);
+  await page.click('#motion');
+  // Keyboard: the controls are buttons with names; Enter on the step button works.
+  const names = await page.$$eval('#replay button', (bs) => bs.map((b) => `${b.tagName}:${b.textContent.trim()}`));
+  check('replay: the controls are real buttons with names', names.length === 3 + TL.steps.length && names.every((x) => /^BUTTON:\S/.test(x)), names.join(', '));
+  await page.focus('#rp-steps [data-step="approval"]');
+  await page.keyboard.press('Enter');
+  await new Promise((r) => setTimeout(r, 400));
+  check('replay: a step button works from the keyboard', (await readLoop(page)).moment === String(steps.approval.index));
+  await page.focus('#rp-clock');
+  await page.keyboard.press('ArrowRight');
+  await new Promise((r) => setTimeout(r, 400));
+  const stepped = await readLoop(page);
+  check('replay: the clock steps one recorded moment with the arrow key', stepped.moment === String(steps.approval.index + 1) && sameAs(stepped, expectedAt(steps.approval.index + 1)), `${stepped.moment}: ${stepped.sr}`);
+  // Hover explains a rule in the state it had at that moment.
+  await page.click('#rp-steps [data-step="proposal"]');
+  await new Promise((r) => setTimeout(r, 2600));
+  const box = await page.$eval('#loopsky', (c) => { const r = c.getBoundingClientRect(); return { x: r.left, y: r.top, w: r.width, h: r.height }; });
+  let tipText = '';
+  for (let y = box.y + box.h * 0.18; y < box.y + box.h * 0.32 && !tipText.includes('proposed, waits'); y += 3) {
+    for (let x = box.x + box.w * 0.6; x < box.x + box.w - 10 && !tipText.includes('proposed, waits'); x += 6) {
+      await page.mouse.move(x, y);
+      tipText = await page.$eval('#tip', (el) => (el.hidden ? '' : [...el.children].map((p) => p.textContent).join('\n')));
+    }
+  }
+  check('replay: pointing at the proposal at “1 Proposal waits” explains it as proposed, with its recorded words', tipText.includes('proposed, waits for approval') && tipText.includes(TL.proposal.text.slice(0, 40)), tipText.slice(0, 160) || 'no tooltip');
+  await page.mouse.move(2, 2);
+
+  // A narrow screen: the controls wrap and stay usable.
+  await page.setViewport({ width: 390, height: 860, isMobile: true, hasTouch: true });
+  await page.waitForFunction(() => document.body.classList.contains('ready') && document.querySelector('#loopsky').dataset.moment != null, { timeout: 30000 });
+  await new Promise((r) => setTimeout(r, 800));
+  await page.click('#rp-end').catch(() => {});
+  await page.tap('#rp-steps [data-step="approval"]');
+  await new Promise((r) => setTimeout(r, 2600));
+  const narrow = await page.evaluate(() => ({ scroll: document.documentElement.scrollWidth, buttons: [...document.querySelectorAll('#replay button, #loop-modes button')].map((b) => { const r = b.getBoundingClientRect(); return r.right <= 390 && r.left >= 0 && r.height >= 28; }),
+    canvas: document.querySelector('#loopsky').getBoundingClientRect().width }));
+  const atNarrow = await readLoop(page);
+  check('replay: at 390 px the page does not scroll sideways, every control is on screen, and a step works', narrow.scroll <= 390 && narrow.buttons.every(Boolean) && narrow.canvas <= 390 && atNarrow.moment === String(steps.approval.index),
+    `scroll width ${narrow.scroll}, ${narrow.buttons.filter(Boolean).length} of ${narrow.buttons.length} controls on screen, canvas ${Math.round(narrow.canvas)} px`);
+  await page.screenshot({ path: path.join(out, 'replay-narrow.png') });
+  await page.close();
+
+  // Reduced motion: no replay starts by itself, nothing animates, and the replay can be stepped.
+  const calm = await browser.newPage();
+  watch(calm);
+  await calm.emulateMediaFeatures([{ name: 'prefers-reduced-motion', value: 'reduce' }]);
+  await calm.setViewport({ width: 1440, height: 900 });
+  await calm.goto(`${base}#loop`, { waitUntil: 'load' });
+  await calm.waitForFunction(() => document.body.classList.contains('ready') && document.querySelector('#loopsky').dataset.moment != null, { timeout: 30000 });
+  await new Promise((r) => setTimeout(r, 1500));
+  const open = await readLoop(calm);
+  check('replay, reduced motion: it does not play by itself; it opens on the end, with no frame loop', open.moment === String(TL.last) && open.play === 'Play again' && open.frames === 'off' && sameAs(open, expectedAt(TL.last)), `moment ${open.moment}, frames ${open.frames}`);
+  let calmOk = true, calmDetail = [];
+  for (const s of TL.steps) {
+    await calm.click(`#rp-steps [data-step="${s.id}"]`);
+    const got = await readLoop(calm);   // read at once: nothing is on its way
+    calmOk = calmOk && sameAs(got, expectedAt(s.index)) && got.frames === 'off';
+    calmDetail.push(`${s.name}: moment ${got.moment}, frames ${got.frames}`);
+  }
+  check('replay, reduced motion: each step shows its moment at once, with no frame loop', calmOk, calmDetail.join('; '));
+  await calm.click('#rp-start');
+  await calm.click('#rp-play');
+  await new Promise((r) => setTimeout(r, 1700));
+  const stepping = await readLoop(calm);
+  check('replay, reduced motion: Play steps through the moments with no animation', Number(stepping.moment) >= 1 && stepping.frames === 'off' && sameAs(stepping, expectedAt(Number(stepping.moment))), `moment ${stepping.moment}, frames ${stepping.frames}`);
+  await calm.close();
+  check('replay: no console error and no failed request', problems.length === 0, problems.join(' | ').slice(0, 400));
+  return { ms, moments: seen.length };
+}
+
 const freePort = () => new Promise((resolve) => { const s = net.createServer(); s.listen(0, '127.0.0.1', () => { const { port } = s.address(); s.close(() => resolve(port)); }); });
 const port = await freePort();
 const server = spawn('python', ['-m', 'http.server', String(port), '--bind', '127.0.0.1', '--directory', path.join(root, 'docs')], { stdio: 'ignore' });
@@ -286,7 +489,8 @@ for (let i = 0; i < 50; i++) { try { if ((await fetch(base)).ok) break; } catch 
 const browser = await puppeteer.launch({ executablePath: chrome, headless: true, userDataDir: profile, args: ['--no-first-run', '--no-default-browser-check'] });
 const report = [];
 try {
-  for (const ds of datasets) {
+  // --only replay runs the replay's cases alone; without it, every case runs.
+  for (const ds of args.only === 'replay' ? [] : datasets) {
     const raw = read(`docs/explore/data/${ds.file}`), m = decodeBuild(raw);
     const page = await browser.newPage();
     await page.setViewport({ width: 1440, height: 1000 });
@@ -467,6 +671,8 @@ try {
     report.push({ dataset: ds.name, readyMs: ready, firstDraw, frameStats, pickedStats, commits: m.commits.length, files: m.files.length, revisions: m.revisions.length, live });
     await page.close();
   }
+  const r = await checkReplay(browser, base);
+  console.log(`perf  replay: played ${r.moments} moments, start to end, in ${(r.ms / 1000).toFixed(1)} s`);
 } finally {
   await browser.close();
   server.kill();

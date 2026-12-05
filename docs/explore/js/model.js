@@ -315,3 +315,185 @@ export function decodeLoop(raw) {
   }
   return { meta: raw.meta, nodes, rels, all, of, outs, ins, sessions, decisions, stale, paths };
 }
+
+// ---- The recorded loop, in time ------------------------------------------------------------------
+// Every mark of the loop drawing gets its moment from a value the store recorded: a time on the node or on the
+// relationship, or the event-log entry (SceneEvent) that recorded it. A mark with no such value gets no moment;
+// the replay then shows it only at the end, and says so. Nothing here makes up a time or an order.
+
+/** The three story steps of the desktop app, in its own words. */
+export const LOOP_STEPS = [
+  { id: 'proposal', name: '1 Proposal waits' },
+  { id: 'approval', name: '2 Rule changed' },
+  { id: 'pass', name: '3 Fix passes' },
+];
+
+/**
+ * A sortable key for a recorded ISO time, exact to the digit: 2026-11-18T08:16:14.1340477Z becomes
+ * 2026-11-18T08:16:14.134047700Z. Date.parse would round to the millisecond, and two marks 0.1 ms apart would tie.
+ */
+export function timeKey(iso) {
+  if (iso == null) return null;
+  const m = /^(\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2})(?:\.(\d+))?(Z|[+-]00:00)$/.exec(String(iso));
+  if (!m) return null;
+  return `${m[1]}.${(m[2] ?? '').padEnd(9, '0').slice(0, 9)}Z`;
+}
+
+/** The event log: every SceneEvent, with the entry it holds (its JSON), in the order of its sequence number. */
+export function loopEvents(loop) {
+  const byId = new Map(loop.sessions.map((s) => [s.props.id, s]));
+  return loop.of('SceneEvent').map((node) => {
+    let entry = {};
+    try { entry = JSON.parse(node.props.json); } catch { /* an entry that does not parse places nothing */ }
+    return { node, seq: node.props.seq, at: node.props.at, key: timeKey(node.props.at), kind: entry.Kind ?? null,
+      session: entry.Session ? byId.get(entry.Session) ?? null : null, payload: entry.Payload ?? {} };
+  }).sort((a, b) => a.seq - b.seq);
+}
+
+/**
+ * The recorded run as a sequence of moments. Returns the event log, every item of the drawing with its moment and
+ * the recorded value that gives it (source), the states each rule revision went through, the moments in time
+ * order, the items with no recorded moment (unplaced), and the three story steps resolved to moments.
+ */
+export function loopTimeline(loop) {
+  const events = loopEvents(loop);
+  const items = [];
+  const add = (item) => { item.key = timeKey(item.at); items.push(item); return item; };
+  const eventSource = (e) => `SceneEvent ${e.seq} (${e.kind}).at`;
+
+  for (const s of loop.sessions) add({ id: `n${s.id}`, kind: 'session', node: s, at: s.props.started ?? null, source: 'Session.started' });
+
+  // Rule revisions: each state the event log records for it (InputNeeded proposes, InputAnswered approves), then
+  // replaced at the approval of the revision that SUPERSEDES it.
+  const states = new Map();
+  const revisions = loop.of('Revision');
+  for (const v of revisions) {
+    const list = [];
+    for (const e of events) {
+      const r = e.payload?.Revision;
+      if (!r || r.id !== v.props.id || (e.kind !== 'InputNeeded' && e.kind !== 'InputAnswered')) continue;
+      list.push({ state: r.state, basis: r.basis, text: r.text, at: e.at, key: e.key, seq: e.seq, source: eventSource(e) });
+    }
+    if (!list.length && v.props.at) {
+      // No entry in the log: the revision is placed at its own time, in the state the store holds, unless that
+      // state is "replaced", which is placed below at the approval of the revision that replaced it.
+      list.push({ state: v.props.state === 'superseded' ? 'recorded' : v.props.state, basis: v.props.basis, text: v.props.text, at: v.props.at, key: timeKey(v.props.at), seq: null, source: 'Revision.at' });
+    }
+    states.set(v, list);
+  }
+  const approvedAt = (v) => (states.get(v) ?? []).find((x) => x.state === 'approved') ?? null;
+  for (const v of revisions) {
+    for (const newer of loop.ins(v, 'SUPERSEDES')) {
+      const a = approvedAt(newer);
+      const at = a ? a.at : newer.props.at ?? null;
+      const last = states.get(v)[states.get(v).length - 1];
+      states.get(v).push({ state: 'superseded', basis: last?.basis ?? v.props.basis, text: last?.text ?? v.props.text, at, key: timeKey(at), seq: a?.seq ?? null,
+        source: a ? `${a.source}, the approval of the revision that replaced it` : 'Revision.at of the revision that replaced it' });
+    }
+    states.get(v).sort((a, b) => (a.key < b.key ? -1 : a.key > b.key ? 1 : 0));
+  }
+  for (const v of revisions) {
+    const list = states.get(v);
+    if (!list.length) { add({ id: `n${v.id}`, kind: 'revision', node: v, at: null, source: 'no recorded time' }); continue; }
+    add({ id: `n${v.id}`, kind: 'revision', node: v, at: list[0].at, source: list[0].source, record: list[0] });
+    list.slice(1).forEach((rec, k) => add({ id: `s${v.id}.${k + 1}`, kind: 'state', node: v, at: rec.at, source: rec.source, record: rec }));
+  }
+
+  for (const w of loop.of('Interaction')) add({ id: `n${w.id}`, kind: 'words', node: w, at: w.props.at ?? null, source: 'Interaction.at' });
+
+  // A file version: the event-log entry it names (Artifact.observedSequence), else the FileWritten entry for it.
+  for (const s of loop.sessions) for (const a of s.produced) {
+    const e = events.find((x) => x.seq === a.props.observedSequence) ?? events.find((x) => x.kind === 'FileWritten' && x.payload?.Artifact?.id === a.props.id);
+    add({ id: `n${a.id}`, kind: 'artifact', node: a, at: e?.at ?? null,
+      source: e ? `Artifact.observedSequence ${a.props.observedSequence}, so SceneEvent ${e.seq} (${e.kind}).at` : 'no recorded time' });
+    add({ id: `e${s.id}-${a.id}`, kind: 'produced', from: s, to: a, at: e?.at ?? null, source: 'the file version\'s moment' });
+    for (const c of a.checks) {
+      add({ id: `n${c.id}`, kind: 'check', node: c, at: c.props.at ?? null, source: 'Check.at' });
+      add({ id: `e${a.id}-${c.id}`, kind: 'checked', from: a, to: c, at: c.props.at ?? null, source: 'Check.at' });
+    }
+  }
+
+  // Deliveries: one line from each revision in a packet to the session that received it, at RECEIVED.at.
+  for (const s of loop.sessions) for (const x of s.received) for (const v of x.revisions) {
+    add({ id: `d${s.id}-${v.id}`, kind: 'delivery', session: s, revision: v, packet: x.packet, from: v, to: s, at: x.delivery.at ?? null, source: 'RECEIVED.at' });
+  }
+  // The words a revision was made from, and the revision it replaced: at the approval.
+  const later = (a, b) => (a == null || b == null ? null : timeKey(a) > timeKey(b) ? a : b);
+  for (const v of revisions) {
+    const a = approvedAt(v);
+    for (const w of loop.outs(v, 'DERIVED_FROM')) add({ id: `e${w.id}-${v.id}`, kind: 'derived', from: w, to: v, at: later(a?.at ?? null, w.props.at ?? null), source: 'the approval, and Interaction.at' });
+    for (const old of loop.outs(v, 'SUPERSEDES')) add({ id: `e${old.id}-${v.id}`, kind: 'supersedes', from: old, to: v, at: a?.at ?? null, source: 'the approval' });
+    // A revision proposed by a session that never received it: the proposal is a line of its own.
+    for (const s of loop.outs(v, 'PROPOSED_BY')) {
+      if (s.received?.some((x) => x.revisions.includes(v))) continue;
+      const first = states.get(v)[0];
+      add({ id: `e${s.id}-${v.id}`, kind: 'proposed', from: s, to: v, at: first?.at ?? null, source: first?.source ?? 'no recorded time' });
+    }
+  }
+
+  const placed = items.filter((x) => x.key != null), unplaced = items.filter((x) => x.key == null);
+  const keys = [...new Set(placed.map((x) => x.key))].sort();
+  const moments = keys.map((key) => ({ key, at: placed.find((x) => x.key === key).at, items: placed.filter((x) => x.key === key) }));
+  const indexOf = (key) => (key == null ? -1 : keys.indexOf(key));
+
+  // The story steps. The rule that changed: a revision that replaced another. Its proposal, its approval, and the
+  // passing check on the white path from that check back to the approved words.
+  const changed = revisions.filter((v) => loop.outs(v, 'SUPERSEDES').length && approvedAt(v)).sort((a, b) => (approvedAt(a).key < approvedAt(b).key ? -1 : 1))[0] ?? null;
+  const proposal = changed ? states.get(changed).find((x) => x.state === 'proposed') ?? null : null;
+  const approval = changed ? approvedAt(changed) : null;
+  const passing = loop.paths.find((p) => p.revision === changed)?.check ?? null;
+  const resolve = (id, at, source) => {
+    const def = LOOP_STEPS.find((s) => s.id === id);
+    const key = timeKey(at);
+    return { ...def, at: at ?? null, key, index: indexOf(key), source };
+  };
+  const steps = [
+    resolve('proposal', proposal?.at, proposal?.source ?? 'no proposal recorded'),
+    resolve('approval', approval?.at, approval?.source ?? 'no approval recorded'),
+    resolve('pass', passing?.props.at, passing ? 'Check.at of the passing check on the white path' : 'no passing check on the white path'),
+  ];
+  return { events, items, states, moments, unplaced, steps, changed, proposal, approval, passing, last: moments.length - 1 };
+}
+
+/**
+ * What the drawing holds at one moment: every item recorded by then, each revision in the state it was in, and who
+ * held a replaced revision by then. index -1 is before the first moment; the last index also shows unplaced items.
+ */
+export function loopAt(loop, tl, index) {
+  const i = Math.max(-1, Math.min(tl.last, index));
+  const key = i >= 0 ? tl.moments[i].key : null;
+  const atEnd = i === tl.last;
+  const shown = (item) => (item.key == null ? atEnd : key != null && item.key <= key);
+  const items = tl.items.filter(shown);
+  const visible = new Set(items.filter((x) => x.node).map((x) => x.node));
+  const revisions = new Map();
+  for (const [v, list] of tl.states) {
+    if (!visible.has(v)) continue;
+    const upTo = list.filter((x) => key != null && x.key <= key);
+    revisions.set(v, upTo[upTo.length - 1] ?? list[list.length - 1] ?? null);
+  }
+  const deliveries = items.filter((x) => x.kind === 'delivery');
+  // Holders of a replaced revision by then: sessions that had received it and had received no revision of the same
+  // rule that was approved by then. At the last moment this is the stale set of query 01.
+  const stale = [];
+  for (const d of loop.decisions) {
+    const current = d.revisions.filter((v) => revisions.get(v)?.state === 'approved');
+    for (const old of d.revisions.filter((v) => revisions.get(v)?.state === 'superseded')) {
+      for (const s of loop.sessions) {
+        const got = (v) => deliveries.some((x) => x.session === s && x.revision === v);
+        if (got(old) && !current.some(got)) stale.push({ session: s, decision: d, replaced: old });
+      }
+    }
+  }
+  const path = loop.paths.find((p) => [p.check, p.artifact, p.session, p.revision, p.words].every((x) => visible.has(x))
+    && deliveries.some((x) => x.session === p.session && x.revision === p.revision)) ?? null;
+  const step = [...tl.steps].reverse().find((s) => s.index >= 0 && s.index <= i) ?? null;
+  return {
+    index: i, key, at: i >= 0 ? tl.moments[i].at : null, atEnd, items, visible, revisions, deliveries, stale, path, step,
+    arrived: i >= 0 ? tl.moments[i].items : [],
+    sessions: loop.sessions.filter((s) => visible.has(s)),
+    artifacts: loop.of('Artifact').filter((a) => visible.has(a)),
+    checks: loop.of('Check').filter((c) => visible.has(c)),
+    events: tl.events.filter((e) => e.key != null && key != null && e.key <= key),
+  };
+}

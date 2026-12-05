@@ -143,6 +143,45 @@ ORDER BY relationship, other;
   };
 }
 
+/**
+ * What the loop store had recorded by one moment of the replay: each kind of mark the drawing shows, with the
+ * recorded value that places it in time. Times are stored as datetimes, so they are compared as datetimes.
+ */
+export function loopMoment(at, label) {
+  const t = `datetime(${lit(at)})`;
+  return {
+    title: `What the store had recorded by ${at.slice(11, 19)} UTC${label ? `, the moment “${label}”` : ''}: the marks on screen, each with the recorded value that places it in time.`,
+    store: LOOP_STORE,
+    text: `// What demo/constellate-loop.rl had recorded by ${at}${label ? ` (${label})` : ''}.
+// Sessions, by Session.started.
+MATCH (s:Session) WHERE datetime(s.started) <= ${t}
+RETURN s.role AS session, s.started AS started ORDER BY started;
+// The rules each session received, by RECEIVED.at.
+MATCH (s:Session)-[r:RECEIVED]->(:Packet)-[:INCLUDES]->(v:Revision) WHERE datetime(r.at) <= ${t}
+RETURN s.role AS session, v.id AS revision, r.basis AS basis, r.at AS received ORDER BY received;
+// Rule revisions: proposed when the event log first names one in an InputNeeded entry; approved at Revision.at;
+// replaced when a revision that SUPERSEDES it was approved.
+MATCH (d:Decision)-[:HEAD]->(:Revision)-[:SUPERSEDES*0..]->(v:Revision)
+MATCH (e:SceneEvent) WHERE e.json CONTAINS v.id AND e.json CONTAINS '"Kind":"InputNeeded"'
+WITH d, v, min(e.at) AS proposed WHERE datetime(proposed) <= ${t}
+RETURN d.key AS rule, v.id AS revision, proposed,
+       CASE WHEN EXISTS { MATCH (newer:Revision)-[:SUPERSEDES]->(v) WHERE datetime(newer.at) <= ${t} } THEN 'replaced'
+            WHEN v.state = 'approved' AND datetime(v.at) <= ${t} THEN 'approved'
+            ELSE 'proposed' END AS state
+ORDER BY proposed;
+// Files written, by the event-log entry each file version names (Artifact.observedSequence).
+MATCH (s:Session)-[:PRODUCED]->(a:Artifact) MATCH (e:SceneEvent {seq: a.observedSequence}) WHERE datetime(e.at) <= ${t}
+RETURN s.role AS session, a.path AS file, e.seq AS seq, e.at AS written ORDER BY seq;
+// Checks, by Check.at.
+MATCH (c:Check)-[:CHECKED_AGAINST]->(a:Artifact) WHERE datetime(c.at) <= ${t}
+RETURN a.path AS file, c.passed AS passed, c.rowCount AS rows, c.missing AS missing, c.at AS at ORDER BY at;
+// The event log by then, in the order of its sequence numbers.
+MATCH (e:SceneEvent) WHERE datetime(e.at) <= ${t}
+RETURN e.seq AS seq, e.at AS at, split(split(e.json, '"Kind":"')[1], '"')[0] AS kind ORDER BY seq;
+`,
+  };
+}
+
 // ---- Outside stores ------------------------------------------------------------------------------
 // An outside store (demo/outside/<name>.rl) holds LAST_CHANGED_BY from each file to its latest commit and no
 // TOUCHED. These views ask the questions of demo/outside-queries for one picked mark.

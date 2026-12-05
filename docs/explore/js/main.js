@@ -2,7 +2,7 @@
 // The build view shows one dataset at a time: this repository's own build (data/build.json), or the public Git
 // history of an outside repository (data/outside-<name>.json, listed in data/datasets.json, fetched when chosen).
 import { decodeBuild, decodeLoop, staleWork, docsShare, commitsUnder, revisionsInForce, findDecision, shareUnder,
-  mostRewritten, rulesOlderThanFiles, underInstructions, rewritesSince, commitsMadeUnderBoth } from './model.js';
+  mostRewritten, rulesOlderThanFiles, underInstructions, rewritesSince, commitsMadeUnderBoth, loopTimeline, timeKey } from './model.js';
 import * as Q from './cypher.js';
 import { createSky } from './sky.js';
 import { createLoopView } from './loopview.js';
@@ -42,9 +42,10 @@ function h(tag, attrs = {}, ...children) {
 const facts = (pairs) => h('dl', { class: 'facts' }, pairs.filter(Boolean).flatMap(([k, v]) => [h('dt', {}, k), h('dd', {}, v)]));
 const link = (href, text) => h('a', { href, rel: 'noopener' }, text);
 
-const state = { view: 'build', repo: 'constellate', selected: null, finding: null, loopMode: 'path', loopSelected: null };
+const state = { view: 'build', repo: 'constellate', selected: null, finding: null, loopMode: 'path', loopSelected: null, loopIndex: 0 };
 // B is the dataset on screen in the build view; BUILD is this repository's own build, always loaded.
-let B, BUILD, LP, QF, QO, RAW, sky, loopView, share, findings;
+// LT is the recorded loop in time: its moments, and the three story steps (model.js loopTimeline).
+let B, BUILD, LP, LT, QF, QO, RAW, sky, loopView, share, findings;
 let DATASETS = [{ name: 'constellate', file: 'build.json', kind: 'build' }];
 const loaded = new Map();                 // outside datasets already fetched, by name
 const get = (p) => fetch(p).then((r) => { if (!r.ok) throw new Error(`${p}: HTTP ${r.status}`); return r.json(); });
@@ -57,6 +58,8 @@ async function main() {
   catch (e) { $('#status').textContent = `The data files could not be loaded: ${e.message}`; return; }
   RAW = { build: raw[0], loop: raw[1] };
   [BUILD, LP, QF] = [decodeBuild(raw[0]), decodeLoop(raw[1]), raw[2]];
+  LT = loopTimeline(LP);
+  state.loopIndex = LT.last;
   BUILD.citedBy = new Map();
   for (const r of BUILD.records) for (const c of r.cites) { if (!BUILD.citedBy.has(c)) BUILD.citedBy.set(c, []); BUILD.citedBy.get(c).push(r); }
   // The list of datasets is small. Without it the page still shows this repository's own build.
@@ -80,7 +83,8 @@ async function main() {
   setupSearch();
   fillLoopSide();
 
-  loopView = createLoopView($('#loopsky'), LP, { onPick: (o, via) => pickLoop(o, via), onHover: tip, reducedMotion: still });
+  loopView = createLoopView($('#loopsky'), LP, LT, { onPick: (o, via) => pickLoop(o, via), onHover: tip, reducedMotion: still });
+  setupReplay();
   useDataset(first);
   // On a small screen the list of rules is the easiest way to pick, so it starts open.
   if (window.matchMedia('(max-width: 640px)').matches) $('#rules').open = true;
@@ -93,7 +97,7 @@ async function main() {
     motionButton.setAttribute('aria-pressed', String(paused));
     sky.motionChanged(); loopView.motionChanged();
   };
-  motionButton.addEventListener('click', () => { paused = !paused; showMotion(); });
+  motionButton.addEventListener('click', () => { paused = !paused; if (paused) pauseReplay(); showMotion(); });
   // A second colour theme for the constellation, Green tree. Night sky is the default; the note says what the colours are.
   const festiveButton = $('#festive');
   const setTheme = (green) => {
@@ -267,7 +271,7 @@ function fillLoopFacts() {
   $('#loop-lede').replaceChildren(
     `The public recording of one live Claude Code run on ${longDay(runStart)}, ${runStart.slice(11, 16)} to ${runEnd.slice(11, 16)} UTC: ${plural(sessions.length, 'session', 'sessions')} on one task. One agent wrote the importer from a rule nobody had stated, and its check failed; another proposed a rule; the owner approved the sentence; a fresh session received it from the tool and fixed the file.`);
   $('#loop-store').replaceChildren(
-    'Store ', h('code', {}, LP.meta.store), `: ${n(l.nodes)} nodes and ${n(l.relationships)} relationships, ${n(l.entries)} entries. The sentence was proposed by an agent and approved by the owner, and is kept word for word. Not drawn here: ${plural(scene, 'scene event', 'scene events')} and ${plural(notDrawn.length - scene, 'bookkeeping node', 'bookkeeping nodes')} (${others.join(', ')}); they are in the store and in the live query box below. The same run in a read-only preview of the product: `,
+    'Store ', h('code', {}, LP.meta.store), `: ${n(l.nodes)} nodes and ${n(l.relationships)} relationships, ${n(l.entries)} entries. The sentence was proposed by an agent and approved by the owner, and is kept word for word. Not drawn here: ${plural(scene, 'scene event', 'scene events')}, the recorded event log, from which the replay takes the moment of a proposal, an approval and each file written, and which the panel lists at each moment; and ${plural(notDrawn.length - scene, 'bookkeeping node', 'bookkeeping nodes')} (${others.join(', ')}). All are in the store and in the live query box below. The same run in a read-only preview of the product: `,
     link('../memory-navigator.html', 'Memory Navigator'), '.');
   $('#live-build-count').textContent = n(c.entries);
   $('#live-loop-count').textContent = n(l.entries);
@@ -814,11 +818,14 @@ function tipParts(o) {
   if (o.label === 'Session') return { kind: 'Session', title: `${p.role} · Claude Code`, facts: [p.started ? `started ${hhmm(p.started)} UTC` : null],
     what: 'One chat of an agent. The lines above it are the rules it was given; below it is what it made.', act: 'Click to read its record.' };
   if (o.label === 'Revision') {
-    const said = p.basis === 'user-stated' && p.state === 'approved';
+    // In the replay, the state and the words it had at the moment on screen, as the event log recorded them.
+    const r = loopView?.scene().revisions.get(o) ?? p;
+    const said = r.basis === 'user-stated' && r.state === 'approved';
     const seq = o.decision ? o.decision.revisions.indexOf(o) + 1 : 0;
-    return { kind: said ? 'Rule · said by you' : p.state === 'superseded' ? 'Rule · replaced' : p.state === 'proposed' ? 'Rule · an assumption, not approved' : `Rule · ${p.state}`,
-      title: `${o.decision?.props.key ?? 'revision'} R${seq}`, body: p.text,
-      what: 'A rule’s words at one moment. Only the owner’s own sentence becomes an approved rule.', act: 'Click to read its record.' };
+    return { kind: said ? 'Rule · approved' : r.state === 'superseded' ? 'Rule · replaced' : r.state === 'proposed' ? (seq > 1 ? 'Rule · proposed, waits for approval' : 'Rule · an assumption, not approved') : `Rule · ${r.state}`,
+      title: `${o.decision?.props.key ?? 'revision'} R${seq}`, body: r.text,
+      facts: [r.at ? `${said ? 'approved' : r.state === 'superseded' ? 'replaced' : 'recorded'} at ${hhmm(r.at)} UTC` : null],
+      what: 'A rule’s words at one moment. An agent can propose words; only the owner’s approval makes them the rule.', act: 'Click to read its record.' };
   }
   if (o.label === 'Interaction') return { kind: 'Your words', body: `“${p.text}”`, facts: [p.at ? `recorded at ${hhmm(p.at)} UTC` : null],
     what: 'The sentence the owner approved, kept word for word. The approved rule is made from it.', act: 'Click to read its record.' };
@@ -939,7 +946,208 @@ async function copyText(text, out) {
 // ---- The loop view -------------------------------------------------------------------------------
 
 function fillLoopSide() {
-  document.querySelectorAll('#loop-modes button').forEach((b) => b.addEventListener('click', () => { state.loopMode = b.dataset.mode; state.loopSelected = null; refreshLoop(); }));
+  // A mode lights the drawing at the end of the recording: from an earlier moment, it goes to the end first.
+  document.querySelectorAll('#loop-modes button').forEach((b) => b.addEventListener('click', () => {
+    pauseReplay();
+    state.loopMode = b.dataset.mode; state.loopSelected = null;
+    if (state.loopIndex !== LT.last) setLoopIndex(LT.last, 'sweep', 'mode'); else refreshLoop('mode');
+  }));
+}
+
+// ---- The replay: the recorded run, moment by moment ------------------------------------------------
+// The clock steps through the moments the store recorded (LT.moments), in order. The waits between them are
+// shortened to a fixed beat, and held longer at a story step; every time on screen is a recorded time.
+
+const STEP_MS = 700, HOLD_MS = 2600;
+const replay = { playing: false, timer: 0, opened: false };
+const hms = (iso) => (iso ? iso.slice(11, 19) : '');
+const stepAt = (i) => LT.steps.find((s) => s.index === i && i >= 0) ?? null;
+const roleOf = (s) => s?.props.role ?? 'unnamed';
+const revName = (v) => `revision ${v.decision ? v.decision.revisions.indexOf(v) + 1 : '?'} of ${v.decision?.props.key ?? 'a rule'}`;
+const missingOf = (c) => ((c.props.missing || []).length ? `row ${c.props.missing.join(', ')} missing` : 'none missing');
+/** Whole minutes between two recorded times, from their exact keys. */
+const minutesBetween = (a, b) => Math.round((Date.parse(timeKey(b).slice(0, 23) + 'Z') - Date.parse(timeKey(a).slice(0, 23) + 'Z')) / 60000);
+
+function setupReplay() {
+  fill($('#rp-steps'), LT.steps.filter((s) => s.index >= 0).map((s) => h('button', { type: 'button', 'data-step': s.id, 'aria-pressed': 'false',
+    onclick: () => { pauseReplay(); state.loopSelected = null; setLoopIndex(s.index, s.index > state.loopIndex ? 'fast' : 'none'); } }, s.name)));
+  $('#rp-play').addEventListener('click', () => (replay.playing ? pauseReplay(true) : playReplay()));
+  $('#rp-start').addEventListener('click', () => { pauseReplay(); state.loopSelected = null; setLoopIndex(0, 'none'); });
+  $('#rp-end').addEventListener('click', () => { pauseReplay(); state.loopSelected = null; setLoopIndex(LT.last, 'sweep'); });
+  const clock = $('#rp-clock');
+  clock.max = String(LT.last);
+  clock.addEventListener('input', () => {
+    pauseReplay(); state.loopSelected = null;
+    const i = Number(clock.value);
+    setLoopIndex(i, i === state.loopIndex + 1 ? 'play' : i > state.loopIndex ? 'fast' : 'none');
+  });
+  const first = LT.moments[0], last = LT.moments[LT.last];
+  const unplaced = new Set(LT.unplaced.filter((x) => x.node).map((x) => x.node)).size;
+  $('#rp-note').textContent = `The clock steps through the ${n(LT.moments.length)} moments the store recorded, in order, from ${hms(first.at)} to ${hms(last.at)} UTC on ${longDay(first.at)}; `
+    + 'the waits between them are shortened. Each mark appears at the time the store recorded for it.'
+    + (unplaced ? ` ${plural(unplaced, 'mark has', 'marks have')} no recorded time and ${unplaced === 1 ? 'appears' : 'appear'} only at the end.` : '');
+}
+
+/** Moves the clock to moment i. how: the way new marks arrive (see loopview.js). say: what the status line says. */
+function setLoopIndex(i, how, say = 'moment') {
+  state.loopIndex = Math.max(0, Math.min(LT.last, i));
+  loopView.setState({ index: state.loopIndex, how });
+  refreshLoop(say);
+}
+
+function playReplay() {
+  replay.playing = true;
+  state.loopSelected = null;
+  if (state.loopIndex >= LT.last) setLoopIndex(0, 'play', null);
+  else refreshLoop(null);
+  announce(`Playing the recording from ${hms(LT.moments[state.loopIndex].at)} UTC.`);
+  scheduleReplay();
+}
+function scheduleReplay() {
+  clearTimeout(replay.timer);
+  replay.timer = setTimeout(() => {
+    if (!replay.playing) return;
+    const next = state.loopIndex + 1;
+    if (next >= LT.last) replay.playing = false;
+    setLoopIndex(next, 'play', stepAt(next) || next >= LT.last ? 'moment' : null);
+    if (replay.playing) scheduleReplay();
+  }, stepAt(state.loopIndex) ? HOLD_MS : STEP_MS);
+}
+function pauseReplay(say = false) {
+  if (!replay.playing) return;
+  replay.playing = false;
+  clearTimeout(replay.timer);
+  refreshLoop(null);
+  if (say) announce(`Paused at ${hms(LT.moments[state.loopIndex].at)} UTC.`);
+}
+
+/** The first time the loop view is shown, the replay plays once from the start, unless nothing may move. */
+function openLoop() {
+  if (replay.opened) return;
+  replay.opened = true;
+  if (still()) { setLoopIndex(LT.last, 'none', 'mode'); return; }
+  setLoopIndex(0, 'play', null);
+  playReplay();
+}
+
+/** One or two plain sentences for what the moment on screen recorded, built from the recorded values. */
+function momentText(sc) {
+  const step = stepAt(sc.index);
+  if (step) return stepText(step, sc);
+  const out = [];
+  const prev = sc.index > 0 ? LT.moments[sc.index - 1] : null;
+  const gap = prev ? minutesBetween(prev.at, sc.at) : 0;
+  for (const x of sc.arrived) {
+    const v = x.node;
+    if (x.kind === 'session') {
+      const task = LP.outs(v, 'WORKS_ON')[0];
+      out.push(`The ${roleOf(v)} session started${task?.props.goal ? ` on the task “${task.props.goal}”` : ''}.`);
+    } else if (x.kind === 'revision') {
+      const by = LP.outs(v, 'PROPOSED_BY')[0], r = x.record ?? {}, first = v.decision?.revisions.indexOf(v) === 0;
+      out.push(first && r.basis === 'agent-inferred' ? `The ${roleOf(by)} session proposed ${revName(v)}, an assumption nobody approved.`
+        : `The ${roleOf(by)} session proposed ${revName(v)}.`);
+    } else if (x.kind === 'delivery') {
+      const basis = x.session.received.find((y) => y.packet === x.packet)?.delivery.basis;
+      out.push(`The ${roleOf(x.session)} session received ${revName(x.revision)}${basis ? ` (${basis})` : ''}.`);
+    }
+    else if (x.kind === 'artifact') out.push(`The ${roleOf(v.session)} session wrote ${v.props.path}.`);
+    else if (x.kind === 'check') out.push(`The check of ${LP.outs(v, 'CHECKED_AGAINST')[0]?.props.path ?? 'a file'} ${v.props.passed ? 'passed' : 'failed'}: ${v.props.rowCount} rows arrived, ${missingOf(v)}.`);
+    else if (x.kind === 'words') out.push(`The owner's sentence was recorded: “${v.props.text}”`);
+    else if (x.kind === 'state' && x.record.state === 'approved') out.push(`The owner approved it, and it became ${revName(v)}.`);
+    else if (x.kind === 'state' && x.record.state === 'superseded') out.push(`${revName(v)[0].toUpperCase()}${revName(v).slice(1)} is replaced.`);
+  }
+  if (gap >= 10 && out.length) out[0] = `${n(gap)} minutes later, ${out[0][0].toLowerCase()}${out[0].slice(1)}`;
+  return out.join(' ');
+}
+
+/** The sentences of a story step, from the recorded values of that moment. */
+function stepText(step, sc) {
+  const v = LT.changed, rec = sc.revisions.get(v);
+  if (step.id === 'proposal') {
+    const by = LP.outs(v, 'PROPOSED_BY')[0], evidence = LP.outs(v, 'SUPPORTED_BY')[0];
+    const old = v.decision.revisions[v.decision.revisions.indexOf(v) - 1], oldRec = old ? sc.revisions.get(old) : null;
+    return `The ${roleOf(by)} session proposed a new revision of ${v.decision.props.key}${evidence ? `, with the failed check as its evidence: ${evidence.props.rowCount} rows arrived, ${missingOf(evidence)}` : ''}. `
+      + `It waits for the owner${oldRec && oldRec.state === 'proposed' && oldRec.basis === 'agent-inferred' ? '; until then the rule is still revision 1, an assumption nobody approved' : ''}.`;
+  }
+  if (step.id === 'approval') {
+    const held = sc.stale.filter((x) => x.decision === v.decision);
+    const oldName = held[0] ? revName(held[0].replaced).replace(/ of .*$/, '') : 'the replaced revision';
+    return `The owner approved one sentence, and it became ${revName(v)}: “${rec?.text ?? v.props.text}” `
+      + `${plural(held.length, 'session', 'sessions')} received the replaced ${oldName} and nothing newer${held.length ? `: ${held.map((x) => roleOf(x.session)).join(' and ')}, marked in amber` : ''}.`;
+  }
+  const p = LP.paths.find((x) => x.check === LT.passing);
+  if (!p) return '';
+  const after = timeKey(p.session.props.started) > LT.approval.key;
+  return `The ${roleOf(p.session)} session${after ? ', started after the approval,' : ''} received ${revName(p.revision)} and wrote ${p.artifact.props.path}. `
+    + `Its check passed: ${p.check.props.rowCount} rows arrived, ${missingOf(p.check)}.`;
+}
+
+/** One sentence for the screen reader at a moment. */
+function momentLine(sc) {
+  const step = stepAt(sc.index), when = `${hms(sc.at)} UTC`;
+  if (step) {
+    const v = LT.changed;
+    if (step.id === 'proposal') return `Step ${step.name}, ${when}: the ${roleOf(LP.outs(v, 'PROPOSED_BY')[0])} session proposed a new revision of ${v.decision.props.key}, and it waits for the owner.`;
+    if (step.id === 'approval') return `Step ${step.name}, ${when}: the owner approved one sentence, and ${plural(sc.stale.length, 'session', 'sessions')} received the replaced revision.`;
+    const p = LP.paths.find((x) => x.check === LT.passing);
+    return `Step ${step.name}, ${when}: the ${roleOf(p?.session)} session received ${p ? revName(p.revision) : 'the new revision'}, and its check passed with ${p?.check.props.rowCount} rows.`;
+  }
+  const first = momentText(sc).split(/(?<=[.”])\s/)[0];
+  return `${sc.index === 0 ? 'Start of the recording, ' : ''}${when}: ${first}`;
+}
+
+/** The controls, the caption and the facts a test reads off the canvas, for the moment on screen. */
+function showReplay(sc) {
+  const step = stepAt(sc.index);
+  const play = $('#rp-play');
+  play.textContent = replay.playing ? 'Pause' : sc.atEnd ? 'Play again' : sc.index === 0 ? 'Play the recording' : 'Play from here';
+  play.setAttribute('aria-pressed', String(replay.playing));
+  const reached = [...LT.steps].reverse().find((s) => s.index >= 0 && s.index <= sc.index);
+  document.querySelectorAll('#rp-steps button').forEach((b) => {
+    b.setAttribute('aria-pressed', String(step?.id === b.dataset.step));
+    b.classList.toggle('reached', !!reached && LT.steps.findIndex((s) => s.id === b.dataset.step) <= LT.steps.indexOf(reached));
+  });
+  $('#rp-start').disabled = sc.index === 0;
+  $('#rp-end').disabled = sc.atEnd;
+  const clock = $('#rp-clock');
+  clock.value = String(sc.index);
+  clock.setAttribute('aria-valuetext', `${hms(sc.at)} UTC, ${step ? step.name : `moment ${sc.index + 1} of ${LT.moments.length}`}`);
+  $('#rp-time').textContent = `${hms(sc.at)} UTC · moment ${n(sc.index + 1)} of ${n(LT.moments.length)}`;
+  $('#rp-head').textContent = step ? step.name : sc.atEnd ? 'The end of the recording' : `${hms(sc.at)} UTC`;
+  $('#rp-text').textContent = momentText(sc);
+  $('#rp-caption').classList.toggle('step', !!step);
+  $('#loop-modes').classList.toggle('waiting', !sc.atEnd);
+  // What is on screen, for anyone who reads the page's markup (and for the browser check).
+  const c = $('#loopsky').dataset;
+  c.moment = String(sc.index); c.at = sc.at ?? ''; c.step = step?.id ?? '';
+  c.sessions = sc.sessions.map(roleOf).join(',');
+  c.checks = sc.checks.map((x) => `${x.props.rowCount}:${x.props.passed ? 'passed' : 'failed'}`).join(',');
+  c.stale = sc.stale.map((x) => roleOf(x.session)).join(',');
+  c.rules = [...sc.revisions].map(([v, r]) => `${v.decision?.props.key ?? '?'} R${v.decision ? v.decision.revisions.indexOf(v) + 1 : '?'}:${r?.state ?? 'unknown'}`).join(',');
+  c.files = sc.artifacts.map((a) => `${a.props.path}:${roleOf(a.session)}`).join(',');
+  c.words = sc.visible.has(LP.of('Interaction')[0]) ? 'yes' : 'no';
+  c.path = sc.path && sc.atEnd ? 'yes' : 'no';
+}
+
+function inspectLoopMoment(sc) {
+  const step = stepAt(sc.index);
+  const markName = (x) => (x.kind === 'session' ? `${roleOf(x.node)} session` : x.kind === 'delivery' ? `${roleOf(x.session)} received ${revName(x.revision)}`
+    : x.kind === 'revision' ? `${revName(x.node)}, ${x.record?.state ?? 'recorded'}` : x.kind === 'state' ? `${revName(x.node)}, ${x.record.state === 'superseded' ? 'replaced' : x.record.state}`
+      : x.kind === 'artifact' ? `${x.node.props.path} (${roleOf(x.node.session)})` : x.kind === 'check' ? `check, ${x.node.props.rowCount} rows` : x.kind === 'words' ? 'your words' : x.kind);
+  const placed = sc.arrived.filter((x) => ['session', 'delivery', 'revision', 'state', 'artifact', 'check', 'words'].includes(x.kind));
+  const eventLine = (e) => h('li', {}, h('code', {}, `${e.seq}`), ` ${hms(e.at)} · ${e.kind ?? 'not reported'}${e.session ? ` · ${roleOf(e.session)}` : ''}`);
+  return [
+    h('p', { class: 'kind' }, 'The recording, moment by moment'),
+    h('h2', {}, `${step ? `${step.name} · ` : ''}${hms(sc.at)} UTC`),
+    facts([
+      ['Recorded at', `${sc.at.replace('T', ' ').replace('Z', ' UTC')}`],
+      ['Placed by', h('ul', { class: 'twins' }, placed.map((x) => h('li', {}, `${markName(x)}: `, h('code', {}, x.source))))],
+      ['On screen', `${plural(sc.sessions.length, 'session', 'sessions')}, ${plural(sc.revisions.size, 'rule revision', 'rule revisions')}, ${plural(sc.deliveries.length, 'delivery', 'deliveries')}, ${plural(sc.artifacts.length, 'file version', 'file versions')}, ${plural(sc.checks.length, 'check', 'checks')}`],
+    ]),
+    h('details', {}, h('summary', {}, `The event log by then: ${n(sc.events.length)} of ${plural(LT.events.length, 'entry', 'entries')}`),
+      h('ul', { class: 'paths' }, sc.events.map(eventLine))),
+    h('p', { class: 'muted' }, 'The three buttons under the drawing light the end of the recording. The Cypher below asks the store what it had recorded by this moment.'),
+  ];
 }
 
 function fillLoopNodes() {
@@ -950,18 +1158,36 @@ function fillLoopNodes() {
   $('#loop-nodes').replaceChildren(...nodes.map((x) => h('li', {}, h('button', { type: 'button', 'data-node': x.id, onclick: () => pickLoop(x) }, name(x)))));
 }
 
-function pickLoop(node, via = null) { state.loopSelected = node || null; refreshLoop(); if (node) reveal(via); }
+function pickLoop(node, via = null) {
+  pauseReplay();
+  state.loopSelected = node || null;
+  // A mark the store had not recorded yet at the moment on screen: go to the end, where it is.
+  if (node && !loopView.scene().visible.has(node)) setLoopIndex(LT.last, 'sweep', 'mode'); else refreshLoop('mode');
+  if (node) reveal(via);
+}
 
-function refreshLoop() {
+/** say: 'mode' (the status line names the pick or the mode), 'moment' (it says the moment), or null (it is left as it is). */
+function refreshLoop(say = 'mode') {
   loopView.setState({ selected: state.loopSelected, mode: state.loopMode });
-  document.querySelectorAll('#loop-modes button').forEach((b) => b.setAttribute('aria-pressed', String(!state.loopSelected && b.dataset.mode === state.loopMode)));
+  const sc = loopView.scene();
+  showReplay(sc);
+  document.querySelectorAll('#loop-modes button').forEach((b) => b.setAttribute('aria-pressed', String(sc.atEnd && !state.loopSelected && b.dataset.mode === state.loopMode)));
   document.querySelectorAll('#loop-nodes button').forEach((b) => b.setAttribute('aria-current', String(Number(b.dataset.node) === state.loopSelected?.id)));
   if (state.view !== 'loop') return;
   const box = $('#inspector');
   const s = state.loopSelected;
-  announce(s ? `${s.label === 'Interaction' ? 'The approved sentence' : s.label}${s.props.role ? ' ' + s.props.role : s.props.path ? ' ' + s.props.path : s.props.key ? ' ' + s.props.key : ''}.`
-    : { path: 'The white path, from the passing check to the approved sentence.', stale: 'Who held the replaced rule.', proof: 'The whole proof.' }[state.loopMode]);
+  if (say === 'moment' && !s) announce(momentLine(sc));
+  else if (say === 'mode' || (say && s)) {
+    announce(s ? `${s.label === 'Interaction' ? 'The approved sentence' : s.label}${s.props.role ? ' ' + s.props.role : s.props.path ? ' ' + s.props.path : s.props.key ? ' ' + s.props.key : ''}.`
+      : sc.atEnd ? { path: 'The white path, from the passing check to the approved sentence.', stale: 'Who held the replaced rule.', proof: 'The whole proof.' }[state.loopMode] : momentLine(sc));
+  }
   if (s) { fill(box, inspectLoopNode(s)); renderCypher(Q.loopNode(s)); return; }
+  if (!sc.atEnd) {
+    fill(box, inspectLoopMoment(sc));
+    const step = stepAt(sc.index);
+    renderCypher(Q.loopMoment(sc.at, step?.name));
+    return;
+  }
   const files = { path: 'demo/queries/02-path-to-your-words.cypher', stale: 'demo/queries/01-stale-work.cypher', proof: 'demo/queries/03-full-proof.cypher' };
   const titles = { path: 'From the passing check back to the sentence you approved.', stale: 'Who still holds the replaced rule, what they made with it, and how its check went.', proof: 'The whole proof in one query.' };
   fill(box, inspectLoopMode(state.loopMode));
@@ -1007,6 +1233,7 @@ function inspectLoopNode(x) {
   return [
     h('p', { class: 'kind' }, x.label),
     h('h2', {}, x.props.role ?? x.props.path ?? x.props.key ?? (x.label === 'Interaction' ? 'Your words' : x.label)),
+    loopView.scene().atEnd ? null : h('p', { class: 'muted' }, `The replay is at ${hms(loopView.scene().at)} UTC. This is the record as the store holds it at the end of the recording.`),
     facts(rows),
     h('h3', {}, `Relationships (${n(rels.length)})`),
     h('ul', { class: 'paths' }, rels.map(({ r, other, dir }) => h('li', {}, h('code', {}, `${dir} ${r.type}`), ' ', loopPick(other, `${other.label} ${nm(other)}`.slice(0, 90))))),
@@ -1024,12 +1251,13 @@ function setView(view, push) {
   for (const id of ['outside-legend', 'outside-honesty', 'outside-note']) $('#' + id).hidden = view !== 'build' || !B.outside;
   $('#repos').hidden = view !== 'build' || DATASETS.length < 2;
   $('#live-outside-note').hidden = !B.outside;
-  for (const id of ['loop-tools', 'loop-legend', 'loop-honesty', 'loop-lede', 'loopsky', 'loop-help', 'loop-nodes-box']) $('#' + id).hidden = view !== 'loop';
+  for (const id of ['loop-tools', 'loop-modes', 'loop-legend', 'loop-honesty', 'loop-line', 'loop-lede', 'loopsky', 'loop-help', 'loop-nodes-box']) $('#' + id).hidden = view !== 'loop';
   $('#theme').hidden = view !== 'build';
   $('#festive-note').hidden = view !== 'build' || !festive;
   if (push) history.replaceState(null, '', view === 'loop' ? location.pathname + location.search + '#loop' : location.pathname + location.search);
-  // The loop drawing lays out its marks only once its canvas is visible; the list below it follows.
-  if (view === 'build') { sky.resize(); refreshBuild(); } else { loopView.resize(); fillLoopNodes(); refreshLoop(); }
+  // The loop drawing lays out its marks only once its canvas is visible; the list below it follows. The first
+  // time it is shown, the replay plays once from the start.
+  if (view === 'build') { pauseReplay(); sky.resize(); refreshBuild(); } else { loopView.resize(); fillLoopNodes(); if (replay.opened) refreshLoop(); else openLoop(); }
 }
 
 // ---- Live Cypher ---------------------------------------------------------------------------------

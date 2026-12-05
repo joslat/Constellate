@@ -32,6 +32,7 @@
   <div class="repos" id="repos" role="group" aria-labelledby="repos-label" hidden></div>
   <p class="outside-note" id="outside-note" hidden></p>
   <p class="lede" id="build-lede"></p>
+  <p class="loop-line" id="loop-line" hidden>A recorded approval changed one rule. Here is who still holds the old one, and what they made.</p>
   <p class="lede" id="loop-lede" hidden></p>
 
   <div class="findings" id="findings" role="group" aria-label="Findings: each button sets up a view"></div>
@@ -39,10 +40,17 @@
   <div class="stage" id="stage">
     <div class="sky-col">
       <div class="tools" id="loop-tools" hidden>
-        <div class="modes" id="loop-modes" role="group" aria-label="What to light">
-          <button type="button" data-mode="path" aria-pressed="true">The white path <span>query 02</span></button>
-          <button type="button" data-mode="stale" aria-pressed="false">Who held the replaced rule <span>query 01</span></button>
-          <button type="button" data-mode="proof" aria-pressed="false">The whole proof <span>query 03</span></button>
+        <div class="replay" id="replay">
+          <div class="replay-row" role="group" aria-label="Replay the recorded run">
+            <button type="button" id="rp-play" class="play" aria-pressed="false">Play the recording</button>
+            <button type="button" id="rp-start">Start</button>
+            <button type="button" id="rp-end">End</button>
+            <span class="rp-steps" id="rp-steps" role="group" aria-label="Story steps"></span>
+            <span class="rp-time" id="rp-time"></span>
+          </div>
+          <label for="rp-clock" class="sr-only">The clock of the recording: one stop for each recorded moment</label>
+          <input type="range" id="rp-clock" min="0" max="0" step="1" value="0">
+          <div class="rp-caption" id="rp-caption"><p class="rp-head" id="rp-head"></p><p class="rp-text" id="rp-text"></p></div>
         </div>
       </div>
 
@@ -73,10 +81,16 @@
         </ul>
       </div>
       <canvas id="sky" tabindex="0" role="application" aria-roledescription="chart you can step through" aria-label="The sky: rules above the horizon, commits and files below it, time from left to right. Use the list of rules, the search box or the arrow keys to pick." aria-describedby="sky-help"></canvas>
-      <canvas id="loopsky" tabindex="0" role="application" aria-roledescription="drawing you can step through" aria-label="The recorded loop: four sessions on a trail, rules above, files and checks below." aria-describedby="loop-help" hidden></canvas>
+      <canvas id="loopsky" tabindex="0" role="application" aria-roledescription="drawing you can step through" aria-label="The recorded loop at the moment the replay is on: sessions on a trail, rules above, files and checks below." aria-describedby="loop-help" hidden></canvas>
+      <div class="modes" id="loop-modes" role="group" aria-label="What to light at the end of the recording" hidden>
+        <span class="modes-label">At the end of the recording, light:</span>
+        <button type="button" data-mode="path" aria-pressed="true">The white path <span>query 02</span></button>
+        <button type="button" data-mode="stale" aria-pressed="false">Who held the replaced rule <span>query 01</span></button>
+        <button type="button" data-mode="proof" aria-pressed="false">The whole proof <span>query 03</span></button>
+      </div>
       <p id="sky-help" class="help">Point at anything for what it is; click a mark to follow it. Or focus the sky and use the arrow keys: ← → step through commits, ↑ ↓ through rule revisions, Esc clears. Times are UTC. The moving lights follow edges that are in the graph; they add no mark and no number.</p>
       <p class="help motion-row"><button type="button" id="motion" class="mini" aria-pressed="false">Pause motion</button> <span id="theme" class="theme" role="group" aria-label="Colour theme">Theme <button type="button" id="theme-night" class="mini" aria-pressed="true">Night sky</button><button type="button" id="festive" class="mini" aria-pressed="false">Green tree</button></span> <span id="festive-note" class="festive-note" hidden>Green tree is a colour theme only: every mark stays where the data puts it. Commits and files are green, and the lights that follow the relationships are red, blue, green and yellow. Amber is not shown in this theme; choose Night sky to read the colours again.</span></p>
-      <p id="loop-help" class="help" hidden>Point at a mark, or focus the drawing and use the arrow keys to step through its marks. The list below the drawing does the same.</p>
+      <p id="loop-help" class="help" hidden><span id="rp-note"></span> Point at a mark, or focus the drawing and use the arrow keys to step through its marks. The list below the drawing does the same.</p>
 
       <div class="tools" id="build-tools">
         <label for="find">Find a file, a rule revision or a commit hash</label>
@@ -89,9 +103,9 @@
       </div>
       <ul class="legend" id="loop-legend" aria-label="Key" hidden>
         <li><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.5l5.6 3.2v6.6L8 14.5 2.4 11.3V4.7z" fill="none" stroke="#a2caff"/></svg>session (Claude Code)</li>
-        <li><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2l6 6-6 6-6-6z" fill="#fff"/><circle cx="8" cy="8" r="1.8" fill="#0f1829"/></svg>rule said by you</li>
+        <li><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2l6 6-6 6-6-6z" fill="#fff"/><circle cx="8" cy="8" r="1.8" fill="#0f1829"/></svg>rule approved by you</li>
         <li><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2l6 6-6 6-6-6z" fill="none" stroke="#93a0b6" stroke-dasharray="3 2"/></svg>replaced</li>
-        <li><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2l6 6-6 6-6-6z" fill="none" stroke="#ffc46b" stroke-dasharray="3 2"/></svg>assumption, waits on you</li>
+        <li><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2l6 6-6 6-6-6z" fill="none" stroke="#ffc46b" stroke-dasharray="3 2"/></svg>assumption or proposal, not approved</li>
         <li><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="5.5" fill="none" stroke="#fff"/><circle cx="8" cy="8" r="1.8" fill="#fff"/></svg>your words</li>
         <li><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="4.5" fill="none" stroke="#b5c3d8"/></svg>file written</li>
         <li><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="3" y="3" width="10" height="10" fill="none" stroke="#ffa8b2"/><path d="M5.5 5.5l5 5m0-5l-5 5" stroke="#ffa8b2"/></svg><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="3" y="3" width="10" height="10" fill="none" stroke="#9ae3c4"/><path d="M5 8l2 2 4-4" fill="none" stroke="#9ae3c4"/></svg>check failed, passed</li>

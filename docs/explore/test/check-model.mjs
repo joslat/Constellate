@@ -10,7 +10,7 @@ import { readFileSync, existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 import { decodeBuild, decodeLoop, staleWork, docsShare, commitsUnder, revisionsInForce, findDecision, shareUnder, BANDS,
-  mostRewritten, rulesOlderThanFiles, underInstructions, rewritesSince, commitsMadeUnderBoth } from '../js/model.js';
+  mostRewritten, rulesOlderThanFiles, underInstructions, rewritesSince, commitsMadeUnderBoth, loopTimeline, loopAt } from '../js/model.js';
 import * as Q from '../js/cypher.js';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../..');
@@ -111,6 +111,74 @@ check('loop 01 stale holders', loop.stale.map((s) => s.session.props.role).sort(
 const [l2] = query('demo/constellate-loop.rl', fileText('demo/queries/02-path-to-your-words.cypher'));
 check('loop 02 path', loop.paths.map((p) => [p.check.props.rowCount, p.artifact.props.path, p.session.props.role, p.words.props.text]),
   l2.map((r) => [r.rows, r.file, r.session, r.words]));
+
+// ---- The recorded loop in time: the replay ---------------------------------------------------------
+// Every mark the loop drawing shows has a moment taken from a recorded value, the three story steps resolve to
+// recorded times in order, and at every moment the marks on screen are what the store had recorded by then.
+const tl = loopTimeline(loop);
+const relOf = (s, packet) => loop.rels.find((r) => r.type === 'RECEIVED' && r.start === s && r.end === packet);
+const eventBySeq = (seq) => loop.of('SceneEvent').find((e) => e.props.seq === seq);
+const eventOf = (kind, revisionId) => tl.events.find((e) => e.kind === kind && e.payload?.Revision?.id === revisionId);
+const drawnLabels = ['Session', 'Revision', 'Interaction', 'Artifact', 'Check'];
+check('replay: every mark the loop view draws has a recorded moment, and none is left unplaced',
+  [loop.all.filter((x) => drawnLabels.includes(x.label)).every((x) => tl.items.some((i) => i.node === x && i.key)), tl.unplaced.length],
+  [true, 0]);
+const momentRows = [];
+for (const it of tl.items) {
+  let want;
+  if (it.kind === 'session') want = it.node.props.started;
+  else if (it.kind === 'delivery') want = relOf(it.session, it.packet).props.at;
+  else if (it.kind === 'check' || it.kind === 'checked') want = (it.node ?? it.to).props.at;
+  else if (it.kind === 'words') want = it.node.props.at;
+  else if (it.kind === 'artifact' || it.kind === 'produced') want = eventBySeq((it.node ?? it.to).props.observedSequence).props.at;
+  else if (it.kind === 'revision' || it.kind === 'proposed') want = eventOf('InputNeeded', (it.node ?? it.to).props.id).at;
+  else if (it.kind === 'state' && it.record.state === 'approved') want = it.node.props.at;
+  else if (it.kind === 'state' || it.kind === 'supersedes') { const newer = it.kind === 'state' ? loop.ins(it.node, 'SUPERSEDES')[0] : it.to; want = newer.props.at; }
+  else if (it.kind === 'derived') want = it.to.props.at;
+  momentRows.push([it.id, it.kind, it.at === want]);
+}
+check(`replay: each of the ${tl.items.length} items is placed at the recorded value it names`, momentRows.filter((r) => !r[2]).map((r) => r.slice(0, 2)), []);
+check('replay: an approved revision\'s Revision.at is its InputAnswered entry\'s time, a first revision\'s is its InputNeeded entry\'s',
+  loop.of('Revision').map((v) => (v.props.state === 'approved' ? eventOf('InputAnswered', v.props.id)?.at : v === v.decision?.revisions[0] ? eventOf('InputNeeded', v.props.id)?.at : v.props.at)),
+  loop.of('Revision').map((v) => v.props.at));
+check('replay: the event log has one entry per SceneEvent, ordered by seq, each with a kind', [tl.events.length, tl.events.every((e, i) => !i || e.seq > tl.events[i - 1].seq), tl.events.every((e) => e.kind)],
+  [loop.meta.counts.nodesByLabel.SceneEvent, true, true]);
+const v2 = tl.changed;
+check('replay: the three steps are the proposal (an InputNeeded entry), the approval (Revision.at) and the passing check (Check.at), in that order',
+  [tl.steps.map((s) => s.name), tl.steps.map((s) => s.at), tl.steps[0].index < tl.steps[1].index && tl.steps[1].index < tl.steps[2].index, tl.steps[2].index === tl.last],
+  [['1 Proposal waits', '2 Rule changed', '3 Fix passes'], [eventOf('InputNeeded', v2.props.id).at, v2.props.at, loop.paths[0].check.props.at], true, true]);
+const lastScene = loopAt(loop, tl, tl.last);
+check('replay: at the last moment, the rule states, the holders of the replaced rule and the white path are those of the store',
+  [[...lastScene.revisions].map(([v, r]) => [v.props.id, r.state, r.basis, r.text]).sort(), lastScene.stale.map((s) => s.session.props.role).sort(), lastScene.path === loop.paths[0]],
+  [loop.of('Revision').map((v) => [v.props.id, v.props.state, v.props.basis, v.props.text]).sort(), loop.stale.map((s) => s.session.props.role).sort(), true]);
+
+// Each moment against the store: the page's query for that moment, run on demo/constellate-loop.rl.
+const stateWord = { superseded: 'replaced', approved: 'approved', proposed: 'proposed' };
+const keyed = (rows) => rows.map((r) => JSON.stringify(r)).sort();
+for (let i = 0; i < tl.moments.length; i++) {
+  const sc = loopAt(loop, tl, i), step = tl.steps.find((s) => s.index === i);
+  const [ss, dd, vv, ff, cc, ee] = query('demo/constellate-loop.rl', Q.loopMoment(sc.at, step?.name).text);
+  const page = [
+    keyed(sc.sessions.map((s) => [s.props.role, s.props.started])),
+    keyed(sc.deliveries.map((x) => [x.session.props.role, x.revision.props.id, relOf(x.session, x.packet).props.at])),
+    keyed([...sc.revisions].map(([v, r]) => [v.decision.props.key, v.props.id, stateWord[r.state] ?? r.state])),
+    keyed(sc.artifacts.map((a) => [a.session.props.role, a.props.path, a.props.observedSequence])),
+    keyed(sc.checks.map((c) => [loop.outs(c, 'CHECKED_AGAINST')[0].props.path, c.props.passed, c.props.rowCount])),
+    keyed(sc.events.map((e) => [e.seq, e.kind])),
+  ];
+  const store = [
+    keyed(ss.map((r) => [r.session, r.started])), keyed(dd.map((r) => [r.session, r.revision, r.received])), keyed(vv.map((r) => [r.rule, r.revision, r.state])),
+    keyed(ff.map((r) => [r.session, r.file, r.seq])), keyed(cc.map((r) => [r.file, r.passed, r.rows])), keyed(ee.map((r) => [r.seq, r.kind])),
+  ];
+  check(`replay moment ${i + 1} of ${tl.moments.length} (${sc.at}${step ? `, ${step.name}` : ''}): sessions, deliveries, rule states, files, checks and event log by then`,
+    page, store);
+}
+const atStep = (id) => loopAt(loop, tl, tl.steps.find((s) => s.id === id).index);
+const brief = (sc) => [sc.sessions.map((s) => s.props.role), sc.checks.map((c) => `${c.props.rowCount}:${c.props.passed}`), sc.stale.map((s) => s.session.props.role), !!sc.path];
+check('replay steps: sessions, checks, holders of the replaced rule, white path',
+  ['proposal', 'approval', 'pass'].map((id) => brief(atStep(id))),
+  [[['Importer', 'Control', 'Proposer'], ['23:false'], [], false], [['Importer', 'Control', 'Proposer'], ['23:false'], l1.map((r) => r.session).sort((a, b) => loop.sessions.findIndex((s) => s.props.role === a) - loop.sessions.findIndex((s) => s.props.role === b)), false],
+    [loop.sessions.map((s) => s.props.role), ['23:false', '24:true'], l1.map((r) => r.session).sort((a, b) => loop.sessions.findIndex((s) => s.props.role === a) - loop.sessions.findIndex((s) => s.props.role === b)), true]]);
 
 // ---- Outside repositories ------------------------------------------------------------------------
 // Each outside dataset beside the page against its own store: the questions of demo/outside-queries, answered
