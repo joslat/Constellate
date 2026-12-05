@@ -14,10 +14,20 @@
     .end-text { position: absolute; left: 160px; width: 1600px; text-align: center; white-space: nowrap; }
     #end-result { top: 532px; font-size: 40px; font-weight: 500; letter-spacing: 0.02em; color: #7fd27f; }
     #end-q { top: 640px; font-size: 92px; font-weight: 700; letter-spacing: -0.025em; color: #f0f4fc; }
-    #end-a { top: 640px; font-size: 92px; font-weight: 700; letter-spacing: -0.025em; color: #f0f4fc; }
+    #end-a1 { top: 640px; font-size: 92px; font-weight: 700; letter-spacing: -0.025em; color: #f0f4fc; }
+    #end-a2 { top: 650px; font-size: 72px; font-weight: 700; letter-spacing: -0.02em; color: #f0f4fc; }
+    #end-a2 .amber { color: #ffb600; }
+    #end-a3 { top: 640px; font-size: 92px; font-weight: 700; letter-spacing: -0.025em; color: #f0f4fc; }
+    #end-amberclip { position: absolute; inset: 0; }
+    #end-amberclip svg { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; }
+    .end-hex { fill: #1c1707; stroke: #ffb600; stroke-width: 6; stroke-linejoin: round; }
+    .end-fileline { stroke: #ffb600; stroke-width: 4; stroke-linecap: round; opacity: 0.7; }
+    .end-amberfile { fill: #1c1707; stroke: #ffb600; stroke-width: 6; }
     #end-caption { position: absolute; left: 1012px; top: 104px; font-size: 36px; font-weight: 600; color: #f0f4fc; white-space: nowrap; }
-    #end-address { top: 806px; font-size: 44px; font-weight: 500; color: #f0f4fc; }
-    #end-built { position: absolute; left: 0; top: 884px; width: 1920px; height: 84px; }
+    #end-address { top: 772px; font-size: 44px; font-weight: 600; color: #f0f4fc; }
+    #end-address .dim { font-weight: 500; color: #b5c3d8; }
+    #end-address2 { top: 838px; font-size: 36px; font-weight: 500; color: #b5c3d8; }
+    #end-built { position: absolute; left: 0; top: 912px; width: 1920px; height: 84px; }
     #end-builtrow { display: flex; align-items: center; justify-content: center; gap: 24px; height: 84px; font-size: 40px; color: #b5c3d8; white-space: nowrap; }
     /* Neo4j's Relate mark: the official file, whole and still. */
     #end-relate { width: 72px; height: 72px; display: block; }
@@ -25,11 +35,11 @@
     .end-text .w, .end-text .s { display: inline-block; }
   </style>
   <div id="root" data-composition-id="end" data-width="1920" data-height="1080">
-    <div id="end-sky" class="clip" data-start="0" data-duration="8.5" data-track-index="1" data-layout-ignore>
+    <div id="end-sky" class="clip" data-start="0" data-duration="13" data-track-index="1" data-layout-ignore>
       <div id="end-stars"></div>
     </div>
 
-    <div id="end-pathclip" class="clip" data-start="0" data-duration="8.5" data-track-index="2" data-layout-ignore>
+    <div id="end-pathclip" class="clip" data-start="0" data-duration="13" data-track-index="2" data-layout-ignore>
       <div id="end-mark">
         <svg viewBox="0 0 512 512" xmlns="http://www.w3.org/2000/svg">
           <defs>
@@ -56,11 +66,11 @@
           </g>
         </svg>
       </div>
-      <div id="end-caption" data-var-text="caption">your sentence</div>
+      <div id="end-caption" data-var-text="caption">the sentence you approved</div>
     </div>
 
     <!-- The same check, in the same place, as the first picture of the video. -->
-    <div id="end-checkclip" class="clip" data-start="0" data-duration="8.5" data-track-index="3" data-layout-ignore>
+    <div id="end-checkclip" class="clip" data-start="0" data-duration="13" data-track-index="3" data-layout-ignore>
       <div id="end-check">
         <svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">
           <defs><radialGradient id="end-green"><stop offset="0" stop-color="#0ca30c" stop-opacity="1"/><stop offset="1" stop-color="#0ca30c" stop-opacity="0"/></radialGradient></defs>
@@ -73,11 +83,27 @@
       </div>
     </div>
 
-    <div id="end-result" class="clip end-text" data-start="0" data-duration="8.5" data-track-index="4"><span class="s" data-var-text="result">24 of 24 rows · passed</span></div>
-    <div id="end-q" class="clip end-text" data-start="0" data-duration="3.4" data-track-index="5"><span class="s" data-var-text="question">Which instruction made this pass?</span></div>
-    <div id="end-a" class="clip end-text" data-start="3.4" data-duration="5.1" data-track-index="5"><span class="w">Now</span> <span class="w">you</span> <span class="w">can</span> <span class="w">ask.</span></div>
-    <div id="end-address" class="clip end-text" data-start="4.4" data-duration="4.1" data-track-index="6"><span class="s" data-var-text="address">github.com/joslat/Constellate</span></div>
-    <div id="end-built" class="clip" data-start="4.9" data-duration="3.6" data-track-index="7">
+    <div id="end-result" class="clip end-text" data-start="0" data-duration="13" data-track-index="4"><span class="s" data-var-text="result">check passed · 24 of 24 rows</span></div>
+    <div id="end-q" class="clip end-text" data-start="0" data-duration="3.4" data-track-index="5"><span class="s" data-var-text="question">Which instruction is behind this pass?</span></div>
+    <!-- The answers. The first question: the sentence the owner approved. The second: the two sessions that received
+         only the replaced rule, and the one file one of them wrote (the two rows of demo/queries/01-stale-work.cypher). -->
+    <div id="end-a1" class="clip end-text" data-start="3.4" data-duration="2.5" data-track-index="5"><span class="w">The</span> <span class="w">sentence</span> <span class="w">you</span> <span class="w">approved.</span></div>
+    <div id="end-amberclip" class="clip" data-start="5.7" data-duration="7.3" data-track-index="8" data-layout-ignore>
+      <svg id="end-amber-svg" viewBox="0 0 1920 1080" xmlns="http://www.w3.org/2000/svg">
+        <defs><radialGradient id="end-amber"><stop offset="0" stop-color="#ffb600" stop-opacity="1"/><stop offset="1" stop-color="#ffb600" stop-opacity="0"/></radialGradient></defs>
+        <circle id="end-glow-0" cx="1300" cy="330" r="80" fill="url(#end-amber)"/>
+        <polygon id="end-hex-0" class="end-hex" points="1332,330 1316,357.7 1284,357.7 1268,330 1284,302.3 1316,302.3"/>
+        <line id="end-fileline-0" class="end-fileline" x1="1300" y1="362" x2="1300" y2="408" stroke-dasharray="46"/>
+        <circle id="end-amberfile-0" class="end-amberfile" cx="1300" cy="424" r="15"/>
+        <circle id="end-glow-1" cx="1450" cy="330" r="80" fill="url(#end-amber)"/>
+        <polygon id="end-hex-1" class="end-hex" points="1482,330 1466,357.7 1434,357.7 1418,330 1434,302.3 1466,302.3"/>
+      </svg>
+    </div>
+    <div id="end-a2" class="clip end-text" data-start="5.9" data-duration="3.35" data-track-index="5"><span class="w">Under</span> <span class="w">the</span> <span class="w">old</span> <span class="w">rule:</span> <span class="w amber">two</span> <span class="w amber">sessions,</span> <span class="w amber">one</span> <span class="w amber">file.</span></div>
+    <div id="end-a3" class="clip end-text" data-start="9.25" data-duration="3.75" data-track-index="5"><span class="w">Now</span> <span class="w">you</span> <span class="w">can</span> <span class="w">ask.</span></div>
+    <div id="end-address" class="clip end-text" data-start="9.85" data-duration="3.15" data-track-index="6"><span class="s"><span data-var-text="address">joslat.github.io/Constellate/explore</span> <span class="dim" data-var-text="addressnote">· in a browser tab, nothing to install</span></span></div>
+    <div id="end-address2" class="clip end-text" data-start="10.25" data-duration="2.75" data-track-index="9"><span class="s" data-var-text="repository">github.com/joslat/Constellate</span></div>
+    <div id="end-built" class="clip" data-start="10.65" data-duration="2.35" data-track-index="7">
       <div id="end-builtrow">
         <span id="end-built-words">Built with</span>
         <img id="end-relate" src="assets/relate-mark.png" alt="Relate">
@@ -127,15 +153,34 @@
     tl.set("#end-words-ring", { opacity: 0 }, 0);
     tl.fromTo("#end-caption", { opacity: 0, x: 10 }, { opacity: 1, x: 0, duration: 0.45, ease: "power2.out" }, 2.7);
 
-    // 3.0: the question gives way to the answer.
+    // 3.0: the question gives way to its answer.
     tl.fromTo("#end-q", { opacity: 1 }, { opacity: 0, duration: 0.35, ease: "power1.in" }, 3.0);
-    tl.fromTo("#end-a .w", { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: 0.42, stagger: 0.16, ease: "power2.out" }, 3.5);
+    tl.fromTo("#end-a1 .w", { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: 0.42, stagger: 0.14, ease: "power2.out" }, 3.45);
+    tl.fromTo("#end-a1", { opacity: 1 }, { opacity: 0, duration: 0.3, ease: "power1.in" }, 5.55);
 
-    // 4.4: where to find it, and what it is built with.
-    tl.fromTo("#end-address .s", { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.5, ease: "power2.out" }, 4.45);
-    tl.fromTo("#end-built-words", { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.6, ease: "power2.inOut" }, 4.95);
-    tl.fromTo("#end-relate", { opacity: 0 }, { opacity: 1, duration: 0.5, ease: "power1.out" }, 5.4);
-    tl.fromTo("#end-relate-name", { opacity: 0 }, { opacity: 1, duration: 0.5, ease: "power1.out" }, 5.4);
+    // 5.75: the second question's answer. Two sessions received only the replaced rule; one of them wrote a file.
+    function light(i, t) {
+      const at = i === 0 ? "1300 330" : "1450 330";
+      tl.fromTo("#end-hex-" + i, { opacity: 0, scale: 0.5, svgOrigin: at }, { opacity: 1, scale: 1, svgOrigin: at, duration: 0.32, ease: "back.out(2)" }, t);
+      tl.fromTo("#end-glow-" + i, { opacity: 0.8, scale: 0.3, svgOrigin: at }, { opacity: 0, scale: 1.4, svgOrigin: at, duration: 0.8, ease: "power2.out" }, t);
+      tl.set("#end-hex-" + i, { opacity: 0 }, 0);
+      tl.set("#end-glow-" + i, { opacity: 0 }, 0);
+    }
+    light(0, 5.8);
+    tl.fromTo("#end-fileline-0", { strokeDashoffset: 46 }, { strokeDashoffset: 0, duration: 0.3, ease: "power2.inOut" }, 6.1);
+    tl.fromTo("#end-amberfile-0", { opacity: 0, scale: 0.5, svgOrigin: "1300 424" }, { opacity: 1, scale: 1, svgOrigin: "1300 424", duration: 0.3, ease: "back.out(2)" }, 6.35);
+    tl.set("#end-amberfile-0", { opacity: 0 }, 0);
+    light(1, 6.65);
+    tl.fromTo("#end-a2 .w", { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.38, stagger: 0.11, ease: "power2.out" }, 5.95);
+    tl.fromTo("#end-a2", { opacity: 1 }, { opacity: 0, duration: 0.3, ease: "power1.in" }, 8.9);
+
+    // 9.3: the last line, where to open it, and what it is built with.
+    tl.fromTo("#end-a3 .w", { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: 0.42, stagger: 0.16, ease: "power2.out" }, 9.3);
+    tl.fromTo("#end-address .s", { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.5, ease: "power2.out" }, 9.9);
+    tl.fromTo("#end-address2 .s", { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.5, ease: "power2.out" }, 10.3);
+    tl.fromTo("#end-built-words", { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.6, ease: "power2.inOut" }, 10.7);
+    tl.fromTo("#end-relate", { opacity: 0 }, { opacity: 1, duration: 0.5, ease: "power1.out" }, 11.15);
+    tl.fromTo("#end-relate-name", { opacity: 0 }, { opacity: 1, duration: 0.5, ease: "power1.out" }, 11.15);
 
     window.__timelines["end"] = tl;
   </script>

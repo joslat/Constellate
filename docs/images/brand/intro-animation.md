@@ -11,21 +11,33 @@ Relate's mark and name from 4.6 s).
 
 ## The cold open and the last shot
 
-Built on 5 December 2026 for the second draft of the video script (`docs/submission.md`). Both are made from the same
-marks and the same sky as the opening, so the three pieces cut together without a seam.
+Built on 5 December 2026 for the video (`docs/submission.md`), and rebuilt the same day after an independent cold
+review of the first cut. Both are made from the same marks and the same sky as the opening, so the three pieces
+cut together without a seam.
 
-- **Cold open, 20.8 seconds** ([intro/open/](intro/open/)): the green check alone with `24 of 24 rows · passed`;
-  the question "Which instruction made this pass?"; six amber marks and "And what is still built on the one you
-  replaced?"; "Git cannot say. Your agent does not remember."; then the check travels to where the logo's path
-  begins and the opening plays. Rendered to `D:\Constellate-scratch\video\constellate-cold-open.mp4`.
-- **Last shot, 8.5 seconds** ([intro/close/](intro/close/)): the first picture again, in the same place. This time
-  the white line draws from the check to "your sentence", the question gives way to "Now you can ask.", and the
-  repository address and "Built with Relate by Neo4j" follow. Rendered to
-  `D:\Constellate-scratch\video\constellate-close.mp4`.
+- **Cold open, 15.65 seconds** ([intro/open/](intro/open/)): the green check alone with `check passed · 24 of 24
+  rows`; the question "Which instruction is behind this pass?"; then "And what was made under the one you
+  replaced?" while two amber sessions light, one of them with a file; then the check travels to where the logo's
+  path begins and the opening plays.
+- **Last shot, 13 seconds** ([intro/close/](intro/close/)): the first picture again, in the same place. This time
+  the white line draws from the check to "the sentence you approved". The two questions are answered in turn:
+  "The sentence you approved." and "Under the old rule: two sessions, one file.", with the same two amber marks.
+  Then "Now you can ask.", the explorer's address, the repository address and "Built with Relate by Neo4j".
 
-Amber is used in the cold open for what it means in the product: work under a rule that was replaced. It is not in
-the logo. The numbers on screen (24 of 24) are the recorded run's; if the new take differs, change the one variable.
+What the review changed, and why:
 
+- The first version lit six amber marks, each tied to the passing check. The recorded run has two sessions that
+  received only the replaced rule, and one of them wrote a file; neither is tied to the passing check. The marks
+  now say exactly that.
+- "Which instruction made this pass?" became "is behind this pass": the ledger records what a session received,
+  not what caused a result.
+- "Git cannot say. Your agent does not remember." is gone: half of the video is drawn from Git history.
+- The ring's label was "your sentence". In the recorded run the sentence was proposed by an agent and approved by
+  the owner, so it is "the sentence you approved".
+
+Amber is used for what it means in the product: work under a rule that was replaced. It is not in the logo. The
+numbers on screen (24 of 24) are the recorded run's. The rendered files are kept outside the repository, in the
+video kit (`sources/built/` there).
 ## What it says
 
 The logo is the product's path. So the animation is the product, in a few seconds: a line runs from a passing check back

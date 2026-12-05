@@ -6,66 +6,77 @@ committed stores; the query file is named beside it.
 
 ## Video script
 
-Third draft, 5 December 2026. The owner decided to skip the live take, so the story is told by the recorded run
-of 18 November, replayed in the browser explorer, and the desktop app appears in its own recordings. A first cut
-exists: 1:48, captions burned in, no sound yet. Two minutes is the limit in the rules. The final wording is fixed
-in task V1.
+Fourth draft, 5 December 2026: the second cut, made after an independent reviewer watched the first cut cold and
+scored it 63 of 100 from the video alone. It runs 1:54, with captions burned in and no sound yet. Two minutes is
+the limit in the rules. The final wording is fixed in task V1.
 
-**The arc.** The video opens on a question no tool answers today, shows the product answering it, and closes on
-the same picture with the answer drawn in. The hook and the last shot are the same green check.
+**The arc.** The video opens on two questions no tool answers today, shows the product answering each with a
+query whose rows are on screen, and closes on the first picture with both answers drawn in.
 
 | Time | Picture | Caption on screen |
 | --- | --- | --- |
-| 0:00 | Built opening. One green check, alone; amber marks light around it; nothing answers; then the white line draws from the check to the words, and the name appears with "Built with Relate" | `24 of 24 rows · passed` · **Which instruction made this pass?** · **And what is still built on the one you replaced?** · Git cannot say. Your agent does not remember. · **Constellate** · Git blame for the instructions you give your coding agents. |
-| 0:21 | Desktop app: Memory Navigator draws the ledger as a graph | **Every instruction, kept word for word.** |
-| 0:24 | Desktop app: the Timeline | **Every session, tied to the words it received.** |
-| 0:27 | Desktop app: the Workspace replay, the amber marks arrive | **Change a rule. See what went stale.** |
-| 0:31 | The browser explorer replays the recorded run, whole page, the Cypher beside the drawing | One real run, replayed in a browser tab. **An agent builds on a rule nobody stated.** |
-| 0:37 | The first check appears, failed | Its check fails: **23 of 24 rows.** |
-| 0:39 | Step "1 Proposal waits": the amber dashed diamond | Another agent proposes a rule. **It can propose. It cannot decide.** |
-| 0:42 | Step "2 Rule changed": two sessions turn amber | The owner approves one sentence. **Two sessions still hold the old rule.** |
-| 0:45 | The fourth session starts and receives revision 2 | A fresh agent receives the new rule and fixes the file. |
-| 0:47 | Step "3 Fix passes": the white path lights | **24 of 24.** The white line runs from the passing check back to the approved sentence. |
-| 0:52 | Desktop app: the passing check is selected and the path lights | The desktop app writes this ledger while your agents work. **Five hops, check to sentence.** |
-| 0:58 | Card, four tiles: directory store, Markdown store, single file, WebAssembly | **One database. Four shapes.** Relate is the only database in Constellate. |
-| 1:05 | Title, the largest type in the video | **Then we pointed it at real history.** |
-| 1:07 | The constellation of this repository; the amber fan opens under the replaced rule | Three weeks of coding agents building this entry: **1,102 commits, 47 rules.** Then: One rule changed on 17 November. **233 files** were changed only under the old one, and never since. |
-| 1:17 | The constellation of relatedb/relate; the Toolchain finding opens | Then **Relate's own repository**: 1,163 commits, 22 agent rules, 67 revisions of their words. Then: Its Toolchain rule moved from Rust 1.88 to 1.99. **537 of 2,571 Rust files** were last changed while the old words stood. |
-| 1:31 | The page's Cypher box on Relate's repository: Run, then ten rows | Every picture is a Cypher query. **Run it in the tab.** Then: Relate's WebAssembly build, on all 14,855 entries: its most rewritten rule has **8 revisions in 24 days.** |
-| 1:40 | Built close. The first picture again; this time the white line draws from the check to the sentence | **Which instruction made this pass? Now you can ask.** Then the repository address and "Built with Relate by Neo4j" |
+| 0:00 | Built opening, 15.65 s. One green check with `check passed · 24 of 24 rows`; two amber sessions light, one with a file; the white line draws from the check to the words; the name; "Built with Relate" | **Which instruction is behind this pass?** · **And what was made under the one you replaced?** · **Constellate** · Git blame for the instructions you give your coding agents. |
+| 0:16 | The browser explorer, whole page: the recorded run begins to replay | One recorded Claude Code run, **replayed in a browser tab.** |
+| 0:19 | The same take, cropped to the drawing: the assumed rule, its delivery, the importer | A session receives **an assumption nobody approved**, and writes the importer. |
+| 0:23 | The failed check lands; the replay is paused on it | The crash-recovery check: **23 of 24 rows.** Row 17 is missing. |
+| 0:28 | Step "1 Proposal waits": the amber dashed diamond | Another agent proposes a rule. **It can propose. It cannot decide.** |
+| 0:33 | Step "2 Rule changed": the sentence is approved; two sessions turn amber | The owner approves one sentence. **Two sessions received only the old rule.** |
+| 0:39 | The page's Cypher box, enlarged: `01-stale-work.cypher`, whole, then Run and two rows | One query. **A path of any length over SUPERSEDES.** Then: **Two rows:** the Importer, whose file lost row 17, and the Proposer, which wrote nothing. |
+| 0:49 | Back to the drawing: a fourth session receives revision 2; its check passes | A new session receives the approved rule. **Its check passes: 24 of 24.** |
+| 0:54 | The white path lights | The white line: check, file, session, delivery, rule, approved sentence. **Five hops.** |
+| 0:58 | Desktop app: the passing check is selected and the path lights | The desktop app keeps the same ledger while Claude Code sessions work. **Here it replays this run.** |
+| 1:04 | Title, the largest type in the video | **Then we asked Git history the same question.** |
+| 1:07 | The constellation of relatedb/relate; the Toolchain finding opens | **Relate's own repository:** 1,163 commits, 22 agent rules, 67 revisions. Then: On 24 November its Toolchain rule went from Rust 1.88 to 1.99. **1,452 files** were last changed under the old words, **537 of them Rust.** A small standing line: From Git alone: which words stood at each commit, not who received them. |
+| 1:19 | The Cypher box, enlarged, on Relate's repository: the query, Run, the rows | A variable-length path over SUPERSEDES. **Relate's WebAssembly build runs it in this tab.** Then: Their most rewritten rule, **Merge bar and review-loop bounds:** 8 revisions between 6 and 30 November. |
+| 1:29 | The constellation of this repository; the amber fan | Our own build: on 17 November the first harness changed from Copilot to Claude Code. **233 files** were changed only before that. The same standing line. |
+| 1:37 | Card: four tiles, names only | **One database. Four shapes.** Directory store over Bolt · Markdown store · single `.rl` file · WebAssembly. |
+| 1:41 | Built close, 13 s. The first picture again; the line draws to "the sentence you approved"; two amber marks | **The sentence you approved.** · **Under the old rule: two sessions, one file.** · **Now you can ask.** · joslat.github.io/Constellate/explore, in a browser tab, nothing to install · the repository address · Built with Relate by Neo4j |
 
 **What carries each score.**
 
-- *Relate and connected context (30).* From 0:21 on, every picture is a graph read from a Relate store. Cypher is
-  on screen from 0:31 to 0:52 and again at 1:31, where Relate itself runs in the page. The four storage modes are
-  at 0:58.
-- *Functionality (25).* 0:21 to 0:58 is the real app and the real page, on a real recorded run.
-- *Usefulness (20).* The two questions of the opening are the use; 0:42 and 0:47 answer them.
-- *Creativity (10).* 1:05 to 1:40: the product's question asked of real history, this repository's and then
-  Relate's own, with findings nobody planted.
+- *Relate and connected context (30).* The headline query is whole and legible at 0:39, with its variable-length
+  path and its two rows. Relate's WebAssembly build runs twice on screen, on the real clock (0:39 and 1:19). The
+  explorer's address is in the last shot.
+- *Functionality (25).* 0:16 to 1:04 is the real page and the real app, on a real recorded run.
+- *Usefulness (20).* The two questions of the opening are the use; 0:33 to 0:54 answers both.
+- *Creativity (10).* 1:04 to 1:37: the same question asked of Git history, Relate's own first.
+
+**What the review changed.** The first cut is in the video kit with the reviewer's full report
+(`review/cold-review.md`). In short:
+
+- The stale-work query and its rows were missing; they are now the centre of the story.
+- The opening lit six amber marks; the run has two sessions and one file, and the opening and the close now draw
+  exactly that. "Made this pass" became "is behind this pass", and "Git cannot say" is gone.
+- Captions asked up to 5.5 words a second. The replay is now paused on its beats, as a presenter would, and no
+  caption asks more than about 3.
+- "Your words" on the page became "Approved sentence": the sentence was proposed by an agent and approved by the
+  owner.
+- Relate's repository now comes before this one, and both Git pictures carry the README's caveat.
 
 **How it is made.**
 
-- The opening and the close are built from the logo's vector marks (`docs/images/brand/intro/`), so the first and
-  the last picture match exactly.
-- The desktop app clips are recordings of the app's own window on 5 December 2026, replaying the public recording.
-- The explorer clips are the real page, filmed frame by frame in a headless browser. In the clip at 1:31 the page
-  ran on the real clock, so the times it prints are measured ones.
+- The opening and the close are built from the logo's vector marks (`docs/images/brand/intro/`).
+- The desktop app clip is a recording of the app's own window on 5 December 2026, replaying the public recording.
+- The explorer clips are the real page, filmed frame by frame in a headless browser. The replay was filmed with
+  the page's own Play button pressed to pause and go on. In the two query clips the page ran on the real clock,
+  so the times it prints are measured ones.
 - Captions and the two cards are typeset. Every number in them is stated in the README, where
   `tools/submission/Test-Submission.ps1` reads it back from the stores.
 - No sound yet. The rules ask for permission for music; the owner chooses a licensed track, a voice, or neither.
 - The Relate mark appears whole and still, as Neo4j publishes it.
+- Everything is in the video kit on the owner's machine: sources, plates without captions, the cut list, the
+  caption files and the script that joins them.
 
 **Lines to choose from, for the owner.**
 
-- Hook, alternative: "You gave your agent an instruction three weeks ago. Is it still following it, or the one
-  before?"
-- Statement, alternative: "Agents forget. The graph does not."
-- Close, alternative: "Every result has a sentence behind it. Constellate keeps the path."
+- Opening, alternative: "You changed a rule for your coding agents. What was made under the old one?"
+- Opening, alternative: "One rule in Relate's AGENTS.md has had 8 revisions since 6 November. Which code was written
+  under which?"
+- Close, alternative: "Every result has a way back. Open it in a tab."
 
-**What is not in the cut.** No live take: the sentence in the recorded run was proposed by an agent and approved
-by the owner, and the video says "approves", never "types". Neo4j Browser and the `.mind` Markdown files are not
-shown, because no real capture of them exists; the Markdown store is named on the card only.
+**What is not in the cut.** No live take. Neo4j Browser, the `.mind` Markdown files and an agent on Relate's MCP
+server are not shown, because no recording of them exists; the Markdown store is named on the card only. The
+goose finding, where two instruction files disagree, is in the README and the explorer but not in the video.
 ## Devpost text
 
 **Name.** Constellate

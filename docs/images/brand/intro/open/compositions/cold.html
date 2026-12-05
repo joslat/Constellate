@@ -5,8 +5,9 @@
     .cold-star { position: absolute; border-radius: 50%; background: #f0efec; }
     #cold-amberclip { position: absolute; inset: 0; }
     #cold-amberclip svg { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; }
-    .cold-line { stroke: #ffb600; stroke-width: 3; stroke-linecap: round; opacity: 0.45; }
+    .cold-line { stroke: #ffb600; stroke-width: 4; stroke-linecap: round; opacity: 0.7; }
     .cold-hex { fill: #1c1707; stroke: #ffb600; stroke-width: 6; stroke-linejoin: round; }
+    .cold-file { fill: #1c1707; stroke: #ffb600; stroke-width: 6; }
     #cold-checkclip { position: absolute; inset: 0; }
     #cold-check { position: absolute; left: 850px; top: 290px; width: 220px; height: 220px; }
     #cold-check svg { width: 220px; height: 220px; overflow: visible; }
@@ -15,41 +16,30 @@
     #cold-q1 { top: 640px; font-size: 92px; font-weight: 700; letter-spacing: -0.025em; color: #f0f4fc; }
     #cold-q2 { top: 650px; font-size: 72px; font-weight: 700; letter-spacing: -0.02em; color: #f0f4fc; }
     #cold-q2 .amber { color: #ffb600; }
-    #cold-q3 { top: 656px; font-size: 62px; font-weight: 500; color: #b5c3d8; }
-    .cold-text .w, .cold-text .s { display: inline-block; }
+   .cold-text .w, .cold-text .s { display: inline-block; }
   </style>
   <div id="root" data-composition-id="cold" data-width="1920" data-height="1080">
-    <div id="cold-sky" class="clip" data-start="0" data-duration="13.8" data-track-index="1" data-layout-ignore>
+    <div id="cold-sky" class="clip" data-start="0" data-duration="8.65" data-track-index="1" data-layout-ignore>
       <div id="cold-stars"></div>
     </div>
 
-    <!-- 0:06: what is still built on the rule you replaced. Amber is the product's colour for exactly that. -->
-    <div id="cold-amberclip" class="clip" data-start="5.9" data-duration="7.8" data-track-index="2" data-layout-ignore>
+    <!-- 0:04: what was made under the rule you replaced. Amber is the product's colour for exactly that. The recorded
+         run has two sessions that received only the replaced rule, and one of them wrote a file: two marks and one file,
+         not tied to the passing check. -->
+    <div id="cold-amberclip" class="clip" data-start="4.4" data-duration="4.0" data-track-index="2" data-layout-ignore>
       <svg id="cold-amber-svg" viewBox="0 0 1920 1080" xmlns="http://www.w3.org/2000/svg">
         <defs><radialGradient id="cold-amber"><stop offset="0" stop-color="#ffb600" stop-opacity="1"/><stop offset="1" stop-color="#ffb600" stop-opacity="0"/></radialGradient></defs>
-        <line id="cold-line-0" class="cold-line" x1="960" y1="400" x2="600" y2="250" stroke-dasharray="390" data-len="390"/>
-        <circle id="cold-glow-0" class="cold-glow" cx="600" cy="250" r="70" fill="url(#cold-amber)" data-at="600 250"/>
-        <polygon id="cold-hex-0" class="cold-hex" points="626,250 613,272.5 587,272.5 574,250 587,227.5 613,227.5" data-at="600 250"/>
-        <line id="cold-line-1" class="cold-line" x1="960" y1="400" x2="790" y2="150" stroke-dasharray="302.3" data-len="302.3"/>
-        <circle id="cold-glow-1" class="cold-glow" cx="790" cy="150" r="70" fill="url(#cold-amber)" data-at="790 150"/>
-        <polygon id="cold-hex-1" class="cold-hex" points="816,150 803,172.5 777,172.5 764,150 777,127.5 803,127.5" data-at="790 150"/>
-        <line id="cold-line-2" class="cold-line" x1="960" y1="400" x2="1130" y2="150" stroke-dasharray="302.3" data-len="302.3"/>
-        <circle id="cold-glow-2" class="cold-glow" cx="1130" cy="150" r="70" fill="url(#cold-amber)" data-at="1130 150"/>
-        <polygon id="cold-hex-2" class="cold-hex" points="1156,150 1143,172.5 1117,172.5 1104,150 1117,127.5 1143,127.5" data-at="1130 150"/>
-        <line id="cold-line-3" class="cold-line" x1="960" y1="400" x2="1320" y2="250" stroke-dasharray="390" data-len="390"/>
-        <circle id="cold-glow-3" class="cold-glow" cx="1320" cy="250" r="70" fill="url(#cold-amber)" data-at="1320 250"/>
-        <polygon id="cold-hex-3" class="cold-hex" points="1346,250 1333,272.5 1307,272.5 1294,250 1307,227.5 1333,227.5" data-at="1320 250"/>
-        <line id="cold-line-4" class="cold-line" x1="960" y1="400" x2="470" y2="430" stroke-dasharray="490.9" data-len="490.9"/>
-        <circle id="cold-glow-4" class="cold-glow" cx="470" cy="430" r="70" fill="url(#cold-amber)" data-at="470 430"/>
-        <polygon id="cold-hex-4" class="cold-hex" points="496,430 483,452.5 457,452.5 444,430 457,407.5 483,407.5" data-at="470 430"/>
-        <line id="cold-line-5" class="cold-line" x1="960" y1="400" x2="1450" y2="430" stroke-dasharray="490.9" data-len="490.9"/>
-        <circle id="cold-glow-5" class="cold-glow" cx="1450" cy="430" r="70" fill="url(#cold-amber)" data-at="1450 430"/>
-        <polygon id="cold-hex-5" class="cold-hex" points="1476,430 1463,452.5 1437,452.5 1424,430 1437,407.5 1463,407.5" data-at="1450 430"/>
+        <circle id="cold-glow-0" class="cold-glow" cx="640" cy="330" r="80" fill="url(#cold-amber)" data-at="640 330"/>
+        <polygon id="cold-hex-0" class="cold-hex" points="672,330 656,357.7 624,357.7 608,330 624,302.3 656,302.3" data-at="640 330"/>
+        <line id="cold-line-0" class="cold-line" x1="640" y1="362" x2="640" y2="408" stroke-dasharray="46" data-len="46"/>
+        <circle id="cold-file-0" class="cold-file" cx="640" cy="424" r="15" data-at="640 424"/>
+        <circle id="cold-glow-1" class="cold-glow" cx="1280" cy="330" r="80" fill="url(#cold-amber)" data-at="1280 330"/>
+        <polygon id="cold-hex-1" class="cold-hex" points="1312,330 1296,357.7 1264,357.7 1248,330 1264,302.3 1296,302.3" data-at="1280 330"/>
       </svg>
     </div>
 
     <!-- The passing check: the first picture of the video, and its last. -->
-    <div id="cold-checkclip" class="clip" data-start="0" data-duration="14.6" data-track-index="3" data-layout-ignore>
+    <div id="cold-checkclip" class="clip" data-start="0" data-duration="9.45" data-track-index="3" data-layout-ignore>
       <div id="cold-check">
         <svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">
           <defs><radialGradient id="cold-green"><stop offset="0" stop-color="#0ca30c" stop-opacity="1"/><stop offset="1" stop-color="#0ca30c" stop-opacity="0"/></radialGradient></defs>
@@ -63,11 +53,10 @@
       </div>
     </div>
 
-    <div id="cold-result" class="clip cold-text" data-start="1.0" data-duration="12.5" data-track-index="4"><span class="s" data-var-text="result">24 of 24 rows · passed</span></div>
-    <div id="cold-q1" class="clip cold-text" data-start="1.8" data-duration="4.2" data-track-index="5"><span class="w">Which</span> <span class="w">instruction</span> <span class="w">made</span> <span class="w">this</span> <span class="w">pass?</span></div>
-    <div id="cold-q2" class="clip cold-text" data-start="6.0" data-duration="5.0" data-track-index="5"><span class="w">And</span> <span class="w">what</span> <span class="w">is</span> <span class="w">still</span> <span class="w">built</span> <span class="w">on</span> <span class="w">the</span> <span class="w">one</span> <span class="w amber">you</span> <span class="w amber">replaced?</span></div>
-    <div id="cold-q3" class="clip cold-text" data-start="11.0" data-duration="2.6" data-track-index="5"><span class="s" id="cold-q3a">Git cannot say.</span> <span class="s" id="cold-q3b">Your agent does not remember.</span></div>
-  </div>
+    <div id="cold-result" class="clip cold-text" data-start="0.7" data-duration="7.7" data-track-index="4"><span class="s" data-var-text="result">check passed · 24 of 24 rows</span></div>
+    <div id="cold-q1" class="clip cold-text" data-start="0.95" data-duration="3.2" data-track-index="5"><span class="w">Which</span> <span class="w">instruction</span> <span class="w">is</span> <span class="w">behind</span> <span class="w">this</span> <span class="w">pass?</span></div>
+    <div id="cold-q2" class="clip cold-text" data-start="4.15" data-duration="4.0" data-track-index="5"><span class="w">And</span> <span class="w">what</span> <span class="w">was</span> <span class="w">made</span> <span class="w">under</span> <span class="w">the</span> <span class="w">one</span> <span class="w amber">you</span> <span class="w amber">replaced?</span></div>
+ </div>
   <script>
     // The same seeded sky as the logo scene, so the cut between the two is invisible.
     (function () {
@@ -85,42 +74,39 @@
 
     const tl = gsap.timeline({ paused: true });
 
-    // 0.0: the sky, then the check alone.
-    tl.fromTo("#cold-stars", { opacity: 0 }, { opacity: 1, duration: 0.8, ease: "power1.out" }, 0);
-    tl.fromTo("#cold-check-mark", { opacity: 0, scale: 0.6, svgOrigin: "60 60" }, { opacity: 1, scale: 1, svgOrigin: "60 60", duration: 0.45, ease: "back.out(2)" }, 0.5);
-    tl.fromTo("#cold-check-halo", { opacity: 0.9, scale: 0.3, svgOrigin: "60 60" }, { opacity: 0, scale: 1.6, svgOrigin: "60 60", duration: 0.9, ease: "power2.out" }, 0.5);
-    tl.fromTo("#cold-check-light", { opacity: 0 }, { opacity: 0.3, duration: 0.8, ease: "power1.out" }, 0.5);
-    tl.fromTo("#cold-result .s", { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 0.5, ease: "power2.out" }, 1.05);
+    // 0.0: the sky, then the check alone, with what it reports.
+    tl.fromTo("#cold-stars", { opacity: 0 }, { opacity: 1, duration: 0.6, ease: "power1.out" }, 0);
+    tl.fromTo("#cold-check-mark", { opacity: 0, scale: 0.6, svgOrigin: "60 60" }, { opacity: 1, scale: 1, svgOrigin: "60 60", duration: 0.45, ease: "back.out(2)" }, 0.3);
+    tl.fromTo("#cold-check-halo", { opacity: 0.9, scale: 0.3, svgOrigin: "60 60" }, { opacity: 0, scale: 1.6, svgOrigin: "60 60", duration: 0.9, ease: "power2.out" }, 0.3);
+    tl.fromTo("#cold-check-light", { opacity: 0 }, { opacity: 0.3, duration: 0.8, ease: "power1.out" }, 0.3);
+    tl.fromTo("#cold-result .s", { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 0.45, ease: "power2.out" }, 0.75);
 
-    // 1.8: the question, word by word.
-    tl.fromTo("#cold-q1 .w", { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: 0.42, stagger: 0.16, ease: "power2.out" }, 1.9);
-    tl.fromTo("#cold-q1", { opacity: 1 }, { opacity: 0, duration: 0.4, ease: "power1.in" }, 5.55);
+    // 1.0: the first question, word by word.
+    tl.fromTo("#cold-q1 .w", { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: 0.4, stagger: 0.13, ease: "power2.out" }, 1.0);
+    tl.fromTo("#cold-q1", { opacity: 1 }, { opacity: 0, duration: 0.35, ease: "power1.in" }, 3.75);
 
-    // 6.0: the second question. One amber mark lights for each word group: work still built on the replaced rule.
-    tl.fromTo("#cold-q2 .w", { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.4, stagger: 0.13, ease: "power2.out" }, 6.15);
-    for (let i = 0; i < 6; i++) {
-      const line = document.getElementById("cold-line-" + i), hex = document.getElementById("cold-hex-" + i), glow = document.getElementById("cold-glow-" + i);
-      const len = Number(line.dataset.len), at = hex.dataset.at, t = 6.0 + i * 0.42;
-      tl.fromTo(line, { strokeDashoffset: len }, { strokeDashoffset: 0, duration: 0.5, ease: "power2.inOut" }, t);
-      tl.fromTo(hex, { opacity: 0, scale: 0.5, svgOrigin: at }, { opacity: 1, scale: 1, svgOrigin: at, duration: 0.32, ease: "back.out(2)" }, t + 0.38);
-      tl.fromTo(glow, { opacity: 0.8, scale: 0.3, svgOrigin: at }, { opacity: 0, scale: 1.4, svgOrigin: at, duration: 0.8, ease: "power2.out" }, t + 0.38);
+    // 4.15: the second question. Two sessions received only the replaced rule; one of them wrote a file.
+    tl.fromTo("#cold-q2 .w", { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.38, stagger: 0.11, ease: "power2.out" }, 4.2);
+    function light(i, t) {
+      const hex = document.getElementById("cold-hex-" + i), glow = document.getElementById("cold-glow-" + i), at = hex.dataset.at;
+      tl.fromTo(hex, { opacity: 0, scale: 0.5, svgOrigin: at }, { opacity: 1, scale: 1, svgOrigin: at, duration: 0.32, ease: "back.out(2)" }, t);
+      tl.fromTo(glow, { opacity: 0.8, scale: 0.3, svgOrigin: at }, { opacity: 0, scale: 1.4, svgOrigin: at, duration: 0.8, ease: "power2.out" }, t);
       tl.set(glow, { opacity: 0 }, 0);
       tl.set(hex, { opacity: 0 }, 0);
     }
-    tl.fromTo("#cold-q2", { opacity: 1 }, { opacity: 0, duration: 0.4, ease: "power1.in" }, 10.55);
+    light(0, 4.6);
+    tl.fromTo("#cold-line-0", { strokeDashoffset: 46 }, { strokeDashoffset: 0, duration: 0.3, ease: "power2.inOut" }, 4.9);
+    tl.fromTo("#cold-file-0", { opacity: 0, scale: 0.5, svgOrigin: "640 424" }, { opacity: 1, scale: 1, svgOrigin: "640 424", duration: 0.3, ease: "back.out(2)" }, 5.15);
+    tl.set("#cold-file-0", { opacity: 0 }, 0);
+    light(1, 5.45);
+    tl.fromTo("#cold-q2", { opacity: 1 }, { opacity: 0, duration: 0.35, ease: "power1.in" }, 7.75);
 
-    // 11.0: nothing answers.
-    tl.fromTo("#cold-q3a", { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.45, ease: "power2.out" }, 11.1);
-    tl.fromTo("#cold-q3b", { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.45, ease: "power2.out" }, 11.85);
-    tl.fromTo("#cold-q3", { opacity: 1 }, { opacity: 0, duration: 0.45, ease: "power1.in" }, 13.1);
-
-    // 13.0: the words and the amber leave; the check travels to where the logo's path begins.
-    tl.fromTo("#cold-result", { opacity: 1 }, { opacity: 0, duration: 0.4, ease: "power1.in" }, 13.0);
-    tl.fromTo("#cold-amber-svg", { opacity: 1 }, { opacity: 0, duration: 0.5, ease: "power1.in" }, 13.0);
-    tl.fromTo("#cold-check-light", { opacity: 0.3 }, { opacity: 0, duration: 0.5, ease: "power1.in" }, 13.0);
-    tl.fromTo("#cold-check", { x: 0, y: 0, scale: 1 }, { x: 87.9, y: 241.6, scale: 0.327, duration: 0.85, ease: "power2.inOut" }, 13.15);
-    tl.fromTo("#cold-check-mark", { opacity: 1 }, { opacity: 0, duration: 0.25, ease: "power1.in" }, 14.25);
-
+    // 7.85: the words and the amber leave; the check travels to where the logo's path begins.
+    tl.fromTo("#cold-result", { opacity: 1 }, { opacity: 0, duration: 0.4, ease: "power1.in" }, 7.85);
+    tl.fromTo("#cold-amber-svg", { opacity: 1 }, { opacity: 0, duration: 0.5, ease: "power1.in" }, 7.85);
+    tl.fromTo("#cold-check-light", { opacity: 0.3 }, { opacity: 0, duration: 0.5, ease: "power1.in" }, 7.85);
+    tl.fromTo("#cold-check", { x: 0, y: 0, scale: 1 }, { x: 87.9, y: 241.6, scale: 0.327, duration: 0.85, ease: "power2.inOut" }, 8.0);
+    tl.fromTo("#cold-check-mark", { opacity: 1 }, { opacity: 0, duration: 0.25, ease: "power1.in" }, 9.1);
     window.__timelines["cold"] = tl;
   </script>
 </template>
