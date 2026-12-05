@@ -17,19 +17,28 @@ internal sealed class MemoryGraphCanvas : Control
 {
     internal const double MinimumSideCardWidth = 500;
     internal const double MaxCardHeight = 320;
+    private const double MaxFitScale = 1.18;
     private readonly record struct Camera(Point Center, double Scale);
     private sealed record Gesture(IPointer Pointer, Point Start, Point Last, MemoryGraphSelection Hit, Vector InitialOffset, bool Moved = false);
     private sealed record CameraMotion(Camera From, Camera To, long Started);
     private sealed record NodeMotion(Dictionary<MemoryGraphKey, Vector> From, long Started);
-    /// <summary>The wave that paints new nodes and relationships. It starts at the first frame drawn after it is planned.</summary>
+    /// <summary>The wave that paints new nodes and relationships. It starts at the first frame drawn after it is planned.
+    /// Floors hold the opacity or drawn share a replaced wave had already reached, so its unfinished items carry on from there.</summary>
     private sealed record Reveal(IReadOnlyDictionary<MemoryGraphKey, int> Levels, HashSet<MemoryGraphKey> Nodes,
-        HashSet<MemoryGraphEdge> Edges, double Step, double Duration, long? Started);
+        HashSet<MemoryGraphEdgeId> Edges, IReadOnlyDictionary<MemoryGraphKey, double> NodeFloors,
+        IReadOnlyDictionary<MemoryGraphEdgeId, double> EdgeFloors, double Step, double Duration, long? Started);
+    /// <summary>What a still frame placed: captions and the rectangles they avoid. Motion frames reuse it while nothing that places them changed.</summary>
+    private sealed record CaptionLayout(Camera Camera, Size Size, MemoryGraphSelection Selection, Rect? Card, MemoryGraph Graph,
+        List<(MemoryGraphEdge Edge, FormattedText Text, Rect TextBounds, MemoryGraphEdgeCaption Caption)> Captions);
     /// <summary>The selection's halo, rings and travelling light. It waits for a running wave to end.</summary>
     private sealed record SelectionPulse(MemoryGraphSelection Target, long? Started);
     private readonly Dictionary<MemoryGraphKey, Point> anchors = [];
     private readonly Dictionary<MemoryGraphKey, Vector> offsets = [];
     private readonly Dictionary<MemoryGraphKey, (IBrush Brush, string Mark)> harnessMarks = [];
     private readonly List<MemoryGraphEdgeCaption> edgeCaptions = [];
+    private readonly Dictionary<MemoryGraphKey, double> framePulses = [];
+    private readonly HashSet<MemoryGraphKey> frameAdjacent = [];
+    private CaptionLayout? captionLayout;
     private readonly DispatcherTimer timer;
     private readonly DispatcherTimer repeatTimer;
     private IReadOnlyDictionary<MemoryGraphKey, int> relationships = new Dictionary<MemoryGraphKey, int>();
@@ -52,6 +61,9 @@ internal sealed class MemoryGraphCanvas : Control
     internal bool IsRevealing => reveal is not null;
     internal int RevealsStarted { get; private set; }
     internal int RevealingNodes => reveal?.Nodes.Count ?? 0;
+    internal IReadOnlyCollection<MemoryGraphKey> RevealingNodeKeys => reveal?.Nodes ?? [];
+    /// <summary>The opacity a node in the current wave carries on from, or 0 when it starts from nothing.</summary>
+    internal double RevealFloor(MemoryGraphKey key) => reveal?.NodeFloors.GetValueOrDefault(key) ?? 0;
 
     internal MemoryGraphCanvas()
     {
@@ -120,20 +132,50 @@ internal sealed class MemoryGraphCanvas : Control
 
     private void PlanReveal(MemoryGraph previous, bool continuing)
     {
+        // Relationships compare by type and ends: a fact that changes later, such as an acknowledgement, is not a new relationship.
+        var previousEdges = previous.Edges.Select(MemoryGraphEdgeId.Of).ToHashSet();
         var sameNodes = previous.Nodes.Count == graph.Nodes.Count && graph.Nodes.Keys.All(previous.Nodes.ContainsKey);
-        if (sameNodes && previous.Edges.Count == graph.Edges.Count && graph.Edges.ToHashSet().SetEquals(previous.Edges)) return;
+        if (sameNodes && graph.Edges.Select(MemoryGraphEdgeId.Of).ToHashSet().SetEquals(previousEdges)) return;
         // A wave that never reached the screen has shown nothing yet, so the whole new graph is new.
         if (reveal is { Started: null }) continuing = false;
-        var shownNodes = continuing ? graph.Nodes.Keys.Where(previous.Nodes.ContainsKey).ToHashSet() : [];
-        var shownEdges = continuing ? previous.Edges.ToHashSet() : [];
-        var nodes = graph.Nodes.Keys.Where(key => !shownNodes.Contains(key)).ToHashSet();
-        var edges = graph.Edges.Where(edge => !shownEdges.Contains(edge)).ToHashSet();
+        var wave = WaveSeconds(Stopwatch.GetTimestamp());
+        var nodes = new HashSet<MemoryGraphKey>(); var nodeFloors = new Dictionary<MemoryGraphKey, double>();
+        foreach (var key in graph.Nodes.Keys)
+        {
+            // In a continuing scope a node keeps what it already shows; one still fading in carries on from there.
+            var shown = continuing && previous.Nodes.ContainsKey(key) ? Appearance(key, wave) : 0;
+            if (shown >= 1) continue;
+            nodes.Add(key);
+            if (shown > 0) nodeFloors[key] = shown;
+        }
+        var edges = new HashSet<MemoryGraphEdgeId>(); var edgeFloors = new Dictionary<MemoryGraphEdgeId, double>();
+        foreach (var id in graph.Edges.Select(MemoryGraphEdgeId.Of))
+        {
+            var shown = continuing && previousEdges.Contains(id) ? Drawn(id, wave) : 0;
+            if (shown >= 1) continue;
+            edges.Add(id);
+            if (shown > 0) edgeFloors[id] = shown;
+        }
         if (ReducedMotion || nodes.Count + edges.Count == 0) { reveal = null; StartPendingPulse(); return; }
+        var shownNodes = graph.Nodes.Keys.Where(key => !nodes.Contains(key)).ToHashSet();
         var levels = MemoryGraphMotion.Levels(graph.Nodes.Keys, graph.Edges, Column, shownNodes);
-        var deepest = nodes.Select(key => levels[key]).Concat(edges.Select(edge => levels[edge.From])).DefaultIfEmpty(0).Max();
-        reveal = new(levels, nodes, edges, MemoryGraphMotion.RevealStep(deepest), MemoryGraphMotion.RevealDuration(deepest), null);
+        var deepest = nodes.Select(key => levels[key]).Concat(edges.Select(edge => EdgeLevel(levels, edge))).DefaultIfEmpty(0).Max();
+        reveal = new(levels, nodes, edges, nodeFloors, edgeFloors, MemoryGraphMotion.RevealStep(deepest), MemoryGraphMotion.RevealDuration(deepest), null);
         RevealsStarted++;
     }
+
+    private static int EdgeLevel(IReadOnlyDictionary<MemoryGraphKey, int> levels, MemoryGraphEdgeId edge) =>
+        MemoryGraphMotion.EdgeLevel(levels.GetValueOrDefault(edge.From), levels.GetValueOrDefault(edge.To));
+
+    private double WaveSeconds(long now) => reveal is { Started: { } began } ? Seconds(began, now) : 0;
+
+    /// <summary>A node's opacity in the wave at <paramref name="wave"/> seconds; 1 when it is not part of a wave.</summary>
+    private double Appearance(MemoryGraphKey key, double wave) => reveal is { } r && r.Nodes.Contains(key)
+        ? MemoryGraphMotion.Resume(r.NodeFloors.GetValueOrDefault(key), MemoryGraphMotion.NodeAppearance(r.Levels.GetValueOrDefault(key), r.Step, wave)) : 1;
+
+    /// <summary>A relationship's drawn share in the wave at <paramref name="wave"/> seconds; 1 when it is not part of a wave.</summary>
+    private double Drawn(MemoryGraphEdgeId edge, double wave) => reveal is { } r && r.Edges.Contains(edge)
+        ? MemoryGraphMotion.Resume(r.EdgeFloors.GetValueOrDefault(edge), MemoryGraphMotion.EdgeProgress(EdgeLevel(r.Levels, edge), r.Step, wave)) : 1;
 
     internal void SetSelection(MemoryGraphSelection next)
     {
@@ -178,8 +220,10 @@ internal sealed class MemoryGraphCanvas : Control
         if (Bounds.Width <= 0 || Bounds.Height <= 0 || anchors.Count == 0) return;
         var left = anchors.Values.Min(point => point.X); var right = anchors.Values.Max(point => point.X);
         var top = anchors.Values.Min(point => point.Y); var bottom = anchors.Values.Max(point => point.Y);
+        // The largest node's extra radius, at the largest fit, widens the room kept above and below for its name label.
+        var grow = Math.Max(0, MemoryGraphMotion.RadiusScale(relationships.Values.DefaultIfEmpty(0).Max()) - 1) * Math.Clamp(MaxFitScale * 14, 6, 22);
         camera = new(new((left + right) / 2, (top + bottom) / 2),
-            Math.Clamp(Math.Min((Bounds.Width - 135) / Math.Max(1, right - left), (Bounds.Height - 76) / Math.Max(1, bottom - top)), .02, 1.18));
+            Math.Clamp(Math.Min((Bounds.Width - 135) / Math.Max(1, right - left), (Bounds.Height - 76 - 2 * grow) / Math.Max(1, bottom - top)), .02, MaxFitScale));
         needsFit = false; lastFitBounds = Bounds.Size;
     }
 
@@ -224,20 +268,17 @@ internal sealed class MemoryGraphCanvas : Control
             FitCamera();
         var now = Stopwatch.GetTimestamp();
         EnsureMotion(now);
-        var wave = reveal is { Started: { } began } ? Seconds(began, now) : 0;
+        var wave = WaveSeconds(now);
         double? lit = pulse is { Started: { } lightFrom } ? Seconds(lightFrom, now) : null;
         var phase = lit is { } litFor ? MemoryGraphMotion.CyclePhase(litFor) : 0;
-        var pulses = new Dictionary<MemoryGraphKey, double>();
-        var progress = new Dictionary<MemoryGraphEdge, double>();
-        var adjacent = new HashSet<MemoryGraphKey>();
+        var pulses = framePulses; pulses.Clear();
+        var adjacent = frameAdjacent; adjacent.Clear();
         foreach (var edge in graph.Edges)
         {
             var selected = selection.Edge == edge;
             var related = selected || edge.From == selection.Node || edge.To == selection.Node;
             if (related) { adjacent.Add(edge.From); adjacent.Add(edge.To); }
-            var drawn = reveal is { } planned && planned.Edges.Contains(edge)
-                ? MemoryGraphMotion.EdgeProgress(planned.Levels[edge.From], planned.Step, wave) : 1;
-            progress[edge] = drawn;
+            var drawn = Drawn(MemoryGraphEdgeId.Of(edge), wave);
             double? light = lit is not null && related ? phase : null;
             if (light is not null)
             {
@@ -256,20 +297,36 @@ internal sealed class MemoryGraphCanvas : Control
         {
             var center = Screen(PointOf(node.Key));
             if (!visibleNodes.Contains(center)) continue;
-            var appear = 1d;
+            var appear = Appearance(node.Key, wave);
             var glow = MemoryGraphMotion.RestGlow;
             if (reveal is { } arriving && arriving.Nodes.Contains(node.Key))
-            {
-                appear = MemoryGraphMotion.NodeAppearance(arriving.Levels[node.Key], arriving.Step, wave);
-                glow = MemoryGraphMotion.NodeGlow(arriving.Levels[node.Key], arriving.Step, wave);
-            }
+                glow = MemoryGraphMotion.NodeGlow(arriving.Levels.GetValueOrDefault(node.Key), arriving.Step, wave);
             if (pulses.TryGetValue(node.Key, out var passing))
                 glow = Math.Max(glow, MemoryGraphMotion.RestGlow + (1 - MemoryGraphMotion.RestGlow) * passing);
             var isSelected = selection.Node == node.Key;
             var halo = !isSelected ? 0 : lit is { } since ? MemoryGraphMotion.HaloOpacity(since) : pulse is { Started: null } ? 0 : 1;
             DrawNode(context, node, center, isSelected, adjacent.Contains(node.Key), occupied, appear, glow, halo, isSelected ? lit : null);
         }
-        foreach (var edge in graph.Edges.OrderBy(CaptionPriority)) DrawEdgeCaption(context, edge, viewport, occupied, progress[edge]);
+        // Placement depends only on the graph, camera, size, selection and card, never on motion; reuse it while those hold.
+        if (captionLayout is not { } layout || layout.Camera != camera || layout.Size != Bounds.Size || layout.Selection != selection ||
+            layout.Card != cardOcclusion || !ReferenceEquals(layout.Graph, graph) || offsets.Count != 0)
+        {
+            layout = new(camera, Bounds.Size, selection, cardOcclusion, graph, []);
+            foreach (var edge in graph.Edges.OrderBy(CaptionPriority))
+                if (PlaceEdgeCaption(edge, viewport, occupied) is { } placed) layout.Captions.Add(placed);
+            captionLayout = offsets.Count == 0 ? layout : null;
+        }
+        foreach (var (edge, text, textBounds, caption) in layout.Captions)
+        {
+            // A caption keeps its place during the wave and becomes visible as its line completes.
+            var drawn = Drawn(MemoryGraphEdgeId.Of(edge), wave);
+            using (Fade(context, drawn * drawn))
+            {
+                context.DrawRectangle(Night.Ground, selection.Edge == edge ? new Pen(Night.Copilot, 1) : null, caption.Bounds, 3, 3);
+                context.DrawText(text, textBounds.TopLeft);
+            }
+            edgeCaptions.Add(caption);
+        }
 
         void Glow(MemoryGraphKey key, double value)
         {
@@ -342,17 +399,18 @@ internal sealed class MemoryGraphCanvas : Control
             edge.From == selected.To || edge.To == selected.To) ? 1 : 2;
     }
 
-    private void DrawEdgeCaption(DrawingContext context, MemoryGraphEdge edge, Rect viewport, List<Rect> occupied, double drawn)
+    private (MemoryGraphEdge Edge, FormattedText Text, Rect TextBounds, MemoryGraphEdgeCaption Caption)? PlaceEdgeCaption(
+        MemoryGraphEdge edge, Rect viewport, List<Rect> occupied)
     {
         const double minFont = 9.5;
         const double padding = 3;
         var from = Screen(PointOf(edge.From)); var to = Screen(PointOf(edge.To));
         var vector = Delta(to, from);
         var midpoint = from + vector * .5;
-        if (!viewport.Contains(midpoint) || occupied.Any(box => box.Contains(midpoint))) return;
+        if (!viewport.Contains(midpoint) || occupied.Any(box => box.Contains(midpoint))) return null;
         var available = Math.Min(vector.Length - NodeRadius(edge.From) - NodeRadius(edge.To) - 14,
             2 * Math.Min(midpoint.X, viewport.Right - midpoint.X)) - 2 * padding;
-        if (available <= 0) return;
+        if (available <= 0) return null;
         var title = edge.Type.Replace('_', ' ').ToLowerInvariant();
         var selected = selection.Edge == edge;
         var brush = selected ? Night.Text : Night.Secondary;
@@ -364,16 +422,10 @@ internal sealed class MemoryGraphCanvas : Control
             var textBounds = CenteredBounds(text, midpoint);
             var bounds = textBounds.Inflate(new Thickness(padding, 1));
             if (!viewport.Contains(bounds.TopLeft) || !viewport.Contains(bounds.BottomRight) || occupied.Any(other => other.Intersects(bounds))) continue;
-            // A caption keeps its place during the wave and becomes visible as its line completes.
-            using (Fade(context, drawn * drawn))
-            {
-                context.DrawRectangle(Night.Ground, selected ? new Pen(Night.Copilot, 1) : null, bounds, 3, 3);
-                context.DrawText(text, textBounds.TopLeft);
-            }
             occupied.Add(bounds.Inflate(1));
-            edgeCaptions.Add(new(edge, title, bounds, font));
-            break;
+            return (edge, text, textBounds, new(edge, title, bounds, font));
         }
+        return null;
     }
 
     private void DrawNode(DrawingContext context, MemoryGraphNode node, Point at, bool selected, bool related, List<Rect> occupied,
@@ -436,10 +488,10 @@ internal sealed class MemoryGraphCanvas : Control
         base.OnPointerPressed(e);
         if (!e.GetCurrentPoint(this).Properties.IsLeftButtonPressed || drag is not null) return;
         var point = e.GetPosition(this);
+        // The hit sees only what is already visible; then touching the graph completes the wave.
         var hit = Hit(point);
         cameraMotion = null; nodeMotion = null;
-        // Touching the graph completes the wave, so nothing the pointer can reach is still invisible.
-        if (reveal is not null) { reveal = null; StartPendingPulse(); }
+        if (reveal is not null) { reveal = null; StartPendingPulse(); InvalidateVisual(); }
         drag = new(e.Pointer, point, point, hit, hit.Node is { } node ? offsets.GetValueOrDefault(node) : default);
         Focus(); e.Pointer.Capture(this); e.Handled = true;
     }
@@ -612,12 +664,17 @@ internal sealed class MemoryGraphCanvas : Control
     private Point World(Point p) => camera.Center + Delta(p, new Point(Bounds.Width / 2, Bounds.Height / 2)) / camera.Scale;
     private MemoryGraphSelection Hit(Point p)
     {
+        // During the wave, what has not yet appeared takes no pointer input and names nothing in a tooltip.
+        var wave = WaveSeconds(Stopwatch.GetTimestamp());
+        bool Shown(MemoryGraphEdge edge, bool caption) =>
+            (caption ? Math.Pow(Drawn(MemoryGraphEdgeId.Of(edge), wave), 2) : Drawn(MemoryGraphEdgeId.Of(edge), wave)) >= MemoryGraphMotion.HitOpacity;
         foreach (var caption in edgeCaptions)
-            if (caption.Bounds.Contains(p)) return new(null, caption.Edge);
+            if (caption.Bounds.Contains(p) && Shown(caption.Edge, caption: true)) return new(null, caption.Edge);
         MemoryGraphKey? node = null;
         var best = double.MaxValue;
         foreach (var key in anchors.Keys)
         {
+            if (Appearance(key, wave) < MemoryGraphMotion.HitOpacity) continue;
             var distance = Delta(Screen(PointOf(key)), p).Length;
             if (distance < NodeRadius(key) + 5 && distance < best) { best = distance; node = key; }
         }
@@ -627,7 +684,7 @@ internal sealed class MemoryGraphCanvas : Control
         foreach (var edge in graph.Edges)
         {
             var from = Screen(PointOf(edge.From)); var vector = Delta(Screen(PointOf(edge.To)), from);
-            if (vector.Length < NodeRadius(edge.From) + NodeRadius(edge.To) + 2) continue;
+            if (vector.Length < NodeRadius(edge.From) + NodeRadius(edge.To) + 2 || !Shown(edge, caption: false)) continue;
             var ahead = Delta(p, from);
             var fraction = Math.Clamp((ahead.X * vector.X + ahead.Y * vector.Y) / (vector.X * vector.X + vector.Y * vector.Y), 0, 1);
             var distance = (ahead - vector * fraction).Length;

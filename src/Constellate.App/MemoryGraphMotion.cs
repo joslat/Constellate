@@ -1,5 +1,12 @@
 namespace Constellate.App;
 
+/// <summary>A relationship's identity for motion: its type and its ends. Facts such as the clock or an acknowledgement
+/// that change later do not make it a new relationship.</summary>
+internal readonly record struct MemoryGraphEdgeId(string Type, MemoryGraphKey From, MemoryGraphKey To)
+{
+    internal static MemoryGraphEdgeId Of(MemoryGraphEdge edge) => new(edge.Type, edge.From, edge.To);
+}
+
 /// <summary>
 /// Pure timing, ordering and sizing rules for the Memory Navigator graph. Motion only changes how the
 /// recorded graph arrives on screen; the final frame is the still graph with the same faint glow on every node.
@@ -125,6 +132,18 @@ internal static class MemoryGraphMotion
         var start = NodeStart(fromLevel, step) + step / 4;
         return EaseInOut(Part(seconds - start, NodeStart(fromLevel + 1, step) - start));
     }
+
+    /// <summary>
+    /// The level a relationship is drawn from. Normally its source's level; when its target sits deeper (a relationship
+    /// from a later walk into a node the first walk reached), it starts later so it still arrives as its target appears.
+    /// </summary>
+    internal static int EdgeLevel(int fromLevel, int toLevel) => Math.Max(fromLevel, toLevel - 1);
+
+    /// <summary>Continues a fade that a replaced wave had already started, so nothing on screen dims or jumps.</summary>
+    internal static double Resume(double floor, double part) => Math.Clamp(floor, 0, 1) + (1 - Math.Clamp(floor, 0, 1)) * Math.Clamp(part, 0, 1);
+
+    /// <summary>Below this opacity a node, line or caption is not yet visible enough to take the pointer.</summary>
+    internal const double HitOpacity = .2;
 
     internal static double HaloOpacity(double seconds) => EaseOut(Part(seconds, HaloSeconds));
 

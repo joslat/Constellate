@@ -249,8 +249,9 @@ public sealed partial class MemoryView
         if (!changed && !syncGraphSelection) return;
         if (changed)
         {
-            // Same scope, target, filter and document: only the clock moved, so the wave paints only what is new.
-            var continuing = presentedGraph is { } previous && ReferenceEquals(previous.Document, controller.Document) &&
+            // Same workspace, scope, target and filter: only the clock moved or the live feed grew (each live update is a
+            // new document), so what is already on screen stays and the wave paints only what is new.
+            var continuing = presentedGraph is { } previous && previous.Document.Workspace == controller.Document.Workspace &&
                 previous.Scope == memoryScope && previous.Target == target && previous.Filter == filter;
             presentedGraph = scope;
             memoryGraph = MemoryGraph.At(scene, controller.Document, memoryScope, target, filter);

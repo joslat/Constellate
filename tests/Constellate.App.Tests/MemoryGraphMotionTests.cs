@@ -49,6 +49,124 @@ public sealed class MemoryGraphMotionTests
         Assert.All(graph.Nodes.Keys.Where(key => !targets.Contains(key)), key => Assert.Equal(0, levels[key]));
         Assert.All(graph.Edges, edge => Assert.True(levels[edge.To] <= levels[edge.From] + 1));
         Assert.True(MemoryGraphMotion.RevealDuration(levels.Values.Max()) <= MemoryGraphMotion.MaxRevealSeconds + 1e-9);
+        // Every line starts after its source appears and never arrives before its target appears.
+        Assert.All(graph.Edges, edge =>
+        {
+            var level = MemoryGraphMotion.EdgeLevel(levels[edge.From], levels[edge.To]);
+            Assert.True(level >= levels[edge.From] && level + 1 >= levels[edge.To]);
+        });
+    }
+
+    [Fact]
+    public void ALineFromALaterWalkArrivesAsItsTargetAppears()
+    {
+        // a → b → c is the first walk. x and y form a cycle with no start node, so x starts a second walk at level 0,
+        // while its relationship x → c points at a node the first walk reached at level 2.
+        var a = Key(MemoryGraphKind.Task, "a"); var b = Key(MemoryGraphKind.Revision, "b"); var c = Key(MemoryGraphKind.Packet, "c");
+        var x = Key(MemoryGraphKind.Decision, "x"); var y = Key(MemoryGraphKind.Revision, "y");
+        var levels = MemoryGraphMotion.Levels([a, b, c, x, y], [Edge(a, b), Edge(b, c), Edge(x, y), Edge(y, x), Edge(x, c)], MemoryGraphCanvas.Column);
+        Assert.Equal([0, 1, 2, 0, 1], new[] { levels[a], levels[b], levels[c], levels[x], levels[y] });
+
+        var level = MemoryGraphMotion.EdgeLevel(levels[x], levels[c]);
+        Assert.Equal(1, level);
+        var step = MemoryGraphMotion.RevealStep(2);
+        var appears = MemoryGraphMotion.NodeStart(levels[c], step);
+        Assert.True(MemoryGraphMotion.EdgeProgress(level, step, appears - .02) < 1);
+        Assert.Equal(1, MemoryGraphMotion.EdgeProgress(level, step, appears), 9);
+        Assert.Equal(0, MemoryGraphMotion.EdgeProgress(level, step, MemoryGraphMotion.NodeStart(levels[x], step) + step / 4));
+        // A relationship back to a node already shown keeps its source's level.
+        Assert.Equal(1, MemoryGraphMotion.EdgeLevel(1, 0));
+    }
+
+    [Fact]
+    public void AReplacedWaveCarriesOnAndARelationshipIsItsTypeAndEnds()
+    {
+        Assert.Equal(.4, MemoryGraphMotion.Resume(.4, 0), 9);
+        Assert.Equal(1, MemoryGraphMotion.Resume(.4, 1), 9);
+        Assert.Equal(.7, MemoryGraphMotion.Resume(.4, .5), 9);
+        Assert.Equal(.5, MemoryGraphMotion.Resume(0, .5), 9);
+        for (var part = 0d; part < 1; part += .05)
+            Assert.True(MemoryGraphMotion.Resume(.3, part + .05) >= MemoryGraphMotion.Resume(.3, part));
+
+        var from = Key(MemoryGraphKind.Packet, "p"); var to = Key(MemoryGraphKind.Session, "s");
+        var received = new MemoryGraphEdge("RECEIVED", from, to, "tool returned", DateTimeOffset.UnixEpoch);
+        var acknowledged = new MemoryGraphEdge("RECEIVED", from, to, "tool returned", DateTimeOffset.UnixEpoch.AddMinutes(3)) { InputAcknowledged = true };
+        Assert.NotEqual(received, acknowledged);
+        Assert.Equal(MemoryGraphEdgeId.Of(received), MemoryGraphEdgeId.Of(acknowledged));
+        Assert.NotEqual(MemoryGraphEdgeId.Of(received), MemoryGraphEdgeId.Of(new MemoryGraphEdge("DELIVERED", from, to)));
+    }
+
+    [AvaloniaFact]
+    public void LiveUpdatesPaintOnlyTheNewNodesAndKeepTheRestOnScreen()
+    {
+        var story = ReplayTests.Story();
+        var controller = new ReplayController(ReplayDocument.FromAuthoredEvents(story.Events.Take(12)));
+        controller.Connect(null);
+        controller.SetView(ReplayView.Memory);
+        var window = App.CreateWindow(controller);
+        window.Width = 1440; window.Height = 900;
+        window.Show();
+        Settle();
+        var memory = Find<MemoryView>(window, "LedgerMemoryView");
+        var canvas = Find<MemoryGraphCanvas>(memory, "MemoryGraphCanvas");
+        try
+        {
+            Assert.True(controller.FollowingLive);
+            Click(Find<Button>(memory, "MemoryLayoutGraph"));
+            // Let the first wave finish at once, then allow motion again.
+            memory.ReducedMotion = true; memory.ReducedMotion = false;
+            Assert.False(canvas.IsRevealing);
+            var before = MemoryGraph.At(controller.Scene, controller.Document, MemoryScope.Workspace, null, controller.HarnessFilter);
+            var started = canvas.RevealsStarted;
+
+            // Each live update is a new document for the same workspace.
+            controller.Receive(ReplayDocument.FromAuthoredEvents(story.Events.Take(21)));
+            Settle();
+            var after = MemoryGraph.At(controller.Scene, controller.Document, MemoryScope.Workspace, null, controller.HarnessFilter);
+            var added = after.Nodes.Keys.Where(key => !before.Nodes.ContainsKey(key)).ToHashSet();
+            Assert.NotEmpty(added);
+            Assert.NotEmpty(before.Nodes);
+            Assert.Equal(started + 1, canvas.RevealsStarted);
+            Assert.Equal(added, canvas.RevealingNodeKeys.ToHashSet());
+
+            // The same snapshot again changes nothing on screen and starts no wave.
+            memory.ReducedMotion = true; memory.ReducedMotion = false;
+            controller.Receive(ReplayDocument.FromAuthoredEvents(story.Events.Take(21)));
+            Settle();
+            Assert.Equal(started + 1, canvas.RevealsStarted);
+            Assert.False(canvas.IsRevealing);
+        }
+        finally { window.Close(); }
+    }
+
+    [AvaloniaFact]
+    public void WhatTheWaveHasNotShownYetTakesNoPointerInput()
+    {
+        var (controller, window, memory, canvas) = Open();
+        try
+        {
+            memory.ReducedMotion = true;
+            Click(Find<Button>(memory, "MemoryLayoutGraph"));
+            Click(Find<Button>(memory, "MemoryGraphCloseCard"));
+            var scene = controller.Scene;
+            var graph = MemoryGraph.At(scene, controller.Document, MemoryScope.Session, "chat-2", null);
+            canvas.SetGraph(graph, scene);
+            Settle();
+            var node = graph.Nodes.Keys.First();
+            var at = canvas.PositionOf(node)!.Value;
+            Assert.Equal(node, canvas.HitAt(at).Node);
+
+            // A new wave is planned and has not reached the screen: nothing in it is visible, so nothing in it is hit.
+            memory.ReducedMotion = false;
+            canvas.SetGraph(MemoryGraph.At(scene, controller.Document, MemoryScope.Workspace, null, null), scene);
+            Assert.True(canvas.IsRevealing);
+            var position = canvas.PositionOf(node)!.Value;
+            Assert.Equal(default, canvas.HitAt(position));
+            // Less motion shows the final state, and every node takes the pointer again.
+            memory.ReducedMotion = true;
+            Assert.Equal(node, canvas.HitAt(position).Node);
+        }
+        finally { window.Close(); }
     }
 
     [Fact]
@@ -164,19 +282,31 @@ public sealed class MemoryGraphMotionTests
             canvas.SetGraph(MemoryGraph.At(scene, controller.Document, MemoryScope.Session, "chat-2", null), scene, continuing: true);
             Assert.Equal(2, canvas.RevealsStarted);
             Settle();
-            // Same scope, clock moved: the nodes already shown stay; only the new ones are painted.
+            // Same scope, clock moved while the wave still runs: the new nodes join it, and the control graph's nodes
+            // that were still fading in carry on from the opacity they had reached instead of jumping to full.
             canvas.SetGraph(same, scene, continuing: true);
             Assert.Equal(3, canvas.RevealsStarted);
-            Assert.Equal(same.Nodes.Keys.Count(key => !control.Nodes.ContainsKey(key)), canvas.RevealingNodes);
+            Assert.All(same.Nodes.Keys.Where(key => !control.Nodes.ContainsKey(key)), key => Assert.Contains(key, canvas.RevealingNodeKeys));
+            Assert.Contains(canvas.RevealingNodeKeys, control.Nodes.ContainsKey);
+            Assert.All(canvas.RevealingNodeKeys, key => Assert.InRange(canvas.RevealFloor(key), 0, .999));
+            // Once a wave has finished, a continuing step paints only the new nodes.
+            memory.ReducedMotion = true;
+            canvas.SetGraph(control, scene);
+            memory.ReducedMotion = false;
+            Assert.False(canvas.IsRevealing);
+            Assert.Equal(3, canvas.RevealsStarted);
+            canvas.SetGraph(same, scene, continuing: true);
+            Assert.Equal(4, canvas.RevealsStarted);
+            Assert.Equal(same.Nodes.Keys.Where(key => !control.Nodes.ContainsKey(key)).ToHashSet(), canvas.RevealingNodeKeys.ToHashSet());
             Assert.True(canvas.RevealingNodes < same.Nodes.Count);
             Settle();
             // A different scope paints the whole graph.
             canvas.SetGraph(control, scene);
             Assert.Equal(control.Nodes.Count, canvas.RevealingNodes);
-            Assert.Equal(4, canvas.RevealsStarted);
+            Assert.Equal(5, canvas.RevealsStarted);
             canvas.SetGraph(same, scene);
             Assert.Equal(same.Nodes.Count, canvas.RevealingNodes);
-            Assert.Equal(5, canvas.RevealsStarted);
+            Assert.Equal(6, canvas.RevealsStarted);
 
             memory.ReducedMotion = true;
             Assert.False(canvas.IsRevealing);
@@ -186,7 +316,7 @@ public sealed class MemoryGraphMotionTests
             canvas.SetGraph(control, scene);
             canvas.SetSelection(new(Assert.Single(control.Nodes.Keys, key => key.Kind == MemoryGraphKind.Session), null));
             Settle();
-            Assert.Equal(5, canvas.RevealsStarted);
+            Assert.Equal(6, canvas.RevealsStarted);
             Assert.False(canvas.IsRevealing);
             Assert.False(canvas.MotionRunning);
         }
