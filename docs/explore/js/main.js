@@ -827,7 +827,7 @@ function tipParts(o) {
       facts: [r.at ? `${said ? 'approved' : r.state === 'superseded' ? 'replaced' : 'recorded'} at ${hhmm(r.at)} UTC` : null],
       what: 'A rule’s words at one moment. An agent can propose words; only the owner’s approval makes them the rule.', act: 'Click to read its record.' };
   }
-  if (o.label === 'Interaction') return { kind: 'Your words', body: `“${p.text}”`, facts: [p.at ? `recorded at ${hhmm(p.at)} UTC` : null],
+  if (o.label === 'Interaction') return { kind: 'The approved sentence', body: `“${p.text}”`, facts: [p.at ? `recorded at ${hhmm(p.at)} UTC` : null],
     what: 'The sentence the owner approved, kept word for word. The approved rule is made from it.', act: 'Click to read its record.' };
   if (o.label === 'Artifact') return { kind: 'File version', title: p.path, facts: [o.session ? `written by the ${o.session.props.role} session` : null],
     what: 'One version of a file that a session wrote.', act: 'Click to read its record.' };
@@ -1149,7 +1149,7 @@ function inspectLoopMoment(sc) {
   const step = stepAt(sc.index);
   const markName = (x) => (x.kind === 'session' ? `${roleOf(x.node)} session` : x.kind === 'delivery' ? `${roleOf(x.session)} received ${revName(x.revision)}`
     : x.kind === 'revision' ? `${revName(x.node)}, ${x.record?.state ?? 'recorded'}` : x.kind === 'state' ? `${revName(x.node)}, ${x.record.state === 'superseded' ? 'replaced' : x.record.state}`
-      : x.kind === 'artifact' ? `${x.node.props.path} (${roleOf(x.node.session)})` : x.kind === 'check' ? `check, ${x.node.props.rowCount} rows` : x.kind === 'words' ? 'your words' : x.kind);
+      : x.kind === 'artifact' ? `${x.node.props.path} (${roleOf(x.node.session)})` : x.kind === 'check' ? `check, ${x.node.props.rowCount} rows` : x.kind === 'words' ? 'the approved sentence' : x.kind);
   const placed = sc.arrived.filter((x) => ['session', 'delivery', 'revision', 'state', 'artifact', 'check', 'words'].includes(x.kind));
   const eventLine = (e) => h('li', {}, h('code', {}, `${e.seq}`), ` ${hms(e.at)} · ${e.kind ?? 'not reported'}${e.session ? ` · ${roleOf(e.session)}` : ''}`);
   return [
@@ -1169,7 +1169,7 @@ function inspectLoopMoment(sc) {
 function fillLoopNodes() {
   const nodes = loopView.drawnNodes();
   const name = (x) => x.label === 'Session' ? `${x.props.role} session` : x.label === 'Artifact' ? `${x.props.path} (${x.session?.props.role ?? ''})`
-    : x.label === 'Check' ? `${x.props.passed ? 'Passed' : 'Failed'} check, ${x.props.rowCount} rows` : x.label === 'Interaction' ? 'Your words'
+    : x.label === 'Check' ? `${x.props.passed ? 'Passed' : 'Failed'} check, ${x.props.rowCount} rows` : x.label === 'Interaction' ? 'The approved sentence'
     : x.label === 'Revision' ? `${x.decision?.props.key ?? 'revision'} R${(x.decision?.revisions.indexOf(x) ?? -1) + 1}, ${x.props.state}` : x.label;
   $('#loop-nodes').replaceChildren(...nodes.map((x) => h('li', {}, h('button', { type: 'button', 'data-node': x.id, onclick: () => pickLoop(x) }, name(x)))));
 }
@@ -1216,16 +1216,16 @@ function inspectLoopMode(mode) {
   const p = LP.paths[0];
   const failed = LP.of('Check').find((c) => c.props.passed === false);
   const pathPart = p ? [
-    h('h2', {}, 'From the passing check to your words'),
+    h('h2', {}, 'From the passing check to the approved sentence'),
     h('ol', { class: 'hops' },
       h('li', {}, loopPick(p.check, `Check passed, ${p.check.props.rowCount} rows`)),
       h('li', {}, 'against ', loopPick(p.artifact, p.artifact.props.path)),
       h('li', {}, 'written by the ', loopPick(p.session, `${p.session.props.role} session`)),
       h('li', {}, `which received a packet (${p.session.received.find((x) => x.packet === p.packet)?.delivery.basis ?? 'delivery not reported'})`),
       h('li', {}, 'holding ', loopPick(p.revision, `the ${p.revision.props.state} revision`), ` (basis: ${p.revision.props.basis})`),
-      h('li', {}, 'made from ', loopPick(p.words, 'your words'))),
+      h('li', {}, 'made from ', loopPick(p.words, 'the approved sentence'))),
     h('blockquote', { class: 'yours' }, p.words.props.text),
-  ] : [h('p', {}, 'No passing check with a path to your words is in this store.')];
+  ] : [h('p', {}, 'No passing check with a path to an approved sentence is in this store.')];
   const stalePart = [
     h('h2', {}, 'Who held the replaced rule'),
     h('ul', { class: 'paths' }, LP.stale.map((s) => h('li', {}, loopPick(s.session, `${s.session.props.role} session`),
@@ -1248,7 +1248,7 @@ function inspectLoopNode(x) {
   const nm = (o) => o.props.role ?? o.props.key ?? o.props.path ?? o.props.name ?? o.props.id ?? o.label;
   return [
     h('p', { class: 'kind' }, x.label),
-    h('h2', {}, x.props.role ?? x.props.path ?? x.props.key ?? (x.label === 'Interaction' ? 'Your words' : x.label)),
+    h('h2', {}, x.props.role ?? x.props.path ?? x.props.key ?? (x.label === 'Interaction' ? 'The approved sentence' : x.label)),
     loopView.scene().atEnd ? null : h('p', { class: 'muted' }, `The replay is at ${hms(loopView.scene().at)} UTC. This is the record as the store holds it at the end of the recording.`),
     facts(rows),
     h('h3', {}, `Relationships (${n(rels.length)})`),

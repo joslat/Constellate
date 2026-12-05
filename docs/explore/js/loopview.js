@@ -1,6 +1,6 @@
 // The recorded loop, drawn as the product draws it: sessions on a trail in time order (not to scale),
 // what each received above it, what it made below it. Amber is work done under a rule that has since
-// been replaced; white is yours, and the white path runs from the passing check to your sentence.
+// been replaced; white is what the owner approved, and the white path runs from the passing check to that sentence.
 //
 // The drawing shows one moment of the recorded run (model.js loopAt): only what the store had recorded by then,
 // each rule in the state it was in. As the replay moves forward, marks arrive in the page's motion language: a
@@ -300,7 +300,7 @@ export function createLoopView(canvas, loop, timeline, { onPick, onHover, reduce
       ctx.beginPath(); ctx.arc(x, y, 2.6, 0, Math.PI * 2); ctx.fillStyle = C.white; ctx.fill();
       const onLeft = x > W * 0.55, tx = x + (onLeft ? -16 : 16), align = onLeft ? 'right' : 'left';
       const room = (onLeft ? x : W - x) - 24;
-      label(`Your words, ${hhmm(w.props.at)} UTC`, tx, y - 7, C.white, { align, size: narrow ? 11 : 12, weight: 600 });
+      label(`Approved sentence, ${hhmm(w.props.at)} UTC`, tx, y - 7, C.white, { align, size: narrow ? 11 : 12, weight: 600 });
       label(`“${w.props.text}”`, tx, y + 9, C.text, { align, size: narrow ? 10.5 : 12, max: room });
     }
     for (const s of loop.sessions) {

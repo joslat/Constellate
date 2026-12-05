@@ -82,7 +82,9 @@ $words = (Invoke-Store $loop (Get-QueryFile 'demo/queries/02-path-to-your-words.
 $proof = (Invoke-Store $loop (Get-QueryFile 'demo/queries/03-full-proof.cypher'))[0]
 $sentence = 'The importer must save each row and its checkpoint together.'
 Add-Result 'loop store' '01-stale-work returns the Importer and the Proposer' ((@($stale).Count -eq 2) -and ((@($stale.session) -join ',') -ceq 'Importer,Proposer')) "rows: $(@($stale).Count)"
-Add-Result 'loop store' '02-path-to-your-words ends in the typed sentence' ((@($words).Count -eq 1) -and ($words[0].words -ceq $sentence) -and ($words[0].rows -eq 24)) "rows: $(@($words).Count)"
+Add-Result 'loop store' '02-path-to-your-words ends in the approved sentence' ((@($words).Count -eq 1) -and ($words[0].words -ceq $sentence) -and ($words[0].rows -eq 24)) "rows: $(@($words).Count)"
+$hops = ([regex]::Matches(((Get-QueryFile 'demo/queries/02-path-to-your-words.cypher') -replace '(?m)^\s*//.*$', ''), '-\[:')).Count
+Add-Result 'loop store' 'the path query walks five relationships, the five hops the README names' (($hops -eq 5) -and ((Get-Content -LiteralPath (Join-Path $root 'README.md') -Raw).Contains('five hops: check, file, session, delivery, rule, sentence'))) "relationships: $hops"
 Add-Result 'loop store' '03-full-proof: 23 rows before, 24 after, the sentence' ((@($proof).Count -eq 1) -and ($proof[0].rowsBefore -eq 23) -and ($proof[0].rowsAfter -eq 24) -and ($proof[0].approvedInstruction -ceq $sentence)) "rows: $(@($proof).Count)"
 
 # --- Facts from the build store ------------------------------------------------------------------
@@ -128,6 +130,7 @@ Add-Result 'outside stores' 'the most rewritten rule of relate changed between 6
 $toolchain = (Invoke-Store $outside.relate (Get-QueryFile 'demo/outside-queries/10-relate-toolchain.cypher'))[0][0]
 $f.oRelateRust = $toolchain.rustFiles
 $f.oRelateRustTree = $toolchain.rustFilesInTree
+$f.oRelateStale = $toolchain.files
 $keyring = (Invoke-Store $outside.goose (Get-QueryFile 'demo/outside-queries/11-goose-two-harnesses.cypher'))[0][0]
 $f.oGooseBoth = $keyring.commitsMadeUnderBoth
 $rewrite = (Invoke-Store $outside['browser-use'] (Get-QueryFile 'demo/outside-queries/12-browser-use-before-1.0.cypher'))[0][0]
@@ -162,6 +165,7 @@ $claims = @(
     @('README.md', "The build store has $($N.buildEntries)"),
     @('README.md', "all $($N.oRelateCommits) commits; $($N.oRelateRules) rules with $($N.oRelateRevisions) revisions of their words ($($N.oRelateEntries) entries)"),
     @('README.md', "$($N.oRelateRust) of the $($N.oRelateRustTree) Rust files in the tree"),
+    @('README.md', "among $($N.oRelateStale) files of every kind"),
     @('README.md', "`"$($N.oRelateTopRule)`" has had $($N.oRelateTopRevisions) revisions between 6 and 30 November 2026"),
     @('README.md', "commits since 1 September 2025 ($($N.oGooseEntries) entries)"),
     @('README.md', "$($N.oGooseBoth) commits were made while both texts stood"),

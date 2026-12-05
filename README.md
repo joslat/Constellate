@@ -59,7 +59,7 @@ stores disagree.
 
 ## First result in 30 seconds
 
-The recorded run, in three sentences. An agent wrote an importer under a rule that nobody had stated, and a
+The recorded run, in three sentences. An agent wrote an importer under an assumption nobody had approved, and a
 crash-recovery check found 23 of 24 rows. A second agent proposed a rule; the owner approved one sentence, and
 that sentence became the rule. A fresh session received it, fixed the importer, and the check passed with 24 of 24.
 
@@ -172,7 +172,8 @@ RETURN check.rowCount AS rows,
        words.text AS words
 ```
 
-One row: 24 rows, `ImportBatch.cs`, the Fixer, its packet, and the approved sentence, word for word. These are the
+One row: 24 rows, `ImportBatch.cs`, the Fixer, its packet, and the approved sentence, word for word. The path is
+five hops: check, file, session, delivery, rule, sentence. These are the
 exact texts of `demo/queries/01-stale-work.cypher` and `02-path-to-your-words.cypher`; both answer in about 3 ms.
 The shipped store has 49 nodes and 33 relationships (counted with `relate`); 22 of the nodes are recorded event-log
 entries. The file is 57 KB. It is small on purpose: one task, four sessions. The larger graphs are under
@@ -279,7 +280,7 @@ them.
 
 | Repository | Held in the store | What the graph shows |
 |---|---|---|
-| [relatedb/relate](https://joslat.github.io/Constellate/explore/?repo=relate) | all 1,163 commits; 22 rules with 67 revisions of their words (14,855 entries) | Its agent rules change often: "Merge bar and review-loop bounds" has had 8 revisions between 6 and 30 November 2026. When the Toolchain rule went from "MSRV: Rust 1.88" to "MSRV: Rust 1.99, pinned 1.99.1" on 24 November, 537 of the 2,571 Rust files in the tree had last been changed while the old words stood |
+| [relatedb/relate](https://joslat.github.io/Constellate/explore/?repo=relate) | all 1,163 commits; 22 rules with 67 revisions of their words (14,855 entries) | Its agent rules change often: "Merge bar and review-loop bounds" has had 8 revisions between 6 and 30 November 2026. When the Toolchain rule went from "MSRV: Rust 1.88" to "MSRV: Rust 1.99, pinned 1.99.1" on 24 November, 537 of the 2,571 Rust files in the tree had last been changed while the old words stood, among 1,452 files of every kind |
 | [block/goose](https://joslat.github.io/Constellate/explore/?repo=goose) | commits since 1 September 2025 (18,912 entries) | Two instruction files disagree. On 9 October 2026 the Test rule of `AGENTS.md` gained a line that disables the system keyring. The Copilot code-review instructions still list `gnome-keyring` among what CI installs, and the CI workflow no longer installs it (that last fact read with `git show`, outside the graph). 370 commits were made while both texts stood |
 | [browser-use/browser-use](https://joslat.github.io/Constellate/explore/?repo=browser-use) | commits since 1 September 2025 (19,706 entries) | On 4 November 2026 `CLAUDE.md` was rewritten for version 1.0. 21 of the 148 files in the tree were last changed under the old description, 3 of them by the rewrite's own commits that day |
 
