@@ -19,7 +19,7 @@ cut together without a seam.
   rows`; the question "Which instruction is behind this pass?"; then "And what was made under the one you
   replaced?" while two amber sessions light, one of them with a file; then the check travels to where the logo's
   path begins and the opening plays.
-- **Last shot, 13 seconds** ([intro/close/](intro/close/)): the first picture again, in the same place. This time
+- **Last shot, 13.5 seconds** ([intro/close/](intro/close/)): the first picture again, in the same place. This time
   the white line draws from the check to "the sentence you approved". The two questions are answered in turn:
   "The sentence you approved." and "Under the old rule: two sessions, one file.", with the same two amber marks.
   Then "Now you can ask.", the explorer's address, the repository address and "Built with Relate by Neo4j".

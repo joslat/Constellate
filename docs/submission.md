@@ -6,10 +6,10 @@ committed stores; the query file is named beside it.
 
 ## Video script
 
-Fourth draft, 5 December 2026: the second cut, made after an independent reviewer watched the first cut cold and
-scored it 63 of 100 from the video alone. It runs 1:54, with captions burned in and no sound yet. Two minutes is
-the limit in the rules. The final wording is fixed in task V1. The cut on file is version 3: the second cut with
-the desktop app's memory by scope in place of its path shot.
+Fifth draft, 5 December 2026: the fourth cut. Two independent reviewers watched earlier cuts cold and scored them
+from the video alone: 63 of 100 for the first cut, 67 for the third. This cut was made from the second report. It
+runs 1:56, with captions burned in and no sound yet. Two minutes is the limit in the rules. The final wording is
+fixed in task V1.
 
 **The arc.** The video opens on two questions no tool answers today, shows the product answering each with a
 query whose rows are on screen, and closes on the first picture with both answers drawn in.
@@ -18,41 +18,49 @@ query whose rows are on screen, and closes on the first picture with both answer
 | --- | --- | --- |
 | 0:00 | Built opening, 15.65 s. One green check with `check passed · 24 of 24 rows`; two amber sessions light, one with a file; the white line draws from the check to the words; the name; "Built with Relate" | **Which instruction is behind this pass?** · **And what was made under the one you replaced?** · **Constellate** · Git blame for the instructions you give your coding agents. |
 | 0:16 | The browser explorer, whole page: the recorded run begins to replay | One recorded Claude Code run, **replayed in a browser tab.** |
-| 0:19 | The same take, cropped to the drawing: the assumed rule, its delivery, the importer | A session receives **an assumption nobody approved**, and writes the importer. |
+| 0:19 | The same take, cropped to the drawing: the assumed rule, its delivery, the first file | A session receives **an assumption nobody approved**, and writes ImportBatch.cs. |
 | 0:23 | The failed check lands; the replay is paused on it | The crash-recovery check: **23 of 24 rows.** Row 17 is missing. |
 | 0:28 | Step "1 Proposal waits": the amber dashed diamond | Another agent proposes a rule. **It can propose. It cannot decide.** |
-| 0:33 | Step "2 Rule changed": the sentence is approved; two sessions turn amber | The owner approves one sentence. **Two sessions received only the old rule.** |
-| 0:39 | The page's Cypher box, enlarged: `01-stale-work.cypher`, whole, then Run and two rows | One query. **A path of any length over SUPERSEDES.** Then: **Two rows:** the Importer, whose file lost row 17, and the Proposer, which wrote nothing. |
-| 0:49 | Back to the drawing: a fourth session receives revision 2; its check passes | A new session receives the approved rule. **Its check passes: 24 of 24.** |
-| 0:54 | The white path lights | The white line: check, file, session, delivery, rule, approved sentence. **Five hops.** |
-| 0:58 | Desktop app, Memory Navigator, scope Session: the Importer's part of the graph, then the Fixer's, with the relationship names on the lines | The desktop app shows the same ledger by scope. **Here, one session at a time: what it received, what it made.** |
-| 1:05 | Title, the largest type in the video | **Then we asked Git history the same question.** |
-| 1:08 | The constellation of relatedb/relate; the Toolchain finding opens | **Relate's own repository:** 1,163 commits, 22 agent rules, 67 revisions. Then: On 24 November its Toolchain rule went from Rust 1.88 to 1.99. **1,452 files** were last changed under the old words, **537 of them Rust.** A small standing line: From Git alone: which words stood at each commit, not who received them. |
-| 1:20 | The Cypher box, enlarged, on Relate's repository: the query, Run, the rows | A variable-length path over SUPERSEDES. **Relate's WebAssembly build runs it in this tab.** Then: Their most rewritten rule, **Merge bar and review-loop bounds:** 8 revisions between 6 and 30 November. |
-| 1:30 | The constellation of this repository; the amber fan | Our own build: on 17 November the first harness changed. **233 files** were changed only before that. The same standing line. |
-| 1:37 | Card: four tiles, names only | **One database. Four shapes.** Directory store over Bolt · Markdown store · single `.rl` file · WebAssembly. |
-| 1:41 | Built close, 13 s. The first picture again; the line draws to "the sentence you approved"; two amber marks | **The sentence you approved.** · **Under the old rule: two sessions, one file.** · **Now you can ask.** · joslat.github.io/Constellate/explore, in a browser tab, nothing to install · the repository address · Built with Relate by Neo4j |
+| 0:33 | Step "2 Rule changed": the sentence is approved; two sessions turn amber | The owner approves one sentence, and it becomes the rule. **Two sessions received only the old one.** |
+| 0:39 | The page's Cypher box, enlarged: `01-stale-work.cypher`, whole, read for five seconds | Who received only a replaced revision? **One MATCH over SUPERSEDES.** |
+| 0:45 | Run; two rows come back under the query | **Two rows.** The Importer: check failed, row 17 missing. The Proposer: no file. |
+| 0:52 | Back to the drawing: a fourth session receives revision 2 | A new session receives the approved rule. |
+| 0:55 | Its check passes | **Its check passes: 24 of 24.** |
+| 0:58 | The white path lights | The white line: **five hops** from the check to the approved sentence. |
+| 1:02 | Desktop app, Memory Navigator, scope Session: the Fixer's graph, with the relationship names on the lines | The desktop app, on the same run: **one session, what it received and produced.** |
+| 1:07 | Title, the largest type in the video | **Then we asked Git history the same question.** |
+| 1:10 | The constellation of relatedb/relate; the Toolchain finding opens | **Relate's own repository:** 22 agent rules, 67 revisions. A small standing line: From Git alone: which words stood at each commit, not who received them. Then: 24 November: Toolchain rule, Rust 1.88 to 1.99. **Amber: last changed under the old words.** 537 of 2,571 Rust files. |
+| 1:22 | The Cypher box, enlarged, on Relate's repository: the query, Run, the rows | **Relate's WebAssembly build** runs the same pattern in this tab: 8 revisions of one rule. Then: Most rewritten: **Merge bar and review-loop bounds.** 8 revisions, 6 to 30 November. |
+| 1:32 | The constellation of this repository; the amber fan | Our own build: 17 November, Copilot to Claude Code. **233 files** were changed only before that. The same standing line. |
+| 1:39 | Card: four tiles, names only | **One database. Four shapes.** Directory store over Bolt · Markdown store · single `.rl` file · WebAssembly. |
+| 1:43 | Built close, 13.5 s. The first picture again; the line draws to "the sentence you approved"; two amber marks | **The sentence you approved.** · **Under the old rule: two sessions, one file.** · **Now you can ask.** · joslat.github.io/Constellate/explore, in a browser tab, nothing to install · the repository address · Built with Relate by Neo4j |
 
 **What carries each score.**
 
-- *Relate and connected context (30).* The headline query is whole and legible at 0:39, with its variable-length
-  path and its two rows. Relate's WebAssembly build runs twice on screen, on the real clock (0:39 and 1:20). The
-  explorer's address is in the last shot.
-- *Functionality (25).* 0:16 to 1:05 is the real page and the real app, on a real recorded run.
-- *Usefulness (20).* The two questions of the opening are the use; 0:33 to 0:54 answers both.
-- *Creativity (10).* 1:05 to 1:37: the same question asked of Git history, Relate's own first.
+- *Relate and connected context (30).* The headline query is whole, enlarged and still for five seconds at
+  0:39, then runs with its two rows under it. Relate's WebAssembly build runs twice on screen, on the real clock
+  (0:45 and 1:24). The explorer's address is held for five seconds in the last shot.
+- *Functionality (25).* 0:16 to 1:07 is the real page and the real app, on a real recorded run.
+- *Usefulness (20).* The two questions of the opening are the use; 0:33 to 1:02 answers both.
+- *Creativity (10).* 1:07 to 1:39: the same question asked of Git history, Relate's own first.
 
-**What the review changed.** The first cut is in the video kit with the reviewer's full report
-(`review/cold-review.md`). In short:
+**What the two reviews changed.** Both reports are in the video kit (`review/`). In short:
 
-- The stale-work query and its rows were missing; they are now the centre of the story.
+- The stale-work query and its rows were missing from the first cut; they are now the centre of the story, and
+  after the second review the query is read before it runs.
 - The opening lit six amber marks; the run has two sessions and one file, and the opening and the close now draw
   exactly that. "Made this pass" became "is behind this pass", and "Git cannot say" is gone.
 - Captions asked up to 5.5 words a second. The replay is now paused on its beats, as a presenter would, and no
   caption asks more than about 3.
-- "Your words" on the page became "Approved sentence": the sentence was proposed by an agent and approved by the
-  owner.
-- Relate's repository now comes before this one, and both Git pictures carry the README's caveat.
+- "Your words" on the page became "Approved sentence"; "what they made with it" became "what they made"; the
+  page's own summary of the run now says what was recorded.
+- The drawing moved by one line when a step's longer sentence appeared. That was the page; its caption box now
+  keeps one height.
+- Relate's repository comes before this one, and both Git pictures carry the README's caveat.
+
+**Open, the owner decides.** The second reviewer's first suggestion is to open on Relate's own repository (the
+amber fan and "Relate's AGENTS.md changed its Toolchain rule on 24 November") and shorten the logo. It also asks
+for a terminal shot of the one-line command, and for the goose finding in place of our own build.
 
 **How it is made.**
 
@@ -75,9 +83,10 @@ query whose rows are on screen, and closes on the first picture with both answer
   under which?"
 - Close, alternative: "Every result has a way back. Open it in a tab."
 
-**What is not in the cut.** No live take. Neo4j Browser, the `.mind` Markdown files and an agent on Relate's MCP
-server are not shown, because no recording of them exists; the Markdown store is named on the card only. The
-goose finding, where two instruction files disagree, is in the README and the explorer but not in the video.
+**What is not in the cut.** No live take. Neo4j Browser, the `.mind` Markdown files, a terminal running the
+one-line command and an agent on Relate's MCP server are not shown, because no recording of them exists; the
+Markdown store is named on the card only. The goose finding, where two instruction files disagree, is in the
+README and the explorer but not in the video.
 ## Devpost text
 
 **Name.** Constellate
