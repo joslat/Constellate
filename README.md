@@ -345,9 +345,10 @@ read it. How the stores are built: [`tools/buildgraph/README.md`](tools/buildgra
 - **Tests.** 3,918 tests; the full run takes about 50 minutes on Windows, where 19 fail, in the group that
   exercises symbolic links ([baseline](docs/reviews/2026-12-05-baseline.md)). Point them at the pinned binary
   first: `$env:CONSTELLATE_RELATE_BINARY = pwsh tools/relate/Get-Relate.ps1 | Select-Object -Last 1`, then
-  `dotnet test Constellate.slnx -c Release`. The older full-suite workflow (`CI`) passes on GitHub's Linux runner
-  and fails on its Windows and macOS runners; we have not found out why. `Judge path` is the workflow that checks
-  what this page promises.
+  `dotnet test Constellate.slnx -c Release`. The full-suite workflow (`CI`) runs on GitHub's Linux machine for
+  every push and passes there. On GitHub's Windows and macOS machines part of the suite fails, for reasons not
+  yet found, so those two run only when the workflow is started by hand. `Judge path` is the workflow that checks
+  what this page promises, on all three systems.
 - **Size.** Built for a task or a week of work. The app limits its own stores to about 20,000 entries; that is this
   app's choice, not a limit of Relate. The build store has 14,740 and the importers refuse to go above the limit.
 
