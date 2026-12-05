@@ -15,6 +15,10 @@
 </p>
 
 <p align="center">
+  <a href="https://github.com/joslat/Constellate/actions/workflows/judge-path.yml"><img src="https://github.com/joslat/Constellate/actions/workflows/judge-path.yml/badge.svg" alt="Judge path: store queries and keyless replay on Windows, Linux and macOS"></a>
+</p>
+
+<p align="center">
   <img src="docs/images/walkthrough/workspace-recorded.png" width="100%" alt="The Constellate desktop app replaying a recorded run: the failed 23-row check, the passing 24-row check, and the exact approved sentence in the Inspector">
 </p>
 
@@ -214,8 +218,10 @@ On Windows, 19 of the 3,918 tests need the symbolic-link privilege and fail with
 - **Works.** The loop ran live on Windows with four Claude Code sessions: 23 of 24 rows before the approved rule, 24 of
   24 after, an unchanged control, and a path from the passing check to the exact sentence
   ([run record](docs/reviews/2026-11-30-native-joint-acceptance.md)). The recorded replay runs with no key.
-- **Platforms.** Windows x64 is the verified desktop platform. On Linux x64 the test suites pass. The desktop app is
-  not verified on macOS.
+- **Platforms.** Windows x64 is the verified desktop platform. The store queries and the keyless replay pass on
+  GitHub's Windows, Linux and macOS runners
+  ([Judge path](https://github.com/joslat/Constellate/actions/workflows/judge-path.yml)). The desktop app itself is not
+  verified on macOS.
 - **Partial.** Copilot and Codex attachment is partial; Claude Code is the harness the live loop was proven on.
 - **Present, not the point.** Budgets, hand-over, the overseer and presence exist in the app. The entry does not depend
   on them.
