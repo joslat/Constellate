@@ -152,7 +152,7 @@ public sealed partial class MemoryView : Grid
             var stack = new StackPanel { Spacing = 6 };
             var row = DecisionColumns();
             var keyLabel = Caption("◇ " + ReplayLabels.Rule(decision.Key), "◇ " + decision.Key, 11, Night.Text);
-            ToolTip.SetTip(keyLabel, "TYPE: Rule name\nNAME: " + ReplayLabels.Rule(decision.Key) + "\nUSE: Select this row to read the exact rule and revision history.");
+            ToolTip.SetTip(keyLabel, "Select this row to read the exact words and revision history of the " + ReplayLabels.Rule(decision.Key) + ".");
             keyLabel.MaxHeight = 44; keyLabel.TextTrimming = TextTrimming.CharacterEllipsis;
             row.Children.Add(keyLabel);
             var words = Text(decision.Head?.Text ?? "Head wording not reported", 13, Night.Text);
@@ -274,7 +274,7 @@ public sealed partial class MemoryView : Grid
         if (!audit.Contains(id, StringComparison.Ordinal)) audit += " · " + id;
         var button = new Button { Content = Caption(label, audit, 11, Night.Text), Padding = new Thickness(0,1), MinHeight = 0,
             HorizontalAlignment = HorizontalAlignment.Stretch, HorizontalContentAlignment = HorizontalAlignment.Left };
-        ToolTip.SetTip(button, "TYPE: Evidence link\nNAME: " + label + "\nUSE: Select to inspect this recorded item. This is read-only navigation.");
+        ToolTip.SetTip(button, "Select to inspect " + label + "; this is read-only navigation.");
         button.Classes.Add("quiet"); button.Click += (_, _) => controller.Select(id, InspectorTab.Inspector); return button;
     }
     private static Grid DecisionColumns() => new() { Width = 820, HorizontalAlignment = HorizontalAlignment.Left,

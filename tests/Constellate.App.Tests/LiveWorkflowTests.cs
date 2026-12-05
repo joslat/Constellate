@@ -169,6 +169,9 @@ public sealed class LiveWorkflowTests
             Assert.Equal(BaselineCheckState.NotStarted, owner.FixedCheckStatus.Recovery.State);
             Assert.Equal("Review corrected files", Assert.IsType<TextBlock>(Find<Button>(window, "ReviewFixedButton").Content).Text);
             Capture(window, "checkpoint-fixer-ready.png");
+            // The Workspace shows the graph by default; the summary cards are one click away.
+            await ClickAction(window, "ShowConnections", startsTask: false);
+            Assert.Equal(MainWindow.ShowGraphLabel, Find<Button>(window, "ShowConnections").Content);
             var nextReview = Assert.Single(Find<ScrollViewer>(window, "WorkspaceStory").GetLogicalDescendants().OfType<Button>(),
                 button => Equals(button.Content, "Review corrected files") && button.IsEffectivelyVisible);
             nextReview.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
@@ -203,7 +206,8 @@ public sealed class LiveWorkflowTests
             Assert.Contains(Assert.Single(owner.Controller.Scene.Words.Values).Id, path);
             Assert.Contains(Labels(window), label => label == Words);
             Capture(window, "d10-passing-headless-controlled.png");
-            await ClickAction(window, "ShowConnections", startsTask: false);
+            // Back to checkpoint task lands on the graph, the Workspace default.
+            Assert.Equal(MainWindow.ShowSummaryLabel, Find<Button>(window, "ShowConnections").Content);
             var graph = Find<WorkspaceCanvas>(window, "WorkspaceCanvas");
             Assert.True(graph.IsEffectivelyVisible);
             Assert.True(Find<ToggleButton>(window, "EssentialDetail").IsChecked);
@@ -407,6 +411,7 @@ public sealed class LiveWorkflowTests
             Assert.Empty(Buttons(window, "RunBaselineCheckButton")); Assert.Empty(Buttons(window, "ProposeRevisionButton"));
             run.RaiseEvent(new RoutedEventArgs(Button.ClickEvent)); await window.ActionCompletion; Settle();
             Assert.Null(owner.BaselineRecovery); Assert.Empty(owner.Controller.Scene.Checks);
+            await ClickAction(window, "ShowConnections", startsTask: false); // The summary holds the next step.
             await ClickAction(window, "ReviewUnconfirmedCheckButton", startsTask: false);
             Assert.Contains("Measurement: not reported.", Labels(window));
             Assert.Contains(Labels(window), label => label.Contains("not fully confirmed", StringComparison.Ordinal));
@@ -449,6 +454,7 @@ public sealed class LiveWorkflowTests
             Assert.Contains("not fully confirmed", Assert.IsType<TextBlock>(Find<Button>(window, "TaskCheckFactsButton").Content).Text, StringComparison.Ordinal);
             Assert.True(await owner.RefreshAsync(TestContext.Current.CancellationToken)); Settle();
             Assert.Single(owner.Controller.Scene.Checks); // A tail packet cannot repair the lost returned receipt.
+            await ClickAction(window, "ShowConnections", startsTask: false); // The summary holds the next step.
             Assert.Contains("The check outcome is unconfirmed. Review its details and receipt status.", Labels(window));
             await ClickAction(window, "ReviewUnconfirmedCheckButton", startsTask: false);
             Assert.Equal(InspectorTab.Inspector, owner.Controller.Tab);

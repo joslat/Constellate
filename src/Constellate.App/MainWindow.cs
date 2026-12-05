@@ -75,7 +75,7 @@ public sealed partial class MainWindow : Window
         if (live is not null && !ReferenceEquals(live.Controller, controller)) throw new ArgumentException("The connection must own this controller.", nameof(live));
         _controller = controller;
         _live = live;
-        _canvas = new WorkspaceCanvas(controller, RevealInspector) { Name = "WorkspaceCanvas" };
+        _canvas = new WorkspaceCanvas(controller, RevealInspector) { Name = "WorkspaceCanvas", FocusAdorner = null };
         _timeline = new TimelineView(controller, RevealInspector) { Name = "TimelineView", IsVisible = false };
         _memory = new MemoryView(controller) { IsVisible = false };
         _presence.Content = _presenceContent;
@@ -143,7 +143,7 @@ public sealed partial class MainWindow : Window
         _detailChoicesHost.Margin = new Thickness(0,0,8,0); _connections.Margin = new Thickness(0,0,8,0);
         viewTools.Children.Add(_detailChoicesHost);
         _connections.Click += (_, _) => { _showConnections = !_showConnections; Refresh(this, EventArgs.Empty); _canvas.InvalidateVisual(); };
-        ToolTip.SetTip(_connections, "TYPE: View control\nNAME: Recorded connections\nUSE: Show or hide the evidence graph without changing selection, history, filters or your draft.");
+        ToolTip.SetTip(_connections, "Switch between the graph of who received which rule and what they made, and the three-card summary. Your selection, time, filters and draft stay as they are.");
         viewTools.Children.Add(_connections);
         _returnToCheckpoint.Click += (_, _) => ReturnToCheckpoint();
         viewTools.Children.Add(_returnToCheckpoint);
@@ -168,9 +168,9 @@ public sealed partial class MainWindow : Window
         BuildTaskBrowser(viewTools, views);
         Grid.SetRow(views, 1); stage.Children.Add(views);
         var footer = _footer = new StackPanel { Margin = new Thickness(36,8,24,0), Spacing = 9 };
-        var comparison = ActionButton("Explain exporter", () => { RevealInspector(); _showComparison = true; _controller.Select(null, InspectorTab.Inspector); });
+        var comparison = ActionButton("Explain Control", () => { RevealInspector(); _showComparison = true; _controller.Select(null, InspectorTab.Inspector); });
         comparison.Name = "InspectComparison";
-        ToolTip.SetTip(comparison, "TYPE: Evidence navigation\nNAME: Comparison exporter\nUSE: Explain the separate summary rule and inspect observed rule packets and files. Does not start work.");
+        ToolTip.SetTip(comparison, "Explain the Control session: the separate summary rule it received, its deliveries and its file. This does not start work.");
         var comparisonRow = new Grid { ColumnDefinitions = new ColumnDefinitions("*,Auto"), ColumnSpacing = 8 };
         comparisonRow.Children.Add(_control); Grid.SetColumn(comparison, 1); comparisonRow.Children.Add(comparison); footer.Children.Add(comparisonRow);
         _footerNote.Name = "WorkspaceFooterNote"; footer.Children.Add(_footerNote);
@@ -193,16 +193,21 @@ public sealed partial class MainWindow : Window
             ["SliderPreContentMargin"] = new GridLength(2),
             ["SliderPostContentMargin"] = new GridLength(2)
         };
+        var moments = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 6, VerticalAlignment = VerticalAlignment.Center };
         var replayTransport = BuildReplayTransport(visible =>
         {
             time.Margin = new Thickness(16, visible ? 0 : 4);
             _scrubber.Resources = visible ? compactScrubber : regularScrubber;
+            // One-line jump buttons share the play controls' bottom edge while the strip shows.
+            moments.VerticalAlignment = visible ? VerticalAlignment.Bottom : VerticalAlignment.Center;
+            moments.Margin = new Thickness(0, 0, 0, visible ? 8 : 0);
         });
         Grid.SetRow(replayTransport, 1); scrubberAndTransport.Children.Add(replayTransport);
         Grid.SetColumn(scrubberAndTransport, 1); time.Children.Add(scrubberAndTransport);
-        var moments = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 6, VerticalAlignment = VerticalAlignment.Center };
         _liveButton = ActionButton("Latest", ReturnToLatest);
         _liveButton.Name = "LiveButton"; moments.Children.Add(_liveButton);
+        // Wide enough for "Latest", so the play strip does not move sideways when the text changes between Live and Latest.
+        _liveButton.MinWidth = 88; _liveButton.HorizontalContentAlignment = HorizontalAlignment.Center;
         foreach (var moment in Enum.GetValues<StoryMoment>())
         {
             var button = ActionButton(moment.ToString(), () =>
@@ -210,8 +215,10 @@ public sealed partial class MainWindow : Window
                 if (moment == StoryMoment.Waiting) RevealInspector();
                 controller.ShowMoment(moment);
             });
-            button.Content = new TextBlock { Text = "History\n" + moment, TextAlignment = TextAlignment.Center, FontSize = 11 };
-            ToolTip.SetTip(button, "TYPE: History navigation\nNAME: " + moment + "\nUSE: Inspect a recorded past moment. The composer is read-only while viewing history.");
+            var (label, help) = MomentLabel(moment);
+            button.Content = new TextBlock { Text = label, TextAlignment = TextAlignment.Center, FontSize = 11, TextWrapping = TextWrapping.NoWrap };
+            Avalonia.Automation.AutomationProperties.SetName(button, label);
+            ToolTip.SetTip(button, help);
             button.Name = moment + "Moment"; moments.Children.Add(button);
         }
         Grid.SetColumn(moments, 2); time.Children.Add(moments);
@@ -303,6 +310,15 @@ public sealed partial class MainWindow : Window
         Refresh(this, EventArgs.Empty);
         WindowsClientMinimum.Attach(this);
     }
+
+    /// <summary>The three jump buttons name the loop's steps, in order, on one line each.</summary>
+    internal static (string Label, string Help) MomentLabel(StoryMoment moment) => moment switch
+    {
+        StoryMoment.Waiting => ("1 Proposal waits", "Go to the recorded moment when a proposed rule change waits for an answer. The composer is read-only while viewing history."),
+        StoryMoment.Impact => ("2 Rule changed", "Go to the recorded moment when the answer changed the rule. The composer is read-only while viewing history."),
+        StoryMoment.Passing => ("3 Fix passes", "Go to the recorded moment of the latest passing check. The composer is read-only while viewing history."),
+        _ => (moment.ToString(), "Go to this recorded moment. The composer is read-only while viewing history.")
+    };
 
     private RuleNode? Pending() => _controller.Scene.PendingProposals.LastOrDefault();
     private FileCandidateNode? PendingFile() => _controller.Scene.FileCandidates.Values.LastOrDefault(file => file.IsPending);
@@ -411,13 +427,13 @@ public sealed partial class MainWindow : Window
         var rawOnlyLine = _controller.Document.Records.Any(item => item.Event.Seq <= scene.Seq && item.Metadata.Projection == ProjectionDisposition.RawOnly)
             ? "\nSome captured events do not establish rule facts." : "";
         // Only a store recording with no inferred observation may say "Recorded, not inferred". Live ledgers and
-        // authored previews keep their source line. Its short caveats stay at both levels; their audit detail is in Full detail.
+        // authored previews keep their source line. For such a recording, Essential keeps that one caveat line; its
+        // other caveats are here, at Full detail, and in the Inspector's Full-detail caveats.
         var recordedNotInferred = _controller.Document.Origin == ReplayOrigin.StoreRecording && scene.Bases.Count > 0 && !scene.Bases.Contains(Observed.Inferred);
-        if (recordedNotInferred) _source.Text += packageLine + (exportPending ? "\nSome exports remain unconfirmed." : "") + rawOnlyLine;
+        if (recordedNotInferred) _source.Text += packageLine + (exportConflict ? "\nAn export conflict is recorded." : exportPending ? "\nSome exports remain unconfirmed." : "") + rawOnlyLine;
         _sourceFull = _source.Text;
         _sourceEssential = (recordedNotInferred
-                ? "Recorded, not inferred. What could not be observed is listed in Full detail." +
-                    (exportConflict ? "\nAn export conflict is recorded; review Full detail." : exportPending ? "\nSome exports remain unconfirmed." : "") + rawOnlyLine
+                ? "Recorded, not inferred. What could not be observed is listed in Full detail."
                 : "Source: " + (scene.Bases.Count == 0 ? "not reported" : string.Join(", ", scene.Bases)) + " · " + _controller.Document.OriginLabel.ToLowerInvariant() + packageLine +
                     (exportConflict ? "\nAn export conflict is recorded; review Full detail." : exportPending ? "\nSome exports remain unconfirmed; review Full detail." : "") + rawOnlyLine) +
             (essentialNotice is { } connectionNotice ? " · " + connectionNotice : "") +
@@ -467,6 +483,7 @@ public sealed partial class MainWindow : Window
         _focusedSurfaceBeforeRefresh = null;
         _canvas.PresentSelection();
         _canvas.PresentMarks(_workspaceScroll.IsEnabled && _controller.View == ReplayView.Workspace, animateSurfaces);
+        _canvas.RefreshKeyboardAccess();
         _canvas.InvalidateVisual();
         RestoreNavigationFocus(navigationFocus);
     }
@@ -484,6 +501,7 @@ public sealed partial class MainWindow : Window
             _detailsRoot.Children.Add(_harnessSelectionNote);
             _detailsRoot.Children.Add(_recordedDetailsHost);
             _detailsRoot.Children.Add(_ruleExplanation);
+            _detailsRoot.Children.Add(_fullCaveats);
             if (presence) _detailsRoot.Children.Add(_details);
             _detailsRoot.Children.Add(_allowanceHost);
             _detailsRoot.Children.Add(_enteredBalancesHost);
@@ -554,6 +572,8 @@ public sealed partial class MainWindow : Window
         if (showMemory) RenderContextMemory(id);
         RenderOwnedBriefDetails();
         if (!selectedFile && !BrowsingArchive && (_controller.View != ReplayView.Timeline || scene.TaskBriefs.Count == 0)) RenderLiveWorkflow();
+        // The graph is the Workspace default, so a live action's outcome must stay readable beside a selected file too.
+        else if (_workspace is not null && _controller.View == ReplayView.Workspace && _actionNotice is not null) Detail(_actionNotice, name: "ActionNotice");
         if (showMemory) return;
         if (id is null)
         {
@@ -561,7 +581,7 @@ public sealed partial class MainWindow : Window
             {
                 var filter = _controller.HarnessFilter;
                 Section(filter is { } harness ? "RECORDED DELIVERIES · " + HarnessPresentation.Name(harness) : "RECORDED DELIVERIES");
-                Detail("Each packet records host-side issuance, not acknowledgement or model use.");
+                Detail("Each delivery records host-side issuance, not acknowledgement or model use.");
                 var deliveries = scene.Deliveries.Where(item => HarnessPresentation.IncludesSession(scene, filter, item.Session)).ToArray();
                 foreach (var group in deliveries.GroupBy(item => (item.Session, item.Packet)).OrderBy(group => group.First().At))
                 {
@@ -611,10 +631,10 @@ public sealed partial class MainWindow : Window
             RenderArtifactCommits(id, scene.ArtifactCommits.GetValueOrDefault(id) ?? Array.Empty<ObservedArtifactCommit>());
         }
         else if (observation is null && scene.Words.TryGetValue(id, out var words))
-        { DetailTitle(words.Author == "you" && !PackagedRecording ? "Your recorded words" : "Recorded words"); Detail(RecordedAuthorPrefix + words.Author); Detail(words.Text); FullDetail(words.Id); Detail(ReplayTime.Format(words.At)); }
+        { DetailTitle(words.Author == "you" ? RecordedSentenceCaption : "Recorded words"); Detail(RecordedAuthorPrefix + words.Author); Detail(words.Text); FullDetail(words.Id); Detail(ReplayTime.Format(words.At)); }
         else if (observation is null && scene.Deliveries.FirstOrDefault(delivery => delivery.Packet == id) is { } delivery)
         {
-            DetailTitle("Recorded rule packet"); FullDetail(delivery.Packet); Detail(delivery.Basis + " · " + ReplayTime.Format(delivery.At, seconds: true));
+            DetailTitle("Delivery"); FullDetail(delivery.Packet); Detail(delivery.Basis + " · " + ReplayTime.Format(delivery.At, seconds: true));
             Link("Given to " + (scene.Sessions.GetValueOrDefault(delivery.Session)?.Role ?? "role not reported"), delivery.Session);
             FullDetail("Session: " + delivery.Session);
             foreach (var revision in scene.Deliveries.Where(item => item.Packet == id).Select(item => item.Revision).Distinct(StringComparer.Ordinal))
@@ -637,7 +657,7 @@ public sealed partial class MainWindow : Window
         var scene = _controller.Scene;
         var pending = scene.PendingProposals.Any(candidate => candidate.Id == rule.Id);
         var headingStart = _details.Children.Count;
-        Section("◇  DECISION · " + rule.Key);
+        Section("◇  RULE · " + rule.Key);
         DetailTitle(rule.Text ?? "Proposal wording not reported");
         FullDetail(rule.Id);
         Detail(RuleTimeCaption(rule), name: "RuleTimeCaption");
@@ -670,8 +690,7 @@ public sealed partial class MainWindow : Window
         var previous = scene.Heads.TryGetValue(rule.Key, out var currentRevision) ? scene.Ancestors(currentRevision) : null;
         var earlierPackets = scene.Deliveries.Where(delivery => previous?.Contains(delivery.Revision) == true)
             .ToLookup(delivery => delivery.Session, StringComparer.Ordinal);
-        var hasExplicitDelivery = stale.Any(holder => earlierPackets[holder.Id].Any(delivery => delivery.InputAcknowledged));
-        Section((hasExplicitDelivery ? "RECEIVED AN EARLIER REVISION · " : "WORKED FROM THE EARLIER RULE · ") + stale.Count);
+        Section("RECEIVED AN EARLIER REVISION · " + stale.Count);
         foreach (var holder in stale)
         {
             Link(holder.Role ?? "Role not reported", holder.Id); FullDetail(holder.Id);
@@ -684,7 +703,7 @@ public sealed partial class MainWindow : Window
             foreach (var delivery in scene.Deliveries.Where(delivery => delivery.Revision == head))
             { Link((scene.Sessions.GetValueOrDefault(delivery.Session)?.Role ?? "Role not reported") + " · " + delivery.Basis, delivery.Packet); FullDetail(delivery.Packet); }
         }
-        Section(_controller.HarnessFilter is null ? "COMPARISON EXPORTER" : "COMPARISON EXPORTER · WHOLE WORKSPACE");
+        Section(_controller.HarnessFilter is null ? "CONTROL" : "CONTROL · WHOLE WORKSPACE");
         Detail(ReplayNarrative.For(scene).ControlSummary);
     }
 
@@ -726,11 +745,11 @@ public sealed partial class MainWindow : Window
         var auditStart = _details.Children.Count;
         DetailTitle((check.Passed ? "✓ Passed" : "× Failed") + (check.Rows is null ? " · row count not reported" : $": {check.Rows} rows"));
         FullDetail(check.Id);
-        Detail(check.FaultRow is null ? "Fault location: not reported" : $"Stopped at row {check.FaultRow}, {check.Boundary ?? "boundary not reported"} its write.");
+        Detail(ReplayLabels.InjectedStop(check, boundary: true) + (check.FaultRow is null ? "" : "."));
         Detail(ReplayLabels.MissingRows(check.Missing));
         var human = HumanSentence(check);
         Divider(); Section(human is null ? "RECORDED ASSOCIATIONS · HUMAN SENTENCE NOT REPORTED"
-            : PackagedRecording ? "RECORDED PATH TO THE SENTENCE" : "RECORDED PATH TO YOUR WORDS");
+            : PackagedRecording ? "RECORDED PATH TO THE SENTENCE" : "RECORDED PATH TO YOUR SENTENCE");
         var path = _controller.Scene.Trace(check.Id);
         if (path.Count == 0) { Detail("A unique path to human words is not reported for this check."); Link(TraceLabel(check.Artifact), check.Artifact); FullDetail(check.Artifact); }
         else foreach (var step in path)
@@ -778,7 +797,7 @@ public sealed partial class MainWindow : Window
             Detail("Request: " + ReplayTime.Format(handover.RequestedAt) + " · context receipt: " + (handover.ContextSourceId ?? "not reported"));
             Detail("Native rule receipt confirmation: " + ReplayTime.Format(handover.ConfirmedAt));
             Detail("Exact note: " + handover.Details.GetProperty("note").GetString());
-            Detail("Transcript pointer, task success and file capture: not reported. Context issuance is not a rule packet.");
+            Detail("Transcript pointer, task success and file capture: not reported. Context issuance is not a delivery.");
         }
         if (_controller.Scene.Worktrees.Sessions.TryGetValue(session.Id, out var checkout))
         {
@@ -792,7 +811,7 @@ public sealed partial class MainWindow : Window
             ObservedLink(group.Counts + " · derived ROOT grouping", group.Id);
         Section("GIVEN");
         foreach (var delivery in _controller.Scene.Deliveries.Where(delivery => delivery.Session == session.Id))
-        { Link("Rule packet · " + delivery.Basis, delivery.Packet); FullDetail(delivery.Packet); }
+        { Link("Delivery · " + delivery.Basis, delivery.Packet); FullDetail(delivery.Packet); }
         Section("PRODUCED");
         foreach (var artifact in _controller.Scene.Artifacts.Values.Where(artifact => artifact.Session == session.Id))
         { Link(artifact.Path, artifact.Id); FullDetail(artifact.Id); }
@@ -809,7 +828,7 @@ public sealed partial class MainWindow : Window
         if (scene.Sessions.TryGetValue(id, out var session)) return "Session · " + (session.Role ?? "role not reported");
         if (scene.Rules.TryGetValue(id, out var rule)) return "Rule · " + rule.Key;
         if (scene.Words.TryGetValue(id, out var words)) return words.Author == "you" ? RecordedSentenceCaption : "Words · " + words.Author;
-        if (scene.Deliveries.Any(delivery => delivery.Packet == id)) return "Packet · recorded issuance";
+        if (scene.Deliveries.Any(delivery => delivery.Packet == id)) return "Delivery · recorded issuance";
         return id;
     }
 

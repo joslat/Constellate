@@ -58,12 +58,19 @@ public sealed partial class MainWindow
         _allowanceSourcePicker = _allowanceHost.Child is null ? null : _allowanceSelector;
     }
 
+    // The "usage not reported" caveat is kept at Full detail; Essential names the harnesses only.
+    private string UnreportedHarnessText()
+    {
+        var reported = _controller.Scene.Sessions.Values.Select(session => session.Harness).Distinct().Order().ToArray();
+        return (reported.Length == 0 ? "Harness · not reported"
+            : string.Join(" · ", reported.Select(harness => HarnessPresentation.Monogram(harness) + "  " + HarnessPresentation.Name(harness)))) +
+            (_fullDetails ? "   ·   usage not reported" : "");
+    }
+
     internal void RefreshAllowancePresentation(DateTimeOffset now)
     {
         if (_windowClosed) return;
-        var reported = _controller.Scene.Sessions.Values.Select(session => session.Harness).Distinct().Order().ToArray();
-        _unreportedHarness.Text = reported.Length == 0 ? "Harness · not reported   ·   usage not reported"
-            : string.Join(" · ", reported.Select(harness => HarnessPresentation.Monogram(harness) + "  " + HarnessPresentation.Name(harness))) + "   ·   usage not reported";
+        _unreportedHarness.Text = UnreportedHarnessText();
         var current = _workspace is not null && !_controller.IsReplay;
         var snapshot = current ? _workspace!.AllowanceFor(_allowanceSource) : null;
         var reading = snapshot?.Reading;
@@ -213,8 +220,7 @@ public sealed partial class MainWindow
         return meter;
     }
 
-    private static IBrush AccountColor(HarnessId source) => source switch
-    { HarnessId.Copilot => Night.Copilot, HarnessId.ClaudeCode => new SolidColorBrush(Color.Parse("#d95926")), _ => new SolidColorBrush(Color.Parse("#199e70")) };
+    private static IBrush AccountColor(HarnessId source) => HarnessPresentation.Brush(source);
     private void AllowanceText(string text, bool title = false, StackPanel? parent = null) => (parent ?? _allowanceFacts).Children.Add(new TextBlock
     { Text = text, FontSize = title ? 11 : 12, FontWeight = title ? FontWeight.SemiBold : FontWeight.Normal,
         Foreground = title ? Night.Text : Night.Secondary, TextWrapping = TextWrapping.Wrap, LineHeight = 19 });

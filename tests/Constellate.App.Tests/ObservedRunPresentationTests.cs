@@ -295,9 +295,10 @@ public sealed class ObservedRunPresentationTests
     private static void Settle() { Dispatcher.UIThread.RunJobs(); AvaloniaHeadlessPlatform.ForceRenderTimerTick(); }
     private static void ShowConnections(Window window)
     {
-        var toggle = window.GetLogicalDescendants().OfType<Button>().Single(button => button.Name == "ShowConnections");
-        toggle.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+        // The Workspace opens on the graph; the toggle then offers the summary cards.
         Settle();
+        var toggle = window.GetLogicalDescendants().OfType<Button>().Single(button => button.Name == "ShowConnections");
+        Assert.Equal(MainWindow.ShowSummaryLabel, toggle.Content);
     }
 
     private static void Click(Window window, Point point) { window.MouseMove(point); window.MouseDown(point, MouseButton.Left); window.MouseUp(point, MouseButton.Left); Settle(); }

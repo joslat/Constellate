@@ -1,4 +1,5 @@
 using Avalonia.Media;
+using Avalonia.Media.Immutable;
 using Constellate.Contracts;
 
 namespace Constellate.App;
@@ -16,18 +17,17 @@ internal static class HarnessPresentation
     internal static bool IncludesCheck(ReplayScene scene, HarnessId? filter, CheckNode check) =>
         IncludesSession(scene, filter, scene.Artifacts.GetValueOrDefault(check.Artifact)?.Session);
 
-    // Identity hue follows first observed appearance; monograms carry the harness identity independently.
-    internal static IBrush Brush(HarnessId harness, ReplayScene scene)
+    private static readonly IBrush ClaudeCodeHue = new ImmutableSolidColorBrush(Color.Parse("#d95926"));
+    private static readonly IBrush CodexHue = new ImmutableSolidColorBrush(Color.Parse("#199e70"));
+
+    /// <summary>The one harness-to-colour table: the header marks, the canvases, the timeline and the allowance chip
+    /// all use it, so a harness has one hue in every view. Amber is not a harness hue; it marks work under a replaced rule.
+    /// The monogram carries the harness identity independently of the hue.</summary>
+    internal static IBrush Brush(HarnessId harness) => harness switch
     {
-        // ReplayScene inserts observed starts in canonical sequence order; late native time must not reshuffle identity.
-        var order = scene.Sessions.Values
-            .Select(session => session.Harness).Distinct().ToArray();
-        return Array.IndexOf(order, harness) switch
-        {
-            0 => Night.Copilot,
-            1 => new SolidColorBrush(Color.Parse("#d95926")),
-            2 => new SolidColorBrush(Color.Parse("#199e70")),
-            _ => Night.Muted
-        };
-    }
+        HarnessId.Copilot => Night.Copilot,
+        HarnessId.ClaudeCode => ClaudeCodeHue,
+        HarnessId.Codex => CodexHue,
+        _ => Night.Muted
+    };
 }

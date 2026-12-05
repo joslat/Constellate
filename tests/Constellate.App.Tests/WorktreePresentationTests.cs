@@ -233,8 +233,8 @@ public sealed class WorktreePresentationTests
         Settle();
         var connections = Assert.Single(window.GetLogicalDescendants().OfType<Button>(), button => button.Name == "ShowConnections");
         Assert.True(connections.IsEffectivelyVisible && connections.IsEnabled);
-        connections.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
-        Settle();
+        // The Workspace opens on the graph; the toggle then offers the summary cards.
+        Assert.Equal(MainWindow.ShowSummaryLabel, connections.Content);
         var canvas = Assert.Single(window.GetLogicalDescendants().OfType<WorkspaceCanvas>());
         Assert.True(canvas.IsEffectivelyVisible);
         return canvas;

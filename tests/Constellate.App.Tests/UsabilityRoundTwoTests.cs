@@ -30,7 +30,16 @@ public sealed class UsabilityRoundTwoTests
             Assert.Equal("Latest", Find<Button>(window, "LiveButton").Content);
             Assert.DoesNotContain("10:", Find<TextBlock>(window, "HistoryState").Text, StringComparison.Ordinal);
             Assert.Equal("Importer recovery", window.GetLogicalDescendants().OfType<TextBlock>().Single(row => row.FontSize == 20).Text);
-            foreach (var moment in Enum.GetValues<StoryMoment>()) Assert.Contains("History", Assert.IsType<TextBlock>(Find<Button>(window, moment + "Moment").Content).Text, StringComparison.Ordinal);
+            // The jump buttons name the loop's steps in order, on one line, with the same plain accessible name.
+            string[] steps = ["1 Proposal waits", "2 Rule changed", "3 Fix passes"];
+            foreach (var (moment, step) in Enum.GetValues<StoryMoment>().Zip(steps))
+            {
+                var jump = Find<Button>(window, moment + "Moment");
+                Assert.Equal(step, Assert.IsType<TextBlock>(jump.Content).Text);
+                Assert.Equal(step, Avalonia.Automation.AutomationProperties.GetName(jump));
+                Assert.Contains("read-only while viewing history", ToolTip.GetTip(jump) as string, StringComparison.Ordinal);
+                Assert.DoesNotContain("TYPE:", ToolTip.GetTip(jump) as string, StringComparison.Ordinal);
+            }
             Click(window, "LiveButton");
             Assert.Equal(document.LastSequence, controller.Scene.Seq); Assert.False(controller.FollowingLive); Assert.False(controller.CanCompose);
             Assert.Equal("Latest", Find<Button>(window, "LiveButton").Content);
@@ -66,9 +75,9 @@ public sealed class UsabilityRoundTwoTests
             Assert.Contains(Text(lead), row => row.Text == "SELECTED RESULT · Passed · 24 rows");
             Assert.Contains(Text(lead), row => row.Text == controller.Scene.Words["turn-10-47"].Text);
             Assert.False(Find<Expander>(window, "EnteredResetBalances").IsEffectivelyVisible);
-            Assert.Contains(Text(lead), row => row.Text?.Contains("Stopped at row 17, before its write. Missing rows: none.", StringComparison.Ordinal) == true);
+            Assert.Contains(Text(lead), row => row.Text?.Contains("Stop injected at row 17, before its write · recovered. Missing rows: none.", StringComparison.Ordinal) == true);
             Assert.Contains(Text(lead), row => row.Text?.Contains("Full detail shows the recorded audit path", StringComparison.Ordinal) == true);
-            Assert.DoesNotContain(Text(window), row => row.IsEffectivelyVisible && (row.Text == "RECORDED PATH TO YOUR WORDS" || row.Text == "✓ Passed: 24 rows"));
+            Assert.DoesNotContain(Text(window), row => row.IsEffectivelyVisible && (row.Text == "RECORDED PATH TO YOUR SENTENCE" || row.Text == "✓ Passed: 24 rows"));
             var canvas = Find<WorkspaceCanvas>(window, "WorkspaceCanvas");
             Assert.Contains("Failed · 23 rows", canvas.VisibleCheckCaptions); Assert.Contains("Passed · 24 rows", canvas.VisibleCheckCaptions);
             var input = Find<TextBox>(window, "ComposerInput"); input.Text = "  preserved draft é\nexact  ";
@@ -87,11 +96,11 @@ public sealed class UsabilityRoundTwoTests
             Assert.Equal("Above: what a session was given. Below: what it made. Issuance is not proof of model use.", Find<TextBlock>(window, "WorkspaceFooterNote").Text);
             Assert.Equal("You changed one rule. Here is who still holds the old one, and what they made.", Find<TextBlock>(window, "RuleMeaning").Text);
             Assert.StartsWith("Explanation:", ToolTip.GetTip(Find<TextBlock>(window, "RuleMeaning")) as string, StringComparison.Ordinal);
-            Assert.Contains(Text(window), row => row.IsEffectivelyVisible && row.Text == "RECORDED PATH TO YOUR WORDS");
+            Assert.Contains(Text(window), row => row.IsEffectivelyVisible && row.Text == "RECORDED PATH TO YOUR SENTENCE");
             Assert.Contains(Text(window), row => row.IsEffectivelyVisible && row.Text == "✓ Passed: 24 rows");
             Assert.Equal("  preserved draft é\nexact  ", input.Text); Assert.Equal("r2-17-before", controller.Selection);
             Capture(window, "r2-final-full-result-headless.png"); Click(window, "EssentialDetail");
-            Assert.DoesNotContain(Text(window), row => row.IsEffectivelyVisible && row.Text == "RECORDED PATH TO YOUR WORDS");
+            Assert.DoesNotContain(Text(window), row => row.IsEffectivelyVisible && row.Text == "RECORDED PATH TO YOUR SENTENCE");
             controller.SetView(ReplayView.Timeline); Settle(); Capture(window, "r2-final-essential-timeline-headless.png");
             controller.SetView(ReplayView.Memory); Settle(); Capture(window, "r2-final-essential-memory-headless.png");
             controller.SetView(ReplayView.Workspace); Settle();
@@ -134,6 +143,7 @@ public sealed class UsabilityRoundTwoTests
         window.Show(); Settle();
         try
         {
+            Click(window, "ShowConnections");
             var story = Find<ScrollViewer>(window, "WorkspaceStory");
             Assert.Contains(Text(story), row => row.IsEffectivelyVisible &&
                 row.Text == "Earlier recorded importer check: Failed · 23 rows. Missing row: 17.");
@@ -144,7 +154,7 @@ public sealed class UsabilityRoundTwoTests
             Settle();
             var lead = Find<Border>(window, "SelectedEvidenceFirst");
             Assert.Contains(Text(lead), row => row.IsEffectivelyVisible &&
-                row.Text == "Stopped at row 17, before its write. Missing row: 17.");
+                row.Text == "Stop injected at row 17, before its write · row 17 lost. Missing row: 17.");
             Click(window, "FullDetail");
             Assert.Contains(Text(window), row => row.IsEffectivelyVisible && row.Text == "Missing row: 17");
         }
@@ -185,7 +195,7 @@ public sealed class UsabilityRoundTwoTests
             Assert.Contains(Text(lead), row => row.Text == controller.Scene.Words["turn-10-47"].Text);
             Assert.Contains(Text(lead), row => row.Text == "Imported history is also present; original imported states are source claims.");
             Assert.True(Find<Button>(window, "InspectResultSentence").IsVisible);
-            Assert.Equal("Passed · 24 rows · Trace this result to my words", Find<Button>(window, "InspectPassingResult").Content);
+            Assert.Equal("Passed · 24 rows · Trace this result to your sentence", Find<Button>(window, "InspectPassingResult").Content);
         }
         finally { window.Close(); }
     }
@@ -210,7 +220,7 @@ public sealed class UsabilityRoundTwoTests
     }
 
     [AvaloniaFact]
-    public void ObservedOnlyStoreRecordingKeepsShortCaveatsAtBothDetailLevels()
+    public void ObservedOnlyStoreRecordingKeepsOneCaveatInEssentialAndTheRestInFullDetail()
     {
         var records = Records().Select(item => item with { Event = item.Event with { How = Observed.Observed } })
             .Select(item => item.Event.Seq == 15 ? item with { Metadata = item.Metadata with { Export = ExportStatus.Pending } }
@@ -220,13 +230,27 @@ public sealed class UsabilityRoundTwoTests
         var window = App.CreateWindow(controller); window.Show(); Settle();
         try
         {
+            // Essential: one caveat line under the header. The others are moved, not deleted.
             var source = Find<TextBlock>(window, "SourceContext");
-            Assert.StartsWith("Recorded, not inferred.", source.Text, StringComparison.Ordinal);
-            Assert.Contains("\nSome exports remain unconfirmed.", source.Text, StringComparison.Ordinal);
-            Assert.Contains("\nSome captured events do not establish rule facts.", source.Text, StringComparison.Ordinal);
+            Assert.Equal("Recorded, not inferred. What could not be observed is listed in Full detail.", source.Text);
+            Assert.False(Find<TextBlock>(window, "HistoryState").IsEffectivelyVisible);
+            Assert.DoesNotContain("usage not reported", string.Join("\n", Text(window).Where(row => row.IsEffectivelyVisible).Select(row => row.Text)), StringComparison.Ordinal);
+            var control = Assert.Single(Text(window), row => row.IsEffectivelyVisible && row.Text?.StartsWith("Control · ", StringComparison.Ordinal) == true);
+            Assert.DoesNotContain("isolation", control.Text, StringComparison.OrdinalIgnoreCase);
+            var caveats = Find<TextBlock>(window, "FullDetailCaveats");
+            Assert.False(caveats.IsEffectivelyVisible);
             Click(window, "FullDetail");
             Assert.Contains("\nSome exports remain unconfirmed.", source.Text, StringComparison.Ordinal);
             Assert.Contains("\nSome captured events do not establish rule facts.", source.Text, StringComparison.Ordinal);
+            Assert.Contains(Text(window), row => row.IsEffectivelyVisible && row.Text?.EndsWith("   ·   usage not reported", StringComparison.Ordinal) == true);
+            // The rest are listed in the Inspector at Full detail, as text a screen reader reads.
+            Assert.True(caveats.IsEffectivelyVisible);
+            var lines = caveats.Text!.Split('\n');
+            Assert.Contains(Find<TextBlock>(window, "HistoryState").Text, lines);
+            Assert.Contains("Recorded history · read-only. Inspecting does not approve or start work.", lines);
+            Assert.Contains(lines, line => line.StartsWith("Checks measure the linked file; rule receipts do not prove model use or causality.", StringComparison.Ordinal));
+            Assert.Contains(lines, line => line.StartsWith("Control · ", StringComparison.Ordinal) && line.EndsWith("isolation is not proven.", StringComparison.Ordinal));
+            Assert.DoesNotContain("isolation", control.Text, StringComparison.OrdinalIgnoreCase);
             Assert.False(controller.CanCompose);
         }
         finally { window.Close(); }
@@ -286,7 +310,7 @@ public sealed class UsabilityRoundTwoTests
             {
                 Assert.Contains(Text(lead), row => row.Text == controller.Scene.Rules["summary-format-r1"].Text);
                 Assert.Contains(Text(lead), row => row.Text == "Associated file · SummaryExport.cs");
-                Assert.Contains(lead.GetLogicalDescendants().OfType<Button>(), button => ToolTip.GetTip(button)?.ToString()?.Contains("TYPE:", StringComparison.Ordinal) == true);
+                Assert.Contains(lead.GetLogicalDescendants().OfType<Button>(), button => ToolTip.GetTip(button)?.ToString()?.StartsWith("Select to see the evidence for this ", StringComparison.Ordinal) == true);
             }
             Capture(window, "r2-exporter-" + kind + "-controlled-preview.png");
         }
@@ -326,7 +350,8 @@ public sealed class UsabilityRoundTwoTests
 
     private static void ShowConnections(Window window)
     {
-        Find<Button>(window, "ShowConnections").RaiseEvent(new Avalonia.Interactivity.RoutedEventArgs(Button.ClickEvent)); Settle();
+        // The Workspace opens on the graph; the toggle then offers the summary cards.
+        Settle(); Assert.Equal(MainWindow.ShowSummaryLabel, Find<Button>(window, "ShowConnections").Content);
     }
 
     private static RecordedEvent Extra(SceneEvent original, string packet, string session)

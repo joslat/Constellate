@@ -103,7 +103,7 @@ public sealed class InteractiveRefreshTests
         var window = App.CreateLiveWindow(owner); window.Height = 1600; window.Show(); Settle();
         try
         {
-            Click(window, "ShowConnections"); Click(window, "ReviewHandover"); await window.ActionCompletion; Settle();
+            Assert.Equal(MainWindow.ShowSummaryLabel, Find<Button>(window, "ShowConnections").Content); Click(window, "ReviewHandover"); await window.ActionCompletion; Settle();
             var note = Find<TextBox>(window, "HandoverNote"); note.Text = "  exact draft é\nkeep it  "; note.Focus(); note.CaretIndex = 4; Settle();
             var reasons = Assert.Single(window.GetLogicalDescendants().OfType<Expander>(), value => Equals(value.Header, "Why this suggestion")); reasons.IsExpanded = true;
             await owner.SaveResetBalanceAsync(new("weekly", 1, "not-reported", null), TestContext.Current.CancellationToken); Settle();

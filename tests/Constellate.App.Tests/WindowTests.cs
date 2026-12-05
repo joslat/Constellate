@@ -172,7 +172,7 @@ public sealed class WindowTests
             var labels = Labels(window);
             Assert.DoesNotContain(labels, text => text.Contains("fresh session", StringComparison.OrdinalIgnoreCase));
             Assert.Contains(labels, text => text == "The recovery check passes · a unique recorded path is unavailable");
-            Assert.Equal("A unique recorded path to your words is unavailable for this check.", Find<WorkspaceCanvas>(window, "WorkspaceCanvas").PathGuidance);
+            Assert.Equal("A unique recorded path to your sentence is unavailable for this check.", Find<WorkspaceCanvas>(window, "WorkspaceCanvas").PathGuidance);
         }
         finally { window.Close(); }
     }
@@ -202,7 +202,7 @@ public sealed class WindowTests
             var labels = Labels(window);
             Assert.Contains(labels, text => text == "The recovery check passes · a unique recorded path is unavailable");
             Assert.DoesNotContain(labels, text => text.Contains("rule delivery is not reported", StringComparison.Ordinal));
-            Assert.Equal("A unique recorded path to your words is unavailable for this check.", Find<WorkspaceCanvas>(window, "WorkspaceCanvas").PathGuidance);
+            Assert.Equal("A unique recorded path to your sentence is unavailable for this check.", Find<WorkspaceCanvas>(window, "WorkspaceCanvas").PathGuidance);
         }
         finally { window.Close(); }
     }
@@ -219,7 +219,7 @@ public sealed class WindowTests
             var canvas = Find<WorkspaceCanvas>(window, "WorkspaceCanvas");
             Assert.Null(canvas.PathGuidance);
             controller.Select("ImportBatch.cs@2");
-            Assert.Equal("Select the passing check to light the recorded path back to your words.", canvas.PathGuidance);
+            Assert.Equal("Select the passing check to light the recorded path back to your sentence.", canvas.PathGuidance);
             controller.Select("r2-17-before");
             Assert.Null(canvas.PathGuidance);
         }
@@ -580,7 +580,8 @@ public sealed class WindowTests
 
     private static void ShowConnections(Window window)
     {
-        Find<Button>(window, "ShowConnections").RaiseEvent(new Avalonia.Interactivity.RoutedEventArgs(Button.ClickEvent)); Settle();
+        // The Workspace opens on the graph; the toggle then offers the summary cards.
+        Settle(); Assert.Equal(MainWindow.ShowSummaryLabel, Find<Button>(window, "ShowConnections").Content);
     }
 
     private static T Find<T>(Window window, string name) where T : Control => window.GetLogicalDescendants().OfType<T>().Single(control => control.Name == name);

@@ -56,9 +56,9 @@ internal sealed record WorkspaceStory(RuleNode? Instruction, RuleNode? EarlierIn
             }
         }
         var taskKnown = latest is not null && scene.Task is not null && scene.Sessions[scene.Artifacts[latest.Artifact].Session].Task == scene.Task;
-        var notice = latest is null ? related.Length > 0 ? "These are recorded file checks; a unique current instruction/file chain is not established."
+        var notice = latest is null ? related.Length > 0 ? "These are recorded file checks; a unique current rule/file chain is not established."
             : "A linked importer check is not reported. Missing or competing evidence is not treated as success."
-            : !linkedToHead ? "This file check used an earlier instruction. A check of the current instruction is not reported."
+            : !linkedToHead ? "This file check used an earlier rule. A check of the current rule is not reported."
             : "Checks measure the linked file; rule receipts do not prove model use or causality.";
         if (!taskKnown) notice += " Task association is not fully reported; this view uses workspace/rule scope, not current configuration.";
         if (filter is null) return new(instruction, earlier, latest, before, words, holders, related, linkedToHead, notice);

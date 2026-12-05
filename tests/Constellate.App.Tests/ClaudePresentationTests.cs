@@ -59,13 +59,25 @@ public sealed class ClaudePresentationTests
     }
 
     [AvaloniaFact]
-    public void LateReportedStartTimeCannotReassignTheFirstObservedIdentityHue()
+    public void EachHarnessHasOneHueInTheHeaderTheCanvasAndTheAllowanceAndNoneIsAmber()
     {
-        var scene = new ReplayScene("claude-presentation-test"); var now = DateTimeOffset.UtcNow;
-        scene.Sessions.Add("first", new("first", null, HarnessId.ClaudeCode, now));
-        scene.Sessions.Add("late", new("late", null, HarnessId.Copilot, now.AddHours(-1)));
-        Assert.Equal(((ISolidColorBrush)Night.Copilot).Color, ((ISolidColorBrush)HarnessPresentation.Brush(HarnessId.ClaudeCode, scene)).Color);
-        Assert.NotEqual(((ISolidColorBrush)Night.Copilot).Color, ((ISolidColorBrush)HarnessPresentation.Brush(HarnessId.Copilot, scene)).Color);
+        // The hue comes from one fixed table, not from which harness appeared first.
+        HarnessId[] harnesses = [HarnessId.Copilot, HarnessId.ClaudeCode, HarnessId.Codex];
+        var hues = harnesses.Select(harness => ((ISolidColorBrush)HarnessPresentation.Brush(harness)).Color).ToArray();
+        Assert.Equal(3, hues.Distinct().Count());
+        Assert.DoesNotContain(((ISolidColorBrush)Night.Amber).Color, hues);
+        Assert.Equal(((ISolidColorBrush)Night.Copilot).Color, hues[0]);
+        var window = App.CreateWindow(new ReplayController(ReplayTests.Story())); window.Show(); Dispatcher.UIThread.RunJobs();
+        try
+        {
+            var header = Assert.Single(window.GetLogicalDescendants().OfType<Border>(), border => border.Name == "SharedMemoryHeader");
+            foreach (var (harness, hue) in harnesses.Zip(hues))
+            {
+                var mark = Assert.Single(header.GetLogicalDescendants().OfType<Border>(), border => Equals(ToolTip.GetTip(border), HarnessPresentation.Name(harness)));
+                Assert.Equal(hue, ((ISolidColorBrush)mark.BorderBrush!).Color);
+            }
+        }
+        finally { window.Close(); }
     }
 
     private static void Capture(Window window, string name)

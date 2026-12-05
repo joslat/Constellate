@@ -114,7 +114,7 @@ internal sealed class MemoryGraphCanvas : Control
         foreach (var group in scene.Sessions.Values.GroupBy(session => session.Harness))
         {
             if (MemoryGraph.HarnessKey(group.Key) is not { } key) continue;
-            var mark = (HarnessPresentation.Brush(group.Key, scene), HarnessPresentation.Monogram(group.Key));
+            var mark = (HarnessPresentation.Brush(group.Key), HarnessPresentation.Monogram(group.Key));
             harnessMarks[new(MemoryGraphKind.Harness, key)] = mark;
             foreach (var session in group)
                 harnessMarks[new(MemoryGraphKind.Session, session.Id)] = mark;

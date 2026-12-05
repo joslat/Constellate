@@ -92,7 +92,7 @@ public sealed record TimelineProjection(IReadOnlyList<TimelineLane> Lanes, IRead
         }
 
         var authorLabel = ReplayLabels.WordsAuthor("you", document.RecordingContext is not null);
-        var lanes = new List<TimelineLane> { new(WordsLane("you"), authorLabel, document.RecordingContext is null ? "recorded user words" : "recorded words", null, null, TimelineLaneKind.Words, Author: "you") };
+        var lanes = new List<TimelineLane> { new(WordsLane("you"), authorLabel, document.RecordingContext is null ? "your sentences" : "recorded sentences", null, null, TimelineLaneKind.Words, Author: "you") };
         lanes.AddRange(scene.Words.Values.Select(words => words.Author).Where(author => author != "you")
             .Distinct(StringComparer.Ordinal).Order(StringComparer.Ordinal)
             .Select(author => new TimelineLane(WordsLane(author), "Author: " + author, "recorded words", null, null, TimelineLaneKind.Words, Author: author)));

@@ -458,7 +458,7 @@ public sealed class RecordedViewsTests
             var play = Find<Button>(window, "ReplayPlayPause");
             Assert.DoesNotContain("SummaryExport.cs@1", canvas.VisibleNodeIds);
             Click(window, play);
-            Assert.Equal("Hide recorded connections", Find<Button>(window, "ShowConnections").Content);
+            Assert.Equal(MainWindow.ShowSummaryLabel, Find<Button>(window, "ShowConnections").Content);
             window.AdvanceReplayPlayback(TimeSpan.FromSeconds(4.5 / controller.Document.Events.Count));
             Settle();
             Assert.Equal(9, controller.Scene.Seq);

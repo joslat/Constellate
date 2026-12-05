@@ -107,6 +107,9 @@ public sealed class LiveLedgerTests
         Settle();
         try
         {
+            // The Workspace opens on the graph, which keeps the Inspector open. This test is about the summary view,
+            // where the composer opens only when it can act or holds a draft.
+            Find<Button>(window, "ShowConnections").RaiseEvent(new Avalonia.Interactivity.RoutedEventArgs(Button.ClickEvent)); Settle();
             var input = Find<TextBox>(window, "ComposerInput");
             var send = Find<Button>(window, "SendButton");
             var status = Find<TextBlock>(window, "ComposerState");

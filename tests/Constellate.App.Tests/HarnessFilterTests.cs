@@ -30,6 +30,7 @@ public sealed class HarnessFilterTests
         Settle();
         try
         {
+            Click(window, "ShowConnections");
             var inspect = Find<ScrollViewer>(window, "WorkspaceStory").GetLogicalDescendants().OfType<Button>()
                 .Single(button => button.Content is string caption && caption.StartsWith("Inspect result", StringComparison.Ordinal));
             inspect.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));

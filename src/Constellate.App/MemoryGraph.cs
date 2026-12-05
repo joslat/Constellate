@@ -105,9 +105,11 @@ internal sealed class MemoryGraph
         foreach (var rule in rules)
         {
             var head = scene.Heads.GetValueOrDefault(rule.Key) == rule.Id;
-            var status = head ? "head at this clock" : rule.State;
-            Node(MemoryGraphKind.Revision, rule.Id, ReplayLabels.Rule(rule.Key) + " · " + status, rule.Text,
-                ("Rule", rule.Key), ("State", rule.State), ("Basis", rule.ImportedOrigins is { Count: > 0 } ? "Imported source claim · " + rule.Basis : rule.Basis),
+            // The part that tells revisions apart comes first: its place in the recorded chain and its state.
+            // The rule's name stays in the node card.
+            var status = head ? "current" : rule.State == "superseded" ? "replaced" : rule.State;
+            Node(MemoryGraphKind.Revision, rule.Id, "R" + (scene.Ancestors(rule.Id).Count + 1) + " · " + status, rule.Text,
+                ("Rule", ReplayLabels.Rule(rule.Key) == rule.Key ? rule.Key : ReplayLabels.Rule(rule.Key) + " · " + rule.Key), ("State", rule.State), ("Basis", rule.ImportedOrigins is { Count: > 0 } ? "Imported source claim · " + rule.Basis : rule.Basis),
                 ("Recorded", Time(rule.At)), ("Retention", scene.IsRulePinned(rule.Id) ? "Pinned in this workspace" : null));
         }
         foreach (var key in rules.Select(rule => rule.Key).Distinct(StringComparer.Ordinal))
@@ -121,7 +123,7 @@ internal sealed class MemoryGraph
             Node(MemoryGraphKind.Interaction, entry.Id, "Recorded words", entry.Text, ("Author", entry.Author), ("Recorded", Time(entry.At)));
         foreach (var delivery in deliveries)
         {
-            Node(MemoryGraphKind.Packet, delivery.Packet, ReplayLabels.Session(scene, delivery.Session) + " packet");
+            Node(MemoryGraphKind.Packet, delivery.Packet, ReplayLabels.Session(scene, delivery.Session) + " delivery");
             Edge("RECEIVED", MemoryGraphKind.Session, delivery.Session, MemoryGraphKind.Packet, delivery.Packet,
                 delivery.Basis, delivery.At, delivery.InputAcknowledged);
             Edge("INCLUDES", MemoryGraphKind.Packet, delivery.Packet, MemoryGraphKind.Revision, delivery.Revision);

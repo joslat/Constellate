@@ -99,6 +99,8 @@ public sealed partial class SelectedWorkspaceTests(ITestOutputHelper output)
             Assert.True(owner.CheckpointHistoryOnly); Assert.True(input.IsEnabled);
             Assert.True(input.IsVisible); Assert.True(send.IsVisible);
             controller.SetView(ReplayView.Workspace); Dispatcher.UIThread.RunJobs();
+            // The Workspace opens on the graph; "Review the file edit" is in the summary, one click away.
+            window.GetLogicalDescendants().OfType<Button>().Single(button => button.Name == "ShowConnections").RaiseEvent(new RoutedEventArgs(Button.ClickEvent)); Dispatcher.UIThread.RunJobs();
             var review = window.GetLogicalDescendants().OfType<Button>().Single(button => button.Content as string == "Review the file edit");
             review.RaiseEvent(new RoutedEventArgs(Button.ClickEvent)); Dispatcher.UIThread.RunJobs();
             Assert.True(input.IsVisible); Assert.True(send.IsVisible); Assert.True(send.IsEnabled);
@@ -570,7 +572,7 @@ public sealed partial class SelectedWorkspaceTests(ITestOutputHelper output)
         {
             var connections = window.GetLogicalDescendants().OfType<Button>().Single(button => button.Name == "ShowConnections");
             Assert.True(connections.IsEffectivelyVisible);
-            connections.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+            Assert.Equal(MainWindow.ShowSummaryLabel, connections.Content);
             Dispatcher.UIThread.RunJobs(); using var frame = window.CaptureRenderedFrame(); Assert.NotNull(frame);
             var canvas = window.GetLogicalDescendants().OfType<WorkspaceCanvas>().Single();
             Assert.True(canvas.IsEffectivelyVisible);

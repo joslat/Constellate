@@ -167,7 +167,7 @@ public sealed class VisualRunTests
         }
         finally { window.Close(); }
 
-        (Size, double, Rect, Rect, Rect) Layout()
+        (Size, double, double, Rect, Rect, Rect) Layout()
         {
             Settle();
             return StripLayout(window);
@@ -295,12 +295,23 @@ public sealed class VisualRunTests
             Assert.Equal(1, canvas.MarkOpacity(file));
             var settled = Frame(window, canvas);
 
-            // The same moment opened as a seek is drawn still. It must match the settled frame exactly.
-            controller.Seek(9); Settle();
-            Assert.False(canvas.MarkMotionRunning);
-            var still = Frame(window, canvas);
-            Assert.Equal(still, settled);
-            Assert.NotEqual(still, moving);
+            // The same moment opened fresh in a second window is drawn still. It must match the settled frame exactly.
+            var fresh = new ReplayController(ReplayTests.Story());
+            fresh.Seek(8); fresh.Seek(9);
+            Assert.Equal(controller.Selection, fresh.Selection);
+            var stillWindow = App.CreateWindow(fresh); stillWindow.Show();
+            try
+            {
+                await Task.Delay(SurfaceTransition.Duration + TimeSpan.FromMilliseconds(150), TestContext.Current.CancellationToken);
+                Settle();
+                var stillCanvas = Find<WorkspaceCanvas>(stillWindow, "WorkspaceCanvas");
+                Assert.False(stillCanvas.MarkMotionRunning);
+                Assert.Equal(canvas.Bounds, stillCanvas.Bounds);
+                var still = Frame(stillWindow, stillCanvas);
+                Assert.Equal(still, settled);
+                Assert.NotEqual(still, moving);
+            }
+            finally { stillWindow.Close(); }
         }
         finally { window.Close(); }
     }
@@ -315,7 +326,7 @@ public sealed class VisualRunTests
         try
         {
             Settle();
-            Find<Button>(window, "ShowConnections").RaiseEvent(new RoutedEventArgs(Button.ClickEvent)); Settle();
+            Assert.Equal(MainWindow.ShowSummaryLabel, Find<Button>(window, "ShowConnections").Content);
             var canvas = Find<WorkspaceCanvas>(window, "WorkspaceCanvas");
             controller.Seek(9); Settle();
             Assert.Contains(file, canvas.VisibleNodeIds);
@@ -356,7 +367,7 @@ public sealed class VisualRunTests
         try
         {
             Settle();
-            Find<Button>(window, "ShowConnections").RaiseEvent(new RoutedEventArgs(Button.ClickEvent)); Settle();
+            Assert.Equal(MainWindow.ShowSummaryLabel, Find<Button>(window, "ShowConnections").Content);
             var canvas = Find<WorkspaceCanvas>(window, "WorkspaceCanvas");
             controller.Receive(Frame(9)); Settle();
             Assert.Contains("SummaryExport.cs@1", canvas.VisibleNodeIds);
@@ -380,13 +391,14 @@ public sealed class VisualRunTests
     private static (Button Start, Button Play, Button End) Buttons(Window window) =>
         (Find<Button>(window, "ReplayStart"), Find<Button>(window, "ReplayPlayPause"), Find<Button>(window, "ReplayEnd"));
 
-    /// <summary>The strip's size, its vertical place and its buttons inside it. The strip is centred under the
-    /// scrubber, so its horizontal place follows the width other controls leave to that column.</summary>
-    private static (Size, double, Rect, Rect, Rect) StripLayout(Window window)
+    /// <summary>The strip's size, its horizontal place in the window, its vertical place in its bar and its buttons
+    /// inside it. The strip is centred under the scrubber, so its horizontal place must not follow the Live/Latest text
+    /// beside it. (The bar itself may rise when the pending-input banner opens below it.)</summary>
+    private static (Size, double, double, Rect, Rect, Rect) StripLayout(Window window)
     {
         var (start, play, end) = Buttons(window);
         var transport = Find<Grid>(window, "ReplayTransport");
-        return (transport.Bounds.Size, transport.Bounds.Y, start.Bounds, play.Bounds, end.Bounds);
+        return (transport.Bounds.Size, transport.TranslatePoint(default, window)!.Value.X, transport.Bounds.Y, start.Bounds, play.Bounds, end.Bounds);
     }
 
     private static void AssertButton(Button button, string label, string? unavailable)

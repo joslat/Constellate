@@ -188,6 +188,42 @@ public sealed class RecordedReplayTests
         Assert.False(Directory.Exists(unused));
     }
 
+    [Fact]
+    public async Task VerifyPrintsAPlainSummaryFromTheStoreAfterTheUnchangedJsonOnlyInATerminal()
+    {
+        using var fixture = new PackageCase();
+        string[] args = ["--recording", fixture.ManifestPath, "--relate-binary", ReplayBinary.Resolve(null), "--replay-root", fixture.ReplayRoot, "--moment", "Passing", "--verify-replay"];
+        // Redirected output (scripts, tools, CI) stays one JSON document.
+        using (var plain = new StringWriter()) using (var plainErrors = new StringWriter())
+        {
+            Assert.Equal(0, await ReplayVerification.RunAsync(args, plain, plainErrors, summary: false, Ct));
+            using var only = JsonDocument.Parse(plain.ToString());
+            Assert.Empty(plainErrors.ToString());
+        }
+        using var output = new StringWriter(); using var errors = new StringWriter();
+        Assert.Equal(0, await ReplayVerification.RunAsync(args, output, errors, summary: true, Ct));
+        Assert.Empty(errors.ToString());
+        var text = output.ToString().ReplaceLineEndings("\n");
+        var split = text.LastIndexOf("\nSummary of the verified records above:", StringComparison.Ordinal);
+        Assert.True(split > 0, "The summary follows the JSON report.");
+        using var json = JsonDocument.Parse(text[..split]);
+        var report = json.RootElement;
+        var lines = text[(split + 1)..].Split('\n', StringSplitOptions.RemoveEmptyEntries);
+        // Every value comes from the store's answers in the report; 23 and row 17 come from the failed check's evidence.
+        var trace = Assert.Single(report.GetProperty("Provenance").EnumerateArray());
+        var after = report.GetProperty("Evidence").GetProperty("Check");
+        var holders = report.GetProperty("StaleHolders").EnumerateArray().ToArray();
+        var importer = Assert.Single(holders, holder => holder.GetProperty("Role").GetString() == "Importer");
+        Assert.Equal(5, lines.Length);
+        Assert.Equal("Before: 23 rows, row 17 missing (Importer, rule " + importer.GetProperty("Holds").GetString() + ").", lines[1]);
+        Assert.Equal("After: " + after.GetProperty("RowCount").GetInt64() + " rows, no rows missing (Fixer, rule " + trace.GetProperty("Revision").GetString() + ").", lines[2]);
+        Assert.Equal("Rule: \"" + trace.GetProperty("Words").GetString() + "\", approved by " + trace.GetProperty("SaidBy").GetString() + ".", lines[3]);
+        Assert.Equal("Rule: \"The importer must save each row and its checkpoint together.\", approved by you.", lines[3]);
+        Assert.Equal("Still holding a replaced revision: " + string.Join(", ", holders.Select(holder =>
+            holder.GetProperty("Role").GetString() + " (" + holder.GetProperty("Holds").GetString() + ")")) + ".", lines[4]);
+        Assert.Contains("Importer (", lines[4], StringComparison.Ordinal); Assert.Contains("Proposer (", lines[4], StringComparison.Ordinal);
+    }
+
     [AvaloniaFact]
     public async Task ActualRecordedDataRendersFencedReadOnlyStoryWithoutInventedTypingOrControlCheck()
     {
@@ -207,10 +243,12 @@ public sealed class RecordedReplayTests
             Assert.True(source.IsEffectivelyVisible);
             Assert.StartsWith("Recorded, not inferred. What could not be observed is listed in Full detail.", source.Text, StringComparison.Ordinal);
             Assert.DoesNotContain("The package declares its source and limits.", source.Text, StringComparison.Ordinal);
-            Assert.Contains("\nSome exports remain unconfirmed.", source.Text, StringComparison.Ordinal);
+            // Essential keeps one caveat line; the unconfirmed exports are reported at Full detail.
+            Assert.DoesNotContain("\nSome exports remain unconfirmed.", source.Text, StringComparison.Ordinal);
             Assert.StartsWith("Explanation:", Avalonia.Automation.AutomationProperties.GetHelpText(Find<TextBlock>(window, "RuleMeaning")), StringComparison.Ordinal);
             Assert.Equal("A recorded approval changed one rule. Here is who still holds the old one, and what they made.", Find<TextBlock>(window, "RuleMeaning").Text);
             Find<Button>(window, "FullDetail").RaiseEvent(new RoutedEventArgs(Button.ClickEvent)); Settle();
+            Assert.Contains("\nSome exports remain unconfirmed.", source.Text, StringComparison.Ordinal);
             Assert.Contains("Declared recording context:", source.Text, StringComparison.Ordinal);
             Assert.Contains("The package declares its source and limits.", source.Text, StringComparison.Ordinal);
             Assert.StartsWith("Explanation:", ToolTip.GetTip(Find<TextBlock>(window, "RuleMeaning")) as string, StringComparison.Ordinal);

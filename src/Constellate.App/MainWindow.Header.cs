@@ -6,6 +6,7 @@ using Avalonia.Layout;
 using Avalonia.Media;
 using Avalonia.Media.Imaging;
 using Avalonia.Styling;
+using Constellate.Contracts;
 using ShapePath = Avalonia.Controls.Shapes.Path;
 
 namespace Constellate.App;
@@ -29,8 +30,10 @@ public sealed partial class MainWindow
         constellation.Children.Add(RouteStroke(HarnessRoutes));
         var harnessMarks = new[]
         {
-            HarnessMark("CX", "Codex", Night.Copilot), HarnessMark("CC", "Claude Code", Night.Amber),
-            HarnessMark("CP", "GitHub Copilot", Night.Green)
+            // The same harness-to-colour table as the canvases and the allowance chip.
+            HarnessMark("CX", "Codex", HarnessPresentation.Brush(HarnessId.Codex)),
+            HarnessMark("CC", "Claude Code", HarnessPresentation.Brush(HarnessId.ClaudeCode)),
+            HarnessMark("CP", "GitHub Copilot", HarnessPresentation.Brush(HarnessId.Copilot))
         };
         for (var index = 0; index < harnessMarks.Length; index++)
         {

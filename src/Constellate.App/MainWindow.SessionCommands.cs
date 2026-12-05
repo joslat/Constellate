@@ -34,7 +34,7 @@ public sealed partial class MainWindow
             {
                 Link("Selected revision", revision);
                 if (facts.Any(fact => fact.Fact == SessionCommandEvent.InputEcho))
-                    Link("Rule packet · sent by you", SessionCommandEvent.RulePacket(command.Id));
+                    Link("Delivery · sent by you", SessionCommandEvent.RulePacket(command.Id));
             }
             if (command.Overseer is { } grant)
             {

@@ -147,7 +147,7 @@ public sealed class MemorySearchTests(ITestOutputHelper output)
         {
             var ruleLink = window.GetLogicalDescendants().OfType<Button>().Single(b => (b.Content as TextBlock)?.Text == "Recorded rule · import.checkpoint");
             ruleLink.RaiseEvent(new RoutedEventArgs(Button.ClickEvent)); Settle();
-            var wordsLink = window.GetLogicalDescendants().OfType<Button>().Single(b => (b.Content as TextBlock)?.Text == "Your exact recorded sentence");
+            var wordsLink = window.GetLogicalDescendants().OfType<Button>().Single(b => (b.Content as TextBlock)?.Text == "Your sentence");
             wordsLink.RaiseEvent(new RoutedEventArgs(Button.ClickEvent)); Settle();
             Assert.Equal(ReplaySelectionKind.RecordedTurn, controller.SelectionKind);
             Assert.Equal(source, controller.SelectedRecordedTurn);

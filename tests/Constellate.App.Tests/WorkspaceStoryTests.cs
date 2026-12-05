@@ -71,7 +71,7 @@ public sealed class WorkspaceStoryTests
         var document = ReplayTests.Story(); var before = document.At(11);
         var assumption = WorkspaceStory.Read(document, before);
         Assert.True(assumption.CurrentInstructionChecked); Assert.Equal("r1-17-before", assumption.Latest?.Id);
-        Assert.Null(assumption.HumanSentence); Assert.DoesNotContain("earlier instruction", assumption.Notice, StringComparison.Ordinal);
+        Assert.Null(assumption.HumanSentence); Assert.DoesNotContain("earlier rule", assumption.Notice, StringComparison.Ordinal);
         var scene = document.At(21);
         scene.Rules["other-human-rule"] = new("other-human-rule", "other.key", "Other words", "user-stated", "approved", scene.At, WordsId: "other-human-words");
         scene.Words["other-human-words"] = new("other-human-words", "Other words", "you", scene.At!.Value);
@@ -81,7 +81,7 @@ public sealed class WorkspaceStoryTests
     }
 
     [AvaloniaFact]
-    public async Task StoryDefaultAndSmallPreviewKeepConnectionsSelectionHistoryDraftAndDetailChoice()
+    public async Task GraphDefaultAndSummaryKeepConnectionsSelectionHistoryDraftAndDetailChoice()
     {
         var controller = new ReplayController(ReplayTests.Story()); controller.ShowMoment(StoryMoment.Passing);
         var window = App.CreateWindow(controller); window.Show(); Settle();
@@ -90,19 +90,23 @@ public sealed class WorkspaceStoryTests
             var story = Find<ScrollViewer>(window, "WorkspaceStory"); var canvas = Find<WorkspaceCanvas>(window, "WorkspaceCanvas");
             var connectionsView = Assert.Single(window.GetLogicalDescendants().OfType<ScrollViewer>(), view => ReferenceEquals(view.Content, canvas));
             await FinishSurfaceMotionAsync();
-            Assert.True(story.IsEffectivelyVisible); Assert.False(connectionsView.IsEffectivelyVisible);
+            // The Workspace opens on the graph; the toggle names what the click gives.
+            Assert.True(connectionsView.IsEffectivelyVisible); Assert.False(story.IsEffectivelyVisible);
+            var connections = Find<Button>(window, "ShowConnections"); Assert.Equal(MainWindow.ShowSummaryLabel, connections.Content);
+            var input = Find<TextBox>(window, "ComposerInput"); input.Text = "  exact unsent draft  ";
+            Assert.False(input.IsVisible); var selection = controller.Selection; var sequence = controller.Scene.Seq;
+            Assert.True(connections.Focus()); Click(window, "ShowConnections");
+            Assert.Equal(MainWindow.ShowGraphLabel, connections.Content);
+            Assert.True(story.IsEffectivelyVisible); Assert.False(connectionsView.IsHitTestVisible || connectionsView.IsEffectivelyEnabled);
+            await FinishSurfaceMotionAsync();
+            Assert.False(connectionsView.IsEffectivelyVisible); Assert.Equal(selection, controller.Selection); Assert.Equal(sequence, controller.Scene.Seq);
             Assert.Contains(Text(story), row => row.Text == "1  What happened"); Assert.Contains(Text(story), row => row.Text == "2  What changed");
             Assert.Contains(Text(story), row => row.Text == controller.Scene.Rules["checkpoint-r2"].Text);
             Assert.Contains(Text(story), row => row.Text?.Contains("Earlier recorded importer check: Failed · 23 rows", StringComparison.Ordinal) == true);
-            var input = Find<TextBox>(window, "ComposerInput"); input.Text = "  exact unsent draft  ";
-            Assert.False(input.IsVisible); var selection = controller.Selection; var sequence = controller.Scene.Seq;
             Capture(window, "story-default-authored-preview.png"); window.Width = 1100; window.Height = 760; Settle(); Capture(window, "story-small-authored-preview.png");
             var next = story.GetLogicalDescendants().OfType<Border>().Single(card => Text(card).Any(row => row.Text == "3  What next"));
             Assert.InRange(next.TranslatePoint(new Point(0, next.Bounds.Height), story)!.Value.Y, 0, story.Viewport.Height);
-            var connections = Find<Button>(window, "ShowConnections"); Assert.True(connections.Focus()); Click(window, "ShowConnections");
-            Assert.True(connectionsView.IsEffectivelyVisible); Assert.False(story.IsHitTestVisible || story.IsEffectivelyEnabled);
-            await FinishSurfaceMotionAsync();
-            Assert.False(story.IsEffectivelyVisible); Assert.Equal(selection, controller.Selection); Assert.Equal(sequence, controller.Scene.Seq);
+            Click(window, "ShowConnections"); Assert.True(connectionsView.IsEffectivelyVisible); Assert.Equal(MainWindow.ShowSummaryLabel, connections.Content);
             Click(window, "ShowConnections"); Click(window, "FullDetail"); Assert.True(connectionsView.IsEffectivelyVisible);
             Click(window, "EssentialDetail"); Assert.True(story.IsEffectivelyVisible); Assert.Equal("  exact unsent draft  ", input.Text);
             Assert.Equal(selection, controller.Selection); Assert.Equal(sequence, controller.Scene.Seq);
@@ -124,8 +128,7 @@ public sealed class WorkspaceStoryTests
             var evidence = Find<Border>(window, "SelectedEvidenceFirst");
             var story = Find<ScrollViewer>(window, "WorkspaceStory");
             var sequence = controller.Scene.Seq;
-            Assert.False(inspectorTab.IsEffectivelyVisible);
-            Click(window, "ShowConnections");
+            Assert.Equal(MainWindow.ShowSummaryLabel, Find<Button>(window, "ShowConnections").Content);
             Click(window, "ShowConnections");
             Assert.False(inspectorTab.IsEffectivelyEnabled);
             await FinishSurfaceMotionAsync();
@@ -168,14 +171,15 @@ public sealed class WorkspaceStoryTests
         Settle();
         try
         {
+            Click(window, "ShowConnections");
             var story = Find<ScrollViewer>(window, "WorkspaceStory");
-            var result = Assert.Single(story.GetLogicalDescendants().OfType<Button>(), button => Equals(button.Content, "Inspect result → your exact sentence"));
+            var result = Assert.Single(story.GetLogicalDescendants().OfType<Button>(), button => Equals(button.Content, "Inspect result → your sentence"));
             result.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
             await FinishSurfaceMotionAsync();
             Assert.True(Find<Border>(window, "SelectedEvidenceFirst").IsEffectivelyVisible);
-            var link = Assert.Single(story.GetLogicalDescendants().OfType<Button>(), button => Equals(button.Content, "Inspect earlier instruction"));
+            var link = Assert.Single(story.GetLogicalDescendants().OfType<Button>(), button => Equals(button.Content, "Inspect R1"));
             Assert.True(link.IsEffectivelyVisible);
-            Assert.Contains(Text(story), row => row.Text == "1 recorded session received the earlier instruction.");
+            Assert.Contains(Text(story), row => row.Text == "1 recorded session received R1, the replaced rule.");
             var card = Assert.IsType<StackPanel>(link.Parent);
             Assert.InRange(link.Bounds.Right, 1, card.Bounds.Width);
             Capture(window, "story-narrow-inspector-authored-preview.png");
@@ -200,14 +204,15 @@ public sealed class WorkspaceStoryTests
         Settle();
         try
         {
+            Click(window, "ShowConnections");
             var story = Find<ScrollViewer>(window, "WorkspaceStory");
             Assert.Contains(Text(story), row => row.Text == words.Text);
-            Assert.DoesNotContain(Text(story), row => row.Text == "Your exact recorded sentence.");
+            Assert.DoesNotContain(Text(story), row => row.Text == "Your sentence.");
             var inspect = Assert.Single(story.GetLogicalDescendants().OfType<Button>(), button => Equals(button.Content, "Inspect result → recorded sentence"));
             inspect.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
             Settle();
             var lead = Find<Border>(window, "SelectedEvidenceFirst");
-            Assert.Contains(Text(lead), row => row.Text == "EXACT RECORDED SENTENCE");
+            Assert.Contains(Text(lead), row => row.Text == "RECORDED SENTENCE");
             Assert.Contains(Text(lead), row => row.Text == words.Text);
             Click(window, "ShowConnections");
             Assert.Contains(words.Id, Find<WorkspaceCanvas>(window, "WorkspaceCanvas").VisibleNodeIds);
@@ -234,6 +239,7 @@ public sealed class WorkspaceStoryTests
         var window = App.CreateWindow(controller); window.Show(); Settle();
         try
         {
+            Click(window, "ShowConnections");
             var sameScene = controller.Scene; controller.FeedUnavailable("Controlled connection loss"); Settle(); Assert.Same(sameScene, controller.Scene);
             Assert.Contains(Text(Find<ScrollViewer>(window, "WorkspaceStory")), row => row.Text?.Contains("connection is unavailable", StringComparison.Ordinal) == true);
             controller.Receive(document); controller.ComposerState(true, "Controlled pending action"); Settle();
@@ -244,6 +250,7 @@ public sealed class WorkspaceStoryTests
         var history = App.CreateWindow(pending); history.Show(); Settle();
         try
         {
+            Click(history, "ShowConnections");
             Assert.Contains(Text(Find<ScrollViewer>(history, "WorkspaceStory")), row => row.Text?.Contains("saved/history view is read-only", StringComparison.Ordinal) == true);
             Assert.False(Find<Button>(history, "SendButton").IsEnabled);
         }

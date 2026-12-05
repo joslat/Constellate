@@ -67,7 +67,9 @@ public sealed class SurfaceMotionTests
         var controller = new ReplayController(ReplayTests.Story());
         controller.ShowMoment(StoryMoment.Passing);
         var window = App.CreateWindow(controller);
-        var story = Find<ScrollViewer>(window, "WorkspaceStory");
+        // The Workspace opens on the graph, so the graph is the surface that docks first.
+        var canvas = Find<WorkspaceCanvas>(window, "WorkspaceCanvas");
+        var story = Assert.Single(window.GetLogicalDescendants().OfType<ScrollViewer>(), view => ReferenceEquals(view.Content, canvas));
         var timeline = Find<TimelineView>(window, "TimelineView");
         var memory = Find<MemoryView>(window, "LedgerMemoryView");
         var storyOffsets = ObserveOffsets(story);
@@ -157,6 +159,9 @@ public sealed class SurfaceMotionTests
             var timeline = Find<TimelineView>(window, "TimelineView");
             var inspector = Find<Border>(window, "InspectorPanel");
             var toggle = Find<CheckBox>(window, "ReducedMotion");
+            // The Workspace opens on the graph; this test starts from the summary cards.
+            Find<Button>(window, "ShowConnections").RaiseEvent(new RoutedEventArgs(Button.ClickEvent)); Settle();
+            await FinishMotion();
             Assert.Equal(SurfaceTransition.Duration, Assert.Single(story.Transitions!.OfType<DoubleTransition>()).Duration);
             Assert.False(inspector.IsVisible);
 
@@ -264,6 +269,9 @@ public sealed class SurfaceMotionTests
         {
             var banner = Find<Border>(window, "PendingInputBanner");
             var result = Find<Button>(window, "InspectPassingResult");
+            // The graph is the default; go to the summary and back so the result action fades in.
+            Assert.Equal(MainWindow.ShowSummaryLabel, Find<Button>(window, "ShowConnections").Content);
+            Find<Button>(window, "ShowConnections").RaiseEvent(new RoutedEventArgs(Button.ClickEvent)); Settle();
             Find<Button>(window, "ShowConnections").RaiseEvent(new RoutedEventArgs(Button.ClickEvent)); Settle();
             Assert.True(result.IsVisible && result.IsEnabled);
             Assert.NotNull(result.Transitions);
@@ -305,7 +313,7 @@ public sealed class SurfaceMotionTests
         window.Show(); Settle();
         try
         {
-            Find<Button>(window, "ShowConnections").RaiseEvent(new RoutedEventArgs(Button.ClickEvent)); Settle();
+            Assert.Equal(MainWindow.ShowSummaryLabel, Find<Button>(window, "ShowConnections").Content);
             var review = Find<Button>(window, "ReviewHandover");
             var sheet = Find<Border>(window, "HandoverSheet");
             Assert.True(review.Focus(NavigationMethod.Tab));
@@ -372,7 +380,7 @@ public sealed class SurfaceMotionTests
         {
             var banner = Find<Border>(window, "PendingInputBanner");
             var result = Find<Button>(window, "InspectPassingResult");
-            Find<Button>(window, "ShowConnections").RaiseEvent(new RoutedEventArgs(Button.ClickEvent)); Settle();
+            Assert.Equal(MainWindow.ShowSummaryLabel, Find<Button>(window, "ShowConnections").Content);
             controller.Receive(Frame(14)); Settle();
             Assert.True(banner.IsVisible);
             Assert.NotNull(banner.Transitions);

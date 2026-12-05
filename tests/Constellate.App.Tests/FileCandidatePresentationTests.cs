@@ -318,7 +318,7 @@ public sealed class FileCandidatePresentationTests
         Assert.Contains("Observed-source digest: " + Digest('d'), text);
         Assert.Contains("Published-source digest: " + Digest('c'), text);
         Assert.Contains("File edits are discovered when this workspace opens; ledger refresh does not reread disk.", text);
-        Assert.Contains("Harness · not reported   ·   usage not reported", text);
+        Assert.Contains("Harness · not reported", text); // "usage not reported" is kept at Full detail.
         Assert.Empty(controller.Scene.Sessions);
         Assert.Empty(controller.Scene.Words);
         controller.SetView(ReplayView.Memory);

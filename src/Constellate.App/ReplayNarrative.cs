@@ -11,7 +11,7 @@ public sealed record ReplayNarrative(string Summary, string ControlSummary, stri
     {
         var passed = scene.Checks.Values.LastOrDefault(check => !check.IsFileDigest && check.Passed && HarnessPresentation.IncludesCheck(scene, filter, check));
         var path = passed is null ? [] : scene.Trace(passed.Id);
-        var words = packagedRecording ? "the recorded words" : "your words";
+        var words = packagedRecording ? "the recorded sentence" : "your sentence";
         var guidance = passed is null ? null : path.Count > 0
             ? "Select the passing check to light the recorded path back to " + words + "."
             : "A unique recorded path to " + words + " is unavailable for this check.";
@@ -30,7 +30,7 @@ public sealed record ReplayNarrative(string Summary, string ControlSummary, stri
         else if (scene.Rules.Values.Any(rule => rule.WordsId is not null))
         {
             var stale = scene.StaleHolders("import.checkpoint").Count(session => filter is null || session.Harness == filter);
-            summary = (packagedRecording ? "Recorded words changed the rule" : "Your words changed the rule") +
+            summary = (packagedRecording ? "The recorded sentence changed the rule" : "Your sentence changed the rule") +
                 $" · {stale} session{(stale == 1 ? "" : "s")} received an earlier revision";
         }
         else summary = scene.Goal ?? "Task goal not reported";
@@ -38,15 +38,19 @@ public sealed record ReplayNarrative(string Summary, string ControlSummary, stri
         var controls = scene.Deliveries.Where(delivery => scene.Rules.GetValueOrDefault(delivery.Revision)?.Key == "summary.format" &&
             HarnessPresentation.IncludesSession(scene, filter, delivery.Session)).ToArray();
         var sessions = controls.Select(delivery => delivery.Session).Distinct(StringComparer.Ordinal).ToArray();
-        var controlSummary = controls.Length == 0 ? filter is null ? "Comparison exporter · summary-format rule delivery is not reported at this selected time."
-                : "Comparison exporter · no summary-format deliveries shown for this harness."
+        // Each line is a short headline and, where it has one, the caveat that Essential leaves to Full detail.
+        var (headline, caveat) = controls.Length == 0 ? filter is null ? ("Control · summary-format rule delivery is not reported at this selected time.", (string?)null)
+                : ("Control · no summary-format deliveries shown for this harness.", null)
             : sessions.Length != 1 || controls.Select(item => item.Revision).Distinct(StringComparer.Ordinal).Count() != 1
-                ? "Comparison exporter · several summary-format deliveries are recorded. Inspect them separately; isolation and outcomes are not inferred."
+                ? ("Control · several summary-format deliveries are recorded. Inspect them separately.", "Isolation and outcomes are not inferred.")
             : scene.Deliveries.Any(delivery => delivery.Session == sessions[0] && scene.Rules.GetValueOrDefault(delivery.Revision)?.Key == "import.checkpoint")
-                ? "Comparison exporter · received the summary-format rule and the importer rule. Isolation is not established."
-                : "Comparison exporter · received a separate rule about summary formatting. Importer-rule receipt is not reported; isolation is not proven.";
-        return new ReplayNarrative(summary, controlSummary, guidance);
+                ? ("Control · received the summary-format rule and the importer rule.", "Isolation is not established.")
+                : ("Control · received a separate rule about summary formatting.", "Importer-rule receipt is not reported; isolation is not proven.");
+        return new ReplayNarrative(summary, caveat is null ? headline : headline + " " + caveat, guidance) { ControlHeadline = headline };
     }
+
+    /// <summary>The Control line without its caveat, for the Essential footer. The full line is <see cref="ControlSummary"/>.</summary>
+    public string ControlHeadline { get; init; } = ControlSummary;
 }
 
 public static class ReplayTime
@@ -75,6 +79,21 @@ internal static class ReplayLabels
         : author;
     internal static string Result(CheckNode check) => check.IsFileDigest ? (check.Passed ? "File digest matches" : "File digest differs") : (check.Passed ? "Passed" : "Failed") +
         (check.Rows is { } rows ? " · " + rows + " rows" : " · row count not reported");
+    /// <summary>What the check's recorded fault row means: the check injects a stop there, then reports what was lost.
+    /// Built only from the recorded fault row, missing rows and result.</summary>
+    internal static string InjectedStop(CheckNode check, bool boundary = false)
+    {
+        if (check.FaultRow is not { } row) return boundary ? "Fault location: not reported" : "Fault location not reported";
+        var outcome = check.Missing switch
+        {
+            { Count: 1 } missing => "row " + missing[0] + " lost",
+            { Count: > 1 } missing => "rows " + string.Join(", ", missing) + " lost",
+            _ when check.Passed => "recovered",
+            null => "lost rows not reported",
+            _ => "no rows lost"
+        };
+        return "Stop injected at row " + row + (boundary ? ", " + (check.Boundary ?? "boundary not reported") + " its write" : "") + " · " + outcome;
+    }
     internal static string MissingRows(IReadOnlyList<int>? missing) => missing switch
     {
         null => "Missing rows: not reported",
@@ -87,16 +106,16 @@ internal static class ReplayLabels
         : scene.Sessions.ContainsKey(id) ? Session(scene, id)
         : scene.Artifacts.TryGetValue(id, out var file) ? Path.GetFileName(file.Path.Replace('\\', '/'))
         : scene.Checks.TryGetValue(id, out var check) ? Result(check)
-        : scene.Words.TryGetValue(id, out var words) ? packagedRecording ? "Exact recorded sentence"
-            : words.Author == "you" ? "Your exact recorded sentence" : "Recorded words · " + words.Author
-        : scene.Deliveries.Any(delivery => delivery.Packet == id) ? "Recorded rule packet" : "Observation not reported";
+        : scene.Words.TryGetValue(id, out var words) ? words.Author != "you" ? "Recorded words · " + words.Author
+            : packagedRecording ? "Recorded sentence" : "Your sentence"
+        : scene.Deliveries.Any(delivery => delivery.Packet == id) ? "Delivery" : "Observation not reported";
     internal static string Tip(ReplayScene scene, string id, bool full, bool packagedRecording = false)
     {
-        var type = scene.Rules.ContainsKey(id) ? "Rule" : scene.Sessions.ContainsKey(id) ? "Agent session"
-            : scene.TaskBriefs.ContainsKey(id) ? "Task request"
-            : scene.Artifacts.ContainsKey(id) ? "Observed file" : scene.Checks.ContainsKey(id) ? "Check result"
-            : scene.Words.ContainsKey(id) ? "Recorded sentence" : "Recorded observation";
-        return "TYPE: " + type + "\nNAME: " + Item(scene, id, packagedRecording) + "\nUSE: Select to inspect its evidence. Selection does not approve or start work." +
+        var type = scene.Rules.ContainsKey(id) ? "rule" : scene.Sessions.ContainsKey(id) ? "agent session"
+            : scene.TaskBriefs.ContainsKey(id) ? "task request"
+            : scene.Artifacts.ContainsKey(id) ? "observed file" : scene.Checks.ContainsKey(id) ? "check result"
+            : scene.Words.ContainsKey(id) ? "sentence" : "recorded observation";
+        return "Select to see the evidence for this " + type + ", " + Item(scene, id, packagedRecording) + "; selecting approves nothing and starts no work." +
             (full ? "\nIdentity: " + id + (scene.Artifacts.TryGetValue(id, out var file) ? "\nPath: " + file.Path + "\nDigest: " + file.Digest : "") : "");
     }
 }

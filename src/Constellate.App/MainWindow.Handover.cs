@@ -122,9 +122,9 @@ public sealed partial class MainWindow
                 content.Children.Add(new TextBox { Text = handoff.GetProperty("note").GetString(), IsReadOnly = true, AcceptsReturn = true,
                     TextWrapping = TextWrapping.Wrap, FontFamily = Night.Mono, Name = "RecordedHandoverNote" });
                 Text("Request recorded at " + Timestamp(observed.RequestedAt));
-                Text(observed.ContextSourceId is null ? "Context receipt · not reported" : "Context issued · " + observed.RequiredKeys!.Count + " scoped keys. Context is not a rule packet.");
+                Text(observed.ContextSourceId is null ? "Context receipt · not reported" : "Context issued · " + observed.RequiredKeys!.Count + " scoped keys. Context is not a delivery.");
                 var packets = _controller.Scene.Deliveries.Where(delivery => delivery.Session == observed.To).Select(delivery => delivery.Packet).Distinct(StringComparer.Ordinal).Count();
-                Text("Host rule packets issued · " + packets + ". Native confirmation · " + (observed.ConfirmedAt is { } at ? Timestamp(at) : "not reported"));
+                Text("Host deliveries issued · " + packets + ". Native confirmation · " + (observed.ConfirmedAt is { } at ? Timestamp(at) : "not reported"));
             }
             return;
         }

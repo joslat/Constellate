@@ -102,12 +102,31 @@ public sealed partial class WorkspaceCanvas
     // One timestamp per rendered frame keeps every arriving mark of a frame in step.
     private long FrameTime => _frameTime == 0 ? Stopwatch.GetTimestamp() : _frameTime;
 
-    private DrawingContext.PushedState? FadeMark(DrawingContext context, string id, double x, double y, double radius, IBrush mark, string? variant = null)
+    private DrawingContext.PushedState? FadeMark(DrawingContext context, string id, double x, double y, double radius, IBrush mark, string? variant = null) =>
+        FadeMark(context, id, variant, (new Point(x, y), radius, mark));
+
+    /// <summary>Fades an arriving mark in. With a halo, draws it first at its point; without one, the caller draws it.</summary>
+    private DrawingContext.PushedState? FadeMark(DrawingContext context, string id, string? variant, (Point At, double Radius, IBrush Mark)? halo)
     {
         if (!_arrivingMarks.TryGetValue((id, variant), out var started)) return null;
-        ArrivalMotion.Glow(context, new(x, y), radius, mark, ArrivalMotion.Progress(started, FrameTime, ArrivalMotion.GlowDuration));
+        if (halo is { } glow) ArrivalMotion.Glow(context, glow.At, glow.Radius, glow.Mark, ArrivalMotion.Progress(started, FrameTime, ArrivalMotion.GlowDuration));
         var opacity = InteractionVisuals.MarkOpacityAt(ArrivalMotion.Progress(started, FrameTime, InteractionVisuals.MarkMotionDuration));
         return opacity >= 1 ? null : context.PushOpacity(opacity);
+    }
+
+    /// <summary>The halo of an arriving mark at one point, drawn on its own (for example over a panel). Nothing on a still frame.</summary>
+    private void ArrivalHalo(DrawingContext context, string id, string? variant, Point at, double radius, IBrush mark)
+    {
+        if (_arrivingMarks.TryGetValue((id, variant), out var started))
+            ArrivalMotion.Glow(context, at, radius, mark, ArrivalMotion.Progress(started, FrameTime, ArrivalMotion.GlowDuration));
+    }
+
+    /// <summary>A halo that lights where a growing line is: it starts when the line's tip reaches <paramref name="fraction"/>
+    /// of the line and ends with the line. Nothing before the tip arrives, and nothing on a still frame.</summary>
+    private void HaloAlongLine(DrawingContext context, double reveal, double fraction, Point at, double radius, IBrush mark)
+    {
+        if (reveal >= 1 || reveal < fraction) return;
+        ArrivalMotion.Glow(context, at, radius, mark, fraction >= 1 ? 1 : (reveal - fraction) / (1 - fraction));
     }
 
     /// <summary>Hides a label until the arriving line reaches it. Pushes nothing on a still frame.</summary>

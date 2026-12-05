@@ -115,8 +115,7 @@ public sealed class SidebarLayoutTests
             controller.ShowMoment(StoryMoment.Passing); Settle();
             Click(toggle);
             Assert.False(panel.IsVisible);
-            Click(Find<Button>(window, "ShowConnections"));
-            Assert.False(panel.IsVisible);
+            Assert.Equal(MainWindow.ShowSummaryLabel, Find<Button>(window, "ShowConnections").Content);
             Click(Find<Button>(window, "InspectPassingResult"));
             Assert.True(panel.IsVisible);
             Assert.Equal(InspectorTab.Inspector, controller.Tab);

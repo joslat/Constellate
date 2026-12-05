@@ -170,7 +170,7 @@ public sealed partial class MainWindow
                 RenderRecovery(facts, "BASELINE CHECK", baselineCheck, _workspace.BaselineCheckReceipt?.Event.Payload.GetProperty("Check").GetProperty("id").GetString());
                 RenderRecovery(facts, "CORRECTED CHECK", final.Recovery, _workspace.FixedCheckReceipt?.Event.Payload.GetProperty("Check").GetProperty("id").GetString());
                 if (final.Recovery.State != BaselineCheckState.NotStarted)
-                    RecoveryText(facts, "Path to your words: " + Confirmation(final.TraceConfirmed) + ". Control and stale-holder audit: " + Confirmation(final.StaleConfirmed) + ".");
+                    RecoveryText(facts, "Path to your sentence: " + Confirmation(final.TraceConfirmed) + ". Control and stale-holder audit: " + Confirmation(final.StaleConfirmed) + ".");
                 _details.Children.Add(facts);
             }
         }

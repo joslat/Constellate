@@ -245,7 +245,7 @@ public sealed partial class HandoverTests
         var window = new MainWindow(fixture.Owner); window.Show(); Settle();
         try
         {
-            Click(window, "ShowConnections");
+            Assert.Equal(MainWindow.ShowSummaryLabel, Find<Button>(window, "ShowConnections").Content);
             Assert.True(Find<Button>(window, "ReviewHandover").IsEffectivelyVisible);
             Find<Button>(window, "ReviewHandover").RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
             Assert.Contains("Reviewing hand-over options", Find<TextBlock>(window, "HandoverOperationStatus").Text, StringComparison.Ordinal);

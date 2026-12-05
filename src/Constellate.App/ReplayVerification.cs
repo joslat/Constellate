@@ -5,7 +5,12 @@ namespace Constellate.App;
 
 public static class ReplayVerification
 {
-    public static async Task<int> RunAsync(string[] args, TextWriter output, TextWriter errors, CancellationToken ct = default)
+    /// <summary>Prints the JSON report. In a terminal, a short plain summary follows it; when the output is redirected
+    /// (scripts and tools that read the report as JSON) only the JSON is printed.</summary>
+    public static Task<int> RunAsync(string[] args, TextWriter output, TextWriter errors, CancellationToken ct = default) =>
+        RunAsync(args, output, errors, summary: !Console.IsOutputRedirected, ct);
+
+    internal static async Task<int> RunAsync(string[] args, TextWriter output, TextWriter errors, bool summary, CancellationToken ct = default)
     {
         try
         {
@@ -33,6 +38,13 @@ public static class ReplayVerification
                 SharedMindExport = "disabled for presentation replay", UiInitialized = Avalonia.Application.Current is not null
             };
             await output.WriteLineAsync(JsonSerializer.Serialize(result, new JsonSerializerOptions(SceneEventJson.Options) { WriteIndented = true }));
+            if (summary)
+            {
+                var failed = WorkspaceStory.Read(replay.Document, scene).EarlierFailure;
+                var before = failed is null ? null : await replay.Store.ReadEvidenceAsync(failed.Id, ct);
+                await output.WriteLineAsync();
+                foreach (var line in Summarize(scene, before, evidence, stale, provenance)) await output.WriteLineAsync(line);
+            }
             return 0;
         }
         catch (Exception error) when (error is not OutOfMemoryException)
@@ -41,5 +53,41 @@ public static class ReplayVerification
             if (error.Data["ReplayDataDirectory"] is string path) await errors.WriteLineAsync("Isolated replay data: " + path);
             return 1;
         }
+    }
+
+    /// <summary>The proof in a few plain lines, built only from what the store returned: the failed and the passing
+    /// check's evidence, the trace to the approved sentence, and the sessions that still hold a replaced revision.
+    /// Anything the store did not return is said to be not reported.</summary>
+    internal static IReadOnlyList<string> Summarize(ReplayScene scene, Evidence? before, Evidence? after,
+        IReadOnlyList<StaleHolder> stale, IReadOnlyList<Provenance> provenance)
+    {
+        string Role(string? session) => session is not null && scene.Sessions.TryGetValue(session, out var known) ? known.Role ?? "role not reported" : "session not reported";
+        static string Rows(Check check) => check.RowCount is { } rows ? rows + (rows == 1 ? " row" : " rows") : "row count not reported";
+        static string Missing(Check check) => check.Missing switch
+        {
+            null => "missing rows not reported",
+            { Count: 0 } => "no rows missing",
+            { Count: 1 } missing => "row " + missing[0] + " missing",
+            var missing => "rows " + string.Join(", ", missing) + " missing"
+        };
+        var lines = new List<string> { "Summary of the verified records above:" };
+        if (before is null) lines.Add("Before: a failed importer check linked to the current rule is not reported.");
+        else
+        {
+            var session = scene.Artifacts.GetValueOrDefault(before.Artifact.Id)?.Session;
+            var holds = stale.FirstOrDefault(holder => holder.Produced.Contains(before.Artifact.Id))?.Holds ?? "revision not reported";
+            lines.Add($"Before: {Rows(before.Check)}, {Missing(before.Check)} ({Role(session)}, rule {holds}).");
+        }
+        var path = provenance.Count == 1 ? provenance[0] : null;
+        if (after is null || path is null)
+            lines.Add(after is null ? "After: no passing check is reported." : "After: a unique path from the passing check to a sentence is not reported.");
+        else
+        {
+            lines.Add($"After: {Rows(after.Check)}, {Missing(after.Check)} ({Role(path.Session)}, rule {path.Revision}).");
+            lines.Add($"Rule: \"{path.Words}\", approved by {path.SaidBy}.");
+        }
+        lines.Add(stale.Count == 0 ? "Still holding a replaced revision: none reported."
+            : "Still holding a replaced revision: " + string.Join(", ", stale.Select(holder => (holder.Role ?? Role(holder.Session)) + " (" + holder.Holds + ")")) + ".");
+        return lines;
     }
 }

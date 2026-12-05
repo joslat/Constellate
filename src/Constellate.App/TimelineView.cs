@@ -62,7 +62,7 @@ public sealed class TimelineView : Grid
         var sessions = controller.Scene.Sessions.Values.Count(session => controller.HarnessFilter is null || session.Harness == controller.HarnessFilter);
         var scope = controller.HarnessFilter is { } filter ? " · " + HarnessPresentation.Name(filter) : "";
         var packets = model.Marks.Count(mark => mark.Kind == TimelineMarkKind.Delivery);
-        summary.Text = $"{sessions} {(sessions == 1 ? "session" : "sessions")} · {packets} recorded {(packets == 1 ? "packet" : "packets")}{scope} · UTC";
+        summary.Text = $"{sessions} {(sessions == 1 ? "session" : "sessions")} · {packets} recorded {(packets == 1 ? "delivery" : "deliveries")}{scope} · UTC";
         deliveries.Content = controller.HarnessFilter is null ? "All deliveries" : "Harness deliveries";
         legend.Text = "▭ task request   " +
             (model.Marks.Any(mark => mark.Kind == TimelineMarkKind.TaskFinished) ? "▣ task finished   " : "") +
@@ -70,7 +70,9 @@ public sealed class TimelineView : Grid
             (model.Marks.Any(mark => mark.Kind == TimelineMarkKind.SessionCommand) ? "◆ session command   " : "") +
             (model.Marks.Any(mark => mark.Kind == TimelineMarkKind.TaskArchived) ? "A task archived   " : "") +
             (model.Marks.Any(mark => mark.Kind == TimelineMarkKind.TaskRestored) ? "R task restored   " : "") +
-            "◇ delivery   ○ file observation   □ check   ◎ user words   ● other captured words   ◇ proposal";
+            // A diamond is a rule change: here, a proposal, drawn dashed. A delivery has its own mark.
+            "▽ delivery   ○ file observation   □ check   ◎ " + (controller.Document.RecordingContext is null ? "your sentence" : "recorded sentence") +
+            "   ● other captured words   ◇ proposal (dashed)";
         timing.Text = model.TimingNote;
         runLegend.IsVisible = model.Runs.Groups.Count > 0;
         canvas.Height = Math.Max(470, 170 + model.Rules.Select(rule => rule.Revision.Key).Distinct().Count() * 45
@@ -220,7 +222,7 @@ public sealed partial class TimelineCanvas(ReplayController controller, Func<Tim
                 if (lane.Started is { } started)
                 {
                     var identity = lane.SessionId is { } id && controller.Scene.Sessions.TryGetValue(id, out var session)
-                        ? HarnessPresentation.Brush(session.Harness, controller.Scene) : Night.Muted;
+                        ? HarnessPresentation.Brush(session.Harness) : Night.Muted;
                     var x = X(started);
                     var end = X(lane.Ended ?? model.ObservedThrough ?? started);
                     if (lane.Ended is not null)
@@ -298,7 +300,7 @@ public sealed partial class TimelineCanvas(ReplayController controller, Func<Tim
     private void RunBracket(DrawingContext context, ObservedGroupNode group, double y, Func<DateTimeOffset, double> xAt, DateTimeOffset? observedThrough)
     {
         using var groupFade = context.PushOpacity(AppearanceOf(RunKey(group.Id)));
-        var identity = HarnessPresentation.Brush(group.Harness, controller.Scene);
+        var identity = HarnessPresentation.Brush(group.Harness);
         var x = xAt(group.Attached); var end = xAt(group.Closed ?? observedThrough ?? group.Attached);
         context.DrawLine(new Pen(identity, 1), new(x, y - 10), new(x, y));
         context.DrawLine(new Pen(identity, 1), new(x, y), new(Math.Max(x + 8, end), y));
@@ -449,12 +451,19 @@ public sealed partial class TimelineCanvas(ReplayController controller, Func<Tim
     {
         controller.SelectVisual(target.Id, target.Kind, target.ObservationKind, revealInspector);
     }
-    private static void Diamond(DrawingContext context, Point p, IBrush brush)
+    private static void Diamond(DrawingContext context, Point p, IBrush brush, bool dashed = false) =>
+        Polygon(context, brush, dashed, new(p.X, p.Y - 6), new(p.X + 6, p.Y), new(p.X, p.Y + 6), new(p.X - 6, p.Y));
+
+    /// <summary>A delivery: a rule arriving into the session's lane, drawn as a downward arrowhead.</summary>
+    private static void Arrowhead(DrawingContext context, Point p, IBrush brush) =>
+        Polygon(context, brush, false, new(p.X - 6, p.Y - 5), new(p.X + 6, p.Y - 5), new(p.X, p.Y + 6));
+
+    private static void Polygon(DrawingContext context, IBrush brush, bool dashed, params Point[] points)
     {
         var geometry = new StreamGeometry();
         using (var path = geometry.Open())
-        { path.BeginFigure(new(p.X, p.Y - 6), true); path.LineTo(new(p.X + 6, p.Y)); path.LineTo(new(p.X, p.Y + 6)); path.LineTo(new(p.X - 6, p.Y)); path.EndFigure(true); }
-        context.DrawGeometry(Night.Ground, new Pen(brush, 1.5), geometry);
+        { path.BeginFigure(points[0], true); foreach (var point in points.Skip(1)) path.LineTo(point); path.EndFigure(true); }
+        context.DrawGeometry(Night.Ground, new Pen(brush, 1.5, dashed ? new DashStyle([2, 2], 0) : null), geometry);
     }
 
     private void Caption(DrawingContext context, TimelineMark mark, double x, double laneY)
@@ -518,7 +527,8 @@ public sealed partial class TimelineCanvas(ReplayController controller, Func<Tim
             context.DrawRectangle(Night.Ground, new Pen(brush, 1.5), new Rect(point.X - 6, point.Y - 6, 12, 12), 2, 2);
             Text(context, mark.Passed == true ? "✓" : "×", point.X - 4, point.Y - 7, brush, 10, 12);
         }
-        else Diamond(context, point, brush);
+        else if (mark.Kind == TimelineMarkKind.Delivery) Arrowhead(context, point, brush);
+        else Diamond(context, point, brush, dashed: mark.Kind == TimelineMarkKind.Proposal);
     }
 
     private static void Text(DrawingContext context, string value, double x, double y, IBrush brush, double size = 12, double width = 900, bool mono = false)

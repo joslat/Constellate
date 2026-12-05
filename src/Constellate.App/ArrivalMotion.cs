@@ -21,7 +21,8 @@ internal static class ArrivalMotion
     private const double HaloStrength = .6;
 
     /// <summary>The longest arrival motion. A mark stops moving, and its timer may stop, after this.</summary>
-    internal static TimeSpan Duration => new[] { GlowDuration, LineDuration, InteractionVisuals.MarkMotionDuration }.Max();
+    /// Computed once: it is read for every arriving mark on every frame.
+    internal static readonly TimeSpan Duration = new[] { GlowDuration, LineDuration, InteractionVisuals.MarkMotionDuration }.Max();
 
     /// <summary>Linear progress, 0 to 1, of a motion that started at a <see cref="Stopwatch"/> timestamp.</summary>
     internal static double Progress(long started, long now, TimeSpan duration) => duration <= TimeSpan.Zero ? 1

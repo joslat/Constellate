@@ -14,6 +14,8 @@ public sealed partial class MainWindow
     private readonly TextBlock _ruleExplanation = new() { Name = "RuleExplanation", FontSize = 12, Foreground = Night.Secondary, TextWrapping = TextWrapping.Wrap, IsVisible = false };
     private const string RuleExplanationText = "Explanation: the importer writes rows and saves its position. If the position is saved before its row, a restart can skip that row. The exact rule is shown separately.";
     private bool _ruleMeaningIsPitch;
+    // Caveats that Essential leaves out of the header and footer, listed in the Inspector at Full detail.
+    private readonly TextBlock _fullCaveats = new() { Name = "FullDetailCaveats", FontSize = 12, Foreground = Night.Secondary, TextWrapping = TextWrapping.Wrap, IsVisible = false };
     private readonly TextBlock _historyState = new() { Name = "HistoryState", FontSize = 11, Foreground = Night.Secondary, TextWrapping = TextWrapping.Wrap };
     private readonly Button _resultAction = new() { Name = "InspectPassingResult", HorizontalAlignment = HorizontalAlignment.Left };
     private readonly Border _selectionLead = new() { Name = "SelectedEvidenceFirst", IsVisible = false, Padding = new Thickness(12), Background = Night.Raised,
@@ -23,7 +25,7 @@ public sealed partial class MainWindow
     private string _sourceFull = "";
     private string _sourceEssential = "";
     private bool PackagedRecording => _controller.Document.RecordingContext is not null;
-    private string RecordedSentenceCaption => PackagedRecording ? "Exact recorded sentence" : "Your exact recorded sentence";
+    private string RecordedSentenceCaption => PackagedRecording ? "Recorded sentence" : "Your sentence";
     private string RecordedAuthorPrefix => PackagedRecording ? "Source author label: " : "Author: ";
 
     private void ReturnToLatest()
@@ -50,8 +52,8 @@ public sealed partial class MainWindow
             : latest ? savedRun ? "Latest recorded" : "Latest"
             : newer > 0 ? _fullDetails ? "Return to latest · " + newer + " newer" : "Return to latest"
             : "Latest recorded";
-        ToolTip.SetTip(_liveButton, (resumeLive ? "TYPE: History navigation\nNAME: Return to live\nUSE: Follow incoming observations again.\n"
-            : "TYPE: History navigation\nNAME: Return to latest\nUSE: Show the latest loaded observations. This does not start work or approve anything.\n") + newer + " newer recorded events.");
+        ToolTip.SetTip(_liveButton, resumeLive ? "Follow live work again (" + newer + " newer recorded events)."
+            : "Jump to the latest loaded moment (" + newer + " newer recorded events); this starts no work and approves nothing.");
         var importer = scene.Rules.Values.Any(rule => rule.Key == "import.checkpoint");
         _ruleMeaning.IsVisible = importer && _controller.View != ReplayView.Presence;
         // Same text at both detail levels: the header height, and so the canvas geometry, must not change with the level.
@@ -85,8 +87,8 @@ public sealed partial class MainWindow
         }
         else if (!_fullDetails && _controller.View != ReplayView.Presence)
         {
-            ToolTip.SetTip(_heading, "TYPE: Task view\nNAME: Importer recovery\nUSE: Understand the rule, result and next action. Full detail retains recorded identifiers.");
-            ToolTip.SetTip(_breadcrumb, "TYPE: View context\nNAME: Recorded workspace\nUSE: Shows this loaded record; does not switch workspace or create authority.");
+            ToolTip.SetTip(_heading, "This task at a glance: the rule, its result and the next step; Full detail adds the recorded identifiers.");
+            ToolTip.SetTip(_breadcrumb, "The loaded record you are viewing; this does not switch workspace or grant any authority.");
             _heading.Text = _controller.View == ReplayView.Memory ? "Shared rules and revision history"
                 : _controller.View == ReplayView.Timeline ? "Recorded work in time" : importer ? "Importer recovery" : "Recorded workspace";
             _breadcrumb.Text = "Constellate  ›  " + (importer ? "Importer recovery" : "Recorded workspace");
@@ -97,15 +99,33 @@ public sealed partial class MainWindow
             _breadcrumb.Text = "Constellate  ›  " + scene.WorkspaceName + (scene.Task is null ? "" : "  ›  " + scene.Task);
         }
         _source.Text = _fullDetails ? _sourceFull : _sourceEssential;
-        _control.Text = ReplayNarrative.For(scene, PackagedRecording, _controller.HarnessFilter).ControlSummary;
+        // Essential keeps one caveat line under the header. The Control line's caveat, a recording's history state and the
+        // story's limits are listed in the Inspector at Full detail. The header and footer keep the same text at both levels,
+        // so the graph's geometry does not change with the level.
+        var control = ReplayNarrative.For(scene, PackagedRecording, _controller.HarnessFilter);
+        _control.Text = control.ControlHeadline;
+        var historyInHeader = _controller.IsConnected || savedRun;
+        _historyState.IsVisible = historyInHeader;
+        var caveats = new List<string>();
+        if (!historyInHeader) caveats.Add(_historyState.Text);
+        if (_controller.View == ReplayView.Workspace)
+        {
+            if (_controller.IsReplay && !savedRun) caveats.Add("Recorded history · read-only. Inspecting does not approve or start work.");
+            var story = WorkspaceStory.Read(_controller.Document, scene, _controller.HarnessFilter);
+            if (story.Latest is not null && story.CurrentInstructionChecked) caveats.Add(story.Notice);
+            if (control.ControlSummary != control.ControlHeadline) caveats.Add(control.ControlSummary);
+        }
+        _fullCaveats.Text = string.Join("\n", caveats);
+        _fullCaveats.IsVisible = _fullDetails && caveats.Count > 0 && _controller.View != ReplayView.Presence && _controller.Tab != InspectorTab.Conversation;
+        _unreportedHarness.Text = UnreportedHarnessText();
         var passed = WorkspaceStory.Read(_controller.Document, scene, _controller.HarnessFilter).Latest is { Passed: true } importerResult ? importerResult : null;
         if (passed is not null)
             _resultAction.Content = ReplayLabels.Result(passed) +
                 (HumanSentence(passed) is null ? " · inspect result · sentence path unavailable"
-                    : PackagedRecording ? " · Trace this result to the recorded sentence" : " · Trace this result to my words");
+                    : PackagedRecording ? " · Trace this result to the recorded sentence" : " · Trace this result to your sentence");
         else _resultAction.Content = "Passing result unavailable at this position";
         SetSurfaceVisible(_resultAction, _controller.View == ReplayView.Workspace && !BrowsingTasks && passed is not null && (_fullDetails || _showConnections), animate);
-        ToolTip.SetTip(_resultAction, "TYPE: Evidence navigation\nNAME: Inspect passing result\nUSE: Show the measured check first, then its unique recorded human sentence if available. Recorded links do not prove model causality.");
+        ToolTip.SetTip(_resultAction, "Select the passing check and follow its recorded path to the sentence, when that path is unique; recorded links do not prove model causality.");
         if (_enteredBalancesHost.Child is not null) _enteredBalancesHost.IsVisible = EnteredBalancesVisible;
         RefreshSelectionLead();
         RefreshStory(animate);
@@ -129,7 +149,7 @@ public sealed partial class MainWindow
         var scene = _controller.Scene;
         string Step(string id) => scene.Checks.ContainsKey(id) ? "check" : scene.Artifacts.ContainsKey(id) ? "file" : scene.Sessions.ContainsKey(id) ? "session"
             : scene.Words.ContainsKey(id) ? (PackagedRecording ? "recorded sentence" : "your sentence") : scene.Rules.ContainsKey(id) ? "rule"
-            : scene.Deliveries.Any(item => item.Packet == id) ? "rule packet" : "step not reported";
+            : scene.Deliveries.Any(item => item.Packet == id) ? "delivery" : "step not reported";
         if (path.Count == 0) return "Recorded path not reported.";
         var chain = string.Join(" → ", path.Select(Step));
         var hops = Math.Max(path.Count - 1, 0);
@@ -194,8 +214,7 @@ public sealed partial class MainWindow
         if (!_showComparison && selectionRule is null && check is not null)
         {
             Text("SELECTED RESULT · " + ReplayLabels.Result(check), true);
-            Text((check.FaultRow is null ? "Fault location: not reported." : "Stopped at row " + check.FaultRow + ", " + (check.Boundary ?? "boundary not reported") + " its write.") +
-                " " + ReplayLabels.MissingRows(check.Missing) + ".");
+            Text(ReplayLabels.InjectedStop(check, boundary: true) + ". " + ReplayLabels.MissingRows(check.Missing) + ".");
             var path = scene.Trace(check.Id);
             if (HumanSentence(check) is { } words)
             {
@@ -203,7 +222,7 @@ public sealed partial class MainWindow
                 Text(PathChain(path));
                 panel.Children.Add(new Expander { Name = "ResultPathLimits", Header = "What this does not prove", Content = new TextBlock { TextWrapping = TextWrapping.Wrap, Foreground = Night.Text,
                     Text = "One unique recorded path connects this result to the sentence. Associations and issuance do not prove model causality." } });
-                var sentence = ActionButton(PackagedRecording ? "Inspect recorded sentence" : "Inspect your exact sentence", () => InspectStory(words.Id, words: true));
+                var sentence = ActionButton(PackagedRecording ? "Inspect recorded sentence" : "Inspect your sentence", () => InspectStory(words.Id, words: true));
                 sentence.Name = "InspectResultSentence"; panel.Children.Add(sentence);
             }
             else Text("A unique path to a human sentence is not reported. No sentence is inferred.");
@@ -230,8 +249,8 @@ public sealed partial class MainWindow
         }
         else
         {
-            Text("WHY COMPARE THE EXPORTER? · WHOLE WORKSPACE", true);
-            Text("The importer writes rows and a saved position. The exporter writes the summary. Its summary-format rule is separate; an importer-rule change does not itself edit that rule. This is a comparison, not proof of isolation or model use.");
+            Text("WHY A CONTROL? · WHOLE WORKSPACE", true);
+            Text("The importer writes rows and a saved position. The Control session writes the summary. Its summary-format rule is separate; an importer-rule change does not itself edit that rule. This is a comparison, not proof of isolation or model use.");
             Text(ReplayNarrative.For(scene).ControlSummary);
             foreach (var group in scene.Deliveries.Where(item => scene.Rules.GetValueOrDefault(item.Revision)?.Key == "summary.format")
                 .GroupBy(item => (item.Session, item.Revision)))
@@ -239,7 +258,7 @@ public sealed partial class MainWindow
                 var rule = scene.Rules[group.Key.Revision];
                 Text("SESSION GIVEN SUMMARY RULE · " + ReplayLabels.Session(scene, group.Key.Session), true);
                 Text(rule.Text ?? "Summary-rule words not reported"); Link("Inspect summary-format rule", rule.Id);
-                foreach (var packet in group.Select(item => item.Packet).Distinct(StringComparer.Ordinal)) Link("Inspect the recorded rule packet", packet);
+                foreach (var packet in group.Select(item => item.Packet).Distinct(StringComparer.Ordinal)) Link("Inspect the delivery", packet);
                 foreach (var file in scene.Artifacts.Values.Where(item => item.Session == group.Key.Session)) Link("Associated file · " + ReplayLabels.Item(scene, file.Id), file.Id);
                 if (!scene.Artifacts.Values.Any(item => item.Session == group.Key.Session)) Text("Associated file not reported.");
             }

@@ -138,7 +138,7 @@ public sealed class SessionLabelPresentationTests
         {
             var connections = window.GetLogicalDescendants().OfType<Button>().Single(button => button.Name == "ShowConnections");
             Assert.True(connections.IsEffectivelyVisible);
-            connections.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+            Assert.Equal(MainWindow.ShowSummaryLabel, connections.Content);
             Settle(); var canvas = window.GetLogicalDescendants().OfType<WorkspaceCanvas>().Single();
             Assert.True(canvas.IsEffectivelyVisible);
             var anchor = canvas.PositionOf("chat-4"); var height = canvas.ContentHeight; var before = LabelDigest(window, canvas);

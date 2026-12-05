@@ -12,9 +12,11 @@ public sealed partial class MainWindow
     private readonly Grid _storyContent = new() { ColumnDefinitions = new ColumnDefinitions("*,*"), RowDefinitions = new RowDefinitions("Auto,Auto"),
         ColumnSpacing = 14, RowSpacing = 14, Margin = new Thickness(24,12,24,20), MaxWidth = 960, HorizontalAlignment = HorizontalAlignment.Stretch };
     private readonly ScrollViewer _storyView = new() { Name = "WorkspaceStory", HorizontalScrollBarVisibility = Avalonia.Controls.Primitives.ScrollBarVisibility.Disabled };
-    private readonly Button _connections = new() { Name = "ShowConnections", Content = "Show recorded connections", HorizontalAlignment = HorizontalAlignment.Left };
+    internal const string ShowSummaryLabel = "Show summary", ShowGraphLabel = "Show the graph";
+    private readonly Button _connections = new() { Name = "ShowConnections", Content = ShowSummaryLabel, HorizontalAlignment = HorizontalAlignment.Left };
     private readonly Button _returnToCheckpoint = new() { Name = "ReturnToCheckpoint", Content = "Back to checkpoint task", IsVisible = false };
-    private bool _showConnections;
+    // The Workspace opens on the graph; the three summary cards are one click away.
+    private bool _showConnections = true;
     private bool _storyInspecting;
     private ReplayScene? _storyScene;
     private string? _storyState;
@@ -30,7 +32,7 @@ public sealed partial class MainWindow
     private void ReturnToCheckpoint()
     {
         if (!CanReturnToCheckpoint) return;
-        _showConnections = false;
+        _showConnections = true;
         _storyInspecting = false;
         _workspaceMode = WorkspaceMode.Activity;
         if (_fullDetails) SetDetailLevel(false);
@@ -50,15 +52,19 @@ public sealed partial class MainWindow
         var fresh = FreshOwnedWorkspace;
         if (workspace && _lastStoryView is { } previous && previous != ReplayView.Workspace && _controller.Selection is not null) _storyInspecting = true;
         _lastStoryView = _controller.View;
-        var story = workspace && !BrowsingTasks && !_fullDetails && !_showConnections;
+        // A fresh owned workspace has no graph yet; its start card stays the first screen.
+        var story = workspace && !BrowsingTasks && !_fullDetails && (fresh || !_showConnections);
         SetSurfaceVisible(_storyView, story, animate);
         SetSurfaceVisible(_workspaceScroll, workspace && !story && !BrowsingTasks, animate);
         SetSurfaceVisible(_timeline, _controller.View == ReplayView.Timeline, animate);
         SetSurfaceVisible(_memory, _controller.View == ReplayView.Memory, animate);
         SetSurfaceVisible(_presence, _controller.View == ReplayView.Presence, animate);
         _connections.IsVisible = workspace && !BrowsingTasks && !_fullDetails && !fresh;
-        _connections.Content = _showConnections ? "Hide recorded connections" : "Show recorded connections";
-        _returnToCheckpoint.IsVisible = CanReturnToCheckpoint && (!story || _controller.IsReplay ||
+        // Each state names what the click gives.
+        _connections.Content = _showConnections ? ShowSummaryLabel : ShowGraphLabel;
+        // The graph at Essential is where "Back to checkpoint task" lands, so the button shows only away from it.
+        var home = workspace && !BrowsingTasks && !_fullDetails && _showConnections;
+        _returnToCheckpoint.IsVisible = CanReturnToCheckpoint && (!home || _controller.IsReplay ||
             _controller.LedgerSelection is { } selected && _controller.Scene.Artifacts.ContainsKey(selected));
         _footer.IsVisible = workspace && !story && !BrowsingTasks;
         _stage.RowDefinitions[2].Height = _footer.IsVisible ? GridLength.Auto : new GridLength(0);
@@ -89,7 +95,7 @@ public sealed partial class MainWindow
         {
             _subtitle.Text = workspace ? pitch ?? "What happened · what changed · what next" : _controller.View == ReplayView.Timeline
                 ? "Recorded work in time. Select an item to inspect its evidence." : _controller.View == ReplayView.Memory
-                ? "Shared instructions and their recorded history." : _subtitle.Text;
+                ? "Rules and their recorded history." : _subtitle.Text;
         }
         if (!story) return;
         var state = string.Join("|", fresh, _workspace?.CheckpointHistoryOnly, _actionPending, _controller.CanCompose, _workspace?.NextWorkflowAction,
@@ -139,9 +145,9 @@ public sealed partial class MainWindow
         if (model.EarlierFailure is { } failure) Text(happened, "Earlier recorded importer check: " + ReplayLabels.Result(failure) + ". " + ReplayLabels.MissingRows(failure.Missing) + ".");
         if (model.Latest is { } result)
         {
-            Text(happened, (model.CurrentInstructionChecked ? "Latest check linked to the current instruction: " : "Recorded check of ImportBatch.cs: ") + ReplayLabels.Result(result) + ".", true);
+            Text(happened, (model.CurrentInstructionChecked ? "Latest check linked to the current rule: " : "Recorded check of ImportBatch.cs: ") + ReplayLabels.Result(result) + ".", true);
             var recent = model.ObservedChecks.LastOrDefault();
-            if (recent is not null && recent.Id != result.Id) Text(happened, "A more recently recorded file check also exists: " + ReplayLabels.Result(recent) + ". Inspect separately; it is not evidence that the current instruction passed.");
+            if (recent is not null && recent.Id != result.Id) Text(happened, "A more recently recorded file check also exists: " + ReplayLabels.Result(recent) + ". Inspect separately; it is not evidence that the current rule passed.");
             Text(happened, ReplayLabels.MissingRows(result.Missing) + ".");
         }
         else
@@ -152,7 +158,9 @@ public sealed partial class MainWindow
         var changed = Card("2  What changed");
         if (model.Instruction is { } rule)
         {
-            Text(changed, "Current shared instruction", true); Text(changed, rule.Text ?? "Instruction words are not reported.");
+            // R1 and R2 name the revisions only when the record holds exactly these two.
+            var twoRevisions = model.EarlierInstruction is not null && scene.Ancestors(rule.Id).Count == 1;
+            Text(changed, twoRevisions ? "Current rule · R2" : "Current rule", true); Text(changed, rule.Text ?? "Rule words are not reported.");
             var actualWords = rule.Basis == "user-stated" && rule.WordsId is { } wordId && scene.Words.TryGetValue(wordId, out var human) && human.Author == "you" && human.Text == rule.Text;
             Text(changed, actualWords ? RecordedSentenceCaption + "." : rule.Basis == "agent-inferred" ? "An assumption, not a recorded human correction." : "Recorded basis: " + (rule.Basis ?? "not reported") + ". A matching human interaction is not reported.");
             if (rule.ImportedOrigins is { Count: > 0 }) Text(changed, "Imported history is also present; original imported states are source claims.");
@@ -160,11 +168,11 @@ public sealed partial class MainWindow
             {
                 var holderCount = model.EarlierHolders.Count;
                 if (holderCount > 0)
-                    Text(changed, $"{holderCount} recorded session{(holderCount == 1 ? "" : "s")} received the earlier instruction.");
-                Link(changed, "Inspect earlier instruction", earlier.Id);
+                    Text(changed, $"{holderCount} recorded session{(holderCount == 1 ? "" : "s")} received " + (twoRevisions ? "R1, the replaced rule." : "an earlier revision of this rule."));
+                Link(changed, twoRevisions ? "Inspect R1" : "Inspect the earlier rule", earlier.Id);
             }
         }
-        else Text(changed, "No current importer instruction is reported in this selected record.");
+        else Text(changed, "No current importer rule is reported in this selected record.");
         var next = Card("3  What next");
         if (_controller.HarnessFilter is not null) Text(next, "The filter changes which activity is shown. Existing task and approval permissions still apply.");
         var saved = _workspace?.CheckpointHistoryOnly == true;
@@ -173,7 +181,7 @@ public sealed partial class MainWindow
         if (_controller.IsConnected && !_controller.FeedAvailable)
         {
             Text(next, "The ledger connection is unavailable. Actions remain disabled; your draft is kept.");
-            if (model.Instruction is { } retained) Link(next, "Inspect retained instruction", retained.Id);
+            if (model.Instruction is { } retained) Link(next, "Inspect the retained rule", retained.Id);
         }
         else if (_actionPending || _controller.IsSending) Text(next, "The current action is still in progress. Wait for its recorded outcome.");
         else if (unconfirmedWorkflow) ShowUnconfirmedTask(next);
@@ -202,12 +210,13 @@ public sealed partial class MainWindow
         }
         else if (saved || _controller.IsReplay)
         {
-            Text(next, saved ? "Saved checkpoint generation cannot resume here. Inspect its recorded result." : "Recorded history · read-only. Inspecting does not approve or start work.");
+            // The read-only caveat for recorded history is kept at Full detail, under the header.
+            Text(next, saved ? "Saved checkpoint generation cannot resume here. Inspect its recorded result." : model.Latest is not null ? "Follow the recorded result back to where it came from." : "Inspect the recorded evidence.");
             if (model.Latest is { } latest) Link(next, model.HumanSentence is not null
-                ? PackagedRecording ? "Inspect result → recorded sentence" : "Inspect result → your exact sentence"
+                ? PackagedRecording ? "Inspect result → recorded sentence" : "Inspect result → your sentence"
                 : "Inspect the importer check", latest.Id);
             else if (model.ObservedChecks.Count > 0) next.Children.Add(ActionButton("Inspect recorded checks", () => _controller.SetView(ReplayView.Timeline)));
-            else if (model.Instruction is { } instruction) Link(next, "Inspect the shared instruction", instruction.Id);
+            else if (model.Instruction is { } instruction) Link(next, "Inspect the rule", instruction.Id);
         }
         else if (_workspace?.ProposalReadyForComposer == true && proposals.Length == 1 && proposals[0] is { } proposal)
         {
@@ -246,8 +255,11 @@ public sealed partial class MainWindow
                 }); next.Children.Add(button);
             }
             else if (model.Latest is { } latest) { Text(next, "Inspect the recorded result. Further task readiness is not established by this check alone."); Link(next, "Inspect the importer check", latest.Id); }
-            else Text(next, "A next task action is not reported. Inspect the instruction or recorded connections; no approval or success is inferred.");
+            else Text(next, "A next task action is not reported. Inspect the rule or the graph; no approval or success is inferred.");
         }
-        if (_controller.HarnessFilter is null || model.Latest is not null) Text(next, model.Notice);
+        // The limits of a linked, current check are a caveat: Essential leaves them to Full detail, under the header.
+        // A notice that explains missing or earlier evidence is the story itself and stays.
+        var caveatOnly = model.Latest is not null && model.CurrentInstructionChecked;
+        if ((_controller.HarnessFilter is null || model.Latest is not null) && !caveatOnly) Text(next, model.Notice);
     }
 }

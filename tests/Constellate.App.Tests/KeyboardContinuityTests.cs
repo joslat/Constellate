@@ -15,6 +15,7 @@ namespace Constellate.App.Tests;
 public sealed class KeyboardContinuityTests
 {
     [AvaloniaTheory]
+    [InlineData(ReplayView.Workspace, "WorkspaceCanvas", "Workspace graph", "Up and Down")]
     [InlineData(ReplayView.Timeline, "TimelineCanvas", "Timeline observations", "Up and Down")]
     [InlineData(ReplayView.Memory, "MemoryGraphCanvas", "Recorded memory graph", "Arrow keys")]
     public void RecordedCanvasesExposeKeyboardHelpToAssistiveTools(
@@ -108,7 +109,9 @@ public sealed class KeyboardContinuityTests
             var input = Find<TextBox>(window, "ComposerInput"); input.Text = "  unsent draft stays  ";
             Assert.True(Find<Button>(window, "EssentialDetail").Focus(NavigationMethod.Tab));
             var inspectorRoute = route is "inspector" or "inspector-compact";
-            if (route == "inspector") { TabTo(Find<Button>(window, "ShowConnections")); Press(Key.Return); }
+            // The Workspace opens on the graph. The story routes reach the summary cards by keyboard.
+            Assert.Equal(MainWindow.ShowSummaryLabel, Find<Button>(window, "ShowConnections").Content);
+            if (route is "story" or "inspector-compact") { TabTo(Find<Button>(window, "ShowConnections")); Press(Key.Return); }
             if (route == "inspector-compact")
             {
                 TabTo(StoryAction("Inspect the recorded proposal")); Press(Key.Return);

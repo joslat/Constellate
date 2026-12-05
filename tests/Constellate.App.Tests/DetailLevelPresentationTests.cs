@@ -106,7 +106,7 @@ public sealed class DetailLevelPresentationTests
             Assert.False(Find<TextBlock>(window, "RuleBasisCaption").IsEffectivelyVisible);
             Assert.False(Find<TextBlock>(window, "RuleTimeCaption").IsEffectivelyVisible);
             Assert.Contains(lead.GetLogicalDescendants().OfType<TextBlock>(), row => row.IsEffectivelyVisible && row.Text?.StartsWith("Said by you", StringComparison.Ordinal) == true);
-            Assert.Contains(Labels(window), row => row.IsEffectivelyVisible && row.Text?.StartsWith("WORKED FROM THE EARLIER RULE", StringComparison.Ordinal) == true);
+            Assert.Contains(Labels(window), row => row.IsEffectivelyVisible && row.Text?.StartsWith("RECEIVED AN EARLIER REVISION", StringComparison.Ordinal) == true);
             Capture(window, "native-fix-rule-essential-headless.png"); Click(window, "FullDetail");
             Assert.True(Find<TextBlock>(window, "RuleBasisCaption").IsEffectivelyVisible); Assert.True(Find<TextBlock>(window, "RuleTimeCaption").IsEffectivelyVisible);
             Assert.Contains(Labels(window), row => row.IsEffectivelyVisible && row.Text == words);
@@ -116,7 +116,7 @@ public sealed class DetailLevelPresentationTests
             controller.Select("checkpoint-r2"); Settle(); Assert.Single(selectedInspector.GetLogicalDescendants().OfType<TextBlock>(), row => row.IsEffectivelyVisible && row.Text == words);
             controller.Select("r2-17-before"); Settle();
             Assert.Contains(Labels(window), row => row.IsEffectivelyVisible && row.Text == controller.Scene.Words["turn-10-47"].Text);
-            Assert.Contains(Labels(window), row => row.IsEffectivelyVisible && row.Text == "Check → file → session → rule packet → rule → your sentence. Five hops.");
+            Assert.Contains(Labels(window), row => row.IsEffectivelyVisible && row.Text == "Check → file → session → delivery → rule → your sentence. Five hops.");
             var limits = Assert.Single(window.GetLogicalDescendants().OfType<Expander>(), item => item.Name == "ResultPathLimits");
             Assert.Equal("What this does not prove", limits.Header); Assert.False(limits.IsExpanded);
             limits.IsExpanded = true; Settle();
@@ -143,7 +143,7 @@ public sealed class DetailLevelPresentationTests
             var positions = canvas.VisibleNodeIds.Distinct().ToDictionary(id => id, id => canvas.PositionOf(id));
             Assert.Equal(controller.Scene.Sessions["chat-4"].Role, canvas.NodeLabel("chat-4"));
             Assert.Equal("ImportBatch.cs", canvas.NodeLabel("ImportBatch.cs@2"));
-            Assert.Contains("TYPE: Agent session", canvas.NodeIdentity("chat-4"), StringComparison.Ordinal);
+            Assert.StartsWith("Select to see the evidence for this agent session, ", canvas.NodeIdentity("chat-4"), StringComparison.Ordinal);
             Assert.DoesNotContain("chat-4", canvas.NodeIdentity("chat-4"), StringComparison.Ordinal);
             Assert.DoesNotContain(controller.Scene.Artifacts["ImportBatch.cs@2"].Digest, canvas.NodeIdentity("ImportBatch.cs@2"), StringComparison.Ordinal);
             var position = canvas.PositionOf("chat-4")!.Value;
@@ -191,7 +191,8 @@ public sealed class DetailLevelPresentationTests
 
     private static void ShowConnections(Window window)
     {
-        Find<Button>(window, "ShowConnections").RaiseEvent(new Avalonia.Interactivity.RoutedEventArgs(Button.ClickEvent)); Settle();
+        // The Workspace opens on the graph; the toggle then offers the summary cards.
+        Settle(); Assert.Equal(MainWindow.ShowSummaryLabel, Find<Button>(window, "ShowConnections").Content);
     }
 
     private static void AssertReadable(Window window, ToggleButton button)
