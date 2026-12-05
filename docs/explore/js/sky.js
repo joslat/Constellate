@@ -66,7 +66,7 @@ export function createSky(canvas, model, { onPick, onHover, onIntroDone = () => 
   let anim = 1, animStart = 0, raf = 0;
   const sparks = [], flashes = [];   // the motion layer's particles
   let loop = 0, lastTick = 0, spawnDebt = 0, onScreen = true;
-  let festive = false;        // the easter egg: tree lights. The page says that these colours carry no meaning.
+  let festive = false;        // the Green tree colour theme. Marks stay where the data puts them; only colours change.
   const commitsWithBrief = model.commits.filter((c) => c.brief);
   const docsCommits = commitsWithBrief.filter((c) => c.docsOnly);
   const headStars = model.revisions.filter((v) => !v.supersededBy);
@@ -257,7 +257,6 @@ export function createSky(canvas, model, { onPick, onHover, onIntroDone = () => 
     if (intro.state === 'running') { fctx.setTransform(1, 0, 0, 1, 0, 0); fctx.clearRect(0, 0, frameCanvas.width, frameCanvas.height); fctx.drawImage(baseCanvas, 0, 0); }
 
     const sel = state.selected, dim = !!sel || state.mode === 'docs';
-    if (festive) drawTreeShape();
 
     // Rule tracks and stars. The biggest stars are drawn first, so that small ones stay visible on top.
     ctx.globalAlpha = dim ? 0.55 : 1;
@@ -266,16 +265,13 @@ export function createSky(canvas, model, { onPick, onHover, onIntroDone = () => 
       ctx.strokeStyle = C.track; ctx.lineWidth = 1;
       ctx.beginPath(); ctx.moveTo(x0, y + 0.5); ctx.lineTo(right, y + 0.5); ctx.stroke();
     }
-    const rulesAlpha = ctx.globalAlpha;
-    if (festive) ctx.globalAlpha = rulesAlpha * 0.35;             // the lines between revisions step back behind the tree
     for (const v of model.revisions) if (v.supersededBy) drawSupersession(v, false);
-    ctx.globalAlpha = rulesAlpha;
     for (const v of starsBySize) drawStar(v, false);
     // Briefs on the horizon.
     for (const b of model.briefs) { const [bx] = L.pos.get(b); diamond(bx, horizon, 3, C.skyLow, C.brief); }
     ctx.globalAlpha = dim ? 0.3 : 1;
     // Files as dust, then commits.
-    for (const f of model.files) { if (!f.last) continue; const [fx, fy] = L.pos.get(f); ctx.fillStyle = festive ? (inTree(fx, fy) ? 'rgba(96,190,128,.5)' : 'rgba(96,190,128,.14)') : C.dust; ctx.fillRect(fx - 0.6, fy - 0.6, 1.3, 1.3); }
+    for (const f of model.files) { if (!f.last) continue; const [fx, fy] = L.pos.get(f); ctx.fillStyle = festive ? 'rgba(96,190,128,.5)' : C.dust; ctx.fillRect(fx - 0.6, fy - 0.6, 1.3, 1.3); }
     for (const c of model.commits) drawCommit(c, false);
     ctx.globalAlpha = 1;
 
@@ -306,11 +302,6 @@ export function createSky(canvas, model, { onPick, onHover, onIntroDone = () => 
   function drawStar(v, bright) {
     const [sx, sy] = L.pos.get(v);
     const r = starR(v);
-    if (festive && !bright && !inTree(sx, sy)) {      // outside the tree a rule's star steps back, like the commits there
-      const before = ctx.globalAlpha; ctx.globalAlpha = before * 0.3; festive = false;
-      try { drawStar(v, bright); } finally { festive = true; ctx.globalAlpha = before; }
-      return;
-    }
     if (v.supersededBy) {
       // Replaced words: a hollow star, dashed, struck through.
       const col = bright ? C.white : '#a9b6cc';
@@ -354,79 +345,9 @@ export function createSky(canvas, model, { onPick, onHover, onIntroDone = () => 
     const [cx, cy] = L.pos.get(c);
     // With the tree lights on, every commit is a green needle, lit ones a brighter green: no colour carries meaning then.
     if (festive) color = c.band < 0 ? '#2f8f57' : bright ? (c.docsOnly ? '#9af0bd' : '#6fe39b') : (c.docsOnly ? '#63d08f' : '#3fae6a');
-    const before = ctx.globalAlpha;
-    if (festive && !inTree(cx, cy)) ctx.globalAlpha = before * 0.28;      // the needles are the commits inside the tree
-    if (c.band < 0) { ctx.fillStyle = color || C.merge; ctx.fillRect(cx - 0.5, cy - 2, 1, 4); }
-    else if (c.docsOnly) ring(cx, cy, bright ? 2.4 : 1.8, color || C.docs, bright ? 1.4 : 1);
+    if (c.band < 0) { ctx.fillStyle = color || C.merge; ctx.fillRect(cx - 0.5, cy - 2, 1, 4); return; }
+    if (c.docsOnly) ring(cx, cy, bright ? 2.4 : 1.8, color || C.docs, bright ? 1.4 : 1);
     else dot(cx, cy, bright ? 2.6 : 2, color || C.code);
-    ctx.globalAlpha = before;
-  }
-
-  // ---- The easter egg's tree: an outline, strings of lights and a star. All of it is decoration, none of it data. ----
-  function treeGeom() {
-    return { cx: (L.gutter + L.right) / 2, top: L.top - 2, bottom: L.bottom - 2, half: ((L.right - L.gutter) / 2) * 0.97 };
-  }
-  /** Half of the tree's width at a height from 0 (top) to 1 (base), as a share of the base: four tiers that step in. */
-  function treeHalf(t) { const k = Math.min(3, Math.floor(t * 4)), u = t * 4 - k; return (k * 0.75 + u + 0.25) / 3.5; }
-  function inTree(x, y) {
-    const g = treeGeom(), t = (y - g.top) / (g.bottom - g.top);
-    return t >= 0 && t <= 1 && Math.abs(x - g.cx) <= g.half * treeHalf(t);
-  }
-  function drawTreeShape() {
-    const g = treeGeom(), H = g.bottom - g.top, side = [];
-    for (let i = 0; i <= 200; i++) { const t = i / 200; side.push([g.half * treeHalf(Math.min(t, 0.9999)), g.top + t * H]); }
-    ctx.beginPath();
-    side.forEach(([w, y], i) => (i ? ctx.lineTo(g.cx + w, y) : ctx.moveTo(g.cx + w, y)));
-    for (let i = side.length - 1; i >= 0; i--) ctx.lineTo(g.cx - side[i][0], side[i][1]);
-    ctx.closePath();
-    const fill = ctx.createLinearGradient(0, g.top, 0, g.bottom);
-    fill.addColorStop(0, 'rgba(34,128,78,.34)'); fill.addColorStop(1, 'rgba(18,84,52,.26)');
-    ctx.fillStyle = fill; ctx.fill();
-    ctx.strokeStyle = 'rgba(110,214,148,.5)'; ctx.lineWidth = 1.2; ctx.stroke();
-  }
-  let garlands = null, garlandsFor = null;
-  /** Strings of lights from the top of the tree to its base, tilted 16 to 28 degrees, alternately in front and behind. */
-  function treeGarlands() {
-    if (garlands && garlandsFor === L) return garlands;
-    const g = treeGeom(), H = g.bottom - g.top, n = L.narrow ? 7 : 10;
-    garlands = []; garlandsFor = L;
-    for (let i = 0; i < n; i++) {
-      const y0 = g.top + (0.14 + (0.82 * i) / (n - 1)) * H, front = i % 2 === 0;
-      const slope = Math.tan(((front ? 1 : -1) * (16 + ((i * 37) % 13)) * Math.PI) / 180);
-      const end = (dir) => { let x = g.cx; while (inTree(x + dir * 3, y0 + slope * (x + dir * 3 - g.cx))) x += dir * 3; return x; };
-      const xa = end(-1), xb = end(1), len = Math.hypot(xb - xa, slope * (xb - xa));
-      const count = Math.max(2, Math.round(len / 22)), bulbs = [];
-      for (let j = 0; j <= count; j++) {
-        const p = j / count, x = xa + (xb - xa) * p;
-        bulbs.push([x, y0 + slope * (x - g.cx) + 8 * (1 - (2 * p - 1) ** 2)]);      // each string sags a little in the middle
-      }
-      garlands.push({ front, bulbs, i });
-    }
-    return garlands;
-  }
-  function drawTreeLights(now) {
-    const step = Math.floor(now / 1400);                         // the colours move one bulb along every 1.4 seconds
-    for (const pass of [false, true]) for (const s of treeGarlands()) {
-      if (s.front !== pass) continue;                            // the strings behind are drawn first, smaller and dimmer
-      main.strokeStyle = s.front ? 'rgba(52,120,78,.9)' : 'rgba(36,80,56,.55)'; main.lineWidth = s.front ? 1.2 : 1;
-      main.beginPath(); s.bulbs.forEach(([x, y], j) => (j ? main.lineTo(x, y) : main.moveTo(x, y))); main.stroke();
-      main.save(); main.globalCompositeOperation = 'lighter';
-      s.bulbs.forEach(([x, y], j) => {
-        const rgb = LIGHTS[(j + s.i + step) % LIGHTS.length];
-        const tw = 0.62 + 0.38 * Math.sin(now / 280 + j * 1.9 + s.i * 0.8);
-        glowDot(x, y, s.front ? 12 : 7, rgb, (s.front ? 0.55 : 0.26) * tw);
-        main.fillStyle = `rgba(${rgb},${(s.front ? 0.95 : 0.5) * tw})`; main.beginPath(); main.arc(x, y, s.front ? 2.7 : 1.8, 0, Math.PI * 2); main.fill();
-      });
-      main.restore();
-    }
-    // The star on top.
-    const g = treeGeom(), sx = g.cx, sy = g.top - 13, pulse = 0.5 + 0.5 * Math.sin(now / 520);
-    main.save(); main.globalCompositeOperation = 'lighter';
-    glowDot(sx, sy, 30 + 10 * pulse, '255,222,96', 0.5 + 0.25 * pulse);
-    main.restore();
-    main.beginPath();
-    for (let k = 0; k < 10; k++) { const a = -Math.PI / 2 + (k * Math.PI) / 5, r = k % 2 ? 5.2 : 12.5; main[k ? 'lineTo' : 'moveTo'](sx + r * Math.cos(a), sy + r * Math.sin(a)); }
-    main.closePath(); main.fillStyle = '#ffe270'; main.fill(); main.strokeStyle = '#fff6c4'; main.lineWidth = 1; main.stroke();
   }
 
   function drawSelection(sel) {
@@ -522,7 +443,7 @@ export function createSky(canvas, model, { onPick, onHover, onIntroDone = () => 
       if (sx < canvas.width) main.drawImage(frameCanvas, sx, 0, canvas.width - sx, canvas.height, sx, 0, canvas.width - sx, canvas.height);
       if (k >= 1) { endIntro(); return; }
     }
-    if (!moving()) { if (festive) { main.setTransform(dpr, 0, 0, dpr, 0, 0); drawTreeLights(0); } return; }
+    if (!moving()) return;
     main.setTransform(dpr, 0, 0, dpr, 0, 0);
     main.save();
     main.globalCompositeOperation = 'lighter';
@@ -533,7 +454,6 @@ export function createSky(canvas, model, { onPick, onHover, onIntroDone = () => 
     drawPings(now);
     main.restore();
     if (front !== null) drawFront(front);
-    if (festive) drawTreeLights(now);
   }
 
   /** The light at the front of the opening sweep: each mark glows as it is uncovered, then settles. */
@@ -595,11 +515,11 @@ export function createSky(canvas, model, { onPick, onHover, onIntroDone = () => 
       const lit = litStars.has(v);
       if (festive) {
         // Tree lights: each star blinks in one of four colours, on its own rhythm.
-        const on = Math.sin(now / 1000 * (1.1 + f * 1.3) + f * 40) > -0.2 ? 1 : 0.18;
+        // With a rule picked, its own revisions carry the light and the rest step back.
+        const on = (Math.sin(now / 1000 * (1.1 + f * 1.3) + f * 40) > -0.2 ? 1 : 0.18) * (sel && !litStars.has(v) ? 0.3 : 1);
         const rgb = LIGHTS[Math.floor(f * 997) % LIGHTS.length];
-        const inside = inTree(sx, sy) ? 1 : 0.3;
-        glowDot(sx, sy, r * 3.4 + 5, rgb, 0.5 * on * inside);
-        main.fillStyle = `rgba(${rgb},${0.8 * on * inside})`; main.beginPath(); main.arc(sx, sy, r + 0.6, 0, Math.PI * 2); main.fill();
+        glowDot(sx, sy, r * 3.4 + 5, rgb, 0.5 * on);
+        main.fillStyle = `rgba(${rgb},${0.8 * on})`; main.beginPath(); main.arc(sx, sy, r + 0.6, 0, Math.PI * 2); main.fill();
         continue;
       }
       glowDot(sx, sy, r * (2.6 + 1.9 * s), lit ? '255,255,255' : '162,202,255', (lit ? 0.28 : quiet ? 0.06 : 0.11) * (0.3 + 0.7 * s));
@@ -809,7 +729,7 @@ export function createSky(canvas, model, { onPick, onHover, onIntroDone = () => 
     },
     /** The reduced-motion setting changed while the page was open: finish any animation at once. */
     motionChanged() { if (reducedMotion()) { cancelAnimationFrame(raf); anim = 1; draw(); } wake(); },
-    /** The easter egg. Lights in four colours follow the same real edges; every commit and file turns green. Decoration only. */
+    /** The Green tree theme. Lights in four colours follow the same real edges; every commit and file turns green. Colour only. */
     setFestive(on) { festive = !!on; sparks.length = 0; flashes.length = 0; draw(); wake(); },
     positionOf(o) { return L?.pos.get(o) ?? null; },
     resize,

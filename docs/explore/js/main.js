@@ -78,15 +78,18 @@ async function main() {
     sky.motionChanged(); loopView.motionChanged();
   };
   motionButton.addEventListener('click', () => { paused = !paused; showMotion(); });
-  // The easter egg: tree lights on the constellation. Off unless asked for; the note says the colours are decoration.
+  // A second colour theme for the constellation, Green tree. Night sky is the default; the note says what the colours are.
   const festiveButton = $('#festive');
-  festiveButton.addEventListener('click', () => {
-    festive = !festive;
-    festiveButton.setAttribute('aria-pressed', String(festive));
-    $('#festive-note').hidden = !festive;
-    sky.setFestive(festive);
-    announce(festive ? $('#festive-note').textContent : 'Tree lights are off.');
-  });
+  const setTheme = (green) => {
+    festive = green;
+    festiveButton.setAttribute('aria-pressed', String(green));
+    $('#theme-night').setAttribute('aria-pressed', String(!green));
+    $('#festive-note').hidden = !green;
+    sky.setFestive(green);
+    announce(green ? $('#festive-note').textContent : 'Night sky theme.');
+  };
+  festiveButton.addEventListener('click', () => setTheme(true));
+  $('#theme-night').addEventListener('click', () => setTheme(false));
   motionQuery.addEventListener('change', (e) => { reducedMotion = e.matches; showMotion(); });
   showMotion();
 
@@ -595,7 +598,7 @@ function setView(view, push) {
   document.querySelectorAll('.switch button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.view === view)));
   for (const id of ['build-tools', 'build-legend', 'build-honesty', 'build-lede', 'findings', 'sky', 'sky-help', 'rules']) $('#' + id).hidden = view !== 'build';
   for (const id of ['loop-tools', 'loop-legend', 'loop-honesty', 'loop-lede', 'loopsky', 'loop-help', 'loop-nodes-box']) $('#' + id).hidden = view !== 'loop';
-  $('#festive').hidden = view !== 'build';
+  $('#theme').hidden = view !== 'build';
   $('#festive-note').hidden = view !== 'build' || !festive;
   if (push) history.replaceState(null, '', view === 'loop' ? '#loop' : location.pathname + location.search);
   // The loop drawing lays out its marks only once its canvas is visible; the list below it follows.
