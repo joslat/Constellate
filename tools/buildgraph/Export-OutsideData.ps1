@@ -9,8 +9,8 @@ below with `relate query --read-only --json --max-rows 0` and writes docs/explor
 shape of build.json (tables are {columns, rows}; a reference to another table is a row index), adapted to the
 lighter outside schema, plus a meta block. Every value comes from a query on the store. The cards file holds only
 words and order: the dataset's place in datasets.json, a one-line description, and for each finding a title, a
-line with {placeholders}, the id of the revision to select, and the query file (and statement) whose single row
-fills the placeholders. Then writes docs/explore/data/datasets.json: this repository's
+line with {placeholders}, the id of the revision to select, for a finding about two texts at once the id of the
+second revision (with), and the query file (and statement) whose single row fills the placeholders. Then writes docs/explore/data/datasets.json: this repository's
 own build first, then each outside dataset. The output is ordered and carries no time stamp.
 
 .EXAMPLE
@@ -227,8 +227,14 @@ foreach ($n in $names) {
             return (Format-Value $row.$key)
         })
         if (-not $revisionIndex.ContainsKey([string]$card.revision)) { throw "Finding '$($card.title)': no revision $($card.revision)." }
-        $findings.Add([ordered]@{ title = [string]$card.title; line = $line; revision = [string]$card.revision; revisionIndex = $revisionIndex[[string]$card.revision]
-                                  query = [string]$card.query; statement = $statement; values = $values })
+        $finding = [ordered]@{ title = [string]$card.title; line = $line; revision = [string]$card.revision; revisionIndex = $revisionIndex[[string]$card.revision]
+                               query = [string]$card.query; statement = $statement; values = $values }
+        # A finding about two texts at once names the second revision: the panel counts the commits made under both.
+        if ($card.PSObject.Properties['with']) {
+            if (-not $revisionIndex.ContainsKey([string]$card.with)) { throw "Finding '$($card.title)': no revision $($card.with)." }
+            $finding.with = [string]$card.with; $finding.withIndex = $revisionIndex[[string]$card.with]
+        }
+        $findings.Add($finding)
     }
 
     $labels = [ordered]@{}; foreach ($r in $q.labels) { $labels[[string]$r.label] = [int]$r.count }

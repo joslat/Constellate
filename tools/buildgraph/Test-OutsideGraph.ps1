@@ -5,16 +5,20 @@ Exits non-zero on any failure.
 
 .DESCRIPTION
 Part 1 creates a repository in a temporary folder: eight commits with fixed dates, an AGENTS.md whose sections
-change (a rewritten section, a renamed heading, a repeated heading, a heading inside a code fence), a CLAUDE.md
-with no heading, files changed before and after the rules changed, and subjects that carry a login and an e-mail
-address. It bare-clones it, runs the importer on the bare clone, and checks the exact counts by label and
-relationship type, the SUPERSEDES chain, the rule texts, LAST_CHANGED_BY, MADE_UNDER, the outside queries 01 to
-05 on the result, the -Since scope, that the same commit gives the same counts, and that a build above
--MaxEntries fails without writing a file.
+change (a rewritten section, a renamed heading, a repeated heading, headings inside a backtick fence and inside a
+tilde fence that holds a backtick line), a CLAUDE.md with no heading, files changed before and after the rules
+changed, and subjects that carry a login, an e-mail address and a person's name; then a side branch with a file
+in a folder named authors, and a two-parent merge. It bare-clones it, runs the importer on the bare clone, and
+checks the exact counts by label and relationship type, the SUPERSEDES chain, the rule texts, LAST_CHANGED_BY,
+MADE_UNDER (also at the merge), PARENT indexes, the subjects kept, the outside queries 01 to 05 on the result, the
+-Since scope, that the same commit gives the same counts, and that a build above -MaxEntries fails without
+writing a file.
 
 Part 2 opens each committed store demo/outside/<name>.rl read-only and checks that no node or relationship has a
-property named like a person (author, committer, e-mail, login, user, person) and that no commit subject holds an
-e-mail address, and that its counts by label and type equal the table in demo/outside/README.md.
+property named like a person (author, committer, e-mail, login, user, person), that every commit subject is only a
+prefix, a pull-request number or the start of a merge, that no file in a folder named authors keeps its name, and
+that its counts by label and type equal the table in demo/outside/README.md. Then it runs queries 10, 11 and 12
+and checks that their one row equals the output shown in that README.
 
 Needs Git, PowerShell 7 and the relate binary. Uses no test framework.
 #>
@@ -68,6 +72,9 @@ function Assert-Counts($Expected, $Actual, [string]$What) {
     foreach ($name in $Actual.Keys) { if (-not $Expected.Contains($name)) { Assert-Equal 'absent' $name "$What, unexpected $name" } }
 }
 $personPattern = '(?i)author|committer|e-?mail|login|person|user'
+# What a stored subject may be (Build-OutsideGraph.ps1 ConvertTo-PersonFreeSubject): nothing, a merge's first words,
+# 'Revert' or a lower-case conventional-commit prefix, and a final pull-request number.
+$subjectPattern = '^(Merge pull request #\d+|Merge branch|((Revert|[a-z][a-z0-9]*(\([a-z0-9._/,*-]+\))?!?:)( \(#\d+\))?)|\(#\d+\))?$'
 
 $savedEnvironment = @{}
 foreach ($name in 'GIT_AUTHOR_NAME', 'GIT_AUTHOR_EMAIL', 'GIT_COMMITTER_NAME', 'GIT_COMMITTER_EMAIL', 'GIT_AUTHOR_DATE', 'GIT_COMMITTER_DATE', 'GIT_CONFIG_NOSYSTEM', 'GIT_CONFIG_GLOBAL') {
@@ -96,34 +103,49 @@ try {
     Invoke-TestGit init -q | Out-Null
 
     $fence = '```'
-    $agentsV1 = "Intro text.`n`n## Build`n`nUse tool 1.`n`n## Test`n`nRun tests.`n`n$fence`n# not a heading`n$fence`n"
+    # The Test rule holds a backtick fence, and a tilde fence with a backtick line inside: no line in either is a heading.
+    $tildeFence = "~~~md`n$fence`n# inside a tilde fence`n~~~"
+    $agentsV1 = "Intro text.`n`n## Build`n`nUse tool 1.`n`n## Test`n`nRun tests.`n`n$fence`n# not a heading`n$fence`n`n$tildeFence`n"
     $agentsV2 = $agentsV1.Replace('Use tool 1.', 'Use tool 2.')
     $agentsV3 = "Intro text.`n`n## Build`n`nUse tool 2.`n`n### Note`n`nFirst note.`n`n## Tests`n`nRun tests.`n`n$fence`n# not a heading`n$fence`n`n### Note`n`nSecond note.`n"
 
+    # Subjects: only a conventional-commit prefix, a final pull-request number and the start of a merge are kept.
     Set-File 'src/a.rs' "a1`n"; Set-File 'docs/guide.md' "Guide 1.`n"; Set-File 'README.md' "Readme.`n"
-    $c1 = New-Commit 'Start' '2026-01-01T10:00:00+01:00'
+    $c1 = New-Commit 'chore: start (#1)' '2026-01-01T10:00:00+01:00'
     Set-File 'docs/guide.md' "Guide 2.`n"
-    $c1b = New-Commit 'Guide again' '2026-01-01T12:00:00+01:00'
+    $c1b = New-Commit 'docs: guide again' '2026-01-01T12:00:00+01:00'
     Set-File 'AGENTS.md' $agentsV1; Set-File 'src/b.rs' "b1`n"
-    $c2 = New-Commit 'Add the brief' '2026-01-02T10:00:00+01:00'
+    $c2 = New-Commit 'feat(agents)!: add the brief (#3)' '2026-01-02T10:00:00+01:00'
     Set-File 'src/a.rs' "a2`n"
     $c3 = New-Commit 'Change a under tool 1' '2026-01-03T10:00:00+01:00'
     Set-File 'AGENTS.md' $agentsV2; Set-File 'src/c.rs' "c1`n"
-    $c4 = New-Commit 'Move to tool 2 and add c' '2026-01-04T10:00:00+01:00'
+    $c4 = New-Commit 'refactor: move to tool 2 and add c (#4)' '2026-01-04T10:00:00+01:00'
     Set-File 'CLAUDE.md' "@AGENTS.md`n"; Set-File 'src/b.rs' "b2`n"
     $c5 = New-Commit 'Add CLAUDE.md, thanks @alice (bob@example.com)' '2026-01-05T10:00:00+01:00'
     Set-File 'AGENTS.md' $agentsV3
-    $c6 = New-Commit 'Rename Test to Tests and add notes' '2026-01-06T10:00:00+01:00'
+    $c6 = New-Commit 'docs(agents): rename Test to Tests and add notes, thanks Jane Doe (#6)' '2026-01-06T10:00:00+01:00'
     Set-File 'docs/guide.md' "Guide 3.`n"
     $c7 = New-Commit 'Merge pull request #7 from alice/docs' '2026-01-07T10:00:00+01:00'
+
+    # After c7, a side branch and a two-parent merge. The builds from c7 do not reach these commits.
+    $mainBranch = (Invoke-TestGit rev-parse --abbrev-ref HEAD).Trim()
+    Invoke-TestGit checkout -q -b side | Out-Null
+    Set-File 'src/d.rs' "d1`n"; Set-File 'people/authors/jane-doe.png' "picture`n"
+    $c9 = New-Commit 'feat(side): add d (#9)' '2026-01-08T10:00:00+01:00'
+    Invoke-TestGit checkout -q $mainBranch | Out-Null
+    Set-File 'AGENTS.md' $agentsV3.Replace('First note.', 'First note, changed.')
+    $c8 = New-Commit 'docs: change the note (#8)' '2026-01-08T11:00:00+01:00'
+    $env:GIT_AUTHOR_DATE = '2026-01-09T10:00:00+01:00'; $env:GIT_COMMITTER_DATE = $env:GIT_AUTHOR_DATE
+    Invoke-TestGit merge -q --no-ff -m "Merge branch 'side' of a fork of Jane Doe" side | Out-Null
+    $c10 = (Invoke-TestGit rev-parse HEAD).Trim()
 
     $bare = Join-Path $Root 'bare'
     & git -c core.hooksPath=NUL clone --bare --quiet $work $bare 2>&1 | Out-Null
     if ($LASTEXITCODE -ne 0) { throw 'git clone --bare failed.' }
 
-    function Invoke-Build([string]$Name, [string[]]$Extra = @()) {
+    function Invoke-Build([string]$Name, [string[]]$Extra = @(), [string]$Ref = $c7) {
         $destination = Join-Path $Root "$Name.rl"
-        $output = & pwsh -NoProfile -File $build -Repository $bare -Name test -Url 'https://example.invalid/test' -Licence 'MIT' -Ref $c7 `
+        $output = & pwsh -NoProfile -File $build -Repository $bare -Name test -Url 'https://example.invalid/test' -Licence 'MIT' -Ref $Ref `
             -Destination $destination -WorkRoot (Join-Path $Root "work-$Name") -Relate $Relate @Extra 2>&1 | ForEach-Object { "$_" }
         return [pscustomobject]@{ ExitCode = $LASTEXITCODE; Output = $output; Destination = $destination }
     }
@@ -143,7 +165,7 @@ try {
 MATCH (d:Decision) RETURN d.key AS key, d.inTree AS inTree ORDER BY key;
 MATCH (:Decision {key: 'AGENTS.md|## Build'})-[:HEAD]->(h:Revision)-[:SUPERSEDES]->(o:Revision) MATCH (h)-[:INTRODUCED_BY]->(hc:Commit) MATCH (o)-[:INTRODUCED_BY]->(oc:Commit) RETURN h.text AS headText, o.text AS oldText, hc.subject AS headBy, oc.subject AS oldBy, h.basis AS basis;
 MATCH (v:Revision {decision: 'AGENTS.md|## Test'}) RETURN v.text AS text;
-MATCH (f:File)-[:LAST_CHANGED_BY]->(c:Commit) RETURN f.path AS path, c.subject AS subject, f.area AS area ORDER BY path;
+MATCH (f:File)-[:LAST_CHANGED_BY]->(c:Commit) RETURN f.path AS path, c.short AS subject, f.area AS area ORDER BY path;
 MATCH (c:Commit) OPTIONAL MATCH (c)-[:MADE_UNDER]->(b:Brief) RETURN c.short AS short, b.id AS brief ORDER BY c.at;
 MATCH (c:Commit) RETURN c.subject AS subject, c.docsOnly AS docsOnly, c.inScope AS inScope ORDER BY c.at;
 MATCH (g:BuildGraph) RETURN g.scope AS scope, g.commitsHeld AS held, g.commitsInHistory AS history, g.dataset AS dataset, g.licence AS licence, g.kind AS kind;
@@ -156,14 +178,15 @@ MATCH ()-[x]->() UNWIND keys(x) AS k RETURN DISTINCT k ORDER BY k;
     $row = @($r[1].data)[0]
     Assert-Equal "## Build`n`nUse tool 2." $row.headText 'Current words of Build, verbatim, up to the next heading of any level'
     Assert-Equal "## Build`n`nUse tool 1." $row.oldText 'Replaced words of Build'
-    Assert-Equal 'Move to tool 2 and add c|Add the brief|recorded in Git' "$($row.headBy)|$($row.oldBy)|$($row.basis)" 'INTRODUCED_BY and basis'
-    Assert-Equal "## Test`n`nRun tests.`n`n$fence`n# not a heading`n$fence" @($r[2].data)[0].text 'A heading inside a code fence is not a heading'
-    Assert-Equal 'AGENTS.md=Rename Test to Tests and add notes=root; CLAUDE.md=Add CLAUDE.md, thanks @(login removed) ((e-mail removed))=root; README.md=Start=root; docs/guide.md=Merge pull request #7=docs; src/a.rs=Change a under tool 1=src; src/b.rs=Add CLAUDE.md, thanks @(login removed) ((e-mail removed))=src; src/c.rs=Move to tool 2 and add c=src' `
-        ((@($r[3].data) | ForEach-Object { "$($_.path)=$($_.subject)=$($_.area)" }) -join '; ') 'One File per path in the tree, LAST_CHANGED_BY the latest commit that changed it, logins and e-mail removed from subjects'
+    Assert-Equal 'refactor: (#4)|feat(agents)!: (#3)|recorded in Git' "$($row.headBy)|$($row.oldBy)|$($row.basis)" 'INTRODUCED_BY and basis'
+    Assert-Equal "## Test`n`nRun tests.`n`n$fence`n# not a heading`n$fence`n`n$tildeFence" @($r[2].data)[0].text 'A heading inside a code fence is not a heading, and a backtick line does not close a tilde fence'
+    $s7 = { param($c) $c.Substring(0, 7) }
+    Assert-Equal "AGENTS.md=$(& $s7 $c6)=root; CLAUDE.md=$(& $s7 $c5)=root; README.md=$(& $s7 $c1)=root; docs/guide.md=$(& $s7 $c7)=docs; src/a.rs=$(& $s7 $c3)=src; src/b.rs=$(& $s7 $c5)=src; src/c.rs=$(& $s7 $c4)=src" `
+        ((@($r[3].data) | ForEach-Object { "$($_.path)=$($_.subject)=$($_.area)" }) -join '; ') 'One File per path in the tree, LAST_CHANGED_BY the latest commit that changed it'
     Assert-Equal "$($c1.Substring(0,7))=; $($c1b.Substring(0,7))=; $($c2.Substring(0,7))=; $($c3.Substring(0,7))=brief-001; $($c4.Substring(0,7))=brief-001; $($c5.Substring(0,7))=brief-002; $($c6.Substring(0,7))=brief-003; $($c7.Substring(0,7))=brief-004" `
         ((@($r[4].data) | ForEach-Object { "$($_.short)=$($_.brief)" }) -join '; ') 'MADE_UNDER the state of the first parent; none before an instruction file'
-    Assert-Equal 'Start=False; Guide again=True; Add the brief=False; Change a under tool 1=False; Move to tool 2 and add c=False; Add CLAUDE.md, thanks @(login removed) ((e-mail removed))=False; Rename Test to Tests and add notes=True; Merge pull request #7=True' `
-        ((@($r[5].data) | ForEach-Object { "$($_.subject)=$($_.docsOnly)" }) -join '; ') 'docsOnly as in the build graph (docs/ or a root .md)'
+    Assert-Equal 'chore: (#1)=False; docs:=True; feat(agents)!: (#3)=False; =False; refactor: (#4)=False; =False; docs(agents): (#6)=True; Merge pull request #7=True' `
+        ((@($r[5].data) | ForEach-Object { "$($_.subject)=$($_.docsOnly)" }) -join '; ') 'Subjects keep only a prefix, a pull-request number or the start of a merge; docsOnly as in the build graph (docs/ or a root .md)'
     Assert-Equal 'True' (@($r[5].data | Where-Object { -not $_.inScope }).Count -eq 0) 'Without -Since every commit is in scope'
     $row = @($r[6].data)[0]
     Assert-Equal ('Every commit reachable from {0} (8 commits).|8|8|test|MIT|outside' -f $c7.Substring(0, 7)) "$($row.scope)|$($row.held)|$($row.history)|$($row.dataset)|$($row.licence)|$($row.kind)" 'BuildGraph records the scope and the source'
@@ -171,7 +194,7 @@ MATCH ()-[x]->() UNWIND keys(x) AS k RETURN DISTINCT k ORDER BY k;
     Assert-Equal '' ((@($keys | Where-Object { $_ -match $personPattern })) -join ',') 'No property is named like a person'
     $everything = Invoke-Read $full.Destination "MATCH (n) RETURN properties(n) AS p;`n"
     $text = (@($everything[0].data) | ForEach-Object { $_.p | ConvertTo-Json -Compress -Depth 5 }) -join "`n"
-    Assert-Equal 'False' ($text -match 'alice|bob@|Test Person|person@example') 'No author, committer, login or e-mail address in any value'
+    Assert-Equal 'False' ($text -match 'alice|bob@|Test Person|person@example|Jane|thanks') 'No author, committer, login, e-mail address or named person in any value'
 
     # 2. The outside queries on the synthetic store.
     $q1 = Invoke-Read $full.Destination (Read-QueryFile '01-most-rewritten-rules.cypher')
@@ -199,11 +222,11 @@ MATCH ()-[x]->() UNWIND keys(x) AS k RETURN DISTINCT k ORDER BY k;
     Assert-Counts ([ordered]@{
         BuildGraph = 1; Commit = 7; File = 7; Brief = 4; Decision = 7; Revision = 8
         PARENT = 5; LAST_CHANGED_BY = 7; FIRST_SEEN_IN = 4; MADE_UNDER = 5; INTRODUCED_BY = 8; SUPERSEDES = 1; HEAD = 6; INCLUDES = 16 }) (Get-Counts $scoped.Destination) 'Scoped build'
-    $s = Invoke-Read $scoped.Destination "MATCH (g:BuildGraph) RETURN g.scope AS scope, g.since AS since, g.commitsInScope AS inScope, g.commitsHeld AS held;`nMATCH (c:Commit {inScope: true}) RETURN c.subject AS subject ORDER BY c.at;`nMATCH (c:Commit {subject: 'Guide again'}) RETURN count(c) AS n;`n"
+    $s = Invoke-Read $scoped.Destination "MATCH (g:BuildGraph) RETURN g.scope AS scope, g.since AS since, g.commitsInScope AS inScope, g.commitsHeld AS held;`nMATCH (c:Commit {inScope: true}) RETURN c.subject AS subject ORDER BY c.at;`nMATCH (c:Commit {short: '$($c1b.Substring(0, 7))'}) RETURN count(c) AS n;`n"
     $row = @($s[0].data)[0]
     Assert-Equal ('Commits made on or after 2026-01-06 (committer date, UTC): 2 of the 8 commits reachable from {0}, plus 3 earlier commits that first carried a state of the instruction files and 2 earlier commits that last changed a file in the tree. PARENT links only held commits.|2026-01-06|2|7' -f $c7.Substring(0, 7)) `
         "$($row.scope)|$($row.since)|$($row.inScope)|$($row.held)" 'The scope is recorded in words and numbers'
-    Assert-Equal 'Rename Test to Tests and add notes; Merge pull request #7' ((@($s[1].data) | ForEach-Object { $_.subject }) -join '; ') 'inScope marks the commits on or after the day'
+    Assert-Equal 'docs(agents): (#6); Merge pull request #7' ((@($s[1].data) | ForEach-Object { $_.subject }) -join '; ') 'inScope marks the commits on or after the day'
     Assert-Equal 0 @($s[2].data)[0].n 'A commit outside the scope that the graph does not need is not held'
     $q2s = Invoke-Read $scoped.Destination (Read-QueryFile '02-still-as-it-was.cypher')
     Assert-Equal 1 @($q2s[0].data)[0].files 'The stale query gives the same answer with a scope'
@@ -213,6 +236,26 @@ MATCH ()-[x]->() UNWIND keys(x) AS k RETURN DISTINCT k ORDER BY k;
     Assert-Equal 'True' ($limited.ExitCode -ne 0) 'A build above the limit fails'
     Assert-Equal 'False' (Test-Path -LiteralPath $limited.Destination) 'A failed build writes no destination'
     Assert-Equal 'True' (@($limited.Output | Where-Object { $_ -match 'would hold 89 entries .* above the limit of 50' }).Count -ge 1) 'The failure names the size and the limit'
+
+    # 6. A two-parent merge: MADE_UNDER follows the first parent, PARENT carries the parent's index, and a merge
+    # lists no paths of its own. A file in a folder named authors keeps its folder and extension, not its name.
+    $merged = Invoke-Build 'merged' -Ref $c10
+    Assert-Equal 0 $merged.ExitCode "Build at the merge exits 0. Output:`n$($merged.Output -join "`n")"
+    $m = Invoke-Read $merged.Destination @"
+MATCH (m:Commit {hash: '$c10'})-[p:PARENT]->(q:Commit) RETURN q.hash AS parent, p.index AS idx ORDER BY idx;
+MATCH (m:Commit {hash: '$c10'})-[:MADE_UNDER]->(b:Brief)-[:FIRST_SEEN_IN]->(f:Commit) RETURN f.hash AS firstSeenIn, m.fileCount AS fileCount, m.parents AS parents, m.subject AS subject;
+MATCH (s:Commit {hash: '$c9'})-[:MADE_UNDER]->(b:Brief)-[:FIRST_SEEN_IN]->(f:Commit) RETURN f.hash AS firstSeenIn;
+MATCH (f:File)-[:LAST_CHANGED_BY]->(c:Commit) WHERE f.path STARTS WITH 'src/d' OR f.path STARTS WITH 'people/' RETURN f.path AS path, c.hash AS hash ORDER BY path;
+"@
+    Assert-Equal "$c8=1; $c9=2" ((@($m[0].data) | ForEach-Object { "$($_.parent)=$($_.idx)" }) -join '; ') 'The merge has two PARENT links, first parent index 1'
+    $row = @($m[1].data)[0]
+    Assert-Equal "$c8|0|2|Merge branch" "$($row.firstSeenIn)|$($row.fileCount)|$($row.parents)|$($row.subject)" 'The merge is made under its first parent''s state, lists no paths, and keeps only "Merge branch"'
+    Assert-Equal $c6 @($m[2].data)[0].firstSeenIn 'The side-branch commit is made under the state of its own first parent'
+    $hashed = [Convert]::ToHexString([Security.Cryptography.SHA256]::HashData([Text.Encoding]::UTF8.GetBytes('people/authors/jane-doe.png'))).Substring(0, 12).ToLowerInvariant()
+    Assert-Equal "people/authors/name-withheld-$hashed.png=$c9; src/d.rs=$c9" ((@($m[3].data) | ForEach-Object { "$($_.path)=$($_.hash)" }) -join '; ') 'A side-branch file is last changed by the side commit; an author picture''s name is withheld'
+    $everything = Invoke-Read $merged.Destination "MATCH (n) RETURN properties(n) AS p;`n"
+    $text = (@($everything[0].data) | ForEach-Object { $_.p | ConvertTo-Json -Compress -Depth 5 }) -join "`n"
+    Assert-Equal 'False' ($text -match '(?i)jane|alice|bob@|thanks|fork') 'No named person in any value of the merged build'
 
     # ---- Part 2: the committed outside stores --------------------------------------------------
     $readme = [IO.File]::ReadAllText((Join-Path $repositoryRoot 'demo/outside/README.md'), $utf8)
@@ -236,8 +279,11 @@ MATCH ()-[x]->() UNWIND keys(x) AS k RETURN DISTINCT k ORDER BY k;
         Assert-Equal 4 $res.Count "$name.rl: the check statements ran"
         $keys = @(@($res[0].data) + @($res[1].data) | ForEach-Object { [string]$_.k })
         Assert-Equal '' ((@($keys | Where-Object { $_ -match $personPattern })) -join ',') "$name.rl: no property is named like a person"
-        $mails = @(@($res[2].data) | Where-Object { [string]$_.s -match '[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+\.[A-Za-z]{2,}' })
-        Assert-Equal 0 $mails.Count "$name.rl: no commit subject holds an e-mail address"
+        $free = @(@($res[2].data) | Where-Object { [string]$_.s -cnotmatch $subjectPattern } | ForEach-Object { [string]$_.s } | Select-Object -First 3)
+        Assert-Equal '' ($free -join ' | ') "$name.rl: every commit subject is only a prefix, a pull-request number or the start of a merge"
+        $authors = Invoke-Read $store "MATCH (f:File) WHERE f.path CONTAINS 'authors/' RETURN f.path AS path;`n"
+        $named = @(@($authors[0].data) | Where-Object { [string]$_.path -match '(^|/)authors/[^/]+$' -and [string]$_.path -notmatch '/authors/name-withheld-[0-9a-f]{12}(\.[^/]*)?$' })
+        Assert-Equal 0 $named.Count "$name.rl: no file in a folder named authors keeps its name"
         Assert-Equal $name @($res[3].data)[0].dataset "$name.rl: the store names its dataset"
         foreach ($e in $c.GetEnumerator()) {
             if ($e.Key -cmatch '^[A-Z][a-z]') { $nodes += $e.Value } else { $rels += $e.Value }
@@ -247,6 +293,22 @@ MATCH ()-[x]->() UNWIND keys(x) AS k RETURN DISTINCT k ORDER BY k;
         Assert-Equal $rels $stated["$name|Relationships"] "$name.rl: relationships equal the README"
         Assert-Equal ($nodes + $rels) $stated["$name|Entries"] "$name.rl: entries equal the README"
         Assert-Equal 'True' (($nodes + $rels) -le 20000) "$name.rl: at most 20,000 entries"
+    }
+
+    # The README's headline outputs: each block after "Query: `<file>`. Output:" is the query's one row, run now on
+    # the store its first comment line names. The numbers in the README's words are read from these blocks.
+    $blocks = [regex]::Matches($readme, 'Query:\s+`(demo/outside-queries/1\d-[^`]+\.cypher)`\.\s+Output(?:, statement (\d+))?:\s*```json\r?\n(.+?)\r?\n```', 'Singleline')
+    Assert-Equal 3 $blocks.Count 'The README shows the output of the three headline queries'
+    foreach ($b in $blocks) {
+        $file = $b.Groups[1].Value
+        $statement = if ($b.Groups[2].Success) { [int]$b.Groups[2].Value - 1 } else { 0 }
+        $text = [IO.File]::ReadAllText((Join-Path $repositoryRoot $file), $utf8)
+        if ($text -notmatch 'demo/outside/([a-z0-9.-]+)\.rl') { throw "$file names no store in its comment." }
+        $answer = Invoke-Read (Join-Path $repositoryRoot "demo/outside/$($Matches[1]).rl") $text
+        $rows = @($answer[$statement].data)
+        Assert-Equal 1 $rows.Count "$file statement $($statement + 1) returns one row"
+        $shown = $b.Groups[3].Value | ConvertFrom-Json -Depth 10 -DateKind String
+        Assert-Equal (ConvertTo-Json $shown -Compress -Depth 10) (ConvertTo-Json $rows[0] -Compress -Depth 10) "The README's output of $file equals the query's answer"
     }
 }
 finally {

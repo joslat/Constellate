@@ -86,8 +86,11 @@ export function createSky(canvas, model, { onPick, onHover, onIntroDone = () => 
     // An outside repository can have many more rules than this one; each row keeps a least height, and the sky
     // grows taller rather than letting rows run into each other. This repository's own sky never needs it.
     const minRow = model.outside ? (narrow ? 3 : 3.6) : 0;
+    // An outside group with one or two rules still gets room for its gutter label, so labels do not touch.
+    const minGroup = model.outside && !narrow ? 18 : 0, groupRows = rowOrder.map((ds) => ds.length);
+    const groupPad = (rh) => groupRows.reduce((s, n) => s + Math.max(0, minGroup - n * rh), 0);
     let horizon = Math.round(H * 0.45);
-    const needed = Math.ceil(top + 14 + rows * minRow + gap * (GROUPS.length - 1));
+    const needed = Math.ceil(top + 14 + rows * minRow + groupPad(minRow) + gap * (GROUPS.length - 1));
     if (needed > horizon) { H += needed - horizon; horizon = needed; }
     const bottom = H - axisH;
     canvas.style.height = H + 'px';
@@ -110,14 +113,19 @@ export function createSky(canvas, model, { onPick, onHover, onIntroDone = () => 
       tAt = (px) => t0 + ((px - gutter) / (right - gutter)) * (t1 - t0);
     }
     // Rule rows.
-    const rowH = (horizon - 14 - top - gap * (GROUPS.length - 1)) / rows;
+    const free = horizon - 14 - top - gap * (GROUPS.length - 1);
+    let rowH = free / rows;
+    for (let k = 0; k < 3; k++) rowH = Math.max(1, (free - groupPad(rowH)) / rows);
     const rowY = new Map(), groupSpan = [];
-    let y = top + rowH / 2;
-    rowOrder.forEach((ds, g) => {
-      const start = y - rowH / 2;
-      for (const d of ds) { rowY.set(d, y); y += rowH; }
-      groupSpan.push([start, y - rowH / 2]);
-      y += gap;
+    let y = top;
+    rowOrder.forEach((ds) => {
+      // The group's rows sit in the middle of its span, which is at least minGroup tall.
+      const span = Math.max(ds.length * rowH, minGroup);
+      const start = y + (span - ds.length * rowH) / 2;
+      let ry = start + rowH / 2;
+      for (const d of ds) { rowY.set(d, ry); ry += rowH; }
+      groupSpan.push([start, ry - rowH / 2]);
+      y += span + gap;
     });
     // Bands.
     const mergeY = horizon + 10, bandTop = horizon + 20, bandBottom = bottom - 4;

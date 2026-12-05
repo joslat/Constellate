@@ -167,6 +167,12 @@ export function staleLast(revision) {
     firstDay: days[0] ?? null, lastDay: days[days.length - 1] ?? null };
 }
 
+/** Commits made under a brief that held both revisions (query 11's commitsMadeUnderBoth). */
+export function commitsMadeUnderBoth(a, b) {
+  const other = new Set(commitsUnder(b));
+  return commitsUnder(a).filter((c) => other.has(c));
+}
+
 /** Steps from a revision forward to its rule's current words over SUPERSEDES, or null when the rule ended (query 03). */
 export function rewritesSince(revision) {
   if (!revision.decision.head) return null;
@@ -190,14 +196,16 @@ export function mostRewritten(model) {
 /**
  * Current rules whose words name a file in the tree that was last changed after the words were written, as
  * demo/outside-queries/06-rules-older-than-the-files-they-name.cypher returns them. A text match, not a stored link.
+ * The instruction files are left out on the file side: one changes whenever any of its rules does.
  */
 export function rulesOlderThanFiles(model) {
   const cmp = (a, b) => (a < b ? -1 : a > b ? 1 : 0);
+  const instructionFiles = new Set((model.meta.instructionFiles ?? []).map((x) => x.path));
   const rows = [];
   for (const d of model.decisions) {
     const v = d.head;
     if (!v) continue;
-    for (const f of model.files) if (f.last && f.last.at > v.at && v.text.includes(f.path)) rows.push({ revision: v, file: f });
+    for (const f of model.files) if (f.last && f.last.at > v.at && v.text.includes(f.path) && !instructionFiles.has(f.path)) rows.push({ revision: v, file: f });
   }
   return rows.sort((a, b) => cmp(a.revision.decision.path, b.revision.decision.path) || cmp(a.revision.decision.title, b.revision.decision.title) || cmp(a.file.path, b.file.path));
 }

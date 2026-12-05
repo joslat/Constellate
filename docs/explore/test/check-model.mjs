@@ -10,7 +10,7 @@ import { readFileSync, existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 import { decodeBuild, decodeLoop, staleWork, docsShare, commitsUnder, revisionsInForce, findDecision, shareUnder, BANDS,
-  mostRewritten, rulesOlderThanFiles, underInstructions, rewritesSince } from '../js/model.js';
+  mostRewritten, rulesOlderThanFiles, underInstructions, rewritesSince, commitsMadeUnderBoth } from '../js/model.js';
 import * as Q from '../js/cypher.js';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../..');
@@ -198,6 +198,7 @@ for (const ds of datasets.filter((d) => d.kind === 'outside')) {
     const rows = query(store, readFileSync(path.join(root, f.query), 'utf8'))[f.statement];
     check(`${tag}: finding "${f.title}" is one row, and the data file holds its values`, [rows.length, Object.fromEntries(Object.keys(f.values).map((k) => [k, rows[0][k]]))], [1, f.values]);
     check(`${tag}: finding revision`, v.id, f.revision);
+    if (f.with != null) check(`${tag}: finding "${f.title}": commits made under both revisions, counted by the page`, commitsMadeUnderBoth(v, m.revisions[f.withIndex]).length, f.values.commitsMadeUnderBoth);
     const s = staleWork(v);
     if (s && f.values.files != null) check(`${tag}: finding files counted by the page`, s.files.length, f.values.files);
     if (s && f.values.rustFiles != null) {

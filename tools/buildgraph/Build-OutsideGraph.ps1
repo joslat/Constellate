@@ -20,7 +20,8 @@ The importer refuses, before it writes anything, a store above -MaxEntries entri
 
 Every value reaches the store as a parameter of the fixed statements in write-outside-graph.cypher. No author
 or committer name, e-mail or login is read: the log format asks for hash, parents, committer date and subject
-only, and logins and e-mail addresses are removed from subjects (see ConvertTo-PersonFreeSubject).
+only, and a subject is kept only as its conventional-commit prefix and pull-request number, because free words can
+name a person (see ConvertTo-PersonFreeSubject).
 
 .EXAMPLE
 pwsh -NoProfile -File tools/buildgraph/Build-OutsideGraph.ps1 -Repository D:/Constellate-scratch/outside/relate `
@@ -132,14 +133,33 @@ function ConvertFrom-GitPath([string]$Path) {
 }
 
 function ConvertTo-PersonFreeSubject([string]$Subject) {
-    # A subject can carry a login: in a merge of a pull request or a branch, after an @, or as an e-mail address.
-    $s = $Subject
+    # A subject can name a person in plain words, as a login or as an e-mail address, so only parts that are not
+    # free words are kept: 'Merge pull request #N' for a merge of a pull request, 'Merge branch' for a merge of a
+    # branch, 'Revert' for a revert, else a lower-case conventional-commit prefix (type, optional scope, optional !,
+    # the colon), then the pull-request number '(#N)' that ends the subject. Every other word is dropped, so a
+    # subject may be empty.
+    $s = $Subject.Trim()
     if ($s -match '^(Merge pull request #\d+)\b') { return $Matches[1] }
-    if ($s -match '^Merge (remote-tracking )?branch\b') { return "Merge $($Matches[1])branch" }
-    $s = [regex]::Replace($s, '[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)+', '(e-mail removed)')
-    $s = [regex]::Replace($s, '(?<![\w/@.-])@[A-Za-z0-9][A-Za-z0-9-]{0,38}(?![\w/@.-])', '@(login removed)')
-    return $s
+    if ($s -match '^Merge (remote-tracking )?branch\b') { return 'Merge branch' }
+    $parts = [Collections.Generic.List[string]]::new()
+    if ($s -cmatch '^Revert\b') { $parts.Add('Revert') }
+    elseif ($s -cmatch '^([a-z][a-z0-9]*(\([a-z0-9._/,*-]+\))?!?):\s') { $parts.Add("$($Matches[1]):") }
+    if ($s -match '\(#(\d+)\)$') { $parts.Add("(#$($Matches[1]))") }
+    return ($parts -join ' ')
 }
+
+function ConvertTo-PersonFreePath([string]$Path) {
+    # A file in a folder named authors is usually named after a person (a blog's author pictures). Its folder and
+    # extension are kept and its name is replaced by the first 12 hex digits of the SHA-256 of the whole path.
+    if ($Path -notmatch '(^|/)authors/([^/]+)$') { return $Path }
+    $name = $Matches[2]
+    $dot = $name.LastIndexOf('.')
+    $extension = if ($dot -gt 0) { $name.Substring($dot) } else { '' }
+    $hash = [Convert]::ToHexString([Security.Cryptography.SHA256]::HashData([Text.Encoding]::UTF8.GetBytes($Path))).Substring(0, 12).ToLowerInvariant()
+    return $Path.Substring(0, $Path.Length - $name.Length) + "name-withheld-$hash$extension"
+}
+
+function Format-Count([int]$Count, [string]$One, [string]$Many) { return "$Count $(if ($Count -eq 1) { $One } else { $Many })" }
 
 function Get-InstructionRules {
     # The rules of one version of one instruction file, in file order: the text before the first heading (or a
@@ -147,11 +167,16 @@ function Get-InstructionRules {
     # of any level. Lines inside code fences are never headings. Text is verbatim, lines joined with LF, blank
     # lines at both ends removed. A heading line that repeats in the same file gets ' (2)', ' (3)' on its key.
     param([string[]]$Lines, [string]$Path)
+    # A fence opens with three or more backticks or tildes and closes only with a line of the same character, at
+    # least as long, and nothing after it (CommonMark); a fence left open runs to the end of the file.
     $isHeading = [bool[]]::new($Lines.Count)
-    $inFence = $false
+    $fence = $null
     for ($i = 0; $i -lt $Lines.Count; $i++) {
-        if ($Lines[$i] -match '^\s*(```|~~~)') { $inFence = -not $inFence; continue }
-        $isHeading[$i] = (-not $inFence) -and ($Lines[$i] -match '^#{1,6}\s+\S')
+        if ($null -eq $fence) {
+            if ($Lines[$i] -match '^\s*(`{3,}|~{3,})') { $fence = $Matches[1]; continue }
+            $isHeading[$i] = $Lines[$i] -match '^#{1,6}\s+\S'
+        }
+        elseif ($Lines[$i] -match '^\s*(`{3,}|~{3,})\s*$' -and $Matches[1][0] -eq $fence[0] -and $Matches[1].Length -ge $fence.Length) { $fence = $null }
     }
     $rules = [Collections.Generic.List[object]]::new()
     $seen = [Collections.Generic.Dictionary[string, int]]::new([StringComparer]::Ordinal)
@@ -321,7 +346,7 @@ try {
     $heldCommits = @($commits | Where-Object { $held.Contains($_.hash) })
     $short = $builtFrom.Substring(0, 7)
     $scope = if ($null -eq $sinceUtc) { "Every commit reachable from $short ($($commits.Count) commits)." }
-             else { "Commits made on or after $Since (committer date, UTC): $inScopeCount of the $($commits.Count) commits reachable from $short, plus $extraForBriefs earlier commits that first carried a state of the instruction files and $extraForFiles earlier commits that last changed a file in the tree. PARENT links only held commits." }
+             else { "Commits made on or after $Since (committer date, UTC): $inScopeCount of the $($commits.Count) commits reachable from $short, plus $(Format-Count $extraForBriefs 'earlier commit that' 'earlier commits that') first carried a state of the instruction files and $(Format-Count $extraForFiles 'earlier commit that' 'earlier commits that') last changed a file in the tree. PARENT links only held commits." }
 
     $commitRows = [Collections.Generic.List[object]]::new()
     $parentRows = [Collections.Generic.List[object]]::new()
@@ -343,8 +368,9 @@ try {
     $lastChangedRows = [Collections.Generic.List[object]]::new()
     $noChange = 0
     foreach ($p in $inTree) {
-        $fileRows.Add([ordered]@{ path = $p; area = (Get-OutsideArea $p) })
-        if ($lastChange.ContainsKey($p)) { $lastChangedRows.Add([ordered]@{ path = $p; hash = $lastChange[$p].hash }) } else { $noChange++ }
+        $stored = ConvertTo-PersonFreePath $p
+        $fileRows.Add([ordered]@{ path = $stored; area = (Get-OutsideArea $p) })
+        if ($lastChange.ContainsKey($p)) { $lastChangedRows.Add([ordered]@{ path = $stored; hash = $lastChange[$p].hash }) } else { $noChange++ }
     }
     if ($noChange -gt 0) { Write-Warning "$noChange paths in the tree were changed by no commit with a diff (only by merges); they have no LAST_CHANGED_BY." }
 

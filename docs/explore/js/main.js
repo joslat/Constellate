@@ -2,7 +2,7 @@
 // The build view shows one dataset at a time: this repository's own build (data/build.json), or the public Git
 // history of an outside repository (data/outside-<name>.json, listed in data/datasets.json, fetched when chosen).
 import { decodeBuild, decodeLoop, staleWork, docsShare, commitsUnder, revisionsInForce, findDecision, shareUnder,
-  mostRewritten, rulesOlderThanFiles, underInstructions, rewritesSince } from './model.js';
+  mostRewritten, rulesOlderThanFiles, underInstructions, rewritesSince, commitsMadeUnderBoth } from './model.js';
 import * as Q from './cypher.js';
 import { createSky } from './sky.js';
 import { createLoopView } from './loopview.js';
@@ -111,6 +111,11 @@ async function main() {
 
   document.querySelectorAll('.switch button').forEach((b) => b.addEventListener('click', () => setView(b.dataset.view, true)));
   window.addEventListener('hashchange', () => setView(location.hash === '#loop' ? 'loop' : 'build', false));
+  window.addEventListener('popstate', () => {
+    const wanted = new URLSearchParams(location.search).get('repo');
+    const ds = DATASETS.find((d) => d.name === wanted) ?? DATASETS[0];
+    chooseRepo(ds.name, false);
+  });
   setView(location.hash === '#loop' ? 'loop' : 'build', false);
 }
 
@@ -141,7 +146,8 @@ function fillRepos() {
       onclick: () => chooseRepo(d.name) }, label(d)))]);
 }
 
-async function chooseRepo(name) {
+/** Chooses a dataset. A click adds an entry to the history; Back and Forward choose again without one. */
+async function chooseRepo(name, push = true) {
   const ds = DATASETS.find((d) => d.name === name);
   if (!ds || (name === state.repo && B)) return;
   let model = BUILD;
@@ -152,9 +158,11 @@ async function chooseRepo(name) {
     finally { document.querySelectorAll('#repos button').forEach((b) => { b.disabled = false; }); }
   }
   state.repo = name;
-  const url = new URL(location.href);
-  if (ds.kind === 'build') url.searchParams.delete('repo'); else url.searchParams.set('repo', name);
-  history.replaceState(null, '', url.pathname + url.search + url.hash);
+  if (push) {
+    const url = new URL(location.href);
+    if (ds.kind === 'build') url.searchParams.delete('repo'); else url.searchParams.set('repo', name);
+    history.pushState(null, '', url.pathname + url.search + url.hash);
+  }
   useDataset(model);
   setView(state.view, false);
   announce(model.outside ? `Showing the Git history of ${repoName(model.meta.repository)}.` : 'Showing the build of this repository.');
@@ -586,12 +594,18 @@ function lastChangedBox(v, s) {
 function inspectOutsideFinding(card) {
   const v = card.revision, f = card.f, s = staleWork(v), under = commitsUnder(v);
   const rows = Object.entries(f.values).map(([k, x]) => [k, Array.isArray(x) ? x.join(', ') : String(x)]);
+  // A finding about two texts at once: the card's number is the commits made while both stood.
+  const w = f.withIndex != null ? B.revisions[f.withIndex] : null;
+  const both = w ? commitsMadeUnderBoth(v, w) : null;
   return [
     h('p', { class: 'kind' }, 'Finding'),
     h('h2', {}, f.title),
     h('p', { class: 'finding-line' }, f.line),
     h('p', { class: 'muted' }, 'Every number and date in that line is filled from the one row of the query beside this panel, run on the committed store.'),
-    s ? lastChangedBox(v, s) : h('p', {}, `The picked words, ${ruleName(v)} in ${v.decision.path}, are ${stateOf(v)}. ${plural(under.length, 'commit was', 'commits were')} made while they stood${under.length ? `, ${span(under[0].day, under[under.length - 1].day, longDay)}` : ''}; the fan in the sky reaches them.`),
+    s ? lastChangedBox(v, s)
+      : w ? h('p', {}, `${plural(both.length, 'commit was', 'commits were')} made while both texts stood, ${ruleName(v)} in ${v.decision.path} and `, pickButton(w, `${ruleName(w)} in ${w.decision.path}`),
+        `${both.length ? `, ${span(both[0].day, both[both.length - 1].day, longDay)}` : ''}: the number on the card. For context, ${plural(under.length, 'commit was', 'commits were')} made under the picked words in all; the fan in the sky reaches those.`)
+        : h('p', {}, `The picked words, ${ruleName(v)} in ${v.decision.path}, are ${stateOf(v)}. ${plural(under.length, 'commit was', 'commits were')} made while they stood${under.length ? `, ${span(under[0].day, under[under.length - 1].day, longDay)}` : ''}; the fan in the sky reaches them.`),
     h('details', {}, h('summary', {}, 'The query\'s row, as exported'), facts(rows)),
     notFollowed(),
     h('details', { class: 'words' }, h('summary', {}, `The words, as committed (${v.decision.path}, ${ruleName(v)})`), h('pre', {}, v.text)),
@@ -658,6 +672,7 @@ function inspectOutsideCommit(c) {
     h('h2', {}, h('code', {}, c.short), ' ', c.subject),
     facts([
       ['Committed', `${c.at.replace('T', ' ').replace('Z', ' UTC')} (committer's day ${c.day})`],
+      ['Subject', `${c.subject ? `“${c.subject}”. ` : 'Not kept. '}Only a conventional-commit prefix and a pull-request number are kept, because the other words of a subject can name a person. The full subject is on GitHub.`],
       ['Made under', c.brief ? `${c.brief.id}, which held ${plural(c.brief.revisions.length, 'revision', 'revisions')}` : 'no instruction file in its first parent\'s tree'],
       ['Changed', c.fileCount ? `${plural(c.fileCount, 'path', 'paths')} against its first parent` : 'no paths against its first parent (a merge or an empty commit)'],
       ['Last change of', plural(c.files.length, 'file in the tree', 'files in the tree')],

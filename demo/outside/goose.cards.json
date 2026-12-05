@@ -3,9 +3,10 @@
   "description": "block/goose: AGENTS.md, CLAUDE.md, .cursorrules and the Copilot review instructions, commits since 1 September 2025.",
   "findings": [
     {
-      "title": "Two harnesses, two stories about the keyring",
-      "line": "On {agentsChangedOn} ({agentsChangedIn}) AGENTS.md's Test rule began \"{agentsSays}\". Copilot's review rule about CI still says \"{copilotSays}\", words from {copilotWordsFrom}. {commitsMadeUnderBoth} commits, {firstDay} to {lastDay}, were made while both stood.",
+      "title": "AGENTS.md and the Copilot review rules describe the keyring differently",
+      "line": "On {agentsChangedOn} ({agentsChangedIn}) AGENTS.md's Test rule gained the line \"{agentsSays}\". The Copilot code-review instructions' rule about CI still says \"{copilotSays}\", a line in that rule since {copilotLineSince}; the rule's current text dates from {copilotWordsFrom}. {commitsMadeUnderBoth} commits, {firstDay} to {lastDay}, were made while both texts stood.",
       "revision": ".github/copilot-instructions.md|### What Our CI Checks (`.github/workflows/ci.yml`)#4",
+      "with": "AGENTS.md|### Test#2",
       "query": "demo/outside-queries/11-goose-two-harnesses.cypher",
       "statement": 0
     }

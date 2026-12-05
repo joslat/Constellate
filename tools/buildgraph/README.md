@@ -242,16 +242,19 @@ pwsh -NoProfile -File tools/buildgraph/Build-OutsideGraph.ps1 -Repository <bare 
 - **Scope:** `-Since` holds the commits made on or after that day (UTC), plus the earlier commits that first carried
   a state of the instruction files and those that last changed a file in the tree. `Commit.inScope` marks the
   first kind; the `BuildGraph` node records the scope in words.
-- **No person:** the log asks for hash, parents, committer date and subject only; logins and e-mail addresses are
-  removed from subjects.
+- **No person:** the log asks for hash, parents, committer date and subject only. A subject keeps only its
+  conventional-commit prefix and final pull-request number (or `Merge pull request #N`, `Merge branch`, `Revert`),
+  because its other words can name a person; a file in a folder named `authors` has its name replaced by a hash.
+  The attribution for the instruction-file text the stores hold is in `THIRD-PARTY-NOTICES.md`.
 - **Limit:** it refuses, before it writes anything, a store above `-MaxEntries` (20,000).
 
 The three shipped stores, their sources, counts, findings and limits are in `demo/outside/README.md`; their
 queries are in `demo/outside-queries/`. `Export-OutsideData.ps1` writes `docs/explore/data/outside-<name>.json`
 and `docs/explore/data/datasets.json` from the stores; a store's finding cards come from
 `demo/outside/<name>.cards.json`, whose numbers are filled from the named query's output.
-`Test-OutsideGraph.ps1` builds a synthetic repository, checks the importer, the queries, the scope and the limit,
-and checks the committed stores against `demo/outside/README.md`.
+`Test-OutsideGraph.ps1` builds a synthetic repository (with a two-parent merge), checks the importer, the queries,
+the scope and the limit, and checks the committed stores, their subjects and the outputs of queries 10 to 12
+against `demo/outside/README.md`.
 
 ## What this graph does not know
 

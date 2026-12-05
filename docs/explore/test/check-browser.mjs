@@ -15,7 +15,7 @@ import { readFileSync, mkdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import net from 'node:net';
 import path from 'node:path';
-import { decodeBuild, staleWork, docsShare, findDecision, shareUnder, mostRewritten, rulesOlderThanFiles } from '../js/model.js';
+import { decodeBuild, staleWork, docsShare, findDecision, shareUnder, mostRewritten, rulesOlderThanFiles, commitsMadeUnderBoth } from '../js/model.js';
 
 const args = Object.fromEntries(process.argv.slice(2).reduce((acc, a, i, all) => (a.startsWith('--') ? [...acc, [a.slice(2), all[i + 1]]] : acc), []));
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../..');
@@ -119,6 +119,7 @@ try {
         const v = m.revisions[f.revisionIndex], s = staleWork(v);
         const want = [f.line];
         if (s && f.values.files != null) want.push(`${n(f.values.files)} files in the tree were last changed while these words stood`);
+        if (f.withIndex != null) want.push(`${n(commitsMadeUnderBoth(v, m.revisions[f.withIndex]).length)} commits were made while both texts stood`);
         expected.push([`finding-${k}`, want]);
       });
       const top = mostRewritten(m)[0];

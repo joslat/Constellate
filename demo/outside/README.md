@@ -18,16 +18,17 @@ only, and never checked out, built or run.
 
 | Store | Repository | Built from | Commit date (UTC) | Licence | Scope |
 | --- | --- | --- | --- | --- | --- |
-| `relate.rl` | [relatedb/relate](https://github.com/relatedb/relate) | `bd56080d070f730d76c90dc3d85ba3daef1478b1` | 2026-12-05 11:53 | Apache-2.0 | Every commit reachable from `bd56080` (1163 commits) |
-| `goose.rl` | [block/goose](https://github.com/block/goose) | `fa09753f35bfbfc42686c79b2f7e59268ceb9e56` | 2026-12-04 15:59 | Apache-2.0 | Commits made on or after 2025-09-01: 4021 of the 6175 commits reachable from `fa09753`, plus 1 earlier commit that first carried a state of the instruction files and 140 earlier commits that last changed a file in the tree |
-| `browser-use.rl` | [browser-use/browser-use](https://github.com/browser-use/browser-use) | `f109c3840bbbc707277928d5ffc0b3d3626f261b` | 2026-12-02 08:06 | MIT | Commits made on or after 2025-09-01: 5168 of the 11126 commits reachable from `f109c38`, plus 7 earlier commits that first carried a state of the instruction files and 12 earlier commits that last changed a file in the tree |
+| `relate.rl` | [relatedb/relate](https://github.com/relatedb/relate) | `bd56080d070f730d76c90dc3d85ba3daef1478b1` | 2026-12-05 11:53 | Apache-2.0 | Every commit reachable from bd56080 (1163 commits). |
+| `goose.rl` | [block/goose](https://github.com/block/goose) | `fa09753f35bfbfc42686c79b2f7e59268ceb9e56` | 2026-12-04 15:59 | Apache-2.0 | Commits made on or after 2025-09-01 (committer date, UTC): 4021 of the 6175 commits reachable from fa09753, plus 1 earlier commit that first carried a state of the instruction files and 140 earlier commits that last changed a file in the tree. PARENT links only held commits. |
+| `browser-use.rl` | [browser-use/browser-use](https://github.com/browser-use/browser-use) | `f109c3840bbbc707277928d5ffc0b3d3626f261b` | 2026-12-02 08:06 | MIT | Commits made on or after 2025-09-01 (committer date, UTC): 5168 of the 11126 commits reachable from f109c38, plus 7 earlier commits that first carried a state of the instruction files and 12 earlier commits that last changed a file in the tree. PARENT links only held commits. |
 
-The scope text is the store's own: `MATCH (g:BuildGraph) RETURN g.scope`. goose and browser-use do not fit whole
-under the limit of 20,000 entries (the importer refused both whole histories: goose would hold 23,071 entries and
-browser-use 36,668), so they hold the commits since 1 September 2025 (goose's first `AGENTS.md`
-came on 5 September 2025) and the earlier commits the graph needs. Every number quoted below from those two stores
-is within that scope. The text of each instruction file is the repository's, under its licence; see the
-repository's `LICENSE` file for its copyright notice.
+The scope text is the store's own, quoted as `MATCH (g:BuildGraph) RETURN g.scope` returns it. goose and
+browser-use do not fit whole under the limit of 20,000 entries (the importer refused both whole histories: goose
+would hold 23,071 entries and browser-use 36,668), so they hold the commits since 1 September 2025 (goose's first
+`AGENTS.md` came on 5 September 2025) and the earlier commits the graph needs. Every number quoted below from those
+two stores is within that scope. The text of each instruction file is the repository's, under its licence;
+`THIRD-PARTY-NOTICES.md` at the root of this repository gives the attribution each licence asks for, and says
+what is still open for browser-use.
 
 ## What each store holds
 
@@ -56,9 +57,9 @@ store. `tools/buildgraph/Test-OutsideGraph.ps1` reads this table and checks ever
 
 | Store | Bytes | Build time | Rules with more than one revision |
 | --- | ---: | ---: | --- |
-| `relate.rl` | 491,520 | 8.8 s | most: "Merge bar and review-loop bounds", 8 revisions |
-| `goose.rl` | 737,280 | 10.9 s | most: "Structure", 8 revisions |
-| `browser-use.rl` | 753,664 | 10.1 s | most: "Architecture", 5 revisions in each of `AGENTS.md` and `CLAUDE.md` |
+| `relate.rl` | 425,984 | 7 s | most: "Merge bar and review-loop bounds", 8 revisions |
+| `goose.rl` | 614,400 | 10 s | most: "Structure", 8 revisions |
+| `browser-use.rl` | 634,880 | 9 s | most: "Architecture", 5 revisions in each of `AGENTS.md` and `CLAUDE.md` |
 
 Build times are wall-clock for one run of the importer on the owner's Windows machine with the pinned Relate
 1.0.1. All three stores also open, read-only, with Relate 1.5.0 and give the same node and relationship totals.
@@ -74,7 +75,7 @@ differences:
   first heading, or the whole of a file with no heading, is one more rule, keyed `<file>|(before the first
   heading)`. A key is `<file>|<heading line>`, so a heading that is renamed, or moved to another level, is a rule
   that ends and a new rule that begins. A heading that repeats in one file gets ` (2)`, ` (3)`. Lines inside code
-  fences are never headings.
+  fences are never headings; a fence closes only with the character that opened it, at least as many times.
 - **No `TOUCHED`.** A store holds one `File` per path in the tree of the built commit and one
   `(File)-[:LAST_CHANGED_BY]->(Commit)` to the latest commit (by committer date) that changed it. `fileCount` and
   `docsOnly` stay on each `Commit`.
@@ -87,9 +88,13 @@ differences:
 - **`BuildGraph`** records `dataset`, `repository`, `licence`, `builtFrom`, `builtFromAt`, `scope` in words,
   `since`, `commitsInHistory`, `commitsHeld`, `commitsInScope`, the instruction files, `source: 'git'`,
   `kind: 'outside'` and `derived`, which says that the store is derived from Git and is not a workspace ledger.
-- **No person.** The importer asks Git for hash, parents, committer date and subject only. A merge subject keeps
-  only `Merge pull request #N` or `Merge branch`; an `@login` becomes `@(login removed)` and an e-mail address
-  becomes `(e-mail removed)`. There are no `Task`, `Track` or `Record` nodes.
+- **No person.** The importer asks Git for hash, parents, committer date and subject only. Free words in a subject
+  can name a person, so `Commit.subject` keeps only what cannot: `Merge pull request #N` or `Merge branch` for a
+  merge, otherwise `Revert` or a lower-case conventional-commit prefix (`fix(cli):`, `v1:`) followed by the
+  pull-request number that ends the subject (`(#733)`). A subject with neither is stored empty. The full subject
+  is on GitHub. A file in a folder named `authors` (a blog's author pictures, in goose) keeps its folder and
+  extension, and its name becomes `name-withheld-` and the first 12 hex digits of the SHA-256 of its path. There
+  are no `Task`, `Track` or `Record` nodes.
 
 ## What the stores show
 
@@ -97,75 +102,85 @@ Each finding below is one query's output, run with
 `relate query -d demo/outside/<store>.rl --read-only --json --max-rows 0`. The words before and after were also
 read with `git show <commit>:<file>` at the two commits, and they match the store's revisions.
 
-### relate: the Rust toolchain moved; 537 Rust files have not changed since
+Every number in the words of each finding is in the output block below it, and
+`tools/buildgraph/Test-OutsideGraph.ps1` runs queries 10, 11 and 12 and checks that each block equals the query's
+answer.
+
+### relate: files last changed while the old toolchain words stood
 
 On 24 November 2026, commit `deb659e` changed the Toolchain rule of `AGENTS.md` from `- MSRV: Rust 1.88` to
 `- MSRV: Rust 1.99, pinned 1.99.1 (ADR-0671)`. Of the 2,571 Rust files in the tree, 537 were last changed while
-the 1.88 words stood, and not since: 1,452 files in all, last changed by 294 commits. Most are in
-`relate/relate-executor` (134), `surfaces/relate-cli` (52) and `relate/relate-storage` (45). Query:
-`demo/outside-queries/10-relate-toolchain.cypher`. Output, statement 1:
+the 1.88 words stood, and not since: 1,452 files in all, last changed by 294 commits. Most of the Rust files are in
+`relate/relate-executor` (134), `surfaces/relate-cli` (52) and `relate/relate-storage` (45), statement 2 of the
+same query. Query: `demo/outside-queries/10-relate-toolchain.cypher`. Output, statement 1:
 
 ```json
 {"after":"- MSRV: Rust 1.99, pinned 1.99.1 (ADR-0671)","before":"- MSRV: Rust 1.88","commits":294,"current":"AGENTS.md|## Toolchain#2","files":1452,"replaced":"AGENTS.md|## Toolchain#1","replacedIn":"deb659e","replacedOn":"2026-11-24","rustFiles":537,"rustFilesInTree":2571}
 ```
 
-*Interpretation, not a count:* the same rule says that clippy on different Rust versions fires different lints,
-and that its sanctioned allowances cover pre-existing lints "in untouched files only". These 537 files are the
-untouched ones. The graph does not show whether they raise any lint.
+This counts files by when they last changed, and nothing else. It says nothing about whether any of these files
+builds, or raises a lint, under the new toolchain.
 
-### goose: two harnesses, two descriptions of the test setup
+### goose: AGENTS.md and the Copilot review rules describe the keyring differently
 
 On 9 October 2026, commit `3a17633` added `export GOOSE_DISABLE_KEYRING=1  # avoid system keyring prompts` to the
-Test rule of `AGENTS.md`; its earlier words had no keyring line. The GitHub Copilot review instructions, rule
+Test rule of `AGENTS.md`; its earlier words had no keyring line. The GitHub Copilot code-review instructions, rule
 "What Our CI Checks (`.github/workflows/ci.yml`)", still say `- Installs system dependencies (libdbus,
-gnome-keyring, libxcb)`, words from 2 July 2026. `ci.yml` was last changed on 23 November 2026 (`7388c7c`). 370
-commits, from 9 October to 4 December 2026, were made while both texts stood. Query:
-`demo/outside-queries/11-goose-two-harnesses.cypher`. Output:
+gnome-keyring, libxcb)`, a line in that rule since 11 November 2025; the rule's current text dates from 2 July
+2026. `ci.yml` was last changed on 23 November 2026 (`7388c7c`). 370 commits, from 9 October to 4 December 2026,
+were made while both texts stood. Query: `demo/outside-queries/11-goose-two-harnesses.cypher`. Output:
 
 ```json
-{"agentsChangedIn":"3a17633","agentsChangedOn":"2026-10-09","agentsSaidItBefore":false,"agentsSays":"export GOOSE_DISABLE_KEYRING=1  # avoid system keyring prompts","ciLastChanged":"2026-11-23","ciLastChangedBy":"7388c7c","commitsMadeUnderBoth":370,"copilotSays":"- Installs system dependencies (libdbus, gnome-keyring, libxcb)","copilotWordsFrom":"2026-07-02","firstDay":"2026-10-09","lastDay":"2026-12-04"}
+{"agentsChangedIn":"3a17633","agentsChangedOn":"2026-10-09","agentsSaidItBefore":false,"agentsSays":"export GOOSE_DISABLE_KEYRING=1  # avoid system keyring prompts","ciLastChanged":"2026-11-23","ciLastChangedBy":"7388c7c","commitsMadeUnderBoth":370,"copilotLineSince":"2025-11-11","copilotSays":"- Installs system dependencies (libdbus, gnome-keyring, libxcb)","copilotWordsFrom":"2026-07-02","firstDay":"2026-10-09","lastDay":"2026-12-04"}
 ```
 
-*Read outside the graph, with `git show`:* `3a17633` ("Use GOOSE_DISABLE_KEYRING when running tests") changed
-`.github/workflows/ci.yml`, `AGENTS.md` and one source file, not `.github/copilot-instructions.md`. At `fa09753`,
-`ci.yml` no longer contains `gnome-keyring`; at `b83b194`, the commit that wrote the Copilot rule's current words,
-it did. *Interpretation:* the reviewer Copilot is given describes a CI step that the CI no longer has.
+*Read outside the graph, with `git show`:* `3a17633` changed `.github/workflows/ci.yml`, `AGENTS.md` and one
+source file, not `.github/copilot-instructions.md`. At `fa09753`, `ci.yml` no longer contains `gnome-keyring`; at
+`b83b194`, the commit that wrote the Copilot rule's current words, it did. So the Copilot code-review instructions
+describe a CI step that `ci.yml` no longer has. The graph does not show what Copilot, or anyone, did with either
+text.
 
-### browser-use: 21 files last changed under the 0.x description
+### browser-use: files last changed under the 0.x description
 
 On 4 November 2026 (committer's day; 5 November in UTC), commit `9830b54` changed the opening of `CLAUDE.md` from
 "Browser-Use is an async python >= 3.11 library that implements AI browser driver abilities using LLMs + CDP
 (Chrome DevTools Protocol)" to "Browser Use 1.0 is a browser agent on [Pydantic AI](https://ai.pydantic.dev)". 21
-of the 148 files in the tree were last changed while the old words stood, and not since; 13 of them are not images
-under `static/`, among them `.github/CONTRIBUTING.md` (17 May 2026), `bin/lint.sh`, `bin/test.sh` and
-`browser_use/__main__.py`. Query: `demo/outside-queries/12-browser-use-before-1.0.cypher`. Output:
+of the 148 files in the tree were last changed while the old words stood, and not since.
+
+The change to `CLAUDE.md` came at the end of a run of 29 commits made the same day on its first-parent line, which
+the query finds with a variable-length path back over `PARENT` (index 1) while the committer's day stays the same.
+3 of the 21 files were last changed by those commits (`.pre-commit-config.yaml`, `bin/test.sh`,
+`browser_use/repl/__init__.py`), so they are part of the same evening's work and are counted apart. The other 18
+were last changed from 2 September 2025 to 15 October 2026; 10 of them are not images under `static/`, among them
+`.github/CONTRIBUTING.md`, `bin/lint.sh` and `browser_use/__main__.py`. Query:
+`demo/outside-queries/12-browser-use-before-1.0.cypher`. Output:
 
 ```json
-{"after":"Browser Use 1.0 is a browser agent on [Pydantic AI](https://ai.pydantic.dev)","before":"Browser-Use is an async python >= 3.11 library that implements AI browser driver abilities using LLMs + CDP (Chrome DevTools Protocol)","files":21,"filesInTree":148,"firstDay":"2025-09-02","lastDay":"2026-11-04","notImages":[".github/CONTRIBUTING.md",".github/ISSUE_TEMPLATE/3_feature_request.yml",".github/workflows/stale-bot.yml",".pre-commit-config.yaml","bin/lint.sh","bin/test.sh","browser_use/__main__.py","browser_use/repl/__init__.py","skills/cloud/references/api-v3.md","skills/cloud/references/api-v4.md","skills/cloud/references/guides/chat-ui.md","skills/cloud/references/patterns.md","skills/cloud/references/sessions.md"],"oldWordsFrom":"2025-08-31","replacedIn":"9830b54","replacedOn":"2026-11-04"}
+{"after":"Browser Use 1.0 is a browser agent on [Pydantic AI](https://ai.pydantic.dev)","before":"Browser-Use is an async python >= 3.11 library that implements AI browser driver abilities using LLMs + CDP (Chrome DevTools Protocol)","files":21,"filesBySameDayCommits":3,"filesInTree":148,"firstDay":"2025-09-02","lastDay":"2026-10-15","oldWordsFrom":"2025-08-31","otherFiles":18,"otherNotImages":[".github/CONTRIBUTING.md",".github/ISSUE_TEMPLATE/3_feature_request.yml",".github/workflows/stale-bot.yml","bin/lint.sh","browser_use/__main__.py","skills/cloud/references/api-v3.md","skills/cloud/references/api-v4.md","skills/cloud/references/guides/chat-ui.md","skills/cloud/references/patterns.md","skills/cloud/references/sessions.md"],"replacedIn":"9830b54","replacedOn":"2026-11-04","sameDayCommits":29,"sameDayPaths":[".pre-commit-config.yaml","bin/test.sh","browser_use/repl/__init__.py"]}
 ```
 
-*Interpretation:* these are the files to check first against the 1.0 description. The graph does not show that
-any of them is wrong.
+The graph shows when these files last changed, not whether any of them disagrees with the 1.0 description.
 
 ## The queries
 
-`demo/outside-queries/`. Each file starts with a comment that says what it returns and what was observed. 01 to 06
+`demo/outside-queries/`. Each file starts with a comment that says what it returns and what was observed. 01 to 07
 run on any outside store; 10, 11 and 12 each name the one store they are for. Times are relate's `elapsed_ms`, two
 runs each, Relate 1.0.1 on the owner's Windows machine, 5 December 2026; a file with several statements has one
 pair per statement.
 
 | Query | relate | goose | browser-use |
 | --- | --- | --- | --- |
-| `01-most-rewritten-rules` (variable-length `SUPERSEDES` path) | 10 rows; 3.7, 3.5 | 10 rows; 3.8, 3.8 | 10 rows; 5.1, 5.0 |
-| `02-still-as-it-was` | 45 rows; 509.4, 336.5 | 42 rows; 494.8, 317.9 | 1 row; 44.5, 43.6 |
-| `02b-still-as-it-was-by-area` | 2,006 rows; 302.9, 307.6 | 781 rows; 320.7, 335.5 | 10 rows; 38.3, 29.4 |
-| `03-file-back-to-the-words` (`--param path=...`) | 21 rows; 8.4, 8.3 | 31 rows; 21.2, 18.0 | 98 rows; 34.5, 35.4 |
-| `04-work-after-the-first-instruction-file` | 3 statements; 5.5, 3.2; 16.7, 15.1; 37.1, 42.3 | 2.6, 2.3; 31.2, 25.7; 13.8, 11.7 | 2.3, 3.1; 38.3, 40.8; 1.0, 1.2 |
-| `05-rules-that-ended` | 2 rows; 4.4, 3.0 | 5 rows; 3.3, 3.2 | 124 rows; 38.2, 38.7 |
-| `06-rules-older-than-the-files-they-name` | 12 rows; 155.2, 157.6 | 10 rows; 63.6, 69.9 | 32 rows; 3.6, 3.4 |
-| `10-relate-toolchain` | 1 and 8 rows; 89.6, 95.6; 4.5, 5.3 | | |
-| `11-goose-two-harnesses` | | 1 row; 23.3, 22.4 | |
-| `12-browser-use-before-1.0` | | | 1 row; 14.3, 14.8 |
+| `01-most-rewritten-rules` (variable-length `SUPERSEDES` path) | 10 rows; 3.3, 3.6 | 10 rows; 4.0, 4.0 | 10 rows; 4.8, 5.6 |
+| `02-still-as-it-was` | 45 rows; 290.5, 315.8 | 42 rows; 285.2, 301.6 | 1 row; 26.2, 24.9 |
+| `02b-still-as-it-was-by-area` | 2,006 rows; 289.2, 294.3 | 781 rows; 298.2, 312.3 | 10 rows; 26.0, 28.6 |
+| `03-file-back-to-the-words` (`--param path=...`) | 21 rows; 7.7, 8.2 | 31 rows; 12.7, 13.0 | 98 rows; 34.5, 32.7 |
+| `04-work-after-the-first-instruction-file` | 3 statements; 2.1, 2.2; 7.9, 8.1; 23.6, 22.2 | 2.3, 2.0; 27.1, 25.9; 12.3, 13.5 | 2.2, 2.5; 36.6, 46.5; 1.1, 1.2 |
+| `05-rules-that-ended` | 2 rows; 2.7, 2.8 | 5 rows; 3.2, 3.2 | 124 rows; 37.7, 30.3 |
+| `06-rules-older-than-the-files-they-name` | 10 rows; 167.2, 165.8 | 9 rows; 57.2, 56.7 | 28 rows; 3.5, 3.5 |
+| `07-words-that-came-back` (variable-length `SUPERSEDES` path) | 0 and 1 rows; 10.1, 10.1; 0.2, 0.2 | 1 and 1 rows; 11.5, 11.4; 0.3, 0.2 | 2 and 1 rows; 7.4, 8.0; 0.3, 0.3 |
+| `10-relate-toolchain` | 1 and 8 rows; 89.4, 88.8; 4.5, 5.8 | | |
+| `11-goose-two-harnesses` (variable-length `SUPERSEDES` path) | | 1 row; 14.6, 14.5 | |
+| `12-browser-use-before-1.0` (quantified path over `PARENT`) | | | 1 row; 16.7, 16.0 |
 
 The files given to query 03 were `relate/relate-executor/src/adjacency/bitpack.rs`, `.github/workflows/ci.yml` and
 `.github/CONTRIBUTING.md`.
@@ -179,15 +194,22 @@ The files given to query 03 were `relate/relate-executor/src/adjacency/bitpack.r
   file in the tree. "Last changed while the old words stood" means exactly that: the file has not changed since,
   under any words. It does not mean the file disagrees with the new words.
 - **The commit that changed a rule is left out of the stale count.** It is made under the old words (its first
-  parent's), but it changed its files together with the rule, so queries 02, 10 and 12 leave it out.
+  parent's), but it changed its files together with the rule, so queries 02, 10 and 12 leave it out. Commits made
+  just before it in the same piece of work are not left out by 02 and 10; query 12 counts apart the run of commits
+  made the same day on the replacing commit's first-parent line.
 - **A rule is a heading.** A revision is a change of the heading's text, including a typo or a reflow. A renamed
   heading ends one rule and begins another, so its history is split. Text above the first heading is one rule.
+- **A revision is a distinct text.** When a rule's words go back to an earlier text (a revert, or a branch made
+  before the change and merged after it), the state that holds them includes the earlier revision again; no new
+  revision is made. `SUPERSEDES` orders the texts by when each was first seen, so it is not every change. Query 07
+  lists the rules where this happened (none in relate, one in goose, two in browser-use) and counts the current
+  rules whose current revision is not their newest (none in any of the three).
 - **The latest change is by committer date.** On a tie, the later commit in topological order wins. Merges list no
   files (`--diff-merges=off`); their changes are on the commits they merge.
 - **Scope.** goose and browser-use hold the commits since 1 September 2025 and the earlier commits the graph needs.
   Query 04 counts commits in scope only.
-- **Subjects are kept as written, apart from logins and e-mail addresses.** A person named in plain words in a
-  subject is not removed.
+- **Subjects are cut short.** A commit subject keeps only its conventional-commit prefix and pull-request number
+  (see above), so the store cannot say what a commit was about in words.
 - **Instruction files elsewhere are not read.** Only the five paths above, at the root (and `.github/`). Nested
   `AGENTS.md` files, `.cursor/rules/`, `.claude/` and imported files are not modelled; `CLAUDE.md` that holds only
   `@AGENTS.md` is one rule with that line as its text.
