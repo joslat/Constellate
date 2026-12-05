@@ -41,9 +41,24 @@ $hashBefore = @{ loop = (Get-FileHash -LiteralPath $loop -Algorithm SHA256).Hash
 
 # Runs one or more statements and returns one array of rows per statement.
 function Invoke-Store([string]$Store, [string]$Cypher) {
-    $lines = $Cypher | & $relate query -d $Store --read-only --json
-    if ($LASTEXITCODE -ne 0) { throw "relate exited $LASTEXITCODE on $Store" }
-    $sets = @($lines | Where-Object { $_ -and $_.TrimStart().StartsWith('{') } | ForEach-Object { , @(($_ | ConvertFrom-Json).data) })
+    # Relate 1.0.1 on Windows sometimes prints its answer and then does not exit. Give it a minute, and
+    # accept an answer that is complete: one JSON line per statement.
+    $info = [Diagnostics.ProcessStartInfo]::new($relate)
+    foreach ($argument in 'query', '-d', $Store, '--read-only', '--json') { $info.ArgumentList.Add($argument) }
+    $info.RedirectStandardInput = $true; $info.RedirectStandardOutput = $true; $info.RedirectStandardError = $true
+    $info.UseShellExecute = $false
+    $process = [Diagnostics.Process]::Start($info)
+    $stdout = $process.StandardOutput.ReadToEndAsync(); $stderr = $process.StandardError.ReadToEndAsync()
+    $process.StandardInput.Write($Cypher); $process.StandardInput.Close()
+    $exited = $process.WaitForExit(60000)
+    if (-not $exited) { $process.Kill($true); [void]$process.WaitForExit(5000) }
+    [void]$stdout.Wait(5000)
+    $lines = @(($stdout.IsCompleted ? $stdout.Result : '') -split "`r?`n" | Where-Object { $_ -and $_.TrimStart().StartsWith('{') })
+    $statements = @($Cypher -split "`r?`n" | Where-Object { $_ -notmatch '^\s*//' }) -join "`n"
+    $expected = @($statements -split ';' | Where-Object { $_.Trim() }).Count
+    if ($exited -and $process.ExitCode -ne 0) { throw "relate exited $($process.ExitCode) on $Store`: $($stderr.IsCompleted ? $stderr.Result : '')" }
+    if ($lines.Count -lt $expected) { throw "relate returned $($lines.Count) of $expected answers on $Store$(if (-not $exited) { ' and did not exit within a minute' })." }
+    $sets = @($lines | ForEach-Object { , @(($_ | ConvertFrom-Json).data) })
     return , $sets
 }
 function Get-Scalar([string]$Store, [string]$Cypher) { (Invoke-Store $Store $Cypher)[0][0].n }

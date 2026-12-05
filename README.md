@@ -242,6 +242,17 @@ dotnet build Constellate.slnx -c Release
 dotnet run --project src/Constellate.App -c Release --no-build -- --live --dotnet 'C:\Program Files\dotnet\dotnet.exe' --harness claude-code --claude-executable 'C:\path\to\claude.exe' --relate-binary './tools/relate/bin/relate-windows-amd64.exe' --workspace 'C:\path\to\repository'
 ```
 
+**Which model, and where your key goes.** Only the live loop uses a model. The replay, the store queries and the
+explorer need no key.
+
+| Route | Provider and model | Where the key goes |
+|---|---|---|
+| The verified run | Bitdeer, model `zai-org/GLM-5.3`, driven through the Claude Code CLI | Set `BITDEER_API_KEY` in the PowerShell window that starts the app, and add `--claude-bitdeer-model zai-org/GLM-5.3` to the command above |
+| Your own Claude Code | Anthropic, the model your Claude Code is set to | Sign in to Claude Code first (`claude`, then `/login`). The app starts that CLI and holds no key of its own |
+
+The whole loop is verified on the Bitdeer route ([run record](docs/reviews/2026-11-30-native-joint-acceptance.md)); it is
+not re-verified end to end on the signed-in route.
+
 Optional local search over recorded turns adds `--memory-ollama http://127.0.0.1:11434` and needs a local Ollama
 service with the `bge-m3:latest` model. It is off unless you opt in.
 
