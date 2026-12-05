@@ -23,6 +23,7 @@ public sealed class UsabilityRoundTwoTests
         try
         {
             Assert.Contains("restart can skip", Find<TextBlock>(window, "RuleMeaning").Text, StringComparison.Ordinal);
+            Assert.DoesNotContain("changed one rule", Find<TextBlock>(window, "RuleMeaning").Text, StringComparison.Ordinal);
             Assert.Contains("Proposal at the selected time", Find<TextBlock>(window, "RuleTimeCaption").Text, StringComparison.Ordinal);
             Assert.Contains("Return to latest", Find<TextBlock>(window, "RuleTimeCaption").Text, StringComparison.Ordinal);
             Assert.Contains("7 newer recorded events", ToolTip.GetTip(Find<Button>(window, "LiveButton"))?.ToString(), StringComparison.Ordinal);
@@ -35,6 +36,7 @@ public sealed class UsabilityRoundTwoTests
             Assert.Equal("Latest", Find<Button>(window, "LiveButton").Content);
             Assert.False(Find<Button>(window, "LiveButton").IsEnabled);
             controller.ShowMoment(StoryMoment.Impact); Settle();
+            Assert.Equal("You changed one rule. Here is what it touched.", Find<TextBlock>(window, "RuleMeaning").Text);
             Assert.Contains("Rule at the selected time", Find<TextBlock>(window, "RuleTimeCaption").Text, StringComparison.Ordinal);
             Assert.Contains(Text(window), row => row.Text == document.At(16).Rules["checkpoint-r2"].Text);
             Assert.Same(document, controller.Document); Assert.False(Find<Button>(window, "SendButton").IsEnabled);
@@ -73,7 +75,11 @@ public sealed class UsabilityRoundTwoTests
             controller.Select("ImportBatch.cs@2"); Click(window, "InspectPassingResult");
             Assert.Equal("r2-17-before", controller.Selection); Assert.False(controller.CanCompose);
             Capture(window, "r2-final-essential-result-headless.png");
+            Assert.Equal("Above: what a session was given. Below: what it made.", Find<TextBlock>(window, "WorkspaceFooterNote").Text);
             Click(window, "FullDetail");
+            Assert.Equal("Above: what a session was given. Below: what it made. Issuance is not proof of model use.", Find<TextBlock>(window, "WorkspaceFooterNote").Text);
+            Assert.Equal("You changed one rule. Here is what it touched.", Find<TextBlock>(window, "RuleMeaning").Text);
+            Assert.StartsWith("Explanation:", ToolTip.GetTip(Find<TextBlock>(window, "RuleMeaning")) as string, StringComparison.Ordinal);
             Assert.Contains(Text(window), row => row.IsEffectivelyVisible && row.Text == "RECORDED PATH TO YOUR WORDS");
             Assert.Contains(Text(window), row => row.IsEffectivelyVisible && row.Text == "✓ Passed: 24 rows");
             Assert.Equal("  preserved draft é\nexact  ", input.Text); Assert.Equal("r2-17-before", controller.Selection);
@@ -124,6 +130,7 @@ public sealed class UsabilityRoundTwoTests
             var story = Find<ScrollViewer>(window, "WorkspaceStory");
             Assert.Contains(Text(story), row => row.IsEffectivelyVisible &&
                 row.Text == "Earlier recorded importer check: Failed · 23 rows. Missing row: 17.");
+            Assert.Contains(Text(window), row => row.IsEffectivelyVisible && row.Text == "You changed one rule. Here is what it touched.");
 
             controller.Select("r1-17-before", InspectorTab.Inspector);
             if (!Find<Border>(window, "InspectorPanel").IsEffectivelyVisible) Click(window, "ToggleInspectorRail");
@@ -171,7 +178,7 @@ public sealed class UsabilityRoundTwoTests
             Assert.Contains(Text(lead), row => row.Text == controller.Scene.Words["turn-10-47"].Text);
             Assert.Contains(Text(lead), row => row.Text == "Imported history is also present; original imported states are source claims.");
             Assert.True(Find<Button>(window, "InspectResultSentence").IsVisible);
-            Assert.Equal("Passed · 24 rows · see result and your exact recorded sentence", Find<Button>(window, "InspectPassingResult").Content);
+            Assert.Equal("Passed · 24 rows · Trace this result to my words", Find<Button>(window, "InspectPassingResult").Content);
         }
         finally { window.Close(); }
     }

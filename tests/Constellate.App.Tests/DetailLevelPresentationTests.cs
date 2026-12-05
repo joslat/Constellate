@@ -116,7 +116,11 @@ public sealed class DetailLevelPresentationTests
             controller.Select("checkpoint-r2"); Settle(); Assert.Single(selectedInspector.GetLogicalDescendants().OfType<TextBlock>(), row => row.IsEffectivelyVisible && row.Text == words);
             controller.Select("r2-17-before"); Settle();
             Assert.Contains(Labels(window), row => row.IsEffectivelyVisible && row.Text == controller.Scene.Words["turn-10-47"].Text);
-            Assert.Contains(Labels(window), row => row.IsEffectivelyVisible && row.Text?.Contains("Associations and issuance do not prove model causality.", StringComparison.Ordinal) == true);
+            Assert.Contains(Labels(window), row => row.IsEffectivelyVisible && row.Text == "Check → file → session → rule packet → rule → your sentence. Five hops.");
+            var limits = Assert.Single(window.GetLogicalDescendants().OfType<Expander>(), item => item.Name == "ResultPathLimits");
+            Assert.Equal("What this does not prove", limits.Header); Assert.False(limits.IsExpanded);
+            limits.IsExpanded = true; Settle();
+            Assert.Contains(Labels(window), row => row.IsEffectivelyVisible && row.Text == "One unique recorded path connects this result to the sentence. Associations and issuance do not prove model causality.");
             Capture(window, "native-fix-essential-controlled-preview.png");
             Click(window, "FullDetail"); AssertReadable(window, Find<ToggleButton>(window, "FullDetail"));
             Capture(window, "native-fix-full-controlled-preview.png"); Click(window, "EssentialDetail");

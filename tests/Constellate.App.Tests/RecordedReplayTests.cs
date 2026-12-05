@@ -205,9 +205,13 @@ public sealed class RecordedReplayTests
             controller.Select(passed.Id); Settle(); Assert.Equal(6, controller.Scene.Trace(passed.Id).Count); Capture(window, "passing");
             var source = Find<TextBlock>(window, "SourceContext");
             Assert.True(source.IsEffectivelyVisible);
-            Assert.Contains("The package declares its source and limits.", source.Text, StringComparison.Ordinal);
+            Assert.StartsWith("Recorded, not inferred. What could not be observed is listed in Full detail.", source.Text, StringComparison.Ordinal);
+            Assert.DoesNotContain("The package declares its source and limits.", source.Text, StringComparison.Ordinal);
+            Assert.Equal("A recorded approval changed one rule. Here is what it touched.", Find<TextBlock>(window, "RuleMeaning").Text);
             Find<Button>(window, "FullDetail").RaiseEvent(new RoutedEventArgs(Button.ClickEvent)); Settle();
             Assert.Contains("Declared recording context:", source.Text, StringComparison.Ordinal);
+            Assert.Contains("The package declares its source and limits.", source.Text, StringComparison.Ordinal);
+            Assert.StartsWith("Explanation:", ToolTip.GetTip(Find<TextBlock>(window, "RuleMeaning")) as string, StringComparison.Ordinal);
             var limits = Find<Expander>(window, "RecordedSourceContext");
             Assert.True(limits.IsEffectivelyVisible);
             limits.IsExpanded = true; Settle();

@@ -45,6 +45,7 @@ public sealed partial class MainWindow : Window
     private readonly TextBlock _attentionText = new() { VerticalAlignment = VerticalAlignment.Center };
     private readonly TextBlock _source = new() { Name = "SourceContext", Foreground = Night.Muted, FontSize = 11, TextWrapping = TextWrapping.Wrap };
     private readonly TextBlock _control = new() { Foreground = Night.Secondary, FontSize = 12, TextWrapping = TextWrapping.Wrap };
+    private readonly TextBlock _footerNote = Label("Above: what a session was given. Below: what it made.", 11, Night.Muted);
     private readonly Grid _center;
     private readonly Border _attention;
     private readonly Slider _scrubber;
@@ -172,7 +173,7 @@ public sealed partial class MainWindow : Window
         ToolTip.SetTip(comparison, "TYPE: Evidence navigation\nNAME: Comparison exporter\nUSE: Explain the separate summary rule and inspect observed rule packets and files. Does not start work.");
         var comparisonRow = new Grid { ColumnDefinitions = new ColumnDefinitions("*,Auto"), ColumnSpacing = 8 };
         comparisonRow.Children.Add(_control); Grid.SetColumn(comparison, 1); comparisonRow.Children.Add(comparison); footer.Children.Add(comparisonRow);
-        footer.Children.Add(Label("Above: what a session was given. Below: what it made. Issuance is not proof of model use.", 11, Night.Muted));
+        _footerNote.Name = "WorkspaceFooterNote"; footer.Children.Add(_footerNote);
         Grid.SetRow(footer, 2); stage.Children.Add(footer); center.Children.Add(stage); center.Children.Add(_handoverSheet);
         KeyboardNavigation.SetTabNavigation(_handoverSheet, KeyboardNavigationMode.Cycle);
         _handoverSheet.KeyDown += CloseHandoverOnEscape;
@@ -401,18 +402,23 @@ public sealed partial class MainWindow : Window
         if (_controller.ConnectionNotice is { } notice) _source.Text += " · " + notice;
         if (_controller.FeedError is { } error) _source.Text += "\n" + error;
         if (currentContext) _source.Text += "\nCurrent configured context · workspace " + _workspace!.Workspace + " · task " + task;
-        _sourceFull = _source.Text;
         var savedCheckpoint = _workspace?.CheckpointHistoryOnly == true;
         var essentialNotice = savedCheckpoint && _controller.ConnectionNotice is "Selected local repository · fresh coding run" or "Live private workspace"
             ? null : _controller.ConnectionNotice;
-        _sourceEssential = "Source: " + (scene.Bases.Count == 0 ? "not reported" : string.Join(", ", scene.Bases)) + " · " + _controller.Document.OriginLabel.ToLowerInvariant() +
-            (recording is not null ? "\nThe package declares its source and limits." : "") +
-            (_controller.Document.Records.Any(item => item.Event.Seq <= scene.Seq && item.Metadata.Export == ExportStatus.Conflict)
-                ? "\nAn export conflict is recorded; review Full detail."
-                : _controller.Document.Records.Any(item => item.Event.Seq <= scene.Seq && item.Metadata.Export == ExportStatus.Pending)
-                    ? "\nSome exports remain unconfirmed; review Full detail." : "") +
-            (_controller.Document.Records.Any(item => item.Event.Seq <= scene.Seq && item.Metadata.Projection == ProjectionDisposition.RawOnly)
-                ? "\nSome captured events do not establish rule facts." : "") +
+        var exportConflict = _controller.Document.Records.Any(item => item.Event.Seq <= scene.Seq && item.Metadata.Export == ExportStatus.Conflict);
+        var exportPending = !exportConflict && _controller.Document.Records.Any(item => item.Event.Seq <= scene.Seq && item.Metadata.Export == ExportStatus.Pending);
+        var packageLine = recording is not null ? "\nThe package declares its source and limits." : "";
+        var rawOnlyLine = _controller.Document.Records.Any(item => item.Event.Seq <= scene.Seq && item.Metadata.Projection == ProjectionDisposition.RawOnly)
+            ? "\nSome captured events do not establish rule facts." : "";
+        // Only a store recording with no inferred observation may say "Recorded, not inferred". Live ledgers and
+        // authored previews keep their source line. The caveats this line summarises stay in Full detail.
+        var recordedNotInferred = _controller.Document.Origin == ReplayOrigin.StoreRecording && scene.Bases.Count > 0 && !scene.Bases.Contains(Observed.Inferred);
+        if (recordedNotInferred) _source.Text += packageLine + (exportPending ? "\nSome exports remain unconfirmed." : "") + rawOnlyLine;
+        _sourceFull = _source.Text;
+        _sourceEssential = (recordedNotInferred
+                ? "Recorded, not inferred. What could not be observed is listed in Full detail." + (exportConflict ? "\nAn export conflict is recorded; review Full detail." : "")
+                : "Source: " + (scene.Bases.Count == 0 ? "not reported" : string.Join(", ", scene.Bases)) + " · " + _controller.Document.OriginLabel.ToLowerInvariant() + packageLine +
+                    (exportConflict ? "\nAn export conflict is recorded; review Full detail." : exportPending ? "\nSome exports remain unconfirmed; review Full detail." : "") + rawOnlyLine) +
             (essentialNotice is { } connectionNotice ? " · " + connectionNotice : "") +
             (_controller.FeedError is { } feedError ? "\n" + feedError : "") +
             (currentContext && !savedCheckpoint ? "\nConfigured context is separate from historical observations." : "");

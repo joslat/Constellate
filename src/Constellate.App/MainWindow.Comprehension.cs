@@ -49,7 +49,14 @@ public sealed partial class MainWindow
             : "TYPE: History navigation\nNAME: Return to latest\nUSE: Show the latest loaded observations. This does not start work or approve anything.\n") + newer + " newer recorded events.");
         var importer = scene.Rules.Values.Any(rule => rule.Key == "import.checkpoint");
         _ruleMeaning.IsVisible = importer && _controller.View != ReplayView.Presence;
-        _ruleMeaning.Text = "Explanation: the importer writes rows and saves its position. If the position is saved before its row, a restart can skip that row. The exact rule is shown separately.";
+        // Same text at both detail levels: the header height, and so the canvas geometry, must not change with the level.
+        const string explanation = "Explanation: the importer writes rows and saves its position. If the position is saved before its row, a restart can skip that row. The exact rule is shown separately.";
+        var pitch = RuleChangePitch();
+        _ruleMeaning.Text = pitch ?? explanation;
+        ToolTip.SetTip(_ruleMeaning, pitch is null ? null : explanation);
+        _ruleMeaning.Foreground = pitch is null ? Night.Secondary : Night.Text;
+        _ruleMeaning.FontWeight = pitch is null ? FontWeight.Normal : FontWeight.SemiBold;
+        _footerNote.Text = "Above: what a session was given. Below: what it made." + (_fullDetails ? " Issuance is not proof of model use." : "");
         if (_controller.View == ReplayView.Timeline && scene.TaskBriefs.Count > 0)
         {
             var workspaceName = _workspace?.ConfiguredWorkspaceName ?? _controller.Document.RecordingContext?.WorkspaceName ?? scene.WorkspaceName;
@@ -85,7 +92,8 @@ public sealed partial class MainWindow
         var passed = WorkspaceStory.Read(_controller.Document, scene, _controller.HarnessFilter).Latest is { Passed: true } importerResult ? importerResult : null;
         if (passed is not null)
             _resultAction.Content = ReplayLabels.Result(passed) +
-                (HumanSentence(passed) is not null ? " · see result and " + RecordedSentenceCaption.ToLowerInvariant() : " · inspect result · sentence path unavailable");
+                (HumanSentence(passed) is null ? " · inspect result · sentence path unavailable"
+                    : PackagedRecording ? " · Trace this result to the recorded sentence" : " · Trace this result to my words");
         else _resultAction.Content = "Passing result unavailable at this position";
         SetSurfaceVisible(_resultAction, _controller.View == ReplayView.Workspace && !BrowsingTasks && passed is not null && (_fullDetails || _showConnections), animate);
         ToolTip.SetTip(_resultAction, "TYPE: Evidence navigation\nNAME: Inspect passing result\nUSE: Show the measured check first, then its unique recorded human sentence if available. Recorded links do not prove model causality.");
@@ -93,6 +101,17 @@ public sealed partial class MainWindow
         RefreshSelectionLead();
         RefreshStory(animate);
         RefreshTaskBrowser(animate);
+    }
+
+    // Essential pitch, only when exactly one rule's current revision is a non-imported human statement that
+    // replaced an earlier revision and at least one session is recorded with that earlier revision.
+    private string? RuleChangePitch()
+    {
+        var scene = _controller.Scene;
+        var changed = scene.Heads.Where(head => scene.Rules.GetValueOrDefault(head.Value) is { Basis: "user-stated", ImportedOrigins: null or { Count: 0 } } &&
+            scene.Ancestors(head.Value).Count > 0).Select(head => head.Key).Take(2).ToArray();
+        return changed.Length != 1 || scene.StaleHolders(changed[0]).Count == 0 ? null
+            : (PackagedRecording ? "A recorded approval changed one rule." : "You changed one rule.") + " Here is what it touched.";
     }
 
     private WordsNode? HumanSentence(CheckNode check)
@@ -157,7 +176,11 @@ public sealed partial class MainWindow
             if (HumanSentence(check) is { } words)
             {
                 Text(RecordedSentenceCaption.ToUpperInvariant(), true); Text(words.Text);
-                Text("One unique recorded path connects this result to the sentence. Associations and issuance do not prove model causality.");
+                // Trace always yields check, file, session, rule packet, rule and words: five hops.
+                Text("Check → file → session → rule packet → rule → " + (PackagedRecording ? "recorded sentence" : "your sentence") + ". " +
+                    (path.Count == 6 ? "Five hops." : (path.Count - 1) + " hops."));
+                panel.Children.Add(new Expander { Name = "ResultPathLimits", Header = "What this does not prove", Content = new TextBlock { TextWrapping = TextWrapping.Wrap, Foreground = Night.Text,
+                    Text = "One unique recorded path connects this result to the sentence. Associations and issuance do not prove model causality." } });
                 var sentence = ActionButton(PackagedRecording ? "Inspect recorded sentence" : "Inspect your exact sentence", () => InspectStory(words.Id, words: true));
                 sentence.Name = "InspectResultSentence"; panel.Children.Add(sentence);
             }

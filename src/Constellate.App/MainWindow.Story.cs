@@ -76,13 +76,16 @@ public sealed partial class MainWindow
         if (_dictation is not null) _dictation.IsVisible = !readOnly;
         _ruleMeaning.IsVisible = !story && !BrowsingTasks && _controller.View != ReplayView.Presence && _controller.Scene.Rules.Values.Any(rule => rule.Key == "import.checkpoint");
         _reviewHandover.IsVisible = _controller.View != ReplayView.Presence && !story && !BrowsingArchive;
+        var pitch = !fresh && !_fullDetails && workspace && story ? RuleChangePitch() : null;
+        _subtitle.Foreground = pitch is null ? Night.Secondary : Night.Text;
+        _subtitle.FontWeight = pitch is null ? FontWeight.Normal : FontWeight.SemiBold;
         if (fresh)
             _subtitle.Text = _controller.FeedAvailable
                 ? "Start a session with a task brief and follow its work in Timeline."
                 : "The ledger connection is unavailable. Session actions are disabled.";
         else if (!_fullDetails && (!workspace || story))
         {
-            _subtitle.Text = workspace ? "What happened · what changed · what next" : _controller.View == ReplayView.Timeline
+            _subtitle.Text = workspace ? pitch ?? "What happened · what changed · what next" : _controller.View == ReplayView.Timeline
                 ? "Recorded work in time. Select an item to inspect its evidence." : _controller.View == ReplayView.Memory
                 ? "Shared instructions and their recorded history." : _subtitle.Text;
         }
