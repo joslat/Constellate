@@ -33,6 +33,7 @@ const FAN_CAP = 1200;        // more lines than any revision has today; above it
 const nf = new Intl.NumberFormat('en-GB');
 
 const INTRO_MS = 4200;       // the opening sweep, from the first day to the last
+const LIGHTS = ['255,84,84', '96,160,255', '84,224,128', '255,214,84'];   // tree lights: decoration only, see setFestive
 const TRAIL = 110;           // how far behind the sweep's front a mark still glows, in pixels
 
 export function createSky(canvas, model, { onPick, onHover, onIntroDone = () => {}, reducedMotion = () => false }) {
@@ -65,6 +66,7 @@ export function createSky(canvas, model, { onPick, onHover, onIntroDone = () => 
   let anim = 1, animStart = 0, raf = 0;
   const sparks = [], flashes = [];   // the motion layer's particles
   let loop = 0, lastTick = 0, spawnDebt = 0, onScreen = true;
+  let festive = false;        // the easter egg: tree lights. The page says that these colours carry no meaning.
   const commitsWithBrief = model.commits.filter((c) => c.brief);
   const docsCommits = commitsWithBrief.filter((c) => c.docsOnly);
   const headStars = model.revisions.filter((v) => !v.supersededBy);
@@ -269,7 +271,7 @@ export function createSky(canvas, model, { onPick, onHover, onIntroDone = () => 
     for (const b of model.briefs) { const [bx] = L.pos.get(b); diamond(bx, horizon, 3, C.skyLow, C.brief); }
     ctx.globalAlpha = dim ? 0.3 : 1;
     // Files as dust, then commits.
-    for (const f of model.files) { if (!f.last) continue; const [fx, fy] = L.pos.get(f); ctx.fillStyle = C.dust; ctx.fillRect(fx - 0.6, fy - 0.6, 1.3, 1.3); }
+    for (const f of model.files) { if (!f.last) continue; const [fx, fy] = L.pos.get(f); ctx.fillStyle = festive ? 'rgba(96,190,128,.5)' : C.dust; ctx.fillRect(fx - 0.6, fy - 0.6, 1.3, 1.3); }
     for (const c of model.commits) drawCommit(c, false);
     ctx.globalAlpha = 1;
 
@@ -341,9 +343,10 @@ export function createSky(canvas, model, { onPick, onHover, onIntroDone = () => 
 
   function drawCommit(c, bright, color) {
     const [cx, cy] = L.pos.get(c);
-    if (c.band < 0) { ctx.fillStyle = color || C.merge; ctx.fillRect(cx - 0.5, cy - 2, 1, 4); return; }
-    if (c.docsOnly) ring(cx, cy, bright ? 2.4 : 1.8, color || C.docs, bright ? 1.4 : 1);
-    else dot(cx, cy, bright ? 2.6 : 2, color || C.code);
+    // With the tree lights on, a commit with no colour of its own is a green needle. Amber and white keep their meaning.
+    if (c.band < 0) { ctx.fillStyle = color || (festive ? '#2f8f57' : C.merge); ctx.fillRect(cx - 0.5, cy - 2, 1, 4); return; }
+    if (c.docsOnly) ring(cx, cy, bright ? 2.4 : 1.8, color || (festive ? '#63d08f' : C.docs), bright ? 1.4 : 1);
+    else dot(cx, cy, bright ? 2.6 : 2, color || (festive ? '#3fae6a' : C.code));
   }
 
   function drawSelection(sel) {
@@ -509,6 +512,14 @@ export function createSky(canvas, model, { onPick, onHover, onIntroDone = () => 
       const [sx, sy] = L.pos.get(v), r = starR(v), f = frac(v.id);
       const s = 0.5 + 0.5 * Math.sin(now / 1000 * (0.5 + f * 0.9) + f * 40);
       const lit = litStars.has(v);
+      if (festive) {
+        // Tree lights: each star blinks in one of four colours, on its own rhythm.
+        const on = Math.sin(now / 1000 * (1.1 + f * 1.3) + f * 40) > -0.2 ? 1 : 0.18;
+        const rgb = LIGHTS[Math.floor(f * 997) % LIGHTS.length];
+        glowDot(sx, sy, r * 3.4 + 5, rgb, 0.5 * on);
+        main.fillStyle = `rgba(${rgb},${0.8 * on})`; main.beginPath(); main.arc(sx, sy, r + 0.6, 0, Math.PI * 2); main.fill();
+        continue;
+      }
       glowDot(sx, sy, r * (2.6 + 1.9 * s), lit ? '255,255,255' : '162,202,255', (lit ? 0.28 : quiet ? 0.06 : 0.11) * (0.3 + 0.7 * s));
     }
   }
@@ -549,7 +560,8 @@ export function createSky(canvas, model, { onPick, onHover, onIntroDone = () => 
     let len = 0; const seg = [];
     for (let i = 1; i < pts.length; i++) { const d = Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]); seg.push(d); len += d; }
     if (len < 6) return;
-    sparks.push({ pts, seg, len, rgb, flash, born: now, dur: 700 + len * 3.2 + Math.random() * 500 });
+    if (festive) rgb = pick(LIGHTS);
+    sparks.push({ pts, seg, len, rgb, flash, born: now, dur: 700 + len * 3.2 + Math.random() * 500, hit: 1, passed: seg[0] });
   }
 
   function pointOn(s, k) {
@@ -571,9 +583,11 @@ export function createSky(canvas, model, { onPick, onHover, onIntroDone = () => 
     spawnDebt = Math.min(6, spawnDebt + perSecond * Math.min(0.1, (now - lastTick) / 1000));
     while (spawnDebt >= 1) { spawnDebt -= 1; if (sparks.length < cap) spawn(now); }
     for (let i = sparks.length - 1; i >= 0; i--) {
-      const s = sparks[i], age = (now - s.born) / s.dur;
+      const s = sparks[i], age = Math.max(0, (now - s.born) / s.dur);      // a frame can carry an older time stamp than the one a light was born with
       if (age >= 1) { if (s.flash) flashes.push({ at: s.pts[s.pts.length - 1], born: now, rgb: s.rgb }); sparks.splice(i, 1); continue; }
       const k = age * age * (3 - 2 * age);                      // ease in and out
+      // A mark on the way lights as the spark passes through it.
+      while (s.hit < s.pts.length - 1 && k * s.len >= s.passed) { flashes.push({ at: s.pts[s.hit], born: now, rgb: s.rgb }); s.passed += s.seg[s.hit]; s.hit++; }
       const [hx, hy] = pointOn(s, k), [tx, ty] = pointOn(s, k - 0.09);
       const fade = Math.min(1, age * 6, (1 - age) * 5);
       const tail = main.createLinearGradient(tx, ty, hx, hy);
@@ -583,9 +597,13 @@ export function createSky(canvas, model, { onPick, onHover, onIntroDone = () => 
       main.fillStyle = `rgba(255,255,255,${0.9 * fade})`; main.beginPath(); main.arc(hx, hy, 1.1, 0, Math.PI * 2); main.fill();
     }
     for (let i = flashes.length - 1; i >= 0; i--) {
-      const f = flashes[i], age = (now - f.born) / 520;
+      // The mark a spark reaches glows: a light that widens and fades, and a thin ring. Longer and larger as a tree light.
+      const f = flashes[i], age = Math.max(0, (now - f.born) / (festive ? 1300 : 640));
       if (age >= 1) { flashes.splice(i, 1); continue; }
-      glowDot(f.at[0], f.at[1], 5 + 9 * age, f.rgb, 0.5 * (1 - age));
+      glowDot(f.at[0], f.at[1], (festive ? 9 : 6) + 15 * age, f.rgb, (festive ? 0.9 : 0.72) * (1 - age));
+      main.strokeStyle = `rgba(${f.rgb},${0.6 * (1 - age)})`; main.lineWidth = 1;
+      main.beginPath(); main.arc(f.at[0], f.at[1], 3.5 + 9 * age, 0, Math.PI * 2); main.stroke();
+      if (festive) { main.fillStyle = `rgba(${f.rgb},${1 - age})`; main.beginPath(); main.arc(f.at[0], f.at[1], 2.4, 0, Math.PI * 2); main.fill(); }
     }
   }
 
@@ -709,6 +727,8 @@ export function createSky(canvas, model, { onPick, onHover, onIntroDone = () => 
     },
     /** The reduced-motion setting changed while the page was open: finish any animation at once. */
     motionChanged() { if (reducedMotion()) { cancelAnimationFrame(raf); anim = 1; draw(); } wake(); },
+    /** The easter egg. Lights in four colours follow the same real edges; uncoloured commits turn green. Decoration only. */
+    setFestive(on) { festive = !!on; sparks.length = 0; flashes.length = 0; draw(); wake(); },
     positionOf(o) { return L?.pos.get(o) ?? null; },
     resize,
   };

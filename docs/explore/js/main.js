@@ -19,6 +19,7 @@ const motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
 let paused = false;                       // the page's own Pause button
 let reducedMotion = motionQuery.matches;
 const still = () => reducedMotion || paused;
+let festive = false;
 const $ = (s) => document.querySelector(s);
 /** Replaces a box's children, skipping the null, false and 0 that optional parts leave behind. */
 const fill = (box, parts) => box.replaceChildren(...[parts].flat(Infinity).filter((x) => x != null && x !== false && x !== 0 && x !== ''));
@@ -77,6 +78,15 @@ async function main() {
     sky.motionChanged(); loopView.motionChanged();
   };
   motionButton.addEventListener('click', () => { paused = !paused; showMotion(); });
+  // The easter egg: tree lights on the constellation. Off unless asked for; the note says the colours are decoration.
+  const festiveButton = $('#festive');
+  festiveButton.addEventListener('click', () => {
+    festive = !festive;
+    festiveButton.setAttribute('aria-pressed', String(festive));
+    $('#festive-note').hidden = !festive;
+    sky.setFestive(festive);
+    announce(festive ? $('#festive-note').textContent : 'Tree lights are off.');
+  });
   motionQuery.addEventListener('change', (e) => { reducedMotion = e.matches; showMotion(); });
   showMotion();
 
@@ -585,6 +595,8 @@ function setView(view, push) {
   document.querySelectorAll('.switch button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.view === view)));
   for (const id of ['build-tools', 'build-legend', 'build-honesty', 'build-lede', 'findings', 'sky', 'sky-help', 'rules']) $('#' + id).hidden = view !== 'build';
   for (const id of ['loop-tools', 'loop-legend', 'loop-honesty', 'loop-lede', 'loopsky', 'loop-help', 'loop-nodes-box']) $('#' + id).hidden = view !== 'loop';
+  $('#festive').hidden = view !== 'build';
+  $('#festive-note').hidden = view !== 'build' || !festive;
   if (push) history.replaceState(null, '', view === 'loop' ? '#loop' : location.pathname + location.search);
   // The loop drawing lays out its marks only once its canvas is visible; the list below it follows.
   if (view === 'build') { sky.resize(); refreshBuild(); } else { loopView.resize(); fillLoopNodes(); refreshLoop(); }

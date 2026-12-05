@@ -159,6 +159,8 @@ footer { color: var(--muted); font-size: .85rem; border-top: 1px solid var(--lin
 .tip .tip-what { color: var(--muted); border-top: 1px solid var(--line); margin-top: 7px; padding-top: 6px; font-size: .78rem; }
 .tip .tip-act { color: var(--blue); font-size: .78rem; margin-top: 3px; }
 .motion-row { margin: 0 0 6px; }
+.festive-note { color: #ffd98a; margin-left: 6px; }
+#festive[aria-pressed="true"] { border-color: #63d08f; background: #123322; color: #c8f3d8; }
 
 @media (max-width: 980px) {
   .stage { grid-template-columns: minmax(0, 1fr); }

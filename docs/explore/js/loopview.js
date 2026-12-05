@@ -117,6 +117,22 @@ export function createLoopView(canvas, loop, { onPick, onHover, reducedMotion = 
     ctx.fillStyle = `rgba(255,255,255,${0.95 * fade})`; ctx.beginPath(); ctx.arc(hx, hy, 1.4 * size, 0, Math.PI * 2); ctx.fill();
   }
 
+  /** A mark lights for a moment when a light reaches it: a glow and a ring that widen and fade. */
+  function arrivals(nodes, k, rgb, size = 1) {
+    const pts = nodes.map((n) => pos.get(n)), cum = [0];
+    for (let i = 1; i < pts.length; i++) cum.push(cum[i - 1] + Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]));
+    const len = cum[cum.length - 1];
+    if (!len) return;
+    for (let i = 1; i < pts.length; i++) {
+      const age = (k - cum[i] / len) / 0.17;
+      if (age < 0 || age >= 1) continue;
+      const [x, y] = pts[i];
+      glow(x, y, (15 + 24 * age) * size, rgb, 0.62 * (1 - age));
+      ctx.strokeStyle = `rgba(${rgb},${0.75 * (1 - age)})`; ctx.lineWidth = 1.3;
+      ctx.beginPath(); ctx.arc(x, y, (12 + 17 * age) * size, 0, Math.PI * 2); ctx.stroke();
+    }
+  }
+
   function draw() {
     if (!L) return;
     const { W, H, left, right, trailY, narrow } = L;
@@ -181,12 +197,18 @@ export function createLoopView(canvas, loop, { onPick, onHover, reducedMotion = 
       let i = 0;
       for (const s of loop.sessions) for (const x of s.received) for (const v of x.revisions) {
         const old = replacedHeld.get(s) === v;
-        spark([v, s], ((now / (old ? 2600 : 3400)) + i * 0.37) % 1.6, old ? '255,196,107' : '162,202,255', old ? 0.9 : 0.7);
+        const k = ((now / (old ? 1500 : 1900)) + i * 0.37) % 1.6, rgb = old ? '255,196,107' : '162,202,255';
+        spark([v, s], k, rgb, old ? 0.9 : 0.7);
+        arrivals([v, s], k, rgb, old ? 0.9 : 0.75);      // the session lights as the rule reaches it
         i++;
       }
       if (showPath && path) {
         const hops = [path.check, path.artifact, path.session, path.revision, path.words];
-        for (const lag of [0, 0.5]) spark(hops, ((now / 4200) + lag) % 1.25, '255,255,255', 1.3);
+        for (const lag of [0, 0.5]) {
+          const k = ((now / 2600) + lag) % 1.25;
+          spark(hops, k, '255,255,255', 1.3);
+          arrivals(hops, k, '255,255,255');                // each hop lights as the path passes through it
+        }
         const breath = 0.5 + 0.5 * Math.sin(now / 700);
         const [wx, wy] = pos.get(path.words), [cx, cy] = pos.get(path.check);
         glow(wx, wy, 22 + 8 * breath, '255,255,255', 0.20 + 0.14 * breath);

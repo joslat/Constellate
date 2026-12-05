@@ -59,7 +59,7 @@
       <canvas id="sky" tabindex="0" role="application" aria-roledescription="chart you can step through" aria-label="The sky: rules above the horizon, commits and files below it, time from left to right. Use the list of rules, the search box or the arrow keys to pick." aria-describedby="sky-help"></canvas>
       <canvas id="loopsky" tabindex="0" role="application" aria-roledescription="drawing you can step through" aria-label="The recorded loop: four sessions on a trail, rules above, files and checks below." aria-describedby="loop-help" hidden></canvas>
       <p id="sky-help" class="help">Point at anything for what it is; click a mark to follow it. Or focus the sky and use the arrow keys: ← → step through commits, ↑ ↓ through rule revisions, Esc clears. Times are UTC. The moving lights follow edges that are in the graph; they add no mark and no number.</p>
-      <p class="help motion-row"><button type="button" id="motion" class="mini" aria-pressed="false">Pause motion</button></p>
+      <p class="help motion-row"><button type="button" id="motion" class="mini" aria-pressed="false">Pause motion</button> <button type="button" id="festive" class="mini" aria-pressed="false" title="An easter egg for December">&#10022; Tree lights</button> <span id="festive-note" class="festive-note" hidden>Tree lights are on. The red, blue, green and yellow lights and the green tint are decoration and carry no meaning. Amber still means work made under a replaced rule; every light still follows a relationship in the store.</span></p>
       <p id="loop-help" class="help" hidden>Point at a mark, or focus the drawing and use the arrow keys to step through its marks. The list below the drawing does the same.</p>
 
       <div class="tools" id="build-tools">
