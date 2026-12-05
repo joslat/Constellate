@@ -25,4 +25,4 @@ Two kinds of question this graph answers:
 2. Provenance: from a passing check, back to the file, the session, the rule it was given, and whose words that rule is.
 
 Call `get_schema` first if you are unsure of a property name. Use only these two tools. Report the rows you found.
-
+Read the properties of the nodes and relationships you return (for example `Check.missing` and the `Packet` ids) and quote them; do not assume them.
