@@ -36,7 +36,7 @@ public sealed class UsabilityRoundTwoTests
             Assert.Equal("Latest", Find<Button>(window, "LiveButton").Content);
             Assert.False(Find<Button>(window, "LiveButton").IsEnabled);
             controller.ShowMoment(StoryMoment.Impact); Settle();
-            Assert.Equal("You changed one rule. Here is what it touched.", Find<TextBlock>(window, "RuleMeaning").Text);
+            Assert.Equal("You changed one rule. Here is who still holds the old one, and what they made.", Find<TextBlock>(window, "RuleMeaning").Text);
             Assert.Contains("Rule at the selected time", Find<TextBlock>(window, "RuleTimeCaption").Text, StringComparison.Ordinal);
             Assert.Contains(Text(window), row => row.Text == document.At(16).Rules["checkpoint-r2"].Text);
             Assert.Same(document, controller.Document); Assert.False(Find<Button>(window, "SendButton").IsEnabled);
@@ -76,9 +76,16 @@ public sealed class UsabilityRoundTwoTests
             Assert.Equal("r2-17-before", controller.Selection); Assert.False(controller.CanCompose);
             Capture(window, "r2-final-essential-result-headless.png");
             Assert.Equal("Above: what a session was given. Below: what it made.", Find<TextBlock>(window, "WorkspaceFooterNote").Text);
+            Assert.StartsWith("Explanation:", Avalonia.Automation.AutomationProperties.GetHelpText(Find<TextBlock>(window, "RuleMeaning")), StringComparison.Ordinal);
+            Assert.False(Find<TextBlock>(window, "RuleExplanation").IsEffectivelyVisible);
+            var headerHeight = Find<TextBlock>(window, "RuleMeaning").Bounds.Height;
             Click(window, "FullDetail");
+            var explanation = Find<TextBlock>(window, "RuleExplanation");
+            Assert.True(explanation.IsEffectivelyVisible);
+            Assert.Contains("If the position is saved before its row, a restart can skip that row.", explanation.Text, StringComparison.Ordinal);
+            Assert.Equal(headerHeight, Find<TextBlock>(window, "RuleMeaning").Bounds.Height);
             Assert.Equal("Above: what a session was given. Below: what it made. Issuance is not proof of model use.", Find<TextBlock>(window, "WorkspaceFooterNote").Text);
-            Assert.Equal("You changed one rule. Here is what it touched.", Find<TextBlock>(window, "RuleMeaning").Text);
+            Assert.Equal("You changed one rule. Here is who still holds the old one, and what they made.", Find<TextBlock>(window, "RuleMeaning").Text);
             Assert.StartsWith("Explanation:", ToolTip.GetTip(Find<TextBlock>(window, "RuleMeaning")) as string, StringComparison.Ordinal);
             Assert.Contains(Text(window), row => row.IsEffectivelyVisible && row.Text == "RECORDED PATH TO YOUR WORDS");
             Assert.Contains(Text(window), row => row.IsEffectivelyVisible && row.Text == "✓ Passed: 24 rows");
@@ -130,7 +137,7 @@ public sealed class UsabilityRoundTwoTests
             var story = Find<ScrollViewer>(window, "WorkspaceStory");
             Assert.Contains(Text(story), row => row.IsEffectivelyVisible &&
                 row.Text == "Earlier recorded importer check: Failed · 23 rows. Missing row: 17.");
-            Assert.Contains(Text(window), row => row.IsEffectivelyVisible && row.Text == "You changed one rule. Here is what it touched.");
+            Assert.Contains(Text(window), row => row.IsEffectivelyVisible && row.Text == "You changed one rule. Here is who still holds the old one, and what they made.");
 
             controller.Select("r1-17-before", InspectorTab.Inspector);
             if (!Find<Border>(window, "InspectorPanel").IsEffectivelyVisible) Click(window, "ToggleInspectorRail");
@@ -198,6 +205,57 @@ public sealed class UsabilityRoundTwoTests
             Assert.DoesNotContain("raw-only", source.Text, StringComparison.Ordinal); Assert.DoesNotContain("export pending", source.Text, StringComparison.Ordinal);
             Click(window, "FullDetail"); Assert.Contains("raw-only", source.Text, StringComparison.Ordinal); Assert.Contains("export pending", source.Text, StringComparison.Ordinal);
             Assert.False(controller.CanCompose);
+        }
+        finally { window.Close(); }
+    }
+
+    [AvaloniaFact]
+    public void ObservedOnlyStoreRecordingKeepsShortCaveatsAtBothDetailLevels()
+    {
+        var records = Records().Select(item => item with { Event = item.Event with { How = Observed.Observed } })
+            .Select(item => item.Event.Seq == 15 ? item with { Metadata = item.Metadata with { Export = ExportStatus.Pending } }
+                : item.Event.Seq == 4 ? item with { Metadata = item.Metadata with { Projection = ProjectionDisposition.RawOnly } } : item).ToArray();
+        var controller = new ReplayController(ReplayDocument.FromRecordedEvents(records)); controller.ShowMoment(StoryMoment.Passing);
+        Assert.Equal(ReplayOrigin.StoreRecording, controller.Document.Origin); Assert.Equal(new[] { Observed.Observed }, controller.Scene.Bases);
+        var window = App.CreateWindow(controller); window.Show(); Settle();
+        try
+        {
+            var source = Find<TextBlock>(window, "SourceContext");
+            Assert.StartsWith("Recorded, not inferred.", source.Text, StringComparison.Ordinal);
+            Assert.Contains("\nSome exports remain unconfirmed.", source.Text, StringComparison.Ordinal);
+            Assert.Contains("\nSome captured events do not establish rule facts.", source.Text, StringComparison.Ordinal);
+            Click(window, "FullDetail");
+            Assert.Contains("\nSome exports remain unconfirmed.", source.Text, StringComparison.Ordinal);
+            Assert.Contains("\nSome captured events do not establish rule facts.", source.Text, StringComparison.Ordinal);
+            Assert.False(controller.CanCompose);
+        }
+        finally { window.Close(); }
+    }
+
+    [AvaloniaFact]
+    public void RuleChangePitchShowsOnlyInWorkspaceAndTheExplanationStaysElsewhere()
+    {
+        var controller = new ReplayController(ReplayTests.Story()); controller.ShowMoment(StoryMoment.Passing);
+        var window = App.CreateWindow(controller); window.Show(); ShowConnections(window); Settle();
+        try
+        {
+            var meaning = Find<TextBlock>(window, "RuleMeaning");
+            Assert.Equal("You changed one rule. Here is who still holds the old one, and what they made.", meaning.Text);
+            foreach (var view in new[] { ReplayView.Timeline, ReplayView.Memory })
+            {
+                controller.SetView(view); Settle();
+                Assert.True(meaning.IsEffectivelyVisible);
+                Assert.StartsWith("Explanation:", meaning.Text, StringComparison.Ordinal);
+                Assert.Contains("a restart can skip that row", meaning.Text, StringComparison.Ordinal);
+                Assert.DoesNotContain(Text(window), row => row.IsEffectivelyVisible && row.Text?.Contains("changed one rule", StringComparison.Ordinal) == true);
+                Assert.Null(Avalonia.Automation.AutomationProperties.GetHelpText(meaning));
+                Click(window, "FullDetail");
+                Assert.StartsWith("Explanation:", meaning.Text, StringComparison.Ordinal);
+                Assert.False(Find<TextBlock>(window, "RuleExplanation").IsEffectivelyVisible);
+                Click(window, "EssentialDetail");
+            }
+            controller.SetView(ReplayView.Workspace); Settle();
+            Assert.Equal("You changed one rule. Here is who still holds the old one, and what they made.", meaning.Text);
         }
         finally { window.Close(); }
     }

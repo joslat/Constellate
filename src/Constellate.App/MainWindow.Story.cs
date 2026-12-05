@@ -76,7 +76,9 @@ public sealed partial class MainWindow
         if (_dictation is not null) _dictation.IsVisible = !readOnly;
         _ruleMeaning.IsVisible = !story && !BrowsingTasks && _controller.View != ReplayView.Presence && _controller.Scene.Rules.Values.Any(rule => rule.Key == "import.checkpoint");
         _reviewHandover.IsVisible = _controller.View != ReplayView.Presence && !story && !BrowsingArchive;
+        _ruleExplanation.IsVisible = _fullDetails && _ruleMeaning.IsVisible && _ruleMeaningIsPitch && _controller.Tab != InspectorTab.Conversation;
         var pitch = !fresh && !_fullDetails && workspace && story ? RuleChangePitch() : null;
+        Avalonia.Automation.AutomationProperties.SetHelpText(_subtitle, pitch is null ? null : RuleExplanationText);
         _subtitle.Foreground = pitch is null ? Night.Secondary : Night.Text;
         _subtitle.FontWeight = pitch is null ? FontWeight.Normal : FontWeight.SemiBold;
         if (fresh)

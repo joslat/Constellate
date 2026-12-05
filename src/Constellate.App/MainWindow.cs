@@ -411,12 +411,13 @@ public sealed partial class MainWindow : Window
         var rawOnlyLine = _controller.Document.Records.Any(item => item.Event.Seq <= scene.Seq && item.Metadata.Projection == ProjectionDisposition.RawOnly)
             ? "\nSome captured events do not establish rule facts." : "";
         // Only a store recording with no inferred observation may say "Recorded, not inferred". Live ledgers and
-        // authored previews keep their source line. The caveats this line summarises stay in Full detail.
+        // authored previews keep their source line. Its short caveats stay at both levels; their audit detail is in Full detail.
         var recordedNotInferred = _controller.Document.Origin == ReplayOrigin.StoreRecording && scene.Bases.Count > 0 && !scene.Bases.Contains(Observed.Inferred);
         if (recordedNotInferred) _source.Text += packageLine + (exportPending ? "\nSome exports remain unconfirmed." : "") + rawOnlyLine;
         _sourceFull = _source.Text;
         _sourceEssential = (recordedNotInferred
-                ? "Recorded, not inferred. What could not be observed is listed in Full detail." + (exportConflict ? "\nAn export conflict is recorded; review Full detail." : "")
+                ? "Recorded, not inferred. What could not be observed is listed in Full detail." +
+                    (exportConflict ? "\nAn export conflict is recorded; review Full detail." : exportPending ? "\nSome exports remain unconfirmed." : "") + rawOnlyLine
                 : "Source: " + (scene.Bases.Count == 0 ? "not reported" : string.Join(", ", scene.Bases)) + " · " + _controller.Document.OriginLabel.ToLowerInvariant() + packageLine +
                     (exportConflict ? "\nAn export conflict is recorded; review Full detail." : exportPending ? "\nSome exports remain unconfirmed; review Full detail." : "") + rawOnlyLine) +
             (essentialNotice is { } connectionNotice ? " · " + connectionNotice : "") +
@@ -482,6 +483,7 @@ public sealed partial class MainWindow : Window
             _detailsRoot.Children.Add(_fileSource);
             _detailsRoot.Children.Add(_harnessSelectionNote);
             _detailsRoot.Children.Add(_recordedDetailsHost);
+            _detailsRoot.Children.Add(_ruleExplanation);
             if (presence) _detailsRoot.Children.Add(_details);
             _detailsRoot.Children.Add(_allowanceHost);
             _detailsRoot.Children.Add(_enteredBalancesHost);

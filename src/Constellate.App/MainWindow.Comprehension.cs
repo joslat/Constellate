@@ -1,4 +1,5 @@
 using Avalonia;
+using Avalonia.Automation;
 using Avalonia.Controls;
 using Avalonia.Layout;
 using Avalonia.Media;
@@ -9,6 +10,10 @@ namespace Constellate.App;
 public sealed partial class MainWindow
 {
     private readonly TextBlock _ruleMeaning = new() { Name = "RuleMeaning", FontSize = 12, Foreground = Night.Secondary, TextWrapping = TextWrapping.Wrap };
+    // Full-detail copy of the explanation, in the Inspector, so the header height does not change with the level.
+    private readonly TextBlock _ruleExplanation = new() { Name = "RuleExplanation", FontSize = 12, Foreground = Night.Secondary, TextWrapping = TextWrapping.Wrap, IsVisible = false };
+    private const string RuleExplanationText = "Explanation: the importer writes rows and saves its position. If the position is saved before its row, a restart can skip that row. The exact rule is shown separately.";
+    private bool _ruleMeaningIsPitch;
     private readonly TextBlock _historyState = new() { Name = "HistoryState", FontSize = 11, Foreground = Night.Secondary, TextWrapping = TextWrapping.Wrap };
     private readonly Button _resultAction = new() { Name = "InspectPassingResult", HorizontalAlignment = HorizontalAlignment.Left };
     private readonly Border _selectionLead = new() { Name = "SelectedEvidenceFirst", IsVisible = false, Padding = new Thickness(12), Background = Night.Raised,
@@ -50,10 +55,14 @@ public sealed partial class MainWindow
         var importer = scene.Rules.Values.Any(rule => rule.Key == "import.checkpoint");
         _ruleMeaning.IsVisible = importer && _controller.View != ReplayView.Presence;
         // Same text at both detail levels: the header height, and so the canvas geometry, must not change with the level.
-        const string explanation = "Explanation: the importer writes rows and saves its position. If the position is saved before its row, a restart can skip that row. The exact rule is shown separately.";
-        var pitch = RuleChangePitch();
-        _ruleMeaning.Text = pitch ?? explanation;
-        ToolTip.SetTip(_ruleMeaning, pitch is null ? null : explanation);
+        // The pitch points at the rule-to-session canvas, so it shows only in Workspace. When it shows, the explanation stays
+        // reachable: help text for screen readers, a tooltip, and visible text in the Inspector at Full detail.
+        var pitch = _controller.View == ReplayView.Workspace ? RuleChangePitch() : null;
+        _ruleMeaningIsPitch = pitch is not null;
+        _ruleMeaning.Text = pitch ?? RuleExplanationText;
+        ToolTip.SetTip(_ruleMeaning, pitch is null ? null : RuleExplanationText);
+        AutomationProperties.SetHelpText(_ruleMeaning, pitch is null ? null : RuleExplanationText);
+        _ruleExplanation.Text = RuleExplanationText;
         _ruleMeaning.Foreground = pitch is null ? Night.Secondary : Night.Text;
         _ruleMeaning.FontWeight = pitch is null ? FontWeight.Normal : FontWeight.SemiBold;
         _footerNote.Text = "Above: what a session was given. Below: what it made." + (_fullDetails ? " Issuance is not proof of model use." : "");
@@ -111,7 +120,22 @@ public sealed partial class MainWindow
         var changed = scene.Heads.Where(head => scene.Rules.GetValueOrDefault(head.Value) is { Basis: "user-stated", ImportedOrigins: null or { Count: 0 } } &&
             scene.Ancestors(head.Value).Count > 0).Select(head => head.Key).Take(2).ToArray();
         return changed.Length != 1 || scene.StaleHolders(changed[0]).Count == 0 ? null
-            : (PackagedRecording ? "A recorded approval changed one rule." : "You changed one rule.") + " Here is what it touched.";
+            : (PackagedRecording ? "A recorded approval changed one rule." : "You changed one rule.") + " Here is who still holds the old one, and what they made.";
+    }
+
+    // Chain text and hop count both come from the same path, so they cannot disagree.
+    private string PathChain(IReadOnlyList<string> path)
+    {
+        var scene = _controller.Scene;
+        string Step(string id) => scene.Checks.ContainsKey(id) ? "check" : scene.Artifacts.ContainsKey(id) ? "file" : scene.Sessions.ContainsKey(id) ? "session"
+            : scene.Words.ContainsKey(id) ? (PackagedRecording ? "recorded sentence" : "your sentence") : scene.Rules.ContainsKey(id) ? "rule"
+            : scene.Deliveries.Any(item => item.Packet == id) ? "rule packet" : "step not reported";
+        if (path.Count == 0) return "Recorded path not reported.";
+        var chain = string.Join(" → ", path.Select(Step));
+        var hops = Math.Max(path.Count - 1, 0);
+        string[] counts = ["No", "One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine"];
+        return char.ToUpperInvariant(chain[0]) + chain[1..] + ". " + (hops < counts.Length ? counts[hops] : hops.ToString(System.Globalization.CultureInfo.InvariantCulture)) +
+            (hops == 1 ? " hop." : " hops.");
     }
 
     private WordsNode? HumanSentence(CheckNode check)
@@ -176,9 +200,7 @@ public sealed partial class MainWindow
             if (HumanSentence(check) is { } words)
             {
                 Text(RecordedSentenceCaption.ToUpperInvariant(), true); Text(words.Text);
-                // Trace always yields check, file, session, rule packet, rule and words: five hops.
-                Text("Check → file → session → rule packet → rule → " + (PackagedRecording ? "recorded sentence" : "your sentence") + ". " +
-                    (path.Count == 6 ? "Five hops." : (path.Count - 1) + " hops."));
+                Text(PathChain(path));
                 panel.Children.Add(new Expander { Name = "ResultPathLimits", Header = "What this does not prove", Content = new TextBlock { TextWrapping = TextWrapping.Wrap, Foreground = Night.Text,
                     Text = "One unique recorded path connects this result to the sentence. Associations and issuance do not prove model causality." } });
                 var sentence = ActionButton(PackagedRecording ? "Inspect recorded sentence" : "Inspect your exact sentence", () => InspectStory(words.Id, words: true));

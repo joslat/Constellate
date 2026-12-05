@@ -207,7 +207,9 @@ public sealed class RecordedReplayTests
             Assert.True(source.IsEffectivelyVisible);
             Assert.StartsWith("Recorded, not inferred. What could not be observed is listed in Full detail.", source.Text, StringComparison.Ordinal);
             Assert.DoesNotContain("The package declares its source and limits.", source.Text, StringComparison.Ordinal);
-            Assert.Equal("A recorded approval changed one rule. Here is what it touched.", Find<TextBlock>(window, "RuleMeaning").Text);
+            Assert.Contains("\nSome exports remain unconfirmed.", source.Text, StringComparison.Ordinal);
+            Assert.StartsWith("Explanation:", Avalonia.Automation.AutomationProperties.GetHelpText(Find<TextBlock>(window, "RuleMeaning")), StringComparison.Ordinal);
+            Assert.Equal("A recorded approval changed one rule. Here is who still holds the old one, and what they made.", Find<TextBlock>(window, "RuleMeaning").Text);
             Find<Button>(window, "FullDetail").RaiseEvent(new RoutedEventArgs(Button.ClickEvent)); Settle();
             Assert.Contains("Declared recording context:", source.Text, StringComparison.Ordinal);
             Assert.Contains("The package declares its source and limits.", source.Text, StringComparison.Ordinal);

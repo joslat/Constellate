@@ -23,7 +23,7 @@ public sealed partial class MainWindow
         }
         Avalonia.Automation.AutomationProperties.SetName(_essentialDetail, "Essential");
         Avalonia.Automation.AutomationProperties.SetName(_fullDetail, "Full detail");
-        ToolTip.SetTip(choices, "Presentation only. Every event is retained; warnings, exact words and approval controls stay visible.");
+        ToolTip.SetTip(choices, "Presentation only. Every event is retained. Essential keeps warnings, exact words and approval controls visible; Full detail adds identifiers, audit notes and the limits of what the record proves.");
         _essentialDetail.Click += (_, _) => SetDetailLevel(false);
         _fullDetail.Click += (_, _) => SetDetailLevel(true);
         reduced.IsCheckedChanged += (_, _) =>
