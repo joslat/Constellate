@@ -1,6 +1,9 @@
 # Read this first
 
-**Project: `C:\git\Constellate` · branch: `main`.**
+> **Internal build log.** Written by and for the coding agents that built this entry. If you are judging it, start at the [README](../README.md).
+
+
+**Branch: `main`.**
 
 **Current plan (adopted late on 4 December 2026):** [direction.md](direction.md) says what
 changed and why, and [submission-plan.json](submission-plan.json) lists the phases and tasks in

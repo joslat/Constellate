@@ -1,10 +1,17 @@
 # The opening animation
 
-Written on 5 December 2026. Six seconds, at the head of the two-minute video. A proposal: nothing here is rendered yet.
+Written on 5 December 2026, for the head of the two-minute video. **Built and rendered the same day**: seven seconds,
+1920 by 1080, 30 frames a second, no sound. The source is in [intro/](intro/) (`index.html` and
+`compositions/sting.html`, a HyperFrames project), and [intro/frames.jpg](intro/frames.jpg) shows six of its frames.
+The rendered file is kept outside the repository, at `D:\Constellate-scratch\video\constellate-opening.mp4`.
+
+What was built differs from the storyboard below in one way: it runs seven seconds, not six, with every step a little
+earlier, so that the last lines stay on screen long enough to be read (the name from 3.3 s, "Built with" from 4.0 s,
+Relate's mark and name from 4.6 s).
 
 ## What it says
 
-The logo is the product's path. So the animation is the product, in six seconds: a line runs from a passing check back
+The logo is the product's path. So the animation is the product, in a few seconds: a line runs from a passing check back
 to your words, and every mark lights as the line reaches it. A judge who then sees the app do the same thing has
 already been told what to look for.
 
@@ -21,7 +28,7 @@ their answer. Without that, leave it out.
 
 **2. The Constellate logo and the words are built from the vector files, not generated.** Video models bend straight
 lines and misspell text. The mark, the name and the "Built with" line should be rendered from
-[proposals/](proposals/) with exact timing; a video subscription is best spent on the sky behind them.
+[logo/](logo/) with exact timing; a video subscription is best spent on the sky behind them.
 
 ## Storyboard
 
@@ -50,7 +57,7 @@ image layer.
 **The video subscription: use it for the ground.** Generate the sky plate alone and put the rendered logo over it.
 
 ```text
-Six-second locked-off shot, 16:9. A deep navy night sky, darker at the bottom, with a few small pale stars that
+Seven-second locked-off shot, 16:9. A deep navy night sky, darker at the bottom, with a few small pale stars that
 shimmer very slightly. Thin haze drifts slowly from left to right. Near the end a soft horizontal band of pale light
 rises low in the frame, like first light on a horizon, then holds. No camera move. Calm, precise, cinematic, low
 contrast.

@@ -1,5 +1,8 @@
 # Constellate agent handover
 
+> **Internal build log.** Written by and for the coding agents that built this entry. If you are judging it, start at the [README](../README.md).
+
+
 **Superseded for the final week.** Late on 4 December the owner adopted a judge-first replan.
 Follow [submission-plan.json](submission-plan.json) in phase order and read
 [direction.md](direction.md) for the reasons. The resume order and open-task table below are

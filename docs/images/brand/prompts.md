@@ -20,7 +20,7 @@ The app's icon (`current/app-icon.png`, a hexagon with three satellites) arrived
 An image model is good at mood and bad at exact geometry and at text. So:
 
 1. Use a prompt to explore a look, or to make a large hero picture.
-2. Rebuild whatever you keep as vector, on the grid in the style guide. The proposals in [proposals/](proposals/) are
+2. Rebuild whatever you keep as vector, on the grid in the style guide. The proposals in [logo/](logo/) are
    already vector and need no generation.
 3. Never ask a model to draw the Relate logo or mascot, or the word "Constellate". Place the official Relate file and
    real type in an editor afterwards.

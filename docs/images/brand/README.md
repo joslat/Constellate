@@ -9,10 +9,11 @@ the logo, the prompts, and the opening animation. Open [gallery.html](gallery.ht
 |---|---|
 | [`current/`](current/) | Copies of the logos and marks in use today, byte for byte |
 | [`top-bar/`](top-bar/) | The app's top bar, cut from the real captures of 5 December, for reference |
-| [`proposals/`](proposals/) | New vector files: the full mark, the small mark, a one-colour mark and the name with the mark |
+| [`logo/`](logo/) | The logo as vector files: the full mark, a medium mark that keeps all five marks, a small mark, a one-colour mark and the name with the mark |
+| [`intro/`](intro/) | The source of the seven-second opening, and a sheet of its frames |
 | [`logo-style.md`](logo-style.md) | The style of the logo in detail, and where Relate's mark goes and does not go |
 | [`prompts.md`](prompts.md) | Where the current logo came from, and prompts for each version |
-| [`intro-animation.md`](intro-animation.md) | The six-second opening: storyboard, how to build it, prompts |
+| [`intro-animation.md`](intro-animation.md) | The opening: storyboard, what was built, prompts |
 | [`inventory.md`](inventory.md) | Every image in the docs with its size and where it is used |
 | [`gallery.html`](gallery.html) | The proposals at every size, and every image in the docs on one page |
 
@@ -45,10 +46,10 @@ used by no page; the inventory marks them.
 
 ## What changed in the product, and what waits for a decision
 
-- **Done:** nothing in the app is replaced. The repository README shows Neo4j's Relate mark beside the words
-  "Built on Relate by Neo4j".
-- **Waits for the owner:** replacing the app's icon with the small mark, replacing the README's logo with the new
-  full mark and the name, and building the opening animation.
+- **Done, with the owner's yes on 5 December:** the repository README shows the new full mark, and Neo4j's Relate
+  mark beside the words "Built on Relate by Neo4j". The opening animation is built and rendered.
+- **Not changed:** the app's icon. The owner likes the current one.
+- **Waits for the owner:** whether the app keeps its icon or takes the medium mark.
 
 ## Relate's marks
 

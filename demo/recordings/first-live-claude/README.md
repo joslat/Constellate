@@ -1,11 +1,11 @@
 # First live Claude checkpoint story
 
 These are observed domain records from the accepted four-session Windows/headless run on
-18 November 2026. They are separate from the authored21 design fixture and are not a fresh
+18 November 2026. They are separate from the authored 21 design fixture and are not a fresh
 recording from the final frozen build.
 
-The package contains all22 Applied records from132 originals, with original sequence gaps,
-identities, timestamps, payloads, source receipts and dispositions intact. The110 RawOnly CLI
+The package contains all 22 Applied records from 132 originals, with original sequence gaps,
+identities, timestamps, payloads, source receipts and dispositions intact. The 110 RawOnly CLI
 metadata records are omitted. Only JSON container whitespace is normalized. The private complete
 original and acceptance proof remain preserved; their SHA256 values and source/launch commits
 are declared in manifest.json. These hashes are provenance anchors, not a public reproduction
@@ -32,11 +32,11 @@ no composer, tool or operational authority. Mutations remain disabled in present
 |---|---:|---|
 | Importer R1 | 18/22/36 | Supplied unsafe assumption, delivered packet, captured ImportBatch.cs |
 | Control | 50/55/68 | Summary rule, delivered packet, captured SummaryExport.cs |
-| Recovery failure | 70 | 23 of24 rows; row17 missing at the Before boundary |
+| Recovery failure | 70 | 23 of 24 rows; row 17 missing at the Before boundary |
 | Proposed correction | 94 | Proposal supported by the failed check; head stays at R1 |
 | Capture and approval | 102/103 | Exact user-approved sentence, selected by reference |
 | Task-only Fixer | 104/119/130 | Fresh session reads R2 and writes the corrected importer |
-| Recovery pass | 132 | 24 of24 rows; no missing rows at the same boundary |
+| Recovery pass | 132 | 24 of 24 rows; no missing rows at the same boundary |
 
 The correction is: **The importer must save each row and its checkpoint together.**
 It was assistant-proposed and explicitly approved by the user by reference. The package does
@@ -47,14 +47,14 @@ The final stale query retains both the Importer and Proposer as R1 holders. The 
 has a six-node path through its artifact, Fixer, packet and approved revision to the captured
 sentence. Receipt/delivery associations do not establish model understanding or causal use.
 
-The separately hashed acceptance proof establishes original Control24 with unchanged bytes,
+The separately hashed acceptance proof establishes original Control 24 with unchanged bytes,
 source execution, strict receipt/readback/projection checks and positive owned native/backend
 closure. There is no canonical control Check in this subset. The three source files under
 source-evidence/ are inert byte-identical evidence, stored as `.cs.txt` and never automatically compiled
 or executed. Their hashes match the recorded artifact digests.
 
-Claude CLI2.1.327 reported `claude-sonnet-5-5`, configured as `sonnet` with `low` effort;
-Relate1.0.1 and the source/launch versions are recorded in the manifest. Provider/backend version,
+Claude CLI 2.1.327 reported `claude-sonnet-5-5`, configured as `sonnet` with `low` effort;
+Relate 1.0.1 and the source/launch versions are recorded in the manifest. Provider/backend version,
 turn completeness, model understanding and native/manual UI remain not reported. No tokens,
 native streams, transcripts, private configuration, human reply sidecar, command nonces or
 machine paths are included. Earlier failed attempts remain preserved privately and are not

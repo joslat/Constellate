@@ -1,5 +1,8 @@
 # Constellate takeover
 
+> **Internal build log.** Written by and for the coding agents that built this entry. If you are judging it, start at the [README](../README.md).
+
+
 The `0449c16` Windows kit supplied the earlier viewer for the five-task
 review with the checkmark contrast repair. Both native sizes, both
 headless keyboard routes, both keyless replays, no-model startup and reopen,

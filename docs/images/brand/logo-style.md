@@ -1,6 +1,6 @@
 # The Constellate logo: style
 
-Written on 5 December 2026. The proposals are in [proposals/](proposals/); open [gallery.html](gallery.html) to see them
+Written on 5 December 2026. The proposals are in [logo/](logo/); open [gallery.html](gallery.html) to see them
 at every size. Nothing in the app or the README has been replaced yet, except where [README.md](README.md) says so.
 
 ## The idea
@@ -31,7 +31,7 @@ The full mark is drawn on a 512 grid.
 - **Marks.** Each mark is drawn over the line with the ground colour inside it, so the line appears to pass behind.
   Outline width 8 to 9. The hexagon is the largest mark (92 across), the check the smallest (46).
 - **Clear space.** Leave at least the hexagon's width free on every side of the tile.
-- **Smallest sizes.** Full mark: 64 pixels and up. Below that use the small mark.
+- **Sizes.** Full mark: 64 pixels and up. Medium mark: 24 to 48. Small mark: 16 to 20.
 
 ## Colour
 
@@ -57,16 +57,28 @@ the tile, no drop shadow, no gloss, no bevel.
 Six stars at most, each with a radius of at most 0.6% of the side, at 25% to 50% opacity, never joined by a line. They are
 background. A star joined to the path would be a sixth mark, and the product has five.
 
+## The medium mark
+
+For 24 to 48 pixels: the top-left corner of the app, the taskbar, a large tab icon. The owner asked for a small size
+that keeps the detail, so this cut keeps **all five marks**.
+
+- The full mark's five points on a 64 grid, with the line at 5% of the side and every outline at about 4%.
+- The tick stays in the check, the centre dots stay in the rule and in your words, and the white light stays under
+  your words. The stars and the blue light are dropped.
+- At 24 pixels the marks begin to touch. Below that use the small mark.
+
+File: [constellate-mark-medium.svg](logo/constellate-mark-medium.svg).
+
 ## The small mark
 
-For 16 to 48 pixels: the top-left corner of the app, the title bar, the taskbar, a browser tab.
+For 16 to 20 pixels: the title bar and a browser tab.
 
 - The same tile and the same C path, with the line at 8% of the side so that it survives at 16 pixels.
 - Three marks, all solid: the green check as a square, the blue session as a hexagon, your words as a white dot. The
   file and the rule are dropped; at this size they become noise.
 - No stars, no light, no tick.
 
-A one-colour version with no tile ([constellate-mark-mono.svg](proposals/constellate-mark-mono.svg)) is for places
+A one-colour version with no tile ([constellate-mark-mono.svg](logo/constellate-mark-mono.svg)) is for places
 where colour is not available. It uses `currentColor`.
 
 ## The name
@@ -109,13 +121,13 @@ what an entry does with the product. It sits under the Constellate lockup, small
 
 | Place | Constellate | Relate |
 |---|---|---|
-| App, top-left corner | Small mark at 22 pixels, then "Constellate" and the breadcrumb | None there |
+| App, top-left corner | Medium mark at 24 pixels, then "Constellate" and the breadcrumb | None there |
 | App, header | None | The official mark with "Relate" and "Shared memory" beside it, as it is today: it names the store |
-| Title bar, taskbar, `.ico` | Small mark at 16, 20, 24, 32, 48 and 256 | None |
+| Title bar, taskbar, `.ico` | Small mark at 16 and 20, medium at 24, 32 and 48, full at 256 | None |
 | README, top | The lockup, centred | One line under it: the official mark at about 20 pixels, then "Built with Relate by Neo4j" |
 | Video, opening | The mark draws itself, then the name | "Built with" slides in, then the official logo fades in, unmodified and still |
 | Explorer page | Small mark beside the page title | Plain words: "runs Cypher on Relate's WebAssembly build" |
 
-One inconsistency to fix: the app's icon today (`current/app-icon.png`, a hexagon with three satellites) is a different
-symbol from the README logo. The small mark replaces it, so that the corner of the app, the taskbar, the README and
-the video all show one mark.
+One open choice: the app's icon today (`current/app-icon.png`, a hexagon with three satellites) is a different symbol
+from the README logo, and the owner likes it. Keeping it means two symbols for one product; using the medium mark
+means one. [gallery.html](gallery.html) shows both at the same sizes.

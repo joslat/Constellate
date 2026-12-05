@@ -21,10 +21,10 @@
     <p class="eyebrow">01 · Recorded replay</p>
     <h2>See the result before setting up a harness</h2>
     <div class="callout" id="local-kit">
-      <p><strong>Start the replay.</strong> In File Explorer, open your Constellate checkout (<code>C:\git\Constellate</code> on this PC) and double-click <code>Open-Constellate-Replay.cmd</code>. The shortcut uses the verified local kit when available or builds from source with the prerequisites below. Choose <strong>Timeline</strong> in the left rail. The three buttons below the time slider jump to the start, play or pause, and jump to the end.</p>
+      <p><strong>Start the replay.</strong> In File Explorer, open your Constellate checkout and double-click <code>Open-Constellate-Replay.cmd</code>. The shortcut uses the verified local kit when available or builds from source with the prerequisites below. Choose <strong>Timeline</strong> in the left rail. The three buttons below the time slider jump to the start, play or pause, and jump to the end.</p>
       <p>The shortcut needs PowerShell 7.4 or later with <code>pwsh.exe</code> on PATH. For a terminal-only check from the repository, run <code>.\Open-Constellate-Replay.cmd -VerifyOnly</code>. Both routes use Relate and skip the harness and API key.</p>
     </div>
-    <p>For the five-task Windows review, use the separate <a href="acceptance/ui-ux-legend.md">participant task sheet and launcher</a>.</p>
+    
     <details id="build-replay">
       <summary>Build and run the public example from a fresh checkout</summary>
       <p>Open PowerShell 7.4 or later at the root of your Constellate checkout. Have Git, a .NET SDK in the <code>10.0.400</code> feature band, and the Windows x64 Visual C++ runtime available.</p>
@@ -116,9 +116,9 @@ $replay = @('--recording',$recording,'--relate-binary',$relate,
     <ol class="steps" start="4">
       <li id="live-fixer"><strong>Run the Fixer and check its file.</strong> Stay in <strong>Workspace</strong> and click <strong>Continue with the approved rule</strong> under <strong>What next</strong> or <strong>Inspector → Checkpoint task</strong>. Wait until generation finishes and the review button appears.
         <ol>
-          <li>Click <strong>Review corrected files</strong>. The earlier kit calls this <strong>Review immutable files</strong> again.</li>
+          <li>Click <strong>Review corrected files</strong>.</li>
           <li>In Inspector, look for the corrected <code>ImportBatch.cs</code> and the original <code>SummaryExport.cs</code>. <strong>Essential</strong> shows the code. <strong>Full detail</strong> adds the artifact ID and SHA‑256 fingerprint used to identify that exact version.</li>
-          <li>Above the previews, click <strong>Run local recovery check</strong>, called <strong>Run these inspected files locally</strong> in the earlier kit. Use <strong>What happened</strong> or expand <strong>Checks</strong> in Inspector to see the result. A pass shows 24 recovered rows with no missing rows.</li>
+          <li>Above the previews, click <strong>Run local recovery check</strong>. Use <strong>What happened</strong> or expand <strong>Checks</strong> in Inspector to see the result. A pass shows 24 recovered rows with no missing rows.</li>
         </ol>
         <figure class="step-image"><a href="images/walkthrough/live-fixer-ready.png"><img src="images/walkthrough/live-fixer-ready.png" width="1440" height="900" loading="lazy" alt="Review corrected files appears in the What next card when the Fixer is ready."></a><figcaption>Find the new review button under What next. Controlled checkpoint capture.</figcaption></figure>
         <figure class="step-image"><a href="images/walkthrough/live-fixer-review.png"><img src="images/walkthrough/live-fixer-review.png" width="1440" height="900" loading="lazy" alt="Inspector has Run local recovery check below Review corrected files and above Checks and the file previews."></a><figcaption>Find the second local check in the right-hand Inspector. Controlled checkpoint capture.</figcaption></figure>
@@ -145,7 +145,7 @@ $replay = @('--recording',$recording,'--relate-binary',$relate,
       <figure class="step-image"><a href="images/walkthrough/timeline-selected-source.png"><img src="images/walkthrough/timeline-selected-source.png" width="1100" height="760" loading="lazy" alt="At the minimum Windows size, the SummaryExport.cs circle in the Control lane is selected and Inspector displays the recorded code above its producer."></a><figcaption>Native Windows capture of the bundled recorded replay at 1100 × 760, with Essential selected.</figcaption></figure>
       <p>At <strong>History Passing</strong>, scroll further down to <strong>Fixer</strong> to inspect the corrected <code>ImportBatch.cs</code>. The <strong>Importer</strong> lane contains the original version. <strong>History Impact</strong> rewinds to the approval before the Fixer wrote the corrected file. With <strong>Conversation</strong> selected, the file mark takes you to its row in the thread. The file link there opens Inspector. In a live checkpoint, use <strong>Review immutable files</strong> or <strong>Review corrected files</strong> to view both files together.</p>
       <p>If an older window has no <strong>Recorded source</strong> preview, use <strong>Review immutable files</strong> before running the check.</p>
-      <p><strong>Return to the task.</strong> Use <strong>Back to checkpoint task</strong> near the top of the updated app. In the earlier kit, click <strong>Live</strong> under the time slider if you are in History, then <strong>Workspace</strong> on the left. Look in <strong>What next</strong> for the current step. If a proposal is waiting, use <strong>Inspect pending input</strong> below the center pane.</p>
+      <p><strong>Return to the task.</strong> Use <strong>Back to checkpoint task</strong> near the top of the app. Look in <strong>What next</strong> for the current step. If a proposal is waiting, use <strong>Inspect pending input</strong> below the center pane.</p>
       <p><strong>Conversation.</strong> Choose a session to see its recorded messages and linked files and checks. Some sessions have recorded evidence without messages. To see the proposal and approve your rule, click <a href="#live-proposal">Inspect pending input</a> and use Inspector.</p>
       <p><strong>Continuing a session.</strong> Keep the live window open to send another reply to the same Claude session. After closing the app, reopening the workspace restores the recorded thread for review. Resuming Claude in that thread after an app restart is <a href="tracks/D-workbench-and-lifecycle.md#continue-a-reopened-session">planned as D25</a>.</p>
     </div>

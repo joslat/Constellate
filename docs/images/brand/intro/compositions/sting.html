@@ -1,0 +1,141 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; font-family: Inter, sans-serif; }
+    #sting-sky { position: absolute; inset: 0; background: linear-gradient(180deg, #16233d 0%, #0e1830 55%, #0b1322 100%); overflow: hidden; }
+    .sting-star { position: absolute; border-radius: 50%; background: #f0efec; }
+    #sting-band { position: absolute; left: 460px; top: 704px; width: 1000px; height: 160px; border-radius: 50%;
+      background: radial-gradient(closest-side, rgba(190, 220, 255, 0.55), rgba(190, 220, 255, 0)); }
+    #sting-markclip { position: absolute; inset: 0; }
+    #sting-mark { position: absolute; left: 740px; top: 320px; width: 440px; height: 440px; }
+    #sting-mark svg { width: 440px; height: 440px; overflow: visible; }
+    #sting-path { stroke-dasharray: 636; }
+    #sting-tile, #sting-band { opacity: 0; }
+    #sting-nameclip { position: absolute; left: 732px; top: 388px; width: 1000px; }
+    #sting-name { font-size: 132px; font-weight: 700; letter-spacing: -0.03em; line-height: 1.1; color: #f0f4fc; white-space: nowrap; }
+    #sting-pitch { margin-top: 10px; font-size: 37px; font-weight: 400; color: #b5c3d8; white-space: nowrap; }
+    #sting-builtclip { position: absolute; left: 0; top: 742px; width: 1920px; height: 84px; }
+    #sting-builtrow { display: flex; align-items: center; justify-content: center; gap: 24px; height: 84px; font-size: 42px; color: #b5c3d8; white-space: nowrap; }
+    /* Neo4j's Relate mark: the official file, whole, with nothing drawn over it and no corner cut. */
+    #sting-relate { width: 76px; height: 76px; display: block; }
+    #sting-relate-name { color: #f0f4fc; font-weight: 700; }
+  </style>
+  <div id="root" data-composition-id="sting" data-width="1920" data-height="1080">
+    <div id="sting-sky" class="clip" data-start="0" data-duration="7" data-track-index="1" data-layout-ignore>
+      <div id="sting-stars"></div>
+      <div id="sting-band"></div>
+    </div>
+
+    <div id="sting-markclip" class="clip" data-start="0" data-duration="7" data-track-index="2">
+      <div id="sting-mark">
+        <svg viewBox="0 0 512 512" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="sting-ground" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#16233d"/><stop offset="1" stop-color="#0b1322"/></linearGradient>
+            <radialGradient id="sting-white"><stop offset="0" stop-color="#ffffff" stop-opacity="1"/><stop offset="1" stop-color="#ffffff" stop-opacity="0"/></radialGradient>
+            <radialGradient id="sting-blue"><stop offset="0" stop-color="#3987e5" stop-opacity="1"/><stop offset="1" stop-color="#3987e5" stop-opacity="0"/></radialGradient>
+            <radialGradient id="sting-green"><stop offset="0" stop-color="#0ca30c" stop-opacity="1"/><stop offset="1" stop-color="#0ca30c" stop-opacity="0"/></radialGradient>
+            <radialGradient id="sting-grey"><stop offset="0" stop-color="#c3c2b7" stop-opacity="1"/><stop offset="1" stop-color="#c3c2b7" stop-opacity="0"/></radialGradient>
+          </defs>
+          <rect id="sting-tile" x="8" y="8" width="496" height="496" rx="112" fill="url(#sting-ground)" stroke="#2a3854" stroke-width="4"/>
+          <circle id="sting-session-light" cx="116" cy="256" r="92" fill="url(#sting-blue)"/>
+          <circle id="sting-words-light" cx="358.3" cy="137.8" r="78" fill="url(#sting-white)"/>
+          <circle id="sting-check-halo" cx="358.3" cy="374.2" r="60" fill="url(#sting-green)"/>
+          <circle id="sting-file-halo" cx="195.6" cy="388.4" r="54" fill="url(#sting-grey)"/>
+          <circle id="sting-session-halo" cx="116" cy="256" r="96" fill="url(#sting-blue)"/>
+          <circle id="sting-rule-halo" cx="195.6" cy="123.6" r="60" fill="url(#sting-white)"/>
+          <circle id="sting-words-ring" cx="358.3" cy="137.8" r="30" fill="none" stroke="#ffffff" stroke-width="3"/>
+          <path id="sting-path" d="M358.3 374.2 L195.6 388.4 L116 256 L195.6 123.6 L358.3 137.8" fill="none" stroke="#f0efec" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+          <g id="sting-check">
+            <rect x="335.3" y="351.2" width="46" height="46" rx="10" fill="#0f1626" stroke="#0ca30c" stroke-width="8"/>
+            <path d="M347.8 374.7 L355.3 382.7 L369.3 365.7" fill="none" stroke="#0ca30c" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+          </g>
+          <g id="sting-file"><circle cx="195.6" cy="388.4" r="22" fill="#0f1626" stroke="#c3c2b7" stroke-width="8"/></g>
+          <g id="sting-session"><polygon points="162,256 139,295.8 93,295.8 70,256 93,216.2 139,216.2" fill="#14284a" stroke="#3987e5" stroke-width="9" stroke-linejoin="round"/></g>
+          <g id="sting-rule">
+            <polygon points="195.6,87.6 231.6,123.6 195.6,159.6 159.6,123.6" fill="#0f1626" stroke="#f0efec" stroke-width="9" stroke-linejoin="round"/>
+            <circle cx="195.6" cy="123.6" r="8" fill="#f0efec"/>
+          </g>
+          <g id="sting-words">
+            <circle cx="358.3" cy="137.8" r="24" fill="#0f1626" stroke="#ffffff" stroke-width="9"/>
+            <circle cx="358.3" cy="137.8" r="8" fill="#ffffff"/>
+          </g>
+        </svg>
+      </div>
+    </div>
+
+    <div id="sting-nameclip" class="clip" data-start="3.25" data-duration="3.75" data-track-index="3">
+      <div id="sting-name" data-var-text="name">Constellate</div>
+      <div id="sting-pitch" data-var-text="pitch">Git blame for the instructions you give your coding agents.</div>
+    </div>
+
+    <div id="sting-builtclip" class="clip" data-start="3.95" data-duration="3.05" data-track-index="4">
+      <div id="sting-builtrow">
+        <span id="sting-built">Built with</span>
+        <img id="sting-relate" src="assets/relate-mark.png" alt="Relate">
+        <span id="sting-relate-name">Relate by Neo4j</span>
+      </div>
+    </div>
+  </div>
+  <script>
+    // Faint stars across the frame, placed by a seeded generator so that every render is the same.
+    (function () {
+      let seed = 20261205;
+      const rnd = () => (seed = (seed * 1664525 + 1013904223) >>> 0) / 4294967296;
+      const box = document.getElementById("sting-stars");
+      for (let i = 0; i < 46; i++) {
+        const s = document.createElement("div");
+        s.className = "sting-star";
+        const size = 2 + rnd() * 3;
+        s.style.cssText = `left:${(rnd() * 1920).toFixed(1)}px;top:${(rnd() * 1080).toFixed(1)}px;width:${size.toFixed(1)}px;height:${size.toFixed(1)}px;opacity:${(0.18 + rnd() * 0.34).toFixed(2)}`;
+        box.appendChild(s);
+      }
+    })();
+
+    const tl = gsap.timeline({ paused: true });
+    const at = { check: "358.3 374.2", file: "195.6 388.4", session: "116 256", rule: "195.6 123.6", words: "358.3 137.8" };
+
+    // 0.0: the sky fades up.
+    tl.fromTo("#sting-stars", { opacity: 0 }, { opacity: 1, duration: 0.6, ease: "power1.out" }, 0);
+
+    // A mark arrives: it fades in and grows slightly, and a light in its own colour widens and fades.
+    function arrive(name, t) {
+      tl.fromTo(`#sting-${name}`, { opacity: 0, scale: 0.6, svgOrigin: at[name] }, { opacity: 1, scale: 1, svgOrigin: at[name], duration: 0.3, ease: "back.out(2)" }, t);
+      tl.fromTo(`#sting-${name}-halo`, { opacity: 0.85, scale: 0.35, svgOrigin: at[name] }, { opacity: 0, scale: 1.5, svgOrigin: at[name], duration: 0.65, ease: "power2.out" }, t);
+    }
+    for (const name of ["check", "file", "session", "rule"]) tl.set(`#sting-${name}-halo`, { opacity: 0 }, 0);
+
+    // 0.6: the check, where the path starts.
+    arrive("check", 0.4);
+
+    // 1.0 to 2.6: one stroke from the check to your words, slow at both ends.
+    tl.fromTo("#sting-path", { strokeDashoffset: 636 }, { strokeDashoffset: 0, duration: 1.5, ease: "power2.inOut" }, 0.8);
+    // The moment the line reaches each mark, from the same ease: 26%, 50% and 74% of the path.
+    arrive("file", 1.34);
+    arrive("session", 1.55);
+    arrive("rule", 1.76);
+    tl.fromTo("#sting-session-light", { opacity: 0 }, { opacity: 0.38, duration: 0.5, ease: "power1.out" }, 1.55);
+
+    // 2.6: the line reaches your words. White light widens from it and settles.
+    tl.fromTo("#sting-words", { opacity: 0, scale: 0.6, svgOrigin: at.words }, { opacity: 1, scale: 1, svgOrigin: at.words, duration: 0.3, ease: "back.out(2)" }, 2.3);
+    tl.fromTo("#sting-words-light", { opacity: 0, scale: 0.3, svgOrigin: at.words }, { opacity: 0.42, scale: 1, svgOrigin: at.words, duration: 0.5, ease: "power2.out" }, 2.3);
+    tl.fromTo("#sting-words-ring", { opacity: 0.9, scale: 1, svgOrigin: at.words }, { opacity: 0, scale: 3.4, svgOrigin: at.words, duration: 0.8, ease: "power2.out" }, 2.3);
+    tl.set("#sting-words-ring", { opacity: 0 }, 0);
+
+    // 3.1 to 3.8: the tile closes around the mark, and the mark moves left to make room for the name.
+    tl.fromTo("#sting-tile", { opacity: 0 }, { opacity: 1, duration: 0.6, ease: "power1.inOut" }, 2.75);
+    tl.fromTo("#sting-mark", { x: 0, y: 0, scale: 1 }, { x: -422, y: -60, scale: 0.682, duration: 0.7, ease: "power2.inOut" }, 2.75);
+
+    // 3.8: the name, then the line under it.
+    tl.fromTo("#sting-name", { opacity: 0, x: 8 }, { opacity: 1, x: 0, duration: 0.45, ease: "power2.out" }, 3.3);
+    tl.fromTo("#sting-pitch", { opacity: 0, x: 8 }, { opacity: 1, x: 0, duration: 0.45, ease: "power2.out" }, 3.45);
+
+    // 4.6: "Built with" slides up, slow at both ends.
+    tl.fromTo("#sting-built", { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.7, ease: "power2.inOut" }, 4.0);
+    // 5.3: Relate's mark and name fade in, whole and still. The light crosses the ground behind them.
+    tl.fromTo("#sting-relate", { opacity: 0 }, { opacity: 1, duration: 0.5, ease: "power1.out" }, 4.6);
+    tl.fromTo("#sting-relate-name", { opacity: 0 }, { opacity: 1, duration: 0.5, ease: "power1.out" }, 4.6);
+    tl.fromTo("#sting-band", { opacity: 0, x: -260 }, { opacity: 0.42, x: 0, duration: 0.7, ease: "power1.inOut" }, 4.45);
+    tl.to("#sting-band", { opacity: 0.12, x: 180, duration: 1.1, ease: "power1.out" }, 5.15);
+
+    window.__timelines["sting"] = tl;
+  </script>
+</template>

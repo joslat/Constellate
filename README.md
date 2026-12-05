@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="docs/images/logo.png" width="92" alt="Constellate logo: a check, a file, a session, a rule and your words on an arc that reads as a C">
+  <img src="docs/images/brand/logo/constellate-mark.svg" width="128" alt="Constellate logo: a white path from a green check through a file, a session and a rule to your words, on an arc that reads as a C">
 </p>
 
 <h1 align="center">Constellate</h1>

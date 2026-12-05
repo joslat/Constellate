@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-labelledby="t d">
+  <title id="t">Constellate</title>
+  <desc id="d">The medium mark, for 24 to 48 pixels: all five marks of the full logo on the white C path, drawn heavier so that each one stays readable.</desc>
+  <defs>
+    <linearGradient id="ground" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#16233d"/>
+      <stop offset="1" stop-color="#0b1322"/>
+    </linearGradient>
+    <radialGradient id="words-light">
+      <stop offset="0" stop-color="#ffffff" stop-opacity=".4"/>
+      <stop offset="1" stop-color="#ffffff" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect x="1" y="1" width="62" height="62" rx="14" fill="url(#ground)" stroke="#2a3854" stroke-width="1"/>
+  <circle cx="44.8" cy="17.2" r="12" fill="url(#words-light)"/>
+  <!-- The white path: the full mark's five points on a 64 grid, with the line at 5% of the side. -->
+  <path d="M44.8 46.8 L24.5 48.5 L14.5 32 L24.5 15.5 L44.8 17.2" fill="none" stroke="#f0efec" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- Check -->
+  <rect x="39.6" y="41.6" width="10.4" height="10.4" rx="2.6" fill="#0f1626" stroke="#0ca30c" stroke-width="2.4"/>
+  <path d="M42.4 46.9 L44.2 48.8 L47.3 44.9" fill="none" stroke="#0ca30c" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- File -->
+  <circle cx="24.5" cy="48.5" r="4.4" fill="#0f1626" stroke="#c3c2b7" stroke-width="2.4"/>
+  <!-- Session -->
+  <polygon points="23,32 18.75,39.36 10.25,39.36 6,32 10.25,24.64 18.75,24.64" fill="#14284a" stroke="#3987e5" stroke-width="2.6" stroke-linejoin="round"/>
+  <!-- Rule -->
+  <polygon points="24.5,9.1 30.9,15.5 24.5,21.9 18.1,15.5" fill="#0f1626" stroke="#f0efec" stroke-width="2.4" stroke-linejoin="round"/>
+  <circle cx="24.5" cy="15.5" r="1.7" fill="#f0efec"/>
+  <!-- Your words -->
+  <circle cx="44.8" cy="17.2" r="4.8" fill="#0f1626" stroke="#ffffff" stroke-width="2.6"/>
+  <circle cx="44.8" cy="17.2" r="1.8" fill="#ffffff"/>
+</svg>
