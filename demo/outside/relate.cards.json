@@ -1,0 +1,13 @@
+{
+  "order": 1,
+  "description": "relatedb/relate, the Relate database itself: its AGENTS.md rules from the first commit, and the files last changed under each.",
+  "findings": [
+    {
+      "title": "The Rust toolchain moved; these Rust files have not",
+      "line": "On {replacedOn} ({replacedIn}) the Toolchain rule went from \"{before}\" to \"{after}\". {rustFiles} of the {rustFilesInTree} Rust files in the tree ({files} files in all) were last changed while the old words stood, and not since.",
+      "revision": "AGENTS.md|## Toolchain#1",
+      "query": "demo/outside-queries/10-relate-toolchain.cypher",
+      "statement": 0
+    }
+  ]
+}

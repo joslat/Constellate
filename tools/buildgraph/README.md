@@ -216,6 +216,43 @@ at an earlier commit, that the same commit gives the same counts, and that a bui
 `-MaxEntries` fails without writing a file. It uses no test framework and exits 1 on any failure.
 On 5 December it printed `PASSED: 66 checks`.
 
+## Outside repositories: `Build-OutsideGraph.ps1`
+
+`Build-OutsideGraph.ps1` builds the same kind of store for any Git repository that keeps agent instructions in
+files, with no manifest. It reads a local clone (a bare clone is enough) with `git log`, `git ls-tree` and
+`git cat-file` only, and writes through the fixed statements in `write-outside-graph.cypher`, every value a
+parameter bound with `--fetch-params`. `Build-Graph.ps1` and `demo/constellate-build.rl` are unchanged.
+
+```powershell
+pwsh -NoProfile -File tools/buildgraph/Build-OutsideGraph.ps1 -Repository <bare clone> -Name <short name> `
+  -Url <repository URL> -Licence <SPDX id> -Ref <commit> -Destination demo/outside/<name>.rl [-Since yyyy-MM-dd] [-MaxEntries 20000]
+```
+
+- **Instruction files:** `AGENTS.md`, `CLAUDE.md`, `GEMINI.md`, `.cursorrules` and
+  `.github/copilot-instructions.md`, at those exact paths, in any commit. A symbolic link is recorded in the brief
+  state and holds no rules.
+- **Rules:** each heading of an instruction file is one `Decision` (key `<file>|<heading line>`), its text the
+  heading and its body up to the next heading of any level, as the `headings` anchor above. The text before the
+  first heading, or a file with no heading, is one more rule. A renamed heading is a rule that ends and a new rule
+  that begins. A repeated heading in one file gets ` (2)`.
+- **Revisions, briefs and `MADE_UNDER`** as in the build store. A commit made when no instruction file existed has
+  no `MADE_UNDER`.
+- **Files:** one `File` per path in the tree of `-Ref` and one `LAST_CHANGED_BY` to the latest commit (committer
+  date) that changed it, instead of `TOUCHED`.
+- **Scope:** `-Since` holds the commits made on or after that day (UTC), plus the earlier commits that first carried
+  a state of the instruction files and those that last changed a file in the tree. `Commit.inScope` marks the
+  first kind; the `BuildGraph` node records the scope in words.
+- **No person:** the log asks for hash, parents, committer date and subject only; logins and e-mail addresses are
+  removed from subjects.
+- **Limit:** it refuses, before it writes anything, a store above `-MaxEntries` (20,000).
+
+The three shipped stores, their sources, counts, findings and limits are in `demo/outside/README.md`; their
+queries are in `demo/outside-queries/`. `Export-OutsideData.ps1` writes `docs/explore/data/outside-<name>.json`
+and `docs/explore/data/datasets.json` from the stores; a store's finding cards come from
+`demo/outside/<name>.cards.json`, whose numbers are filled from the named query's output.
+`Test-OutsideGraph.ps1` builds a synthetic repository, checks the importer, the queries, the scope and the limit,
+and checks the committed stores against `demo/outside/README.md`.
+
 ## What this graph does not know
 
 - **Git records commits, not sessions.** No harness, model or session is attached to a commit. A

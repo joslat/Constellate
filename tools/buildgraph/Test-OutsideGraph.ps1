@@ -1,0 +1,263 @@
+<#
+.SYNOPSIS
+Tests Build-OutsideGraph.ps1 on a small Git repository with known commits, and checks the committed outside stores.
+Exits non-zero on any failure.
+
+.DESCRIPTION
+Part 1 creates a repository in a temporary folder: eight commits with fixed dates, an AGENTS.md whose sections
+change (a rewritten section, a renamed heading, a repeated heading, a heading inside a code fence), a CLAUDE.md
+with no heading, files changed before and after the rules changed, and subjects that carry a login and an e-mail
+address. It bare-clones it, runs the importer on the bare clone, and checks the exact counts by label and
+relationship type, the SUPERSEDES chain, the rule texts, LAST_CHANGED_BY, MADE_UNDER, the outside queries 01 to
+05 on the result, the -Since scope, that the same commit gives the same counts, and that a build above
+-MaxEntries fails without writing a file.
+
+Part 2 opens each committed store demo/outside/<name>.rl read-only and checks that no node or relationship has a
+property named like a person (author, committer, e-mail, login, user, person) and that no commit subject holds an
+e-mail address, and that its counts by label and type equal the table in demo/outside/README.md.
+
+Needs Git, PowerShell 7 and the relate binary. Uses no test framework.
+#>
+[CmdletBinding()]
+param(
+    [string]$Root = (Join-Path ([IO.Path]::GetTempPath()) ('constellate-outside-test-' + [Guid]::NewGuid().ToString('N'))),
+    [string]$Relate,
+    [switch]$Keep
+)
+$ErrorActionPreference = 'Stop'
+Set-StrictMode -Version 3.0
+$utf8 = [Text.UTF8Encoding]::new($false)
+$build = Join-Path $PSScriptRoot 'Build-OutsideGraph.ps1'
+$repositoryRoot = [IO.Path]::GetFullPath((Join-Path $PSScriptRoot '../..'))
+$failures = [Collections.Generic.List[string]]::new()
+$checks = 0
+function Assert-Equal($Expected, $Actual, [string]$What) {
+    $script:checks++
+    if ("$Expected" -cne "$Actual") { $script:failures.Add("$What`n    expected: $Expected`n    actual:   $Actual") }
+}
+
+if (-not $Relate) { $Relate = $env:CONSTELLATE_RELATE_BINARY }
+if (-not $Relate) { & (Join-Path $PSScriptRoot '../relate/Get-Relate.ps1') | Out-Null; $Relate = $env:CONSTELLATE_RELATE_BINARY }
+if (-not $Relate -or -not (Test-Path -LiteralPath $Relate)) { throw 'Relate binary not found. Run tools/relate/Get-Relate.ps1.' }
+
+function Invoke-Read([string]$Store, [string]$Script, [string[]]$Parameters = @()) {
+    $start = [Diagnostics.ProcessStartInfo]::new($Relate)
+    foreach ($a in @('query', '-d', $Store, '--read-only', '--json', '--max-rows', '0') + @($Parameters | Where-Object { $_ })) { $start.ArgumentList.Add($a) }
+    $start.UseShellExecute = $false; $start.RedirectStandardInput = $true; $start.RedirectStandardOutput = $true; $start.RedirectStandardError = $true
+    $start.StandardInputEncoding = $utf8; $start.StandardOutputEncoding = $utf8
+    $process = [Diagnostics.Process]::Start($start)
+    $out = $process.StandardOutput.ReadToEndAsync(); $null = $process.StandardError.ReadToEndAsync()
+    $process.StandardInput.Write($Script); $process.StandardInput.Close()
+    if (-not $process.WaitForExit(120000)) { try { $process.Kill($true) } catch { } }
+    $out.Wait(10000) | Out-Null
+    # Judged by output: relate 1.0.1 on Windows can end badly after printing a correct result.
+    return , @($out.Result -split "`r?`n" | Where-Object { $_.StartsWith('{', [StringComparison]::Ordinal) } | ForEach-Object { $_ | ConvertFrom-Json -Depth 20 -DateKind String })
+}
+function Join-Ordinal([string[]]$Items) { $a = [string[]]@($Items); [Array]::Sort($a, [StringComparer]::Ordinal); return ($a -join '; ') }
+function Read-QueryFile([string]$Name) { return [IO.File]::ReadAllText((Join-Path $repositoryRoot "demo/outside-queries/$Name"), $utf8) }
+
+function Get-Counts([string]$Store) {
+    $results = Invoke-Read $Store "MATCH (n) RETURN labels(n)[0] AS name, count(*) AS count ORDER BY name;`nMATCH ()-[r]->() RETURN type(r) AS name, count(*) AS count ORDER BY name;`n"
+    if ($results.Count -ne 2 -or $results[0].PSObject.Properties['error']) { throw "Counting $Store failed." }
+    $counts = [ordered]@{}
+    foreach ($row in @($results[0].data) + @($results[1].data)) { $counts[$row.name] = [int]$row.count }
+    return $counts
+}
+function Assert-Counts($Expected, $Actual, [string]$What) {
+    foreach ($name in $Expected.Keys) { Assert-Equal $Expected[$name] $(if ($Actual.Contains($name)) { $Actual[$name] } else { 0 }) "$What, $name" }
+    foreach ($name in $Actual.Keys) { if (-not $Expected.Contains($name)) { Assert-Equal 'absent' $name "$What, unexpected $name" } }
+}
+$personPattern = '(?i)author|committer|e-?mail|login|person|user'
+
+$savedEnvironment = @{}
+foreach ($name in 'GIT_AUTHOR_NAME', 'GIT_AUTHOR_EMAIL', 'GIT_COMMITTER_NAME', 'GIT_COMMITTER_EMAIL', 'GIT_AUTHOR_DATE', 'GIT_COMMITTER_DATE', 'GIT_CONFIG_NOSYSTEM', 'GIT_CONFIG_GLOBAL') {
+    $savedEnvironment[$name] = [Environment]::GetEnvironmentVariable($name)
+}
+try {
+    # ---- Part 1: a synthetic repository -------------------------------------------------------
+    $work = Join-Path $Root 'work'
+    New-Item -ItemType Directory -Path $work -Force | Out-Null
+    $env:GIT_AUTHOR_NAME = 'Test Person'; $env:GIT_COMMITTER_NAME = 'Test Person'
+    $env:GIT_AUTHOR_EMAIL = 'person@example.invalid'; $env:GIT_COMMITTER_EMAIL = 'person@example.invalid'
+    $env:GIT_CONFIG_NOSYSTEM = '1'; $env:GIT_CONFIG_GLOBAL = (Join-Path $Root 'empty.gitconfig')
+    [IO.File]::WriteAllText($env:GIT_CONFIG_GLOBAL, '', $utf8)
+    function Invoke-TestGit { $output = & git -C $work -c core.autocrlf=false -c commit.gpgsign=false @args; if ($LASTEXITCODE -ne 0) { throw "git $args failed." }; $output }
+    function Set-File([string]$Path, [string]$Text) {
+        $full = Join-Path $work $Path
+        New-Item -ItemType Directory -Path (Split-Path -Parent $full) -Force | Out-Null
+        [IO.File]::WriteAllText($full, $Text.Replace("`r`n", "`n"), $utf8)
+    }
+    function New-Commit([string]$Message, [string]$Date) {
+        $env:GIT_AUTHOR_DATE = $Date; $env:GIT_COMMITTER_DATE = $Date
+        Invoke-TestGit add -A | Out-Null
+        Invoke-TestGit commit -q -m $Message | Out-Null
+        return (Invoke-TestGit rev-parse HEAD).Trim()
+    }
+    Invoke-TestGit init -q | Out-Null
+
+    $fence = '```'
+    $agentsV1 = "Intro text.`n`n## Build`n`nUse tool 1.`n`n## Test`n`nRun tests.`n`n$fence`n# not a heading`n$fence`n"
+    $agentsV2 = $agentsV1.Replace('Use tool 1.', 'Use tool 2.')
+    $agentsV3 = "Intro text.`n`n## Build`n`nUse tool 2.`n`n### Note`n`nFirst note.`n`n## Tests`n`nRun tests.`n`n$fence`n# not a heading`n$fence`n`n### Note`n`nSecond note.`n"
+
+    Set-File 'src/a.rs' "a1`n"; Set-File 'docs/guide.md' "Guide 1.`n"; Set-File 'README.md' "Readme.`n"
+    $c1 = New-Commit 'Start' '2026-01-01T10:00:00+01:00'
+    Set-File 'docs/guide.md' "Guide 2.`n"
+    $c1b = New-Commit 'Guide again' '2026-01-01T12:00:00+01:00'
+    Set-File 'AGENTS.md' $agentsV1; Set-File 'src/b.rs' "b1`n"
+    $c2 = New-Commit 'Add the brief' '2026-01-02T10:00:00+01:00'
+    Set-File 'src/a.rs' "a2`n"
+    $c3 = New-Commit 'Change a under tool 1' '2026-01-03T10:00:00+01:00'
+    Set-File 'AGENTS.md' $agentsV2; Set-File 'src/c.rs' "c1`n"
+    $c4 = New-Commit 'Move to tool 2 and add c' '2026-01-04T10:00:00+01:00'
+    Set-File 'CLAUDE.md' "@AGENTS.md`n"; Set-File 'src/b.rs' "b2`n"
+    $c5 = New-Commit 'Add CLAUDE.md, thanks @alice (bob@example.com)' '2026-01-05T10:00:00+01:00'
+    Set-File 'AGENTS.md' $agentsV3
+    $c6 = New-Commit 'Rename Test to Tests and add notes' '2026-01-06T10:00:00+01:00'
+    Set-File 'docs/guide.md' "Guide 3.`n"
+    $c7 = New-Commit 'Merge pull request #7 from alice/docs' '2026-01-07T10:00:00+01:00'
+
+    $bare = Join-Path $Root 'bare'
+    & git -c core.hooksPath=NUL clone --bare --quiet $work $bare 2>&1 | Out-Null
+    if ($LASTEXITCODE -ne 0) { throw 'git clone --bare failed.' }
+
+    function Invoke-Build([string]$Name, [string[]]$Extra = @()) {
+        $destination = Join-Path $Root "$Name.rl"
+        $output = & pwsh -NoProfile -File $build -Repository $bare -Name test -Url 'https://example.invalid/test' -Licence 'MIT' -Ref $c7 `
+            -Destination $destination -WorkRoot (Join-Path $Root "work-$Name") -Relate $Relate @Extra 2>&1 | ForEach-Object { "$_" }
+        return [pscustomobject]@{ ExitCode = $LASTEXITCODE; Output = $output; Destination = $destination }
+    }
+
+    # 1. The whole history.
+    $full = Invoke-Build 'full'
+    Assert-Equal 0 $full.ExitCode "Full build exits 0. Output:`n$($full.Output -join "`n")"
+    $expected = [ordered]@{
+        BuildGraph = 1; Commit = 8; File = 7; Brief = 4; Decision = 7; Revision = 8
+        PARENT = 7; LAST_CHANGED_BY = 7; FIRST_SEEN_IN = 4; MADE_UNDER = 5; INTRODUCED_BY = 8; SUPERSEDES = 1; HEAD = 6; INCLUDES = 16
+    }
+    $counts = Get-Counts $full.Destination
+    Assert-Counts $expected $counts 'Full build'
+    Assert-Equal 'True' (@($full.Output | Where-Object { $_ -match '^Entries: 35 nodes \+ 54 relationships = 89, under the limit of 20000\.$' }).Count -eq 1) 'The build prints its entry total'
+
+    $r = Invoke-Read $full.Destination @"
+MATCH (d:Decision) RETURN d.key AS key, d.inTree AS inTree ORDER BY key;
+MATCH (:Decision {key: 'AGENTS.md|## Build'})-[:HEAD]->(h:Revision)-[:SUPERSEDES]->(o:Revision) MATCH (h)-[:INTRODUCED_BY]->(hc:Commit) MATCH (o)-[:INTRODUCED_BY]->(oc:Commit) RETURN h.text AS headText, o.text AS oldText, hc.subject AS headBy, oc.subject AS oldBy, h.basis AS basis;
+MATCH (v:Revision {decision: 'AGENTS.md|## Test'}) RETURN v.text AS text;
+MATCH (f:File)-[:LAST_CHANGED_BY]->(c:Commit) RETURN f.path AS path, c.subject AS subject, f.area AS area ORDER BY path;
+MATCH (c:Commit) OPTIONAL MATCH (c)-[:MADE_UNDER]->(b:Brief) RETURN c.short AS short, b.id AS brief ORDER BY c.at;
+MATCH (c:Commit) RETURN c.subject AS subject, c.docsOnly AS docsOnly, c.inScope AS inScope ORDER BY c.at;
+MATCH (g:BuildGraph) RETURN g.scope AS scope, g.commitsHeld AS held, g.commitsInHistory AS history, g.dataset AS dataset, g.licence AS licence, g.kind AS kind;
+MATCH (n) UNWIND keys(n) AS k RETURN DISTINCT k ORDER BY k;
+MATCH ()-[x]->() UNWIND keys(x) AS k RETURN DISTINCT k ORDER BY k;
+"@
+    Assert-Equal 9 $r.Count 'All nine check statements ran'
+    Assert-Equal 'AGENTS.md|## Build=True; AGENTS.md|## Test=False; AGENTS.md|## Tests=True; AGENTS.md|### Note=True; AGENTS.md|### Note (2)=True; AGENTS.md|(before the first heading)=True; CLAUDE.md|(before the first heading)=True' `
+        ((@($r[0].data) | ForEach-Object { "$($_.key)=$($_.inTree)" }) -join '; ') 'Rules: one per heading, the preamble, a repeated heading numbered, a renamed heading ends one rule and begins another'
+    $row = @($r[1].data)[0]
+    Assert-Equal "## Build`n`nUse tool 2." $row.headText 'Current words of Build, verbatim, up to the next heading of any level'
+    Assert-Equal "## Build`n`nUse tool 1." $row.oldText 'Replaced words of Build'
+    Assert-Equal 'Move to tool 2 and add c|Add the brief|recorded in Git' "$($row.headBy)|$($row.oldBy)|$($row.basis)" 'INTRODUCED_BY and basis'
+    Assert-Equal "## Test`n`nRun tests.`n`n$fence`n# not a heading`n$fence" @($r[2].data)[0].text 'A heading inside a code fence is not a heading'
+    Assert-Equal 'AGENTS.md=Rename Test to Tests and add notes=root; CLAUDE.md=Add CLAUDE.md, thanks @(login removed) ((e-mail removed))=root; README.md=Start=root; docs/guide.md=Merge pull request #7=docs; src/a.rs=Change a under tool 1=src; src/b.rs=Add CLAUDE.md, thanks @(login removed) ((e-mail removed))=src; src/c.rs=Move to tool 2 and add c=src' `
+        ((@($r[3].data) | ForEach-Object { "$($_.path)=$($_.subject)=$($_.area)" }) -join '; ') 'One File per path in the tree, LAST_CHANGED_BY the latest commit that changed it, logins and e-mail removed from subjects'
+    Assert-Equal "$($c1.Substring(0,7))=; $($c1b.Substring(0,7))=; $($c2.Substring(0,7))=; $($c3.Substring(0,7))=brief-001; $($c4.Substring(0,7))=brief-001; $($c5.Substring(0,7))=brief-002; $($c6.Substring(0,7))=brief-003; $($c7.Substring(0,7))=brief-004" `
+        ((@($r[4].data) | ForEach-Object { "$($_.short)=$($_.brief)" }) -join '; ') 'MADE_UNDER the state of the first parent; none before an instruction file'
+    Assert-Equal 'Start=False; Guide again=True; Add the brief=False; Change a under tool 1=False; Move to tool 2 and add c=False; Add CLAUDE.md, thanks @(login removed) ((e-mail removed))=False; Rename Test to Tests and add notes=True; Merge pull request #7=True' `
+        ((@($r[5].data) | ForEach-Object { "$($_.subject)=$($_.docsOnly)" }) -join '; ') 'docsOnly as in the build graph (docs/ or a root .md)'
+    Assert-Equal 'True' (@($r[5].data | Where-Object { -not $_.inScope }).Count -eq 0) 'Without -Since every commit is in scope'
+    $row = @($r[6].data)[0]
+    Assert-Equal ('Every commit reachable from {0} (8 commits).|8|8|test|MIT|outside' -f $c7.Substring(0, 7)) "$($row.scope)|$($row.held)|$($row.history)|$($row.dataset)|$($row.licence)|$($row.kind)" 'BuildGraph records the scope and the source'
+    $keys = @(@($r[7].data) + @($r[8].data) | ForEach-Object { [string]$_.k })
+    Assert-Equal '' ((@($keys | Where-Object { $_ -match $personPattern })) -join ',') 'No property is named like a person'
+    $everything = Invoke-Read $full.Destination "MATCH (n) RETURN properties(n) AS p;`n"
+    $text = (@($everything[0].data) | ForEach-Object { $_.p | ConvertTo-Json -Compress -Depth 5 }) -join "`n"
+    Assert-Equal 'False' ($text -match 'alice|bob@|Test Person|person@example') 'No author, committer, login or e-mail address in any value'
+
+    # 2. The outside queries on the synthetic store.
+    $q1 = Invoke-Read $full.Destination (Read-QueryFile '01-most-rewritten-rules.cypher')
+    Assert-Equal 'AGENTS.md|Build|2|True|2026-01-02,2026-01-04' ((@($q1[0].data) | ForEach-Object { "$($_.file)|$($_.rule)|$($_.revisions)|$($_.stillInFile)|$(@($_.dates) -join ',')" }) -join '; ') 'Query 01: the variable-length SUPERSEDES path'
+    $q2 = Invoke-Read $full.Destination (Read-QueryFile '02-still-as-it-was.cypher')
+    Assert-Equal "Build|AGENTS.md|## Build#1|2026-01-04|$($c4.Substring(0,7))|1|1" ((@($q2[0].data) | ForEach-Object { "$($_.rule)|$($_.replaced)|$($_.replacedOn)|$($_.replacedIn)|$($_.files)|$($_.areas)" }) -join '; ') 'Query 02: one file last changed under the replaced words; the replacing commit''s files are left out'
+    $q2b = Invoke-Read $full.Destination (Read-QueryFile '02b-still-as-it-was-by-area.cypher')
+    Assert-Equal 'src=1' ((@($q2b[0].data) | ForEach-Object { "$($_.area)=$($_.files)" }) -join '; ') 'Query 02b: the stale file by area'
+    $q3 = Invoke-Read $full.Destination (Read-QueryFile '03-file-back-to-the-words.cypher') @('--param', 'path=src/a.rs')
+    Assert-Equal 'AGENTS.md|## Build=1 rewrites since; AGENTS.md|## Test=rule no longer in the file; AGENTS.md|(before the first heading)=still the current words' `
+        (Join-Ordinal @(@($q3[0].data) | ForEach-Object { "$($_.rule)=$($_.now)" })) 'Query 03: from a file back to the words in force when it was last changed'
+    $q4 = Invoke-Read $full.Destination (Read-QueryFile '04-work-after-the-first-instruction-file.cypher')
+    Assert-Equal '2026-01-02|False=3|True=5|False=1|True=6' ("$(@($q4[0].data)[0].firstInstructionFileOn)|" + ((@($q4[1].data) | ForEach-Object { "$($_.madeUnderInstructions)=$($_.commits)" }) -join '|') + '|' + ((@($q4[2].data) | ForEach-Object { "$($_.lastChangedUnderInstructions)=$($_.filesInTree)" }) -join '|')) 'Query 04: commits and files before and after the first instruction file'
+    $q5 = Invoke-Read $full.Destination (Read-QueryFile '05-rules-that-ended.cypher')
+    Assert-Equal 'Test|2026-01-06' ((@($q5[0].data) | ForEach-Object { "$($_.rule)|$($_.nextStateWithoutItOn)" }) -join '; ') 'Query 05: the renamed heading ended'
+
+    # 3. The same commit gives the same counts.
+    $again = Invoke-Build 'again'
+    Assert-Equal 0 $again.ExitCode 'Second build exits 0'
+    Assert-Equal ($counts | ConvertTo-Json -Compress) ((Get-Counts $again.Destination) | ConvertTo-Json -Compress) 'Same commit, same counts'
+
+    # 4. A scope: commits since 6 January, plus the earlier commits the graph needs.
+    $scoped = Invoke-Build 'scoped' @('-Since', '2026-01-06')
+    Assert-Equal 0 $scoped.ExitCode "Scoped build exits 0. Output:`n$($scoped.Output -join "`n")"
+    Assert-Counts ([ordered]@{
+        BuildGraph = 1; Commit = 7; File = 7; Brief = 4; Decision = 7; Revision = 8
+        PARENT = 5; LAST_CHANGED_BY = 7; FIRST_SEEN_IN = 4; MADE_UNDER = 5; INTRODUCED_BY = 8; SUPERSEDES = 1; HEAD = 6; INCLUDES = 16 }) (Get-Counts $scoped.Destination) 'Scoped build'
+    $s = Invoke-Read $scoped.Destination "MATCH (g:BuildGraph) RETURN g.scope AS scope, g.since AS since, g.commitsInScope AS inScope, g.commitsHeld AS held;`nMATCH (c:Commit {inScope: true}) RETURN c.subject AS subject ORDER BY c.at;`nMATCH (c:Commit {subject: 'Guide again'}) RETURN count(c) AS n;`n"
+    $row = @($s[0].data)[0]
+    Assert-Equal ('Commits made on or after 2026-01-06 (committer date, UTC): 2 of the 8 commits reachable from {0}, plus 3 earlier commits that first carried a state of the instruction files and 2 earlier commits that last changed a file in the tree. PARENT links only held commits.|2026-01-06|2|7' -f $c7.Substring(0, 7)) `
+        "$($row.scope)|$($row.since)|$($row.inScope)|$($row.held)" 'The scope is recorded in words and numbers'
+    Assert-Equal 'Rename Test to Tests and add notes; Merge pull request #7' ((@($s[1].data) | ForEach-Object { $_.subject }) -join '; ') 'inScope marks the commits on or after the day'
+    Assert-Equal 0 @($s[2].data)[0].n 'A commit outside the scope that the graph does not need is not held'
+    $q2s = Invoke-Read $scoped.Destination (Read-QueryFile '02-still-as-it-was.cypher')
+    Assert-Equal 1 @($q2s[0].data)[0].files 'The stale query gives the same answer with a scope'
+
+    # 5. The size limit stops the build before anything is written.
+    $limited = Invoke-Build 'limited' @('-MaxEntries', '50')
+    Assert-Equal 'True' ($limited.ExitCode -ne 0) 'A build above the limit fails'
+    Assert-Equal 'False' (Test-Path -LiteralPath $limited.Destination) 'A failed build writes no destination'
+    Assert-Equal 'True' (@($limited.Output | Where-Object { $_ -match 'would hold 89 entries .* above the limit of 50' }).Count -ge 1) 'The failure names the size and the limit'
+
+    # ---- Part 2: the committed outside stores --------------------------------------------------
+    $readme = [IO.File]::ReadAllText((Join-Path $repositoryRoot 'demo/outside/README.md'), $utf8)
+    $tableLines = @($readme -split "`r?`n" | Where-Object { $_ -match '^\| ' })
+    $header = $tableLines | Where-Object { $_ -match '^\| Entry \|' } | Select-Object -First 1
+    if (-not $header) { throw 'demo/outside/README.md has no table that starts with "| Entry |".' }
+    $columns = @($header.Trim('|').Split('|') | ForEach-Object { $_.Trim().Trim('`') })
+    $stores = @(Get-ChildItem -LiteralPath (Join-Path $repositoryRoot 'demo/outside') -Filter '*.rl' -File | ForEach-Object { $_.BaseName } | Sort-Object)
+    Assert-Equal (($stores | ForEach-Object { $_ }) -join ',') ((@($columns | Select-Object -Skip 1) | Sort-Object) -join ',') 'The README table has one column per committed store'
+    $stated = @{}
+    foreach ($line in $tableLines) {
+        $cells = @($line.Trim('|').Split('|') | ForEach-Object { $_.Trim().Trim('`').Trim('*') })
+        if ($cells.Count -ne $columns.Count -or $cells[0] -in @('Entry', '---') -or $cells[0] -match '^-+$') { continue }
+        for ($i = 1; $i -lt $columns.Count; $i++) { $stated["$($columns[$i])|$($cells[0])"] = $cells[$i].Replace(',', '') }
+    }
+    foreach ($name in $stores) {
+        $store = Join-Path $repositoryRoot "demo/outside/$name.rl"
+        $c = Get-Counts $store
+        $nodes = 0; $rels = 0
+        $res = Invoke-Read $store "MATCH (n) UNWIND keys(n) AS k RETURN DISTINCT k ORDER BY k;`nMATCH ()-[x]->() UNWIND keys(x) AS k RETURN DISTINCT k ORDER BY k;`nMATCH (c:Commit) RETURN c.subject AS s;`nMATCH (g:BuildGraph) RETURN g.dataset AS dataset;`n"
+        Assert-Equal 4 $res.Count "$name.rl: the check statements ran"
+        $keys = @(@($res[0].data) + @($res[1].data) | ForEach-Object { [string]$_.k })
+        Assert-Equal '' ((@($keys | Where-Object { $_ -match $personPattern })) -join ',') "$name.rl: no property is named like a person"
+        $mails = @(@($res[2].data) | Where-Object { [string]$_.s -match '[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+\.[A-Za-z]{2,}' })
+        Assert-Equal 0 $mails.Count "$name.rl: no commit subject holds an e-mail address"
+        Assert-Equal $name @($res[3].data)[0].dataset "$name.rl: the store names its dataset"
+        foreach ($e in $c.GetEnumerator()) {
+            if ($e.Key -cmatch '^[A-Z][a-z]') { $nodes += $e.Value } else { $rels += $e.Value }
+            Assert-Equal $e.Value $stated["$name|$($e.Key)"] "$name.rl: $($e.Key) equals the README"
+        }
+        Assert-Equal $nodes $stated["$name|Nodes"] "$name.rl: nodes equal the README"
+        Assert-Equal $rels $stated["$name|Relationships"] "$name.rl: relationships equal the README"
+        Assert-Equal ($nodes + $rels) $stated["$name|Entries"] "$name.rl: entries equal the README"
+        Assert-Equal 'True' (($nodes + $rels) -le 20000) "$name.rl: at most 20,000 entries"
+    }
+}
+finally {
+    foreach ($entry in $savedEnvironment.GetEnumerator()) { [Environment]::SetEnvironmentVariable($entry.Key, $entry.Value) }
+    if (-not $Keep -and (Test-Path -LiteralPath $Root)) { Remove-Item -LiteralPath $Root -Recurse -Force -ErrorAction SilentlyContinue }
+}
+
+if ($failures.Count -gt 0) {
+    Write-Host "FAILED: $($failures.Count) of $checks checks"
+    $failures | ForEach-Object { Write-Host "- $_" }
+    exit 1
+}
+Write-Host "PASSED: $checks checks"
+exit 0
