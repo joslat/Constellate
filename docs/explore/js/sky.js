@@ -334,8 +334,8 @@ export function createSky(canvas, model, { onPick, onHover, onIntroDone = () => 
     };
     const plain = derived.fan.drawn.filter((c) => !derived.amberCommits.has(c));
     const amber = derived.fan.drawn.filter((c) => derived.amberCommits.has(c));
-    strokeAll(plain, 'rgba(214,228,255,.075)');
-    strokeAll(amber, 'rgba(255,196,107,.17)');
+    strokeAll(plain, festive ? 'rgba(110,220,150,.09)' : 'rgba(214,228,255,.075)');
+    strokeAll(amber, festive ? 'rgba(110,220,150,.16)' : 'rgba(255,196,107,.17)');
     if (derived.fan.drawn.length < derived.fan.all) {
       label(`the fan shows ${nf.format(derived.fan.drawn.length)} of ${nf.format(derived.fan.all)} commits, evenly spaced`, L.right - 4, L.horizon - 9, C.faint, { align: 'right', size: 10, bg: 'rgba(15,24,41,.8)' });
     }
@@ -343,10 +343,11 @@ export function createSky(canvas, model, { onPick, onHover, onIntroDone = () => 
 
   function drawCommit(c, bright, color) {
     const [cx, cy] = L.pos.get(c);
-    // With the tree lights on, a commit with no colour of its own is a green needle. Amber and white keep their meaning.
-    if (c.band < 0) { ctx.fillStyle = color || (festive ? '#2f8f57' : C.merge); ctx.fillRect(cx - 0.5, cy - 2, 1, 4); return; }
-    if (c.docsOnly) ring(cx, cy, bright ? 2.4 : 1.8, color || (festive ? '#63d08f' : C.docs), bright ? 1.4 : 1);
-    else dot(cx, cy, bright ? 2.6 : 2, color || (festive ? '#3fae6a' : C.code));
+    // With the tree lights on, every commit is a green needle, lit ones a brighter green: no colour carries meaning then.
+    if (festive) color = c.band < 0 ? '#2f8f57' : bright ? (c.docsOnly ? '#9af0bd' : '#6fe39b') : (c.docsOnly ? '#63d08f' : '#3fae6a');
+    if (c.band < 0) { ctx.fillStyle = color || C.merge; ctx.fillRect(cx - 0.5, cy - 2, 1, 4); return; }
+    if (c.docsOnly) ring(cx, cy, bright ? 2.4 : 1.8, color || C.docs, bright ? 1.4 : 1);
+    else dot(cx, cy, bright ? 2.6 : 2, color || C.code);
   }
 
   function drawSelection(sel) {
@@ -356,7 +357,7 @@ export function createSky(canvas, model, { onPick, onHover, onIntroDone = () => 
     for (const b of derived.litBriefs) { const [bx] = L.pos.get(b); diamond(bx, horizon, 4, C.brief, C.white); }
     for (const c of derived.lit) drawCommit(c, true, derived.amberCommits.has(c) ? C.amber : C.lit);
     for (const c of derived.amberCommits) if (!derived.lit.has(c)) drawCommit(c, true, C.amber);
-    for (const f of derived.amberFiles) { const [fx, fy] = L.pos.get(f); dot(fx, fy, 1.9, C.amberDust); }
+    for (const f of derived.amberFiles) { const [fx, fy] = L.pos.get(f); dot(fx, fy, 1.9, festive ? '#58c488' : C.amberDust); }
     if (sel.kind === 'revision') {
       for (const v of sel.decision.revisions) if (v.supersededBy) drawSupersession(v, true);
       for (const v of sel.decision.revisions) drawStar(v, true);
@@ -366,9 +367,9 @@ export function createSky(canvas, model, { onPick, onHover, onIntroDone = () => 
       const k = underCount.get(sel);
       label(`${sel.decision.key} #${sel.seq}${sel.isHead ? ' (current)' : ' (replaced)'}`, L.right - 2, 12, C.white, { align: 'right', size: L.narrow ? 11 : 12, weight: 600 });
       const sub = derived.stale
-        ? `${count(k, 'commit', 'commits')} made under it · amber: ${count(derived.stale.files.length, 'file', 'files')} not touched under #${derived.stale.current.seq}`
+        ? `${count(k, 'commit', 'commits')} made under it · ${festive ? '' : 'amber: '}${count(derived.stale.files.length, 'file', 'files')} not touched under #${derived.stale.current.seq}`
         : `${count(k, 'commit', 'commits')} made under it`;
-      label(sub, L.right - 2, 27, derived.stale ? C.amber : C.muted, { align: 'right', size: L.narrow ? 10 : 11, weight: 500 });
+      label(sub, L.right - 2, 27, derived.stale && !festive ? C.amber : C.muted, { align: 'right', size: L.narrow ? 10 : 11, weight: 500 });
       if (!sel.isHead) { const [nx, ny] = L.pos.get(sel.decision.head); ring(nx, ny, starR(sel.decision.head) + 4, C.star, 1); }
     }
     if (derived.path) drawPath(derived.path);
@@ -508,7 +509,7 @@ export function createSky(canvas, model, { onPick, onHover, onIntroDone = () => 
   function drawTwinkle(now) {
     const sel = state.selected, quiet = !!sel || state.mode === 'docs';
     const litStars = new Set(sel?.kind === 'revision' ? sel.decision.revisions : derived?.path ? derived.path.revisions : []);
-    for (const v of headStars) {
+    for (const v of festive ? model.revisions : headStars) {      // as tree lights, every star is a bulb, replaced ones too
       const [sx, sy] = L.pos.get(v), r = starR(v), f = frac(v.id);
       const s = 0.5 + 0.5 * Math.sin(now / 1000 * (0.5 + f * 0.9) + f * 40);
       const lit = litStars.has(v);
@@ -620,7 +621,7 @@ export function createSky(canvas, model, { onPick, onHover, onIntroDone = () => 
     }
     if (hover) {
       const [hx, hy] = L.pos.get(hover), s = 0.5 + 0.5 * Math.sin(now / 260);
-      const amber = derived?.amberCommits.has(hover) || derived?.amberFiles.has(hover);
+      const amber = !festive && (derived?.amberCommits.has(hover) || derived?.amberFiles.has(hover));
       glowDot(hx, hy, 15 + 5 * s, amber ? '255,196,107' : '200,224,255', 0.34 + 0.16 * s);
     }
   }
@@ -727,7 +728,7 @@ export function createSky(canvas, model, { onPick, onHover, onIntroDone = () => 
     },
     /** The reduced-motion setting changed while the page was open: finish any animation at once. */
     motionChanged() { if (reducedMotion()) { cancelAnimationFrame(raf); anim = 1; draw(); } wake(); },
-    /** The easter egg. Lights in four colours follow the same real edges; uncoloured commits turn green. Decoration only. */
+    /** The easter egg. Lights in four colours follow the same real edges; every commit and file turns green. Decoration only. */
     setFestive(on) { festive = !!on; sparks.length = 0; flashes.length = 0; draw(); wake(); },
     positionOf(o) { return L?.pos.get(o) ?? null; },
     resize,
