@@ -1,0 +1,85 @@
+# The opening animation
+
+Written on 5 December 2026. Six seconds, at the head of the two-minute video. A proposal: nothing here is rendered yet.
+
+## What it says
+
+The logo is the product's path. So the animation is the product, in six seconds: a line runs from a passing check back
+to your words, and every mark lights as the line reaches it. A judge who then sees the app do the same thing has
+already been told what to look for.
+
+## Two rules that shape it
+
+**1. The Relate logo is placed, never generated and never animated as a character.** The contest rules (section 8) say
+"Do not modify the Relate logo or mascot", and allow them "only to identify the Product". A video model that makes the
+logo walk, shine or turn draws new versions of it, and that is a modified logo. So the official file is laid over the
+picture in the editor, whole and still. It may fade in and it may move as one flat piece; nothing may be drawn on it.
+The light effect goes on the *ground behind it*, not on the mark.
+
+If you would still like the mascot to walk in, ask the organisers in the contest's Discord channel first and keep
+their answer. Without that, leave it out.
+
+**2. The Constellate logo and the words are built from the vector files, not generated.** Video models bend straight
+lines and misspell text. The mark, the name and the "Built with" line should be rendered from
+[proposals/](proposals/) with exact timing; a video subscription is best spent on the sky behind them.
+
+## Storyboard
+
+| Time | Picture | Motion | Sound |
+|---|---|---|---|
+| 0.0 – 0.6 | Night ground. A few faint stars. Nothing else | Stars fade up | Low room tone |
+| 0.6 – 1.0 | The green check appears at the lower right | Fades in with a soft green light that widens and fades | One soft tick |
+| 1.0 – 2.6 | The white line draws from the check through the file, the session and the rule to your words | One stroke, ease in and ease out. Each mark lights as the line reaches it: grey ring, blue hexagon, diamond | A rising tone, one note per mark |
+| 2.6 – 3.1 | The line reaches **your words** | The white ring lights; a white light widens from it and settles to a steady glow | The tone resolves |
+| 3.1 – 3.8 | The tile closes around the mark and the whole mark moves left | The rounded square fades in; the mark eases left to make room | — |
+| 3.8 – 4.6 | "Constellate" and the line under it | The name fades in from 8 pixels to the right; the line follows 150 ms later | — |
+| 4.6 – 5.3 | "Built with" | Slides up from 24 pixels below with ease in and ease out | A soft low note |
+| 5.3 – 6.0 | The official Relate logo, to the right of "Built with" | Fades in, whole and still. A band of light crosses the ground *behind* it once | — |
+| 6.0 | Hold for 12 frames, then cut to the product | — | Music begins |
+
+The line's one stroke takes 1.6 seconds; at 60 frames a second that is 96 frames, slow at both ends and fastest as it
+passes the hexagon.
+
+## How to build it
+
+**Recommended: render it from the vector files.** The mark is five points, five shapes and one line, so every frame can
+be exact. I can build it as a small HTML composition (the line as a stroke that grows, each mark with an opacity and a
+light) and render it to video at 1080p or 4K, 60 frames a second, with the timing above. The Relate logo is then one
+image layer.
+
+**The video subscription: use it for the ground.** Generate the sky plate alone and put the rendered logo over it.
+
+```text
+Six-second locked-off shot, 16:9. A deep navy night sky, darker at the bottom, with a few small pale stars that
+shimmer very slightly. Thin haze drifts slowly from left to right. Near the end a soft horizontal band of pale light
+rises low in the frame, like first light on a horizon, then holds. No camera move. Calm, precise, cinematic, low
+contrast.
+
+Avoid: text, logos, symbols, planets, galaxies, shooting stars, lens flare, bright colours, amber or orange, people,
+fast motion, camera shake.
+```
+
+**If you want to try the logo itself in a video model**, give it the finished mark as the first and the last frame and
+ask only for the in-between, so that it cannot redesign it:
+
+```text
+Start frame: an empty deep navy rounded-square tile with one small green square with a tick at the lower right.
+End frame: the supplied Constellate mark, unchanged.
+Between them, a single off-white line draws itself smoothly from the green square along the path of the letter C,
+slow at the start and at the end, and each small shape on the path fades in with a soft glow as the line reaches it.
+No camera move, no rotation, no new shapes, no text.
+```
+
+Check every frame of the result against the mark. If a shape bends or a sixth mark appears, use the rendered version.
+
+## Variants worth having
+
+- **Three seconds**, for the end card: the line is already drawn; only the light under your words widens once, then
+  the name and "Built with Relate by Neo4j" appear together.
+- **A loop** for a README GIF: the line draws, holds two seconds, fades, and draws again.
+- **Still**: frame 3.1 s, the moment the line reaches your words, is the thumbnail.
+
+## Music and other people's material
+
+The rules ask that the video be your own work and that music and images be used with permission. Use a track whose
+licence you hold and keep the licence; do not use a generated imitation of a known piece.

@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 200" width="760" height="200" role="img" aria-labelledby="t d">
+  <title id="t">Constellate</title>
+  <desc id="d">The Constellate mark with the name and the line: Git blame for the instructions you give your coding agents.</desc>
+  <rect width="760" height="200" rx="28" fill="#0c1220"/>
+  <!-- The full mark at 144 pixels: its 512 geometry scaled by 0.28125. -->
+  <g transform="translate(28 28) scale(0.28125)">
+    <rect x="8" y="8" width="496" height="496" rx="112" fill="#0f1626" stroke="#2a3854" stroke-width="4"/>
+    <path d="M358.3 374.2 L195.6 388.4 L116 256 L195.6 123.6 L358.3 137.8" fill="none" stroke="#f0efec" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/>
+    <rect x="335.3" y="351.2" width="46" height="46" rx="10" fill="#0f1626" stroke="#0ca30c" stroke-width="9"/>
+    <path d="M347.8 374.7 L355.3 382.7 L369.3 365.7" fill="none" stroke="#0ca30c" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle cx="195.6" cy="388.4" r="22" fill="#0f1626" stroke="#c3c2b7" stroke-width="9"/>
+    <polygon points="162,256 139,295.8 93,295.8 70,256 93,216.2 139,216.2" fill="#14284a" stroke="#3987e5" stroke-width="10" stroke-linejoin="round"/>
+    <polygon points="195.6,87.6 231.6,123.6 195.6,159.6 159.6,123.6" fill="#0f1626" stroke="#f0efec" stroke-width="10" stroke-linejoin="round"/>
+    <circle cx="195.6" cy="123.6" r="8" fill="#f0efec"/>
+    <circle cx="358.3" cy="137.8" r="24" fill="#0f1626" stroke="#ffffff" stroke-width="10"/>
+    <circle cx="358.3" cy="137.8" r="8" fill="#ffffff"/>
+  </g>
+  <!-- The name: Inter, weight 650, tight tracking. The line under it: Inter 400 in the muted text colour. -->
+  <text x="204" y="104" fill="#f0f4fc" font-family="Inter, 'Segoe UI', system-ui, -apple-system, sans-serif" font-size="68" font-weight="650" letter-spacing="-1.6">Constellate</text>
+  <text x="207" y="146" fill="#b5c3d8" font-family="Inter, 'Segoe UI', system-ui, -apple-system, sans-serif" font-size="21.5" font-weight="400">Git blame for the instructions you give your coding agents.</text>
+</svg>

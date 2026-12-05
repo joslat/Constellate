@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-labelledby="t d">
+  <title id="t">Constellate</title>
+  <desc id="d">The small mark, for 16 to 48 pixels: the white C path with three marks, a green check, a blue session and your words.</desc>
+  <!-- Ground. Same 22% corner as the full mark. -->
+  <rect x="1" y="1" width="62" height="62" rx="14" fill="#0f1626" stroke="#2a3854" stroke-width="1"/>
+  <!-- The white path. Heavier than in the full mark so that it survives at 16 pixels. -->
+  <path d="M44.5 46.5 L25 48.5 L14.5 32 L25 15.5 L44.5 17.5" fill="none" stroke="#f0efec" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- Check: a solid green square. The tick is dropped below 48 pixels. -->
+  <rect x="39" y="41" width="11" height="11" rx="3" fill="#0ca30c"/>
+  <!-- Session: a solid blue hexagon. -->
+  <polygon points="23.5,32 19,39.8 10,39.8 5.5,32 10,24.2 19,24.2" fill="#3987e5"/>
+  <!-- Your words: a solid white dot. -->
+  <circle cx="44.5" cy="17.5" r="6" fill="#ffffff"/>
+</svg>

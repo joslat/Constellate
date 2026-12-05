@@ -10,7 +10,7 @@
 </p>
 
 <p align="center">
-  Built on <a href="https://github.com/relatedb/relate">Relate by Neo4j</a> · .NET 10 · Avalonia ·
+  <img src="docs/images/brand/current/relate-mark.png" width="18" height="18" align="top" alt="Relate mark"> Built on <a href="https://github.com/relatedb/relate">Relate by Neo4j</a> · .NET 10 · Avalonia ·
   an entry for the <a href="https://relate.devpost.com/">Relate by Neo4j hackathon 2026</a>
 </p>
 
