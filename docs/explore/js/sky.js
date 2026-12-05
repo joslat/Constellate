@@ -1,6 +1,12 @@
 // The sky: the build of this repository on one canvas. Time runs left to right. Above the horizon are
 // the rules (one row per decision, one star per revision); the horizon carries the brief states; below
 // it is the work (one point per commit, in the band of the files it touched, and files as dust).
+//
+// Two layers. The base layer holds every mark and is redrawn only when something changes. The motion
+// layer is drawn over it on each frame: stars breathe, and sparks travel along edges that are in the
+// graph (a commit to the brief it was made under, a picked star to the commits made under it, a picked
+// commit up its path). Motion adds no mark and no number. It stops for prefers-reduced-motion, for the
+// page's own Pause button, when the tab is hidden and when the sky is off screen.
 
 import { BANDS, commitsUnder, staleWork, revisionsInForce } from './model.js';
 
@@ -26,7 +32,10 @@ const FAN_CAP = 1200;        // more lines than any revision has today; above it
 const nf = new Intl.NumberFormat('en-GB');
 
 export function createSky(canvas, model, { onPick, onHover, reducedMotion = () => false }) {
-  const ctx = canvas.getContext('2d');
+  const main = canvas.getContext('2d');
+  const baseCanvas = document.createElement('canvas');
+  const ctx = baseCanvas.getContext('2d');   // every mark is drawn on the base layer
+  let dpr = 1;
   // A star's size says how many commits were made while its words were in the briefs.
   const underCount = new Map(model.revisions.map((v) => [v, commitsUnder(v).length]));
   const maxUnder = Math.max(1, ...underCount.values());
@@ -47,15 +56,23 @@ export function createSky(canvas, model, { onPick, onHover, reducedMotion = () =
   let hover = null;
   let grid = null;
   let anim = 1, animStart = 0, raf = 0;
+  const sparks = [], flashes = [];   // the motion layer's particles
+  let loop = 0, lastTick = 0, spawnDebt = 0, onScreen = true;
+  const commitsWithBrief = model.commits.filter((c) => c.brief);
+  const docsCommits = commitsWithBrief.filter((c) => c.docsOnly);
+  const headStars = model.revisions.filter((v) => !v.supersededBy);
+  const commitsByDay = new Map();
+  for (const c of model.commits) { const r = commitsByDay.get(c.day) || { n: 0, d: 0 }; r.n++; if (c.docsOnly) r.d++; commitsByDay.set(c.day, r); }
 
   function resize() {
     const W = Math.max(300, canvas.clientWidth);
     const narrow = W < 640;
     const H = narrow ? 560 : Math.round(Math.min(740, Math.max(600, W * 0.6)));
     canvas.style.height = H + 'px';
-    const dpr = Math.min(2, window.devicePixelRatio || 1);
-    canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr);
+    dpr = Math.min(2, window.devicePixelRatio || 1);
+    canvas.width = baseCanvas.width = Math.round(W * dpr); canvas.height = baseCanvas.height = Math.round(H * dpr);
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    sparks.length = 0; flashes.length = 0;
     const gutter = narrow ? 8 : 126, right = W - 12, top = 44, axisH = 30;
     const horizon = Math.round(H * 0.45), bottom = H - axisH;
     const t0 = model.t0 - 4 * HOUR, t1 = model.t1 + 4 * HOUR;
@@ -189,6 +206,16 @@ export function createSky(canvas, model, { onPick, onHover, reducedMotion = () =
     g.addColorStop(0, C.skyTop); g.addColorStop(1, C.skyLow);
     ctx.fillStyle = g; ctx.fillRect(0, 0, W, horizon);
     ctx.fillStyle = C.ground; ctx.fillRect(0, horizon, W, H - horizon);
+    // Haze: soft light behind the marks. It is decoration, larger and fainter than any mark.
+    for (const [fx, fy, fr, col] of [[0.24, 0.30, 0.34, '92,140,220'], [0.66, 0.16, 0.30, '120,110,220'], [0.88, 0.62, 0.26, '80,150,210']]) {
+      const hx = gutter + (right - gutter) * fx, hy = horizon * fy, hr = (right - gutter) * fr;
+      const hz = ctx.createRadialGradient(hx, hy, 0, hx, hy, hr);
+      hz.addColorStop(0, `rgba(${col},.11)`); hz.addColorStop(1, `rgba(${col},0)`);
+      ctx.fillStyle = hz; ctx.fillRect(0, 0, W, horizon);
+    }
+    const glow = ctx.createLinearGradient(0, horizon - 46, 0, horizon + 30);
+    glow.addColorStop(0, 'rgba(120,160,230,0)'); glow.addColorStop(0.6, 'rgba(120,160,230,.10)'); glow.addColorStop(1, 'rgba(120,160,230,0)');
+    ctx.fillStyle = glow; ctx.fillRect(gutter, horizon - 46, right - gutter, 76);
     // Day grid and axis.
     const first = Math.ceil(L.t0 / DAY) * DAY;
     const pxPerDay = x(first + DAY) - x(first);
@@ -384,7 +411,173 @@ export function createSky(canvas, model, { onPick, onHover, reducedMotion = () =
     ring(hx, hy, o.kind === 'revision' ? starR(o) + 4 : 5, 'rgba(255,255,255,.8)', 1);
   }
 
-  function draw() { if (L) drawFrame(); }
+  function draw() { if (!L) return; drawFrame(); composite(performance.now()); }
+
+  // ---- The motion layer ---------------------------------------------------------------------------
+  const moving = () => !reducedMotion() && onScreen && !document.hidden;
+
+  function composite(now) {
+    main.setTransform(1, 0, 0, 1, 0, 0);
+    main.clearRect(0, 0, canvas.width, canvas.height);
+    main.drawImage(baseCanvas, 0, 0);
+    if (!moving()) return;
+    main.setTransform(dpr, 0, 0, dpr, 0, 0);
+    main.save();
+    main.globalCompositeOperation = 'lighter';
+    drawTwinkle(now);
+    drawHorizonLight(now);
+    drawSparks(now);
+    drawPings(now);
+    main.restore();
+  }
+
+  function glowDot(x, y, r, rgb, alpha) {
+    const g = main.createRadialGradient(x, y, 0, x, y, r);
+    g.addColorStop(0, `rgba(${rgb},${alpha})`); g.addColorStop(1, `rgba(${rgb},0)`);
+    main.fillStyle = g; main.beginPath(); main.arc(x, y, r, 0, Math.PI * 2); main.fill();
+  }
+
+  /** Current words breathe; each star keeps its own slow rhythm. */
+  function drawTwinkle(now) {
+    const sel = state.selected, quiet = !!sel || state.mode === 'docs';
+    const litStars = new Set(sel?.kind === 'revision' ? sel.decision.revisions : derived?.path ? derived.path.revisions : []);
+    for (const v of headStars) {
+      const [sx, sy] = L.pos.get(v), r = starR(v), f = frac(v.id);
+      const s = 0.5 + 0.5 * Math.sin(now / 1000 * (0.5 + f * 0.9) + f * 40);
+      const lit = litStars.has(v);
+      glowDot(sx, sy, r * (2.6 + 1.9 * s), lit ? '255,255,255' : '162,202,255', (lit ? 0.28 : quiet ? 0.06 : 0.11) * (0.3 + 0.7 * s));
+    }
+  }
+
+  /** A slow light along the horizon, in the direction of time. */
+  function drawHorizonLight(now) {
+    const span = L.right - L.gutter, w = 190;
+    const hx = L.gutter - w + ((now / 11000) % 1) * (span + 2 * w);
+    const g = main.createLinearGradient(hx - w, 0, hx + w, 0);
+    g.addColorStop(0, 'rgba(162,202,255,0)'); g.addColorStop(0.5, 'rgba(190,220,255,.5)'); g.addColorStop(1, 'rgba(162,202,255,0)');
+    main.save(); main.beginPath(); main.rect(L.gutter, L.horizon - 2, span, 4); main.clip();
+    main.fillStyle = g; main.fillRect(hx - w, L.horizon - 1, 2 * w, 2);
+    main.restore();
+  }
+
+  const pick = (list) => list[Math.floor(Math.random() * list.length)];
+
+  /** One spark along an edge that is in the graph. What it follows depends on what is picked. */
+  function spawn(now) {
+    const sel = state.selected;
+    let pts, rgb, flash = false;
+    if (sel?.kind === 'revision' && derived.fan?.drawn.length) {
+      const c = pick(derived.fan.drawn);                       // star -> a commit made under it
+      pts = [L.pos.get(sel), L.pos.get(c)];
+      rgb = derived.amberCommits.has(c) ? '255,196,107' : '214,228,255';
+    } else if (derived?.path?.brief) {
+      const p = derived.path, top = p.revisions.slice(0, 5);   // commit -> its brief -> a rule in force
+      pts = [L.pos.get(p.commit), L.pos.get(p.brief)];
+      if (top.length) pts.push(L.pos.get(pick(top)));
+      rgb = '255,255,255';
+    } else if (!sel) {
+      const from = state.mode === 'docs' ? docsCommits : commitsWithBrief;
+      if (!from.length) return;
+      const c = pick(from);                                    // a commit -> the brief it was made under
+      pts = [L.pos.get(c), L.pos.get(c.brief)];
+      rgb = c.docsOnly ? '198,182,255' : '134,174,230';
+      flash = true;
+    } else return;
+    let len = 0; const seg = [];
+    for (let i = 1; i < pts.length; i++) { const d = Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]); seg.push(d); len += d; }
+    if (len < 6) return;
+    sparks.push({ pts, seg, len, rgb, flash, born: now, dur: 700 + len * 3.2 + Math.random() * 500 });
+  }
+
+  function pointOn(s, k) {
+    let d = Math.max(0, Math.min(1, k)) * s.len;
+    for (let i = 0; i < s.seg.length; i++) {
+      if (d <= s.seg[i] || i === s.seg.length - 1) {
+        const u = s.seg[i] ? Math.min(1, d / s.seg[i]) : 0, a = s.pts[i], b = s.pts[i + 1];
+        return [a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u];
+      }
+      d -= s.seg[i];
+    }
+    return s.pts[s.pts.length - 1];
+  }
+
+  function drawSparks(now) {
+    const sel = state.selected;
+    const cap = sel?.kind === 'revision' ? 70 : derived?.path?.brief ? 10 : sel ? 0 : L.narrow ? 16 : 34;
+    const perSecond = sel?.kind === 'revision' ? 34 : derived?.path?.brief ? 5 : 11;
+    spawnDebt = Math.min(6, spawnDebt + perSecond * Math.min(0.1, (now - lastTick) / 1000));
+    while (spawnDebt >= 1) { spawnDebt -= 1; if (sparks.length < cap) spawn(now); }
+    for (let i = sparks.length - 1; i >= 0; i--) {
+      const s = sparks[i], age = (now - s.born) / s.dur;
+      if (age >= 1) { if (s.flash) flashes.push({ at: s.pts[s.pts.length - 1], born: now, rgb: s.rgb }); sparks.splice(i, 1); continue; }
+      const k = age * age * (3 - 2 * age);                      // ease in and out
+      const [hx, hy] = pointOn(s, k), [tx, ty] = pointOn(s, k - 0.09);
+      const fade = Math.min(1, age * 6, (1 - age) * 5);
+      const tail = main.createLinearGradient(tx, ty, hx, hy);
+      tail.addColorStop(0, `rgba(${s.rgb},0)`); tail.addColorStop(1, `rgba(${s.rgb},${0.75 * fade})`);
+      main.strokeStyle = tail; main.lineWidth = 1.4; main.beginPath(); main.moveTo(tx, ty); main.lineTo(hx, hy); main.stroke();
+      glowDot(hx, hy, 6.5, s.rgb, 0.55 * fade);
+      main.fillStyle = `rgba(255,255,255,${0.9 * fade})`; main.beginPath(); main.arc(hx, hy, 1.1, 0, Math.PI * 2); main.fill();
+    }
+    for (let i = flashes.length - 1; i >= 0; i--) {
+      const f = flashes[i], age = (now - f.born) / 520;
+      if (age >= 1) { flashes.splice(i, 1); continue; }
+      glowDot(f.at[0], f.at[1], 5 + 9 * age, f.rgb, 0.5 * (1 - age));
+    }
+  }
+
+  /** A ring that widens from the picked mark, and a soft light under the pointer. */
+  function drawPings(now) {
+    const sel = state.selected;
+    const at = sel && sel.kind !== 'file' ? L.pos.get(sel) : sel?.kind === 'file' && sel.last ? L.pos.get(sel) : null;
+    if (at) {
+      const k = (now % 2400) / 2400, r0 = sel.kind === 'revision' ? starR(sel) + 5 : 6;
+      main.strokeStyle = `rgba(255,255,255,${0.55 * (1 - k)})`; main.lineWidth = 1.2;
+      main.beginPath(); main.arc(at[0], at[1], r0 + 22 * k, 0, Math.PI * 2); main.stroke();
+    }
+    if (hover) {
+      const [hx, hy] = L.pos.get(hover), s = 0.5 + 0.5 * Math.sin(now / 260);
+      const amber = derived?.amberCommits.has(hover) || derived?.amberFiles.has(hover);
+      glowDot(hx, hy, 15 + 5 * s, amber ? '255,196,107' : '200,224,255', 0.34 + 0.16 * s);
+    }
+  }
+
+  function tick(now) {
+    loop = 0;
+    if (!L || !moving()) return;
+    composite(now);
+    lastTick = now;
+    loop = requestAnimationFrame(tick);
+  }
+  /** Starts the motion layer if it may run, or settles on the still base layer if it may not. */
+  function wake() {
+    if (!L) return;
+    if (moving()) { if (!loop) { lastTick = performance.now(); loop = requestAnimationFrame(tick); } }
+    else { cancelAnimationFrame(loop); loop = 0; sparks.length = 0; flashes.length = 0; composite(performance.now()); }
+  }
+  document.addEventListener('visibilitychange', wake);
+  new IntersectionObserver((entries) => { onScreen = entries[entries.length - 1].isIntersecting; wake(); }).observe(canvas);
+
+  // ---- What the pointer is over when it is over no mark -------------------------------------------
+  function regionAt(px, py) {
+    if (!L || px < 0 || py < L.top - 12 || px > L.W) return null;
+    const t = L.t0 + ((px - L.gutter) / (L.right - L.gutter)) * (L.t1 - L.t0);
+    const day = px >= L.gutter && px <= L.right ? new Date(t).toISOString().slice(0, 10) : null;
+    const dayCount = day ? commitsByDay.get(day) || { n: 0, d: 0 } : null;
+    const base = { kind: 'region', day, dayCount };
+    if (py > L.bottom) return day ? { ...base, region: 'axis' } : null;
+    if (Math.abs(py - L.horizon) <= 5) return { ...base, region: 'horizon' };
+    if (py < L.horizon) {
+      let best = null, bd = L.rowH / 2 + 1;
+      for (const [d, y] of L.rowY) { const dist = Math.abs(y - py); if (dist < bd) { bd = dist; best = d; } }
+      return best ? { ...base, region: 'rule', decision: best } : null;
+    }
+    if (Math.abs(py - L.mergeY) <= 6) return { ...base, region: 'merges' };
+    const i = L.bands.findIndex((b) => py >= b.y0 && py <= b.y0 + b.h);
+    if (i < 0) return null;
+    return { ...base, region: 'band', band: BANDS[i],
+      commits: model.commits.filter((c) => c.band === i).length, files: model.files.filter((f) => f.band === i).length };
+  }
 
   function animate(ms) {
     cancelAnimationFrame(raf);
@@ -400,7 +593,7 @@ export function createSky(canvas, model, { onPick, onHover, reducedMotion = () =
     const [px, py] = localPoint(e);
     const o = hitTest(px, py, e.pointerType === 'touch' ? 16 : 9);
     if (o !== hover) { hover = o; canvas.style.cursor = o ? 'pointer' : 'default'; draw(); }
-    onHover(o, e.clientX, e.clientY);
+    onHover(o || regionAt(px, py), e.clientX, e.clientY);
   });
   canvas.addEventListener('pointerleave', () => { hover = null; draw(); onHover(null); });
   canvas.addEventListener('click', (e) => {
@@ -435,10 +628,12 @@ export function createSky(canvas, model, { onPick, onHover, reducedMotion = () =
       const changed = next.selected !== state.selected;
       state = { ...state, ...next };
       derive();
+      if (changed) { sparks.length = 0; flashes.length = 0; }
       if (changed && (derived.path || derived.fan)) animate(derived.fan ? 750 : 420); else { cancelAnimationFrame(raf); anim = 1; draw(); }
+      wake();
     },
     /** The reduced-motion setting changed while the page was open: finish any animation at once. */
-    motionChanged() { if (reducedMotion()) { cancelAnimationFrame(raf); anim = 1; draw(); } },
+    motionChanged() { if (reducedMotion()) { cancelAnimationFrame(raf); anim = 1; draw(); } wake(); },
     positionOf(o) { return L?.pos.get(o) ?? null; },
     resize,
   };

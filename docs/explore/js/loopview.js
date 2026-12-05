@@ -1,6 +1,9 @@
 // The recorded loop, drawn as the product draws it: sessions on a trail in time order (not to scale),
 // what each received above it, what it made below it. Amber is work done under a rule that has since
 // been replaced; white is yours, and the white path runs from the passing check to your sentence.
+// Motion follows edges that are in the store: a light runs the white path, the stale deliveries march
+// towards the sessions that hold them, and small lights run along the other deliveries. It stops for
+// prefers-reduced-motion, for the page's Pause button, when the tab is hidden and when off screen.
 
 const C = {
   bg: '#0f1829', trail: '#5b7299', text: '#f0f4fc', muted: '#b5c3d8', faint: '#8494ad', harness: '#a2caff',
@@ -14,12 +17,14 @@ function hexagon(ctx, x, y, r) {
 }
 const hhmm = (iso) => (iso ? iso.slice(11, 16) : '');
 
-export function createLoopView(canvas, loop, { onPick, onHover }) {
+export function createLoopView(canvas, loop, { onPick, onHover, reducedMotion = () => false }) {
   const ctx = canvas.getContext('2d');
   const drawn = [];        // { node, x, y, r }
   const pos = new Map();
   let state = { selected: null, mode: 'path' };
   let hover = null, L = null;
+  let loopId = 0, onScreen = true;
+  const moving = () => !reducedMotion() && onScreen && !document.hidden;
 
   const staleSessions = new Set(loop.stale.map((s) => s.session));
   const replacedHeld = new Map(loop.stale.map((s) => [s.session, s.replaced]));
@@ -76,10 +81,38 @@ export function createLoopView(canvas, loop, { onPick, onHover }) {
     }
   }
   function diamond(x, y, r) { ctx.beginPath(); ctx.moveTo(x, y - r); ctx.lineTo(x + r, y); ctx.lineTo(x, y + r); ctx.lineTo(x - r, y); ctx.closePath(); }
-  function line(a, b, color, width = 1, dash = null) {
+  function line(a, b, color, width = 1, dash = null, offset = 0) {
     const [ax, ay] = pos.get(a), [bx, by] = pos.get(b);
-    ctx.strokeStyle = color; ctx.lineWidth = width; ctx.setLineDash(dash || []);
-    ctx.beginPath(); ctx.moveTo(ax, ay); ctx.lineTo(bx, by); ctx.stroke(); ctx.setLineDash([]);
+    ctx.strokeStyle = color; ctx.lineWidth = width; ctx.setLineDash(dash || []); ctx.lineDashOffset = offset;
+    ctx.beginPath(); ctx.moveTo(ax, ay); ctx.lineTo(bx, by); ctx.stroke(); ctx.setLineDash([]); ctx.lineDashOffset = 0;
+  }
+  function glow(x, y, r, rgb, alpha) {
+    const g = ctx.createRadialGradient(x, y, 0, x, y, r);
+    g.addColorStop(0, `rgba(${rgb},${alpha})`); g.addColorStop(1, `rgba(${rgb},0)`);
+    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill();
+  }
+  /** The point a share k of the way along a line through these marks. */
+  function along(nodes, k) {
+    const pts = nodes.map((o) => pos.get(o)), seg = [];
+    let len = 0;
+    for (let i = 1; i < pts.length; i++) { const d = Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]); seg.push(d); len += d; }
+    let d = Math.max(0, Math.min(1, k)) * len;
+    for (let i = 0; i < seg.length; i++) {
+      if (d <= seg[i] || i === seg.length - 1) { const u = seg[i] ? Math.min(1, d / seg[i]) : 0; return [pts[i][0] + (pts[i + 1][0] - pts[i][0]) * u, pts[i][1] + (pts[i + 1][1] - pts[i][1]) * u]; }
+      d -= seg[i];
+    }
+    return pts[pts.length - 1];
+  }
+  /** One light on its way along a line through these marks, with a short tail. */
+  function spark(nodes, k, rgb, size = 1) {
+    if (k < 0 || k > 1) return;
+    const [hx, hy] = along(nodes, k), [tx, ty] = along(nodes, k - 0.07);
+    const fade = Math.min(1, k * 8, (1 - k) * 8);
+    const tail = ctx.createLinearGradient(tx, ty, hx, hy);
+    tail.addColorStop(0, `rgba(${rgb},0)`); tail.addColorStop(1, `rgba(${rgb},${0.8 * fade})`);
+    ctx.strokeStyle = tail; ctx.lineWidth = 1.6 * size; ctx.beginPath(); ctx.moveTo(tx, ty); ctx.lineTo(hx, hy); ctx.stroke();
+    glow(hx, hy, 9 * size, rgb, 0.6 * fade);
+    ctx.fillStyle = `rgba(255,255,255,${0.95 * fade})`; ctx.beginPath(); ctx.arc(hx, hy, 1.4 * size, 0, Math.PI * 2); ctx.fill();
   }
 
   function draw() {
@@ -90,6 +123,7 @@ export function createLoopView(canvas, loop, { onPick, onHover }) {
     const showPath = state.mode === 'path' || state.mode === 'proof';
     const showStale = state.mode === 'stale' || state.mode === 'proof';
     const sel = state.selected;
+    const mv = moving(), now = performance.now();
 
     // Decision rows.
     for (const d of L.decisions) {
@@ -106,7 +140,7 @@ export function createLoopView(canvas, loop, { onPick, onHover }) {
     for (const s of loop.sessions) {
       for (const x of s.received) for (const v of x.revisions) {
         const old = replacedHeld.get(s) === v;
-        line(v, s, old ? (showStale || !showPath ? C.amber : 'rgba(255,196,107,.55)') : C.delivery, old ? 1.4 : 1, old ? [5, 4] : null);
+        line(v, s, old ? (showStale || !showPath ? C.amber : 'rgba(255,196,107,.55)') : C.delivery, old ? 1.4 : 1, old ? [5, 4] : null, old && mv ? -now / 55 : 0);
       }
     }
     // Your words, and the revision made from them.
@@ -126,6 +160,27 @@ export function createLoopView(canvas, loop, { onPick, onHover }) {
     // The white path.
     if (showPath && path) {
       for (const [a, b] of [[path.check, path.artifact], [path.artifact, path.session], [path.session, path.revision], [path.revision, path.words]]) line(a, b, C.white, 2);
+    }
+
+    // Lights along edges that are in the store, under the marks.
+    if (mv) {
+      ctx.save(); ctx.globalCompositeOperation = 'lighter';
+      let i = 0;
+      for (const s of loop.sessions) for (const x of s.received) for (const v of x.revisions) {
+        const old = replacedHeld.get(s) === v;
+        spark([v, s], ((now / (old ? 2600 : 3400)) + i * 0.37) % 1.6, old ? '255,196,107' : '162,202,255', old ? 0.9 : 0.7);
+        i++;
+      }
+      if (showPath && path) {
+        const hops = [path.check, path.artifact, path.session, path.revision, path.words];
+        for (const lag of [0, 0.5]) spark(hops, ((now / 4200) + lag) % 1.25, '255,255,255', 1.3);
+        const breath = 0.5 + 0.5 * Math.sin(now / 700);
+        const [wx, wy] = pos.get(path.words), [cx, cy] = pos.get(path.check);
+        glow(wx, wy, 22 + 8 * breath, '255,255,255', 0.20 + 0.14 * breath);
+        glow(cx, cy, 20 + 6 * breath, '154,227,196', 0.16 + 0.10 * breath);
+      }
+      if (hover && pos.has(hover)) { const [hx, hy] = pos.get(hover); glow(hx, hy, 26 + 5 * Math.sin(now / 260), '200,224,255', 0.32); }
+      ctx.restore();
     }
 
     // Marks.
@@ -220,8 +275,19 @@ export function createLoopView(canvas, loop, { onPick, onHover }) {
   });
   new ResizeObserver(() => layout()).observe(canvas);
 
+  function tick() { loopId = 0; if (!L || !moving()) return; draw(); loopId = requestAnimationFrame(tick); }
+  /** Starts the lights if they may run, or settles on the still drawing if they may not. */
+  function wake() {
+    if (!L) return;
+    if (moving()) { if (!loopId) loopId = requestAnimationFrame(tick); }
+    else { cancelAnimationFrame(loopId); loopId = 0; draw(); }
+  }
+  document.addEventListener('visibilitychange', wake);
+  new IntersectionObserver((entries) => { onScreen = entries[entries.length - 1].isIntersecting; wake(); }).observe(canvas);
+
   return {
-    setState(next) { state = { ...state, ...next }; draw(); },
+    setState(next) { state = { ...state, ...next }; draw(); wake(); },
+    motionChanged: wake,
     drawnNodes: () => drawn.map((d) => d.node),
     resize: layout,
   };

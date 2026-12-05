@@ -16,7 +16,9 @@ const plural = (k, one, many) => `${n(k)} ${k === 1 ? one : many}`;
 /** "on 5 Dec" for one day, "from 5 Dec to 7 Dec" for two; fmt formats one end. */
 const span = (a, b, fmt = shortDay) => (a === b ? `on ${fmt(a)}` : `from ${fmt(a)} to ${fmt(b)}`);
 const motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+let paused = false;                       // the page's own Pause button
 let reducedMotion = motionQuery.matches;
+const still = () => reducedMotion || paused;
 const $ = (s) => document.querySelector(s);
 /** Replaces a box's children, skipping the null, false and 0 that optional parts leave behind. */
 const fill = (box, parts) => box.replaceChildren(...[parts].flat(Infinity).filter((x) => x != null && x !== false && x !== 0 && x !== ''));
@@ -59,11 +61,20 @@ async function main() {
   fillRules();
   fillLoopSide();
 
-  sky = createSky($('#sky'), B, { onPick: pickBuild, onHover: tip, reducedMotion: () => reducedMotion });
-  loopView = createLoopView($('#loopsky'), LP, { onPick: pickLoop, onHover: tip });
+  sky = createSky($('#sky'), B, { onPick: pickBuild, onHover: tip, reducedMotion: still });
+  loopView = createLoopView($('#loopsky'), LP, { onPick: pickLoop, onHover: tip, reducedMotion: still });
   fillLoopNodes();
   setupLive();
-  motionQuery.addEventListener('change', (e) => { reducedMotion = e.matches; sky.motionChanged(); });
+  const motionButton = $('#motion');
+  const showMotion = () => {
+    motionButton.hidden = reducedMotion;                     // nothing moves, so there is nothing to pause
+    motionButton.textContent = paused ? 'Play motion' : 'Pause motion';
+    motionButton.setAttribute('aria-pressed', String(paused));
+    sky.motionChanged(); loopView.motionChanged();
+  };
+  motionButton.addEventListener('click', () => { paused = !paused; showMotion(); });
+  motionQuery.addEventListener('change', (e) => { reducedMotion = e.matches; showMotion(); });
+  showMotion();
 
   // The first paint already shows a finding: the Copilot-first rule, and the work made under it.
   if (findings.stale) { state.selected = findings.first; state.finding = 'harness'; }
@@ -346,23 +357,103 @@ function fillRules() {
 
 // ---- Tooltip -------------------------------------------------------------------------------------
 
-function tip(o, x, y) {
-  const el = $('#tip');
-  if (!o) { el.hidden = true; return; }
-  let text;
-  if (o.kind === 'commit') text = `${o.short} · ${o.day}${o.docsOnly ? ' · docs only' : ''}\n${o.subject}`;
-  else if (o.kind === 'revision') text = `${o.id} · ${shortDay(o.at)}${o.isHead ? ' · current' : ' · replaced'}\n${o.decision.title}`;
-  else if (o.kind === 'brief') text = `${o.id} · ${shortDay(o.at)} · ${plural(o.revisions.length, 'revision', 'revisions')}\n${plural(o.commits.length, 'commit', 'commits')} made under it`;
-  else if (o.kind === 'file') text = `${o.path}\nlast changed ${o.last ? o.last.day : ''}`;
-  else if (o.label) text = `${o.label}${o.props.role ? ' · ' + o.props.role : ''}${o.props.path ? ' · ' + o.props.path : ''}`;
-  if (!text) { el.hidden = true; return; }
-  el.textContent = text;
-  el.hidden = false;
-  const w = el.offsetWidth, hgt = el.offsetHeight;
-  el.style.left = Math.max(6, Math.min(window.innerWidth - w - 6, x + 14)) + 'px';
-  el.style.top = Math.max(6, y - hgt - 12 < 0 ? y + 18 : y - hgt - 12) + 'px';
+/** What the pointer is over, in words: what kind of mark it is, its facts, what the mark means, what a click does. */
+function tipParts(o) {
+  const hhmm = (iso) => (iso ? iso.slice(11, 16) : '');
+  if (o.kind === 'commit') {
+    const rules = o.brief ? revisionsInForce(o).length : 0;
+    return { kind: o.merge ? 'Commit · a merge' : o.docsOnly ? 'Commit · documentation only' : 'Commit',
+      title: `${o.short} · ${shortDay(o.at)}`, body: o.subject,
+      facts: [o.files.length ? plural(o.files.length, 'file changed', 'files changed') : 'lists no files of its own',
+        o.brief ? `${plural(rules, 'rule revision', 'rule revisions')} in the brief when it was made` : 'made before any brief held a rule'],
+      what: 'One point is one commit, placed in the area of the files it changed. A ring changed only documentation.',
+      act: 'Click to follow it up to the rules in force when it was made.' };
+  }
+  if (o.kind === 'revision') {
+    const under = commitsUnder(o).length, stale = staleWork(o);
+    return { kind: o.isHead ? 'Rule · current words' : 'Rule · replaced words', title: `${o.decision.key} #${o.seq}`, body: o.decision.title,
+      facts: [`in the briefs from ${shortDay(o.at)}`, `${plural(under, 'commit', 'commits')} made while these words were in the briefs`],
+      warn: stale && stale.files.length ? `${plural(stale.files.length, 'file', 'files')} changed under these words and not touched since they were replaced` : null,
+      what: 'A star is a rule’s words at one moment. Filled is current; hollow and struck through is replaced. Its size is the number of commits made under it.',
+      act: 'Click to light everything made under these words.' };
+  }
+  if (o.kind === 'brief') {
+    return { kind: 'Brief', title: `${o.id} · ${shortDay(o.at)}`,
+      facts: [`${plural(o.revisions.length, 'rule revision', 'rule revisions')} in force`, `${plural(o.commits.length, 'commit', 'commits')} made under it`],
+      what: 'A diamond on the horizon is the rule files as they stood at one commit. Its words were in force until the next diamond.',
+      act: 'Click to open the commit that first carried it.' };
+  }
+  if (o.kind === 'file') {
+    return { kind: o.inTree ? 'File' : 'File · no longer in the tree', title: o.path,
+      facts: [`${plural(o.touches.length, 'commit', 'commits')} changed it`, o.last ? `last changed ${shortDay(o.last.at)}` : null],
+      what: 'A speck of dust is one file, placed at its last change.',
+      act: 'Click to see the commits that changed it and the rules in force at its last change.' };
+  }
+  if (o.kind === 'region') {
+    const when = o.day ? `${shortDay(o.day)}: ${plural(o.dayCount.n, 'commit', 'commits')} that day` : null;
+    if (o.region === 'rule') return { kind: 'Rule row', title: o.decision.key, body: o.decision.title,
+      facts: [`${plural(o.decision.revisions.length, 'revision', 'revisions')} of its words, in ${o.decision.path}`, when],
+      what: 'Each star on this row is this rule’s words at one moment. An arrow runs from replaced words to the words that replaced them.' };
+    if (o.region === 'horizon') return { kind: 'The horizon', title: 'Rules above, work below', facts: [when],
+      what: 'Each diamond is a commit that changed a rule file. Time runs from left to right.' };
+    if (o.region === 'merges') return { kind: 'Row', title: 'Commits that list no files', facts: [when],
+      what: 'Merges and empty commits sit just under the horizon. They never count as documentation only.' };
+    if (o.region === 'band') return { kind: 'Area', title: `${o.band.label} · ${o.band.note}`,
+      facts: [`${plural(o.commits, 'commit', 'commits')} and ${plural(o.files, 'file', 'files')} drawn here`, when],
+      what: 'A commit that changed several areas sits in the one highest on the screen.' };
+    if (o.region === 'axis') return { kind: 'Day', title: longDay(o.day),
+      facts: [plural(o.dayCount.n, 'commit', 'commits'), o.dayCount.n ? `${n(o.dayCount.d)} changed only documentation (${pct(o.dayCount.d, o.dayCount.n)}%)` : null],
+      what: 'Days are in UTC.' };
+    return null;
+  }
+  // Marks of the recorded loop.
+  const p = o.props || {};
+  if (o.label === 'Session') return { kind: 'Session', title: `${p.role} · Claude Code`, facts: [p.started ? `started ${hhmm(p.started)} UTC` : null],
+    what: 'One chat of an agent. The lines above it are the rules it was given; below it is what it made.', act: 'Click to read its record.' };
+  if (o.label === 'Revision') {
+    const said = p.basis === 'user-stated' && p.state === 'approved';
+    const seq = o.decision ? o.decision.revisions.indexOf(o) + 1 : 0;
+    return { kind: said ? 'Rule · said by you' : p.state === 'superseded' ? 'Rule · replaced' : p.state === 'proposed' ? 'Rule · an assumption, not approved' : `Rule · ${p.state}`,
+      title: `${o.decision?.props.key ?? 'revision'} R${seq}`, body: p.text,
+      what: 'A rule’s words at one moment. Only the owner’s own sentence becomes an approved rule.', act: 'Click to read its record.' };
+  }
+  if (o.label === 'Interaction') return { kind: 'Your words', body: `“${p.text}”`, facts: [p.at ? `typed at ${hhmm(p.at)} UTC` : null],
+    what: 'The sentence the owner typed in the composer, kept as typed. The approved rule is made from it.', act: 'Click to read its record.' };
+  if (o.label === 'Artifact') return { kind: 'File version', title: p.path, facts: [o.session ? `written by the ${o.session.props.role} session` : null],
+    what: 'One version of a file that a session wrote.', act: 'Click to read its record.' };
+  if (o.label === 'Check') return { kind: p.passed ? 'Check · passed' : 'Check · failed', title: `${p.rowCount} rows arrived`,
+    facts: [(p.missing || []).length ? `row ${p.missing.join(', ')} missing` : 'none missing'],
+    what: 'A test result, tied to the file version it ran against.', act: 'Click to read its record.' };
+  if (o.label) return { kind: o.label, title: p.role ?? p.path ?? p.key ?? '' };
+  return null;
 }
 
+let tipKey = null;
+function tip(o, x, y) {
+  const el = $('#tip');
+  if (!o) { el.hidden = true; tipKey = null; return; }
+  // The same mark under a moving pointer keeps its text; only the position follows.
+  const key = o.kind === 'region' ? `${o.region}|${o.decision?.key ?? o.band?.id ?? ''}|${o.day}` : o;
+  if (key !== tipKey) {
+    const parts = tipParts(o);
+    if (!parts) { el.hidden = true; tipKey = null; return; }
+    tipKey = key;
+    el.classList.toggle('quiet', o.kind === 'region');
+    fill(el, [
+      h('p', { class: 'tip-kind' }, parts.kind),
+      parts.title ? h('p', { class: 'tip-title' }, parts.title) : null,
+      parts.body ? h('p', { class: 'tip-body' }, parts.body) : null,
+      (parts.facts || []).filter(Boolean).map((f) => h('p', { class: 'tip-fact' }, f)),
+      parts.warn ? h('p', { class: 'tip-warn' }, parts.warn) : null,
+      parts.what ? h('p', { class: 'tip-what' }, parts.what) : null,
+      parts.act ? h('p', { class: 'tip-act' }, parts.act) : null,
+    ]);
+  }
+  el.hidden = false;
+  const w = el.offsetWidth, hgt = el.offsetHeight;
+  el.style.left = Math.max(6, Math.min(window.innerWidth - w - 6, x + 16)) + 'px';
+  el.style.top = Math.max(6, y - hgt - 14 < 0 ? Math.min(window.innerHeight - hgt - 6, y + 20) : y - hgt - 14) + 'px';
+}
 // ---- The Cypher panel ----------------------------------------------------------------------------
 
 let currentCypher = null;
