@@ -21,11 +21,20 @@ internal sealed class MemoryGraphCanvas : Control
     private sealed record Gesture(IPointer Pointer, Point Start, Point Last, MemoryGraphSelection Hit, Vector InitialOffset, bool Moved = false);
     private sealed record CameraMotion(Camera From, Camera To, long Started);
     private sealed record NodeMotion(Dictionary<MemoryGraphKey, Vector> From, long Started);
+    /// <summary>The wave that paints new nodes and relationships. It starts at the first frame drawn after it is planned.</summary>
+    private sealed record Reveal(IReadOnlyDictionary<MemoryGraphKey, int> Levels, HashSet<MemoryGraphKey> Nodes,
+        HashSet<MemoryGraphEdge> Edges, double Step, double Duration, long? Started);
+    /// <summary>The selection's halo, rings and travelling light. It waits for a running wave to end.</summary>
+    private sealed record SelectionPulse(MemoryGraphSelection Target, long? Started);
     private readonly Dictionary<MemoryGraphKey, Point> anchors = [];
     private readonly Dictionary<MemoryGraphKey, Vector> offsets = [];
     private readonly Dictionary<MemoryGraphKey, (IBrush Brush, string Mark)> harnessMarks = [];
     private readonly List<MemoryGraphEdgeCaption> edgeCaptions = [];
     private readonly DispatcherTimer timer;
+    private readonly DispatcherTimer repeatTimer;
+    private IReadOnlyDictionary<MemoryGraphKey, int> relationships = new Dictionary<MemoryGraphKey, int>();
+    private Reveal? reveal;
+    private SelectionPulse? pulse;
     private MemoryGraph graph = MemoryGraph.Empty;
     private MemoryGraphSelection selection;
     private Camera camera = new(default, 1);
@@ -38,6 +47,11 @@ internal sealed class MemoryGraphCanvas : Control
     private Rect? cardOcclusion;
     internal event Action<MemoryGraphSelection>? Selected;
     internal IReadOnlyList<MemoryGraphEdgeCaption> EdgeCaptions => edgeCaptions;
+    /// <summary>True while a frame timer or the wait for the next travelling light is running.</summary>
+    internal bool MotionRunning => timer.IsEnabled || repeatTimer.IsEnabled;
+    internal bool IsRevealing => reveal is not null;
+    internal int RevealsStarted { get; private set; }
+    internal int RevealingNodes => reveal?.Nodes.Count ?? 0;
 
     internal MemoryGraphCanvas()
     {
@@ -47,6 +61,13 @@ internal sealed class MemoryGraphCanvas : Control
         AutomationProperties.SetHelpText(this, "Arrow keys select nodes and relationships. Plus, minus and zero control the camera.");
         timer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(16) };
         timer.Tick += (_, _) => Tick();
+        repeatTimer = new DispatcherTimer();
+        repeatTimer.Tick += (_, _) =>
+        {
+            repeatTimer.Stop();
+            if (pulse is not null && !ReducedMotion && IsEffectivelyVisible) timer.Start();
+            InvalidateVisual();
+        };
     }
 
     protected override AutomationPeer OnCreateAutomationPeer() => new ControlAutomationPeer(this);
@@ -59,17 +80,22 @@ internal sealed class MemoryGraphCanvas : Control
             reducedMotion = value;
             if (!value) return;
             if (cameraMotion is { } motion) camera = motion.To;
-            cameraMotion = null; nodeMotion = null;
+            cameraMotion = null; nodeMotion = null; reveal = null; pulse = null;
             if (drag is null) offsets.Clear();
-            timer.Stop(); InvalidateVisual();
+            timer.Stop(); repeatTimer.Stop(); InvalidateVisual();
         }
     }
 
-    internal void SetGraph(MemoryGraph value, ReplayScene scene)
+    /// <param name="continuing">True when the scope is the same and only the clock moved: nodes and relationships
+    /// already on screen stay, and only the new ones are painted by the wave.</param>
+    internal void SetGraph(MemoryGraph value, ReplayScene scene, bool continuing = false)
     {
         if (ReferenceEquals(value, graph)) return;
+        var previous = graph;
         CancelGesture();
         graph = value;
+        relationships = MemoryGraphMotion.Relationships(graph);
+        PlanReveal(previous, continuing);
         Focusable = graph.Nodes.Count > 0;
         anchors.Clear();
         harnessMarks.Clear();
@@ -92,7 +118,34 @@ internal sealed class MemoryGraphCanvas : Control
         Fit();
     }
 
-    internal void SetSelection(MemoryGraphSelection next) { selection = next; InvalidateVisual(); }
+    private void PlanReveal(MemoryGraph previous, bool continuing)
+    {
+        var sameNodes = previous.Nodes.Count == graph.Nodes.Count && graph.Nodes.Keys.All(previous.Nodes.ContainsKey);
+        if (sameNodes && previous.Edges.Count == graph.Edges.Count && graph.Edges.ToHashSet().SetEquals(previous.Edges)) return;
+        // A wave that never reached the screen has shown nothing yet, so the whole new graph is new.
+        if (reveal is { Started: null }) continuing = false;
+        var shownNodes = continuing ? graph.Nodes.Keys.Where(previous.Nodes.ContainsKey).ToHashSet() : [];
+        var shownEdges = continuing ? previous.Edges.ToHashSet() : [];
+        var nodes = graph.Nodes.Keys.Where(key => !shownNodes.Contains(key)).ToHashSet();
+        var edges = graph.Edges.Where(edge => !shownEdges.Contains(edge)).ToHashSet();
+        if (ReducedMotion || nodes.Count + edges.Count == 0) { reveal = null; StartPendingPulse(); return; }
+        var levels = MemoryGraphMotion.Levels(graph.Nodes.Keys, graph.Edges, Column, shownNodes);
+        var deepest = nodes.Select(key => levels[key]).Concat(edges.Select(edge => levels[edge.From])).DefaultIfEmpty(0).Max();
+        reveal = new(levels, nodes, edges, MemoryGraphMotion.RevealStep(deepest), MemoryGraphMotion.RevealDuration(deepest), null);
+        RevealsStarted++;
+    }
+
+    internal void SetSelection(MemoryGraphSelection next)
+    {
+        if (next != selection)
+        {
+            selection = next;
+            repeatTimer.Stop();
+            pulse = next != default && !ReducedMotion ? new(next, reveal is null ? Stopwatch.GetTimestamp() : null) : null;
+            UpdateTimer();
+        }
+        InvalidateVisual();
+    }
 
     internal void SetCardOcclusion(Rect? bounds)
     {
@@ -106,7 +159,8 @@ internal sealed class MemoryGraphCanvas : Control
         var pointer = drag?.Pointer;
         drag = null;
         if (pointer?.Captured == this) pointer.Capture(null);
-        cameraMotion = null; nodeMotion = null; offsets.Clear(); timer.Stop();
+        cameraMotion = null; nodeMotion = null; offsets.Clear();
+        UpdateTimer();
         edgeCaptions.Clear();
         ToolTip.SetTip(this, null);
         InvalidateVisual();
@@ -168,14 +222,32 @@ internal sealed class MemoryGraphCanvas : Control
         if (graph.Nodes.Count == 0) return;
         if (needsFit || Math.Abs(lastFitBounds.Width - Bounds.Width) > 40 || Math.Abs(lastFitBounds.Height - Bounds.Height) > 40)
             FitCamera();
+        var now = Stopwatch.GetTimestamp();
+        EnsureMotion(now);
+        var wave = reveal is { Started: { } began } ? Seconds(began, now) : 0;
+        double? lit = pulse is { Started: { } lightFrom } ? Seconds(lightFrom, now) : null;
+        var phase = lit is { } litFor ? MemoryGraphMotion.CyclePhase(litFor) : 0;
+        var pulses = new Dictionary<MemoryGraphKey, double>();
+        var progress = new Dictionary<MemoryGraphEdge, double>();
         var adjacent = new HashSet<MemoryGraphKey>();
         foreach (var edge in graph.Edges)
         {
             var selected = selection.Edge == edge;
             var related = selected || edge.From == selection.Node || edge.To == selection.Node;
             if (related) { adjacent.Add(edge.From); adjacent.Add(edge.To); }
-            DrawEdge(context, edge, related, selected);
+            var drawn = reveal is { } planned && planned.Edges.Contains(edge)
+                ? MemoryGraphMotion.EdgeProgress(planned.Levels[edge.From], planned.Step, wave) : 1;
+            progress[edge] = drawn;
+            double? light = lit is not null && related ? phase : null;
+            if (light is not null)
+            {
+                // The light runs in the relationship's own direction; each end glows as the light passes it.
+                Glow(edge.From, MemoryGraphMotion.Pulse(phase, MemoryGraphMotion.DepartureTime));
+                Glow(edge.To, MemoryGraphMotion.Pulse(phase, MemoryGraphMotion.ArrivalTime));
+            }
+            DrawEdge(context, edge, related, selected, drawn, light);
         }
+        if (lit is not null && selection.Node is { } chosen) Glow(chosen, MemoryGraphMotion.Pulse(phase, 0));
         var viewport = new Rect(Bounds.Size);
         var visibleNodes = viewport.Inflate(95);
         var occupied = new List<Rect>();
@@ -183,26 +255,84 @@ internal sealed class MemoryGraphCanvas : Control
         foreach (var node in graph.Nodes.Values)
         {
             var center = Screen(PointOf(node.Key));
-            if (visibleNodes.Contains(center)) DrawNode(context, node, center, selection.Node == node.Key, adjacent.Contains(node.Key), occupied);
+            if (!visibleNodes.Contains(center)) continue;
+            var appear = 1d;
+            var glow = MemoryGraphMotion.RestGlow;
+            if (reveal is { } arriving && arriving.Nodes.Contains(node.Key))
+            {
+                appear = MemoryGraphMotion.NodeAppearance(arriving.Levels[node.Key], arriving.Step, wave);
+                glow = MemoryGraphMotion.NodeGlow(arriving.Levels[node.Key], arriving.Step, wave);
+            }
+            if (pulses.TryGetValue(node.Key, out var passing))
+                glow = Math.Max(glow, MemoryGraphMotion.RestGlow + (1 - MemoryGraphMotion.RestGlow) * passing);
+            var isSelected = selection.Node == node.Key;
+            var halo = !isSelected ? 0 : lit is { } since ? MemoryGraphMotion.HaloOpacity(since) : pulse is { Started: null } ? 0 : 1;
+            DrawNode(context, node, center, isSelected, adjacent.Contains(node.Key), occupied, appear, glow, halo, isSelected ? lit : null);
         }
-        foreach (var edge in graph.Edges.OrderBy(CaptionPriority)) DrawEdgeCaption(context, edge, viewport, occupied);
+        foreach (var edge in graph.Edges.OrderBy(CaptionPriority)) DrawEdgeCaption(context, edge, viewport, occupied, progress[edge]);
+
+        void Glow(MemoryGraphKey key, double value)
+        {
+            if (value > pulses.GetValueOrDefault(key)) pulses[key] = value;
+        }
     }
 
-    private void DrawEdge(DrawingContext context, MemoryGraphEdge edge, bool related, bool selected)
+    private void DrawEdge(DrawingContext context, MemoryGraphEdge edge, bool related, bool selected, double drawn, double? lightPhase)
     {
         var from = Screen(PointOf(edge.From)); var to = Screen(PointOf(edge.To));
         var vector = Delta(to, from); var length = vector.Length;
-        if (length < 2 * Radius + 2) return;
+        var fromRadius = NodeRadius(edge.From); var toRadius = NodeRadius(edge.To);
+        if (length < fromRadius + toRadius + 2 || drawn <= 0) return;
         var unit = vector / length;
-        var end = to - unit * (Radius + 1);
+        var start = from + unit * fromRadius;
+        var end = to - unit * (toRadius + 1);
         var pen = new Pen(related ? Night.Copilot : Night.Strong, selected ? 2.6 : related ? 1.8 : 1,
             edge.Type == "SUPERSEDES" ? new DashStyle([5, 3], 0) : null);
-        context.DrawLine(pen, from + unit * Radius, end);
+        var line = Delta(end, start);
+        if (drawn < 1)
+        {
+            // The wave draws the line from its source; a small light travels ahead of it.
+            var tip = start + line * drawn;
+            context.DrawLine(pen, start, tip);
+            DrawLight(context, tip, Night.Text);
+            return;
+        }
+        context.DrawLine(pen, start, end);
         var side = new Vector(-unit.Y, unit.X);
         var arrow = new Pen(pen.Brush, related ? 1.65 : 1);
         context.DrawLine(arrow, end - unit * 7 - side * 3.4, end);
         context.DrawLine(arrow, end - unit * 7 + side * 3.4, end);
+        if (lightPhase is not { } phase) return;
+        var trail = MemoryGraphMotion.TrailOpacity(phase);
+        var at = MemoryGraphMotion.LightProgress(phase);
+        if (trail > 0)
+            context.DrawLine(new Pen(Tint(Night.Text, .55 * trail), selected ? 2.6 : 2) { LineCap = PenLineCap.Round }, start, start + line * (at ?? 1));
+        if (at is { } travelled) DrawLight(context, start + line * travelled, Night.Text);
     }
+
+    private static void DrawLight(DrawingContext context, Point at, IBrush tone)
+    {
+        var color = ColorOf(tone);
+        context.DrawEllipse(new RadialGradientBrush
+        {
+            GradientStops = { new GradientStop(Alpha(color, .9), 0), new GradientStop(Alpha(color, .35), .3), new GradientStop(Alpha(color, 0), 1) }
+        }, null, at, 7, 7);
+    }
+
+    private static void DrawGlow(DrawingContext context, Point at, double radius, Color color, double intensity, double reach = 2.4)
+    {
+        if (intensity <= 0) return;
+        var outer = radius * reach;
+        context.DrawEllipse(new RadialGradientBrush
+        {
+            GradientStops = { new GradientStop(Alpha(color, .55 * intensity), 0), new GradientStop(Alpha(color, .55 * intensity), radius / outer),
+                new GradientStop(Alpha(color, 0), 1) }
+        }, null, at, outer, outer);
+    }
+
+    private static Color ColorOf(IBrush brush) => brush is ISolidColorBrush solid ? solid.Color : Colors.White;
+    private static Color Alpha(Color color, double share) => Color.FromArgb((byte)Math.Round(color.A * Math.Clamp(share, 0, 1)), color.R, color.G, color.B);
+    private static IBrush Tint(IBrush brush, double share) => new SolidColorBrush(Alpha(ColorOf(brush), share));
 
     private int CaptionPriority(MemoryGraphEdge edge)
     {
@@ -212,7 +342,7 @@ internal sealed class MemoryGraphCanvas : Control
             edge.From == selected.To || edge.To == selected.To) ? 1 : 2;
     }
 
-    private void DrawEdgeCaption(DrawingContext context, MemoryGraphEdge edge, Rect viewport, List<Rect> occupied)
+    private void DrawEdgeCaption(DrawingContext context, MemoryGraphEdge edge, Rect viewport, List<Rect> occupied, double drawn)
     {
         const double minFont = 9.5;
         const double padding = 3;
@@ -220,7 +350,8 @@ internal sealed class MemoryGraphCanvas : Control
         var vector = Delta(to, from);
         var midpoint = from + vector * .5;
         if (!viewport.Contains(midpoint) || occupied.Any(box => box.Contains(midpoint))) return;
-        var available = Math.Min(vector.Length - 2 * Radius - 14, 2 * Math.Min(midpoint.X, viewport.Right - midpoint.X)) - 2 * padding;
+        var available = Math.Min(vector.Length - NodeRadius(edge.From) - NodeRadius(edge.To) - 14,
+            2 * Math.Min(midpoint.X, viewport.Right - midpoint.X)) - 2 * padding;
         if (available <= 0) return;
         var title = edge.Type.Replace('_', ' ').ToLowerInvariant();
         var selected = selection.Edge == edge;
@@ -233,31 +364,56 @@ internal sealed class MemoryGraphCanvas : Control
             var textBounds = CenteredBounds(text, midpoint);
             var bounds = textBounds.Inflate(new Thickness(padding, 1));
             if (!viewport.Contains(bounds.TopLeft) || !viewport.Contains(bounds.BottomRight) || occupied.Any(other => other.Intersects(bounds))) continue;
-            context.DrawRectangle(Night.Ground, selected ? new Pen(Night.Copilot, 1) : null, bounds, 3, 3);
-            context.DrawText(text, textBounds.TopLeft);
+            // A caption keeps its place during the wave and becomes visible as its line completes.
+            using (Fade(context, drawn * drawn))
+            {
+                context.DrawRectangle(Night.Ground, selected ? new Pen(Night.Copilot, 1) : null, bounds, 3, 3);
+                context.DrawText(text, textBounds.TopLeft);
+            }
             occupied.Add(bounds.Inflate(1));
             edgeCaptions.Add(new(edge, title, bounds, font));
             break;
         }
     }
 
-    private void DrawNode(DrawingContext context, MemoryGraphNode node, Point at, bool selected, bool related, List<Rect> occupied)
+    private void DrawNode(DrawingContext context, MemoryGraphNode node, Point at, bool selected, bool related, List<Rect> occupied,
+        double appear, double glow, double halo, double? selectedFor)
     {
-        var radius = Radius;
+        var radius = NodeRadius(node.Key);
         var kind = node.Key.Kind;
         var failed = kind == MemoryGraphKind.Check && node.Facts.Contains(("Result", "Failed"));
         var mark = harnessMarks.GetValueOrDefault(node.Key);
         var brush = mark.Brush ?? NodeTone(kind, failed);
         var pen = new Pen(selected ? Night.Text : brush, selected ? 2.5 : 1.35);
         var fill = selected || related ? Night.Raised : Night.Panel;
-        context.DrawEllipse(fill, pen, at, radius, radius);
+        // Placement is the same before and after the wave, so labels and captions never jump.
         occupied.Add(new Rect(at.X - radius - 2, at.Y - radius - 2, (radius + 2) * 2, (radius + 2) * 2));
-        var glyph = kind == MemoryGraphKind.Harness ? mark.Mark ?? Mark(kind) : Mark(kind, failed);
-        if (camera.Scale > .28 || selected) Label(context, glyph, at, brush, 9, 25);
-        if (selected || related || camera.Scale > .57)
-            occupied.Add(Label(context, node.Label, at + new Vector(0, radius + 11), selected ? Night.Text : Night.Secondary,
-                10.5, 130, backing: selected).Inflate(1));
+        using (Fade(context, appear))
+        {
+            DrawGlow(context, at, radius, ColorOf(brush), glow);
+            if (halo > 0)
+            {
+                // Drawn only: the halo and its rings never take pointer input.
+                DrawGlow(context, at, radius, ColorOf(Night.Copilot), .7 * halo, 2.9);
+                context.DrawEllipse(null, new Pen(Tint(Night.Copilot, .6 * halo), 1.2), at, radius + 5, radius + 5);
+            }
+            for (var index = 0; selectedFor is { } since && index < MemoryGraphMotion.RingCount; index++)
+            {
+                if (MemoryGraphMotion.Ring(index, since) is not { } ring) continue;
+                var reach = radius + 5 + ring.Growth * 30;
+                context.DrawEllipse(null, new Pen(Tint(Night.Copilot, .35 * ring.Opacity), 6), at, reach, reach);
+                context.DrawEllipse(null, new Pen(Tint(Night.Text, ring.Opacity), 1.2), at, reach, reach);
+            }
+            context.DrawEllipse(fill, pen, at, radius, radius);
+            var glyph = kind == MemoryGraphKind.Harness ? mark.Mark ?? Mark(kind) : Mark(kind, failed);
+            if (camera.Scale > .28 || selected) Label(context, glyph, at, brush, 9, 25);
+            if (selected || related || camera.Scale > .57)
+                occupied.Add(Label(context, node.Label, at + new Vector(0, radius + 11), selected ? Night.Text : Night.Secondary,
+                    10.5, 130, backing: selected).Inflate(1));
+        }
     }
+
+    private static IDisposable? Fade(DrawingContext context, double opacity) => opacity < 1 ? context.PushOpacity(Math.Max(0, opacity)) : null;
 
     private static Rect Label(DrawingContext context, string label, Point center, IBrush brush, double size, double maxWidth, bool backing = false)
     {
@@ -282,6 +438,8 @@ internal sealed class MemoryGraphCanvas : Control
         var point = e.GetPosition(this);
         var hit = Hit(point);
         cameraMotion = null; nodeMotion = null;
+        // Touching the graph completes the wave, so nothing the pointer can reach is still invisible.
+        if (reveal is not null) { reveal = null; StartPendingPulse(); }
         drag = new(e.Pointer, point, point, hit, hit.Node is { } node ? offsets.GetValueOrDefault(node) : default);
         Focus(); e.Pointer.Capture(this); e.Handled = true;
     }
@@ -361,7 +519,12 @@ internal sealed class MemoryGraphCanvas : Control
     }
 
     protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
-    { CancelGesture(); base.OnDetachedFromVisualTree(e); }
+    {
+        CancelGesture();
+        if (reveal is { Started: not null }) reveal = null;
+        timer.Stop(); repeatTimer.Stop();
+        base.OnDetachedFromVisualTree(e);
+    }
 
     private void EndGesture()
     {
@@ -394,13 +557,55 @@ internal sealed class MemoryGraphCanvas : Control
                 foreach (var (key, offset) in settle.From) offsets[key] = offset * displacement;
             }
         }
-        if (cameraMotion is null && nodeMotion is null) timer.Stop();
+        var now = Stopwatch.GetTimestamp();
+        if (reveal is { Started: { } began } wave && Seconds(began, now) >= wave.Duration) { reveal = null; StartPendingPulse(); }
+        if (!IsEffectivelyVisible) { timer.Stop(); repeatTimer.Stop(); return; }
+        if (!Moving(now)) { timer.Stop(); ScheduleRepeat(now); }
         InvalidateVisual();
     }
+
+    private void StartPendingPulse()
+    {
+        if (reveal is null && pulse is { Started: null } waiting) pulse = waiting with { Started = Stopwatch.GetTimestamp() };
+    }
+
+    private bool Moving(long now) => cameraMotion is not null || nodeMotion is not null || reveal is { Started: not null } ||
+        pulse is { Started: { } began } && MemoryGraphMotion.SelectionMoving(Seconds(began, now));
+
+    private void UpdateTimer()
+    {
+        if (Moving(Stopwatch.GetTimestamp())) { repeatTimer.Stop(); timer.Start(); }
+        else timer.Stop();
+    }
+
+    /// <summary>Called from Render: starts a planned wave on its first frame and resumes a selection's light after the canvas was hidden.</summary>
+    private void EnsureMotion(long now)
+    {
+        if (ReducedMotion) return;
+        if (reveal is { Started: null } planned && Bounds.Width > 0 && Bounds.Height > 0) reveal = planned with { Started = now };
+        StartPendingPulse();
+        if (Moving(now)) { if (!timer.IsEnabled) { repeatTimer.Stop(); timer.Start(); } }
+        else if (!timer.IsEnabled && !repeatTimer.IsEnabled) ScheduleRepeat(now);
+    }
+
+    /// <summary>Between two passes of the travelling light nothing moves, so only a one-shot wait runs.</summary>
+    private void ScheduleRepeat(long now)
+    {
+        repeatTimer.Stop();
+        if (pulse is not { Started: { } began } || ReducedMotion || !IsEffectivelyVisible) return;
+        repeatTimer.Interval = TimeSpan.FromSeconds(Math.Max(.016, MemoryGraphMotion.NextCycleDelay(Seconds(began, now))));
+        repeatTimer.Start();
+    }
+
+    private static double Seconds(long from, long now) => Stopwatch.GetElapsedTime(from, now).TotalSeconds;
 
     private static double Ease(long start) => 1 - Math.Pow(1 - Math.Min(1, Stopwatch.GetElapsedTime(start).TotalMilliseconds / 220), 3);
     private static Vector Delta(Point first, Point second) => new(first.X - second.X, first.Y - second.Y);
     private double Radius => Math.Clamp(camera.Scale * 14, 6, 22);
+    /// <summary>Each drawn node is one recorded node, sized by its relationships in this graph. Used for drawing, hits, lines and labels.</summary>
+    internal double NodeRadius(MemoryGraphKey key) => Radius * MemoryGraphMotion.RadiusScale(relationships.GetValueOrDefault(key));
+    internal int RelationshipCount(MemoryGraphKey key) => relationships.GetValueOrDefault(key);
+    internal MemoryGraphSelection HitAt(Point point) => Hit(point);
     private Point PointOf(MemoryGraphKey key) => anchors[key] + offsets.GetValueOrDefault(key);
     internal Point? PositionOf(MemoryGraphKey key) => anchors.ContainsKey(key) ? Screen(PointOf(key)) : null;
     private Point Screen(Point p) => new Point(Bounds.Width / 2, Bounds.Height / 2) + Delta(p, camera.Center) * camera.Scale;
@@ -410,11 +615,11 @@ internal sealed class MemoryGraphCanvas : Control
         foreach (var caption in edgeCaptions)
             if (caption.Bounds.Contains(p)) return new(null, caption.Edge);
         MemoryGraphKey? node = null;
-        var best = Radius + 5;
+        var best = double.MaxValue;
         foreach (var key in anchors.Keys)
         {
             var distance = Delta(Screen(PointOf(key)), p).Length;
-            if (distance < best) { best = distance; node = key; }
+            if (distance < NodeRadius(key) + 5 && distance < best) { best = distance; node = key; }
         }
         if (node is not null) return new(node, null);
         MemoryGraphEdge? selectedEdge = null;
@@ -422,7 +627,7 @@ internal sealed class MemoryGraphCanvas : Control
         foreach (var edge in graph.Edges)
         {
             var from = Screen(PointOf(edge.From)); var vector = Delta(Screen(PointOf(edge.To)), from);
-            if (vector.Length < 2 * Radius + 2) continue;
+            if (vector.Length < NodeRadius(edge.From) + NodeRadius(edge.To) + 2) continue;
             var ahead = Delta(p, from);
             var fraction = Math.Clamp((ahead.X * vector.X + ahead.Y * vector.Y) / (vector.X * vector.X + vector.Y * vector.Y), 0, 1);
             var distance = (ahead - vector * fraction).Length;
@@ -431,7 +636,7 @@ internal sealed class MemoryGraphCanvas : Control
         return new(null, selectedEdge);
     }
 
-    private static int Column(MemoryGraphKind kind) => kind switch
+    internal static int Column(MemoryGraphKind kind) => kind switch
     {
         MemoryGraphKind.Workspace or MemoryGraphKind.Decision or MemoryGraphKind.Interaction => 0,
         MemoryGraphKind.Task or MemoryGraphKind.Revision => 1,

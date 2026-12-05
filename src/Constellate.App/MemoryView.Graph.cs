@@ -147,6 +147,9 @@ public sealed partial class MemoryView
     private static Control CreateGraphLegends()
     {
         var kinds = new StackPanel { Spacing = 5 };
+        var size = Text(NodeSizeLegend, 10, Night.Secondary);
+        size.Name = "MemoryGraphNodeSizeLegend";
+        kinds.Children.Add(size);
         foreach (var kind in Enum.GetValues<MemoryGraphKind>())
         {
             var row = new WrapPanel { ItemSpacing = 6, LineSpacing = 2 };
@@ -246,10 +249,13 @@ public sealed partial class MemoryView
         if (!changed && !syncGraphSelection) return;
         if (changed)
         {
+            // Same scope, target, filter and document: only the clock moved, so the wave paints only what is new.
+            var continuing = presentedGraph is { } previous && ReferenceEquals(previous.Document, controller.Document) &&
+                previous.Scope == memoryScope && previous.Target == target && previous.Filter == filter;
             presentedGraph = scope;
             memoryGraph = MemoryGraph.At(scene, controller.Document, memoryScope, target, filter);
             var canvasFocused = graphCanvas.IsFocused;
-            graphCanvas.SetGraph(memoryGraph, scene);
+            graphCanvas.SetGraph(memoryGraph, scene, continuing);
             if (canvasFocused && !graphCanvas.Focusable && controller.View == ReplayView.Memory) scopeChoice.Focus(NavigationMethod.Tab);
         }
         if (!VisibleGraphItem(graphSelection)) graphSelection = default;
@@ -362,6 +368,9 @@ public sealed partial class MemoryView
         }
         var node = memoryGraph.Nodes[graphSelection.Node!.Value];
         body.Children.Add(Text(GraphNodeType(node.Key.Kind), 11, Night.Copilot));
+        var relationshipCount = Text(RelationshipCountText(MemoryGraphMotion.Relationships(memoryGraph)[node.Key]), 11, Night.Secondary);
+        relationshipCount.Name = "MemoryGraphRelationshipCount";
+        body.Children.Add(relationshipCount);
         if (node.Words is { } words) body.Children.Add(new SelectableTextBlock { Name = "MemoryGraphExactWords", Text = words,
             Foreground = Night.Text, TextWrapping = TextWrapping.Wrap, FontSize = 13 });
         if (node.Key.Kind == MemoryGraphKind.Task && controller.Scene.TaskBriefs.ContainsKey(node.Key.Id))
@@ -397,6 +406,11 @@ public sealed partial class MemoryView
     private static Button GraphButton(string title, string description) => new() { HorizontalAlignment = HorizontalAlignment.Stretch,
         HorizontalContentAlignment = HorizontalAlignment.Stretch, Padding = new Thickness(6, 4),
         Content = new StackPanel { Spacing = 1, Children = { Text(title, 11, Night.Text), Text(description, 10, Night.Secondary) } } };
+
+    internal const string NodeSizeLegend = "Larger nodes have more recorded relationships.";
+
+    internal static string RelationshipCountText(int count) =>
+        count + (count == 1 ? " recorded relationship" : " recorded relationships") + " in this graph · sets the node size";
 
     private static string GraphNodeType(MemoryGraphKind kind) => kind switch
     {
