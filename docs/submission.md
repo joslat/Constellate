@@ -84,18 +84,19 @@ goose finding, where two instruction files disagree, is in the README and the ex
 
 **Tagline.** Git blame for the instructions you give your coding agents.
 
-**Inspiration.** Coding agents forget, and worse, they work from rules nobody stated. When a
-check fails, nobody can say which rule the code was written under. When you change a rule,
-nobody can say which work is now wrong. Those are questions about relationships: who received
-which words, what they made with them, and what checked it.
+**Inspiration.** Coding agents forget, and worse, they work from assumptions nobody approved.
+When a check fails, nobody can say which rule the code was written under. When you change a
+rule, nobody can say what was made under the old one. Those are questions about relationships:
+who received which words, what they made, and what checked it.
 
 **What it does.** Constellate keeps a ledger in a Relate store. Each time a session is given
 a rule, the graph records which session, which revision of the rule, when and how. An agent
 can propose a rule; it becomes a rule only when you approve it, and the sentence is kept word
 for word. Change a rule, and one Cypher query shows every session that still holds the old
 one, with the files it wrote and their checks. Select a passing check, and a path runs back to
-your sentence in five hops. A desktop app draws this as it happens and replays a recorded run
-with no API key.
+the sentence you approved, in five hops. A desktop app draws this as it happens. A browser page
+replays a recorded run step by step, with nothing to install and no key, and shows the Cypher
+behind every picture.
 
 **How we used Relate.** Relate is the only database.
 - A directory store held open by `relate serve`, reached over Bolt from .NET with the Neo4j
@@ -110,8 +111,8 @@ with no API key.
 
 **Constellate on Constellate.** Coding agents built this entry in three weeks under rules
 that changed. We read our own Git history into the same shape and asked the product's
-questions of it. 233 files were made under a rule we replaced on day two and never touched
-since; 115 are code and tests. 584 of 1,102 commits changed only documentation, which made us change our plan. A
+questions of it. On 17 November the first harness changed; 233 files were changed only before
+that and never since; 115 are code and tests. 584 of 1,102 commits changed only documentation, which made us change our plan. A
 lean-delivery rule entered the brief on 29 November, and the share of documentation-only
 commits went up after it, from 50% to 58%: the graph shows what was in the brief, not whether
 it was followed.
@@ -121,13 +122,16 @@ code written under the old words stays. One script reads any such repository int
 store: each heading of `AGENTS.md` or `CLAUDE.md` is a rule, each change of its words a
 revision, each commit linked to the words that stood when it was made. No person is stored.
 In Relate's own repository, the Toolchain rule went from Rust 1.88 to 1.99 on 24 November;
-537 of the 2,571 Rust files in the tree were last changed while the old words stood. The
-count says when files last changed, nothing more.
+1,452 files were last changed while the old words stood, 537 of them among the 2,571 Rust
+files in the tree. In block/goose, two instruction files describe the system keyring
+differently; 370 commits were made while both texts stood. The counts say what the instruction
+files held when files last changed, nothing more.
 
 **Try it.** Open the explorer in a browser, on Relate's own repository:
-https://joslat.github.io/Constellate/explore/?repo=relate . Query a shipped store with one
-`relate` line. Point your own agent at it. Run the recorded replay with no key. The README
-gives each step.
+https://joslat.github.io/Constellate/explore/?repo=relate . Watch the recorded run replay:
+https://joslat.github.io/Constellate/explore/#loop . Query a shipped store with one `relate`
+line. Point your own agent at it. Run the recorded replay in the desktop app with no key. The
+README gives each step.
 
 **Challenges.** When the build began, on Relate 1.0.1, Relate had no .NET package, so the app
 talks Bolt to a `relate serve` child process with the Neo4j driver; Relate's own .NET client
@@ -142,7 +146,7 @@ says what it does not know.
 **What is next.** Attach the build's own sessions, so the graph records deliveries and not
 only what was in the tree. Question-shaped tools for agents on top of Relate's MCP server.
 
-**Built with.** Relate by Neo4j 1.0.1, Cypher, the Neo4j driver for .NET, .NET 10, C#,
+**Built with.** Relate by Neo4j (1.0.1 for the app and the stores, 1.5.0 in the browser), Cypher, the Neo4j driver for .NET, .NET 10, C#,
 Avalonia, the MCP SDK for C#, PowerShell, `@relate/relate-wasm`.
 
 **Tools statement.** Relate capabilities: Cypher with path patterns, `relate serve` (Bolt and
@@ -153,12 +157,14 @@ GitHub Copilot designed and wrote the entry, and are also the harnesses it obser
 `docs/reuse.md`.
 
 **Links.** Repository: https://github.com/joslat/Constellate . Explorer:
-https://joslat.github.io/Constellate/explore/ . Video: added by the owner.
+https://joslat.github.io/Constellate/explore/?repo=relate . The recorded run, replayed:
+https://joslat.github.io/Constellate/explore/#loop . Video: added by the owner.
 
 ## Open before submitting
 
-- The owner re-reads the Devpost rules (task R3): deadline, video length limit, required
-  fields. The text above assumes a two-minute limit and the five criteria recorded on
-  25 November.
+- The rules page was re-read on 5 December (task R3): a video of at most two minutes or a link
+  to a working demo, a public repository with the topic `relate` until 17 December, and the
+  five criteria used above. The owner pastes this text and checks the form's fields.
+- The explorer and repository links above work only once the repository is public (task S0).
 - The desktop app is verified on Windows only. The store queries and the keyless replay pass
   on Windows, Linux and macOS runners.
