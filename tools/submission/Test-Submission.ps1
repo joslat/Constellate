@@ -1,7 +1,8 @@
 <#
 .SYNOPSIS
-Checks that the numbers in the judge-facing documents come out of the two committed Relate stores,
-that their links resolve, and that the reuse disclosure names every package the code references.
+Checks that the numbers in the judge-facing documents come out of the committed Relate stores (the recorded
+loop, this repository's build, and the three outside repositories), that their links resolve, and that the
+reuse disclosure names every package the code references.
 
 .DESCRIPTION
 1. Reads facts from demo/constellate-loop.rl and demo/constellate-build.rl with the pinned relate binary,
@@ -38,6 +39,11 @@ if (-not $relate -or -not (Test-Path -LiteralPath $relate)) { throw 'Relate bina
 $loop = Join-Path $root 'demo/constellate-loop.rl'
 $build = Join-Path $root 'demo/constellate-build.rl'
 $hashBefore = @{ loop = (Get-FileHash -LiteralPath $loop -Algorithm SHA256).Hash; build = (Get-FileHash -LiteralPath $build -Algorithm SHA256).Hash }
+$outside = [ordered]@{}
+foreach ($name in 'relate', 'goose', 'browser-use') {
+    $outside[$name] = Join-Path $root "demo/outside/$name.rl"
+    $hashBefore[$name] = (Get-FileHash -LiteralPath $outside[$name] -Algorithm SHA256).Hash
+}
 
 # Runs one or more statements and returns one array of rows per statement.
 function Invoke-Store([string]$Store, [string]$Cypher) {
@@ -106,6 +112,25 @@ Add-Result 'build store' 'entries are within the 20,000 limit' ($f.buildEntries 
 Add-Result 'build store' 'per-day commits add up to the commit count' ((($days | Measure-Object -Property commits -Sum).Sum) -eq $f.buildCommit) ''
 Add-Result 'build store' 'commits before and under the lean rule add up' (($f.leanBefore + $f.leanUnder) -eq $f.buildCommit) ''
 
+# --- Facts from the outside stores ---------------------------------------------------------------
+foreach ($pair in @(@('relate', 'oRelate'), @('goose', 'oGoose'), @('browser-use', 'oBrowserUse'))) {
+    $store = $outside[$pair[0]]
+    $f["$($pair[1])Entries"] = (Get-Scalar $store 'MATCH (n) RETURN count(n) AS n') + (Get-Scalar $store 'MATCH ()-[r]->() RETURN count(r) AS n')
+    Add-Result 'outside stores' "$($pair[0]) is within the 20,000 limit" ($f["$($pair[1])Entries"] -le 20000) "$(Format-Count $f["$($pair[1])Entries"]) entries"
+}
+$f.oRelateCommits = Get-Scalar $outside.relate 'MATCH (n:Commit) RETURN count(n) AS n'
+$f.oRelateRules = Get-Scalar $outside.relate 'MATCH (n:Decision) RETURN count(n) AS n'
+$f.oRelateRevisions = Get-Scalar $outside.relate 'MATCH (n:Revision) RETURN count(n) AS n'
+$toolchain = (Invoke-Store $outside.relate (Get-QueryFile 'demo/outside-queries/10-relate-toolchain.cypher'))[0][0]
+$f.oRelateRust = $toolchain.rustFiles
+$f.oRelateRustTree = $toolchain.rustFilesInTree
+$keyring = (Invoke-Store $outside.goose (Get-QueryFile 'demo/outside-queries/11-goose-two-harnesses.cypher'))[0][0]
+$f.oGooseBoth = $keyring.commitsMadeUnderBoth
+$rewrite = (Invoke-Store $outside['browser-use'] (Get-QueryFile 'demo/outside-queries/12-browser-use-before-1.0.cypher'))[0][0]
+$f.oBrowserUseFiles = $rewrite.files
+$f.oBrowserUseTree = $rewrite.filesInTree
+$f.oBrowserUseSameDay = $rewrite.filesBySameDayCommits
+
 # --- The explorer's data files come from the same stores -----------------------------------------
 $data = Get-Content -LiteralPath (Join-Path $root 'docs/explore/data/build.json') -Raw | ConvertFrom-Json
 Add-Result 'explorer data' 'build.json was exported from the committed build store' ($data.meta.builtFrom.StartsWith($f.builtFrom)) "builtFrom $($data.meta.builtFrom)"
@@ -131,6 +156,12 @@ $claims = @(
     @('README.md', "$($N.docsOnly) of the $($N.buildCommit) commits changed only documentation"),
     @('README.md', "Of the $($N.leanUnder) commits made under it, $($N.leanUnderPct)% changed only documentation; of the $($N.leanBefore) before it, $($N.leanBeforePct)%"),
     @('README.md', "The build store has $($N.buildEntries)"),
+    @('README.md', "all $($N.oRelateCommits) commits; $($N.oRelateRules) rules with $($N.oRelateRevisions) revisions of their words ($($N.oRelateEntries) entries)"),
+    @('README.md', "$($N.oRelateRust) of the $($N.oRelateRustTree) Rust files in the tree"),
+    @('README.md', "commits since 1 September 2025 ($($N.oGooseEntries) entries)"),
+    @('README.md', "$($N.oGooseBoth) commits were made while both texts stood"),
+    @('README.md', "commits since 1 September 2025 ($($N.oBrowserUseEntries) entries)"),
+    @('README.md', "$($N.oBrowserUseFiles) of the $($N.oBrowserUseTree) files in the tree were last changed under the old description, $($N.oBrowserUseSameDay) of them by the rewrite's own commits"),
     @('demo/README.md', "$($N.loopNodes) nodes and $($N.loopRels) relationships"),
     @('demo/README.md', "The file is $($N.loopBytes) bytes"),
     @('docs/submission.md', "($($N.loopNodes) nodes, $($N.loopRels) relationships)"),
@@ -150,7 +181,7 @@ foreach ($claim in $claims) {
 }
 
 # --- Links ---------------------------------------------------------------------------------------
-$documents = 'README.md', 'docs/submission.md', 'docs/index.html', 'docs/explore/index.html', 'demo/README.md', 'demo/agent/README.md', 'tools/buildgraph/README.md'
+$documents = 'README.md', 'docs/submission.md', 'docs/index.html', 'docs/explore/index.html', 'demo/README.md', 'demo/agent/README.md', 'demo/outside/README.md', 'tools/buildgraph/README.md'
 $external = [Collections.Generic.SortedSet[string]]::new()
 foreach ($document in $documents) {
     $full = Join-Path $root $document
@@ -206,6 +237,9 @@ foreach ($item in $pending) { Add-Result 'pending' $item (-not $Final) $(if ($Fi
 # --- The stores were not written -----------------------------------------------------------------
 Add-Result 'stores' 'constellate-loop.rl is unchanged by these queries' ((Get-FileHash -LiteralPath $loop -Algorithm SHA256).Hash -eq $hashBefore.loop) ''
 Add-Result 'stores' 'constellate-build.rl is unchanged by these queries' ((Get-FileHash -LiteralPath $build -Algorithm SHA256).Hash -eq $hashBefore.build) ''
+foreach ($name in $outside.Keys) {
+    Add-Result 'stores' "outside/$name.rl is unchanged by these queries" ((Get-FileHash -LiteralPath $outside[$name] -Algorithm SHA256).Hash -eq $hashBefore[$name]) ''
+}
 
 $failed = @($results | Where-Object { $_.Result -eq 'FAIL' })
 $results | Format-Table -AutoSize -Wrap | Out-String -Width 220 | Write-Host

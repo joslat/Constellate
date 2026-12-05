@@ -30,18 +30,19 @@
 <main>
   <h1>Constellate</h1>
   <p class="pitch">Git blame for the instructions you give your coding agents.</p>
-  <p class="sub">Change a rule, and one Cypher query shows which code is now wrong; every result traces back to the sentence you approved.</p>
+  <p class="sub">Change a rule, and one Cypher query shows which work was done under the old one. The fix traces back to the sentence you approved.</p>
   <ul>
-    <li><a href="explore/">Explore the graph</a></li>
+    <li><a href="explore/?repo=relate">Explore the graph, on Relate's own repository</a></li>
+    <li><a href="explore/">Explore the graph of this repository's own build</a></li>
     <li><a href="memory-navigator.html">A read-only preview built from the recorded graph</a></li>
     <li><a href="walkthrough.html">Read the Windows walkthrough</a></li>
     <li><a href="https://github.com/joslat/Constellate">Open the repository README on GitHub</a></li>
   </ul>
   <figure>
-    <img src="images/walkthrough/workspace-recorded.png" width="1438" height="896" alt="The Constellate desktop app replaying a recorded run: the failed 23-row check, the passing 24-row check, and the exact approved sentence in the Inspector">
-    <figcaption>A real capture of the Windows app replaying the recorded run.</figcaption>
+    <img src="images/app/replay-first-screen.png" width="1586" height="993" alt="The Constellate desktop app replaying a recorded run: the failed 23-row check, the passing 24-row check, two sessions marked as having received the replaced rule, and a white path from the passing check to the recorded sentence">
+    <figcaption>A real capture of the Windows app on 5 December 2026, replaying the recorded run.</figcaption>
   </figure>
-  <p class="note">The explorer draws two graphs from data files beside it: the build of this repository, read from Git, and the public recording of one live Claude Code run, where a passing check leads back to the sentence that approved the rule. It needs no install or login. Only when you press Run in its Cypher box does it load Relate's WebAssembly engine, from a pinned jsDelivr address. The read-only preview of the product is a fixed snapshot of the same recording, built into the page; it makes no requests.</p>
+  <p class="note">The explorer draws its graphs from data files beside it: the instruction history of three public repositories and of this one, read from Git, and the public recording of one live Claude Code run, where a passing check leads back to the sentence that approved the rule. It needs no install or login. Only when you press Run in its Cypher box does it load Relate's WebAssembly engine, from a pinned jsDelivr address. The read-only preview of the product is a fixed snapshot of the same recording, built into the page; it makes no requests.</p>
 </main>
 </body>
 </html>

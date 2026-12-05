@@ -27,10 +27,10 @@ the same picture with the answer drawn in. The hook and the last shot are the sa
 | 1:02 | A fresh session starts with a task id only, receives the rule, fixes the importer | 24 of 24 rows | A fresh agent is told nothing. It receives the rule from the graph, and fixes the code. |
 | 1:09 | Select the passing check. The white path lights hop by hop to the sentence | **Five hops.** Check → file → session → delivery → rule → your sentence | And the question we started with? Five hops, from the passing check back to your sentence. |
 | 1:17 | Three panels, each a real capture: the working store over Bolt, the `.mind` Markdown files in a pull request, one `.rl` file under a terminal query | **One database. Three shapes.** Working store · Shared mind · Snapshot | Underneath, it is all Relate. A live store the app writes to. A shared mind in Markdown that travels with git clone. And one file anyone can open. |
-| 1:29 | Cut to black, then the constellation sweeps in: rules as stars, commits below | **Then we pointed it at itself.** | Then we pointed Constellate at itself. |
-| 1:33 | The constellation fills | 1,102 commits · 47 rules · three weeks of agents building this entry | Three weeks of coding agents building this entry. 1,102 commits, under 47 rules that kept changing. |
-| 1:40 | Pick the first-harness rule. The amber fan opens; the count lands | **233 files.** Made under a rule we replaced on day two. Not touched since. | One rule changed on day two. 233 files were made under it, and never touched since. Our own product found them. |
-| 1:47 | Four quick cuts of the same store: the desktop app's Build history, Neo4j Browser, a terminal, an agent answering over Relate's MCP server | One Relate file. Four ways in. | One Relate file. Open it in the app, in Neo4j Browser, in a terminal, or hand it to your own agent. |
+| 1:29 | Cut to black, then the constellation sweeps in: rules as stars, commits below | **Then we pointed it at real history.** | Then we pointed it at real history. First, our own. |
+| 1:32 | The constellation of this repository. Pick the first-harness rule; the amber fan opens | 1,102 commits · 47 rules. **233 files** made under a rule we replaced on day two | Three weeks of coding agents building this entry. One rule changed on day two. 233 files were made under it, and never touched since. |
+| 1:39 | The repository chooser: click **relatedb/relate**. The sky redraws; the Toolchain finding opens | **Relate's own repository.** 537 of 2,571 Rust files last changed while `AGENTS.md` still said Rust 1.88 | Then Relate's own repository. Its agent instructions moved from Rust 1.88 to 1.99. 537 Rust files were last changed while the old words stood. One query. |
+| 1:47 | Three quick cuts of that store: a terminal with one `relate` line, an agent answering over Relate's MCP server, the browser running Cypher | One Relate file. Open it anywhere. | One Relate file. A terminal, your own agent, or a browser tab. |
 | 1:53 | Back to the first picture: the green check, alone. This time the white line draws from it to the sentence | **Which instruction made this pass? Now you can ask.** Then the repository address and "Built with Relate by Neo4j" | Which instruction made this pass? Now you can ask. |
 
 **What carries each score.**
@@ -39,8 +39,9 @@ the same picture with the answer drawn in. The hook and the last shot are the sa
   on screen at 0:54, the three storage modes at 1:17, and four Relate surfaces (Bolt, CLI, MCP, the app) at 1:47.
 - *Functionality (25).* 0:32 to 1:17 is one unbroken live take of the real app.
 - *Usefulness (20).* The two questions at 0:00 and 0:06 are the use; 0:54 and 1:09 answer them.
-- *Creativity (10).* 1:29 to 1:47: the product run on its own build, with a finding it did not expect. The title
-  "Then we pointed it at itself" is the largest type in the video.
+- *Creativity (10).* 1:29 to 1:47: the product run on real history, its own build and then Relate's own
+  repository, with findings nobody planted. The title "Then we pointed it at real history" is the largest type
+  in the video.
 
 **How it is made.**
 
@@ -87,9 +88,10 @@ with no API key.
 - A directory store held open by `relate serve`, reached over Bolt from .NET with the Neo4j
   driver. The host is the only writer and writes fixed Cypher with parameters.
 - Approved rules exported as a Markdown store, so a rule travels with `git clone`.
-- Two single-file `.rl` stores made with `relate clone` and committed to the repository: the
-  recorded loop (49 nodes, 33 relationships) and the build of the repository itself, read from
-  Git (2,953 nodes, 11,787 relationships).
+- Five single-file `.rl` stores made with `relate clone` and committed to the repository: the
+  recorded loop (49 nodes, 33 relationships), the build of the repository itself, read from
+  Git (2,953 nodes, 11,787 relationships), and the instruction history of three public
+  repositories, Relate's own among them.
 - Relate's own MCP server, so a judge's agent can query the store with no code of ours.
 - Relate's WebAssembly build, so the explorer runs Cypher in the browser.
 
@@ -101,14 +103,23 @@ lean-delivery rule entered the brief on 29 November, and the share of documentat
 commits went up after it, from 50% to 58%: the graph shows what was in the brief, not whether
 it was followed.
 
-**Try it.** Watch the video. Click the explorer:
-https://joslat.github.io/Constellate/explore/ . Query the store with one `relate` command.
-Run the recorded replay with no key. The README gives each step.
+**In other people's repositories.** Agent instructions now live in Git and change, while the
+code written under the old words stays. One script reads any such repository into a Relate
+store: each heading of `AGENTS.md` or `CLAUDE.md` is a rule, each change of its words a
+revision, each commit linked to the words that stood when it was made. No person is stored.
+In Relate's own repository, the Toolchain rule went from Rust 1.88 to 1.99 on 24 November;
+537 of the 2,571 Rust files in the tree were last changed while the old words stood. The
+count says when files last changed, nothing more.
+
+**Try it.** Open the explorer in a browser, on Relate's own repository:
+https://joslat.github.io/Constellate/explore/?repo=relate . Query a shipped store with one
+`relate` line. Point your own agent at it. Run the recorded replay with no key. The README
+gives each step.
 
 **Challenges.** When the build began, on Relate 1.0.1, Relate had no .NET package, so the app
 talks Bolt to a `relate serve` child process with the Neo4j driver; Relate's own .NET client
-arrived later in November and the app has not moved to it. Relate rewrites a `.rl` file when it opens
-it without `--read-only`, which we learned when a check caught it. Recording what a coding agent was given, without claiming what it did with it, set
+arrived later in November and the app has not moved to it. Relate 1.0.1 rewrote a `.rl` file when it opened
+it without `--read-only`, which we learned when a check caught it; 1.5.0 no longer does. Recording what a coding agent was given, without claiming what it did with it, set
 the wording of every label on screen.
 
 **What we are proud of.** The path from a passing check to the exact sentence a person approved.
