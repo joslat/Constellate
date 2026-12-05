@@ -60,6 +60,11 @@ jobs:
             throw "03-full-proof did not return rowsBefore 23, rowsAfter 24 and the user's sentence."
           }
           Write-Output "03-full-proof: rowsBefore 23, rowsAfter 24, sentence matches."
+      - name: Numbers and links in the README agree with the stores
+        shell: pwsh
+        run: |
+          ./tools/submission/Test-Submission.ps1
+          if ($LASTEXITCODE -ne 0) { throw "Test-Submission.ps1 exited $LASTEXITCODE" }
 
   keyless-replay:
     name: Keyless replay (${{ matrix.os }})

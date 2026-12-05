@@ -1,0 +1,195 @@
+<#
+.SYNOPSIS
+Checks that the numbers in the judge-facing documents come out of the two committed Relate stores,
+that their links resolve, and that the reuse disclosure names every package the code references.
+
+.DESCRIPTION
+1. Reads facts from demo/constellate-loop.rl and demo/constellate-build.rl with the pinned relate binary,
+   always with --read-only, and fails if either file's SHA-256 changes while it runs.
+2. Requires each document to state those facts with the numbers the stores return. A number that drifts
+   from the store makes its sentence disappear from the expected text, and the check fails.
+3. Resolves every relative link in the documents to a file in the checkout. With -Online it also requests
+   every external address. Hosts that refuse automated requests are listed as not checked.
+4. Requires docs/reuse.md to name every NuGet package referenced under src, tests and fixture.
+With -Final, placeholders that must be gone at submission (the video link) also fail.
+Needs PowerShell 7. Exits 1 when any check fails.
+#>
+[CmdletBinding()]
+param(
+    [switch]$Online,
+    [switch]$Final
+)
+$ErrorActionPreference = 'Stop'
+$root = [IO.Path]::GetFullPath((Join-Path $PSScriptRoot '../..'))
+$inv = [Globalization.CultureInfo]::InvariantCulture
+$results = [Collections.Generic.List[object]]::new()
+function Add-Result([string]$Group, [string]$Name, [bool]$Ok, [string]$Detail = '') {
+    $results.Add([pscustomobject]@{ Group = $Group; Check = $Name; Result = $(if ($Ok) { 'pass' } else { 'FAIL' }); Detail = $Detail })
+}
+function Format-Count($n) { ([long]$n).ToString('N0', $inv) }
+
+# --- The relate binary ---------------------------------------------------------------------------
+$relate = $env:CONSTELLATE_RELATE_BINARY
+if (-not $relate -or -not (Test-Path -LiteralPath $relate)) {
+    $relate = & pwsh -NoProfile -File (Join-Path $root 'tools/relate/Get-Relate.ps1') | Select-Object -Last 1
+}
+if (-not $relate -or -not (Test-Path -LiteralPath $relate)) { throw 'Relate binary not found. Run tools/relate/Get-Relate.ps1.' }
+
+$loop = Join-Path $root 'demo/constellate-loop.rl'
+$build = Join-Path $root 'demo/constellate-build.rl'
+$hashBefore = @{ loop = (Get-FileHash -LiteralPath $loop -Algorithm SHA256).Hash; build = (Get-FileHash -LiteralPath $build -Algorithm SHA256).Hash }
+
+# Runs one or more statements and returns one array of rows per statement.
+function Invoke-Store([string]$Store, [string]$Cypher) {
+    $lines = $Cypher | & $relate query -d $Store --read-only --json
+    if ($LASTEXITCODE -ne 0) { throw "relate exited $LASTEXITCODE on $Store" }
+    $sets = @($lines | Where-Object { $_ -and $_.TrimStart().StartsWith('{') } | ForEach-Object { , @(($_ | ConvertFrom-Json).data) })
+    return , $sets
+}
+function Get-Scalar([string]$Store, [string]$Cypher) { (Invoke-Store $Store $Cypher)[0][0].n }
+function Get-QueryFile([string]$Relative) { Get-Content -LiteralPath (Join-Path $root $Relative) -Raw }
+
+# --- Facts from the loop store -------------------------------------------------------------------
+$f = [ordered]@{}
+$f.loopNodes = Get-Scalar $loop 'MATCH (n) RETURN count(n) AS n'
+$f.loopRels = Get-Scalar $loop 'MATCH ()-[r]->() RETURN count(r) AS n'
+$f.loopEvents = Get-Scalar $loop 'MATCH (n:SceneEvent) RETURN count(n) AS n'
+$f.loopBytes = (Get-Item -LiteralPath $loop).Length
+$f.loopKb = [int][math]::Round($f.loopBytes / 1000)
+$stale = (Invoke-Store $loop (Get-QueryFile 'demo/queries/01-stale-work.cypher'))[0]
+$words = (Invoke-Store $loop (Get-QueryFile 'demo/queries/02-path-to-your-words.cypher'))[0]
+$proof = (Invoke-Store $loop (Get-QueryFile 'demo/queries/03-full-proof.cypher'))[0]
+$sentence = 'The importer must save each row and its checkpoint together.'
+Add-Result 'loop store' '01-stale-work returns the Importer and the Proposer' ((@($stale).Count -eq 2) -and ((@($stale.session) -join ',') -ceq 'Importer,Proposer')) "rows: $(@($stale).Count)"
+Add-Result 'loop store' '02-path-to-your-words ends in the typed sentence' ((@($words).Count -eq 1) -and ($words[0].words -ceq $sentence) -and ($words[0].rows -eq 24)) "rows: $(@($words).Count)"
+Add-Result 'loop store' '03-full-proof: 23 rows before, 24 after, the sentence' ((@($proof).Count -eq 1) -and ($proof[0].rowsBefore -eq 23) -and ($proof[0].rowsAfter -eq 24) -and ($proof[0].approvedInstruction -ceq $sentence)) "rows: $(@($proof).Count)"
+
+# --- Facts from the build store ------------------------------------------------------------------
+$f.buildNodes = Get-Scalar $build 'MATCH (n) RETURN count(n) AS n'
+$f.buildRels = Get-Scalar $build 'MATCH ()-[r]->() RETURN count(r) AS n'
+$f.buildEntries = $f.buildNodes + $f.buildRels
+foreach ($label in 'Commit', 'File', 'Decision', 'Revision', 'Record', 'Task') {
+    $f["build$label"] = Get-Scalar $build "MATCH (n:$label) RETURN count(n) AS n"
+}
+$f.builtFrom = ((Invoke-Store $build 'MATCH (b:BuildGraph) RETURN b.builtFrom AS n')[0][0].n).Substring(0, 7)
+$totals = (Invoke-Store $build (Get-QueryFile 'demo/build-queries/01b-work-under-a-replaced-rule-totals.cypher'))[0][0]
+$f.staleFiles = $totals.filesInTree
+$f.staleCode = $totals.codeAndTestFiles
+$days = (Invoke-Store $build (Get-QueryFile 'demo/build-queries/04-commits-that-touched-no-code.cypher'))[0]
+$f.docsOnly = ($days | Measure-Object -Property docsOnly -Sum).Sum
+$share = (Invoke-Store $build (Get-QueryFile 'demo/build-queries/05-share-under-a-rule.cypher'))[0]
+$before = $share | Where-Object { -not $_.madeUnderIt }
+$under = $share | Where-Object { $_.madeUnderIt }
+$f.leanBefore = $before.commits
+$f.leanUnder = $under.commits
+$f.leanBeforePct = [int][math]::Round(100.0 * $before.docsOnly / $before.commits)
+$f.leanUnderPct = [int][math]::Round(100.0 * $under.docsOnly / $under.commits)
+Add-Result 'build store' 'entries are within the 20,000 limit' ($f.buildEntries -le 20000) "$(Format-Count $f.buildEntries) entries"
+Add-Result 'build store' 'per-day commits add up to the commit count' ((($days | Measure-Object -Property commits -Sum).Sum) -eq $f.buildCommit) ''
+Add-Result 'build store' 'commits before and under the lean rule add up' (($f.leanBefore + $f.leanUnder) -eq $f.buildCommit) ''
+
+# --- The explorer's data files come from the same stores -----------------------------------------
+$data = Get-Content -LiteralPath (Join-Path $root 'docs/explore/data/build.json') -Raw | ConvertFrom-Json
+Add-Result 'explorer data' 'build.json was exported from the committed build store' ($data.meta.builtFrom.StartsWith($f.builtFrom)) "builtFrom $($data.meta.builtFrom)"
+foreach ($pair in @(@('commits', 'buildCommit'), @('files', 'buildFile'), @('decisions', 'buildDecision'), @('revisions', 'buildRevision'), @('records', 'buildRecord'), @('tasks', 'buildTask'))) {
+    $n = @($data.($pair[0]).rows).Count
+    Add-Result 'explorer data' "build.json $($pair[0]) match the store" ($n -eq $f[$pair[1]]) "$n in the file, $($f[$pair[1]]) in the store"
+}
+
+# --- The documents state the stores' numbers -----------------------------------------------------
+$N = @{}; foreach ($k in $f.Keys) { if ($f[$k] -is [string]) { $N[$k] = $f[$k] } else { $N[$k] = Format-Count $f[$k] } }
+$claims = @(
+    @('README.md', "The shipped store has $($N.loopNodes) nodes and $($N.loopRels) relationships"),
+    @('README.md', "$($N.loopEvents) of the nodes are recorded event-log entries"),
+    @('README.md', "The file is $($N.loopKb) KB"),
+    @('README.md', 'reports 23 rows before the approved rule, 24 rows after'),
+    @('README.md', 'this returns two rows'),
+    @('README.md', "$($N.buildCommit) commits, $($N.buildFile) files, $($N.buildDecision) rules with $($N.buildRevision) revisions"),
+    @('README.md', "$($N.buildRecord) review records and $($N.buildTask) tasks"),
+    @('README.md', "That is $($N.buildNodes) nodes and $($N.buildRels) relationships"),
+    @('README.md', "$($N.staleFiles) files were changed only while the brief still said Copilot"),
+    @('README.md', "$($N.staleCode) of them are code and test files"),
+    @('README.md', "$($N.docsOnly) of the $($N.buildCommit) commits changed only documentation"),
+    @('README.md', "Of the $($N.leanUnder) commits made under it, $($N.leanUnderPct)% changed only documentation; of the $($N.leanBefore) before it, $($N.leanBeforePct)%"),
+    @('README.md', "The build store has $($N.buildEntries)"),
+    @('demo/README.md', "$($N.loopNodes) nodes and $($N.loopRels) relationships"),
+    @('demo/README.md', "The file is $($N.loopBytes) bytes"),
+    @('docs/submission.md', "($($N.loopNodes) nodes, $($N.loopRels) relationships)"),
+    @('docs/submission.md', "($($N.buildNodes) nodes, $($N.buildRels) relationships)"),
+    @('docs/submission.md', "$($N.staleFiles) files were made under a rule we replaced"),
+    @('docs/submission.md', "$($N.staleCode) are code"),
+    @('docs/submission.md', "$($N.docsOnly) of $($N.buildCommit) commits changed only documentation"),
+    @('docs/submission.md', "from $($N.leanBeforePct)% to $($N.leanUnderPct)%"),
+    @('tools/buildgraph/README.md', "Total: $($N.buildEntries) entries"),
+    @('tools/buildgraph/README.md', "**$($N.buildNodes)** | **Relationships** | **$($N.buildRels)**")
+)
+$texts = @{}
+foreach ($claim in $claims) {
+    $path = $claim[0]
+    if (-not $texts.ContainsKey($path)) { $texts[$path] = (Get-Content -LiteralPath (Join-Path $root $path) -Raw) -replace '\s+', ' ' }
+    Add-Result 'numbers' "$path states: $($claim[1])" ($texts[$path].Contains($claim[1])) ''
+}
+
+# --- Links ---------------------------------------------------------------------------------------
+$documents = 'README.md', 'docs/submission.md', 'docs/index.html', 'docs/explore/index.html', 'demo/README.md', 'demo/agent/README.md', 'tools/buildgraph/README.md'
+$external = [Collections.Generic.SortedSet[string]]::new()
+foreach ($document in $documents) {
+    $full = Join-Path $root $document
+    $text = Get-Content -LiteralPath $full -Raw
+    $targets = @([regex]::Matches($text, '\]\(([^)\s]+)\)') | ForEach-Object { $_.Groups[1].Value }) +
+               @([regex]::Matches($text, '(?:href|src)="([^"]+)"') | ForEach-Object { $_.Groups[1].Value })
+    $missing = @()
+    $count = 0
+    foreach ($target in ($targets | Sort-Object -Unique)) {
+        if ($target -match '^(https?:)?//') { [void]$external.Add(($target -replace '#.*$', '')); continue }
+        if ($target -match '^(#|mailto:|data:|javascript:)') { continue }
+        $count++
+        $relative = [Uri]::UnescapeDataString(($target -replace '[#?].*$', ''))
+        if (-not $relative) { continue }
+        $candidate = Join-Path (Split-Path -Parent $full) $relative
+        if (-not (Test-Path -LiteralPath $candidate)) { $missing += $target }
+    }
+    Add-Result 'links' "$document`: $count relative links resolve" ($missing.Count -eq 0) ($missing -join ', ')
+}
+if ($Online) {
+    $refusesAutomation = 'devpost.com'
+    foreach ($address in $external) {
+        if ($address -match $refusesAutomation) { Add-Result 'links' "not checked (refuses automated requests): $address" $true ''; continue }
+        $status = 0
+        try { $status = [int](Invoke-WebRequest -Uri $address -MaximumRedirection 5 -TimeoutSec 30 -SkipHttpErrorCheck -UserAgent 'link-check').StatusCode } catch { $status = -1 }
+        Add-Result 'links' "online: $address" ($status -ge 200 -and $status -lt 400) "status $status"
+    }
+} else {
+    Add-Result 'links' "$($external.Count) external addresses not requested (run with -Online)" $true ''
+}
+
+# --- Reuse disclosure ----------------------------------------------------------------------------
+$reuse = Get-Content -LiteralPath (Join-Path $root 'docs/reuse.md') -Raw
+$packages = Get-ChildItem -Path (Join-Path $root 'src'), (Join-Path $root 'tests'), (Join-Path $root 'fixture') -Recurse -Filter *.csproj |
+    ForEach-Object { [regex]::Matches((Get-Content -LiteralPath $_.FullName -Raw), 'PackageReference Include="([^"]+)"') | ForEach-Object { $_.Groups[1].Value } } |
+    Sort-Object -Unique
+$undisclosed = @()
+foreach ($package in $packages) {
+    $parts = $package.Split('.')
+    # A package is disclosed by its own name, or by its family: "Avalonia", "xunit", "Microsoft.Extensions".
+    $family = if ($parts[0] -in 'Microsoft', 'System' -and $parts.Count -gt 1) { "$($parts[0]).$($parts[1])" } else { $parts[0] }
+    $spoken = $family -replace '^Microsoft\.', '.NET '
+    if (-not ($reuse.Contains($package, [StringComparison]::OrdinalIgnoreCase) -or $reuse.Contains($family, [StringComparison]::OrdinalIgnoreCase) -or $reuse.Contains($spoken, [StringComparison]::OrdinalIgnoreCase))) { $undisclosed += $package }
+}
+Add-Result 'reuse' "docs/reuse.md names all $(@($packages).Count) referenced packages or their family" ($undisclosed.Count -eq 0) ($undisclosed -join ', ')
+
+# --- Placeholders that must be gone at submission ------------------------------------------------
+$pending = @()
+if ((Get-Content -LiteralPath (Join-Path $root 'README.md') -Raw).Contains('The video link is added with the submission.')) { $pending += 'README.md has no video link yet' }
+if ((Get-Content -LiteralPath (Join-Path $root 'docs/submission.md') -Raw).Contains('Video: added by the owner.')) { $pending += 'docs/submission.md has no video link yet' }
+foreach ($item in $pending) { Add-Result 'pending' $item (-not $Final) $(if ($Final) { 'must be gone with -Final' } else { 'allowed until submission' }) }
+
+# --- The stores were not written -----------------------------------------------------------------
+Add-Result 'stores' 'constellate-loop.rl is unchanged by these queries' ((Get-FileHash -LiteralPath $loop -Algorithm SHA256).Hash -eq $hashBefore.loop) ''
+Add-Result 'stores' 'constellate-build.rl is unchanged by these queries' ((Get-FileHash -LiteralPath $build -Algorithm SHA256).Hash -eq $hashBefore.build) ''
+
+$failed = @($results | Where-Object { $_.Result -eq 'FAIL' })
+$results | Format-Table -AutoSize -Wrap | Out-String -Width 220 | Write-Host
+Write-Host "Facts read from the stores: $(($f.Keys | ForEach-Object { "$_=$($f[$_])" }) -join '; ')"
+Write-Host "$($results.Count) checks, $($failed.Count) failed."
+if ($failed.Count -gt 0) { exit 1 }

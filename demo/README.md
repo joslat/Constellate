@@ -118,6 +118,47 @@ old rule and made no file.
 With `--json`, `relate` also prints its own timing. On the committed file, `elapsed_ms` was 2.7 for query 01,
 2.3 for query 02 and 3.0 for query 03.
 
+### Open it in Neo4j Browser
+
+Relate speaks Bolt, so the hosted Neo4j Browser can draw either store. The server below loads the file into memory,
+listens on this machine only and never writes to the file.
+
+```powershell
+relate serve --database :memory: --load demo/constellate-loop.rl --bolt 7687 --auth none --ws-allow-origin https://browser.neo4j.io
+```
+
+1. Open <https://browser.neo4j.io/?connectURL=bolt://localhost:7687> in Chrome or Edge.
+2. Choose **Connect to instance**, type `bolt://localhost:7687` as the connection URL, leave user and password empty
+   and press **Connect**.
+3. The browser asks whether the page may reach devices on your local network. Allow it: the Relate server is on your
+   own machine.
+
+Three queries that draw well:
+
+```cypher
+// The whole recorded loop: 49 nodes and 33 relationships.
+MATCH (a)-[r]->(b) RETURN a, r, b
+```
+
+```cypher
+// From the passing check back to your words, in five hops.
+MATCH p=(:Check {passed: true})-[:CHECKED_AGAINST]->(:Artifact)<-[:PRODUCED]-(:Session)-[:RECEIVED]->(:Packet)-[:INCLUDES]->(:Revision)-[:DERIVED_FROM]->(:Interaction)
+RETURN p
+```
+
+```cypher
+// On the build store (serve demo/constellate-build.rl the same way): code changed only under the replaced rule.
+MATCH (:Decision {key: 'agents.loop.first-harness'})-[:HEAD]->(current:Revision)-[:SUPERSEDES]->(old:Revision)
+MATCH p=(old)<-[:INCLUDES]-(:Brief)<-[:MADE_UNDER]-(:Commit)-[:TOUCHED]->(f:File {inTree: true})
+WHERE f.path STARTS WITH 'src/'
+  AND NOT EXISTS { (f)<-[:TOUCHED]-(:Commit)-[:MADE_UNDER]->(:Brief)-[:INCLUDES]->(current) }
+RETURN p
+```
+
+Checked on 5 December 2026 on Windows with Relate 1.0.1: the server starts and listens on `127.0.0.1:7687`, the
+hosted Browser accepts the address, and the three queries return rows with the command line (33 relationships, one
+path of five hops, 162 paths to 77 files). The last step, the Browser drawing the graph, is not verified: Chrome
+held the connection for its local-network permission, which only a person can grant.
 ### Rebuild the file
 
 ```powershell
