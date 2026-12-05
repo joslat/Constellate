@@ -139,15 +139,20 @@ relationships in one store. Consequences:
   and says what Constellate is for: a task or a week of work, not years of history.
 - The desktop app does not load the build store unless it stays well under the limit (A5).
 
-### First findings, measured from Git
+### Findings, from the store
 
-- 576 of 1,089 commits (53%) changed only documentation.
-- On 4 December, 124 of 194 commits (64%) changed only documentation, and 24 touched `src`.
-- 483 distinct commits are cited as evidence by 247 records, through 850 citations.
+Counted on the store built from `1795fbc` (2,953 nodes, 11,787 relationships, 14,740 entries):
 
-Task Q1 turns these into queries on the store. Task Q2 decides on Monday 7 December at 22:00
-whether a finding is strong enough to lead the video. If none is, the build graph ships as a
-second store without video time.
+- **Stale work.** 233 files were changed only while the brief named GitHub Copilot as the first
+  harness, and never after it named Claude Code. 115 are code and test files, most in the
+  Copilot recorder. 306 commits were made under the old words.
+- **Effort.** 584 of 1,102 commits (53%) changed only documentation; on 4 December, 125 of 195.
+- **A rule in the brief is not a rule followed.** Of the 463 commits made under the
+  lean-delivery rule of 29 November, 58% changed only documentation; of the 639 before, 50%.
+
+Decision for task Q2, taken on 5 December under the owner's overnight delegation: the build
+graph leads the video's opening and its "same query on our own build" beat, with the stale-work
+finding. The other two are in the README and the explorer. The owner can overrule this.
 
 ## Bring your own agent
 

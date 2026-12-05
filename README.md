@@ -57,9 +57,10 @@ The mind host is the only writer of the ledger, and no model sits in its write p
 Each one needs less than the one after it, starting with nothing.
 
 1. **Watch.** The real capture is at the top of this page. The video link is added with the submission.
-2. **Click.** Open <https://joslat.github.io/Constellate/>, served from [`docs/`](docs) by GitHub Pages. It leads to a
-   read-only preview built from the recorded graph and to the
-   [Windows walkthrough](https://joslat.github.io/Constellate/walkthrough.html). No install, no login.
+2. **Click.** Open [the constellation](https://joslat.github.io/Constellate/explore/), served from [`docs/`](docs) by
+   GitHub Pages. It draws this repository's own build and the recorded loop, shows the Cypher behind every view, and
+   runs Cypher in the page on Relate's WebAssembly build. No install, no login. The
+   [Windows walkthrough](https://joslat.github.io/Constellate/walkthrough.html) is next to it.
 3. **Query.** Open the shipped store, [`demo/constellate-loop.rl`](demo/constellate-loop.rl), with the `relate`
    command line. It needs PowerShell 7 to fetch the pinned Relate 1.0.1 binary, and nothing else: no .NET, no app.
 
@@ -76,7 +77,10 @@ Each one needs less than the one after it, starting with nothing.
 
    Keep `--read-only`: without it Relate rewrites a `.rl` file when it opens it. The three files in
    [`demo/queries/`](demo/queries) are `01-stale-work.cypher`, `02-path-to-your-words.cypher` and
-   `03-full-proof.cypher`. Their outputs are in [`demo/README.md`](demo/README.md).
+   `03-full-proof.cypher`. Their outputs are in [`demo/README.md`](demo/README.md). The build of this repository is a
+   second store, `demo/constellate-build.rl`, with its queries in [`demo/build-queries/`](demo/build-queries).
+   Or let your own agent ask: [`demo/agent/`](demo/agent) connects it to the store through Relate's own read-only
+   MCP server, with no code of ours in between.
 4. **Run.** Replay the recorded run on your machine, with no API key. The first command prints the proof in the
    terminal; the second opens the desktop app. Live use with Claude Code is under [Setup and run](#setup-and-run).
 
@@ -90,8 +94,40 @@ before the approved rule, 24 rows after, and the exact approved sentence. The sh
 relationships (counted with `relate`); 22 of the nodes are recorded event-log entries. The file is 57 KB, and the proof
 query answers in about 3 ms.
 
-## How it uses Relate
+## Constellate on Constellate
 
+Coding agents built this repository in three weeks, under rules that changed along the way. So the same questions
+were put to the build itself. One command reads the Git history and writes a second Relate store,
+[`demo/constellate-build.rl`](demo/constellate-build.rl): 1,102 commits, 1,326 files, 47 rules with 68 revisions of
+their words, 274 review records and 101 tasks. That is 2,953 nodes and 11,787 relationships.
+
+<p align="center">
+  <a href="https://joslat.github.io/Constellate/explore/"><img src="docs/images/explore/constellation.jpg" width="100%" alt="The constellation page: rules as stars above a horizon, commits below it, and in amber the commits made while the brief named GitHub Copilot as the first harness"></a>
+</p>
+
+<p align="center"><sub>
+  A real capture of <a href="https://joslat.github.io/Constellate/explore/">the constellation</a>. Stars are a rule's
+  words at one moment, points are commits, amber is work done under words that were later replaced.
+</sub></p>
+
+What the graph says about its own build, each with the query file that returns it:
+
+- **Stale work.** On 17 November the first harness changed from GitHub Copilot to Claude Code. 233 files were changed
+  only while the brief still said Copilot and never since; 115 of them are code and test files, most in the Copilot
+  recorder ([`01`](demo/build-queries/01-work-under-a-replaced-rule.cypher),
+  [`01b`](demo/build-queries/01b-work-under-a-replaced-rule-totals.cypher)).
+- **Where the effort went.** 584 of the 1,102 commits changed only documentation
+  ([`04`](demo/build-queries/04-commits-that-touched-no-code.cypher)). That number changed this entry's plan.
+- **A rule in the brief is not a rule followed.** A lean-delivery rule entered the brief on 29 November. Of the 463
+  commits made under it, 58% changed only documentation; of the 639 before it, 50%
+  ([`05`](demo/build-queries/05-share-under-a-rule.cypher)).
+
+What this graph does not know: Git records commits, not agent sessions. "Made under" means the rule was in the commit's
+tree, not that an agent read it. Rule text is the text as committed. The store is pinned to one commit and can be
+rebuilt from a clone with Git, PowerShell 7 and the `relate` binary; see
+[`tools/buildgraph/README.md`](tools/buildgraph/README.md).
+
+## How it uses Relate
 Relate is the only database. It holds the ledger of who was told what, so deliveries, stale work and provenance are
 graph paths and not application code. The mind host writes fixed Cypher with parameters; no statement is built from
 text that an agent or a model supplied.
@@ -170,6 +206,9 @@ replaced revisions; the shipped store has one replacement.
 |---|---|---|
 | `demo/constellate-loop.rl` | The single-file Relate store of the recorded loop, for the Query path | Yes |
 | `demo/queries/` | The three Cypher files for that store | Yes |
+| `demo/constellate-build.rl` | The single-file Relate store of this repository's build, read from Git | Yes |
+| `demo/build-queries/` | The Cypher files for the build store | Yes |
+| `docs/explore/data/` | The explorer's data files, exported from the two stores by fixed queries | Yes |
 | `demo/recordings/first-live-claude/` | 22 selected records of a live Claude Code run, with manifest and source provenance | Yes |
 | `demo/checkpoint-story.events.jsonl` | The authored 21-event story: design data, not a live recording | Yes |
 | `.relate/replay/run-*/store/` | A fresh isolated store for each replay run, kept after exit | No |
@@ -225,15 +264,17 @@ On Windows, 19 of the 3,918 tests need the symbolic-link privilege and fail with
 - **Partial.** Copilot and Codex attachment is partial; Claude Code is the harness the live loop was proven on.
 - **Present, not the point.** Budgets, hand-over, the overseer and presence exist in the app. The entry does not depend
   on them.
-- **Size.** Built for a task or a week of work. It performs well up to about 20,000 entries.
+- **Size.** Built for a task or a week of work. It performs well up to about 20,000 entries. The build store has
+  14,740 and its importer refuses to go above the limit.
 
 ## Reuse and tools
 
 The hackathon rules ask for this to be explicit. File-level detail is in [`docs/reuse.md`](docs/reuse.md).
 
 - **Relate capabilities:** Cypher with quantified path patterns, the Bolt server `relate serve`, a directory store,
-  the Markdown store format, a single-file snapshot made with `relate clone`, unique constraints, and vector search for
-  source retrieval on the same store.
+  the Markdown store format, single-file stores made with `relate clone`, unique constraints, vector search for
+  source retrieval on the same store, Relate's own MCP server (`relate serve --mcp`) for a judge's agent, and the
+  `@relate/relate-wasm` 1.5.0 build, loaded from a pinned CDN address when a visitor runs Cypher in the explorer.
 - **Earlier work:** AgentMemory.Neo4j and AgentMemory.Core 2.3.1 supply the memory library. AgentMemory.McpHost was
   exercised unchanged as a hook helper. AgentEval 1.0.0-rc.2 supplies published behavior assertions. Read-only
   reference projects informed patterns; no reference file was copied. The one file copied byte for byte is

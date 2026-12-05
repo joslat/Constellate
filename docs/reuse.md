@@ -439,3 +439,9 @@ checks their hashes against the runtime payload and supplies the package's
 MIT notice once for the three library dependencies. The archive is a
 packaging input. The kit receives only the applicable notice from it.
 [Payload verification](tracks/H-release-candidate.md#agentmemory-notice-preflight) · [Publisher licence map](https://github.com/joslat/agent-memory-dotnet/blob/e3af52ecb0d01647474aa562f823787427b895a0/LICENSING.md)
+
+## Relate's WebAssembly build in the explorer
+
+The constellation page (`docs/explore/`) loads `@relate/relate-wasm` 1.5.0 (Apache-2.0, published by the Relate
+project) from a pinned jsDelivr address when a visitor presses Run. The package is not copied into this repository.
+The spike that established how it can be used is in `docs/reviews/2026-12-05-relate-wasm-spike.md`.
