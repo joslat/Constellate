@@ -24,6 +24,8 @@ export function createLoopView(canvas, loop, { onPick, onHover, reducedMotion = 
   let state = { selected: null, mode: 'path' };
   let hover = null, L = null;
   let loopId = 0, onScreen = true;
+  let intro = { state: 'pending', start: 0 };   // the opening sweep, in session order: pending -> running -> done
+  const INTRO_MS = 2800;
   const moving = () => !reducedMotion() && onScreen && !document.hidden;
 
   const staleSessions = new Set(loop.stale.map((s) => s.session));
@@ -136,6 +138,17 @@ export function createLoopView(canvas, loop, { onPick, onHover, reducedMotion = 
     ctx.strokeStyle = C.trail; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(left - 24, trailY); ctx.lineTo(right + 24, trailY); ctx.stroke();
     label('Sessions in time order, not to scale →', 10, H - 12, C.faint, { size: 10.5 });
 
+    // The opening sweep uncovers the drawing from the first session to the last.
+    let front = null;
+    if (intro.state === 'running') {
+      const k = Math.min(1, (now - intro.start) / INTRO_MS);
+      const e = k < 0.5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
+      front = e * (W + 60);
+      if (k >= 1) { intro = { state: 'done', start: 0 }; front = null; }
+    }
+    ctx.save();
+    if (front !== null) { ctx.beginPath(); ctx.rect(0, 0, front, H); ctx.clip(); }
+
     // Deliveries: revision to session. Old deliveries are amber and dashed.
     for (const s of loop.sessions) {
       for (const x of s.received) for (const v of x.revisions) {
@@ -234,6 +247,21 @@ export function createLoopView(canvas, loop, { onPick, onHover, reducedMotion = 
       const [x, y] = pos.get(o);
       ctx.setLineDash(o === sel ? [] : [3, 3]); ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.strokeStyle = color; ctx.lineWidth = 1.5; ctx.stroke(); ctx.setLineDash([]);
     }
+    ctx.restore();
+    if (front !== null) {
+      // The light at the front of the sweep, and a glow on each mark as it is uncovered.
+      ctx.save(); ctx.globalCompositeOperation = 'lighter';
+      const band = ctx.createLinearGradient(front - 120, 0, front, 0);
+      band.addColorStop(0, 'rgba(170,205,255,0)'); band.addColorStop(1, 'rgba(190,220,255,.16)');
+      ctx.fillStyle = band; ctx.fillRect(front - 120, 0, 120, H);
+      for (const d of drawn) {
+        const behind = front - d.x;
+        if (behind < 0 || behind > 150) continue;
+        const a = 1 - behind / 150;
+        glow(d.x, d.y, d.r + 10 + 16 * a, d.node.label === 'Interaction' ? '255,255,255' : '190,220,255', 0.6 * a);
+      }
+      ctx.restore();
+    }
   }
 
   function drawRevision(v) {
@@ -279,14 +307,19 @@ export function createLoopView(canvas, loop, { onPick, onHover, reducedMotion = 
   /** Starts the lights if they may run, or settles on the still drawing if they may not. */
   function wake() {
     if (!L) return;
-    if (moving()) { if (!loopId) loopId = requestAnimationFrame(tick); }
-    else { cancelAnimationFrame(loopId); loopId = 0; draw(); }
+    if (moving()) {
+      if (intro.state === 'pending') intro = state.selected ? { state: 'done', start: 0 } : { state: 'running', start: performance.now() };
+      if (!loopId) loopId = requestAnimationFrame(tick);
+    } else {
+      if (reducedMotion()) intro = { state: 'done', start: 0 };
+      cancelAnimationFrame(loopId); loopId = 0; draw();
+    }
   }
   document.addEventListener('visibilitychange', wake);
   new IntersectionObserver((entries) => { onScreen = entries[entries.length - 1].isIntersecting; wake(); }).observe(canvas);
 
   return {
-    setState(next) { state = { ...state, ...next }; draw(); wake(); },
+    setState(next) { state = { ...state, ...next }; if (next.selected) intro = { state: 'done', start: 0 }; draw(); wake(); },
     motionChanged: wake,
     drawnNodes: () => drawn.map((d) => d.node),
     resize: layout,

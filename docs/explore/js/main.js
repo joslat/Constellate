@@ -61,7 +61,9 @@ async function main() {
   fillRules();
   fillLoopSide();
 
-  sky = createSky($('#sky'), B, { onPick: pickBuild, onHover: tip, reducedMotion: still });
+  // With motion on, the sky first paints itself from the first day to the last, and then opens on the finding.
+  const openOnFinding = () => { if (findings.stale && !state.selected && !state.finding) pickBuild(findings.first, 'harness'); };
+  sky = createSky($('#sky'), B, { onPick: pickBuild, onHover: tip, onIntroDone: openOnFinding, reducedMotion: still });
   loopView = createLoopView($('#loopsky'), LP, { onPick: pickLoop, onHover: tip, reducedMotion: still });
   fillLoopNodes();
   setupLive();
@@ -77,7 +79,7 @@ async function main() {
   showMotion();
 
   // The first paint already shows a finding: the Copilot-first rule, and the work made under it.
-  if (findings.stale) { state.selected = findings.first; state.finding = 'harness'; }
+  if (findings.stale && still()) { state.selected = findings.first; state.finding = 'harness'; }
 
   document.querySelectorAll('.switch button').forEach((b) => b.addEventListener('click', () => setView(b.dataset.view, true)));
   window.addEventListener('hashchange', () => setView(location.hash === '#loop' ? 'loop' : 'build', false));

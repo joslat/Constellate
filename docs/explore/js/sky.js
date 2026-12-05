@@ -5,7 +5,8 @@
 // Two layers. The base layer holds every mark and is redrawn only when something changes. The motion
 // layer is drawn over it on each frame: stars breathe, and sparks travel along edges that are in the
 // graph (a commit to the brief it was made under, a picked star to the commits made under it, a picked
-// commit up its path). Motion adds no mark and no number. It stops for prefers-reduced-motion, for the
+// commit up its path). The first time the sky is on screen it is painted once from the first day to the
+// last, in recorded order, with a light at the front. Motion adds no mark and no number. It stops for prefers-reduced-motion, for the
 // page's own Pause button, when the tab is hidden and when the sky is off screen.
 
 import { BANDS, commitsUnder, staleWork, revisionsInForce } from './model.js';
@@ -31,10 +32,16 @@ function frac(text) {
 const FAN_CAP = 1200;        // more lines than any revision has today; above it the fan draws an even sample and says so
 const nf = new Intl.NumberFormat('en-GB');
 
-export function createSky(canvas, model, { onPick, onHover, reducedMotion = () => false }) {
+const INTRO_MS = 4200;       // the opening sweep, from the first day to the last
+const TRAIL = 110;           // how far behind the sweep's front a mark still glows, in pixels
+
+export function createSky(canvas, model, { onPick, onHover, onIntroDone = () => {}, reducedMotion = () => false }) {
   const main = canvas.getContext('2d');
   const baseCanvas = document.createElement('canvas');
   const ctx = baseCanvas.getContext('2d');   // every mark is drawn on the base layer
+  const frameCanvas = document.createElement('canvas');   // the sky with no marks yet, for the opening sweep
+  const fctx = frameCanvas.getContext('2d');
+  let intro = { state: 'pending', start: 0 };              // pending -> running -> done
   let dpr = 1;
   // A star's size says how many commits were made while its words were in the briefs.
   const underCount = new Map(model.revisions.map((v) => [v, commitsUnder(v).length]));
@@ -70,7 +77,7 @@ export function createSky(canvas, model, { onPick, onHover, reducedMotion = () =
     const H = narrow ? 560 : Math.round(Math.min(740, Math.max(600, W * 0.6)));
     canvas.style.height = H + 'px';
     dpr = Math.min(2, window.devicePixelRatio || 1);
-    canvas.width = baseCanvas.width = Math.round(W * dpr); canvas.height = baseCanvas.height = Math.round(H * dpr);
+    canvas.width = baseCanvas.width = frameCanvas.width = Math.round(W * dpr); canvas.height = baseCanvas.height = frameCanvas.height = Math.round(H * dpr);
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     sparks.length = 0; flashes.length = 0;
     const gutter = narrow ? 8 : 126, right = W - 12, top = 44, axisH = 30;
@@ -243,6 +250,9 @@ export function createSky(canvas, model, { onPick, onHover, reducedMotion = () =
     } else {
       if (!state.selected || state.selected.kind !== 'revision') label('rules as committed', gutter + 2, 12, C.text, { size: 10.5, weight: 650 });
     }
+
+    // The opening sweep uncovers the marks from left to right; this is the sky before any of them.
+    if (intro.state === 'running') { fctx.setTransform(1, 0, 0, 1, 0, 0); fctx.clearRect(0, 0, frameCanvas.width, frameCanvas.height); fctx.drawImage(baseCanvas, 0, 0); }
 
     const sel = state.selected, dim = !!sel || state.mode === 'docs';
 
@@ -420,15 +430,69 @@ export function createSky(canvas, model, { onPick, onHover, reducedMotion = () =
     main.setTransform(1, 0, 0, 1, 0, 0);
     main.clearRect(0, 0, canvas.width, canvas.height);
     main.drawImage(baseCanvas, 0, 0);
+    let front = null;
+    if (intro.state === 'running') {
+      const k = Math.min(1, (now - intro.start) / INTRO_MS);
+      const e = k < 0.5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;      // ease in and out
+      front = L.gutter - 6 + e * (L.right + TRAIL + 6 - (L.gutter - 6));
+      const sx = Math.max(0, Math.floor(front * dpr));
+      if (sx < canvas.width) main.drawImage(frameCanvas, sx, 0, canvas.width - sx, canvas.height, sx, 0, canvas.width - sx, canvas.height);
+      if (k >= 1) { endIntro(); return; }
+    }
     if (!moving()) return;
     main.setTransform(dpr, 0, 0, dpr, 0, 0);
     main.save();
     main.globalCompositeOperation = 'lighter';
+    if (front !== null) { main.beginPath(); main.rect(0, 0, front, L.H); main.clip(); }
     drawTwinkle(now);
     drawHorizonLight(now);
     drawSparks(now);
     drawPings(now);
     main.restore();
+    if (front !== null) drawFront(front);
+  }
+
+  /** The light at the front of the opening sweep: each mark glows as it is uncovered, then settles. */
+  function drawFront(front) {
+    main.save();
+    main.globalCompositeOperation = 'lighter';
+    const x0 = Math.max(L.gutter, front - 90), x1 = Math.min(front, L.right + 2);
+    if (x1 > x0) {
+      const band = main.createLinearGradient(x0, 0, x1, 0);
+      band.addColorStop(0, 'rgba(170,205,255,0)'); band.addColorStop(1, 'rgba(190,220,255,.17)');
+      main.fillStyle = band; main.fillRect(x0, L.top - 8, x1 - x0, L.bottom - L.top + 8);
+      if (front <= L.right) { main.fillStyle = 'rgba(225,238,255,.55)'; main.fillRect(front - 1, L.top - 8, 1.2, L.bottom - L.top + 8); }
+    }
+    for (const m of introMarks()) {
+      const behind = front - m.x;
+      if (behind < 0 || behind > TRAIL) continue;
+      const a = 1 - behind / TRAIL;                                  // 1 at the front, 0 where the glow has settled
+      if (m.kind === 'revision') {
+        glowDot(m.x, m.y, m.r * 3 + 16 * a, '255,255,255', 0.75 * a);
+        main.strokeStyle = `rgba(255,255,255,${0.6 * a})`; main.lineWidth = 1.2;
+        main.beginPath(); main.arc(m.x, m.y, m.r + 3 + 20 * (1 - a), 0, Math.PI * 2); main.stroke();
+      } else if (m.kind === 'brief') glowDot(m.x, m.y, 6 + 8 * a, '162,202,255', 0.7 * a);
+      else { main.fillStyle = `rgba(${m.rgb},${0.6 * a})`; main.beginPath(); main.arc(m.x, m.y, 2.2 + 1.8 * a, 0, Math.PI * 2); main.fill(); }
+    }
+    main.restore();
+  }
+
+  let introList = null, introListFor = null;
+  function introMarks() {
+    if (introList && introListFor === L) return introList;
+    introListFor = L; introList = [];
+    for (const v of model.revisions) { const [x, y] = L.pos.get(v); introList.push({ kind: 'revision', x, y, r: starR(v) }); }
+    for (const b of model.briefs) { const [x, y] = L.pos.get(b); introList.push({ kind: 'brief', x, y }); }
+    for (const c of model.commits) { const [x, y] = L.pos.get(c); introList.push({ kind: 'commit', x, y, rgb: c.docsOnly ? '198,182,255' : '134,174,230' }); }
+    return introList;
+  }
+
+  function endIntro() {
+    if (intro.state === 'done') return;
+    const ran = intro.state === 'running';
+    intro = { state: 'done', start: 0 };
+    if (ran) draw();
+    onIntroDone();
   }
 
   function glowDot(x, y, r, rgb, alpha) {
@@ -465,7 +529,7 @@ export function createSky(canvas, model, { onPick, onHover, reducedMotion = () =
   /** One spark along an edge that is in the graph. What it follows depends on what is picked. */
   function spawn(now) {
     const sel = state.selected;
-    let pts, rgb, flash = false;
+    let pts, rgb, flash = true;      // a small flash where the light arrives
     if (sel?.kind === 'revision' && derived.fan?.drawn.length) {
       const c = pick(derived.fan.drawn);                       // star -> a commit made under it
       pts = [L.pos.get(sel), L.pos.get(c)];
@@ -481,7 +545,6 @@ export function createSky(canvas, model, { onPick, onHover, reducedMotion = () =
       const c = pick(from);                                    // a commit -> the brief it was made under
       pts = [L.pos.get(c), L.pos.get(c.brief)];
       rgb = c.docsOnly ? '198,182,255' : '134,174,230';
-      flash = true;
     } else return;
     let len = 0; const seg = [];
     for (let i = 1; i < pts.length; i++) { const d = Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]); seg.push(d); len += d; }
@@ -534,6 +597,8 @@ export function createSky(canvas, model, { onPick, onHover, reducedMotion = () =
       const k = (now % 2400) / 2400, r0 = sel.kind === 'revision' ? starR(sel) + 5 : 6;
       main.strokeStyle = `rgba(255,255,255,${0.55 * (1 - k)})`; main.lineWidth = 1.2;
       main.beginPath(); main.arc(at[0], at[1], r0 + 22 * k, 0, Math.PI * 2); main.stroke();
+      glowDot(at[0], at[1], r0 + 12 + 34 * k, '255,255,255', 0.20 * (1 - k));           // a soft light widening from the pick
+      glowDot(at[0], at[1], (r0 + 14) * (0.5 + 0.5 * anim), '255,255,255', 0.24);     // its halo, which fades in with the pick
     }
     if (hover) {
       const [hx, hy] = L.pos.get(hover), s = 0.5 + 0.5 * Math.sin(now / 260);
@@ -552,8 +617,17 @@ export function createSky(canvas, model, { onPick, onHover, reducedMotion = () =
   /** Starts the motion layer if it may run, or settles on the still base layer if it may not. */
   function wake() {
     if (!L) return;
-    if (moving()) { if (!loop) { lastTick = performance.now(); loop = requestAnimationFrame(tick); } }
-    else { cancelAnimationFrame(loop); loop = 0; sparks.length = 0; flashes.length = 0; composite(performance.now()); }
+    if (moving()) {
+      if (intro.state === 'pending') {
+        // Nothing picked yet: paint the sky once from the first day to the last. With a pick already made, skip it.
+        if (state.selected || state.mode) intro = { state: 'done', start: 0 };
+        else { intro = { state: 'running', start: performance.now() }; draw(); }
+      }
+      if (!loop) { lastTick = performance.now(); loop = requestAnimationFrame(tick); }
+    } else {
+      if (reducedMotion()) endIntro();
+      cancelAnimationFrame(loop); loop = 0; sparks.length = 0; flashes.length = 0; composite(performance.now());
+    }
   }
   document.addEventListener('visibilitychange', wake);
   new IntersectionObserver((entries) => { onScreen = entries[entries.length - 1].isIntersecting; wake(); }).observe(canvas);
@@ -629,6 +703,7 @@ export function createSky(canvas, model, { onPick, onHover, reducedMotion = () =
       state = { ...state, ...next };
       derive();
       if (changed) { sparks.length = 0; flashes.length = 0; }
+      if ((next.selected || next.mode) && intro.state === 'running') endIntro();     // a pick ends the opening sweep
       if (changed && (derived.path || derived.fan)) animate(derived.fan ? 750 : 420); else { cancelAnimationFrame(raf); anim = 1; draw(); }
       wake();
     },
