@@ -84,7 +84,7 @@ button.play[aria-pressed="true"] { background: var(--raised); color: #fff; borde
 .rp-steps button.reached:not([aria-pressed="true"]) { border-color: var(--blue); }
 .rp-time { font-family: var(--mono); font-size: .85rem; color: var(--muted); margin-left: auto; white-space: nowrap; }
 #rp-clock { display: block; width: 100%; margin: 8px 0 4px; accent-color: var(--blue); min-height: 24px; }
-.rp-caption { border: 1px solid var(--line); border-left: 3px solid var(--blue); border-radius: 10px; background: var(--field); padding: 8px 12px; min-height: 4.2em; }
+.rp-caption { border: 1px solid var(--line); border-left: 3px solid var(--blue); border-radius: 10px; background: var(--field); padding: 8px 12px; min-height: 5.5rem; box-sizing: border-box; }
 .rp-caption.step { border-left-color: #fff; }
 .rp-caption p { margin: 0; }
 .rp-head { font-size: .78rem; font-weight: 650; text-transform: uppercase; letter-spacing: .06em; color: var(--mint); }

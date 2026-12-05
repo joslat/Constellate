@@ -269,7 +269,7 @@ function fillLoopFacts() {
   const scene = notDrawn.filter((x) => x.label === 'SceneEvent').length;
   const others = [...new Set(notDrawn.filter((x) => x.label !== 'SceneEvent').map((x) => x.label))].sort();
   $('#loop-lede').replaceChildren(
-    `The public recording of one live Claude Code run on ${longDay(runStart)}, ${runStart.slice(11, 16)} to ${runEnd.slice(11, 16)} UTC: ${plural(sessions.length, 'session', 'sessions')} on one task. One agent wrote the importer from a rule nobody had stated, and its check failed; another proposed a rule; the owner approved the sentence; a fresh session received it from the tool and fixed the file.`);
+    `The public recording of one live Claude Code run on ${longDay(runStart)}, ${runStart.slice(11, 16)} to ${runEnd.slice(11, 16)} UTC: ${plural(sessions.length, 'session', 'sessions')} on one task. One session received an assumption nobody had approved and wrote the importer; its check failed. Another session proposed a rule. The owner approved one sentence, and it became the rule. A fresh session received it from the tool and wrote the importer again; that check passed.`);
   $('#loop-store').replaceChildren(
     'Store ', h('code', {}, LP.meta.store), `: ${n(l.nodes)} nodes and ${n(l.relationships)} relationships, ${n(l.entries)} entries. The sentence was proposed by an agent and approved by the owner, and is kept word for word. Not drawn here: ${plural(scene, 'scene event', 'scene events')}, the recorded event log, from which the replay takes the moment of a proposal, an approval and each file written, and which the panel lists at each moment; and ${plural(notDrawn.length - scene, 'bookkeeping node', 'bookkeeping nodes')} (${others.join(', ')}). All are in the store and in the live query box below. The same run in a read-only preview of the product: `,
     link('../memory-navigator.html', 'Memory Navigator'), '.');
@@ -1205,7 +1205,7 @@ function refreshLoop(say = 'mode') {
     return;
   }
   const files = { path: 'demo/queries/02-path-to-your-words.cypher', stale: 'demo/queries/01-stale-work.cypher', proof: 'demo/queries/03-full-proof.cypher' };
-  const titles = { path: 'From the passing check back to the sentence you approved.', stale: 'Who still holds the replaced rule, what they made with it, and how its check went.', proof: 'The whole proof in one query.' };
+  const titles = { path: 'From the passing check back to the sentence you approved.', stale: 'Who still holds the replaced rule, what they made, and how its check went.', proof: 'The whole proof in one query.' };
   fill(box, inspectLoopMode(state.loopMode));
   renderCypher(Q.fromFile(QF, files[state.loopMode], titles[state.loopMode]));
 }

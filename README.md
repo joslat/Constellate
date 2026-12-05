@@ -25,7 +25,7 @@
 </p>
 
 Two views of one idea. The **desktop app** keeps a ledger while agents work: which session was given which rule,
-and what it made with it (the recording below). The **browser explorer** asks the same question of plain Git
+and what it made (the recording below). The **browser explorer** asks the same question of plain Git
 history, where no ledger exists: what did the instruction files say when each commit was made? It also replays
 the app's recorded run, step by step, from the times the ledger holds.
 
@@ -63,7 +63,7 @@ The recorded run, in three sentences. An agent wrote an importer under an assump
 crash-recovery check found 23 of 24 rows. A second agent proposed a rule; the owner approved one sentence, and
 that sentence became the rule. A fresh session received it, fixed the importer, and the check passed with 24 of 24.
 
-Who still holds the rule that was replaced, and what did they make with it? With
+Who still holds the rule that was replaced, and what did they make? With
 [Relate](https://github.com/relatedb/relate/releases) installed, in bash or zsh:
 
 ```bash
@@ -136,7 +136,7 @@ graph paths and not application code.
 (Check {id, passed, rowCount, missing})-[:CHECKED_AGAINST]->(Artifact)
 ```
 
-**Who still holds a replaced rule, and what did they make with it?** The path over `SUPERSEDES` has any length: a
+**Who still holds a replaced rule, and what did they make?** The path over `SUPERSEDES` has any length: a
 session holding the rule from three revisions ago is found the same way.
 
 ```cypher

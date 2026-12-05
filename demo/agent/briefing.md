@@ -21,7 +21,7 @@ given shared rules. The graph:
 Some other nodes (for example `SceneEvent`) are a raw event log; you do not need them.
 
 Two kinds of question this graph answers:
-1. Stale work: which sessions were given a rule that was later replaced, and what did they make with it?
+1. Stale work: which sessions were given a rule that was later replaced, and what did they make?
 2. Provenance: from a passing check, back to the file, the session, the rule it was given, and whose words that rule is.
 
 Call `get_schema` first if you are unsure of a property name. Use only these two tools. Report the rows you found.
