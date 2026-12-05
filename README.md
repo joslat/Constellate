@@ -19,15 +19,19 @@
 </p>
 
 <p align="center">
-  <img src="docs/images/app/replay-path.png" width="100%" alt="The Constellate desktop app replaying a recorded run. Two sessions are marked in amber as having received the replaced rule, one with a failed 23-row check. A white line runs from the passing 24-row check through the file, the session and the rule to the recorded sentence, shown in the Inspector">
+  <img src="docs/images/app/replay.gif" width="100%" alt="Ten seconds of the Constellate desktop app replaying a recorded run. Four sessions appear on a line in time order. The first works from an assumed rule and its check fails with 23 rows. The third proposes a rule. A recorded sentence replaces the rule, and two sessions are marked in amber as having received the replaced one. The fourth session receives the new rule and its check passes with 24 rows. A white line then runs from the passing check through the file, the session and the rule to the recorded sentence.">
 </p>
 
 <p align="center"><sub>
-  A real capture of the Windows app on 5 December 2026, replaying the public recording of a live Claude Code run
+  A real screen recording of the Windows app on 5 December 2026, replaying the public recording of a live Claude Code run
   (<a href="demo/recordings/first-live-claude/README.md">recording and provenance</a>). Amber: who received the
-  replaced rule. White: the path from the passing check back to the sentence. The app opens on
-  <a href="docs/images/app/replay-first-screen.png">this first screen</a>; the moment the rule changed is
-  <a href="docs/images/app/replay-impact.png">here</a>. The mock-ups and the visual language are in
+  replaced rule. White: the path from the passing check back to the sentence. Stills:
+  <a href="docs/images/app/replay-path.png">the path</a>,
+  <a href="docs/images/app/replay-first-screen.png">the whole window</a>,
+  <a href="docs/images/app/replay-waiting.png">the proposal waiting</a>,
+  <a href="docs/images/app/replay-impact.png">the rule changed</a>,
+  <a href="docs/images/app/memory-graph.png">the same records as a graph in Memory Navigator</a> and
+  <a href="docs/images/app/timeline.png">in time</a>. The mock-ups and the visual language are in
   <a href="docs/design/screens.md">the design</a>.
 </sub></p>
 

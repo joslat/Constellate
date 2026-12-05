@@ -44,9 +44,13 @@ Generated on 5 December 2026 from the tracked files: 98 images. The files stay w
 
 | File | Size | Used in |
 |---|---|---|
-| [replay-first-screen.png](../../../docs/images/app/replay-first-screen.png) | 1442×901 104 KB | `README.md` |
-| [replay-impact.png](../../../docs/images/app/replay-impact.png) | 1442×901 154 KB | `README.md` |
-| [replay-path.png](../../../docs/images/app/replay-path.png) | 1442×901 156 KB | `README.md` |
+| [memory-graph.png](../../../docs/images/app/memory-graph.png) | 1586×993 268 KB | `README.md` |
+| [replay-first-screen.png](../../../docs/images/app/replay-first-screen.png) | 1586×993 168 KB | `README.md` |
+| [replay-impact.png](../../../docs/images/app/replay-impact.png) | 1586×993 155 KB | `README.md` |
+| [replay-path.png](../../../docs/images/app/replay-path.png) | 1108×880 90 KB | `README.md` |
+| [replay-waiting.png](../../../docs/images/app/replay-waiting.png) | 1586×993 192 KB | `README.md` |
+| [replay.gif](../../../docs/images/app/replay.gif) | 880×699 1179 KB | `README.md` |
+| [timeline.png](../../../docs/images/app/timeline.png) | 1586×993 150 KB | `README.md` |
 
 ## `docs/images/explore/`
 
