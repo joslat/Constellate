@@ -55,6 +55,13 @@ public sealed partial class WorkspaceCanvas(ReplayController controller, Action?
     public override void Render(DrawingContext context)
     {
         base.Render(context);
+        _frameTime = System.Diagnostics.Stopwatch.GetTimestamp();
+        try { RenderScene(context); }
+        finally { _frameTime = 0; }
+    }
+
+    private void RenderScene(DrawingContext context)
+    {
         context.FillRectangle(Night.Ground, new Rect(Bounds.Size));
         _targets.Clear();
         _ruleCaptions.Clear(); _checkCaptions.Clear();
@@ -115,16 +122,19 @@ public sealed partial class WorkspaceCanvas(ReplayController controller, Action?
             var highlight = selectedPath.Contains(delivery.Packet) || _hoveredNode == delivery.Packet;
             var isStale = stale.Contains(delivery.Session);
             var brush = highlight ? SelectionBrush : isStale ? Night.Amber : Night.Strong;
-            using var fade = FadeMark(context, delivery.Packet, (ruleX + x) / 2, (ruleY + sessionY) / 2, 11, delivery.Revision);
-            Line(context, new Point(ruleX, ruleY + 14), new Point(x, sessionY - 24), brush, highlight ? 2 : 1, isStale);
+            using var fade = FadeMark(context, delivery.Packet, (ruleX + x) / 2, (ruleY + sessionY) / 2, 11, brush, delivery.Revision);
+            // A delivery reads from the rule to the session that received it.
+            var reveal = LineReveal(delivery.Packet, delivery.Revision);
+            Line(context, new Point(ruleX, ruleY + 14), new Point(x, sessionY - 24), brush, highlight ? 2 : 1, isStale, reveal);
             var captionY = scene.Worktrees.Bands.Count == 0 ? 195 : (ruleY + sessionY) / 2;
-            Text(context, FullDetails ? delivery.Packet : "Rule issued", (ruleX + x) / 2 + 8, captionY + (delivery.Revision == current?.Id ? -16 : 0), 10, highlight ? SelectionBrush : Night.Muted, true, width: 170, singleLine: true);
+            using (RevealLabel(context, reveal, .5))
+                Text(context, FullDetails ? delivery.Packet : "Rule issued", (ruleX + x) / 2 + 8, captionY + (delivery.Revision == current?.Id ? -16 : 0), 10, highlight ? SelectionBrush : Night.Muted, true, width: 170, singleLine: true);
             Target(new Rect((ruleX + x) / 2, captionY - 15, 145, 26), delivery.Packet);
         }
 
         if (previous is not null)
         {
-            using var fade = FadeMark(context, previous.Id, 160, ruleY, 21, previous.State);
+            using var fade = FadeMark(context, previous.Id, 160, ruleY, 21, RuleBrush(previous, previous.State == "superseded"), previous.State);
             Rule(context, previous, 160, ruleY, previous.State == "superseded", false);
             var caption = previous.ImportedOrigins is { Count: > 0 } ? "Imported history · source claim" :
                 previous.State == "superseded" ? "R1  replaced" : "R1  an assumption";
@@ -134,7 +144,8 @@ public sealed partial class WorkspaceCanvas(ReplayController controller, Action?
         }
         if (current is not null && current.Id != previous?.Id)
         {
-            using var fade = FadeMark(context, current.Id, 570, ruleY, 21, current.State);
+            using var fade = FadeMark(context, current.Id, 570, ruleY, 21, RuleBrush(current, false), current.State);
+            var reveal = LineReveal(current.Id, current.State);
             Rule(context, current, 570, ruleY, false, selectedPath.Contains(current.Id));
             var packagedRecording = controller.Document.RecordingContext is not null;
             var caption = current.ImportedOrigins is { Count: > 0 } ? "Imported history · source claim"
@@ -144,13 +155,18 @@ public sealed partial class WorkspaceCanvas(ReplayController controller, Action?
             Text(context, current.Text ?? "Proposal wording not reported", 594, ruleY + 5, 11, Night.Secondary, width: 330);
             if (current.State == "proposed" && current.Proposer is not null && positions.TryGetValue(current.Proposer, out var proposerX))
             {
-                Line(context, new Point(570, ruleY + 16), new Point(proposerX.X, proposerX.Y - 42), Night.Amber, 1.5, true);
-                Text(context, "proposes", 610, 185, 10, Night.Secondary, true);
+                var from = new Point(570, ruleY + 16); var to = new Point(proposerX.X, proposerX.Y - 42);
+                Line(context, from, to, Night.Amber, 1.5, true, reveal);
+                using (RevealLabel(context, reveal, ArrivalMotion.FractionAlong(from, to, new Point(610, 185))))
+                    Text(context, "proposes", 610, 185, 10, Night.Secondary, true);
             }
             if (scene.Predecessors(current.Id).Count > 0)
             {
-                Line(context, new Point(530, ruleY), new Point(382, ruleY), Night.Strong);
-                Text(context, scene.Predecessors(current.Id).Count == 1 ? "REPLACES" : "REPLACES " + scene.Predecessors(current.Id).Count, 410, ruleY - 22, 10, Night.Muted);
+                // Drawn from the newer rule towards the rule it replaces.
+                var from = new Point(530, ruleY); var to = new Point(382, ruleY);
+                Line(context, from, to, Night.Strong, reveal: reveal);
+                using (RevealLabel(context, reveal, ArrivalMotion.FractionAlong(from, to, new Point(410, ruleY))))
+                    Text(context, scene.Predecessors(current.Id).Count == 1 ? "REPLACES" : "REPLACES " + scene.Predecessors(current.Id).Count, 410, ruleY - 22, 10, Night.Muted);
             }
             if (current.WordsId is not null && scene.Words.TryGetValue(current.WordsId, out var words) && selectedPath.Contains(words.Id))
             {
@@ -173,7 +189,7 @@ public sealed partial class WorkspaceCanvas(ReplayController controller, Action?
             var identity = HarnessPresentation.Brush(session.Harness, scene);
             var brush = highlighted ? SelectionBrush : identity;
             var sessionVariant = live ? "live" : "ended";
-            using (FadeMark(context, session.Id, x, sessionY, size + 8, sessionVariant))
+            using (FadeMark(context, session.Id, x, sessionY, size + 8, identity, sessionVariant))
             {
                 if (live) context.DrawEllipse(null, new Pen(PendingFor(session.Id) ? Night.Amber : identity, 2), new Point(x, sessionY), 40, 40);
                 Shape(context, Hexagon(x, sessionY, size), null, brush, live ? 2.5 : 1.5);
@@ -225,33 +241,41 @@ public sealed partial class WorkspaceCanvas(ReplayController controller, Action?
             foreach (var artifact in scene.Artifacts.Values.Where(file => file.Session == session.Id))
             {
                 var pathBrush = (selectedPath.Contains(artifact.Id) || _hoveredNode == artifact.Id) ? SelectionBrush : stale.Contains(session.Id) ? Night.Amber : Night.Secondary;
-                using (FadeMark(context, artifact.Id, x, 427 + trailOffset, 13))
+                using (FadeMark(context, artifact.Id, x, 427 + trailOffset, 13, pathBrush))
                 {
+                    // The trail reads from the session down to the file it wrote.
+                    var reveal = LineReveal(artifact.Id);
                     var trailStart = Math.Min(419 + trailOffset, Math.Max(sessionY + (scene.Worktrees.Bands.Count > 0 ? 140 : 96 + labelOffset), clockBottom + 4));
-                    Line(context, new Point(x, trailStart), new Point(x, 419 + trailOffset), pathBrush, highlighted ? 2 : 1);
+                    Line(context, new Point(x, trailStart), new Point(x, 419 + trailOffset), pathBrush, highlighted ? 2 : 1, reveal: reveal);
                     context.DrawEllipse(Night.Ground, new Pen(pathBrush, 1.5), new Point(x, 427 + trailOffset), 8, 8);
                     MarkOutline(context, artifact.Id, x, 427 + trailOffset, 12);
                     var file = NodeLabel(artifact.Id);
                     var fileText = LargerLabel(file, 10, primaryLabelScale, Night.Secondary, 180, mono: true)
                         ?? FormatText(file, 10, Night.Secondary, mono: true, width: 180, singleLine: true);
-                    context.DrawText(fileText, new(x + 17, 419 + trailOffset));
+                    using (RevealLabel(context, reveal, 1))
+                        context.DrawText(fileText, new(x + 17, 419 + trailOffset));
                 }
                 Target(new Rect(x - 12, artifactTargetTop, 210, 443 + trailOffset - artifactTargetTop), artifact.Id, observation: SceneKind.FileWritten);
                 foreach (var check in scene.Checks.Values.Where(check => check.Artifact == artifact.Id))
                 {
-                    using var fade = FadeMark(context, check.Id, x, 497 + trailOffset, 13);
-                    Line(context, new Point(x, 436 + trailOffset), new Point(x, 485 + trailOffset), pathBrush, highlighted ? 2 : 1);
                     var state = check.Passed ? Night.Green : Night.Red;
+                    using var fade = FadeMark(context, check.Id, x, 497 + trailOffset, 13, state);
+                    // The check hangs from the file it ran against.
+                    var reveal = LineReveal(check.Id);
+                    Line(context, new Point(x, 436 + trailOffset), new Point(x, 485 + trailOffset), pathBrush, highlighted ? 2 : 1, reveal: reveal);
                     context.DrawRectangle(null, new Pen(state, 2), new Rect(x - 8, 489 + trailOffset, 16, 16), 2, 2);
                     Text(context, check.Passed ? "✓" : "×", x - 6, 486 + trailOffset, 15, Night.Text);
                     MarkOutline(context, check.Id, x, 497 + trailOffset, 14);
                     var result = ReplayLabels.Result(check); _checkCaptions.Add(result);
-                    var largerResult = LargerLabel(result, 12, Math.Min(primaryLabelScale, 1.4), state, 180, weight: FontWeight.SemiBold);
-                    if (largerResult is { Height: <= 21 })
-                        context.DrawText(largerResult, new(x + 18, Math.Min(483, 502 - largerResult.Height) + trailOffset));
-                    else Text(context, result, x + 18, 483 + trailOffset, 12, state, weight: FontWeight.SemiBold);
-                    Text(context, (check.FaultRow is null ? "Fault location not reported" : "Stopped at row " + check.FaultRow) +
-                        (FullDetails ? " · " + ReplayTime.Short(check.At) : ""), x + 18, 503 + trailOffset, 10, Night.Muted, true);
+                    using (RevealLabel(context, reveal, 1))
+                    {
+                        var largerResult = LargerLabel(result, 12, Math.Min(primaryLabelScale, 1.4), state, 180, weight: FontWeight.SemiBold);
+                        if (largerResult is { Height: <= 21 })
+                            context.DrawText(largerResult, new(x + 18, Math.Min(483, 502 - largerResult.Height) + trailOffset));
+                        else Text(context, result, x + 18, 483 + trailOffset, 12, state, weight: FontWeight.SemiBold);
+                        Text(context, (check.FaultRow is null ? "Fault location not reported" : "Stopped at row " + check.FaultRow) +
+                            (FullDetails ? " · " + ReplayTime.Short(check.At) : ""), x + 18, 503 + trailOffset, 10, Night.Muted, true);
+                    }
                     Target(new Rect(x - 16, 481 + trailOffset, 216, 48), check.Id, observation: SceneKind.CheckRecorded);
                 }
             }
@@ -271,8 +295,7 @@ public sealed partial class WorkspaceCanvas(ReplayController controller, Action?
     private bool PendingFor(string session) => controller.Scene.PendingProposals.Any(rule => rule.Proposer == session);
     private void Rule(DrawingContext context, RuleNode rule, double x, double y, bool replaced, bool highlight)
     {
-        var isProposal = controller.Scene.PendingProposals.Any(candidate => candidate.Id == rule.Id);
-        var brush = isProposal ? Night.Amber : replaced ? Night.Muted : Night.Text;
+        var brush = RuleBrush(rule, replaced);
         var solid = rule.Basis == "user-stated";
         Shape(context, Diamond(x, y, 14), null, brush, highlight ? 2.5 : 1.5, !solid);
         if (solid) context.DrawEllipse(brush, null, new Point(x, y), 3, 3);
@@ -308,11 +331,16 @@ public sealed partial class WorkspaceCanvas(ReplayController controller, Action?
             .Where(bounds => occupied.All(item => !bounds.Inflate(4).Intersects(item))).ToArray();
         if (available.Length == 0) return;
         var bounds = available[0]; var x = bounds.X; _trayBounds.Add(bounds);
-        using var fade = FadeMark(context, group.Id, x + 8, y + 8, 11);
         var identity = HarnessPresentation.Brush(group.Harness, controller.Scene);
+        using var fade = FadeMark(context, group.Id, x + 8, y + 8, 11, identity);
         var associationY = Math.Max(y - 2, clockBottom + 2);
-        Line(context, new(rootX, associationY), new(x + 93, associationY), identity, dashed: true);
-        Line(context, new(x + 93, associationY), new(x + 93, y), identity);
+        // The association path runs from the root session across, then down into the tray.
+        var across = Math.Abs(x + 93 - rootX); var down = Math.Abs(y - associationY);
+        var reveal = LineReveal(group.Id);
+        Line(context, new(rootX, associationY), new(x + 93, associationY), identity, dashed: true,
+            reveal: ArrivalMotion.SegmentReveal(reveal, 0, across, across + down));
+        Line(context, new(x + 93, associationY), new(x + 93, y), identity,
+            reveal: ArrivalMotion.SegmentReveal(reveal, across, down, across + down));
         context.DrawRectangle(Night.Panel, new Pen(controller.SelectionKind == ReplaySelectionKind.ObservedRun && controller.Selection == group.Id ? Night.Text : Night.Line, 1),
             bounds, 6, 6);
         Text(context, group.Members.Count == 0 ? "OBSERVER · NO CHILD STARTS" : "OBSERVED SUB-AGENTS", x + 8, y + 7, 9, Night.Secondary, width: width - 16);
@@ -376,8 +404,15 @@ public sealed partial class WorkspaceCanvas(ReplayController controller, Action?
             e.Handled = true;
         }
     }
-    private static void Line(DrawingContext c, Point a, Point b, IBrush brush, double width = 1, bool dashed = false) =>
-        c.DrawLine(new Pen(brush, width, dashed ? new DashStyle([4,4], 0) : null), a, b);
+    /// <summary>A connecting line, drawn from <paramref name="a"/> towards <paramref name="b"/> as far as
+    /// <paramref name="reveal"/>. Dashes start at <paramref name="a"/>, so a growing line keeps them in place.</summary>
+    private static void Line(DrawingContext c, Point a, Point b, IBrush brush, double width = 1, bool dashed = false, double reveal = 1)
+    {
+        if (reveal <= 0) return;
+        c.DrawLine(new Pen(brush, width, dashed ? new DashStyle([4,4], 0) : null), a, ArrivalMotion.PointAlong(a, b, reveal));
+    }
+    private IBrush RuleBrush(RuleNode rule, bool replaced) =>
+        controller.Scene.PendingProposals.Any(candidate => candidate.Id == rule.Id) ? Night.Amber : replaced ? Night.Muted : Night.Text;
     private static void Shape(DrawingContext c, IReadOnlyList<Point> points, IBrush? fill, IBrush outline, double width, bool dashed = false)
     {
         var geometry = new StreamGeometry();

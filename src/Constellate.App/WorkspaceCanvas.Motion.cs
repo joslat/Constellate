@@ -19,6 +19,7 @@ public sealed partial class WorkspaceCanvas
     private HashSet<(string Id, string? Variant)> _visibleMarks = [];
     private readonly Dictionary<(string Id, string? Variant), long> _arrivingMarks = [];
     private DispatcherTimer? _markTimer;
+    private long _frameTime;
     static WorkspaceCanvas() => AffectsRender<WorkspaceCanvas>(SelectionEmphasisProperty);
     internal double SelectionEmphasis => GetValue(SelectionEmphasisProperty);
     private IBrush SelectionBrush => new SolidColorBrush(((ISolidColorBrush)Night.Text).Color, SelectionEmphasis);
@@ -27,6 +28,9 @@ public sealed partial class WorkspaceCanvas
         get => _reducedMotion;
         set { _reducedMotion = value; if (value) { StopSelectionMotion(); StopMarkMotion(); } }
     }
+
+    /// <summary>True only while an arriving mark is still moving.</summary>
+    internal bool MarkMotionRunning => _markTimer?.IsEnabled == true;
 
     internal void PresentSelection()
     {
@@ -64,10 +68,12 @@ public sealed partial class WorkspaceCanvas
             .ToHashSet();
         if (visible)
             marks.UnionWith(scene.Rules.Values.Where(rule => rule.Key == "import.checkpoint").Select(rule => (rule.Id, (string?)rule.State)));
+        // Play and live arrivals move; a seek, a History moment or a fresh window draws the still frame.
         if (sameScope && visible && animate && !ReducedMotion && _markScene?.Seq != scene.Seq)
         {
-            foreach (var mark in _arrivingMarks.Keys.Where(mark => !marks.Contains(mark)).ToArray()) _arrivingMarks.Remove(mark);
             var now = Stopwatch.GetTimestamp();
+            foreach (var mark in _arrivingMarks.Keys.Where(mark => !marks.Contains(mark) ||
+                Stopwatch.GetElapsedTime(_arrivingMarks[mark], now) >= ArrivalMotion.Duration).ToArray()) _arrivingMarks.Remove(mark);
             foreach (var mark in marks.Except(_visibleMarks)) _arrivingMarks[mark] = now;
             if (_arrivingMarks.Count > 0)
             {
@@ -85,17 +91,36 @@ public sealed partial class WorkspaceCanvas
     internal double MarkOpacity(string id, string? variant = null) => _arrivingMarks.TryGetValue((id, variant), out var started)
         ? InteractionVisuals.MarkOpacity(started) : 1;
 
-    private DrawingContext.PushedState? FadeMark(DrawingContext context, string id, double x, double y, double radius, string? variant = null)
+    /// <summary>How much of the line that arrives with this mark is drawn, eased in and out; 1 when still.</summary>
+    internal double LineReveal(string id, string? variant = null) => _arrivingMarks.TryGetValue((id, variant), out var started)
+        ? ArrivalMotion.EaseInOut(ArrivalMotion.Progress(started, FrameTime, ArrivalMotion.LineDuration)) : 1;
+
+    /// <summary>Linear progress of this mark's halo; 1 when still.</summary>
+    internal double GlowProgress(string id, string? variant = null) => _arrivingMarks.TryGetValue((id, variant), out var started)
+        ? ArrivalMotion.Progress(started, FrameTime, ArrivalMotion.GlowDuration) : 1;
+
+    // One timestamp per rendered frame keeps every arriving mark of a frame in step.
+    private long FrameTime => _frameTime == 0 ? Stopwatch.GetTimestamp() : _frameTime;
+
+    private DrawingContext.PushedState? FadeMark(DrawingContext context, string id, double x, double y, double radius, IBrush mark, string? variant = null)
     {
-        var opacity = MarkOpacity(id, variant);
-        if (opacity >= 1) return null;
-        InteractionVisuals.ArrivalGlow(context, new(x, y), radius, opacity);
-        return context.PushOpacity(opacity);
+        if (!_arrivingMarks.TryGetValue((id, variant), out var started)) return null;
+        ArrivalMotion.Glow(context, new(x, y), radius, mark, ArrivalMotion.Progress(started, FrameTime, ArrivalMotion.GlowDuration));
+        var opacity = InteractionVisuals.MarkOpacityAt(ArrivalMotion.Progress(started, FrameTime, InteractionVisuals.MarkMotionDuration));
+        return opacity >= 1 ? null : context.PushOpacity(opacity);
     }
 
-    private void AdvanceMarkMotion()
+    /// <summary>Hides a label until the arriving line reaches it. Pushes nothing on a still frame.</summary>
+    private static DrawingContext.PushedState? RevealLabel(DrawingContext context, double reveal, double fraction)
     {
-        foreach (var mark in _arrivingMarks.Keys.Where(mark => Stopwatch.GetElapsedTime(_arrivingMarks[mark]) >= InteractionVisuals.MarkMotionDuration).ToArray())
+        var opacity = ArrivalMotion.LabelOpacity(reveal, fraction);
+        return opacity >= 1 ? null : context.PushOpacity(opacity);
+    }
+
+    internal void AdvanceMarkMotion()
+    {
+        var now = Stopwatch.GetTimestamp();
+        foreach (var mark in _arrivingMarks.Keys.Where(mark => Stopwatch.GetElapsedTime(_arrivingMarks[mark], now) >= ArrivalMotion.Duration).ToArray())
             _arrivingMarks.Remove(mark);
         if (_arrivingMarks.Count == 0) _markTimer?.Stop();
         InvalidateVisual();

@@ -15,12 +15,17 @@ internal static class InteractionVisuals
     internal static void Outline(DrawingContext context, Rect bounds, bool selected) =>
         context.DrawRectangle(null, selected ? Focus : Hover, bounds, 6, 6);
 
-    internal static double MarkOpacity(long started)
+    internal static double MarkOpacity(long started) =>
+        MarkOpacityAt(Math.Clamp(Stopwatch.GetElapsedTime(started) / MarkMotionDuration, 0, 1));
+
+    /// <summary>The arrival fade's opacity at a linear progress: from .15 to 1 along a smoothstep.</summary>
+    internal static double MarkOpacityAt(double progress)
     {
-        var progress = Math.Clamp(Stopwatch.GetElapsedTime(started) / MarkMotionDuration, 0, 1);
-        return .15 + .85 * progress * progress * (3 - 2 * progress);
+        var t = Math.Clamp(progress, 0, 1);
+        return .15 + .85 * t * t * (3 - 2 * t);
     }
 
+    /// <summary>The Timeline's arrival ring. The Workspace graph uses <see cref="ArrivalMotion.Glow"/>.</summary>
     internal static void ArrivalGlow(DrawingContext context, Point point, double radius, double opacity)
     {
         if (opacity >= 1) return;

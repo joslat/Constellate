@@ -524,7 +524,9 @@ public sealed class RecordedViewsTests
         {
             Settle();
             var transport = Find<Grid>(window, "ReplayTransport");
-            Assert.False(transport.IsVisible);
+            // Live work keeps the controls in place, greyed, rather than hiding them.
+            Assert.True(transport.IsVisible);
+            Assert.False(transport.IsEnabled || Find<Button>(window, "ReplayPlayPause").IsEnabled);
 
             controller.ShowMoment(StoryMoment.Waiting);
             Assert.True(transport.IsVisible && transport.IsEnabled);
@@ -552,7 +554,8 @@ public sealed class RecordedViewsTests
             var live = Find<Button>(window, "LiveButton");
             Assert.Equal("Live", live.Content);
             Click(window, live);
-            Assert.False(transport.IsEnabled || transport.IsHitTestVisible);
+            Assert.True(transport.IsVisible && transport.IsHitTestVisible);
+            Assert.False(transport.IsEnabled || play.IsEnabled);
             Assert.True(controller.FollowingLive);
 
             void PressPlay() => play.RaiseEvent(new Avalonia.Interactivity.RoutedEventArgs(Button.ClickEvent));
