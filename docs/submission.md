@@ -1,56 +1,59 @@
 # Submission drafts
 
 Drafts for the owner, written on 5 December 2026. Nothing here is submitted. The owner approves
-the script (task V1), records the live take (V2), and pastes the Devpost text (C3). Every
-number below comes from the committed stores; the query file is named beside it.
+the script (task V1) and pastes the Devpost text (C3). Every number below comes from the
+committed stores; the query file is named beside it.
 
 ## Video script
 
-Second draft, 5 December 2026, after the owner's direction: value first, in few strong words; then the product
-live; Relate and graphs in every shot; creativity loud; a question at the start that the end answers. Two minutes
-is the limit in the rules; this runs 1:58. The final wording is fixed in task V1, once the views stop changing.
+Third draft, 5 December 2026. The owner decided to skip the live take, so the story is told by the recorded run
+of 18 November, replayed in the browser explorer, and the desktop app appears in its own recordings. A first cut
+exists: 1:48, captions burned in, no sound yet. Two minutes is the limit in the rules. The final wording is fixed
+in task V1.
 
 **The arc.** The video opens on a question no tool answers today, shows the product answering it, and closes on
 the same picture with the answer drawn in. The hook and the last shot are the same green check.
 
-| Time | Picture | On screen | Voice-over |
-| --- | --- | --- | --- |
-| 0:00 | Black. One green check fades up, alone | `24 of 24 rows · passed` then, typed under it: **Which instruction made this pass?** | Your agent's check just passed. Which of your instructions made it pass? |
-| 0:06 | Amber marks light around the check, one by one | **And what is still built on the one you replaced?** | And when you changed your mind last week: what is still built on the old one? |
-| 0:11 | The marks hold. Nothing answers | Git cannot say. Your agent does not remember. | Git can't say. Your agent doesn't remember. |
-| 0:14 | The opening animation, cut to five seconds: the white line draws from the check back to your words; the name; "Built with Relate" | **Constellate** · Git blame for the instructions you give your coding agents. | Constellate. Git blame for the instructions you give your coding agents. |
-| 0:20 | Three short clips of the app's graphs drawing in (Workspace, Timeline, Memory Navigator), one statement each | **Every instruction, kept word for word.** / **Every session, tied to the words it received.** / **Change a rule. See what went stale.** | Every instruction, kept word for word. Every session, tied to the words it received. Change a rule, and see what just went stale. |
-| 0:32 | Live take in the desktop app, the window tilted a few degrees and drifting slowly. Session 1 writes the importer; the rule above it is marked as an assumption; the check fails | 23 of 24 rows · row 17 lost | Watch. An agent builds on a rule nobody stated. The check fails. |
-| 0:41 | A second session proposes a rule. The amber diamond waits | It can propose. It cannot decide. | Another agent proposes a fix to the rule. It can propose. It cannot decide. |
-| 0:47 | The owner types one sentence in the composer and sends it. The rule changes | Your sentence becomes the rule, as typed. | You decide. One sentence, kept exactly as you typed it. |
-| 0:54 | The amber marks light: two sessions received the replaced rule. The Cypher of query 01 slides in beside the graph | `MATCH … -[:RECEIVED]-> … -[:INCLUDES]-> (old)` · 2 rows | One Cypher query: who still holds the old rule, and what they made with it. |
-| 1:02 | A fresh session starts with a task id only, receives the rule, fixes the importer | 24 of 24 rows | A fresh agent is told nothing. It receives the rule from the graph, and fixes the code. |
-| 1:09 | Select the passing check. The white path lights hop by hop to the sentence | **Five hops.** Check → file → session → delivery → rule → your sentence | And the question we started with? Five hops, from the passing check back to your sentence. |
-| 1:17 | Three panels, each a real capture: the working store over Bolt, the `.mind` Markdown files in a pull request, one `.rl` file under a terminal query | **One database. Three shapes.** Working store · Shared mind · Snapshot | Underneath, it is all Relate. A live store the app writes to. A shared mind in Markdown that travels with git clone. And one file anyone can open. |
-| 1:29 | Cut to black, then the constellation sweeps in: rules as stars, commits below | **Then we pointed it at real history.** | Then we pointed it at real history. First, our own. |
-| 1:32 | The constellation of this repository. Pick the first-harness rule; the amber fan opens | 1,102 commits · 47 rules. **233 files** made under a rule we replaced on day two | Three weeks of coding agents building this entry. One rule changed on day two. 233 files were made under it, and never touched since. |
-| 1:39 | The repository chooser: click **relatedb/relate**. The sky redraws; the Toolchain finding opens | **Relate's own repository.** 537 of 2,571 Rust files last changed while `AGENTS.md` still said Rust 1.88 | Then Relate's own repository. Its agent instructions moved from Rust 1.88 to 1.99. 537 Rust files were last changed while the old words stood. One query. |
-| 1:47 | Three quick cuts of that store: a terminal with one `relate` line, an agent answering over Relate's MCP server, the browser running Cypher | One Relate file. Open it anywhere. | One Relate file. A terminal, your own agent, or a browser tab. |
-| 1:53 | Back to the first picture: the green check, alone. This time the white line draws from it to the sentence | **Which instruction made this pass? Now you can ask.** Then the repository address and "Built with Relate by Neo4j" | Which instruction made this pass? Now you can ask. |
+| Time | Picture | Caption on screen |
+| --- | --- | --- |
+| 0:00 | Built opening. One green check, alone; amber marks light around it; nothing answers; then the white line draws from the check to the words, and the name appears with "Built with Relate" | `24 of 24 rows · passed` · **Which instruction made this pass?** · **And what is still built on the one you replaced?** · Git cannot say. Your agent does not remember. · **Constellate** · Git blame for the instructions you give your coding agents. |
+| 0:21 | Desktop app: Memory Navigator draws the ledger as a graph | **Every instruction, kept word for word.** |
+| 0:24 | Desktop app: the Timeline | **Every session, tied to the words it received.** |
+| 0:27 | Desktop app: the Workspace replay, the amber marks arrive | **Change a rule. See what went stale.** |
+| 0:31 | The browser explorer replays the recorded run, whole page, the Cypher beside the drawing | One real run, replayed in a browser tab. **An agent builds on a rule nobody stated.** |
+| 0:37 | The first check appears, failed | Its check fails: **23 of 24 rows.** |
+| 0:39 | Step "1 Proposal waits": the amber dashed diamond | Another agent proposes a rule. **It can propose. It cannot decide.** |
+| 0:42 | Step "2 Rule changed": two sessions turn amber | The owner approves one sentence. **Two sessions still hold the old rule.** |
+| 0:45 | The fourth session starts and receives revision 2 | A fresh agent receives the new rule and fixes the file. |
+| 0:47 | Step "3 Fix passes": the white path lights | **24 of 24.** The white line runs from the passing check back to the approved sentence. |
+| 0:52 | Desktop app: the passing check is selected and the path lights | The desktop app writes this ledger while your agents work. **Five hops, check to sentence.** |
+| 0:58 | Card, four tiles: directory store, Markdown store, single file, WebAssembly | **One database. Four shapes.** Relate is the only database in Constellate. |
+| 1:05 | Title, the largest type in the video | **Then we pointed it at real history.** |
+| 1:07 | The constellation of this repository; the amber fan opens under the replaced rule | Three weeks of coding agents building this entry: **1,102 commits, 47 rules.** Then: One rule changed on 17 November. **233 files** were changed only under the old one, and never since. |
+| 1:17 | The constellation of relatedb/relate; the Toolchain finding opens | Then **Relate's own repository**: 1,163 commits, 22 agent rules, 67 revisions of their words. Then: Its Toolchain rule moved from Rust 1.88 to 1.99. **537 of 2,571 Rust files** were last changed while the old words stood. |
+| 1:31 | The page's Cypher box on Relate's repository: Run, then ten rows | Every picture is a Cypher query. **Run it in the tab.** Then: Relate's WebAssembly build, on all 14,855 entries: its most rewritten rule has **8 revisions in 24 days.** |
+| 1:40 | Built close. The first picture again; this time the white line draws from the check to the sentence | **Which instruction made this pass? Now you can ask.** Then the repository address and "Built with Relate by Neo4j" |
 
 **What carries each score.**
 
-- *Relate and connected context (30).* Every shot from 0:20 on is a graph read from a Relate store. The Cypher is
-  on screen at 0:54, the three storage modes at 1:17, and four Relate surfaces (Bolt, CLI, MCP, the app) at 1:47.
-- *Functionality (25).* 0:32 to 1:17 is one unbroken live take of the real app.
-- *Usefulness (20).* The two questions at 0:00 and 0:06 are the use; 0:54 and 1:09 answer them.
-- *Creativity (10).* 1:29 to 1:47: the product run on real history, its own build and then Relate's own
-  repository, with findings nobody planted. The title "Then we pointed it at real history" is the largest type
-  in the video.
+- *Relate and connected context (30).* From 0:21 on, every picture is a graph read from a Relate store. Cypher is
+  on screen from 0:31 to 0:52 and again at 1:31, where Relate itself runs in the page. The four storage modes are
+  at 0:58.
+- *Functionality (25).* 0:21 to 0:58 is the real app and the real page, on a real recorded run.
+- *Usefulness (20).* The two questions of the opening are the use; 0:42 and 0:47 answer them.
+- *Creativity (10).* 1:05 to 1:40: the product's question asked of real history, this repository's and then
+  Relate's own, with findings nobody planted.
 
 **How it is made.**
 
-- The opening (0:14) is built: `docs/images/brand/intro/`, rendered to video. The cold open and the last shot are
-  made the same way, from the same vector marks, so the first and the last picture match exactly.
-- The live take (0:32 to 1:17) is the owner's screen recording (task V2). The tilt and the slow drift are added in
-  the edit, not in the app.
-- The graph clips at 0:20 and the four cuts at 1:47 are screen recordings of the real views (task V3).
-- Music: one track, licensed, low under the voice, with a lift at 1:29. The rules ask for permission for music.
+- The opening and the close are built from the logo's vector marks (`docs/images/brand/intro/`), so the first and
+  the last picture match exactly.
+- The desktop app clips are recordings of the app's own window on 5 December 2026, replaying the public recording.
+- The explorer clips are the real page, filmed frame by frame in a headless browser. In the clip at 1:31 the page
+  ran on the real clock, so the times it prints are measured ones.
+- Captions and the two cards are typeset. Every number in them is stated in the README, where
+  `tools/submission/Test-Submission.ps1` reads it back from the stores.
+- No sound yet. The rules ask for permission for music; the owner chooses a licensed track, a voice, or neither.
 - The Relate mark appears whole and still, as Neo4j publishes it.
 
 **Lines to choose from, for the owner.**
@@ -60,11 +63,9 @@ the same picture with the answer drawn in. The hook and the last shot are the sa
 - Statement, alternative: "Agents forget. The graph does not."
 - Close, alternative: "Every result has a sentence behind it. Constellate keeps the path."
 
-**What is real today and what waits.** Real captures exist of the constellation, the terminal query and the agent
-transcript. The app's Build history view (1:47) is being built on 5 December. Neo4j Browser (1:47) needs the
-owner's click on a browser permission. The live take needs the owner. Until the new take replaces the public
-recording, "as you typed it" at 0:47 is true of the take, not of the 18 November recording, where the sentence was
-proposed by an agent and approved by the owner.
+**What is not in the cut.** No live take: the sentence in the recorded run was proposed by an agent and approved
+by the owner, and the video says "approves", never "types". Neo4j Browser and the `.mind` Markdown files are not
+shown, because no real capture of them exists; the Markdown store is named on the card only.
 ## Devpost text
 
 **Name.** Constellate
