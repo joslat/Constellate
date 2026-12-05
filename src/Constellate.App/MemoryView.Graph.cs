@@ -16,7 +16,13 @@ public sealed partial class MemoryView
 
     private readonly Grid memoryGraphPanel = new() { Name = "MemoryGraphPanel", IsVisible = false, ColumnSpacing = 8 };
     private readonly Grid graphStage = new() { RowDefinitions = new RowDefinitions("Auto,*,Auto"), ClipToBounds = true };
-    private readonly MemoryGraphCanvas graphCanvas = new();
+    private readonly MemoryGraphCanvas ledgerCanvas = new();
+    /// <summary>The Build history scope draws on its own canvas, so leaving it finds the ledger's camera, wave and selection as they were.</summary>
+    private readonly MemoryGraphCanvas buildCanvas = new() { Name = "BuildHistoryCanvas", IsVisible = false };
+    private bool buildActive;
+    private MemoryGraphCanvas graphCanvas => buildActive ? buildCanvas : ledgerCanvas;
+    private readonly StackPanel nodeLegend = new() { Spacing = 5 };
+    private readonly StackPanel relationshipLegend = new() { Spacing = 5 };
     private readonly Dictionary<MemoryLayout, Button> graphModes = [];
     private readonly StackPanel graphRows = new() { Spacing = 4, Name = "MemoryGraphRecords" };
     private readonly StackPanel graphDetails = new() { Spacing = 8, Name = "MemoryGraphDetails" };
@@ -39,9 +45,11 @@ public sealed partial class MemoryView
     private bool syncGraphSelection;
     private bool listShowsRecords;
 
-    private bool ShowsRuleList => memoryLayout == MemoryLayout.List && !listShowsRecords;
+    private bool ShowsRuleList => memoryLayout == MemoryLayout.List && !listShowsRecords && !IsBuildScope;
     internal bool IsWorkspaceList => IsWorkspaceScope && ShowsRuleList;
-    internal bool ReducedMotion { get => graphCanvas.ReducedMotion; set => graphCanvas.ReducedMotion = value; }
+    internal MemoryGraphSelection CurrentGraphSelection => graphSelection;
+    internal MemoryGraph CurrentGraph => memoryGraph;
+    internal bool ReducedMotion { get => ledgerCanvas.ReducedMotion; set => ledgerCanvas.ReducedMotion = buildCanvas.ReducedMotion = value; }
 
     private Control CreateMemoryLayoutChooser()
     {
@@ -79,9 +87,13 @@ public sealed partial class MemoryView
         zoomIn.Click += (_, _) => graphCanvas.Zoom(1.22);
         fit.Click += (_, _) => graphCanvas.Fit();
         locate.Click += (_, _) => graphCanvas.Locate(memoryLayout == MemoryLayout.Graph);
-        graphCanvas.Selected += item => SelectGraphItem(item, center: true);
-        Grid.SetRow(graphCanvas, 1); stage.Children.Add(graphCanvas);
-        graphCanvas.SizeChanged += (_, _) => ArrangeGraphCard();
+        AutomationProperties.SetName(buildCanvas, "Build history graph, derived from Git");
+        foreach (var canvas in new[] { ledgerCanvas, buildCanvas })
+        {
+            canvas.Selected += item => SelectGraphItem(item, center: true);
+            Grid.SetRow(canvas, 1); stage.Children.Add(canvas);
+            canvas.SizeChanged += (_, _) => ArrangeGraphCard();
+        }
         graphEmpty.Margin = new Thickness(12);
         graphEmpty.Foreground = Night.Secondary;
         graphEmpty.HorizontalAlignment = HorizontalAlignment.Center;
@@ -144,35 +156,12 @@ public sealed partial class MemoryView
     private void UpdateGraphCardOcclusion() => graphCanvas.SetCardOcclusion(
         graphCard.IsVisible && graphCard.TranslatePoint(default, graphCanvas) is { } origin ? new Rect(origin, graphCard.Bounds.Size) : null);
 
-    private static Control CreateGraphLegends()
+    private Control CreateGraphLegends()
     {
-        var kinds = new StackPanel { Spacing = 5 };
-        var size = Text(NodeSizeLegend, 10, Night.Secondary);
-        size.Name = "MemoryGraphNodeSizeLegend";
-        kinds.Children.Add(size);
-        foreach (var kind in Enum.GetValues<MemoryGraphKind>())
-        {
-            var row = new WrapPanel { ItemSpacing = 6, LineSpacing = 2 };
-            row.Children.Add(Badge(MemoryGraphCanvas.Mark(kind), MemoryGraphCanvas.NodeTone(kind)));
-            if (kind == MemoryGraphKind.Check) row.Children.Add(Badge(MemoryGraphCanvas.Mark(kind, failed: true), MemoryGraphCanvas.NodeTone(kind, failed: true)));
-            if (kind == MemoryGraphKind.Revision) row.Children.Add(Badge(MemoryGraphCanvas.Mark(kind), MemoryGraphCanvas.NodeTone(kind, attention: true)));
-            var label = kind switch
-            {
-                MemoryGraphKind.Revision => "Revision · amber when replaced or waiting",
-                MemoryGraphKind.Session => "Session · tone follows harness",
-                MemoryGraphKind.Harness => "Harness · CP, CC or CX",
-                MemoryGraphKind.Check => "Check · passed or failed",
-                _ => GraphNodeType(kind)
-            };
-            row.Children.Add(Text(label, 10, Night.Secondary)); kinds.Children.Add(row);
-        }
-        var relations = new StackPanel { Spacing = 5 };
-        relations.Children.Add(Text("Arrows point from source to target.", 10, Night.Secondary));
-        foreach (var (relationship, meaning) in MemoryGraph.Relationships)
-            relations.Children.Add(Text(relationship + " · " + meaning, 10, Night.Secondary));
+        FillGraphLegends(build: false);
         var legends = new Grid { ColumnDefinitions = new ColumnDefinitions("4*,6*"), ColumnSpacing = 5, Margin = new Thickness(5),
-            Children = { Legend("MemoryGraphNodeLegend", "Node legend", kinds) } };
-        var relationLegend = Legend("MemoryGraphRelationshipLegend", "Relationship legend", relations);
+            Children = { Legend("MemoryGraphNodeLegend", "Node legend", nodeLegend) } };
+        var relationLegend = Legend("MemoryGraphRelationshipLegend", "Relationship legend", relationshipLegend);
         Grid.SetColumn(relationLegend, 1); legends.Children.Add(relationLegend);
         return legends;
 
@@ -185,6 +174,40 @@ public sealed partial class MemoryView
             AutomationProperties.SetName(expander, heading);
             return expander;
         }
+    }
+
+    /// <summary>The legends describe what the shown graph holds: the ledger's relationships, or the build store's Git facts and query results.</summary>
+    private void FillGraphLegends(bool build)
+    {
+        nodeLegend.Children.Clear(); relationshipLegend.Children.Clear();
+        var size = Text(build ? BuildNodeSizeLegend : NodeSizeLegend, 10, Night.Secondary);
+        size.Name = "MemoryGraphNodeSizeLegend";
+        nodeLegend.Children.Add(size);
+        var kinds = nodeLegend;
+        MemoryGraphKind[] shown = build ? [MemoryGraphKind.Decision, MemoryGraphKind.Revision, MemoryGraphKind.Area]
+            : Enum.GetValues<MemoryGraphKind>().Where(kind => kind != MemoryGraphKind.Area).ToArray();
+        foreach (var kind in shown)
+        {
+            var row = new WrapPanel { ItemSpacing = 6, LineSpacing = 2 };
+            row.Children.Add(Badge(MemoryGraphCanvas.Mark(kind), MemoryGraphCanvas.NodeTone(kind)));
+            if (kind == MemoryGraphKind.Check) row.Children.Add(Badge(MemoryGraphCanvas.Mark(kind, failed: true), MemoryGraphCanvas.NodeTone(kind, failed: true)));
+            if (kind == MemoryGraphKind.Revision) row.Children.Add(Badge(MemoryGraphCanvas.Mark(kind), MemoryGraphCanvas.NodeTone(kind, attention: true)));
+            var label = kind switch
+            {
+                MemoryGraphKind.Revision when build => "Revision · amber when replaced",
+                MemoryGraphKind.Decision when build => "Rule · its title, from the manifest",
+                MemoryGraphKind.Area => "Area · a part of the repository, from the query",
+                MemoryGraphKind.Revision => "Revision · amber when replaced or waiting",
+                MemoryGraphKind.Session => "Session · tone follows harness",
+                MemoryGraphKind.Harness => "Harness · CP, CC or CX",
+                MemoryGraphKind.Check => "Check · passed or failed",
+                _ => GraphNodeType(kind)
+            };
+            row.Children.Add(Text(label, 10, Night.Secondary)); kinds.Children.Add(row);
+        }
+        relationshipLegend.Children.Add(Text("Arrows point from source to target.", 10, Night.Secondary));
+        foreach (var (relationship, meaning) in build ? BuildHistoryGraph.Relationships : MemoryGraph.Relationships)
+            relationshipLegend.Children.Add(Text(relationship + " · " + meaning, 10, Night.Secondary));
 
         static Control Badge(string glyph, IBrush color) => new Border
         {
@@ -201,7 +224,7 @@ public sealed partial class MemoryView
     {
         if (layout == memoryLayout) return;
         syncGraphSelection = ShowsRuleList;
-        if (layout == MemoryLayout.List && graphSelection != default) listShowsRecords = true;
+        if (layout == MemoryLayout.List && graphSelection != default && !IsBuildScope) listShowsRecords = true;
         graphCanvas.CancelGesture();
         memoryLayout = layout;
         ApplyMemoryLayout();
@@ -217,7 +240,8 @@ public sealed partial class MemoryView
     {
         UpdateMemoryLayoutButtons();
         var mixed = memoryLayout == MemoryLayout.Mixed;
-        var list = memoryLayout == MemoryLayout.List && listShowsRecords;
+        // Build history has no rule browser: its List layout lists the graph's records.
+        var list = memoryLayout == MemoryLayout.List && (listShowsRecords || IsBuildScope);
         graphStage.IsVisible = memoryLayout != MemoryLayout.List;
         memoryGraphPanel.ColumnDefinitions = new ColumnDefinitions(mixed ? "*,225" : "*");
         mixedRecords.IsVisible = mixed || list;
@@ -232,7 +256,7 @@ public sealed partial class MemoryView
 
     private void UpdateMemoryLayoutButtons()
     {
-        listContent.IsVisible = memoryLayout == MemoryLayout.List;
+        listContent.IsVisible = memoryLayout == MemoryLayout.List && !IsBuildScope;
         listContent.Content = listShowsRecords ? "Rules" : "Records";
         AutomationProperties.SetHelpText(listContent, listShowsRecords ? "Show the workspace rule browser" : "Browse the graph records as a list");
         foreach (var (layout, button) in graphModes)
@@ -289,6 +313,8 @@ public sealed partial class MemoryView
         if (controller.View != ReplayView.Memory || ShowsRuleList) return;
         if (selection != default && !VisibleGraphItem(selection)) return;
         graphSelection = selection;
+        // In Build history the selection chooses whose query-result lines are drawn; the camera stays where it is.
+        var refocused = IsBuildScope && FocusBuildHistory(selection);
         graphCanvas.SetSelection(selection);
         locate.IsEnabled = selection != default;
         if (selection != default && showGraphEdges != (selection.Edge is not null))
@@ -296,6 +322,7 @@ public sealed partial class MemoryView
             showGraphEdges = selection.Edge is not null;
             RenderGraphRows();
         }
+        else if (refocused) RenderGraphRows();
         else PresentGraphRows();
         RenderGraphDetail();
         if (center && memoryLayout != MemoryLayout.List) graphCanvas.Locate(memoryLayout == MemoryLayout.Graph);
@@ -315,6 +342,10 @@ public sealed partial class MemoryView
         {
             var label = GraphItemLabel(item);
             var subtitle = item.Node is { } node ? GraphNodeType(node.Kind) : item.Edge!.Type;
+            // Build history repeats short labels such as "R1 · current" across rules; its rows name the stored identity too.
+            if (IsBuildScope)
+                subtitle += item.Node is { Kind: not MemoryGraphKind.Area } shown ? " · " + shown.Id
+                    : item.Edge is { } edge ? (edge.Caption is { } caption ? " · " + caption : "") + " · " + edge.From.Id : "";
             var row = GraphButton(label, subtitle);
             row.Name = "MemoryGraphRecord";
             row.Tag = item;
@@ -350,7 +381,8 @@ public sealed partial class MemoryView
     {
         var graphOnly = memoryLayout == MemoryLayout.Graph;
         var body = graphOnly ? cardDetails : graphDetails;
-        graphCard.IsVisible = graphOnly && VisibleGraphItem(graphSelection);
+        // Build history opens on its finding with the card closed, so the areas on the right stay readable; any choice opens it.
+        graphCard.IsVisible = graphOnly && VisibleGraphItem(graphSelection) && !(IsBuildScope && buildCardDeferred);
         body.Children.Clear();
         if (!VisibleGraphItem(graphSelection))
         {
@@ -363,6 +395,7 @@ public sealed partial class MemoryView
         if (graphSelection.Edge is { } edge)
         {
             body.Children.Add(Text(edge.Type, 11, Night.Copilot));
+            if (edge.Caption is { } caption) body.Children.Add(Text(caption, 13, Night.Text));
             body.Children.Add(Text(MemoryGraph.Describe(edge), 11, Night.Secondary));
             if (edge.Basis is { } basis) body.Children.Add(Text("Basis · " + basis, 11, Night.Secondary));
             if (edge.At is { } at) body.Children.Add(Text("Recorded · " + at.ToString("O"), 11, Night.Secondary));
@@ -371,7 +404,8 @@ public sealed partial class MemoryView
         }
         var node = memoryGraph.Nodes[graphSelection.Node!.Value];
         body.Children.Add(Text(GraphNodeType(node.Key.Kind), 11, Night.Copilot));
-        var relationshipCount = Text(RelationshipCountText(MemoryGraphMotion.Relationships(memoryGraph)[node.Key]), 11, Night.Secondary);
+        var drawnRelationships = MemoryGraphMotion.Relationships(memoryGraph)[node.Key];
+        var relationshipCount = Text(IsBuildScope ? BuildRelationshipCountText(drawnRelationships) : RelationshipCountText(drawnRelationships), 11, Night.Secondary);
         relationshipCount.Name = "MemoryGraphRelationshipCount";
         body.Children.Add(relationshipCount);
         if (node.Words is { } words) body.Children.Add(new SelectableTextBlock { Name = "MemoryGraphExactWords", Text = words,
@@ -411,14 +445,19 @@ public sealed partial class MemoryView
         Content = new StackPanel { Spacing = 1, Children = { Text(title, 11, Night.Text), Text(description, 10, Night.Secondary) } } };
 
     internal const string NodeSizeLegend = "Larger nodes have more recorded relationships.";
+    internal const string BuildNodeSizeLegend = "Larger nodes have more relationships drawn here, stored or query result.";
+
+    internal static string BuildRelationshipCountText(int count) =>
+        count + (count == 1 ? " relationship" : " relationships") + " drawn here, stored or query result · sets the node size";
 
     internal static string RelationshipCountText(int count) =>
         count + (count == 1 ? " recorded relationship" : " recorded relationships") + " in this graph · sets the node size";
 
-    private static string GraphNodeType(MemoryGraphKind kind) => kind switch
+    private string GraphNodeType(MemoryGraphKind kind) => kind switch
     {
         MemoryGraphKind.Artifact => "File version",
         MemoryGraphKind.Interaction => "Recorded words",
+        MemoryGraphKind.Decision when IsBuildScope => "Rule",
         _ => kind.ToString()
     };
 }

@@ -22,5 +22,8 @@ $arguments = @('run', '--project', (Join-Path $checkout 'src/Constellate.App'), 
     '--relate-binary', $env:CONSTELLATE_RELATE_BINARY,
     '--replay-root', (Join-Path $checkout '.relate/replay'), '--moment', $Moment)
 if ($Verify) { $arguments += '--verify-replay' }
+# The build-history store beside this script, derived from Git, is offered read-only as the Memory Navigator's "Build history" scope.
+$buildStore = Join-Path $PSScriptRoot 'constellate-build.rl'
+if (Test-Path -LiteralPath $buildStore -PathType Leaf) { $arguments += @('--build-store', [IO.Path]::GetFullPath($buildStore)) }
 & dotnet @arguments
 if ($LASTEXITCODE -ne 0) { throw "Constellate replay exited with code $LASTEXITCODE." }

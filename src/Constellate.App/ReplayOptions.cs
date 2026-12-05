@@ -7,6 +7,8 @@ public sealed record ReplayOptions(string EventsPath, string? RelateBinaryPath =
     StoryMoment Moment = StoryMoment.Waiting, bool VerifyReplay = false)
 {
     public string? RecordingManifestPath { get; init; }
+    /// <summary>A separate, read-only Relate store derived from Git, shown as the Memory Navigator's "Build history" scope.</summary>
+    public string? BuildStorePath { get; init; }
     public static ReplayOptions Parse(string[] args)
     {
         var values = new Dictionary<string, string>(StringComparer.Ordinal);
@@ -20,7 +22,7 @@ public sealed record ReplayOptions(string EventsPath, string? RelateBinaryPath =
                 verify = true;
                 continue;
             }
-            if (name is not ("--events" or "--recording" or "--relate-binary" or "--replay-root" or "--moment"))
+            if (name is not ("--events" or "--recording" or "--relate-binary" or "--replay-root" or "--moment" or "--build-store"))
                 throw new ArgumentException("Unknown replay argument.");
             if (index + 1 >= args.Length || string.IsNullOrWhiteSpace(args[index + 1]) || args[index + 1].StartsWith("--", StringComparison.Ordinal))
                 throw new ArgumentException(name + " requires a value.");
@@ -31,9 +33,11 @@ public sealed record ReplayOptions(string EventsPath, string? RelateBinaryPath =
         var moment = StoryMoment.Waiting;
         if (values.TryGetValue("--moment", out var selected) && (!Enum.TryParse(selected, true, out moment) || !Enum.IsDefined(moment)))
             throw new ArgumentException("--moment requires Waiting, Impact or Passing.");
+        if (values.TryGetValue("--build-store", out var buildStore) && !Path.IsPathFullyQualified(buildStore))
+            throw new ArgumentException("--build-store requires an absolute path.");
         return new(values.GetValueOrDefault("--events") ?? Path.Combine(AppContext.BaseDirectory, "Story", "checkpoint-story.events.jsonl"),
             values.GetValueOrDefault("--relate-binary"), values.GetValueOrDefault("--replay-root"), moment, verify)
-            { RecordingManifestPath = values.GetValueOrDefault("--recording") };
+            { RecordingManifestPath = values.GetValueOrDefault("--recording"), BuildStorePath = buildStore };
     }
 }
 

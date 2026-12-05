@@ -55,6 +55,9 @@ internal sealed class MemoryGraphCanvas : Control
     private Size lastFitBounds;
     private Rect? cardOcclusion;
     internal event Action<MemoryGraphSelection>? Selected;
+    /// <summary>Relationships whose caption carries a value and found no room in the last frame.</summary>
+    internal int HiddenCaptions { get; private set; }
+    internal event Action? HiddenCaptionsChanged;
     internal IReadOnlyList<MemoryGraphEdgeCaption> EdgeCaptions => edgeCaptions;
     /// <summary>True while a frame timer or the wait for the next travelling light is running.</summary>
     internal bool MotionRunning => timer.IsEnabled || repeatTimer.IsEnabled;
@@ -100,7 +103,8 @@ internal sealed class MemoryGraphCanvas : Control
 
     /// <param name="continuing">True when the scope is the same and only the clock moved: nodes and relationships
     /// already on screen stay, and only the new ones are painted by the wave.</param>
-    internal void SetGraph(MemoryGraph value, ReplayScene scene, bool continuing = false)
+    /// <param name="keepCamera">True when a graph with its own fixed layout changes only which lines it draws: the camera stays.</param>
+    internal void SetGraph(MemoryGraph value, ReplayScene? scene, bool continuing = false, bool keepCamera = false)
     {
         if (ReferenceEquals(value, graph)) return;
         var previous = graph;
@@ -111,7 +115,7 @@ internal sealed class MemoryGraphCanvas : Control
         Focusable = graph.Nodes.Count > 0;
         anchors.Clear();
         harnessMarks.Clear();
-        foreach (var group in scene.Sessions.Values.GroupBy(session => session.Harness))
+        foreach (var group in scene?.Sessions.Values.GroupBy(session => session.Harness) ?? [])
         {
             if (MemoryGraph.HarnessKey(group.Key) is not { } key) continue;
             var mark = (HarnessPresentation.Brush(group.Key), HarnessPresentation.Monogram(group.Key));
@@ -119,13 +123,18 @@ internal sealed class MemoryGraphCanvas : Control
             foreach (var session in group)
                 harnessMarks[new(MemoryGraphKind.Session, session.Id)] = mark;
         }
-        foreach (var column in graph.Nodes.Keys.GroupBy(key => Column(key.Kind)))
-        {
-            var keys = column.OrderBy(key => key.Kind).ToArray();
-            for (var index = 0; index < keys.Length; index++)
-                anchors[keys[index]] = new Point(column.Key * 158 + (keys[index].Kind == MemoryGraphKind.Interaction ? 30 : 0),
-                    (index - (keys.Length - 1) / 2d) * 103 + column.Key % 2 * 22);
-        }
+        if (graph.Layout is { } layout)
+            foreach (var key in graph.Nodes.Keys)
+                anchors[key] = layout.Positions.GetValueOrDefault(key);
+        else
+            foreach (var column in graph.Nodes.Keys.GroupBy(key => Column(key.Kind)))
+            {
+                var keys = column.OrderBy(key => key.Kind).ToArray();
+                for (var index = 0; index < keys.Length; index++)
+                    anchors[keys[index]] = new Point(column.Key * 158 + (keys[index].Kind == MemoryGraphKind.Interaction ? 30 : 0),
+                        (index - (keys.Length - 1) / 2d) * 103 + column.Key % 2 * 22);
+            }
+        if (keepCamera && graph.Layout is not null && previous.Layout is not null && !needsFit) { InvalidateVisual(); return; }
         needsFit = true;
         Fit();
     }
@@ -222,8 +231,11 @@ internal sealed class MemoryGraphCanvas : Control
         var top = anchors.Values.Min(point => point.Y); var bottom = anchors.Values.Max(point => point.Y);
         // The largest node's extra radius, at the largest fit, widens the room kept above and below for its name label.
         var grow = Math.Max(0, MemoryGraphMotion.RadiusScale(relationships.Values.DefaultIfEmpty(0).Max()) - 1) * Math.Clamp(MaxFitScale * 14, 6, 22);
+        // A graph with names beside its nodes keeps room for them on both sides; names below nodes need less room.
+        var sides = graph.Layout is { } layout ? 2 * (layout.SideLabelWidth + 30) : 135;
+        var ends = graph.Layout is null ? 76 : 44;
         camera = new(new((left + right) / 2, (top + bottom) / 2),
-            Math.Clamp(Math.Min((Bounds.Width - 135) / Math.Max(1, right - left), (Bounds.Height - 76 - 2 * grow) / Math.Max(1, bottom - top)), .02, MaxFitScale));
+            Math.Clamp(Math.Min((Bounds.Width - sides) / Math.Max(1, right - left), (Bounds.Height - ends - 2 * grow) / Math.Max(1, bottom - top)), .02, MaxFitScale));
         needsFit = false; lastFitBounds = Bounds.Size;
     }
 
@@ -263,6 +275,7 @@ internal sealed class MemoryGraphCanvas : Control
         base.Render(context);
         context.FillRectangle(Night.Ground, new Rect(Bounds.Size));
         edgeCaptions.Clear();
+        labelBounds.Clear();
         if (graph.Nodes.Count == 0) return;
         if (needsFit || Math.Abs(lastFitBounds.Width - Bounds.Width) > 40 || Math.Abs(lastFitBounds.Height - Bounds.Height) > 40)
             FitCamera();
@@ -293,6 +306,7 @@ internal sealed class MemoryGraphCanvas : Control
         var visibleNodes = viewport.Inflate(95);
         var occupied = new List<Rect>();
         if (cardOcclusion is { } card) occupied.Add(card.Inflate(3));
+        var placedLabels = graph.Layout is null ? null : new List<(MemoryGraphNode Node, Point At, double Appear, bool Selected)>();
         foreach (var node in graph.Nodes.Values)
         {
             var center = Screen(PointOf(node.Key));
@@ -306,7 +320,10 @@ internal sealed class MemoryGraphCanvas : Control
             var isSelected = selection.Node == node.Key;
             var halo = !isSelected ? 0 : lit is { } since ? MemoryGraphMotion.HaloOpacity(since) : pulse is { Started: null } ? 0 : 1;
             DrawNode(context, node, center, isSelected, adjacent.Contains(node.Key), occupied, appear, glow, halo, isSelected ? lit : null);
+            if (placedLabels is not null && (isSelected || adjacent.Contains(node.Key) || graph.Layout!.SideLabels.ContainsKey(node.Key)))
+                placedLabels.Add((node, center, appear, isSelected));
         }
+        if (placedLabels is not null) DrawLayoutLabels(context, placedLabels, occupied);
         // Placement depends only on the graph, camera, size, selection and card, never on motion; reuse it while those hold.
         if (captionLayout is not { } layout || layout.Camera != camera || layout.Size != Bounds.Size || layout.Selection != selection ||
             layout.Card != cardOcclusion || !ReferenceEquals(layout.Graph, graph) || offsets.Count != 0)
@@ -315,6 +332,13 @@ internal sealed class MemoryGraphCanvas : Control
             foreach (var edge in graph.Edges.OrderBy(CaptionPriority))
                 if (PlaceEdgeCaption(edge, viewport, occupied) is { } placed) layout.Captions.Add(placed);
             captionLayout = offsets.Count == 0 ? layout : null;
+        }
+        // Counts carried by captions are data: when some do not fit, the view says how many.
+        var hidden = graph.Edges.Count(edge => edge.Caption is not null) - layout.Captions.Count(item => item.Edge.Caption is not null);
+        if (hidden != HiddenCaptions)
+        {
+            HiddenCaptions = hidden;
+            Dispatcher.UIThread.Post(() => HiddenCaptionsChanged?.Invoke());
         }
         foreach (var (edge, text, textBounds, caption) in layout.Captions)
         {
@@ -406,12 +430,13 @@ internal sealed class MemoryGraphCanvas : Control
         const double padding = 3;
         var from = Screen(PointOf(edge.From)); var to = Screen(PointOf(edge.To));
         var vector = Delta(to, from);
-        var midpoint = from + vector * .5;
-        if (!viewport.Contains(midpoint) || occupied.Any(box => box.Contains(midpoint))) return null;
+        var midpoint = from + vector * edge.CaptionPosition;
+        if (!edge.CaptionAtTarget && (!viewport.Contains(midpoint) || occupied.Any(box => box.Contains(midpoint)))) return null;
+        var unit = vector.Length > 0 ? vector / vector.Length : default;
         var available = Math.Min(vector.Length - NodeRadius(edge.From) - NodeRadius(edge.To) - 14,
             2 * Math.Min(midpoint.X, viewport.Right - midpoint.X)) - 2 * padding;
         if (available <= 0) return null;
-        var title = edge.Type.Replace('_', ' ').ToLowerInvariant();
+        var title = edge.Caption ?? edge.Type.Replace('_', ' ').ToLowerInvariant();
         var selected = selection.Edge == edge;
         var brush = selected ? Night.Text : Night.Secondary;
         var preferredSize = Math.Clamp(3.4 + 8 * Math.Sqrt(camera.Scale), minFont, 15);
@@ -419,13 +444,27 @@ internal sealed class MemoryGraphCanvas : Control
         {
             var text = FormatLabel(title, brush, font);
             if (text.Width > available) continue;
-            var textBounds = CenteredBounds(text, midpoint);
-            var bounds = textBounds.Inflate(new Thickness(padding, 1));
-            if (!viewport.Contains(bounds.TopLeft) || !viewport.Contains(bounds.BottomRight) || occupied.Any(other => other.Intersects(bounds))) continue;
-            occupied.Add(bounds.Inflate(1));
-            return (edge, text, textBounds, new(edge, title, bounds, font));
+            foreach (var center in CaptionCenters(text.Width))
+            {
+                var textBounds = CenteredBounds(text, center);
+                var bounds = textBounds.Inflate(new Thickness(padding, 1));
+                if (!viewport.Contains(bounds.TopLeft) || !viewport.Contains(bounds.BottomRight) || occupied.Any(other => other.Intersects(bounds))) continue;
+                occupied.Add(bounds.Inflate(1));
+                return (edge, text, textBounds, new(edge, title, bounds, font));
+            }
         }
         return null;
+
+        // A caption kept at its target sits first beside the target, level with it, on the side the line comes from;
+        // then on the line just before the target; then further back along the line. Other captions sit at their one place.
+        IEnumerable<Point> CaptionCenters(double width)
+        {
+            if (!edge.CaptionAtTarget) { yield return midpoint; yield break; }
+            var reach = NodeRadius(edge.To) + 9 + padding + width / 2;
+            yield return new Point(to.X - Math.Sign(vector.X == 0 ? 1 : vector.X) * reach, to.Y);
+            yield return to - unit * reach;
+            foreach (var share in new[] { .75, .6, .45, .3 }) yield return from + vector * share;
+        }
     }
 
     private void DrawNode(DrawingContext context, MemoryGraphNode node, Point at, bool selected, bool related, List<Rect> occupied,
@@ -435,7 +474,8 @@ internal sealed class MemoryGraphCanvas : Control
         var kind = node.Key.Kind;
         var failed = kind == MemoryGraphKind.Check && node.Facts.Contains(("Result", "Failed"));
         var mark = harnessMarks.GetValueOrDefault(node.Key);
-        var attention = kind == MemoryGraphKind.Revision && (node.Facts.Contains(("State", "superseded")) || node.Facts.Contains(("State", "proposed")));
+        var attention = kind == MemoryGraphKind.Revision && (node.Facts.Contains(("State", "superseded")) || node.Facts.Contains(("State", "proposed")) ||
+            node.Facts.Contains(("State", "replaced")));
         var brush = mark.Brush ?? NodeTone(kind, failed, attention);
         var pen = new Pen(selected ? Night.Text : brush, selected ? 2.5 : 1.35);
         var fill = selected || related ? Night.Raised : Night.Panel;
@@ -460,11 +500,55 @@ internal sealed class MemoryGraphCanvas : Control
             context.DrawEllipse(fill, pen, at, radius, radius);
             var glyph = kind == MemoryGraphKind.Harness ? mark.Mark ?? Mark(kind) : Mark(kind, failed);
             if (camera.Scale > .28 || selected) Label(context, glyph, at, brush, 9, 25);
-            if (selected || related || camera.Scale > .57)
+            if (graph.Layout is null && (selected || related || camera.Scale > .57))
                 occupied.Add(Label(context, node.Label, at + new Vector(0, radius + 11), selected ? Night.Text : Night.Secondary,
                     10.5, 130, backing: selected).Inflate(1));
         }
     }
+
+    /// <summary>
+    /// Names for a graph with its own layout. Names beside nodes are always drawn; the selection's name is drawn on a
+    /// backing; a neighbour's name that would cover a name already drawn is left out, and stays in the tooltip, the card and the list.
+    /// </summary>
+    private void DrawLayoutLabels(DrawingContext context, List<(MemoryGraphNode Node, Point At, double Appear, bool Selected)> labels, List<Rect> occupied)
+    {
+        var layout = graph.Layout!;
+        var placed = new List<Rect>();
+        foreach (var (node, at, appear, selected) in labels.OrderBy(item => item.Selected ? 0 : layout.SideLabels.ContainsKey(item.Node.Key) ? 1 : 2))
+        {
+            var radius = NodeRadius(node.Key);
+            var strong = selected || frameAdjacent.Contains(node.Key);
+            var brush = strong ? Night.Text : Night.Secondary;
+            var text = FormatLabel(node.Label, brush, 10.5);
+            text.MaxLineCount = 1; text.Trimming = TextTrimming.CharacterEllipsis;
+            Rect bounds;
+            if (layout.SideLabels.TryGetValue(node.Key, out var side))
+            {
+                text.MaxTextWidth = layout.SideLabelWidth;
+                var left = side < 0 ? at.X - radius - 6 - text.Width : at.X + radius + 6;
+                bounds = new Rect(left, at.Y - text.Height / 2, text.Width, text.Height);
+            }
+            else
+            {
+                text.MaxTextWidth = 130;
+                bounds = CenteredBounds(text, at + new Vector(0, radius + 11));
+            }
+            // When the graph is drawn small, names that would cover another name wait for the camera to come closer.
+            if (!selected && placed.Any(other => other.Intersects(bounds))) continue;
+            using (Fade(context, appear))
+            {
+                if (selected) context.FillRectangle(Night.Ground, bounds.Inflate(2));
+                context.DrawText(text, bounds.TopLeft);
+            }
+            placed.Add(bounds.Inflate(1));
+            occupied.Add(bounds.Inflate(1));
+            labelBounds.Add((node.Key, bounds));
+        }
+    }
+
+    private readonly List<(MemoryGraphKey Node, Rect Bounds)> labelBounds = [];
+    /// <summary>The names drawn in the last frame of a graph with its own layout.</summary>
+    internal IReadOnlyList<(MemoryGraphKey Node, Rect Bounds)> LabelBounds => labelBounds;
 
     private static IDisposable? Fade(DrawingContext context, double opacity) => opacity < 1 ? context.PushOpacity(Math.Max(0, opacity)) : null;
 
