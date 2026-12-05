@@ -19,7 +19,7 @@ shots name where the footage comes from.
 | 0:56 | The first screen: "You changed one rule. Here is who still holds the old one, and what they made." Then the query in a terminal ([01](../demo/queries/01-stale-work.cypher)) | One Cypher query finds who still holds the old rule, and what they made with it. |
 | 1:08 | A fresh session starts with the task id only, reads the rule, fixes the importer; 24 of 24 | A fresh session was told nothing. It received the rule from the store and fixed the code. |
 | 1:20 | Select the passing check; the path lights to the sentence. "Five hops." | From a passing result back to your sentence, in five hops. |
-| 1:30 | Back to the constellation: pick the first-harness rule; the fan and the count | The same query on our own build. 233 files were made under a rule we replaced and never touched since. 115 are code, most of them the Copilot recorder. |
+| 1:30 | Back to the constellation: pick the first-harness rule; the fan and the count | The same query on our own build. 233 files were made under a rule we replaced and never touched since. 115 are code, and the largest group is the Copilot recorder. |
 | 1:44 | Terminal: one `relate` command on the `.rl` file; then an agent answering through Relate's MCP server ([transcript](../demo/agent/transcript.md)) | It is one Relate file. Query it with the command line, or point your own agent at it. |
 | 1:54 | End card: the repository address and the explorer address | Open it yourself. |
 
@@ -40,8 +40,8 @@ which words, what they made with them, and what checked it.
 
 **What it does.** Constellate keeps a ledger in a Relate store. Each time a session is given
 a rule, the graph records which session, which revision of the rule, when and how. An agent
-can propose a rule; it becomes a rule only when you approve it, and your sentence is kept as
-you typed it. Change a rule, and one Cypher query shows every session that still holds the old
+can propose a rule; it becomes a rule only when you approve it, and the sentence is kept word
+for word. Change a rule, and one Cypher query shows every session that still holds the old
 one, with the files it wrote and their checks. Select a passing check, and a path runs back to
 your sentence in five hops. A desktop app draws this as it happens and replays a recorded run
 with no API key.
@@ -73,7 +73,7 @@ rewrites a `.rl` file when it opens it without `--read-only`, which we learned w
 caught it. Recording what a coding agent was given, without claiming what it did with it, set
 the wording of every label on screen.
 
-**What we are proud of.** The path from a passing check to the exact sentence a person typed.
+**What we are proud of.** The path from a passing check to the exact sentence a person approved.
 A store a judge can open with one command. Checks on Windows, Linux and macOS. An entry that
 says what it does not know.
 

@@ -6,7 +6,7 @@
 
 <p align="center">
   <b>Git blame for the instructions you give your coding agents.</b><br>
-  Change a rule, and one Cypher query shows which work was done under the old one. The fix traces back to the sentence you typed.
+  Change a rule, and one Cypher query shows which work was done under the old one. The fix traces back to the sentence you approved.
 </p>
 
 <p align="center">
@@ -48,7 +48,7 @@ it, which check ran against that file, and which of your sentences the rule came
 | What | How |
 |---|---|
 | **It records every delivery.** | Each time a session is given a rule, the graph keeps which session, which rule, when and how. |
-| **It keeps your words.** | An agent can propose a rule. It becomes a rule only when you approve it in the composer, and your sentence is kept as you typed it. |
+| **It keeps your words.** | An agent can propose a rule. It becomes a rule only when you approve it in the composer, and the sentence is kept word for word. |
 | **It finds stale work in one query.** | Change a rule, and you see every session that still holds the old one, with the files it wrote and their checks. |
 | **It shows the way back.** | Select a passing check. A line runs to the file, the session, the packet, the rule and your sentence. |
 
@@ -73,6 +73,8 @@ Each one needs less than the one after it, starting with nothing.
    Get-Content -Raw demo/queries/01-stale-work.cypher | relate query -d demo/constellate-loop.rl --read-only --markdown
    ```
 
+   On Linux and macOS:
+
    ```bash
    alias relate="$(pwsh tools/relate/Get-Relate.ps1 | tail -1)"
    relate query -d demo/constellate-loop.rl --read-only --markdown < demo/queries/01-stale-work.cypher
@@ -84,8 +86,9 @@ Each one needs less than the one after it, starting with nothing.
    second store, `demo/constellate-build.rl`, with its queries in [`demo/build-queries/`](demo/build-queries).
    Or let your own agent ask: [`demo/agent/`](demo/agent) connects it to the store through Relate's own read-only
    MCP server, with no code of ours in between.
-4. **Run.** Replay the recorded run on your machine, with no API key. The first command prints the proof in the
-   terminal; the second opens the desktop app. Live use with Claude Code is under [Setup and run](#setup-and-run).
+4. **Run.** Replay the recorded run on your machine, with no API key. This one needs the .NET 10 SDK (the `10.0.400`
+   band) as well as PowerShell 7.4; see [Setup and run](#setup-and-run). The first command verifies the recording and
+   prints its report; the second opens the desktop app. Live use with Claude Code is under [Setup and run](#setup-and-run).
 
    ```powershell
    pwsh -File ./demo/replay.ps1 -Recording ./demo/recordings/first-live-claude/manifest.json -Verify -Moment Passing
@@ -116,8 +119,8 @@ their words, 274 review records and 101 tasks. That is 2,953 nodes and 11,787 re
 What the graph says about its own build, each with the query file that returns it:
 
 - **Stale work.** On 17 November the first harness changed from GitHub Copilot to Claude Code. 233 files were changed
-  only while the brief still said Copilot and never since; 115 of them are code and test files, most in the Copilot
-  recorder ([`01`](demo/build-queries/01-work-under-a-replaced-rule.cypher),
+  only while the brief still said Copilot and never since; 115 of them are code and test files, and the largest group,
+  40, is the Copilot recorder and its tests ([`01`](demo/build-queries/01-work-under-a-replaced-rule.cypher),
   [`01b`](demo/build-queries/01b-work-under-a-replaced-rule-totals.cypher)).
 - **Where the effort went.** 584 of the 1,102 commits changed only documentation
   ([`04`](demo/build-queries/04-commits-that-touched-no-code.cypher)). That number changed this entry's plan.
@@ -198,7 +201,7 @@ RETURN check.rowCount AS rows,
        words.text AS words
 ```
 
-One row: 24 rows, `ImportBatch.cs`, the Fixer, its packet, and the sentence as typed. These are the exact texts of
+One row: 24 rows, `ImportBatch.cs`, the Fixer, its packet, and the approved sentence, word for word. These are the exact texts of
 `demo/queries/01-stale-work.cypher` and `02-path-to-your-words.cypher`; both answer in about 3 ms on Relate 1.0.1.
 `NOT EXISTS` finds the sessions that never received the current rule. The application walks the whole chain of
 replaced revisions; the shipped store has one replacement.
@@ -268,9 +271,13 @@ On Windows, 19 of the 3,918 tests need the symbolic-link privilege and fail with
 
 ## What works and what does not
 
-- **Works.** The loop ran live on Windows with four Claude Code sessions: 23 of 24 rows before the approved rule, 24 of
-  24 after, an unchanged control, and a path from the passing check to the exact sentence
-  ([run record](docs/reviews/2026-11-30-native-joint-acceptance.md)). The recorded replay runs with no key.
+- **Works.** The loop has run live on Windows twice, each time with four Claude Code sessions: 23 of 24 rows before the
+  approved rule, 24 of 24 after, an unchanged control, and a path from the passing check to the exact sentence.
+  - **18 November, Claude Sonnet.** An agent proposed the sentence and the owner approved it as written. This run is
+    the public recording, the shipped store and the keyless replay
+    ([recording and provenance](demo/recordings/first-live-claude/README.md)).
+  - **30 November, GLM-5.3 through Bitdeer.** The owner typed the sentence in the composer. Its transcripts are not
+    public ([run record](docs/reviews/2026-11-30-native-joint-acceptance.md)).
 - **Platforms.** Windows x64 is the verified desktop platform. The store queries and the keyless replay pass on
   GitHub's Windows, Linux and macOS runners
   ([Judge path](https://github.com/joslat/Constellate/actions/workflows/judge-path.yml)). The desktop app itself is not
@@ -285,7 +292,7 @@ On Windows, 19 of the 3,918 tests need the symbolic-link privilege and fail with
 
 The hackathon rules ask for this to be explicit. File-level detail is in [`docs/reuse.md`](docs/reuse.md).
 
-- **Relate capabilities:** Cypher with quantified path patterns, the Bolt server `relate serve`, a directory store,
+- **Relate capabilities:** Cypher with variable-length path patterns, the Bolt server `relate serve`, a directory store,
   the Markdown store format, single-file stores made with `relate clone`, unique constraints, vector search for
   source retrieval on the same store, Relate's own MCP server (`relate serve --mcp`) for a judge's agent, and the
   `@relate/relate-wasm` 1.5.0 build, loaded from a pinned CDN address when a visitor runs Cypher in the explorer.

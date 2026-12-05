@@ -116,9 +116,9 @@ function fillFacts() {
   const scene = notDrawn.filter((x) => x.label === 'SceneEvent').length;
   const others = [...new Set(notDrawn.filter((x) => x.label !== 'SceneEvent').map((x) => x.label))].sort();
   $('#loop-lede').replaceChildren(
-    `The public recording of one live Claude Code run on ${longDay(runStart)}, ${runStart.slice(11, 16)} to ${runEnd.slice(11, 16)} UTC: ${plural(sessions.length, 'session', 'sessions')} on one task. One agent wrote the importer from a rule nobody had stated, and its check failed; another proposed a rule; the owner typed the sentence; a fresh session received it from the tool and fixed the file.`);
+    `The public recording of one live Claude Code run on ${longDay(runStart)}, ${runStart.slice(11, 16)} to ${runEnd.slice(11, 16)} UTC: ${plural(sessions.length, 'session', 'sessions')} on one task. One agent wrote the importer from a rule nobody had stated, and its check failed; another proposed a rule; the owner approved the sentence; a fresh session received it from the tool and fixed the file.`);
   $('#loop-store').replaceChildren(
-    'Store ', h('code', {}, LP.meta.store), `: ${n(l.nodes)} nodes and ${n(l.relationships)} relationships, ${n(l.entries)} entries. The sentence is the owner's, kept as typed. Not drawn here: ${plural(scene, 'scene event', 'scene events')} and ${plural(notDrawn.length - scene, 'bookkeeping node', 'bookkeeping nodes')} (${others.join(', ')}); they are in the store and in the live query box below. The same run in a read-only preview of the product: `,
+    'Store ', h('code', {}, LP.meta.store), `: ${n(l.nodes)} nodes and ${n(l.relationships)} relationships, ${n(l.entries)} entries. The sentence was proposed by an agent and approved by the owner, and is kept word for word. Not drawn here: ${plural(scene, 'scene event', 'scene events')} and ${plural(notDrawn.length - scene, 'bookkeeping node', 'bookkeeping nodes')} (${others.join(', ')}); they are in the store and in the live query box below. The same run in a read-only preview of the product: `,
     link('../memory-navigator.html', 'Memory Navigator'), '.');
   $('#live-build-count').textContent = n(c.entries);
   $('#live-loop-count').textContent = n(l.entries);
@@ -419,8 +419,8 @@ function tipParts(o) {
       title: `${o.decision?.props.key ?? 'revision'} R${seq}`, body: p.text,
       what: 'A rule’s words at one moment. Only the owner’s own sentence becomes an approved rule.', act: 'Click to read its record.' };
   }
-  if (o.label === 'Interaction') return { kind: 'Your words', body: `“${p.text}”`, facts: [p.at ? `typed at ${hhmm(p.at)} UTC` : null],
-    what: 'The sentence the owner typed in the composer, kept as typed. The approved rule is made from it.', act: 'Click to read its record.' };
+  if (o.label === 'Interaction') return { kind: 'Your words', body: `“${p.text}”`, facts: [p.at ? `recorded at ${hhmm(p.at)} UTC` : null],
+    what: 'The sentence the owner approved, kept word for word. The approved rule is made from it.', act: 'Click to read its record.' };
   if (o.label === 'Artifact') return { kind: 'File version', title: p.path, facts: [o.session ? `written by the ${o.session.props.role} session` : null],
     what: 'One version of a file that a session wrote.', act: 'Click to read its record.' };
   if (o.label === 'Check') return { kind: p.passed ? 'Check · passed' : 'Check · failed', title: `${p.rowCount} rows arrived`,
@@ -505,7 +505,7 @@ function refreshLoop() {
   const s = state.loopSelected;
   if (s) { fill(box, inspectLoopNode(s)); renderCypher(Q.loopNode(s)); return; }
   const files = { path: 'demo/queries/02-path-to-your-words.cypher', stale: 'demo/queries/01-stale-work.cypher', proof: 'demo/queries/03-full-proof.cypher' };
-  const titles = { path: 'From the passing check back to the sentence you typed.', stale: 'Who still holds the replaced rule, what they made with it, and how its check went.', proof: 'The whole proof in one query.' };
+  const titles = { path: 'From the passing check back to the sentence you approved.', stale: 'Who still holds the replaced rule, what they made with it, and how its check went.', proof: 'The whole proof in one query.' };
   fill(box, inspectLoopMode(state.loopMode));
   renderCypher(Q.fromFile(QF, files[state.loopMode], titles[state.loopMode]));
 }

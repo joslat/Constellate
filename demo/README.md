@@ -70,7 +70,7 @@ Run these from the repository root. Each file starts with a comment that says wh
 | `demo/queries/02-path-to-your-words.cypher` | From the passing check to the artifact, the session, the packet, the revision and your words | 1 |
 | `demo/queries/03-full-proof.cypher` | The whole proof in one row (same query as `demo/checkpoint-proof.cypher`) | 1 |
 
-PowerShell 7.3 or later (stdin form, then argument form):
+PowerShell 7.4 or later (stdin form, then argument form):
 
 ```powershell
 Get-Content -Raw demo/queries/01-stale-work.cypher | relate query -d demo/constellate-loop.rl --read-only --markdown
@@ -84,8 +84,9 @@ relate query -d demo/constellate-loop.rl --read-only --markdown < demo/queries/0
 relate -d demo/constellate-loop.rl --read-only --markdown "$(cat demo/queries/02-path-to-your-words.cypher)"
 ```
 
-Replace the file name to run the other queries. All four forms were run on Windows (PowerShell 7 and Git Bash) and
-returned the rows below with exit code 0. Linux and macOS were not run here.
+Replace the file name to run the other queries. The PowerShell forms were run on Windows and returned the rows below with exit code 0. The bash
+forms are for Linux and macOS: in Git Bash on Windows the alias loses the backslashes of the Windows path. The Judge
+path workflow runs the same queries on Linux and macOS runners.
 
 #### 01-stale-work
 

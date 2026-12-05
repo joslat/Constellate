@@ -25,6 +25,10 @@ Run and measured on 4 December from `main` at `b260e39`:
 
 Not run for the assessment: the build, the test suites, the desktop app, any model session.
 
+The numbers in this document are the assessment's, taken on 4 December at commit `b260e39`, before the build store
+existed. The store that shipped was built from `1795fbc` and holds 1,102 commits; its numbers are in the README and
+in `tools/buildgraph/README.md`, and a check keeps those two in step with the store.
+
 ## The pitch
 
 | | Words |
@@ -69,7 +73,7 @@ Cypher. If not, the exported files stay.
 
 | Store | Holds | Size | Words |
 | --- | --- | --- | --- |
-| `demo/constellate-loop.rl` | The recorded loop: four Claude Code sessions, the failed and passing checks, the approval | 49 nodes, 33 relationships | The owner's sentence, kept as typed |
+| `demo/constellate-loop.rl` | The recorded loop: four Claude Code sessions, the failed and passing checks, the approval | 49 nodes, 33 relationships | The sentence the owner approved, kept word for word |
 | `demo/constellate-build.rl` | The build of this repository, read from Git | About 2,900 nodes and 11,000 relationships (estimate; parts below are measured) | Rule text as committed |
 
 ## The build graph

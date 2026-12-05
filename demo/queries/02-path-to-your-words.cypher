@@ -1,4 +1,4 @@
-// From the passing check back to the sentence you typed: check, artifact, session, packet, revision, your words.
+// From the passing check back to the sentence you approved: check, artifact, session, packet, revision, your words.
 // Expect 1 row: ImportBatch.cs passed with 24 rows, written by the Fixer, which received a packet holding the approved
 // revision, which came from the Interaction whose text is: The importer must save each row and its checkpoint together.
 MATCH (check:Check {passed: true})-[:CHECKED_AGAINST]->(artifact:Artifact)

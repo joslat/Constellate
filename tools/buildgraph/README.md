@@ -158,7 +158,7 @@ December, `d249a74`).
 
 ## The queries
 
-Five files in `demo/build-queries/`. Each starts with a comment that says what it answers and
+Six files in `demo/build-queries/`. Each starts with a comment that says what it answers and
 what was observed. Run one with:
 
 ```powershell
@@ -176,6 +176,7 @@ machine on 5 December 2026. `01b` holds two statements; its times are given per 
 | `02-file-back-to-its-rules` | 5 | 3.2, 3.5 | The path from a file to the brief in force. `demo/constellate-loop.rl` was last changed by `6b11315` on 5 December, under `brief-025`, which holds 46 revisions. The five newest are listed; the newest two were introduced by `d249a74`, the 4 December judge-first replan. The query shows lineage; it does not pick out the rules that bear on the file |
 | `03-evidence-older-than-code` | 7 | 79.3, 78.9 | Of the 48 done tasks in tracks A to G whose tracker evidence cites a commit, 47 cite only commits older than the newest commit in their track's areas. This is a weak signal: it shows that the code changed after the evidence, not that the evidence is wrong, and any change counts, however small. The graph has no link from a track to its folders, so the query carries the map from the Layout section of `AGENTS.md` as a literal, with `fixture` in track E. Track H (6 such tasks) has no folder there and is left out |
 | `04-commits-that-touched-no-code` | 17 | 3.8, 3.5 | 584 of 1,102 commits changed only documentation. On 4 December, 125 of 195 (64%) did. 89 merges list no files and are not counted as documentation-only |
+| `05-share-under-a-rule` | 2 | 32.4, 31.8 | Commits made under a brief that held the lean-delivery words of 29 November: 463, of which 267 changed only documentation (58%). Before it: 639, of which 317 did (50%). The graph shows what was in the brief, not whether it was followed |
 
 ## Explorer data
 
