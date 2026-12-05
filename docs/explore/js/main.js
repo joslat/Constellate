@@ -6,7 +6,7 @@ import { decodeBuild, decodeLoop, staleWork, docsShare, commitsUnder, revisionsI
 import * as Q from './cypher.js';
 import { createSky } from './sky.js';
 import { createLoopView } from './loopview.js';
-import { WASM_PACKAGE, WASM_VERSION, loadEngine, fillLoop, fillBuild, countStore, countsMatch } from './live.js';
+import { WASM_PACKAGE, WASM_VERSION, loadEngine, fillLoop, fillBuild, fillOutside, outsideIsWhole, countStore, countsMatch } from './live.js';
 
 const REPO = 'https://github.com/joslat/Constellate';
 const nf = new Intl.NumberFormat('en-GB');
@@ -131,6 +131,7 @@ async function loadDataset(ds) {
   const raw = await get(`data/${ds.file}`);
   const model = decodeBuild(raw);
   model.dataset = ds;
+  model.raw = raw;                          // the live box fills its copy of the store from the same file
   model.loadMs = performance.now() - t;
   loaded.set(ds.name, model);
   status.hidden = true;
@@ -188,6 +189,7 @@ function useDataset(model) {
   if (festive) sky.setFestive(true);
   if (findings.opening && still()) { state.selected = findings.opening.selected; state.finding = findings.opening.finding; }
   document.title = B.outside ? `${repoName(B.meta.repository)} · The constellation · Constellate` : 'The constellation · Constellate';
+  if (live.ready) liveFollows();
 }
 
 // ---- Facts and findings --------------------------------------------------------------------------
@@ -917,9 +919,11 @@ function renderCypher(view) {
   else file.append('Written for this view. Save it as query.cypher.');
   const alsoView = (p) => (view.outside ? Q.fromFile(QO, p, `${p}, on ${view.store}.`) : Q.fromFile(QF, p, 'The same question per area: code and test files made under the replaced revision.'));
   if (view.also?.length) file.append(h('br'), 'Also: ', ...view.also.map((p, i) => [i ? h('br') : '', h('button', { type: 'button', class: 'linkish', onclick: () => renderCypher(alsoView(p)) }, p)]).flat().filter(Boolean));
-  // The live box holds this project's two stores only; an outside query runs on its .rl file with the binary.
-  $('#cy-run').hidden = !!view.outside;
-  $('#cy-live-note').hidden = !view.outside;
+  // The query runs in the page when the live box can fill a copy of its store: this project's two stores, and an
+  // outside store that holds a whole history. Any other outside query runs on its .rl file with the binary.
+  const runsHere = setOfStore(view.store) != null;
+  $('#cy-run').hidden = !runsHere;
+  $('#cy-live-note').hidden = runsHere;
   $('#cy-text').textContent = view.text;
   const cmd = Q.commandLines(view);
   $('#cy-bash').textContent = cmd.bash;
@@ -1033,25 +1037,44 @@ function setView(view, push) {
 // The engine's read-only mode is set when a store is created (new RelateDb(true)), and the page must write
 // to fill its store, so it cannot refuse a write up front. Instead, after every run it reads the engine's own
 // write counters and recounts the store against the data file's counts, and says so when anything changed.
-const live = { set: 'loop', dbs: {}, changed: {}, writes: {}, RelateDb: null };
+// The box holds a copy of the recorded loop ('loop'), of this repository's build ('build'), and of each outside
+// store the page can copy exactly ('outside:<name>'): one that holds a whole history, once its data file is loaded.
+const live = { set: 'loop', dbs: {}, changed: {}, writes: {}, RelateDb: null, ready: false, typed: false, examples: new Map() };
+
+/** The outside dataset on screen when the page can fill an exact copy of its store, or null. */
+const liveOutside = () => (B?.outside && outsideIsWhole(B.raw) ? B : null);
+const outsideSet = (model) => `outside:${model.dataset.name}`;
+const isOutsideSet = (set) => set.startsWith('outside:');
+/** The data file a store of the box is filled from: its parsed content, and its address beside the page. */
+const rawOf = (set) => (isOutsideSet(set) ? loaded.get(set.slice(8)).raw : RAW[set]);
+const dataFileOf = (set) => `data/${isOutsideSet(set) ? loaded.get(set.slice(8)).dataset.file : `${set}.json`}`;
+/** The store of the box that copies a committed store, or null when the page fills no copy of it. */
+function setOfStore(store) {
+  if (store === Q.BUILD_STORE) return 'build';
+  if (store === Q.LOOP_STORE) return 'loop';
+  const m = liveOutside();
+  return m && m.meta.store === store ? outsideSet(m) : null;
+}
 
 function setupLive() {
   $('#live-version').textContent = `${WASM_PACKAGE} ${WASM_VERSION}`;
   const q = $('#live-q');
-  q.value = QF.files.find((f) => f.path === 'demo/queries/02-path-to-your-words.cypher')?.text ?? 'MATCH (n) RETURN labels(n)[0] AS label, count(*) AS n ORDER BY label';
+  q.addEventListener('input', () => { live.typed = true; });
   const ex = $('#live-examples');
-  ex.append(...QF.files.map((f) => h('option', { value: f.path }, f.path)));
   ex.addEventListener('change', () => {
-    const f = QF.files.find((x) => x.path === ex.value);
+    const f = live.examples.get(ex.value);
     if (!f) return;
-    q.value = f.text; setLiveSet(f.store === Q.BUILD_STORE ? 'build' : 'loop');
+    q.value = f.text; live.typed = false; setLiveSet(f.set);
   });
-  document.querySelectorAll('#live-sets button').forEach((b) => b.addEventListener('click', () => setLiveSet(b.dataset.set)));
+  $('#live-sets').addEventListener('click', (e) => { const b = e.target.closest('button[data-set]'); if (b) setLiveSet(b.dataset.set); });
   $('#live-run').addEventListener('click', runLive);
   q.addEventListener('keydown', (e) => { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); runLive(); } });
   $('#cy-copy').addEventListener('click', () => copyText(currentCypher.text, $('#cy-copied')));
   $('#cy-run').addEventListener('click', async () => {
-    q.value = currentCypher.text; setLiveSet(currentCypher.store === Q.BUILD_STORE ? 'build' : 'loop');
+    // The query beside the sky runs on the copy of its own store: the repository on screen, or the loop.
+    const set = setOfStore(currentCypher.store);
+    if (!set) return;
+    q.value = currentCypher.text; live.typed = false; setLiveSet(set);
     $('#live').scrollIntoView({ behavior: reducedMotion ? 'auto' : 'smooth', block: 'start' });
     // A query from the panel always runs on a store that matches the committed one.
     if (live.changed[live.set]) { dropStore(live.set); live.refilledNote = true; }
@@ -1066,7 +1089,83 @@ function setupLive() {
     $('#live-time').textContent = '';
   });
   document.querySelectorAll('[data-copy]').forEach((b) => b.addEventListener('click', () => copyText($('#' + b.dataset.copy).textContent, $('#cy-copied'))));
-  setLiveSet('loop');
+  live.ready = true;
+  liveFollows();
+}
+
+/** A committed outside query runs in the box when it takes no parameter and is not written for another store. */
+function runsInBox(f, store) {
+  const code = f.text.split('\n').filter((l) => !l.trimStart().startsWith('//')).join('\n');
+  const named = f.text.match(/demo\/outside\/[\w.-]+\.rl/g) ?? [];
+  return !/\$[A-Za-z_]/.test(code) && (!named.length || named.includes(store));
+}
+
+/**
+ * The box follows the repository on screen. An outside repository whose store the page can copy exactly gets a
+ * store button and its committed queries in the list, and keeps them for the rest of the visit. Unless the visitor
+ * has typed a query of their own, the box opens on the repository on screen: its copy and its query 01, or the
+ * recorded loop and its query 02.
+ */
+function liveFollows() {
+  const m = liveOutside();
+  if (m && !document.querySelector(`#live-sets [data-set="${outsideSet(m)}"]`)) {
+    $('#live-sets').append(h('button', { type: 'button', 'data-set': outsideSet(m), 'aria-pressed': 'false' },
+      `${repoName(m.meta.repository)} (${n(m.meta.counts.entries)} entries, filled on first run)`));
+  }
+  fillLiveExamples();
+  fillLiveNote();
+  if (live.typed) return;
+  const first = m ? live.examples.get(`${outsideSet(m)}|demo/outside-queries/01-most-rewritten-rules.cypher`) : live.examples.get('demo/queries/02-path-to-your-words.cypher');
+  const text = first?.text ?? 'MATCH (n) RETURN labels(n)[0] AS label, count(*) AS n ORDER BY label';
+  // A new opening query: what the last one returned, on another store, does not stay under it.
+  if ($('#live-q').value !== text) { $('#live-out').replaceChildren(); $('#live-time').textContent = ''; $('#live-status').textContent = ''; }
+  $('#live-q').value = text;
+  setLiveSet(first?.set ?? 'loop');
+}
+
+function fillLiveExamples() {
+  const groups = [['This repository: the recorded loop and the build', QF.files.map((f) => ({ key: f.path, path: f.path, text: f.text, set: f.store === Q.BUILD_STORE ? 'build' : 'loop' }))]];
+  for (const model of loaded.values()) {
+    if (!outsideIsWhole(model.raw)) continue;
+    const set = outsideSet(model);
+    groups.push([repoName(model.meta.repository), model.meta.queryFiles.filter((f) => runsInBox(f, model.meta.store)).map((f) => ({ key: `${set}|${f.path}`, path: f.path, text: f.text, set }))]);
+  }
+  live.examples = new Map(groups.flatMap(([, items]) => items.map((x) => [x.key, x])));
+  fill($('#live-examples'), [h('option', { value: '' }, 'Choose a file…'),
+    groups.map(([label, items]) => h('optgroup', { label }, items.map((x) => h('option', { value: x.key }, x.path))))]);
+}
+
+/** Under the box's first paragraph: whether the outside repository on screen is in the box, and exactly what its copy holds. */
+function fillLiveNote() {
+  const box = $('#live-outside-note');
+  if (!B.outside) { box.replaceChildren(); return; }
+  const m = B.meta, c = m.counts, name = repoName(m.repository), file = `data/${B.dataset.file}`;
+  if (!liveOutside()) {
+    // The reason is the store's scope. A whole history with no state of the instruction files has another one.
+    const scoped = m.since != null || m.commitsHeld !== m.commitsInHistory;
+    fill(box, h('p', { class: 'muted' }, h('strong', {}, `${name} is not in this box.`),
+      m.since ? ` Its store holds the commits made on or after ${longDay(m.since)} (${n(m.commitsInScope)} of the ${n(m.commitsInHistory)} in its history) and the earlier commits the graph needs.` : '',
+      scoped ? [' For each commit the store keeps Git\'s count of its parents (', h('code', {}, 'Commit.parents'), '), and for each parent its place among them (', h('code', {}, 'PARENT.index'),
+        '). The data file, ', h('code', {}, file), ', carries neither as a value: it lists the parents the store holds. A parent that lies before the scope is held only when the graph needs it, and where one is not held the page cannot work either value out.']
+        : [' The data file, ', h('code', {}, file), ', holds no state of the instruction files, and the page reads the names of those files from the states.'],
+      ' So the page fills no copy of this store, rather than one that differs from it. Every query beside the sky runs on the committed ',
+      h('code', {}, '.rl'), ' file with the ', h('code', {}, 'relate'), ' binary instead. A store that holds a repository\'s whole history is copied exactly, and is then in this box.'));
+    return;
+  }
+  fill(box, [
+    h('p', {}, h('strong', {}, `${name} is in this box.`), ' The first time a query runs on it, the page fills an in-memory copy of ', h('code', {}, m.store), ' from this page\'s data file, ', h('code', {}, file),
+      `: ${n(c.nodes)} nodes and ${n(c.relationships)} relationships, ${n(c.entries)} entries, with the labels, relationship types and properties of the committed store. Nothing is left out.`),
+    h('details', {}, h('summary', {}, 'What the copy holds, and where each part comes from'),
+      h('ul', {},
+        h('li', {}, `From the tables of the data file: every node (${Object.keys(c.nodesByLabel).join(', ')}) with its properties, and every relationship (${Object.keys(c.relationshipsByType).join(', ')}).`),
+        h('li', {}, 'Worked out, because the data file does not carry them as values: ', h('code', {}, 'Commit.parents'), ', the number of a commit\'s parents, and ', h('code', {}, 'PARENT.index'),
+          `, a parent's place among them. The data file lists the parents of each commit that the store holds, in order, and this store holds the whole history (${n(m.commitsHeld)} of ${n(m.commitsInHistory)} commits), so each list is complete. `,
+          h('code', {}, 'BuildGraph.instructionFiles'), ' is read from the file names in the states of the instruction files (', h('code', {}, 'Brief.blobs'), ').'),
+        h('li', {}, 'Written by the page\'s fill statements, as ', link(`${REPO}/blob/main/tools/buildgraph/write-outside-graph.cypher`, 'tools/buildgraph/write-outside-graph.cypher'), ' wrote them in the store: ',
+          h('code', {}, 'BuildGraph.source'), ' (\'git\') and ', h('code', {}, 'Revision.basis'), ' (\'recorded in Git\').'),
+        h('li', {}, 'Checked in the page: the counts by label and by relationship type, after filling and after every run. Checked against the committed store by ',
+          link(`${REPO}/blob/main/docs/explore/test/check-browser.mjs`, 'test/check-browser.mjs'), ': every node with its properties, every relationship with its ends and properties, and the rows of each committed query this box lists for it.'))),
+  ]);
 }
 
 function setLiveSet(set) {
@@ -1083,7 +1182,9 @@ function dropStore(set) {
   if (live.filled) delete live.filled[set];
 }
 
-const storeName = (set) => (set === 'build' ? 'build' : 'loop');
+/** What a store of the box is called in a sentence, and the committed store it copies. */
+const storeName = (set) => (isOutsideSet(set) ? `copy of ${repoName(rawOf(set).meta.repository)}` : `${set} store`);
+const committedOf = (set) => rawOf(set).meta.store;
 
 /** Says what the store holds now: unchanged and matching the committed counts, or changed in this tab. */
 function showStoreState(set, recount = null, keepFillText = false) {
@@ -1091,18 +1192,18 @@ function showStoreState(set, recount = null, keepFillText = false) {
   const counts = recount ?? live.filled?.[set]?.counts;
   if (live.changed[set]) {
     status.textContent = '';
-    const c = RAW[set].meta.counts, w = live.writes[set] || 0;
+    const c = rawOf(set).meta.counts, w = live.writes[set] || 0;
     const nr = (x) => `${plural(x.nodes, 'node', 'nodes')} and ${plural(x.relationships, 'relationship', 'relationships')}`;
     const what = !counts ? ''
       : counts.nodes === c.nodes && counts.relationships === c.relationships
-        ? `It still holds ${nr(counts)}, as the committed ${storeName(set)} store does, but ${w ? `the engine reported ${plural(w, 'write', 'writes')}, so ` : ''}properties, labels or relationships may differ. `
-        : `It now holds ${nr(counts)}; the committed ${storeName(set)} store holds ${nr(c)}. `;
-    $('#live-changed-text').textContent = `This store was changed in this tab. ${what}Answers here may no longer match the committed store until you reset it.`;
+        ? `It still holds ${nr(counts)}, as the committed store ${committedOf(set)} does, but ${w ? `the engine reported ${plural(w, 'write', 'writes')}, so ` : ''}properties, labels or relationships may differ. `
+        : `It now holds ${nr(counts)}; the committed store ${committedOf(set)} holds ${nr(c)}. `;
+    $('#live-changed-text').textContent = `The ${storeName(set)} was changed in this tab. ${what}Answers here may no longer match the committed store until you reset it.`;
     box.hidden = false;
     return;
   }
   box.hidden = true;
-  if (recount) status.textContent = `${keepFillText ? status.textContent + ' ' : ''}Checked after this run: the ${storeName(set)} store still holds ${plural(recount.nodes, 'node', 'nodes')} and ${plural(recount.relationships, 'relationship', 'relationships')}, and its counts by label and type match the committed store's. The engine reported no writes.`;
+  if (recount) status.textContent = `${keepFillText ? status.textContent + ' ' : ''}Checked after this run: the ${storeName(set)} still holds ${plural(recount.nodes, 'node', 'nodes')} and ${plural(recount.relationships, 'relationship', 'relationships')}, and its counts by label and type match those of the committed store, ${committedOf(set)}. The engine reported no writes.`;
 }
 
 async function ensureStore(set) {
@@ -1115,14 +1216,16 @@ async function ensureStore(set) {
     live.engineMs = performance.now() - t;
   }
   const db = new live.RelateDb();
-  const raw = RAW[set];
+  const raw = rawOf(set);
   const t0 = performance.now();
-  if (set === 'build') {
+  if (set === 'loop') fillLoop(db, raw);
+  else {
     const bar = $('#live-progress');
     bar.hidden = false; bar.value = 0;
-    await fillBuild(db, raw, (done, total, what) => { bar.max = total; bar.value = done; status.textContent = `Filling the build store: ${what} (${done} of ${total} batches)…`; });
-    bar.hidden = true;
-  } else fillLoop(db, raw);
+    try {
+      await (set === 'build' ? fillBuild : fillOutside)(db, raw, (done, total, what) => { bar.max = total; bar.value = done; status.textContent = `Filling the ${storeName(set)} from ${dataFileOf(set)}: ${what} (${done} of ${total} batches)…`; });
+    } finally { bar.hidden = true; }
+  }
   const ms = performance.now() - t0;
   const counts = countStore(db);
   const ok = countsMatch(counts, raw.meta);
@@ -1131,7 +1234,8 @@ async function ensureStore(set) {
   live.filled = live.filled || {};
   live.filled[set] = { ms, counts, ok };
   $('#live-changed').hidden = true;
-  status.textContent = `${live.refilledNote ? 'The store had been changed in this tab, so the page filled it again before this run. ' : ''}${set === 'build' ? 'Build' : 'Loop'} store filled in ${fmtMs(ms)}${live.engineMs != null ? ` (the engine itself loaded in ${fmtMs(live.engineMs)})` : ''}: ${plural(counts.nodes, 'node', 'nodes')} and ${plural(counts.relationships, 'relationship', 'relationships')}, ${plural(counts.entries, 'entry', 'entries')}. ${ok ? 'The counts by label and type match the committed store\'s.' : 'The counts do NOT match the committed store\'s; treat answers here with care.'}`;
+  const title = storeName(set);
+  status.textContent = `${live.refilledNote ? 'The store had been changed in this tab, so the page filled it again before this run. ' : ''}${title[0].toUpperCase() + title.slice(1)} filled from ${dataFileOf(set)} in ${fmtMs(ms)}${live.engineMs != null ? ` (the engine itself loaded in ${fmtMs(live.engineMs)})` : ''}: ${plural(counts.nodes, 'node', 'nodes')} and ${plural(counts.relationships, 'relationship', 'relationships')}, ${plural(counts.entries, 'entry', 'entries')}. ${ok ? `The counts by label and type match those of the committed store, ${committedOf(set)}.` : `The counts do NOT match those of the committed store, ${committedOf(set)}; treat answers here with care.`}`;
   live.engineMs = null;
   live.refilledNote = false;
   return db;
@@ -1150,8 +1254,9 @@ async function runLive() {
     const db = await ensureStore(set);
     const text = $('#live-q').value;
     const t = performance.now();
-    let envelopes;
-    try { envelopes = db.executeScript(text).map((e) => JSON.parse(e)); }
+    let envelopes, wall;
+    // The time shown is the statements' own: the engine's run and reading its answer, not the check that follows.
+    try { envelopes = db.executeScript(text).map((e) => JSON.parse(e)); wall = performance.now() - t; }
     finally {
       // Whatever ran, check the store: the engine's write counters, then a recount against the data file.
       if (live.dbs[set] === db) {
@@ -1159,16 +1264,15 @@ async function runLive() {
           const recount = countStore(db);
           const wrote = (envelopes || []).reduce((s, e) => s + writesIn(e), 0);
           live.writes[set] = (live.writes[set] || 0) + wrote;
-          if (wrote > 0 || !countsMatch(recount, RAW[set].meta)) live.changed[set] = true;
+          if (wrote > 0 || !countsMatch(recount, rawOf(set).meta)) live.changed[set] = true;
           showStoreState(set, recount, fresh);
         } catch { live.changed[set] = true; showStoreState(set); }
       }
     }
-    const wall = performance.now() - t;
     out.replaceChildren(...envelopes.map((env, i) => renderEnvelope(env, i, envelopes.length)));
     if (!envelopes.length) out.replaceChildren(h('p', { class: 'muted' }, 'Nothing ran: the text holds no statement.'));
     const failed = envelopes.find((e) => e.error);
-    $('#live-time').textContent = failed ? '' : `${plural(envelopes.length, 'statement', 'statements')} in ${fmtMs(wall)} in this page, on the ${storeName(set)} store.`;
+    $('#live-time').textContent = failed ? '' : `${plural(envelopes.length, 'statement', 'statements')} ran in ${fmtMs(wall)} in your browser, on Relate's WebAssembly build, on a copy of ${committedOf(set)} filled from this page's data file, ${dataFileOf(set)}.`;
   } catch (e) {
     const trapped = e instanceof WebAssembly.RuntimeError || /recursive use|unreachable/i.test(String(e?.message));
     if (trapped) { live.dbs = {}; live.changed = {}; live.writes = {}; $('#live-changed').hidden = true; }

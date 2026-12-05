@@ -182,8 +182,9 @@ Five ways in. Each needs more than the one before it, starting with nothing.
 
 **1. In your browser.** Open [the explorer](https://joslat.github.io/Constellate/explore/?repo=relate), served from
 [`docs/`](docs) by GitHub Pages. Choose a repository, click a finding, and read the Cypher behind what you see.
-The recorded run is the second view. A box at the foot runs Cypher in the page on Relate's WebAssembly build.
-No install, no login, no key.
+The recorded run is the second view. A box at the foot runs Cypher in the page on Relate's WebAssembly build, on
+an in-memory copy of the store you are looking at; for Relate's repository that copy equals the committed store
+node for node. No install, no login, no key.
 
 **2. One line, with Relate installed** (from [its releases](https://github.com/relatedb/relate/releases)), from the
 root of a clone. In bash or zsh:
@@ -336,8 +337,9 @@ read it. How the stores are built: [`tools/buildgraph/README.md`](tools/buildgra
   explorer is checked in headless Chrome; Firefox and Safari were not tried.
 - **Relate versions.** The app and its tests pin 1.0.1. Every shipped store was also opened and queried on 1.5.0.
 - **Outside repositories.** Three, read from Git at one pinned commit each; two of them hold only commits since
-  1 September 2025, because the whole history would pass this app's size limit. Only five well-known instruction
-  paths are read, not nested instruction files.
+  1 September 2025, because the whole history would pass this app's size limit. Those two do not run in the
+  page's Cypher box, because an exact copy cannot be filled from their data; Relate's repository does. Only five
+  well-known instruction paths are read, not nested instruction files.
 - **Other harnesses.** The live loop was proven on Claude Code only. Support for Copilot and Codex is incomplete
   and was used for no result on this page.
 - **Tests.** 3,918 tests; the full run takes about 50 minutes on Windows, where 19 fail, in the group that

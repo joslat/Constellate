@@ -1,7 +1,8 @@
 // Live Cypher in the browser: Relate's own WebAssembly build, an in-memory store, filled from the
 // same data files the page draws. Every value reaches the store as a parameter of a fixed statement
 // written below; no statement text is ever built from data. The build statements repeat the shapes
-// of tools/buildgraph/write-graph.cypher, which wrote demo/constellate-build.rl.
+// of tools/buildgraph/write-graph.cypher, which wrote demo/constellate-build.rl, and the outside statements
+// those of tools/buildgraph/write-outside-graph.cypher, which wrote the stores in demo/outside/.
 
 export const WASM_PACKAGE = '@relate/relate-wasm';
 export const WASM_VERSION = '1.5.0';
@@ -103,21 +104,18 @@ export function buildParameterLists(raw) {
   return L;
 }
 
-/** Number of statement runs that fillBuild makes, for a progress bar. */
-export function buildStepCount(lists) {
-  return BUILD_INDEXES.length + BUILD_STEPS.reduce((n, [k]) => n + Math.max(1, Math.ceil(lists[k].length / BATCH)), 0);
+/** Number of statement runs that a fill makes, for a progress bar. */
+function stepCount(indexes, steps, lists) {
+  return indexes.length + steps.reduce((n, [k]) => n + Math.max(1, Math.ceil(lists[k].length / BATCH)), 0);
 }
+export function buildStepCount(lists) { return stepCount(BUILD_INDEXES, BUILD_STEPS, lists); }
 
-/**
- * Fills an empty in-memory store with the build graph. Yields to the page between batches so the
- * progress bar can paint. onProgress(done, total, label).
- */
-export async function fillBuild(db, raw, onProgress = () => {}, yieldToPage = () => new Promise((r) => setTimeout(r, 0))) {
-  const lists = buildParameterLists(raw);
-  const total = buildStepCount(lists);
+/** Runs the index statements, then each write statement over its parameter list, a batch at a time. */
+async function fillSteps(db, indexes, steps, lists, onProgress, yieldToPage) {
+  const total = stepCount(indexes, steps, lists);
   let done = 0;
-  for (const q of BUILD_INDEXES) { run(db, q); onProgress(++done, total, 'indexes'); }
-  for (const [key, q] of BUILD_STEPS) {
+  for (const q of indexes) { run(db, q); onProgress(++done, total, 'indexes'); }
+  for (const [key, q] of steps) {
     const parts = lists[key].length ? batches(lists[key]) : [];
     for (const part of parts) {
       run(db, q, { rows: part });
@@ -126,6 +124,95 @@ export async function fillBuild(db, raw, onProgress = () => {}, yieldToPage = ()
     }
     if (!parts.length) onProgress(++done, total, key);
   }
+}
+
+const nextTask = () => new Promise((r) => setTimeout(r, 0));
+
+/**
+ * Fills an empty in-memory store with the build graph. Yields to the page between batches so the
+ * progress bar can paint. onProgress(done, total, label).
+ */
+export async function fillBuild(db, raw, onProgress = () => {}, yieldToPage = nextTask) {
+  await fillSteps(db, BUILD_INDEXES, BUILD_STEPS, buildParameterLists(raw), onProgress, yieldToPage);
+}
+
+// ---- An outside repository's history -----------------------------------------------------------
+// The statements repeat the shapes of tools/buildgraph/write-outside-graph.cypher, which wrote the stores in
+// demo/outside/, in the same order. An outside data file (Export-OutsideData.ps1) does not carry two things its
+// store holds: Commit.parents, Git's count of a commit's parents, and PARENT.index, a parent's place among them.
+// It lists, for each commit, the parents the store holds, in index order. When the store holds the whole history
+// every parent is held, so the count is the length of that list and the index is the place in it. When the store
+// has a scope (meta.since), some parents lie before it and are not held, and neither value can be worked out:
+// the page fills no copy of such a store.
+
+// The first five indexes: commit, file, brief, decision, revision. An outside store has no track, task or record.
+const OUTSIDE_INDEXES = BUILD_INDEXES.slice(0, 5);
+
+const OUTSIDE_STEPS = [
+  ['meta', "UNWIND $rows AS r CREATE (:BuildGraph {schema: r.schema, kind: r.kind, source: 'git', dataset: r.dataset, repository: r.repository, licence: r.licence, builtFrom: r.builtFrom, builtFromAt: r.builtFromAt, scope: r.scope, since: r.since, commitsInHistory: r.commitsInHistory, commitsHeld: r.commitsHeld, commitsInScope: r.commitsInScope, instructionFiles: r.instructionFiles, derived: r.derived})"],
+  ['commits', 'UNWIND $rows AS r CREATE (:Commit {hash: r.hash, short: r.short, at: r.at, day: r.day, subject: r.subject, docsOnly: r.docsOnly, fileCount: r.fileCount, parents: r.parents, inScope: r.inScope})'],
+  ['parents', 'UNWIND $rows AS r MATCH (c:Commit {hash: r.child}) MATCH (p:Commit {hash: r.parent}) CREATE (c)-[:PARENT {index: r.index}]->(p)'],
+  ['files', 'UNWIND $rows AS r CREATE (:File {path: r.path, area: r.area, inTree: r.inTree})'],
+  ['lastChanged', 'UNWIND $rows AS r MATCH (f:File {path: r.path}) MATCH (c:Commit {hash: r.hash}) CREATE (f)-[:LAST_CHANGED_BY]->(c)'],
+  ['briefs', 'UNWIND $rows AS r MATCH (c:Commit {hash: r.firstSeenIn}) CREATE (:Brief {id: r.id, at: r.at, blobs: r.blobs})-[:FIRST_SEEN_IN]->(c)'],
+  ['madeUnder', 'UNWIND $rows AS r MATCH (c:Commit {hash: r.hash}) MATCH (b:Brief {id: r.brief}) CREATE (c)-[:MADE_UNDER]->(b)'],
+  ['decisions', 'UNWIND $rows AS r CREATE (:Decision {key: r.key, title: r.title, path: r.path, inTree: r.inTree})'],
+  ['revisions', "UNWIND $rows AS r MATCH (c:Commit {hash: r.introducedBy}) CREATE (:Revision {id: r.id, decision: r.decision, seq: r.seq, text: r.text, at: r.at, basis: 'recorded in Git'})-[:INTRODUCED_BY]->(c)"],
+  ['supersedes', 'UNWIND $rows AS r MATCH (n:Revision {id: r.newer}) MATCH (o:Revision {id: r.older}) CREATE (n)-[:SUPERSEDES]->(o)'],
+  ['heads', 'UNWIND $rows AS r MATCH (d:Decision {key: r.decision}) MATCH (v:Revision {id: r.revision}) CREATE (d)-[:HEAD]->(v)'],
+  ['includes', 'UNWIND $rows AS r MATCH (b:Brief {id: r.brief}) MATCH (v:Revision {id: r.revision}) CREATE (b)-[:INCLUDES]->(v)'],
+];
+
+/**
+ * True when an outside data file can rebuild its store exactly: the store holds the whole history (no scope, and
+ * as many commits held as the history has), and at least one state of the instruction files, whose blobs name them.
+ */
+export function outsideIsWhole(raw) {
+  const m = raw?.meta;
+  return !!m && m.kind === 'outside' && m.since == null && m.commitsHeld === m.commitsInHistory
+    && raw.commits.rows.length === m.commitsHeld && raw.briefs.rows.length > 0;
+}
+
+/** Turns a whole-history outside data file back into the parameter lists of the write statements. */
+export function outsideParameterLists(raw) {
+  if (!outsideIsWhole(raw)) throw new Error('This data file cannot rebuild an exact copy of its store: the store has a scope, and the file does not carry a commit\'s count of parents or a parent\'s index.');
+  const m = raw.meta;
+  const C = raw.commits.rows, F = raw.files.rows, B = raw.briefs.rows, D = raw.decisions.rows, V = raw.revisions.rows;
+  // BuildGraph.instructionFiles is every path the importer looks for. meta.instructionFiles names only the files
+  // that hold a rule; each brief's blobs name all of them, in the importer's order, as "path@blob".
+  const pathsOf = (blobs) => blobs.map((x) => x.slice(0, x.lastIndexOf('@')));
+  const instructionFiles = pathsOf(B[0][3]);
+  for (const b of B) if (JSON.stringify(pathsOf(b[3])) !== JSON.stringify(instructionFiles)) throw new Error(`The states of the instruction files do not name the same files (${b[0]}).`);
+  for (const f of m.instructionFiles) if (!instructionFiles.includes(f.path)) throw new Error(`No state of the instruction files names ${f.path}.`);
+  const L = { meta: [{ schema: m.schema, kind: m.kind, dataset: m.name, repository: m.repository, licence: m.licence, builtFrom: m.builtFrom, builtFromAt: m.builtFromAt,
+    scope: m.scope, since: m.since, commitsInHistory: m.commitsInHistory, commitsHeld: m.commitsHeld, commitsInScope: m.commitsInScope, instructionFiles, derived: m.derived }],
+    commits: [], parents: [], files: [], lastChanged: [], briefs: [], madeUnder: [], decisions: [], revisions: [], supersedes: [], heads: [], includes: [] };
+  for (const f of F) {
+    L.files.push({ path: f[0], area: raw.areas[f[1]], inTree: f[2] });
+    if (f[3] != null) L.lastChanged.push({ path: f[0], hash: C[f[3]][0] });
+  }
+  for (const c of C) {
+    L.commits.push({ hash: c[0], short: c[1], at: c[2], day: c[3], subject: c[4], docsOnly: c[5], fileCount: c[10], parents: c[7].length, inScope: c[11] });
+    c[7].forEach((p, i) => L.parents.push({ child: c[0], parent: C[p][0], index: i + 1 }));
+    if (c[6] != null) L.madeUnder.push({ hash: c[0], brief: B[c[6]][0] });
+  }
+  for (const b of B) L.briefs.push({ id: b[0], at: b[1], firstSeenIn: C[b[2]][0], blobs: b[3] });
+  for (const d of D) {
+    L.decisions.push({ key: d[0], title: d[1], path: d[2], inTree: d[4] });
+    // A rule no longer in the file has no HEAD in the store; its head column then names its last revision.
+    if (d[4]) L.heads.push({ decision: d[0], revision: V[d[3]][0] });
+  }
+  for (const v of V) {
+    L.revisions.push({ id: v[0], decision: D[v[1]][0], seq: v[2], text: v[3], at: v[4], introducedBy: C[v[5]][0] });
+    if (v[6] != null) L.supersedes.push({ newer: v[0], older: V[v[6]][0] });
+    for (const b of v[7]) L.includes.push({ brief: B[b][0], revision: v[0] });
+  }
+  return L;
+}
+
+/** Fills an empty in-memory store with a whole-history outside graph. Throws for a store with a scope. */
+export async function fillOutside(db, raw, onProgress = () => {}, yieldToPage = nextTask) {
+  await fillSteps(db, OUTSIDE_INDEXES, OUTSIDE_STEPS, outsideParameterLists(raw), onProgress, yieldToPage);
 }
 
 // ---- The recorded loop -------------------------------------------------------------------------

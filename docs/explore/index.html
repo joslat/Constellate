@@ -137,7 +137,7 @@
           <button type="button" id="cy-run">Run it in this page</button>
           <span id="cy-copied" class="muted" role="status"></span>
         </div>
-        <p id="cy-live-note" class="muted" hidden>The box “Run Cypher here” below holds this project's own two stores only, so this query runs on the committed outside store with the <code>relate</code> binary:</p>
+        <p id="cy-live-note" class="muted" hidden>This query does not run in the page: the page cannot fill an exact copy of this repository's store from its data file. The box “Run Cypher here” below says why.</p>
         <p class="muted">Run it on the committed store with the <code>relate</code> binary, from the repository root:</p>
         <p class="cmd-label">bash</p>
         <div class="cmd"><code id="cy-bash"></code><button type="button" class="mini" data-copy="cy-bash" aria-label="Copy the bash command">Copy</button></div>
@@ -155,11 +155,12 @@
   <section class="live" id="live" aria-labelledby="live-h">
     <h2 id="live-h">Run Cypher here</h2>
     <p>This box runs Cypher in your browser with Relate's own WebAssembly build, <code id="live-version"></code>, loaded from jsDelivr the first time you press Run (about 2 to 3 MB compressed). The committed <code>.rl</code> stores were written with Relate 1.0.1. This build cannot open a <code>.rl</code> file, so the page fills an in-memory store from the same data files the drawings use, with fixed statements whose values are all parameters, and then checks its counts against the committed store's. Nothing you type leaves this tab.</p>
-    <p class="muted" id="live-outside-note" hidden>The outside repositories are not in this box. Their data files do not carry everything their stores hold (for example, a commit's number of Git parents when a parent lies before the store's scope), so the page cannot fill an exact copy of those stores. Every query beside the sky runs on the committed <code>.rl</code> file with the <code>relate</code> binary instead.</p>
+    <div class="live-note" id="live-outside-note" hidden></div>
     <p class="muted">The engine's read-only mode is set when a store is created, and the page has to write to fill its store, so this box does not block a statement that writes. After every run the page reads the engine's own write counters and counts the store again; if anything changed, it says so and offers a reset. “Run it in this page” beside the sky always runs on an unchanged store.</p>
     <div class="row" id="live-sets" role="group" aria-label="Which store">
       <button type="button" data-set="loop" aria-pressed="true">The recorded loop (<span id="live-loop-count"></span> entries)</button>
       <button type="button" data-set="build" aria-pressed="false">The build graph (<span id="live-build-count"></span> entries, filled on first run)</button>
+      <!-- A button for an outside repository is added here when the page can fill an exact copy of its store. -->
     </div>
     <label for="live-examples" class="muted">Start from a committed query</label>
     <select id="live-examples"><option value="">Choose a file…</option></select>
