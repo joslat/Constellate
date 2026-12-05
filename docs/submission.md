@@ -8,7 +8,8 @@ committed stores; the query file is named beside it.
 
 Fourth draft, 5 December 2026: the second cut, made after an independent reviewer watched the first cut cold and
 scored it 63 of 100 from the video alone. It runs 1:54, with captions burned in and no sound yet. Two minutes is
-the limit in the rules. The final wording is fixed in task V1.
+the limit in the rules. The final wording is fixed in task V1. The cut on file is version 3: the second cut with
+the desktop app's memory by scope in place of its path shot.
 
 **The arc.** The video opens on two questions no tool answers today, shows the product answering each with a
 query whose rows are on screen, and closes on the first picture with both answers drawn in.
@@ -24,22 +25,22 @@ query whose rows are on screen, and closes on the first picture with both answer
 | 0:39 | The page's Cypher box, enlarged: `01-stale-work.cypher`, whole, then Run and two rows | One query. **A path of any length over SUPERSEDES.** Then: **Two rows:** the Importer, whose file lost row 17, and the Proposer, which wrote nothing. |
 | 0:49 | Back to the drawing: a fourth session receives revision 2; its check passes | A new session receives the approved rule. **Its check passes: 24 of 24.** |
 | 0:54 | The white path lights | The white line: check, file, session, delivery, rule, approved sentence. **Five hops.** |
-| 0:58 | Desktop app: the passing check is selected and the path lights | The desktop app keeps the same ledger while Claude Code sessions work. **Here it replays this run.** |
-| 1:04 | Title, the largest type in the video | **Then we asked Git history the same question.** |
-| 1:07 | The constellation of relatedb/relate; the Toolchain finding opens | **Relate's own repository:** 1,163 commits, 22 agent rules, 67 revisions. Then: On 24 November its Toolchain rule went from Rust 1.88 to 1.99. **1,452 files** were last changed under the old words, **537 of them Rust.** A small standing line: From Git alone: which words stood at each commit, not who received them. |
-| 1:19 | The Cypher box, enlarged, on Relate's repository: the query, Run, the rows | A variable-length path over SUPERSEDES. **Relate's WebAssembly build runs it in this tab.** Then: Their most rewritten rule, **Merge bar and review-loop bounds:** 8 revisions between 6 and 30 November. |
-| 1:29 | The constellation of this repository; the amber fan | Our own build: on 17 November the first harness changed from Copilot to Claude Code. **233 files** were changed only before that. The same standing line. |
+| 0:58 | Desktop app, Memory Navigator, scope Session: the Importer's part of the graph, then the Fixer's, with the relationship names on the lines | The desktop app shows the same ledger by scope. **Here, one session at a time: what it received, what it made.** |
+| 1:05 | Title, the largest type in the video | **Then we asked Git history the same question.** |
+| 1:08 | The constellation of relatedb/relate; the Toolchain finding opens | **Relate's own repository:** 1,163 commits, 22 agent rules, 67 revisions. Then: On 24 November its Toolchain rule went from Rust 1.88 to 1.99. **1,452 files** were last changed under the old words, **537 of them Rust.** A small standing line: From Git alone: which words stood at each commit, not who received them. |
+| 1:20 | The Cypher box, enlarged, on Relate's repository: the query, Run, the rows | A variable-length path over SUPERSEDES. **Relate's WebAssembly build runs it in this tab.** Then: Their most rewritten rule, **Merge bar and review-loop bounds:** 8 revisions between 6 and 30 November. |
+| 1:30 | The constellation of this repository; the amber fan | Our own build: on 17 November the first harness changed. **233 files** were changed only before that. The same standing line. |
 | 1:37 | Card: four tiles, names only | **One database. Four shapes.** Directory store over Bolt · Markdown store · single `.rl` file · WebAssembly. |
 | 1:41 | Built close, 13 s. The first picture again; the line draws to "the sentence you approved"; two amber marks | **The sentence you approved.** · **Under the old rule: two sessions, one file.** · **Now you can ask.** · joslat.github.io/Constellate/explore, in a browser tab, nothing to install · the repository address · Built with Relate by Neo4j |
 
 **What carries each score.**
 
 - *Relate and connected context (30).* The headline query is whole and legible at 0:39, with its variable-length
-  path and its two rows. Relate's WebAssembly build runs twice on screen, on the real clock (0:39 and 1:19). The
+  path and its two rows. Relate's WebAssembly build runs twice on screen, on the real clock (0:39 and 1:20). The
   explorer's address is in the last shot.
-- *Functionality (25).* 0:16 to 1:04 is the real page and the real app, on a real recorded run.
+- *Functionality (25).* 0:16 to 1:05 is the real page and the real app, on a real recorded run.
 - *Usefulness (20).* The two questions of the opening are the use; 0:33 to 0:54 answers both.
-- *Creativity (10).* 1:04 to 1:37: the same question asked of Git history, Relate's own first.
+- *Creativity (10).* 1:05 to 1:37: the same question asked of Git history, Relate's own first.
 
 **What the review changed.** The first cut is in the video kit with the reviewer's full report
 (`review/cold-review.md`). In short:
