@@ -105,9 +105,10 @@ it was followed.
 https://joslat.github.io/Constellate/explore/ . Query the store with one `relate` command.
 Run the recorded replay with no key. The README gives each step.
 
-**Challenges.** Relate has no .NET surface, so the app talks Bolt to a child process. Relate
-rewrites a `.rl` file when it opens it without `--read-only`, which we learned when a check
-caught it. Recording what a coding agent was given, without claiming what it did with it, set
+**Challenges.** When the build began, on Relate 1.0.1, Relate had no .NET package, so the app
+talks Bolt to a `relate serve` child process with the Neo4j driver; Relate.Net arrived with
+1.3.0 on 25 November and the app has not moved to it. Relate rewrites a `.rl` file when it opens
+it without `--read-only`, which we learned when a check caught it. Recording what a coding agent was given, without claiming what it did with it, set
 the wording of every label on screen.
 
 **What we are proud of.** The path from a passing check to the exact sentence a person approved.

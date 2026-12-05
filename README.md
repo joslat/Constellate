@@ -37,6 +37,20 @@
 
 ---
 
+## For judges
+
+| Criterion | Where to look first | Time |
+|---|---|---|
+| Relate and connected context | [How it uses Relate](#how-it-uses-relate): the three storage modes, the schema and the Cypher. Then run the one-line query in [Four ways to try it](#four-ways-to-try-it), step 3 | 2 min |
+| Functionality and completeness | The recording at the top of this page is the real app. [What works and what does not](#what-works-and-what-does-not) says plainly what is verified and where | 2 min |
+| Usefulness | [The use case](#the-use-case), then [Constellate on Constellate](#constellate-on-constellate): the same questions asked of this repository's own build | 2 min |
+| Documentation and reproducibility | [Four ways to try it](#four-ways-to-try-it), from nothing installed to the desktop app. Provider, model and key: [Setup and run](#setup-and-run) and [`.env.example`](.env.example) | 1 min |
+| Creativity | [Constellate on Constellate](#constellate-on-constellate) and [the constellation](docs/explore/), a sky drawn from the build's own graph | 1 min |
+
+Every number on this page is read from the two shipped stores by
+[`tools/submission/Test-Submission.ps1`](tools/submission/Test-Submission.ps1), which fails if the page and the stores
+disagree.
+
 ## The use case
 
 - A fresh chat does not know the rule you set an hour ago.
@@ -69,7 +83,16 @@ Each one needs less than the one after it, starting with nothing.
    runs Cypher in the page on Relate's WebAssembly build. No install, no login. The
    [Windows walkthrough](https://joslat.github.io/Constellate/walkthrough.html) is next to it.
 3. **Query.** Open the shipped store, [`demo/constellate-loop.rl`](demo/constellate-loop.rl), with the `relate`
-   command line. It needs PowerShell 7 to fetch the pinned Relate 1.0.1 binary, and nothing else: no .NET, no app.
+   command line. If Relate is already installed (from [its releases](https://github.com/relatedb/relate/releases)),
+   this one line is all it takes, in bash, zsh or PowerShell 7. It was run on Relate 1.0.1 and on 1.5.0, the current
+   release, on 5 December 2026:
+
+   ```bash
+   relate query -d demo/constellate-loop.rl --read-only --markdown < demo/queries/01-stale-work.cypher
+   ```
+
+   Without Relate installed, PowerShell 7 fetches the pinned 1.0.1 binary and checks its SHA-256. Nothing else is
+   needed: no .NET, no app.
 
    ```powershell
    Set-Alias relate (pwsh tools/relate/Get-Relate.ps1 | Select-Object -Last 1)
@@ -172,7 +195,7 @@ text that an agent or a model supplied.
 **Who still holds a replaced rule, and what did they make with it?**
 
 ```cypher
-MATCH (:Decision {key: 'import.checkpoint'})-[:HEAD]->(current:Revision)-[:SUPERSEDES]->(replaced:Revision)
+MATCH (:Decision {key: 'import.checkpoint'})-[:HEAD]->(current:Revision)-[:SUPERSEDES*1..]->(replaced:Revision)
 MATCH (holder:Session)-[:RECEIVED]->(:Packet)-[:INCLUDES]->(replaced)
 WHERE NOT EXISTS { (holder)-[:RECEIVED]->(:Packet)-[:INCLUDES]->(current) }
 OPTIONAL MATCH (holder)-[:PRODUCED]->(artifact:Artifact)
@@ -257,7 +280,7 @@ explorer need no key.
 | The verified run | Bitdeer, model `zai-org/GLM-5.3`, driven through the Claude Code CLI | Set `BITDEER_API_KEY` in the PowerShell window that starts the app, and add `--claude-bitdeer-model zai-org/GLM-5.3` to the command above |
 | Your own Claude Code | Anthropic, the model your Claude Code is set to | Sign in to Claude Code first (`claude`, then `/login`). The app starts that CLI and holds no key of its own |
 
-The whole loop is verified on the Bitdeer route ([run record](docs/reviews/2026-11-30-native-joint-acceptance.md)); it is
+[`.env.example`](.env.example) names the same variables. The whole loop is verified on the Bitdeer route ([run record](docs/reviews/2026-11-30-native-joint-acceptance.md)); it is
 not re-verified end to end on the signed-in route.
 
 Optional local search over recorded turns adds `--memory-ollama http://127.0.0.1:11434` and needs a local Ollama

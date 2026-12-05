@@ -92,6 +92,40 @@ agent's command for it was declined and then blocked. The same day the user wrot
 > just take meaningful decisions and go and advance... the best decisions are the ones that make most sense... right? so just go with them
 
 and asked for glow, moving particles and hover explanations in the constellation explorer.
+
+## 5 December: the field, and the change of priority
+
+A separate agent read the Devpost gallery and the public entry repositories on 5 December 2026
+(200 projects in the gallery, 324 plausible entry repositories, three prizes) and scored the
+field on the official criteria. Its reading: the strongest entries open in a browser tab, report
+a finding on real public data, and make a variable-length path the thing that changes the
+answer; this entry, finished as planned, sits below them. The agent proposed five changes and
+asked three questions. The user answered:
+
+> Yes yes and yes
+
+to all three: run the build-graph tool on outside public repositories, with priority over the
+desktop app's build-graph view; download the current Relate release to check the stores against
+it; and make the cheap changes (the browser explorer first, a "For judges" table and a
+`.env.example`, one variable-length query) in the README pass. The user also asked why the
+browser had not been the first path from the start, and wrote:
+
+> Well get to it :)
+
+The 30-point criterion's wording about how easily judges can run and explore an entry was in the
+rules all along; the 4 December replan added the browser explorer but ranked it third, behind
+the desktop app. From 5 December the order is: the zero-install browser path first, a finding on
+outside repositories, then the desktop app. Outside repositories are read as data from bare
+clones kept outside this repository; no person's name is stored; only repositories with a clear
+permissive licence are used, with attribution.
+
+The same day the user ruled on decoration in the explorer:
+
+> So in short, it has to mean something. We cannot put that there because it does not make sense.
+
+A drawn tree, strings of lights and a star were removed. "Green tree" stays as a colour theme
+beside the default "Night sky": marks stay where the data puts them.
+
 ## Goal and execution records
 
 The delegated authority is part of [execution-rules.md](execution-rules.md) and the delivery goal.
