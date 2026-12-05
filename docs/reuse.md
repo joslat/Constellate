@@ -457,6 +457,6 @@ public repositories, read from bare clones with `git log`, `git ls-tree` and `gi
 |---|---|---|---|
 | relatedb/relate: `AGENTS.md`, `CLAUDE.md` in every commit | `bd56080d070f730d76c90dc3d85ba3daef1478b1` | Apache-2.0 | Split at headings into rules; each rule's text kept verbatim as a `Revision`. Subjects cut to prefix and pull-request number. |
 | block/goose: `AGENTS.md`, `CLAUDE.md`, `.cursorrules`, `.github/copilot-instructions.md`, commits since 1 September 2025 and the earlier commits the graph needs | `fa09753f35bfbfc42686c79b2f7e59268ceb9e56` | Apache-2.0 | As above; two file names in a folder named `authors` replaced by a hash. |
-| browser-use/browser-use: `AGENTS.md`, `CLAUDE.md`, same scope as goose | `f109c3840bbbc707277928d5ffc0b3d3626f261b` | MIT | As above. Its MIT copyright notice is not yet reproduced: open for the owner, see `THIRD-PARTY-NOTICES.md`. |
+| browser-use/browser-use: `AGENTS.md`, `CLAUDE.md`, same scope as goose | `f109c3840bbbc707277928d5ffc0b3d3626f261b` | MIT | As above. Its MIT copyright and permission notice is reproduced in full in `THIRD-PARTY-NOTICES.md`. |
 
 The attribution each licence asks for is in `THIRD-PARTY-NOTICES.md` at the root.

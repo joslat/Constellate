@@ -20,15 +20,35 @@ number, and a file in a folder named `authors` has its name replaced by a hash (
 | --- | --- | --- | --- | --- |
 | `demo/outside/relate.rl`, `docs/explore/data/outside-relate.json` | [relatedb/relate](https://github.com/relatedb/relate) | `bd56080d070f730d76c90dc3d85ba3daef1478b1` | Apache License 2.0 | Copyright 2026 Neo4j, Inc. |
 | `demo/outside/goose.rl`, `docs/explore/data/outside-goose.json` | [block/goose](https://github.com/block/goose) | `fa09753f35bfbfc42686c79b2f7e59268ceb9e56` | Apache License 2.0 | Copyright 2024 Block, Inc. |
-| `demo/outside/browser-use.rl`, `docs/explore/data/outside-browser-use.json` | [browser-use/browser-use](https://github.com/browser-use/browser-use) | `f109c3840bbbc707277928d5ffc0b3d3626f261b` | MIT License | Not reproduced here: see below |
+| `demo/outside/browser-use.rl`, `docs/explore/data/outside-browser-use.json` | [browser-use/browser-use](https://github.com/browser-use/browser-use) | `f109c3840bbbc707277928d5ffc0b3d3626f261b` | MIT License | Reproduced in full below |
 
 **Apache License 2.0.** relatedb/relate and block/goose are licensed under the Apache License, Version 2.0. A copy
 of that licence is in this repository's `LICENSE` (the same text). Neither repository had a `NOTICE` file at the
 commit read.
 
-**browser-use: open, for the owner to decide before the repository is made public.** browser-use/browser-use is
-under the MIT License, which asks that its copyright notice and permission notice be included in all copies or
-substantial portions. Its copyright line names a person, and the rule for these stores is that no person is
-stored or written anywhere. Before the repository is made public, the owner chooses one of two things: reproduce
-the MIT notice of browser-use here, or remove `demo/outside/browser-use.rl`, `demo/outside/browser-use.cards.json`,
-`docs/explore/data/outside-browser-use.json` and its entry in `docs/explore/data/datasets.json`.
+**MIT License (browser-use).** browser-use/browser-use is under the MIT License, which asks that its copyright
+notice and permission notice be included in all copies or substantial portions. This is its `LICENSE` file at
+the commit read, in full. The stores themselves still hold no person: the name below is the licence's own
+public notice, reproduced because the licence requires it (the owner's decision of 5 December 2026).
+> MIT License
+>
+> Copyright (c) 2024 Gregor Zunic
+>
+> Permission is hereby granted, free of charge, to any person obtaining a copy
+> of this software and associated documentation files (the "Software"), to deal
+> in the Software without restriction, including without limitation the rights
+> to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+> copies of the Software, and to permit persons to whom the Software is
+> furnished to do so, subject to the following conditions:
+>
+> The above copyright notice and this permission notice shall be included in all
+> copies or substantial portions of the Software.
+>
+> THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+> IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+> FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+> AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+> LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+> OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+> SOFTWARE.
+
