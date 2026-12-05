@@ -673,7 +673,7 @@ export function createSky(canvas, model, { onPick, onHover, onIntroDone = () => 
   canvas.addEventListener('click', (e) => {
     const [px, py] = localPoint(e);
     const o = hitTest(px, py, e.pointerType === 'touch' ? 18 : 10);
-    onPick(o);
+    onPick(o, 'pointer');
   });
   canvas.addEventListener('keydown', (e) => {
     const s = state.selected;
@@ -689,10 +689,10 @@ export function createSky(canvas, model, { onPick, onHover, onIntroDone = () => 
       next = revisionOrder[Math.max(0, Math.min(revisionOrder.length - 1, i + d))];
     } else if (e.key === 'Home') next = commitsByTime[0];
     else if (e.key === 'End') next = commitsByTime[commitsByTime.length - 1];
-    else if (e.key === 'Escape') { onPick(null); e.preventDefault(); return; }
+    else if (e.key === 'Escape') { onPick(null, 'key'); e.preventDefault(); return; }
     else return;
     e.preventDefault();
-    onPick(next);
+    onPick(next, 'key');
   });
 
   new ResizeObserver(() => resize()).observe(canvas);

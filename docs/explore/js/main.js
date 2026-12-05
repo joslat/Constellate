@@ -63,8 +63,10 @@ async function main() {
 
   // With motion on, the sky first paints itself from the first day to the last, and then opens on the finding.
   const openOnFinding = () => { if (findings.stale && !state.selected && !state.finding) pickBuild(findings.first, 'harness'); };
-  sky = createSky($('#sky'), B, { onPick: pickBuild, onHover: tip, onIntroDone: openOnFinding, reducedMotion: still });
-  loopView = createLoopView($('#loopsky'), LP, { onPick: pickLoop, onHover: tip, reducedMotion: still });
+  sky = createSky($('#sky'), B, { onPick: (o, via) => pickBuild(o, null, via), onHover: tip, onIntroDone: openOnFinding, reducedMotion: still });
+  loopView = createLoopView($('#loopsky'), LP, { onPick: (o, via) => pickLoop(o, via), onHover: tip, reducedMotion: still });
+  // On a small screen the list of rules is the easiest way to pick, so it starts open.
+  if (window.matchMedia('(max-width: 640px)').matches) $('#rules').open = true;
   fillLoopNodes();
   setupLive();
   const motionButton = $('#motion');
@@ -156,11 +158,29 @@ function toggleFinding(id, apply) {
 
 // ---- Build view ----------------------------------------------------------------------------------
 
-function pickBuild(obj, finding = null) {
+/** On a narrow screen the panel sits below the drawing: after a tap on a mark, bring it into view. */
+const stacked = window.matchMedia('(max-width: 980px)');
+function reveal(via) {
+  if (via === 'pointer' && stacked.matches) $('#inspector').scrollIntoView({ behavior: still() ? 'auto' : 'smooth', block: 'nearest' });
+}
+/** One short line for a screen reader, in place of reading the whole panel after every step. */
+function announce(text) { $('#sr-status').textContent = text; }
+
+function pickBuild(obj, finding = null, via = null) {
   if (obj && obj.kind === 'brief') obj = obj.firstSeenIn;   // a brief on the horizon picks the commit that first carried it
   state.selected = obj || null;
   state.finding = finding;
   refreshBuild();
+  if (obj) reveal(via);
+}
+
+function buildSummary() {
+  const s = state.selected;
+  if (!s) return state.finding === 'docs' ? 'Showing the share of commits that changed only documentation, day by day.' : 'Nothing picked. The whole build is on screen.';
+  if (s.kind === 'revision') return `${s.decision.key} revision ${s.seq}, ${s.isHead ? 'current' : 'replaced'} words. ${plural(commitsUnder(s).length, 'commit', 'commits')} made under it.`;
+  if (s.kind === 'commit') return `Commit ${s.short}, ${shortDay(s.at)}, ${s.files.length ? plural(s.files.length, 'file', 'files') : 'no files of its own'}${s.docsOnly ? ', documentation only' : ''}.`;
+  if (s.kind === 'file') return `File ${s.path}, changed by ${plural(s.touches.length, 'commit', 'commits')}.`;
+  return '';
 }
 
 function refreshBuild() {
@@ -168,6 +188,7 @@ function refreshBuild() {
   document.querySelectorAll('#findings .finding').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.finding === state.finding)));
   document.querySelectorAll('#rules-list button').forEach((b) => b.setAttribute('aria-current', String(b.dataset.rev === state.selected?.id)));
   if (state.view !== 'build') return;   // the panel beside the sky belongs to the view on screen
+  announce(buildSummary());
   renderBuildInspector();
   renderCypher(buildCypher());
 }
@@ -494,7 +515,7 @@ function fillLoopNodes() {
   $('#loop-nodes').replaceChildren(...nodes.map((x) => h('li', {}, h('button', { type: 'button', 'data-node': x.id, onclick: () => pickLoop(x) }, name(x)))));
 }
 
-function pickLoop(node) { state.loopSelected = node || null; refreshLoop(); }
+function pickLoop(node, via = null) { state.loopSelected = node || null; refreshLoop(); if (node) reveal(via); }
 
 function refreshLoop() {
   loopView.setState({ selected: state.loopSelected, mode: state.loopMode });
@@ -503,6 +524,8 @@ function refreshLoop() {
   if (state.view !== 'loop') return;
   const box = $('#inspector');
   const s = state.loopSelected;
+  announce(s ? `${s.label === 'Interaction' ? 'The approved sentence' : s.label}${s.props.role ? ' ' + s.props.role : s.props.path ? ' ' + s.props.path : s.props.key ? ' ' + s.props.key : ''}.`
+    : { path: 'The white path, from the passing check to the approved sentence.', stale: 'Who held the replaced rule.', proof: 'The whole proof.' }[state.loopMode]);
   if (s) { fill(box, inspectLoopNode(s)); renderCypher(Q.loopNode(s)); return; }
   const files = { path: 'demo/queries/02-path-to-your-words.cypher', stale: 'demo/queries/01-stale-work.cypher', proof: 'demo/queries/03-full-proof.cypher' };
   const titles = { path: 'From the passing check back to the sentence you approved.', stale: 'Who still holds the replaced rule, what they made with it, and how its check went.', proof: 'The whole proof in one query.' };

@@ -291,15 +291,15 @@ export function createLoopView(canvas, loop, { onPick, onHover, reducedMotion = 
   const local = (e) => { const r = canvas.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
   canvas.addEventListener('pointermove', (e) => { const o = hit(...local(e)); if (o !== hover) { hover = o; canvas.style.cursor = o ? 'pointer' : 'default'; draw(); } onHover(o, e.clientX, e.clientY); });
   canvas.addEventListener('pointerleave', () => { hover = null; draw(); onHover(null); });
-  canvas.addEventListener('click', (e) => onPick(hit(...local(e))));
+  canvas.addEventListener('click', (e) => onPick(hit(...local(e)), 'pointer'));
   canvas.addEventListener('keydown', (e) => {
     const order = drawn.map((d) => d.node);
-    if (e.key === 'Escape') { onPick(null); e.preventDefault(); return; }
+    if (e.key === 'Escape') { onPick(null, 'key'); e.preventDefault(); return; }
     if (!['ArrowRight', 'ArrowLeft', 'ArrowDown', 'ArrowUp'].includes(e.key)) return;
     e.preventDefault();
     const d = e.key === 'ArrowRight' || e.key === 'ArrowDown' ? 1 : -1;
     const i = order.indexOf(state.selected);
-    onPick(order[(i + d + order.length) % order.length] ?? order[0]);
+    onPick(order[(i + d + order.length) % order.length] ?? order[0], 'key');
   });
   new ResizeObserver(() => layout()).observe(canvas);
 

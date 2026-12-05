@@ -56,8 +56,8 @@
           <li><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 4l4 4-4 4-4-4z" fill="#0f1829" stroke="#a2caff"/></svg>diamond: a state of the brief files</li>
         </ul>
       </div>
-      <canvas id="sky" tabindex="0" role="img" aria-label="The sky: rules above the horizon, commits and files below it, time from left to right. Use the list of rules, the search box or the arrow keys to pick." aria-describedby="sky-help"></canvas>
-      <canvas id="loopsky" tabindex="0" role="img" aria-label="The recorded loop: four sessions on a trail, rules above, files and checks below." aria-describedby="loop-help" hidden></canvas>
+      <canvas id="sky" tabindex="0" role="application" aria-roledescription="chart you can step through" aria-label="The sky: rules above the horizon, commits and files below it, time from left to right. Use the list of rules, the search box or the arrow keys to pick." aria-describedby="sky-help"></canvas>
+      <canvas id="loopsky" tabindex="0" role="application" aria-roledescription="drawing you can step through" aria-label="The recorded loop: four sessions on a trail, rules above, files and checks below." aria-describedby="loop-help" hidden></canvas>
       <p id="sky-help" class="help">Point at anything for what it is; click a mark to follow it. Or focus the sky and use the arrow keys: ← → step through commits, ↑ ↓ through rule revisions, Esc clears. Times are UTC. The moving lights follow edges that are in the graph; they add no mark and no number.</p>
       <p class="help motion-row"><button type="button" id="motion" class="mini" aria-pressed="false">Pause motion</button></p>
       <p id="loop-help" class="help" hidden>Point at a mark, or focus the drawing and use the arrow keys to step through its marks. The list below the drawing does the same.</p>
@@ -104,7 +104,8 @@
     </div>
 
     <aside class="side" aria-label="What is on screen, and the Cypher behind it">
-      <section id="inspector" class="inspector" aria-live="polite"></section>
+      <p id="sr-status" class="sr-only" role="status"></p>
+      <section id="inspector" class="inspector" aria-label="What is picked"></section>
       <section class="cypher" aria-labelledby="cy-h">
         <h2 id="cy-h">The Cypher behind this view</h2>
         <p id="cy-title"></p>
