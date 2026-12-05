@@ -27,8 +27,7 @@ browser-use do not fit whole under the limit of 20,000 entries (the importer ref
 would hold 23,071 entries and browser-use 36,668), so they hold the commits since 1 September 2025 (goose's first
 `AGENTS.md` came on 5 September 2025) and the earlier commits the graph needs. Every number quoted below from those
 two stores is within that scope. The text of each instruction file is the repository's, under its licence;
-`THIRD-PARTY-NOTICES.md` at the root of this repository gives the attribution each licence asks for, and says
-what is still open for browser-use.
+`THIRD-PARTY-NOTICES.md` at the root of this repository gives the attribution each licence asks for.
 
 ## What each store holds
 

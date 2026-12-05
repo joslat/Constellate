@@ -121,6 +121,10 @@ foreach ($pair in @(@('relate', 'oRelate'), @('goose', 'oGoose'), @('browser-use
 $f.oRelateCommits = Get-Scalar $outside.relate 'MATCH (n:Commit) RETURN count(n) AS n'
 $f.oRelateRules = Get-Scalar $outside.relate 'MATCH (n:Decision) RETURN count(n) AS n'
 $f.oRelateRevisions = Get-Scalar $outside.relate 'MATCH (n:Revision) RETURN count(n) AS n'
+$rewritten = (Invoke-Store $outside.relate (Get-QueryFile 'demo/outside-queries/01-most-rewritten-rules.cypher'))[0][0]
+$f.oRelateTopRule = [string]$rewritten.rule
+$f.oRelateTopRevisions = $rewritten.revisions
+Add-Result 'outside stores' 'the most rewritten rule of relate changed between 6 and 30 November 2026' (($rewritten.dates[0] -ceq '2026-11-06') -and ($rewritten.dates[-1] -ceq '2026-11-30')) "$($rewritten.dates[0]) to $($rewritten.dates[-1])"
 $toolchain = (Invoke-Store $outside.relate (Get-QueryFile 'demo/outside-queries/10-relate-toolchain.cypher'))[0][0]
 $f.oRelateRust = $toolchain.rustFiles
 $f.oRelateRustTree = $toolchain.rustFilesInTree
@@ -158,6 +162,7 @@ $claims = @(
     @('README.md', "The build store has $($N.buildEntries)"),
     @('README.md', "all $($N.oRelateCommits) commits; $($N.oRelateRules) rules with $($N.oRelateRevisions) revisions of their words ($($N.oRelateEntries) entries)"),
     @('README.md', "$($N.oRelateRust) of the $($N.oRelateRustTree) Rust files in the tree"),
+    @('README.md', "`"$($N.oRelateTopRule)`" has had $($N.oRelateTopRevisions) revisions between 6 and 30 November 2026"),
     @('README.md', "commits since 1 September 2025 ($($N.oGooseEntries) entries)"),
     @('README.md', "$($N.oGooseBoth) commits were made while both texts stood"),
     @('README.md', "commits since 1 September 2025 ($($N.oBrowserUseEntries) entries)"),
