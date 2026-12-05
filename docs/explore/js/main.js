@@ -1,5 +1,8 @@
 // The constellation: wiring for the page. Every number shown is computed here from the data files.
-import { decodeBuild, decodeLoop, staleWork, docsShare, commitsUnder, revisionsInForce, findDecision, shareUnder } from './model.js';
+// The build view shows one dataset at a time: this repository's own build (data/build.json), or the public Git
+// history of an outside repository (data/outside-<name>.json, listed in data/datasets.json, fetched when chosen).
+import { decodeBuild, decodeLoop, staleWork, docsShare, commitsUnder, revisionsInForce, findDecision, shareUnder,
+  mostRewritten, rulesOlderThanFiles, underInstructions, rewritesSince } from './model.js';
 import * as Q from './cypher.js';
 import { createSky } from './sky.js';
 import { createLoopView } from './loopview.js';
@@ -39,33 +42,46 @@ function h(tag, attrs = {}, ...children) {
 const facts = (pairs) => h('dl', { class: 'facts' }, pairs.filter(Boolean).flatMap(([k, v]) => [h('dt', {}, k), h('dd', {}, v)]));
 const link = (href, text) => h('a', { href, rel: 'noopener' }, text);
 
-const state = { view: 'build', selected: null, finding: null, loopMode: 'path', loopSelected: null };
-let B, LP, QF, RAW, sky, loopView, share, findings;
+const state = { view: 'build', repo: 'constellate', selected: null, finding: null, loopMode: 'path', loopSelected: null };
+// B is the dataset on screen in the build view; BUILD is this repository's own build, always loaded.
+let B, BUILD, LP, QF, QO, RAW, sky, loopView, share, findings;
+let DATASETS = [{ name: 'constellate', file: 'build.json', kind: 'build' }];
+const loaded = new Map();                 // outside datasets already fetched, by name
+const get = (p) => fetch(p).then((r) => { if (!r.ok) throw new Error(`${p}: HTTP ${r.status}`); return r.json(); });
+/** "relatedb/relate" from "https://github.com/relatedb/relate". */
+const repoName = (url) => url.replace(/^https:\/\/github\.com\//, '');
 
 async function main() {
-  const get = (p) => fetch(p).then((r) => { if (!r.ok) throw new Error(`${p}: HTTP ${r.status}`); return r.json(); });
   let raw;
   try { raw = await Promise.all([get('data/build.json'), get('data/loop.json'), get('data/queries.json')]); }
   catch (e) { $('#status').textContent = `The data files could not be loaded: ${e.message}`; return; }
   RAW = { build: raw[0], loop: raw[1] };
-  [B, LP, QF] = [decodeBuild(raw[0]), decodeLoop(raw[1]), raw[2]];
-  B.citedBy = new Map();
-  for (const r of B.records) for (const c of r.cites) { if (!B.citedBy.has(c)) B.citedBy.set(c, []); B.citedBy.get(c).push(r); }
-  share = docsShare(B);
-  findings = computeFindings();
-  $('#status').hidden = true;
+  [BUILD, LP, QF] = [decodeBuild(raw[0]), decodeLoop(raw[1]), raw[2]];
+  BUILD.citedBy = new Map();
+  for (const r of BUILD.records) for (const c of r.cites) { if (!BUILD.citedBy.has(c)) BUILD.citedBy.set(c, []); BUILD.citedBy.get(c).push(r); }
+  // The list of datasets is small. Without it the page still shows this repository's own build.
+  try { DATASETS = (await get('data/datasets.json')).datasets; } catch { /* only this repository's build */ }
+
+  // The address can name a repository: ?repo=relate opens on its history.
+  const wanted = new URLSearchParams(location.search).get('repo');
+  const ds = wanted ? DATASETS.find((d) => d.name === wanted) : null;
+  let first = BUILD, note = '';
+  if (wanted && !ds) note = `No repository named “${wanted}” is in this page's data; this is this repository's own build.`;
+  if (ds && ds.kind === 'outside') {
+    try { first = await loadDataset(ds); state.repo = ds.name; }
+    catch (e) { note = `The data for ${ds.name} could not be loaded (${e.message}); this is this repository's own build.`; }
+  }
+  $('#status').textContent = note;
+  $('#status').hidden = !note;
   document.body.classList.add('ready');
 
-  fillFacts();
-  fillFindings();
-  fillSearch();
-  fillRules();
+  fillRepos();
+  fillLoopFacts();
+  setupSearch();
   fillLoopSide();
 
-  // With motion on, the sky first paints itself from the first day to the last, and then opens on the finding.
-  const openOnFinding = () => { if (findings.stale && !state.selected && !state.finding) pickBuild(findings.first, 'harness'); };
-  sky = createSky($('#sky'), B, { onPick: (o, via) => pickBuild(o, null, via), onHover: tip, onIntroDone: openOnFinding, reducedMotion: still });
   loopView = createLoopView($('#loopsky'), LP, { onPick: (o, via) => pickLoop(o, via), onHover: tip, reducedMotion: still });
+  useDataset(first);
   // On a small screen the list of rules is the easiest way to pick, so it starts open.
   if (window.matchMedia('(max-width: 640px)').matches) $('#rules').open = true;
   fillLoopNodes();
@@ -93,17 +109,83 @@ async function main() {
   motionQuery.addEventListener('change', (e) => { reducedMotion = e.matches; showMotion(); });
   showMotion();
 
-  // The first paint already shows a finding: the Copilot-first rule, and the work made under it.
-  if (findings.stale && still()) { state.selected = findings.first; state.finding = 'harness'; }
-
   document.querySelectorAll('.switch button').forEach((b) => b.addEventListener('click', () => setView(b.dataset.view, true)));
   window.addEventListener('hashchange', () => setView(location.hash === '#loop' ? 'loop' : 'build', false));
   setView(location.hash === '#loop' ? 'loop' : 'build', false);
 }
 
+// ---- Choosing a repository -----------------------------------------------------------------------
+
+/** Fetches and decodes an outside dataset the first time it is chosen. */
+async function loadDataset(ds) {
+  if (loaded.has(ds.name)) return loaded.get(ds.name);
+  const status = $('#status');
+  status.textContent = `Loading the Git history of ${ds.repository ? repoName(ds.repository) : ds.name}…`;
+  status.hidden = false;
+  const t = performance.now();
+  const raw = await get(`data/${ds.file}`);
+  const model = decodeBuild(raw);
+  model.dataset = ds;
+  model.loadMs = performance.now() - t;
+  loaded.set(ds.name, model);
+  status.hidden = true;
+  return model;
+}
+
+function fillRepos() {
+  const box = $('#repos');
+  if (DATASETS.length < 2) { box.hidden = true; return; }
+  const label = (d) => (d.kind === 'build' ? 'Constellate, this repository' : d.repository ? repoName(d.repository) : d.name);
+  fill(box, [h('span', { class: 'repos-label', id: 'repos-label' }, 'Whose history'),
+    DATASETS.map((d) => h('button', { type: 'button', 'data-repo': d.name, 'aria-pressed': String(d.name === state.repo), title: d.description ?? null,
+      onclick: () => chooseRepo(d.name) }, label(d)))]);
+}
+
+async function chooseRepo(name) {
+  const ds = DATASETS.find((d) => d.name === name);
+  if (!ds || (name === state.repo && B)) return;
+  let model = BUILD;
+  if (ds.kind === 'outside') {
+    document.querySelectorAll('#repos button').forEach((b) => { b.disabled = true; });
+    try { model = await loadDataset(ds); }
+    catch (e) { $('#status').textContent = `The data for ${ds.name} could not be loaded: ${e.message}`; $('#status').hidden = false; return; }
+    finally { document.querySelectorAll('#repos button').forEach((b) => { b.disabled = false; }); }
+  }
+  state.repo = name;
+  const url = new URL(location.href);
+  if (ds.kind === 'build') url.searchParams.delete('repo'); else url.searchParams.set('repo', name);
+  history.replaceState(null, '', url.pathname + url.search + url.hash);
+  useDataset(model);
+  setView(state.view, false);
+  announce(model.outside ? `Showing the Git history of ${repoName(model.meta.repository)}.` : 'Showing the build of this repository.');
+}
+
+/** Puts a dataset on screen: facts, findings, search, the list of rules and a fresh sky. */
+function useDataset(model) {
+  B = model;
+  QO = B.outside ? Q.outsideFiles(B.meta) : null;
+  share = docsShare(B);
+  findings = computeFindings();
+  state.selected = null; state.finding = null;
+  document.querySelectorAll('#repos button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.repo === state.repo)));
+  fillFacts();
+  fillFindings();
+  fillSearchList();
+  fillRules();
+  // A new dataset gets a new canvas: the old sky's loops and observers stop with it.
+  if (sky) { sky.destroy(); const old = $('#sky'); old.replaceWith(old.cloneNode(false)); }
+  // With motion on, the sky first paints itself from the first day to the last, and then opens on the finding.
+  const openOnFinding = () => { if (findings.opening && !state.selected && !state.finding) pickBuild(findings.opening.selected, findings.opening.finding); };
+  sky = createSky($('#sky'), B, { onPick: (o, via) => pickBuild(o, null, via), onHover: tip, onIntroDone: openOnFinding, reducedMotion: still });
+  if (festive) sky.setFestive(true);
+  if (findings.opening && still()) { state.selected = findings.opening.selected; state.finding = findings.opening.finding; }
+  document.title = B.outside ? `${repoName(B.meta.repository)} · The constellation · Constellate` : 'The constellation · Constellate';
+}
+
 // ---- Facts and findings --------------------------------------------------------------------------
 
 function computeFindings() {
+  if (B.outside) return computeOutsideFindings();
   const harness = findDecision(B, 'agents.loop.first-harness');
   const first = harness?.revisions[0];
   const stale = first && !first.isHead ? staleWork(first) : null;
@@ -111,18 +193,60 @@ function computeFindings() {
   const lean = findDecision(B, 'agents.delivery.2026-11-29-lean');
   const leanRev = lean?.revisions[0] ?? null;
   const leanShare = leanRev ? shareUnder(B, leanRev) : null;
-  return { harness, first, stale, lean, leanRev, leanShare };
+  return { harness, first, stale, lean, leanRev, leanShare, opening: stale ? { selected: first, finding: 'harness' } : null };
+}
+
+/**
+ * An outside repository's cards: each finding of the dataset (its words and numbers come from a committed query,
+ * run by the exporter), then the most rewritten rule (query 01) and the rules older than the files they name
+ * (query 06), both counted here from the data and checked against Relate by test/check-model.mjs.
+ */
+function computeOutsideFindings() {
+  const cards = B.meta.findings.map((f, k) => ({ id: `finding-${k}`, f, revision: B.revisions[f.revisionIndex] }))
+    .filter((x) => x.revision && x.revision.id === x.f.revision);
+  const rewrites = mostRewritten(B), named = rulesOlderThanFiles(B), under = underInstructions(B);
+  const opening = cards[0] ? { selected: cards[0].revision, finding: cards[0].id } : null;
+  return { outside: true, cards, rewrites, named, under, opening };
 }
 
 function fillFacts() {
-  const m = B.meta, c = m.counts, l = LP.meta.counts;
+  const m = B.meta, c = m.counts;
   const short = m.builtFrom.slice(0, 7);
   const days = B.days.length;
+  const between = span(B.days[0], B.days[days - 1]).replace(/^from /, 'between ').replace(' to ', ' and ');
+  $('#switch-build').textContent = B.outside ? `The history of ${repoName(m.repository)}` : 'The build of this repository';
+  if (!B.outside) {
+    $('#build-lede').replaceChildren(
+      `Every point below the horizon is one of the ${n(B.commits.length)} commits in this repository's history, made on ${plural(days, 'day', 'days')} ${between}. Above it are the ${n(B.decisions.length)} rules in the brief files, with each change of their words. Pick a rule to see what was made while its words were in the briefs; pick a commit or a file to follow it back to the rules in force.`);
+    $('#build-store').replaceChildren(
+      'Store ', h('code', {}, m.store), ', built from commit ', link(`${REPO}/commit/${m.builtFrom}`, short), ': ',
+      `${n(c.nodes)} nodes and ${n(c.relationships)} relationships, ${n(c.entries)} entries. Constellate is built for a task or a week of work; it performs well up to about 20,000 entries in one store.`);
+    return;
+  }
+  // An outside repository: what it is, in plain words, before anything else.
+  const name = repoName(m.repository), inScope = B.commits.filter((x) => x.inScope).length;
+  const fileNames = B.groups.map(([p]) => p);
+  const commitLink = link(`${m.repository}/commit/${m.builtFrom}`, short);
+  fill($('#outside-note'), [
+    h('strong', {}, 'This is public Git history of ', link(m.repository, name), ', read by Constellate.'),
+    ` It shows what was in ${name}'s instruction files (${fileNames.join(', ')}) when each commit was made, not what any person or agent read or followed. No people are in the data: it holds no author, committer, e-mail address or login. Licence of the repository: ${m.licence}.`]);
   $('#build-lede').replaceChildren(
-    `Every point below the horizon is one of the ${n(B.commits.length)} commits in this repository's history, made on ${plural(days, 'day', 'days')} ${span(B.days[0], B.days[days - 1]).replace(/^from /, 'between ').replace(' to ', ' and ')}. Above it are the ${n(B.decisions.length)} rules in the brief files, with each change of their words. Pick a rule to see what was made while its words were in the briefs; pick a commit or a file to follow it back to the rules in force.`);
-  $('#build-store').replaceChildren(
-    'Store ', h('code', {}, m.store), ', built from commit ', link(`${REPO}/commit/${m.builtFrom}`, short), ': ',
-    `${n(c.nodes)} nodes and ${n(c.relationships)} relationships, ${n(c.entries)} entries. Constellate is built for a task or a week of work; it performs well up to about 20,000 entries in one store.`);
+    `Every point below the horizon is one of the ${n(B.commits.length)} commits held from ${name}'s history, made on ${plural(days, 'day', 'days')} between ${longDay(B.days[0])} and ${longDay(B.days[days - 1])}${m.since ? `; ${n(inScope)} of them were made on or after ${longDay(m.since)}, the scope of this store, and the others are earlier commits the graph needs` : ''}. Above it are the ${n(B.decisions.length)} rules found in its instruction files, one for each heading, with each change of their words. Pick a rule to see the files last changed while its words stood; pick a commit or a file to follow it back to the words in force.`);
+  const ended = B.decisions.filter((d) => d.ended).length;
+  fill($('#outside-honesty-list'), [
+    h('li', {}, 'It is read from the public Git history of ', link(m.repository, name), ' at commit ', commitLink, ` (${m.builtFromAt.slice(0, 10)}), with git log, git ls-tree and git cat-file only; nothing in that repository was built or run. The words of each rule are that repository's own text, under its licence, ${m.licence}.`),
+    h('li', {}, `Scope: ${m.scope}`),
+    h('li', {}, `Rules are found mechanically: each heading of ${fileNames.join(', ')} is one rule, and the text before the first heading is one more. A renamed heading ends one rule and begins another${ended ? `, so ${plural(ended, 'rule is', 'rules are')} no longer in the files` : ''}.`),
+    h('li', {}, '“Made under” means the words were in the instruction files of the commit\'s first parent, not that an agent or a person read them or followed them. Git records commits, not agent sessions: no harness, model or session is attached to a commit.'),
+    h('li', {}, 'The store keeps each file\'s last change, not every commit that touched it. So the most it says about work is “last changed while these words stood, and not since”. A commit whose files were all changed again later has no area here and sits in the row “changed again”.'),
+    h('li', {}, 'Not read: nested instruction files, .cursor/rules/, .claude/, and imports such as @AGENTS.md in CLAUDE.md. More in ', link(`${REPO}/blob/main/demo/outside/README.md`, 'demo/outside/README.md'), '.'),
+  ]);
+  $('#outside-store').replaceChildren(
+    'Store ', h('code', {}, m.store), `: ${n(c.nodes)} nodes and ${n(c.relationships)} relationships, ${n(c.entries)} entries. Constellate keeps one store under 20,000 entries. `, m.derived);
+}
+
+function fillLoopFacts() {
+  const l = LP.meta.counts, c = BUILD.meta.counts;
   const sessions = LP.sessions;
   const checks = LP.of('Check').sort((a, b) => (a.props.at < b.props.at ? -1 : 1));
   const runStart = sessions[0]?.props.started, runEnd = checks[checks.length - 1]?.props.at;
@@ -146,7 +270,9 @@ function findingButton(id, title, number, onClick) {
 
 function fillFindings() {
   const box = $('#findings');
+  box.replaceChildren();
   const f = findings;
+  if (f.outside) { fillOutsideFindings(box); return; }
   if (f.stale) {
     box.append(findingButton('harness', 'What was built under the Copilot-first rule and never touched since',
       `${plural(f.stale.code.length, 'code or test file', 'code and test files')}, ${plural(f.stale.files.length, 'file', 'files')} in all`,
@@ -161,6 +287,26 @@ function fillFindings() {
     box.append(findingButton('lean', 'A rule in the brief is not a rule followed',
       `Lean delivery entered the brief on ${shortDay(f.leanRev.at)}: ${pct(u.docsOnly, u.commits)}% of the ${plural(u.commits, 'commit', 'commits')} made under it changed only documentation, ${pct(o.docsOnly, o.commits)}% of the ${n(o.commits)} before`,
       () => toggleFinding('lean', () => pickBuild(f.leanRev, 'lean'))));
+  }
+}
+
+function fillOutsideFindings(box) {
+  const f = findings;
+  for (const card of f.cards) {
+    box.append(findingButton(card.id, card.f.title, card.f.line, () => toggleFinding(card.id, () => pickBuild(card.revision, card.id))));
+  }
+  const top = f.rewrites[0];
+  if (top) {
+    const ties = f.rewrites.filter((r) => r.revisions === top.revisions).length;
+    box.append(findingButton('rewrites', `The most rewritten rule: “${top.rule}”`,
+      `${n(top.revisions)} revisions of its words in ${top.file}, ${span(top.dates[0], top.dates[top.dates.length - 1], longDay)}${ties > 1 ? `; ${plural(ties - 1, 'other rule has', 'other rules have')} as many` : ''}. A variable-length path over SUPERSEDES counts them.`,
+      () => toggleFinding('rewrites', () => pickBuild(top.newest, 'rewrites'))));
+  }
+  if (f.named.length) {
+    const rules = new Set(f.named.map((r) => r.revision)).size, files = new Set(f.named.map((r) => r.file)).size;
+    box.append(findingButton('named', 'Rules older than the files they name',
+      `${plural(rules, 'current rule names', 'current rules name')} ${plural(files, 'file', 'files')} in the tree that changed after the words were written: ${plural(f.named.length, 'pair', 'pairs')}`,
+      () => toggleFinding('named', () => { state.selected = null; state.finding = 'named'; refreshBuild(); })));
   }
 }
 
@@ -189,6 +335,13 @@ function pickBuild(obj, finding = null, via = null) {
 
 function buildSummary() {
   const s = state.selected;
+  if (B.outside) {
+    if (!s) return state.finding === 'named' ? `Showing ${plural(findings.named.length, 'rule and file pair', 'rule and file pairs')}: current rules that name a file changed after their words.` : `Nothing picked. The whole history of ${repoName(B.meta.repository)} is on screen.`;
+    if (s.kind === 'revision') return `${s.decision.path}, rule ${s.decision.title}, revision ${s.seq}, ${s.isHead ? 'current' : s.supersededBy ? 'replaced' : 'no longer in the file'}. ${plural(commitsUnder(s).length, 'commit', 'commits')} made under it.`;
+    if (s.kind === 'commit') return `Commit ${s.short}, ${shortDay(s.at)} ${s.at.slice(0, 4)}, the last change of ${plural(s.files.length, 'file', 'files')} in the tree${s.docsOnly ? ', documentation only' : ''}.`;
+    if (s.kind === 'file') return `File ${s.path}, last changed by ${s.last ? s.last.short : 'no commit held'}.`;
+    return '';
+  }
   if (!s) return state.finding === 'docs' ? 'Showing the share of commits that changed only documentation, day by day.' : 'Nothing picked. The whole build is on screen.';
   if (s.kind === 'revision') return `${s.decision.key} revision ${s.seq}, ${s.isHead ? 'current' : 'replaced'} words. ${plural(commitsUnder(s).length, 'commit', 'commits')} made under it.`;
   if (s.kind === 'commit') return `Commit ${s.short}, ${shortDay(s.at)}, ${s.files.length ? plural(s.files.length, 'file', 'files') : 'no files of its own'}${s.docsOnly ? ', documentation only' : ''}.`;
@@ -197,7 +350,7 @@ function buildSummary() {
 }
 
 function refreshBuild() {
-  sky.setState({ selected: state.selected, mode: state.finding === 'docs' ? 'docs' : null });
+  sky.setState({ selected: state.selected, mode: state.finding === 'docs' || state.finding === 'named' ? state.finding : null });
   document.querySelectorAll('#findings .finding').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.finding === state.finding)));
   document.querySelectorAll('#rules-list button').forEach((b) => b.setAttribute('aria-current', String(b.dataset.rev === state.selected?.id)));
   if (state.view !== 'build') return;   // the panel beside the sky belongs to the view on screen
@@ -208,6 +361,7 @@ function refreshBuild() {
 
 function buildCypher() {
   const s = state.selected;
+  if (B.outside) return outsideCypher();
   if (state.finding === 'docs') return Q.fromFile(QF, 'demo/build-queries/04-commits-that-touched-no-code.cypher', 'Per day: commits, documentation-only commits and merges.');
   if (state.finding === 'lean' && s === findings.leanRev) return Q.shareUnder(s);
   if (state.finding === 'harness' && s === findings.first) {
@@ -221,13 +375,32 @@ function buildCypher() {
   return Q.overview();
 }
 
+/** The Cypher panel for an outside repository: a finding's committed query file, or a query written for the pick. */
+function outsideCypher() {
+  const s = state.selected, store = B.meta.store;
+  const card = findings.cards.find((x) => x.id === state.finding);
+  if (card && s === card.revision) {
+    const statement = card.f.statement ? ` Statement ${card.f.statement + 1} filled the card.` : '';
+    return Q.fromFile(QO, card.f.query, `The query behind “${card.f.title}”, run by the exporter on ${store}; its one row filled the card.${statement}`,
+      card.f.values.files != null ? ['demo/outside-queries/02-still-as-it-was.cypher', 'demo/outside-queries/02b-still-as-it-was-by-area.cypher'] : []);
+  }
+  if (state.finding === 'rewrites' && s === findings.rewrites[0]?.newest) return Q.fromFile(QO, 'demo/outside-queries/01-most-rewritten-rules.cypher', 'The most rewritten rules: a variable-length path over SUPERSEDES from each rule\'s newest words back to its first.');
+  if (state.finding === 'named' && !s) return Q.fromFile(QO, 'demo/outside-queries/06-rules-older-than-the-files-they-name.cypher', 'Current rules whose words name a file in the tree that was last changed after the words.');
+  if (!s) return { ...Q.overview(store), outside: true, also: ['demo/outside-queries/04-work-after-the-first-instruction-file.cypher', 'demo/outside-queries/05-rules-that-ended.cypher'] };
+  if (s.kind === 'revision') return Q.outsideRevision(s, store);
+  if (s.kind === 'commit') return Q.outsideCommit(s, store);
+  if (s.kind === 'file') return Q.outsideFile(s, store);
+  return { ...Q.overview(store), outside: true };
+}
+
 const pickButton = (obj, text) => h('button', { type: 'button', class: 'linkish', onclick: () => pickBuild(obj) }, text);
 
 function renderBuildInspector() {
   const box = $('#inspector');
   const s = state.selected;
   let body;
-  if (state.finding === 'docs') body = inspectDocs();
+  if (B.outside) body = inspectOutside(s);
+  else if (state.finding === 'docs') body = inspectDocs();
   else if (state.finding === 'lean' && s === findings.leanRev) body = inspectLean(s);
   else if (!s) body = inspectOverview();
   else if (s.kind === 'revision') body = inspectRevision(s);
@@ -359,11 +532,183 @@ function inspectDocs() {
   ];
 }
 
-function fillSearch() {
+// ---- The build view of an outside repository -------------------------------------------------------
+
+const ghCommit = (c) => link(`${B.meta.repository}/commit/${c.hash}`, `commit ${c.short}`);
+const ruleName = (v) => `${v.decision.title} #${v.seq}`;
+const stateOf = (v) => (v.isHead ? 'current' : v.supersededBy ? 'replaced' : 'no longer in the file');
+
+function inspectOutside(s) {
+  const card = findings.cards.find((x) => x.id === state.finding);
+  if (card && s === card.revision) return inspectOutsideFinding(card);
+  if (state.finding === 'rewrites' && s === findings.rewrites[0]?.newest) return inspectRewrites();
+  if (state.finding === 'named' && !s) return inspectNamed();
+  if (!s) return inspectOutsideOverview();
+  if (s.kind === 'revision') return inspectOutsideRevision(s);
+  if (s.kind === 'commit') return inspectOutsideCommit(s);
+  if (s.kind === 'file') return inspectOutsideFile(s);
+  return [];
+}
+
+const notFollowed = () => h('p', { class: 'muted' }, 'The graph shows what was in the instruction files when each commit was made. It does not show whether any person or agent read those words or followed them.');
+
+function inspectOutsideOverview() {
+  const u = findings.under, m = B.meta;
+  const multi = B.decisions.filter((d) => d.revisions.length > 1).length, ended = B.decisions.filter((d) => d.ended).length;
+  const name = repoName(m.repository);
+  return [
+    h('p', { class: 'kind' }, 'On screen'),
+    h('h2', {}, `The history of ${name}`),
+    h('p', {}, `${plural(B.decisions.length, 'rule', 'rules')} in ${plural(B.groups.length, 'instruction file', 'instruction files')}${ended ? ` (${n(ended)} no longer in the files)` : ''}, ${plural(B.revisions.length, 'revision', 'revisions')} of their words (${plural(multi, 'rule', 'rules')} changed at least once), ${plural(B.briefs.length, 'state', 'states')} of the instruction files on the horizon, ${plural(B.commits.length, 'commit', 'commits')} and ${plural(B.files.length, 'file', 'files')} in the tree.`),
+    h('p', {}, `${n(u.under.commits)} of the ${plural(u.inScope, 'commit', 'commits')} ${m.since ? 'in scope ' : ''}were made with an instruction file in the tree; the first state of the files was first seen on ${longDay(u.firstBrief.at)}. ${n(u.filesUnder)} of the ${plural(B.files.length, 'file', 'files')} in the tree were last changed under one.`),
+    h('ul', { class: 'readme' },
+      h('li', {}, `Above the horizon are the rules in ${B.groups.map(([p]) => p).join(', ')}: one row per heading, one star per revision of its words, at the time it entered the file. A bigger star had more commits made while it stood. A hollow, struck star was replaced, or is the last words of a rule no longer in the file, whose row stops where it ended.`),
+      h('li', {}, 'The horizon carries the states of the instruction files: each small diamond is a new state of all of them together.'),
+      h('li', {}, 'Below is the work, by the largest top-level folders. The store keeps each file\'s last change, not every touch, so a commit sits in the highest band among the files whose last change it is; a commit whose files were all changed again later sits in “changed again”. Grey dust is the files, each at its last change.'),
+      m.since ? h('li', {}, `The narrow strip at the left, before the dashed line, is time before ${longDay(m.since)}: only the earlier commits the graph needs are held there.`) : null,
+      h('li', {}, 'Pick a star, and faint lines fan out to the commits made while its words stood. Amber marks the files last changed while words that have since been replaced stood, and not since. White is the path you asked for.')),
+  ];
+}
+
+/** The files last changed while a replaced revision stood, and not since: the amber box in the panel. */
+function lastChangedBox(v, s) {
+  const top = s.areas.slice(0, 5);
+  const cap = 400;
+  return h('div', { class: 'stale' },
+    h('p', {}, h('strong', {}, `${plural(s.files.length, 'file', 'files')} in the tree`), ` ${s.files.length === 1 ? 'was' : 'were'} last changed while these words stood, and not since${s.replacing ? `, leaving out ${s.replacing.short}, the commit that replaced the words` : ''}.`),
+    s.files.length ? h('p', { class: 'muted' }, `${plural(s.commits.length, 'commit', 'commits')} made those last changes, ${span(s.firstDay, s.lastDay, longDay)}, in ${plural(s.areas.length, 'area', 'areas')}; the most in ${top.map((a) => `${a.area} (${n(a.files)})`).join(', ')}.`) : null,
+    s.files.length ? h('details', {}, h('summary', {}, s.files.length === 1 ? 'The file' : `The ${n(s.files.length)} files`),
+      h('ul', { class: 'paths' }, s.files.slice(0, cap).map((f) => h('li', {}, pickButton(f, f.path)))),
+      s.files.length > cap ? h('p', { class: 'muted' }, `and ${n(s.files.length - cap)} more; the query lists them all.`) : null) : null,
+    h('p', { class: 'muted' }, 'A file counts here only by where its last change was made. The store does not hold its earlier changes, and the graph does not show whether the file is wrong.'));
+}
+
+function inspectOutsideFinding(card) {
+  const v = card.revision, f = card.f, s = staleWork(v), under = commitsUnder(v);
+  const rows = Object.entries(f.values).map(([k, x]) => [k, Array.isArray(x) ? x.join(', ') : String(x)]);
+  return [
+    h('p', { class: 'kind' }, 'Finding'),
+    h('h2', {}, f.title),
+    h('p', { class: 'finding-line' }, f.line),
+    h('p', { class: 'muted' }, 'Every number and date in that line is filled from the one row of the query beside this panel, run on the committed store.'),
+    s ? lastChangedBox(v, s) : h('p', {}, `The picked words, ${ruleName(v)} in ${v.decision.path}, are ${stateOf(v)}. ${plural(under.length, 'commit was', 'commits were')} made while they stood${under.length ? `, ${span(under[0].day, under[under.length - 1].day, longDay)}` : ''}; the fan in the sky reaches them.`),
+    h('details', {}, h('summary', {}, 'The query\'s row, as exported'), facts(rows)),
+    notFollowed(),
+    h('details', { class: 'words' }, h('summary', {}, `The words, as committed (${v.decision.path}, ${ruleName(v)})`), h('pre', {}, v.text)),
+  ];
+}
+
+function inspectRewrites() {
+  const top = findings.rewrites.slice(0, 10), d = findings.rewrites[0].decision;
+  return [
+    h('p', { class: 'kind' }, 'Finding'),
+    h('h2', {}, 'The most rewritten rules'),
+    h('p', {}, 'A variable-length path over SUPERSEDES, from each rule\'s newest words back to its first, counts its revisions. These are the rules with the longest paths, as query 01 lists them.'),
+    h('table', { class: 'days' },
+      h('thead', {}, h('tr', {}, h('th', { scope: 'col' }, 'Rule'), h('th', { scope: 'col' }, 'Revisions'), h('th', { scope: 'col' }, 'From'), h('th', { scope: 'col' }, 'To'))),
+      h('tbody', {}, top.map((r) => h('tr', {}, h('td', {}, pickButton(r.newest, `${r.file} · ${r.rule}`), r.stillInFile ? null : h('span', { class: 'muted' }, ' (no longer in the file)')),
+        h('td', {}, n(r.revisions)), h('td', {}, shortDay(r.dates[0]) + ' ' + r.dates[0].slice(0, 4)), h('td', {}, shortDay(r.dates[r.dates.length - 1]) + ' ' + r.dates[r.dates.length - 1].slice(0, 4)))))),
+    h('h3', {}, `Every revision of “${d.title}”`),
+    h('ol', { class: 'hops' }, d.revisions.map((v) => h('li', {}, pickButton(v, `#${v.seq}`), ` ${longDay(v.at)}, by `, pickButton(v.introducedBy, v.introducedBy.short), h('span', { class: 'muted' }, ` ${v.introducedBy.subject}`)))),
+    notFollowed(),
+  ];
+}
+
+function inspectNamed() {
+  const rows = findings.named;
+  return [
+    h('p', { class: 'kind' }, 'Finding'),
+    h('h2', {}, 'Rules older than the files they name'),
+    h('p', {}, `${plural(rows.length, 'pair', 'pairs')}: a current rule whose words contain the path of a file in the tree, and that file was last changed after the words were written. The rule may still be right: the file changed and the words did not.`),
+    h('p', { class: 'muted' }, 'In the sky, a thin line joins each rule to the file it names. It is a match of the path in the rule\'s text, not a relationship in the store.'),
+    h('ul', { class: 'paths named' }, rows.map(({ revision: v, file: f }) => h('li', {}, pickButton(v, `${v.decision.path} · ${v.decision.title}`),
+      h('span', { class: 'muted' }, ` words from ${longDay(v.at)}, names `), pickButton(f, f.path),
+      h('span', { class: 'muted' }, `, last changed ${longDay(f.last.day)} by `), pickButton(f.last, f.last.short)))),
+    notFollowed(),
+  ];
+}
+
+function inspectOutsideRevision(v) {
+  const d = v.decision, under = commitsUnder(v), stale = staleWork(v);
+  const before = under.filter((c) => !c.inScope).length;
+  const twins = B.revisions.filter((x) => x !== v && x.introducedBy === v.introducedBy);
+  return [
+    h('p', { class: 'kind' }, `Rule revision · ${stateOf(v)}`),
+    h('h2', {}, h('code', {}, `${d.title} #${v.seq}`)),
+    h('p', { class: 'muted' }, `A heading of ${d.path}; key `, h('code', {}, d.key)),
+    facts([
+      ['Entered the file', [`${longDay(v.at)}, by `, pickButton(v.introducedBy, v.introducedBy.short)]],
+      ['State', v.isHead ? `Current: these are the words at ${B.meta.builtFrom.slice(0, 7)}`
+        : v.supersededBy ? ['Replaced on ', longDay(v.supersededBy.at), ' by ', pickButton(v.supersededBy, `#${v.supersededBy.seq}`)]
+          : `The heading is not in ${d.path} at ${B.meta.builtFrom.slice(0, 7)}${d.endedAt ? `; the next state of the instruction files without it was first seen on ${longDay(d.endedAt)}` : ''}.`],
+      ['States that held it', n(v.briefs.length)],
+      ['Commits made under it', under.length ? `${n(under.length)}, ${span(under[0].day, under[under.length - 1].day, longDay)}${before ? `; ${n(before)} of them before the scope` : ''}` : 'none in this store'],
+      twins.length && ['Same commit also brought', h('ul', { class: 'twins' }, twins.slice(0, 6).map((t) => h('li', {}, pickButton(t, `${t.decision.path} · ${ruleName(t)}`))),
+        twins.length > 6 ? h('li', { class: 'muted' }, `and ${n(twins.length - 6)} more`) : null)],
+    ]),
+    stale ? lastChangedBox(v, stale) : null,
+    h('details', { class: 'words', open: true }, h('summary', {}, 'The words, as committed'), h('pre', {}, v.text)),
+  ];
+}
+
+function inspectOutsideCommit(c) {
+  const inForce = revisionsInForce(c), shown = c.files.slice(0, 200);
+  return [
+    h('p', { class: 'kind' }, ['Commit', c.docsOnly ? ' · documentation only' : '', c.inScope ? '' : ' · before the scope'].join('')),
+    h('h2', {}, h('code', {}, c.short), ' ', c.subject),
+    facts([
+      ['Committed', `${c.at.replace('T', ' ').replace('Z', ' UTC')} (committer's day ${c.day})`],
+      ['Made under', c.brief ? `${c.brief.id}, which held ${plural(c.brief.revisions.length, 'revision', 'revisions')}` : 'no instruction file in its first parent\'s tree'],
+      ['Changed', c.fileCount ? `${plural(c.fileCount, 'path', 'paths')} against its first parent` : 'no paths against its first parent (a merge or an empty commit)'],
+      ['Last change of', plural(c.files.length, 'file in the tree', 'files in the tree')],
+      ['On GitHub', ghCommit(c)],
+    ]),
+    inForce.length ? h('div', {}, h('h3', {}, 'Newest revisions in force'),
+      h('ul', { class: 'paths' }, inForce.slice(0, 5).map((v) => h('li', {}, pickButton(v, `${v.decision.path} · ${ruleName(v)}`), h('span', { class: 'muted' }, ` ${longDay(v.at)}`)))),
+      inForce.length > 5 ? h('p', { class: 'muted' }, `and ${n(inForce.length - 5)} older; the thin lines in the sky reach all of them.`) : null) : null,
+    c.files.length ? h('details', { open: c.files.length <= 12 }, h('summary', {}, `Files whose last change it is (${n(c.files.length)})`),
+      h('ul', { class: 'paths' }, shown.map(({ file }) => h('li', {}, pickButton(file, file.path)))),
+      c.files.length > shown.length ? h('p', { class: 'muted' }, `and ${n(c.files.length - shown.length)} more; the query lists them all.`) : null) : null,
+    h('p', { class: 'muted' }, 'The store keeps each file\'s last change only, so the files this commit changed that were changed again later are not listed.'),
+  ];
+}
+
+function inspectOutsideFile(f) {
+  const last = f.last, inForce = last ? revisionsInForce(last) : [];
+  const now = inForce.map((v) => ({ v, k: rewritesSince(v) }));
+  const current = now.filter((x) => x.k === 0).length, ended = now.filter((x) => x.k == null).length, since = now.length - current - ended;
+  const word = (x) => (x.k == null ? 'rule no longer in the file' : x.k === 0 ? 'still the current words' : `${plural(x.k, 'rewrite', 'rewrites')} since`);
+  return [
+    h('p', { class: 'kind' }, 'File · in the tree'),
+    h('h2', {}, h('code', { class: 'path' }, f.path)),
+    facts([
+      ['Area', f.area],
+      last && ['Last change', [pickButton(last, last.short), ` ${longDay(last.day)}, ${last.subject}`]],
+      last && ['Made under', last.brief ? `${last.brief.id}, which held ${plural(last.brief.revisions.length, 'revision', 'revisions')}` : 'no instruction file in the tree'],
+    ]),
+    inForce.length ? h('div', {},
+      h('p', {}, `Of the ${plural(inForce.length, 'revision', 'revisions')} in force at its last change, ${n(current)} ${current === 1 ? 'is' : 'are'} still the current words, ${n(since)} ${since === 1 ? 'was' : 'were'} rewritten since, and ${plural(ended, 'rule is', 'rules are')} no longer in the files.`),
+      h('h3', {}, 'Newest revisions in force at its last change'),
+      h('ul', { class: 'paths' }, now.slice(0, 8).map((x) => h('li', {}, pickButton(x.v, `${x.v.decision.path} · ${ruleName(x.v)}`), h('span', { class: 'muted' }, ` ${shortDay(x.v.at)} ${x.v.at.slice(0, 4)}: ${word(x)}`)))),
+      inForce.length > 8 ? h('p', { class: 'muted' }, `and ${n(inForce.length - 8)} older; the query lists them all.`) : null) : null,
+    h('p', { class: 'muted' }, 'This is lineage: what was in the instruction files when the file last changed. It does not pick out the rules that bear on this file, and the store does not hold the file\'s earlier changes.'),
+  ];
+}
+
+// ---- Search and the list of rules ----------------------------------------------------------------
+
+function fillSearchList() {
   const list = $('#find-list');
   const opts = [...B.files.map((f) => f.path), ...B.revisions.map((v) => v.id)];
   list.replaceChildren(...opts.map((o) => h('option', { value: o })));
+  const example = B.outside ? (B.files.find((f) => f.path === '.github/workflows/ci.yml') ?? B.files.find((f) => f.path === 'README.md') ?? B.files[0])?.path : 'demo/constellate-loop.rl';
+  $('#find').placeholder = example ? `for example ${example}` : '';
+  $('#find').value = ''; $('#find-msg').textContent = '';
+}
+
+function setupSearch() {
   const input = $('#find');
+  /* The listeners below read B, the dataset on screen, when they run. */
   const go = () => {
     const q = input.value.trim();
     if (!q) return;
@@ -380,13 +725,17 @@ function fillSearch() {
 }
 
 function fillRules() {
-  const groups = new Map();
+  const groups = new Map(B.groups.map(([p]) => [p, []]));
   for (const d of B.decisions) { if (!groups.has(d.path)) groups.set(d.path, []); groups.get(d.path).push(d); }
   const box = $('#rules-list');
+  box.replaceChildren();
+  // An outside rule's key is its file and heading line; the list shows the heading, under its file.
+  const name = (d) => (B.outside ? d.title : d.key);
   for (const [path, ds] of groups) {
-    box.append(h('h3', {}, path), h('ul', {}, ds.map((d) => h('li', {}, h('span', { class: 'rk' }, d.key), ' ',
+    if (!ds.length) continue;
+    box.append(h('h3', {}, path), h('ul', {}, ds.map((d) => h('li', {}, h('span', { class: 'rk' + (d.ended ? ' ended' : ''), title: d.ended ? 'No longer in the file' : null }, name(d)), ' ',
       d.revisions.map((v) => h('button', { type: 'button', class: 'rev' + (v.isHead ? '' : ' old'), 'data-rev': v.id,
-        title: `${v.id}, ${shortDay(v.at)}${v.isHead ? ', current' : ', replaced'}`, onclick: () => pickBuild(v) }, `#${v.seq}`))))));
+        title: `${v.id}, ${shortDay(v.at)}${B.outside ? ' ' + v.at.slice(0, 4) : ''}, ${v.isHead ? 'current' : v.supersededBy ? 'replaced' : 'no longer in the file'}`, onclick: () => pickBuild(v) }, `#${v.seq}`))))));
   }
   $('#rules-sum').textContent = `All ${n(B.decisions.length)} rules and their ${n(B.revisions.length)} revisions, as a list`;
 }
@@ -396,6 +745,7 @@ function fillRules() {
 /** What the pointer is over, in words: what kind of mark it is, its facts, what the mark means, what a click does. */
 function tipParts(o) {
   const hhmm = (iso) => (iso ? iso.slice(11, 16) : '');
+  if (B.outside && ['commit', 'revision', 'brief', 'file', 'region'].includes(o.kind)) return outsideTipParts(o);
   if (o.kind === 'commit') {
     const rules = o.brief ? revisionsInForce(o).length : 0;
     return { kind: o.merge ? 'Commit · a merge' : o.docsOnly ? 'Commit · documentation only' : 'Commit',
@@ -464,6 +814,55 @@ function tipParts(o) {
   return null;
 }
 
+/** The same explanations, worded for an outside store: instruction files, each file's last change only. */
+function outsideTipParts(o) {
+  const year = (iso) => `${shortDay(iso)} ${iso.slice(0, 4)}`;
+  if (o.kind === 'commit') {
+    const rules = o.brief ? revisionsInForce(o).length : 0;
+    return { kind: ['Commit', o.docsOnly ? ' · documentation only' : '', o.inScope ? '' : ' · before the scope'].join(''),
+      title: `${o.short} · ${year(o.at)}`, body: o.subject,
+      facts: [o.fileCount ? plural(o.fileCount, 'path changed', 'paths changed') : 'lists no changed paths',
+        `the last change of ${plural(o.files.length, 'file', 'files')} in the tree`,
+        o.brief ? `${plural(rules, 'rule revision', 'rule revisions')} in the instruction files when it was made` : 'made with no instruction file in the tree'],
+      what: 'One point is one commit, in the highest band among the files whose last change it is. A ring changed only documentation; “changed again” holds commits whose files all changed later.',
+      act: 'Click to follow it up to the words in force when it was made.' };
+  }
+  if (o.kind === 'revision') {
+    const under = commitsUnder(o).length, stale = staleWork(o);
+    return { kind: `Rule · ${o.isHead ? 'current words' : o.supersededBy ? 'replaced words' : 'no longer in the file'}`, title: `${o.decision.title} #${o.seq}`, body: o.decision.path,
+      facts: [`in the file from ${year(o.at)}`, `${plural(under, 'commit', 'commits')} made while these words stood`],
+      warn: stale && stale.files.length ? `${plural(stale.files.length, 'file', 'files')} last changed while these words stood, and not since` : null,
+      what: 'A star is a rule’s words at one moment. Filled is current; hollow and struck through is replaced, or the last words of a rule no longer in the file. Its size is the number of commits made under it.',
+      act: 'Click to light everything made under these words.' };
+  }
+  if (o.kind === 'brief') {
+    return { kind: 'Instruction files', title: `${o.id} · ${year(o.at)}`,
+      facts: [`${plural(o.revisions.length, 'rule revision', 'rule revisions')} in force`, `${plural(o.commits.length, 'commit', 'commits')} made under it`],
+      what: 'A diamond on the horizon is the instruction files as they stood at one commit. Their words stood until the next diamond.',
+      act: 'Click to open the commit that first carried it.' };
+  }
+  if (o.kind === 'file') {
+    return { kind: 'File', title: o.path, facts: [o.last ? `last changed ${year(o.last.at)} by ${o.last.short}` : null],
+      what: 'A speck of dust is one file in the tree, placed at its last change. The store keeps no earlier change.',
+      act: 'Click to see the words in force at its last change.' };
+  }
+  const when = o.day ? `${year(o.day)}: ${plural(o.dayCount.n, 'commit', 'commits')} that day` : null;
+  if (o.region === 'rule') return { kind: 'Rule row', title: o.decision.title, body: o.decision.path,
+    facts: [`${plural(o.decision.revisions.length, 'revision', 'revisions')} of its words${o.decision.ended ? '; no longer in the file' : ''}`, when],
+    what: 'Each star on this row is this rule’s words at one moment. An arrow runs from replaced words to the words that replaced them.' };
+  if (o.region === 'horizon') return { kind: 'The horizon', title: 'Rules above, work below', facts: [when],
+    what: 'Each diamond is a commit that changed an instruction file. Time runs from left to right.' };
+  if (o.region === 'merges') return { kind: 'Row', title: 'Commits that list no changed paths', facts: [when],
+    what: 'Merges and empty commits sit just under the horizon. They never count as documentation only.' };
+  if (o.region === 'band') return { kind: 'Area', title: `${o.band.label} · ${o.band.note}`,
+    facts: [`${plural(o.commits, 'commit', 'commits')} and ${plural(o.files, 'file', 'files')} drawn here`, when],
+    what: o.band.later ? 'This store keeps only each file’s last change, so these commits have no area in it.' : 'A commit sits in the highest band among the files whose last change it is.' };
+  if (o.region === 'axis') return { kind: 'Day', title: longDay(o.day),
+    facts: [plural(o.dayCount.n, 'commit', 'commits'), o.dayCount.n ? `${n(o.dayCount.d)} changed only documentation (${pct(o.dayCount.d, o.dayCount.n)}%)` : null],
+    what: 'Days are in UTC.' };
+  return null;
+}
+
 let tipKey = null;
 function tip(o, x, y) {
   const el = $('#tip');
@@ -501,7 +900,11 @@ function renderCypher(view) {
   if (view.file) file.append('File: ', link(`${REPO}/blob/main/${view.file}`, view.file));
   else if (view.basedOn) file.append('Written for this view from ', link(`${REPO}/blob/main/${view.basedOn}`, view.basedOn), '. Save it as query.cypher.');
   else file.append('Written for this view. Save it as query.cypher.');
-  if (view.also?.length) file.append(h('br'), 'Also: ', ...view.also.map((p) => h('button', { type: 'button', class: 'linkish', onclick: () => renderCypher(Q.fromFile(QF, p, 'The same question per area: code and test files made under the replaced revision.')) }, p)));
+  const alsoView = (p) => (view.outside ? Q.fromFile(QO, p, `${p}, on ${view.store}.`) : Q.fromFile(QF, p, 'The same question per area: code and test files made under the replaced revision.'));
+  if (view.also?.length) file.append(h('br'), 'Also: ', ...view.also.map((p, i) => [i ? h('br') : '', h('button', { type: 'button', class: 'linkish', onclick: () => renderCypher(alsoView(p)) }, p)]).flat().filter(Boolean));
+  // The live box holds this project's two stores only; an outside query runs on its .rl file with the binary.
+  $('#cy-run').hidden = !!view.outside;
+  $('#cy-live-note').hidden = !view.outside;
   $('#cy-text').textContent = view.text;
   const cmd = Q.commandLines(view);
   $('#cy-bash').textContent = cmd.bash;
@@ -596,11 +999,16 @@ function inspectLoopNode(x) {
 function setView(view, push) {
   state.view = view;
   document.querySelectorAll('.switch button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.view === view)));
-  for (const id of ['build-tools', 'build-legend', 'build-honesty', 'build-lede', 'findings', 'sky', 'sky-help', 'rules']) $('#' + id).hidden = view !== 'build';
+  for (const id of ['build-tools', 'build-lede', 'findings', 'sky', 'sky-help', 'rules']) $('#' + id).hidden = view !== 'build';
+  // What belongs to this repository's own build, and what belongs to an outside repository's history.
+  for (const id of ['build-legend', 'build-honesty']) $('#' + id).hidden = view !== 'build' || B.outside;
+  for (const id of ['outside-legend', 'outside-honesty', 'outside-note']) $('#' + id).hidden = view !== 'build' || !B.outside;
+  $('#repos').hidden = view !== 'build' || DATASETS.length < 2;
+  $('#live-outside-note').hidden = !B.outside;
   for (const id of ['loop-tools', 'loop-legend', 'loop-honesty', 'loop-lede', 'loopsky', 'loop-help', 'loop-nodes-box']) $('#' + id).hidden = view !== 'loop';
   $('#theme').hidden = view !== 'build';
   $('#festive-note').hidden = view !== 'build' || !festive;
-  if (push) history.replaceState(null, '', view === 'loop' ? '#loop' : location.pathname + location.search);
+  if (push) history.replaceState(null, '', view === 'loop' ? location.pathname + location.search + '#loop' : location.pathname + location.search);
   // The loop drawing lays out its marks only once its canvas is visible; the list below it follows.
   if (view === 'build') { sky.resize(); refreshBuild(); } else { loopView.resize(); fillLoopNodes(); refreshLoop(); }
 }

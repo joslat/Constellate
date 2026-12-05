@@ -9,7 +9,7 @@
 // last, in recorded order, with a light at the front. Motion adds no mark and no number. It stops for prefers-reduced-motion, for the
 // page's own Pause button, when the tab is hidden and when the sky is off screen.
 
-import { BANDS, commitsUnder, staleWork, revisionsInForce } from './model.js';
+import { commitsUnder, staleWork, revisionsInForce, rulesOlderThanFiles } from './model.js';
 
 const C = {
   skyTop: '#132039', skyLow: '#0f1829', ground: '#0b1322', grid: 'rgba(92,116,156,.28)', horizon: '#5b7299',
@@ -18,7 +18,6 @@ const C = {
   code: '#86aee6', docs: '#a99ce0', dust: 'rgba(181,195,216,.30)', merge: 'rgba(181,195,216,.45)',
   lit: '#e8f1ff', amber: '#ffc46b', amberDust: 'rgba(255,196,107,.95)', white: '#ffffff', docsBright: '#d3c8ff',
 };
-const GROUPS = [['AGENTS.md', 'AGENTS.md'], ['docs/execution-rules.md', 'execution-rules.md'], ['docs/build-authority.md', 'build-authority.md']];
 const HOUR = 3600e3, DAY = 24 * HOUR;
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
@@ -37,6 +36,9 @@ const LIGHTS = ['255,84,84', '96,160,255', '84,224,128', '255,214,84'];   // tre
 const TRAIL = 110;           // how far behind the sweep's front a mark still glows, in pixels
 
 export function createSky(canvas, model, { onPick, onHover, onIntroDone = () => {}, reducedMotion = () => false }) {
+  // The rule files above the horizon and the bands below it come with the dataset: this repository's three brief
+  // files and seven bands, or an outside repository's instruction files and its largest top-level folders.
+  const GROUPS = model.groups, BANDS = model.bands;
   const main = canvas.getContext('2d');
   const baseCanvas = document.createElement('canvas');
   const ctx = baseCanvas.getContext('2d');   // every mark is drawn on the base layer
@@ -69,25 +71,45 @@ export function createSky(canvas, model, { onPick, onHover, onIntroDone = () => 
   let festive = false;        // the Green tree colour theme. Marks stay where the data puts them; only colours change.
   const commitsWithBrief = model.commits.filter((c) => c.brief);
   const docsCommits = commitsWithBrief.filter((c) => c.docsOnly);
-  const headStars = model.revisions.filter((v) => !v.supersededBy);
+  const headStars = model.revisions.filter((v) => v.isHead);
+  // Rules whose words name a file that changed after them (query 06); drawn only when that finding is on.
+  let named = null;
   const commitsByDay = new Map();
   for (const c of model.commits) { const r = commitsByDay.get(c.day) || { n: 0, d: 0 }; r.n++; if (c.docsOnly) r.d++; commitsByDay.set(c.day, r); }
 
   function resize() {
     const W = Math.max(300, canvas.clientWidth);
     const narrow = W < 640;
-    const H = narrow ? 560 : Math.round(Math.min(740, Math.max(600, W * 0.6)));
+    let H = narrow ? 560 : Math.round(Math.min(740, Math.max(600, W * 0.6)));
+    const gutter = narrow ? 8 : 126, right = W - 12, top = 44, axisH = 30;
+    const gap = 7, rows = rowOrder.flat().length;
+    // An outside repository can have many more rules than this one; each row keeps a least height, and the sky
+    // grows taller rather than letting rows run into each other. This repository's own sky never needs it.
+    const minRow = model.outside ? (narrow ? 3 : 3.6) : 0;
+    let horizon = Math.round(H * 0.45);
+    const needed = Math.ceil(top + 14 + rows * minRow + gap * (GROUPS.length - 1));
+    if (needed > horizon) { H += needed - horizon; horizon = needed; }
+    const bottom = H - axisH;
     canvas.style.height = H + 'px';
     dpr = Math.min(2, window.devicePixelRatio || 1);
     canvas.width = baseCanvas.width = frameCanvas.width = Math.round(W * dpr); canvas.height = baseCanvas.height = frameCanvas.height = Math.round(H * dpr);
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     sparks.length = 0; flashes.length = 0;
-    const gutter = narrow ? 8 : 126, right = W - 12, top = 44, axisH = 30;
-    const horizon = Math.round(H * 0.45), bottom = H - axisH;
     const t0 = model.t0 - 4 * HOUR, t1 = model.t1 + 4 * HOUR;
-    const x = (t) => gutter + ((t - t0) / (t1 - t0)) * (right - gutter);
+    // Time runs left to right. With a scope (an outside store that holds the commits since a day, and the earlier
+    // ones the graph needs), the time before the scope is pressed into a narrow strip at the left.
+    let x, tAt, scope = null;
+    if (model.scopeStart && model.t0 < model.scopeStart) {
+      const pre = Math.round(Math.min(64, (right - gutter) * 0.07)), gapPx = 8, s = model.scopeStart;
+      const a = gutter + pre + gapPx;
+      x = (t) => (t < s ? gutter + ((t - t0) / (s - t0)) * pre : a + ((t - s) / (t1 - s)) * (right - a));
+      tAt = (px) => (px < gutter + pre + gapPx / 2 ? t0 + ((px - gutter) / pre) * (s - t0) : s + ((px - a) / (right - a)) * (t1 - s));
+      scope = { start: s, x: gutter + pre + gapPx / 2, preRight: gutter + pre, mainLeft: a };
+    } else {
+      x = (t) => gutter + ((t - t0) / (t1 - t0)) * (right - gutter);
+      tAt = (px) => t0 + ((px - gutter) / (right - gutter)) * (t1 - t0);
+    }
     // Rule rows.
-    const gap = 7, rows = rowOrder.flat().length;
     const rowH = (horizon - 14 - top - gap * (GROUPS.length - 1)) / rows;
     const rowY = new Map(), groupSpan = [];
     let y = top + rowH / 2;
@@ -106,7 +128,7 @@ export function createSky(canvas, model, { onPick, onHover, onIntroDone = () => 
     hs = hs.map((h) => (h === minH ? h : h * scale));
     const bands = []; let by = bandTop;
     for (const h of hs) { bands.push({ y0: by, h }); by += h + 2; }
-    L = { W, H, narrow, gutter, right, top, horizon, bottom, axisH, t0, t1, x, rowY, rowH, groupSpan, mergeY, bands, pos: new Map() };
+    L = { W, H, narrow, gutter, right, top, horizon, bottom, axisH, t0, t1, x, tAt, scope, rowY, rowH, groupSpan, mergeY, bands, pos: new Map() };
     // Positions.
     for (const v of model.revisions) L.pos.set(v, [x(v.t), rowY.get(v.decision)]);
     for (const b of model.briefs) L.pos.set(b, [x(b.t), horizon]);
@@ -178,11 +200,14 @@ export function createSky(canvas, model, { onPick, onHover, onIntroDone = () => 
       derived.path = pathFrom(s);
       for (const { file } of s.files) derived.ring.add(file);
     } else if (s.kind === 'file') {
-      for (const c of s.touches) derived.lit.add(c);
+      for (const c of touchesOf(s)) derived.lit.add(c);
       derived.ring.add(s);
       if (s.last) derived.path = pathFrom(s.last);
     }
   }
+
+  /** The commits drawn as having changed a file: every touch here, or only its last change in an outside store. */
+  function touchesOf(f) { return model.outside ? (f.last ? [f.last] : []) : f.touches; }
 
   function pathFrom(commit) {
     if (!commit.brief) return { commit, brief: null, revisions: [] };
@@ -207,6 +232,12 @@ export function createSky(canvas, model, { onPick, onHover, onIntroDone = () => 
     ctx.fillStyle = color; ctx.fillText(text, x, y);
   }
   const fmtDay = (t) => { const d = new Date(t); return `${d.getUTCDate()} ${MONTHS[d.getUTCMonth()]}`; };
+  /** The largest font size, at most `size`, at which a gutter label fits in `width` pixels. */
+  function fitSize(text, width, size) {
+    ctx.font = `400 ${size}px system-ui, -apple-system, "Segoe UI", sans-serif`;
+    const w = ctx.measureText(text).width;
+    return w <= width ? size : Math.max(8, Math.floor(size * (width / w) * 10) / 10);
+  }
 
   function drawFrame() {
     const { W, H, horizon, bottom, gutter, right, x } = L;
@@ -225,15 +256,36 @@ export function createSky(canvas, model, { onPick, onHover, onIntroDone = () => 
     const glow = ctx.createLinearGradient(0, horizon - 46, 0, horizon + 30);
     glow.addColorStop(0, 'rgba(120,160,230,0)'); glow.addColorStop(0.6, 'rgba(120,160,230,.10)'); glow.addColorStop(1, 'rgba(120,160,230,0)');
     ctx.fillStyle = glow; ctx.fillRect(gutter, horizon - 46, right - gutter, 76);
-    // Day grid and axis.
-    const first = Math.ceil(L.t0 / DAY) * DAY;
+    // Day grid and axis. Over a long history a line per day would fill the sky, so it becomes a line per month.
+    const from = L.scope ? L.scope.start : L.t0;
+    const first = Math.ceil(from / DAY) * DAY;
     const pxPerDay = x(first + DAY) - x(first);
-    const every = Math.max(1, Math.ceil(46 / pxPerDay));
     ctx.lineWidth = 1;
-    for (let t = first, k = 0; t <= L.t1; t += DAY, k++) {
-      const px = Math.round(x(t)) + 0.5;
-      ctx.strokeStyle = C.grid; ctx.beginPath(); ctx.moveTo(px, L.top - 6); ctx.lineTo(px, bottom); ctx.stroke();
-      if (k % every === 0 && px + 42 < W) label(fmtDay(t), px + 3, bottom + 14, C.muted, { size: 11 });
+    if (pxPerDay >= 3) {
+      const every = Math.max(1, Math.ceil(46 / pxPerDay));
+      for (let t = first, k = 0; t <= L.t1; t += DAY, k++) {
+        const px = Math.round(x(t)) + 0.5;
+        ctx.strokeStyle = C.grid; ctx.beginPath(); ctx.moveTo(px, L.top - 6); ctx.lineTo(px, bottom); ctx.stroke();
+        if (k % every === 0 && px + 42 < W) label(fmtDay(t), px + 3, bottom + 14, C.muted, { size: 11 });
+      }
+    } else {
+      const d0 = new Date(from);
+      const every = Math.max(1, Math.ceil(62 / (pxPerDay * 30.4)));
+      for (let m = d0.getUTCMonth() + (d0.getUTCDate() > 1 ? 1 : 0), y = d0.getUTCFullYear(), k = 0; ; m++, k++) {
+        const t = Date.UTC(y, m, 1);
+        if (t > L.t1) break;
+        const px = Math.round(x(t)) + 0.5, d = new Date(t);
+        ctx.strokeStyle = C.grid; ctx.beginPath(); ctx.moveTo(px, L.top - 6); ctx.lineTo(px, bottom); ctx.stroke();
+        if (k % every === 0 && px + 56 < W) label(`${MONTHS[d.getUTCMonth()]} ${d.getUTCFullYear()}`, px + 3, bottom + 14, C.muted, { size: 11 });
+      }
+    }
+    if (L.scope) {
+      // The strip before the scope: only the earlier commits the graph needs, pressed together in time order.
+      const s = L.scope;
+      ctx.fillStyle = 'rgba(11,19,34,.55)'; ctx.fillRect(gutter, L.top - 6, s.preRight - gutter + 2, bottom - L.top + 6);
+      ctx.strokeStyle = C.faint; ctx.setLineDash([3, 3]); ctx.beginPath(); ctx.moveTo(Math.round(s.x) + 0.5, L.top - 6); ctx.lineTo(Math.round(s.x) + 0.5, bottom); ctx.stroke(); ctx.setLineDash([]);
+      label('earlier', (gutter + s.preRight) / 2, bottom + 14, C.faint, { size: 10.5, align: 'center' });
+      label(`scope from ${fmtDay(s.start)} ${new Date(s.start).getUTCFullYear()}`, s.x + 4, L.top - 14, C.faint, { size: 10 });
     }
     // Horizon.
     ctx.strokeStyle = C.horizon; ctx.lineWidth = 1;
@@ -243,12 +295,12 @@ export function createSky(canvas, model, { onPick, onHover, onIntroDone = () => 
       label('THE RULES AS COMMITTED', 10, 13, C.text, { size: 10.5, weight: 650 });
       L.groupSpan.forEach(([a, b], i) => {
         ctx.strokeStyle = C.grid; ctx.beginPath(); ctx.moveTo(gutter - 8.5, a); ctx.lineTo(gutter - 8.5, b); ctx.stroke();
-        label(GROUPS[i][1], gutter - 14, (a + b) / 2, C.muted, { align: 'right', size: 11 });
+        label(GROUPS[i][1], gutter - 14, (a + b) / 2, C.muted, { align: 'right', size: fitSize(GROUPS[i][1], gutter - 18, 11) });
       });
-      label('briefs', gutter - 14, horizon, C.brief, { align: 'right', size: 11 });
+      label(model.outside ? 'file states' : 'briefs', gutter - 14, horizon, C.brief, { align: 'right', size: 11 });
       label('no files', gutter - 14, L.mergeY + 2, C.faint, { align: 'right', size: 10 });
       label('WHAT WAS MADE', 10, bottom + 14, C.text, { size: 10.5, weight: 650 });
-      BANDS.forEach((b, i) => label(b.label, gutter - 14, L.bands[i].y0 + L.bands[i].h / 2, C.muted, { align: 'right', size: 11 }));
+      BANDS.forEach((b, i) => label(b.label, gutter - 14, L.bands[i].y0 + L.bands[i].h / 2, b.later ? C.faint : C.muted, { align: 'right', size: fitSize(b.label, gutter - 18, 11) }));
     } else {
       if (!state.selected || state.selected.kind !== 'revision') label('rules as committed', gutter + 2, 12, C.text, { size: 10.5, weight: 650 });
     }
@@ -256,14 +308,16 @@ export function createSky(canvas, model, { onPick, onHover, onIntroDone = () => 
     // The opening sweep uncovers the marks from left to right; this is the sky before any of them.
     if (intro.state === 'running') { fctx.setTransform(1, 0, 0, 1, 0, 0); fctx.clearRect(0, 0, frameCanvas.width, frameCanvas.height); fctx.drawImage(baseCanvas, 0, 0); }
 
-    const sel = state.selected, dim = !!sel || state.mode === 'docs';
+    const sel = state.selected, dim = !!sel || !!state.mode;
 
     // Rule tracks and stars. The biggest stars are drawn first, so that small ones stay visible on top.
     ctx.globalAlpha = dim ? 0.55 : 1;
     for (const [d, y] of L.rowY) {
-      const x0 = x(d.revisions[0].t);
+      // A rule's track runs from its first words to now; for a rule no longer in the file, to the state without it.
+      const x0 = x(d.revisions[0].t), x1 = d.ended ? (d.endedAt ? x(Date.parse(d.endedAt)) : x(d.last.t)) : right;
       ctx.strokeStyle = C.track; ctx.lineWidth = 1;
-      ctx.beginPath(); ctx.moveTo(x0, y + 0.5); ctx.lineTo(right, y + 0.5); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(x0, y + 0.5); ctx.lineTo(x1, y + 0.5); ctx.stroke();
+      if (d.ended) { ctx.beginPath(); ctx.moveTo(x1 + 0.5, y - 2); ctx.lineTo(x1 + 0.5, y + 3); ctx.stroke(); }
     }
     for (const v of model.revisions) if (v.supersededBy) drawSupersession(v, false);
     for (const v of starsBySize) drawStar(v, false);
@@ -276,6 +330,7 @@ export function createSky(canvas, model, { onPick, onHover, onIntroDone = () => 
     ctx.globalAlpha = 1;
 
     if (state.mode === 'docs') drawDocsShare();
+    if (state.mode === 'named') drawNamed();
     if (sel) drawSelection(sel);
     // On a narrow sky the band names sit inside the plot, so they are drawn last, over the marks.
     if (L.narrow) BANDS.forEach((b, i) => label(b.label, right - 2, L.bands[i].y0 + 7, C.muted, { align: 'right', size: 10, bg: 'rgba(11,19,34,.8)' }));
@@ -284,7 +339,7 @@ export function createSky(canvas, model, { onPick, onHover, onIntroDone = () => 
 
   function starR(v) {
     // Large enough to read at a glance, small enough that stars on neighbouring rows stay apart.
-    const most = Math.max(4.5, Math.min(L.narrow ? 5 : 7, L.rowH * 1.05));
+    const most = Math.max(model.outside ? 3 : 4.5, Math.min(L.narrow ? 5 : 7, L.rowH * 1.05));
     return Math.min(most, 2.4 + (most - 2.4) * Math.sqrt(underCount.get(v) / maxUnder));
   }
 
@@ -302,8 +357,8 @@ export function createSky(canvas, model, { onPick, onHover, onIntroDone = () => 
   function drawStar(v, bright) {
     const [sx, sy] = L.pos.get(v);
     const r = starR(v);
-    if (v.supersededBy) {
-      // Replaced words: a hollow star, dashed, struck through.
+    if (!v.isHead) {
+      // Replaced words, or the last words of a rule no longer in the file: a hollow star, dashed, struck through.
       const col = bright ? C.white : '#a9b6cc';
       dot(sx, sy, r, C.skyLow);
       ctx.setLineDash([2, 1.6]); ring(sx, sy, r, col, 1.3); ctx.setLineDash([]);
@@ -365,12 +420,16 @@ export function createSky(canvas, model, { onPick, onHover, onIntroDone = () => 
       ring(sx, sy, starR(sel) + 5, C.white, 1.5);
       // The caption sits above the rule rows, at the top right, so it never hides a star.
       const k = underCount.get(sel);
-      label(`${sel.decision.key} #${sel.seq}${sel.isHead ? ' (current)' : ' (replaced)'}`, L.right - 2, 12, C.white, { align: 'right', size: L.narrow ? 11 : 12, weight: 600 });
-      const sub = derived.stale
-        ? `${count(k, 'commit', 'commits')} made under it · ${festive ? '' : 'amber: '}${count(derived.stale.files.length, 'file', 'files')} not touched under #${derived.stale.current.seq}`
-        : `${count(k, 'commit', 'commits')} made under it`;
+      const status = sel.isHead ? ' (current)' : sel.supersededBy ? ' (replaced)' : ' (no longer in the file)';
+      const name = model.outside ? `${sel.decision.path} · ${sel.decision.title}` : sel.decision.key;
+      const title = `${name.length > 70 ? name.slice(0, 69) + '…' : name} #${sel.seq}${status}`;
+      label(title, L.right - 2, 12, C.white, { align: 'right', size: L.narrow ? 11 : 12, weight: 600 });
+      const amberWord = festive ? '' : 'amber: ';
+      const sub = !derived.stale ? `${count(k, 'commit', 'commits')} made under it`
+        : derived.stale.light ? `${count(k, 'commit', 'commits')} made under it · ${amberWord}${count(derived.stale.files.length, 'file', 'files')} last changed under it, not since`
+          : `${count(k, 'commit', 'commits')} made under it · ${amberWord}${count(derived.stale.files.length, 'file', 'files')} not touched under #${derived.stale.current.seq}`;
       label(sub, L.right - 2, 27, derived.stale && !festive ? C.amber : C.muted, { align: 'right', size: L.narrow ? 10 : 11, weight: 500 });
-      if (!sel.isHead) { const [nx, ny] = L.pos.get(sel.decision.head); ring(nx, ny, starR(sel.decision.head) + 4, C.star, 1); }
+      if (!sel.isHead && sel.decision.head) { const [nx, ny] = L.pos.get(sel.decision.head); ring(nx, ny, starR(sel.decision.head) + 4, C.star, 1); }
     }
     if (derived.path) drawPath(derived.path);
     for (const o of derived.ring) {
@@ -378,7 +437,7 @@ export function createSky(canvas, model, { onPick, onHover, onIntroDone = () => 
         const [fx, fy] = L.pos.get(o);
         if (sel.kind === 'file') {
           ctx.strokeStyle = 'rgba(255,255,255,.35)'; ctx.lineWidth = 1;
-          for (const c of o.touches) { const [cx, cy] = L.pos.get(c); ctx.beginPath(); ctx.moveTo(fx, fy); ctx.lineTo(cx, cy); ctx.stroke(); }
+          for (const c of touchesOf(o)) { const [cx, cy] = L.pos.get(c); ctx.beginPath(); ctx.moveTo(fx, fy); ctx.lineTo(cx, cy); ctx.stroke(); }
           ring(fx, fy, 5, C.white, 1.5);
         } else dot(fx, fy, 1.8, C.white);
       }
@@ -420,12 +479,38 @@ export function createSky(canvas, model, { onPick, onHover, onIntroDone = () => 
     for (const c of model.commits) if (c.docsOnly) { const [cx, cy] = L.pos.get(c); dot(cx, cy, 2.1, C.docsBright); }
   }
 
+  /**
+   * Current rules whose words name a file that was last changed after them (query 06): a thin line from the star
+   * to the file. It is a match of the path in the rule's text, not a relationship in the store.
+   */
+  function drawNamed() {
+    named ||= rulesOlderThanFiles(model);
+    ctx.lineWidth = 1;
+    for (const { revision: v, file: f } of named) {
+      const [sx, sy] = L.pos.get(v), [fx, fy] = L.pos.get(f);
+      ctx.strokeStyle = festive ? 'rgba(110,220,150,.35)' : 'rgba(198,182,255,.42)';
+      ctx.beginPath(); ctx.moveTo(sx, sy); ctx.lineTo(fx, fy); ctx.stroke();
+    }
+    for (const { revision: v, file: f } of named) {
+      const [fx, fy] = L.pos.get(f);
+      ring(fx, fy, 3.2, festive ? '#9af0bd' : C.docsBright, 1.3);
+      drawStar(v, true);
+    }
+  }
+
   function drawHover(o) {
     const [hx, hy] = L.pos.get(o);
     ring(hx, hy, o.kind === 'revision' ? starR(o) + 4 : 5, 'rgba(255,255,255,.8)', 1);
   }
 
-  function draw() { if (!L) return; drawFrame(); composite(performance.now()); }
+  let drawn = 0;
+  function draw() {
+    if (!L) return;
+    const t = performance.now();
+    drawFrame(); composite(performance.now());
+    // The first full draw of a sky is timed, so that a test can read how long the largest dataset takes.
+    if (!drawn++) performance.measure('constellate:sky-first-draw', { start: t, end: performance.now(), detail: { commits: model.commits.length, files: model.files.length } });
+  }
 
   // ---- The motion layer ---------------------------------------------------------------------------
   const moving = () => !reducedMotion() && onScreen && !document.hidden;
@@ -507,7 +592,7 @@ export function createSky(canvas, model, { onPick, onHover, onIntroDone = () => 
 
   /** Current words breathe; each star keeps its own slow rhythm. */
   function drawTwinkle(now) {
-    const sel = state.selected, quiet = !!sel || state.mode === 'docs';
+    const sel = state.selected, quiet = !!sel || !!state.mode;
     const litStars = new Set(sel?.kind === 'revision' ? sel.decision.revisions : derived?.path ? derived.path.revisions : []);
     for (const v of festive ? model.revisions : headStars) {      // as tree lights, every star is a bulb, replaced ones too
       const [sx, sy] = L.pos.get(v), r = starR(v), f = frac(v.id);
@@ -650,12 +735,13 @@ export function createSky(canvas, model, { onPick, onHover, onIntroDone = () => 
     }
   }
   document.addEventListener('visibilitychange', wake);
-  new IntersectionObserver((entries) => { onScreen = entries[entries.length - 1].isIntersecting; wake(); }).observe(canvas);
+  const seen = new IntersectionObserver((entries) => { onScreen = entries[entries.length - 1].isIntersecting; wake(); });
+  seen.observe(canvas);
 
   // ---- What the pointer is over when it is over no mark -------------------------------------------
   function regionAt(px, py) {
     if (!L || px < 0 || py < L.top - 12 || px > L.W) return null;
-    const t = L.t0 + ((px - L.gutter) / (L.right - L.gutter)) * (L.t1 - L.t0);
+    const t = L.tAt(px);
     const day = px >= L.gutter && px <= L.right ? new Date(t).toISOString().slice(0, 10) : null;
     const dayCount = day ? commitsByDay.get(day) || { n: 0, d: 0 } : null;
     const base = { kind: 'region', day, dayCount };
@@ -715,9 +801,17 @@ export function createSky(canvas, model, { onPick, onHover, onIntroDone = () => 
     onPick(next, 'key');
   });
 
-  new ResizeObserver(() => resize()).observe(canvas);
+  const sized = new ResizeObserver(() => resize());
+  sized.observe(canvas);
 
   return {
+    /** Stops every loop and observer, for when another dataset takes the sky's place. */
+    destroy() {
+      cancelAnimationFrame(loop); cancelAnimationFrame(raf); loop = 0;
+      document.removeEventListener('visibilitychange', wake);
+      seen.disconnect(); sized.disconnect();
+      L = null;
+    },
     setState(next) {
       const changed = next.selected !== state.selected;
       state = { ...state, ...next };

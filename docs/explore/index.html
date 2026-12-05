@@ -4,7 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>The constellation · Constellate</title>
-<meta name="description" content="Git blame for the instructions you give your coding agents. Explore the build of this repository and the recorded loop as graphs, and run Cypher on them in your browser.">
+<meta name="description" content="Git blame for the instructions you give your coding agents. Explore the build of this repository, the public Git history of other repositories that keep agent instructions, and the recorded loop as graphs.">
+<link rel="icon" href="data:,">
 <link rel="stylesheet" href="explore.css">
 <script type="module" src="js/main.js"></script>
 </head>
@@ -18,7 +19,7 @@
   <p class="pitch">Git blame for the instructions you give your coding agents.</p>
   </div>
   <div class="switch" role="group" aria-label="Which graph to show">
-    <button type="button" data-view="build" aria-pressed="true">The build of this repository</button>
+    <button type="button" data-view="build" id="switch-build" aria-pressed="true">The build of this repository</button>
     <button type="button" data-view="loop" aria-pressed="false">The recorded loop</button>
   </div>
   </div>
@@ -28,6 +29,8 @@
   <p id="status" role="status">Loading the data files…</p>
   <noscript><p>This page draws the graphs with JavaScript. The data is in <a href="data/build.json">data/build.json</a> and <a href="data/loop.json">data/loop.json</a>.</p></noscript>
 
+  <div class="repos" id="repos" role="group" aria-labelledby="repos-label" hidden></div>
+  <p class="outside-note" id="outside-note" hidden></p>
   <p class="lede" id="build-lede"></p>
   <p class="lede" id="loop-lede" hidden></p>
 
@@ -54,6 +57,19 @@
           <li><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 13L14 3" stroke="#fff" stroke-width="2"/></svg>white line: the path from a commit or file back to the rules in force</li>
           <li><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2v12M8 2l-5 12M8 2l5 12" stroke="rgba(232,241,255,.55)" stroke-width="1"/></svg>fan: the commits made under a picked star</li>
           <li><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 4l4 4-4 4-4-4z" fill="#0f1829" stroke="#a2caff"/></svg>diamond: a state of the brief files</li>
+        </ul>
+      </div>
+      <div class="key" id="outside-legend" hidden>
+        <h2 class="key-h">What am I looking at</h2>
+        <ul class="legend" aria-label="Key to the sky">
+          <li><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="7" fill="rgba(162,202,255,.22)"/><circle cx="8" cy="8" r="3.6" fill="#e3eeff"/></svg>star: a rule's words at one moment (one heading of an instruction file)</li>
+          <li><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="4" fill="none" stroke="#a9b6cc" stroke-dasharray="2 1.6" stroke-width="1.3"/><path d="M2 8h12" stroke="#a9b6cc" stroke-width="1.3"/></svg>hollow, struck star: replaced words, or a rule no longer in the file</li>
+          <li><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="2.8" fill="#86aee6"/></svg>dot: a commit that changed more than docs</li>
+          <li><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="2.8" fill="none" stroke="#b9adf0" stroke-width="1.3"/></svg>ring: a commit that changed only docs</li>
+          <li><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="3.2" fill="#ffc46b"/></svg>amber: files last changed while replaced words stood, and not since</li>
+          <li><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 13L14 3" stroke="#fff" stroke-width="2"/></svg>white line: the path from a commit or file back to the words in force</li>
+          <li><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2v12M8 2l-5 12M8 2l5 12" stroke="rgba(232,241,255,.55)" stroke-width="1"/></svg>fan: the commits made under a picked star</li>
+          <li><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 4l4 4-4 4-4-4z" fill="#0f1829" stroke="#a2caff"/></svg>diamond: a state of the instruction files</li>
         </ul>
       </div>
       <canvas id="sky" tabindex="0" role="application" aria-roledescription="chart you can step through" aria-label="The sky: rules above the horizon, commits and files below it, time from left to right. Use the list of rules, the search box or the arrow keys to pick." aria-describedby="sky-help"></canvas>
@@ -92,6 +108,11 @@
         </ul>
         <p id="build-store"></p>
       </div>
+      <div class="honesty" id="outside-honesty" hidden>
+        <h2>What this graph knows, and what it does not</h2>
+        <ul id="outside-honesty-list"></ul>
+        <p id="outside-store"></p>
+      </div>
       <div class="honesty" id="loop-honesty" hidden>
         <h2>What this recording is</h2>
         <p id="loop-store"></p>
@@ -116,6 +137,7 @@
           <button type="button" id="cy-run">Run it in this page</button>
           <span id="cy-copied" class="muted" role="status"></span>
         </div>
+        <p id="cy-live-note" class="muted" hidden>The box “Run Cypher here” below holds this project's own two stores only, so this query runs on the committed outside store with the <code>relate</code> binary:</p>
         <p class="muted">Run it on the committed store with the <code>relate</code> binary, from the repository root:</p>
         <p class="cmd-label">bash</p>
         <div class="cmd"><code id="cy-bash"></code><button type="button" class="mini" data-copy="cy-bash" aria-label="Copy the bash command">Copy</button></div>
@@ -133,6 +155,7 @@
   <section class="live" id="live" aria-labelledby="live-h">
     <h2 id="live-h">Run Cypher here</h2>
     <p>This box runs Cypher in your browser with Relate's own WebAssembly build, <code id="live-version"></code>, loaded from jsDelivr the first time you press Run (about 2 to 3 MB compressed). The committed <code>.rl</code> stores were written with Relate 1.0.1. This build cannot open a <code>.rl</code> file, so the page fills an in-memory store from the same data files the drawings use, with fixed statements whose values are all parameters, and then checks its counts against the committed store's. Nothing you type leaves this tab.</p>
+    <p class="muted" id="live-outside-note" hidden>The outside repositories are not in this box. Their data files do not carry everything their stores hold (for example, a commit's number of Git parents when a parent lies before the store's scope), so the page cannot fill an exact copy of those stores. Every query beside the sky runs on the committed <code>.rl</code> file with the <code>relate</code> binary instead.</p>
     <p class="muted">The engine's read-only mode is set when a store is created, and the page has to write to fill its store, so this box does not block a statement that writes. After every run the page reads the engine's own write counters and counts the store again; if anything changed, it says so and offers a reset. “Run it in this page” beside the sky always runs on an unchanged store.</p>
     <div class="row" id="live-sets" role="group" aria-label="Which store">
       <button type="button" data-set="loop" aria-pressed="true">The recorded loop (<span id="live-loop-count"></span> entries)</button>
@@ -156,7 +179,7 @@
   </section>
 
   <footer>
-    <p><a href="../">Constellate</a> · <a href="https://github.com/joslat/Constellate">the repository</a> · <a href="../memory-navigator.html">a read-only preview of the product</a>. The data files beside this page, <code>data/build.json</code>, <code>data/loop.json</code> and <code>data/queries.json</code>, are written by <code>tools/buildgraph/Export-ExplorerData.ps1</code> with fixed read-only queries on the two committed stores. The page makes no other request, except the WebAssembly package when you first run Cypher.</p>
+    <p><a href="../">Constellate</a> · <a href="https://github.com/joslat/Constellate">the repository</a> · <a href="../memory-navigator.html">a read-only preview of the product</a>. The data files beside this page, <code>data/build.json</code>, <code>data/loop.json</code> and <code>data/queries.json</code>, are written by <code>tools/buildgraph/Export-ExplorerData.ps1</code> with fixed read-only queries on the two committed stores. <code>data/datasets.json</code> and <code>data/outside-&lt;name&gt;.json</code>, one for each outside repository, are written by <code>tools/buildgraph/Export-OutsideData.ps1</code> from the stores in <code>demo/outside/</code>; an outside file is fetched only when you choose that repository. The page makes no other request, except the WebAssembly package when you first run Cypher.</p>
   </footer>
 </main>
 <div id="tip" class="tip" role="tooltip" hidden></div>

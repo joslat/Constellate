@@ -9,7 +9,8 @@ import { spawnSync } from 'node:child_process';
 import { readFileSync, existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
-import { decodeBuild, decodeLoop, staleWork, docsShare, commitsUnder, revisionsInForce, findDecision, shareUnder, BANDS } from '../js/model.js';
+import { decodeBuild, decodeLoop, staleWork, docsShare, commitsUnder, revisionsInForce, findDecision, shareUnder, BANDS,
+  mostRewritten, rulesOlderThanFiles, underInstructions, rewritesSince } from '../js/model.js';
 import * as Q from '../js/cypher.js';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../..');
@@ -24,8 +25,9 @@ const build = decodeBuild(read('docs/explore/data/build.json'));
 const loop = decodeLoop(read('docs/explore/data/loop.json'));
 const queries = read('docs/explore/data/queries.json');
 
-function query(store, text) {
-  const r = spawnSync(relate, ['query', '-d', store, '--read-only', '--json', '--max-rows', '0'], { cwd: root, input: text, encoding: 'utf8', timeout: 60000 });
+function query(store, text, params = {}) {
+  const extra = Object.entries(params).flatMap(([k, v]) => ['--param', `${k}=${v}`]);
+  const r = spawnSync(relate, ['query', '-d', store, '--read-only', '--json', '--max-rows', '0', ...extra], { cwd: root, input: text, encoding: 'utf8', timeout: 60000 });
   const results = (r.stdout || '').split(/\r?\n/).filter((l) => l.startsWith('{')).map((l) => JSON.parse(l));
   const failed = results.find((x) => x.error);
   if (failed) throw new Error(`relate: ${JSON.stringify(failed.error)}`);
@@ -109,6 +111,111 @@ check('loop 01 stale holders', loop.stale.map((s) => s.session.props.role).sort(
 const [l2] = query('demo/constellate-loop.rl', fileText('demo/queries/02-path-to-your-words.cypher'));
 check('loop 02 path', loop.paths.map((p) => [p.check.props.rowCount, p.artifact.props.path, p.session.props.role, p.words.props.text]),
   l2.map((r) => [r.rows, r.file, r.session, r.words]));
+
+// ---- Outside repositories ------------------------------------------------------------------------
+// Each outside dataset beside the page against its own store: the questions of demo/outside-queries, answered
+// by the page's model from the data file and by Relate from the .rl file.
+const datasets = read('docs/explore/data/datasets.json').datasets;
+check('datasets.json: this repository\'s own build is first', [datasets[0].name, datasets[0].file, datasets[0].kind], ['constellate', 'build.json', 'build']);
+// A file per store for query 03, the ones its comment names.
+const probe = { relate: 'relate/relate-executor/src/adjacency/bitpack.rs', goose: '.github/workflows/ci.yml', 'browser-use': '.github/CONTRIBUTING.md' };
+const nowOf = (v) => { const k = rewritesSince(v); return k == null ? 'rule no longer in the file' : k === 0 ? 'still the current words' : `${k} rewrites since`; };
+const tally = (list) => Object.entries(list.reduce((m, x) => ({ ...m, [x]: (m[x] || 0) + 1 }), {})).sort();
+for (const ds of datasets.filter((d) => d.kind === 'outside')) {
+  const raw = read(`docs/explore/data/${ds.file}`);
+  const m = decodeBuild(raw), store = raw.meta.store, tag = ds.name;
+  const text = (p) => raw.meta.queryFiles.find((x) => x.path === `demo/outside-queries/${p}.cypher`).text;
+  const outsideQ = Q.outsideFiles(raw.meta);
+  for (const f of raw.meta.queryFiles) check(`${tag}: text of ${f.path}`, f.text, readFileSync(path.join(root, f.path), 'utf8').replace(/\r\n/g, '\n'));
+  check(`${tag}: dataset is the store named in datasets.json`, [raw.meta.name, raw.meta.repository, raw.meta.licence, outsideQ.files.every((f) => f.store === store)], [ds.name, ds.repository, ds.licence, true]);
+
+  // The store's own counts, and the data file's tables against them.
+  const [labels, types] = query(store, 'MATCH (n) RETURN labels(n)[0] AS label, count(*) AS n ORDER BY label; MATCH ()-[r]->() RETURN type(r) AS type, count(*) AS n ORDER BY type;');
+  check(`${tag}: nodes by label`, Object.fromEntries(labels.map((r) => [r.label, r.n])), raw.meta.counts.nodesByLabel);
+  check(`${tag}: relationships by type`, Object.fromEntries(types.map((r) => [r.type, r.n])), raw.meta.counts.relationshipsByType);
+  const c = raw.meta.counts;
+  check(`${tag}: entries, at most 20,000`, [c.entries, c.entries <= 20000], [labels.reduce((s, r) => s + r.n, 0) + types.reduce((s, r) => s + r.n, 0), true]);
+  check(`${tag}: decoded commits, files, briefs, rules, revisions, LAST_CHANGED_BY, MADE_UNDER, SUPERSEDES, HEAD`,
+    [m.commits.length, m.files.length, m.briefs.length, m.decisions.length, m.revisions.length, m.files.filter((f) => f.last).length,
+      m.commits.filter((x) => x.brief).length, m.revisions.filter((v) => v.supersedes).length, m.decisions.filter((d) => d.head).length],
+    [c.nodesByLabel.Commit, c.nodesByLabel.File, c.nodesByLabel.Brief, c.nodesByLabel.Decision, c.nodesByLabel.Revision, c.relationshipsByType.LAST_CHANGED_BY,
+      c.relationshipsByType.MADE_UNDER, c.relationshipsByType.SUPERSEDES, c.relationshipsByType.HEAD]);
+  check(`${tag}: every file's band is in meta.bands`, m.files.every((f) => f.band >= 0 && f.band < raw.meta.bands.length), true);
+  const docsBand = m.bands.findIndex((b) => b.id === 'docs');
+  check(`${tag}: the docs band holds exactly the docsOnly commits`, m.commits.filter((x) => x.band === docsBand).map((x) => x.i), m.commits.filter((x) => x.docsOnly).map((x) => x.i));
+
+  // 01: the most rewritten rules, a variable-length SUPERSEDES path.
+  const [q01] = query(store, text('01-most-rewritten-rules'));
+  check(`${tag}: 01 most rewritten rules`, mostRewritten(m).slice(0, q01.length).map((r) => [r.file, r.rule, r.revisions, r.stillInFile, r.dates, r.newest.id]),
+    q01.map((r) => [r.file, r.rule, r.revisions, r.stillInFile, r.dates, r.newest]));
+
+  // 02 and 02b: files last changed while replaced words stood, per revision and per area.
+  const staleRows = m.revisions.map((v) => ({ v, s: staleWork(v) })).filter((x) => x.s && x.s.files.length);
+  const [q02] = query(store, text('02-still-as-it-was'));
+  const key02 = (r) => JSON.stringify(r);
+  check(`${tag}: 02 replaced revisions with files last changed under them (${q02.length} rows)`,
+    staleRows.map(({ v, s }) => key02([v.id, v.at.slice(0, 10), v.supersededBy.at.slice(0, 10), s.replacing.short, s.files.length, s.areas.length, s.firstDay, s.lastDay])).sort(),
+    q02.map((r) => key02([r.replaced, r.wordsFrom, r.replacedOn, r.replacedIn, r.files, r.areas, r.firstDay, r.lastDay])).sort());
+  const [q02b] = query(store, text('02b-still-as-it-was-by-area'));
+  check(`${tag}: 02b per area (${q02b.length} rows)`, staleRows.flatMap(({ v, s }) => s.areas.map((a) => key02([v.id, a.area, a.files]))).sort(),
+    q02b.map((r) => key02([r.replaced, r.area, r.files])).sort());
+
+  // 03: a file back to the words in force, committed with a parameter and as the page writes it.
+  const pf = m.files.find((f) => f.path === probe[tag]);
+  const words = revisionsInForce(pf.last);
+  const page03 = [pf.last.short, pf.last.brief?.id ?? null, words.length, tally(words.map(nowOf))];
+  const of03 = (rows) => [rows[0].lastChangedBy, rows[0].brief, rows.filter((r) => r.rule != null).length, tally(rows.filter((r) => r.rule != null).map((r) => r.now))];
+  const [q03] = query(store, text('03-file-back-to-the-words'), { path: pf.path });
+  check(`${tag}: 03 with --param path=${pf.path}`, page03, of03(q03));
+  const [g03] = query(store, Q.outsideFile(pf, store).text);
+  check(`${tag}: generated file query ${pf.path}`, page03, of03(g03));
+
+  // 04: commits in scope and files in the tree, by whether an instruction file was in the tree.
+  const u = underInstructions(m);
+  const [s1, s2, s3] = query(store, text('04-work-after-the-first-instruction-file'));
+  const by = (rows, k) => Object.fromEntries(rows.map((r) => [String(r[k]), r]));
+  const r2 = by(s2, 'madeUnderInstructions'), r3 = by(s3, 'lastChangedUnderInstructions');
+  const row4 = (x) => (x ? [x.commits, x.docsOnly, x.firstDay, x.lastDay] : [0, 0, null, null]);
+  check(`${tag}: 04 first state of the instruction files`, [u.firstBrief.id, u.firstBrief.at.slice(0, 10)], [s1[0].firstBrief, s1[0].firstInstructionFileOn]);
+  check(`${tag}: 04 commits in scope under an instruction file and not: commits, docsOnly, first day, last day`,
+    [row4(u.under), u.other.commits ? row4(u.other) : row4(null)], [row4(r2.true), row4(r2.false)]);
+  check(`${tag}: 04 files last changed under an instruction file and not`, [u.filesUnder, u.filesOther], [r3.true?.filesInTree ?? 0, r3.false?.filesInTree ?? 0]);
+
+  // 05: rules that ended, with the date their next state without them was first seen.
+  const [q05] = query(store, text('05-rules-that-ended'));
+  check(`${tag}: 05 rules that ended (${q05.length})`, m.decisions.filter((d) => d.ended).map((d) => key02([d.path, d.title, d.last.seq, d.last.at.slice(0, 10), d.endedAt?.slice(0, 10) ?? null])).sort(),
+    q05.map((r) => key02([r.file, r.rule, r.revisions, r.lastWordsFrom, r.nextStateWithoutItOn])).sort());
+
+  // 06: current rules whose words name a file that changed after them.
+  const [q06] = query(store, text('06-rules-older-than-the-files-they-name'));
+  check(`${tag}: 06 rules older than the files they name (${q06.length})`, rulesOlderThanFiles(m).map(({ revision: v, file: f }) => [v.decision.path, v.decision.title, v.at.slice(0, 10), f.path, f.last.day, f.last.short]),
+    q06.map((r) => [r.file, r.rule, r.wordsFrom, r.names, r.fileLastChanged, r.lastChangedBy]));
+
+  // The finding cards: each card's query, run now, gives the values the data file carries, and the page's own
+  // count from the data agrees where the card is about files last changed under replaced words.
+  for (const f of raw.meta.findings) {
+    const v = m.revisions[f.revisionIndex];
+    const rows = query(store, readFileSync(path.join(root, f.query), 'utf8'))[f.statement];
+    check(`${tag}: finding "${f.title}" is one row, and the data file holds its values`, [rows.length, Object.fromEntries(Object.keys(f.values).map((k) => [k, rows[0][k]]))], [1, f.values]);
+    check(`${tag}: finding revision`, v.id, f.revision);
+    const s = staleWork(v);
+    if (s && f.values.files != null) check(`${tag}: finding files counted by the page`, s.files.length, f.values.files);
+    if (s && f.values.rustFiles != null) {
+      check(`${tag}: finding Rust files counted by the page`, [s.files.filter((x) => x.path.endsWith('.rs')).length, m.files.filter((x) => x.path.endsWith('.rs')).length],
+        [f.values.rustFiles, f.values.rustFilesInTree]);
+    }
+    // The page's generated query for the picked revision agrees with the page.
+    const g = query(store, Q.outsideRevision(v, store).text);
+    const under = commitsUnder(v);
+    if (s) check(`${tag}: generated revision query ${v.id}`, [s.files.length, s.commits.length, s.firstDay, s.lastDay, under.length, under.filter((x) => x.inScope).length],
+      [g[0][0].filesInTree, g[0][0].commitsThatLastChangedThem, g[0][0].firstDay, g[0][0].lastDay, g[1][0].commitsMadeUnderIt, g[1][0].inScope]);
+    else check(`${tag}: generated revision query ${v.id}`, [under.length, under.filter((x) => x.inScope).length], [g[0][0].commitsMadeUnderIt, g[0][0].inScope]);
+  }
+  const top = mostRewritten(m)[0].newest;
+  const [gc1, gc2] = query(store, Q.outsideCommit(top.introducedBy, store).text);
+  check(`${tag}: generated commit query ${top.introducedBy.short}`, [revisionsInForce(top.introducedBy).length, top.introducedBy.files.map((x) => x.file.path).sort()],
+    [gc1.length, gc2.map((r) => r.path)]);
+}
 
 console.log(`${failed ? 'FAILED' : 'PASSED'}: ${passed} passed, ${failed} failed`);
 process.exit(failed ? 1 : 0);

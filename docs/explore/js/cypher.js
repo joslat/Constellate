@@ -14,13 +14,13 @@ export function lit(value) {
 export function fromFile(queries, filePath, title, also = []) {
   const f = queries.files.find((x) => x.path === filePath);
   if (!f) return null;
-  return { title, file: f.path, store: f.store, text: f.text, also };
+  return { title, file: f.path, store: f.store, text: f.text, also, outside: f.store !== BUILD_STORE && f.store !== LOOP_STORE };
 }
 
-export function overview() {
+export function overview(store = BUILD_STORE) {
   return {
     title: 'What the sky draws: every decision and revision above the horizon, every commit and file below it.',
-    store: BUILD_STORE,
+    store,
     text: `// What the sky draws, counted.
 MATCH (d:Decision) WITH count(d) AS decisions
 MATCH (v:Revision) WITH decisions, count(v) AS revisions
@@ -143,10 +143,84 @@ ORDER BY relationship, other;
   };
 }
 
+// ---- Outside stores ------------------------------------------------------------------------------
+// An outside store (demo/outside/<name>.rl) holds LAST_CHANGED_BY from each file to its latest commit and no
+// TOUCHED. These views ask the questions of demo/outside-queries for one picked mark.
+
+/** The query files of an outside dataset, in the shape fromFile reads, each tied to that dataset's store. */
+export function outsideFiles(meta) {
+  return { files: meta.queryFiles.map((f) => ({ path: f.path, text: f.text, store: meta.store })) };
+}
+
+export function outsideRevision(v, store) {
+  const key = v.decision.key;
+  const under = `MATCH (:Revision {id: ${lit(v.id)}})<-[:INCLUDES]-(:Brief)<-[:MADE_UNDER]-(c:Commit)
+RETURN count(c) AS commitsMadeUnderIt, sum(CASE WHEN c.inScope THEN 1 ELSE 0 END) AS inScope, min(c.day) AS firstDay, max(c.day) AS lastDay;
+`;
+  if (v.isHead || !v.decision.head) {
+    return {
+      title: v.isHead ? `The commits made under ${v.id}, the current words of this rule.` : `The commits made under ${v.id}, the last words of a rule no longer in the file.`,
+      store, outside: true,
+      text: `// Commits made under a brief (a state of the instruction files) that held ${v.id}.
+${under}`,
+    };
+  }
+  return {
+    title: `Files last changed while ${v.id} stood, and not since: query 02 for this revision.`,
+    store, outside: true, basedOn: 'demo/outside-queries/02-still-as-it-was.cypher',
+    text: `// Files in the tree whose last change was made under a brief that held ${v.id} and not the current words
+// of the rule, leaving out the commit that replaced these words. Query 02 for one revision.
+MATCH (:Decision {key: ${lit(key)}})-[:HEAD]->(current:Revision)
+MATCH (newer:Revision)-[:SUPERSEDES]->(old:Revision {id: ${lit(v.id)}})
+MATCH (newer)-[:INTRODUCED_BY]->(replacing:Commit)
+MATCH (old)<-[:INCLUDES]-(b:Brief)<-[:MADE_UNDER]-(c:Commit)<-[:LAST_CHANGED_BY]-(f:File)
+WHERE c <> replacing AND NOT EXISTS { (b)-[:INCLUDES]->(current) }
+WITH collect(DISTINCT f.path) AS paths, collect(DISTINCT c.hash) AS commits, min(c.day) AS firstDay, max(c.day) AS lastDay
+RETURN size(paths) AS filesInTree, size(commits) AS commitsThatLastChangedThem, firstDay, lastDay;
+${under}`,
+  };
+}
+
+export function outsideCommit(c, store) {
+  return {
+    title: `Commit ${c.short}: the brief it was made under, the revisions in force, and the files whose last change it is.`,
+    store, outside: true,
+    text: `// Commit ${c.short}: the brief in its first parent's tree, and the revisions that brief held, newest first.
+MATCH (c:Commit {hash: ${lit(c.hash)}})-[:MADE_UNDER]->(b:Brief)-[:INCLUDES]->(v:Revision)
+RETURN c.short AS commit, c.subject AS subject, b.id AS brief, v.id AS revision, left(v.at, 10) AS revisionDate
+ORDER BY v.at DESC, v.id;
+// The files in the tree whose last change it is. This store keeps no other link from a commit to its files.
+MATCH (c:Commit {hash: ${lit(c.hash)}})<-[:LAST_CHANGED_BY]-(f:File)
+RETURN f.path AS path
+ORDER BY path;
+`,
+  };
+}
+
+export function outsideFile(f, store) {
+  return {
+    title: `From ${f.path} back to the words in force at its last change: query 03 with this path.`,
+    store, outside: true, basedOn: 'demo/outside-queries/03-file-back-to-the-words.cypher',
+    text: `// From a file back to the words in force when it was last changed, and from each revision forward to its
+// rule's current words over SUPERSEDES. Query 03, with this file's path written in.
+MATCH (f:File {path: ${lit(f.path)}})-[:LAST_CHANGED_BY]->(c:Commit)
+OPTIONAL MATCH (c)-[:MADE_UNDER]->(b:Brief)-[:INCLUDES]->(v:Revision)
+OPTIONAL MATCH p = (:Decision)-[:HEAD]->(:Revision)-[:SUPERSEDES*0..]->(v)
+RETURN f.path AS file, c.short AS lastChangedBy, c.day AS changedOn, b.id AS brief, v.decision AS rule, v.seq AS revision,
+       left(v.at, 10) AS wordsFrom,
+       CASE WHEN v IS NULL THEN 'no instruction file in the tree' WHEN p IS NULL THEN 'rule no longer in the file'
+            WHEN length(p) = 1 THEN 'still the current words' ELSE toString(length(p) - 1) + ' rewrites since' END AS now
+ORDER BY length(p) DESC, rule;
+`,
+  };
+}
+
 export function commandLines(view) {
   const file = view.file ?? 'query.cypher';
+  // An outside query can return more than the CLI's default of 100 rows, so these lines ask for every row.
+  const rows = view.outside ? ' --max-rows 0' : '';
   return {
-    bash: `relate query -d ${view.store} --read-only --markdown < ${file}`,
-    powershell: `Get-Content -Raw ${file} | relate query -d ${view.store} --read-only --markdown`,
+    bash: `relate query -d ${view.store} --read-only${rows} --markdown < ${file}`,
+    powershell: `Get-Content -Raw ${file} | relate query -d ${view.store} --read-only${rows} --markdown`,
   };
 }
