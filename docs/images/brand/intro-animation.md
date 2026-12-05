@@ -24,6 +24,12 @@ cut together without a seam.
   "The sentence you approved." and "Under the old rule: two sessions, one file.", with the same two amber marks.
   Then "Now you can ask.", the explorer's address, the repository address and "Built with Relate by Neo4j".
 
+- **How a delivery is recorded, 10 seconds** ([intro/arch/](intro/arch/), [a frame](intro/arch/frame.jpg)): three
+  Claude Code sessions ask the mind host for a rule over its four MCP tools; the mind host, the only writer, writes
+  fixed Cypher over Bolt to the ledger in a Relate directory store; the owner approves one sentence in the app's
+  input box; the desktop app, a browser tab on Relate's WebAssembly build, and an agent on Relate's own MCP server
+  read the graph. Built on 5 December after two reviewers said the video never shows how a delivery gets recorded.
+  It is a diagram, not a recording, and says only what the README's "How it uses Relate" section says.
 What the review changed, and why:
 
 - The first version lit six amber marks, each tied to the passing check. The recorded run has two sessions that

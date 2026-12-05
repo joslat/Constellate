@@ -1,0 +1,146 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; font-family: Inter, sans-serif; color: #f0f4fc; }
+    #arch-sky { position: absolute; inset: 0; background: linear-gradient(180deg, #16233d 0%, #0e1830 55%, #0b1322 100%); overflow: hidden; }
+    .arch-star { position: absolute; border-radius: 50%; background: #f0efec; }
+    #arch-draw { position: absolute; inset: 0; }
+    #arch-draw svg { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; }
+    .arch-wire { fill: none; stroke: #f0efec; stroke-width: 4; stroke-linecap: round; opacity: 0.85; }
+    .arch-hex { fill: #14284a; stroke: #3987e5; stroke-width: 7; stroke-linejoin: round; }
+    .arch-box { fill: #0f1626; stroke: #f0efec; stroke-width: 4; }
+    .arch-store { fill: #101b30; stroke: #45597f; stroke-width: 4; }
+    .arch-dot { fill: #0f1626; stroke: #f0efec; stroke-width: 6; }
+    .arch-label { position: absolute; white-space: nowrap; }
+    .arch-name { font-size: 32px; font-weight: 600; letter-spacing: -0.01em; color: #f0f4fc; }
+    .arch-big { font-size: 42px; font-weight: 700; letter-spacing: -0.02em; color: #f0f4fc; }
+    .arch-sub { font-size: 24px; font-weight: 400; color: #b5c3d8; }
+    .arch-mono { font-family: 'JetBrains Mono', Consolas, monospace; font-size: 21px; color: #8fa4c4; letter-spacing: 0.01em; }
+    .arch-kicker { left: 160px; top: 84px; font-family: 'JetBrains Mono', Consolas, monospace; font-size: 24px; letter-spacing: 0.1em; text-transform: uppercase; color: #8fa4c4; }
+    /* Neo4j's Relate mark: the official file, whole and still. */
+    #arch-relate-mark { position: absolute; left: 1086px; top: 404px; width: 64px; height: 64px; display: block; }
+    .arch-cap { position: absolute; left: 150px; width: 1620px; top: 930px; height: 142px; display: flex; align-items: center; justify-content: center; text-align: center;
+      font-size: 37px; font-weight: 500; line-height: 1.27; letter-spacing: -0.005em; color: #c3cee0; }
+    .arch-cap b { font-weight: 600; color: #ffffff; }
+  </style>
+  <div id="root" data-composition-id="arch" data-width="1920" data-height="1080">
+    <div id="arch-sky" class="clip" data-start="0" data-duration="10" data-track-index="1" data-layout-ignore>
+      <div id="arch-stars"></div>
+    </div>
+
+    <div id="arch-draw" class="clip" data-start="0" data-duration="10" data-track-index="2" data-layout-ignore>
+      <svg id="arch-svg" viewBox="0 0 1920 1080" xmlns="http://www.w3.org/2000/svg">
+        <!-- Wires first, so that the marks sit on top of their ends. -->
+        <path id="arch-w-s0" class="arch-wire" d="M306 330 L600 470" stroke-dasharray="326"/>
+        <path id="arch-w-s1" class="arch-wire" d="M306 480 L600 480" stroke-dasharray="294"/>
+        <path id="arch-w-s2" class="arch-wire" d="M306 630 L600 490" stroke-dasharray="326"/>
+        <path id="arch-w-store" class="arch-wire" d="M900 480 L1060 480" stroke-dasharray="160"/>
+        <path id="arch-w-you" class="arch-wire" d="M750 232 L750 400" stroke-dasharray="168"/>
+        <path id="arch-w-r0" class="arch-wire" d="M1360 450 L1466 262" stroke-dasharray="216"/>
+        <path id="arch-w-r1" class="arch-wire" d="M1360 480 L1466 480" stroke-dasharray="106"/>
+        <path id="arch-w-r2" class="arch-wire" d="M1360 510 L1466 698" stroke-dasharray="216"/>
+
+        <polygon id="arch-hex-0" class="arch-hex" points="306,330 283,369.8 237,369.8 214,330 237,290.2 283,290.2"/>
+        <polygon id="arch-hex-1" class="arch-hex" points="306,480 283,519.8 237,519.8 214,480 237,440.2 283,440.2"/>
+        <polygon id="arch-hex-2" class="arch-hex" points="306,630 283,669.8 237,669.8 214,630 237,590.2 283,590.2"/>
+
+        <rect id="arch-host" class="arch-box" x="600" y="400" width="300" height="160" rx="26"/>
+        <rect id="arch-store" class="arch-store" x="1060" y="380" width="300" height="200" rx="26"/>
+
+        <g id="arch-you">
+          <circle cx="750" cy="200" r="24" fill="#0f1626" stroke="#ffffff" stroke-width="9"/>
+          <circle cx="750" cy="200" r="8" fill="#ffffff"/>
+        </g>
+
+        <circle id="arch-dot-0" class="arch-dot" cx="1480" cy="250" r="13"/>
+        <circle id="arch-dot-1" class="arch-dot" cx="1480" cy="480" r="13"/>
+        <circle id="arch-dot-2" class="arch-dot" cx="1480" cy="710" r="13"/>
+      </svg>
+
+      <div id="arch-kicker" class="arch-label arch-kicker">How a delivery is recorded</div>
+
+      <div id="arch-l-sessions" class="arch-label" style="left: 160px; top: 706px; width: 200px; text-align: center;">
+        <div class="arch-name">Claude Code</div><div class="arch-sub">sessions</div>
+      </div>
+      <div id="arch-l-mcp" class="arch-label arch-mono" style="left: 372px; top: 246px; width: 230px; text-align: center; line-height: 1.35;">4 MCP tools<br>read_decision<br>propose_revision</div>
+
+      <div id="arch-l-host" class="arch-label" style="left: 600px; top: 432px; width: 300px; text-align: center;">
+        <div class="arch-big">Mind host</div><div class="arch-sub">the only writer</div>
+      </div>
+
+      <div id="arch-l-cypher" class="arch-label arch-mono" style="left: 900px; top: 420px; width: 160px; text-align: center; line-height: 1.3;">fixed<br>Cypher</div>
+      <div id="arch-l-bolt" class="arch-label arch-mono" style="left: 900px; top: 496px; width: 160px; text-align: center;">over Bolt</div>
+
+      <img id="arch-relate-mark" src="assets/relate-mark.png" alt="Relate">
+      <div id="arch-l-store" class="arch-label" style="left: 1162px; top: 408px;"><div class="arch-big">Relate</div></div>
+      <div id="arch-l-store2" class="arch-label arch-sub" style="left: 1086px; top: 486px; line-height: 1.3;">the ledger, a graph<br>in a directory store</div>
+
+      <div id="arch-l-you" class="arch-label" style="left: 796px; top: 166px;">
+        <div class="arch-name">You, in the app's input box</div><div class="arch-sub">approve one sentence: it becomes the rule</div>
+      </div>
+
+      <div id="arch-l-r0" class="arch-label" style="left: 1512px; top: 222px;"><div class="arch-name">Desktop app</div><div class="arch-sub">sessions, rules, files, checks</div></div>
+      <div id="arch-l-r1" class="arch-label" style="left: 1512px; top: 452px;"><div class="arch-name">A browser tab</div><div class="arch-sub">Relate's WebAssembly build</div></div>
+      <div id="arch-l-r2" class="arch-label" style="left: 1512px; top: 682px;"><div class="arch-name">Your own agent</div><div class="arch-sub">Relate's MCP server</div></div>
+    </div>
+
+    <div id="arch-cap-1" class="clip arch-cap" data-start="0.5" data-duration="3.1" data-track-index="3"><span class="s">An agent asks for a rule. <b>The delivery is recorded.</b></span></div>
+    <div id="arch-cap-2" class="clip arch-cap" data-start="3.7" data-duration="2.6" data-track-index="3"><span class="s">It may propose. <b>Only you approve.</b></span></div>
+    <div id="arch-cap-3" class="clip arch-cap" data-start="6.4" data-duration="3.6" data-track-index="3"><span class="s"><b>One Relate graph.</b> Three ways to read it.</span></div>
+  </div>
+  <script>
+    // The same seeded sky as the opening and the close.
+    (function () {
+      let seed = 20261205;
+      const rnd = () => (seed = (seed * 1664525 + 1013904223) >>> 0) / 4294967296;
+      const box = document.getElementById("arch-stars");
+      for (let i = 0; i < 46; i++) {
+        const s = document.createElement("div");
+        s.className = "arch-star";
+        const size = 2 + rnd() * 3;
+        s.style.cssText = `left:${(rnd() * 1920).toFixed(1)}px;top:${(rnd() * 1080).toFixed(1)}px;width:${size.toFixed(1)}px;height:${size.toFixed(1)}px;opacity:${(0.18 + rnd() * 0.34).toFixed(2)}`;
+        box.appendChild(s);
+      }
+    })();
+
+    const tl = gsap.timeline({ paused: true });
+    const hide = (sel) => tl.set(sel, { opacity: 0 }, 0);
+    const pop = (sel, origin, t) => { hide(sel); tl.fromTo(sel, { opacity: 0, scale: 0.6, svgOrigin: origin }, { opacity: 1, scale: 1, svgOrigin: origin, duration: 0.32, ease: "back.out(2)" }, t); };
+    const rise = (sel, t) => { hide(sel); tl.fromTo(sel, { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 0.45, ease: "power2.out" }, t); };
+    const wire = (sel, len, t, d = 0.5) => tl.fromTo(sel, { strokeDashoffset: len }, { strokeDashoffset: 0, duration: d, ease: "power2.inOut" }, t);
+    const fade = (sel, t) => { hide(sel); tl.fromTo(sel, { opacity: 0 }, { opacity: 1, duration: 0.4, ease: "power1.out" }, t); };
+    const cap = (sel, t, len) => {
+      tl.fromTo(sel + " .s", { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.4, ease: "power2.out" }, t);
+      if (len) tl.fromTo(sel + " .s", { opacity: 1 }, { opacity: 0, duration: 0.3, ease: "power1.in" }, t + len - 0.3);
+    };
+
+    tl.fromTo("#arch-stars", { opacity: 0 }, { opacity: 1, duration: 0.5, ease: "power1.out" }, 0);
+    rise("#arch-kicker", 0.1);
+
+    // 0.3: the sessions, then the mind host. Each asks for a rule; the delivery is recorded.
+    pop("#arch-hex-0", "260 330", 0.3); pop("#arch-hex-1", "260 480", 0.45); pop("#arch-hex-2", "260 630", 0.6);
+    rise("#arch-l-sessions", 0.7);
+    fade("#arch-host", 1.0); rise("#arch-l-host", 1.1);
+    wire("#arch-w-s0", 326, 1.3); wire("#arch-w-s1", 294, 1.4); wire("#arch-w-s2", 326, 1.5);
+    rise("#arch-l-mcp", 1.6);
+    cap("#arch-cap-1", 0.6, 3.0);
+
+    // 2.2: the only writer writes the ledger to Relate.
+    wire("#arch-w-store", 160, 2.2, 0.4);
+    fade("#arch-store", 2.5); fade("#arch-relate-mark", 2.7); rise("#arch-l-store", 2.7); rise("#arch-l-store2", 2.9);
+    rise("#arch-l-cypher", 2.4); rise("#arch-l-bolt", 2.5);
+
+    // 3.8: only the owner approves.
+    pop("#arch-you", "750 200", 3.8);
+    rise("#arch-l-you", 3.95);
+    wire("#arch-w-you", 168, 4.2, 0.45);
+    cap("#arch-cap-2", 3.8, 2.5);
+
+    // 6.4: one graph, three ways to read it.
+    wire("#arch-w-r0", 216, 6.4, 0.45); pop("#arch-dot-0", "1480 250", 6.8); rise("#arch-l-r0", 6.85);
+    wire("#arch-w-r1", 106, 6.8, 0.35); pop("#arch-dot-1", "1480 480", 7.1); rise("#arch-l-r1", 7.15);
+    wire("#arch-w-r2", 216, 7.2, 0.45); pop("#arch-dot-2", "1480 710", 7.6); rise("#arch-l-r2", 7.65);
+    cap("#arch-cap-3", 6.5, 0);
+
+    window.__timelines["arch"] = tl;
+  </script>
+</template>
