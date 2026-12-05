@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Relate in the browser: spike</title>
+<style>body{font:15px system-ui;max-width:60rem;margin:2rem auto;padding:0 1rem}pre{background:#f3f3f3;padding:.8rem;overflow:auto}</style></head>
+<body>
+<h1>Relate in the browser: spike</h1>
+<p>Loads <code>@relate/relate-wasm</code> 1.5.0 (pinned CDN), replays <code>seed.cypher</code> into an in-memory store, runs <code>02-path-to-your-words.cypher</code>.</p>
+<p id="status">Loading...</p>
+<h2>Query</h2><pre id="q"></pre>
+<h2>Result row(s)</h2><pre id="out"></pre>
+<script type="module">
+// Pinned version on jsDelivr: the 7 MB .wasm is not committed to the repository.
+import init, { RelateDb } from "https://cdn.jsdelivr.net/npm/@relate/relate-wasm@1.5.0/relate.js";
+const $ = id => document.getElementById(id);
+try {
+  await init("https://cdn.jsdelivr.net/npm/@relate/relate-wasm@1.5.0/relate_bg.wasm");
+  const [seed, query] = await Promise.all(
+    ["seed.cypher", "02-path-to-your-words.cypher"].map(f => fetch(f).then(r => { if (!r.ok) throw new Error(f + " " + r.status); return r.text(); })));
+  const db = new RelateDb();
+  const errs = db.executeScript(seed).map(e => JSON.parse(e).error).filter(Boolean);
+  if (errs.length) throw new Error("seed: " + errs.join("; "));
+  const res = JSON.parse(db.execute(query, null));
+  if (res.error) throw new Error(res.error);
+  $("q").textContent = query;
+  $("out").textContent = JSON.stringify(res.rows, null, 2);
+  $("status").textContent = "OK: " + res.rows.length + " row(s) in " + res.elapsed_ms.toFixed(1) + " ms";
+} catch (e) { $("status").textContent = "FAILED: " + e.message; }
+</script></body></html>
