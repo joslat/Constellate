@@ -2,7 +2,7 @@ using Constellate.Contracts;
 
 namespace Constellate.App;
 
-public enum TimelineMarkKind { Words, Delivery, Artifact, Check, Proposal, Task, TaskFinished, SessionEndRequest, TaskArchived, TaskRestored, SessionCommand }
+public enum TimelineMarkKind { Words, Delivery, Artifact, Check, Proposal, Task, TaskFinished, SessionEndRequest, TaskArchived, TaskRestored, SessionCommand, ToolCall }
 public enum TimelineLaneKind { Words, Session, Unattributed }
 public sealed record TimelineLane(string Id, string Label, string? Role, DateTimeOffset? Started, DateTimeOffset? Ended,
     TimelineLaneKind Kind, string? SessionId = null, string? Author = null);
@@ -11,6 +11,9 @@ public sealed record TimelineMark(string Id, string Lane, TimelineMarkKind Kind,
 {
     internal string? ObservationSource { get; init; }
     internal bool IsCommandFact { get; init; }
+    /// <summary>A tool call: when it stopped being open, if that was recorded, and its state at the clock.</summary>
+    internal DateTimeOffset? Until { get; init; }
+    internal ToolCallState? CallState { get; init; }
 }
 public sealed record RevisionSpan(RuleNode Revision, DateTimeOffset? ReplacedAt);
 
@@ -61,6 +64,11 @@ public sealed record TimelineProjection(IReadOnlyList<TimelineLane> Lanes, IRead
                 marks.Add(new(observedCommand.Session, SessionLane(observedCommand.Session), TimelineMarkKind.SessionCommand, fact.At,
                     SessionCommandPresentation.Fact(fact.Fact, observedCommand.Revision is not null, observedCommand.Overseer is not null), [])
                     { ObservationSource = fact.Source, IsCommandFact = true });
+        // One small bead per recorded tool call, in its session's lane: from the call to its return, hollow while open.
+        foreach (var call in scene.ToolCalls.Calls)
+            if (scene.Sessions.ContainsKey(call.Session))
+                marks.Add(new(call.Id, SessionLane(call.Session), TimelineMarkKind.ToolCall, call.CalledAt, call.Label, [])
+                    { Until = call.ClosedAt, CallState = call.State });
         foreach (var group in scene.Deliveries.GroupBy(item => (item.Session, item.Packet)))
         {
             var revisions = group.Select(item => item.Revision).Distinct(StringComparer.Ordinal).ToArray();

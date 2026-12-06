@@ -72,7 +72,9 @@ public sealed class TimelineView : Grid
             (model.Marks.Any(mark => mark.Kind == TimelineMarkKind.TaskRestored) ? "R task restored   " : "") +
             // A diamond is a rule change: here, a proposal, drawn dashed. A delivery has its own mark.
             "▽ delivery   ○ file observation   □ check   ◎ " + (controller.Document.RecordingContext is null ? "your sentence" : "recorded sentence") +
-            "   ● other captured words   ◇ proposal (dashed)";
+            "   ● other captured words   ◇ proposal (dashed)" +
+            (model.Marks.Any(mark => mark.Kind == TimelineMarkKind.ToolCall)
+                ? "   ▬ tool call, to its return · hollow while open · dashed: return not reported" : "");
         timing.Text = model.TimingNote;
         runLegend.IsVisible = model.Runs.Groups.Count > 0;
         canvas.Height = Math.Max(470, 170 + model.Rules.Select(rule => rule.Revision.Key).Distinct().Count() * 45
@@ -94,6 +96,9 @@ public sealed partial class TimelineCanvas(ReplayController controller, Func<Tim
     }
     private readonly List<HitTarget> targets = [];
     private readonly List<HitTarget> captions = [];
+    private readonly List<(string Id, ToolCallState? State)> toolBeads = [];
+    /// <summary>The tool-call beads painted in the last frame, with their state.</summary>
+    internal IReadOnlyList<(string Id, ToolCallState? State)> ToolBeads => toolBeads;
     private const double Left = 155, Right = 20;
     private bool fullDetails;
     internal bool FullDetails
@@ -121,6 +126,7 @@ public sealed partial class TimelineCanvas(ReplayController controller, Func<Tim
         context.FillRectangle(Night.Ground, new Rect(Bounds.Size));
         targets.Clear();
         captions.Clear();
+        toolBeads.Clear();
         BeginObservationPaint();
         var model = projection();
         if (model.From is null || model.Through is null || Bounds.Width <= Left + Right)
@@ -233,11 +239,18 @@ public sealed partial class TimelineCanvas(ReplayController controller, Func<Tim
                 }
             }
             var laneMarks = model.Marks.Where(item => item.Lane == lane.Id).ToArray();
+            var laneIdentity = lane.SessionId is { } laneSession && controller.Scene.Sessions.TryGetValue(laneSession, out var laneNode)
+                ? HarnessPresentation.Brush(laneNode.Harness) : Night.Muted;
             var groups = model.Runs.Groups.Where(group => group.RootSession == lane.SessionId).ToArray();
             var lowerRowAvailable = groups.Length == 0 && laneMarks.All(mark => mark.At is not null);
             DrawDepartures(context, lane.Id);
             foreach (var mark in laneMarks)
             {
+                if (mark.Kind == TimelineMarkKind.ToolCall)
+                {
+                    ToolCallBead(context, mark, X, y, laneIdentity, model.ObservedThrough);
+                    continue;
+                }
                 if (mark.At is null)
                 {
                     using var arrival = context.PushOpacity(AppearanceOf(mark));
@@ -328,6 +341,22 @@ public sealed partial class TimelineCanvas(ReplayController controller, Func<Tim
             if (controller.SelectionKind == ReplaySelectionKind.ObservedMember && controller.Selection == member.Id)
                 context.DrawRectangle(null, new Pen(Night.Text, 1), new Rect(Left - 5, row - 6, Bounds.Width - Left - Right + 5, 13), 2, 2);
         }
+    }
+
+    /// <summary>One tool call: a small bead under the lane's bar, from the call to its return. Filled in the harness colour
+    /// once it returned, hollow while it is open, dashed when its return was not reported. Its arguments and output are not recorded.</summary>
+    private void ToolCallBead(DrawingContext context, TimelineMark mark, Func<DateTimeOffset, double> xAt, double laneY, IBrush identity,
+        DateTimeOffset? observedThrough)
+    {
+        var start = xAt(mark.At!.Value);
+        var end = mark.Until is { } until ? xAt(until)
+            : mark.CallState == ToolCallState.Open && observedThrough is { } through ? xAt(through) : start;
+        var bead = new Rect(start - 3, laneY + 23, Math.Max(6, end - start + 6), 6);
+        using var arrival = context.PushOpacity(AppearanceOf(mark));
+        if (mark.CallState == ToolCallState.Returned) context.DrawRectangle(identity, null, bead, 1, 1);
+        else if (mark.CallState == ToolCallState.Open) context.DrawRectangle(Night.Ground, new Pen(Night.Text, 1.2), bead, 1, 1);
+        else context.DrawRectangle(Night.Ground, new Pen(Night.Muted, 1.2, new DashStyle([2, 2], 0)), bead, 1, 1);
+        toolBeads.Add((mark.Id, mark.CallState));
     }
 
     private static SceneKind? ConversationObservation(TimelineMarkKind kind) => kind switch

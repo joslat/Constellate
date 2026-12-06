@@ -38,6 +38,8 @@ public sealed class WorkspaceTaskSession : IDisposable
                 task.GetProperty("id").GetString() != source.OwnedTask,
             SceneKind.SessionEnded => !projected || !observation.Payload.TryGetProperty("origin", out var origin) || origin.GetString() != "owned-cli-exit",
             SceneKind.HarnessObserved => projected || !observation.Payload.TryGetProperty("Cli", out _),
+            // A tool call and its return, as recorded native frames only: they never project and never deliver.
+            SceneKind.ToolCalled or SceneKind.ToolReturned => projected || !observation.Payload.TryGetProperty("Cli", out _),
             SceneKind.FileWritten => source.RuleReadOnly || !projected || !IsCapturedFile(observation),
             SceneKind.SessionCommandObserved => !projected,
             SceneKind.TurnEnded => !projected || !IsCapturedReply(observation) || Volatile.Read(ref confirmedInitialization) is null,

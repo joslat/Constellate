@@ -490,6 +490,7 @@ public sealed partial class MainWindow : Window
         _focusedSurfaceBeforeRefresh = null;
         _canvas.PresentSelection();
         _canvas.PresentMarks(_workspaceScroll.IsEnabled && _controller.View == ReplayView.Workspace, animateSurfaces);
+        _canvas.PresentWork(_workspaceScroll.IsEnabled && _controller.View == ReplayView.Workspace, animateSurfaces);
         _canvas.RefreshKeyboardAccess();
         _canvas.InvalidateVisual();
         RestoreNavigationFocus(navigationFocus);

@@ -24,7 +24,8 @@ internal static class ControlledTestHost
 /// Constellate bridge named in the MCP configuration it was given, and looks a rule up through that bridge once per turn.
 /// It decides nothing: the test tells it which key to read first, and afterwards it reads the key named in the message.
 /// A test can hold a turn open, have a turn end without a lookup, or have the child post an event with the session's own
-/// credential, to show what a session can and cannot bring about.
+/// credential, to show what a session can and cannot bring about. On request it also reports its calls as Claude Code's
+/// tool_use and tool_result frames, and can hold a call open or leave one without a return.
 /// Like Claude Code, it keeps a native session only when it is not told <c>--no-session-persistence</c>, and it continues
 /// one only when <c>--resume</c> names a session it kept. Anything else it refuses: it says so on stderr and exits with 1
 /// before it reads any input. A test can also have it refuse a kept session, or open another session than the one named.
@@ -48,6 +49,16 @@ internal static class ControlledOwnedClaudeChild
     /// <summary>When present, the native session id a first process reports, in place of <see cref="NativeSession"/>.</summary>
     internal const string NativeSessionFile = "native-session-id";
     internal static string KeptSessionFile(string native) => "kept-" + native;
+    /// <summary>When present, the child reports each tool call it makes as Claude Code does: an assistant frame with a top-level
+    /// tool_use block, and later a user frame with its tool_result. Without it the child reports no tool frames at all.</summary>
+    internal const string ToolFramesFile = "tool-frames";
+    /// <summary>With <see cref="ToolFramesFile"/>: one native tool name per line. Each is reported as a call and its return before the
+    /// rule lookup of the first turn. The child runs nothing for them: their input and output are the markers below.</summary>
+    internal const string NativeToolsFile = "native-tools";
+    /// <summary>With <see cref="ToolFramesFile"/>: a native tool name reported as a call after the lookup, whose return never comes.</summary>
+    internal const string UnreturnedToolFile = "unreturned-tool";
+    internal const string ToolInputMarker = "controlled-tool-input-marker";
+    internal const string ToolOutputMarker = "controlled-tool-output-marker";
     private static readonly Regex NamedInput = new("with this exact input: (\\{[^{}]*\\})", RegexOptions.CultureInvariant);
 
     /// <summary>The path a test passes as the Claude Code executable: this test project's own native host.</summary>
@@ -57,6 +68,9 @@ internal static class ControlledOwnedClaudeChild
     internal static string HoldFile(int turn) => "hold-turn-" + turn;
     internal static string ReleaseFile(int turn) => "release-turn-" + turn;
     internal static string SkipLookupFile(int turn) => "skip-lookup-turn-" + turn;
+    /// <summary>With <see cref="ToolFramesFile"/>: the lookup's call is reported and held open until the release file appears.</summary>
+    internal static string HoldToolFile(int turn) => "hold-tool-turn-" + turn;
+    internal static string ReleaseToolFile(int turn) => "release-tool-turn-" + turn;
 
     internal static bool IsLaunch(string[] args) => Follows(args, "--output-format", "stream-json") &&
         Follows(args, "--input-format", "stream-json") && args.Contains("--replay-user-messages") && args.Contains("--mcp-config");
@@ -122,21 +136,62 @@ internal static class ControlledOwnedClaudeChild
                     });
                 }
                 Emit(new { type = "user", isReplay = true, session_id = native, uuid = input.GetProperty("uuid"), message = input.GetProperty("message") });
+                var toolFrames = File.Exists(Path.Combine(control, ToolFramesFile));
+                var calls = 0;
+                var turnNumber = turn;
+                string ToolUse(string name, object toolInput)
+                {
+                    var id = "toolu_controlled_" + turnNumber + "_" + ++calls;
+                    Emit(new
+                    {
+                        type = "assistant", session_id = native, parent_tool_use_id = (string?)null,
+                        message = new { id = "msg_" + id, role = "assistant", content = new object[] { new { type = "tool_use", id, name, input = toolInput } } }
+                    });
+                    Journal(new { entry = "tool-use", turn = turnNumber, id, name });
+                    return id;
+                }
+                void ToolResult(string id, string output)
+                {
+                    Emit(new
+                    {
+                        type = "user", session_id = native, parent_tool_use_id = (string?)null,
+                        message = new { role = "user", content = new object[] { new { type = "tool_result", tool_use_id = id, content = new[] { new { type = "text", text = output } } } } }
+                    });
+                    Journal(new { entry = "tool-result", turn = turnNumber, id });
+                }
+                if (toolFrames && turn == 1 && File.Exists(Path.Combine(control, NativeToolsFile)))
+                    foreach (var name in (await File.ReadAllLinesAsync(Path.Combine(control, NativeToolsFile))).Where(line => line.Length > 0))
+                    {
+                        var call = ToolUse(name, new { file_path = ToolInputMarker });
+                        await Task.Delay(30);
+                        ToolResult(call, ToolOutputMarker);
+                    }
                 // Only a first process starts from the task brief. A continued one reads a rule only when a message names it.
                 var key = turn == 1 && resumed is null ? (await File.ReadAllTextAsync(Path.Combine(control, InitialKeyFile))).Trim()
                     : NamedInput.Match(text) is { Success: true } named
                         ? JsonDocument.Parse(named.Groups[1].Value).RootElement.GetProperty("key").GetString() : null;
                 if (key is not null && !File.Exists(Path.Combine(control, SkipLookupFile(turn))))
                 {
+                    var lookup = toolFrames ? ToolUse("mcp__constellate__read_decision", new { key }) : null;
+                    if (lookup is not null && File.Exists(Path.Combine(control, HoldToolFile(turn))))
+                        for (var waited = 0; !File.Exists(Path.Combine(control, ReleaseToolFile(turn))); waited++)
+                        {
+                            if (waited > 6000) return 46;
+                            await Task.Delay(20);
+                        }
                     // The echo above and this lookup reach the host on separate channels, as they do for the native client.
                     await Task.Delay(250);
                     var result = await mind.CallToolAsync("read_decision", new Dictionary<string, object?> { ["key"] = key });
-                    Journal(new
+                    var content = string.Concat(result.Content.OfType<TextContentBlock>().Select(block => block.Text));
+                    Journal(new { entry = "lookup", turn, key, error = result.IsError == true, content });
+                    if (lookup is not null)
                     {
-                        entry = "lookup", turn, key, error = result.IsError == true,
-                        content = string.Concat(result.Content.OfType<TextContentBlock>().Select(block => block.Text))
-                    });
+                        await Task.Delay(30);
+                        ToolResult(lookup, ToolOutputMarker + " " + content);
+                    }
                 }
+                if (toolFrames && turn == 1 && File.Exists(Path.Combine(control, UnreturnedToolFile)))
+                    ToolUse((await File.ReadAllTextAsync(Path.Combine(control, UnreturnedToolFile))).Trim(), new { command = ToolInputMarker });
                 if (File.Exists(Path.Combine(control, HoldFile(turn))))
                     for (var waited = 0; !File.Exists(Path.Combine(control, ReleaseFile(turn))); waited++)
                     {
