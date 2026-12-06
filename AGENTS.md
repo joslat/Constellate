@@ -76,6 +76,13 @@ app. Outside repositories are data: read them from bare clones kept outside this
 run nothing from them, store no person's name, and use only clearly permissive licences with
 attribution. Nothing is drawn that is not data. See `docs/build-authority.md`.
 
+On 6 December the user set what follows the submission plan: once every task of `docs/submission-plan.json` is
+done except the submission itself, advance the desktop app along the original plan (`docs/execution-plan.md`,
+with `docs/submission-status-2026-12-04.html` as the list of what was open). Until then the parked tasks stay
+parked. Work on the app goes on a side branch and reaches `main` only when the full app tests pass and an agent
+that did not write it has checked it, so that nothing the README, the explorer or the video shows is put at risk.
+A general go-ahead is not permission to use the owner's screen, to spend on a model, or to publish anything.
+
 ## The loop
 
 Everything else waits until this works on one harness, now Claude Code under the user's

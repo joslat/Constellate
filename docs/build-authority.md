@@ -245,3 +245,13 @@ the submission. The fixed dates, actual human composer approval and existing
 acceptance gates still apply.
 [Track tasks D16–D24](tracks/D-workbench-and-lifecycle.md) · [Product lifecycle](what-is-constellate.html#lifecycle) ·
 [Knowledge scope design](design/application.md#knowledge-scopes)
+
+## 6 December 2026: after the submission plan, the app
+
+The user, on what to do when the tracker's tasks are finished: "and if all is done, advance the constellate app as
+much as possible, yes? [...] the original PLAN, after [the tracker] is fully done (except the submit)." Earlier the
+same night: "work autonomously and take the most meaningful decisions without me. I approve it all." and, on the
+film's opening, "what is more impactful and will give higher score." Decisions taken under that: the film opens on
+Relate's own repository; the findings on instruction files that name what the tree does not have were built and
+merged after an independent check; block/goose left the film. Not covered by a general go-ahead, as that night
+showed: the owner's screen (the owner was still at the PC), model spend, and anything public.

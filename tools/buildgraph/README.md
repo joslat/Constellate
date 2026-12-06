@@ -251,7 +251,10 @@ pwsh -NoProfile -File tools/buildgraph/Build-OutsideGraph.ps1 -Repository <bare 
 The three shipped stores, their sources, counts, findings and limits are in `demo/outside/README.md`; their
 queries are in `demo/outside-queries/`. `Export-OutsideData.ps1` writes `docs/explore/data/outside-<name>.json`
 and `docs/explore/data/datasets.json` from the stores; a store's finding cards come from
-`demo/outside/<name>.cards.json`, whose numbers are filled from the named query's output.
+`demo/outside/<name>.cards.json`, whose numbers are filled from the named query's output. A card about quoted words
+(queries 20 and 21, one row per phrase) names its row, and the exporter takes the revisions that carry the words
+from that row; the card's `tree` holds what the tree has, as words beside the git commands that printed it,
+because the stores hold no file contents.
 `Test-OutsideGraph.ps1` builds a synthetic repository (with a two-parent merge), checks the importer, the queries,
 the scope and the limit, and checks the committed stores, their subjects and the outputs of queries 10 to 12
 against `demo/outside/README.md`.

@@ -191,8 +191,23 @@ export function createSky(canvas, model, { onPick, onHover, onIntroDone = () => 
   // ---- What a selection lights ----------------------------------------------------------------
   function derive() {
     const s = state.selected;
-    derived = { lit: new Set(), litBriefs: new Set(), amberFiles: new Set(), amberCommits: new Set(), path: null, ring: new Set(), fan: null, stale: null };
+    derived = { lit: new Set(), litBriefs: new Set(), amberFiles: new Set(), amberCommits: new Set(), path: null, ring: new Set(), fan: null, stale: null, carry: null };
+    canvas.dataset.carriers = '0';
     if (!s) return;
+    if (s.kind === 'revision' && state.carry?.length) {
+      // A finding about quoted words: every revision that carries them, and the commits made while any one stood.
+      const carry = state.carry;
+      const under = [...new Set(carry.flatMap((v) => commitsUnder(v)))].sort((a, b) => a.t - b.t || a.i - b.i);
+      for (const c of under) derived.lit.add(c);
+      for (const v of carry) for (const b of v.briefs) derived.litBriefs.add(b);
+      const step = Math.max(1, Math.ceil(under.length / FAN_CAP));
+      derived.fan = { all: under.length, drawn: under.filter((_, i) => i % step === 0) };
+      derived.carry = carry;
+      for (const v of carry) derived.ring.add(v);
+      canvas.dataset.carriers = String(carry.length);
+      canvas.dataset.carriedCommits = String(under.length);
+      return;
+    }
     if (s.kind === 'revision') {
       const under = commitsUnder(s);
       for (const c of under) derived.lit.add(c);
@@ -426,6 +441,15 @@ export function createSky(canvas, model, { onPick, onHover, onIntroDone = () => 
       for (const v of sel.decision.revisions) drawStar(v, true);
       const [sx, sy] = L.pos.get(sel);
       ring(sx, sy, starR(sel) + 5, C.white, 1.5);
+      // Quoted words: a ring on every revision that carries them, and the caption counts those and their commits.
+      if (derived.carry) {
+        for (const v of derived.carry) { const [vx, vy] = L.pos.get(v); ring(vx, vy, starR(v) + 3.5, C.white, 1.2); }
+        const name = model.outside ? sel.decision.title : sel.decision.key;
+        label(`${name.length > 60 ? name.slice(0, 59) + '…' : name}: the quoted words`, L.right - 2, 12, C.white, { align: 'right', size: L.narrow ? 11 : 12, weight: 600 });
+        label(`in ${count(derived.carry.length, 'revision', 'revisions')} · ${count(derived.fan.all, 'commit', 'commits')} made while one stood`, L.right - 2, 27, C.muted, { align: 'right', size: L.narrow ? 10 : 11, weight: 500 });
+        if (derived.path) drawPath(derived.path);
+        return;
+      }
       // The caption sits above the rule rows, at the top right, so it never hides a star.
       const k = underCount.get(sel);
       const status = sel.isHead ? ' (current)' : sel.supersededBy ? ' (replaced)' : ' (no longer in the file)';

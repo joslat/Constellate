@@ -10,7 +10,10 @@ shape of build.json (tables are {columns, rows}; a reference to another table is
 lighter outside schema, plus a meta block. Every value comes from a query on the store. The cards file holds only
 words and order: the dataset's place in datasets.json, a one-line description, and for each finding a title, a
 line with {placeholders}, the id of the revision to select, for a finding about two texts at once the id of the
-second revision (with), and the query file (and statement) whose single row fills the placeholders. Then writes docs/explore/data/datasets.json: this repository's
+second revision (with), and the query file (and statement) whose single row fills the placeholders. A query that
+returns one row per quoted phrase is narrowed by the card's row (column values that pick one row); its carriedBy
+column becomes the finding's carriers. A card about quoted words also carries what the tree has (tree): words and
+the git commands they were read with, outside the graph, because the store holds no file contents. Then writes docs/explore/data/datasets.json: this repository's
 own build first, then each outside dataset. The output is ordered and carries no time stamp.
 
 .EXAMPLE
@@ -216,7 +219,13 @@ foreach ($n in $names) {
         $statementCount = @([regex]::Matches(($text -split "`r?`n" | Where-Object { $_ -notmatch '^\s*//' }) -join "`n", ';\s*(\n|$)')).Count
         $statement = if ($card.PSObject.Properties['statement']) { [int]$card.statement } else { 0 }
         $rows = (Invoke-Script -Store $store -Text $text -Statements $statementCount)[$statement]
-        if (@($rows).Count -ne 1) { throw "Finding '$($card.title)': $($card.query) statement $statement returned $(@($rows).Count) rows, not 1." }
+        # A query with one row per quoted phrase: the card names its row by the values of some of its columns.
+        $rowKey = [ordered]@{}
+        if ($card.PSObject.Properties['row']) {
+            foreach ($p in $card.row.PSObject.Properties) { $rowKey[$p.Name] = [string]$p.Value }
+            $rows = @(@($rows) | Where-Object { $r = $_; @($rowKey.Keys | Where-Object { -not $r.PSObject.Properties[$_] -or [string]$r.$_ -cne $rowKey[$_] }).Count -eq 0 })
+        }
+        if (@($rows).Count -ne 1) { throw "Finding '$($card.title)': $($card.query) statement $statement returned $(@($rows).Count) rows$(if ($rowKey.Count) { ' that match its row' }), not 1." }
         $row = @($rows)[0]
         $values = [ordered]@{}
         $line = [regex]::Replace([string]$card.line, '\{([A-Za-z0-9_]+)\}', {
@@ -233,6 +242,20 @@ foreach ($n in $names) {
         if ($card.PSObject.Properties['with']) {
             if (-not $revisionIndex.ContainsKey([string]$card.with)) { throw "Finding '$($card.title)': no revision $($card.with)." }
             $finding.with = [string]$card.with; $finding.withIndex = $revisionIndex[[string]$card.with]
+        }
+        # A finding about quoted words: the row it was read from, the revisions that carry the words (from the
+        # query's carriedBy, newest first), and what the tree has, read outside the graph with git and given as
+        # words with the commands beside them. The store holds no file contents, so that part is not a query.
+        if ($rowKey.Count) { $finding.row = $rowKey }
+        if ($row.PSObject.Properties['carriedBy']) {
+            $carried = @($row.carriedBy | ForEach-Object { [string]$_ })
+            foreach ($id in $carried) { if (-not $revisionIndex.ContainsKey($id)) { throw "Finding '$($card.title)': no revision $id." } }
+            $finding.phrase = [string]$row.phrase
+            $finding.carriers = @($carried | ForEach-Object { $revisionIndex[$_] })
+            if ($finding.carriers[0] -ne $finding.revisionIndex) { throw "Finding '$($card.title)': its revision is not the newest that carries the words." }
+        }
+        if ($card.PSObject.Properties['tree']) {
+            $finding.tree = [ordered]@{ says = [string]$card.tree.says; read = @($card.tree.read | ForEach-Object { [ordered]@{ command = [string]$_.command; output = [string]$_.output } }) }
         }
         $findings.Add($finding)
     }

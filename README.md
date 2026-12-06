@@ -214,7 +214,7 @@ alias relate="$(pwsh tools/relate/Get-Relate.ps1 | tail -1)"                    
 Set-Alias relate (pwsh tools/relate/Get-Relate.ps1 | Select-Object -Last 1)               # PowerShell
 ```
 
-Keep `--read-only`: Relate 1.0.1 rewrites a `.rl` file when it opens it without the flag (1.5.0 does not). Add
+In a terminal, leave out `--markdown` and Relate prints a table fitted to the window. Keep `--read-only`: Relate 1.0.1 rewrites a `.rl` file when it opens it without the flag (1.5.0 does not). Add
 `--max-rows 0` for more than 100 rows. All queries, with their outputs: [`demo/README.md`](demo/README.md) for
 the recorded run and this build, [`demo/outside/README.md`](demo/outside/README.md) for the outside repositories.
 
@@ -239,16 +239,34 @@ Relate binary and import the recorded observations into an isolated store. On Wi
 and reports 23 rows before the approved rule, 24 rows after, and the exact approved sentence. The first command
 also passed on GitHub's Linux and macOS runners; **the app's window is verified on Windows only.**
 
-**5. Live, with a model.** The [walkthrough](https://joslat.github.io/Constellate/walkthrough.html#live) shows how
-to start the roles, approve the rule and rerun the check.
-
-<details>
-<summary>The command (Windows; use your own absolute paths)</summary>
+**5. Live, with a model.** From the root of a clone, in PowerShell 7:
 
 ```powershell
-dotnet build Constellate.slnx -c Release
-dotnet run --project src/Constellate.App -c Release --no-build -- --live --dotnet 'C:\Program Files\dotnet\dotnet.exe' --harness claude-code --claude-executable 'C:\path\to\claude.exe' --relate-binary './tools/relate/bin/relate-windows-amd64.exe' --workspace 'C:\path\to\repository'
+pwsh demo/live.ps1                                   # your signed-in Claude Code
+pwsh demo/live.ps1 -BitdeerModel zai-org/GLM-5.3     # Bitdeer; first, in the same window: $env:BITDEER_API_KEY = Read-Host 'Bitdeer API key' -MaskInput
 ```
+
+The launcher checks the .NET SDK, PowerShell, Git and the Claude Code command line. It fetches the pinned Relate
+binary and builds the app. It then makes a new, empty Git workspace under `%LOCALAPPDATA%\Constellate\workspaces\`
+and starts the app in live mode on it. It prints the line that reopens that workspace; `-Workspace` names another
+Git folder. On the Bitdeer route it always turns on the app's client limits: each Claude Code session runs with
+`--max-budget-usd 0.25` and `--max-turns 8`. `-DryRun` prints the commands and starts nothing.
+[`docs/setup-windows.md`](docs/setup-windows.md) goes step by step from a clean Windows 11 PC to a passing check,
+with what to click in the app. Clone outside OneDrive and other synced folders, for example into `C:\src`, because
+the app will not run from under a link. The launcher's checks and its dry run were run on 6 December 2026; a live
+start through it was not.
+
+<details>
+<summary>The commands it runs (Windows; use your own absolute paths)</summary>
+
+```powershell
+git init --initial-branch=main 'C:\path\to\workspace'
+dotnet build src/Constellate.App/Constellate.App.csproj -c Release
+dotnet run --project src/Constellate.App/Constellate.App.csproj -c Release --no-build -- --live --dotnet 'C:\Program Files\dotnet\dotnet.exe' --harness claude-code --claude-executable 'C:\path\to\claude.exe' --relate-binary 'C:\path\to\Constellate\tools\relate\bin\relate-windows-amd64.exe' --workspace 'C:\path\to\workspace'
+```
+
+For Bitdeer, add `--claude-bitdeer-model zai-org/GLM-5.3 --claude-bitdeer-client-limits` and set `BITDEER_API_KEY`
+in the same window.
 
 </details>
 
@@ -256,8 +274,8 @@ Paths 1, 2 and 4 use no model, and path 3 uses your own agent's. This path uses 
 
 | Route | Provider and model | Where the key goes |
 |---|---|---|
-| Bitdeer | Bitdeer, model `zai-org/GLM-5.3`, driven through the Claude Code command line | Set `BITDEER_API_KEY` in the PowerShell window that starts the app, and add `--claude-bitdeer-model zai-org/GLM-5.3` to the command |
-| Your own Claude Code | Anthropic, the model your Claude Code is set to | Sign in to Claude Code first (`claude`, then `/login`). The app starts that command line and holds no key of its own |
+| Bitdeer | Bitdeer, model `zai-org/GLM-5.3`, driven through the Claude Code command line | Set `BITDEER_API_KEY` with `Read-Host -MaskInput` in the PowerShell window that starts the app (typed into a command line, it is saved in your history), then `pwsh demo/live.ps1 -BitdeerModel zai-org/GLM-5.3` |
+| Your own Claude Code | Anthropic, Claude Sonnet: the app starts each session with `--model sonnet` and without your Claude Code settings | Sign in to Claude Code first (`claude`, then `/login`). The app starts that command line and holds no key of its own |
 
 [`.env.example`](.env.example) names the same variables. Which route ran when is under
 [What works and what does not](#what-works-and-what-does-not).
@@ -280,8 +298,8 @@ them.
 
 | Repository | Held in the store | What the graph shows |
 |---|---|---|
-| [relatedb/relate](https://joslat.github.io/Constellate/explore/?repo=relate) | all 1,163 commits; 22 rules with 67 revisions of their words (14,855 entries) | Its agent rules change often: "Merge bar and review-loop bounds" has had 8 revisions between 6 and 30 November 2026. When the Toolchain rule went from "MSRV: Rust 1.88" to "MSRV: Rust 1.99, pinned 1.99.1" on 24 November, 537 of the 2,571 Rust files in the tree had last been changed while the old words stood, among 1,452 files of every kind |
-| [block/goose](https://joslat.github.io/Constellate/explore/?repo=goose) | commits since 1 September 2025 (18,912 entries) | Two instruction files disagree. On 9 October 2026 the Test rule of `AGENTS.md` gained a line that disables the system keyring. The Copilot code-review instructions still list `gnome-keyring` among what CI installs, and the CI workflow no longer installs it (that last fact read with `git show`, outside the graph). 370 commits were made while both texts stood |
+| [relatedb/relate](https://joslat.github.io/Constellate/explore/?repo=relate) | all 1,163 commits; 22 rules with 67 revisions of their words (14,855 entries) | Its `AGENTS.md` names things its tree does not have. It lists `lab fs-to-graph` among the CLI's commands; the CLI's command words have no `lab`, and its own spec says `lab` is not a command word. Those words have stood since the first commit, through 1,162 commits. It also says "8 light crates" where the draft smoke job in `ci.yml` names 9 (693 commits). A query counts how long each phrase stood; what the tree has is read with git ([all four, with the commands](demo/outside/README.md)). Its agent rules also change often: "Merge bar and review-loop bounds" has had 8 revisions between 6 and 30 November 2026. When the Toolchain rule went from "MSRV: Rust 1.88" to "MSRV: Rust 1.99, pinned 1.99.1" on 24 November, 537 of the 2,571 Rust files in the tree had last been changed while the old words stood, among 1,452 files of every kind |
+| [block/goose](https://joslat.github.io/Constellate/explore/?repo=goose) | commits since 1 September 2025 (18,912 entries) | Two instruction files disagree. On 9 October 2026 the Test rule of `AGENTS.md` gained a line that disables the system keyring. The Copilot code-review instructions still list `gnome-keyring` among what CI installs, and `ci.yml` no longer installs it, while four other workflows still do (those facts read with git, outside the graph). 370 commits were made while both texts stood. The same Copilot instructions list `cargo test --jobs 2` where `ci.yml` runs `cargo test --locked`; those words have stood through 3,401 commits |
 | [browser-use/browser-use](https://joslat.github.io/Constellate/explore/?repo=browser-use) | commits since 1 September 2025 (19,706 entries) | On 4 November 2026 `CLAUDE.md` was rewritten for version 1.0. 21 of the 148 files in the tree were last changed under the old description, 3 of them by the rewrite's own commits that day |
 
 Queries, outputs, scope and limits: [`demo/outside/README.md`](demo/outside/README.md). Licences:
@@ -336,10 +354,18 @@ read it. How the stores are built: [`tools/buildgraph/README.md`](tools/buildgra
   - **30 November, GLM-5.3 through Bitdeer, in the app.** The owner typed the sentence in the app. Its evidence is
     not public.
   - The app has not been rerun end to end with a signed-in Claude Code.
+- **The Overseer, as far as it goes.** It uses no model. In the Inspector it reads the ledger and says when the
+  selected session was delivered a revision that an approved one has since replaced
+  ([seen on the public recording](docs/images/app/overseer-guidance.png) on 6 December; two headless tests cover it).
+  Live, it can send one fixed lookup of that exact revision to a rule-review session, once, with your permission;
+  four tests against a real Relate process cover what the store admits, and it ran once on 3 December with consent
+  given by a test fixture, not by a person. Its dialog has no test. The model-backed overseer of the design is not built.
 - **Platforms.** Windows x64 is the verified desktop platform; the app's window is not verified on macOS or Linux.
   The store queries and the keyless replay check passed on GitHub's Windows, Linux and macOS runners on
   5 December 2026 ([Judge path](https://github.com/joslat/Constellate/actions/workflows/judge-path.yml)). The
-  explorer is checked in headless Chrome; Firefox and Safari were not tried.
+  explorer is checked in headless Chrome. On 6 December its first-visit checks also passed in WebKit 27.2, the engine
+  of Safari, and in Firefox 159, both on Windows ([the check](docs/explore/test/check-other-browsers.mjs)). At an iPhone's screen size in WebKit the pages fit without sideways scrolling. A real
+  Mac and a phone were not tried.
 - **Relate versions.** The app and its tests pin 1.0.1. Every shipped store was also opened and queried on 1.5.0.
 - **Outside repositories.** Three, read from Git at one pinned commit each; two of them hold only commits since
   1 September 2025, because the whole history would pass this app's size limit. Those two do not run in the

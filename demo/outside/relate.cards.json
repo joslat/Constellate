@@ -1,13 +1,83 @@
 {
   "order": 1,
-  "description": "relatedb/relate, the Relate database itself: its AGENTS.md rules from the first commit, and the files last changed under each.",
+  "description": "relatedb/relate, the Relate database itself: its AGENTS.md rules from the first commit, and the files last changed while each revision stood.",
   "findings": [
+    {
+      "title": "AGENTS.md lists “lab fs-to-graph”; the CLI's command words have no “lab”",
+      "line": "{file}, rule “{rule}”: “{phrase}” has stood since {since} ({sinceCommit}), in {revisionsCarryingIt} of the rule's {revisionsOfTheRule} revisions. {commitsWhileItStood} commits were made while it stood, from {firstDay} to {lastDay}.",
+      "revision": "AGENTS.md|### 3. CLI usage and flags#2",
+      "query": "demo/outside-queries/20-relate-words-the-tree-does-not-have.cypher",
+      "statement": 0,
+      "row": { "phrase": "`lab fs-to-graph`" },
+      "tree": {
+        "says": "At bd56080 the command words of the relate CLI, in surfaces/relate-cli/src/flags/lifecycle.rs, do not include \"lab\", and no source file of the CLI holds \"lab\" as a quoted string. docs/api/cli/spec.md says the importers mount as `relate run fs-to-graph` and `relate run git-to-graph`, and that `lab` is not a command word. The spec has said so since the first commit, eb2e7a3a, and the CLI source held no quoted \"lab\" there either.",
+        "read": [
+          { "command": "git --git-dir=$RELATE show bd56080d070f:surfaces/relate-cli/src/flags/lifecycle.rs | sed -n '/COMMAND_WORDS: &\\[&str\\] = &\\[/,/^\\];/p' | tr -d ' \\n'", "output": "pub(crate)constCOMMAND_WORDS:&[&str]=&[\"query\",\"clone\",\"skill\",\"upgrade\",\"update\",\"telemetry\",\"feedback\",\"agent-feedback\",\"pull\",\"push\",\"import\",\"run\",\"info\",\"serve\",\"agent-context\",\"extension\",];" },
+          { "command": "git --git-dir=$RELATE grep -n -F '\"lab\"' bd56080d070f -- surfaces/relate-cli/src", "output": "" },
+          { "command": "git --git-dir=$RELATE grep -n -F '\"lab\"' eb2e7a3a -- surfaces/relate-cli/src", "output": "" },
+          { "command": "git --git-dir=$RELATE show bd56080d070f:docs/api/cli/spec.md | grep -n -e 'not a command word' -e 'mount as'", "output": "1703:(a checkout's history) mount as `relate run fs-to-graph` /\n1722:2026-10-28 user direction): no stub, no compat — `lab` is not a command word" },
+          { "command": "git --git-dir=$RELATE log --format='%h %cs' -S'is not a command word' bd56080d070f -- docs/api/cli/spec.md", "output": "eb2e7a3a 2026-11-06" }
+        ]
+      }
+    },
     {
       "title": "Files last changed while the old toolchain words stood",
       "line": "On {replacedOn} ({replacedIn}) the Toolchain rule went from \"{before}\" to \"{after}\". {rustFiles} of the {rustFilesInTree} Rust files in the tree ({files} files in all) were last changed while the old words stood, and not since.",
       "revision": "AGENTS.md|## Toolchain#1",
       "query": "demo/outside-queries/10-relate-toolchain.cypher",
       "statement": 0
+    },
+    {
+      "title": "AGENTS.md names relate-core/src/preview.rs; 156 commits before bd56080 it became preview/mod.rs",
+      "line": "{file}, rule “{rule}”: “{phrase}” has stood since {since} ({sinceCommit}), in {revisionsCarryingIt} of the rule's {revisionsOfTheRule} revisions. {commitsWhileItStood} commits were made while it stood, from {firstDay} to {lastDay}.",
+      "revision": "AGENTS.md|## Merge bar and review-loop bounds#8",
+      "query": "demo/outside-queries/20-relate-words-the-tree-does-not-have.cypher",
+      "statement": 0,
+      "row": { "phrase": "relate-core/src/preview.rs", "rule": "Merge bar and review-loop bounds" },
+      "tree": {
+        "says": "Commit 6aa28251 renamed preview.rs to preview/mod.rs on 2026-12-02, and 156 commits have been made since, counted with git. From the first commit, eb2e7a3a, until then the tree had preview.rs. At bd56080 the tree has relate/relate-core/src/preview/mod.rs and preview/tests.rs, and no preview.rs. The same path is in a second rule, “Cypher dialect”: the query's other row for this phrase.",
+        "read": [
+          { "command": "git --git-dir=$RELATE ls-tree -r --name-only bd56080d070f -- relate/relate-core/src | grep preview", "output": "relate/relate-core/src/preview/mod.rs\nrelate/relate-core/src/preview/tests.rs" },
+          { "command": "git --git-dir=$RELATE diff -M --name-status 6aa28251^ 6aa28251 -- relate/relate-core/src/", "output": "R065\trelate/relate-core/src/preview.rs\trelate/relate-core/src/preview/mod.rs\nA\trelate/relate-core/src/preview/tests.rs" },
+          { "command": "git --git-dir=$RELATE log -1 --format='%h %cs' 6aa28251", "output": "6aa28251 2026-12-02" },
+          { "command": "git --git-dir=$RELATE rev-list --count 6aa28251..bd56080d070f", "output": "156" },
+          { "command": "git --git-dir=$RELATE cat-file -t eb2e7a3a:relate/relate-core/src/preview.rs", "output": "blob" },
+          { "command": "git --git-dir=$RELATE log --format='%h %cs' --diff-filter=D bd56080d070f -- relate/relate-core/src/preview.rs", "output": "6aa28251 2026-12-02" }
+        ]
+      }
+    },
+    {
+      "title": "AGENTS.md says “8 light crates”; the draft smoke job in ci.yml lists 9",
+      "line": "{file}, rule “{rule}”: “{phrase}” has stood since {since} ({sinceCommit}), in {revisionsCarryingIt} of the rule's {revisionsOfTheRule} revisions. {commitsWhileItStood} commits were made while it stood, from {firstDay} to {lastDay}.",
+      "revision": "AGENTS.md|## Merge bar and review-loop bounds#8",
+      "query": "demo/outside-queries/20-relate-words-the-tree-does-not-have.cypher",
+      "statement": 0,
+      "row": { "phrase": "8 light crates' unit suites" },
+      "tree": {
+        "says": "At bd56080 the draft smoke job in .github/workflows/ci.yml says “the 9 light crates”, and its test step names nine: core, catalog, model, parser, error, splitter, front, formatter, feedback. The step named the same nine at 1ff7391d, the commit that wrote “8 light crates”.",
+        "read": [
+          { "command": "git --git-dir=$RELATE show bd56080d070f:.github/workflows/ci.yml | grep -n -e 'the 9 light crates' -e 'Light unit suites'", "output": "455:    # test lanes): the 9 light crates — warm dev-v2 shared cache, nextest\n489:      - name: Light unit suites (core, catalog, model, parser, error, splitter, front, formatter, feedback)" },
+          { "command": "git --git-dir=$RELATE show 1ff7391d:.github/workflows/ci.yml | grep -n 'Light unit suites'", "output": "380:      - name: Light unit suites (core, catalog, model, parser, error, splitter, front, formatter, feedback)" },
+          { "command": "git --git-dir=$RELATE log --format='%h %cs' -S\"8 light crates\" bd56080d070f -- AGENTS.md", "output": "1ff7391d 2026-11-18" }
+        ]
+      }
+    },
+    {
+      "title": "AGENTS.md gives “RELATE_PARSER=planner-ir”; outside Markdown the tree names it only in comments",
+      "line": "{file}, rule “{rule}”: “{phrase}” has stood since {since} ({sinceCommit}), in {revisionsCarryingIt} of the rule's {revisionsOfTheRule} revisions. {commitsWhileItStood} commits were made while it stood, from {firstDay} to {lastDay}.",
+      "revision": "AGENTS.md|## Cypher dialect#4",
+      "query": "demo/outside-queries/20-relate-words-the-tree-does-not-have.cypher",
+      "statement": 0,
+      "row": { "phrase": "(`RELATE_PARSER=planner-ir`)" },
+      "tree": {
+        "says": "At bd56080, outside Markdown files, RELATE_PARSER appears only in three doc comments that call it a precedent, and no file outside Markdown holds “planner-ir”. ADR-0519 says RELATE_PARSER, “retired by ADR-0277”, “was a diagnostic” engine switch. At the first commit, eb2e7a3a, the same three files were the only ones outside Markdown to name it.",
+        "read": [
+          { "command": "git --git-dir=$RELATE grep -n RELATE_PARSER bd56080d070f -- ':!*.md'", "output": "bd56080d070f:relate/relate-executor/src/graph/services.rs:259:    /// `RELATE_PATTERN_ENGINE` once (the `RELATE_PARSER`\nbd56080d070f:relate/relate-executor/src/pattern_engine.rs:4://! `RELATE_PARSER` precedent's resolution site and precedence,\nbd56080d070f:relate/relate/src/open_config.rs:581:/// `RELATE_PARSER` precedent's resolution site and precedence. See" },
+          { "command": "git --git-dir=$RELATE grep -n -F 'planner-ir' bd56080d070f -- ':!*.md'", "output": "" },
+          { "command": "git --git-dir=$RELATE show bd56080d070f:docs/adr/0519-diagnostic-pattern-engine-switch.md | sed -n 33p | sed -E 's/\\[(ADR-[0-9]+)\\]\\([^)]*\\)/\\1/g'", "output": "`RELATE_PARSER` (ADR-0046, retired by ADR-0277) was a diagnostic" },
+          { "command": "git --git-dir=$RELATE grep -c RELATE_PARSER eb2e7a3a -- ':!*.md'", "output": "eb2e7a3a:relate/relate-executor/src/graph/services.rs:1\neb2e7a3a:relate/relate-executor/src/pattern_engine.rs:1\neb2e7a3a:relate/relate/src/open_config.rs:1" }
+        ]
+      }
     }
   ]
 }

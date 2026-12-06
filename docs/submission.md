@@ -99,7 +99,7 @@ the live take, is in the video kit (`script-v5-target.md`).
 
 | # | Time | Length | Picture | Caption on screen, one beat after another | Footage |
 |---|---|---|---|---|---|
-| 1 | 0:00 | 12.0 s | No title. The constellation of relatedb/relate draws in; the Toolchain finding opens its amber fan, the largest picture in the film | **Relate's own repository.** Each star: one revision of an agent rule. · **24 November: the Toolchain rule changed.** · Amber: last changed while the old words stood. 537 of the 2,571 Rust files. **A count, not a verdict.** | Exists (re-cut) |
+| 1 | 0:00 | 14.0 s | No title. The explorer on relatedb/relate, enlarged: the constellation draws in, then the finding opens: the rule's two revisions are ringed and the panel quotes the words and what the tree has | **Relate's own repository.** Each star: one rule revision. · Its AGENTS.md lists a CLI command: **lab fs-to-graph.** · The CLI's own spec says that command is retired. · **1,162 commits were made while the words stood.** | Exists (filmed 6 December) |
 | 2 | 0:12.0 | 4.5 s | Title card, the largest type in the film: the white line draws through the mark, then the name and the tagline; the "Built with Relate by Neo4j" lockup | **Constellate.** Git blame for the instructions you give your coding agents. | Re-render (headless) |
 | 3 | 0:16.5 | 8.5 s | **Live, desktop app:** the chat and the graph. A Claude Code session starts on the task, asks for the rule, receives revision 1, writes `ImportBatch.cs` | Git cannot say who received a rule. **A ledger in Relate can.** · **Live, on a small demo task:** a Claude Code session receives an assumption nobody approved. | **Live take** |
 | 4 | 0:25.0 | 5.0 s | Live. The crash-recovery check runs against the file and fails | Its crash-recovery check: **23 of 24 rows.** Row 17 is missing. | **Live take** |
@@ -107,17 +107,17 @@ the live take, is in the video kit (`script-v5-target.md`).
 | 6 | 0:35.5 | 6.0 s | Live. The owner types one sentence in the app's input box and approves. Nothing else moves. The sentence is enlarged and held two seconds after approval | You type one sentence. **It becomes the rule, word for word.** | **Live take** (the owner types) |
 | 7 | 0:41.5 | 5.0 s | Live. Two sessions turn amber | **Amber: two sessions received only the old rule.** One proposed the fix. | **Live take** |
 | 8 | 0:46.5 | 6.0 s | Live. A fresh session starts with the task only, receives revision 2, writes the importer again; the check passes | A fresh session receives your rule. **Its check passes: 24 of 24.** | **Live take** |
-| 9 | 0:52.5 | 7.0 s | Live. The passing check is selected and the white path lights; then the same path in Memory, by session, with the relationship names on the lines: checked against, produced, received, includes, derived from | Select the check. **Five hops back to the sentence you typed.** · In Memory, by session: each hop is a named relationship. | **Live take** |
+| 9 | 0:52.5 | 11.5 s | Live. The passing check is selected and the white path lights (5 s). Then the Importer is selected: the Inspector shows the Overseer's guidance, "An approved rule replaced a delivered revision" (6.5 s) | Select the check. **Five hops back to the sentence you typed.** · **The Overseer needs no model.** It reads the ledger: an approved rule replaced a revision this session received. | **Live take** (a capture from the recorded run exists and stands in) |
 | 10 | 0:59.5 | 6.5 s | Browser, enlarged and still: `01-stale-work.cypher`, with `-[:SUPERSEDES*1..]->` highlighted | **Who received only a replaced revision?** One MATCH, any number of SUPERSEDES hops. Small line: The recorded run: demo/constellate-loop.rl | Exists (the highlight is new) |
 | 11 | 1:06.0 | 5.5 s | Run in the page; two rows come back under the query | In a browser tab: **two rows.** The Importer, check failed. The Proposer, no file. | Exists |
-| 12 | 1:11.5 | 6.5 s | A terminal. The command stands whole and still for three seconds, then its two-row table: `relate query -d demo/constellate-loop.rl --read-only --markdown < demo/queries/01-stale-work.cypher` | The recorded run is one .rl file. **One line, the same two rows.** | **New: a terminal, 30 seconds of the owner's screen** |
+| 12 | 1:11.5 | 6.5 s | A terminal. The command stands whole and still for three seconds, then its two-row table: `relate query -d demo/constellate-loop.rl --read-only < demo/queries/01-stale-work.cypher`, in Relate's own table format | The recorded run is one .rl file. **One line, the same two rows.** | **New: a terminal, 30 seconds of the owner's screen** |
 | 13 | 1:18.0 | 5.5 s | How a delivery is recorded, the animated diagram | **One writer:** fixed, parameterized Cypher over Bolt. **No model writes the ledger.** | Exists (retimed; new caption) |
 | 14 | 1:23.5 | 2.0 s | Title, large type | **No ledger? Ask Git history.** | New card (headless) |
-| 15 | 1:25.5 | 8.0 s | The Cypher box on Relate's repository: the query, Run, the rows | **Relate's repository again.** One rule, 8 revisions, 6 to 30 November. Relate's WebAssembly build walks them all in this tab. | Exists (trimmed) |
-| 16 | 1:33.5 | 6.5 s | The constellation of block/goose, enlarged, with its finding open | **block/goose:** two instruction files disagree about the keyring. **370 commits were made while both texts stood.** | Re-film, enlarged (headless) |
+| 15 | 1:25.5 | 8.0 s | The Cypher box on Relate's repository with query 20: Run, and five rows come back, 1162 in the first | **How long have those words stood?** One query walks SUPERSEDES back. · **Relate's WebAssembly build** answers in this tab: 1,162 commits. | Exists (filmed 6 December) |
+| 16 | | | (block/goose left the film after the cold review of the preview: its panel cannot be read in six seconds. Its findings stay in the README and the explorer.) | | |
 | 17 | 1:40.0 | 12.5 s | Close, built. A green check; a white line draws through the file, the session, the delivery and the rule to the sentence; two amber marks; then the address, held six seconds | **Which instruction is behind this result?** The sentence you approved. · **Who received only the old one?** Two sessions. · **Now open Relate's own repository.** joslat.github.io/Constellate/explore, in a browser tab, nothing to install. Built with Relate by Neo4j | Re-render (headless): the delivery joins the line |
 
-Total 112.5 s (1:52.5). Three and a half seconds are in hand under 1:56, for the live beats.
+Total 112.5 s (1:52.5): shot 1 is 14 s, shot 9 is 11.5 s and block/goose is out, so the times after shot 1 in the table are not exact; the cut list has the real ones. Seven seconds are in hand under 2:00 for the live beats. A cold review of the preview (63 of 100 from the video alone, with the recorded run standing in for the live take) asked for this opening, for "one query" in place of "one MATCH", and for goose to go.
 
 ### Opening 2: the vision first (the owner's order, word for word)
 
@@ -147,11 +147,13 @@ came before anything had happened (0:11 in the first draft), so it stands after 
 ledger" has been seen. The earliest place the readers' findings allow is after shot 3; it would then split the
 story between the delivery and the failed check.
 
-**The overseer and other harnesses.** The app has an Overseer (a suggested reply, and a permission to send one
-reply that the owner can revoke), and code for Copilot and Codex. Neither is on the README's list of what works:
-the live loop was proven on Claude Code only, and the Overseer's walkthrough was set aside on 4 December. The
-film shows them only if the rehearsal shows them working; "You oversee it" is true today, because only the
-owner approves a rule.
+**The overseer and other harnesses.** An audit on 6 December (`overseer-audit.md` in the video kit) found that the
+Overseer is rule-based and uses no model: in the Inspector it reads the ledger and says when the selected session
+was delivered a revision that an approved one has since replaced. That shows on the public recording and is in
+shot 9. Live, it can send one fixed lookup of that revision to a rule-review session with the owner's permission;
+the store's side of that is tested, its dialog is not, and the film does not show it unless the rehearsal does.
+The model-backed overseer of the design is not built. Copilot and Codex are incomplete: the live loop was proven
+on Claude Code only.
 
 ### What exists and what is new
 
@@ -250,7 +252,14 @@ it was followed.
 code written under the old words stays. One script reads any such repository into a Relate
 store: each heading of `AGENTS.md` or `CLAUDE.md` is a rule, each change of its words a
 revision, each commit linked to the words that stood when it was made. No person is stored.
-In Relate's own repository, the Toolchain rule went from Rust 1.88 to 1.99 on 24 November;
+An agent then compared the words with each repository's own files, a second agent tried to
+refute every hit, and each survivor is shipped as a quote, a count from a committed query and
+the git command that shows what the tree has. Relate's own `AGENTS.md` lists `lab fs-to-graph`
+among the CLI's commands; the CLI's command words have no `lab`, and its own spec says `lab` is
+not a command word. 1,162 commits were made while those words stood. It also says 8 light
+crates where the CI file names 9. In block/goose, the Copilot instructions list
+`cargo test --jobs 2` where CI runs `cargo test --locked`. In browser-use we found nothing.
+Also in Relate's repository, the Toolchain rule went from Rust 1.88 to 1.99 on 24 November;
 1,452 files were last changed while the old words stood, 537 of them among the 2,571 Rust
 files in the tree. In block/goose, two instruction files describe the system keyring
 differently; 370 commits were made while both texts stood. The counts say what the instruction
@@ -259,8 +268,9 @@ files held when files last changed, nothing more.
 **Try it.** Open the explorer in a browser, on Relate's own repository:
 https://joslat.github.io/Constellate/explore/?repo=relate . Watch the recorded run replay:
 https://joslat.github.io/Constellate/explore/#loop . Query a shipped store with one `relate`
-line. Point your own agent at it. Run the recorded replay in the desktop app with no key. The
-README gives each step.
+line. Point your own agent at it. Run the recorded replay in the desktop app with no key. On
+Windows, `pwsh demo/live.ps1` starts the app live with your own Claude Code. The README gives
+each step, and `docs/setup-windows.md` starts from a clean PC.
 
 **Challenges.** When the build began, on Relate 1.0.1, Relate had no .NET package, so the app
 talks Bolt to a `relate serve` child process with the Neo4j driver; Relate's own .NET client
@@ -296,4 +306,9 @@ https://joslat.github.io/Constellate/explore/#loop . Video: added by the owner.
   five criteria used above. The owner pastes this text and checks the form's fields.
 - The explorer and repository links above work only once the repository is public (task S0).
 - The desktop app is verified on Windows only. The store queries and the keyless replay pass
-  on Windows, Linux and macOS runners.
+  on Windows, Linux and macOS runners. The explorer passes its first-visit checks in Chrome,
+  in WebKit (Safari's engine) and in Firefox, on Windows; a real Mac and a phone were not tried.
+- A workflow that opens the app on macOS and Linux runners and keeps a screenshot is written
+  and can first run after S0.
+- The live take for the video is still to be recorded; until then the film uses the recorded
+  run and says so.

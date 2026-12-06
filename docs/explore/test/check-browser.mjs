@@ -32,7 +32,7 @@ import { readFileSync, mkdirSync, existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import net from 'node:net';
 import path from 'node:path';
-import { decodeBuild, staleWork, docsShare, findDecision, shareUnder, mostRewritten, rulesOlderThanFiles, commitsMadeUnderBoth, decodeLoop, loopTimeline, loopAt } from '../js/model.js';
+import { decodeBuild, staleWork, docsShare, findDecision, shareUnder, mostRewritten, rulesOlderThanFiles, commitsMadeUnderBoth, phraseStood, decodeLoop, loopTimeline, loopAt } from '../js/model.js';
 import { outsideIsWhole } from '../js/live.js';
 
 const args = Object.fromEntries(process.argv.slice(2).reduce((acc, a, i, all) => (a.startsWith('--') ? [...acc, [a.slice(2), all[i + 1]]] : acc), []));
@@ -249,7 +249,9 @@ async function checkLive(page, ds, raw, m) {
     const shown = await beside(`card ${id}`, store);
     if (id === 'finding-0' && shown) {
       const f = raw.meta.findings[0], row = shown.envs[f.statement];
-      const got = Object.fromEntries(row.cols.map((col, k) => [col, row.rows[0][k]]));
+      // A query with one row per quoted phrase: the card's row names the one it is about.
+      const pick = f.row ? row.rows.find((r) => Object.entries(f.row).every(([k, v]) => r[row.cols.indexOf(k)] === cellOf(v))) : row.rows[0];
+      const got = Object.fromEntries(row.cols.map((col, k) => [col, (pick ?? [])[k]]));
       check(`${tag}: the finding's row, run in the page, holds the values on its card`, Object.entries(f.values).every(([k, v]) => got[k] === cellOf(v)), Object.keys(f.values).map((k) => `${k} ${got[k]}`).join(', ').slice(0, 200));
     }
     await page.evaluate(() => window.scrollTo(0, 0));
@@ -564,6 +566,12 @@ try {
         const want = [f.line];
         if (s && f.values.files != null) want.push(`${n(f.values.files)} files in the tree were last changed while these words stood`);
         if (f.withIndex != null) want.push(`${n(commitsMadeUnderBoth(v, m.revisions[f.withIndex]).length)} commits were made while both texts stood`);
+        if (f.phrase != null) {
+          // Quoted words: the quote, the page's own walk, and the tree's part with its first git command.
+          const st = phraseStood(v, f.phrase);
+          want.push(f.phrase, `${n(st.carriers.length)} ${st.carriers.length === 1 ? 'revision carries' : 'revisions carry'} the words, of ${n(st.revisionsOfTheRule)}`,
+            `${n(st.commits.length)} commits were made while one of them stood`, 'What the tree has, read outside the graph, with git', f.tree.says, f.tree.read[0].command);
+        }
         expected.push([`finding-${k}`, want]);
       });
       const top = mostRewritten(m)[0];
@@ -581,6 +589,15 @@ try {
       for (const w of wants) check(`${ds.name}: card ${id} panel shows “${w.slice(0, 90)}”`, panel.includes(w.replace(/\s+/g, ' ')), panel.includes(w.replace(/\s+/g, ' ')) ? '' : panel.slice(0, 300));
       const cy = await text('#cy-bash');
       check(`${ds.name}: card ${id} Cypher runs on ${store}`, cy.includes(store), cy);
+      const fk = ds.kind === 'outside' && id.startsWith('finding-') ? raw.meta.findings[Number(id.slice(8))] : null;
+      if (fk?.phrase != null) {
+        // The sky rings every revision that carries the words and lights the commits made while one stood.
+        const lit = await page.$eval('#sky', (c) => ({ carriers: c.dataset.carriers, commits: c.dataset.carriedCommits }));
+        check(`${ds.name}: card ${id} lights the ${fk.carriers.length} revisions that carry the words and the ${n(fk.values.commitsWhileItStood)} commits made while one stood`,
+          lit.carriers === String(fk.carriers.length) && lit.commits === String(fk.values.commitsWhileItStood), JSON.stringify(lit));
+        const file = await text('#cy-file');
+        check(`${ds.name}: card ${id} shows its committed query file`, file.includes(fk.query), file);
+      }
       await page.screenshot({ path: path.join(out, `${ds.name}-card-${id}.png`) });
     }
 
