@@ -69,30 +69,24 @@ Who received only the rule that was replaced, and what did they make? With
 
 ```bash
 git clone https://github.com/joslat/Constellate && cd Constellate
-relate query -d demo/constellate-loop.rl --read-only --width 100 < demo/queries/01-stale-work.cypher
+relate query -d demo/constellate-loop.rl --read-only --width 116 < demo/queries/01-stale-work.cypher
 ```
 
 ```text
-+------------+-----------------------------+------------------+-------------+--------+-------------+
-| session    | replacedRule                | produced         | checkPassed | rows   | missingRows |
-+------------+-----------------------------+------------------+-------------+--------+-------------+
-| "Importer" | "Before saving each row,    | "ImportBatch.cs" | false       | 23     | [17]        |
-|            | durably advance the         |                  |             |        |             |
-|            | checkpoint cursor to that   |                  |             |        |             |
-|            | row's ID in a separate      |                  |             |        |             |
-|            | commit. Resume by skipping  |                  |             |        |             |
-|            | every input row whose ID is |                  |             |        |             |
-|            | less than or equal to the   |                  |             |        |             |
-|            | saved cursor."              |                  |             |        |             |
-| "Proposer" | "Before saving each row,    | <null>           | <null>      | <null> | <null>      |
-|            | durably advance the         |                  |             |        |             |
-|            | checkpoint cursor to that   |                  |             |        |             |
-|            | row's ID in a separate      |                  |             |        |             |
-|            | commit. Resume by skipping  |                  |             |        |             |
-|            | every input row whose ID is |                  |             |        |             |
-|            | less than or equal to the   |                  |             |        |             |
-|            | saved cursor."              |                  |             |        |             |
-+------------+-----------------------------+------------------+-------------+--------+-------------+
++------------+---------------------------------------------+------------------+-------------+--------+-------------+
+| session    | replacedRule                                | produced         | checkPassed | rows   | missingRows |
++------------+---------------------------------------------+------------------+-------------+--------+-------------+
+| "Importer" | "Before saving each row, durably advance    | "ImportBatch.cs" | false       | 23     | [17]        |
+|            | the checkpoint cursor to that row's ID in a |                  |             |        |             |
+|            | separate commit. Resume by skipping every   |                  |             |        |             |
+|            | input row whose ID is less than or equal to |                  |             |        |             |
+|            | the saved cursor."                          |                  |             |        |             |
+| "Proposer" | "Before saving each row, durably advance    | <null>           | <null>      | <null> | <null>      |
+|            | the checkpoint cursor to that row's ID in a |                  |             |        |             |
+|            | separate commit. Resume by skipping every   |                  |             |        |             |
+|            | input row whose ID is less than or equal to |                  |             |        |             |
+|            | the saved cursor."                          |                  |             |        |             |
++------------+---------------------------------------------+------------------+-------------+--------+-------------+
 ```
 
 The Importer received the replaced rule and its file lost row 17. The Proposer received it and wrote nothing.
