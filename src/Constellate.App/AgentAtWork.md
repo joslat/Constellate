@@ -24,7 +24,8 @@ while this app runs the process that reported it:
 - a session this window launched with Start session…, or a kept chat it continued, until that process's input closes at its
   exit, and only if no later process of the chat was started after the call;
 - a role of the checkpoint workflow, which this app also starts, until that role's process has ended (reported by the
-  recorder as soon as the process ends, before cleanup and capture finish);
+  recorder when its run of the process returns, after the process exits and its output drains, and before the bridge,
+  cleanup and capture settle; output held open keeps it waiting, at most until the launch deadline);
 - and in each case only until the call's turn ends, its session ends, or another process of its session reports.
 
 Any other session (a recording, a ledger another app writes, a hand-over recipient), a session whose process has stopped, and
@@ -43,11 +44,14 @@ the live moment and in history. Seen from history, a process this app still runs
   `Working · Read since 14:02:07`; otherwise `… · return not reported`. A live owned session's open call adds that the reply
   is recorded when the turn ends.
 - **Timeline.** A small bead under the session's bar at its recorded times, from the call to its own return: filled in the
-  harness colour once it returned, hollow while open, dashed when its return was not reported. A bead starts at its call and
-  never passes the session's recorded end (or, while the session has none, the latest recorded moment); near that end it keeps
-  its minimum width by reaching back, so it still covers its call. Beads that would touch stack in up to four rows. A burst
-  denser than that is drawn as one bracket over its recorded span, from its first call to its last return, with its count
-  (`12 calls`). No bead is moved off its time. The legend names both when tool calls are shown.
+  harness colour once it returned, hollow while open, dashed when its return was not reported. A bead starts at its call.
+  Its span, to its return or, while open, to the latest recorded moment, never passes the session's recorded end (or, while
+  the session has none, the latest recorded moment). The limit applies to the span, not to the call's recorded start: a call
+  frame recorded after the session's end is drawn at its own recorded time. A bead's minimum width (6 px, 14 px when dashed)
+  is drawing geometry, not a recorded time: near the end it is kept by reaching back over the call, so the bead still covers
+  its call. Beads that would touch stack in up to four rows. A burst denser than that is drawn as one bracket over its
+  recorded span, from its first call to its last return, with its count (`12 calls`), within the same limit and with the
+  same minimum width. No bead is moved off its time. The legend names both when tool calls are shown.
 - **Tooltip.** Each line's tooltip says what the record holds: the tool's name, its native call id, the type, protocol,
   digest, size and position of each frame, and the time it arrived; and that arguments and output are not recorded.
 

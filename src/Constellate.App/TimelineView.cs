@@ -365,10 +365,12 @@ public sealed partial class TimelineCanvas(ReplayController controller, Func<Tim
     /// <summary>
     /// The lane's tool calls, one small bead each under the session's bar, at their recorded times: from the call to its own
     /// return frame, filled in the harness colour once returned, hollow while open, dashed when its return was not reported.
-    /// A bead starts at its call and never passes the session's recorded end, or the latest recorded moment while the session
-    /// has no end. Near that end a bead keeps its minimum width by reaching back, so it still covers its call. Beads that would
-    /// touch stack in up to four rows. A burst denser than that is one bracket over its recorded span, with its count; no bead is
-    /// ever moved off its time. Arguments and output are not recorded.
+    /// A bead starts at its call. Its span never passes the session's recorded end, or the latest recorded moment while the
+    /// session has no end; the limit applies to the span, not to the call's recorded start, so a call frame recorded after the
+    /// end is drawn at its own time. Near that end a bead keeps its minimum width by reaching back over its call: drawing
+    /// geometry, not a recorded time. Beads that would touch stack in up to four rows. A burst denser than that is one bracket
+    /// over its recorded span, with its count, within the same limit; no bead is ever moved off its time. Arguments and output
+    /// are not recorded.
     /// </summary>
     private void ToolCallBeads(DrawingContext context, IEnumerable<TimelineMark> calls, Func<DateTimeOffset, double> xAt, double laneY,
         IBrush identity, DateTimeOffset? observedThrough, DateTimeOffset? sessionEnd)

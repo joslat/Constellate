@@ -38,8 +38,9 @@ public sealed class ClaudeCodingLifetimeTests
     }
 
     /// <summary>
-    /// The owner learns that the role's process has ended as soon as it has, while the bridge is still being settled: a window
-    /// stops drawing the role's open call as work then, not only when the whole attempt completes.
+    /// The owner learns that the role's process has ended when its run of the process returns, after the exit and the drain of
+    /// its output, while the bridge is still being settled: a window stops drawing the role's open call as work then, not only
+    /// when the whole attempt completes.
     /// </summary>
     [Fact]
     public async Task TheProcessEndIsReportedBeforeTheAttemptSettlesItsBridge()

@@ -882,13 +882,14 @@ public sealed class ChatResumeTests(ITestOutputHelper output)
     }
 
     /// <summary>
-    /// A kept chat's process stops while its call to read_decision is open, and later the app is closed and opened again. Nothing
-    /// recorded ends the call: the chat is kept, so its exit is held privately. "Working" and the ring show only while this app
-    /// runs the call's process, so once it has stopped the call reads "return not reported" and the hexagon has no ring, at the
-    /// live moment, in that app run and after it.
+    /// A kept chat's process stops while its call to read_decision is open, later the app is closed and opened again, and the
+    /// chat is resumed. Nothing recorded ends the call: the chat is kept, so its exit is held privately. "Working" and the ring
+    /// show only while this app runs the call's process, so once it has stopped the call reads "return not reported" and the
+    /// hexagon has no ring, at the live moment: already when the process has exited and its run is still settling, in that app
+    /// run, after it, and once a later process of the chat has been started, before that process reports anything.
     /// </summary>
     [AvaloniaFact]
-    public async Task AKeptChatsOpenCallIsNotDrawnAtWorkOnceItsProcessHasStoppedNorAfterTheAppIsOpenedAgain()
+    public async Task AKeptChatsOpenCallIsNotDrawnAtWorkOnceItsProcessHasStoppedNorAfterTheAppIsOpenedAgainOrTheChatResumed()
     {
         await using var chat = await Chat.OpenAsync(output);
         chat.Control(ControlledOwnedClaudeChild.ToolFramesFile);
@@ -912,8 +913,32 @@ public sealed class ChatResumeTests(ITestOutputHelper output)
         Assert.Matches(@"^Working · read_decision since \d\d:\d\d:\d\d$", Assert.Single(Named(chat.Window, "ConversationToolCall")));
 
         // The process stops with the call open. Nothing is recorded that ends the call: by the record alone it could still be open.
-        chat.Control(ControlledOwnedClaudeChild.ExitToolFile(1));
-        await chat.UntilAsync(() => chat.Owner.ChatResume(session)?.State == ChatResumeState.Available, "the process exited and the chat is kept");
+        // Each time the owner reports a change after the exit, the call is not counted as running, also while the run of that
+        // process is still settling (its input is closed, its task has not finished).
+        var owner = chat.Owner;
+        var open = Assert.Single(chat.Controller.ToolCalls.OpenFor(session.Id));
+        Assert.True(owner.OwnedProcessRunning(open));
+        var latestBrief = typeof(LiveWorkspaceSession).GetField("latestBrief", BindingFlags.Instance | BindingFlags.NonPublic)!;
+        var reports = new List<(bool Exited, bool Running, bool Settled)>();
+        void Report()
+        {
+            var exited = chat.Journal("exit-with-tool-open").Length > 0;
+            var running = owner.OwnedProcessRunning(open);
+            var settled = ((Task?)latestBrief.GetValue(owner))?.IsCompleted != false;
+            lock (reports) reports.Add((exited, running, settled));
+        }
+        owner.OwnedBriefActivityChanged += Report;
+        try
+        {
+            chat.Control(ControlledOwnedClaudeChild.ExitToolFile(1));
+            await chat.UntilAsync(() => chat.Owner.ChatResume(session)?.State == ChatResumeState.Available, "the process exited and the chat is kept");
+        }
+        finally { owner.OwnedBriefActivityChanged -= Report; }
+        lock (reports)
+        {
+            Assert.Contains(reports, report => report.Exited && !report.Settled);
+            Assert.DoesNotContain(reports, report => report.Exited && report.Running);
+        }
         await chat.QuietAsync();
         var call = Assert.Single(chat.Controller.Scene.ToolCalls.For(session.Id));
         Assert.Equal((ToolCallProjection.ReadDecision, true, (DateTimeOffset?)null), (call.Tool, call.AwaitingReturn, call.ReturnedAt));
@@ -931,6 +956,19 @@ public sealed class ChatResumeTests(ITestOutputHelper output)
         var directory = Path.Combine(AppContext.BaseDirectory, "Rendered");
         Directory.CreateDirectory(directory);
         frame.Save(Path.Combine(directory, "agent-at-work-kept-chat-reopened.png"), Avalonia.Media.Imaging.PngBitmapEncoderOptions.Default);
+
+        // Resume starts a later process of the chat on the same ledger session. Until it reports, the record still leaves the
+        // call awaiting its return, but the process this app runs now was started after the call, so it did not report it.
+        var reopened = chat.Session;
+        SelectInInspector(chat, reopened);
+        await ResumeAsync(chat, reopened);
+        // Closing the app before any message stops the continued process before its bridge is ever seen.
+        chat.UnconfirmedCleanupExpected = true;
+        var earlier = Assert.Single(chat.Controller.Scene.ToolCalls.For(reopened.Id));
+        Assert.True(earlier.AwaitingReturn);
+        Assert.Equal(2, chat.Launches().Length);
+        Assert.False(chat.Owner.OwnedProcessRunning(earlier));
+        AssertNotAtWork(chat, ShowAtWork(chat, reopened), reopened);
     }
 
     /// <summary>The Workspace canvas, with the session's thread open beside it.</summary>

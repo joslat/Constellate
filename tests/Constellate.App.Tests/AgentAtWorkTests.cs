@@ -372,6 +372,93 @@ public sealed class AgentAtWorkTests(ITestOutputHelper output)
         finally { window.Close(); }
     }
 
+    /// <summary>
+    /// Near the session's recorded end the limit holds for a burst too: forty calls in the last two seconds, and forty whose
+    /// return frames were recorded after that end. Each is one bracket that keeps its minimum width by reaching back over its
+    /// calls and never runs past the end.
+    /// </summary>
+    [AvaloniaFact]
+    public void ABurstNearTheSessionsEndNeverRunsPastItEvenWhenItsReturnsAreRecordedLater()
+    {
+        foreach (var returnsAfterTheEnd in new[] { false, true })
+        {
+            var dense = new Builder();
+            var ordinal = 0;
+            var first = returnsAfterTheEnd ? 899.5 : 897;
+            var step = returnsAfterTheEnd ? 0.01 : 0.05;
+            dense.Frame("run-1", ++ordinal, 2, SceneKind.HarnessObserved, "system", subtype: "init", native: "n1");
+            for (var index = 0; index < 40; index++)
+            {
+                dense.Frame("run-1", ++ordinal, first + index * step, SceneKind.ToolCalled, "assistant", 0, "toolu_" + index, "Grep");
+                if (!returnsAfterTheEnd)
+                    dense.Frame("run-1", ++ordinal, first + index * step + 0.02, SceneKind.ToolReturned, "user", 0, "toolu_" + index, "Grep");
+            }
+            dense.Add(Builder.Event("fixture:end", 900, Session, SceneKind.SessionEnded, new { }), true);
+            // A recorder that lags: the returns arrive five seconds after the session's recorded end.
+            if (returnsAfterTheEnd)
+                for (var index = 0; index < 40; index++)
+                    dense.Frame("run-1", ++ordinal, 905 + index * 0.01, SceneKind.ToolReturned, "user", 0, "toolu_" + index, "Grep");
+            dense.Add(Builder.Event("fixture:other", 1190, "session:other", SceneKind.SessionStarted, new { role = "Reviewer" }), true);
+            var (timeline, window) = ShowTimeline(dense.Document());
+            try
+            {
+                double X(double second) => timeline.AxisX(Start.AddSeconds(second))!.Value;
+                var end = X(900);
+                Assert.True(X(1190) - X(2) > 150 && X(900) - X(first) < 6, "The axis is long: the burst is narrower than a bead.");
+                var burst = Assert.Single(timeline.ToolBursts);
+                Assert.Equal(("40 calls", 40), (burst.Label, burst.Calls.Count));
+                Assert.Empty(timeline.ToolBeads);
+                Assert.True(burst.Bounds.Right <= end + 0.5, $"The bracket ends at {burst.Bounds.Right}, past the session's end at {end}.");
+                Assert.True(burst.Bounds.Right >= X(first + 39 * step) - 0.5, "The bracket covers its last call.");
+                Assert.InRange(burst.Bounds.Left, X(first) - 6.5, X(first) + 0.5);
+            }
+            finally { window.Close(); }
+        }
+    }
+
+    /// <summary>
+    /// The axis reaches a call's recorded return when that is the latest recorded moment. Here a record of another session,
+    /// observed earlier, came in after the return, so the return is later than every other recorded time. The session has no
+    /// end: the bead reaches its return.
+    /// </summary>
+    [AvaloniaFact]
+    public void TheAxisReachesACallsReturnWhenItIsTheLatestRecordedMoment()
+    {
+        var late = new Builder();
+        late.Frame("run-1", 1, 2, SceneKind.HarnessObserved, "system", subtype: "init", native: "n1");
+        late.Frame("run-1", 2, 100, SceneKind.ToolCalled, "assistant", 0, "toolu_long", "Bash");
+        late.Frame("run-1", 3, 1000, SceneKind.ToolReturned, "user", 0, "toolu_long", "Bash");
+        late.Add(Builder.Event("fixture:other", 300, "session:other", SceneKind.SessionStarted, new { role = "Reviewer" }), true);
+        var document = late.Document();
+        var projection = TimelineProjection.Create(document, document.At(document.LastSequence));
+        Assert.Equal(Start.AddSeconds(1000), projection.ObservedThrough);
+        Assert.True(projection.Through >= Start.AddSeconds(1000), $"The axis ends at {projection.Through}, before the return.");
+
+        var (timeline, window) = ShowTimeline(document);
+        try
+        {
+            double X(double second) => timeline.AxisX(Start.AddSeconds(second))!.Value;
+            var (_, state, bounds) = Assert.Single(timeline.ToolBeads);
+            Assert.Equal(ToolCallState.Returned, state);
+            Assert.InRange(bounds.Left, X(100) - 0.5, X(100) + 0.5);
+            Assert.InRange(bounds.Right, X(1000) - 0.5, X(1000) + 0.5);
+        }
+        finally { window.Close(); }
+    }
+
+    /// <summary>The Timeline of a recording at its last moment.</summary>
+    private static (TimelineCanvas Timeline, Window Window) ShowTimeline(ReplayDocument document)
+    {
+        var controller = new ReplayController(document);
+        controller.Seek(document.LastSequence);
+        controller.SetView(ReplayView.Timeline);
+        var window = App.CreateWindow(controller);
+        window.Width = 1440; window.Height = 900;
+        window.Show();
+        Settle();
+        return (window.GetLogicalDescendants().OfType<TimelineCanvas>().Single(), window);
+    }
+
     /// <summary>A recording of one session, built frame by frame, with times in fractions of a second.</summary>
     private sealed class Builder
     {
@@ -778,6 +865,99 @@ public sealed class AgentAtWorkTests(ITestOutputHelper output)
             release.TrySetResult();
             if (window is not null) { window.Close(); await window.ConnectionShutdown; }
             if (generation is not null) try { await generation.WaitAsync(TimeSpan.FromSeconds(30)); } catch { }
+            await owner.DisposeAsync();
+        }
+    }
+
+    /// <summary>
+    /// The same rule through the product's own owner of the workflow roles, with its own launch and recorder: the Importer role
+    /// runs <see cref="ControlledRoleClaudeChild"/>, which reports a call to Read and holds it open. While that process runs the
+    /// call is at work. When the process exits with the call open, the owner reports it before its attempt has settled, and the
+    /// window redraws from that report alone: the Conversation row reads "return not reported" and the ring goes, while the
+    /// ledger is not read again and no new record reaches the window.
+    /// </summary>
+    [AvaloniaFact]
+    public async Task TheRoleOwnerEndsWorkWhenItsProcessExitsAndTheWindowRedrawsWithoutANewRecord()
+    {
+        var ct = TestContext.Current.CancellationToken;
+        using var paths = new LiveWorkspaceTests.Paths(shortPath: true);
+        LiveCodingInputs? inputs = null;
+        LiveClaudeCodingRun? coding = null;
+        var options = paths.Options with { Harness = HarnessId.ClaudeCode, ClaudeExecutablePath = ControlledOwnedClaudeChild.Executable };
+        var owner = await LiveWorkspaceSession.OpenAsync(options, action => Dispatcher.UIThread.Post(action), value =>
+        {
+            inputs = value;
+            return coding = Assert.IsType<LiveClaudeCodingRun>(LiveWorkspaceSession.CreateCodingOwner(value));
+        }, ct);
+        var control = Path.Combine(inputs!.ParentDirectory, ControlledRoleClaudeChild.ControlFolder);
+        Directory.CreateDirectory(control);
+        // Each report of the owner that a process of its roles changed: whether it then counts the Importer's process as running,
+        // and whether the Importer's attempt has settled its facts.
+        var reports = new List<(bool Running, bool Settled)>();
+        void Report() { lock (reports) reports.Add((coding!.ProcessRunning(CodingRole.Importer), coding.Execution(CodingRole.Importer) is not null)); }
+        owner.OwnedBriefActivityChanged += Report;
+        MainWindow? window = null;
+        Task<BaselineGenerationStatus>? generation = null;
+        try
+        {
+            window = App.CreateLiveWindow(owner);
+            window.Width = 1440; window.Height = 900;
+            window.Show();
+            Settle();
+            var controller = owner.Controller;
+            var importer = inputs.Scopes[CodingRole.Importer].Session;
+            Assert.False(coding!.ProcessRunning(CodingRole.Importer));
+            generation = Task.Run(() => owner.GenerateBaselineOnceAsync(ct), ct);
+            await UntilAsync(owner, () => File.Exists(Path.Combine(control, ControlledRoleClaudeChild.HoldingFile)) &&
+                controller.ToolCalls.OpenFor(importer).Any(call => call.Tool == "Read"), "the role's call to Read is open", control);
+
+            // The role's process runs: the owner says so, and its call is at work.
+            var canvas = ShowConversation(window, controller, importer);
+            var call = controller.ToolCalls.OpenFor(importer).Single();
+            Assert.Equal(ControlledRoleClaudeChild.CallId, controller.Document.Records.Single(record => record.Event.SourceId == call.Id)
+                .Event.Payload.GetProperty("Cli").GetProperty("toolCallId").GetString());
+            Assert.True(coding.ProcessRunning(CodingRole.Importer));
+            Assert.True(owner.OwnedProcessRunning(call));
+            Assert.Equal(new[] { importer }, canvas.WorkingSessions);
+            Assert.Equal(new[] { "Read" }, canvas.VisibleWorkLabels);
+            Assert.True(canvas.WorkRingTurns);
+            Assert.Matches(@"^Working · Read since \d\d:\d\d:\d\d$", Rows(window, "ConversationToolCall")[^1]);
+            lock (reports) Assert.Empty(reports);
+
+            // The process exits with the call open. From here the ledger is not read again: only the owner's report can redraw.
+            var records = controller.Document.Records.Count;
+            await File.WriteAllTextAsync(Path.Combine(control, ControlledRoleClaudeChild.ReleaseFile), "", ct);
+            for (var attempt = 0; attempt < 400 && Rows(window, "ConversationToolCall")[^1].StartsWith("Working", StringComparison.Ordinal); attempt++)
+            {
+                await Task.Delay(50, ct);
+                Settle();
+            }
+            Assert.Matches(@"^Read · \d\d:\d\d:\d\d · return not reported$", Rows(window, "ConversationToolCall")[^1]);
+            Assert.Empty(canvas.WorkingSessions);
+            Assert.Empty(canvas.VisibleWorkLabels);
+            Assert.False(canvas.WorkMotionRunning);
+            Assert.Equal(records, controller.Document.Records.Count);
+
+            // The owner's first report came when the process had ended and before its attempt had settled: not running even then.
+            Assert.Equal(BaselineGenerationState.Unconfirmed, (await generation.WaitAsync(TimeSpan.FromSeconds(60), ct)).State);
+            lock (reports) Assert.Equal((false, false), reports[0]);
+            Assert.False(coding.ProcessRunning(CodingRole.Importer));
+            Capture(window, "agent-at-work-workflow-role-owner-stopped.png");
+
+            // Nothing recorded ends the call: no return, no result and no end.
+            await owner.RefreshAsync(ct);
+            Settle();
+            var stopped = controller.ToolCalls.For(importer).Single(item => item.Id == call.Id);
+            Assert.Equal((ToolCallState.ReturnNotReported, true), (stopped.State, stopped.AwaitingReturn));
+            Assert.Null(controller.Scene.Sessions[importer].Ended);
+            Assert.False(owner.OwnedProcessRunning(stopped));
+        }
+        finally
+        {
+            owner.OwnedBriefActivityChanged -= Report;
+            File.WriteAllText(Path.Combine(control, ControlledRoleClaudeChild.ReleaseFile), "");
+            if (window is not null) { window.Close(); await window.ConnectionShutdown; }
+            if (generation is not null) try { await generation.WaitAsync(TimeSpan.FromSeconds(60)); } catch { }
             await owner.DisposeAsync();
         }
     }

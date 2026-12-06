@@ -48,8 +48,10 @@ public sealed class ClaudeCodingOptions(StandardCliOptions launch, ClaudeCodingR
     public ClaudeSourceInput? FailedImporter { get; init; }
     public string? InitialAssumption { get; init; }
     /// <summary>
-    /// Called once the owned Claude Code process has ended, or its owner gave up waiting for it, before cleanup, the bridge and
-    /// the source capture finish. An owner that draws work in progress stops drawing it here.
+    /// Called at most once, when the owner's run of the Claude Code process returns: after the process has exited and its output has
+    /// drained, or when that run gave up at its launch deadline. It comes before the bridge, cleanup and the source capture
+    /// settle, but not as soon as the process exits: if something holds the process's output open, it can come up to the launch
+    /// deadline later. An owner that draws work in progress stops drawing it here.
     /// </summary>
     public Action? ProcessEnded { get; init; }
     public TimeSpan EventTimeout { get; init; } = TimeSpan.FromSeconds(10);
