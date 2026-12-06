@@ -363,7 +363,10 @@ parent (the stores call that link `MADE_UNDER`), not to anything an agent receiv
   ([seen on the public recording](docs/images/app/overseer-guidance.png) on 6 December; two headless tests cover it).
   Live, it can send one fixed lookup of that exact revision to a rule-review session, once, with your permission;
   four tests against a real Relate process cover what the store admits, and it ran once on 3 December with consent
-  given by a test fixture, not by a person. Its dialog has no test. The model-backed overseer of the design is not built.
+  given by a test fixture, not by a person. Nine headless tests cover its dialog, the one-time send, Revoke and what
+  is shown afterwards, with a controlled stand-in for Claude Code and no model; one shows that a session cannot give
+  itself the permission (the host answers 403). No person has yet given it in a live run. The model-backed overseer
+  of the design is not built.
 - **Git history in the app.** The Memory view's *Git history* scope reads the four Git-derived stores with fixed,
   read-only Cypher and never writes them. Two independent agents checked it; it was opened in the real app on
   6 December. Dense stores are small in the graph area: 64 of 78 file counts for Relate's Toolchain rule do not fit
@@ -385,7 +388,8 @@ parent (the stores call that link `MADE_UNDER`), not to anything an agent receiv
 - **Tests.** 3,918 tests on 5 December; a full run takes about 50 minutes on Windows. That day's full run, made
   without the pinned binary set, had 135 failures; with it set, the hooks project went to 19, all in the group that
   exercises symbolic links, and the full solution was not run again
-  ([baseline](docs/reviews/2026-12-05-baseline.md)). The desktop app's own tests, 772 on 6 December, all pass. Point them at the pinned binary
+  ([baseline](docs/reviews/2026-12-05-baseline.md)). The desktop app's own tests, 781 on 6 December, all passed in the last full run; one earlier run that night had
+  one failure, a temporary-folder cleanup race that passed when rerun. Point them at the pinned binary
   first: `$env:CONSTELLATE_RELATE_BINARY = pwsh tools/relate/Get-Relate.ps1 | Select-Object -Last 1`, then
   `dotnet test Constellate.slnx -c Release`. The full-suite workflow (`CI`) runs on GitHub's Linux machine for
   every push and passes there. On GitHub's Windows and macOS machines part of the suite fails, for reasons not
