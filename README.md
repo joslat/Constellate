@@ -357,7 +357,9 @@ read it. How the stores are built: [`tools/buildgraph/README.md`](tools/buildgra
 - **Platforms.** Windows x64 is the verified desktop platform; the app's window is not verified on macOS or Linux.
   The store queries and the keyless replay check passed on GitHub's Windows, Linux and macOS runners on
   5 December 2026 ([Judge path](https://github.com/joslat/Constellate/actions/workflows/judge-path.yml)). The
-  explorer is checked in headless Chrome; Firefox and Safari were not tried.
+  explorer is checked in headless Chrome. On 6 December its first-visit checks also passed in WebKit 27.2, the engine
+  of Safari, and in Firefox 159, both on Windows ([the check](docs/explore/test/check-other-browsers.mjs)); a real
+  Mac and a phone were not tried.
 - **Relate versions.** The app and its tests pin 1.0.1. Every shipped store was also opened and queried on 1.5.0.
 - **Outside repositories.** Three, read from Git at one pinned commit each; two of them hold only commits since
   1 September 2025, because the whole history would pass this app's size limit. Those two do not run in the
