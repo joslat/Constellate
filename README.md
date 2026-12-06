@@ -30,7 +30,7 @@ history, where no ledger exists: what did the instruction files say when each co
 the app's recorded run, step by step, from the times the ledger holds.
 
 <p align="center">
-  <img src="docs/images/app/replay.gif" width="100%" alt="Ten seconds of the Constellate desktop app replaying a recorded run. Four sessions appear on a line in time order. The first works from an assumed rule and its check fails with 23 rows. The third proposes a rule. An approved sentence replaces the rule, and two sessions are marked in amber as having received the replaced one. The fourth session receives the new rule and its check passes with 24 rows. A white line then runs from the passing check through the file, the session and the rule to the approved sentence.">
+  <img src="docs/images/app/replay.gif" width="100%" alt="Ten seconds of the Constellate desktop app replaying a recorded run. Four sessions appear on a line in time order. The first receives an assumed rule and its check fails with 23 rows. The third proposes a new revision of the rule. An approved sentence replaces the rule, and two sessions are marked in amber as having received the replaced one. The fourth session receives the new rule and its check passes with 24 rows. A white line then runs from the passing check through the file, the session and the rule to the approved sentence.">
 </p>
 
 <p align="center"><sub>
