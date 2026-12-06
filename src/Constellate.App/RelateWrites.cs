@@ -10,12 +10,27 @@ internal enum RelateStore { WorkspaceLedger, PersonalStore, SharedMind }
 /// setting).</summary>
 internal enum RelateWriteSource { Session, You, Neither }
 
+/// <summary>Which clock a write's time comes from: the ledger's recorded observation of its event, or the moment this
+/// window saw the store report the write.</summary>
+internal enum RelateWriteClock { Recorded, SeenReported }
+
 /// <summary>One write a Relate store reported done: a committed ledger receipt from the feed, a home-store result, or a
-/// shared-mind publication the ledger reports as succeeded. Nothing here is inferred from an attempt.</summary>
-internal sealed record RelateWrite(RelateStore Store, string Words, DateTimeOffset At, string? Node = null,
+/// shared-mind publication the ledger reports as succeeded. Nothing here is inferred from an attempt. A write whose time
+/// was not recorded has none: a replayed publication.</summary>
+internal sealed record RelateWrite(RelateStore Store, string Words, DateTimeOffset? At, string? Node = null,
     SceneKind? Observation = null, RelateWriteSource Source = RelateWriteSource.Neither, HarnessId Harness = HarnessId.None,
-    bool Replayed = false, bool Late = false)
+    bool Replayed = false, bool Late = false, RelateWriteClock Clock = RelateWriteClock.SeenReported)
 {
+    internal const string TimeNotReported = "time not reported";
+
+    /// <summary>The list's time: hours, minutes and seconds in UTC, or "time not reported".</summary>
+    internal string Time => At?.ToUniversalTime().ToString("HH:mm:ss") ?? TimeNotReported;
+
+    /// <summary>What the time means, for its tooltip and for assistive technology.</summary>
+    internal string TimeMeaning => At is null ? "The record holds no time for this write."
+        : Clock == RelateWriteClock.Recorded ? "Observed at " + Time + " UTC, as the ledger recorded it."
+        : "Seen reported by its store at " + Time + " UTC, in this window.";
+
     internal string StoreName => Store switch
     {
         RelateStore.WorkspaceLedger => "workspace ledger",
@@ -70,7 +85,7 @@ internal sealed class RelateWriteFeed
                 if (fresh.Length + published.Length > 0)
                 {
                     // Words come from the latest frame of the store, whatever moment the clock shows. The record holds no
-                    // publication time, so a publication is timed when the feed reported it.
+                    // publication time, so a publication is timed when this window saw the feed report it.
                     var latest = scene.Seq == current.LastSequence ? scene : current.At(current.LastSequence);
                     var reported = DateTimeOffset.UtcNow;
                     foreach (var record in fresh)
@@ -86,7 +101,8 @@ internal sealed class RelateWriteFeed
                 foreach (var record in current.Records.Where(record => record.Event.Seq > sequence && record.Event.Seq <= scene.Seq))
                 {
                     found.Add(Describe(record, Moment(current, record, scene), replayed: true));
-                    if (record.Metadata.Export == ExportStatus.Succeeded) found.Add(Published(record, scene, record.Event.At, replayed: true));
+                    // The record holds no publication time, and none is made up for it.
+                    if (record.Metadata.Export == ExportStatus.Succeeded) found.Add(Published(record, scene, null, replayed: true));
                 }
         }
         if (!ReferenceEquals(document, current))
@@ -106,7 +122,7 @@ internal sealed class RelateWriteFeed
         ReferenceEquals(a.RecordingContext, b.RecordingContext);
 
     /// <summary>The shared mind's write: an approved rule, or an approved retraction note, published to .mind.</summary>
-    internal static RelateWrite Published(RecordedEvent record, ReplayScene scene, DateTimeOffset at, bool replayed)
+    internal static RelateWrite Published(RecordedEvent record, ReplayScene scene, DateTimeOffset? at, bool replayed)
     {
         var item = record.Event;
         var revision = Reference(item.Payload, "Revision");
@@ -129,7 +145,8 @@ internal sealed class RelateWriteFeed
         var source = item.Session is not null && item.Harness is HarnessId.Copilot or HarnessId.ClaudeCode or HarnessId.Codex
             ? RelateWriteSource.Session : RelateWriteSource.Neither;
         RelateWrite Write(string words, string? node = null, SceneKind? observation = null, RelateWriteSource? by = null) =>
-            new(RelateStore.WorkspaceLedger, words, item.At, node, observation, by ?? source, item.Harness, replayed, record.Metadata.Late);
+            new(RelateStore.WorkspaceLedger, words, item.At, node, observation, by ?? source, item.Harness, replayed, record.Metadata.Late,
+                RelateWriteClock.Recorded);
         var sessionNode = item.Session;
         var sessionMark = sessionNode is null ? (SceneKind?)null : SceneKind.SessionStarted;
         // A raw observation was kept as received; it establishes no rule fact, and the line does not suggest one.

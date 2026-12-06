@@ -99,15 +99,18 @@ public sealed partial class MainWindow
         RenderSourceText("RecordedArtifactSource", bytes.Value.Span, sequence, _fileSource);
     }
 
-    /// <summary>"Open" on a file version: the file on disk, with the system's default program, when it still has the
-    /// recorded digest. Otherwise the screen says it changed and offers to open it anyway. Not offered where this window
-    /// has no checkout of the workspace, nor for a file type that could run as a program.</summary>
+    /// <summary>"Open" on a file version: the file at its recorded path in this checkout, with the system's default
+    /// program, when it still has the recorded digest. Otherwise the screen says what it found there and, for a file that
+    /// differs, offers to open it anyway. Not offered where this window has no checkout of the workspace, for a recorded
+    /// path that is not a path inside the checkout, nor for a file type that could run as a program.</summary>
     private Control FileOpenRow(ArtifactNode artifact)
     {
         var panel = new StackPanel { Name = "RecordedFileOpen", Spacing = 6 };
         var note = new TextBlock { Name = "RecordedFileOpenNote", FontSize = 12, Foreground = Night.Secondary, TextWrapping = TextWrapping.Wrap };
-        var reason = WorkspaceCheckout() is null
-            ? _controller.Document.Origin == ReplayOrigin.AuthoredFixture ? RecordedFileOpening.AuthoredPreview : RecordedFileOpening.NotOnThisMachine
+        var checkout = WorkspaceCheckout();
+        var reason = checkout is null
+            ? _controller.Document.Origin == ReplayOrigin.AuthoredFixture ? RecordedFileOpening.AuthoredPreview : RecordedFileOpening.NoCheckout
+            : RecordedFileOpening.Locate(checkout, artifact.Path) is null ? RecordedFileOpening.NotInThisCheckout
             : !RecordedFileOpening.IsDocument(artifact.Path) ? RecordedFileOpening.NotADocument : null;
         if (reason is not null)
         {
@@ -119,8 +122,8 @@ public sealed partial class MainWindow
         var open = new Button { Name = "OpenRecordedFile", Content = "Open" };
         var anyway = new Button { Name = "OpenRecordedFileAnyway", Content = "Open anyway", IsVisible = false };
         anyway.Classes.Add("quiet");
-        ToolTip.SetTip(open, "Opens this file on disk with the system's default program when it still has the recorded digest. Constellate runs nothing an agent wrote.");
-        ToolTip.SetTip(anyway, "Opens the file on disk as it is now, with the system's default program.");
+        ToolTip.SetTip(open, RecordedFileOpening.OpenTip);
+        ToolTip.SetTip(anyway, "Opens the file at this path in this checkout as it is now, with the system's default program.");
         open.Click += (_, _) => FileOpenCompletion = OpenRecordedFileAsync(artifact, note, anyway, force: false);
         anyway.Click += (_, _) => FileOpenCompletion = OpenRecordedFileAsync(artifact, note, anyway, force: true);
         panel.Children.Add(new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8, Children = { open, anyway } });
@@ -130,11 +133,15 @@ public sealed partial class MainWindow
 
     private async Task OpenRecordedFileAsync(ArtifactNode artifact, TextBlock note, Button anyway, bool force)
     {
+        // The checkout is read again: nothing is looked for, and nothing is said about the file, without one.
         var checkout = WorkspaceCheckout();
         var path = checkout is null ? null : RecordedFileOpening.Locate(checkout, artifact.Path);
-        FileOnDisk disk;
-        try { disk = path is null ? FileOnDisk.Missing : await Task.Run(() => RecordedFileOpening.Compare(path, artifact.Digest)); }
-        catch (Exception error) when (error is IOException or UnauthorizedAccessException) { disk = FileOnDisk.Missing; }
+        FileOnDisk? disk = null;
+        if (checkout is not null && path is not null)
+        {
+            try { disk = await Task.Run(() => RecordedFileOpening.Compare(checkout, path, artifact.Digest)); }
+            catch (Exception error) when (error is IOException or UnauthorizedAccessException) { disk = FileOnDisk.Unreadable; }
+        }
         if (_windowClosed) return;
         var open = disk == FileOnDisk.Same || force && disk is FileOnDisk.Changed or FileOnDisk.NotComparable;
         string text;
@@ -144,13 +151,8 @@ public sealed partial class MainWindow
             catch (Exception error) when (error is Win32Exception or InvalidOperationException or IOException or PlatformNotSupportedException)
             { text = RecordedFileOpening.OpenFailed; }
         }
-        else text = disk switch
-        {
-            FileOnDisk.Changed => RecordedFileOpening.Changed,
-            FileOnDisk.NotComparable => RecordedFileOpening.NotComparable,
-            FileOnDisk.Link => RecordedFileOpening.Link,
-            _ => RecordedFileOpening.Missing
-        };
+        else text = disk is { } found ? RecordedFileOpening.Says(found, artifact.Path)
+            : checkout is null ? RecordedFileOpening.NoCheckout : RecordedFileOpening.NotInThisCheckout;
         note.Text = text;
         note.IsVisible = true;
         anyway.IsVisible = !open && disk is FileOnDisk.Changed or FileOnDisk.NotComparable;

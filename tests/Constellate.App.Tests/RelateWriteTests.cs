@@ -61,9 +61,20 @@ public sealed class RelateWriteTests
             Assert.Equal("Relate · workspace ledger · check passed, 24 rows", line.Text);
 
             // The ledger now reports the approval's publication as succeeded: that is the shared mind's write.
+            var before = DateTimeOffset.UtcNow;
             controller.Receive(ReplayDocument.Connected(Workspace, Records(ExportStatus.Succeeded))); Settle();
             Assert.Equal("Relate · shared mind · rule written: import.checkpoint", line.Text);
-            Assert.Single(window.RelateWrites, write => write.Store == RelateStore.SharedMind);
+            var shared = Assert.Single(window.RelateWrites, write => write.Store == RelateStore.SharedMind);
+            // The record holds no publication time: live, the write carries the moment this window saw it reported, and
+            // says so. Every ledger write carries its event's recorded observation time.
+            Assert.Equal(RelateWriteClock.SeenReported, shared.Clock);
+            Assert.True(shared.At >= before && shared.At <= DateTimeOffset.UtcNow);
+            Assert.StartsWith("Seen reported by its store at ", shared.TimeMeaning, StringComparison.Ordinal);
+            Assert.All(window.RelateWrites.Where(write => write.Store == RelateStore.WorkspaceLedger), write =>
+            {
+                Assert.Equal(RelateWriteClock.Recorded, write.Clock);
+                Assert.Contains(records, record => record.Event.At == write.At);
+            });
             Capture(window, "relate-write-line-shared-mind.png");
         }
         finally { window.Close(); }
@@ -84,6 +95,13 @@ public sealed class RelateWriteTests
             Assert.Equal((true, longest, longest), (line.IsVisible, line.Text, ToolTip.GetTip(line) as string));
             Assert.True(header.Bounds.Right <= column.Bounds.Width + .5, $"{header.Bounds.Right} > {column.Bounds.Width}");
             Assert.True(line.MaxWidth < 480, "The line was not narrowed: " + line.MaxWidth);
+            // The breadcrumb keeps its measured width, up to the reserve: the line does not cut the name after "Constellate ›".
+            var breadcrumb = Find<TextBlock>(small, "ScopeBreadcrumb");
+            var whole = small.BreadcrumbWidth();
+            Assert.Equal("Constellate  ›  Importer recovery", breadcrumb.Text);
+            Assert.True(whole is > 0 and <= MainWindow.BreadcrumbReserve, "Breadcrumb width " + whole);
+            Assert.True(breadcrumb.Bounds.Width + .5 >= whole, $"The breadcrumb was cut to {breadcrumb.Bounds.Width} of {whole}.");
+            TestContext.Current.TestOutputHelper?.WriteLine($"column {column.Bounds.Width}, breadcrumb {breadcrumb.Bounds.Width} of {whole}, line {line.MaxWidth}");
             Capture(small, "relate-write-line-minimum-width.png");
         }
         finally { small.Close(); }
@@ -120,12 +138,15 @@ public sealed class RelateWriteTests
 
             var items = Items(window);
             Assert.Equal(20, items.Length);
-            // Newest first, each with its time.
+            // Newest first, each with its time, and the list says which clock each kind of row uses.
             var newest = Assert.IsType<RelateWrite>(items[0].Tag);
             Assert.Equal("Relate · workspace ledger · check passed, 24 rows", newest.Line);
             Assert.Contains("10:58:00", Texts(items[0]));
             Assert.Contains("workspace ledger · check passed, 24 rows", Texts(items[0]));
             Assert.Contains(items, item => Texts(item).Contains("shared mind · rule written: import.checkpoint"));
+            Assert.Equal(MainWindow.WriteClocks, Find<TextBlock>(window, "RelateWriteClocks").Text);
+            Assert.Equal("Observed at 10:58:00 UTC, as the ledger recorded it.",
+                ToolTip.GetTip(items[0].GetLogicalDescendants().OfType<TextBlock>().Single(text => text.Name == "RelateWriteTime")));
             Capture(window, "relate-write-list-open.png");
 
             // On the Workspace graph the check's write selects the check.
@@ -137,13 +158,34 @@ public sealed class RelateWriteTests
             delivery.RaiseEvent(new RoutedEventArgs(Button.ClickEvent)); Settle();
             Assert.Equal("ctx-review-02", controller.Selection);
 
-            // The Memory view does not draw the check: the list says so and the selection stays.
+            // The Memory view lists rules, not checks: the list says where a check's write is selected, without saying
+            // the view lacks it, and the selection stays.
             controller.SetView(ReplayView.Memory); Settle();
             Items(window)[0].RaiseEvent(new RoutedEventArgs(Button.ClickEvent)); Settle();
             var status = Find<TextBlock>(window, "RelateWriteListStatus");
             Assert.True(status.IsVisible);
-            Assert.Equal("Not on this view: check passed, 24 rows.", status.Text);
+            Assert.Equal(MainWindow.SelectOnMemory, status.Text);
+            Assert.DoesNotContain("Not on this view", status.Text, StringComparison.Ordinal);
             Assert.Equal("ctx-review-02", controller.Selection);
+            // The approval's write and the shared mind's write select the rule's revision the Memory view lists.
+            var approved = controller.Scene.Heads["import.checkpoint"];
+            Assert.True(window.GetLogicalDescendants().OfType<MemoryView>().Single().ListsRule(approved));
+            Single(window, "revision 2 of import.checkpoint approved").RaiseEvent(new RoutedEventArgs(Button.ClickEvent)); Settle();
+            Assert.False(status.IsVisible);
+            Assert.Equal((approved, InspectorTab.Inspector), (controller.Selection, controller.Tab));
+            controller.Select("ctx-review-02", InspectorTab.Inspector); Settle();
+            Single(window, "rule written: import.checkpoint").RaiseEvent(new RoutedEventArgs(Button.ClickEvent)); Settle();
+            Assert.Equal(approved, controller.Selection);
+            Assert.Contains(window.GetLogicalDescendants().OfType<Button>(), button => button.Name == "MemoryDecision0" &&
+                (string?)button.Tag == "import.checkpoint" && ReferenceEquals(button.BorderBrush, Night.Text));
+            // A write that names no node, and a view that is not asked what it draws, deny nothing either.
+            window.SelectWrite(new(RelateStore.PersonalStore, "this workspace recorded", DateTimeOffset.UtcNow)); Settle();
+            Assert.Equal(MainWindow.NoNodeToSelect, status.Text);
+            controller.SetView(ReplayView.Presence); Settle();
+            window.SelectWrite(newest); Settle();
+            Assert.Equal(MainWindow.SelectOnPresence, status.Text);
+            Assert.Equal(approved, controller.Selection);
+            controller.SetView(ReplayView.Workspace); Settle();
 
             // A second click on the header closes the pinned list.
             window.MouseDown(point, MouseButton.Left); window.MouseUp(point, MouseButton.Left); Settle();
@@ -184,6 +226,9 @@ public sealed class RelateWriteTests
             Assert.Equal(hue, ((ISolidColorBrush)ping.BorderBrush!).Color);
             Assert.True(await UntilAsync(() => glow.Opacity > .5 && Canvas.GetLeft(glow) is > 9 and < 21));
             Capture(window, "relate-write-pulse-mid.png");
+            // The ring pings on the Relate mark once the pulse arrives.
+            Assert.True(await UntilAsync(() => ping.IsVisible && ping.Opacity > .5));
+            Capture(window, "relate-write-ping-ring.png");
             Assert.True(await UntilAsync(() => !glow.IsVisible && !ping.IsVisible));
 
             // A file the session wrote moves too; a late receipt is filed with its mark and does not move.
@@ -234,9 +279,18 @@ public sealed class RelateWriteTests
             // A deliberate step passes the approval and its recorded publication, with one pulse.
             controller.Step(1); Settle();
             Assert.Equal("Relate · shared mind · rule written: import.checkpoint · replayed", line.Text);
-            Assert.Contains(window.RelateWrites, write => write.Line == "Relate · workspace ledger · revision 2 of import.checkpoint approved · replayed");
+            var approval = Assert.Single(window.RelateWrites, write => write.Line == "Relate · workspace ledger · revision 2 of import.checkpoint approved · replayed");
             Assert.True(glow.IsVisible);
             Assert.Equal(6, window.RelateWrites.Count);
+            // The approval has its recorded time. The publication has none in the record, and none is made up for it.
+            Assert.Equal(records.Single(record => record.Event.Seq == controller.Scene.Seq).Event.At, approval.At);
+            var shared = Assert.Single(window.RelateWrites, write => write.Store == RelateStore.SharedMind);
+            Assert.Null(shared.At);
+            window.OpenWriteList(pinned: true); Settle();
+            var time = Single(window, shared.Words).GetLogicalDescendants().OfType<TextBlock>().Single(text => text.Name == "RelateWriteTime");
+            Assert.Equal(("time not reported", "The record holds no time for this write."), (time.Text, ToolTip.GetTip(time) as string));
+            Assert.Equal("10:47:00", Single(window, approval.Words).GetLogicalDescendants().OfType<TextBlock>().Single(text => text.Name == "RelateWriteTime").Text);
+            Capture(window, "relate-write-list-replayed.png");
         }
         finally { window.Close(); }
 
@@ -259,21 +313,36 @@ public sealed class RelateWriteTests
     [AvaloniaFact]
     public async Task OpenUsesTheDefaultProgramOnlyForAnUnchangedDocumentAndSaysWhyOtherwise()
     {
-        var root = Path.Combine(Path.GetTempPath(), "constellate-open-" + Guid.NewGuid().ToString("N"));
+        var scratch = Path.Combine(Path.GetTempPath(), "constellate-open-" + Guid.NewGuid().ToString("N"));
+        var root = Path.Combine(scratch, "checkout");
+        var outside = Path.Combine(scratch, "outside");
         Directory.CreateDirectory(Path.Combine(root, "site"));
+        Directory.CreateDirectory(outside);
+        var linked = Path.Combine(root, "linked");
         try
         {
             var page = Path.Combine(root, "site", "index.html");
             var bytes = Encoding.UTF8.GetBytes("<!doctype html><title>Result</title><p>Built by a session.</p>");
             await File.WriteAllBytesAsync(page, bytes, TestContext.Current.CancellationToken);
             var digest = "sha256:" + Convert.ToHexStringLower(SHA256.HashData(bytes));
+            // A page that exists, named by an absolute path: the path is refused before anything is looked for.
+            var absolute = Path.Combine(outside, "index.html");
+            await File.WriteAllBytesAsync(absolute, bytes, TestContext.Current.CancellationToken);
+            // The same page behind a folder link inside the checkout, which leads out of it.
+            await File.WriteAllBytesAsync(Path.Combine(outside, "page.html"), bytes, TestContext.Current.CancellationToken);
+            LinkFolder(linked, outside);
             RecordedEvent[] records =
             [
                 Recorded(1, SceneKind.SessionStarted, new { role = "Builder" }),
                 Recorded(2, SceneKind.FileWritten, new { Artifact = new { id = "page@1", path = "site/index.html", digest } }),
-                Recorded(3, SceneKind.FileWritten, new { Artifact = new { id = "script@1", path = "tools/run.ps1", digest } })
+                Recorded(3, SceneKind.FileWritten, new { Artifact = new { id = "script@1", path = "tools/run.ps1", digest } }),
+                Recorded(4, SceneKind.FileWritten, new { Artifact = new { id = "absolute@1", path = absolute.Replace('\\', '/'), digest } }),
+                // A session that wrote in its own folder records a bare name; this window knows only the checkout.
+                Recorded(5, SceneKind.FileWritten, new { Artifact = new { id = "own-folder@1", path = "ImportBatch.cs", digest } }),
+                Recorded(6, SceneKind.FileWritten, new { Artifact = new { id = "linked@1", path = "linked/page.html", digest } })
             ];
-            var controller = new ReplayController(ReplayDocument.Connected(Workspace, records));
+            // The first three files first, so the frame shows the page's version without the later ones drawn over it.
+            var controller = new ReplayController(ReplayDocument.Connected(Workspace, records[..3]));
             controller.Connect(null);
             var window = App.CreateWindow(controller);
             var opened = new List<string>();
@@ -287,38 +356,69 @@ public sealed class RelateWriteTests
                 var anyway = Find<Button>(window, "OpenRecordedFileAnyway");
                 var note = Find<TextBlock>(window, "RecordedFileOpenNote");
                 Assert.False(anyway.IsVisible);
+                // The tooltip states the limit: a page's own scripts run in the browser.
+                Assert.Equal(RecordedFileOpening.OpenTip, ToolTip.GetTip(open));
+                Assert.Contains("runs the page's own scripts", RecordedFileOpening.OpenTip, StringComparison.Ordinal);
                 // The file on disk still has the recorded digest: it goes to the system's default program, once.
                 await ClickAsync(window, open);
                 Assert.Equal([Path.GetFullPath(page)], opened);
                 Assert.Equal(RecordedFileOpening.Opened, note.Text);
 
-                // Changed on disk: nothing opens, the screen says so, and offers to open it anyway.
+                // Different on disk: nothing opens, the screen says what it found where, and offers to open it anyway.
                 await File.AppendAllTextAsync(page, "<p>edited later</p>", TestContext.Current.CancellationToken);
                 await ClickAsync(window, open);
                 Assert.Single(opened);
-                Assert.Equal((true, RecordedFileOpening.Changed), (note.IsVisible, note.Text));
+                Assert.Equal((true, "The file in this checkout at site/index.html differs from this recorded version."), (note.IsVisible, note.Text));
                 Assert.True(anyway.IsVisible);
                 Capture(window, "open-file-changed.png");
                 await ClickAsync(window, anyway);
                 Assert.Equal(2, opened.Count);
 
-                // Gone from disk: nothing to open, and nothing offered anyway.
+                // Held open by another program: the sentence says it could not be read, not that it is gone.
+                await using (new FileStream(page, FileMode.Open, FileAccess.Read, FileShare.None))
+                    await ClickAsync(window, open);
+                Assert.Equal(("The file in this checkout at site/index.html could not be read.", false), (note.Text, anyway.IsVisible));
+                Assert.Equal(2, opened.Count);
+
+                // Gone from disk: the sentence says where it looked; nothing to open, and nothing offered anyway.
                 File.Delete(page);
                 await ClickAsync(window, open);
                 Assert.Equal(2, opened.Count);
-                Assert.Equal(RecordedFileOpening.Missing, note.Text);
+                Assert.Equal("Not found in this checkout at site/index.html.", note.Text);
                 Assert.False(anyway.IsVisible);
+
+                // A recorded path that is not a path inside the checkout is refused before anything is looked for: the
+                // page exists at that absolute path, and the screen does not say it is missing.
+                controller.Receive(ReplayDocument.Connected(Workspace, records)); Settle();
+                Assert.True(File.Exists(absolute));
+                controller.Select("absolute@1", InspectorTab.Inspector); Settle();
+                Assert.DoesNotContain(window.GetLogicalDescendants().OfType<Button>(), button => button.Name == "OpenRecordedFile");
+                Assert.Equal("Open is not offered: the recorded path is not a path inside this checkout.", Find<TextBlock>(window, "RecordedFileOpenNote").Text);
+
+                // A bare name from a session's own folder is looked for in the checkout, and the sentence says so.
+                controller.Select("own-folder@1", InspectorTab.Inspector); Settle();
+                await ClickAsync(window, Find<Button>(window, "OpenRecordedFile"));
+                Assert.Equal("Not found in this checkout at ImportBatch.cs.", Find<TextBlock>(window, "RecordedFileOpenNote").Text);
+
+                // A folder link inside the checkout leads out of it: it is reported, and the page behind it is not opened,
+                // though that page has the recorded digest.
+                controller.Select("linked@1", InspectorTab.Inspector); Settle();
+                await ClickAsync(window, Find<Button>(window, "OpenRecordedFile"));
+                Assert.Equal("In this checkout, a folder on the way to linked/page.html is a link. Constellate does not open files through links.",
+                    Find<TextBlock>(window, "RecordedFileOpenNote").Text);
+                Assert.False(Find<Button>(window, "OpenRecordedFileAnyway").IsVisible);
+                Assert.Equal(2, opened.Count);
 
                 // A script would run when opened: Open is not offered for it, and one line says why.
                 controller.Select("script@1", InspectorTab.Inspector); Settle();
                 Assert.DoesNotContain(window.GetLogicalDescendants().OfType<Button>(), button => button.Name == "OpenRecordedFile");
                 Assert.Equal(RecordedFileOpening.NotADocument, Find<TextBlock>(window, "RecordedFileOpenNote").Text);
 
-                // A window without this workspace's checkout does not offer Open.
+                // A window without this workspace's checkout does not offer Open, and says only that.
                 window.WorkspaceCheckout = () => null;
                 controller.Select("page@1", InspectorTab.Inspector); Settle();
                 Assert.DoesNotContain(window.GetLogicalDescendants().OfType<Button>(), button => button.Name == "OpenRecordedFile");
-                Assert.Equal(RecordedFileOpening.NotOnThisMachine, Find<TextBlock>(window, "RecordedFileOpenNote").Text);
+                Assert.Equal("Open is not offered: this window has no checkout of this workspace.", Find<TextBlock>(window, "RecordedFileOpenNote").Text);
                 Assert.Equal(2, opened.Count);
             }
             finally { window.Close(); }
@@ -337,19 +437,56 @@ public sealed class RelateWriteTests
             }
             finally { preview.Close(); }
 
-            // A recorded path never leaves the checkout.
+            // A recorded path never leaves the checkout, as text or through a folder link.
             Assert.Null(RecordedFileOpening.Locate(root, "../outside.html"));
             Assert.Null(RecordedFileOpening.Locate(root, "site/../../outside.html"));
             Assert.Null(RecordedFileOpening.Locate(root, "/outside.html"));
             Assert.Null(RecordedFileOpening.Locate(root, "C:/outside.html"));
             Assert.Null(RecordedFileOpening.Locate(root, "site\\index.html"));
             Assert.Equal(Path.Combine(Path.GetFullPath(root), "site", "index.html"), RecordedFileOpening.Locate(root, "site/index.html"));
+            var behind = RecordedFileOpening.Locate(root, "linked/page.html");
+            Assert.NotNull(behind);
+            Assert.Equal(FileOnDisk.LinkedFolder, RecordedFileOpening.Compare(root, behind, digest));
+            Directory.CreateDirectory(Path.Combine(outside, "deeper"));
+            await File.WriteAllBytesAsync(Path.Combine(outside, "deeper", "page.html"), bytes, TestContext.Current.CancellationToken);
+            Assert.Equal(FileOnDisk.LinkedFolder, RecordedFileOpening.Compare(root, RecordedFileOpening.Locate(root, "linked/deeper/page.html")!, digest));
+            // The checkout itself may sit behind a link of its owner's: only the folders inside it are walked.
+            var aliasRoot = Path.Combine(scratch, "checkout-alias");
+            LinkFolder(aliasRoot, root);
+            try
+            {
+                await File.WriteAllBytesAsync(page, bytes, TestContext.Current.CancellationToken);
+                Assert.Equal(FileOnDisk.Same, RecordedFileOpening.Compare(aliasRoot, RecordedFileOpening.Locate(aliasRoot, "site/index.html")!, digest));
+            }
+            finally { Directory.Delete(aliasRoot); }
             Assert.False(RecordedFileOpening.IsDocument("tools/run.ps1"));
             Assert.False(RecordedFileOpening.IsDocument("start.js"));
             Assert.False(RecordedFileOpening.IsDocument("App.exe"));
+            // Their default programs can run what is inside them.
+            Assert.False(RecordedFileOpening.IsDocument("art/logo.svg"));
+            Assert.False(RecordedFileOpening.IsDocument("data/rows.csv"));
+            Assert.False(RecordedFileOpening.IsDocument("config/app.xml"));
             Assert.True(RecordedFileOpening.IsDocument("src/ImportBatch.cs"));
+            Assert.True(RecordedFileOpening.IsDocument("site/index.html"));
         }
-        finally { Directory.Delete(root, true); }
+        finally
+        {
+            if (Directory.Exists(linked)) Directory.Delete(linked);
+            Directory.Delete(scratch, true);
+        }
+    }
+
+    /// <summary>A folder link: on Windows a junction, which needs no privilege and is the link the review found, elsewhere a
+    /// symbolic link.</summary>
+    private static void LinkFolder(string link, string target)
+    {
+        if (!OperatingSystem.IsWindows()) { Directory.CreateSymbolicLink(link, target); return; }
+        var start = new System.Diagnostics.ProcessStartInfo("cmd.exe")
+        { CreateNoWindow = true, UseShellExecute = false, RedirectStandardOutput = true, RedirectStandardError = true };
+        foreach (var argument in new[] { "/d", "/c", "mklink", "/J", link, target }) start.ArgumentList.Add(argument);
+        using var junction = System.Diagnostics.Process.Start(start)!;
+        junction.WaitForExit();
+        Assert.True(junction.ExitCode == 0 && Directory.Exists(link), "The folder link was not made.");
     }
 
     [AvaloniaFact]
@@ -406,6 +543,17 @@ public sealed class RelateWriteTests
             Assert.DoesNotContain(seen, line => line.Contains("replayed", StringComparison.Ordinal));
             window.OpenWriteList(pinned: true); Settle();
             Capture(window, "relate-write-list-controlled-loop.png");
+            window.CloseWriteList(); Settle();
+
+            // The importer's session wrote in its own folder and recorded a bare name. This window knows the checkout
+            // only, so Open says where it looked and opens nothing.
+            var opened = new List<string>();
+            window.OpenWithShell = opened.Add;
+            var importer = owner.Controller.Scene.Artifacts.Values.First(node => node.Path == "ImportBatch.cs");
+            owner.Controller.Select(importer.Id, InspectorTab.Inspector); Settle();
+            await ClickAsync(window, Find<Button>(window, "OpenRecordedFile"));
+            Assert.Equal("Not found in this checkout at ImportBatch.cs.", Find<TextBlock>(window, "RecordedFileOpenNote").Text);
+            Assert.Empty(opened);
         }
         finally { window.Close(); await window.ConnectionShutdown; }
     }
@@ -467,6 +615,11 @@ public sealed class RelateWriteTests
             Assert.Equal("Relate · your personal store · a personal rule kept", Find<TextBlock>(window, "RelateWriteLine").Text);
             Assert.Equal(head, window.RelateWrites[0].Node);
             Assert.Single((await new HomeStore(homeRoot).ReadAsync(ct)).Items);
+            // The Memory view, where the rule was kept from, lists it: selecting the write selects it there.
+            owner.Controller.Select(null); Settle();
+            window.SelectWrite(window.RelateWrites[0]); Settle();
+            Assert.Equal((ReplayView.Memory, head), (owner.Controller.View, owner.Controller.LedgerSelection));
+            Assert.False(Find<TextBlock>(window, "RelateWriteListStatus").IsVisible);
             window.OpenWriteList(pinned: true); Settle();
             Capture(window, "relate-write-list-personal-and-shared.png");
         }
@@ -502,6 +655,7 @@ public sealed class RelateWriteTests
     }
 
     private static Button[] Items(Window window) => window.GetLogicalDescendants().OfType<Button>().Where(item => item.Name == "RelateWriteItem").ToArray();
+    private static Button Single(Window window, string words) => Assert.Single(Items(window), item => ((RelateWrite)item.Tag!).Words == words);
     private static string Texts(Control control) => string.Join(" ", control.GetLogicalDescendants().OfType<TextBlock>().Select(text => text.Text));
 
     private static async Task ClickAsync(MainWindow window, Button button)
