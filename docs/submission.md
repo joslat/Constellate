@@ -89,13 +89,35 @@ Markdown store is named on the card only. The goose finding, where two instructi
 README and the explorer but not in the video.
 ## Video script, next cut (planned)
 
-Third draft, 6 December 2026. A plan, not a cut: it needs a live take in the desktop app, which only the owner
-can make. It follows the owner's order: the product, what works now in the app (the chat and the graph, live),
+Third draft, 6 December 2026, written as a plan before the live take existed. The take was made later that day
+(see "What is built now"). It follows the owner's order: the product, what works now in the app (the chat and the graph, live),
 the rules as they are delivered and changed, the memory explored, then the browser with the recorded run and
 Relate's own repository. It was rebuilt after three independent readers read three variants cold; what they
 found is at the end. Every caption is at or under about three words a second. The same plan, with a runbook for
 the live take, is in the video kit (`script-v5-target.md`).
-### What is built: the seventh cut's preview (6 December, night)
+### What is built now: the ninth cut (6 December)
+
+`final/constellate-cut-v9-preview-1080p.mp4` in the video kit, 1:57.5, captions, no sound. Its middle is no
+longer a stand-in: it is the live take of 6 December ([log](reviews/2026-12-06-live-take.md)), one recording of
+the desktop app's window with four real Claude Code sessions, cut into eight pieces in order and speeded up
+(1× to 5×, each piece says its speed). The film says under its captions that a script presses the buttons for
+the owner and that the script enters the sentence, the one the owner approved on 18 November.
+
+| Part | Seconds | Picture | Caption |
+|---|---|---|---|
+| Opening | 21.5 | Relate's repository in the explorer; `AGENTS.md` lines 112 to 115 and the spec's lines 1721 to 1723, typeset; a real console where Relate 1.5.0 answers `relate lab fs-to-graph`; the count | "Its AGENTS.md lists a CLI command: lab fs-to-graph." · "The CLI's own spec: that command is retired." · "The released binary, asked: unexpected argument." · "They have stood since the first commit: 1,162 commits." |
+| Title | 5.9 | The logo's line, the name, the tagline | |
+| Live take | 45 | The app on an empty workspace; two sessions arrive and write files; the check fails; a third session proposes; the sentence goes into the composer; the rule changes and two sessions turn amber; a fourth session fixes the importer; the path lights | "Live, 6 December. The desktop app on an empty workspace." · "Two Claude Code sessions start. Each receives its rule from the mind host and writes a file." · "A local check stops the importer at row 17. 23 of 24 rows." · "A third session proposes new words. It can propose. It cannot approve." · "One sentence goes into the composer. No session has a tool for this." · "Those words are now the rule. Amber: two sessions received only the old one." · "A new session receives the approved rule and rewrites the importer. 24 of 24." · "Check, file, session, delivery, rule, sentence. Five hops in Relate." |
+| The query | 7.2 | `01-stale-work.cypher` in the page, on the recorded run | "Who received only a replaced revision? One query. Its SUPERSEDES pattern has any length; here, one hop." |
+| The terminal | 7.2 | A real console: Relate 1.5.0, one line, two rows | "The recorded run, as one .rl file. One line: two rows." |
+| Your own agent | 8.0 | Typeset from a real transcript: Claude Code over Relate's MCP server | "Your own agent can ask." · "It wrote the Cypher itself. The same two sessions." |
+| Git history | 8.9 | Cypher in the page on Relate's repository | "No ledger? Ask Git history." · "One pattern walks SUPERSEDES to any length." · "Relate's WebAssembly build, in this tab: one rule, eight revisions." |
+| Close | 14.9 | The line draws from the check to the sentence; the answers; the address | |
+
+Left out since the eighth cut, as two rounds of judges asked: the Overseer shot and the diagram. The earlier
+notes below describe the seventh cut and the plan it came from.
+
+### What was built before: the seventh cut's preview (6 December, night)
 
 `final/constellate-cut-v7-preview-1080p.mp4` in the video kit, 1:58.6, captions, no sound. It follows the table
 below, with the recorded run of 18 November standing in for the live take, and with these changes after two more
