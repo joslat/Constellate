@@ -17,11 +17,11 @@ WHERE all(v IN nodes(run) WHERE v.text CONTAINS phrase)
   AND NOT EXISTS { (first)-[:SUPERSEDES]->(older:Revision) WHERE older.text CONTAINS phrase }
 MATCH whole = (head)-[:SUPERSEDES*0..]->(oldest:Revision)
 WHERE NOT EXISTS { (oldest)-[:SUPERSEDES]->(:Revision) }
-MATCH (first)-[:INTRODUCED_BY]->(since:Commit)
-WITH phrase, d, first, since, nodes(run) AS carriers, length(whole) + 1 AS revisionsOfTheRule
+MATCH (first)-[:INTRODUCED_BY]->(introducing:Commit)
+WITH phrase, d, first, introducing, nodes(run) AS carriers, length(whole) + 1 AS revisionsOfTheRule
 UNWIND carriers AS v
 MATCH (c:Commit)-[:MADE_UNDER]->(:Brief)-[:INCLUDES]->(v)
-RETURN phrase, d.path AS file, d.title AS rule, first.seq AS firstRevision, left(first.at, 10) AS since, since.short AS sinceCommit,
+RETURN phrase, d.path AS file, d.title AS rule, first.seq AS firstRevision, left(first.at, 10) AS since, introducing.short AS sinceCommit,
        size(carriers) AS revisionsCarryingIt, revisionsOfTheRule,
        count(DISTINCT c) AS commitsWhileItStood, sum(CASE WHEN c.inScope THEN 1 ELSE 0 END) AS inScope,
        min(c.day) AS firstDay, max(c.day) AS lastDay,
