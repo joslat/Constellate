@@ -67,14 +67,7 @@ public sealed partial class RelateMindStore
     public async Task<IReadOnlyList<Provenance>> TraceAsync(string checkId, CancellationToken ct)
     {
         SceneEventValidation.Identifier(checkId);
-        var rows = await ReadAsync("""
-            MATCH (c:Check {id:$check})-[:CHECKED_AGAINST]->(a:Artifact)<-[:PRODUCED]-(s:Session)-[:RECEIVED]->(p:Packet)-[:INCLUDES]->(r:Revision)-[:DERIVED_FROM]->(i:Interaction)
-            WHERE p.acknowledgedSequence IS NULL OR a.observedSequence > p.acknowledgedSequence
-            OPTIONAL MATCH (r)-[:PROPOSED_BY]->(by:Session)
-            OPTIONAL MATCH (r)-[:SUPPORTED_BY]->(ev:Check)
-            RETURN c.passed AS passed,a.id AS artifact,s.id AS session,p.id AS packet,r.id AS revision,i.author AS saidBy,
-                   i.text AS words,by.id AS proposedBy,ev.id AS evidence ORDER BY session,packet,revision,proposedBy,evidence
-            """, new { check = checkId }, ct);
+        var rows = await ReadAsync(LedgerStatements.Trace, new { check = checkId }, ct);
         return rows.Select(row => new Provenance(row["passed"].As<bool>(), row["artifact"].As<string>(), row["session"].As<string>(), row["packet"].As<string>(), row["revision"].As<string>(), row["saidBy"].As<string>(), row["words"].As<string>(), row["proposedBy"].As<string?>(), row["evidence"].As<string?>())).ToArray();
     }
 
@@ -86,11 +79,11 @@ public sealed partial class RelateMindStore
 
     private async Task<IReadOnlyList<StaleHolder>> FindStaleInTransactionAsync(IAsyncQueryRunner tx, string key)
     {
-        var heads = await Rows(tx, "MATCH (w:Workspace {id:$workspace})-[:HAS_DECISION]->(d:Decision {key:$key})-[:HEAD]->(r:Revision) RETURN r.id AS id", new { workspace = options.Workspace, key });
+        var heads = await Rows(tx, LedgerStatements.StaleHead, new { workspace = options.Workspace, key });
         if (heads.Count == 0) return [];
         if (heads.Count != 1) throw Error(MindStoreError.DataIntegrityError, "Decision has multiple heads.");
         var head = heads[0]["id"].As<string>();
-        var edges = await Rows(tx, "MATCH (newer:Revision)-[:SUPERSEDES]->(older:Revision) RETURN newer.id AS newer,older.id AS older");
+        var edges = await Rows(tx, LedgerStatements.StaleSupersedes);
         var graph = edges.GroupBy(row => row["newer"].As<string>()).ToDictionary(group => group.Key, group => group.Select(row => row["older"].As<string>()).Distinct().ToArray());
         var ancestors = new HashSet<string>(StringComparer.Ordinal);
         var active = new HashSet<string>(StringComparer.Ordinal);
@@ -106,15 +99,7 @@ public sealed partial class RelateMindStore
         }
         Visit(head);
         if (ancestors.Count == 0) return [];
-        var rows = await Rows(tx, """
-            MATCH (s:Session)-[:RECEIVED]->(p:Packet)-[:INCLUDES]->(old:Revision)
-            WHERE old.id IN $ancestors AND NOT EXISTS { (s)-[:RECEIVED]->(:Packet)-[:INCLUDES]->(:Revision {id:$head}) }
-            OPTIONAL MATCH (s)-[:PRODUCED]->(a:Artifact)
-            WHERE p.acknowledgedSequence IS NULL OR a.observedSequence > p.acknowledgedSequence
-            OPTIONAL MATCH (c:Check)-[:CHECKED_AGAINST]->(a)
-            RETURN s.id AS session,s.role AS role,old.id AS holds,p.id AS packet,collect(DISTINCT a.id) AS produced,
-                   collect(DISTINCT c.passed) AS checks ORDER BY session,packet,holds
-            """, new { ancestors = ancestors.ToArray(), head });
+        var rows = await Rows(tx, LedgerStatements.StaleHolders, new { ancestors = ancestors.ToArray(), head });
         return rows.Select(row => new StaleHolder(row["session"].As<string>(), row["role"].As<string?>(), row["holds"].As<string>(), row["packet"].As<string>(), row["produced"].As<List<string>>().Order(StringComparer.Ordinal).ToArray(), row["checks"].As<List<bool>>().Order().ToArray())).ToArray();
     }
 

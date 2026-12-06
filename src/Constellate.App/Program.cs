@@ -109,6 +109,8 @@ public static class Program
             exit = await opening.PresentAsync(() =>
             {
                 var window = App.CreateWindow(controller);
+                // The replay's own isolated store, read only when the Inspector's "Run on the store" is clicked.
+                window.AttachLedgerStore(replay.Store);
                 // Separate stores derived from Git, each read only when it is first shown.
                 if (options.GitHistoryStorePaths.Count > 0)
                     window.AttachBuildHistory([.. options.GitHistoryStorePaths.Select(store => new BuildStoreReader(store, options.RelateBinaryPath))]);

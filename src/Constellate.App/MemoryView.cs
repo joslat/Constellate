@@ -100,6 +100,12 @@ public sealed partial class MemoryView : Grid
         ToolTip.SetTip(retention, "Change retention for the selected revision of " + ReplayLabels.Rule(exactCard.Key) + ".");
     }
 
+    /// <summary>True when this view shows its list of workspace rules and that list holds the rule this revision or
+    /// proposal belongs to, at the current clock and harness filter.</summary>
+    internal bool ListsRule(string revision) => IsEffectivelyVisible && IsWorkspaceList &&
+        MemoryProjection.Decisions(controller.Scene, controller.HarnessFilter)
+            .Any(decision => decision.Revisions.Any(rule => rule.Id == revision) || decision.Pending.Any(rule => rule.Id == revision));
+
     public void Refresh()
     {
         scroll.IsVisible = ShowsRuleList;
