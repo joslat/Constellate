@@ -257,6 +257,12 @@ if ($DryRun) {
 if (-not $NoBuild) {
     Write-Host 'Building the app in Release (the first build also restores packages and takes longer).'
     & $dotnet @build
+    if ($LASTEXITCODE -ne 0) {
+        # A build can fail once when another process (a second build, a virus scanner) holds a file it writes: CS2012.
+        Write-Host 'The build failed; trying once more in five seconds, in case a file was in use.'
+        Start-Sleep -Seconds 5
+        & $dotnet @build
+    }
     if ($LASTEXITCODE -ne 0) { Stop-Launch "The build failed with exit code $LASTEXITCODE; its errors are above." }
 }
 
