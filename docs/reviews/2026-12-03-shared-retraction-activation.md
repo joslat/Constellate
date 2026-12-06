@@ -97,11 +97,11 @@ failure are retained in the parent directory.
 [Copilot startup comparison](2026-11-16-sdk-existing-login.md#4-december-windows-copilot-preparation)
 
 The operator fixture and receipts are under
-`D:/Constellate-D9-Memory-Retraction-20261204/Claude`. These commands
+`D:/Constellate/runs/Constellate-D9-Memory-Retraction-20261204/Claude`. These commands
 produced the native preview and closed-store receipts.
 
 ```powershell
-$fixture = 'D:/Constellate-D9-Memory-Retraction-20261204/Claude'
+$fixture = 'D:/Constellate/runs/Constellate-D9-Memory-Retraction-20261204/Claude'
 python "$fixture/Verify-NativeRetraction.py"
 pwsh -NoProfile -File "$fixture/Verify-ClosedRetractionFixture.ps1"
 ```

@@ -532,8 +532,8 @@ connection to a disposable Relate store.
 | Connection restored | A new Relate process served the same scratch store at the same local endpoint. The existing window's periodic reader recovered without a manual refresh. It restored editability and the approval control at the same proposal and clock. |
 
 ```powershell
-python D:/Constellate-D9-Inspector-Reconnect-20261204/Run-VerifiedInspectorReconnect.py
-pwsh -NoProfile -File D:/Constellate-D9-Inspector-Reconnect-20261204/Verify-ClosedReconnectStores.ps1
+python D:/Constellate/runs/Constellate-D9-Inspector-Reconnect-20261204/Run-VerifiedInspectorReconnect.py
+pwsh -NoProfile -File D:/Constellate/runs/Constellate-D9-Inspector-Reconnect-20261204/Verify-ClosedReconnectStores.ps1
 ```
 
 Both final commands exited 0. The two native windows and their four
@@ -550,7 +550,7 @@ The canonical prefix kept the same preflight and recovered digest
 Read-only queries after closure found 15 events at clock 101, zero
 composer-word records and zero ledger approvals in each scratch store.
 Those queries kept the closed stores unchanged. File and process pins
-are in `D:/Constellate-D9-Inspector-Reconnect-20261204/verification.json`,
+are in `D:/Constellate/runs/Constellate-D9-Inspector-Reconnect-20261204/verification.json`,
 SHA-256 `E31FED066BA0B17DA295D99150DF5E26A0880DD731F1C37B6AF00FE2939EC531`.
 The probe blocked hit testing and invoked no human action or model call.
 Both independent reviewers verified the captures and accepted this

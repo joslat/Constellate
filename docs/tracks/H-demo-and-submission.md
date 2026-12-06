@@ -345,7 +345,7 @@ submission cut still needs its fresh H10 approval and Fixer footage.
 [Native Conversation capture](../walkthrough.html#owned-session)
 
 The 10.2-second private cut is
-`D:/Constellate-Conversation-Replay-Clip-20261204/constellate-conversation-replay-rehearsal-reviewed.mp4`.
+`D:/Constellate/runs/Constellate-Conversation-Replay-Clip-20261204/constellate-conversation-replay-rehearsal-reviewed.mp4`.
 It opens on the real owned Claude reply box. It then uses a reopened
 recording from that exact disposable `hello.txt` workspace to show
 selection, rewind and the restored reply. Eleven timed captures from the
@@ -460,7 +460,7 @@ buttons and scrubber remain visible in the 640×360 caption check. Some
 in-app labels are easier to read at full size.
 
 ```powershell
-python D:/Constellate-Demo-Conversation-Insert-20261204/readable-captions/Render-ConversationInsert.py
+python D:/Constellate/runs/Constellate-Demo-Conversation-Insert-20261204/readable-captions/Render-ConversationInsert.py
 ```
 
 The render writes beside the script and exits if the outputs already
@@ -638,7 +638,7 @@ read-only proof row. This avoids carrying shell variables from the desktop
 build section. The Copy proof command button copies the exact tested block.
 
 ```powershell
-$trial = 'D:/Constellate-Judge-Copyable-Proof-20261204'
+$trial = 'D:/Constellate/runs/Constellate-Judge-Copyable-Proof-20261204'
 pwsh -NoProfile -File (Join-Path $trial 'Windows.ps1')
 pwsh -NoProfile -File (Join-Path $trial 'Linux.ps1')
 python (Join-Path $trial 'Verify-CopyButton.py')

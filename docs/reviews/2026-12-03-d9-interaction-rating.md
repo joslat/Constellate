@@ -395,7 +395,7 @@ and preserves Windows `PATHEXT` for Copilot preparation.
 [Operator preview steps](../acceptance/freeze-rehearsal.md#inspect-the-native-hand-over-preview)
 
 ```powershell
-$review = 'D:/Constellate-D9-Handover-E662B83-20261204'
+$review = 'D:/Constellate/runs/Constellate-D9-Handover-E662B83-20261204'
 dotnet build "$review/probe/Probe.csproj" -c Release --nologo -p:NuGetAudit=false
 python "$review/Verify-NativeHandoverConsent-Final.py"
 pwsh -NoProfile -File "$review/Verify-ClosedHandoverPreview.ps1"
@@ -439,7 +439,7 @@ of Constellate data. The final audit checked the case-sensitive role names
 and allowed only the three observed startup event kinds.
 
 ```powershell
-$fixture = 'D:/Constellate-D9-Handover-Donor-20261204'
+$fixture = 'D:/Constellate/runs/Constellate-D9-Handover-Donor-20261204'
 pwsh -NoProfile -File "$fixture/Open-Handover-Donor.ps1" -VerifyStartup
 pwsh -NoProfile -File "$fixture/Verify-ClosedDonorPreflight.ps1"
 ```
@@ -828,7 +828,7 @@ the buttons for the thumb and 7 DIP below the buttons.
 Both independent reviews accepted this evidence at its headless scope.
 The settled Timeline captures use Less motion. They establish layout and
 visible Inspector evidence at both sizes. The private receipt is
-`D:/Constellate-D9-078f0ce-20261204/verified-tab-routes/verification.json`
+`D:/Constellate/runs/Constellate-D9-078f0ce-20261204/verified-tab-routes/verification.json`
 with SHA-256 `8E182A2089FBEBAF6BAB703EACDF1E396AAA8874B85B11CBE1CB700932A64014`.
 The initial private runner produced unmanaged-reference warnings. The
 final runner selected managed references and built with zero warnings
@@ -837,7 +837,7 @@ its original 121 files and 140 events. Physical Ctrl+3, native animation
 timing and the five-task participant review remain open. No model ran.
 
 ```powershell
-$run = 'D:/Constellate-D9-078f0ce-20261204'
+$run = 'D:/Constellate/runs/Constellate-D9-078f0ce-20261204'
 $results = Join-Path $run 'verified-tab-routes'
 & (Join-Path $results 'HeadlessSavedHistoryCheck.exe') (Join-Path $run 'j11-canonical-private.json') $results
 Get-Content -LiteralPath (Join-Path $run 'participant-original.stdout')
@@ -865,7 +865,7 @@ two window sizes. Physical shortcut observation and participant ratings
 remain open. No model ran.
 
 ```powershell
-$run = 'D:/Constellate-D9-078f0ce-20261204/native-review-c9fe927008bf40ab8dc5a82c062e9fb5'
+$run = 'D:/Constellate/runs/Constellate-D9-078f0ce-20261204/native-review-c9fe927008bf40ab8dc5a82c062e9fb5'
 Get-Content -LiteralPath (Join-Path $run 'shortcut-verify.json')
 Get-Content -LiteralPath (Join-Path $run 'participant-pin-verification.json')
 ```
@@ -909,7 +909,7 @@ recording. The original verified inputs kept their hashes.
 ```powershell
 .\Open-Constellate-Review.cmd -VerifyOnly
 .\Open-Constellate-Review.cmd -PrepareObservation
-$results = 'D:/Constellate-Context-Provenance-Kit-20261204'
+$results = 'D:/Constellate/runs/Constellate-Context-Provenance-Kit-20261204'
 pwsh -NoProfile -File (Join-Path $results 'Verify-RepairedParticipantPins.ps1')
 Get-Content -LiteralPath (Join-Path $results 'd9-summary.json')
 ```
@@ -942,7 +942,7 @@ Two independent reviewers accepted the pin and bounded evidence.
 ```powershell
 .\Open-Constellate-Review.cmd -VerifyOnly
 .\Open-Constellate-Review.cmd -PrepareObservation
-$results = 'D:/Constellate-D9-Conversation-1b8a500-20261204'
+$results = 'D:/Constellate/runs/Constellate-D9-Conversation-1b8a500-20261204'
 Get-Content -LiteralPath (Join-Path $results 'headless.stdout.json')
 Get-Content -LiteralPath (Join-Path $results 'participant-pin-verification.json')
 ```
@@ -979,7 +979,7 @@ The transport trace includes sampled exit opacity. Both repeats closed
 normally. The failed probe and the passing traces remain separate.
 
 ```powershell
-$native = 'D:/Constellate-D9-Conversation-1b8a500-20261204/native'
+$native = 'D:/Constellate/runs/Constellate-D9-Conversation-1b8a500-20261204/native'
 Get-Content -LiteralPath (Join-Path $native 'native-show-verification.json')
 Get-Content -LiteralPath (Join-Path $native 'transport/native.stdout')
 Get-Content -LiteralPath (Join-Path $native 'marks-current-curve/native.stdout')

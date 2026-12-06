@@ -36,7 +36,7 @@ The original result is retained.
 The exact native qualification probe still refused file and directory
 symbolic links with Windows error 1314 on this account. Full Windows
 confinement remains open. Private source, package and capability receipts
-are under `D:/Constellate-Windows-Guided-Checkpoint-82c9c33-20261204`.
+are under `D:/Constellate/runs/Constellate-Windows-Guided-Checkpoint-82c9c33-20261204`.
 The guided feedback and engineering checks leave uncoached D9, freeze
 selection and the fresh H10 recording open.
 
@@ -77,7 +77,7 @@ kept the exact approved words through the verified 23-to-24 recovery.
 Both independent reviewers accepted the applicable source behavior.
 
 ```powershell
-$trial = 'D:/Constellate-Playback-Source-20261204'
+$trial = 'D:/Constellate/runs/Constellate-Playback-Source-20261204'
 $app = 'tests/Constellate.App.Tests/Constellate.App.Tests.csproj'
 $broad = 'FullyQualifiedName~LiveWorkflowTests|FullyQualifiedName~RecordedViewsTests|FullyQualifiedName~RecordedReplayTests|FullyQualifiedName~SelectionMotionIsFiniteAndReducedMotionReplayAndNewSnapshotsStayStill|FullyQualifiedName~BaselineGenerationTests|FullyQualifiedName~BaselineRecoveryTests|FullyQualifiedName~FixedSourceRecoveryTests'
 $focused = 'FullyQualifiedName~ControlledClaudeCohortRunsInspectedR1AndR2AndTracesExactComposerWords|FullyQualifiedName~ClaudeModelAndObserverCredentialsHaveDifferentAuthority|FullyQualifiedName~WorkspaceGraphFadesInNewMarksDuringPlayAndHonorsLessMotion|FullyQualifiedName~OwnedTaskKeepsItsClockAndEvidenceAcrossTimelineAndMemory|FullyQualifiedName~ActualRecordedDataRendersFencedReadOnlyStoryWithoutInventedTypingOrControlCheck|FullyQualifiedName~CompletePublicActionsUseDeliberatelyInspectedTestAuthoredSourcesAndExactHumanWords|FullyQualifiedName~UnconfirmedRecordedCheckRetainsActualMeasurementWithoutARepostOrAdoptedReceipt'
@@ -111,7 +111,7 @@ stopped at a combined rewind assertion. The corrected probe verifies
 the clock at event 103 and the absence of the future file separately.
 
 ```powershell
-$trial = 'D:/Constellate-Windows-RecordedSource-20261204'
+$trial = 'D:/Constellate/runs/Constellate-Windows-RecordedSource-20261204'
 python (Join-Path $trial 'Verify-RecordedSource.py') --stage
 dotnet build (Join-Path $trial 'probe/RecordedSourceProbe.csproj') -c Release -p:NuGetAudit=false
 python (Join-Path $trial 'Verify-RecordedSource.py') verified
@@ -149,7 +149,7 @@ failed fixture checkout lookup. Running with artifacts under the
 checkout supplied that existing dependency. Both attempts are retained.
 
 ```powershell
-$trial = 'D:/Constellate-Windows-Playback-Fixer-e1eba84-20261204'
+$trial = 'D:/Constellate/runs/Constellate-Windows-Playback-Fixer-e1eba84-20261204'
 pwsh -NoProfile -File (Join-Path $trial 'Verify-CurrentKit.ps1')
 pwsh -NoProfile -File (Join-Path $trial 'Verify-KitAndSavedHistory.ps1')
 pwsh -NoProfile -File (Join-Path $trial 'Run-PackageAppTests.ps1')
@@ -206,7 +206,7 @@ disconnected. The j11 participant launcher uses its separate 140-event
 recording.
 
 ```powershell
-$trial = 'D:/Constellate-Populated-Walkthrough-Reopen-20261204'
+$trial = 'D:/Constellate/runs/Constellate-Populated-Walkthrough-Reopen-20261204'
 Get-Content -LiteralPath (Join-Path $trial 'comparative-startup.json')
 Get-Content -LiteralPath (Join-Path $trial 'relocation-verification.json')
 Get-Content -LiteralPath (Join-Path $trial 'private-viewer-native-verification.json')
@@ -247,7 +247,7 @@ different WAL hash from the older inventory, so the new trials used the
 verified original bytes as their copy source.
 
 ```powershell
-$trial = 'D:/Constellate-Migrated-Workspace-Baseline-20261204'
+$trial = 'D:/Constellate/runs/Constellate-Migrated-Workspace-Baseline-20261204'
 python (Join-Path $trial 'Verify-LocalBaselineRecovery.py')
 python (Join-Path $trial 'Verify-RecoveredLineage.py')
 ```

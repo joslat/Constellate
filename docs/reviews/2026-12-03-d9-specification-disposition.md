@@ -288,7 +288,7 @@ remote. The working ledger read `proof-rule-1`, its exact wording and
 and deliveries, and both kept the same workspace identity.
 
 ```powershell
-$trial = 'D:/Constellate-D9-Memory-Delivery-20261204'
+$trial = 'D:/Constellate/runs/Constellate-D9-Memory-Delivery-20261204'
 pwsh -NoProfile -File (Join-Path $trial 'Verify-ImportedRule.ps1')
 pwsh -NoProfile -File (Join-Path $trial 'Open-Memory-Delivery.ps1')
 python (Join-Path $trial 'Verify-NativeMemoryShortcut-Final.py')
@@ -459,7 +459,7 @@ windows. This was programmatic navigation of saved evidence.
 | S09 and S14, C21 at events 4, 6 and 10 | Hand-over shows the exact read-only note and distinguishes the request, context receipt and native confirmation. The recipient has zero, zero and two distinct host-issued rule packets at those clocks. Start and composer authority stay unavailable. The final view reports the recipient's observed end and leaves task success unreported. The probe adds the banner that identifies the controlled Copilot donor, task and note and the historical native Claude receipts. |
 
 ```powershell
-python D:/Constellate-D9-Variants-1b8a500-20261204/Run-CurrentVariants.py
+python D:/Constellate/runs/Constellate-D9-Variants-1b8a500-20261204/Run-CurrentVariants.py
 ```
 
 The command exited 0 after all eight App processes and six scratch Relate
@@ -467,7 +467,7 @@ processes exited normally. All 16 captures, ten product assemblies,
 121 viewer files, 127 staged files, and eight input pins were verified.
 The source viewer and historical inputs kept their hashes. The capture
 and process receipt is
-`D:/Constellate-D9-Variants-1b8a500-20261204/verification.json`,
+`D:/Constellate/runs/Constellate-D9-Variants-1b8a500-20261204/verification.json`,
 SHA-256 `605EBA3900CECAB9EC6EE7475EDD5345CBB41B39B1BFCBBF6503CF8C74075936`.
 The driver creates a fresh runtime copy and fresh output folders alongside
 the script. No desktop switch, physical input, approval, or model call ran.
@@ -510,7 +510,7 @@ the selected check and event 140. The Conversation tab stayed selected
 after the panel reopened.
 
 ```powershell
-$trial = 'D:/Constellate-D9-Panel-Roundtrip-20261204'
+$trial = 'D:/Constellate/runs/Constellate-D9-Panel-Roundtrip-20261204'
 dotnet build (Join-Path $trial 'probe/PanelProbe.csproj') -c Release -p:NuGetAudit=false
 python (Join-Path $trial 'Verify-Panels.py') second
 ```
@@ -562,7 +562,7 @@ kept their hashes. At this diagnostic the prepared kit still used the
 earlier App DLL. [Later packaged caption verification](../tracks/H-release-candidate.md#windows-walkthrough-kit-with-the-clarified-row-labels)
 
 ```powershell
-$trial = 'D:/Constellate-D9-Mixed-DPI-20261204'
+$trial = 'D:/Constellate/runs/Constellate-D9-Mixed-DPI-20261204'
 dotnet build (Join-Path $trial 'probe/PanelProbe.csproj') -c Release -p:NuGetAudit=false
 python (Join-Path $trial 'Verify-MixedDpi.py') fixed-1
 dotnet test tests/Constellate.App.Tests/Constellate.App.Tests.csproj -c Release --no-restore `

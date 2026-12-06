@@ -53,8 +53,8 @@ packaging check. Its Windows and Linux kits report `ReleaseReady=false`.
 [Matched engineering evidence](tracks/H-release-candidate.md#matched-windows-and-linux-qualification-for-retained-source)
 
 Private Windows ZIP and Linux package receipts are under
-`D:/Constellate-AgentMemory-NuGet-20261204`. The graphics audit is under
-`D:/Constellate-Graphics-Notice-88E715F-20261204`. The original j11 recording
+`D:/Constellate/runs/Constellate-AgentMemory-NuGet-20261204`. The graphics audit is under
+`D:/Constellate/runs/Constellate-Graphics-Notice-88E715F-20261204`. The original j11 recording
 and verified viewer recovery are indexed in the [recovery report](reviews/2026-12-03-freeze-recovery.md#4-december-recovery-of-the-e662b83-windows-walkthrough).
 
 ## Resume in this order
@@ -74,7 +74,7 @@ and verified viewer recovery are indexed in the [recovery report](reviews/2026-1
 2. Work through the remaining applicable D9 rows in the [operator guide](acceptance/freeze-rehearsal.md).
    Use the separate live **Give**, **Retract**, and Copilot source task
    fixtures. The clean Copilot source launcher is
-   `D:/Constellate-D9-Handover-Donor-20261204/Open-Handover-Donor.cmd`.
+   `D:/Constellate/runs/Constellate-D9-Handover-Donor-20261204/Open-Handover-Donor.cmd`.
    Detached preflight observed four Copilot sessions linked to one task
    and closed them with zero turns. Live task output and the human's
    hand-over action remain to be verified in the same open workspace.

@@ -65,7 +65,7 @@ One initial brief used a three-turn limit and a US$0.20 client
 threshold. Provider billing was unreported.
 
 ```powershell
-$proof = 'D:/Constellate-D8D45A0-Owned-Claude-Lifecycle-20261204'
+$proof = 'D:/Constellate/runs/Constellate-D8D45A0-Owned-Claude-Lifecycle-20261204'
 python "$proof/Run-NativeLifecycle.py" coding E0D26F6496B00969077F108131ADD645119F12EA0482A46AA5A0A4931E277CA2
 pwsh -NoProfile -File "$proof/Copy-ClosedLedger.ps1"
 python "$proof/Run-NativeLifecycle.py" reopen

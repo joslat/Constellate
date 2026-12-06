@@ -170,7 +170,7 @@ Use the prepared local Windows workspace for the separate S06
 deliveries.
 
 ```text
-D:\Constellate-D9-Memory-Delivery-20261204\Open-Memory-Delivery.cmd
+D:\Constellate\runs\Constellate-D9-Memory-Delivery-20261204\Open-Memory-Delivery.cmd
 ```
 
 1. Double-click the shortcut. It opens the disposable workspace in the
@@ -205,7 +205,7 @@ checkout. For the GitHub part, choose a disposable repository and a
 second account with write access that can review the pull request.
 
 ```text
-D:\Constellate-D9-Memory-Retraction-20261204\Claude\Open-Memory-Retraction.cmd
+D:\Constellate\runs\Constellate-D9-Memory-Retraction-20261204\Claude\Open-Memory-Retraction.cmd
 ```
 
 1. Give the fixture checkout the disposable repository's GitHub
@@ -252,7 +252,7 @@ Claude Code destination for context and rule reads. It opens an isolated
 Git checkout with the controlled `proof.output` rule.
 
 ```text
-D:\Constellate-D9-Handover-E662B83-20261204\Open-Handover-Preview.cmd
+D:\Constellate\runs\Constellate-D9-Handover-E662B83-20261204\Open-Handover-Preview.cmd
 ```
 
 1. Open the shortcut, choose **Timeline**, then choose **Review hand-over**.
@@ -275,7 +275,7 @@ task evidence. Keep the seeded preview above for viewing the consent sheet.
 The checkpoint startup checks that the workspace has no earlier decisions.
 
 ```text
-D:\Constellate-D9-Handover-Donor-20261204\Open-Handover-Donor.cmd
+D:\Constellate\runs\Constellate-D9-Handover-Donor-20261204\Open-Handover-Donor.cmd
 ```
 
 1. Open the shortcut. In **Workspace**, choose **Start checkpoint task**

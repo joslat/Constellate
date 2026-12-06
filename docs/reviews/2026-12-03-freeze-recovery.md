@@ -34,7 +34,7 @@ These were the commands used on the clean `c8e75f9` source checkpoint.
 The backup, verification outputs and SHA-256 list remain private on D:.
 
 ```powershell
-$recovery = 'D:/Constellate-E662-Release-Recovery-20261204'
+$recovery = 'D:/Constellate/runs/Constellate-E662-Release-Recovery-20261204'
 python (Join-Path $recovery 'Build-Recovery.py')
 pwsh -NoProfile -File (Join-Path $recovery 'Verify-RestoredWindows.ps1')
 ```
@@ -69,7 +69,7 @@ read-only query on a newly cloned `.rl` matched the expected proof and
 preserved the snapshot hash. All 816 restored file pins matched again.
 
 ```powershell
-$recovery = 'D:/Constellate-Current-D9-Recovery-20261204'
+$recovery = 'D:/Constellate/runs/Constellate-Current-D9-Recovery-20261204'
 python (Join-Path $recovery 'Build-Recovery.py')
 pwsh -NoProfile -File (Join-Path $recovery 'Verify-RestoredWindows.ps1') -EvidenceDirectory restore-runtime-retry
 ```
@@ -219,7 +219,7 @@ managed Claude binary, and the Mac handoff and proof receipts.
 | `private-matching-freeze-inputs-d319365.zip` | `4B8A54B523D7F53C4679DDC444C7E28FE100BA5F80B62C31C15B58D5ECF5DAF5` |
 
 The pair, checksum file, recovery index inside the ZIP and verification
-receipts are in `D:/Constellate-Matched-Recovery-20261204`. The working
+receipts are in `D:/Constellate/runs/Constellate-Matched-Recovery-20261204`. The working
 repository remains on C:. Use the bundle in a fresh checkout and restore
 the indexed `.relate` paths before running the launcher preflights.
 
@@ -241,8 +241,8 @@ restored Windows kit. No model ran in either rehearsal.
 
 ```powershell
 python .relate/matched-freeze-recovery-20261204/Prepare-Recovery.py
-python D:/Constellate-Matched-Recovery-20261204/Build-Recovery.py
-pwsh -NoProfile -File D:/Constellate-Matched-Recovery-20261204/Verify-RestoredWindows.ps1
+python D:/Constellate/runs/Constellate-Matched-Recovery-20261204/Build-Recovery.py
+pwsh -NoProfile -File D:/Constellate/runs/Constellate-Matched-Recovery-20261204/Verify-RestoredWindows.ps1
 pwsh -NoProfile -File .relate/matched-freeze-recovery-20261204/Verify-RestoredLinux.ps1
 ```
 

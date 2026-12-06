@@ -251,10 +251,10 @@ the revised strip with the authored layout fixture.
 ```powershell
 $env:CONSTELLATE_RELATE_BINARY = 'C:/git/Constellate/.relate/full-published-kit-20261204/Windows full kit/relate/relate-windows-amd64.exe'
 dotnet test tests/Constellate.App.Tests/Constellate.App.Tests.csproj -c Release --no-restore `
-  --artifacts-path D:/Constellate-Opening-Failure-20261204/final-artifacts `
+  --artifacts-path D:/Constellate/runs/Constellate-Opening-Failure-20261204/final-artifacts `
   -m:1 -nr:false -p:UseSharedCompilation=false -p:CopilotSkipCliDownload=true -p:CopilotCliBinaryPath= `
   --filter 'FullyQualifiedName~RecordedViewsTests|FullyQualifiedName~SurfaceMotionTests|FullyQualifiedName~KeyboardContinuityTests|FullyQualifiedName~UsabilityRoundTwoTests|FullyQualifiedName~SidebarLayoutTests'
-& 'D:/Constellate-Replay-Transport-20261204/Open-Constellate-Replay.cmd' -VerifyOnly
+& 'D:/Constellate/runs/Constellate-Replay-Transport-20261204/Open-Constellate-Replay.cmd' -VerifyOnly
 .\Start-Constellate-Live.cmd -VerifyOnly
 ```
 
@@ -263,7 +263,7 @@ The live shortcut verified the 689-file `cf194d7` kit. A headless copy
 of its launcher created and reopened the same workspace with real
 Relate, retaining the exact identity with zero model starts. The live
 shortcut leaves the model start and any composer approval to the user.
-The receipts are under `D:/Constellate-Replay-Transport-20261204`.
+The receipts are under `D:/Constellate/runs/Constellate-Replay-Transport-20261204`.
 Native playback timing and the D9 participant walkthrough still need
 their corresponding observations.
 
@@ -292,15 +292,15 @@ replay strip.
 ```powershell
 $env:CONSTELLATE_RELATE_BINARY = 'C:/git/Constellate/.relate/full-published-kit-20261204/Windows full kit/relate/relate-windows-amd64.exe'
 dotnet test tests/Constellate.App.Tests/Constellate.App.Tests.csproj -c Release --no-restore `
-  --artifacts-path D:/Constellate-Replay-Transport-20261204/compact-build `
+  --artifacts-path D:/Constellate/runs/Constellate-Replay-Transport-20261204/compact-build `
   -m:1 -nr:false -p:UseSharedCompilation=false -p:CopilotSkipCliDownload=true -p:CopilotCliBinaryPath= `
   --filter 'FullyQualifiedName~RecordedViewsTests|FullyQualifiedName~SurfaceMotionTests|FullyQualifiedName~KeyboardContinuityTests|FullyQualifiedName~UsabilityRoundTwoTests|FullyQualifiedName~SidebarLayoutTests'
-& 'D:/Constellate-Replay-Transport-20261204/Open-Constellate-Replay.cmd' -VerifyOnly
+& 'D:/Constellate/runs/Constellate-Replay-Transport-20261204/Open-Constellate-Replay.cmd' -VerifyOnly
 ```
 
 The updated shortcut verified 22 recorded events and the passing 24-row
 result through Relate with zero model calls. The test TRX is under
-`D:/Constellate-Replay-Transport-20261204/scrubber-motion-tests`. The
+`D:/Constellate/runs/Constellate-Replay-Transport-20261204/scrubber-motion-tests`. The
 shortcut's receipt is `01-compact-summary.json` in its own directory.
 The walkthrough shows the updated headless capture. Native timing of
 the revised controls and D9 participant acceptance remain open.
@@ -325,7 +325,7 @@ worktree rows after layout changes. The connected case drives playback,
 injects a new controlled snapshot and clicks Live. The first run exposed
 one test's old stretch-based pointer coordinates. The shared-transform
 update repaired the assertion and preserved its original pixel check.
-The TRX and original failure are under `D:/Constellate-Replay-Transport-20261204`
+The TRX and original failure are under `D:/Constellate/runs/Constellate-Replay-Transport-20261204`
 in `uniform-final-tests` and `uniform-tests` respectively. Two independent
 reviews verified the layout and the read-only transition.
 
@@ -355,10 +355,10 @@ clock steps, measured both scrubber clearance and bottom spacing, and
 exercised the tabs across all four views. The source review checked the
 same-clock rule and conversation scope. The earlier failing runs are
 retained beside `context-motion-reviewed/context-motion.trx` under
-`D:/Constellate-Replay-Transport-20261204`.
+`D:/Constellate/runs/Constellate-Replay-Transport-20261204`.
 
 ```powershell
-& 'D:/Constellate-Replay-Transport-20261204/Open-Constellate-Replay.cmd' -VerifyOnly
+& 'D:/Constellate/runs/Constellate-Replay-Transport-20261204/Open-Constellate-Replay.cmd' -VerifyOnly
 .\Start-Constellate-Live.cmd -VerifyOnly
 ```
 
@@ -380,7 +380,7 @@ environment. The optional source walkthrough uses the same order.
 
 ```powershell
 .\Start-Constellate-Live.cmd -VerifyOnly
-pwsh -NoProfile -File 'D:/Constellate-Bitdeer-Env-73969448f8294a839cb5d72e53c74fff/Verify-Live-KeyScopes.ps1'
+pwsh -NoProfile -File 'D:/Constellate/runs/Constellate-Bitdeer-Env-73969448f8294a839cb5d72e53c74fff/Verify-Live-KeyScopes.ps1'
 ```
 
 The shortcut verified 689 files. The probe used the launcher's credential
@@ -421,7 +421,7 @@ already available. Both runs were invoked from outside the checkout. Each
 replayed 22 observations, returned the passing 24-row result and closed
 its Relate child. The changed-manifest copy exited 1 without replay. The
 two live preflights each checked 689 files and exited 0. Receipts are under
-`D:/Constellate-Replay-Shortcut-20261204`. None of the checks opened a
+`D:/Constellate/runs/Constellate-Replay-Shortcut-20261204`. None of the checks opened a
 desktop window or used a model.
 
 ### Native playback and transport motion on the participant viewer
@@ -455,7 +455,7 @@ viewer files and both copies of j11 unchanged. Both independent reviewers
 accepted the measured playback and sampled native control states.
 
 ```powershell
-$trial = 'D:/Constellate-Native-Replay-Motion-20261204'
+$trial = 'D:/Constellate/runs/Constellate-Native-Replay-Motion-20261204'
 dotnet build "$trial/probe/Constellate.NativeDockingReview.csproj" -c Release --no-restore -m:1 -nr:false -p:UseSharedCompilation=false
 python "$trial/run_motion_repeat.py"
 ```
@@ -487,7 +487,7 @@ and physical pointer input remain outside this observation.
 | 1100×760 | 0.253 → 0.273 | `F3C6C7BEC46422FBA8DE57E88C925DAEA9BAEC03B6094D3D9AF5ED3F5EE4EEDE` |
 
 ```powershell
-$trial = 'D:/Constellate-Native-Replay-Motion-20261204/timeline-mark-observations'
+$trial = 'D:/Constellate/runs/Constellate-Native-Replay-Motion-20261204/timeline-mark-observations'
 dotnet build "$trial/probe/Constellate.NativeDockingReview.csproj" -c Release -m:1 -nr:false -p:UseSharedCompilation=false
 python "$trial/run_native_marks.py"
 ```

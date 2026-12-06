@@ -48,7 +48,7 @@ $dotnet = if ($frozen) { Get-ReplayKitFile 'C:/Program Files/dotnet' 'dotnet.exe
 if (!(Test-Path -LiteralPath 'D:/' -PathType Container)) { throw 'The live walkthrough needs the local D: drive.' }
 $runRoot = if ($frozen) { Assert-ReplayKitRealPath "D:/Constellate-Frozen-Checkpoint/$revision" }
     elseif ($ClaudeAccount) { Assert-ReplayKitRealPath 'D:/Constellate-Claude-Account' }
-    else { Assert-ReplayKitRealPath 'D:/Constellate-Live-Walkthrough' }
+    else { Assert-ReplayKitRealPath 'D:/Constellate/runs/Constellate-Live-Walkthrough' }
 $models = if ($ClaudeAccount) { 'Sonnet or Haiku' } else { 'zai-org/GLM-5.3' }
 $verification = [ordered]@{ Source=$manifest.Source.Revision; VerifiedFiles=$manifest.Files.Count; RunRoot=$runRoot; Model=$models }
 if ($VerifyOnly -and $frozen) {

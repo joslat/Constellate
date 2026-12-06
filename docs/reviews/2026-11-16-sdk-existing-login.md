@@ -60,7 +60,7 @@ their hashes. The 696 package files and staged App files also matched
 their pins. The disposable checkouts had zero Git-visible changes.
 
 ```powershell
-$review = 'D:/Constellate-E662-Copilot-Preparation-20261204'
+$review = 'D:/Constellate/runs/Constellate-E662-Copilot-Preparation-20261204'
 dotnet build "$review/probe/Probe.csproj" -c Release --nologo -p:NuGetAudit=false
 python "$review/Run-CopilotPreparation.py"
 python "$review/Compare-WithoutPathext.py"

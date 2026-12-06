@@ -68,7 +68,7 @@ the publisher's signed NuGet package. Whole-kit redistribution review,
 native confinement and formal freeze remain open. Both kit profiles
 continue to report `ReleaseReady=false`. The signed archive, package
 audit and Linux receipts are under
-`D:/Constellate-AgentMemory-NuGet-20261204`. The Windows builder and
+`D:/Constellate/runs/Constellate-AgentMemory-NuGet-20261204`. The Windows builder and
 relocated replay receipts are under
 `.relate/agentmemory-notice-88e715f-20261204`.
 [Offline packaging instructions](../../tools/release/README.md)
@@ -107,7 +107,7 @@ versioned QuestPDF package includes a transitive-use clause. The audit
 records the package terms and observed dependency path. Final rights and
 whole-kit redistribution remain open. [ANGLE source license](https://raw.githubusercontent.com/AvaloniaUI/angle/1c89805903c1482166356d3b950d474973180e61/LICENSE) · [QuestPDF package](https://www.nuget.org/packages/QuestPDF/2026.2.4)
 
-Private records are in `D:/Constellate-Graphics-Notice-88E715F-20261204`.
+Private records are in `D:/Constellate/runs/Constellate-Graphics-Notice-88E715F-20261204`.
 `Verify-NativeGraphicsNotices.py`, `Verify-PackagedLato.py`,
 `Verify-WindowsLoad.py` and the configured Linux loader check exited 0.
 The two earlier audit attempts exposed parser-version and ZIP path
@@ -160,7 +160,7 @@ pwsh -NoProfile -File tools/release/Start-Constellate-Live.ps1 -FrozenSource e66
 ```
 
 The private build and qualification receipts are under
-`D:/Constellate-Windows-E662B83-20261204`. Both independent reviews
+`D:/Constellate/runs/Constellate-Windows-E662B83-20261204`. Both independent reviews
 accepted the kit, launcher and native viewer bindings. The local kit stays
 `ReleaseReady=false`. No model ran. D9 human review, formal freeze
 selection, H10 and full release qualification remain open.
@@ -185,12 +185,12 @@ replay inputs.
 | Command | Observed result |
 | --- | --- |
 | `pwsh -NoProfile -File tools/release/Build-ReplayKit.ps1 -RuntimeIdentifier win-x64 -ReplayOnly -OutputDirectory $kit` | Exit 0 in the clean source copy. It published 583 payload files. |
-| `pwsh -NoProfile -File D:/Constellate-Windows-ReplayOnly-E662B83-20261204/Qualify-ReplayArchive.ps1` | Fresh extraction into a directory with spaces verified every hash. Windows PowerShell 5.1 ran both shipped commands with provider credential environment variables cleared and no SDK or external harness on the process PATH. The 22-event recorded and 21-event authored replays each passed 24 rows, kept their declared origins and closed their Relate children. The direct read-only query matched the full kit proof byte for byte. The snapshot, kit and ZIP kept their hashes. |
+| `pwsh -NoProfile -File D:/Constellate/runs/Constellate-Windows-ReplayOnly-E662B83-20261204/Qualify-ReplayArchive.ps1` | Fresh extraction into a directory with spaces verified every hash. Windows PowerShell 5.1 ran both shipped commands with provider credential environment variables cleared and no SDK or external harness on the process PATH. The 22-event recorded and 21-event authored replays each passed 24 rows, kept their declared origins and closed their Relate children. The direct read-only query matched the full kit proof byte for byte. The snapshot, kit and ZIP kept their hashes. |
 | `pwsh -NoProfile -File tools/release/Test-ReplayKit.ps1 -KitDirectory $extractedKit -ManifestSha256 $manifest` | Both keyless replays and the packaged input checks passed. |
 | `pwsh -NoProfile -File tools/release/Test-ReplayKitRelateNotice.ps1 -KitDirectory $extractedKit -ManifestSha256 $manifest` | Five passed, zero failed. |
 
 The private ZIP and receipts are under
-`D:/Constellate-Windows-ReplayOnly-E662B83-20261204`. Both independent
+`D:/Constellate/runs/Constellate-Windows-ReplayOnly-E662B83-20261204`. Both independent
 reviews accepted the local headless engineering scope. Zero models ran.
 The manifest reports `ReleaseReady=false`. The three AgentMemory 2.3.1
 notice rows still require distribution review. Formal freeze, platform
@@ -231,7 +231,7 @@ kept their hashes.
 | Matching recorded proof | `4F56227E2619682986DB197073E946AC54BD261469F10179E0BC88EB5E6CF8DE` |
 
 The private archive and receipts are under
-`D:/Constellate-Linux-D8D45A0-20261204`. Both independent reviewers
+`D:/Constellate/runs/Constellate-Linux-D8D45A0-20261204`. Both independent reviewers
 accepted the scoped package and runtime evidence. The builds report
 `ReleaseReady=false`. The full solution baseline is `291b79f`.
 Native Linux UI, native macOS, Windows confinement, notice closure,
@@ -241,7 +241,7 @@ D9, H10 and the fresh-person rehearsal remain open.
 # Linux container entry point for the package, tests and hook probe
 bash /transfer/qualify-cold.sh
 # From Windows, after that container exits
-$evidence = 'D:/Constellate-Linux-D8D45A0-20261204/transfer'
+$evidence = 'D:/Constellate/runs/Constellate-Linux-D8D45A0-20261204/transfer'
 python (Join-Path $evidence 'Verify-MatchedQualification.py')
 python (Join-Path $evidence 'Verify-SdkFreeRuntime.py')
 ```
@@ -270,11 +270,11 @@ workflow captions. The full solution result remains pinned to the
 pwsh -NoProfile -File tools/release/Invoke-ReplayKitQualification.ps1
 dotnet test tests/Constellate.App.Tests/Constellate.App.Tests.csproj -c Release -m:1 -p:CopilotSkipCliDownload=true -p:CopilotCliBinaryPath= --filter 'FullyQualifiedName~UsabilityRoundTwoTests|FullyQualifiedName~WorkspaceStoryTests|FullyQualifiedName~LiveWorkflowTests'
 # From the Windows host, compare the retained receipts
-python D:/Constellate-Linux-E662B83-20261204/Verify-MatchedQualification.py
+python D:/Constellate/runs/Constellate-Linux-E662B83-20261204/Verify-MatchedQualification.py
 ```
 
 The container exited 0. Its source transfer, script, manifest, proof and
-test receipts are under `D:/Constellate-Linux-E662B83-20261204`.
+test receipts are under `D:/Constellate/runs/Constellate-Linux-E662B83-20261204`.
 Manifest SHA-256 `0EBA9C5EBCFB942C4E14762EAF0E19D600519301E7309D909636F537EE2A2A41`.
 Matched receipt SHA-256 `49A41FCF9A7CEA504CFB5BF461F237C4F89B4E911D55A78F99EF76A2A02F84E9`.
 Both independent reviews accepted the source binding, matched cases and
@@ -332,7 +332,7 @@ the fresh human H10 recording remain open.
 .\Open-Constellate-Replay.cmd -VerifyOnly
 .\Start-Constellate-Live.cmd -VerifyOnly
 .\Start-Constellate-Live.cmd -FrozenSource e1eba84 -VerifyOnly
-$checks = 'D:/Constellate-Walkthrough-1b8a500-20261204'
+$checks = 'D:/Constellate/runs/Constellate-Walkthrough-1b8a500-20261204'
 Get-Content -LiteralPath (Join-Path $checks 'part-01-verification.json')
 Get-Content -LiteralPath (Join-Path $checks 'part-02-verification.json')
 Get-Content -LiteralPath (Join-Path $checks 'workspace-reopen-verification.json')
@@ -360,7 +360,7 @@ as the full `e1eba84` kit. All five Relate notice checks passed. Two
 independent reviewers verified the archive and its scope.
 
 ```powershell
-$trial = 'D:/Constellate-Windows-ReplayOnly-e1eba84-20261204'
+$trial = 'D:/Constellate/runs/Constellate-Windows-ReplayOnly-e1eba84-20261204'
 pwsh -NoProfile -File (Join-Path $trial 'Build-ReplayOnlyWindows.ps1')
 pwsh -NoProfile -File (Join-Path $trial 'Verify-WindowsReplayArchive.ps1')
 ```
@@ -398,7 +398,7 @@ wording observed in review. The launcher and terminal blocks are the
 same as the rehearsed artifact. No new model or fresh-person H6 ran.
 
 ```powershell
-$trial = 'D:/Constellate-Judge-OpenReplay-20261204'
+$trial = 'D:/Constellate/runs/Constellate-Judge-OpenReplay-20261204'
 pwsh -NoProfile -File (Join-Path $trial 'Pack-And-Verify-Replay.ps1')
 & (Join-Path $trial 'Judge extraction with spaces/Open-Replay.cmd')
 ```
@@ -429,7 +429,7 @@ was exercised in the rehearsal above. Freeze selection, fresh-person
 H6, redistribution and full Windows confinement remain open.
 
 ```powershell
-$trial = 'D:/Constellate-Judge-OpenReplay-Clean-20261204'
+$trial = 'D:/Constellate/runs/Constellate-Judge-OpenReplay-Clean-20261204'
 pwsh -NoProfile -File (Join-Path $trial 'Verify-Clean-Archive.ps1')
 ```
 
@@ -459,7 +459,7 @@ qualification. The paid live Conversation trial, the human D9 viewer,
 and the frozen release remain separate evidence.
 
 ```powershell
-$trial = 'D:/Constellate-Windows-Replay-9d2b7b6-20261204'
+$trial = 'D:/Constellate/runs/Constellate-Windows-Replay-9d2b7b6-20261204'
 pwsh -NoProfile -File (Join-Path $trial 'Verify-Clean-Archive.ps1')
 & (Join-Path $trial 'Judge extraction with spaces/Open-Replay.cmd')
 ```
@@ -491,9 +491,9 @@ proof row with SHA-256
 | Linux SDK-free rehearsal archive | `5FE1DE26011121FD5BC047E31DCAA1FDB1F4BA16EB9E69A1FD39CFE0A6FEC0C5` |
 
 Both reviewers verified the exact operating system and source claims. The
-Windows App TRX is under `D:/Constellate-Windows-Full-App-19c6a3b-20261204`.
+Windows App TRX is under `D:/Constellate/runs/Constellate-Windows-Full-App-19c6a3b-20261204`.
 The Linux receipts and SDK-free driver are under
-`D:/Constellate-Linux-19c6a3b-Full-20261204`. D9, H6, Windows confinement,
+`D:/Constellate/runs/Constellate-Linux-19c6a3b-Full-20261204`. D9, H6, Windows confinement,
 native macOS, H10 and redistribution remain open.
 
 ### Windows replay archive with Conversation synchronization
@@ -507,7 +507,7 @@ Both Relate children closed. All 577 payload files and the read-only
 recorded snapshot kept their hashes. The direct query returned the same
 proof row, and five Relate notice checks passed.
 
-The ZIP is `D:/Constellate-Windows-Replay-1b8a500-20261204/constellate-replay-only-win-x64.zip`.
+The ZIP is `D:/Constellate/runs/Constellate-Windows-Replay-1b8a500-20261204/constellate-replay-only-win-x64.zip`.
 Its SHA-256 is
 `542EF2098F01A9AD748D9DE9B4609BE2CF7513F29261B5EA1B01BBB3F568DCD8`.
 The manifest SHA-256 is
@@ -548,7 +548,7 @@ unavailable.
 | Cloned proof snapshot | `E039A95D25ABA3A3FE49DB3B669798EA957405330FE3AF85D0317920B424B932` |
 
 The startup and replay receipts are under
-`D:/Constellate-Windows-Full-Kit-1b8a500-20261204`. The builder rejected
+`D:/Constellate/runs/Constellate-Windows-Full-Kit-1b8a500-20261204`. The builder rejected
 the first output location outside its checkout. The retry used the
 checkout's ignored `.relate` folder. The optional local launcher verified
 all 690 files and the exact manifest with the command below. It used no
@@ -576,13 +576,13 @@ checks the thumb cue, absence of the full outline and arrow-key stepping.
 
 All 42 tests in the two affected classes passed with the correction.
 The original unfiltered TRX remains under
-`D:/Constellate-Windows-Full-App-1b8a500-20261204`, and the focused TRX
-is under `D:/Constellate-Scrubber-Focus-Test-Correction-20261204`.
+`D:/Constellate/runs/Constellate-Windows-Full-App-1b8a500-20261204`, and the focused TRX
+is under `D:/Constellate/runs/Constellate-Scrubber-Focus-Test-Correction-20261204`.
 The correction changes only a test assertion. The full unfiltered Windows
 App repeat at `291b79f4442a34bfb5a67d421ad8ff49c1c5e931` passed **710 of
 710 cases** with zero failures or skips in 15 minutes. The test identity
 comparison retained all 706 cases from `19c6a3b` and accounted for four
-new cases. The TRX under `D:/Constellate-Windows-Full-App-291b79f-20261204`
+new cases. The TRX under `D:/Constellate/runs/Constellate-Windows-Full-App-291b79f-20261204`
 has SHA-256 `3EAFA8A93150D48C8DD44A5EF2485CF3D68213FAE81F92FA4BF4AADF9D49C52E`.
 The product and replay inputs match the staged `1b8a500` Windows full
 kit. The matching native Linux qualification started after the Windows
@@ -630,7 +630,7 @@ files, including the manifest, kept their hashes. Archive SHA-256 is
 # In the sealed native Linux checkout
 pwsh -NoProfile -File tools/release/Invoke-ReplayKitQualification.ps1 -RunSolutionTests
 # From the Windows operator shell
-$qualification = 'D:/Constellate-Linux-291b79f-Full-20261204/transfer'
+$qualification = 'D:/Constellate/runs/Constellate-Linux-291b79f-Full-20261204/transfer'
 python (Join-Path $qualification 'Verify-MatchedQualification.py')
 python (Join-Path $qualification 'Verify-SdkFreeRuntime.py')
 ```
@@ -676,7 +676,7 @@ SHA-256 is `8ACC20534D9167794D62D9F9792F2D2F8F5D38B2A7F0ED4F3EA3E34CF1AFADF1`.
 # In the sealed native Linux checkout:
 pwsh -NoProfile -File tools/release/Invoke-ReplayKitQualification.ps1 -RunSolutionTests
 # From the Windows operator shell:
-$trial = 'D:/Constellate-Linux-e1eba84-Full-20261204/transfer'
+$trial = 'D:/Constellate/runs/Constellate-Linux-e1eba84-Full-20261204/transfer'
 python (Join-Path $trial 'Verify-FullQualification.py')
 python (Join-Path $trial 'Verify-SdkFreeRuntime.py')
 ```
@@ -714,7 +714,7 @@ The Linux archive SHA-256 is
 `0109512DE481869F4CFBF0FE1235F1F457F277FA8773D8FF0612F748091D76A2`.
 
 ```powershell
-$transfer = 'D:/Constellate-Linux-078f0ce-20261204/transfer'
+$transfer = 'D:/Constellate/runs/Constellate-Linux-078f0ce-20261204/transfer'
 pwsh -NoProfile -File (Join-Path $transfer 'Start-MatchingLinux.ps1')
 pwsh -NoProfile -File (Join-Path $transfer 'Finish-MatchingLinux.ps1')
 ```
@@ -753,10 +753,10 @@ incremental build outputs passed 16 of 17 and failed the new
 typed-selection assertion.
 A clean rebuild of `31bbd1e`, with both assemblies bound to that
 revision, passed all 17 cases including the assertion. All three
-TRX files are under `D:/Constellate-Context-Provenance-Windows-20261204`.
+TRX files are under `D:/Constellate/runs/Constellate-Context-Provenance-Windows-20261204`.
 
 The original failure receipt is in
-`D:/Constellate-Linux-078f0ce-Full-20261204/transfer/app-original-with-failures.trx`
+`D:/Constellate/runs/Constellate-Linux-078f0ce-Full-20261204/transfer/app-original-with-failures.trx`
 with SHA-256
 `DDFFDE7C06AA4A24A6F281AE45F5D9C1CE4375A05A9EE8DBA102AA53C60ADE45`.
 The transfer directory contains the exact runner and container exit.
@@ -781,11 +781,11 @@ including both recovered details and the four-view tab check.
 [Repaired participant viewer](../reviews/2026-12-03-d9-interaction-rating.md#4-december-repaired-participant-viewer)
 
 ```powershell
-$receipts = 'D:/Constellate-Context-Provenance-Kit-20261204'
+$receipts = 'D:/Constellate/runs/Constellate-Context-Provenance-Kit-20261204'
 python (Join-Path $receipts 'Verify-CurrentPackage.py')
 pwsh -NoProfile -File (Join-Path $receipts 'Verify-CurrentKit.ps1')
 .\Start-Constellate-Live.cmd -FrozenSource 31bbd1e -VerifyOnly
-& 'D:/Constellate-Replay-Transport-20261204/Open-Constellate-Replay.cmd' -VerifyOnly
+& 'D:/Constellate/runs/Constellate-Replay-Transport-20261204/Open-Constellate-Replay.cmd' -VerifyOnly
 .\Open-Constellate-Review.cmd -VerifyOnly
 ```
 
@@ -819,7 +819,7 @@ The SDK-free extraction receipt remains tied to the earlier
 participant acceptance and fresh H10 remain open.
 
 ```powershell
-$transfer = 'D:/Constellate-Linux-31bbd1e-Full-20261204/transfer'
+$transfer = 'D:/Constellate/runs/Constellate-Linux-31bbd1e-Full-20261204/transfer'
 pwsh -NoProfile -File (Join-Path $transfer 'Finish-SolutionQualification.ps1')
 python (Join-Path $transfer 'Compare-RepairedKits.py')
 ```
@@ -838,8 +838,8 @@ skipped or unexecuted. The terminal TRX has SHA-256
 | The `feed` case of `HeldQueryCannotPublishAcrossExplicitNavigationEvenAfterReturnToLive` stopped at its unconfirmed setup approval. | The same case passed in the isolated `31bbd1e` repeat. Its original failure remains unexplained. |
 
 The original run and isolated repeat are retained under
-`D:/Constellate-Windows-App-078f0ce-20261204` and
-`D:/Constellate-Windows-Reliability-31bbd1e-20261204`.
+`D:/Constellate/runs/Constellate-Windows-App-078f0ce-20261204` and
+`D:/Constellate/runs/Constellate-Windows-Reliability-31bbd1e-20261204`.
 The isolated repeat passed all four Memory Search variants and
 the cohort case on the retained assemblies. Its TRX SHA-256 is
 `CC92CCFA4EEFEC4FE42C359DB2C48B36EAC095B74204AD9168F5F35F79649E24`.
@@ -859,7 +859,7 @@ All 25 affected Windows App tests passed with the pinned Relate
 runtime. The corrected App's authored and recorded replays applied 21
 and 22 events respectively, each recovered 24 rows, and neither
 initialized the UI. Both independent reviews accepted the retry
-scope. The traces under `D:/Constellate-Windows-Cohort-Share-20261204`
+scope. The traces under `D:/Constellate/runs/Constellate-Windows-Cohort-Share-20261204`
 retain the original failure, corrected run and both replay receipts.
 This is a headless operator-path repair. The D9 participant package
 continues to verify its previously reviewed UI and original j11
@@ -869,10 +869,10 @@ Clean `4ff6a58` passed the same 25 selected cases in the offline Linux
 repeat. The native file-lock scenario runs on Windows. The Linux
 authored and recorded replays also passed with 21 and 22 events and
 24 rows each. The test command, container exit and comparison are
-retained under `D:/Constellate-Linux-Cohort-Share-20261204`.
+retained under `D:/Constellate/runs/Constellate-Linux-Cohort-Share-20261204`.
 
 ```powershell
-$evidence = 'D:/Constellate-Windows-Cohort-Share-20261204'
+$evidence = 'D:/Constellate/runs/Constellate-Windows-Cohort-Share-20261204'
 dotnet test tests/Constellate.App.Tests/Constellate.App.Tests.csproj -c Release --no-restore --artifacts-path (Join-Path $evidence 'artifacts') -m:1 -p:CopilotSkipCliDownload=true --blame-hang-timeout 3m --blame-hang-dump-type none --filter 'FullyQualifiedName~LiveCohortTests' --logger 'trx;LogFileName=corrected.trx' --results-directory $evidence
 ```
 
@@ -895,7 +895,7 @@ shortcut records its own source binding.
 The package manifest SHA-256 is
 `DB8405008CD1B74D82767E3C45B88E82506FF0E9B461FDE602901EC9A1FB7E4A`.
 The package and test receipts are under
-`D:/Constellate-Windows-Cohort-Kit-20261204`. The first package build
+`D:/Constellate/runs/Constellate-Windows-Cohort-Kit-20261204`. The first package build
 refused an output outside the checkout. The retry used the ignored
 `.relate` directory. The read-only H10 recipe verified all 689 files
 for each of its seven engineering options. Participant acceptance and
@@ -917,8 +917,8 @@ new regression passed in this repeat. The TRX SHA-256 is
 | `CanonicalApprovalThenCompatibleLinkedImportKeepsPerSourceOriginsAndActualHead` | The wait for `git add .mind` was cancelled. The fixture had already recorded and verified both approvals. This attempt did not reach the linked worktree import. |
 
 The original TRX, output and independent comparison are under
-`D:/Constellate-Windows-Packaged-App-49ed5c3-20261204`. Run
-`python D:/Constellate-Windows-Packaged-App-49ed5c3-20261204/Verify-CurrentWindowsApp.py`
+`D:/Constellate/runs/Constellate-Windows-Packaged-App-49ed5c3-20261204`. Run
+`python D:/Constellate/runs/Constellate-Windows-Packaged-App-49ed5c3-20261204/Verify-CurrentWindowsApp.py`
 to reproduce the comparison from the saved results. Both new failures
 remain open for focused diagnosis. The two-case recheck uses the same
 Windows package. It ran after Linux and finished with one pass and one
@@ -926,7 +926,7 @@ failure. The linked-workspace case passed; the controlled cohort stopped
 before the same proposal pause. The package and test assembly kept their
 hashes. Its TRX SHA-256 is
 `D86153E556D6B7B6BEDBBD383B3A89B858FC6BB9257F7535ACF6D9B751059FA7`.
-The receipts are under `D:/Constellate-Windows-Reliability-49ed5c3-20261204`.
+The receipts are under `D:/Constellate/runs/Constellate-Windows-Reliability-49ed5c3-20261204`.
 
 The instrumented driver used the same ten product modules and again
 finished at one pass and one failure. The controlled cohort stopped in
@@ -934,7 +934,7 @@ the running baseline check, before obtaining a measurement or receipt.
 The closure reported `InvalidDataException` and an unconfirmed outcome.
 The linked-workspace case passed. A single-case repeat confirmed that
 boundary again. The test output and TRX are under
-`D:/Constellate-Windows-Failure-Diagnostics-20261204`.
+`D:/Constellate/runs/Constellate-Windows-Failure-Diagnostics-20261204`.
 
 That single cohort case failed with a 75-character temporary root and
 passed in 33 seconds with a fresh 14-character root. The test driver,
@@ -968,7 +968,7 @@ No model calls were made. Full Windows confinement, human D9, freeze
 selection and the fresh H10 run remain open.
 
 ```powershell
-$transfer = 'D:/Constellate-Linux-49ed5c3-Full-20261204/transfer'
+$transfer = 'D:/Constellate/runs/Constellate-Linux-49ed5c3-Full-20261204/transfer'
 python (Join-Path $transfer 'Verify-FullQualification.py')
 ```
 
@@ -987,7 +987,7 @@ rebinding the project references to the retained current build. Three
 Windows cases passed for the missing-pause message, varied failure data and
 private-text exclusion. Both independent reviewers accepted the changes.
 The build, test and binding receipts are under
-`D:/Constellate-Windows-Failure-Diagnostics-20261204`. The diagnostic
+`D:/Constellate/runs/Constellate-Windows-Failure-Diagnostics-20261204`. The diagnostic
 reproduced the original cohort failure. The Git deadline did not recur
 in either focused run.
 
@@ -999,7 +999,7 @@ directory. Passing the project by absolute path from a shorter directory
 started the pinned SDK, then MSBuild failed to launch `csc.exe` from the
 long project directory. The same controlled sources measured 23 rows
 with row 17 missing from a shorter project path. Both probe commands and
-their receipts are under `D:/Constellate-Windows-Failure-Diagnostics-20261204`.
+their receipts are under `D:/Constellate/runs/Constellate-Windows-Failure-Diagnostics-20261204`.
 
 The long-path fallback runs the pinned SDK, compiler and workers in an
 owner-only temporary directory. Source snapshots, sealed worker output,
@@ -1018,7 +1018,7 @@ The original TRX SHA-256 is
 All three ordinary variants passed in the focused repeat on that same
 test assembly. The original full-run timeouts remain in the record.
 
-`pwsh -NoProfile -File 'D:/Constellate-Recovery-LongPath-20261204/Run-LongPathCohort.ps1'`
+`pwsh -NoProfile -File 'D:/Constellate/runs/Constellate-Recovery-LongPath-20261204/Run-LongPathCohort.ps1'`
 passed the previously failing controlled App cohort in 32 seconds with a
 72-character temporary root. It retained the ten `49ed5c3` App module
 hashes and Relate binary, with only the rebuilt CheckpointLab fixture in
@@ -1027,7 +1027,7 @@ the 23-row result, the synthetic proposal and approval boundary, the
 Fixer, the passing check and the return trace. No provider was called.
 
 ```powershell
-$receipts = 'D:/Constellate-Windows-Cohort-Kit-20261204'
+$receipts = 'D:/Constellate/runs/Constellate-Windows-Cohort-Kit-20261204'
 python (Join-Path $receipts 'Verify-CurrentPackage.py')
 pwsh -NoProfile -File (Join-Path $receipts 'Verify-CurrentKit.ps1')
 .\Start-Constellate-Live.cmd -FrozenSource 49ed5c3 -VerifyOnly
@@ -1071,7 +1071,7 @@ The queue accepted the Windows terminal report before launching the
 pinned Linux container. [Matching Linux qualification](#full-native-linux-qualification-on-092a431)
 
 ```powershell
-$receipts = 'D:/Constellate-Windows-Recovery-Kit-092a431-20261204'
+$receipts = 'D:/Constellate/runs/Constellate-Windows-Recovery-Kit-092a431-20261204'
 python (Join-Path $receipts 'Verify-CurrentPackage.py')
 pwsh -NoProfile -File (Join-Path $receipts 'Verify-CurrentKit.ps1')
 pwsh -NoProfile -File (Join-Path $receipts 'Verify-KitAndSavedHistory.ps1')
@@ -1115,7 +1115,7 @@ retained. The archive SHA-256 is
 `4A401A1A58DDE4EF3E7F402236BA02CB0C12442B13DFF95F2E7F16C9779CD15D`.
 
 ```powershell
-$transfer = 'D:/Constellate-Linux-092a431-Full-20261204/transfer'
+$transfer = 'D:/Constellate/runs/Constellate-Linux-092a431-Full-20261204/transfer'
 python (Join-Path $transfer 'Verify-FullQualification.py')
 python (Join-Path $transfer 'Verify-SdkFreeReceipt.py')
 ```
@@ -1147,7 +1147,7 @@ read-only proof matched the full Windows kit. The archive, extracted
 payload and snapshot kept their hashes.
 
 ```powershell
-$trial = 'D:/Constellate-Windows-ReplayOnly-092a431-20261204'
+$trial = 'D:/Constellate/runs/Constellate-Windows-ReplayOnly-092a431-20261204'
 pwsh -NoProfile -File (Join-Path $trial 'Build-ReplayOnlyWindows.ps1')
 pwsh -NoProfile -File (Join-Path $trial 'Verify-WindowsReplayArchive.ps1')
 ```
@@ -1177,7 +1177,7 @@ opens then kept the same workspace identity and started zero models.
 Four Avalonia replay tests passed with the ten packaged product assemblies.
 
 ```powershell
-$receipts = 'D:/Constellate-Engineering-c6e32db-20261204'
+$receipts = 'D:/Constellate/runs/Constellate-Engineering-c6e32db-20261204'
 $kit = 'C:/git/Constellate/.relate/freeze-engineering-c6e32db-20261204/Windows full kit'
 pwsh -NoProfile -File tools/release/Build-ReplayKit.ps1 -RuntimeIdentifier win-x64 -OutputDirectory $kit
 python (Join-Path $receipts 'Verify-CurrentPackage.py')
@@ -1213,7 +1213,7 @@ both shipped commands from the archive. It reproduced the same proof
 with all 669 archive files unchanged.
 
 ```powershell
-$transfer = 'D:/Constellate-Linux-c6e32db-20261204/transfer'
+$transfer = 'D:/Constellate/runs/Constellate-Linux-c6e32db-20261204/transfer'
 pwsh -NoProfile -File (Join-Path $transfer 'Start-MatchingLinux.ps1')
 pwsh -NoProfile -File (Join-Path $transfer 'Finish-MatchingLinux.ps1')
 ```
@@ -1242,7 +1242,7 @@ The missing-key guard refused startup. Two headless opens kept the same
 workspace identity, closed successfully and made zero model calls.
 
 ```powershell
-$receipts = 'D:/Constellate-Desktop-80f6b13-20261204/Source/.relate/current-desktop-kit-20261204'
+$receipts = 'D:/Constellate/runs/Constellate-Desktop-80f6b13-20261204/Source/.relate/current-desktop-kit-20261204'
 pwsh -NoProfile -File (Join-Path $receipts 'Build-CurrentDesktopKit.ps1')
 python (Join-Path $receipts 'Verify-CurrentPackage.py')
 pwsh -NoProfile -File (Join-Path $receipts 'Verify-CurrentKit.ps1')
@@ -1259,7 +1259,7 @@ minutes. The focused TRX SHA-256 is
 `17779E80EC9EDDD638E9D1292EEDC48961EAE58BD3ACFD455518BC0AE5EB4949`.
 
 ```powershell
-$root = 'D:/Constellate-Desktop-80f6b13-20261204'
+$root = 'D:/Constellate/runs/Constellate-Desktop-80f6b13-20261204'
 $receipts = Join-Path $root 'Source/.relate/current-desktop-kit-20261204'
 $env:CONSTELLATE_RELATE_BINARY = Join-Path $receipts 'Windows full kit/relate/relate-windows-amd64.exe'
 $fixture = Join-Path $root 'Disposable packaged workspace fixture/Constellate.App.Tests.dll'
@@ -1316,7 +1316,7 @@ pwsh -NoProfile -File .relate/linux-matching-full-kit-20261204/Verify-MacTransfe
 The qualification, platform comparison and SDK-free runtime checks
 exited 0. The recorded scripts and comparison receipts are under
 `.relate/linux-matching-full-kit-20261204`. The qualification, TRX files
-and archive are in `D:/Constellate-Linux-CF194D7-20261204/receipts`.
+and archive are in `D:/Constellate/runs/Constellate-Linux-CF194D7-20261204/receipts`.
 The manifest retains `ReleaseReady=false`. Full Windows confinement,
 D9, H10, fresh-person replay and redistribution remain open.
 
@@ -1545,7 +1545,7 @@ headless verification mode. Inherited Git settings did not redirect
 initialization. Both opens retained the workspace identity and closed
 successfully with zero model starts. The targeted helper check also
 passed. Disposable receipts are under
-`D:/Constellate-FrozenLaunch-Probe-360ba05744d34b6fac1a9600fe2c10fc`.
+`D:/Constellate/runs/Constellate-FrozenLaunch-Probe-360ba05744d34b6fac1a9600fe2c10fc`.
 Both independent reviews accepted the launch and staging changes. Native
 desktop interaction, freeze selection and the H10 recording remain open.
 
@@ -2225,7 +2225,7 @@ complete selected Windows native asset list and hashes before staging.
 ```powershell
 pwsh -NoProfile -File tools/release/Build-ReplayKit.ps1 -RuntimeIdentifier win-x64 -ReplayOnly -OutputDirectory .relate/qpdfw-20261204/replay
 pwsh -NoProfile -File tools/release/Build-ReplayKit.ps1 -RuntimeIdentifier win-x64 -OutputDirectory .relate/qpdfw-20261204/full
-python D:/Constellate-QuestPDF-Windows-Origin-20261204/Verify-PackagedNotices.py
+python D:/Constellate/runs/Constellate-QuestPDF-Windows-Origin-20261204/Verify-PackagedNotices.py
 ```
 
 Both builds and the verifier exited 0. `Test-ReplayKit.ps1` verified
@@ -2240,7 +2240,7 @@ changed profile. The full local helper suite reached its existing
 symbolic-link case after the new runtime cases and stopped at the missing
 Windows privilege. Both independent reviewers accepted the provenance
 and implementation scope. The package binding record, signature receipts
-and test logs are under `D:/Constellate-QuestPDF-Windows-Origin-20261204`.
+and test logs are under `D:/Constellate/runs/Constellate-QuestPDF-Windows-Origin-20261204`.
 `packaged-verification.json` has SHA-256
 `EF1FF3CA7C527C3ED7A7F468690196B77581EEE979CE4B1EA10E9289C09DF40F`.
 
@@ -2260,8 +2260,8 @@ Windows walkthrough uses the 690-file `1b8a500` kit.
 
 ```powershell
 pwsh -NoProfile -File 'C:\git\Constellate\tools\release\Start-Constellate-Live.ps1' -FrozenSource d85814c -VerifyOnly
-pwsh -NoProfile -File D:/Constellate-Windows-NoticeKit-Preflight-20261204/Verify-WindowsStartup.ps1
-pwsh -NoProfile -File D:/Constellate-Windows-NoticeKit-Preflight-20261204/Verify-CurrentSavedHistory.ps1
+pwsh -NoProfile -File D:/Constellate/runs/Constellate-Windows-NoticeKit-Preflight-20261204/Verify-WindowsStartup.ps1
+pwsh -NoProfile -File D:/Constellate/runs/Constellate-Windows-NoticeKit-Preflight-20261204/Verify-CurrentSavedHistory.ps1
 ```
 
 The model-free startup probe verified the missing-key diagnostic before
@@ -2282,7 +2282,7 @@ and replay inputs. The two build manifests match 381 physical hashes.
 The retained `ClaudeUsageReader.cs` differs only in line endings.
 The seven packaged public replay inputs matched byte for byte.
 
-Receipts are under `D:/Constellate-Windows-NoticeKit-Preflight-20261204`.
+Receipts are under `D:/Constellate/runs/Constellate-Windows-NoticeKit-Preflight-20261204`.
 The launcher receipt SHA-256 is
 `353149FD141790F8F6737AAE6B288EA82F9725A15BF52952E0E17760C9B46460`.
 Both independent reviewers accepted the source and evidence bindings
@@ -2306,7 +2306,7 @@ disclosure. The seven public replay inputs match the preceding kit.
 | Extracted `kit.manifest.json` | `3D56BBCFE779E1FE6B6D3613C886BE1AE7FA1519BEE8C8C62ADCF6BA205F9A2E` |
 
 ```powershell
-$trial = 'D:/Constellate-Windows-NoticeArchive-20261204'
+$trial = 'D:/Constellate/runs/Constellate-Windows-NoticeArchive-20261204'
 pwsh -NoProfile -File (Join-Path $trial 'Pack-Windows.ps1')
 pwsh -NoProfile -File (Join-Path $trial 'Verify-Extracted.ps1')
 python (Join-Path $trial 'Verify-ArchiveNoticeScope.py')
@@ -2330,7 +2330,7 @@ extracted payload kept their hashes. This test exercised launch and
 shutdown. The terminal checks establish the recorded result.
 
 The ZIP, SHA-256 sidecar and evidence are under
-`D:/Constellate-Windows-NoticeArchive-20261204`. The file and notice
+`D:/Constellate/runs/Constellate-Windows-NoticeArchive-20261204`. The file and notice
 receipt SHA-256 is `303BC46A712E60983F030E1F8C14ABCCF8D7F2766138A45F5DC3035FD2B32594`.
 The native shortcut receipt SHA-256 is
 `F4E8810B147A4C67798D674681646F134679FC0CB6D7B8CDDF7237C85C97E511`.
@@ -2362,7 +2362,7 @@ failure mark, gives the location of Play and shows how to reach the approved
 words. The released-copy test still belongs to H6 after H4, H5 and B7.
 
 ```powershell
-$trial = 'D:/Constellate-Windows-NoticeArchive-Visual-20261204'
+$trial = 'D:/Constellate/runs/Constellate-Windows-NoticeArchive-Visual-20261204'
 python (Join-Path $trial 'Verify-JudgeReplay.py') --stage
 dotnet build (Join-Path $trial 'probe/JudgeReplayProbe.csproj') -c Release -p:NuGetAudit=false
 python (Join-Path $trial 'Verify-JudgeReplay.py') first
@@ -2407,7 +2407,7 @@ then selected the 24-row check and the Inspector action opened the exact
 recorded words. Both windows and their owned Relate children exited.
 
 ```powershell
-$trial = 'D:/Constellate-Windows-JudgeGuide-20261204'
+$trial = 'D:/Constellate/runs/Constellate-Windows-JudgeGuide-20261204'
 pwsh -NoProfile -File (Join-Path $trial 'Build-Windows.ps1')
 pwsh -NoProfile -File (Join-Path $trial 'Verify-Windows.ps1')
 python (Join-Path $trial 'Verify-PackagedTimeline.py')
@@ -2435,7 +2435,7 @@ remains the source for the 3,912 solution test results.
 # In the sealed Linux checkout
 pwsh -NoProfile -File tools/release/Invoke-ReplayKitQualification.ps1
 # From the Windows host after exporting the exact kit files
-python D:/Constellate-Linux-WindowsNoticeParity-20261204/Verify-LinuxNoticeScope.py
+python D:/Constellate/runs/Constellate-Linux-WindowsNoticeParity-20261204/Verify-LinuxNoticeScope.py
 ```
 
 The native qualification exited 0. All 146 helper checks, including the
@@ -2462,7 +2462,7 @@ lacks Python. The package qualification and notice checks had already
 finished. A separate export retained the four exact files from that kit
 before the container closed. The host verifier and runtime loader check
 then exited 0. The source transfer and receipts are under
-`D:/Constellate-Linux-WindowsNoticeParity-20261204`. The scope receipt
+`D:/Constellate/runs/Constellate-Linux-WindowsNoticeParity-20261204`. The scope receipt
 `verified-linux-notice-scope.json` has SHA-256
 `79A653A77B3F65C00A60FF07413E25D445DDF898C5A11830EBED2886DA0411FA`.
 The Linux H11 kit remains `ReleaseReady=false`. Full Linux native notice

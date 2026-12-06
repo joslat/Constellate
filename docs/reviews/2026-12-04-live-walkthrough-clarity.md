@@ -36,10 +36,10 @@ The two workflow cases were joined by the Timeline and Inspector
 selection case and the imported-rule provenance case. A separate capture
 probe clicked the visible Workspace review button and showed both source
 previews and the Run button in Inspector. Test output, `walkthrough-final.trx`,
-and captures are under `D:/Constellate-02-Walkthrough-20261204`.
+and captures are under `D:/Constellate/runs/Constellate-02-Walkthrough-20261204`.
 
 ```powershell
-$trial = 'D:/Constellate-02-Walkthrough-20261204'
+$trial = 'D:/Constellate/runs/Constellate-02-Walkthrough-20261204'
 $cases = 'FullyQualifiedName~CompletePublicActionsUseDeliberatelyInspectedTestAuthoredSourcesAndExactHumanWords|FullyQualifiedName~ControlledNonStoryMeasurementIsDisplayedAsObserved|FullyQualifiedName~TimelineAndInspectorShowSeparateFactsAtTheSelectedClock|FullyQualifiedName~HeadlessImportedRuleIsLabelledSourceHistoryAndNeverEnablesComposerApproval'
 dotnet test tests/Constellate.App.Tests/Constellate.App.Tests.csproj -c Release --no-restore --artifacts-path "$trial/artifacts" --results-directory $trial --logger 'trx;LogFileName=walkthrough-final.trx' --filter $cases
 ```
@@ -53,4 +53,4 @@ The bounded headless probe ran the printed line from another folder
 against the prepared default and the `092a431` freeze option. Both
 workspaces retained their identity. Paths with spaces and apostrophes
 round-tripped through PowerShell, with no model starts or desktop window.
-The private probe receipts are under `D:/Constellate-Walkthrough-Reopen-20261204`.
+The private probe receipts are under `D:/Constellate/runs/Constellate-Walkthrough-Reopen-20261204`.

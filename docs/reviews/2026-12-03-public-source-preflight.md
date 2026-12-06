@@ -472,7 +472,7 @@ The private bundle SHA-256 is
 | Read-only queries on both replay snapshots | The recorded query returned one proof row. Its JSON text matched the repaired Windows package after normalizing the trailing line ending. The authored query returned zero proof rows. Both snapshots kept their hashes. |
 | `pwsh -NoProfile -File Verify-RestoredPackages.ps1` | Exit 0. All 11 restore manifests referenced the fresh private package root. An audit matched 77 NuGet.org archives to their manifest hashes and cache metadata. One fallback directory remained configured. |
 
-Commands and receipts are under `D:/Constellate-Judge-Source-b42b243-20261204`.
+Commands and receipts are under `D:/Constellate/runs/Constellate-Judge-Source-b42b243-20261204`.
 Both independent reviewers accepted the local rehearsal. It ran with zero
 model calls and no desktop window. Final source and media selection, the
 fresh-person trial, publication and submission remain open.
@@ -497,7 +497,7 @@ no remote or object alternate. The local bundle SHA-256 is
 - `pwsh -NoProfile -File tools/progress/Update-Progress.ps1 -Check`
   passed inside the standalone clone.
 
-The commands and receipts are under `D:/Constellate-Judge-Source-1031a28-20261204`.
+The commands and receipts are under `D:/Constellate/runs/Constellate-Judge-Source-1031a28-20261204`.
 Both independent reviewers accepted the static rehearsal.
 The cold replay and cache verifier were staged against this exact clone.
 The next completed cold run used `d72f677`.
@@ -533,7 +533,7 @@ restored NuGet.org archives against the cache and manifests. One fallback
 directory remained configured.
 
 ```powershell
-$trial = 'D:/Constellate-Judge-Source-d72f677-20261204'
+$trial = 'D:/Constellate/runs/Constellate-Judge-Source-d72f677-20261204'
 python (Join-Path $trial 'Build-JudgeBundle.py')
 python (Join-Path $trial 'Verify-JudgeLinks.py')
 pwsh -NoProfile -File (Join-Path $trial 'Verify-JudgeSource.ps1')
@@ -579,7 +579,7 @@ All three proof snapshots kept their hashes.
 The source bundle has SHA-256
 `6804E607603DAEDB5D8FA4F73E6139E3F5D3E0D9E89E137A80DA28E2246663E7`.
 Commands and receipts are under
-`D:/Constellate-Judge-Source-3cc6986-20261204`. This local rehearsal used
+`D:/Constellate/runs/Constellate-Judge-Source-3cc6986-20261204`. This local rehearsal used
 no desktop or model. The final source choice, H6 participant trial,
 public GitHub destination and submission remain open.
 
@@ -616,10 +616,10 @@ preserved its snapshot hash.
 
 The local source bundle has SHA-256
 `6933A34329FE2FB36A3E3675F823ACFD91299123EF3B10D09270896071C78901`.
-The commands and receipts are in `D:/Constellate-Judge-Source-fede3cf-20261204`.
+The commands and receipts are in `D:/Constellate/runs/Constellate-Judge-Source-fede3cf-20261204`.
 
 ```powershell
-$rehearsal = 'D:/Constellate-Judge-Source-fede3cf-20261204'
+$rehearsal = 'D:/Constellate/runs/Constellate-Judge-Source-fede3cf-20261204'
 Get-Content -LiteralPath (Join-Path $rehearsal 'verification.json')
 Get-Content -LiteralPath (Join-Path $rehearsal 'judge-replay-verification.json')
 Get-Content -LiteralPath (Join-Path $rehearsal 'cold-cache-verification.json')
@@ -673,7 +673,7 @@ bundled component rows and has `ReleaseReady=false`.
 | Exact Windows notice summary | `216EAD11F09DD1007AD086F6DD45BE3593762AD000984FBC37EE21C1D1217BAD` |
 
 ```powershell
-$rehearsal = 'D:/Constellate-Judge-Source-dca945f-20261204'
+$rehearsal = 'D:/Constellate/runs/Constellate-Judge-Source-dca945f-20261204'
 python "$rehearsal/Build-JudgeBundle.py"
 python "$rehearsal/Verify-CurrentDocumentation.py"
 powershell -NoProfile -File "$rehearsal/Read-ChangedImageText.ps1"

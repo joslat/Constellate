@@ -71,7 +71,7 @@ dotnet test tests/Constellate.App.Tests/Constellate.App.Tests.csproj -c Release 
 ```
 
 The private Windows receipts are under
-`D:/Constellate-Owned-Conversation-20261204`. `native-proof.json`
+`D:/Constellate/runs/Constellate-Owned-Conversation-20261204`. `native-proof.json`
 records the exact reply texts, command count, file check, observed exit,
 and copied snapshot hash. The test workspace and receipt files stay local.
 
@@ -122,8 +122,8 @@ returning to Inspector restores the exact draft.
 
 The isolated ledger run passed 18 cases. The combined run after the
 Inspector correction passed 25 cases with zero failures or skips. The
-original full receipt is retained under `D:/Constellate-Windows-Full-App-9d2b7b6-20261204`.
-The corrected run is under `D:/Constellate-Inspector-Receipts-20261204`.
+original full receipt is retained under `D:/Constellate/runs/Constellate-Windows-Full-App-9d2b7b6-20261204`.
+The corrected run is under `D:/Constellate/runs/Constellate-Inspector-Receipts-20261204`.
 
 ```powershell
 dotnet test tests/Constellate.App.Tests -c Release --no-restore -m:1 -nr:false -p:UseSharedCompilation=false -p:CopilotSkipCliDownload=true --filter 'FullyQualifiedName~DetailLevelPresentationTests|FullyQualifiedName~LiveLedgerTests'

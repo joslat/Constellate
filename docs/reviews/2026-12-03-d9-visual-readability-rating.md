@@ -123,12 +123,12 @@ The 140-event j11 recording supplied every frame.
 Both capture processes exited 0 with read-only replay and the composer
 unavailable. The exact App, all 121 viewer files and the original j11
 recording retained their hashes. The traces and image pins are in
-`D:/Constellate-D9-Readability-1b8a500-20261204/verification.json`.
+`D:/Constellate/runs/Constellate-D9-Readability-1b8a500-20261204/verification.json`.
 Its SHA-256 is
 `8E268FDD8B225F345E79BB8721491B8F009C0213CC25085ABE13795CB71723F5`.
 
 ```powershell
-$review = 'D:/Constellate-D9-Readability-1b8a500-20261204'
+$review = 'D:/Constellate/runs/Constellate-D9-Readability-1b8a500-20261204'
 Get-Content -LiteralPath (Join-Path $review 'verification.json')
 ```
 
@@ -165,12 +165,12 @@ The capture processes exited 0 with empty stderr. The 121 viewer files,
 App module and original recording kept their hashes. The trace checks
 confirmed a disconnected, read-only viewer with the composer unavailable.
 No physical keyboard input or model call ran. The image and trace pins
-are in `D:/Constellate-D9-Readability-E662B83-20261204/verification.json`
+are in `D:/Constellate/runs/Constellate-D9-Readability-E662B83-20261204/verification.json`
 with SHA-256
 `CD4A80810009C7A0370404432D796BDA75533415A44B208FF14DB6881BCD55A5`.
 
 ```powershell
-$review = 'D:/Constellate-D9-Readability-E662B83-20261204'
+$review = 'D:/Constellate/runs/Constellate-D9-Readability-E662B83-20261204'
 dotnet build "$review/probe/Constellate.NativeReadabilityReview.csproj" -c Release --nologo -p:NuGetAudit=false
 python "$review/run_verified_readability.py"
 python "$review/Verify-ReadabilityCaptures.py"

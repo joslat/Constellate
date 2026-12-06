@@ -133,7 +133,7 @@ $replay = @('--recording',$recording,'--relate-binary',$relate,
         <p>If you only have the folder, use the path printed after <strong>Workspace</strong> at launch. It ends in <code>\workspace</code>. Paste it below to fill in the command, or replace the placeholder yourself.</p>
         <div class="reopen-folder" id="live-reopen-folder" hidden>
           <label for="live-workspace-path">Saved workspace folder</label>
-          <input id="live-workspace-path" type="text" placeholder="D:\Constellate-Live-Walkthrough\…\workspace" spellcheck="false" autocomplete="off">
+          <input id="live-workspace-path" type="text" placeholder="D:\Constellate\runs\Constellate-Live-Walkthrough\…\workspace" spellcheck="false" autocomplete="off">
         </div>
         <pre><code id="live-reopen-command">pwsh -NoProfile -File 'C:\git\Constellate\tools\release\Start-Constellate-Live.ps1' -Workspace 'PASTE YOUR WORKSPACE FOLDER HERE'</code></pre>
         <div class="command-actions"><button class="copy-command" type="button" data-command="live-reopen-command" data-status="live-reopen-status" disabled hidden>Copy reopen command</button><span class="muted" role="status" id="live-reopen-status"></span></div>

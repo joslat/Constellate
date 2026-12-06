@@ -158,7 +158,7 @@ host's catalogue. Actual use, account routing and billing remain
 unverified. [AHP root catalogue and model policy](https://microsoft.github.io/agent-host-protocol/reference/root.html) · [AHP session tool definitions](https://microsoft.github.io/agent-host-protocol/reference/session.html)
 
 ```powershell
-$probe = 'D:/Constellate-AHP-Provider-Catalogue-20261204'
+$probe = 'D:/Constellate/runs/Constellate-AHP-Provider-Catalogue-20261204'
 dotnet build (Join-Path $probe 'Probe.csproj') -c Release --nologo -p:NuGetAudit=false
 dotnet (Join-Path $probe 'bin/Release/net10.0/Probe.dll') (Join-Path $env:APPDATA 'Code - Insiders')
 ```

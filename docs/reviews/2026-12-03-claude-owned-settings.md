@@ -30,7 +30,7 @@ client used the signed-in Claude account, `--model opus`, `--tools ''`,
 `--max-turns 1`, and `--max-budget-usd 0.20`. It returned the expected
 single-word reply with `claude-opus-5-5` and exit 0. The client estimated
 US$0.0198258. Provider billing is unreported. The private sanitized receipt
-`D:/Constellate-Claude-Account-Verification-20261204/opus-terminal.json`
+`D:/Constellate/runs/Constellate-Claude-Account-Verification-20261204/opus-terminal.json`
 has SHA-256 `72A7A0D17F97DB5FE88E5350EF3565E7DB302BF739CBBE5CC224FBC096C7836E`.
 Opus was exercised in the terminal. The Windows desktop picker and AHP
 attachment were outside that run.
@@ -354,11 +354,11 @@ controlled Claude executor. This verifies the source change. Native
 packaging and a repeat of the Haiku turn were outside this check.
 
 ```powershell
-$env:TEMP = 'D:/Constellate-Opening-Failure-20261204/temp'
+$env:TEMP = 'D:/Constellate/runs/Constellate-Opening-Failure-20261204/temp'
 $env:TMP = $env:TEMP
 $env:CONSTELLATE_RELATE_BINARY = 'C:/git/Constellate/.relate/full-published-kit-20261204/Windows full kit/relate/relate-windows-amd64.exe'
 dotnet test tests/Constellate.App.Tests/Constellate.App.Tests.csproj -c Release --no-restore `
-  --artifacts-path D:/Constellate-Opening-Failure-20261204/final-artifacts `
+  --artifacts-path D:/Constellate/runs/Constellate-Opening-Failure-20261204/final-artifacts `
   -m:1 -nr:false -p:UseSharedCompilation=false -p:CopilotSkipCliDownload=true -p:CopilotCliBinaryPath= `
   --filter 'FullyQualifiedName~FreshOwnedWorkspaceLeadsWithSessionStartAndKeepsTheCheckpointDemo' `
   --logger 'trx;LogFileName=green-verified.trx' --logger 'console;verbosity=normal' `
@@ -396,11 +396,11 @@ earlier native `cf194d7` receipt records a
 successful first-party Haiku rule-review turn on that revision.
 
 Private engineering receipts remain under
-`D:/Constellate-E662-FirstParty-Conversation-20261204`. Reproduction
+`D:/Constellate/runs/Constellate-E662-FirstParty-Conversation-20261204`. Reproduction
 commands used and receipt SHA-256 values follow.
 
 ```powershell
-$evidence = 'D:/Constellate-E662-FirstParty-Conversation-20261204'
+$evidence = 'D:/Constellate/runs/Constellate-E662-FirstParty-Conversation-20261204'
 pwsh -NoProfile -File "$evidence/Verify-DirectFirstPartyStartup.ps1"
 dotnet build "$evidence/relay-check/RelayCheck.csproj" -c Release --nologo -p:NuGetAudit=false
 python "$evidence/relay-check/check.py"
@@ -448,7 +448,7 @@ and the disposable Git workspace had zero visible changes.
 These commands produced the retained one-turn receipts.
 
 ```powershell
-$evidence = 'D:/Constellate-E662-FirstParty-Piped-20261204'
+$evidence = 'D:/Constellate/runs/Constellate-E662-FirstParty-Piped-20261204'
 python "$evidence/Run-LiveReply.py" one-turn 6B2C63252103FF520B34BD1538373AE583652E15315D71735818238E5016810E
 pwsh -NoProfile -File "$evidence/Copy-ClosedLedger.ps1"
 python "$evidence/Verify-Observation.py"
@@ -499,7 +499,7 @@ provider bill is unreported. The wrapper, App and Relate closed
 normally.
 
 ```powershell
-$evidence = 'D:/Constellate-E662-FirstParty-FollowUp-20261204'
+$evidence = 'D:/Constellate/runs/Constellate-E662-FirstParty-FollowUp-20261204'
 python "$evidence/Run-NativeFollowUp.py" two-turn 4C442D83DEC17C0996526298E61D31499E7B805338331F93AE478E95804580DA
 pwsh -NoProfile -File "$evidence/Copy-ClosedLedger.ps1"
 python "$evidence/Verify-FollowUp.py"
@@ -560,8 +560,8 @@ each used a US$0.20 client threshold and three-turn limit. Provider billing
 was unreported.
 
 ```powershell
-$before = 'D:/Constellate-E662-Sonnet-File-20261204'
-$after = 'D:/Constellate-BBEB34F-Sonnet-File-20261204'
+$before = 'D:/Constellate/runs/Constellate-E662-Sonnet-File-20261204'
+$after = 'D:/Constellate/runs/Constellate-BBEB34F-Sonnet-File-20261204'
 $env:CONSTELLATE_RELATE_BINARY = 'C:/git/Constellate/.relate/freeze-engineering-e662b83-20261204/Windows full kit/relate/relate-windows-amd64.exe'
 pwsh -NoProfile -File "$before/Verify-PatchedPackageHelper.ps1"
 dotnet test tests/Constellate.Recorder.Hooks.Tests/Constellate.Recorder.Hooks.Tests.csproj -c Release --no-restore -m:1 -p:CopilotSkipCliDownload=true -p:CopilotCliBinaryPath= --filter 'FullyQualifiedName~ClaudeHookHelperTests|FullyQualifiedName~ClaudeBriefRunTests|FullyQualifiedName~ClaudeHandoffFileVersionTests|FullyQualifiedName~RootHookObservations'
@@ -617,14 +617,14 @@ Shell and build tools, VS Code attachment, human D9 and H10 remain open.
 | Read-only ledger verification | `31039262D9A740EA41C182F3714A15CFD29C4DF412D311933A2A7AC5CCFF713C` |
 
 The private evidence is under
-`D:/Constellate-Ordinary-Source-Preview-20261204`. The local signed-in
+`D:/Constellate/runs/Constellate-Ordinary-Source-Preview-20261204`. The local signed-in
 shortcut, `Start-Constellate-Claude.cmd`, now selects this package.
 Its `-VerifyOnly` result confirmed the signed-in account route and all
 583 payload files. A separate headless first open and reopen preserved
 the same workspace identity and recorded zero model starts.
 
 ```powershell
-$preview = 'D:/Constellate-Ordinary-Source-Preview-20261204'
+$preview = 'D:/Constellate/runs/Constellate-Ordinary-Source-Preview-20261204'
 python "$preview/Run-Preview.py"
 pwsh -NoProfile -File "$preview/Verify-PreviewLedger.ps1"
 .\Start-Constellate-Claude.cmd -VerifyOnly

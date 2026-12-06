@@ -1496,7 +1496,7 @@ Docker's virtual disk usage are separate measurements.
 
 Twenty inactive verification folders, 70,291 files and 67.23 GiB by
 logical length, are archived on D:. C: showed 113.75 GiB free after the
-pass. The archive at `D:/Constellate-Archived-Verification-20261204`
+pass. The archive at `D:/Constellate/runs/Constellate-Archived-Verification-20261204`
 maps each move back to its source in `receipts/archived-folders.jsonl`.
 One additional folder was absent when the pass reached it. The current
 participant viewer and the live demo pins are available from C:.
