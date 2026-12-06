@@ -26,7 +26,7 @@ public sealed partial class WorkspaceCanvas
     internal bool ReducedMotion
     {
         get => _reducedMotion;
-        set { _reducedMotion = value; if (value) { StopSelectionMotion(); StopMarkMotion(); } }
+        set { _reducedMotion = value; if (value) { StopSelectionMotion(); StopMarkMotion(); StopWorkMotion(); } UpdateWorkTimer(); InvalidateVisual(); }
     }
 
     /// <summary>True only while an arriving mark is still moving.</summary>
@@ -157,6 +157,7 @@ public sealed partial class WorkspaceCanvas
     {
         StopSelectionMotion(); _selectionScene = null;
         StopMarkMotion(); _markScene = null; _visibleMarks.Clear();
+        StopWorkMotion(); _workScene = null; _openCalls.Clear();
         base.OnDetachedFromVisualTree(e);
     }
 }

@@ -62,6 +62,12 @@ public sealed class ClaudeBriefSession
     /// <summary>A user message, the brief or a follow-up, was written to the input of this process.</summary>
     public bool MessageWritten => messageWritten;
 
+    /// <summary>The process this conversation was attached to has ended, or its owner gave it up: its input is closed.</summary>
+    public bool Closed
+    {
+        get { lock (gate) return closed; }
+    }
+
     public string? RuleReadInitialization
     {
         get { lock (gate) return closed ? null : ruleReadInitialization; }

@@ -150,6 +150,9 @@ public sealed partial class MainWindow
         }
         foreach (var file in scene.Artifacts.Values.Where(file => file.Session == session.Id))
             lines.Add((file.ObservationSequence, (SceneKind.FileWritten, file.Id), () => Link(file.Path, file.Id, SceneKind.FileWritten)));
+        // Each recorded tool call folded to one line, in the order the calls were made, as far as this window knows its process runs.
+        foreach (var call in _controller.ToolCalls.For(session.Id))
+            lines.Add((call.CalledSequence, (SceneKind.ToolCalled, call.Id), () => ToolCallRow(call, ownsSession)));
         // Added last, so that it follows every row the ledger had recorded when Claude Code was started again.
         if (!_controller.IsReplay && _workspace is { } resumeOwner)
             foreach (var after in resumeOwner.ChatContinuations(session.Id))

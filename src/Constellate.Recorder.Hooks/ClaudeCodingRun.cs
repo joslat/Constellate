@@ -47,6 +47,13 @@ public sealed class ClaudeCodingOptions(StandardCliOptions launch, ClaudeCodingR
     public Evidence? ExpectedEvidence { get; init; }
     public ClaudeSourceInput? FailedImporter { get; init; }
     public string? InitialAssumption { get; init; }
+    /// <summary>
+    /// Called at most once, when the owner's run of the Claude Code process returns: after the process has exited and its output has
+    /// drained, or when that run gave up at its launch deadline. It comes before the bridge, cleanup and the source capture
+    /// settle, but not as soon as the process exits: if something holds the process's output open, it can come up to the launch
+    /// deadline later. An owner that draws work in progress stops drawing it here.
+    /// </summary>
+    public Action? ProcessEnded { get; init; }
     public TimeSpan EventTimeout { get; init; } = TimeSpan.FromSeconds(10);
     internal TimeProvider FrameReceiptClock { get; init; } = TimeProvider.System;
     internal Action<CliJournalValidationObservation>? ObserveJournalValidation { get; init; }
@@ -196,18 +203,26 @@ public sealed class ClaudeCodingRun : IAsyncDisposable
             var processOwner = new OwnedStandardCliRun(launch, new CliFrameConsumer(codingProtocol.AcceptAsync, () => codingProtocol.Failed, () => codingProtocol.Complete) { IncludeEmptyFrames = true }, options.ObserveBoundedCleanup); owner = processOwner;
             var scope = new ClaudeBridgeScope(launch.Directory, run, cliSettled.Task);
             bridge = Retain(Task.Run(() => options.ObserveBridge(scope, deadline.Token)));
-            process = await processOwner.ExecuteAsync(async _ =>
+            try
             {
-                try
+                process = await processOwner.ExecuteAsync(async _ =>
                 {
-                    if (processOwner.ProcessId is null) throw Invalid();
-                    var observation = Event(run, "start", SceneKind.SessionStarted, JsonSerializer.SerializeToElement(new
-                    { role = options.Role.ToString(), Task = new { id = options.TaskId } }));
-                    await eventRecorder.RecordAsync(observation, ProjectionDisposition.Applied);
-                    startConfirmed = true; ownerStarted.TrySetResult();
-                }
-                catch { ownerStarted.TrySetException(Invalid()); throw; }
-            }, deadline.Token);
+                    try
+                    {
+                        if (processOwner.ProcessId is null) throw Invalid();
+                        var observation = Event(run, "start", SceneKind.SessionStarted, JsonSerializer.SerializeToElement(new
+                        { role = options.Role.ToString(), Task = new { id = options.TaskId } }));
+                        await eventRecorder.RecordAsync(observation, ProjectionDisposition.Applied);
+                        startConfirmed = true; ownerStarted.TrySetResult();
+                    }
+                    catch { ownerStarted.TrySetException(Invalid()); throw; }
+                }, deadline.Token);
+            }
+            finally
+            {
+                // A notification only: it can neither fail nor delay the recording.
+                try { options.ProcessEnded?.Invoke(); } catch (Exception error) when (error is not OutOfMemoryException) { }
+            }
             if (!startConfirmed) ownerStarted.TrySetException(Invalid());
             ownerClose = SettleOwnerAsync(); _ = Retain(ownerClose);
             await ownerClose.WaitAsync(deadline.Token);

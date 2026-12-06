@@ -41,6 +41,24 @@ public sealed partial class LiveWorkspaceSession
             }
         }
     }
+    /// <summary>
+    /// Whether this app runs the process that reported this call, now: the process of an owned session or a kept chat this app
+    /// started, until its input closes at its exit; or the process of a checkpoint workflow role, until its exit. A continuing
+    /// process started after the call was recorded did not report it. Any other session, and any session of an earlier run of
+    /// the app, has no process this app knows to be running.
+    /// </summary>
+    internal bool OwnedProcessRunning(ToolCallNode call)
+    {
+        lock (sync)
+        {
+            if (closed) return false;
+            foreach (var (role, session) in codingSessions)
+                if (session == call.Session) return claudeCoding?.ProcessRunning(role) == true;
+            return activeBriefSession == call.Session && latestBrief?.IsCompleted == false && activeBriefInteraction is { Closed: false } &&
+                !chatContinuations.Any(item => item.Session == call.Session && item.After >= call.CalledSequence);
+        }
+    }
+
     internal bool CanStartBrief
     {
         get

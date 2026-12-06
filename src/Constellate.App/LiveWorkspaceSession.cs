@@ -257,6 +257,7 @@ public sealed partial class LiveWorkspaceSession : IAsyncDisposable
                 session.host.Address, EventSink, ArtifactSink)
             {
                 Harness = session.Harness, ClaudeExecutable = options.ClaudeExecutablePath, BitdeerRoute = options.BitdeerRoute,
+                ProcessesChanged = session.OnOwnedBriefActivityChanged,
                 ReadCanonical = token => ReplaySession.ReadCanonicalAsync(session.store!, token),
                 ReadHeads = token => session.store!.ListDecisionsAsync(null, token),
                 ReadEvidence = (check, token) => session.store!.ReadEvidenceAsync(check, token),

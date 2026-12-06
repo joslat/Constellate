@@ -2,7 +2,7 @@ using Constellate.Contracts;
 
 namespace Constellate.App;
 
-public enum TimelineMarkKind { Words, Delivery, Artifact, Check, Proposal, Task, TaskFinished, SessionEndRequest, TaskArchived, TaskRestored, SessionCommand }
+public enum TimelineMarkKind { Words, Delivery, Artifact, Check, Proposal, Task, TaskFinished, SessionEndRequest, TaskArchived, TaskRestored, SessionCommand, ToolCall }
 public enum TimelineLaneKind { Words, Session, Unattributed }
 public sealed record TimelineLane(string Id, string Label, string? Role, DateTimeOffset? Started, DateTimeOffset? Ended,
     TimelineLaneKind Kind, string? SessionId = null, string? Author = null);
@@ -11,6 +11,9 @@ public sealed record TimelineMark(string Id, string Lane, TimelineMarkKind Kind,
 {
     internal string? ObservationSource { get; init; }
     internal bool IsCommandFact { get; init; }
+    /// <summary>A tool call: when its own return frame was received, if that is recorded, and its state at the clock.</summary>
+    internal DateTimeOffset? Until { get; init; }
+    internal ToolCallState? CallState { get; init; }
 }
 public sealed record RevisionSpan(RuleNode Revision, DateTimeOffset? ReplacedAt);
 
@@ -28,7 +31,8 @@ public sealed record TimelineProjection(IReadOnlyList<TimelineLane> Lanes, IRead
     public static TimelineProjection Create(ReplayDocument document, ReplayScene scene, bool replacedDeliveriesOnly = false) =>
         Create(document, scene, replacedDeliveriesOnly, null);
 
-    internal static TimelineProjection Create(ReplayDocument document, ReplayScene scene, bool replacedDeliveriesOnly, HarnessId? filter)
+    internal static TimelineProjection Create(ReplayDocument document, ReplayScene scene, bool replacedDeliveriesOnly, HarnessId? filter,
+        ToolCallProjection? toolCalls = null)
     {
         var prefix = document.ProjectedEvents.Where(item => item.Seq <= scene.Seq).ToArray();
         var marks = new List<TimelineMark>();
@@ -61,6 +65,11 @@ public sealed record TimelineProjection(IReadOnlyList<TimelineLane> Lanes, IRead
                 marks.Add(new(observedCommand.Session, SessionLane(observedCommand.Session), TimelineMarkKind.SessionCommand, fact.At,
                     SessionCommandPresentation.Fact(fact.Fact, observedCommand.Revision is not null, observedCommand.Overseer is not null), [])
                     { ObservationSource = fact.Source, IsCommandFact = true });
+        // One small bead per recorded tool call, in its session's lane: from the call to its own return, hollow while open.
+        foreach (var call in (toolCalls ?? scene.ToolCalls).Calls)
+            if (scene.Sessions.ContainsKey(call.Session))
+                marks.Add(new(call.Id, SessionLane(call.Session), TimelineMarkKind.ToolCall, call.CalledAt, call.Label, [])
+                    { Until = call.ReturnedAt, CallState = call.State });
         foreach (var group in scene.Deliveries.GroupBy(item => (item.Session, item.Packet)))
         {
             var revisions = group.Select(item => item.Revision).Distinct(StringComparer.Ordinal).ToArray();
@@ -115,6 +124,7 @@ public sealed record TimelineProjection(IReadOnlyList<TimelineLane> Lanes, IRead
             .OrderBy(rule => rule.Key, StringComparer.Ordinal).ThenBy(rule => rule.At).ThenBy(rule => rule.Id, StringComparer.Ordinal)
             .Select(rule => new RevisionSpan(rule, ReplacedAt(rule.Id))).ToArray();
         var times = prefix.Select(item => item.At).Concat(marks.Where(item => item.At is not null).Select(item => item.At!.Value))
+            .Concat(marks.Where(item => item.Until is not null).Select(item => item.Until!.Value))
             .Concat(scene.At is { } observation ? [observation] : Array.Empty<DateTimeOffset>()).ToArray();
         DateTimeOffset? from = null, through = null, clock = null, observedThrough = null;
         var axisTickSeconds = 600;

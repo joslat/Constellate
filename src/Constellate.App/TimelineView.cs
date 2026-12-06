@@ -24,7 +24,8 @@ public sealed class TimelineView : Grid
     internal bool ReducedMotion { get => canvas.ReducedMotion; set => canvas.ReducedMotion = value; }
     internal IReadOnlyList<string> VisibleNodeIds => canvas.VisibleNodeIds;
     public bool ReplacedDeliveriesOnly { get; private set; }
-    public TimelineProjection Projection => TimelineProjection.Create(controller.Document, controller.Scene, ReplacedDeliveriesOnly, controller.HarnessFilter);
+    public TimelineProjection Projection => TimelineProjection.Create(controller.Document, controller.Scene, ReplacedDeliveriesOnly, controller.HarnessFilter,
+        controller.ToolCalls);
 
     public TimelineView(ReplayController controller, Action? revealInspector = null)
     {
@@ -73,7 +74,9 @@ public sealed class TimelineView : Grid
             (model.Marks.Any(mark => mark.Kind == TimelineMarkKind.TaskRestored) ? "R task restored   " : "") +
             // A diamond is a rule change: here, a proposal, drawn dashed. A delivery has its own mark.
             "▽ delivery   ○ file observation   □ check   ◎ " + (controller.Document.RecordingContext is null ? "your sentence" : "recorded sentence") +
-            "   ● other captured words   ◇ proposal (dashed)";
+            "   ● other captured words   ◇ proposal (dashed)" +
+            (model.Marks.Any(mark => mark.Kind == TimelineMarkKind.ToolCall)
+                ? "   ▬ tool call, to its return · hollow while open · dashed: return not reported · bracket: a burst, with its count" : "");
         timing.Text = model.TimingNote;
         runLegend.IsVisible = model.Runs.Groups.Count > 0;
         canvas.Height = Math.Max(470, 170 + model.Rules.Select(rule => rule.Revision.Key).Distinct().Count() * 45
@@ -95,6 +98,15 @@ public sealed partial class TimelineCanvas(ReplayController controller, Func<Tim
     }
     private readonly List<HitTarget> targets = [];
     private readonly List<HitTarget> captions = [];
+    private readonly List<(string Id, ToolCallState? State, Rect Bounds)> toolBeads = [];
+    private readonly List<(IReadOnlyList<string> Calls, Rect Bounds, string Label)> toolBursts = [];
+    private Func<DateTimeOffset, double>? axis;
+    /// <summary>The tool-call beads painted in the last frame, with their state and where each was drawn.</summary>
+    internal IReadOnlyList<(string Id, ToolCallState? State, Rect Bounds)> ToolBeads => toolBeads;
+    /// <summary>The bursts painted in the last frame as one bracket each: the calls it holds, its span and its count.</summary>
+    internal IReadOnlyList<(IReadOnlyList<string> Calls, Rect Bounds, string Label)> ToolBursts => toolBursts;
+    /// <summary>Where a time sat on the axis of the last frame.</summary>
+    internal double? AxisX(DateTimeOffset at) => axis?.Invoke(at);
     private const double Left = 155, Right = 20;
     private bool fullDetails;
     internal bool FullDetails
@@ -122,12 +134,16 @@ public sealed partial class TimelineCanvas(ReplayController controller, Func<Tim
         context.FillRectangle(Night.Ground, new Rect(Bounds.Size));
         targets.Clear();
         captions.Clear();
+        toolBeads.Clear();
+        toolBursts.Clear();
+        axis = null;
         BeginObservationPaint();
         var model = projection();
         if (model.From is null || model.Through is null || Bounds.Width <= Left + Right)
         { Text(context, "No applied observations at this clock position.", 10, 30, Night.Muted); return; }
         var axisWidth = Bounds.Width - Left - Right;
         double X(DateTimeOffset at) => Left + Math.Clamp((at - model.From.Value).TotalSeconds / (model.Through.Value - model.From.Value).TotalSeconds, 0, 1) * axisWidth;
+        axis = X;
         var ruleKeys = model.Rules.Select(item => item.Revision.Key).Distinct(StringComparer.Ordinal).ToArray();
         var wordsLanes = model.Lanes.Where(lane => lane.Kind == TimelineLaneKind.Words).ToArray();
         var ruleTop = 115 + Math.Max(0, wordsLanes.Length - 1) * 45;
@@ -234,11 +250,16 @@ public sealed partial class TimelineCanvas(ReplayController controller, Func<Tim
                 }
             }
             var laneMarks = model.Marks.Where(item => item.Lane == lane.Id).ToArray();
+            var laneIdentity = lane.SessionId is { } laneSession && controller.Scene.Sessions.TryGetValue(laneSession, out var laneNode)
+                ? HarnessPresentation.Brush(laneNode.Harness) : Night.Muted;
             var groups = model.Runs.Groups.Where(group => group.RootSession == lane.SessionId).ToArray();
             var lowerRowAvailable = groups.Length == 0 && laneMarks.All(mark => mark.At is not null);
             DrawDepartures(context, lane.Id);
+            ToolCallBeads(context, laneMarks.Where(mark => mark.Kind == TimelineMarkKind.ToolCall && mark.At is not null), X, y, laneIdentity,
+                model.ObservedThrough, lane.Ended);
             foreach (var mark in laneMarks)
             {
+                if (mark.Kind == TimelineMarkKind.ToolCall) continue;
                 if (mark.At is null)
                 {
                     using var arrival = context.PushOpacity(AppearanceOf(mark));
@@ -329,6 +350,106 @@ public sealed partial class TimelineCanvas(ReplayController controller, Func<Tim
             if (controller.SelectionKind == ReplaySelectionKind.ObservedMember && controller.Selection == member.Id)
                 context.DrawRectangle(null, new Pen(Night.Text, 1), new Rect(Left - 5, row - 6, Bounds.Width - Left - Right + 5, 13), 2, 2);
         }
+    }
+
+    private const int BeadRows = 4;
+    private const double BeadTop = 22, BeadHeight = 4, BeadRowStep = 5, BeadGap = 2, BeadMinWidth = 6, DashedBeadMinWidth = 14;
+
+    private sealed class Bead(TimelineMark mark, double left, double right)
+    {
+        internal TimelineMark Mark { get; } = mark;
+        internal double Left { get; } = left;
+        internal double Right { get; } = right;
+        internal int Row { get; set; }
+    }
+
+    /// <summary>
+    /// The lane's tool calls, one small bead each under the session's bar, at their recorded times: from the call to its own
+    /// return frame, filled in the harness colour once returned, hollow while open, dashed when its return was not reported.
+    /// A bead starts at its call. Its span never passes the session's recorded end, or the latest recorded moment while the
+    /// session has no end; the limit applies to the span, not to the call's recorded start, so a call frame recorded after the
+    /// end is drawn at its own time. Near that end a bead keeps its minimum width by reaching back over its call: drawing
+    /// geometry, not a recorded time. Beads that would touch stack in up to four rows. A burst denser than that is one bracket
+    /// over its recorded span, with its count, within the same limit; no bead is ever moved off its time. Arguments and output
+    /// are not recorded.
+    /// </summary>
+    private void ToolCallBeads(DrawingContext context, IEnumerable<TimelineMark> calls, Func<DateTimeOffset, double> xAt, double laneY,
+        IBrush identity, DateTimeOffset? observedThrough, DateTimeOffset? sessionEnd)
+    {
+        var xLimit = (sessionEnd ?? observedThrough) is { } limit ? xAt(limit) : double.PositiveInfinity;
+        var xNow = observedThrough is { } through ? xAt(through) : xLimit;
+        var beads = calls.Select(mark =>
+        {
+            var (left, right) = Span([mark], xAt, xNow, xLimit, mark.CallState is ToolCallState.Returned or ToolCallState.Open ? BeadMinWidth : DashedBeadMinWidth);
+            return new Bead(mark, left, right);
+        }).OrderBy(bead => bead.Left).ThenBy(bead => bead.Mark.At).ToArray();
+        var group = new List<Bead>();
+        var rowEnds = new double[BeadRows];
+        Array.Fill(rowEnds, double.NegativeInfinity);
+        var burst = false;
+        var reach = double.NegativeInfinity;
+        foreach (var bead in beads)
+        {
+            if (group.Count > 0 && bead.Left > reach + BeadGap) Flush();
+            group.Add(bead);
+            var row = Array.FindIndex(rowEnds, end => end + BeadGap <= bead.Left);
+            if (row < 0) burst = true;
+            else { rowEnds[row] = bead.Right; bead.Row = row; }
+            reach = Math.Max(reach, bead.Right);
+            // A burst's count is written under its bracket: a later bead that would reach it joins the burst.
+            if (burst) reach = Math.Max(reach, group.Min(item => item.Left) + BurstLabel(group.Count).Width + BeadGap);
+        }
+        Flush();
+
+        void Flush()
+        {
+            if (group.Count == 0) return;
+            if (burst) ToolCallBurst(context, group, xAt, xNow, xLimit, laneY, identity);
+            else foreach (var bead in group)
+            {
+                var rect = new Rect(bead.Left, laneY + BeadTop + bead.Row * BeadRowStep, Math.Max(1, bead.Right - bead.Left), BeadHeight);
+                using var arrival = context.PushOpacity(AppearanceOf(bead.Mark));
+                if (bead.Mark.CallState == ToolCallState.Returned) context.DrawRectangle(identity, null, rect, 1, 1);
+                else if (bead.Mark.CallState == ToolCallState.Open) context.DrawRectangle(Night.Ground, new Pen(Night.Text, 1.2), rect, 1, 1);
+                else context.DrawRectangle(Night.Ground, new Pen(Night.Secondary, 1.2, new DashStyle([3, 2], 0)), rect, 1, 1);
+                toolBeads.Add((bead.Mark.Id, bead.Mark.CallState, rect));
+            }
+            group.Clear();
+            Array.Fill(rowEnds, double.NegativeInfinity);
+            burst = false;
+            reach = double.NegativeInfinity;
+        }
+    }
+
+    /// <summary>
+    /// Where calls are drawn on the axis: from the first call to the last recorded return, or to the latest recorded moment for a
+    /// call still open, at least <paramref name="minWidth"/> wide while that stays within <paramref name="xLimit"/>, never past it.
+    /// </summary>
+    private static (double Left, double Right) Span(IReadOnlyCollection<TimelineMark> calls, Func<DateTimeOffset, double> xAt, double xNow,
+        double xLimit, double minWidth)
+    {
+        var start = calls.Min(mark => xAt(mark.At!.Value));
+        var until = calls.Max(mark => mark.Until is { } returned ? xAt(returned) : mark.CallState == ToolCallState.Open ? xNow : xAt(mark.At!.Value));
+        var right = Math.Min(Math.Max(start, xLimit), Math.Max(until, start + minWidth));
+        return (Math.Min(start, right - BeadMinWidth), right);
+    }
+
+    private static string BurstText(int count) => count.ToString(CultureInfo.InvariantCulture) + " calls";
+    private static FormattedText BurstLabel(int count) => FormatText(BurstText(count), Night.Secondary, 9, 120, mono: false);
+
+    /// <summary>A burst too dense for four rows: one bracket over its recorded span, and how many calls it holds.</summary>
+    private void ToolCallBurst(DrawingContext context, IReadOnlyList<Bead> group, Func<DateTimeOffset, double> xAt, double xNow, double xLimit,
+        double laneY, IBrush identity)
+    {
+        var (left, right) = Span(group.Select(bead => bead.Mark).ToArray(), xAt, xNow, xLimit, BeadMinWidth);
+        var y = laneY + BeadTop;
+        using var arrival = context.PushOpacity(group.Max(bead => AppearanceOf(bead.Mark)));
+        var pen = new Pen(identity, 1.2);
+        context.DrawLine(pen, new(left, y + BeadHeight + 1), new(left, y));
+        context.DrawLine(pen, new(left, y), new(right, y));
+        context.DrawLine(pen, new(right, y), new(right, y + BeadHeight + 1));
+        context.DrawText(BurstLabel(group.Count), new(left, y + BeadHeight + 2));
+        toolBursts.Add((group.Select(bead => bead.Mark.Id).ToArray(), new Rect(left, y, right - left, BeadHeight + 1), BurstText(group.Count)));
     }
 
     private static SceneKind? ConversationObservation(TimelineMarkKind kind) => kind switch

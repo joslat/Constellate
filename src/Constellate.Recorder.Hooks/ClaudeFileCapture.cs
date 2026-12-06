@@ -107,7 +107,7 @@ internal sealed class ClaudeFileCapture : IAsyncDisposable
             if (requireContext is not null) await requireContext(runToken);
             await RequireProofAsync(proof, runToken);
             runToken.ThrowIfCancellationRequested();
-            var identity = CliEventRecorder.Hash(plan.Configuration.Run + "\0" + session + "\0" + id);
+            var identity = ClaudeToolCalls.OwnedFileIdentity(plan.Configuration.Run, session, id);
             var artifact = "claude:" + identity + ":" + post.Digest;
             string? predecessor = null;
             lock (sync)
@@ -120,7 +120,7 @@ internal sealed class ClaudeFileCapture : IAsyncDisposable
             var value = new { id = artifact, path = post.Path, digest = post.Digest };
             var payload = predecessor is null ? JsonSerializer.SerializeToElement(new { Artifact = value }) :
                 JsonSerializer.SerializeToElement(new { Artifact = value, SUPERSEDES = predecessor });
-            var observation = new SceneEvent(0, "cli:file:" + identity, receivedAt, binding.Workspace,
+            var observation = new SceneEvent(0, ClaudeToolCalls.FileObservationSource(identity), receivedAt, binding.Workspace,
                 binding.Session, HarnessId.ClaudeCode, SceneKind.FileWritten, Observed.Observed, payload);
             lock (sync) { call.Intent = observation; proofs.Add(observation.SourceId, proof); }
             phase = "event-journal";

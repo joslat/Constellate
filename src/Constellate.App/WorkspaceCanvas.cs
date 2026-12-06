@@ -73,6 +73,7 @@ public sealed partial class WorkspaceCanvas(ReplayController controller, Action?
         _targets.Clear();
         _ruleCaptions.Clear(); _checkCaptions.Clear(); _ruleWords.Clear(); _deliveryLines.Clear();
         _trayBounds.Clear();
+        _workLabels.Clear(); _workingSessions.Clear(); _callTicks = 0;
         if (Bounds.Width <= 0 || Bounds.Height <= 0) return;
         var transform = SceneToCanvas;
         using var placement = context.PushTransform(transform);
@@ -253,6 +254,9 @@ public sealed partial class WorkspaceCanvas(ReplayController controller, Action?
                 context.DrawText(clockText, new(x - 62, clockY));
             }
             if (clockOffset > 72) Target(new Rect(x - 75, sessionY + 51 + labelOffset, 195, clockBottom - sessionY - 51 - labelOffset), session.Id, observation: SceneKind.SessionStarted);
+            var stemTop = Math.Min(419 + trailOffset, Math.Max(sessionY + (scene.Worktrees.Bands.Count > 0 ? 140 : 96 + labelOffset), clockBottom + 4));
+            DrawWork(context, session, x, sessionY, identity, stemTop + 2, 411 + trailOffset, scene.Artifacts.Values.Any(file => file.Session == session.Id),
+                primaryLabelScale);
             var artifactTargetTop = 411 + trailOffset;
             if (snapshotText is not null)
             {
