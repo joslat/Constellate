@@ -3,6 +3,8 @@
     <IsTestProject>true</IsTestProject>
     <IsPackable>false</IsPackable>
     <OutputType>Exe</OutputType>
+    <!-- The test host doubles as the controlled Claude Code child that owned-session tests launch. Every other start runs xUnit. -->
+    <StartupObject>Constellate.App.Tests.ControlledTestHost</StartupObject>
   </PropertyGroup>
   <ItemGroup>
     <PackageReference Include="Avalonia.Headless.XUnit" Version="12.1.6" />
