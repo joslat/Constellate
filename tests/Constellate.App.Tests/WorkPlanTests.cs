@@ -96,6 +96,34 @@ public sealed class WorkPlanTests
         Assert.Null(why);
     }
 
+    /// <summary>
+    /// A step whose words start with its own number ("1. ", "2) ", "Step 3: ") is quoted without repeating it: "Next: step 3:
+    /// Queries module.", not "Next: step 3: 3. Queries module." (6 December rehearsal). The step's number stays its place in
+    /// the plan, as recorded in the draft; words that start with another number are quoted as written.
+    /// </summary>
+    [Fact]
+    public void TheDraftQuotesAStepThatStartsWithItsOwnNumberWithoutRepeatingIt()
+    {
+        (string Plan, int Step, string Quoted)[] cases =
+        [
+            ("- [ ] 1. Relate loader module: load the WASM once.\n- [ ] 2. Recipe data\n", 1, "Relate loader module: load the WASM once."),
+            ("- [x] 1. Relate loader module\n- [ ] 2) Recipe data and graph seeding\n", 2, "Recipe data and graph seeding."),
+            ("- [x] Loader\n- [x] Data\n- [ ] Step 3: Queries module\n", 3, "Queries module."),
+            ("- [x] Loader\n- [ ] step 2. Page UI\n", 2, "Page UI."),
+            ("- [x] Loader\n- [ ] 7. Seven is another number\n", 2, "7. Seven is another number."),
+            ("- [ ] 1.5x faster pages\n", 1, "1.5x faster pages."),
+            ("- [ ] 1.\n", 1, "1.")
+        ];
+        foreach (var (lines, step, quoted) in cases)
+        {
+            var scene = Scene();
+            var draft = Draft(scene, Plan(scene, (lines, Coding)));
+            Assert.Equal(step, draft.Open[0]);
+            Assert.Contains(" Next: step " + step + ": " + quoted + "\nPractices you received:", draft.Prompt, StringComparison.Ordinal);
+            Assert.Equal(draft.Prompt, OverseerPlanFollowUp.Compose(draft.Open, draft.Step, draft.Received));
+        }
+    }
+
     private static ReplayScene Scene()
     {
         var scene = new ReplayScene("workspace");

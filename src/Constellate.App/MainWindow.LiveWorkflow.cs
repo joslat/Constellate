@@ -100,6 +100,26 @@ public sealed partial class MainWindow
         (parent ?? _details).Children.Add(button);
     }
 
+    private (ReplayDocument Document, bool Applies)? _recordedCheckpointDemo;
+
+    /// <summary>
+    /// Where the checkpoint demo's lines belong (its task, "Start checkpoint task", and the Control line): a live workspace the
+    /// demo applies to (<see cref="LiveWorkspaceSession.CheckpointDemoApplies"/>), or a recording or borrowed ledger that holds
+    /// one of the demo's rules. A decision for the workspace, not the selected time.
+    /// </summary>
+    private bool CheckpointDemoApplies
+    {
+        get
+        {
+            if (_workspace is { } owner) return owner.CheckpointDemoApplies;
+            var document = _controller.Document;
+            if (_recordedCheckpointDemo is { } known && ReferenceEquals(known.Document, document)) return known.Applies;
+            var applies = CheckpointDemo.Recorded(document.LiveAtFence());
+            _recordedCheckpointDemo = (document, applies);
+            return applies;
+        }
+    }
+
     private void RenderCheckpointStart(LiveWorkspaceSession workspace, StackPanel? parent = null) =>
         WorkflowButton(parent is null ? "StartTaskButton" : "StoryStartCheckpointTask", "Start checkpoint task",
             () =>

@@ -65,6 +65,18 @@ report rule-only tools; and the earlier commands under the permission all belong
 ending and not ended, with no follow-up still waiting for its result, as for every follow-up. The SessionCommand node
 keeps `overseerPlan`, `overseerPermission` and `overseerStanding`.
 
+### A step that starts with its own number (6 December, after the live rehearsal)
+
+Sessions often write numbered steps: `- [ ] 3. Queries module`. The Inspector showed `[ ] 3. 3. Queries module` and the
+draft said `Next: step 3: 3. Queries module.` Now, when a step's words start with its own number (its place in the plan)
+as `3. `, `3) ` or `Step 3: `, the plan shows `[ ] 3. Queries module` and the draft quotes `Next: step 3: Queries module.`
+The app drops that repeat before it drafts, so `step` carries the words without it; the step's number stays in `open`.
+Words that start with any other number, or a number with no words after it, are shown and quoted as written. The
+template (`OverseerPlanFollowUp.Compose`), the validation and the store are unchanged, so the two sides stay in step and
+follow-ups recorded before this change still validate and read as they were sent. Tested in
+`WorkPlanTests.TheDraftQuotesAStepThatStartsWithItsOwnNumberWithoutRepeatingIt` and through the real store in
+`OverseerPlanTests`, whose plan now numbers three of its four steps.
+
 ## What does not change
 
 - Only the host records a command. A session that posts this very request with its own credential gets 403, in the

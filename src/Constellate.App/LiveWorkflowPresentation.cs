@@ -22,6 +22,29 @@ public sealed partial class LiveWorkspaceSession
         }
     }
 
+    private (ReplayDocument Document, bool Applies)? checkpointDemo;
+
+    /// <summary>
+    /// The checkpoint demo belongs to this workspace: its run began in this window, the ledger or the shared mind holds one of
+    /// its rules (import.checkpoint, summary.format), or the owner has written no task brief of their own here, so it can still
+    /// be started. A workspace with its own task briefs and no checkpoint history shows none of the demo's lines.
+    /// </summary>
+    internal bool CheckpointDemoApplies
+    {
+        get
+        {
+            lock (sync)
+            {
+                if (baselineTask is not null || ledger?.Controller.Document is not { } document) return true;
+                if (checkpointDemo is { } known && ReferenceEquals(known.Document, document)) return known.Applies;
+                var scene = document.LiveAtFence();
+                var applies = scene.TaskBriefs.Count == 0 || CheckpointDemo.Recorded(scene);
+                checkpointDemo = (document, applies);
+                return applies;
+            }
+        }
+    }
+
     // Presentation hints only. The fixed methods still reconcile fresh canonical evidence before doing work.
     internal LiveWorkflowAction NextWorkflowAction
     {
@@ -66,4 +89,11 @@ public sealed partial class LiveWorkspaceSession
                 : ProposalReadyForComposer || ledger.Controller.ComposerCandidate is { } candidate && ledger.Controller.Scene.ProposedInChat(candidate));
         }
     }
+}
+
+/// <summary>The checkpoint demo's facts that decide where its lines belong.</summary>
+internal static class CheckpointDemo
+{
+    /// <summary>The record holds one of the demo's rules, at any time: the importer rule or the Control's summary-format rule.</summary>
+    internal static bool Recorded(ReplayScene scene) => scene.Rules.Values.Any(rule => rule.Key is "import.checkpoint" or "summary.format");
 }
