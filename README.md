@@ -5,8 +5,9 @@
 <h1 align="center">Constellate</h1>
 
 <p align="center">
-  <b>Git blame for the instructions you give your coding agents.</b><br>
-  Change a rule, and one Cypher query shows which sessions received only the old one, and what they made. A passing check traces back to the sentence you approved.
+  <b>The One Harness for your coding agents.</b><br>
+  One place that runs them, one memory they all share, and an Overseer, on a leash, that does the managing for you.
+  Built on Relate: every rule, delivery and result is a node in a graph you can query.
 </p>
 
 <p align="center">
@@ -23,6 +24,23 @@
   <a href="https://joslat.github.io/Constellate/explore/#loop">Watch the recorded run replay in your browser</a>,
   or get a <a href="#first-result-in-30-seconds">first result with one line</a>. The video link is added with the submission.
 </p>
+
+## What Constellate is meant to be, and where it stands today
+
+Ambitious, and honest about what works today. The full account, with the timeline, is in
+[`docs/vision.md`](docs/vision.md).
+
+| Pillar | The aim | Works today | Next |
+|---|---|---|---|
+| **The One Harness** | One harness that brings the coding-agent harnesses together: it starts your agents, gives each the rules that hold, records what each made and watches over all of them | Drives Claude Code: sessions with their roles and models, rules over MCP, what each made and the checks on it; the whole loop ran live in the app on 6 December | Copilot and Codex live, after the submission |
+| **Shared memory, at every level** | What you teach one agent, every agent receives: rules, preferences, how you like to work, lessons; for the session, the task, the workspace and you | Session, task and workspace in one Relate ledger, seen at four scopes in the app; approved rules travel with the repository as Markdown | Said in the chat and kept on your approval; your personal practices given to sessions in every workspace |
+| **The Overseer, on a leash** | Watches every session and does the managing you would do: notices stale rules, keeps the work moving on your plan, makes good use of your subscriptions. It acts only with your permission | Says when a session holds a rule that has since changed; sends the current rule once, with your permission | Keeps agents on your plan when they stop; usage and hand-over live |
+
+Windows today. macOS comes as soon as there is a Mac to build and test it on; the store queries and the replay
+check already pass on GitHub's macOS runner.
+
+**What works today, in one sentence:** change a rule, and one Cypher query shows which sessions received only the
+old one, and what they made; a passing check traces back to the sentence you approved.
 
 Two views of one idea. The **desktop app** keeps a ledger while agents work: which session was given which rule,
 and what it made (the recording below). The **browser explorer** asks the same question of plain Git

@@ -97,6 +97,30 @@ the rules as they are delivered and changed, the memory explored, then the brows
 Relate's own repository. It was rebuilt after three independent readers read three variants cold; what they
 found is at the end. Every caption is at or under about three words a second. The same plan, with a runbook for
 the live take, is in the video kit (`script-v5-target.md`).
+### The vision cut (planned, first priority from 6 December)
+
+The owner's order: the vision, what works today, the timeline, the architecture, then an accelerated walkthrough
+of key moments (accelerate, pause, message, continue) that shows the One Harness and its visual language, the
+shared memory at every level, and the Overseer that does the managing of the agents for you. Every beat is
+labelled as it happened; nothing planned is shown as working. Two minutes:
+
+| Time | Part | Picture | Caption (draft) | Exists? |
+|---|---|---|---|---|
+| 0:00 | Hook | The logo's line draws; three words light in turn | "Your coding agents. One harness." | Logo animation yes; words new |
+| 0:06 | The aim | Three cards, four seconds each: the One Harness, shared memory at every level, the Overseer on a leash | "The One Harness: it runs your agents." · "One memory, at every level: what you teach one, all receive." · "An Overseer on a leash: it manages the agents, only with your permission." | New (typeset) |
+| 0:18 | Today and next | The pillar table, built row by row, "today" solid and "next" dashed | "Here is where we stand today." | New |
+| 0:24 | Timeline | The build graph's dates on one line, 16 November to 6 December, each milestone a mark | "Three weeks, from the build graph's own dates." | New, from the build graph |
+| 0:30 | Architecture | The finished design; built parts solid and lit, designed parts dashed | "Solid: built and verified. Dashed: designed, next." | New (task W2) |
+| 0:38 | Walkthrough 1: one harness | A fresh workspace; sessions start; the visual language named once: hexagon a session, diamond a rule, line a delivery | "One window runs the agents. A hexagon is a session; a diamond, a rule; a line, a delivery." | Live take yes; naming caption new |
+| 0:50 | Walkthrough 2: memory from the chat | You say "I like DRY, KISS and SRP, with unit and integration tests" and "This is to be built with Relate"; the agent proposes; you approve; the next session receives them | "Say how you work. It is kept when you approve." | Needs W4 |
+| 1:04 | Walkthrough 3: the Overseer | Accelerated work; a session stops; pause on the Overseer's draft ("You stopped with steps 3 and 4 open. Are you done? DRY, KISS, SRP? Where are the tests?"); Send; the session continues | "It does the managing you would do. It asks; it does not approve." | Needs W3 |
+| 1:20 | Walkthrough 4: every level | The Memory view moves through session, task, workspace and you | "One memory, at every level." | Scopes yes; personal delivery needs W5 |
+| 1:30 | Relate underneath | The query behind the path runs in the app; then query 22 on Relate's repository in the browser | "Every arrow is a relationship in Relate. The question is one Cypher query." | Query 22 shot yes; in-app query needs W6 |
+| 1:42 | Try it | The browser explorer, and the page where your own Claude plays the sessions | "Open it in your browser. Bring your own Claude." | Explorer yes; browser loop needs W8 |
+| 1:52 | Close | The line draws back to the sentence; the address | "Constellate. Built on Relate." | Yes |
+
+If W3 or W4 is not merged in time, the walkthrough uses the live take of 6 December for the One Harness and the
+existing Overseer guidance, and the planned beats are said as "next" on the today-and-next card, never shown.
 ### What is built now: the eleventh cut (6 December)
 
 `final/constellate-cut-v11-preview-1080p.mp4` in the video kit, 1:59.5, captions, no sound. Its middle is the
