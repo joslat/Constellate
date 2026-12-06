@@ -250,7 +250,7 @@
       "doneWhen": "Every use of the Relate mark is the unmodified logo or plain text. Checked on 5 December: the app's header, the README and the opening animation all use the official file, whole, with the name beside it.",
       "owner": "Claude", "lane": "README and pages", "est": 0.5, "deps": [], "status": "done", "needs": "", "needsWhat": "", "jury": ["docs"], "stretch": "" },
     { "id": "A5", "phase": 3, "order": 28, "title": "The desktop app opens Git-history stores",
-      "what": "Picked up again on 6 December on a side branch: the Memory view opens the build store and Relate's own repository read-only, with the Cypher shown. A builder brings the earlier work onto main and an independent agent checks it. It is merged only if the full app tests pass and the check finds nothing to fix. No window was opened: a person still has to look at it.",
+      "what": "Merged on 6 December after two independent checks (one must-fix each, both fixed) and a full app test run of 770 with no failure: the Memory view has a Git history scope that opens the build store and the three outside stores read-only, with the Cypher shown. Opened in the real app that night: it works and its numbers are right. Left: the page heading above it still spoke of the ledger and the graph area was small; that fix is on a side branch.",
       "doneWhen": "The app shows the build graph without writing to it.",
       "owner": "Claude", "lane": "App", "est": 4, "deps": ["G2", "A3", "A6"], "status": "doing", "needs": "", "needsWhat": "", "jury": ["graph"], "stretch": "yes" },
     { "id": "A2", "phase": 3, "order": 29, "title": "Open it in Neo4j Browser",
