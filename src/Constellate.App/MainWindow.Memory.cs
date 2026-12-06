@@ -17,6 +17,44 @@ public sealed partial class MainWindow
     /// <summary>Offers the Memory Navigator's read-only "Git history" scope for one or more stores derived from Git, the first shown first.</summary>
     internal void AttachBuildHistory(params IBuildHistorySource[] sources) => _memory.SetBuildHistory(sources);
 
+    // The header above the Memory view's Git history scope. Those stores are derived from Git commits and are not the
+    // workspace ledger, so the ledger's heading, its importer explanation and "Recorded, not inferred" do not stand there.
+    internal const string GitHistoryHeading = "Agent instructions in Git history";
+    internal const string GitHistorySubtitle = "Read-only stores derived from Git commits. This is not the workspace ledger.";
+    internal const string GitHistorySource = "Derived from Git. No session, agent or person is recorded in these stores.";
+    internal const string GitHistoryHeadingTip = "Stores derived from Git commits, opened read-only. They are not this workspace's ledger.";
+    private bool _gitHistoryHeader;
+    private string? _ledgerSubtitle;
+    private object? _ledgerHeadingTip;
+    // The connection notice and a feed error as the ledger's source line appends them, at Full detail and at Essential.
+    private string _sourceNoticesFull = "";
+    private string _sourceNoticesEssential = "";
+
+    // The header update keeps the subtitle and the heading's tooltip from one pass to the next at Full detail. So the
+    // ledger's are put back before each pass and the Git history words are applied after it: leaving the scope shows
+    // what stood before.
+    private void RestoreLedgerHeader()
+    {
+        if (!_gitHistoryHeader) return;
+        _gitHistoryHeader = false;
+        _subtitle.Text = _ledgerSubtitle;
+        ToolTip.SetTip(_heading, _ledgerHeadingTip);
+    }
+
+    private void ApplyGitHistoryHeader()
+    {
+        if (_controller.View != ReplayView.Memory || !_memory.IsBuildScope) return;
+        _ledgerSubtitle = _subtitle.Text;
+        _ledgerHeadingTip = ToolTip.GetTip(_heading);
+        _gitHistoryHeader = true;
+        _heading.Text = GitHistoryHeading;
+        ToolTip.SetTip(_heading, GitHistoryHeadingTip);
+        _subtitle.Text = GitHistorySubtitle;
+        // A live user still sees that the ledger connection failed: the same notice and error lines follow the Git sentence.
+        _source.Text = GitHistorySource + (_fullDetails ? _sourceNoticesFull : _sourceNoticesEssential);
+        _ruleMeaning.IsVisible = false;
+    }
+
     private void UpdateRuleRetention()
     {
         var owned = !_windowClosed && _workspace is not null && !_controller.IsReplay && _controller.View == ReplayView.Memory;

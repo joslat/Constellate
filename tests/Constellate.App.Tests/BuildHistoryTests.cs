@@ -805,6 +805,8 @@ public sealed class BuildHistoryTests
             // The README's finding: 1,452 files in all were last changed while the 1.88 words stood, and not since.
             Assert.EndsWith("1,452 files last changed while AGENTS.md|## Toolchain#1 (R1 · replaced) stood, not counting files last changed by the commit that replaced these words. 45 replaced revisions have such areas; " +
                 "select a rule, a revision or an area to draw its lines.", Find<TextBlock>(memory, "BuildHistoryFocus").Text, StringComparison.Ordinal);
+            // Both row counts are written with thousands separators, as the file count is.
+            Assert.Contains(": " + lines.Length + " of 2,006 rows, 1,452 files last changed while ", Find<TextBlock>(memory, "BuildHistoryFocus").Text, StringComparison.Ordinal);
             using (var frame = window.CaptureRenderedFrame())
             {
                 Assert.NotNull(frame);
@@ -821,11 +823,140 @@ public sealed class BuildHistoryTests
             Assert.Equal(canvas.HiddenCaptions > 0, note.IsVisible);
             if (note.IsVisible) Assert.StartsWith(canvas.HiddenCaptions + " of " + lines.Length + " file counts are not shown", note.Text, StringComparison.Ordinal);
             TestContext.Current.TestOutputHelper?.WriteLine("relate: " + lines.Length + " lines, " + canvas.HiddenCaptions + " counts hidden, first open " +
-                memory.BuildHistoryLoadMilliseconds + " ms");
+                memory.BuildHistoryLoadMilliseconds + " ms, graph area " + canvas.Bounds.Width + " x " + canvas.Bounds.Height);
+            // The page around the store says what it is: not the ledger's heading, explanation or "Recorded, not inferred".
+            Assert.Equal((MainWindow.GitHistoryHeading, MainWindow.GitHistoryHeadingTip, MainWindow.GitHistorySubtitle, MainWindow.GitHistorySource, false), Header(window));
         }
         finally { window.Close(); }
         Assert.Equal(before, (Hash(build), Hash(relate)));
     }
+
+    [AvaloniaFact]
+    public async Task TheHeaderAboveGitHistorySaysWhatTheStoresAreAndLeavingRestoresTheLedgersWords()
+    {
+        var (window, memory, controller) = Open(new FakeSource(new(Fixture(), null)));
+        try
+        {
+            memory.ReducedMotion = true;
+            Click(Find<Button>(memory, "MemoryLayoutGraph"));
+            var scope = Find<ComboBox>(memory, "MemoryScopeChoice");
+            var git = ("Agent instructions in Git history", "Stores derived from Git commits, opened read-only. They are not this workspace's ledger.",
+                "Read-only stores derived from Git commits. This is not the workspace ledger.",
+                "Derived from Git. No session, agent or person is recorded in these stores.", false);
+            Assert.Equal(git, (MainWindow.GitHistoryHeading, MainWindow.GitHistoryHeadingTip, MainWindow.GitHistorySubtitle, MainWindow.GitHistorySource, false));
+
+            // The ledger's header, as it stands today in the Memory view at Essential.
+            var essential = Header(window);
+            Assert.Equal("Shared rules and revision history", essential.Heading);
+            Assert.StartsWith("This task at a glance: the rule, its result and the next step;", essential.HeadingTip, StringComparison.Ordinal);
+            Assert.Equal("Rules and their recorded history.", essential.Subtitle);
+            Assert.True(essential.Explanation);
+            Assert.StartsWith("Explanation: the importer writes rows", Find<TextBlock>(window, "RuleMeaning").Text, StringComparison.Ordinal);
+            var ledgerHeight = memory.Bounds.Height;
+
+            scope.SelectedItem = "Git history";
+            Settle();
+            await Loaded(memory);
+            Assert.Equal(git, Header(window));
+            // Without the explanation paragraph the header is shorter, so the view below it is taller.
+            Assert.True(memory.Bounds.Height > ledgerHeight, memory.Bounds.Height + " > " + ledgerHeight);
+            scope.SelectedItem = "Workspace";
+            Settle();
+            Assert.Equal(essential, Header(window));
+            Assert.Equal(ledgerHeight, memory.Bounds.Height);
+
+            // Full detail: the ledger's header there, the same Git history words, and the ledger's header back.
+            var detail = Find<ToggleButton>(window, "FullDetail");
+            detail.RaiseEvent(new RoutedEventArgs(Button.ClickEvent)); Settle();
+            var full = Header(window);
+            Assert.NotEqual(essential.Heading, full.Heading);
+            scope.SelectedItem = "Git history";
+            Settle();
+            Assert.Equal(git, Header(window));
+            scope.SelectedItem = "Workspace";
+            Settle();
+            Assert.Equal(full, Header(window));
+
+            // Changing the level inside the scope keeps the Git history words; leaving shows what that level shows without the visit.
+            scope.SelectedItem = "Git history";
+            Settle();
+            Find<ToggleButton>(window, "EssentialDetail").RaiseEvent(new RoutedEventArgs(Button.ClickEvent)); Settle();
+            Assert.Equal(git, Header(window));
+            detail.RaiseEvent(new RoutedEventArgs(Button.ClickEvent)); Settle();
+            Assert.Equal(git, Header(window));
+            scope.SelectedItem = "Workspace";
+            Settle();
+            Assert.Equal(full, Header(window));
+            Find<ToggleButton>(window, "EssentialDetail").RaiseEvent(new RoutedEventArgs(Button.ClickEvent)); Settle();
+            Assert.Equal(essential, Header(window));
+
+            // Another view has its own header while the scope stays chosen; coming back shows the Git history words again.
+            scope.SelectedItem = "Git history";
+            Settle();
+            controller.SetView(ReplayView.Timeline);
+            Settle();
+            var timeline = Header(window);
+            Assert.Equal("Recorded work in time", timeline.Heading);
+            Assert.NotEqual(MainWindow.GitHistoryHeadingTip, timeline.HeadingTip);
+            Assert.NotEqual(MainWindow.GitHistorySubtitle, timeline.Subtitle);
+            Assert.NotEqual(MainWindow.GitHistorySource, timeline.Source);
+            Assert.True(timeline.Explanation);
+            controller.SetView(ReplayView.Memory);
+            Settle();
+            Assert.Equal(git, Header(window));
+            scope.SelectedItem = "Workspace";
+            Settle();
+            Assert.Equal(essential, Header(window));
+        }
+        finally { window.Close(); }
+    }
+
+    [AvaloniaFact]
+    public async Task AboveGitHistoryTheLedgersConnectionNoticeAndFeedErrorStillShow()
+    {
+        const string Notice = "Controlled connected workspace", Lost = "Controlled ledger connection unavailable";
+        var controller = new ReplayController(ReplayTests.Story());
+        controller.Connect(Notice);
+        controller.SetView(ReplayView.Memory);
+        var window = App.CreateWindow(controller);
+        window.AttachBuildHistory(new FakeSource(new(Fixture(), null)));
+        window.Show();
+        Settle();
+        try
+        {
+            var memory = Find<MemoryView>(window, "LedgerMemoryView");
+            memory.ReducedMotion = true;
+            var scope = Find<ComboBox>(memory, "MemoryScopeChoice");
+            var detail = Find<ToggleButton>(window, "FullDetail");
+            Assert.EndsWith(" · " + Notice, Header(window).Source, StringComparison.Ordinal);
+            scope.SelectedItem = "Git history";
+            Settle();
+            await Loaded(memory);
+            Assert.Equal(MainWindow.GitHistorySource + " · " + Notice, Header(window).Source);
+
+            // The feed fails while the scope is shown: the error follows the Git sentence, as it follows the ledger's source line.
+            controller.FeedUnavailable(Lost);
+            Settle();
+            var carried = " · " + Notice + "\n" + Lost;
+            Assert.Equal(MainWindow.GitHistorySource + carried, Header(window).Source);
+            detail.RaiseEvent(new RoutedEventArgs(Button.ClickEvent)); Settle();
+            Assert.Equal(MainWindow.GitHistorySource + carried, Header(window).Source);
+            scope.SelectedItem = "Workspace";
+            Settle();
+            Assert.StartsWith("Source: ", Header(window).Source, StringComparison.Ordinal);
+            Assert.EndsWith(carried, Header(window).Source, StringComparison.Ordinal);
+            Find<ToggleButton>(window, "EssentialDetail").RaiseEvent(new RoutedEventArgs(Button.ClickEvent)); Settle();
+            Assert.StartsWith("Source: ", Header(window).Source, StringComparison.Ordinal);
+            Assert.EndsWith(carried, Header(window).Source, StringComparison.Ordinal);
+        }
+        finally { window.Close(); }
+    }
+
+    /// <summary>The page's heading block: heading and its tooltip, subtitle, source line, and whether the importer explanation paragraph shows.</summary>
+    private static (string? Heading, string? HeadingTip, string? Subtitle, string? Source, bool Explanation) Header(MainWindow window) =>
+        (Find<TextBlock>(window, "ViewHeading").Text, ToolTip.GetTip(Find<TextBlock>(window, "ViewHeading")) as string,
+            Find<TextBlock>(window, "ViewSubtitle").Text, Find<TextBlock>(window, "SourceContext").Text,
+            Find<TextBlock>(window, "RuleMeaning").IsEffectivelyVisible);
 
     private static string OutsideStore(string name) =>
         Path.Combine(Path.GetDirectoryName(Path.GetDirectoryName(CommittedStore())!)!, "demo", "outside", name + ".rl");
