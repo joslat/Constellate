@@ -21,31 +21,22 @@ internal sealed record ToolCallNode(string Id, string Session, string? Tool, Dat
     internal long? CalledOrdinal { get; init; }
     internal long? Block { get; init; }
     internal long? CalledBytes { get; init; }
-    /// <summary>When Claude Code's frame with this call's result was received.</summary>
+    /// <summary>When Claude Code's own frame with this call's result was received. Only that frame closes the call.</summary>
     internal DateTimeOffset? ReturnedAt { get; init; }
     internal long? ReturnedSequence { get; init; }
     internal string? ReturnedDigest { get; init; }
     internal long? ReturnedOrdinal { get; init; }
     internal long? ReturnedBytes { get; init; }
     internal long? ReturnedBlock { get; init; }
-    /// <summary>
-    /// The rule the mind host gave this session while this call to read_decision was the only one of its process open: the
-    /// host's own record of the return. When more than one such call was open, or none was, no delivery is named.
-    /// </summary>
-    internal DeliveryNode? Delivery { get; init; }
     /// <summary>The file named by the recorded file observation of this Write or Edit call.</summary>
     internal string? File { get; init; }
     internal ToolCallState State { get; init; }
     /// <summary>
-    /// No return, no end and nothing later from the process that reported it is recorded at this position, so whether that
-    /// process still runs is not in the record. The call reads "return not reported" until a window knows the process runs.
+    /// No return frame, and nothing recorded at this position ends its turn, its session or its process. The record cannot say
+    /// whether the call is still in progress: only the app that runs its process can, while that process runs.
     /// </summary>
-    internal bool RunningUnknown { get; init; }
-    /// <summary>The session was started on the owned route (Start session…), which only the workspace's owner launches.</summary>
-    internal bool OwnedLaunch { get; init; }
+    internal bool AwaitingReturn { get; init; }
     internal string Label => ToolCallProjection.Label(Tool, File);
-    /// <summary>When the call stopped being open: Claude Code's result frame, or the mind host's delivery, whichever was recorded.</summary>
-    internal DateTimeOffset? ClosedAt => Delivery is { } given && (ReturnedAt is not { } returned || given.At < returned) ? given.At : ReturnedAt;
 }
 
 /// <summary>The recorded tool calls of every session at one clock position. A pure projection of recorded frames.</summary>
@@ -67,13 +58,13 @@ internal sealed class ToolCallProjection
     internal IReadOnlyList<ToolCallNode> OpenFor(string session) => For(session).Where(call => call.State == ToolCallState.Open).ToArray();
 
     /// <summary>
-    /// The calls as a window can state them: a call whose process may or may not still run is open only when
-    /// <paramref name="running"/> says that process is known to run; otherwise its return is not reported.
+    /// The calls as a window can state them: a call awaiting its return is open only while <paramref name="running"/> says the
+    /// process that reported it runs now. Otherwise its return is not reported.
     /// </summary>
     internal ToolCallProjection Resolve(Func<ToolCallNode, bool> running)
     {
-        if (!Calls.Any(call => call.RunningUnknown)) return this;
-        var resolved = Calls.Select(call => call.RunningUnknown && running(call) ? call with { State = ToolCallState.Open } : call).ToArray();
+        if (!Calls.Any(call => call.AwaitingReturn)) return this;
+        var resolved = Calls.Select(call => call.AwaitingReturn && running(call) ? call with { State = ToolCallState.Open } : call).ToArray();
         return resolved.SequenceEqual(Calls) ? this : new(resolved);
     }
 
@@ -93,7 +84,6 @@ internal sealed class ToolCallProjection
         // The native session each run reported, for the file observation of an owned session's call.
         var natives = new Dictionary<(string Session, string Run), string>();
         var files = new Dictionary<string, string>(StringComparer.Ordinal);
-        var ownedLaunches = new HashSet<string>(StringComparer.Ordinal);
         foreach (var item in prefix)
         {
             if (item.Kind == SceneKind.FileWritten && document.HasAppliedProjection(item) && item.Payload.TryGetProperty("Artifact", out var artifact) &&
@@ -102,9 +92,6 @@ internal sealed class ToolCallProjection
             else if (item.Kind == SceneKind.HarnessObserved && Frame(item) is { } frame && Text(frame, "type") == "system" &&
                 Text(frame, "subtype") == "init" && Text(frame, "run") is { } run && Text(frame, "nativeSessionId") is { } native)
                 natives.TryAdd((item.Session!, run), native);
-            else if (item.Kind == SceneKind.SessionStarted && item.Session is { } started &&
-                item.SourceId == OwnedLaunchSource(started) && document.HasAppliedProjection(item))
-                ownedLaunches.Add(started);
         }
 
         var calls = new List<ToolCallNode>();
@@ -112,7 +99,6 @@ internal sealed class ToolCallProjection
         // The last observation that ended a turn of each session, and the last run of each session.
         var turnEnded = new Dictionary<string, long>(StringComparer.Ordinal);
         var runs = new Dictionary<string, string>(StringComparer.Ordinal);
-        var answered = new HashSet<(string Session, string Packet)>();
         foreach (var item in prefix)
         {
             if (item.Session is not { } session) continue;
@@ -137,9 +123,11 @@ internal sealed class ToolCallProjection
                     calls.Add(new(item.SourceId, session, tool, item.At, item.Seq, Text(frame, "frameDigest")!)
                     {
                         Run = run, File = file, CallId = call, CalledOrdinal = Number(frame, "ordinal"), Block = Number(frame, "blockIndex"),
-                        CalledBytes = Number(frame, "frameBytes"), OwnedLaunch = ownedLaunches.Contains(session)
+                        CalledBytes = Number(frame, "frameBytes")
                     });
                 }
+                // Only Claude Code's own frame with the call's result closes it. The mind host's record of a rule it gave says
+                // which packet it returned, not which call asked for it, so it is drawn as a delivery and never closes a call.
                 else if (item.Kind == SceneKind.ToolReturned && Text(frame, "toolCallId") is { } returned &&
                     open.Remove((session, run, returned), out var index))
                     calls[index] = calls[index] with
@@ -148,22 +136,6 @@ internal sealed class ToolCallProjection
                         ReturnedOrdinal = Number(frame, "ordinal"), ReturnedBytes = Number(frame, "frameBytes"), ReturnedBlock = Number(frame, "blockIndex")
                     };
             }
-            // The mind host records a rule it gave as the call returned it. Nothing recorded links that packet to one call, so
-            // it closes a call only when exactly one call to read_decision of the session's latest process is open at the
-            // delivery's own position: made after the last turn end, with no return frame and no earlier delivery. Otherwise
-            // no packet is named, and each call is left to its own return frame.
-            else if (item.Kind == SceneKind.ToolReturned && document.HasAppliedProjection(item) && Text(item.Payload, "tool") == "read_decision" &&
-                Text(item.Payload, "basis") == "tool returned" && item.Payload.TryGetProperty("Packet", out var packet) &&
-                Text(packet, "id") is { } packetId && answered.Add((session, packetId)))
-            {
-                var latest = runs.GetValueOrDefault(session);
-                var since = turnEnded.GetValueOrDefault(session);
-                var candidates = open.Where(pair => pair.Key.Session == session && pair.Key.Run == latest).Select(pair => pair.Value)
-                    .Where(index => calls[index] is { Tool: ReadDecision, Delivery: null } candidate && candidate.CalledSequence > since).Take(2).ToArray();
-                if (candidates.Length == 1 && scene.Deliveries.FirstOrDefault(delivery => delivery.Session == session &&
-                    delivery.Packet == packetId && delivery.Basis == "tool returned") is { } given)
-                    calls[candidates[0]] = calls[candidates[0]] with { Delivery = given };
-            }
             else if (item.Kind == SceneKind.SessionCommandObserved && document.HasAppliedProjection(item) &&
                 item.Payload.TryGetProperty("Command", out var command) &&
                 Text(command, "fact") is SessionCommandEvent.TurnSucceeded or SessionCommandEvent.TurnFailed)
@@ -171,31 +143,22 @@ internal sealed class ToolCallProjection
             else if (item.Kind == SceneKind.TurnEnded && document.HasAppliedProjection(item)) turnEnded[session] = item.Seq;
         }
 
-        // A process that reported a frame after this position was running at it: a call it had open then was open.
-        var laterFrames = new HashSet<(string Session, string Run)>();
-        foreach (var item in document.Events.SkipWhile(item => item.Seq <= scene.Seq))
-            if (item.Session is { } session && Frame(item) is { } frame && Text(frame, "run") is { } run) laterFrames.Add((session, run));
-
         for (var index = 0; index < calls.Count; index++)
         {
             var call = calls[index];
-            // A call without a recorded return stops being open when its session ends, its turn ends, or another process of
-            // its session reports. From then on its return is not reported.
+            // Without its return frame, a call can be in progress only until its turn ends, its session ends, or another process
+            // of its session reports. From then on its return is not reported.
             var ended = scene.Sessions.GetValueOrDefault(call.Session)?.Ended is not null ||
                 turnEnded.GetValueOrDefault(call.Session) > call.CalledSequence ||
                 runs.TryGetValue(call.Session, out var latest) && latest != call.Run;
-            var running = laterFrames.Contains((call.Session, call.Run));
             calls[index] = call with
             {
-                State = call.ClosedAt is not null ? ToolCallState.Returned : !ended && running ? ToolCallState.Open : ToolCallState.ReturnNotReported,
-                RunningUnknown = call.ClosedAt is null && !ended && !running
+                State = call.ReturnedAt is not null ? ToolCallState.Returned : ToolCallState.ReturnNotReported,
+                AwaitingReturn = call.ReturnedAt is null && !ended
             };
         }
         return calls.Count == 0 ? Empty : new(calls.ToArray());
     }
-
-    /// <summary>The source of a session start that the owned launcher records, and no other route does.</summary>
-    internal static string OwnedLaunchSource(string session) => "task-run:" + session + ":" + SceneKind.SessionStarted;
 
     private static JsonElement? Frame(SceneEvent item) =>
         item.How == Observed.Observed && item.Harness == HarnessId.ClaudeCode && item.Payload.ValueKind == JsonValueKind.Object &&

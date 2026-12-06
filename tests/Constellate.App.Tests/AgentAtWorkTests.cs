@@ -6,6 +6,7 @@ using Avalonia.Interactivity;
 using Avalonia.LogicalTree;
 using Avalonia.Threading;
 using Constellate.Contracts;
+using Constellate.Recorder.Ahp;
 using Constellate.Recorder.Hooks;
 using Xunit;
 
@@ -89,38 +90,43 @@ public sealed class AgentAtWorkTests(ITestOutputHelper output)
     private static ReplayDocument Ledger(int through) => ReplayDocument.Connected(Workspace, Recording().Take(through).ToArray());
 
     [Fact]
-    public void EachCallIsProjectedWithItsNameItsTimesAndWhatClosedIt()
+    public void EachCallIsProjectedWithItsNameItsTimesAndIsClosedOnlyByItsOwnReturnFrame()
     {
         var document = ReplayDocument.Connected(Workspace, Recording());
         ToolCallNode Call(long seq, string id) => Assert.Single(document.At(seq).ToolCalls.For(Session), call => call.Id == id);
+        // The same call as a window states it while this app runs the process that reported it.
+        ToolCallNode Running(long seq, string id) => Assert.Single(document.At(seq).ToolCalls.Resolve(_ => true).For(Session), call => call.Id == id);
         var read = document.Records[3].Event.SourceId;
         var rule = document.Records[5].Event.SourceId;
         var write = document.Records[8].Event.SourceId;
         var bash = document.Records[11].Event.SourceId;
 
-        // While open: "Working", and its name; after its return frame: both times.
-        Assert.Equal(ToolCallState.Open, Call(4, read).State);
-        Assert.Equal("Working · Read since 14:02:07", ToolCallPresentation.Line(Call(4, read)));
+        // Awaiting its return frame, the record alone says only that no return is recorded; "Working" needs a running process.
+        Assert.Equal((ToolCallState.ReturnNotReported, true), (Call(4, read).State, Call(4, read).AwaitingReturn));
+        Assert.Equal("Read · 14:02:07 · return not reported", ToolCallPresentation.Line(Call(4, read)));
+        Assert.Equal("Working · Read since 14:02:07", ToolCallPresentation.Line(Running(4, read)));
         Assert.Equal("Read · 14:02:07 · returned 14:02:08", ToolCallPresentation.Line(Call(5, read)));
+        Assert.Equal("Read · 14:02:07 · returned 14:02:08", ToolCallPresentation.Line(Running(5, read)));
 
-        // The mind host's delivery closes the call to read_decision that it answered, before Claude Code's own result frame.
-        Assert.Equal("Working · read_decision since 14:02:09", ToolCallPresentation.Line(Call(6, rule)));
-        var given = Call(7, rule);
-        Assert.Equal((ToolCallState.Returned, "packet-1", (DateTimeOffset?)null), (given.State, given.Delivery?.Packet, given.ReturnedAt));
-        Assert.Equal("read_decision · 14:02:09 · rule given 14:02:10", ToolCallPresentation.Line(given));
+        // The mind host's delivery (seq 7) is recorded and drawn on its own. It names a packet, not a call, so it closes nothing:
+        // the call to read_decision stays open until Claude Code's own return frame (seq 8).
+        Assert.Single(document.At(7).Deliveries);
+        Assert.Equal((ToolCallState.ReturnNotReported, true, (DateTimeOffset?)null), (Call(7, rule).State, Call(7, rule).AwaitingReturn, Call(7, rule).ReturnedAt));
+        Assert.Equal("Working · read_decision since 14:02:09", ToolCallPresentation.Line(Running(7, rule)));
         Assert.Equal("read_decision · 14:02:09 · returned 14:02:11", ToolCallPresentation.Line(Call(8, rule)));
-        Assert.Equal(Start.AddSeconds(10), Call(8, rule).ClosedAt);
+        Assert.Equal(Start.AddSeconds(11), Call(8, rule).ReturnedAt);
 
         // A write is named by its file only once the recorded file observation of that same call is there.
-        Assert.Equal("Working · Write since 14:02:12", ToolCallPresentation.Line(Call(9, write)));
+        Assert.Equal("Working · Write since 14:02:12", ToolCallPresentation.Line(Running(9, write)));
         Assert.Equal("Write · 14:02:12 · returned 14:02:14", ToolCallPresentation.Line(Call(10, write)));
         Assert.Equal("Write ImportBatch.cs · 14:02:12 · returned 14:02:14", ToolCallPresentation.Line(Call(11, write)));
 
-        // A call with no recorded return is open until its turn ends, then its return is not reported, and stays so.
-        Assert.Equal("Working · Bash since 14:02:15", ToolCallPresentation.Line(Call(12, bash)));
-        Assert.Equal("Bash · 14:02:15 · return not reported", ToolCallPresentation.Line(Call(13, bash)));
-        Assert.Equal("Bash · 14:02:15 · return not reported", ToolCallPresentation.Line(Call(14, bash)));
-        Assert.Empty(document.At(14).ToolCalls.OpenFor(Session));
+        // A call with no return frame stops awaiting it when its turn ends, even while its process still runs, and stays so.
+        Assert.Equal("Working · Bash since 14:02:15", ToolCallPresentation.Line(Running(12, bash)));
+        Assert.Equal((ToolCallState.ReturnNotReported, false), (Running(13, bash).State, Running(13, bash).AwaitingReturn));
+        Assert.Equal("Bash · 14:02:15 · return not reported", ToolCallPresentation.Line(Running(13, bash)));
+        Assert.Equal("Bash · 14:02:15 · return not reported", ToolCallPresentation.Line(Running(14, bash)));
+        Assert.Empty(document.At(14).ToolCalls.Resolve(_ => true).OpenFor(Session));
 
         // The projection holds no word of a call's arguments or output: the record has none.
         Assert.Equal(new[] { "Read", "read_decision", "Write ImportBatch.cs", "Bash" }, document.At(14).ToolCalls.For(Session).Select(call => call.Label));
@@ -131,31 +137,35 @@ public sealed class AgentAtWorkTests(ITestOutputHelper output)
             "\nTool mcp__constellate__read_decision · call id toolu_rule" +
             "\nCall frame sha256:" + "4".PadLeft(64, '0') + " · 120 bytes · run " + Run + " · frame 4 · block 0 · received 14:02:09" +
             "\nReturn frame sha256:" + "5".PadLeft(64, '0') + " · 120 bytes · run " + Run + " · frame 5 · block 0 · received 14:02:11" +
-            "\nRule given in packet packet-1 · 14:02:10\nTimes are UTC.", ToolCallPresentation.Tip(Call(8, rule)));
+            "\nTimes are UTC.", ToolCallPresentation.Tip(Call(8, rule)));
+        Assert.Equal(ToolCallPresentation.Recorded +
+            "\nTool mcp__constellate__read_decision · call id toolu_rule" +
+            "\nCall frame sha256:" + "4".PadLeft(64, '0') + " · 120 bytes · run " + Run + " · frame 4 · block 0 · received 14:02:09" +
+            "\nReturn frame not reported\nTimes are UTC.", ToolCallPresentation.Tip(Running(7, rule)));
         Assert.EndsWith("\nReturn frame not reported\nTimes are UTC.", ToolCallPresentation.Tip(Call(14, bash)), StringComparison.Ordinal);
         Assert.Equal("Tool name not reported", ToolCallProjection.Label(null, null));
         Assert.Equal("propose_revision", ToolCallProjection.Label("mcp__constellate__propose_revision", "ignored.cs"));
     }
 
     /// <summary>
-    /// A call with no return, no end and nothing later from its process is open only while its session is known to be running.
-    /// For a session the window does not own, that is only at the latest recorded moment of a live ledger. The recording below
-    /// stops at the call to Bash: nothing after it was recorded.
+    /// "Working" and the ring show only while this app runs the process that reported the call. A recording, a ledger the
+    /// window only follows, and history give no such knowledge, at the live moment or with later frames recorded: the call
+    /// reads "return not reported". The ledger below stops at the call to Bash.
     /// </summary>
     [AvaloniaFact]
-    public void AnUnreturnedCallIsDrawnAtWorkOnlyWhileItsSessionIsKnownToBeRunning()
+    public void AnUnreturnedCallIsDrawnAtWorkOnlyWhileThisAppRunsItsProcess()
     {
         string Line(ReplayController controller) => ToolCallPresentation.Line(controller.ToolCalls.For(Session)[^1]);
         const string Working = "Working · Bash since 14:02:15", NotReported = "Bash · 14:02:15 · return not reported";
 
-        // The record alone does not say whether the process still runs: no ring, and no "Working".
+        // The record alone does not say whether the process still runs.
         var bash = Ledger(12).At(12).ToolCalls.For(Session)[^1];
-        Assert.Equal((ToolCallState.ReturnNotReported, true), (bash.State, bash.RunningUnknown));
-        // In history, a later frame of the same process shows it was running then.
-        var history = ReplayDocument.Connected(Workspace, Recording()).At(12).ToolCalls.For(Session)[^1];
-        Assert.Equal((ToolCallState.Open, false), (history.State, history.RunningUnknown));
-
-        // A store recording, or a ledger that is not followed live, at its last moment: the return is not reported.
+        Assert.Equal((ToolCallState.ReturnNotReported, true), (bash.State, bash.AwaitingReturn));
+        // Nor does a later frame of the same process, seen from history.
+        var history = new ReplayController(ReplayDocument.Connected(Workspace, Recording()));
+        history.Seek(12);
+        Assert.Equal(NotReported, Line(history));
+        // Nor a store recording at its last moment.
         var recording = new ReplayController(Ledger(12));
         recording.Seek(12);
         Assert.Equal(NotReported, Line(recording));
@@ -170,49 +180,62 @@ public sealed class AgentAtWorkTests(ITestOutputHelper output)
         try
         {
             controller.Select(Session, InspectorTab.Conversation); Settle();
-            // The latest recorded moment of a live ledger this window follows: the call is open.
-            Assert.Equal(Working, Line(controller));
-            Assert.Equal(new[] { Session }, canvas.WorkingSessions);
-            Assert.Equal(new[] { "Bash" }, canvas.VisibleWorkLabels);
-            Assert.True(canvas.WorkMotionRunning);
-            Assert.Equal(Working, Rows(window, "ConversationToolCall")[^1]);
-
-            // The ledger cannot be read: whether the process runs is not known. Same recorded frame, no ring, no motion.
-            controller.FeedUnavailable("Ledger connection unavailable."); Settle();
+            // The latest moment of a live ledger this window follows, but launched nothing: not at work.
+            Assert.True(controller.FollowingLive && controller.FeedAvailable);
             Assert.Equal(NotReported, Line(controller));
             Assert.Empty(canvas.WorkingSessions);
             Assert.Empty(canvas.VisibleWorkLabels);
             Assert.False(canvas.WorkMotionRunning);
             Assert.Equal(NotReported, Rows(window, "ConversationToolCall")[^1]);
-            controller.Receive(Ledger(12)); Settle();
+            Assert.Empty(Rows(window, "ConversationWorkingNote"));
+
+            // The app runs the process that reported the call: at work, and the ring turns at the live moment.
+            controller.OwnedProcessRunning = call => call.Session == Session;
+            controller.Select(Session, InspectorTab.Conversation); Settle();
             Assert.Equal(Working, Line(controller));
             Assert.Equal(new[] { Session }, canvas.WorkingSessions);
+            Assert.Equal(new[] { "Bash" }, canvas.VisibleWorkLabels);
+            Assert.True(canvas.WorkRingTurns);
+            Assert.Equal(Working, Rows(window, "ConversationToolCall")[^1]);
 
-            // A window that owns the session answers from its own process state, live or not.
-            controller.OwnedProcessRunning = call => call.Session == Session ? false : null;
+            // The process stopped: the same recorded frame, no ring, no name, no motion.
+            controller.OwnedProcessRunning = _ => false;
+            controller.Select(Session, InspectorTab.Conversation); Settle();
             Assert.Equal(NotReported, Line(controller));
+            Assert.Empty(canvas.WorkingSessions);
+            Assert.Empty(canvas.VisibleWorkLabels);
+            Assert.False(canvas.WorkMotionRunning);
+            Assert.Equal(NotReported, Rows(window, "ConversationToolCall")[^1]);
+
+            // In history, while the process runs, the call is still at work, and the ring is still.
+            controller.OwnedProcessRunning = call => call.Session == Session;
             controller.Seek(12); Settle();
-            Assert.Equal(NotReported, Line(controller));
-            controller.OwnedProcessRunning = call => call.Session == Session ? true : null;
             Assert.Equal(Working, Line(controller));
-            controller.Seek(12); Settle();
             Assert.Equal(new[] { Session }, canvas.WorkingSessions);
             Assert.False(canvas.WorkRingTurns, "In history the ring is still.");
-            // For a session it does not own, history without a later frame is not known.
-            controller.OwnedProcessRunning = _ => null;
-            Assert.Equal(NotReported, Line(controller));
         }
         finally { window.Close(); }
     }
 
     /// <summary>
-    /// The mind host's delivery records the packet it gave, not the call it answered. It closes a call to read_decision only when
-    /// exactly one such call of the session's latest process is open at the delivery's own position.
+    /// The mind host's delivery records the packet it gave, not the call it answered, so in no order does a delivery close a
+    /// call or name a packet on it: each call to read_decision is closed by its own return frame.
     /// </summary>
     [Fact]
-    public void ADeliveryNamesItsCallOnlyWhenExactlyOneCallToReadDecisionIsOpen()
+    public void NoDeliveryClosesACallOrNamesItsPacketInAnyOrder()
     {
-        // Two calls to read_decision in one frame, answered in the other order. Nothing recorded links a packet to a call.
+        static void AssertNoPacket(ReplayDocument document)
+        {
+            for (var seq = 1L; seq <= document.LastSequence; seq++)
+                foreach (var call in document.At(seq).ToolCalls.Resolve(_ => true).Calls)
+                {
+                    Assert.DoesNotContain("packet", ToolCallPresentation.Tip(call), StringComparison.Ordinal);
+                    Assert.DoesNotContain("rule given", ToolCallPresentation.Line(call), StringComparison.Ordinal);
+                    Assert.Equal(call.ReturnedAt is not null, call.State == ToolCallState.Returned);
+                }
+        }
+
+        // Two calls to read_decision in one frame, answered in the other order.
         var parallel = new Builder();
         parallel.Frame("run-1", 1, 2, SceneKind.HarnessObserved, "system", subtype: "init", native: "n1");
         parallel.Frame("run-1", 2, 5, SceneKind.ToolCalled, "assistant", 0, "toolu_a", ToolCallProjection.ReadDecision);  // seq 4
@@ -222,15 +245,31 @@ public sealed class AgentAtWorkTests(ITestOutputHelper output)
         parallel.Frame("run-1", 3, 8, SceneKind.ToolReturned, "user", 0, "toolu_a", ToolCallProjection.ReadDecision);      // seq 8
         parallel.Frame("run-1", 4, 9, SceneKind.ToolReturned, "user", 0, "toolu_b", ToolCallProjection.ReadDecision);      // seq 9
         var both = parallel.Document();
-        foreach (var at in new long[] { 6, 7 })
-            Assert.All(both.At(at).ToolCalls.For(Session), call => Assert.Equal((ToolCallState.Open, (DeliveryNode?)null), (call.State, call.Delivery)));
-        var returned = both.At(9).ToolCalls.For(Session);
+        Assert.All(both.At(7).ToolCalls.Resolve(_ => true).For(Session), call => Assert.Equal(ToolCallState.Open, call.State));
+        Assert.Equal(new[] { "read_decision · 14:02:05 · returned 14:02:08", "Working · read_decision since 14:02:05" },
+            both.At(8).ToolCalls.Resolve(_ => true).For(Session).Select(ToolCallPresentation.Line));
         Assert.Equal(new[] { "read_decision · 14:02:05 · returned 14:02:08", "read_decision · 14:02:05 · returned 14:02:09" },
-            returned.Select(ToolCallPresentation.Line));
-        Assert.All(returned, call => Assert.DoesNotContain("packet", ToolCallPresentation.Tip(call), StringComparison.Ordinal));
+            both.At(9).ToolCalls.For(Session).Select(ToolCallPresentation.Line));
+        AssertNoPacket(both);
 
-        // A call of an earlier process has no return. The chat goes on in a second process, and the host's delivery to that
-        // process is recorded just before the frame of the call it answered.
+        // A recorder that lags: delivery A is recorded before A's call frame, and delivery B after A's call frame but before A's
+        // own return frame. A returns at 14:02:06.0, by its own frame; B is still open until 14:02:07.
+        var lagging = new Builder();
+        lagging.Frame("run-1", 1, 2, SceneKind.HarnessObserved, "system", subtype: "init", native: "n1");
+        lagging.Delivery("packet-a", 5.1);                                                                                  // seq 4
+        lagging.Frame("run-1", 2, 5.2, SceneKind.ToolCalled, "assistant", 0, "toolu_a", ToolCallProjection.ReadDecision);  // seq 5
+        lagging.Delivery("packet-b", 5.8);                                                                                  // seq 6
+        lagging.Frame("run-1", 3, 6, SceneKind.ToolReturned, "user", 0, "toolu_a", ToolCallProjection.ReadDecision);       // seq 7
+        lagging.Frame("run-1", 4, 6.5, SceneKind.ToolCalled, "assistant", 0, "toolu_b", ToolCallProjection.ReadDecision);  // seq 8
+        lagging.Frame("run-1", 5, 7, SceneKind.ToolReturned, "user", 0, "toolu_b", ToolCallProjection.ReadDecision);       // seq 9
+        var lag = lagging.Document();
+        Assert.Equal("Working · read_decision since 14:02:05", ToolCallPresentation.Line(lag.At(6).ToolCalls.Resolve(_ => true).For(Session)[0]));
+        Assert.Equal(new[] { "read_decision · 14:02:05 · returned 14:02:06", "read_decision · 14:02:06 · returned 14:02:07" },
+            lag.At(9).ToolCalls.For(Session).Select(ToolCallPresentation.Line));
+        AssertNoPacket(lag);
+
+        // A call of an earlier process has no return. The chat goes on in a second process, whose delivery is recorded just before
+        // the frame of the call it answered.
         var runs = new Builder();
         runs.Frame("run-1", 1, 2, SceneKind.HarnessObserved, "system", subtype: "init", native: "n1");
         runs.Frame("run-1", 2, 5, SceneKind.ToolCalled, "assistant", 0, "toolu_old", ToolCallProjection.ReadDecision);     // seq 4
@@ -239,41 +278,54 @@ public sealed class AgentAtWorkTests(ITestOutputHelper output)
         runs.Frame("run-2", 2, 60.2, SceneKind.ToolCalled, "assistant", 0, "toolu_new", ToolCallProjection.ReadDecision);  // seq 7
         runs.Frame("run-2", 3, 61, SceneKind.ToolReturned, "user", 0, "toolu_new", ToolCallProjection.ReadDecision);       // seq 8
         var later = runs.Document();
-        foreach (var at in new long[] { 6, 7, 8 })
+        foreach (var at in new long[] { 5, 6, 7, 8 })
         {
-            var old = later.At(at).ToolCalls.For(Session)[0];
-            Assert.Equal((ToolCallState.ReturnNotReported, (DeliveryNode?)null), (old.State, old.Delivery));
+            var old = later.At(at).ToolCalls.Resolve(_ => true).For(Session)[0];
+            Assert.Equal((ToolCallState.ReturnNotReported, false), (old.State, old.AwaitingReturn));
             Assert.Equal("read_decision · 14:02:05 · return not reported", ToolCallPresentation.Line(old));
         }
-        var current = later.At(8).ToolCalls.For(Session)[1];
-        Assert.Equal((ToolCallState.Returned, (DeliveryNode?)null), (current.State, current.Delivery));
-        Assert.Equal("read_decision · 14:03:00 · returned 14:03:01", ToolCallPresentation.Line(current));
+        Assert.Equal("read_decision · 14:03:00 · returned 14:03:01", ToolCallPresentation.Line(later.At(8).ToolCalls.For(Session)[1]));
+        AssertNoPacket(later);
 
-        // One call open, of the latest process, after the last turn end: that delivery closes it and is named.
+        // One call open and one delivery: the call still waits for its own return frame.
         var single = new Builder();
         single.Frame("run-1", 1, 2, SceneKind.HarnessObserved, "system", subtype: "init", native: "n1");
         single.Frame("run-1", 2, 5, SceneKind.ToolCalled, "assistant", 0, "toolu_one", ToolCallProjection.ReadDecision);
         single.Delivery("packet-one", 6);
-        var one = single.Document().At(5).ToolCalls.For(Session)[0];
-        Assert.Equal((ToolCallState.Returned, "packet-one"), (one.State, one.Delivery?.Packet));
-        Assert.Contains("\nRule given in packet packet-one · 14:02:06\n", ToolCallPresentation.Tip(one), StringComparison.Ordinal);
+        var one = single.Document();
+        Assert.Equal((ToolCallState.ReturnNotReported, true), (one.At(5).ToolCalls.For(Session)[0].State, one.At(5).ToolCalls.For(Session)[0].AwaitingReturn));
+        Assert.Equal(ToolCallState.Open, one.At(5).ToolCalls.Resolve(_ => true).For(Session)[0].State);
+        AssertNoPacket(one);
     }
 
-    /// <summary>Four calls of one session within a quarter of a second, on a timeline a minute long: four beads, none touching.</summary>
+    /// <summary>
+    /// On a half-hour axis: four calls within a second stack in four rows; twelve within a second are one bracket over their
+    /// recorded span with their count; a lone call keeps its bead; and the call whose return never came, just before the session
+    /// ended, keeps a bead that covers its call and stops at the session's end. No bead is moved off its time.
+    /// </summary>
     [AvaloniaFact]
-    public void TheBeadsOfOneSessionNeverMergeAndAReturnNotReportedBeadIsReadable()
+    public void BeadsStayAtTheirTimesInUpToFourRowsAndADenserBurstIsOneBracketWithItsCount()
     {
         var dense = new Builder();
-        dense.Frame("run-1", 1, 2, SceneKind.HarnessObserved, "system", subtype: "init", native: "n1");
-        dense.Frame("run-1", 2, 10, SceneKind.ToolCalled, "assistant", 0, "toolu_read", "Read");
-        dense.Frame("run-1", 3, 10.05, SceneKind.ToolReturned, "user", 0, "toolu_read", "Read");
-        dense.Frame("run-1", 4, 10.05, SceneKind.ToolCalled, "assistant", 0, "toolu_grep", "Grep");
-        dense.Frame("run-1", 5, 10.1, SceneKind.ToolReturned, "user", 0, "toolu_grep", "Grep");
-        dense.Frame("run-1", 6, 10.1, SceneKind.ToolCalled, "assistant", 0, "toolu_glob", "Glob");
-        dense.Frame("run-1", 7, 10.15, SceneKind.ToolReturned, "user", 0, "toolu_glob", "Glob");
-        dense.Frame("run-1", 8, 10.2, SceneKind.ToolCalled, "assistant", 0, "toolu_bash", "Bash");
-        dense.Frame("run-1", 9, 10.25, SceneKind.HarnessObserved, "result", subtype: "success", native: "n1");
-        dense.Add(Builder.Event("fixture:end", 60, Session, SceneKind.SessionEnded, new { }), true);
+        var returns = new Dictionary<string, double>(StringComparer.Ordinal);
+        var called = new Dictionary<string, double>(StringComparer.Ordinal);
+        var ordinal = 0;
+        void Call(string id, string tool, double at, double? returned)
+        {
+            dense.Frame("run-1", ++ordinal, at, SceneKind.ToolCalled, "assistant", 0, id, tool);
+            called[id] = at;
+            if (returned is not { } back) return;
+            dense.Frame("run-1", ++ordinal, back, SceneKind.ToolReturned, "user", 0, id, tool);
+            returns[id] = back;
+        }
+        dense.Frame("run-1", ++ordinal, 2, SceneKind.HarnessObserved, "system", subtype: "init", native: "n1");
+        for (var index = 0; index < 4; index++) Call("toolu_four_" + index, "Read", 30 + index * 0.2, 30.1 + index * 0.2);
+        for (var index = 0; index < 12; index++) Call("toolu_burst_" + index, "Grep", 200 + index * 0.1, 200.05 + index * 0.1);
+        Call("toolu_alone", "Read", 600, 601);
+        Call("toolu_bash", "Bash", 900, null);
+        dense.Frame("run-1", ++ordinal, 900.5, SceneKind.HarnessObserved, "result", subtype: "success", native: "n1");
+        dense.Add(Builder.Event("fixture:end", 901, Session, SceneKind.SessionEnded, new { }), true);
+        dense.Add(Builder.Event("fixture:other", 1190, "session:other", SceneKind.SessionStarted, new { role = "Reviewer" }), true);
         var controller = new ReplayController(dense.Document());
         controller.Seek(controller.Document.LastSequence);
         controller.SetView(ReplayView.Timeline);
@@ -284,11 +336,37 @@ public sealed class AgentAtWorkTests(ITestOutputHelper output)
         try
         {
             var timeline = window.GetLogicalDescendants().OfType<TimelineCanvas>().Single();
-            Assert.Equal(new ToolCallState?[] { ToolCallState.Returned, ToolCallState.Returned, ToolCallState.Returned, ToolCallState.ReturnNotReported },
-                timeline.ToolBeads.Select(bead => bead.State));
+            double X(double second) => timeline.AxisX(Start.AddSeconds(second))!.Value;
+            var end = X(901);
+            Assert.True(X(1190) - X(2) > 150, "The axis is long: a second is less than a pixel.");
+
+            // The burst: one bracket from its first call to its last return, with its count, inside the session.
+            var burst = Assert.Single(timeline.ToolBursts);
+            Assert.Equal(Enumerable.Range(0, 12).Select(index => "toolu_burst_" + index).Order(StringComparer.Ordinal),
+                burst.Calls.Select(id => dense.Records.Single(record => record.Event.SourceId == id).Event.Payload.GetProperty("Cli").GetProperty("toolCallId")
+                    .GetString()!).Order(StringComparer.Ordinal));
+            Assert.Equal("12 calls", burst.Label);
+            Assert.InRange(burst.Bounds.Left, X(200) - 6.5, X(200) + 0.5);
+            Assert.InRange(burst.Bounds.Right, X(201.15) - 0.5, end + 0.5);
+
+            // Each other call keeps its own bead at its own time.
+            Assert.Equal(6, timeline.ToolBeads.Count);
+            foreach (var (id, state, bounds) in timeline.ToolBeads)
+            {
+                var call = dense.Records.Single(record => record.Event.SourceId == id).Event.Payload.GetProperty("Cli").GetProperty("toolCallId").GetString()!;
+                var at = X(called[call]);
+                Assert.True(bounds.Left <= at + 0.5 && bounds.Left >= at - 6.5, $"{call} starts at {bounds.Left}, its call is at {at}.");
+                Assert.True(bounds.Right >= at - 0.5, $"{call} covers its call.");
+                if (returns.TryGetValue(call, out var back)) Assert.True(bounds.Right >= Math.Min(X(back), end) - 0.5, $"{call} reaches its return.");
+                Assert.True(bounds.Right <= end + 0.5, $"{call} ends at {bounds.Right}, past the session's end at {end}.");
+                Assert.Equal(call == "toolu_bash" ? ToolCallState.ReturnNotReported : ToolCallState.Returned, state);
+            }
+            // The four calls within a second take four rows, and no two beads touch.
+            Assert.Equal(4, timeline.ToolBeads.Take(4).Select(bead => bead.Bounds.Top).Distinct().Count());
             AssertSeparate(timeline);
-            var dashed = timeline.ToolBeads[^1].Bounds;
-            Assert.True(dashed.Width >= 14, "A bead whose return was not reported is wide enough to show its dashes: " + dashed.Width);
+            var legend = window.GetLogicalDescendants().OfType<TextBlock>().Single(block => block.Text?.StartsWith("▭ task request", StringComparison.Ordinal) == true);
+            Assert.EndsWith("▬ tool call, to its return · hollow while open · dashed: return not reported · bracket: a burst, with its count",
+                legend.Text, StringComparison.Ordinal);
             Capture(window, "agent-at-work-dense-timeline.png");
         }
         finally { window.Close(); }
@@ -311,6 +389,7 @@ public sealed class AgentAtWorkTests(ITestOutputHelper output)
         }
 
         internal ReplayDocument Document() => ReplayDocument.Connected(Workspace, records.ToArray());
+        internal IReadOnlyList<RecordedEvent> Records => records;
 
         internal void Add(SceneEvent item, bool applied)
         {
@@ -344,10 +423,11 @@ public sealed class AgentAtWorkTests(ITestOutputHelper output)
         }), true);
     }
 
+    /// <summary>A window that runs the session's process (here a stand-in for the owner's process state) draws its open call.</summary>
     [AvaloniaFact]
-    public void AnOpenCallShowsAWorkingRingAndItsNameThatFadeAsTheDeliveryDrawsAndLessMotionHoldsStill()
+    public void AnOpenCallShowsAWorkingRingAndItsNameThatFadeOnItsOwnReturnFrameAndLessMotionHoldsStill()
     {
-        var controller = new ReplayController(Ledger(6));
+        var controller = new ReplayController(Ledger(6)) { OwnedProcessRunning = call => call.Session == Session };
         controller.Connect(null);
         var window = App.CreateWindow(controller);
         window.Width = 1440; window.Height = 900;
@@ -381,11 +461,18 @@ public sealed class AgentAtWorkTests(ITestOutputHelper output)
             reduced.IsChecked = false; Settle();
             Assert.True(canvas.WorkMotionRunning);
 
-            // The rule is given: the delivery line draws and, in the same frame, the call's name starts to fade.
+            // The rule is given: the delivery line draws from the delivery record, and the call stays open, ring and all.
             controller.Receive(Ledger(7)); Settle();
-            Assert.Empty(canvas.WorkingSessions);
             Assert.Single(canvas.DeliveryLines);
             Assert.True(canvas.MarkMotionRunning, "The delivery line arrives.");
+            Assert.Equal(new[] { Session }, canvas.WorkingSessions);
+            Assert.Equal(new[] { "read_decision" }, canvas.VisibleWorkLabels);
+            Assert.True(canvas.WorkRingTurns);
+            Assert.Equal(WorkspaceCanvas.RingTick, canvas.WorkTick);
+
+            // Claude Code's own return frame closes the call: the ring goes and the name starts to fade.
+            controller.Receive(Ledger(8)); Settle();
+            Assert.Empty(canvas.WorkingSessions);
             Assert.True(canvas.WorkMotionRunning, "The call's name fades.");
             Assert.Equal(WorkspaceCanvas.FadeTick, canvas.WorkTick);
             Assert.Equal(new[] { "read_decision" }, canvas.VisibleWorkLabels);
@@ -409,8 +496,8 @@ public sealed class AgentAtWorkTests(ITestOutputHelper output)
             Assert.False(canvas.WorkMotionRunning);
             reduced.IsChecked = false; Settle();
 
-            // History is still: an open call in the past keeps its ring and its name, and nothing turns.
-            controller.Seek(6); Settle();
+            // History is still: while its process runs, an open call in the past keeps its ring and its name, and nothing turns.
+            controller.Seek(7); Settle();
             Assert.True(controller.IsReplay);
             Assert.Equal(new[] { Session }, canvas.WorkingSessions);
             Assert.Equal(new[] { "read_decision" }, canvas.VisibleWorkLabels);
@@ -437,11 +524,15 @@ public sealed class AgentAtWorkTests(ITestOutputHelper output)
         try
         {
             controller.Select(Session, InspectorTab.Conversation); Settle();
+            // A recording: no process runs, so the call awaiting its return is not drawn at work.
             Assert.Equal(new[]
             {
                 "Read · 14:02:07 · returned 14:02:08", "read_decision · 14:02:09 · returned 14:02:11",
-                "Write ImportBatch.cs · 14:02:12 · returned 14:02:14", "Working · Bash since 14:02:15"
+                "Write ImportBatch.cs · 14:02:12 · returned 14:02:14", "Bash · 14:02:15 · return not reported"
             }, Rows(window, "ConversationToolCall"));
+            controller.OwnedProcessRunning = call => call.Session == Session;
+            controller.Seek(12); Settle();
+            Assert.Equal("Working · Bash since 14:02:15", Rows(window, "ConversationToolCall")[^1]);
             // In history, the reply note belongs to a live owned session only.
             Assert.Empty(Rows(window, "ConversationWorkingNote"));
             var tip = (string)ToolTip.GetTip(window.GetLogicalDescendants().OfType<TextBlock>().First(block => block.Name == "ConversationToolCall"))!;
@@ -455,7 +546,8 @@ public sealed class AgentAtWorkTests(ITestOutputHelper output)
             Assert.Equal(new ToolCallState?[] { ToolCallState.Returned, ToolCallState.Returned, ToolCallState.Returned, ToolCallState.ReturnNotReported },
                 timeline.ToolBeads.Select(bead => bead.State));
             var legend = window.GetLogicalDescendants().OfType<TextBlock>().Single(block => block.Text?.StartsWith("▭ task request", StringComparison.Ordinal) == true);
-            Assert.EndsWith("▬ tool call, to its return · hollow while open · dashed: return not reported", legend.Text, StringComparison.Ordinal);
+            Assert.EndsWith("▬ tool call, to its return · hollow while open · dashed: return not reported · bracket: a burst, with its count",
+                legend.Text, StringComparison.Ordinal);
             controller.Seek(12); Settle();
             Assert.Equal(ToolCallState.Open, timeline.ToolBeads[^1].State);
             Capture(window, "agent-at-work-constructed-timeline.png");
@@ -530,7 +622,7 @@ public sealed class AgentAtWorkTests(ITestOutputHelper output)
             Assert.Equal(new[] { "read_decision" }, canvas.VisibleWorkLabels);
             Assert.True(canvas.WorkRingTurns, "A live session at work turns its ring.");
             // Nothing is recorded after the call: it is open because this window's own process for the session runs.
-            Assert.True(controller.Scene.ToolCalls.For(session.Id).Single(call => call.Tool == ToolCallProjection.ReadDecision).RunningUnknown);
+            Assert.True(controller.Scene.ToolCalls.For(session.Id).Single(call => call.Tool == ToolCallProjection.ReadDecision).AwaitingReturn);
             Assert.True(owner.OwnedProcessRunning(controller.ToolCalls.OpenFor(session.Id).Single()));
             Assert.Empty(controller.Scene.Deliveries);
             var rows = Rows(window, "ConversationToolCall");
@@ -552,10 +644,11 @@ public sealed class AgentAtWorkTests(ITestOutputHelper output)
             var calls = controller.ToolCalls.For(session.Id);
             Assert.Equal(new[] { "Read", ToolCallProjection.ReadDecision, "Bash" }, calls.Select(call => call.Tool));
             Assert.Equal(new[] { ToolCallState.Returned, ToolCallState.Returned, ToolCallState.ReturnNotReported }, calls.Select(call => call.State));
-            // The delivery that drew the line is the one recorded while that call was open, and it came before the return frame.
-            var delivery = Assert.Single(controller.Scene.Deliveries);
-            Assert.Equal(delivery, calls[1].Delivery);
-            Assert.True(delivery.At <= calls[1].ReturnedAt);
+            // The host's delivery drew its line from its own record; the call was closed by Claude Code's own return frame.
+            Assert.Single(controller.Scene.Deliveries);
+            Assert.NotNull(calls[1].ReturnedAt);
+            // The turn ended while the process still runs, ready for a follow-up: the call to Bash is not at work.
+            Assert.True(owner.OwnedProcessRunning(calls[2]));
             Assert.Empty(canvas.WorkingSessions);
             Assert.Empty(canvas.VisibleWorkLabels);
             Assert.Single(canvas.DeliveryLines);
@@ -611,6 +704,92 @@ public sealed class AgentAtWorkTests(ITestOutputHelper output)
             if (window is not null) { window.Close(); await window.ConnectionShutdown; }
             await owner.DisposeAsync();
         }
+    }
+
+    /// <summary>
+    /// The checkpoint workflow's sessions are launched by this app too. A role's call is drawn at work while the role's process
+    /// runs; when that process stops with the call open and nothing recorded ends it, the call reads "return not reported" and
+    /// the hexagon has no ring, at the live moment. The role runs <see cref="ClaudeWorkflowTests.ControlledClaude"/>.
+    /// </summary>
+    [AvaloniaFact]
+    public async Task AWorkflowRolesCallIsDrawnAtWorkOnlyWhileItsProcessRuns()
+    {
+        var ct = TestContext.Current.CancellationToken;
+        using var paths = new LiveWorkspaceTests.Paths(shortPath: true);
+        var held = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var release = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        ClaudeWorkflowTests.ControlledClaude? coding = null;
+        var options = paths.Options with { Harness = HarnessId.ClaudeCode, ClaudeExecutablePath = paths.Options.DotnetPath };
+        var owner = await LiveWorkspaceSession.OpenAsync(options, action => Dispatcher.UIThread.Post(action), inputs => coding = new(inputs)
+        {
+            Fault = "exit-with-call-open",
+            WhileCallOpen = async (role, tool) =>
+            {
+                if (role != CodingRole.Importer || tool != "read_decision") return;
+                held.TrySetResult();
+                await release.Task;
+            }
+        }, ct);
+        MainWindow? window = null;
+        Task? generation = null;
+        try
+        {
+            window = App.CreateLiveWindow(owner);
+            window.Width = 1440; window.Height = 900;
+            window.Show();
+            Settle();
+            var controller = owner.Controller;
+            var importer = coding!.Inputs.Scopes[CodingRole.Importer].Session;
+            generation = Task.Run(() => owner.GenerateBaselineOnceAsync(ct), ct);
+            await held.Task.WaitAsync(TimeSpan.FromSeconds(30), ct);
+            await UntilAsync(owner, () => controller.ToolCalls.OpenFor(importer).Any(call => call.Tool == ToolCallProjection.ReadDecision),
+                "the role's call to read_decision is open", paths.Root);
+
+            // The role's process runs: its call is at work.
+            var canvas = ShowConversation(window, controller, importer);
+            var call = controller.ToolCalls.OpenFor(importer).Single();
+            Assert.True(owner.OwnedProcessRunning(call));
+            Assert.True(coding.ProcessRunning(CodingRole.Importer));
+            Assert.Equal(new[] { importer }, canvas.WorkingSessions);
+            Assert.Equal(new[] { "read_decision" }, canvas.VisibleWorkLabels);
+            Assert.True(canvas.WorkRingTurns);
+            Assert.Matches(@"^Working · read_decision since \d\d:\d\d:\d\d$", Rows(window, "ConversationToolCall")[^1]);
+            Capture(window, "agent-at-work-workflow-role-open.png");
+
+            // The process stops with the call open. No return, no result and no end are recorded for it.
+            release.TrySetResult();
+            try { await generation.WaitAsync(TimeSpan.FromSeconds(30), ct); } catch (Exception error) when (error is not OperationCanceledException) { }
+            await UntilAsync(owner, () => !coding.ProcessRunning(CodingRole.Importer) && controller.ToolCalls.OpenFor(importer).Count == 0,
+                "the role's process stopped", paths.Root);
+            canvas = ShowConversation(window, controller, importer);
+            var stopped = controller.ToolCalls.For(importer).Single(item => item.Id == call.Id);
+            Assert.Equal((ToolCallState.ReturnNotReported, true), (stopped.State, stopped.AwaitingReturn));
+            Assert.Null(controller.Scene.Sessions[importer].Ended);
+            Assert.True(controller.FollowingLive && controller.FeedAvailable, "The window follows the live ledger.");
+            Assert.False(owner.OwnedProcessRunning(stopped));
+            Assert.Empty(canvas.WorkingSessions);
+            Assert.Empty(canvas.VisibleWorkLabels);
+            Assert.False(canvas.WorkMotionRunning);
+            Assert.Matches(@"^read_decision · \d\d:\d\d:\d\d · return not reported$", Rows(window, "ConversationToolCall")[^1]);
+            Capture(window, "agent-at-work-workflow-role-stopped.png");
+        }
+        finally
+        {
+            release.TrySetResult();
+            if (window is not null) { window.Close(); await window.ConnectionShutdown; }
+            if (generation is not null) try { await generation.WaitAsync(TimeSpan.FromSeconds(30)); } catch { }
+            await owner.DisposeAsync();
+        }
+    }
+
+    /// <summary>The Workspace canvas, with the session's thread open beside it.</summary>
+    private static WorkspaceCanvas ShowConversation(Window window, ReplayController controller, string session)
+    {
+        controller.SetView(ReplayView.Workspace); Settle();
+        if (window.GetLogicalDescendants().OfType<Button>().FirstOrDefault(button => button.Name == "WorkspaceActivity") is
+            { IsEffectivelyVisible: true, IsEffectivelyEnabled: true }) Click(window, "WorkspaceActivity");
+        controller.Select(session, InspectorTab.Conversation); Settle();
+        return window.GetLogicalDescendants().OfType<WorkspaceCanvas>().Single();
     }
 
     private async Task UntilAsync(LiveWorkspaceSession owner, Func<bool> reached, string what, string control)

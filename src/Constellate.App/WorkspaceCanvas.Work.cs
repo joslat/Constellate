@@ -7,9 +7,10 @@ using Avalonia.Threading;
 namespace Constellate.App;
 
 /// <summary>
-/// A session at work: while one of its recorded tool calls is open, its hexagon carries a working ring and the tool's name
-/// beside it. The ring turns slowly only while this window follows a live ledger; it is still in history and under Less motion.
-/// When the call returns, the name fades as the delivery that answered it draws; a seek or a still frame shows no name.
+/// A session at work: while one of its recorded tool calls is open (no return frame yet, and this app runs the process that
+/// reported it), its hexagon carries a working ring and the tool's name beside it. The ring turns slowly only while this window
+/// follows a live ledger; it is still in history and under Less motion. When the call's own return frame is recorded, the name
+/// fades; a seek or a still frame shows no name. A delivery line is drawn from the delivery record and closes no call.
 /// </summary>
 public sealed partial class WorkspaceCanvas
 {
@@ -18,7 +19,7 @@ public sealed partial class WorkspaceCanvas
     internal const double WorkingRadius = 47;
     /// <summary>The ring is redrawn this often while it turns: 3.75 degrees a step, about eight frames a second.</summary>
     internal static readonly TimeSpan RingTick = TimeSpan.FromMilliseconds(125);
-    /// <summary>A returned call's name fades with the delivery line, so it is redrawn as often as that line for its 600 ms.</summary>
+    /// <summary>A returned call's name fades over the time a delivery line takes to draw, and is redrawn as often as that line.</summary>
     internal static readonly TimeSpan FadeTick = TimeSpan.FromMilliseconds(40);
     private Dictionary<string, ToolCallNode> _openCalls = new(StringComparer.Ordinal);
     private readonly Dictionary<string, (ToolCallNode Call, long Started)> _closingCalls = new(StringComparer.Ordinal);

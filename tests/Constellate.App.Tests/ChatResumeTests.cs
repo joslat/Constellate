@@ -883,8 +883,9 @@ public sealed class ChatResumeTests(ITestOutputHelper output)
 
     /// <summary>
     /// A kept chat's process stops while its call to read_decision is open, and later the app is closed and opened again. Nothing
-    /// recorded ends the call: the chat is kept, so its exit is held privately. The window owns the session and knows that no
-    /// process runs for it, so the call reads "return not reported" and the hexagon has no ring, in that app run and after it.
+    /// recorded ends the call: the chat is kept, so its exit is held privately. "Working" and the ring show only while this app
+    /// runs the call's process, so once it has stopped the call reads "return not reported" and the hexagon has no ring, at the
+    /// live moment, in that app run and after it.
     /// </summary>
     [AvaloniaFact]
     public async Task AKeptChatsOpenCallIsNotDrawnAtWorkOnceItsProcessHasStoppedNorAfterTheAppIsOpenedAgain()
@@ -915,7 +916,7 @@ public sealed class ChatResumeTests(ITestOutputHelper output)
         await chat.UntilAsync(() => chat.Owner.ChatResume(session)?.State == ChatResumeState.Available, "the process exited and the chat is kept");
         await chat.QuietAsync();
         var call = Assert.Single(chat.Controller.Scene.ToolCalls.For(session.Id));
-        Assert.Equal((ToolCallProjection.ReadDecision, true, (DateTimeOffset?)null), (call.Tool, call.RunningUnknown, call.ClosedAt));
+        Assert.Equal((ToolCallProjection.ReadDecision, true, (DateTimeOffset?)null), (call.Tool, call.AwaitingReturn, call.ReturnedAt));
         Assert.Null(chat.Session.Ended);
         Assert.Equal(1, Assert.Single(chat.Journal("exit-with-tool-open")).GetProperty("turn").GetInt32());
         AssertNotAtWork(chat, ShowAtWork(chat, session), session);

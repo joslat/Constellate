@@ -37,6 +37,37 @@ public sealed class ClaudeCodingLifetimeTests
         finally { observer.TrySetResult(new(false, false, null, null, false)); await run.DisposeAsync(); }
     }
 
+    /// <summary>
+    /// The owner learns that the role's process has ended as soon as it has, while the bridge is still being settled: a window
+    /// stops drawing the role's open call as work then, not only when the whole attempt completes.
+    /// </summary>
+    [Fact]
+    public async Task TheProcessEndIsReportedBeforeTheAttemptSettlesItsBridge()
+    {
+        var sink = new ClaudeCaptureTests.RecordingSink();
+        var observer = new TaskCompletionSource<ClaudeBridgeExitFacts>(TaskCreationOptions.RunContinuationsAsynchronously);
+        var ended = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var reports = 0;
+        var options = new ClaudeCodingOptions(ClaudeCaptureTests.LaunchOptions("fail"), ClaudeCodingRole.Importer, "qualification", "Synthetic task only.",
+            Encoding.UTF8.GetBytes("ABI."), sink.Record, _ => Task.FromResult<IReadOnlyList<RecordedEvent>>(sink.Events.ToArray()))
+        {
+            ObserveBridge = (_, _) => observer.Task, // Held until it is released below.
+            ProcessEnded = () => { Interlocked.Increment(ref reports); ended.TrySetResult(); }
+        };
+        await using var run = new ClaudeCodingRun(options);
+        var execution = run.ExecuteAsync();
+        try
+        {
+            await ended.Task.WaitAsync(TimeSpan.FromSeconds(15));
+            Assert.False(execution.IsCompleted, "The attempt is still settling its bridge.");
+            observer.SetResult(new(true, true, 0, true, false));
+            var result = await execution.WaitAsync(TimeSpan.FromSeconds(15));
+            Assert.True(result.Facts.ProcessStarted);
+            Assert.Equal(1, reports);
+        }
+        finally { observer.TrySetResult(new(false, false, null, null, false)); }
+    }
+
     [Fact]
     public async Task FlushAfterPublishedDisposalCannotAdmitAnotherSinkAttempt()
     {

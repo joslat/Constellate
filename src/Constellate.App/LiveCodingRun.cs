@@ -71,6 +71,9 @@ internal sealed class LiveCodingInputs(string parentDirectory, string workspace,
     internal Func<string, CancellationToken, Task<Evidence>> ReadEvidence { get; init; } = (_, _) => throw new NotSupportedException();
     internal Func<ClaudeSourceInput> FailedImporter { get; init; } = () => throw new NotSupportedException();
     internal Action<CodingRole, LiveSourceObservation, RecordedEvent> ConfirmSource { get; init; } = (_, _, _) => throw new NotSupportedException();
+    /// <summary>Raised when a role's process started or ended, so that a window redraws what it says about that process.</summary>
+    [JsonIgnore]
+    internal Action? ProcessesChanged { get; init; }
     internal CodingArtifactSink ArtifactSink { get; } = (observation, ct) => sourceSink(new(observation.Event,
         observation.SnapshotPath, observation.Digest, observation.ArtifactId), ct);
     internal CopilotMindBridgeLaunch Launch(CodingRole role)

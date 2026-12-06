@@ -11,7 +11,7 @@ public sealed record TimelineMark(string Id, string Lane, TimelineMarkKind Kind,
 {
     internal string? ObservationSource { get; init; }
     internal bool IsCommandFact { get; init; }
-    /// <summary>A tool call: when it stopped being open, if that was recorded, and its state at the clock.</summary>
+    /// <summary>A tool call: when its own return frame was received, if that is recorded, and its state at the clock.</summary>
     internal DateTimeOffset? Until { get; init; }
     internal ToolCallState? CallState { get; init; }
 }
@@ -65,11 +65,11 @@ public sealed record TimelineProjection(IReadOnlyList<TimelineLane> Lanes, IRead
                 marks.Add(new(observedCommand.Session, SessionLane(observedCommand.Session), TimelineMarkKind.SessionCommand, fact.At,
                     SessionCommandPresentation.Fact(fact.Fact, observedCommand.Revision is not null, observedCommand.Overseer is not null), [])
                     { ObservationSource = fact.Source, IsCommandFact = true });
-        // One small bead per recorded tool call, in its session's lane: from the call to its return, hollow while open.
+        // One small bead per recorded tool call, in its session's lane: from the call to its own return, hollow while open.
         foreach (var call in (toolCalls ?? scene.ToolCalls).Calls)
             if (scene.Sessions.ContainsKey(call.Session))
                 marks.Add(new(call.Id, SessionLane(call.Session), TimelineMarkKind.ToolCall, call.CalledAt, call.Label, [])
-                    { Until = call.ClosedAt, CallState = call.State });
+                    { Until = call.ReturnedAt, CallState = call.State });
         foreach (var group in scene.Deliveries.GroupBy(item => (item.Session, item.Packet)))
         {
             var revisions = group.Select(item => item.Revision).Distinct(StringComparer.Ordinal).ToArray();
@@ -124,6 +124,7 @@ public sealed record TimelineProjection(IReadOnlyList<TimelineLane> Lanes, IRead
             .OrderBy(rule => rule.Key, StringComparer.Ordinal).ThenBy(rule => rule.At).ThenBy(rule => rule.Id, StringComparer.Ordinal)
             .Select(rule => new RevisionSpan(rule, ReplacedAt(rule.Id))).ToArray();
         var times = prefix.Select(item => item.At).Concat(marks.Where(item => item.At is not null).Select(item => item.At!.Value))
+            .Concat(marks.Where(item => item.Until is not null).Select(item => item.Until!.Value))
             .Concat(scene.At is { } observation ? [observation] : Array.Empty<DateTimeOffset>()).ToArray();
         DateTimeOffset? from = null, through = null, clock = null, observedThrough = null;
         var axisTickSeconds = 600;

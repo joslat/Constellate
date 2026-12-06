@@ -221,6 +221,9 @@ public sealed class ClaudeWorkflowTests
         internal int Attempts { get; private set; }
         internal int SourcePosts { get; private set; }
         internal Func<Task>? BeforeDispose { get; set; }
+        /// <summary>Awaited while a call is open: after its call frame is recorded and before the tool runs.</summary>
+        internal Func<CodingRole, string, Task>? WhileCallOpen { get; init; }
+        private readonly HashSet<CodingRole> running = [];
         public bool Prepared { get; private set; }
         public LiveClaudeCodingStatus Status => new(Prepared, Attempts, facts.Count, disposed, Fault is not null && Attempts > 0);
         public ClaudeCodingFacts? Execution(CodingRole role) => facts.GetValueOrDefault(role);
@@ -231,7 +234,21 @@ public sealed class ClaudeWorkflowTests
             inputs.Scopes[role].Session, HarnessId.ClaudeCode, SceneKind.SessionStarted, Observed.Observed,
             JsonSerializer.SerializeToElement(new { role = role.ToString(), Task = new { id = inputs.TaskId } }));
 
+        /// <summary>The stand-in for the role's process runs from its start until its attempt ends, as the owner's does.</summary>
+        public bool ProcessRunning(CodingRole role) { lock (running) return running.Contains(role); }
+
         public async Task<ClaudeCodingFacts> ExecuteOnceAsync(CodingRole role, string? check, string? artifact, CancellationToken ct)
+        {
+            lock (running) running.Add(role);
+            try { return await RunAsync(role, check, artifact, ct); }
+            finally
+            {
+                lock (running) running.Remove(role);
+                inputs.ProcessesChanged?.Invoke();
+            }
+        }
+
+        private async Task<ClaudeCodingFacts> RunAsync(CodingRole role, string? check, string? artifact, CancellationToken ct)
         {
             Attempts++; runs.Add(role, "standard-cli-" + Guid.NewGuid().ToString("N"));
             await inputs.EventSink(role, Start(role), ct);
@@ -285,6 +302,9 @@ public sealed class ClaudeWorkflowTests
         private async Task Tool(CodingRole role, string name, object args, CancellationToken ct, bool notFound = false)
         {
             var call = await NativeStart(role, "mcp__constellate__" + name, ct);
+            if (WhileCallOpen is { } open) await open(role, name);
+            // The process stops while this call is open: no return, no result and no end are recorded.
+            if (Fault == "exit-with-call-open" && name == "read_decision") throw new IOException("The stand-in process stopped with a call open.");
             using var client = Http(inputs, inputs.Scopes[role].Secret);
             await using var transport = new HttpClientTransport(new HttpClientTransportOptions { Endpoint = new Uri(inputs.HostAddress, "mcp") }, client);
             await using var mcp = await McpClient.CreateAsync(transport, cancellationToken: ct);
