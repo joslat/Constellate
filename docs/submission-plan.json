@@ -135,6 +135,16 @@
       "dayEnd": 11,
       "goal": "Submit a day early and leave it frozen.",
       "doneWhen": "The Devpost entry is submitted and every link works from a logged-out browser."
+    },
+    {
+      "no": 8,
+      "key": "app",
+      "name": "The app, along the original plan",
+      "days": "From Sun 6 Dec, beside the submission",
+      "dayStart": 6,
+      "dayEnd": 11,
+      "goal": "Advance the desktop app as it was first designed, without putting the submission at risk: each piece on a side branch, checked by an agent that did not write it, merged only when the full app tests pass.",
+      "doneWhen": "Each task here names the original plan or design it comes from, and is either merged with its tests or waiting for the owner."
     }
   ],
   "tasks": [
@@ -370,7 +380,32 @@
     { "id": "S4", "phase": 7, "order": 56, "title": "Ask for community votes",
       "what": "One post with the capture and the link, for the community favourite award.",
       "doneWhen": "The post is out.",
-      "owner": "You", "lane": "You", "est": 0.25, "deps": ["S2"], "status": "later", "needs": "", "needsWhat": "", "jury": [], "stretch": "yes" }
+      "owner": "You", "lane": "You", "est": 0.25, "deps": ["S2"], "status": "later", "needs": "", "needsWhat": "", "jury": [], "stretch": "yes" },
+
+    { "id": "P1", "phase": 8, "order": 57, "title": "The Overseer's permission dialog, under test",
+      "what": "From the original plan's D21 (Overseer under explicit consent). Nine headless tests cover the dialog, the one-time send, Revoke and what is shown afterwards, with a controlled stand-in for Claude Code and no model; one shows a session cannot give itself the permission. No defect found. Merged on 6 December; app tests 781, none failing in the last full run.",
+      "doneWhen": "The dialog and what follows it are pinned by tests that fail if the wording or the one-time rule changes.",
+      "owner": "Claude", "lane": "App", "est": 2, "deps": [], "status": "done", "needs": "", "needsWhat": "", "jury": ["working"], "stretch": "yes" },
+    { "id": "P2", "phase": 8, "order": 58, "title": "Chat resume after restart",
+      "what": "The original plan's D25: continue the same Claude chat after the app restarts. Opt-in and off by default, private to this machine, the same ledger session, an ended session stays closed, and no silent fresh chat when a resume is refused. Being built on lane/chat-resume with an independent check and a fixer; tested with the controlled stand-in for Claude Code.",
+      "doneWhen": "Merged with its tests after a full app test run; the screen says context recall is not verified until a real session shows it.",
+      "owner": "Claude", "lane": "App", "est": 6, "deps": ["P1"], "status": "doing", "needs": "", "needsWhat": "", "jury": ["working"], "stretch": "yes" },
+    { "id": "P3", "phase": 8, "order": 59, "title": "The personal mind, first version",
+      "what": "From the original design (docs/design/proposal.md, Workspace mind and personal mind; docs/design/application.md, The ladder), where it was marked later than the first release, and from the old tracker's note that Personal stays unavailable until its home store is connected. A home store at .constellate/home in the profile folder, promotion of a rule the owner approved in their own words, only by the owner in the app, and the Memory view's Personal scope reading that store. Not in this version, and said on screen: overlay into a workspace, delivery to sessions, promotion proposed by the Overseer. Being built on lane/personal-mind with an independent check and a fixer.",
+      "doneWhen": "Merged with its tests after a full app test run; nothing of the home store can reach a repository.",
+      "owner": "Claude", "lane": "App", "est": 8, "deps": [], "status": "doing", "needs": "", "needsWhat": "", "jury": ["working", "graph"], "stretch": "yes" },
+    { "id": "P4", "phase": 8, "order": 60, "title": "Design against app: the gap list",
+      "what": "A read-only pass over the original design (docs/design) and the app's code: what the design promises that the app does not do, each with the design's words, what the code does today, the smallest true version, its size and whether it can be verified without a model, a window or the owner.",
+      "doneWhen": "A ranked list, with the next builds chosen from it and added here as tasks.",
+      "owner": "Claude", "lane": "App", "est": 1, "deps": [], "status": "doing", "needs": "", "needsWhat": "", "jury": [], "stretch": "yes" },
+    { "id": "P5", "phase": 8, "order": 61, "title": "Chat resume: a real restart with a real session",
+      "what": "The part of D25 only a real Claude Code session can show: start a session with the opt-in, close the app, reopen, continue, and ask the session something only the earlier turns contained.",
+      "doneWhen": "The owner has seen the same chat continue, or the screen keeps saying it is not verified.",
+      "owner": "Both", "lane": "App", "est": 0.5, "deps": ["P2"], "status": "todo", "needs": "yes", "needsWhat": "About fifteen minutes at the PC and a small model spend.", "jury": ["working"], "stretch": "yes" },
+    { "id": "P6", "phase": 8, "order": 62, "title": "Overseer: one rule check with a person's consent",
+      "what": "The open part of D21: run the Overseer's one-time rule check with the owner giving the permission in the dialog, in a live run. It can be part of the live take's sitting.",
+      "doneWhen": "One recorded run in which a person, not a test fixture, gave the permission.",
+      "owner": "Both", "lane": "App", "est": 0.5, "deps": ["P1"], "status": "todo", "needs": "yes", "needsWhat": "A few minutes in the live take's sitting.", "jury": ["working"], "stretch": "yes" }
   ],
   "parked": [
     {
