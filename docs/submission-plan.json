@@ -471,9 +471,10 @@
       "what": "The open part of D21: run the Overseer's one-time rule check with the owner giving the permission in the dialog, in a live run. It can be part of the live take's sitting.",
       "doneWhen": "One recorded run in which a person, not a test fixture, gave the permission.",
       "owner": "Both", "lane": "App", "est": 0.5, "deps": ["P1"], "status": "todo", "needs": "yes", "needsWhat": "A few minutes in the live take's sitting.", "jury": ["working"], "stretch": "yes" },
+
     { "id": "M1", "phase": 5, "order": 77, "title": "The desktop app on macOS: readiness",
-      "what": "Audit the Windows-only paths (79 places already branch on Windows; Relate's macOS binaries are pinned for Intel and Apple silicon), make each one work or say on screen what is not available on macOS, cross-compile for osx-arm64 and osx-x64 on Windows, and prepare a GitHub job that builds the app on macOS, runs its tests, starts it in replay mode and takes a screenshot of its window.",
-      "doneWhen": "The app cross-compiles for macOS with no Windows-only call on its paths, and the macOS job is ready to run.",
+      "what": "Follow docs/cross-platform/: the system is identified once at startup and picks one implementation of IPlatform (WindowsPlatform, MacPlatform, LinuxPlatform on a Unix base) and of IWindowPlatform for the app; every Windows-only path (96 system branches in 40 files, native Windows calls in 10 files, the window's own buttons) moves behind them, or the screen says what is not available on that system. An architecture test keeps system checks inside the layer. Cross-compile for osx-arm64, osx-x64 and linux-x64 on Windows; every Windows test still passes. The macOS job (.github/workflows/macos-app.yml) is ready to run.",
+      "doneWhen": "The layer exists with its architecture test; the app compiles for every target with the platform analyzer as an error; the full Windows test projects pass; the macOS job is ready.",
       "owner": "Claude", "lane": "Platform", "est": 8, "deps": [], "status": "todo", "needs": "", "needsWhat": "", "jury": ["working", "docs"], "stretch": "" },
     { "id": "M2", "phase": 5, "order": 78, "title": "The desktop app on macOS: run it",
       "what": "Run the macOS job on GitHub's runners once the repository is public (free for public repositories), fix what it shows, and update the README's platform line with what ran. A rented Mac only if the runner shows a problem that logs and screenshots cannot explain.",
