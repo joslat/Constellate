@@ -10,8 +10,33 @@
     "deadline": "2026-12-12T02:00:00Z",
     "deadlineWords": "Friday 11 December 2026, 18:00 Pacific (Saturday 03:00 in Zurich)",
     "waves": [
-      { "name": "Wave A", "phases": [0, 1], "lanes": ["Snapshot and queries", "README and pages", "Publish and CI"], "note": "Publishing the repository (O4) stays with the coordinator and the owner." },
-      { "name": "Wave B", "phases": [2, 3], "lanes": ["Build graph", "Explorer", "App", "Agent kit"], "note": "G1 is written by the coordinator first; Q1 and Q2 follow the importer." }
+      {
+        "name": "Wave A",
+        "phases": [
+          0,
+          1
+        ],
+        "lanes": [
+          "Snapshot and queries",
+          "README and pages",
+          "Publish and CI"
+        ],
+        "note": "Publishing the repository (O4) stays with the coordinator and the owner."
+      },
+      {
+        "name": "Wave B",
+        "phases": [
+          2,
+          3
+        ],
+        "lanes": [
+          "Build graph",
+          "Explorer",
+          "App",
+          "Agent kit"
+        ],
+        "note": "G1 is written by the coordinator first; Q1 and Q2 follow the importer."
+      }
     ],
     "agents": {
       "coordinator": "Fable 5.2 at high effort: specs, review, merge, findings, README voice.",
@@ -31,30 +56,86 @@
     ]
   },
   "phases": [
-    { "no": 0, "key": "reset", "name": "Reset", "days": "Sat 5 Dec", "dayStart": 5, "dayEnd": 5,
+    {
+      "no": 0,
+      "key": "reset",
+      "name": "Reset",
+      "days": "Sat 5 Dec",
+      "dayStart": 5,
+      "dayEnd": 5,
       "goal": "Record the new direction, park what waits, and get one clean baseline.",
-      "doneWhen": "A fresh agent that reads AGENTS.md follows this plan, and the history is known to be safe to publish." },
-    { "no": 1, "key": "open", "name": "Open the doors", "days": "Sat 5 Dec", "dayStart": 5, "dayEnd": 5,
+      "doneWhen": "A fresh agent that reads AGENTS.md follows this plan, and the history is known to be safe to publish."
+    },
+    {
+      "no": 1,
+      "key": "open",
+      "name": "Open the doors",
+      "days": "Sat 5 Dec",
+      "dayStart": 5,
+      "dayEnd": 5,
       "goal": "Meet every hard requirement with what already works.",
-      "doneWhen": "The repository is public with a committed Relate store, a judge-ready README and green checks on three systems. From here a valid entry exists." },
-    { "no": 2, "key": "build-graph", "name": "The build graph", "days": "Sat 5 Dec", "dayStart": 5, "dayEnd": 5,
+      "doneWhen": "The repository is public with a committed Relate store, a judge-ready README and green checks on three systems. From here a valid entry exists."
+    },
+    {
+      "no": 2,
+      "key": "build-graph",
+      "name": "The build graph",
+      "days": "Sat 5 Dec",
+      "dayStart": 5,
+      "dayEnd": 5,
       "goal": "Constellate on Constellate: this repository's own history as a Relate graph, with a true finding.",
-      "doneWhen": "A second committed store built from Git by one command, queries that return a real finding, and a constellation a judge can open in a browser." },
-    { "no": 3, "key": "yours", "name": "Yours to query, and worth watching", "days": "Sat 5 to Mon 7 Dec", "dayStart": 5, "dayEnd": 7,
+      "doneWhen": "A second committed store built from Git by one command, queries that return a real finding, and a constellation a judge can open in a browser."
+    },
+    {
+      "no": 3,
+      "key": "yours",
+      "name": "Yours to query, and worth watching",
+      "days": "Sat 5 to Mon 7 Dec",
+      "dayStart": 5,
+      "dayEnd": 7,
       "goal": "Let a judge's own tools and agent read the graph, give every view motion that shows the graph being followed, and fix what an in-depth review finds.",
-      "doneWhen": "A judge's agent answers over Relate's own MCP server, Neo4j Browser opens the store, each view has a clip worth showing, and every confirmed review finding is fixed or listed with its reason." },
-    { "no": 4, "key": "adjust", "name": "Adjust to the rules and the field", "days": "Sat 5 to Mon 7 Dec", "dayStart": 5, "dayEnd": 7,
+      "doneWhen": "A judge's agent answers over Relate's own MCP server, Neo4j Browser opens the store, each view has a clip worth showing, and every confirmed review finding is fixed or listed with its reason."
+    },
+    {
+      "no": 4,
+      "key": "adjust",
+      "name": "Adjust to the rules and the field",
+      "days": "Sat 5 to Mon 7 Dec",
+      "dayStart": 5,
+      "dayEnd": 7,
       "goal": "Do what the rules reward and the strongest entries already do: open in a browser with nothing to install, report a finding on real public data, and let a path of any length change the answer.",
-      "doneWhen": "The browser explorer is the first thing a judge is sent to, it shows three outside repositories beside this one, each with a checked finding and a query to rerun, and the README leads with them." },
-    { "no": 5, "key": "record", "name": "Record", "days": "Tue 8 Dec", "dayStart": 8, "dayEnd": 8,
+      "doneWhen": "The browser explorer is the first thing a judge is sent to, it shows three outside repositories beside this one, each with a checked finding and a query to rerun, and the README leads with them."
+    },
+    {
+      "no": 5,
+      "key": "record",
+      "name": "Record",
+      "days": "Tue 8 Dec",
+      "dayStart": 8,
+      "dayEnd": 8,
       "goal": "Capture the real loop with you typing the rule, and the supporting shots.",
-      "doneWhen": "Every shot in the script exists as a real recording." },
-    { "no": 6, "key": "cut", "name": "Cut and prove", "days": "Wed 9 Dec", "dayStart": 9, "dayEnd": 9,
+      "doneWhen": "Every shot in the script exists as a real recording."
+    },
+    {
+      "no": 6,
+      "key": "cut",
+      "name": "Cut and prove",
+      "days": "Wed 9 Dec",
+      "dayStart": 9,
+      "dayEnd": 9,
       "goal": "Finish the video and the Devpost text, make the repository public again, and watch a stranger run it.",
-      "doneWhen": "A two-minute video that plays without a login, and a person who never saw the project reached the result from the README alone." },
-    { "no": 7, "key": "submit", "name": "Submit", "days": "Thu 10 Dec, buffer Fri 11", "dayStart": 10, "dayEnd": 11,
+      "doneWhen": "A two-minute video that plays without a login, and a person who never saw the project reached the result from the README alone."
+    },
+    {
+      "no": 7,
+      "key": "submit",
+      "name": "Submit",
+      "days": "Thu 10 Dec, buffer Fri 11",
+      "dayStart": 10,
+      "dayEnd": 11,
       "goal": "Submit a day early and leave it frozen.",
-      "doneWhen": "The Devpost entry is submitted and every link works from a logged-out browser." }
+      "doneWhen": "The Devpost entry is submitted and every link works from a logged-out browser."
+    }
   ],
   "tasks": [
     { "id": "R0", "phase": 0, "order": 1, "title": "Assess the 4 December state and challenge the plan",
@@ -168,10 +249,10 @@
       "what": "The rules allow the Relate name, logo and mascot only to identify the product, unmodified, in line with the Neo4j brand guidelines. Check the mark in the app's header, the pages and the video against that.",
       "doneWhen": "Every use of the Relate mark is the unmodified logo or plain text. Checked on 5 December: the app's header, the README and the opening animation all use the official file, whole, with the name beside it.",
       "owner": "Claude", "lane": "README and pages", "est": 0.5, "deps": [], "status": "done", "needs": "", "needsWhat": "", "jury": ["docs"], "stretch": "" },
-    { "id": "A5", "phase": 3, "order": 28, "title": "The desktop app opens the build graph",
-      "what": "Memory Navigator gets a Build history scope that reads demo/constellate-build.rl read-only. Stopped on 5 December when the owner put the browser path and the outside repositories first. The builder's finished work is kept on the branch lane/build-in-app (commit 2692e33); its independent check did not finish and nothing is merged. Resumed only if time remains.",
+    { "id": "A5", "phase": 3, "order": 28, "title": "The desktop app opens Git-history stores",
+      "what": "Picked up again on 6 December on a side branch: the Memory view opens the build store and Relate's own repository read-only, with the Cypher shown. A builder brings the earlier work onto main and an independent agent checks it. It is merged only if the full app tests pass and the check finds nothing to fix. No window was opened: a person still has to look at it.",
       "doneWhen": "The app shows the build graph without writing to it.",
-      "owner": "Claude", "lane": "App", "est": 4, "deps": ["G2", "A3", "A6"], "status": "later", "needs": "", "needsWhat": "", "jury": ["graph"], "stretch": "yes" },
+      "owner": "Claude", "lane": "App", "est": 4, "deps": ["G2", "A3", "A6"], "status": "doing", "needs": "", "needsWhat": "", "jury": ["graph"], "stretch": "yes" },
     { "id": "A2", "phase": 3, "order": 29, "title": "Open it in Neo4j Browser",
       "what": "relate serve with Bolt and the hosted Neo4j Browser. The steps are in demo/README.md. The server starts and the hosted Browser accepts the address; the browser then asks for a local-network permission that only a person at the computer can grant. One click for the owner, about five minutes. Nothing in the README's main path or in the video depends on it.",
       "doneWhen": "The hosted Neo4j Browser shows our graph from a local relate serve, following only the README.",
@@ -201,96 +282,194 @@
       "what": "The explorer's second view now replays the recorded run as the desktop app does: Play, Start, End, a clock with one stop for each of the 18 moments the store recorded, and the three story steps (1 Proposal waits, 2 Rule changed, 3 Fix passes). At each moment it draws only what the store held by then, says what happened in one or two sentences built from recorded values, and shows the Cypher that asks the store the same thing, runnable in the page. An independent checker compared the page with the store at eight moments and passed it; its six small findings are fixed. Checks: 151 model checks and 195 headless-browser checks pass. Not tried: Firefox, Safari, a real phone.",
       "doneWhen": "The explorer replays the run step by step; at each step it shows only what the store holds by that recorded time; a headless-browser check passes.",
       "owner": "Claude", "lane": "Explorer", "est": 4, "deps": ["F2"], "status": "done", "needs": "", "needsWhat": "", "jury": ["graph", "working", "benefit"], "stretch": "" },
-    { "id": "A9", "phase": 4, "order": 36, "title": "The README earns its 15 points",
+    { "id": "F5", "phase": 4, "order": 36, "title": "Live mode in one line, and a Windows guide",
+      "what": "demo/live.ps1 checks the tools, fetches the pinned Relate binary, builds the app, makes a fresh Git workspace and starts live mode; -DryRun prints the commands and starts nothing. docs/setup-windows.md goes from a clean Windows 11 PC to a passing check. An independent agent followed the guide and attacked the launcher: 17 findings, fixed (a key is no longer typed into the shell history, the Bitdeer limits are always on, OneDrive is named, the model route is stated as the code has it). The README's path 5 now starts with the one line. Run: the checks and the dry run. Not run: a live start through the launcher.",
+      "doneWhen": "A new user reaches the app from one page, and live mode starts with one line.",
+      "owner": "Claude", "lane": "Docs", "est": 2, "deps": ["F4"], "status": "done", "needs": "", "needsWhat": "", "jury": ["docs", "working"], "stretch": "" },
+    { "id": "F6", "phase": 4, "order": 37, "title": "Findings with a consequence: instructions that name what the tree does not have",
+      "what": "A read-only scout compared each repository's instruction files with its tree at the pinned commit; a second agent tried to refute each candidate. In Relate's own repository six survived, among them: AGENTS.md lists \"lab git-to-graph\" as a CLI command where the CLI has no \"lab\" command and its spec says the command is retired (1,163 commits); it names relate-core/src/preview.rs, renamed on 2 December (156 commits since); it says 8 light crates where the CI file says 9. In block/goose three survived; in browser-use none (46 references checked). The author rechecked three of Relate's by hand with git. Being built on a side branch: a committed query that says from the store how long each phrase has stood, a section in demo/outside/README.md, findings in the explorer, with an independent check before any merge.",
+      "doneWhen": "Each shipped finding is a quote and a count that its repository's maintainer could not fairly object to, with the query and the git command beside it.",
+      "owner": "Claude", "lane": "Explorer", "est": 4, "deps": ["F1"], "status": "doing", "needs": "", "needsWhat": "", "jury": ["benefit", "graph", "original"], "stretch": "" },
+    { "id": "A9", "phase": 4, "order": 38, "title": "The README earns its 15 points",
       "what": "Rewritten on 5 December at the owner's chosen effort and read cold by an independent agent, which scored the first version 74 of 100 and said why. The page now opens with a link to the explorer on Relate's own repository, says how the desktop app and the explorer relate, gives one command and its answer directly under the judges' table, tells the recorded run in three sentences, follows the organisers' template in order, and shows the findings from three outside repositories and from this build. The numbers check covers all five stores (66 checks) and fails on a wrong number. Left for submission day: the video link, and a rerun of the hosted checks once the repository is public. Not tried: Firefox and Safari.",
       "doneWhen": "A person who has never seen it says what the project does after one screen, and reaches a result from the second.",
       "owner": "Claude", "lane": "README and pages", "est": 2, "deps": ["A7", "F1", "F2", "F3"], "status": "done", "needs": "", "needsWhat": "", "jury": ["docs", "graph"], "stretch": "" },
 
-    { "id": "V1", "phase": 5, "order": 37, "title": "Final script and shot list",
-      "what": "The script is at its fifth draft in docs/submission.md and matches the fourth cut. Its wording was corrected by two independent cold reviews: a session received a rule, a sentence was approved, a result has an instruction behind it, and \"what they made\" where it said \"made with it\". Still to do: the owner's read, and the decision on how the film opens.",
+    { "id": "V1", "phase": 5, "order": 39, "title": "Final script and shot list",
+      "what": "Third draft of the planned cut (6 December), in docs/submission.md. Three independent readers read three variants cold. All three placed the earlier draft last: it opened on titles and a diagram. Two of three chose opening on Relate's own repository; the owner delegated the choice, so that opening stands. Every caption is now at three words a second or slower, the film goes straight from the path to the query, and the overclaims the readers found are removed. The author's earlier estimate of 79 to 84 was too high: as written the readers gave 62 to 72. The owner's order is kept: product, the app live, the rules as they change, the memory, then the browser and Relate's repository.",
       "doneWhen": "You approved the script, and each line has a shot.",
-      "owner": "Both", "lane": "Video", "est": 1.5, "deps": ["Q2", "A6", "F1"], "status": "doing", "needs": "yes", "needsWhat": "Claude redrafts the script at the end, once the views are final. You approve it. 10 minutes.", "jury": ["benefit", "original"], "stretch": "" },
-    { "id": "V2", "phase": 5, "order": 38, "title": "The live take",
-      "what": "The owner decided on 5 December to skip the live take: it would add one word (typed, where the recorded run says approved) at the cost of an hour and a run that can fail on the day. The video is cut from the replay of the real run of 18 November, the browser explorer and the title sequences.",
+      "owner": "Both", "lane": "Video", "est": 1.5, "deps": ["Q2", "A6", "F1"], "status": "doing", "needs": "yes", "needsWhat": "Read the shot list in docs/submission.md. 10 minutes.", "jury": ["benefit", "original"], "stretch": "" },
+    { "id": "V5", "phase": 5, "order": 40, "title": "What the Overseer does today",
+      "what": "An audit, read-only: where the Overseer's suggestion comes from, what tests prove, whether it needs a model, and the exact steps to see it in a live run. The film shows it only if the rehearsal shows it working.",
+      "doneWhen": "A page of facts, each tied to code or a passing test, and one sentence the film may say.",
+      "owner": "Claude", "lane": "App", "est": 1, "deps": [], "status": "doing", "needs": "", "needsWhat": "", "jury": ["working"], "stretch": "" },
+    { "id": "V2", "phase": 5, "order": 41, "title": "The live take",
+      "what": "Back in the plan since 6 December: both cold reviews and the three readers marked the film down because no agent and no live write appear. About an hour with the owner at the PC: a rehearsal, then the take. The coding agent starts the app with demo/live.ps1 and records its window; the owner types the sentence and approves it. The runbook is in the video kit (script-v5-target.md).",
       "doneWhen": "One clean recording from the failed check to the passing check, with your typed sentence on screen.",
-      "owner": "Both", "lane": "Video", "est": 1.5, "deps": ["A3", "A6", "V1"], "status": "later", "needs": "yes", "needsWhat": "About an hour at your desk. Model spend stays under US$5.", "jury": ["working", "benefit"], "stretch": "yes" },
-    { "id": "V3", "phase": 5, "order": 39, "title": "Supporting shots",
+      "owner": "Both", "lane": "Video", "est": 1.5, "deps": ["A3", "A6", "V1"], "status": "todo", "needs": "yes", "needsWhat": "An hour at the PC, and the model route: a Bitdeer key or your signed-in Claude Code.", "jury": ["working", "benefit"], "stretch": "yes" },
+    { "id": "V3", "phase": 5, "order": 42, "title": "Supporting shots",
       "what": "The supporting shots are filmed. Desktop app, recorded from its own window: the replay, the path lighting, Memory Navigator, the Timeline. Browser explorer, filmed frame by frame in a headless browser: the recorded run replaying as a whole page, the constellation of this repository, the constellation of relatedb/relate, and a query running in the page on the real clock (it printed 10 ms). The clips are kept outside the repository.",
       "doneWhen": "Each supporting shot in the script exists as a real capture.",
       "owner": "Claude", "lane": "Video", "est": 1.5, "deps": ["X1", "A1", "A6", "V1", "F2", "F4"], "status": "done", "needs": "", "needsWhat": "", "jury": ["graph"], "stretch": "" },
-    { "id": "V4", "phase": 5, "order": 40, "title": "Refresh the loop store from the new take",
+    { "id": "V4", "phase": 5, "order": 43, "title": "Refresh the loop store from the new take",
       "what": "The public recording shows a sentence that an agent proposed and the owner approved by reference, so the README now says approved, not typed. Replace the recording and demo/constellate-loop.rl with the new take, where the owner types the sentence, and then restore the words the sentence you typed in the README and the pages. If the take is not clean, the 18 November recording stays and the wording stays as it is.",
       "doneWhen": "The committed loop store comes from the recording shown in the video.",
       "owner": "Claude", "lane": "Snapshot and queries", "est": 2, "deps": ["V2"], "status": "later", "needs": "", "needsWhat": "", "jury": ["graph", "working"], "stretch": "yes" },
 
-    { "id": "C4", "phase": 6, "order": 41, "title": "Numbers and links agree",
+    { "id": "C4", "phase": 6, "order": 44, "title": "Numbers and links agree",
       "what": "A script checks that every number in the README comes out of the committed stores and that every link resolves. The reuse disclosure is complete.",
       "doneWhen": "The check passes in CI.",
       "owner": "Claude", "lane": "README and pages", "est": 1, "deps": ["O3", "X3", "G2"], "status": "done", "needs": "", "needsWhat": "", "jury": ["docs"], "stretch": "" },
-    { "id": "C1", "phase": 6, "order": 42, "title": "Cut the video",
-      "what": "A fourth cut exists: 1:56, thirteen parts, captions burned in, no sound. Two independent reviewers watched earlier cuts cold: 63 of 100 for the first, 67 for the third. The fourth follows the second report: the stale-work query is read enlarged before it runs and its two rows come back under it; the replay no longer jumps; the desktop app shows one session's part of the graph; captions land with the picture. Everything is in a video kit on the owner's machine (D:\\Constellate\\video): each cut, each part with and without captions, the sources, the cut list, caption files, both reviews and a brief for a video editor. Open: the owner's reaction, how the film opens (on the product's questions, or on Relate's own repository as the second reviewer suggests), a voice or captions only, a licensed music track or none.",
+    { "id": "C1", "phase": 6, "order": 45, "title": "Cut the video",
+      "what": "A fifth cut exists as a preview: 1:52, fourteen parts, captions burned in, no sound. Everything that needs no screen is final: the opening on Relate's repository, a new title card, the query with its pattern boxed, block/goose enlarged, the diagram with one caption, a new close whose line has the delivery in it and ends on \"Now open Relate's own repository\". The recorded run of 18 November stands in for the live take and its captions say \"recorded\" and \"approves\". The one-line command is typeset from its real output and says so. It is also the fallback if the live take fails. Not yet reviewed cold. Everything is in the video kit on the owner's machine (D:\\Constellate\\video).",
       "doneWhen": "The public link plays in a logged-out browser and runs under two minutes.",
-      "owner": "Both", "lane": "Video", "est": 3, "deps": ["V3"], "status": "doing", "needs": "yes", "needsWhat": "Approve the cut and upload it from your account.", "jury": ["benefit", "docs"], "stretch": "" },
-    { "id": "C3", "phase": 6, "order": 43, "title": "Devpost text",
+      "owner": "Both", "lane": "Video", "est": 3, "deps": ["V3"], "status": "doing", "needs": "yes", "needsWhat": "Watch the fifth cut. Then the live take and a music track; then approve and upload from your account.", "jury": ["benefit", "docs"], "stretch": "" },
+    { "id": "C3", "phase": 6, "order": 46, "title": "Devpost text",
       "what": "The Devpost text is drafted in docs/submission.md and was brought up to date on 5 December: the browser replay, the wording the cold review asked for (received, approved, the sentence you approved), the outside findings with their numbers, and links to the explorer and to the replay. Its numbers are read back from the stores by the numbers check. Left: the owner pastes it into the form and adds the video link; the links work only once the repository is public.",
       "doneWhen": "The text is in the Devpost form and matches the README.",
       "owner": "Both", "lane": "README and pages", "est": 1, "deps": ["Q2", "A9"], "status": "doing", "needs": "yes", "needsWhat": "Claude drafts; you paste it into Devpost.", "jury": ["docs"], "stretch": "" },
-    { "id": "D1", "phase": 6, "order": 44, "title": "Decide: the old test workflow's red mark",
+    { "id": "D1", "phase": 6, "order": 47, "title": "Decide: the old test workflow's red mark",
       "what": "The owner chose on 5 December to narrow the old full-test workflow: it runs on Linux for every push, where it passes, and on Windows, Linux and macOS only when started by hand. On GitHub's Windows and macOS machines part of the suite fails for reasons not yet found; the README says so. The change is one line in .github/workflows/ci.yml and has not yet run on GitHub, because nothing is pushed to main before the repository is public.",
       "doneWhen": "You said narrow ci, fix the tests, or accept the red mark, and the README's sentence about tests matches what the workflow shows.",
       "owner": "You", "lane": "You", "est": 0.1, "deps": [], "status": "done", "needs": "yes", "needsWhat": "", "jury": ["working", "docs"], "stretch": "" },
-    { "id": "D3", "phase": 6, "order": 45, "title": "Decide: the browser-use licence notice",
+    { "id": "D3", "phase": 6, "order": 48, "title": "Decide: the browser-use licence notice",
       "what": "The store of browser-use/browser-use redistributes the text of its instruction files under the MIT licence, which asks for its copyright and permission notice. The owner decided on 5 December to reproduce it. The notice is in THIRD-PARTY-NOTICES.md in full; the stores themselves still hold no person.",
       "doneWhen": "The notice is in the file, or the store, its data and its queries are removed.",
       "owner": "You", "lane": "You", "est": 0.1, "deps": ["F1"], "status": "done", "needs": "", "needsWhat": "", "jury": [], "stretch": "" },
-    { "id": "D2", "phase": 6, "order": 46, "title": "Decide: your goal sentence in the build store",
+    { "id": "D2", "phase": 6, "order": 49, "title": "Decide: your goal sentence in the build store",
       "what": "The build store and the explorer show the newest rule revisions word for word. One quotes your goal for the entry, and others name one machine's paths. A judge who runs build query 02 reads them. They are honest provenance, but they read as playing to the jury. To remove them, the store is rebuilt without the build-authority records and the explorer data is exported again.",
       "doneWhen": "Decided on 5 December under the owner's delegation: keep them. The product's claim is that words are kept as they were, and a store with records taken out to look better would contradict it. The owner can reverse this.",
       "owner": "You", "lane": "You", "est": 0.1, "deps": [], "status": "done", "needs": "", "needsWhat": "", "jury": ["graph"], "stretch": "" },
-    { "id": "S0", "phase": 6, "order": 47, "title": "Make it public again",
+    { "id": "S0", "phase": 6, "order": 50, "title": "Make it public again",
       "what": "The repository went private again on 5 December so that other entrants do not see the idea before submission. On Wednesday 9 December: set the repository public, switch Pages on from main:/docs, push main, run the Judge path workflow and run tools/submission/Test-Submission.ps1 -Online.",
       "doneWhen": "The repository and the explorer open in a logged-out browser and the Judge path is green on three systems.",
       "owner": "Both", "lane": "Publish and CI", "est": 0.5, "deps": ["C4", "A9", "D1", "D2", "D3"], "status": "todo", "needs": "yes", "needsWhat": "The Pages site was unpublished on 5 December with your approval. On 9 December say publish.", "jury": ["docs"], "stretch": "" },
-    { "id": "C2", "phase": 6, "order": 48, "title": "A stranger runs it",
+
+    { "id": "S5", "phase": 7, "order": 51, "title": "The app's window on macOS and Linux, by screenshot",
+      "what": "A hand-started workflow (.github/workflows/app-window.yml) replays the public recording on a hosted macOS runner and on Linux under a virtual display and keeps one picture of the screen. Written on 6 December; it can first run when the repository is public. A person looks at the pictures; the README then says what they show.",
+      "doneWhen": "Two pictures exist, and the README's platform line says what was seen.",
+      "owner": "Both", "lane": "Publish", "est": 0.5, "deps": ["S0"], "status": "todo", "needs": "", "needsWhat": "", "jury": ["working", "docs"], "stretch": "" },
+
+    { "id": "C2", "phase": 6, "order": 52, "title": "A stranger runs it",
       "what": "Someone who has never seen the project follows the README on a clean machine: watch, click, query. Fix what trips them.",
       "doneWhen": "That person reached the result without help, or every stumble is fixed.",
       "owner": "You", "lane": "You", "est": 1, "deps": ["O3", "X3", "A1", "A9", "S0"], "status": "todo", "needs": "yes", "needsWhat": "Find one person for 20 minutes.", "jury": ["docs"], "stretch": "" },
 
-    { "id": "S1", "phase": 7, "order": 49, "title": "Check it as a stranger",
+    { "id": "S1", "phase": 7, "order": 53, "title": "Check it as a stranger",
       "what": "From a logged-out browser: the repository is public, the video plays, the explorer loads and the checks are green.",
       "doneWhen": "All four open without a login.",
       "owner": "Claude", "lane": "Publish and CI", "est": 0.5, "deps": ["S0", "C1", "C4"], "status": "todo", "needs": "", "needsWhat": "", "jury": ["docs"], "stretch": "" },
-    { "id": "S2", "phase": 7, "order": 50, "title": "Submit on Devpost",
+    { "id": "S2", "phase": 7, "order": 54, "title": "Submit on Devpost",
       "what": "Submit the entry on Thursday 10 December, a day before the deadline.",
       "doneWhen": "Devpost shows the entry as submitted.",
       "owner": "You", "lane": "You", "est": 0.5, "deps": ["S1", "C2", "C3"], "status": "todo", "needs": "yes", "needsWhat": "Only you can submit.", "jury": [], "stretch": "" },
-    { "id": "S3", "phase": 7, "order": 51, "title": "Tag the submission and freeze",
+    { "id": "S3", "phase": 7, "order": 55, "title": "Tag the submission and freeze",
       "what": "Tag the submitted commit. main stays frozen until the winners are announced on 17 December.",
       "doneWhen": "The tag is on GitHub.",
       "owner": "Claude", "lane": "Publish and CI", "est": 0.5, "deps": ["S2"], "status": "todo", "needs": "", "needsWhat": "", "jury": [], "stretch": "" },
-    { "id": "S4", "phase": 7, "order": 52, "title": "Ask for community votes",
+    { "id": "S4", "phase": 7, "order": 56, "title": "Ask for community votes",
       "what": "One post with the capture and the link, for the community favourite award.",
       "doneWhen": "The post is out.",
       "owner": "You", "lane": "You", "est": 0.25, "deps": ["S2"], "status": "later", "needs": "", "needsWhat": "", "jury": [], "stretch": "yes" }
   ],
   "parked": [
-    { "id": "D9", "what": "UI and UX acceptance: the 85 of 100 rubric and the five-task participant study", "why": "The jury never sees an internal score.", "coveredBy": "Your own look during the live take (V2) and the stranger run (C2)." },
-    { "id": "H10", "what": "A fresh recording from a formally frozen build, as a gate", "why": "The recording matters for the video, the freeze ceremony does not.", "coveredBy": "The live take (V2)." },
-    { "id": "H6", "what": "Clean-machine replay as a formal gate after three other gates", "why": "It sat at the end of a chain that kept the hard requirements open.", "coveredBy": "The stranger run (C2) and the three-system checks (O5)." },
-    { "id": "H5", "what": "Self-contained kits for three systems and further notice review", "why": "Judges build from source or query the store. The existing Windows ZIP already has all 52 notices.", "coveredBy": "Source, the committed stores and the public checks." },
-    { "id": "B7", "what": "Portable startup acceptance and Windows symbolic-link confinement", "why": "Not visible to the jury and blocked on a Windows privilege.", "coveredBy": "After submission." },
-    { "id": "C9", "what": "Production hook floor: the 19 Windows link cases", "why": "Same Windows privilege, same audience of none this week.", "coveredBy": "After submission." },
-    { "id": "macOS", "what": "Native macOS qualification of the desktop app", "why": "No Mac is available.", "coveredBy": "The replay and the queries run on a macOS runner (O5). The README says the app itself is unverified on macOS." },
-    { "id": "D21", "what": "Overseer walkthrough with real consent", "why": "A layer above the loop that gets no video time.", "coveredBy": "After submission." },
-    { "id": "D25", "what": "Continue a reopened owned Claude session", "why": "A feature after the core.", "coveredBy": "After submission." },
-    { "id": "C12, C7", "what": "Broader Copilot and Codex attachment", "why": "The loop runs on Claude Code. Copilot quota is exhausted.", "coveredBy": "After submission." },
-    { "id": "F7, F8, C4", "what": "Codex reset action, Copilot gauge comparison, external Agent Host creation", "why": "Optional or blocked, and outside the pitch.", "coveredBy": "After submission." }
+    {
+      "id": "D9",
+      "what": "UI and UX acceptance: the 85 of 100 rubric and the five-task participant study",
+      "why": "The jury never sees an internal score.",
+      "coveredBy": "Your own look during the live take (V2) and the stranger run (C2)."
+    },
+    {
+      "id": "H10",
+      "what": "A fresh recording from a formally frozen build, as a gate",
+      "why": "The recording matters for the video, the freeze ceremony does not.",
+      "coveredBy": "The live take (V2)."
+    },
+    {
+      "id": "H6",
+      "what": "Clean-machine replay as a formal gate after three other gates",
+      "why": "It sat at the end of a chain that kept the hard requirements open.",
+      "coveredBy": "The stranger run (C2) and the three-system checks (O5)."
+    },
+    {
+      "id": "H5",
+      "what": "Self-contained kits for three systems and further notice review",
+      "why": "Judges build from source or query the store. The existing Windows ZIP already has all 52 notices.",
+      "coveredBy": "Source, the committed stores and the public checks."
+    },
+    {
+      "id": "B7",
+      "what": "Portable startup acceptance and Windows symbolic-link confinement",
+      "why": "Not visible to the jury and blocked on a Windows privilege.",
+      "coveredBy": "After submission."
+    },
+    {
+      "id": "C9",
+      "what": "Production hook floor: the 19 Windows link cases",
+      "why": "Same Windows privilege, same audience of none this week.",
+      "coveredBy": "After submission."
+    },
+    {
+      "id": "macOS",
+      "what": "Native macOS qualification of the desktop app",
+      "why": "No Mac is available.",
+      "coveredBy": "The replay and the queries run on a macOS runner (O5). The README says the app itself is unverified on macOS."
+    },
+    {
+      "id": "D21",
+      "what": "Overseer walkthrough with real consent",
+      "why": "A layer above the loop that gets no video time.",
+      "coveredBy": "After submission."
+    },
+    {
+      "id": "D25",
+      "what": "Continue a reopened owned Claude session",
+      "why": "A feature after the core.",
+      "coveredBy": "After submission."
+    },
+    {
+      "id": "C12, C7",
+      "what": "Broader Copilot and Codex attachment",
+      "why": "The loop runs on Claude Code. Copilot quota is exhausted.",
+      "coveredBy": "After submission."
+    },
+    {
+      "id": "F7, F8, C4",
+      "what": "Codex reset action, Copilot gauge comparison, external Agent Host creation",
+      "why": "Optional or blocked, and outside the pitch.",
+      "coveredBy": "After submission."
+    }
   ],
   "jury": [
-    { "key": "graph", "name": "Relate and connected context", "points": 30, "show": "Two inspectable stores, multi-hop queries that answer in milliseconds, the constellation, Neo4j Browser and Relate's own MCP server." },
-    { "key": "working", "name": "Functionality and completeness", "points": 25, "show": "The real loop: 23 rows, your sentence, a fresh session, 24 rows. Replayable with no key." },
-    { "key": "benefit", "name": "Usefulness", "points": 20, "show": "Change a rule and see which code is now wrong, on the recorded loop and on our own build." },
-    { "key": "docs", "name": "Documentation and reproducibility", "points": 15, "show": "A README that runs in a minute, a one-click explorer, and checks on three systems." },
-    { "key": "original", "name": "Creativity", "points": 10, "show": "Git blame for agent instructions, with the entry's own build as its dataset." }
+    {
+      "key": "graph",
+      "name": "Relate and connected context",
+      "points": 30,
+      "show": "Two inspectable stores, multi-hop queries that answer in milliseconds, the constellation, Neo4j Browser and Relate's own MCP server."
+    },
+    {
+      "key": "working",
+      "name": "Functionality and completeness",
+      "points": 25,
+      "show": "The real loop: 23 rows, your sentence, a fresh session, 24 rows. Replayable with no key."
+    },
+    {
+      "key": "benefit",
+      "name": "Usefulness",
+      "points": 20,
+      "show": "Change a rule and see which code is now wrong, on the recorded loop and on our own build."
+    },
+    {
+      "key": "docs",
+      "name": "Documentation and reproducibility",
+      "points": 15,
+      "show": "A README that runs in a minute, a one-click explorer, and checks on three systems."
+    },
+    {
+      "key": "original",
+      "name": "Creativity",
+      "points": 10,
+      "show": "Git blame for agent instructions, with the entry's own build as its dataset."
+    }
   ]
 }
