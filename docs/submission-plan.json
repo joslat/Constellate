@@ -414,7 +414,7 @@
     { "id": "R8", "phase": 4, "order": 64, "title": "Relationships for the ledger's unlinked nodes",
       "what": "27 of the recorded store's 49 nodes have no relationship, and every simulated juror named it. The owner approved adding relationships on 6 December: proposals and the approval join the graph, a rule's history is a path, each event-log entry is linked to the node it recorded, and a sentence an agent proposed and the owner approved is labelled so. On lane/ledger-links with an independent check; the store is regenerated and every stated count updated.",
       "doneWhen": "Merged after the full app tests pass alone; the three loop queries return the same rows; the README states the new counts.",
-      "owner": "Claude", "lane": "Graph", "est": 6, "deps": [""], "status": "doing", "needs": "", "needsWhat": "", "jury": ["relate", "working"], "stretch": "" },
+      "owner": "Claude", "lane": "Graph", "est": 6, "deps": [], "status": "doing", "needs": "", "needsWhat": "", "jury": ["relate", "working"], "stretch": "" },
 
     { "id": "C5", "phase": 6, "order": 65, "title": "Judge each round with the simulated jury",
       "what": "Eight simulated judges, 'Sim' and a first name, built from the public professional work of the people named as judges, read the README and the film cold and score them with a range per criterion and what is missing. Kept on D: with the video tools, outside the repository. Rounds so far, whole entry: generic readers 63 to 79 and 58 to 74 on the seventh and eighth cuts; the jury's first three on the eighth cut 61 to 80. The owner's target is 90; the numbers are reported as they come.",
