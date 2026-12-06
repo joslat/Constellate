@@ -95,6 +95,36 @@ the rules as they are delivered and changed, the memory explored, then the brows
 Relate's own repository. It was rebuilt after three independent readers read three variants cold; what they
 found is at the end. Every caption is at or under about three words a second. The same plan, with a runbook for
 the live take, is in the video kit (`script-v5-target.md`).
+### What is built: the sixth cut's preview (6 December, night)
+
+`final/constellate-cut-v6-preview-1080p.mp4` in the video kit, 1:58.9, captions, no sound. It follows the table
+below, with the recorded run of 18 November standing in for the live take, and with these changes after a second
+cold watch of the fifth cut (63 of 100 from the film alone; about 71 with a live take):
+
+- **Opening, 16 s.** Four seconds of the explorer on Relate's repository, then a typeset card with the two source
+  lines large: `AGENTS.md` lines 112 to 115 with `lab fs-to-graph` marked, then `docs/api/cli/spec.md` lines 1721
+  to 1723 ("The `lab` command these importers rode is retired … `lab` is not a command word in any build"), then
+  the count. The card says the lines were read with git, outside the graph, and that the graph counts the commits.
+  Its last caption carries a standing line: "A count and a quote. Nothing here says anyone was misled."
+- **Title.** The logo's build is 1.2 s shorter and the tagline stands 3.5 s.
+- **The recorded run.** The approval caption is now "An agent proposes a sentence. The owner approves it. It becomes
+  the rule.", which is what the recording's provenance says of 18 November; it changes to "You type one sentence"
+  only with a live take in which the owner types. "One of them proposed the change", not "the fix". The white
+  line is captioned by its hops: check, file, session, delivery, rule, sentence. Captions are at or under about
+  2.7 words a second; the drawing is held longer after the approval.
+- **The Overseer.** The capture is cropped to the Inspector at twice its size, with the guidance boxed: "An approved
+  rule replaced a delivered revision."
+- **The terminal** is a recording of a real console: Relate 1.5.0 runs
+  `relate query -d demo/constellate-loop.rl --read-only --width 116 < demo/queries/01-stale-work.cypher` on the
+  committed store. The keystrokes are scripted; the command and its output are real.
+- **The diagram** says "the ledger: one graph", "4 MCP tools, such as", and labels the browser tab "a copy, in
+  Relate's WebAssembly build".
+- **Query 20 on Relate's repository** was filmed again: the `lab fs-to-graph` row is brought to the middle and
+  boxed, with 1162 in it.
+- **Close.** Played at 0.87 of its speed; the address stands about six seconds.
+
+Not changed, because it needs new footage or is the owner's call: the live take; the tagline; the phrase "holds"
+in the page and the query, which the README now defines as "received that revision and no newer one".
 ### The film, shot by shot (opening 1, recommended)
 
 | # | Time | Length | Picture | Caption on screen, one beat after another | Footage |
