@@ -216,8 +216,9 @@ app runs on Windows with one harness.
 **Tagline.** Git blame for the instructions you give your coding agents.
 
 **Inspiration.** Coding agents forget, and worse, they work from assumptions nobody approved.
-When a check fails, nobody can say which rule the code was written under. When you change a
-rule, nobody can say what was made under the old one. Those are questions about relationships:
+When a check fails, nobody can say which instruction is behind the code. When you change a
+rule, nobody can say who received only the old one, or what they made. Those are questions about
+relationships:
 who received which words, what they made, and what checked it.
 
 **What it does.** Constellate keeps a ledger in a Relate store. Each time a session is given
@@ -248,8 +249,8 @@ lean-delivery rule entered the brief on 29 November, and the share of documentat
 commits went up after it, from 50% to 58%: the graph shows what was in the brief, not whether
 it was followed.
 
-**In other people's repositories.** Agent instructions now live in Git and change, while the
-code written under the old words stays. One script reads any such repository into a Relate
+**In other people's repositories.** Agent instructions now live in Git and change; code last
+changed while the old words stood stays in the tree. One script reads any such repository into a Relate
 store: each heading of `AGENTS.md` or `CLAUDE.md` is a rule, each change of its words a
 revision, each commit linked to the words that stood when it was made. No person is stored.
 An agent then compared the words with each repository's own files, a second agent tried to

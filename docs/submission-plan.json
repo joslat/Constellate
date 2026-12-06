@@ -4,7 +4,7 @@
     "adopted": "2026-12-04",
     "goal": "Win the Relate by Neo4j hackathon with an entry that wows the jury.",
     "pitch": "Git blame for the instructions you give your coding agents.",
-    "pitchLong": "Change a rule, and one Cypher query shows which work was done under the old one. The fix traces back to the sentence you typed. One Relate file.",
+    "pitchLong": "Change a rule, and one Cypher query shows which sessions received only the old one, and what they made. The fix traces back to the sentence you approved. One Relate file.",
     "pitchBefore": "A shared mind for your coding agents, and a visual language to read it.",
     "internalTarget": "2026-12-10",
     "deadline": "2026-12-12T02:00:00Z",

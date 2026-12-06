@@ -6,7 +6,7 @@
 
 <p align="center">
   <b>Git blame for the instructions you give your coding agents.</b><br>
-  Change a rule, and one Cypher query shows which work was done under the old one. A passing check traces back to the sentence you approved.
+  Change a rule, and one Cypher query shows which sessions received only the old one, and what they made. A passing check traces back to the sentence you approved.
 </p>
 
 <p align="center">
@@ -87,7 +87,7 @@ For a developer who runs several coding-agent sessions (Claude Code, Copilot, Co
 
 - A fresh chat does not know the rule you set an hour ago.
 - An agent works from an assumption that nobody stated.
-- A check fails, and nobody can say which rule the code was written under.
+- A check fails, and nobody can say which instruction is behind the code.
 
 Coding agents have memory. What they lack is a record of **who was told what, and where it came from**.
 Constellate keeps that record, the ledger, as a graph in a Relate store:
@@ -285,7 +285,7 @@ Paths 1, 2 and 4 use no model, and path 3 uses your own agent's. This path uses 
 ### In other people's repositories
 
 Instructions for coding agents now live in Git: `AGENTS.md`, `CLAUDE.md`, `.cursorrules`, Copilot's instruction
-file. They change, and the code written under the old words stays. One script reads any such repository's
+file. They change, and code last changed while the old words stood stays in the tree. One script reads any such repository's
 history into a Relate store: each heading of an instruction file is a rule, each change of its words is a
 revision, and each commit is linked to the words that stood when it was made. Below are three public
 repositories, read from Git alone, with no author names or e-mail addresses stored. An entry is a node or a
