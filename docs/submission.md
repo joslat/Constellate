@@ -6,6 +6,8 @@ committed stores; the query file is named beside it.
 
 ## Video script
 
+**Framing, from 6 December:** the film and the README follow [the vision](vision.md): the ambition once (the One Harness, shared memory at every level, the Overseer under your control), then only what works today, each claim labelled as today or next.
+
 Fifth draft, 5 December 2026: the fourth cut. Two independent reviewers watched earlier cuts cold and scored them
 from the video alone: 63 of 100 for the first cut, 67 for the third. This cut was made from the second report. It
 runs 1:56, with captions burned in and no sound yet. Two minutes is the limit in the rules. The final wording is
