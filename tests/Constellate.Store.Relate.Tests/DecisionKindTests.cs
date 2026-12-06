@@ -104,21 +104,34 @@ public sealed class DecisionKindTests
         var committed = Path.Combine(root.FullName, "demo", "constellate-loop.rl");
         var before = await HashAsync(committed);
         var copy = Path.Combine(root.FullName, ".relate", "tests", "kinds-" + Guid.NewGuid().ToString("N"));
-        Assert.Equal(0, await RelateAsync(binary, ["clone", committed, copy]));
-
-        await using (var process = await RelateProcess.StartAsync(new(binary, copy)))
+        try
         {
-            Assert.Empty(await Rows(process.Driver, "MATCH (d:Decision) WHERE d.kind IS NOT NULL RETURN d.key AS id", new { }));
-            var workspace = (await Rows(process.Driver, "MATCH (s:ConstellateSchema) RETURN s.workspace AS id", new { })).Single();
-            var events = await Rows(process.Driver, "MATCH (e:SceneEvent) RETURN e.sourceId AS id", new { });
-            await using var store = await RelateMindStore.OpenAsync(process.Driver, new(workspace));
-            var heads = await store.ListDecisionsAsync(null, default);
-            Assert.Equal(new[] { ("import.checkpoint", "rule"), ("summary.format", "rule") }, heads.Select(item => (item.Key, item.Head.Kind!)));
-            var session = (await Rows(process.Driver, "MATCH (s:Session {role:'Fixer'}) RETURN s.id AS id", new { })).Single();
-            Assert.Equal("rule", Assert.Single((await store.ReadDecisionAsync(new(workspace, session), "import.checkpoint", default)).Includes).Kind);
-            // Opening and reading wrote no kind: no migration rewrites the store.
-            Assert.Empty(await Rows(process.Driver, "MATCH (d:Decision) WHERE d.kind IS NOT NULL RETURN d.key AS id", new { }));
-            Assert.Equal(events.Length + 1, (await Rows(process.Driver, "MATCH (e:SceneEvent) RETURN e.sourceId AS id", new { })).Length);
+            Assert.Equal(0, await RelateAsync(binary, ["clone", committed, copy]));
+
+            await using (var process = await RelateProcess.StartAsync(new(binary, copy)))
+            {
+                Assert.Empty(await Rows(process.Driver, "MATCH (d:Decision) WHERE d.kind IS NOT NULL RETURN d.key AS id", new { }));
+                var workspace = (await Rows(process.Driver, "MATCH (s:ConstellateSchema) RETURN s.workspace AS id", new { })).Single();
+                var events = await Rows(process.Driver, "MATCH (e:SceneEvent) RETURN e.sourceId AS id", new { });
+                await using var store = await RelateMindStore.OpenAsync(process.Driver, new(workspace));
+                var heads = await store.ListDecisionsAsync(null, default);
+                Assert.Equal(new[] { ("import.checkpoint", "rule"), ("summary.format", "rule") }, heads.Select(item => (item.Key, item.Head.Kind!)));
+                var session = (await Rows(process.Driver, "MATCH (s:Session {role:'Fixer'}) RETURN s.id AS id", new { })).Single();
+                Assert.Equal("rule", Assert.Single((await store.ReadDecisionAsync(new(workspace, session), "import.checkpoint", default)).Includes).Kind);
+                // Opening and reading wrote no kind: no migration rewrites the store.
+                Assert.Empty(await Rows(process.Driver, "MATCH (d:Decision) WHERE d.kind IS NOT NULL RETURN d.key AS id", new { }));
+                Assert.Equal(events.Length + 1, (await Rows(process.Driver, "MATCH (e:SceneEvent) RETURN e.sourceId AS id", new { })).Length);
+            }
+        }
+        finally
+        {
+            // The clone is this test's own: removed once its process has exited. A lock still held is retried briefly.
+            for (var attempt = 0; Directory.Exists(copy); attempt++)
+            {
+                try { Directory.Delete(copy, recursive: true); }
+                catch (IOException) when (attempt < 20) { await Task.Delay(100); }
+                catch (UnauthorizedAccessException) when (attempt < 20) { await Task.Delay(100); }
+            }
         }
         Assert.Equal(before, await HashAsync(committed));
     }

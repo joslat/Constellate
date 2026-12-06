@@ -64,7 +64,7 @@ public sealed partial class RelateMindStore
             await RequireDeliverableAsync(tx, revision);
         }
         if (overseer is not null) await RequireOverseerGrantAsync(tx, session, owner, overseer);
-        if (plan is not null) await RequireOverseerPlanAsync(tx, session, plan);
+        if (plan is not null) await RequireOverseerPlanAsync(tx, session, owner, plan);
 
         await Run(tx, """
             MATCH (s:Session {id:$session})

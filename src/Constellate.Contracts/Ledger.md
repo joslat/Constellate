@@ -533,17 +533,22 @@ An Overseer plan follow-up (W3, 6 December 2026; see
 `OverseerPlan: { plan, open, step, received, permission, standing, ordinal }`
 instead of `revision` or `Overseer`. `plan` is the artifact id of the PLAN.md
 version the draft was read from; `open` is the ascending list of open step
-numbers; `step` is the first open step's own words; `received` lists
+numbers, 1 to 64 of them, each at most 1024 (`OverseerPlanFollowUp.MaxStep`);
+`step` is the first open step's own words; `received` lists
 `{ key, revision, kind, text }` for each practice or preference the session
 received. Its `text` must equal `OverseerPlanFollowUp.Compose(open, step,
 received)` ([SessionCommandEvent.cs](SessionCommandEvent.cs)), the fixed
 template: no other words are admitted. `permission` is a canonical UUID for
 one owner permission: given once (`standing: false`, `ordinal: 1`) or as a
 standing "keep going" permission (`standing: true`, `ordinal` 1 to 5). The
-store admits it only when `plan` is the latest recorded `PLAN.md` artifact,
-each received item was delivered to this session in a packet with that text
-and its decision's recorded kind, and the permission's earlier commands all
-belong to this session with the same `standing`, numbering `ordinal - 1`.
+store admits it only when `plan` is the latest recorded `PLAN.md` artifact;
+the session's recorded initialization did not report rule-only tools (a
+"Review shared rules only" session gets no plan follow-up: Forbidden); each
+received item is its decision's current HEAD, approved and not retracted for
+future delivery, and was delivered to this session in a packet with that text
+and its decision's recorded kind (a replaced or retracted revision is not
+quoted); and the permission's earlier commands all belong to this session
+with the same `standing`, numbering `ordinal - 1`.
 The task must have no recorded outcome. The request is stored on the
 SessionCommand as `overseerPlan`, `overseerPermission` and `overseerStanding`.
 The step's words come from the plan file; the ledger keeps no file bytes and

@@ -78,6 +78,8 @@ public sealed class ChatMemoryTests(ITestOutputHelper output)
         Assert.Equal("Practice", memory.Kind(Key));
         Assert.Contains("Not kept · awaiting your approval", memory.Texts(memory.Row(Key)));
         Assert.Contains("1 pending proposal awaiting review", memory.Texts(memory.Row(Key)));
+        // The attention banner names it as a practice that waits on the person.
+        Assert.Contains("◇  Waiting on your explicit answer · Practice · " + Key, memory.Texts(Find<Border>(window, "PendingInputBanner")));
 
         // Selecting it shows the proposal as a practice in the Inspector, and the composer names it.
         Click(memory.Row(Key));

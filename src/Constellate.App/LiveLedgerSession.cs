@@ -173,6 +173,9 @@ public sealed class LiveLedgerSession : IAsyncDisposable
                 Volatile.Write(ref fileAcknowledgement, null);
             }
             var saving = attempt!;
+            // A preference or a practice is named as what it is when it changed under the draft (W4).
+            var item = saving.Target.Kind == ReplaySelectionKind.LedgerItem && Controller.Scene.Rules.GetValueOrDefault(saving.Target.Id) is { } candidate
+                ? MemoryProjection.KindName(candidate.Kind).ToLowerInvariant() : "rule";
             Volatile.Write(ref pendingRuleAcknowledgement, null);
             Publish(() => Controller.ComposerState(true, null));
             try
@@ -212,7 +215,7 @@ public sealed class LiveLedgerSession : IAsyncDisposable
                 catch (OperationCanceledException) when (cancellation.IsCancellationRequested) { }
                 var file = saving.Target.Kind == ReplaySelectionKind.FileCandidate;
                 var message = conflict && (refreshed || file)
-                    ? "The rule changed before approval. Review the current rule; your draft is kept."
+                    ? "The " + item + " changed before approval. Review the current " + item + "; your draft is kept."
                     : file ? "Approval was not confirmed. Your draft is kept; retry uses the same interaction."
                     : "Approval was not confirmed. Your draft is kept. Check the ledger before retrying.";
                 Publish(() =>

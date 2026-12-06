@@ -27,6 +27,8 @@ public sealed record OverseerPlanFollowUp(string Plan, IReadOnlyList<int> Open, 
     public const string PlanPath = "PLAN.md";
     public const int StandingCap = 5;
     public const int MaxOpen = 64;
+    /// <summary>The highest step number a follow-up can name.</summary>
+    public const int MaxStep = MaxOpen * 16;
     public const int MaxReceived = 32;
 
     public string Prompt => Compose(Open, Step, Received);

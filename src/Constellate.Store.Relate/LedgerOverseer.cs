@@ -41,33 +41,47 @@ public sealed partial class RelateMindStore
 
     /// <summary>
     /// The Overseer's drafted plan follow-up (W3). Its words were checked against the payload when the event was validated.
-    /// Here: it reads the latest recorded PLAN.md, it quotes only what this session received, word for word and of its
-    /// recorded kind, and its permission belongs to this session and admits this message within its cap. The step's own
-    /// words come from the plan file, whose bytes the ledger does not keep.
+    /// Here: it reads the latest recorded PLAN.md; the session was not started to review shared rules only; it quotes only
+    /// what this session received, word for word and of its recorded kind, and only the current, approved revision of each
+    /// item, not one replaced or retracted for future delivery; and its permission belongs to this session and admits this
+    /// message within its cap. The step's own words come from the plan file, whose bytes the ledger does not keep.
     /// </summary>
-    private async Task RequireOverseerPlanAsync(IAsyncQueryRunner tx, string session, OverseerPlanFollowUp plan)
+    private async Task RequireOverseerPlanAsync(IAsyncQueryRunner tx, string session, string owner, OverseerPlanFollowUp plan)
     {
+        var workspace = options.Workspace;
         var latest = await Rows(tx, """
             MATCH (:Session)-[:PRODUCED]->(a:Artifact {path:$path}) RETURN a.id AS id,a.observedSequence AS sequence ORDER BY sequence DESC LIMIT 1
             """, new { path = OverseerPlanFollowUp.PlanPath });
         if (latest.Count != 1 || latest[0]["id"].As<string>() != plan.Plan)
             throw Error(MindStoreError.Conflict, "The drafted follow-up must read the latest recorded plan.");
+        var initializations = await Rows(tx, """
+            MATCH (e:SceneEvent {workspace:$workspace,owner:$owner,projection:'raw-only'}) RETURN e
+            """, new { workspace, owner });
+        if (initializations.Select(row => Recorded(row["e"].As<INode>()).Event).Any(item => RuleOnlyInitialization(item, session)))
+            throw Error(MindStoreError.Forbidden, "A session that reviews shared rules only takes no plan follow-up.");
         foreach (var item in plan.Received)
         {
             var received = await Rows(tx, """
-                MATCH (:Session {id:$session})-[:RECEIVED]->(:Packet)-[:INCLUDES]->(r:Revision {id:$revision}),
-                      (:Workspace {id:$workspace})-[:HAS_DECISION]->(d:Decision {key:$key})-[:HEAD]->(:Revision)-[:SUPERSEDES*0..]->(r)
+                MATCH (:Session {id:$session})-[:RECEIVED]->(:Packet)-[:INCLUDES]->(r:Revision {id:$revision,state:'approved'}),
+                      (:Workspace {id:$workspace})-[:HAS_DECISION]->(d:Decision {key:$key})-[:HEAD]->(r)
+                WHERE r.deliveryRetracted IS NULL OR r.deliveryRetracted=false
                 RETURN DISTINCT d.kind AS kind,r.text AS text
-                """, new { session, revision = item.Revision, workspace = options.Workspace, key = item.Key });
+                """, new { session, revision = item.Revision, workspace, key = item.Key });
             if (received.Count != 1 || DecisionKind.Read(received[0]["kind"].As<string?>()) != item.Kind ||
                 received[0]["text"].As<string?>() != item.Text)
-                throw Error(MindStoreError.Conflict, "The drafted follow-up quotes only what this session received.");
+                throw Error(MindStoreError.Conflict, "The drafted follow-up quotes only the current approved words this session received.");
         }
         var sent = await Rows(tx, """
             MATCH (s:Session)-[:HAS_COMMAND]->(c:SessionCommand {overseerPermission:$permission}) RETURN s.id AS session,c.overseerStanding AS standing
             """, new { permission = plan.Permission.ToString("D") });
         if (sent.Count != plan.Ordinal - 1 || sent.Any(row => row["session"].As<string>() != session || row["standing"].As<bool>() != plan.Standing))
             throw Error(MindStoreError.Conflict, "The Overseer permission does not admit this message.");
+
+        static bool RuleOnlyInitialization(SceneEvent item, string session) =>
+            item is { Kind: SceneKind.HarnessObserved, How: Observed.Observed } && item.Session == session &&
+            item.Payload.TryGetProperty("Cli", out var cli) && Text(cli, "type") == "system" && OptionalText(cli, "subtype") == "init" &&
+            cli.TryGetProperty("settings", out var settings) && settings.TryGetProperty("ruleReadOnly", out var limited) &&
+            limited.ValueKind == System.Text.Json.JsonValueKind.True;
     }
 
     private async Task<(string? Command, bool AwaitingEcho, string? Turn)> AuthorizedOverseerReadAsync(IAsyncQueryRunner tx, string session,

@@ -393,6 +393,7 @@ public sealed partial class MainWindow : Window
         RestoreLedgerHeader();
         RefreshReplayTransport();
         AdvanceOverseerGrant();
+        _planRefresh++;
         AdvanceOverseerPlan();
         var navigationFocus = NavigationActionFocus();
         var animateSurfaces = BeginSurfaceRefresh();

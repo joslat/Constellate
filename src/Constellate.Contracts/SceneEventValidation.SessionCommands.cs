@@ -85,7 +85,7 @@ public static partial class SceneEventValidation
         var previous = 0L;
         foreach (var step in open.EnumerateArray())
         {
-            Integer(step, previous + 1, OverseerPlanFollowUp.MaxOpen * 16);
+            Integer(step, previous + 1, OverseerPlanFollowUp.MaxStep);
             previous = step.GetInt64();
         }
         Text(plan, "step", ContractLimits.MaxRevisionTextLength);

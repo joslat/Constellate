@@ -76,7 +76,10 @@ public sealed partial class MainWindow
         }
     }
 
-    private bool InitialBriefResultRecorded(string session)
+    private bool InitialBriefResultRecorded(string session) => InitialBriefResult(session).Recorded;
+
+    /// <summary>Whether the result frame of the session's initial brief is recorded, and the subtype Claude reported in it.</summary>
+    private (bool Recorded, string? Subtype) InitialBriefResult(string session)
     {
         var initialWindow = _controller.Document.Records.TakeWhile(record => record.Event.Seq <= _controller.Scene.Seq &&
             !(record.Metadata.Projection == ProjectionDisposition.Applied && record.Event.Kind == SceneKind.SessionCommandRequested &&
@@ -96,9 +99,10 @@ public sealed partial class MainWindow
             if (type == "system" && cli.TryGetProperty("subtype", out var subtype) && subtype.GetString() == "init")
                 initial ??= (run, nativeId, ordinal);
             if (type == "result" && initial is { } bound && bound.Run == run && bound.Native == nativeId && bound.Ordinal < ordinal)
-                return true;
+                return (true, cli.TryGetProperty("subtype", out var reported) && reported.ValueKind == System.Text.Json.JsonValueKind.String
+                    ? reported.GetString() : null);
         }
-        return false;
+        return (false, null);
     }
 
     private void OpenFollowUp(LiveWorkspaceSession workspace, SessionNode session)

@@ -23,7 +23,7 @@ internal static class ControlledTestHost
 /// A controlled stand-in for one owned Claude Code process. It answers the stream-JSON input the product writes, starts the
 /// Constellate bridge named in the MCP configuration it was given, and looks a rule up through that bridge once per turn.
 /// It decides nothing: the test tells it which key to read first, and afterwards it reads the key named in the message.
-/// A test can hold a turn open, have a turn end without a lookup, have the child call named tools through its bridge in a
+/// A test can hold a turn open, have a turn end without a lookup or as failed, have the child call named tools through its bridge in a
 /// turn, have it write named files with Claude Code's Write tool and the product's own file hooks, or have the child post
 /// an event with the session's own credential, to show what a session can and cannot bring about.
 /// Like Claude Code, it keeps a native session only when it is not told <c>--no-session-persistence</c>, and it continues
@@ -58,6 +58,8 @@ internal static class ControlledOwnedClaudeChild
     internal static string HoldFile(int turn) => "hold-turn-" + turn;
     internal static string ReleaseFile(int turn) => "release-turn-" + turn;
     internal static string SkipLookupFile(int turn) => "skip-lookup-turn-" + turn;
+    /// <summary>That turn ends as Claude Code reports a turn stopped during execution: is_error true, no reply.</summary>
+    internal static string FailFile(int turn) => "fail-turn-" + turn;
     /// <summary>A JSON array of {"name", "arguments"} tool calls the child makes through its bridge in that turn, before its lookup.</summary>
     internal static string CallsFile(int turn) => "calls-turn-" + turn;
     /// <summary>
@@ -194,7 +196,9 @@ internal static class ControlledOwnedClaudeChild
                         await Task.Delay(20);
                     }
                 Journal(new { entry = "result", turn });
-                Emit(new
+                if (File.Exists(Path.Combine(control, FailFile(turn))))
+                    Emit(new { type = "result", subtype = "error_during_execution", is_error = true, session_id = native });
+                else Emit(new
                 {
                     type = "result", subtype = "success", is_error = false, session_id = native,
                     result = (resumed is null ? "Controlled reply " : "Controlled reply after resume ") + turn + "."
