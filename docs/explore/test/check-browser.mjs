@@ -249,7 +249,9 @@ async function checkLive(page, ds, raw, m) {
     const shown = await beside(`card ${id}`, store);
     if (id === 'finding-0' && shown) {
       const f = raw.meta.findings[0], row = shown.envs[f.statement];
-      const got = Object.fromEntries(row.cols.map((col, k) => [col, row.rows[0][k]]));
+      // A query with one row per quoted phrase: the card's row names the one it is about.
+      const pick = f.row ? row.rows.find((r) => Object.entries(f.row).every(([k, v]) => r[row.cols.indexOf(k)] === cellOf(v))) : row.rows[0];
+      const got = Object.fromEntries(row.cols.map((col, k) => [col, (pick ?? [])[k]]));
       check(`${tag}: the finding's row, run in the page, holds the values on its card`, Object.entries(f.values).every(([k, v]) => got[k] === cellOf(v)), Object.keys(f.values).map((k) => `${k} ${got[k]}`).join(', ').slice(0, 200));
     }
     await page.evaluate(() => window.scrollTo(0, 0));

@@ -1,14 +1,7 @@
 {
   "order": 1,
-  "description": "relatedb/relate, the Relate database itself: its AGENTS.md rules from the first commit, and the files last changed under each.",
+  "description": "relatedb/relate, the Relate database itself: its AGENTS.md rules from the first commit, and the files last changed while each revision stood.",
   "findings": [
-    {
-      "title": "Files last changed while the old toolchain words stood",
-      "line": "On {replacedOn} ({replacedIn}) the Toolchain rule went from \"{before}\" to \"{after}\". {rustFiles} of the {rustFilesInTree} Rust files in the tree ({files} files in all) were last changed while the old words stood, and not since.",
-      "revision": "AGENTS.md|## Toolchain#1",
-      "query": "demo/outside-queries/10-relate-toolchain.cypher",
-      "statement": 0
-    },
     {
       "title": "AGENTS.md lists “lab fs-to-graph”; the CLI's command words have no “lab”",
       "line": "{file}, rule “{rule}”: “{phrase}” has stood since {since} ({sinceCommit}), in {revisionsCarryingIt} of the rule's {revisionsOfTheRule} revisions. {commitsWhileItStood} commits were made while it stood, from {firstDay} to {lastDay}.",
@@ -26,6 +19,13 @@
           { "command": "git --git-dir=$RELATE log --format='%h %cs' -S'is not a command word' bd56080d070f -- docs/api/cli/spec.md", "output": "eb2e7a3a 2026-11-06" }
         ]
       }
+    },
+    {
+      "title": "Files last changed while the old toolchain words stood",
+      "line": "On {replacedOn} ({replacedIn}) the Toolchain rule went from \"{before}\" to \"{after}\". {rustFiles} of the {rustFilesInTree} Rust files in the tree ({files} files in all) were last changed while the old words stood, and not since.",
+      "revision": "AGENTS.md|## Toolchain#1",
+      "query": "demo/outside-queries/10-relate-toolchain.cypher",
+      "statement": 0
     },
     {
       "title": "AGENTS.md names relate-core/src/preview.rs; 156 commits before bd56080 it became preview/mod.rs",
