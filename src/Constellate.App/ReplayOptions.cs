@@ -1,4 +1,3 @@
-using System.Runtime.InteropServices;
 using System.Text.Json;
 
 namespace Constellate.App;
@@ -61,15 +60,15 @@ public static class ReplayBinary
             if (!File.Exists(path)) throw new FileNotFoundException("Configured Relate binary is unavailable.", path);
             return path;
         }
-        var os = OperatingSystem.IsWindows() ? "win" : OperatingSystem.IsMacOS() ? "osx" : OperatingSystem.IsLinux() ? "linux" : "unsupported";
-        var platform = os + "-" + RuntimeInformation.OSArchitecture.ToString().ToLowerInvariant();
+        var platform = Platform.Current.RuntimeKey;
         using var stream = typeof(ReplayBinary).Assembly.GetManifestResourceStream("Constellate.App.releases.json")
             ?? throw new InvalidOperationException("Pinned Relate manifest is unavailable.");
         using var manifest = JsonDocument.Parse(stream);
         if (!manifest.RootElement.GetProperty("platforms").TryGetProperty(platform, out var entry))
-            throw new PlatformNotSupportedException("No pinned Relate release for this platform.");
+            throw new PlatformNotSupportedException("No pinned Relate release for " + platform + ".");
         var asset = entry.GetProperty("asset").GetString()!;
-        foreach (var start in new[] { AppContext.BaseDirectory, Environment.CurrentDirectory }.Distinct(StringComparer.Ordinal))
+        // The app's own folder (in a macOS bundle also Contents/Resources), then the current folder, each walked upward.
+        foreach (var start in Platform.Current.ApplicationFolders(AppContext.BaseDirectory).Append(Environment.CurrentDirectory).Distinct(StringComparer.Ordinal))
         {
             for (var directory = new DirectoryInfo(start); directory is not null; directory = directory.Parent)
             {

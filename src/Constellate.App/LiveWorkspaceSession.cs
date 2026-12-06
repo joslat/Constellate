@@ -152,8 +152,7 @@ public sealed partial class LiveWorkspaceSession : IAsyncDisposable
         Directory.CreateDirectory(paths.Root); LiveWorkspaceOptions.RequireRealDirectory(paths.Root);
         var run = Path.Combine(paths.Root, "run-" + Guid.NewGuid().ToString("N"));
         if (Path.Exists(run)) throw new IOException("The fresh live run path already exists.");
-        if (OperatingSystem.IsWindows()) Directory.CreateDirectory(run);
-        else Directory.CreateDirectory(run, UnixFileMode.UserRead | UnixFileMode.UserWrite | UnixFileMode.UserExecute);
+        Platform.Current.CreateOwnerDirectory(run);
         LiveWorkspaceOptions.RequireRealDirectory(run);
         LiveWorkspaceStorage storage;
         try { storage = await LiveWorkspaceStorage.OpenAsync(run, options.WorkspacePath, options.DesktopSelection, ct).ConfigureAwait(false); }

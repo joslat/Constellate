@@ -89,8 +89,7 @@ public sealed class RelateProcess : IAsyncDisposable
 
     public static async Task VerifyBinaryAsync(string path, CancellationToken ct = default)
     {
-        var os = OperatingSystem.IsWindows() ? "win" : OperatingSystem.IsMacOS() ? "osx" : OperatingSystem.IsLinux() ? "linux" : "unsupported";
-        var platform = os + "-" + System.Runtime.InteropServices.RuntimeInformation.OSArchitecture.ToString().ToLowerInvariant();
+        var platform = Platform.Current.RuntimeKey;
         using var resource = typeof(RelateProcess).Assembly.GetManifestResourceStream("Constellate.Store.Relate.releases.json")
             ?? throw new InvalidOperationException("Missing pinned Relate release manifest.");
         using var manifest = await JsonDocument.ParseAsync(resource, cancellationToken: ct);

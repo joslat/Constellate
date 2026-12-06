@@ -52,7 +52,7 @@ public sealed record CopilotEmptyObservationDiagnostics(int TotalEvents, int Sta
         try
         {
             return string.Equals(Path.TrimEndingDirectorySeparator(Path.GetFullPath(actual)), expected,
-                OperatingSystem.IsWindows() ? StringComparison.OrdinalIgnoreCase : StringComparison.Ordinal)
+                Platform.Current.PathComparison)
                 ? CopilotObservationCheck.Matches : CopilotObservationCheck.Mismatch;
         }
         catch (Exception error) when (error is ArgumentException or NotSupportedException or IOException)

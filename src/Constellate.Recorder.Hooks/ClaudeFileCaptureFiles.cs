@@ -27,7 +27,7 @@ internal static class ClaudeFileCaptureFiles
     internal static string Digest(ReadOnlySpan<byte> bytes) => "sha256:" + Convert.ToHexStringLower(SHA256.HashData(bytes));
     internal static string Full(string path) => Path.TrimEndingDirectorySeparator(Path.GetFullPath(path));
     internal static bool Same(string a, string b) => string.Equals(Full(a), Full(b),
-        OperatingSystem.IsWindows() ? StringComparison.OrdinalIgnoreCase : StringComparison.Ordinal);
+        Platform.Current.PathComparison);
     internal static void Separate(string checkout, string other)
     {
         var relative = Path.GetRelativePath(Full(checkout), Full(other));
@@ -45,7 +45,7 @@ internal static class ClaudeFileCaptureFiles
         if (Path.IsPathFullyQualified(relative) || relative.Contains('\\') || relative.Contains(':') ||
             parts.Any(part => part is "" or "." or ".." ||
                 new[] { ".git", ".relate", ".mind", ".claude", ".codex", "AGENTS.md", "CLAUDE.md" }.Contains(part, StringComparer.OrdinalIgnoreCase) ||
-                OperatingSystem.IsWindows() && (part.EndsWith(' ') || part.EndsWith('.')))) throw Invalid();
+                Platform.Current.TrimsTrailingDotsAndSpaces && (part.EndsWith(' ') || part.EndsWith('.')))) throw Invalid();
         StandardCliLaunch.RealPath(full);
         if (System.IO.Directory.Exists(full)) throw Invalid();
         return relative;

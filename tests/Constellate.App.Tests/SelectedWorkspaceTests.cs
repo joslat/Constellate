@@ -765,11 +765,11 @@ public sealed partial class SelectedWorkspaceTests(ITestOutputHelper output)
         using var paths = new LiveWorkspaceTests.Paths(shortPath: true);
         var staging = Path.Combine(paths.Root, "stage");
         var destination = Path.Combine(paths.Root, "chosen");
-        WorkspaceDirectory.CreateStage(staging);
+        Constellate.Shared.Platform.Current.CreateFreshDirectory(staging);
         File.WriteAllText(Path.Combine(staging, "owned"), "fixture");
-        Assert.Throws<IOException>(() => WorkspaceDirectory.CreateStage(staging));
+        Assert.Throws<IOException>(() => Constellate.Shared.Platform.Current.CreateFreshDirectory(staging));
         Directory.CreateDirectory(destination);
-        Assert.Throws<IOException>(() => WorkspaceDirectory.Publish(staging, destination));
+        Assert.Throws<IOException>(() => Constellate.Shared.Platform.Current.MoveDirectoryWithoutReplacing(staging, destination));
         Assert.Empty(Directory.EnumerateFileSystemEntries(destination));
         Assert.Equal("fixture", File.ReadAllText(Path.Combine(staging, "owned")));
     }

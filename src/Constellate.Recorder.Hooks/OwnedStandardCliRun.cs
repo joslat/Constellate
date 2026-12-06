@@ -307,7 +307,7 @@ public sealed class OwnedStandardCliRun : IAsyncDisposable
     {
         if (!persistRawOutput) return Stream.Null;
         var options = new FileStreamOptions { Mode = FileMode.CreateNew, Access = FileAccess.Write, Share = FileShare.Read };
-        if (!OperatingSystem.IsWindows()) options.UnixCreateMode = UnixFileMode.UserRead | UnixFileMode.UserWrite;
+        Platform.Current.RestrictNewFile(options);
         return new FileStream(Path.Combine(launch.Directory, name), options);
     }
 

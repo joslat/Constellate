@@ -4,6 +4,9 @@
     <CopilotCliVersion>1.0.109</CopilotCliVersion>
   </PropertyGroup>
   <ItemGroup>
+    <!-- The platform layer (docs/cross-platform/platform-layer.md), linked as source like the other shared files. -->
+    <Compile Include="../Shared/Platform/*.cs" LinkBase="Shared/Platform" />
+    <Using Include="Constellate.Shared" />
     <PackageReference Include="GitHub.Copilot.SDK" Version="1.0.31" />
     <ProjectReference Include="../Constellate.Contracts/Constellate.Contracts.csproj" />
   </ItemGroup>

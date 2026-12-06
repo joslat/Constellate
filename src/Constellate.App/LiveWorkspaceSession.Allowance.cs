@@ -88,8 +88,7 @@ public sealed partial class LiveWorkspaceSession
                         throw new IOException("Codex allowance state requires a private root outside Git.");
             var directory = Path.Combine(root, "allowance-" + Guid.NewGuid().ToString("N"));
             if (Path.Exists(directory)) throw new IOException("The fresh allowance path already exists.");
-            if (OperatingSystem.IsWindows()) Directory.CreateDirectory(directory);
-            else Directory.CreateDirectory(directory, UnixFileMode.UserRead | UnixFileMode.UserWrite | UnixFileMode.UserExecute);
+            Platform.Current.CreateOwnerDirectory(directory);
             LiveWorkspaceOptions.RequireRealDirectory(directory); cancellation.Token.ThrowIfCancellationRequested();
             var report = await accountAllowanceReader(source, directory, cancellation.Token).ConfigureAwait(false);
             cancellation.Token.ThrowIfCancellationRequested();

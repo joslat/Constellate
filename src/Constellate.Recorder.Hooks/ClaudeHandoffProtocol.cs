@@ -257,7 +257,7 @@ internal sealed class ClaudeHandoffProtocol(ClaudeHandoffOptions options)
         StandardCliLaunch.RealPath(path);
     }
     private static bool SamePath(string actual, string expected) => Path.IsPathFullyQualified(actual) && string.Equals(Path.TrimEndingDirectorySeparator(Path.GetFullPath(actual)),
-        Path.TrimEndingDirectorySeparator(expected), OperatingSystem.IsWindows() ? StringComparison.OrdinalIgnoreCase : StringComparison.Ordinal);
+        Path.TrimEndingDirectorySeparator(expected), Platform.Current.PathComparison);
     private static void Exact(JsonElement value, params string[] fields)
     { if (value.ValueKind != JsonValueKind.Object || !value.EnumerateObject().Select(item => item.Name).Order().SequenceEqual(fields.Order())) throw Invalid(); }
     private static string Text(JsonElement value, string name) => value.GetProperty(name).GetString() ?? throw Invalid();

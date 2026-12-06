@@ -44,7 +44,7 @@ internal static class ClaudeSourceCapture
     {
         if (string.IsNullOrWhiteSpace(requested) || requested.Length > 8192) throw Invalid();
         var full = Path.GetFullPath(Path.IsPathFullyQualified(requested) ? requested : Path.Combine(directory, requested));
-        var comparison = OperatingSystem.IsWindows() ? StringComparison.OrdinalIgnoreCase : StringComparison.Ordinal;
+        var comparison = Platform.Current.PathComparison;
         if (!allowed.Any(name => string.Equals(full, Path.Combine(directory, name), comparison))) throw Invalid();
         StandardCliLaunch.RealPath(full);
         if (Directory.Exists(full)) throw Invalid();

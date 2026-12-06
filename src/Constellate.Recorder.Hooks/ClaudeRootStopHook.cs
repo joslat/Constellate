@@ -48,7 +48,7 @@ public sealed class ClaudeRootStopHook
         if (native.GetProperty("hook_event_name").GetString() != "Stop" || native.GetProperty("session_id").GetString() != binding.NativeRootId) throw Invalid();
         var cwd = native.GetProperty("cwd").GetString() ?? throw Invalid(); RequireDirectory(cwd);
         if (!string.Equals(Path.TrimEndingDirectorySeparator(Path.GetFullPath(cwd)), Path.TrimEndingDirectorySeparator(Path.GetFullPath(binding.WorkingDirectory)),
-            OperatingSystem.IsWindows() ? StringComparison.OrdinalIgnoreCase : StringComparison.Ordinal)) throw Invalid();
+            Platform.Current.PathComparison)) throw Invalid();
         var active = native.GetProperty("stop_hook_active");
         if (active.ValueKind is not (JsonValueKind.True or JsonValueKind.False)) throw Invalid();
         using var request = new HttpRequestMessage(HttpMethod.Post, binding.Endpoint)

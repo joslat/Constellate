@@ -1,6 +1,4 @@
-using System.Security.AccessControl;
 using System.Security.Cryptography;
-using System.Security.Principal;
 using System.Text;
 using System.Text.Json;
 
@@ -10,7 +8,6 @@ namespace Constellate.App;
 internal sealed class LiveCohortControl : IAsyncDisposable
 {
     internal const int MaxCommandBytes = 65_536;
-    private const int WindowsSharingViolation = unchecked((int)0x80070020);
     private static readonly TimeSpan PollInterval = TimeSpan.FromMilliseconds(200);
     private readonly string directory;
     private readonly string run = Guid.NewGuid().ToString("N");
@@ -53,7 +50,7 @@ internal sealed class LiveCohortControl : IAsyncDisposable
                 {
                     stream = new(commandPath, FileMode.Open, FileAccess.Read, FileShare.Read, 4096, FileOptions.Asynchronous);
                 }
-                catch (IOException error) when (OperatingSystem.IsWindows() && error.HResult == WindowsSharingViolation)
+                catch (IOException error) when (Platform.Current.IsSharingViolation(error))
                 {
                     // A newly published command may still have a conflicting Windows handle.
                     await Task.Delay(PollInterval, ct).ConfigureAwait(false);
@@ -154,7 +151,7 @@ internal sealed class LiveCohortControl : IAsyncDisposable
         try
         {
             var options = new FileStreamOptions { Mode = FileMode.CreateNew, Access = FileAccess.Write, Share = FileShare.None, Options = FileOptions.Asynchronous | FileOptions.WriteThrough };
-            if (!OperatingSystem.IsWindows()) options.UnixCreateMode = UnixFileMode.UserRead | UnixFileMode.UserWrite;
+            Platform.Current.RestrictNewFile(options);
             await using (var stream = new FileStream(temporary, options))
             {
                 await stream.WriteAsync(bytes, ct).ConfigureAwait(false);
@@ -171,61 +168,21 @@ internal sealed class LiveCohortControl : IAsyncDisposable
     internal static void CreatePrivate(string path)
     {
         if (Path.Exists(path)) throw new InvalidDataException("A private cohort directory must be fresh.");
-        if (OperatingSystem.IsWindows())
-        {
-            var sid = WindowsIdentity.GetCurrent().User!;
-            var policy = new DirectorySecurity(); policy.SetOwner(sid); policy.SetAccessRuleProtection(true, false);
-            policy.AddAccessRule(new FileSystemAccessRule(sid, FileSystemRights.FullControl,
-                InheritanceFlags.ContainerInherit | InheritanceFlags.ObjectInherit, PropagationFlags.None, AccessControlType.Allow));
-            new DirectoryInfo(path).Create(policy);
-        }
-        else Directory.CreateDirectory(path, UnixFileMode.UserRead | UnixFileMode.UserWrite | UnixFileMode.UserExecute);
+        Platform.Current.CreatePrivateDirectory(path);
         RequirePrivateDirectory(path);
     }
 
     private static void RequirePrivateDirectory(string path)
     {
         LiveWorkspaceOptions.RequireRealDirectory(path);
-        if (OperatingSystem.IsWindows())
-        {
-            var sid = WindowsIdentity.GetCurrent().User!;
-            var policy = new DirectoryInfo(path).GetAccessControl();
-            // Read raw null/absent DACL semantics before an empty ACE enumeration can hide unrestricted access.
-            var raw = new RawSecurityDescriptor(policy.GetSecurityDescriptorBinaryForm(), 0);
-            if (!raw.ControlFlags.HasFlag(ControlFlags.DiscretionaryAclPresent) || raw.DiscretionaryAcl is null)
-                throw new InvalidDataException("A non-null discretionary ACL is required.");
-            var owner = policy.GetOwner(typeof(SecurityIdentifier));
-            if (!policy.AreAccessRulesProtected || owner is null || owner.Value != sid.Value)
-                throw new InvalidDataException("A private cohort directory is required.");
-            foreach (FileSystemAccessRule rule in policy.GetAccessRules(true, true, typeof(SecurityIdentifier)))
-                if (rule.AccessControlType == AccessControlType.Allow && rule.IdentityReference.Value != sid.Value)
-                    throw new InvalidDataException("A private cohort directory is required.");
-        }
-        else if ((File.GetUnixFileMode(path) & (UnixFileMode.GroupRead | UnixFileMode.GroupWrite | UnixFileMode.GroupExecute | UnixFileMode.OtherRead | UnixFileMode.OtherWrite | UnixFileMode.OtherExecute)) != 0)
-            throw new InvalidDataException("A private cohort directory is required.");
+        if (!Platform.Current.IsPrivate(path)) throw new InvalidDataException("A private cohort directory is required.");
     }
     private static void RequirePrivateFile(string path)
     {
         LiveWorkspaceOptions.RequireRealDirectory(Path.GetDirectoryName(path)!);
         if (!File.Exists(path) || (File.GetAttributes(path) & (FileAttributes.Directory | FileAttributes.ReparsePoint)) != 0)
             throw new InvalidDataException("A real cohort command file is required.");
-        if (OperatingSystem.IsWindows())
-        {
-            var sid = WindowsIdentity.GetCurrent().User!;
-            var policy = new FileInfo(path).GetAccessControl();
-            // Read raw null/absent DACL semantics before an empty ACE enumeration can hide unrestricted access.
-            var raw = new RawSecurityDescriptor(policy.GetSecurityDescriptorBinaryForm(), 0);
-            if (!raw.ControlFlags.HasFlag(ControlFlags.DiscretionaryAclPresent) || raw.DiscretionaryAcl is null)
-                throw new InvalidDataException("A non-null discretionary ACL is required.");
-            var owner = policy.GetOwner(typeof(SecurityIdentifier));
-            if (owner is null || owner.Value != sid.Value)
-                throw new InvalidDataException("A private cohort command is required.");
-            foreach (FileSystemAccessRule rule in policy.GetAccessRules(true, true, typeof(SecurityIdentifier)))
-                if (rule.AccessControlType == AccessControlType.Allow && rule.IdentityReference.Value != sid.Value)
-                    throw new InvalidDataException("A private cohort command is required.");
-        }
-        else if ((File.GetUnixFileMode(path) & (UnixFileMode.GroupRead | UnixFileMode.GroupWrite | UnixFileMode.GroupExecute | UnixFileMode.OtherRead | UnixFileMode.OtherWrite | UnixFileMode.OtherExecute)) != 0)
-            throw new InvalidDataException("A private cohort command is required.");
+        if (!Platform.Current.IsPrivate(path)) throw new InvalidDataException("A private cohort command is required.");
     }
 
     public async ValueTask DisposeAsync()

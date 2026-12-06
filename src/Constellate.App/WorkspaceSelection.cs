@@ -34,12 +34,7 @@ internal sealed record WorkspaceSelection(string Checkout, GitWorkspaceLocation?
     {
         if (string.IsNullOrWhiteSpace(name) || name.Length > 128 || name != name.Trim() || name.EndsWith('.') ||
             name.Any(char.IsControl) || name.IndexOfAny(Path.GetInvalidFileNameChars()) >= 0) return false;
-        if (!OperatingSystem.IsWindows()) return true;
-        var suffix = name.IndexOf('.');
-        var stem = (suffix < 0 ? name : name[..suffix]).TrimEnd().ToUpperInvariant();
-        return stem is not ("CON" or "PRN" or "AUX" or "NUL" or "CONIN$" or "CONOUT$") &&
-            !(stem.Length == 4 && (stem.StartsWith("COM", StringComparison.Ordinal) || stem.StartsWith("LPT", StringComparison.Ordinal)) &&
-              "123456789¹²³".Contains(stem[3]));
+        return !Platform.Current.IsReservedName(name);
     }
 
     internal static string RequireNewCheckout(string checkout)
@@ -54,5 +49,5 @@ internal sealed record WorkspaceSelection(string Checkout, GitWorkspaceLocation?
 
     internal static bool SameCheckout(string first, string second) =>
         string.Equals(Path.TrimEndingDirectorySeparator(Path.GetFullPath(first)), Path.TrimEndingDirectorySeparator(Path.GetFullPath(second)),
-            OperatingSystem.IsWindows() ? StringComparison.OrdinalIgnoreCase : StringComparison.Ordinal);
+            Platform.Current.PathComparison);
 }

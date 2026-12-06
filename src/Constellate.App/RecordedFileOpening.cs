@@ -61,7 +61,7 @@ internal static class RecordedFileOpening
     internal static FileOnDisk Compare(string checkout, string path, string recordedDigest)
     {
         var root = Path.TrimEndingDirectorySeparator(Path.GetFullPath(checkout));
-        var comparison = OperatingSystem.IsWindows() ? StringComparison.OrdinalIgnoreCase : StringComparison.Ordinal;
+        var comparison = Platform.Current.PathComparison;
         for (var folder = Path.GetDirectoryName(Path.GetFullPath(path));
              folder is not null && !string.Equals(Path.TrimEndingDirectorySeparator(folder), root, comparison);
              folder = Path.GetDirectoryName(folder))

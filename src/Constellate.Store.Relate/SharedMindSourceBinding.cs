@@ -1,9 +1,7 @@
 using System.Diagnostics;
 using System.Buffers.Binary;
 using System.Globalization;
-using System.Security.AccessControl;
 using System.Security.Cryptography;
-using System.Security.Principal;
 using System.Text;
 using System.Text.Json;
 using System.Text.Json.Serialization;
@@ -33,7 +31,7 @@ public sealed partial class SharedMindSourceBinding
         GitWorkspaceDiscovery.RequireRealPath(root);
         if (!GitWorkspaceDiscovery.Inside(root, Path.Combine(location.Home, ".relate"))) throw GitWorkspaceDiscovery.Conflict();
         var head = await HeadAsync(location, ct);
-        static string PhysicalIdentity(string path) => OperatingSystem.IsWindows() ? Path.GetFullPath(path).ToUpperInvariant() : Path.GetFullPath(path);
+        static string PhysicalIdentity(string path) => Platform.Current.PathIdentity(Path.GetFullPath(path));
         var repository = "repo:" + Hash(Encoding.UTF8.GetBytes(PhysicalIdentity(location.CommonDirectory)));
         var worktree = "worktree:" + Hash(Encoding.UTF8.GetBytes(PhysicalIdentity(location.GitDirectory) + "\0" +
             (location.Branch == "detached" ? "detached:" + head : location.Branch)));
@@ -297,17 +295,7 @@ public sealed partial class SharedMindSourceBinding
         finally { foreach (var row in rows) row.Dispose(); }
     }
 
-    internal static void CreatePrivate(string path)
-    {
-        if (OperatingSystem.IsWindows())
-        {
-            var security = new DirectorySecurity(); security.SetAccessRuleProtection(true, false);
-            security.AddAccessRule(new FileSystemAccessRule(WindowsIdentity.GetCurrent().User!, FileSystemRights.FullControl,
-                InheritanceFlags.ContainerInherit | InheritanceFlags.ObjectInherit, PropagationFlags.None, AccessControlType.Allow));
-            new DirectoryInfo(path).Create(security);
-        }
-        else Directory.CreateDirectory(path, UnixFileMode.UserRead | UnixFileMode.UserWrite | UnixFileMode.UserExecute);
-    }
+    internal static void CreatePrivate(string path) => Platform.Current.CreatePrivateDirectory(path);
     private static bool EngineFile(string path)
     {
         var name = path.Split('/')[^1];

@@ -4,6 +4,9 @@
   </PropertyGroup>
   <ItemGroup>
     <Compile Include="../Shared/CliProcessCreation.cs" Link="Shared/CliProcessCreation.cs" />
+    <!-- The platform layer (docs/cross-platform/platform-layer.md), linked as source like the other shared files. -->
+    <Compile Include="../Shared/Platform/*.cs" LinkBase="Shared/Platform" />
+    <Using Include="Constellate.Shared" />
     <ProjectReference Include="../Constellate.Contracts/Constellate.Contracts.csproj" />
   </ItemGroup>
 </Project>

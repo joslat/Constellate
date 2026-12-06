@@ -75,7 +75,7 @@ public sealed class GitArtifactCommitProof
             ct.ThrowIfCancellationRequested();
             var common = System.IO.Path.GetFullPath(last.CommonDirectory);
             var repository = "repo:" + Convert.ToHexStringLower(SHA256.HashData(Encoding.UTF8.GetBytes(
-                OperatingSystem.IsWindows() ? common.ToUpperInvariant() : common)));
+                Platform.Current.PathIdentity(common))));
             return new(repository, path, commit, blob, actualDigest, length, DateTimeOffset.UtcNow);
         }
         catch (Exception error) when (error is IOException or UnauthorizedAccessException or ArgumentException or
