@@ -120,7 +120,7 @@ public sealed class SessionCommandContractTests
             "part (KISS, DRY, SRP)? Where are the unit and integration tests? Next: step 3: Write the exporter.\nPractices you received:\n" +
             "- Practice: Tests first.\n- Preference: Short methods.", drafted.Prompt);
         Assert.StartsWith("You stopped with step 2 open.", OverseerPlanFollowUp.Compose([2], "Done?", []));
-        Assert.EndsWith("Next: step 2: Done?\nPractices you received: none recorded.", OverseerPlanFollowUp.Compose([2], "Done?", []));
+        Assert.EndsWith("Next: step 2: Done?\nPractices you received: none current.", OverseerPlanFollowUp.Compose([2], "Done?", []));
         Assert.StartsWith("You stopped with steps 1, 2 and 5 open.", OverseerPlanFollowUp.Compose([1, 2, 5], "One", []));
 
         SceneEvent Sent(OverseerPlanFollowUp plan, string? text = null, string? revision = null) => Request(revision is null

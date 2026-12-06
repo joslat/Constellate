@@ -100,7 +100,7 @@ public sealed partial class MainWindow
             Failure(fact.Fact == SessionCommandEvent.TurnFailed ? "Claude reported a failed turn; why: not reported" : null));
 
         string? Failure(string? failed) => failed is null
-            ? interrupted is null ? null : "The last turn was interrupted: " + interrupted + "."
+            ? interrupted is null ? null : "You asked to interrupt the last turn: " + interrupted + "."
             : "The last turn failed: " + failed + (interrupted is null ? "" : "; " + interrupted) + ".";
     }
 
@@ -161,7 +161,7 @@ public sealed partial class MainWindow
         {
             Detail("The session stopped with plan steps open", name: "OverseerPlanTitle");
             if (stop!.Failure is { } failure)
-                Detail(failure + " The Overseer does not continue a failed turn on its own.", name: "OverseerPlanFailed");
+                Detail(failure + " The Overseer does not continue on its own after a failed turn or an interrupt request.", name: "OverseerPlanFailed");
             if (plan!.WrittenOutside)
                 Detail("The latest PLAN.md was written by a session Constellate did not start. Read its step before you send it.",
                     name: "OverseerPlanOutside");

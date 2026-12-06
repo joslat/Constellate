@@ -173,7 +173,7 @@ public sealed class OverseerPlanTests(ITestOutputHelper output)
         work.Inspect(session);
         await work.UntilAsync(() => work.Named("OverseerPlanDraft") is not null, "the Overseer drafted a follow-up");
         var draft = "You stopped with steps 1, 2 and 3 open. " + Questions + " Next: step 1: Write the importer.\n" +
-            "Practices you received: none recorded.";
+            "Practices you received: none current.";
         Assert.Equal(draft, work.Named("OverseerPlanDraft"));
 
         // Keep going sends after each stop, five messages at most, and then stops by itself.
@@ -245,7 +245,7 @@ public sealed class OverseerPlanTests(ITestOutputHelper output)
         work.Inspect(session);
         await work.UntilAsync(() => work.Named("OverseerPlanDraft") is not null, "the Overseer drafted a follow-up");
         var draft = "You stopped with steps 1, 2 and 3 open. " + Questions + " Next: step 1: Write the importer.\n" +
-            "Practices you received: none recorded.";
+            "Practices you received: none current.";
         Assert.Equal(draft, work.Named("OverseerPlanDraft"));
 
         work.Press("OverseerPlanKeepGoing");
@@ -256,7 +256,7 @@ public sealed class OverseerPlanTests(ITestOutputHelper output)
             work.Named("OverseerPlanNotice"));
         // What was recorded, and no more: the ledger holds that Claude reported a failed turn, not why.
         Assert.Equal("The last turn failed: Claude reported a failed turn; why: not reported. " +
-            "The Overseer does not continue a failed turn on its own.", work.Named("OverseerPlanFailed"));
+            "The Overseer does not continue on its own after a failed turn or an interrupt request.", work.Named("OverseerPlanFailed"));
         Assert.Null(work.Named("OverseerPlanStanding"));
         Assert.Equal(draft, work.Named("OverseerPlanDraft"));
         Assert.Contains("Send", work.OverseerRows());

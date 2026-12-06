@@ -40,7 +40,7 @@ public sealed record OverseerPlanFollowUp(string Plan, IReadOnlyList<int> Open, 
         var end = step.EndsWith('.') || step.EndsWith('!') || step.EndsWith('?') ? "" : ".";
         return $"You stopped with {steps} open. Are you done with the plan? Is the code simple, without repetition, one job per part " +
             $"(KISS, DRY, SRP)? Where are the unit and integration tests? Next: step {open[0]}: {step}{end}\nPractices you received:" +
-            (received.Count == 0 ? " none recorded." : string.Concat(received.Select(item =>
+            (received.Count == 0 ? " none current." : string.Concat(received.Select(item =>
                 "\n- " + (item.Kind == DecisionKind.Preference ? "Preference" : "Practice") + ": " + item.Text)));
     }
 

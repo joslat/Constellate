@@ -26,7 +26,7 @@ agent that did not write it has checked it.
    plan has open steps, the Overseer drafts, from a fixed template and with no model:
    "You stopped with steps 3 and 4 open. Are you done with the plan? Is the code simple, without repetition, one job
    per part (KISS, DRY, SRP)? Where are the unit and integration tests? Next: step 3: <its words>." then
-   "Practices you received:" and each practice or preference the session received, word for word, or "none recorded".
+   "Practices you received:" and each practice or preference the session received, word for word when it is still the current approved words, or "none current".
    Only the current, approved revision of each is quoted: one the owner has since replaced, or retracted for future
    delivery, is not. A "Review shared rules only" session gets no draft: it cannot change files. A plan with more than
    64 open steps, an open step numbered past 1024, or words that do not fit in one follow-up gets no draft, and the
