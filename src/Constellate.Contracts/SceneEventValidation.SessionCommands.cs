@@ -17,12 +17,12 @@ public static partial class SceneEventValidation
             IdObject(payload.GetProperty("Task"));
             IdObject(payload.GetProperty("Session"));
             var command = payload.GetProperty("Command");
-            Object(command, ["id", "action"], ["text", "target", "revision", "Overseer"]);
+            Object(command, ["id", "action"], ["text", "target", "revision", "Overseer", "OverseerPlan"]);
             var id = CanonicalActionId(command, "id");
             OneOf(command, "action", SessionCommandEvent.FollowUp, SessionCommandEvent.Interrupt);
             if (IsString(command, "action", SessionCommandEvent.FollowUp))
             {
-                Object(command, ["id", "action", "text"], ["revision", "Overseer"]);
+                Object(command, ["id", "action", "text"], ["revision", "Overseer", "OverseerPlan"]);
                 Text(command, "text", ContractLimits.MaxTaskBriefLength);
                 if (command.TryGetProperty("revision", out _)) Identifier(command, "revision");
                 if (command.TryGetProperty("Overseer", out var grant))
@@ -32,6 +32,7 @@ public static partial class SceneEventValidation
                     if (command.TryGetProperty("revision", out _) || command.GetProperty("text").GetString() != OverseerRuleRead.FromPayload(grant).Prompt)
                         Invalid("An Overseer grant permits the exact rule lookup only.");
                 }
+                if (command.TryGetProperty("OverseerPlan", out var plan)) OverseerPlan(command, plan);
             }
             else
             {
@@ -69,6 +70,41 @@ public static partial class SceneEventValidation
         if (!IsFullSha256Digest(native.GetProperty("digest").GetString()))
             Invalid("A command observation needs a full lowercase native frame digest.");
         return true;
+    }
+
+    /// <summary>The Overseer's drafted follow-up on the work plan (W3): its fixed words and the permission it was sent under.</summary>
+    private static void OverseerPlan(JsonElement command, JsonElement plan)
+    {
+        if (command.TryGetProperty("revision", out _) || command.TryGetProperty("Overseer", out _))
+            Invalid("An Overseer plan follow-up carries no other grant or delivery.");
+        Object(plan, ["plan", "open", "step", "received", "permission", "standing", "ordinal"]);
+        Identifier(plan, "plan");
+        var open = plan.GetProperty("open");
+        if (open.ValueKind != JsonValueKind.Array || open.GetArrayLength() is < 1 or > OverseerPlanFollowUp.MaxOpen)
+            Invalid("An Overseer plan follow-up names between one and the bounded number of open steps.");
+        var previous = 0L;
+        foreach (var step in open.EnumerateArray())
+        {
+            Integer(step, previous + 1, OverseerPlanFollowUp.MaxStep);
+            previous = step.GetInt64();
+        }
+        Text(plan, "step", ContractLimits.MaxRevisionTextLength);
+        var received = plan.GetProperty("received");
+        if (received.ValueKind != JsonValueKind.Array || received.GetArrayLength() > OverseerPlanFollowUp.MaxReceived)
+            Invalid("An Overseer plan follow-up quotes a bounded list of received items.");
+        foreach (var item in received.EnumerateArray())
+        {
+            Object(item, ["key", "revision", "kind", "text"]);
+            Identifier(item, "key");
+            Identifier(item, "revision");
+            OneOf(item, "kind", DecisionKind.Practice, DecisionKind.Preference);
+            Text(item, "text", ContractLimits.MaxRevisionTextLength);
+        }
+        _ = CanonicalActionId(plan, "permission");
+        Boolean(plan, "standing");
+        Integer(plan.GetProperty("ordinal"), 1, plan.GetProperty("standing").GetBoolean() ? OverseerPlanFollowUp.StandingCap : 1);
+        if (command.GetProperty("text").GetString() != OverseerPlanFollowUp.FromPayload(plan).Prompt)
+            Invalid("An Overseer plan follow-up permits its drafted words only.");
     }
 
     private static Guid CanonicalActionId(JsonElement value, string name)

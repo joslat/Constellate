@@ -13,12 +13,17 @@ internal static class AgentTools
             """{"task":{"type":"string","minLength":1,"maxLength":256}}""", ["task"], true),
         Create("read_evidence", "Read a measured Check and its exact Artifact version; records no delivery.",
             """{"check":{"type":"string","minLength":1,"maxLength":256}}""", ["check"], true),
-        Create("propose_revision", "Propose exact words with Check references. Existing rules await human composer approval; an empty key becomes an assumption.",
-            """{"key":{"type":"string","minLength":1,"maxLength":256},"text":{"type":"string","minLength":1,"maxLength":8000},"evidence":{"type":"array","maxItems":64,"items":{"type":"object","properties":{"Check":{"type":"string","minLength":1,"maxLength":256}},"required":["Check"],"additionalProperties":false}}}""",
+        Create("propose_revision", "Propose exact words with Check references. Existing rules await human composer approval; an empty key " +
+            "becomes an assumption unless a kind is named or the session was started from the app; then it waits for human composer approval. " +
+            "A kind (rule, preference or practice) on a new key keeps that kind.",
+            """{"key":{"type":"string","minLength":1,"maxLength":256},"text":{"type":"string","minLength":1,"maxLength":8000},"evidence":{"type":"array","maxItems":64,"items":{"type":"object","properties":{"Check":{"type":"string","minLength":1,"maxLength":256}},"required":["Check"],"additionalProperties":false}},"kind":{"type":"string","enum":["rule","preference","practice"]}}""",
             ["key", "text", "evidence"], false)
     ];
 
     internal static bool IsWorkspaceTaskRead(string name) => name is "list_decisions" or "read_decision";
+
+    /// <summary>What a session started from the app's form may also call, unless it only reviews shared rules (W4).</summary>
+    internal static bool IsWorkspaceTaskProposal(string name) => name is "propose_revision" or "read_evidence";
 
     internal static readonly Tool[] WorkspaceTaskDefinitions = Definitions.Where(tool => IsWorkspaceTaskRead(tool.Name)).ToArray();
     internal static readonly Tool[] RuleReadDefinitions = [Definitions.Single(tool => tool.Name == "read_decision")];

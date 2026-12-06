@@ -242,11 +242,18 @@ public sealed partial class RelateMindStore
         await RequireSession(tx, e.Session!, e.Harness);
         var p = e.Payload;
         if (Text(p, "PROPOSED_BY") != e.Session) throw Error(MindStoreError.Forbidden, "Proposal belongs to another session.");
-        var key = Text(p.GetProperty("Decision"), "key");
+        var decision = p.GetProperty("Decision");
+        var key = Text(decision, "key");
+        var kind = OptionalText(decision, "kind");
         var revision = p.GetProperty("Revision");
         var id = Text(revision, "id");
         await Absent(tx, "MATCH (r:Revision {id:$id}) RETURN r", id);
         var head = await HeadAsync(tx, key);
+        var exists = head is not null || (await Rows(tx, "MATCH (d:Decision {key:$key}) RETURN d", new { key })).Count != 0;
+        // A kind is kept only by the proposal that creates its key (W4). Such a proposal, and any later one on a key that
+        // still has no head, waits for the composer. Only a first proposal without a kind installs an assumption.
+        if (kind is not null && exists) throw Error(MindStoreError.Conflict, "A decision kind is set only by the proposal that creates its key.");
+        var waits = head is null && (kind is not null || exists);
         var evidence = EvidenceIds(p);
         MindPolicy.ValidateProposal(head is not null, evidence.Length);
         foreach (var check in evidence) await Require(tx, "MATCH (c:Check {id:$id}) RETURN c", check);
@@ -254,17 +261,18 @@ public sealed partial class RelateMindStore
         {
             await RequireWorkspace(tx);
             if (OptionalText(revision, "text") is null) throw Error(MindStoreError.InvalidInput, "Initial assumption requires its literal text.");
-            await Run(tx, "MATCH (w:Workspace {id:$workspace}) MERGE (d:Decision {key:$key}) ON CREATE SET d.scope='workspace' MERGE (w)-[:HAS_DECISION]->(d)", new { workspace = options.Workspace, key });
+            await Run(tx, "MATCH (w:Workspace {id:$workspace}) MERGE (d:Decision {key:$key}) ON CREATE SET d.scope='workspace', d.kind=$kind MERGE (w)-[:HAS_DECISION]->(d)", new { workspace = options.Workspace, key, kind });
         }
         await Run(tx, "MATCH (s:Session {id:$session}) CREATE (r:Revision {id:$id,state:'proposed'}) SET r.text=$text,r.basis=$basis,r.at=CASE WHEN $at IS NULL THEN null ELSE datetime($at) END CREATE (r)-[:PROPOSED_BY]->(s)",
             new { session = e.Session, id, text = OptionalText(revision, "text"), basis = OptionalText(revision, "basis"), at = OptionalText(revision, "at") });
         foreach (var check in evidence)
             await Run(tx, "MATCH (r:Revision {id:$id}), (c:Check {id:$check}) CREATE (r)-[:SUPPORTED_BY]->(c)", new { id, check });
-        if (head is null)
+        if (head is null && !waits)
             await Run(tx, "MATCH (d:Decision {key:$key}),(r:Revision {id:$id}) SET r.basis='agent-inferred', r.at=datetime($at) CREATE (d)-[:HEAD]->(r)", new { key, id, at = e.At.ToString("O") });
         // The proposal joins the graph in the statement that writes it: its rule, its candidate and its proposer.
+        // A waiting proposal was made against no head, so it keeps no expected head.
         var written = await Rows(tx, "MATCH (d:Decision {key:$key}), (r:Revision {id:$id}), (s:Session {id:$session}) CREATE (p:LedgerProposal {revision:$id,key:$key,expectedHead:$expected}) CREATE (d)-[:HAS_PROPOSAL]->(p), (p)-[:PROPOSES]->(r), (p)-[:MADE_BY]->(s) RETURN p.revision AS revision",
-            new { id, key, session = e.Session, expected = head?.Id ?? id });
+            new { id, key, session = e.Session, expected = waits ? null : head?.Id ?? id });
         if (written.Count != 1) throw Error(MindStoreError.DataIntegrityError, "Proposal lost its rule, candidate or proposer.");
     }
 
@@ -300,12 +308,16 @@ public sealed partial class RelateMindStore
             await CaptureWordsAsync(tx, p.GetProperty("Interaction"));
             return false;
         }
-        var head = await HeadAsync(tx, key) ?? throw Error(MindStoreError.DataIntegrityError, "Decision lost its head.");
-        if (head.Id != proposals[0]["expected"].As<string>()) throw Error(MindStoreError.Conflict, "Decision head changed after proposal.");
-        if (p.TryGetProperty("SUPERSEDES", out var prior) && prior.GetString() != head.Id)
+        var head = await HeadAsync(tx, key);
+        // A proposal that waited on a key without a head has no expected head. Its approval installs the first head.
+        var expected = proposals[0]["expected"].As<string?>();
+        if (expected is null ? head is not null : head is null)
+            throw expected is null ? Error(MindStoreError.Conflict, "Decision head changed after proposal.") : Error(MindStoreError.DataIntegrityError, "Decision lost its head.");
+        if (head is not null && head.Id != expected) throw Error(MindStoreError.Conflict, "Decision head changed after proposal.");
+        if (p.TryGetProperty("SUPERSEDES", out var prior) && prior.GetString() != head?.Id)
             throw Error(MindStoreError.Conflict, "Approval supersession does not match expected head.");
         var issued = await Rows(tx, "MATCH (:Packet)-[:INCLUDES]->(r:Revision {id:$id}) RETURN count(r) AS count", new { id = candidateId });
-        var everHead = head.Id == candidateId || (await Rows(tx, "MATCH (:Revision)-[:SUPERSEDES]->(r:Revision {id:$id}) RETURN count(r) AS count", new { id = candidateId })).Single()["count"].As<long>() > 0;
+        var everHead = head?.Id == candidateId || (await Rows(tx, "MATCH (:Revision)-[:SUPERSEDES]->(r:Revision {id:$id}) RETURN count(r) AS count", new { id = candidateId })).Single()["count"].As<long>() > 0;
         var fresh = MindPolicy.ShouldCreateApprovalRevision(everHead, issued.Single()["count"].As<long>() > 0);
         if (fresh != (id != candidateId))
             throw Error(MindStoreError.Conflict, "Approval result identity does not preserve issued revision history.");
@@ -319,11 +331,15 @@ public sealed partial class RelateMindStore
                 await Run(tx, "MATCH (r:Revision {id:$id}), (c:Check {id:$check}) CREATE (r)-[:SUPPORTED_BY]->(c)", new { id, check = evidence["id"].As<string>() });
         }
         await CaptureWordsAsync(tx, p.GetProperty("Interaction"));
-        await Run(tx, "MATCH (d:Decision {key:$key})-[edge:HEAD]->(old:Revision), (r:Revision {id:$id}), (i:Interaction {id:$interaction}) DELETE edge SET old.state='superseded',r.text=$text,r.basis='user-stated',r.state='approved',r.at=datetime($at) CREATE (d)-[:HEAD]->(r), (r)-[:SUPERSEDES]->(old), (r)-[:DERIVED_FROM]->(i)",
-            new { key, id, interaction, text = Text(r, "text"), at = Text(r, "at") });
+        if (head is null)
+            await Run(tx, "MATCH (d:Decision {key:$key}), (r:Revision {id:$id}), (i:Interaction {id:$interaction}) WHERE NOT EXISTS { (d)-[:HEAD]->() } SET r.text=$text,r.basis='user-stated',r.state='approved',r.at=datetime($at) CREATE (d)-[:HEAD]->(r), (r)-[:DERIVED_FROM]->(i)",
+                new { key, id, interaction, text = Text(r, "text"), at = Text(r, "at") });
+        else
+            await Run(tx, "MATCH (d:Decision {key:$key})-[edge:HEAD]->(old:Revision), (r:Revision {id:$id}), (i:Interaction {id:$interaction}) DELETE edge SET old.state='superseded',r.text=$text,r.basis='user-stated',r.state='approved',r.at=datetime($at) CREATE (d)-[:HEAD]->(r), (r)-[:SUPERSEDES]->(old), (r)-[:DERIVED_FROM]->(i)",
+                new { key, id, interaction, text = Text(r, "text"), at = Text(r, "at") });
         // The approval joins the graph in the statement that writes it: the revision it approved and the proposal it answered.
         var approval = await Rows(tx, "MATCH (r:Revision {id:$result}), (p:LedgerProposal {revision:$candidate}) CREATE (a:LedgerApproval {candidate:$candidate,interaction:$interaction,key:$key,replaces:$replaces,result:$result,words:$words,snapshot:$snapshot}) CREATE (a)-[:APPROVES]->(r), (a)-[:ANSWERS]->(p) RETURN a.result AS result",
-            new { candidate = candidateId, interaction, key, replaces = head.Id, result = id, words = Text(r, "text"), snapshot = JsonSerializer.Serialize(new Revision(id, Text(r, "text"), "user-stated", "approved", e.At, true)) });
+            new { candidate = candidateId, interaction, key, replaces = head?.Id, result = id, words = Text(r, "text"), snapshot = JsonSerializer.Serialize(new Revision(id, Text(r, "text"), "user-stated", "approved", e.At, true)) });
         if (approval.Count != 1) throw Error(MindStoreError.DataIntegrityError, "Approval lost its revision or its proposal.");
         return true;
     }
@@ -398,8 +414,16 @@ public sealed partial class RelateMindStore
         r.Properties.TryGetValue("origin", out var origin) ? SharedMindValidation.Parse<SharedMindOrigin>(origin.As<string>()) : null);
     private async Task<Revision?> HeadAsync(IAsyncQueryRunner tx, string key)
     {
-        var rows = await Rows(tx, "MATCH (w:Workspace {id:$workspace})-[:HAS_DECISION]->(d:Decision {key:$key})-[:HEAD]->(r:Revision) RETURN r", new { workspace = options.Workspace, key });
+        var rows = await Rows(tx, "MATCH (w:Workspace {id:$workspace})-[:HAS_DECISION]->(d:Decision {key:$key})-[:HEAD]->(r:Revision) RETURN r,d.kind AS kind", new { workspace = options.Workspace, key });
         if (rows.Count > 1) throw Error(MindStoreError.DataIntegrityError, "Decision has multiple heads.");
-        return rows.Count == 0 ? null : RevisionFrom(rows[0]["r"].As<INode>(), true);
+        return rows.Count == 0 ? null : RevisionFrom(rows[0]["r"].As<INode>(), true) with { Kind = DecisionKind.Read(rows[0]["kind"].As<string?>()) };
+    }
+
+    /// <summary>The stored kind of an existing decision of this workspace, a rule when it has none, or null when the key is new.</summary>
+    private async Task<string?> DecisionKindAsync(IAsyncQueryRunner tx, string key)
+    {
+        var rows = await Rows(tx, "MATCH (d:Decision {key:$key}) RETURN d.kind AS kind", new { key });
+        if (rows.Count > 1) throw Error(MindStoreError.DataIntegrityError, "Decision key is ambiguous.");
+        return rows.Count == 0 ? null : DecisionKind.Read(rows[0]["kind"].As<string?>());
     }
 }

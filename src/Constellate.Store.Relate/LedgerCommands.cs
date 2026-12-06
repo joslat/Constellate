@@ -46,26 +46,34 @@ public sealed partial class RelateMindStore
         }
     }
 
-    public async Task<Revision> ProposeRevisionAsync(SessionRef by, string key, string text, EvidenceRef[] evidence, CancellationToken ct)
+    public Task<Revision> ProposeRevisionAsync(SessionRef by, string key, string text, EvidenceRef[] evidence, CancellationToken ct) =>
+        ProposeRevisionAsync(by, key, text, evidence, null, ct);
+
+    public async Task<Revision> ProposeRevisionAsync(SessionRef by, string key, string text, EvidenceRef[] evidence, string? kind, CancellationToken ct)
     {
         ValidateSessionRef(by);
         SceneEventValidation.Identifier(key);
         MindPolicy.ValidateText(text);
         if (evidence is null || evidence.Length > ContractLimits.MaxEvidenceReferences)
             throw Error(MindStoreError.InvalidInput, "Invalid evidence bounds.");
+        if (kind is not null && !DecisionKind.IsKnown(kind)) throw Error(MindStoreError.InvalidInput, "Unknown decision kind.");
         return await WriteAsync(async tx =>
         {
             var harness = await SessionHarnessAsync(tx, by.Session);
             var id = NewId("revision:");
             var at = DateTimeOffset.UtcNow;
+            // The kind is recorded only by the proposal that creates its key. An existing key keeps its own kind.
+            var existing = await DecisionKindAsync(tx, key);
+            object decision = existing is null && kind is not null ? new { key, kind } : new { key };
             var observed = HostEvent(by.Session, harness, SceneKind.InputNeeded, new
             {
-                Decision = new { key }, Revision = new { id, text, basis = "agent-inferred", state = "proposed", at },
+                Decision = decision, Revision = new { id, text, basis = "agent-inferred", state = "proposed", at },
                 PROPOSED_BY = by.Session, SUPPORTED_BY = evidence.Select(item => item.Check).ToArray()
             }, at: at);
             await RecordHostAsync(tx, observed, EventCapabilities.Proposals, ct);
             var row = await Require(tx, "MATCH (r:Revision {id:$id}) RETURN r", id);
-            return RevisionFrom(row["r"].As<INode>(), (await HeadAsync(tx, key))?.Id == id);
+            return RevisionFrom(row["r"].As<INode>(), (await HeadAsync(tx, key))?.Id == id) with
+            { Kind = DecisionKind.Read(await DecisionKindAsync(tx, key)) };
         }, ct);
     }
 
@@ -79,13 +87,14 @@ public sealed partial class RelateMindStore
             var provenance = await Rows(tx, "MATCH (e:SceneEvent {workspace:$workspace,interaction:$interaction,composerWords:true}) RETURN e.seq AS seq", new { workspace = options.Workspace, interaction = yourWords.Id });
             if (words["author"].As<string>() != "you" || provenance.Count == 0)
                 throw Error(MindStoreError.Forbidden, "Approval requires trusted composer-origin words.");
-            var previous = await Rows(tx, "MATCH (a:LedgerApproval {candidate:$candidate,interaction:$interaction}) RETURN a.snapshot AS snapshot,a.targetKind AS targetKind", new { candidate = revisionId, interaction = yourWords.Id });
+            var previous = await Rows(tx, "MATCH (a:LedgerApproval {candidate:$candidate,interaction:$interaction}) RETURN a.snapshot AS snapshot,a.targetKind AS targetKind,a.key AS key", new { candidate = revisionId, interaction = yourWords.Id });
             if (previous.Count > 0)
             {
                 // Operational retries return the immutable authorized result; explicit recovery owns publication.
                 // The durable target kind, not the candidate ID or current mutable state, selects this behavior.
                 var prior = previous.Single();
-                return (Revision: JsonSerializer.Deserialize<Revision>(prior["snapshot"].As<string>())!, Recover: prior["targetKind"]?.ToString() != "file-candidate");
+                return (Revision: JsonSerializer.Deserialize<Revision>(prior["snapshot"].As<string>())! with { Kind = await DecisionKindAsync(tx, prior["key"].As<string>()) },
+                    Recover: prior["targetKind"]?.ToString() != "file-candidate");
             }
             var file = await FileCandidateAsync(tx, revisionId);
             if (file is not null)
@@ -99,7 +108,7 @@ public sealed partial class RelateMindStore
                     Revision = new { id, fileInteraction.text, basis = "user-stated", state = "approved", at = fileAt }, Interaction = fileInteraction
                 }, "host:approval:" + Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(revisionId + "\0" + yourWords.Id))).ToLowerInvariant(), fileAt);
                 await RecordHostAsync(tx, fileEvent, EventCapabilities.Approval, ct);
-                return (Revision: new Revision(id, fileInteraction.text, "user-stated", "approved", fileAt, true), Recover: true);
+                return (Revision: new Revision(id, fileInteraction.text, "user-stated", "approved", fileAt, true) { Kind = await DecisionKindAsync(tx, key) }, Recover: true);
             }
             var proposal = await Rows(tx, "MATCH (p:LedgerProposal {revision:$candidate}), (r:Revision {id:$candidate})-[:PROPOSED_BY]->(s:Session)-[:RUN_ON]->(h:Harness) RETURN p.key AS key,s.id AS session,h.id AS harness", new { candidate = revisionId });
             if (proposal.Count != 1) throw Error(MindStoreError.NotFound, "Candidate proposal does not exist.");
@@ -115,7 +124,8 @@ public sealed partial class RelateMindStore
                 Revision = new { id = resultId, interaction.text, basis = "user-stated", state = "approved", at }, Interaction = interaction
             }, source, at);
             await RecordHostAsync(tx, observed, EventCapabilities.Approval, ct);
-            return (Revision: new Revision(resultId, interaction.text, "user-stated", "approved", at, true), Recover: true);
+            return (Revision: new Revision(resultId, interaction.text, "user-stated", "approved", at, true)
+                { Kind = await DecisionKindAsync(tx, proposal[0]["key"].As<string>()) }, Recover: true);
         }, ct);
         if (result.Recover) await RecoverExportsAsync(ct);
         return result.Revision;

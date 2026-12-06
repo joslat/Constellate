@@ -45,7 +45,11 @@ public sealed class LegacyWriterRefusalTests
             new("checkpoint-lab", MindDirectory: source.MindDirectory, SharedMind: source));
         await current.ReconcileMindAsync(snapshot, new(source.Identity, 0), default);
         Assert.Equal(JsonSerializer.Serialize(oldEvents), JsonSerializer.Serialize(await current.ReadEventsAsync(0, 100, default)));
-        Assert.Equal(oldHead, Assert.Single(await current.ListDecisionsAsync(null, default)).Head);
+        // The v1 writer reported no kind. The current reader reports the same head, read as a rule (W4), and writes no kind.
+        var migratedHead = Assert.Single(await current.ListDecisionsAsync(null, default)).Head;
+        Assert.Equal((oldHead, "rule"), (migratedHead with { Kind = null }, migratedHead.Kind));
+        var (kinds, _, _) = await process.Driver.ExecutableQuery("MATCH (d:Decision) WHERE d.kind IS NOT NULL RETURN count(d) AS count").ExecuteAsync();
+        Assert.Equal(0, Assert.Single(kinds)["count"].As<long>());
         var before = await FactsAsync(current, process.Driver);
         var failure = await Assert.ThrowsAsync<MindStoreException>(() => OldStore.OpenAsync(process.Driver, options));
         Assert.Equal(MindStoreError.DataIntegrityError, failure.Error);

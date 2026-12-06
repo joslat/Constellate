@@ -57,7 +57,7 @@ public sealed class ReplayController
         : SelectionKind == ReplaySelectionKind.FileCandidate ? SelectedFileCandidate is { } file
             ? FileCandidateReason(file) : "This file edit is not available at the current clock position."
         : ComposerCandidate is null ? "Select a pending proposal to answer."
-        : "Approve the proposal in your own words. Your exact sentence becomes the rule.";
+        : "Approve the proposal in your own words. Your exact sentence becomes the " + MemoryProjection.KindName(ComposerCandidate.Kind).ToLowerInvariant() + ".";
 
     public string FileCandidateReason(FileCandidateNode file) => !IsConnected || !FollowingLive
         ? "Replay is read-only. Return to Live to review file edits."
@@ -69,6 +69,32 @@ public sealed class ReplayController
         : fileApprovalSource is null ? "File approval is unavailable on this borrowed connection."
         : file.SourceId != fileApprovalSource ? "This source is read-only in the selected workspace."
         : "Approve rule saves your exact sentence as a fresh revision.";
+    /// <summary>
+    /// Set by a window that launches sessions: whether this app runs the process that reported a call, now. Every other call,
+    /// and every call of a window that launches nothing, has no process this app knows to be running.
+    /// </summary>
+    internal Func<ToolCallNode, bool>? OwnedProcessRunning { get; set; }
+    private (ReplayScene Scene, ToolCallProjection Calls)? toolCalls;
+
+    /// <summary>
+    /// The scene's tool calls as this window can state them. A call awaiting its return frame is open ("Working") only while this
+    /// app runs the process that reported it. A recording, a ledger another app writes, a process that stopped and an earlier run
+    /// of this app give no such knowledge, at the live moment or in history: the call's return is not reported.
+    /// </summary>
+    internal ToolCallProjection ToolCalls
+    {
+        get
+        {
+            var scene = Scene;
+            var resolved = OwnedProcessRunning is { } running ? scene.ToolCalls.Resolve(running) : scene.ToolCalls;
+            // The same calls in the same states keep the same projection, so a refresh that changed nothing changes no drawing.
+            if (toolCalls is { } cached && ReferenceEquals(cached.Scene, scene) &&
+                (ReferenceEquals(cached.Calls, resolved) || cached.Calls.Calls.SequenceEqual(resolved.Calls))) return cached.Calls;
+            toolCalls = (scene, resolved);
+            return resolved;
+        }
+    }
+
     public event EventHandler? Changed;
     internal void MarkNavigation() => Interlocked.Increment(ref navigationVersion);
     private void Navigated() { MarkNavigation(); Changed?.Invoke(this, EventArgs.Empty); }

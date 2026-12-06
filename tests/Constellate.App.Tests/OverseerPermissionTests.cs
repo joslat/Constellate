@@ -562,7 +562,13 @@ public sealed class OverseerPermissionTests(ITestOutputHelper output)
             await UntilAsync(() => Owner.OwnedBriefControls(Session).Activity.CanFollowUp &&
                 !Window.GetLogicalDescendants().OfType<TextBlock>().Any(block => block.Name == "OwnedSessionCommandStatus"),
                 "the window settled after the Overseer turn");
-            return Assert.Single(Controller.Scene.SessionCommands.Values);
+            // A successful turn's reply is recorded separately from its result fact, and may follow it.
+            var command = Assert.Single(Controller.Scene.SessionCommands.Values);
+            if (Controller.Scene.SessionCommandFacts.Any(fact => fact.Id == command.Id && fact.Fact == SessionCommandEvent.TurnSucceeded))
+                await UntilAsync(() => MemorySearchPresentation.Sources(Controller.Document, Controller.Scene.Seq).Any(turn =>
+                    turn.Kind == SceneKind.TurnEnded && turn.InteractionId == "claude-reply:" + command.Id.ToString("N")),
+                    "the reply of the Overseer turn was recorded");
+            return command;
         }
 
         /// <summary>No request in the ledger, no message to the process beyond its brief, no permission held, no dialog.</summary>

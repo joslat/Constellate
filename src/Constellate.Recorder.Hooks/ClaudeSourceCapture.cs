@@ -80,13 +80,13 @@ internal static class ClaudeSourceCapture
         var snapshot = Path.Combine(directory, digest[7..] + ".cs");
         await WriteNewAsync(snapshot, bytes, ct);
         if (Digest(await ReadRealAsync(path, ct)) != digest || Digest(await ReadRealAsync(snapshot, ct)) != digest) throw Invalid();
-        var identity = CliEventRecorder.Hash(Path.GetFileName(launch.Directory) + "\0" + proof.Call);
+        var identity = ClaudeToolCalls.FixedFileIdentity(Path.GetFileName(launch.Directory), proof.Call);
         var artifact = "claude:" + identity + ":" + digest;
         var value = new { id = artifact, path = options.Target, digest };
         var payload = options.Role == ClaudeCodingRole.Fixer
             ? JsonSerializer.SerializeToElement(new { Artifact = value, SUPERSEDES = options.FailedImporter!.ArtifactId })
             : JsonSerializer.SerializeToElement(new { Artifact = value });
-        var observed = new SceneEvent(0, "cli:file:" + identity, DateTimeOffset.UtcNow, options.Launch.Binding.Workspace,
+        var observed = new SceneEvent(0, ClaudeToolCalls.FileObservationSource(identity), DateTimeOffset.UtcNow, options.Launch.Binding.Workspace,
             options.Launch.Binding.Session, HarnessId.ClaudeCode, SceneKind.FileWritten, Observed.Observed, payload);
         var receipt = await recorder.RecordAsync(observed, ProjectionDisposition.Applied);
         return new(observed, snapshot, digest, artifact, receipt);

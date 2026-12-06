@@ -19,6 +19,7 @@ public sealed partial class LiveWorkspaceSession
     private string? activeBriefSession;
     private CancellationTokenSource? briefStop;
     private ClaudeBriefSession? activeBriefInteraction;
+    private bool activeBriefRuleReadOnly;
     internal event Action? OwnedBriefActivityChanged;
 
     internal bool SupportsBriefs => briefExecutable is not null;
@@ -41,6 +42,24 @@ public sealed partial class LiveWorkspaceSession
             }
         }
     }
+    /// <summary>
+    /// Whether this app runs the process that reported this call, now: the process of an owned session or a kept chat this app
+    /// started, until its input closes at its exit; or the process of a checkpoint workflow role, until its exit. A continuing
+    /// process started after the call was recorded did not report it. Any other session, and any session of an earlier run of
+    /// the app, has no process this app knows to be running.
+    /// </summary>
+    internal bool OwnedProcessRunning(ToolCallNode call)
+    {
+        lock (sync)
+        {
+            if (closed) return false;
+            foreach (var (role, session) in codingSessions)
+                if (session == call.Session) return claudeCoding?.ProcessRunning(role) == true;
+            return activeBriefSession == call.Session && latestBrief?.IsCompleted == false && activeBriefInteraction is { Closed: false } &&
+                !chatContinuations.Any(item => item.Session == call.Session && item.After >= call.CalledSequence);
+        }
+    }
+
     internal bool CanStartBrief
     {
         get
@@ -69,6 +88,7 @@ public sealed partial class LiveWorkspaceSession
             var stop = new CancellationTokenSource();
             briefStop = stop;
             activeBriefTask = request.Task.TaskId;
+            activeBriefRuleReadOnly = request.RuleReadOnly;
             activeBriefSession = null;
             var interaction = new ClaudeBriefSession();
             activeBriefInteraction = interaction;

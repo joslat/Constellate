@@ -60,8 +60,10 @@ public sealed partial class LiveWorkspaceSession
     {
         get
         {
+            // A proposal from a session the owner started from the app's form needs no check before it is answered (W4).
             lock (sync) return !closed && (ledger!.Controller.SelectionKind == ReplaySelectionKind.FileCandidate
-                ? ledger.Controller.CanComposeFileCandidate || ledger.CanRetryFileAcknowledgement : ProposalReadyForComposer);
+                ? ledger.Controller.CanComposeFileCandidate || ledger.CanRetryFileAcknowledgement
+                : ProposalReadyForComposer || ledger.Controller.ComposerCandidate is { } candidate && ledger.Controller.Scene.ProposedInChat(candidate));
         }
     }
 }

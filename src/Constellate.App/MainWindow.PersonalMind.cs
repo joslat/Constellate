@@ -133,7 +133,11 @@ public sealed partial class MainWindow
                     _ => PersonalMindWords.KeepFailed
                 });
                 // What the Personal scope shows is read again from the store, not assumed from this result.
-                if (status is PersonalKeepStatus.Kept or PersonalKeepStatus.InstanceAdded) BeginPersonalRead();
+                if (status is PersonalKeepStatus.Kept or PersonalKeepStatus.InstanceAdded)
+                {
+                    AnnounceWrite(new(RelateStore.PersonalStore, "a personal rule kept", DateTimeOffset.UtcNow, rule.Id, Source: RelateWriteSource.You));
+                    BeginPersonalRead();
+                }
             };
         });
     }
@@ -166,6 +170,7 @@ public sealed partial class MainWindow
             {
                 _personalBusy = false;
                 _personalNotice = removed switch { true => PersonalMindWords.Removed, false => PersonalMindWords.RemoveMissing, _ => PersonalMindWords.RemoveFailed };
+                if (removed == true) AnnounceWrite(new(RelateStore.PersonalStore, "a personal rule removed", DateTimeOffset.UtcNow, Source: RelateWriteSource.You));
                 if (_personalKeepNotice is { } kept && item.Instances.Any(instance => instance.Revision == kept.Revision)) _personalKeepNotice = null;
                 BeginPersonalRead();
             };

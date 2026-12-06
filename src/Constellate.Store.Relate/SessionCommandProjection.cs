@@ -15,6 +15,7 @@ public sealed partial class RelateMindStore
         var target = OptionalText(command, "target");
         var revision = OptionalText(command, "revision");
         var overseer = command.TryGetProperty("Overseer", out var grant) ? OverseerRuleRead.FromPayload(grant) : null;
+        var plan = command.TryGetProperty("OverseerPlan", out var drafted) ? OverseerPlanFollowUp.FromPayload(drafted) : null;
         if (!task.StartsWith("task:", StringComparison.Ordinal) || session != "session:" + task["task:".Length..])
             throw Error(MindStoreError.NotFound, "The original owned Claude Code session is required.");
         var owner = "workspace-task:" + task["task:".Length..];
@@ -37,7 +38,7 @@ public sealed partial class RelateMindStore
         if (state["ended"] is not null || state["endRequested"] is not null ||
             state["archived"] is not null && state["archived"].As<bool>())
             throw Error(MindStoreError.Conflict, "The session is ending, ended, or archived.");
-        if (overseer is not null && state["finished"] is not null)
+        if ((overseer is not null || plan is not null) && state["finished"] is not null)
             throw Error(MindStoreError.Conflict, "The task has a recorded outcome.");
         if ((await Rows(tx, """
             MATCH (:Session {id:$session})-[:HAS_COMMAND]->(c:SessionCommand {action:'interrupt'})
@@ -63,12 +64,18 @@ public sealed partial class RelateMindStore
             await RequireDeliverableAsync(tx, revision);
         }
         if (overseer is not null) await RequireOverseerGrantAsync(tx, session, owner, overseer);
+        if (plan is not null) await RequireOverseerPlanAsync(tx, session, owner, plan);
 
         await Run(tx, """
             MATCH (s:Session {id:$session})
             CREATE (s)-[:HAS_COMMAND]->(c:SessionCommand {id:$id,action:$action,sequence:$sequence})
-            SET c.target=$target,c.revision=$revision,c.overseerKey=$overseerKey,c.overseerRevision=$overseerRevision
-            """, new { session, id, action, sequence = item.Seq, target, revision, overseerKey = overseer?.Key, overseerRevision = overseer?.Revision });
+            SET c.target=$target,c.revision=$revision,c.overseerKey=$overseerKey,c.overseerRevision=$overseerRevision,
+                c.overseerPlan=$overseerPlan,c.overseerPermission=$overseerPermission,c.overseerStanding=$overseerStanding
+            """, new
+        {
+            session, id, action, sequence = item.Seq, target, revision, overseerKey = overseer?.Key, overseerRevision = overseer?.Revision,
+            overseerPlan = plan?.Plan, overseerPermission = plan?.Permission.ToString("D"), overseerStanding = plan?.Standing
+        });
     }
 
     private async Task ProjectSessionCommandObservationAsync(IAsyncQueryRunner tx, SceneEvent item)

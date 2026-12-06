@@ -18,6 +18,8 @@ internal interface ILiveClaudeCodingRun : ILiveCodingOwner
     Task<ClaudeCodingFacts> ExecuteOnceAsync(CodingRole role, string? check, string? artifact, CancellationToken ct);
     ClaudeCodingFacts? Execution(CodingRole role);
     LiveClaudeCodingStatus Status { get; }
+    /// <summary>The role's Claude Code process was started by this owner and has not ended.</summary>
+    bool ProcessRunning(CodingRole role);
 }
 
 /// <summary>Four role associations; an original CLI exists only after an explicit workflow action.</summary>
@@ -31,6 +33,7 @@ internal sealed class LiveClaudeCodingRun(LiveCodingInputs inputs) : ILiveClaude
     private readonly Dictionary<CodingRole, Task<ClaudeCodingFacts>> attempts = [];
     private readonly Dictionary<CodingRole, ClaudeCodingFacts> facts = [];
     private readonly HashSet<CodingRole> starts = [];
+    private readonly HashSet<CodingRole> ended = [];
     private bool created;
     private bool recording;
     private bool prepared;
@@ -42,6 +45,17 @@ internal sealed class LiveClaudeCodingRun(LiveCodingInputs inputs) : ILiveClaude
     public LiveClaudeCodingStatus Status
     { get { lock (sync) return new(prepared, starts.Count, facts.Count, disposed, uncertain || facts.Values.Any(value => value.State != ClaudeCodingState.Closed)); } }
     public ClaudeCodingFacts? Execution(CodingRole role) { lock (sync) return facts.GetValueOrDefault(role); }
+
+    public bool ProcessRunning(CodingRole role)
+    {
+        lock (sync) return close is null && starts.Contains(role) && !ended.Contains(role) && attempts.TryGetValue(role, out var attempt) && !attempt.IsCompleted;
+    }
+
+    private void ProcessEnded(CodingRole role)
+    {
+        lock (sync) ended.Add(role);
+        inputs.ProcessesChanged?.Invoke();
+    }
 
     public Task CreateAsync(CancellationToken ct)
     {
@@ -140,7 +154,7 @@ internal sealed class LiveClaudeCodingRun(LiveCodingInputs inputs) : ILiveClaude
                 _ => throw new InvalidDataException("Unknown fixed role.")
             }, inputs.TaskId, Instructions(role), LiveFixtureApi.For(role), Sink, inputs.ReadCanonical)
             {
-                ExpectedRevision = expected, ExpectedEvidence = evidence, FailedImporter = source,
+                ExpectedRevision = expected, ExpectedEvidence = evidence, FailedImporter = source, ProcessEnded = () => ProcessEnded(role),
                 InitialAssumption = role == CodingRole.Importer ? InitialImporterAssumption
                     : role == CodingRole.Control ? "Export a summary of the imported rows." : null
             };
@@ -164,6 +178,8 @@ internal sealed class LiveClaudeCodingRun(LiveCodingInputs inputs) : ILiveClaude
         if (failure is not null) completion.TrySetException(failure);
         else if (observed is not null) completion.TrySetResult(observed);
         else completion.TrySetException(new IOException("No Claude execution facts were observed."));
+        // Whatever ended the attempt, no process of this role runs any more.
+        try { ProcessEnded(role); } catch (Exception error) when (error is not OutOfMemoryException) { }
     }
 
     private static string Instructions(CodingRole role) => role switch

@@ -26,7 +26,12 @@ public sealed class ClaudeBriefOptions(StandardCliOptions launch, string checkou
         ? "Review only the workspace rules available from Constellate. Use the requested rule keys and report what you find."
         : "Work only in the selected checkout, using the offered tools. Before changing files, list workspace rules for task " +
         JsonSerializer.Serialize(Launch.Key) + " and read any applicable rules. Keep protected configuration and ledger files untouched. " +
-        "Finish with a concise report. Only the human can approve a rule.";
+        MemoryPolicy + " Finish with a concise report. Only the human can approve a rule.";
+
+    /// <summary>What a session that may propose is told about what the person states in the chat (W4).</summary>
+    internal const string MemoryPolicy = "When the person states a rule, a preference or a way of working, propose it with propose_revision " +
+        "under a new key, with its kind (rule, preference or practice), the person's own words as the text and no evidence. " +
+        "It is kept only when the person approves it in Constellate.";
 
     internal void Validate()
     {
@@ -104,6 +109,8 @@ public static class ClaudeBriefRun
         var observationToken = observationDeadline?.Token ?? runToken;
         await using var files = launch.FileCapture is { } plan ? new ClaudeFileCapture(binding, plan, sink, runToken, proofToken: runToken) : null;
         var fileCalls = new HashSet<string>(StringComparer.Ordinal);
+        // Recorded calls without a recorded return, by call identity, with the tool's name when it was reported.
+        var toolCalls = new Dictionary<string, string?>(StringComparer.Ordinal);
         var startRecorded = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
         var settled = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
         var bridgeBound = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
@@ -221,9 +228,10 @@ public static class ClaudeBriefRun
             }
             if (interaction is not null && type == "user")
                 await interaction.ObserveEchoAsync(item, bytes, ordinal, received, observationToken).ConfigureAwait(false);
-            if (files is not null && type is "assistant" or "user")
+            if (type is "assistant" or "user")
             {
-                await ObserveFileToolsAsync(files, item, type, ordinal, received).ConfigureAwait(false);
+                await ObserveToolCallsAsync(item, type, bytes, ordinal, received).ConfigureAwait(false);
+                if (files is not null) await ObserveFileToolsAsync(files, item, type, ordinal, received).ConfigureAwait(false);
                 return;
             }
             if (!(type == "system" && subtype == "init") && type != "result") return;
@@ -290,6 +298,54 @@ public static class ClaudeBriefRun
                 }
                 if (item.TryGetProperty("total_cost_usd", out var total) && total.ValueKind == JsonValueKind.Number &&
                     total.TryGetDecimal(out var amount) && amount >= 0) cost = amount;
+            }
+        }
+
+        // Each top-level call of the active turn and its return, as the tool's name, the frame's digest and the time. Its
+        // arguments and its output are never recorded. A frame the ledger cannot admit is left out, so its calls are not reported.
+        async Task ObserveToolCallsAsync(JsonElement item, string type, ReadOnlyMemory<byte> bytes, long ordinal, DateTimeOffset received)
+        {
+            if (nativeSession is not { } session || Label(item, "session_id") != session ||
+                (interaction is null ? oneShotResultObserved : !interaction.HasActiveTurn) ||
+                item.TryGetProperty("parent_tool_use_id", out var parent) && parent.ValueKind != JsonValueKind.Null ||
+                bytes.Length > ClaudeToolCalls.MaxRecordedFrameBytes || !await startRecorded.Task.ConfigureAwait(false)) return;
+            CliJson.RejectDuplicates(item);
+            if (!item.TryGetProperty("message", out var message) || message.ValueKind != JsonValueKind.Object ||
+                !message.TryGetProperty("content", out var content) || content.ValueKind != JsonValueKind.Array) return;
+            string? digest = null;
+            var index = -1;
+            foreach (var block in content.EnumerateArray())
+            {
+                index++;
+                if (block.ValueKind != JsonValueKind.Object) continue;
+                var kind = Label(block, "type");
+                SceneKind observed;
+                string? call, name;
+                if (type == "assistant" && kind == "tool_use")
+                {
+                    call = Label(block, "id");
+                    name = Label(block, "name");
+                    // A repeated call identity is not a second call.
+                    if (call is not null && !toolCalls.TryAdd(call, name)) continue;
+                    observed = SceneKind.ToolCalled;
+                }
+                else if (type == "user" && kind == "tool_result" && Label(block, "tool_use_id") is { } returned && toolCalls.Remove(returned, out name))
+                {
+                    call = returned;
+                    observed = SceneKind.ToolReturned;
+                }
+                else continue;
+                digest ??= "sha256:" + Convert.ToHexStringLower(SHA256.HashData(bytes.Span));
+                var cli = new Dictionary<string, object?>
+                {
+                    ["protocol"] = "claude-code-stream-json-v1", ["run"] = run, ["ordinal"] = ordinal, ["receivedAt"] = received,
+                    ["frameDigest"] = digest, ["frameBytes"] = bytes.Length, ["type"] = type, ["blockIndex"] = index
+                };
+                if (call is not null) cli["toolCallId"] = call;
+                if (name is not null) cli["toolName"] = name;
+                await sink(new(0, SceneEventValidation.CliFrameSourceId(run, ordinal, observed, index), received, binding.Workspace,
+                    binding.Session, HarnessId.ClaudeCode, observed, Observed.Observed, JsonSerializer.SerializeToElement(new { Cli = cli })),
+                    observationToken).ConfigureAwait(false);
             }
         }
 
