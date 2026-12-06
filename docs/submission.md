@@ -107,17 +107,17 @@ the live take, is in the video kit (`script-v5-target.md`).
 | 6 | 0:35.5 | 6.0 s | Live. The owner types one sentence in the app's input box and approves. Nothing else moves. The sentence is enlarged and held two seconds after approval | You type one sentence. **It becomes the rule, word for word.** | **Live take** (the owner types) |
 | 7 | 0:41.5 | 5.0 s | Live. Two sessions turn amber | **Amber: two sessions received only the old rule.** One proposed the fix. | **Live take** |
 | 8 | 0:46.5 | 6.0 s | Live. A fresh session starts with the task only, receives revision 2, writes the importer again; the check passes | A fresh session receives your rule. **Its check passes: 24 of 24.** | **Live take** |
-| 9 | 0:52.5 | 7.0 s | Live. The passing check is selected and the white path lights; then the same path in Memory, by session, with the relationship names on the lines: checked against, produced, received, includes, derived from | Select the check. **Five hops back to the sentence you typed.** · In Memory, by session: each hop is a named relationship. | **Live take** |
+| 9 | 0:52.5 | 11.5 s | Live. The passing check is selected and the white path lights (5 s). Then the Importer is selected: the Inspector shows the Overseer's guidance, "An approved rule replaced a delivered revision" (6.5 s) | Select the check. **Five hops back to the sentence you typed.** · **The Overseer needs no model.** It reads the ledger: an approved rule replaced a revision this session received. | **Live take** (a capture from the recorded run exists and stands in) |
 | 10 | 0:59.5 | 6.5 s | Browser, enlarged and still: `01-stale-work.cypher`, with `-[:SUPERSEDES*1..]->` highlighted | **Who received only a replaced revision?** One MATCH, any number of SUPERSEDES hops. Small line: The recorded run: demo/constellate-loop.rl | Exists (the highlight is new) |
 | 11 | 1:06.0 | 5.5 s | Run in the page; two rows come back under the query | In a browser tab: **two rows.** The Importer, check failed. The Proposer, no file. | Exists |
-| 12 | 1:11.5 | 6.5 s | A terminal. The command stands whole and still for three seconds, then its two-row table: `relate query -d demo/constellate-loop.rl --read-only --markdown < demo/queries/01-stale-work.cypher` | The recorded run is one .rl file. **One line, the same two rows.** | **New: a terminal, 30 seconds of the owner's screen** |
+| 12 | 1:11.5 | 6.5 s | A terminal. The command stands whole and still for three seconds, then its two-row table: `relate query -d demo/constellate-loop.rl --read-only < demo/queries/01-stale-work.cypher`, in Relate's own table format | The recorded run is one .rl file. **One line, the same two rows.** | **New: a terminal, 30 seconds of the owner's screen** |
 | 13 | 1:18.0 | 5.5 s | How a delivery is recorded, the animated diagram | **One writer:** fixed, parameterized Cypher over Bolt. **No model writes the ledger.** | Exists (retimed; new caption) |
 | 14 | 1:23.5 | 2.0 s | Title, large type | **No ledger? Ask Git history.** | New card (headless) |
 | 15 | 1:25.5 | 8.0 s | The Cypher box on Relate's repository: the query, Run, the rows | **Relate's repository again.** One rule, 8 revisions, 6 to 30 November. Relate's WebAssembly build walks them all in this tab. | Exists (trimmed) |
 | 16 | 1:33.5 | 6.5 s | The constellation of block/goose, enlarged, with its finding open | **block/goose:** two instruction files disagree about the keyring. **370 commits were made while both texts stood.** | Re-film, enlarged (headless) |
 | 17 | 1:40.0 | 12.5 s | Close, built. A green check; a white line draws through the file, the session, the delivery and the rule to the sentence; two amber marks; then the address, held six seconds | **Which instruction is behind this result?** The sentence you approved. · **Who received only the old one?** Two sessions. · **Now open Relate's own repository.** joslat.github.io/Constellate/explore, in a browser tab, nothing to install. Built with Relate by Neo4j | Re-render (headless): the delivery joins the line |
 
-Total 112.5 s (1:52.5). Three and a half seconds are in hand under 1:56, for the live beats.
+Total 117.0 s (1:57) with shot 9 at 11.5 s; every shot after it starts 4.5 s later than the table says. Three seconds are in hand under 2:00. If the live beats need more, the diagram (shot 13) goes first.
 
 ### Opening 2: the vision first (the owner's order, word for word)
 
@@ -147,11 +147,13 @@ came before anything had happened (0:11 in the first draft), so it stands after 
 ledger" has been seen. The earliest place the readers' findings allow is after shot 3; it would then split the
 story between the delivery and the failed check.
 
-**The overseer and other harnesses.** The app has an Overseer (a suggested reply, and a permission to send one
-reply that the owner can revoke), and code for Copilot and Codex. Neither is on the README's list of what works:
-the live loop was proven on Claude Code only, and the Overseer's walkthrough was set aside on 4 December. The
-film shows them only if the rehearsal shows them working; "You oversee it" is true today, because only the
-owner approves a rule.
+**The overseer and other harnesses.** An audit on 6 December (`overseer-audit.md` in the video kit) found that the
+Overseer is rule-based and uses no model: in the Inspector it reads the ledger and says when the selected session
+was delivered a revision that an approved one has since replaced. That shows on the public recording and is in
+shot 9. Live, it can send one fixed lookup of that revision to a rule-review session with the owner's permission;
+the store's side of that is tested, its dialog is not, and the film does not show it unless the rehearsal does.
+The model-backed overseer of the design is not built. Copilot and Codex are incomplete: the live loop was proven
+on Claude Code only.
 
 ### What exists and what is new
 
