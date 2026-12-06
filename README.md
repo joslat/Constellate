@@ -323,7 +323,7 @@ them.
 | [browser-use/browser-use](https://joslat.github.io/Constellate/explore/?repo=browser-use) | commits since 1 September 2025 (19,706 entries) | On 4 November 2026 `CLAUDE.md` was rewritten for version 1.0. 21 of the 148 files in the tree were last changed while the old description stood, 3 of them by the rewrite's own commits that day |
 
 **On your own repository.** The importer reads any local clone with `git` only and runs nothing from it. On
-6 December it built a store from a year of block/goose in 11 seconds:
+6 December it built a store from block/goose's commits since 1 November 2026 (8,853 entries) in 11 seconds:
 
 ```powershell
 git clone --bare https://github.com/<owner>/<repository> ../mine.git
