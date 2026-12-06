@@ -45,8 +45,7 @@ The README has the short table. This page keeps the full account, as it stood on
   ([baseline](docs/reviews/2026-12-05-baseline.md)). The desktop app's own tests, 781 on 6 December, all passed in the last full run; one earlier run that night had
   one failure, a temporary-folder cleanup race that passed when rerun. Point them at the pinned binary
   first: `$env:CONSTELLATE_RELATE_BINARY = pwsh tools/relate/Get-Relate.ps1 | Select-Object -Last 1`, then
-  `dotnet test Constellate.slnx -c Release`. The full-suite workflow (`CI`) runs on GitHub's Linux machine for
-  every push and passes there. On GitHub's Windows and macOS machines part of the suite fails, for reasons not
+  `dotnet test Constellate.slnx -c Release`. The full-suite workflow (`CI`) is set to run on GitHub's Linux machine for every push; its Linux job last ran, and passed, on 5 December, before the repository went private. On GitHub's Windows and macOS machines part of the suite fails, for reasons not
   yet found, so those two run only when the workflow is started by hand. `Judge path` is the workflow that checks
   what this page promises, on all three systems.
 - **Size.** Built for a task or a week of work. The app limits its own stores to about 20,000 entries; that is this
