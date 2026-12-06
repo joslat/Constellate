@@ -123,6 +123,7 @@ public sealed partial class LiveWorkspaceSession : IAsyncDisposable
             options.CodexAllowanceExecutablePath is not null, options.HandoverClaudeExecutablePath is not null);
         RunDirectory = run; DataDirectory = storage.DataDirectory; Workspace = storage.Workspace; sourceVersions = new(run); this.dotnetPath = dotnetPath;
         InitializeAllowance(options, allowanceReader, accountAllowanceReader);
+        LoadKeptChats();
     }
 
     public static Task<LiveWorkspaceSession> OpenAsync(LiveWorkspaceOptions options, Action<Action> dispatch, CancellationToken ct = default)
@@ -380,6 +381,9 @@ public sealed partial class LiveWorkspaceSession : IAsyncDisposable
             catch (Exception error) when (error is not OutOfMemoryException) { /* The original command may have unconfirmed evidence. */ }
         if (briefEnd is not null)
             try { await briefEnd.ConfigureAwait(false); }
+            catch (Exception error) when (error is not OutOfMemoryException) { /* Request failures are shown by the original action. */ }
+        if (keptChatEnd is not null)
+            try { await keptChatEnd.ConfigureAwait(false); }
             catch (Exception error) when (error is not OutOfMemoryException) { /* Request failures are shown by the original action. */ }
         if (taskFinish is not null)
             try { await taskFinish.ConfigureAwait(false); }

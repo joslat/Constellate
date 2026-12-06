@@ -788,9 +788,11 @@ public sealed partial class MainWindow : Window
             FullDetail("Task id: " + task);
             Section("TASK BRIEF");
             Detail(brief, name: "OwnedSessionBrief");
-            Detail(session.Ended is { } ended ? "Process exited " + ReplayTime.Format(ended) : "Process exit not reported");
+            Detail(ChatResumePresentation.ExitLine(session.Ended,
+                _controller.IsReplay || BrowsingArchive ? null : _workspace?.KeptChatLastExit(session)));
             RenderOwnedSessionCommands(session);
             RenderOwnedSessionEnd(session);
+            RenderChatResume(session);
             RenderTaskCompletion(task);
             if (_controller.View != ReplayView.Memory) OpenTaskMemoryAction(task);
         }

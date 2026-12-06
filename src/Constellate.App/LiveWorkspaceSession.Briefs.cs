@@ -4,7 +4,8 @@ using Constellate.Recorder.Hooks;
 
 namespace Constellate.App;
 
-internal sealed record OwnedBriefRequest(WorkspaceTaskAttempt Task, ClaudeBriefModel Model, bool RuleReadOnly = false);
+internal sealed record OwnedBriefRequest(WorkspaceTaskAttempt Task, ClaudeBriefModel Model, bool RuleReadOnly = false,
+    bool KeepChat = false);
 internal sealed record OwnedBriefOutcome(string TaskId, string SessionId, ClaudeBriefResult Facts);
 
 public sealed partial class LiveWorkspaceSession
@@ -50,11 +51,11 @@ public sealed partial class LiveWorkspaceSession
         }
     }
 
-    internal OwnedBriefRequest CaptureBrief(string text, ClaudeBriefModel model, bool ruleReadOnly = false)
+    internal OwnedBriefRequest CaptureBrief(string text, ClaudeBriefModel model, bool ruleReadOnly = false, bool keepChat = false)
     {
         if (!CanStartBrief || !Enum.IsDefined(model) || (briefRoute is not null && model != ClaudeBriefModel.Sonnet))
             throw new InvalidOperationException("Starting an owned Claude Code session is unavailable.");
-        return new(host!.WorkspaceTasks.Capture(text), model, ruleReadOnly);
+        return new(host!.WorkspaceTasks.Capture(text), model, ruleReadOnly, keepChat);
     }
 
     internal Task<OwnedBriefOutcome> StartBriefAsync(OwnedBriefRequest request, CancellationToken ct)
@@ -74,36 +75,57 @@ public sealed partial class LiveWorkspaceSession
             pendingSessionCommand = null;
             pendingEnd = null;
             endDispatched = false;
-            var started = Task.Run(() => RunBriefAsync(request, interaction, stop.Token, ct), CancellationToken.None);
+            resumingChat = null;
+            var started = Task.Run(() => RunBriefAsync(request, null, 0, request.Task.Brief, interaction, stop.Token, ct), CancellationToken.None);
             briefAttempts.Add(request.Task.TaskId, started);
             return latestBrief = started;
         }
     }
 
-    private async Task<OwnedBriefOutcome> RunBriefAsync(OwnedBriefRequest request, ClaudeBriefSession interaction, CancellationToken stop, CancellationToken ct)
+    /// <summary>One owned process: a first one for a saved task request, or one that continues a kept chat on its ledger session.</summary>
+    private async Task<OwnedBriefOutcome> RunBriefAsync(OwnedBriefRequest? request, ClaudeChatResumeRecord? resume, long framesBefore,
+        string brief, ClaudeBriefSession interaction, CancellationToken stop, CancellationToken ct)
     {
         using var cancellation = CancellationTokenSource.CreateLinkedTokenSource(ct, stop, baselineLifetime.Token);
         var token = cancellation.Token;
         var selection = await WorkspaceSelection.OpenAsync(storage.Checkout, token).ConfigureAwait(false);
         if (!await storage.MatchesAsync(selection, token).ConfigureAwait(false))
             throw new InvalidDataException("The selected workspace identity changed before launch.");
-        using var scope = await host!.OpenTaskSessionAsync(request.Task, token, ruleReadOnly: request.RuleReadOnly).ConfigureAwait(false);
+        var task = request?.Task.TaskId ?? resume!.Task;
+        var ruleReadOnly = request?.RuleReadOnly ?? resume!.RuleReadOnly;
+        var model = request?.Model ?? (resume!.Model == "haiku" ? ClaudeBriefModel.Haiku : ClaudeBriefModel.Sonnet);
+        // A continued chat gets a fresh credential on its own ledger session. No task is saved and no session is created.
+        using var scope = request is not null
+            ? await host!.OpenTaskSessionAsync(request.Task, token, ruleReadOnly: ruleReadOnly).ConfigureAwait(false)
+            : host!.ReopenTaskSession(task, ruleReadOnly);
+        if (resume is not null && scope.SessionId != resume.Session)
+            throw new InvalidDataException("The kept chat does not belong to this ledger session.");
         lock (sync) activeBriefSession = scope.SessionId;
         var binding = new StandardCliBinding(new Uri(host.Address, "mcp"), Workspace, scope.SessionId, scope.GrantId, scope.Token);
         var launch = new StandardCliOptions(StandardCliHarness.ClaudeCode, briefExecutable!, dotnetPath, typeof(MindHost).Assembly.Location,
-            Path.Combine(RunDirectory, "owned-briefs"), request.Task.TaskId, binding)
+            Path.Combine(RunDirectory, "owned-briefs"), task, binding)
         { BitdeerRoute = briefRoute, Timeout = TimeSpan.FromMinutes(3) };
-        var options = new ClaudeBriefOptions(launch, storage.Checkout, request.Task.Brief, request.Model)
+        var keepChat = resume is not null || request!.KeepChat;
+        var session = scope.SessionId;
+        var options = new ClaudeBriefOptions(launch, storage.Checkout, brief, model)
         {
-            FileCaptureAssembly = request.RuleReadOnly ? null : typeof(ClaudeBriefRun).Assembly.Location,
-            Interaction = interaction, RuleReadOnly = request.RuleReadOnly, CaptureReplies = true
+            FileCaptureAssembly = ruleReadOnly ? null : typeof(ClaudeBriefRun).Assembly.Location,
+            Interaction = interaction, RuleReadOnly = ruleReadOnly, CaptureReplies = true,
+            Retention = !keepChat ? null : new ClaudeChatRetention
+            {
+                ResumeNativeSession = resume?.NativeSession, FramesBefore = framesBefore,
+                NativeSessionObserved = (native, cancel) => ObserveKeptChatAsync(session, task, native, model, ruleReadOnly, resume, cancel),
+                // Only End Session cancels this source, and only after the end request has its receipt.
+                EndRequested = () => stop.IsCancellationRequested
+            }
         };
         interaction.ActivityChanged += OnOwnedBriefActivityChanged;
         ClaudeBriefResult facts;
         try { facts = await ClaudeBriefRun.ExecuteAsync(options, scope.RecordAsync, token).ConfigureAwait(false); }
         finally { interaction.ActivityChanged -= OnOwnedBriefActivityChanged; }
         if (!facts.CleanupConfirmed) lock (sync) briefCleanupUnconfirmed = true;
-        return new(request.Task.TaskId, scope.SessionId, facts);
+        if (keepChat) await SettleKeptChatAsync(session, resume is not null, facts).ConfigureAwait(false);
+        return new(task, session, facts);
     }
 
     private void OnOwnedBriefActivityChanged() => OwnedBriefActivityChanged?.Invoke();
