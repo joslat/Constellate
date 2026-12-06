@@ -13,7 +13,11 @@ line with {placeholders}, the id of the revision to select, for a finding about 
 second revision (with), and the query file (and statement) whose single row fills the placeholders. A query that
 returns one row per quoted phrase is narrowed by the card's row (column values that pick one row); its carriedBy
 column becomes the finding's carriers. A card about quoted words also carries what the tree has (tree): words and
-the git commands they were read with, outside the graph, because the store holds no file contents. Then writes docs/explore/data/datasets.json: this repository's
+the git commands they were read with, outside the graph, because the store holds no file contents. A card filled
+from query 22 (paths the tree no longer has, found with no phrase given) names its row the same way; the words are
+the row's written column, and the finding carries the path, which the page reads as "the store holds these facts".
+The data file also carries the store's NamedPath nodes (namedPaths) and NAMES relationships (names).
+Then writes docs/explore/data/datasets.json: this repository's
 own build first, then each outside dataset. The output is ordered and carries no time stamp.
 
 .EXAMPLE
@@ -112,6 +116,8 @@ $queries = [ordered]@{
     revisions = 'MATCH (v:Revision)-[:INTRODUCED_BY]->(c:Commit) OPTIONAL MATCH (v)-[:SUPERSEDES]->(o:Revision) RETURN v.id AS id, v.decision AS decision, v.seq AS seq, v.text AS text, v.at AS at, c.hash AS introducedBy, o.id AS supersedes ORDER BY decision, seq'
     includes  = 'MATCH (b:Brief)-[:INCLUDES]->(v:Revision) RETURN v.id AS revision, b.id AS brief ORDER BY revision, brief'
     perFile   = 'MATCH (d:Decision) RETURN d.path AS path, count(d) AS rules, sum(CASE WHEN d.inTree THEN 1 ELSE 0 END) AS rulesInTree ORDER BY path'
+    namedPaths = 'MATCH (p:NamedPath) OPTIONAL MATCH (p)-[:IS_FILE]->(f:File) OPTIONAL MATCH (p)-[:LEFT_IN]->(c:Commit) RETURN p.path AS path, p.inTree AS inTree, f.path AS file, c.hash AS leftIn ORDER BY path'
+    names     = 'MATCH (v:Revision)-[n:NAMES]->(p:NamedPath) RETURN v.id AS revision, p.path AS path, n.written AS written ORDER BY revision, path'
 }
 
 New-Item -ItemType Directory -Path $OutputDirectory -Force | Out-Null
@@ -201,6 +207,19 @@ foreach ($n in $names) {
         $revisions.rows.Add(@($k, $decisionIndex[[string]$v.decision], [int]$v.seq, [string]$v.text, [string]$v.at, $commitIndex[[string]$v.introducedBy], $older, (Get-IndexList $briefsOf $k)))
     }
 
+    # The paths the words name: one row per NamedPath (file is its File when it is in the tree, leftIn the commit it
+    # LEFT_IN when it is not), and one row per NAMES relationship, with the words as written.
+    $fileIndex = [Collections.Generic.Dictionary[string, int]]::new([StringComparer]::Ordinal)
+    for ($i = 0; $i -lt $files.rows.Count; $i++) { $fileIndex[[string]$files.rows[$i][0]] = $i }
+    $namedPathIndex = [Collections.Generic.Dictionary[string, int]]::new([StringComparer]::Ordinal)
+    $namedPaths = New-Table @('path', 'inTree', 'file', 'leftIn')
+    foreach ($r in $q.namedPaths) {
+        $namedPathIndex[[string]$r.path] = $namedPaths.rows.Count
+        $namedPaths.rows.Add(@([string]$r.path, [bool]$r.inTree, $(if ($null -ne $r.file) { $fileIndex[[string]$r.file] } else { $null }), $(if ($null -ne $r.leftIn) { $commitIndex[[string]$r.leftIn] } else { $null })))
+    }
+    $names = New-Table @('revision', 'namedPath', 'written')
+    foreach ($r in $q.names) { $names.rows.Add(@($revisionIndex[[string]$r.revision], $namedPathIndex[[string]$r.path], [string]$r.written)) }
+
     # Instruction files: those that appear in any brief of the store, with the rules found in each.
     $present = @($q.briefs | ForEach-Object { @($_.blobs) } | Where-Object { -not ([string]$_).EndsWith('@missing', [StringComparison]::Ordinal) } | ForEach-Object { ([string]$_).Substring(0, ([string]$_).LastIndexOf('@')) } | Sort-Object -Unique -CaseSensitive -Culture '')
     $instructionFiles = [Collections.Generic.List[object]]::new()
@@ -250,7 +269,10 @@ foreach ($n in $names) {
         if ($row.PSObject.Properties['carriedBy']) {
             $carried = @($row.carriedBy | ForEach-Object { [string]$_ })
             foreach ($id in $carried) { if (-not $revisionIndex.ContainsKey($id)) { throw "Finding '$($card.title)': no revision $id." } }
-            $finding.phrase = [string]$row.phrase
+            # Query 22 has no phrase: the words are what the rule writes for the path the graph found.
+            if ($row.PSObject.Properties['phrase']) { $finding.phrase = [string]$row.phrase }
+            elseif ($row.PSObject.Properties['written'] -and $row.PSObject.Properties['path']) { $finding.phrase = [string]$row.written; $finding.path = [string]$row.path }
+            else { throw "Finding '$($card.title)': the query's row has carriedBy and neither phrase nor written and path." }
             $finding.carriers = @($carried | ForEach-Object { $revisionIndex[$_] })
             if ($finding.carriers[0] -ne $finding.revisionIndex) { throw "Finding '$($card.title)': its revision is not the newest that carries the words." }
         }
@@ -273,11 +295,12 @@ foreach ($n in $names) {
             counts = [ordered]@{ nodesByLabel = $labels; relationshipsByType = $types; nodes = $nodes; relationships = $relationships; entries = $nodes + $relationships }
             findings = $findings
             generatedBy = $generatedBy
-            about = 'Tables are {columns, rows}; a number in a column named after another table is a row index in that table. The outside schema holds no TOUCHED: commits.files lists the files whose LAST_CHANGED_BY is that commit (status is one L per file), and files.lastChangedBy is the same link from the file. files.band is an index into meta.bands. decisions.head is the HEAD revision, or, when decisions.inTree is false, the rule''s last revision (the store has no HEAD for it). records, tracks and tasks are empty.'
+            about = 'Tables are {columns, rows}; a number in a column named after another table is a row index in that table. The outside schema holds no TOUCHED: commits.files lists the files whose LAST_CHANGED_BY is that commit (status is one L per file), and files.lastChangedBy is the same link from the file. files.band is an index into meta.bands. decisions.head is the HEAD revision, or, when decisions.inTree is false, the rule''s last revision (the store has no HEAD for it). namedPaths holds the NamedPath nodes: file is the File a path IS_FILE (in the tree), leftIn the commit it LEFT_IN (not in the tree). names holds the NAMES relationships, with the words as written. records, tracks and tasks are empty.'
             queries = $queries
             queryFiles = $queryFiles
         }
         areas = $areas; commits = $commits; files = $files; briefs = $briefs; decisions = $decisions; revisions = $revisions
+        namedPaths = $namedPaths; names = $names
         records = (New-Table @('path', 'kind', 'date', 'cites')); tracks = (New-Table @('id', 'name')); tasks = (New-Table @('id', 'title', 'status', 'phase', 'track', 'dependsOn', 'evidence'))
     }
     Write-Data "outside-$n.json" $data

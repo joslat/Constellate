@@ -524,7 +524,7 @@ public sealed class BuildHistoryTests
     private const string Toolchain = "AGENTS.md|## Toolchain";
 
     private static BuildHistory OutsideFixture() => new(
-        @"C:\fixture\demo\outside\relate.rl", "bd56080d070f730d76c90dc3d85ba3daef1478b1", "git", 6437, 8418,
+        @"C:\fixture\demo\outside\relate.rl", "bd56080d070f730d76c90dc3d85ba3daef1478b1", "git", 6472, 8585,
         [
             new(Toolchain, "## Toolchain", "AGENTS.md", Toolchain + "#1", 1, "2026-01-10T09:00:00Z", "- MSRV: Rust 1.88", "1111111", false, null),
             new(Toolchain, "## Toolchain", "AGENTS.md", Toolchain + "#2", 2, "2026-11-24T09:00:00Z", "- MSRV: Rust 1.99, pinned 1.99.1 (ADR-0671)", "deb659e", true, Toolchain + "#1")
@@ -574,7 +574,7 @@ public sealed class BuildHistoryTests
     public void AnOutsideStoreSaysWhichRepositoryItIsAndThatItIsNotTheLedger()
     {
         var history = OutsideFixture();
-        Assert.Equal("Agent instructions of relatedb/relate · 6,437 nodes and 8,418 relationships in outside/relate.rl, built from commit bd56080 · " +
+        Assert.Equal("Agent instructions of relatedb/relate · 6,472 nodes and 8,585 relationships in outside/relate.rl, built from commit bd56080 · " +
             "Apache-2.0 · derived from Git, not the workspace ledger · no person's name is stored · read-only · not tied to the replay clock",
             MemoryView.Provenance(history));
         var scoped = history with { Outside = new("https://github.com/block/goose", "Apache-2.0", "2025-09-01") };
@@ -645,9 +645,9 @@ public sealed class BuildHistoryTests
     public static TheoryData<string, string, long, long, string?, int> OutsideStores => new()
     {
         // Name, repository, nodes, relationships and scope as demo/outside/README.md records them; the per-area rows as its query 02b observed.
-        { "relate", "https://github.com/relatedb/relate", 6437, 8418, null, 2006 },
-        { "goose", "https://github.com/block/goose", 6962, 11950, "2025-09-01", 781 },
-        { "browser-use", "https://github.com/browser-use/browser-use", 5693, 14013, "2025-09-01", 10 }
+        { "relate", "https://github.com/relatedb/relate", 6472, 8585, null, 2006 },
+        { "goose", "https://github.com/block/goose", 6977, 12011, "2025-09-01", 781 },
+        { "browser-use", "https://github.com/browser-use/browser-use", 5713, 14148, "2025-09-01", 10 }
     };
 
     [Theory]
@@ -795,7 +795,7 @@ public sealed class BuildHistoryTests
             var canvas = Find<MemoryGraphCanvas>(memory, "BuildHistoryCanvas");
             var provenance = Find<TextBlock>(memory, "BuildHistoryProvenance");
             Assert.True(provenance.IsEffectivelyVisible);
-            Assert.Equal("Agent instructions of relatedb/relate · 6,437 nodes and 8,418 relationships in outside/relate.rl, built from commit bd56080 · " +
+            Assert.Equal("Agent instructions of relatedb/relate · 6,472 nodes and 8,585 relationships in outside/relate.rl, built from commit bd56080 · " +
                 "Apache-2.0 · derived from Git, not the workspace ledger · no person's name is stored · read-only · not tied to the replay clock", provenance.Text);
             var headline = new MemoryGraphKey(MemoryGraphKind.Revision, "AGENTS.md|## Toolchain#1");
             Assert.NotNull(canvas.PositionOf(headline));

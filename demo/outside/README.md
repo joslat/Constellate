@@ -24,7 +24,7 @@ only, and never checked out, built or run.
 
 The scope text is the store's own, quoted as `MATCH (g:BuildGraph) RETURN g.scope` returns it. goose and
 browser-use do not fit whole under the limit of 20,000 entries (the importer refused both whole histories: goose
-would hold 23,071 entries and browser-use 36,668), so they hold the commits since 1 September 2025 (goose's first
+would hold 23,140 entries and browser-use 36,823), so they hold the commits since 1 September 2025 (goose's first
 `AGENTS.md` came on 5 September 2025) and the earlier commits the graph needs. Every number quoted below from those
 two stores is within that scope. The text of each instruction file is the repository's, under its licence;
 `THIRD-PARTY-NOTICES.md` at the root of this repository gives the attribution each licence asks for.
@@ -42,6 +42,7 @@ store. `tools/buildgraph/Test-OutsideGraph.ps1` reads this table and checks ever
 | Brief | 38 | 42 | 26 |
 | Decision | 22 | 36 | 132 |
 | Revision | 67 | 83 | 199 |
+| NamedPath | 35 | 15 | 20 |
 | PARENT | 1,162 | 4,033 | 6,911 |
 | LAST_CHANGED_BY | 5,146 | 2,638 | 148 |
 | MADE_UNDER | 1,162 | 3,983 | 5,179 |
@@ -50,18 +51,30 @@ store. `tools/buildgraph/Test-OutsideGraph.ps1` reads this table and checks ever
 | SUPERSEDES | 45 | 47 | 67 |
 | HEAD | 20 | 31 | 8 |
 | INCLUDES | 778 | 1,093 | 1,475 |
-| **Nodes** | **6,437** | **6,962** | **5,693** |
-| **Relationships** | **8,418** | **11,950** | **14,013** |
-| **Entries** | **14,855** | **18,912** | **19,706** |
+| NAMES | 132 | 46 | 115 |
+| IS_FILE | 31 | 10 | 15 |
+| LEFT_IN | 4 | 5 | 5 |
+| **Nodes** | **6,472** | **6,977** | **5,713** |
+| **Relationships** | **8,585** | **12,011** | **14,148** |
+| **Entries** | **15,057** | **18,988** | **19,861** |
+
+`NamedPath`, `NAMES`, `IS_FILE` and `LEFT_IN` were added on 6 December 2026 (see
+[Paths the tree no longer has, found by the graph](#paths-the-tree-no-longer-has-found-by-the-graph)). Every other
+row is as it was before: the stores were rebuilt at the same commits and the importer gave the same counts. They
+add 202 entries to relate, 76 to goose and 155 to browser-use, which is now 139 entries below the limit.
 
 | Store | Bytes | Build time | Rules with more than one revision |
 | --- | ---: | ---: | --- |
-| `relate.rl` | 425,984 | 7 s | most: "Merge bar and review-loop bounds", 8 revisions |
-| `goose.rl` | 614,400 | 10 s | most: "Structure", 8 revisions |
-| `browser-use.rl` | 634,880 | 9 s | most: "Architecture", 5 revisions in each of `AGENTS.md` and `CLAUDE.md` |
+| `relate.rl` | 430,080 | 7 s | most: "Merge bar and review-loop bounds", 8 revisions |
+| `goose.rl` | 618,496 | 11 s | most: "Structure", 8 revisions |
+| `browser-use.rl` | 643,072 | 10 s | most: "Architecture", 5 revisions in each of `AGENTS.md` and `CLAUDE.md` |
 
 Build times are wall-clock for one run of the importer on the owner's Windows machine with the pinned Relate
-1.0.1. All three stores also open, read-only, with Relate 1.5.0 and give the same node and relationship totals.
+1.0.1, on 6 December 2026, while other jobs ran on the machine. Before the named paths were added, all three stores
+also opened, read-only, with Relate 1.5.0 and gave the same node and relationship totals; the rebuilt stores were
+not opened with that binary again. The explorer fills a copy of `relate.rl` in Relate 1.5.0's WebAssembly build
+from its data file, and `docs/explore/test/check-browser.mjs` checks that every node and relationship of the copy
+equals the store's.
 
 ## Schema: how it differs from the build store
 
@@ -82,6 +95,11 @@ differences:
   `MADE_UNDER`; there is no empty brief.
 - **`Decision.inTree`.** A rule whose heading is not in the tree of the built commit has no `HEAD`, and
   `inTree` is false.
+- **`NamedPath`, `NAMES`, `IS_FILE`, `LEFT_IN`.** The file paths a rule's words name, found by the importer with no
+  list given to it: `(:Revision)-[:NAMES {written}]->(:NamedPath {path, inTree})`, with
+  `(:NamedPath)-[:IS_FILE]->(:File)` when the path is in the tree of the built commit and
+  `(:NamedPath)-[:LEFT_IN]->(:Commit)` when it is not. The build store has none of these. The rule, what it leaves
+  out and why are under [Paths the tree no longer has, found by the graph](#paths-the-tree-no-longer-has-found-by-the-graph).
 - **`Commit.inScope`.** False for the earlier commits a scoped store holds only because the graph needs them.
   `PARENT` links only commits the store holds.
 - **`BuildGraph`** records `dataset`, `repository`, `licence`, `builtFrom`, `builtFromAt`, `scope` in words,
@@ -174,9 +192,11 @@ claim is listed here only when those commands confirm it.
 Each finding has two parts. How long the words have stood is the graph's: queries 20 and 21 hold the quoted
 phrases as constants and, for each rule whose current words hold one, walk back from the current words over a
 variable-length `SUPERSEDES` path while every revision on it holds the phrase, then count the revisions on that
-path and the commits made under a brief that included one of them. What the tree has cannot come from the graph,
-because the stores hold paths and no file contents: it is read outside the graph, with git, and each command is
-given beside its output. `$RELATE` and `$GOOSE` stand for the bare clones made under [Rebuild](#rebuild), and
+path and the commits made under a brief that included one of them. What the tree has cannot come from the graph
+for a command, a count or a setting, because the stores hold paths and no file contents: it is read outside the
+graph, with git, and each command is given beside its output. For a file path the words name, the stores now hold
+whether the tree has it: [the next section](#paths-the-tree-no-longer-has-found-by-the-graph) finds the path below
+with no phrase given. `$RELATE` and `$GOOSE` stand for the bare clones made under [Rebuild](#rebuild), and
 every command is plumbing on them. Each store count of commits was also counted with `git rev-list --count`, and
 the two agree. How long the words have stood is not how long the tree has lacked what they name. Where the tree
 changed after the words were written, the git part gives the commit that changed it and the commits made since.
@@ -248,7 +268,8 @@ RELATE_PREVIEW=<name>` error. The registry (`relate-core/src/preview.rs`)
 **How long, from the graph.** "relate-core/src/preview.rs" has stood since 2026-11-06 (`eb2e7a3`) in both rules:
 in 8 of the 8 revisions of "Merge bar and review-loop bounds" and in 4 of the 4 revisions of "Cypher dialect".
 1,162 commits were made while it stood in each. The file was renamed 156 commits before `bd56080`, counted with git
-below; until then the tree had `preview.rs`.
+below; until then the tree had `preview.rs`. Query 22 now finds this path with no phrase given, and counts the 156
+in the graph: see [Paths the tree no longer has, found by the graph](#paths-the-tree-no-longer-has-found-by-the-graph).
 
 **What the tree has, read outside the graph, with git.** Commit `6aa28251` renamed `preview.rs` to
 `preview/mod.rs` on 2026-12-02, and 156 commits have been made since. At `bd56080` the tree has
@@ -430,12 +451,174 @@ In relate, `AGENTS.md` says to dispatch the baseline workflow
 `loadtest-baselines` job, while a separate per-PR job compares it. In goose, `AGENTS.md` points to
 `providers/base.rs` for the Provider trait, and that file exists and re-exports the trait.
 
+## Paths the tree no longer has, found by the graph
+
+Queries 20 and 21 above count how long a phrase has stood, and a person gave them the phrase. Query 22 is given
+nothing: no phrase, no parameter, no name of a store. It asks, of any outside store: for each rule that is in the
+tree, which file paths do its current words name that the repository had at some commit and that the tree of the
+built commit does not have? One of the hand-found phrases above, `relate-core/src/preview.rs`, is such a path, and
+the query returns it, in both rules, and nothing else.
+
+**How the importer finds a named path.** For every revision of every rule, from Git facts only:
+
+1. A candidate is a longest run of the characters `A-Z a-z 0-9 _ . - / ~ @ +` in the revision's text. So a space, a
+   backtick, a quote, a bracket, a comma and a colon end it, and a `:line` after a path is cut off.
+2. It is dropped when it holds no `/`. It is dropped when the character just before or just after it is one of
+   `* { } < > $ %` or a backslash: a glob, a placeholder, a variable, a Windows path. It is dropped when the character
+   before it is `:` or it starts with `//`: a URL.
+3. Full stops at its end and `./` at its start are removed. It is then dropped when it starts with `/` or `~`, ends
+   with `/` (a folder), or has an empty, `.` or `..` part.
+4. Git decides whether what is left is a path. The paths Git knows are those in the tree of the built commit and
+   those changed by a commit in the store's scope (`git log --name-only`). The candidate is the path equal to it, or
+   else the only such path that ends with `/` and the candidate: `AGENTS.md` of relate writes
+   `relate-core/src/preview.rs` for `relate/relate-core/src/preview.rs`. A candidate that matches no path, or that
+   ends more than one path and equals none, is not stored.
+5. A path that is in the tree of the built commit is stored with `inTree: true` and `IS_FILE` its `File`.
+6. A path that is not in the tree is looked for, with `git cat-file --batch-check`, in the tree of every commit. The
+   newest commit in scope on the first-parent line of the built commit that has it as a file is the last that had
+   it. The next commit on that line is the one it `LEFT_IN`. A path that no commit in scope on that line has is not
+   stored.
+
+The rule prefers missing a path to inventing one. What it leaves out:
+
+- **A path that never existed in the history the store covers is not stored**, marked or otherwise. Such a token
+  is an example (`tests/ci/test_specific_test.py` in browser-use), two words joined by a slash (`parse/emit`,
+  `kill/reap`, `I/O`), a branch (`origin/main`), a package (`@hey-api/openapi-ts`), or a path in another place
+  (`.venv/bin/activate`). Git cannot tell these apart from a file that was meant and never written, so none of
+  them is a finding, and each stored one would cost entries under the limit of 20,000. The importer prints how many
+  it left out: 34 tokens in relate, 17 in goose, 24 in browser-use.
+- **A folder is not a named path.** goose's `AGENTS.md` says "Never: Recreate `ui/desktop/src/api`", a folder the
+  tree at `fa09753` does not have (`git --git-dir=$GOOSE ls-tree -r --name-only fa09753f35bf -- ui/desktop/src/api`
+  prints nothing) and that the words say is not to be made again. A rule about folders would return that line as a
+  row.
+- **A file name with no `/`** (`ci.yml`, `Justfile`) is not a candidate: too many files share a name.
+- **"In the history" means in the history the store covers.** `relate.rl` covers every commit. `goose.rl` and
+  `browser-use.rl` cover the commits since 1 September 2025, so there a path counts only when a commit made on or
+  after that day, on the first-parent line of the built commit, had it. A file that left before that day is, for
+  those two stores, a path that never existed.
+- **A rename is a path that left.** The importer reads Git with `--no-renames`. That `preview.rs` became
+  `preview/mod.rs` is read with git, in the section above; the graph holds only that the path left.
+
+**The model.** `(:Revision)-[:NAMES {written}]->(:NamedPath {path, inTree})`. `written` is the candidate as the words
+write it, and `path` the repository path Git resolved it to. `(:NamedPath)-[:IS_FILE]->(:File)` when the path is in
+the tree. `(:NamedPath)-[:LEFT_IN]->(:Commit)` when it is not: the commit, on the first-parent line of the built
+commit, whose tree is the first without the file. That commit's first parent, one `PARENT` hop with `index: 1`, is
+the last commit that had it. There is no `everInHistory` property, because a path that was never in the covered
+history is not stored: every `NamedPath` either is in the tree or left it.
+
+| Named paths | relate | goose | browser-use |
+| --- | ---: | ---: | ---: |
+| `NamedPath` nodes | 35 | 15 | 20 |
+| in the tree (`IS_FILE`) | 31 | 10 | 15 |
+| left the tree (`LEFT_IN`) | 4 | 5 | 5 |
+| `NAMES` relationships | 132 | 46 | 115 |
+| revisions that name a path, of all revisions | 49 of 67 | 28 of 83 | 20 of 199 |
+| left the tree and named by a rule's current words | 1, in 2 rules | 0 | 0 |
+
+**The query.** `demo/outside-queries/22-paths-the-tree-no-longer-has.cypher`. From each rule's `HEAD` revision it
+follows `NAMES` to a `NamedPath` with `inTree: false`, and `LEFT_IN` to the commit. It walks back over a
+variable-length `SUPERSEDES` path while every revision on it `NAMES` the same path, as query 20 does while every
+revision holds the phrase. It walks forward from the commit the path left in, over `PARENT` with `index: 1` (a
+quantified path pattern), to every commit whose first-parent line goes back to that commit: each of those was made
+from a tree that no longer had the file. `commitsAfterItLeft` is how many of them were made under a brief that
+included a revision naming the path. That count is the finding: commits made while the words named a file the tree
+no longer had. It says what the words name and what the tree has. It does not say that anyone read the words, or
+followed them.
+
+Query: `demo/outside-queries/22-paths-the-tree-no-longer-has.cypher` on `relate.rl`. Output, one row per
+rule and path:
+
+```json
+{"carriedBy":["AGENTS.md|## Cypher dialect#4","AGENTS.md|## Cypher dialect#3","AGENTS.md|## Cypher dialect#2","AGENTS.md|## Cypher dialect#1"],"commitsAfterItLeft":156,"commitsWhileItStood":1162,"file":"AGENTS.md","firstRevision":1,"lastInTree":"1322a94","leftIn":"6aa2825","leftOn":"2026-12-02","path":"relate/relate-core/src/preview.rs","revisionsCarryingIt":4,"revisionsOfTheRule":4,"rule":"Cypher dialect","since":"2026-11-06","sinceCommit":"eb2e7a3","written":"relate-core/src/preview.rs"}
+{"carriedBy":["AGENTS.md|## Merge bar and review-loop bounds#8","AGENTS.md|## Merge bar and review-loop bounds#7","AGENTS.md|## Merge bar and review-loop bounds#6","AGENTS.md|## Merge bar and review-loop bounds#5","AGENTS.md|## Merge bar and review-loop bounds#4","AGENTS.md|## Merge bar and review-loop bounds#3","AGENTS.md|## Merge bar and review-loop bounds#2","AGENTS.md|## Merge bar and review-loop bounds#1"],"commitsAfterItLeft":156,"commitsWhileItStood":1162,"file":"AGENTS.md","firstRevision":1,"lastInTree":"1322a94","leftIn":"6aa2825","leftOn":"2026-12-02","path":"relate/relate-core/src/preview.rs","revisionsCarryingIt":8,"revisionsOfTheRule":8,"rule":"Merge bar and review-loop bounds","since":"2026-11-06","sinceCommit":"eb2e7a3","written":"relate-core/src/preview.rs"}
+```
+
+On `goose.rl` the query returns no row, and on `browser-use.rl` the query returns no row. Each of those stores
+holds 5 named paths that left the tree, and no rule's current words name one of them: every revision that names one
+has been replaced, or its rule has ended. `tools/buildgraph/Test-OutsideGraph.ps1` runs the query on the three
+stores and checks the block above and these two empty answers.
+
+### relate: both rows, read again with git
+
+`AGENTS.md`, in the rules "Cypher dialect" and "Merge bar and review-loop bounds", writes
+`relate-core/src/preview.rs`. The file `relate/relate-core/src/preview.rs` left the tree in `6aa2825` on 2 December
+2026 and was last in it at `1322a94`. Each rule has named it since `eb2e7a3` on 6 November 2026, the first commit,
+in every one of its revisions (4 of 4, and 8 of 8). 156 of the 1,162 commits made while each rule named it were
+made after the file had left the tree.
+
+Each fact of the two rows, with git on the bare clone. The words are in `AGENTS.md` at the built commit, under
+those two headings:
+
+```text
+$ git --git-dir=$RELATE show bd56080d070f:AGENTS.md | awk '/^#{1,6} /{h=$0} /relate-core\/src\/preview\.rs/{print NR": "h}'
+549: ## Merge bar and review-loop bounds
+730: ## Cypher dialect
+```
+
+One path in the history ends with those words, and no path in the tree of the built commit does:
+
+```text
+$ git --git-dir=$RELATE log --format= --name-only --no-renames bd56080d070f | sort -u | grep 'relate-core/src/preview\.rs$'
+relate/relate-core/src/preview.rs
+$ git --git-dir=$RELATE ls-tree -r --name-only bd56080d070f | grep -c 'relate-core/src/preview\.rs$'
+0
+```
+
+The file is in the tree of `1322a94` and not in the tree of its child, `6aa2825`, made on 2 December 2026:
+
+```text
+$ git --git-dir=$RELATE rev-parse --short=7 6aa2825^
+1322a94
+$ git --git-dir=$RELATE cat-file -t 1322a94:relate/relate-core/src/preview.rs
+blob
+$ git --git-dir=$RELATE cat-file -t 6aa2825:relate/relate-core/src/preview.rs
+fatal: path 'relate/relate-core/src/preview.rs' does not exist in '6aa2825'
+$ git --git-dir=$RELATE log -1 --format='%h %cs' 6aa2825
+6aa28251 2026-12-02
+```
+
+156 commits follow `6aa2825`. The history has no merge, so every one of them has `6aa2825` on its first-parent
+line, which is what the query walks:
+
+```text
+$ git --git-dir=$RELATE rev-list --count 6aa2825..bd56080d070f
+156
+$ git --git-dir=$RELATE rev-list --count --min-parents=2 bd56080d070f
+0
+```
+
+The words have been in `AGENTS.md` since the first commit, and 1,162 commits follow it:
+
+```text
+$ git --git-dir=$RELATE log --format='%h %cs' -S'relate-core/src/preview.rs' bd56080d070f -- AGENTS.md
+eb2e7a3a 2026-11-06
+$ git --git-dir=$RELATE rev-list --count eb2e7a3a..bd56080d070f
+1162
+```
+
+`git log -S` shows one commit because the count of the words in `AGENTS.md` changed once, when they were first
+written. The 12 revisions the graph walks are changes to other words of the two rules.
+
+### Rows that would not be findings
+
+Every row the query returns on the three stores is listed above, and both are true: 2 rows on relate, none on
+goose and none on browser-use. No row was hidden. Tokens that would have made false rows are kept out by the
+importer's rule, before anything is stored, for the reasons given under "What it leaves out": a path that never
+existed, a folder, a URL, a glob, a placeholder.
+
+A true row is not always a mistake in the words. A rule can name a file in order to say that it is gone, and the
+query cannot tell: it returns the row, and its count is still true. Neither row above is of that kind. The two sentences of `AGENTS.md`
+are quoted under "relate: `AGENTS.md` names `relate-core/src/preview.rs`" above: one calls the path "the
+`PreviewFeatures` seam", the other says "The registry (`relate-core/src/preview.rs`) is the single feature-name
+table".
+
 ## The queries
 
 `demo/outside-queries/`. Each file starts with a comment that says what it returns and what was observed. 01 to 07
-run on any outside store; 10, 11, 12, 20 and 21 each name the one store they are for. Times are relate's `elapsed_ms`, two
-runs each, Relate 1.0.1 on the owner's Windows machine, 5 December 2026 (20 and 21 on 6 December, while other jobs
-ran on the machine); a file with several statements has one pair per statement.
+and 22 run on any outside store; 10, 11, 12, 20 and 21 each name the one store they are for. Times are relate's
+`elapsed_ms`, two runs each, Relate 1.0.1 on the owner's Windows machine, 5 December 2026 (20, 21 and 22 on
+6 December, while other jobs ran on the machine; 01 to 21 were timed before the named paths were added, and were
+not timed again); a file with several statements has one pair per statement.
 
 | Query | relate | goose | browser-use |
 | --- | --- | --- | --- |
@@ -452,6 +635,7 @@ ran on the machine); a file with several statements has one pair per statement.
 | `12-browser-use-before-1.0` (quantified path over `PARENT`) | | | 1 row; 16.7, 16.0 |
 | `20-relate-words-the-tree-does-not-have` (variable-length `SUPERSEDES` path) | 5 rows; 72.5, 54.1 | | |
 | `21-goose-words-the-tree-does-not-have` (variable-length `SUPERSEDES` path) | | 2 rows; 55.6, 54.6 | |
+| `22-paths-the-tree-no-longer-has` (no phrase; variable-length `SUPERSEDES` path, quantified path over `PARENT`) | 2 rows; 36.2, 36.8 | 0 rows; 2.8, 2.4 | 0 rows; 2.5, 2.9 |
 
 The files given to query 03 were `relate/relate-executor/src/adjacency/bitpack.rs`, `.github/workflows/ci.yml` and
 `.github/CONTRIBUTING.md`.
@@ -459,8 +643,19 @@ The files given to query 03 were `relate/relate-executor/src/adjacency/bitpack.r
 ## What these stores do not know
 
 - **No file contents.** A store holds the paths in the tree and the words of the instruction files, not what any
-  other file says. So whether the tree has what the words name is read with git, outside the graph, and each such
-  fact above is given beside the command that printed it. Queries 20 and 21 answer only how long the words stood.
+  other file says. So whether the tree has a command, a count or a setting the words name is read with git, outside
+  the graph, and each such fact above is given beside the command that printed it. Queries 20 and 21 answer only how
+  long the words stood. For a file path the words name, the store does hold whether the tree has it and the commit
+  it left in, and query 22 answers from the graph alone.
+- **Named paths are files with a `/`, and only those Git knows.** A folder, a file name with no folder, a path
+  that never existed in the covered history and a path that ends more than one file are not stored. A rename is a
+  path that left: the store does not hold what the file became.
+- **A path leaves on the first-parent line.** `LEFT_IN` is the commit on the first-parent line of the built commit
+  whose tree is the first without the file. Query 22 counts as "after it left" the commits whose own first-parent
+  line goes back to that commit. A commit on a side branch that was made from a tree that still had the file, and
+  merged later, is not counted; `git rev-list --count <commit>..<built>` counts it. In relate the two counts are the
+  same, because its history has no merge. The importer warns when a path came back on such a line after it left;
+  it did not warn for any of the three stores.
 - **Words in the tree, not words read.** `MADE_UNDER` is the state of the instruction files in a commit's first
   parent. Nothing here observes what an agent or a person loaded, read or followed. Git records commits, not
   sessions.

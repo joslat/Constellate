@@ -18,6 +18,12 @@ To stay under the 20,000-entry limit an outside store holds no TOUCHED relations
 tree of -Ref and one LAST_CHANGED_BY to the latest commit that changed it. -Since limits which commits are held.
 The importer refuses, before it writes anything, a store above -MaxEntries entries (nodes plus relationships).
 
+Paths the words name. For every revision the importer finds the repository paths its text names (see
+Get-NamedPathTokens for the rule) and keeps those that Git knows as a file: (:Revision)-[:NAMES {written}]->
+(:NamedPath {path, inTree}), with (:NamedPath)-[:IS_FILE]->(:File) when the path is in the tree of -Ref and
+(:NamedPath)-[:LEFT_IN]->(:Commit) when it is not: the commit on the first-parent line of -Ref that took it out of
+the tree. A token that is no file in the tree and in no commit in scope on that line is not stored.
+
 Every value reaches the store as a parameter of the fixed statements in write-outside-graph.cypher. No author
 or committer name, e-mail or login is read: the log format asks for hash, parents, committer date and subject
 only, and a subject is kept only as its conventional-commit prefix and pull-request number, because free words can
@@ -202,6 +208,38 @@ function Get-InstructionRules {
         $start = $end
     }
     return , $rules
+}
+
+$script:PathRun = [regex]::new('[A-Za-z0-9_.\-/~@+]+', [Text.RegularExpressions.RegexOptions]::CultureInvariant)
+function Get-NamedPathTokens([string]$Text) {
+    # What a rule's text may be naming as a repository path, as written, in order of first appearance. The rule
+    # prefers missing a path to inventing one:
+    # 1. A candidate is a longest run of the characters A-Z a-z 0-9 _ . - / ~ @ + (so a space, a backtick, a quote, a
+    #    bracket, a comma and a colon end it, and a ":line" after a path is cut off).
+    # 2. It is dropped when it holds no "/"; when the character just before or just after it is one of * { } < > $ %
+    #    or a backslash (a glob, a placeholder, a variable, a Windows path); when the character before it is ":" or
+    #    it starts with "//" (a URL: what follows "https:").
+    # 3. Full stops at its end (the end of a sentence) and "./" at its start are removed. It is then dropped when it
+    #    starts with "/" or "~" (not relative to the repository), ends with "/" (a folder), or has an empty, "." or
+    #    ".." part.
+    # Whether a candidate is a path at all is decided afterwards, by Git: see step 6b.
+    $tokens = [Collections.Generic.List[string]]::new()
+    $seen = [Collections.Generic.HashSet[string]]::new([StringComparer]::Ordinal)
+    $not = '*{}<>$%\'
+    foreach ($m in $script:PathRun.Matches($Text)) {
+        $t = $m.Value
+        if (-not $t.Contains('/')) { continue }
+        $before = if ($m.Index -gt 0) { $Text[$m.Index - 1] } else { ' ' }
+        $end = $m.Index + $m.Length
+        $after = if ($end -lt $Text.Length) { $Text[$end] } else { ' ' }
+        if ($not.Contains($before) -or $not.Contains($after) -or $before -eq ':' -or $t.StartsWith('//', [StringComparison]::Ordinal)) { continue }
+        $t = $t.TrimEnd('.')
+        while ($t.StartsWith('./', [StringComparison]::Ordinal)) { $t = $t.Substring(2) }
+        if ($t -eq '' -or $t[0] -eq '/' -or $t[0] -eq '~' -or $t.EndsWith('/', [StringComparison]::Ordinal) -or -not $t.Contains('/')) { continue }
+        if (@($t.Split('/') | Where-Object { $_ -eq '' -or $_ -eq '.' -or $_ -eq '..' }).Count -gt 0) { continue }
+        if ($seen.Add($t)) { $tokens.Add($t) }
+    }
+    return , $tokens
 }
 
 function Write-JsonFile([string]$FileName, $Value) {
@@ -394,11 +432,103 @@ try {
         if ($headByKey.ContainsKey($d.key)) { $headRows.Add([ordered]@{ decision = $d.key; revision = $headByKey[$d.key].id }) }
     }
 
+    # 6b. The paths the words name. A token of a revision's text (Get-NamedPathTokens) is a path only when Git knows
+    # it as a file: among the paths in the tree of -Ref and the paths changed by a commit in scope, the path equal to
+    # the token, or else the only path that ends with "/" and the token (AGENTS.md of relate writes
+    # relate-core/src/preview.rs for relate/relate-core/src/preview.rs). A token that matches no path, or that ends
+    # more than one path and equals none, is not stored: it is an example, another repository's path, a pair of
+    # words joined by a slash, or a name too short to tell apart. A file in a folder named authors is not stored.
+    # A named path that is not in the tree of -Ref is looked for, with git cat-file, in the tree of every commit:
+    # the newest commit in scope on the first-parent line of -Ref that has it as a file is the last that had it, and
+    # the next commit on that line is the one it LEFT_IN. A path that no commit in scope on that line has is not
+    # stored either (it lived on a side branch only, or left before the scope began).
+    $tokensOfRevision = [Collections.Generic.Dictionary[string, object]]::new([StringComparer]::Ordinal)
+    $allTokens = [Collections.Generic.HashSet[string]]::new([StringComparer]::Ordinal)
+    foreach ($list in $revisionsByDecision.Values) {
+        foreach ($r in $list) {
+            $tokens = Get-NamedPathTokens $r.text
+            $tokensOfRevision[$r.id] = $tokens
+            foreach ($t in $tokens) { $allTokens.Add($t) | Out-Null }
+        }
+    }
+    $known = [Collections.Generic.HashSet[string]]::new([string[]]$inTree, [StringComparer]::Ordinal)
+    foreach ($c in $commits) { if ($c.inScope) { foreach ($p in $c.paths) { $known.Add($p) | Out-Null } } }
+    $endsWith = [Collections.Generic.Dictionary[string, object]]::new([StringComparer]::Ordinal)
+    foreach ($p in $known) {
+        $at = $p.IndexOf('/')
+        while ($at -ge 0) {
+            $suffix = $p.Substring($at + 1)
+            if ($allTokens.Contains($suffix)) {
+                if (-not $endsWith.ContainsKey($suffix)) { $endsWith[$suffix] = [Collections.Generic.List[string]]::new() }
+                $endsWith[$suffix].Add($p)
+            }
+            $at = $p.IndexOf('/', $at + 1)
+        }
+    }
+    $pathOfToken = [Collections.Generic.Dictionary[string, string]]::new([StringComparer]::Ordinal)
+    $noPath = 0; $ambiguous = 0
+    foreach ($t in $allTokens) {
+        $path = if ($known.Contains($t)) { $t } elseif ($endsWith.ContainsKey($t) -and $endsWith[$t].Count -eq 1) { $endsWith[$t][0] } else { $null }
+        if ($null -eq $path) { if ($endsWith.ContainsKey($t)) { $ambiguous++ } else { $noPath++ }; continue }
+        if ((ConvertTo-PersonFreePath $path) -cne $path) { continue }
+        $pathOfToken[$t] = $path
+    }
+    $gone = @($pathOfToken.Values | Where-Object { -not $treeSet.Contains($_) } | Sort-Object -Unique -CaseSensitive -Culture '')
+    $leftInOf = [Collections.Generic.Dictionary[string, object]]::new([StringComparer]::Ordinal)
+    if ($gone.Count -gt 0) {
+        $queries = foreach ($c in $commits) { foreach ($p in $gone) { "$($c.hash):$p" } }
+        $answers = Invoke-Git -Arguments @('cat-file', '--batch-check=%(objecttype)') -InputLines @($queries)
+        if ($answers.Count -ne @($queries).Count) { throw "cat-file answered $($answers.Count) of $(@($queries).Count) queries for the named paths." }
+        $has = [Collections.Generic.HashSet[string]]::new([StringComparer]::Ordinal)
+        $k = 0
+        foreach ($c in $commits) { foreach ($p in $gone) { if ($answers[$k++] -ceq 'blob') { $has.Add("$($c.hash):$p") | Out-Null } } }
+        $line = [Collections.Generic.List[object]]::new()
+        $c = $byHash[$builtFrom]
+        while ($null -ne $c -and $c.inScope) { $line.Add($c); $c = if ($c.parents.Count -gt 0) { $byHash[$c.parents[0]] } else { $null } }
+        foreach ($p in $gone) {
+            for ($i = 1; $i -lt $line.Count; $i++) { if ($has.Contains("$($line[$i].hash):$p")) { $leftInOf[$p] = $line[$i - 1]; break } }
+            if (-not $leftInOf.ContainsKey($p)) { continue }
+            # Commits whose first-parent line goes back to that commit are counted as made after the path left. Say
+            # so when the path came back on one of them (a side branch that still had it and was merged later).
+            $after = [Collections.Generic.HashSet[string]]::new([StringComparer]::Ordinal)
+            $cameBack = 0
+            foreach ($c in $commits) {
+                if ($c.parents.Count -eq 0) { continue }
+                $first = $c.parents[0]
+                if ($first -ceq $leftInOf[$p].hash -or $after.Contains($first)) { $after.Add($c.hash) | Out-Null; if ($has.Contains("${first}:$p")) { $cameBack++ } }
+            }
+            if ($cameBack -gt 0) { Write-Warning "$p left the tree in $($leftInOf[$p].hash.Substring(0, 7)) and was in the first parent's tree of $cameBack later commits on its first-parent lines." }
+        }
+    }
+    $namedPathRows = [Collections.Generic.List[object]]::new()
+    $namesRows = [Collections.Generic.List[object]]::new()
+    $isFileRows = [Collections.Generic.List[object]]::new()
+    $leftInRows = [Collections.Generic.List[object]]::new()
+    $storedPaths = [Collections.Generic.HashSet[string]]::new([StringComparer]::Ordinal)
+    $neverOnLine = [Collections.Generic.HashSet[string]]::new([StringComparer]::Ordinal)
+    foreach ($r in $revisionRows) {
+        $namedHere = [Collections.Generic.HashSet[string]]::new([StringComparer]::Ordinal)
+        foreach ($t in $tokensOfRevision[$r.id]) {
+            if (-not $pathOfToken.ContainsKey($t)) { continue }
+            $path = $pathOfToken[$t]
+            $isInTree = $treeSet.Contains($path)
+            if (-not $isInTree -and -not $leftInOf.ContainsKey($path)) { $neverOnLine.Add($path) | Out-Null; continue }
+            if (-not $namedHere.Add($path)) { continue }
+            if ($storedPaths.Add($path)) {
+                $namedPathRows.Add([ordered]@{ path = $path; inTree = $isInTree })
+                if ($isInTree) { $isFileRows.Add([ordered]@{ path = $path }) } else { $leftInRows.Add([ordered]@{ path = $path; hash = $leftInOf[$path].hash }) }
+            }
+            $namesRows.Add([ordered]@{ revision = $r.id; path = $path; written = $t })
+        }
+    }
+
     # 7. Plan the size and stop above the limit, before anything is written.
     $planned = [ordered]@{
-        nodes = [ordered]@{ BuildGraph = 1; Commit = $commitRows.Count; File = $fileRows.Count; Brief = $briefRows.Count; Decision = $decisionRows.Count; Revision = $revisionRows.Count }
+        nodes = [ordered]@{ BuildGraph = 1; Commit = $commitRows.Count; File = $fileRows.Count; Brief = $briefRows.Count; Decision = $decisionRows.Count; Revision = $revisionRows.Count
+                            NamedPath = $namedPathRows.Count }
         relationships = [ordered]@{ PARENT = $parentRows.Count; LAST_CHANGED_BY = $lastChangedRows.Count; FIRST_SEEN_IN = $briefRows.Count; MADE_UNDER = $madeUnderRows.Count
-                                    INTRODUCED_BY = $revisionRows.Count; SUPERSEDES = $supersedeRows.Count; HEAD = $headRows.Count; INCLUDES = $includeRows.Count }
+                                    INTRODUCED_BY = $revisionRows.Count; SUPERSEDES = $supersedeRows.Count; HEAD = $headRows.Count; INCLUDES = $includeRows.Count
+                                    NAMES = $namesRows.Count; IS_FILE = $isFileRows.Count; LEFT_IN = $leftInRows.Count }
     }
     $plannedNodes = ($planned.nodes.Values | Measure-Object -Sum).Sum
     $plannedRels = ($planned.relationships.Values | Measure-Object -Sum).Sum
@@ -420,6 +550,7 @@ try {
     $parameters = [ordered]@{
         meta = $meta; commits = $commitRows; parents = $parentRows; files = $fileRows; lastChanged = $lastChangedRows; briefs = $briefRows
         madeUnder = $madeUnderRows; decisions = $decisionRows; revisions = $revisionRows; supersedes = $supersedeRows; heads = $headRows; includes = $includeRows
+        namedPaths = $namedPathRows; names = $namesRows; isFile = $isFileRows; leftIn = $leftInRows
     }
     $arguments = [Collections.Generic.List[string]]::new()
     $arguments.AddRange([string[]]@('query', '-d', (Join-Path $WorkRoot 'store'), '--json'))
@@ -467,6 +598,7 @@ try {
     Write-Host "Entries: $nodes nodes + $relationships relationships = $total, under the limit of $MaxEntries."
     $multi = @($revisionsByDecision.GetEnumerator() | Where-Object { $_.Value.Count -gt 1 } | Sort-Object { -$_.Value.Count }, { $_.Key } | Select-Object -First 8 | ForEach-Object { "$($_.Key) ($($_.Value.Count))" })
     Write-Host "Most rewritten rules: $($multi -join ', ')"
+    Write-Host "Named paths: $($namedPathRows.Count) ($($isFileRows.Count) in the tree, $($leftInRows.Count) left it), named $($namesRows.Count) times by $(@($namesRows | ForEach-Object { $_.revision } | Sort-Object -Unique).Count) revisions. Not stored: $noPath tokens that match no path, $ambiguous that end more than one path, $($neverOnLine.Count) paths in no commit in scope on the first-parent line."
 }
 finally {
     [Console]::OutputEncoding = $savedConsoleEncoding
