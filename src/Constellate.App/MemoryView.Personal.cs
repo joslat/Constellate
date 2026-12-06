@@ -49,7 +49,12 @@ public sealed partial class MemoryView
     {
         AutomationProperties.SetName(personalProvenance, "Personal mind provenance");
         AutomationProperties.SetName(personalReadAgain, "Read the home store again");
-        personalReadAgain.Click += (_, _) => { if (ShowsPersonalMind && personalReadAgain.IsEnabled) PersonalReadRequested?.Invoke(); };
+        personalReadAgain.Click += (_, _) =>
+        {
+            if (!ShowsPersonalMind || !personalReadAgain.IsEnabled) return;
+            PersonalReadRequested?.Invoke();
+            Refresh();
+        };
         var first = new Grid { ColumnDefinitions = new ColumnDefinitions("*,Auto"), ColumnSpacing = 10, Children = { personalProvenance, personalReadAgain } };
         Grid.SetColumn(personalReadAgain, 1);
         personalPanel.Children.Add(first);

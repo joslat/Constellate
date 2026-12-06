@@ -22,7 +22,9 @@ public sealed record LiveWorkspaceOptions(string DotnetPath, string? RelateBinar
     [JsonIgnore]
     internal WorkspaceSelection? DesktopSelection { get; init; }
     /// <summary>The folder of the home store, which holds the personal mind. Null opens no home store: nothing is read or
-    /// written outside the workspace. The desktop launch supplies the profile default; see <see cref="HomeStore.DefaultRoot()"/>.</summary>
+    /// written outside the workspace. The desktop launch supplies the profile default; see <see cref="HomeStore.DefaultRoot()"/>.
+    /// The folder is in the owner's profile, so it is never written into a report.</summary>
+    [JsonIgnore]
     public string? HomeRoot { get; init; }
 
     internal (string Binary, string Root, string Dotnet, string HostDll) Validate()

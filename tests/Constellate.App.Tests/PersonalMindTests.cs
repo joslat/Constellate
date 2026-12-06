@@ -1,4 +1,7 @@
 using System.Globalization;
+using System.Net;
+using System.Net.Http.Headers;
+using System.Net.Http.Json;
 using System.Security.Cryptography;
 using System.Text;
 using Avalonia.Controls;
@@ -10,6 +13,7 @@ using Avalonia.Interactivity;
 using Avalonia.LogicalTree;
 using Avalonia.Threading;
 using Constellate.Contracts;
+using Constellate.Recorder.Ahp;
 using Xunit;
 
 namespace Constellate.App.Tests;
@@ -146,7 +150,13 @@ public sealed class PersonalMindTests(ITestOutputHelper output)
         var window = new Window { Width = 1200, Height = 800, Content = memory };
         var root = Path.Combine(Path.GetTempPath(), "a-home-that-is-never-created-" + Guid.NewGuid().ToString("N"), ".constellate", "home");
         var asked = 0;
-        memory.PersonalReadRequested += () => asked++;
+        var readingOnAsk = false;
+        memory.PersonalReadRequested += () =>
+        {
+            asked++;
+            // The window answers a request by saying that the home store is being read.
+            if (readingOnAsk) memory.SetPersonalMind(new(PersonalAvailability.Home, root, Loading: true));
+        };
         PersonalItem? removal = null;
         memory.RemovePersonalRequested += item => removal = item;
         const string first = "live:11111111111111111111111111111111";
@@ -237,8 +247,13 @@ public sealed class PersonalMindTests(ITestOutputHelper output)
             memory.Refresh();
             Assert.Equal(1, asked);
             Assert.Equal(ReadFailed + " " + WorkspaceNotRecorded, status.Text);
+            readingOnAsk = true;
             Click(Find<Button>(window, "PersonalMindReadAgain"));
+            readingOnAsk = false;
             Assert.Equal(2, asked);
+            // The view shows the read it asked for at once: the failure is gone and the button waits.
+            Assert.Equal(Reading, status.Text);
+            Assert.False(Find<Button>(window, "PersonalMindReadAgain").IsEnabled);
 
             // An empty store says so, and how a personal rule is made.
             memory.SetPersonalMind(new(PersonalAvailability.Home, root, new HomeSnapshot(root, true, [], [])));
@@ -376,8 +391,9 @@ public sealed class PersonalMindTests(ITestOutputHelper output)
             // Opening the workspace live, with a home folder, records it there: its stable id, its name, its folder, and when.
             stage = "open-with-home";
             var before = DateTimeOffset.UtcNow.AddSeconds(-1);
+            LiveCodingInputs? coding = null;
             owner = await LiveWorkspaceSession.OpenAsync(plain with { HomeRoot = homeRoot }, action => Dispatcher.UIThread.Post(action),
-                inputs => new LiveWorkspaceTests.ControlledCoding(inputs), ct);
+                inputs => { coding = inputs; return new LiveWorkspaceTests.ControlledCoding(inputs); }, ct);
             Assert.Equal(homeRoot, owner.HomeRoot);
             await owner.HomeRegistration.WaitAsync(TimeSpan.FromSeconds(60), ct);
             Assert.True(owner.HomeRecordedWorkspace);
@@ -444,6 +460,26 @@ public sealed class PersonalMindTests(ITestOutputHelper output)
             // The earlier revision of the same rule is not the current one, and words other than those shown are refused.
             Assert.Throws<InvalidOperationException>(() => { _ = owner.KeepAsPersonalRuleAsync("r1", ImportedWords, ct); });
             Assert.Throws<InvalidOperationException>(() => { _ = owner.KeepAsPersonalRuleAsync(head.Id, OwnWords.Trim(), ct); });
+
+            // A session's credential cannot keep a personal rule. The mind host answers that credential's own tool, and it
+            // has no tool that promotes: every such name is refused and the home store holds no item afterwards.
+            stage = "session-credential";
+            using (var client = new HttpClient(new SocketsHttpHandler { AllowAutoRedirect = false, UseProxy = false }) { BaseAddress = coding!.HostAddress })
+            {
+                client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", coding.Scopes[CodingRole.Importer].Secret);
+                using (var accepted = await client.PostAsJsonAsync("tools/list_decisions", new { task = coding.TaskId }, ct))
+                    Assert.Equal(HttpStatusCode.OK, accepted.StatusCode);
+                foreach (var session in coding.Scopes.Values)
+                {
+                    client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", session.Secret);
+                    foreach (var name in new[] { "keep_as_personal_rule", "promote_revision", "promote", "approve_revision" })
+                    {
+                        using var refused = await client.PostAsJsonAsync("tools/" + name, new { key = RuleKey, revision = head.Id, text = OwnWords }, ct);
+                        Assert.Contains(refused.StatusCode, new[] { HttpStatusCode.NotFound, HttpStatusCode.Forbidden });
+                    }
+                }
+            }
+            await NothingKeptAsync();
 
             // The confirmation: the exact sentence, where it will be kept, that it stays here, and that sessions do not get it.
             stage = "confirmation";
@@ -519,6 +555,24 @@ public sealed class PersonalMindTests(ITestOutputHelper output)
             Assert.Equal(Heading, Find<TextBlock>(window, "ViewHeading").Text);
             Assert.Equal(Subtitle, Find<TextBlock>(window, "ViewSubtitle").Text);
             Assert.StartsWith(Source, Find<TextBlock>(window, "SourceContext").Text, StringComparison.Ordinal);
+
+            // Another window of the app opened the same workspace later. The scope shows that only after "Read again".
+            stage = "read-again";
+            await new HomeStore(homeRoot).RecordWorkspaceAsync(owner.Workspace, "repository", repo, DateTimeOffset.UtcNow.AddMinutes(5), ct);
+            Settle();
+            Assert.Contains("repository · " + repo + " · last opened " + Shown(seen.LastOpenedAt), Listed(memory));
+            Click(Find<Button>(window, "PersonalMindReadAgain"));
+            await PersonalSettledAsync(window);
+            var reopened = Assert.Single((await new HomeStore(homeRoot).ReadAsync(ct)).Workspaces);
+            Assert.NotEqual(Shown(seen.LastOpenedAt), Shown(reopened.LastOpenedAt));
+            seen = reopened;
+            Assert.Equal(
+            [
+                RulesHeading, OwnWords,
+                "From repository · rule · revision " + head.Id + " · promoted by you " + Shown(item.PromotedAt),
+                WorkspacesHeading, "repository · " + repo + " · last opened " + Shown(seen.LastOpenedAt)
+            ], Listed(memory));
+            Assert.Equal(Provenance(1, 1, 1, homeRoot), Find<TextBlock>(window, "PersonalMindProvenance").Text);
 
             // The graph draws the item, its instance and the workspace, with the stored relationships between them.
             stage = "personal-graph";

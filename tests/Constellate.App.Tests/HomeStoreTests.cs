@@ -37,6 +37,11 @@ public sealed class HomeStoreTests
         var chosen = Path.Combine(paths.Root, "chosen-home");
         var named = AppLaunchOptions.Parse(["--live", "--dotnet", paths.Options.DotnetPath, "--live-root", paths.Root, "--home-root", chosen]);
         Assert.Equal(chosen, named.Live!.HomeRoot);
+        // The folder is in the owner's profile: the options never write it into a report.
+        var written = System.Text.Json.JsonSerializer.Serialize(named.Live);
+        Assert.Contains("DotnetPath", written, StringComparison.Ordinal);
+        Assert.DoesNotContain("chosen-home", written, StringComparison.Ordinal);
+        Assert.DoesNotContain("HomeRoot", written, StringComparison.OrdinalIgnoreCase);
         Assert.Same(named, Program.WithHome(named, Default));
         // The startup verification and a recording never get a home store, and cannot be given one.
         var verification = AppLaunchOptions.Parse(["--verify-live-startup", "--dotnet", paths.Options.DotnetPath, "--live-root", paths.Root]);
