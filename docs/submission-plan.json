@@ -487,7 +487,11 @@
     { "id": "W13", "phase": 5, "order": 80, "title": "Open the result the agents built",
       "what": "An \"Open\" action on a file version in the Inspector opens it with the system's default program (a browser for a page), so the demo shows the result working beside the app. The app runs nothing an agent wrote.",
       "doneWhen": "In the walkthrough the page the agents built opens beside the app and works.",
-      "owner": "Claude", "lane": "App", "est": 2, "deps": [], "status": "doing", "needs": "", "needsWhat": "", "jury": ["working"], "stretch": "" }
+      "owner": "Claude", "lane": "App", "est": 2, "deps": [], "status": "doing", "needs": "", "needsWhat": "", "jury": ["working"], "stretch": "" },
+    { "id": "W14", "phase": 5, "order": 81, "title": "One measured number: with and without your practices",
+      "what": "The same small task, run several times by Claude Code sessions in two arms: with your practices and the project decision delivered by Constellate, and without them. Counted by fixed rules, never judged by a model: did the session write unit tests, an integration test, use Relate as the project said; and how many words you typed and how many times you had to restart a stopped session. Reported as counts with the number of runs, in the README and the film's last comparison. Within the approved US$5.",
+      "doneWhen": "Both arms run at least five times each, the counts and the raw results committed, and the sentence in the README and the film says exactly what was counted.",
+      "owner": "Claude", "lane": "Evidence", "est": 4, "deps": ["W4", "W3"], "status": "todo", "needs": "", "needsWhat": "", "jury": ["benefit", "working"], "stretch": "" }
   ],
   "parked": [
     {

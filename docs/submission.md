@@ -97,6 +97,35 @@ the rules as they are delivered and changed, the memory explored, then the brows
 Relate's own repository. It was rebuilt after three independent readers read three variants cold; what they
 found is at the end. Every caption is at or under about three words a second. The same plan, with a runbook for
 the live take, is in the video kit (`script-v5-target.md`).
+### The story cut (planned, replaces the vision cut's order; 6 December, evening)
+
+The owner's structure: a short intro and motto, how we work today (the pains, each with a red cross), the same
+work with Constellate (each good thing with a green check), then without and with, side by side. Show, don't tell.
+One story runs through it: "Tell it how you work once. Every agent receives it, the Overseer keeps them on it, and
+Relate shows who received what." The vision, the timeline and the architecture live in the README; the film keeps
+one architecture beat at most.
+
+| Time | Part | Picture | Words on screen (draft) |
+|---|---|---|---|
+| 0:00 | Intro | The logo's line draws; the name | "Tell it once. Every agent knows." |
+| 0:04 | Today, five fast cuts, a red cross stacking on each | (1) the same practices typed again into a new chat; (2) a wall of agent text scrolling; (3) a terminal that stopped, the clock jumping hours; (4) a diff with no tests; (5) you retyping a correction | "You repeat yourself." · "You read everything." · "It stopped. You find out hours later." · "Not how you work." · "You realign it by hand." |
+| 0:20 | The turn | The five crosses fade; the title | "With Constellate" |
+| 0:23 | Say it once | In the app's chat: "I like DRY, KISS and SRP, with unit and integration tests. This is built with Relate." The agent proposes; you approve | ✓ "Said once. Kept when you approve." |
+| 0:33 | Every agent receives it | New sessions arrive; delivery lines draw; the header pulses into Relate | ✓ "Every agent receives it." |
+| 0:41 | You see them work | Working arcs and tool names on the sessions, accelerated | ✓ "You see each agent at work." |
+| 0:49 | The Overseer, slowed down | A session stops with steps open; time slows; the Overseer's draft ("You stopped with steps 3 and 4 open. Are you done? DRY, KISS, SRP? Where are the tests?"); Send; it continues | ✓ "The Overseer keeps the ball rolling. On a leash." |
+| 1:03 | Click the picture, read the chat | A click on a session in the graph opens its conversation | ✓ "Click the picture. Read only what matters." |
+| 1:09 | One memory, every level | The Memory view: session, task, workspace, you | ✓ "One memory, at every level." |
+| 1:16 | It works | The page the agents built opens beside the app and answers; its tests pass | ✓ "Built your way. It works." |
+| 1:24 | Relate underneath | The query behind the path runs in the app: the Cypher, the rows | ✓ "Every answer is one Cypher query on Relate." |
+| 1:32 | Real data | Relate's own repository: the graph finds, with no phrase given, that AGENTS.md names a file deleted 156 commits ago | "It even found a stale rule in Relate's own repository." |
+| 1:42 | Without and with | Two columns: the five crosses against five checks, and the measured number | "Without: …  With: …" plus the number from the measurement (task W14) |
+| 1:52 | Close | The line draws back to your sentence; the motto; the address | "Tell it once. Constellate. Built on Relate." |
+
+Words to keep honest: no "first ever" (say "a visual language for coding agents at work"); no "ensures" (say
+"gives every agent what you taught it, and asks when it drifts"); the pains are common experience and carry no
+numbers we did not measure ("hours later", not "4 hours"); learning that improves the agent over time is next,
+not shown.
 ### The vision cut (planned, first priority from 6 December)
 
 The owner's order: the vision, what works today, the timeline, the architecture, then an accelerated walkthrough
