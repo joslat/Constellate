@@ -352,13 +352,13 @@
       "doneWhen": "A second committed store whose query 01 returns a session two revisions behind, with the README section and the numbers check.",
       "owner": "Claude", "lane": "Graph", "est": 4, "deps": [], "status": "todo", "needs": "", "needsWhat": "", "jury": ["relate"], "stretch": "" },
     { "id": "W8", "phase": 5, "order": 48, "title": "Constellate in your browser, with your own Claude",
-      "what": "A claude.ai artifact: the viewer's own Claude plays the coding sessions through tools in the page, Relate's WebAssembly build holds the ledger, and the viewer is the only approver. Labelled as the loop played out in a browser, not the desktop harness. A spike first: if Relate's WebAssembly build cannot run inside an artifact, it stops and says so. The owner makes it public for the submission. 6 December: built and published privately; headless tests pass with the real Relate WebAssembly build (10 ledger, 11 page). Opened on claude.ai: Relate runs inside the artifact (its own copy of the WebAssembly file; the CDN fetch is blocked there) and the page loads; the first call waits for the owner to allow the page to use Claude. Independent check still to run.",
+      "what": "A claude.ai artifact: the viewer's own Claude plays the coding sessions through tools in the page, Relate's WebAssembly build holds the ledger, and the viewer is the only approver. Labelled as the loop played out in a browser, not the desktop harness. A spike first: if Relate's WebAssembly build cannot run inside an artifact, it stops and says so. The owner makes it public for the submission. 6 December: built and published privately; headless tests pass with the real Relate WebAssembly build (10 ledger, 11 page). Opened on claude.ai: Relate runs inside the artifact (its own copy of the WebAssembly file; the CDN fetch is blocked there) and the page loads; the first call waits for the owner to allow the page to use Claude. Independent check still to run. 6 December, later: parked by the owner (\"the web approach dilutes the app value\"); the demo of record is the desktop app with real Claude Code. The built page stays private and unused in the README and the film.",
       "doneWhen": "A judge completes the loop in two minutes with no install and no key, or the spike's result is recorded with its evidence.",
-      "owner": "Claude", "lane": "Web", "est": 10, "deps": [], "status": "doing", "needs": "", "needsWhat": "", "jury": ["relate", "working", "creativity"], "stretch": "yes" },
+      "owner": "Claude", "lane": "Web", "est": 10, "deps": [], "status": "later", "needs": "", "needsWhat": "", "jury": ["relate", "working", "creativity"], "stretch": "yes" },
     { "id": "W9", "phase": 5, "order": 49, "title": "Your own agent, in one line",
       "what": "For judges who have Relate and Claude Code: one line that adds Relate's MCP server on the committed store to their own Claude, and three questions to ask it.",
       "doneWhen": "The line run as written on this machine, with the agent's answer kept in demo/agent.",
-      "owner": "Claude", "lane": "README", "est": 1, "deps": [], "status": "todo", "needs": "", "needsWhat": "", "jury": ["relate", "docs"], "stretch": "" },
+      "owner": "Claude", "lane": "README", "est": 1, "deps": [], "status": "later", "needs": "", "needsWhat": "", "jury": ["relate", "docs"], "stretch": "" },
     { "id": "W10", "phase": 5, "order": 50, "title": "The walkthrough: a small real task in the One Harness",
       "what": "An accelerated walkthrough of key moments, accelerate, pause, message, continue: a fresh workspace and a small real task (tic-tac-toe, or a page built with Relate), your practices said in the chat and approved, sessions working, the Overseer keeping them on the plan, the memory at every level in the Memory view. Recorded in the app, with captions from a timed log.",
       "doneWhen": "A recording of the whole task with its log, cut into the film, every beat labelled as it happened.",
@@ -478,7 +478,15 @@
     { "id": "M2", "phase": 5, "order": 78, "title": "The desktop app on macOS: run it",
       "what": "Run the macOS job on GitHub's runners once the repository is public (free for public repositories), fix what it shows, and update the README's platform line with what ran. A rented Mac only if the runner shows a problem that logs and screenshots cannot explain.",
       "doneWhen": "The app builds, its tests pass and its window opens in replay mode on GitHub's macOS runner, with the screenshot in the README.",
-      "owner": "Claude", "lane": "Platform", "est": 6, "deps": ["M1", "S0"], "status": "todo", "needs": "", "needsWhat": "", "jury": ["working", "docs"], "stretch": "" }
+      "owner": "Claude", "lane": "Platform", "est": 6, "deps": ["M1", "S0"], "status": "todo", "needs": "", "needsWhat": "", "jury": ["working", "docs"], "stretch": "" },
+    { "id": "W12", "phase": 5, "order": 79, "title": "Relate, visible on every write",
+      "what": "In the header's \"Mind host, Relate, shared memory\" area: on every write the store confirms, a short pulse runs into the Relate mark and one line names the store and the write in plain words for about three seconds (\"Relate · workspace ledger · the Fixer received revision 2 of import.checkpoint\"; \"Relate · your personal store · a practice kept\"; \"Relate · shared mind · rule written\"). Hover or click lists the last writes with their times, each linking to its node. Session and task are named as views of the workspace ledger; nothing unbuilt is named. Less motion keeps the text without the pulse. The owner asked for Relate to stay visible in a relevant place, with animation that calls the eye.",
+      "doneWhen": "In a live run every write shows in the header as it happens, and only acknowledged writes appear.",
+      "owner": "Claude", "lane": "App", "est": 6, "deps": [], "status": "todo", "needs": "", "needsWhat": "", "jury": ["relate", "creativity"], "stretch": "" },
+    { "id": "W13", "phase": 5, "order": 80, "title": "Open the result the agents built",
+      "what": "An \"Open\" action on a file version in the Inspector opens it with the system's default program (a browser for a page), so the demo shows the result working beside the app. The app runs nothing an agent wrote.",
+      "doneWhen": "In the walkthrough the page the agents built opens beside the app and works.",
+      "owner": "Claude", "lane": "App", "est": 2, "deps": [], "status": "todo", "needs": "", "needsWhat": "", "jury": ["working"], "stretch": "" }
   ],
   "parked": [
     {

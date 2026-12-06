@@ -101,7 +101,9 @@ the live take, is in the video kit (`script-v5-target.md`).
 
 The owner's order: the vision, what works today, the timeline, the architecture, then an accelerated walkthrough
 of key moments (accelerate, pause, message, continue) that shows the One Harness and its visual language, the
-shared memory at every level, and the Overseer that does the managing of the agents for you. Every beat is
+shared memory at every level, and the Overseer that does the managing of the agents for you. Throughout, the
+header shows each write into Relate as it happens (W12), so Relate stays in view. The demo is the desktop app with
+real Claude Code; the browser page with your own Claude is parked (the owner: it dilutes the app). Every beat is
 labelled as it happened; nothing planned is shown as working. Two minutes:
 
 | Time | Part | Picture | Caption (draft) | Exists? |
@@ -116,7 +118,7 @@ labelled as it happened; nothing planned is shown as working. Two minutes:
 | 1:04 | Walkthrough 3: the Overseer | Accelerated work; a session stops; pause on the Overseer's draft ("You stopped with steps 3 and 4 open. Are you done? DRY, KISS, SRP? Where are the tests?"); Send; the session continues | "It does the managing you would do. It asks; it does not approve." | Needs W3 |
 | 1:20 | Walkthrough 4: every level | The Memory view moves through session, task, workspace and you | "One memory, at every level." | Scopes yes; personal delivery needs W5 |
 | 1:30 | Relate underneath | The query behind the path runs in the app; then query 22 on Relate's repository in the browser | "Every arrow is a relationship in Relate. The question is one Cypher query." | Query 22 shot yes; in-app query needs W6 |
-| 1:42 | Try it | The browser explorer, and the page where your own Claude plays the sessions | "Open it in your browser. Bring your own Claude." | Explorer yes; browser loop needs W8 |
+| 1:42 | The result, working | The page the agents built opens beside the app (picture in picture) and answers a question; its test page passes | "Built by the agents, on Relate. It works." | Needs W13 and the walkthrough |
 | 1:52 | Close | The line draws back to the sentence; the address | "Constellate. Built on Relate." | Yes |
 
 If W3 or W4 is not merged in time, the walkthrough uses the live take of 6 December for the One Harness and the
