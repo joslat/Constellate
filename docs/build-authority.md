@@ -255,3 +255,19 @@ film's opening, "what is more impactful and will give higher score." Decisions t
 Relate's own repository; the findings on instruction files that name what the tree does not have were built and
 merged after an independent check; block/goose left the film. Not covered by a general go-ahead, as that night
 showed: the owner's screen (the owner was still at the PC), model spend, and anything public.
+### 6 December 2026, morning: app work started under that instruction
+
+The owner, on returning: "did you improve the constellate core app as it was designed initially? that is what I
+asked you to do once the cosntellate submission plan was done, to keep going". Every task of the submission plan
+that does not need the owner was done by then. Decisions taken under the instruction above:
+
+- **Chat resume after restart (D25)** is being built on `lane/chat-resume`: opt-in, off by default, private to
+  this machine, the same ledger session, no silent fresh chat. A real restart with a real Claude Code session
+  stays the owner's check.
+- **The personal mind, first version**, is being built on `lane/personal-mind`, following the design's own words
+  (`docs/design/proposal.md`, "Workspace mind and personal mind"; `docs/design/application.md`, "The ladder"): a
+  home store at `.constellate/home` in the profile folder, promotion of an approved rule only by the owner in the
+  app, the Memory view's Personal scope reading that store. Not in this version, and said on screen: overlay into
+  a workspace, delivery to sessions, promotion proposed by the Overseer.
+- **A gap list** between the original design and the app is being drawn up, read-only, to choose what follows.
+- Each lane has an independent check and reaches `main` only after the full app tests pass, run alone.
