@@ -64,7 +64,7 @@ internal static class RecordedFileOpening
     internal static string ServedNotOpened(Uri address) =>
         "Served from this workspace on this computer only (" + address.AbsoluteUri + "), but the system could not open your browser.";
     internal static string NotServable(string recordedPath) =>
-        "Not served: a folder or file on the way to " + recordedPath + " has a name that starts with a dot, and Constellate does not serve those.";
+        "Not served: a folder or file on the way to " + recordedPath + " has a name Constellate does not serve (one that starts with a dot, or holds a character such as * ? : or |).";
 
     /// <summary>The recorded path inside the checkout, or null when it is not a plain relative path that stays inside it.</summary>
     internal static string? Locate(string checkout, string recordedPath)

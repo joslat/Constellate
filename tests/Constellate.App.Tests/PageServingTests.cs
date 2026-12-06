@@ -120,6 +120,10 @@ public sealed class PageServingTests
             Assert.Equal(403, (await RequestAsync(port, "GET /index.html HTTP/1.1", host: "example.com:" + port)).Status);
             Assert.Equal(403, (await RequestAsync(port, "GET /index.html HTTP/1.1", host: "127.0.0.1")).Status);
             Assert.Equal(200, (await RequestAsync(port, "GET /index.html HTTP/1.1", host: "localhost:" + port)).Status);
+            // Another site's page cannot embed or read the workspace's files through the server.
+            Assert.Equal(403, (await RequestAsync(port, "GET /index.html HTTP/1.1", extra: "Sec-Fetch-Site: cross-site\r\n")).Status);
+            Assert.Equal(200, (await RequestAsync(port, "GET /index.html HTTP/1.1", extra: "Sec-Fetch-Site: same-origin\r\n")).Status);
+            Assert.Contains("Cross-Origin-Resource-Policy: same-origin", (await RequestAsync(port, "GET /index.html HTTP/1.1")).Head, StringComparison.Ordinal);
             // Only 127.0.0.1: the same port is not open on the IPv6 loopback.
             if (Socket.OSSupportsIPv6)
                 await Assert.ThrowsAnyAsync<SocketException>(() => ConnectAsync(IPAddress.IPv6Loopback, port));
@@ -248,14 +252,14 @@ public sealed class PageServingTests
         await Assert.ThrowsAnyAsync<SocketException>(() => ConnectAsync(IPAddress.Loopback, port));
     }
 
-    private static async Task<(int Status, string Head, byte[] Body)> RequestAsync(int port, string line, string? host = "")
+    private static async Task<(int Status, string Head, byte[] Body)> RequestAsync(int port, string line, string? host = "", string extra = "")
     {
         var ct = TestContext.Current.CancellationToken;
         using var client = new TcpClient(AddressFamily.InterNetwork);
         await client.ConnectAsync(IPAddress.Loopback, port, ct);
         var stream = client.GetStream();
         var hostLine = host is null ? "" : "Host: " + (host.Length == 0 ? "127.0.0.1:" + port : host) + "\r\n";
-        await stream.WriteAsync(Encoding.ASCII.GetBytes(line + "\r\n" + hostLine + "\r\n"), ct);
+        await stream.WriteAsync(Encoding.ASCII.GetBytes(line + "\r\n" + hostLine + extra + "\r\n"), ct);
         using var received = new MemoryStream();
         await stream.CopyToAsync(received, ct).WaitAsync(TimeSpan.FromSeconds(10), ct);
         var bytes = received.ToArray();

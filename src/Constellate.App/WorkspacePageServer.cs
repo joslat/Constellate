@@ -114,6 +114,12 @@ internal sealed class WorkspacePageServer : IDisposable
         if (!string.Equals(host[0], "127.0.0.1:" + port, StringComparison.Ordinal) &&
             !string.Equals(host[0], "localhost:" + port, StringComparison.OrdinalIgnoreCase))
         { await SendAsync(stream, 403, body, ct).ConfigureAwait(false); return; }
+        // A request a browser makes on behalf of another site (an embedded script, image or frame) is refused; with the
+        // Cross-Origin-Resource-Policy header below, another page cannot read the workspace's files through this server.
+        if (lines.Skip(1).Select(line => line.Split(':', 2)).Any(pair => pair.Length == 2 &&
+            string.Equals(pair[0].Trim(), "Sec-Fetch-Site", StringComparison.OrdinalIgnoreCase) &&
+            string.Equals(pair[1].Trim(), "cross-site", StringComparison.OrdinalIgnoreCase)))
+        { await SendAsync(stream, 403, body, ct).ConfigureAwait(false); return; }
         var (path, status) = Resolve(Root, target);
         if (path is null) { await SendAsync(stream, status, body, ct).ConfigureAwait(false); return; }
         FileStream file;
@@ -227,7 +233,7 @@ internal sealed class WorkspacePageServer : IDisposable
         "Content-Type: " + type + "\r\n" +
         "Content-Length: " + length.ToString(CultureInfo.InvariantCulture) + "\r\n" +
         (status == 405 ? "Allow: GET, HEAD\r\n" : "") +
-        "Cache-Control: no-store\r\nX-Content-Type-Options: nosniff\r\nConnection: close\r\n\r\n");
+        "Cache-Control: no-store\r\nX-Content-Type-Options: nosniff\r\nCross-Origin-Resource-Policy: same-origin\r\nConnection: close\r\n\r\n");
 
     private static string Reason(int status) => status switch
     {
