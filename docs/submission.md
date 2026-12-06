@@ -110,17 +110,18 @@ one architecture beat at most.
 | 0:00 | Intro | The logo's line draws; the name | "Tell it once. Every agent knows." |
 | 0:04 | Today: questions the viewer answers in their head, one per fast cut, a red cross stacking on each | (1) a terminal that stopped, the clock jumping hours; (2) the same practices typed again into a new chat; (3) a wall of agent text scrolling; (4) a diff with no tests; (5) you searching a long chat for one decision | "When did you last tell your agent to continue?" · "…to apply the practices you like? Again?" · "…to tell you where it is?" · "…to work the way you asked?" · "…to show you why it decided that?" · then, faster, more questions scrolling past ("…to remember yesterday?" "…to stop and ask?") and one line: "Every day." |
 | 0:20 | The turn | The crosses fade; the title | "With Constellate, you tell it once." |
-| 0:23 | Say it once | In the app's chat: "I like DRY, KISS and SRP, with unit and integration tests. This is built with Relate." The agent proposes; you approve | ✓ "Said once. Kept when you approve." |
-| 0:33 | Every agent receives it | New sessions arrive; delivery lines draw; the header pulses into Relate | ✓ "Every agent receives it." |
-| 0:41 | You see them work | Working arcs and tool names on the sessions, accelerated | ✓ "You see each agent at work." |
-| 0:49 | The Overseer, slowed down | A session stops with steps open; time slows; the Overseer's draft ("You stopped with steps 3 and 4 open. Are you done? DRY, KISS, SRP? Where are the tests?"); Send; it continues | ✓ "The Overseer keeps the ball rolling. On a leash." |
-| 1:03 | Click the picture, read the chat | A click on a session in the graph opens its conversation | ✓ "Click the picture. Read only what matters." |
-| 1:09 | One memory, every level | The Memory view: session, task, workspace, you | ✓ "One memory, at every level." |
-| 1:16 | It works | The page the agents built opens beside the app and answers; its tests pass | ✓ "Built your way. It works." |
+| 0:23 | Say it once, three kinds | In session A's chat: a rule for the project ("built with Relate"), a preference (DRY, KISS, SRP) and a practice (a unit test for every part, an integration test for the page). The agent proposes each; you approve each in your own words; the header names each write Relate confirms; your preference also goes to your personal memory | ✓ "Say how you work. Once." · ✓ "You approve. Your words, kept as typed." |
+| 0:33 | Every agent receives it | Session B arrives; three delivery lines draw | ✓ "Every agent receives it." |
+| 0:38 | You see them work | Working arcs and tool names on the sessions, accelerated | ✓ "You see each agent at work." |
+| 0:44 | The Overseer, slowed down | Session B stops with steps open; time slows; the Overseer's draft ("You stopped with steps 3, 4 and 5 open. Are you done? KISS, DRY, SRP? Where are the unit and integration tests? Next: step 3…"); Keep going, on a leash; the plan ticks to the end | ✓ "The Overseer keeps the ball rolling. On a leash." |
+| 0:56 | Click the picture, read the chat | A click on a session in the graph opens its conversation | ✓ "Click the picture. Read only what matters." |
+| 1:01 | It runs, from Constellate | Open on index.html: the page served from the workspace and opened beside the app; eggs, flour, milk, butter → Pancakes; its tests pass | ✓ "Built your way. It runs." |
+| 1:08 | The next feature, nothing repeated | Session C: "also list the recipes I'm one ingredient short of". It receives the rule, the preference and the practice from memory; the Overseer keeps it going; Open shows the new list | ✓ "Next feature. Nothing repeated." |
+| 1:18 | One memory, every level | Memory: the workspace (three kinds, who received them) and you (your preference, kept as personal) | ✓ "One memory, at every level." |
 | 1:24 | Relate underneath | The query behind the path runs in the app: the Cypher, the rows | ✓ "Every answer is one Cypher query on Relate." |
-| 1:32 | Real data | Relate's own repository: the graph finds, with no phrase given, that AGENTS.md names a file deleted 156 commits ago | "It even found a stale rule in Relate's own repository." |
-| 1:42 | Without and with | Two columns: the five crosses against five checks, and the measured number | "Without: …  With: …" plus the number from the measurement (task W14) |
-| 1:52 | Close | The line draws back to your sentence; the motto; the address | "Tell it once. Constellate. Built on Relate." |
+| 1:30 | Real data | Relate's own repository: the graph finds, with no phrase given, that AGENTS.md names a file deleted 156 commits ago | "It even found a stale rule in Relate's own repository." |
+| 1:39 | Without and with | Two columns: the five crosses against five checks, and the measured number | "Without: …  With: …" plus the number from the measurement (task W14) |
+| 1:49 | Close | The line draws back to your sentence; the motto; the address | "Tell it once. Constellate. Built on Relate." |
 
 Each question at the start is answered later by a green check that shows the feature working: continue (the Overseer), your practices (said once, received by every agent), where it is (the plan and the agents at work), the way you asked (the result and its tests), why (the path back to your sentence and the Cypher behind it). A question we cannot answer on screen is not asked. Each question stays under about three words a second on screen.
 
@@ -150,7 +151,7 @@ labelled as it happened; nothing planned is shown as working. Two minutes:
 | 1:20 | Walkthrough 4: every level | The Memory view moves through session, task, workspace and you | "One memory, at every level." | Scopes yes; personal delivery needs W5 |
 | 1:30 | Relate underneath | The query behind the path runs in the app; then query 22 on Relate's repository in the browser | "Every arrow is a relationship in Relate. The question is one Cypher query." | Query 22 shot yes; in-app query needs W6 |
 | 1:42 | The result, working | The page the agents built opens beside the app (picture in picture) and answers a question; its test page passes | "Built by the agents, on Relate. It works." | Needs W13 and the walkthrough |
-| 1:52 | Close | The line draws back to the sentence; the address | "Constellate. Built on Relate." | Yes |
+| 1:49 | Close | The line draws back to the sentence; the address | "Constellate. Built on Relate." | Yes |
 
 If W3 or W4 is not merged in time, the walkthrough uses the live take of 6 December for the One Harness and the
 existing Overseer guidance, and the planned beats are said as "next" on the today-and-next card, never shown.
