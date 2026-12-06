@@ -154,8 +154,9 @@ graph paths and not application code.
 (Check {id, passed, rowCount, missing})-[:CHECKED_AGAINST]->(Artifact)
 ```
 
-**Who still holds a replaced rule, and what did they make?** The path over `SUPERSEDES` has any length: a
-session holding the rule from three revisions ago is found the same way.
+**Who still holds a replaced rule, and what did they make?** A session "holds" a replaced rule when it received
+that revision and no newer one; nothing more is claimed. The path over `SUPERSEDES` has any length: a session
+that received the rule three revisions ago is found the same way.
 
 ```cypher
 MATCH (:Decision {key: 'import.checkpoint'})-[:HEAD]->(current:Revision)-[:SUPERSEDES*1..]->(replaced:Revision)
