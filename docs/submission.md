@@ -108,8 +108,8 @@ one architecture beat at most.
 | Time | Part | Picture | Words on screen (draft) |
 |---|---|---|---|
 | 0:00 | Intro | The logo's line draws; the name | "Tell it once. Every agent knows." |
-| 0:04 | Today, five fast cuts, a red cross stacking on each | (1) the same practices typed again into a new chat; (2) a wall of agent text scrolling; (3) a terminal that stopped, the clock jumping hours; (4) a diff with no tests; (5) you retyping a correction | "You repeat yourself." · "You read everything." · "It stopped. You find out hours later." · "Not how you work." · "You realign it by hand." |
-| 0:20 | The turn | The five crosses fade; the title | "With Constellate" |
+| 0:04 | Today: questions the viewer answers in their head, one per fast cut, a red cross stacking on each | (1) a terminal that stopped, the clock jumping hours; (2) the same practices typed again into a new chat; (3) a wall of agent text scrolling; (4) a diff with no tests; (5) you searching a long chat for one decision | "When did you last tell your agent to continue?" · "…to apply the practices you like? Again?" · "…to tell you where it is?" · "…to work the way you asked?" · "…to show you why it decided that?" · then, faster, more questions scrolling past ("…to remember yesterday?" "…to stop and ask?") and one line: "Every day." |
+| 0:20 | The turn | The crosses fade; the title | "With Constellate, you tell it once." |
 | 0:23 | Say it once | In the app's chat: "I like DRY, KISS and SRP, with unit and integration tests. This is built with Relate." The agent proposes; you approve | ✓ "Said once. Kept when you approve." |
 | 0:33 | Every agent receives it | New sessions arrive; delivery lines draw; the header pulses into Relate | ✓ "Every agent receives it." |
 | 0:41 | You see them work | Working arcs and tool names on the sessions, accelerated | ✓ "You see each agent at work." |
@@ -121,6 +121,8 @@ one architecture beat at most.
 | 1:32 | Real data | Relate's own repository: the graph finds, with no phrase given, that AGENTS.md names a file deleted 156 commits ago | "It even found a stale rule in Relate's own repository." |
 | 1:42 | Without and with | Two columns: the five crosses against five checks, and the measured number | "Without: …  With: …" plus the number from the measurement (task W14) |
 | 1:52 | Close | The line draws back to your sentence; the motto; the address | "Tell it once. Constellate. Built on Relate." |
+
+Each question at the start is answered later by a green check that shows the feature working: continue (the Overseer), your practices (said once, received by every agent), where it is (the plan and the agents at work), the way you asked (the result and its tests), why (the path back to your sentence and the Cypher behind it). A question we cannot answer on screen is not asked. Each question stays under about three words a second on screen.
 
 Words to keep honest: no "first ever" (say "a visual language for coding agents at work"); no "ensures" (say
 "gives every agent what you taught it, and asks when it drifts"); the pains are common experience and carry no
