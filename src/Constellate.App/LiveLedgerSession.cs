@@ -27,6 +27,8 @@ public sealed class LiveLedgerSession : IAsyncDisposable
     private Attempt? fileAcknowledgement;
     private Attempt? pendingRuleAcknowledgement;
     public ReplayController Controller { get; }
+    /// <summary>The borrowed store, for explicit read-only queries the Inspector runs on request. The session keeps no other use.</summary>
+    internal IMindStore Store => store;
     internal IReadOnlyList<RecordedEvent> CanonicalSnapshot => Array.AsReadOnly(Volatile.Read(ref previous).ToArray());
 
     private sealed record Attempt(ComposerTarget Target, ComposerService Route, string Words, string Interaction, DateTimeOffset CapturedAt, string? FileSource);

@@ -630,6 +630,7 @@ public sealed partial class MainWindow : Window
             FullDetail(artifact.Id); FullDetail("Digest: " + artifact.Digest);
             FullDetail("Commit: " + (artifact.Commit ?? "not reported"));
             Link("Produced by " + TraceLabel(artifact.Session), artifact.Session); FullDetail("Session: " + artifact.Session);
+            RenderRuleIssuance(artifact);
             if (_workspace is { } owner && owner.CanVerifyFile(artifact))
                 WorkflowButton("VerifyRecordedFile", owner.IsFileCheckRetry(artifact) ? "Retry recording file check" : "Verify checkout file against this version",
                     () => VerifyRecordedFile(artifact));
@@ -693,17 +694,15 @@ public sealed partial class MainWindow : Window
             if (rule.Evidence is not null) { Link("Supported by " + TraceLabel(rule.Evidence), rule.Evidence); FullDetail(rule.Evidence); }
         }
         Divider();
-        var stale = scene.StaleHolders(rule.Key);
-        var previous = scene.Heads.TryGetValue(rule.Key, out var currentRevision) ? scene.Ancestors(currentRevision) : null;
-        var earlierPackets = scene.Deliveries.Where(delivery => previous?.Contains(delivery.Revision) == true)
-            .ToLookup(delivery => delivery.Session, StringComparer.Ordinal);
+        // The same in-memory answer the "From Relate" block compares the store's rows with.
+        var stale = StoreQueryPresentation.DrawnStale(scene, rule.Key);
         Section("RECEIVED AN EARLIER REVISION · " + stale.Count);
-        foreach (var holder in stale)
+        foreach (var (holder, files) in stale)
         {
             Link(holder.Role ?? "Role not reported", holder.Id); FullDetail(holder.Id);
-            foreach (var file in scene.Artifacts.Values.Where(file => file.Session == holder.Id &&
-                earlierPackets[holder.Id].Any(delivery => delivery.CanAssociate(file)))) { Link(file.Path, file.Id); FullDetail(file.Id); }
+            foreach (var file in files) { Link(file.Path, file.Id); FullDetail(file.Id); }
         }
+        RenderFromRelate(StoreQueryKind.Stale, rule.Key);
         if (scene.Heads.TryGetValue(rule.Key, out var head))
         {
             Section(rule.Id == head ? "GIVEN THE CURRENT REVISION" : "RECEIPTS FOR THE RULE IN EFFECT");
@@ -769,9 +768,12 @@ public sealed partial class MainWindow : Window
             _details.Children.Add(new Border { Background = Night.Raised, BorderBrush = Night.Strong, BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(6), Padding = new Thickness(12),
                 Child = new TextBlock { Text = words.Text, TextWrapping = TextWrapping.Wrap } });
         Detail("This path shows recorded associations and issuance, not model causality.");
-        FullDetail("AgentEval ordering check: not reported. Task-id-only startup: not reported.");
+        FullDetail("Task-id-only startup: not reported.");
         // Only the redundant selected-check audit is on demand. Workflow actions and other selections stay untouched.
         foreach (var control in _details.Children.Skip(auditStart)) { control.Classes.Add("full-detail"); control.IsVisible = _fullDetails; }
+        // The query behind the path, and the behaviour check for the checked file, stay visible at either detail level.
+        RenderFromRelate(StoreQueryKind.Trace, check.Id);
+        if (_controller.Scene.Artifacts.GetValueOrDefault(check.Artifact) is { } checkedFile) RenderRuleIssuance(checkedFile);
     }
 
     private void RenderSession(SessionNode session)
