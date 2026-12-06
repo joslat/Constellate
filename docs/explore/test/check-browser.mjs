@@ -32,7 +32,7 @@ import { readFileSync, mkdirSync, existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import net from 'node:net';
 import path from 'node:path';
-import { decodeBuild, staleWork, docsShare, findDecision, shareUnder, mostRewritten, rulesOlderThanFiles, commitsMadeUnderBoth, phraseStood, decodeLoop, loopTimeline, loopAt } from '../js/model.js';
+import { decodeBuild, staleWork, docsShare, findDecision, shareUnder, mostRewritten, rulesOlderThanFiles, commitsMadeUnderBoth, phraseStood, pathsTheTreeNoLongerHas, decodeLoop, loopTimeline, loopAt } from '../js/model.js';
 import { outsideIsWhole } from '../js/live.js';
 
 const args = Object.fromEntries(process.argv.slice(2).reduce((acc, a, i, all) => (a.startsWith('--') ? [...acc, [a.slice(2), all[i + 1]]] : acc), []));
@@ -128,7 +128,7 @@ function difference(shown, stored) {
 /** "10 rows in 24 ms (engine 3.1 ms)" for the report, from what the box says about its own run. */
 const timing = (shown) => `${shown.envs.map((e) => (e.line.match(/^[\d,]+ rows?/) || ['?'])[0]).join(' and ')} in ${(shown.time.match(/ran in ([\d.]+ m?s)/) || [])[1] ?? '?'} (engine ${shown.envs.map((e) => (e.line.match(/([\d.]+ ms) in the engine/) || [])[1] ?? '?').join(', ')})`;
 const WHERE = (store, file) => `in your browser, on Relate's WebAssembly build, on a copy of ${store} filled from this page's data file, ${file}.`;
-const nodeKey = (x) => `CASE labels(${x})[0] WHEN 'Commit' THEN ${x}.hash WHEN 'File' THEN ${x}.path WHEN 'Brief' THEN ${x}.id WHEN 'Decision' THEN ${x}.key WHEN 'Revision' THEN ${x}.id ELSE 'graph' END`;
+const nodeKey = (x) => `CASE labels(${x})[0] WHEN 'Commit' THEN ${x}.hash WHEN 'File' THEN ${x}.path WHEN 'Brief' THEN ${x}.id WHEN 'Decision' THEN ${x}.key WHEN 'Revision' THEN ${x}.id WHEN 'NamedPath' THEN ${x}.path ELSE 'graph' END`;
 const DUMP = {
   nodes: { row: 'labels(n) AS labels, properties(n) AS p', match: 'MATCH (n)', map: '{labels: labels(n), p: properties(n)}' },
   relationships: { row: `type(r) AS t, labels(a)[0] AS al, ${nodeKey('a')} AS a, labels(b)[0] AS bl, ${nodeKey('b')} AS b, properties(r) AS p`, match: 'MATCH (a)-[r]->(b)',
@@ -570,7 +570,13 @@ try {
           // Quoted words: the quote, the page's own walk, and the tree's part with its first git command.
           const st = phraseStood(v, f.phrase);
           want.push(f.phrase, `${n(st.carriers.length)} ${st.carriers.length === 1 ? 'revision carries' : 'revisions carry'} the words, of ${n(st.revisionsOfTheRule)}`,
-            `${n(st.commits.length)} commits were made while one of them stood`, 'What the tree has, read outside the graph, with git', f.tree.says, f.tree.read[0].command);
+            `${n(st.commits.length)} commits were made while one of them stood`, f.path != null ? 'The same facts, read again with git' : 'What the tree has, read outside the graph, with git', f.tree.says, f.tree.read[0].command);
+          if (f.path != null) {
+            // A card filled from query 22: the panel says the graph found the path, and counts the commits made after it left from the data file.
+            const found = pathsTheTreeNoLongerHas(m).find((x) => x.head === v && x.namedPath.path === f.path);
+            want.push(`The store holds the path these words name, ${f.path}, as a NamedPath that is not in the tree. It left the tree in ${found.left.short}`,
+              `${n(found.after.length)} of the ${n(found.commits.length)} commits made while the rule named the path have a first-parent line that goes back to that commit`);
+          }
         }
         expected.push([`finding-${k}`, want]);
       });

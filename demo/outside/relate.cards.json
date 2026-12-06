@@ -21,6 +21,30 @@
       }
     },
     {
+      "title": "Found by the graph, with no phrase given: AGENTS.md names relate-core/src/preview.rs, a file the tree no longer has",
+      "line": "{file}, rule “{rule}”, writes “{written}”. The file {path} left the tree on {leftOn} ({leftIn}) and was last in it at {lastInTree}. The rule has named it since {since} ({sinceCommit}), in {revisionsCarryingIt} of its {revisionsOfTheRule} revisions. {commitsAfterItLeft} of the {commitsWhileItStood} commits made while the rule named it were made after the file had left the tree.",
+      "revision": "AGENTS.md|## Cypher dialect#4",
+      "query": "demo/outside-queries/22-paths-the-tree-no-longer-has.cypher",
+      "statement": 0,
+      "row": { "rule": "Cypher dialect" },
+      "tree": {
+        "says": "No one gave the query this path. The importer took every path the rules' words name, kept those Git knows as a file, and recorded for each whether the tree at bd56080 has it and, if not, the commit it left in. The query's other row is the same path in a second rule, “Merge bar and review-loop bounds”, in 8 of its 8 revisions. With git: AGENTS.md at bd56080 holds the words on lines 549 and 730, under those two headings. One path in the history ends with them, relate/relate-core/src/preview.rs, and no path in the tree at bd56080 does. The file is in the tree of 1322a94 and not in the tree of the next commit, 6aa2825, of 2026-12-02. 156 commits follow 6aa2825, in a history with no merge, so each of them was made from a tree without the file. What the file became (preview/mod.rs, a rename) is not in the graph: it is on the card “AGENTS.md names relate-core/src/preview.rs; 156 commits before bd56080 it became preview/mod.rs”, read with git.",
+        "read": [
+          { "command": "git --git-dir=$RELATE show bd56080d070f:AGENTS.md | awk '/^#{1,6} /{h=$0} /relate-core\\/src\\/preview\\.rs/{print NR\": \"h}'", "output": "549: ## Merge bar and review-loop bounds\n730: ## Cypher dialect" },
+          { "command": "git --git-dir=$RELATE log --format= --name-only --no-renames bd56080d070f | sort -u | grep 'relate-core/src/preview\\.rs$'", "output": "relate/relate-core/src/preview.rs" },
+          { "command": "git --git-dir=$RELATE ls-tree -r --name-only bd56080d070f | grep -c 'relate-core/src/preview\\.rs$'", "output": "0" },
+          { "command": "git --git-dir=$RELATE rev-parse --short=7 6aa2825^", "output": "1322a94" },
+          { "command": "git --git-dir=$RELATE cat-file -t 1322a94:relate/relate-core/src/preview.rs", "output": "blob" },
+          { "command": "git --git-dir=$RELATE cat-file -t 6aa2825:relate/relate-core/src/preview.rs", "output": "fatal: path 'relate/relate-core/src/preview.rs' does not exist in '6aa2825'" },
+          { "command": "git --git-dir=$RELATE log -1 --format='%h %cs' 6aa2825", "output": "6aa28251 2026-12-02" },
+          { "command": "git --git-dir=$RELATE rev-list --count 6aa2825..bd56080d070f", "output": "156" },
+          { "command": "git --git-dir=$RELATE rev-list --count --min-parents=2 bd56080d070f", "output": "0" },
+          { "command": "git --git-dir=$RELATE log --format='%h %cs' -S'relate-core/src/preview.rs' bd56080d070f -- AGENTS.md", "output": "eb2e7a3a 2026-11-06" },
+          { "command": "git --git-dir=$RELATE rev-list --count eb2e7a3a..bd56080d070f", "output": "1162" }
+        ]
+      }
+    },
+    {
       "title": "Files last changed while the old toolchain words stood",
       "line": "On {replacedOn} ({replacedIn}) the Toolchain rule went from \"{before}\" to \"{after}\". {rustFiles} of the {rustFilesInTree} Rust files in the tree ({files} files in all) were last changed while the old words stood, and not since.",
       "revision": "AGENTS.md|## Toolchain#1",

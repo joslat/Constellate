@@ -10,7 +10,7 @@ import { readFileSync, existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 import { decodeBuild, decodeLoop, staleWork, docsShare, commitsUnder, revisionsInForce, findDecision, shareUnder, BANDS,
-  mostRewritten, rulesOlderThanFiles, underInstructions, rewritesSince, commitsMadeUnderBoth, phraseStood, loopTimeline, loopAt } from '../js/model.js';
+  mostRewritten, rulesOlderThanFiles, underInstructions, rewritesSince, commitsMadeUnderBoth, phraseStood, pathsTheTreeNoLongerHas, loopTimeline, loopAt } from '../js/model.js';
 import * as Q from '../js/cypher.js';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../..');
@@ -208,6 +208,16 @@ for (const ds of datasets.filter((d) => d.kind === 'outside')) {
       m.commits.filter((x) => x.brief).length, m.revisions.filter((v) => v.supersedes).length, m.decisions.filter((d) => d.head).length],
     [c.nodesByLabel.Commit, c.nodesByLabel.File, c.nodesByLabel.Brief, c.nodesByLabel.Decision, c.nodesByLabel.Revision, c.relationshipsByType.LAST_CHANGED_BY,
       c.relationshipsByType.MADE_UNDER, c.relationshipsByType.SUPERSEDES, c.relationshipsByType.HEAD]);
+  // The paths the words name: the data file's namedPaths and names tables against the store's NamedPath nodes and
+  // its NAMES, IS_FILE and LEFT_IN relationships.
+  check(`${tag}: decoded named paths, NAMES, IS_FILE, LEFT_IN`,
+    [m.namedPaths.length, m.revisions.reduce((k, v) => k + v.names.length, 0), m.namedPaths.filter((x) => x.file).length, m.namedPaths.filter((x) => x.leftIn).length],
+    [c.nodesByLabel.NamedPath ?? 0, c.relationshipsByType.NAMES ?? 0, c.relationshipsByType.IS_FILE ?? 0, c.relationshipsByType.LEFT_IN ?? 0]);
+  const [storedPaths, storedNames] = query(store, 'MATCH (p:NamedPath) OPTIONAL MATCH (p)-[:IS_FILE]->(f:File) OPTIONAL MATCH (p)-[:LEFT_IN]->(c:Commit) RETURN p.path AS path, p.inTree AS inTree, f.path AS file, c.hash AS leftIn ORDER BY path; MATCH (v:Revision)-[n:NAMES]->(p:NamedPath) RETURN v.id AS revision, p.path AS path, n.written AS written ORDER BY revision, path;');
+  check(`${tag}: every named path, whether the tree has it, its file or the commit it left in, page against store`,
+    m.namedPaths.map((x) => [x.path, x.inTree, x.file?.path ?? null, x.leftIn?.hash ?? null]), storedPaths.map((r) => [r.path, r.inTree, r.file, r.leftIn]));
+  check(`${tag}: every NAMES relationship, with the words as written, page against store`,
+    m.revisions.flatMap((v) => v.names.map((x) => JSON.stringify([v.id, x.namedPath.path, x.written]))).sort(), storedNames.map((r) => JSON.stringify([r.revision, r.path, r.written])).sort());
   check(`${tag}: every file's band is in meta.bands`, m.files.every((f) => f.band >= 0 && f.band < raw.meta.bands.length), true);
   const docsBand = m.bands.findIndex((b) => b.id === 'docs');
   check(`${tag}: the docs band holds exactly the docsOnly commits`, m.commits.filter((x) => x.band === docsBand).map((x) => x.i), m.commits.filter((x) => x.docsOnly).map((x) => x.i));
@@ -273,9 +283,17 @@ for (const ds of datasets.filter((d) => d.kind === 'outside')) {
       const r = rows[0], st = phraseStood(v, f.phrase);
       check(`${tag}: finding "${f.title}": the revisions that carry the words, by the page's walk, by the data file's carriers and by Relate`,
         [st?.carriers.map((x) => x.id), f.carriers.map((i) => m.revisions[i].id)], [r.carriedBy, r.carriedBy]);
-      check(`${tag}: finding "${f.title}": first revision, its date and commit, revisions of the rule, commits while the words stood, first and last day, counted by the page`,
-        [st.first.seq, st.first.at.slice(0, 10), st.first.introducedBy.short, st.carriers.length, st.revisionsOfTheRule, st.commits.length, st.commits[0]?.day, st.commits[st.commits.length - 1]?.day],
-        [r.firstRevision, r.since, r.sinceCommit, r.revisionsCarryingIt, r.revisionsOfTheRule, r.commitsWhileItStood, r.firstDay, r.lastDay]);
+      // Query 22 (a card with a path) returns no first and last day; its other columns mean what those of 20 and 21 do.
+      check(`${tag}: finding "${f.title}": first revision, its date and commit, revisions of the rule, commits while the words stood${f.path != null ? '' : ', first and last day'}, counted by the page`,
+        [st.first.seq, st.first.at.slice(0, 10), st.first.introducedBy.short, st.carriers.length, st.revisionsOfTheRule, st.commits.length, ...(f.path != null ? [] : [st.commits[0]?.day, st.commits[st.commits.length - 1]?.day])],
+        [r.firstRevision, r.since, r.sinceCommit, r.revisionsCarryingIt, r.revisionsOfTheRule, r.commitsWhileItStood, ...(f.path != null ? [] : [r.firstDay, r.lastDay])]);
+      if (f.path != null) {
+        // Found with no phrase: the page's walk over the data file's NAMES rows gives the row the card was filled from.
+        const found = pathsTheTreeNoLongerHas(m).find((x) => x.head === v && x.namedPath.path === f.path);
+        check(`${tag}: finding "${f.title}": the path, the words as written, the commit it left in, the last commit that had it and the commits made after it left, by the page's walk over NAMES`,
+          [found?.namedPath.path, found?.written, found?.left.short, found?.left.day, found?.last?.short, found?.after?.length, found?.carriers.map((x) => x.id)],
+          [r.path, f.phrase, r.leftIn, r.leftOn, r.lastInTree, r.commitsAfterItLeft, r.carriedBy]);
+      }
       if (r.inScope != null) check(`${tag}: finding "${f.title}": commits in the store's scope, counted by the page`, st.commits.filter((c) => c.inScope).length, r.inScope);
       check(`${tag}: finding "${f.title}": the card says what the tree has, with each git command and its output`,
         [typeof f.tree?.says === 'string' && f.tree.says.length > 0, (f.tree?.read ?? []).length > 0 && f.tree.read.every((x) => x.command.startsWith('git --git-dir=$') && typeof x.output === 'string')], [true, true]);
@@ -304,6 +322,26 @@ for (const ds of datasets.filter((d) => d.kind === 'outside')) {
     })).sort();
     check(`${tag}: ${qf.path.split('/').pop()}, every phrase and rule (${rows.length} rows), page against store`, page,
       rows.map((r) => JSON.stringify([r.phrase, r.file, r.rule, r.firstRevision, r.since, r.revisionsCarryingIt, r.revisionsOfTheRule, r.commitsWhileItStood, r.carriedBy])).sort());
+  }
+  // Query 22, every row, given no phrase: the paths a rule's current words name that the tree no longer has, by the
+  // page's walk over the data file's NAMES rows and by Relate. A data file of a store with a scope does not carry
+  // which parent is the first, so there the page gives no last commit and no count after the path left.
+  {
+    const [rows] = query(store, text('22-paths-the-tree-no-longer-has'));
+    const whole = raw.meta.since == null;
+    check(`${tag}: 22 paths the tree no longer has (${rows.length} rows), page against store`,
+      pathsTheTreeNoLongerHas(m).map((x) => [x.decision.path, x.decision.title, x.written, x.namedPath.path, x.left.day, x.left.short, x.last?.short ?? null, x.first.seq, x.first.at.slice(0, 10),
+        x.first.introducedBy.short, x.carriers.length, x.revisionsOfTheRule, x.commits.length, x.after?.length ?? null, x.carriers.map((v) => v.id)]),
+      rows.map((r) => [r.file, r.rule, r.written, r.path, r.leftOn, r.leftIn, whole ? r.lastInTree : null, r.firstRevision, r.since, r.sinceCommit, r.revisionsCarryingIt, r.revisionsOfTheRule,
+        r.commitsWhileItStood, whole ? r.commitsAfterItLeft : null, r.carriedBy]));
+    // The same question without the HEAD: every stored path that left the tree, and how many commits have a
+    // first-parent line that goes back to the commit it left in, when the data file can say which parent is first.
+    if (whole) {
+      const [walked] = query(store, 'MATCH (p:NamedPath {inTree: false})-[:LEFT_IN]->(left:Commit) OPTIONAL MATCH (left) (()<-[:PARENT {index: 1}]-())+ (later:Commit) RETURN p.path AS path, left.hash AS leftIn, count(DISTINCT later) AS later ORDER BY path;');
+      const reaches = (c, left) => { for (let x = c.parents[0]; x; x = x.parents[0]) if (x === left) return true; return false; };
+      check(`${tag}: commits whose first-parent line goes back to the commit each path left in (${walked.length} paths), page against store`,
+        m.namedPaths.filter((x) => x.leftIn).map((x) => [x.path, x.leftIn.hash, m.commits.filter((k) => reaches(k, x.leftIn)).length]), walked.map((r) => [r.path, r.leftIn, r.later]));
+    }
   }
   const top = mostRewritten(m)[0].newest;
   const [gc1, gc2] = query(store, Q.outsideCommit(top.introducedBy, store).text);

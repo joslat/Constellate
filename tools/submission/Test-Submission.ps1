@@ -175,6 +175,19 @@ foreach ($pair in @(@($jobs, 'oGooseJobs'), @($lint, 'oGooseLint'))) {
     $r = $pair[0]; $k = $pair[1]
     $f["${k}Since"] = [string]$r.since; $f["${k}Commit"] = [string]$r.sinceCommit; $f["${k}Carrying"] = $r.revisionsCarryingIt; $f["${k}OfRule"] = $r.revisionsOfTheRule; $f["${k}Commits"] = $r.commitsWhileItStood
 }
+# Paths the tree no longer has (query 22), found with no phrase given: one path in two rules of relate, and no row
+# on the other two stores. The README's block for relate is checked by tools/buildgraph/Test-OutsideGraph.ps1.
+$pathRows = @{}
+foreach ($name in $outside.Keys) { $pathRows[$name] = @((Invoke-Store $outside[$name] (Get-QueryFile 'demo/outside-queries/22-paths-the-tree-no-longer-has.cypher'))[0]) }
+$pathsNamed = @($pathRows.relate | ForEach-Object { [string]$_.written } | Sort-Object -Unique)
+Add-Result 'outside stores' 'relate paths: query 22, given no phrase, returns two rows, the same path in two rules' (($pathRows.relate.Count -eq 2) -and ($pathsNamed.Count -eq 1)) "rows: $($pathRows.relate.Count); written: $($pathsNamed -join ', ')"
+Add-Result 'outside stores' 'goose and browser-use paths: query 22 returns no row' (($pathRows.goose.Count -eq 0) -and ($pathRows['browser-use'].Count -eq 0)) "rows: $($pathRows.goose.Count) and $($pathRows['browser-use'].Count)"
+if ($pathRows.relate.Count -gt 0) {
+    $gone = $pathRows.relate[0]
+    $f.oRelatePathWritten = [string]$gone.written; $f.oRelatePathAfter = $gone.commitsAfterItLeft; $f.oRelatePathCommits = $gone.commitsWhileItStood
+    Add-Result 'outside stores' 'relate paths: the path left the tree on 2 December 2026, and both rules give the same counts' (@($pathRows.relate | Where-Object { $_.leftOn -cne '2026-12-02' -or $_.commitsAfterItLeft -ne $gone.commitsAfterItLeft -or $_.commitsWhileItStood -ne $gone.commitsWhileItStood }).Count -eq 0) "$($gone.leftOn), $($gone.commitsAfterItLeft) of $($gone.commitsWhileItStood)"
+    Add-Result 'outside stores' 'relate paths: no more commits after the path left than while the rule named it' ($gone.commitsAfterItLeft -le $gone.commitsWhileItStood) "$($gone.commitsAfterItLeft) of $($gone.commitsWhileItStood)"
+}
 # The README's two output blocks are the queries' answers, row by row.
 $outsideReadme = Get-Content -LiteralPath (Join-Path $root 'demo/outside/README.md') -Raw
 foreach ($name in $wordsQueries.Keys) {
@@ -216,6 +229,8 @@ $claims = @(
     @('README.md', "all $($N.oRelateCommits) commits; $($N.oRelateRules) rules with $($N.oRelateRevisions) revisions of their words ($($N.oRelateEntries) entries)"),
     @('README.md', "$($N.oRelateRust) of the $($N.oRelateRustTree) Rust files in the tree"),
     @('README.md', "among $($N.oRelateStale) files of every kind"),
+    @('README.md', "two rules of ``AGENTS.md`` name ``$($N.oRelatePathWritten)``, a file that left the tree on 2 December 2026, and $($N.oRelatePathAfter) commits were made after that while the rules still named it"),
+    @('demo/outside/README.md', "$($N.oRelatePathAfter) of the $($N.oRelatePathCommits) commits made while each rule named it were made after the file had left the tree"),
     @('README.md', "`"$($N.oRelateTopRule)`" has had $($N.oRelateTopRevisions) revisions between 6 and 30 November 2026"),
     @('README.md', "commits since 1 September 2025 ($($N.oGooseEntries) entries)"),
     @('README.md', "$($N.oGooseBoth) commits were made while both texts stood"),

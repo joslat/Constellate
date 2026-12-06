@@ -12,13 +12,19 @@ in a folder named authors, and a two-parent merge. It bare-clones it, runs the i
 checks the exact counts by label and relationship type, the SUPERSEDES chain, the rule texts, LAST_CHANGED_BY,
 MADE_UNDER (also at the merge), PARENT indexes, the subjects kept, the outside queries 01 to 05 on the result, the
 -Since scope, that the same commit gives the same counts, and that a build above -MaxEntries fails without
-writing a file.
+writing a file. Then more commits: a rule that names a file which a later commit deletes, by its path, by the end
+of its path and with a line number, beside a path that never existed, a URL, a glob, a placeholder and a folder,
+and a side branch made before the deletion and merged after it. It checks the NamedPath nodes, NAMES, IS_FILE and
+LEFT_IN, query 22 on the result, and that a scope that begins after the deletion stores no such path.
 
 Part 2 opens each committed store demo/outside/<name>.rl read-only and checks that no node or relationship has a
 property named like a person (author, committer, e-mail, login, user, person), that every commit subject is only a
 prefix, a pull-request number or the start of a merge, that no file in a folder named authors keeps its name, and
-that its counts by label and type equal the table in demo/outside/README.md. Then it runs queries 10, 11 and 12
-and checks that their one row equals the output shown in that README.
+that its counts by label and type equal the table in demo/outside/README.md, and that every NamedPath is either in
+the tree and IS_FILE the File of that path, or not in the tree and LEFT_IN one commit whose first parent the store
+holds. Then it runs queries 10, 11 and 12 and checks that their one row equals the output shown in that README,
+and query 22 on every store: its rows equal the block the README shows for the store, or the README says in words
+that it returns no row there.
 
 Needs Git, PowerShell 7 and the relate binary. Uses no test framework.
 #>
@@ -257,6 +263,65 @@ MATCH (f:File)-[:LAST_CHANGED_BY]->(c:Commit) WHERE f.path STARTS WITH 'src/d' O
     $text = (@($everything[0].data) | ForEach-Object { $_.p | ConvertTo-Json -Compress -Depth 5 }) -join "`n"
     Assert-Equal 'False' ($text -match '(?i)jane|alice|bob@|thanks|fork') 'No named person in any value of the merged build'
 
+    # 7. Paths the words name. A rule names src/b.rs, which a later commit deletes; the end of a path
+    # (inner/deep.rs for pkg/inner/deep.rs); a path with "./" before it and a line number after it; and, not stored,
+    # a path that never existed, a URL, a glob, a placeholder, a folder and two words joined by a slash. A side
+    # branch made before the deletion is merged after it: its commit is not counted as made after the path left.
+    $paths1 = "## Paths`n`nThe parser is ``src/b.rs``, and its helper is in inner/deep.rs. Start at ./src/a.rs:12.`nNot paths: ``docs/never.md``, https://example.invalid/src/c.rs, ``src/*.rs``, ``<root>/src/c.rs``, src/ and read/write."
+    $elsewhere = "## Elsewhere`n`nSee ``docs/never.md`` and other/src/b.rs."
+    $agentsV4 = $agentsV3.Replace('First note.', 'First note, changed.')
+    Set-File 'AGENTS.md' "$agentsV4`n$paths1`n`n$elsewhere`n"; Set-File 'pkg/inner/deep.rs' "deep`n"
+    $c11 = New-Commit 'docs(agents): name the paths (#11)' '2026-01-10T10:00:00+01:00'
+    Set-File 'AGENTS.md' "$agentsV4`n$paths1`nTests come later.`n`n$elsewhere`n"; Set-File 'src/c.rs' "c2`n"
+    $c12 = New-Commit 'docs(agents): one more line (#12)' '2026-01-11T10:00:00+01:00'
+    Invoke-TestGit checkout -q -b late | Out-Null
+    Set-File 'src/d.rs' "d2`n"
+    $s1 = New-Commit 'fix(side): change d (#13)' '2026-01-12T09:00:00+01:00'
+    Invoke-TestGit checkout -q $mainBranch | Out-Null
+    Remove-Item -LiteralPath (Join-Path $work 'src/b.rs')
+    $c13 = New-Commit 'refactor: remove b (#14)' '2026-01-12T10:00:00+01:00'
+    Set-File 'src/a.rs' "a3`n"
+    $c14 = New-Commit 'fix: change a (#15)' '2026-01-13T10:00:00+01:00'
+    $env:GIT_AUTHOR_DATE = '2026-01-14T10:00:00+01:00'; $env:GIT_COMMITTER_DATE = $env:GIT_AUTHOR_DATE
+    Invoke-TestGit merge -q --no-ff -m "Merge branch 'late'" late | Out-Null
+    $c15 = (Invoke-TestGit rev-parse HEAD).Trim()
+    Set-File 'docs/guide.md' "Guide 4.`n"
+    $c16 = New-Commit 'docs: guide once more (#16)' '2026-01-15T10:00:00+01:00'
+    & git -C $bare -c core.hooksPath=NUL fetch --quiet $work "+refs/heads/*:refs/heads/*" 2>&1 | Out-Null
+    if ($LASTEXITCODE -ne 0) { throw 'git fetch into the bare clone failed.' }
+
+    $named = Invoke-Build 'named' -Ref $c16
+    Assert-Equal 0 $named.ExitCode "Build with named paths exits 0. Output:`n$($named.Output -join "`n")"
+    $namedCounts = Get-Counts $named.Destination
+    Assert-Equal '3|6|2|1' "$($namedCounts['NamedPath'])|$($namedCounts['NAMES'])|$($namedCounts['IS_FILE'])|$($namedCounts['LEFT_IN'])" 'Three named paths, named by the two revisions of one rule; two are files in the tree and one left it'
+    Assert-Equal 'True' (@($named.Output | Where-Object { $_ -match '^Named paths: 3 \(2 in the tree, 1 left it\), named 6 times by 2 revisions\. Not stored: 3 tokens that match no path, 0 that end more than one path, 0 paths in no commit in scope on the first-parent line\.$' }).Count -eq 1) "The build says what it stored and what it did not. Output:`n$($named.Output -join "`n")"
+    $n = Invoke-Read $named.Destination @"
+MATCH (p:NamedPath) OPTIONAL MATCH (p)-[:IS_FILE]->(f:File) OPTIONAL MATCH (p)-[:LEFT_IN]->(c:Commit) RETURN p.path AS path, p.inTree AS inTree, f.path AS file, c.hash AS leftIn ORDER BY path;
+MATCH (v:Revision)-[n:NAMES]->(p:NamedPath) RETURN v.id AS revision, n.written AS written, p.path AS path ORDER BY revision, path;
+MATCH (n) UNWIND keys(n) AS k RETURN DISTINCT k ORDER BY k;
+MATCH ()-[x]->() UNWIND keys(x) AS k RETURN DISTINCT k ORDER BY k;
+"@
+    Assert-Equal "pkg/inner/deep.rs=True=pkg/inner/deep.rs=; src/a.rs=True=src/a.rs=; src/b.rs=False==$c13" ((@($n[0].data) | ForEach-Object { "$($_.path)=$($_.inTree)=$($_.file)=$($_.leftIn)" }) -join '; ') `
+        'A named path in the tree IS_FILE its File; the deleted one LEFT_IN the commit that deleted it; a path that never existed, a URL, a glob, a placeholder and a folder are not stored'
+    Assert-Equal ((1, 2 | ForEach-Object { "AGENTS.md|## Paths#$_=inner/deep.rs=pkg/inner/deep.rs; AGENTS.md|## Paths#$_=src/a.rs=src/a.rs; AGENTS.md|## Paths#$_=src/b.rs=src/b.rs" }) -join '; ') `
+        ((@($n[1].data) | ForEach-Object { "$($_.revision)=$($_.written)=$($_.path)" }) -join '; ') 'NAMES keeps the words as written: the end of a path, and a path without its "./" and line number. The rule that names only a path that never existed names nothing'
+    $keys = @(@($n[2].data) + @($n[3].data) | ForEach-Object { [string]$_.k })
+    Assert-Equal '' ((@($keys | Where-Object { $_ -match $personPattern })) -join ',') 'No property of the named paths is named like a person'
+    $q22 = Invoke-Read $named.Destination (Read-QueryFile '22-paths-the-tree-no-longer-has.cypher')
+    Assert-Equal "AGENTS.md|Paths|src/b.rs|src/b.rs|2026-01-12|$($c13.Substring(0,7))|$($c12.Substring(0,7))|1|2026-01-10|$($c11.Substring(0,7))|2|2|6|3|AGENTS.md|## Paths#2,AGENTS.md|## Paths#1" `
+        ((@($q22[0].data) | ForEach-Object { "$($_.file)|$($_.rule)|$($_.written)|$($_.path)|$($_.leftOn)|$($_.leftIn)|$($_.lastInTree)|$($_.firstRevision)|$($_.since)|$($_.sinceCommit)|$($_.revisionsCarryingIt)|$($_.revisionsOfTheRule)|$($_.commitsWhileItStood)|$($_.commitsAfterItLeft)|$(@($_.carriedBy) -join ',')" }) -join '; ') `
+        'Query 22: one row, found with no phrase. 6 commits were made while the rule named the path, 3 of them after it left: the side-branch commit, made from a tree that still had it, is not one'
+    $withGit = (& git -C $bare rev-list --count "$c13..$c16").Trim()
+    Assert-Equal 4 $withGit 'git rev-list counts the side-branch commit as well, so the query''s 3 is the stricter count'
+
+    # A scope that begins after the deletion: no commit in scope had the file, so the path is not stored.
+    $late = Invoke-Build 'late' @('-Since', '2026-01-13') -Ref $c16
+    Assert-Equal 0 $late.ExitCode "Scoped build with named paths exits 0. Output:`n$($late.Output -join "`n")"
+    $lateCounts = Get-Counts $late.Destination
+    Assert-Equal '2|4|2|0' "$($lateCounts['NamedPath'])|$($lateCounts['NAMES'])|$($lateCounts['IS_FILE'])|$(if ($lateCounts.Contains('LEFT_IN')) { $lateCounts['LEFT_IN'] } else { 0 })" 'With a scope that begins after the file left, the path is not stored'
+    Assert-Equal 0 @((Invoke-Read $late.Destination (Read-QueryFile '22-paths-the-tree-no-longer-has.cypher'))[0].data).Count 'Query 22 returns no row when no stored path left the tree'
+    Assert-Equal 0 @((Invoke-Read $full.Destination (Read-QueryFile '22-paths-the-tree-no-longer-has.cypher'))[0].data).Count 'Query 22 returns no row on a store with no named path'
+
     # ---- Part 2: the committed outside stores --------------------------------------------------
     $readme = [IO.File]::ReadAllText((Join-Path $repositoryRoot 'demo/outside/README.md'), $utf8)
     $tableLines = @($readme -split "`r?`n" | Where-Object { $_ -match '^\| ' })
@@ -285,6 +350,8 @@ MATCH (f:File)-[:LAST_CHANGED_BY]->(c:Commit) WHERE f.path STARTS WITH 'src/d' O
         $named = @(@($authors[0].data) | Where-Object { [string]$_.path -match '(^|/)authors/[^/]+$' -and [string]$_.path -notmatch '/authors/name-withheld-[0-9a-f]{12}(\.[^/]*)?$' })
         Assert-Equal 0 $named.Count "$name.rl: no file in a folder named authors keeps its name"
         Assert-Equal $name @($res[3].data)[0].dataset "$name.rl: the store names its dataset"
+        $np = Invoke-Read $store "MATCH (p:NamedPath) OPTIONAL MATCH (p)-[:IS_FILE]->(f:File) OPTIONAL MATCH (p)-[:LEFT_IN]->(c:Commit) OPTIONAL MATCH (c)-[:PARENT {index: 1}]->(last:Commit) WITH p, count(f) AS files, count(c) AS lefts, count(last) AS lasts, collect(f.path) AS filePaths RETURN sum(CASE WHEN (p.inTree AND files = 1 AND lefts = 0 AND filePaths[0] = p.path) OR (NOT p.inTree AND files = 0 AND lefts = 1 AND lasts = 1) THEN 0 ELSE 1 END) AS wrong, count(p) AS paths;`nMATCH (p:NamedPath) WHERE NOT EXISTS { (:Revision)-[:NAMES]->(p) } RETURN count(p) AS unnamed;`n"
+        Assert-Equal "0|0" "$(@($np[0].data)[0].wrong)|$(@($np[1].data)[0].unnamed)" "$name.rl: every NamedPath is named by a revision, and is either in the tree and IS_FILE that File, or not in it and LEFT_IN one commit whose first parent is held"
         foreach ($e in $c.GetEnumerator()) {
             if ($e.Key -cmatch '^[A-Z][a-z]') { $nodes += $e.Value } else { $rels += $e.Value }
             Assert-Equal $e.Value $stated["$name|$($e.Key)"] "$name.rl: $($e.Key) equals the README"
@@ -309,6 +376,21 @@ MATCH (f:File)-[:LAST_CHANGED_BY]->(c:Commit) WHERE f.path STARTS WITH 'src/d' O
         Assert-Equal 1 $rows.Count "$file statement $($statement + 1) returns one row"
         $shown = $b.Groups[3].Value | ConvertFrom-Json -Depth 10 -DateKind String
         Assert-Equal (ConvertTo-Json $shown -Compress -Depth 10) (ConvertTo-Json $rows[0] -Compress -Depth 10) "The README's output of $file equals the query's answer"
+    }
+
+    # Query 22 on every committed store: the rows the README shows for the store, or its words that there is none.
+    $query22 = 'demo/outside-queries/22-paths-the-tree-no-longer-has.cypher'
+    foreach ($name in $stores) {
+        $rows = @((Invoke-Read (Join-Path $repositoryRoot "demo/outside/$name.rl") (Read-QueryFile '22-paths-the-tree-no-longer-has.cypher'))[0].data)
+        $block = [regex]::Match($readme, "Query: ``$([regex]::Escape($query22))`` on ``$([regex]::Escape($name))\.rl``\. Output, one row per\s+rule and path:\s*``````json\r?\n(.+?)\r?\n``````", 'Singleline')
+        if ($block.Success) {
+            $shown = @($block.Groups[1].Value -split "`r?`n" | Where-Object { $_ } | ForEach-Object { ConvertTo-Json ($_ | ConvertFrom-Json -Depth 10 -DateKind String) -Compress -Depth 10 })
+            Assert-Equal ($shown -join "`n") ((@($rows) | ForEach-Object { ConvertTo-Json $_ -Compress -Depth 10 }) -join "`n") "The README's output of query 22 on $name.rl equals the query's answer"
+        }
+        else {
+            Assert-Equal 0 $rows.Count "$name.rl: the README shows no output of query 22, so the query returns no row"
+            Assert-Equal 'True' ($readme -match "On ``$([regex]::Escape($name))\.rl`` the query returns no row") "The README says in words that query 22 returns no row on $name.rl"
+        }
     }
 }
 finally {

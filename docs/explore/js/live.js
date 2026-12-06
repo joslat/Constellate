@@ -145,8 +145,9 @@ export async function fillBuild(db, raw, onProgress = () => {}, yieldToPage = ne
 // has a scope (meta.since), some parents lie before it and are not held, and neither value can be worked out:
 // the page fills no copy of such a store.
 
-// The first five indexes: commit, file, brief, decision, revision. An outside store has no track, task or record.
-const OUTSIDE_INDEXES = BUILD_INDEXES.slice(0, 5);
+// The first five indexes: commit, file, brief, decision, revision. An outside store has no track, task or record,
+// and has one more index, on the paths the words name.
+const OUTSIDE_INDEXES = [...BUILD_INDEXES.slice(0, 5), 'CREATE INDEX named_path IF NOT EXISTS FOR (n:NamedPath) ON (n.path)'];
 
 const OUTSIDE_STEPS = [
   ['meta', "UNWIND $rows AS r CREATE (:BuildGraph {schema: r.schema, kind: r.kind, source: 'git', dataset: r.dataset, repository: r.repository, licence: r.licence, builtFrom: r.builtFrom, builtFromAt: r.builtFromAt, scope: r.scope, since: r.since, commitsInHistory: r.commitsInHistory, commitsHeld: r.commitsHeld, commitsInScope: r.commitsInScope, instructionFiles: r.instructionFiles, derived: r.derived})"],
@@ -161,6 +162,10 @@ const OUTSIDE_STEPS = [
   ['supersedes', 'UNWIND $rows AS r MATCH (n:Revision {id: r.newer}) MATCH (o:Revision {id: r.older}) CREATE (n)-[:SUPERSEDES]->(o)'],
   ['heads', 'UNWIND $rows AS r MATCH (d:Decision {key: r.decision}) MATCH (v:Revision {id: r.revision}) CREATE (d)-[:HEAD]->(v)'],
   ['includes', 'UNWIND $rows AS r MATCH (b:Brief {id: r.brief}) MATCH (v:Revision {id: r.revision}) CREATE (b)-[:INCLUDES]->(v)'],
+  ['namedPaths', 'UNWIND $rows AS r CREATE (:NamedPath {path: r.path, inTree: r.inTree})'],
+  ['names', 'UNWIND $rows AS r MATCH (v:Revision {id: r.revision}) MATCH (p:NamedPath {path: r.path}) CREATE (v)-[:NAMES {written: r.written}]->(p)'],
+  ['isFile', 'UNWIND $rows AS r MATCH (p:NamedPath {path: r.path}) MATCH (f:File {path: r.path}) CREATE (p)-[:IS_FILE]->(f)'],
+  ['leftIn', 'UNWIND $rows AS r MATCH (p:NamedPath {path: r.path}) MATCH (c:Commit {hash: r.hash}) CREATE (p)-[:LEFT_IN]->(c)'],
 ];
 
 /**
@@ -186,7 +191,8 @@ export function outsideParameterLists(raw) {
   for (const f of m.instructionFiles) if (!instructionFiles.includes(f.path)) throw new Error(`No state of the instruction files names ${f.path}.`);
   const L = { meta: [{ schema: m.schema, kind: m.kind, dataset: m.name, repository: m.repository, licence: m.licence, builtFrom: m.builtFrom, builtFromAt: m.builtFromAt,
     scope: m.scope, since: m.since, commitsInHistory: m.commitsInHistory, commitsHeld: m.commitsHeld, commitsInScope: m.commitsInScope, instructionFiles, derived: m.derived }],
-    commits: [], parents: [], files: [], lastChanged: [], briefs: [], madeUnder: [], decisions: [], revisions: [], supersedes: [], heads: [], includes: [] };
+    commits: [], parents: [], files: [], lastChanged: [], briefs: [], madeUnder: [], decisions: [], revisions: [], supersedes: [], heads: [], includes: [],
+    namedPaths: [], names: [], isFile: [], leftIn: [] };
   for (const f of F) {
     L.files.push({ path: f[0], area: raw.areas[f[1]], inTree: f[2] });
     if (f[3] != null) L.lastChanged.push({ path: f[0], hash: C[f[3]][0] });
@@ -207,6 +213,14 @@ export function outsideParameterLists(raw) {
     if (v[6] != null) L.supersedes.push({ newer: v[0], older: V[v[6]][0] });
     for (const b of v[7]) L.includes.push({ brief: B[b][0], revision: v[0] });
   }
+  // The paths the words name: a path in the tree IS_FILE the File of the same path; one that is not LEFT_IN a commit.
+  const P = raw.namedPaths?.rows ?? [];
+  for (const p of P) {
+    L.namedPaths.push({ path: p[0], inTree: p[1] });
+    if (p[2] != null) L.isFile.push({ path: F[p[2]][0] });
+    if (p[3] != null) L.leftIn.push({ path: p[0], hash: C[p[3]][0] });
+  }
+  for (const x of raw.names?.rows ?? []) L.names.push({ revision: V[x[0]][0], path: P[x[1]][0], written: x[2] });
   return L;
 }
 

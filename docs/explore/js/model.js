@@ -76,7 +76,15 @@ export function decodeBuild(raw) {
     i, kind: 'decision', key, title, path, head, inTree: outside ? inTree : true, ended: outside && !inTree, endedAt: null, last: null, stood: null, revisions: [] }));
   const revisions = raw.revisions.rows.map(([id, decision, seq, text, at, introducedBy, supersedes, inBriefs], i) => ({
     i, kind: 'revision', id, decision: decisions[decision], seq, text, at, t: t(at), introducedBy: commits[introducedBy],
-    supersedes, supersededBy: null, briefs: inBriefs.map((b) => briefs[b]), isHead: false, ended: false, outside }));
+    supersedes, supersededBy: null, briefs: inBriefs.map((b) => briefs[b]), isHead: false, ended: false, outside, names: [] }));
+  // The paths the words name (an outside store's NamedPath nodes and NAMES relationships): file is the File a path
+  // IS_FILE when the tree has it, leftIn the commit it LEFT_IN when the tree no longer has it.
+  const namedPaths = (raw.namedPaths?.rows ?? []).map(([path, inTree, file, leftIn], i) => ({
+    i, kind: 'namedPath', path, inTree, file: file == null ? null : files[file], leftIn: leftIn == null ? null : commits[leftIn], namedBy: [] }));
+  for (const [revision, namedPath, written] of raw.names?.rows ?? []) {
+    revisions[revision].names.push({ namedPath: namedPaths[namedPath], written });
+    namedPaths[namedPath].namedBy.push(revisions[revision]);
+  }
   for (const v of revisions) {
     v.decision.revisions.push(v);
     if (v.supersedes != null) { v.supersedes = revisions[v.supersedes]; v.supersedes.supersededBy = v; }
@@ -101,7 +109,7 @@ export function decodeBuild(raw) {
   const groups = outside ? raw.meta.instructionFiles.map((x) => [x.path, x.path.split('/').pop()]) : BUILD_GROUPS;
   // With a scope, the commits before its first day are held only because the graph needs them.
   const scopeStart = outside && raw.meta.since ? Date.parse(raw.meta.since + 'T00:00:00Z') : null;
-  return { meta: raw.meta, outside, bands, groups, scopeStart, areas: raw.areas, commits, files, briefs, decisions, revisions, records, days,
+  return { meta: raw.meta, outside, bands, groups, scopeStart, areas: raw.areas, commits, files, briefs, decisions, revisions, namedPaths, records, days,
     tracks: raw.tracks.rows, tasks: raw.tasks.rows, t0: Math.min(...commits.map((c) => c.t)), t1: Math.max(...commits.map((c) => c.t)) };
 }
 
@@ -189,6 +197,46 @@ export function phraseStood(head, phrase) {
   for (let v = head; v; v = v.supersedes) all++;
   const commits = [...new Set(carriers.flatMap((v) => commitsUnder(v)))].sort((a, b) => a.t - b.t || a.i - b.i);
   return { carriers, first: carriers[carriers.length - 1], revisionsOfTheRule: all, commits };
+}
+
+/**
+ * The paths a rule's current words name that the tree no longer has, as demo/outside-queries/22 asks it, with no
+ * phrase given: for each rule in the tree and each path its current words NAME that is not in the tree, the
+ * revisions that name it walking back over SUPERSEDES, the commits made while one of them stood, and those of them
+ * made after the path left: the commits whose first-parent line goes back to the commit it LEFT_IN. A data file of a
+ * store with a scope lists only the parents the store holds, without their index, so there the first parent is not
+ * known and last and after are null. Rows are ordered by file, rule and path.
+ */
+export function pathsTheTreeNoLongerHas(model) {
+  const whole = model.meta.since == null;
+  const rows = [];
+  for (const d of model.decisions) {
+    if (!d.head) continue;
+    for (const { namedPath: p, written } of d.head.names) {
+      if (p.inTree || !p.leftIn) continue;
+      const carriers = [];
+      for (let v = d.head; v && v.names.some((x) => x.namedPath === p); v = v.supersedes) carriers.push(v);
+      let all = 0;
+      for (let v = d.head; v; v = v.supersedes) all++;
+      const commits = [...new Set(carriers.flatMap((v) => commitsUnder(v)))].sort((a, b) => a.t - b.t || a.i - b.i);
+      const reaches = new Map();
+      const afterLeft = (c) => {
+        const walked = [];
+        let x = c.parents[0], answer = false;
+        for (; x; x = x.parents[0]) {
+          if (x === p.leftIn) { answer = true; break; }
+          if (reaches.has(x)) { answer = reaches.get(x); break; }
+          walked.push(x);
+        }
+        for (const w of walked) reaches.set(w, answer);
+        return answer;
+      };
+      rows.push({ decision: d, head: d.head, namedPath: p, written, left: p.leftIn, last: whole ? p.leftIn.parents[0] ?? null : null,
+        carriers, first: carriers[carriers.length - 1], revisionsOfTheRule: all, commits, after: whole ? commits.filter(afterLeft) : null });
+    }
+  }
+  const key = (r) => [r.decision.path, r.decision.title, r.namedPath.path];
+  return rows.sort((a, b) => { const x = key(a), y = key(b); for (let i = 0; i < 3; i++) if (x[i] !== y[i]) return x[i] < y[i] ? -1 : 1; return 0; });
 }
 
 /** Steps from a revision forward to its rule's current words over SUPERSEDES, or null when the rule ended (query 03). */

@@ -239,6 +239,17 @@ pwsh -NoProfile -File tools/buildgraph/Build-OutsideGraph.ps1 -Repository <bare 
   no `MADE_UNDER`.
 - **Files:** one `File` per path in the tree of `-Ref` and one `LAST_CHANGED_BY` to the latest commit (committer
   date) that changed it, instead of `TOUCHED`.
+- **Named paths:** for every revision, the file paths its text names, found with no list given:
+  `(:Revision)-[:NAMES {written}]->(:NamedPath {path, inTree})`, `(:NamedPath)-[:IS_FILE]->(:File)` when the path is
+  in the tree of `-Ref`, and `(:NamedPath)-[:LEFT_IN]->(:Commit)` when it is not. A candidate is a run of path
+  characters that holds a `/` and is not a URL, a glob, a placeholder or a folder (`Get-NamedPathTokens` in the
+  script states the rule). Git decides whether it is a path: it must equal a path in the tree of `-Ref` or one
+  changed by a commit in scope, or be the end of exactly one such path. A path not in the tree is looked for with
+  `git cat-file --batch-check` in every commit: the newest commit in scope on the first-parent line of `-Ref` that
+  has the file is the last that had it, and the next commit on that line is the one it `LEFT_IN`. A candidate that
+  was never a file in the covered history is not stored, because Git cannot tell an example or another
+  repository's path from a file that was meant, and each one would cost entries. The importer prints how many it
+  left out, and warns when a path came back, after it left, on a line it counts as later.
 - **Scope:** `-Since` holds the commits made on or after that day (UTC), plus the earlier commits that first carried
   a state of the instruction files and those that last changed a file in the tree. `Commit.inScope` marks the
   first kind; the `BuildGraph` node records the scope in words.
@@ -254,10 +265,15 @@ and `docs/explore/data/datasets.json` from the stores; a store's finding cards c
 `demo/outside/<name>.cards.json`, whose numbers are filled from the named query's output. A card about quoted words
 (queries 20 and 21, one row per phrase) names its row, and the exporter takes the revisions that carry the words
 from that row; the card's `tree` holds what the tree has, as words beside the git commands that printed it,
-because the stores hold no file contents.
+because the stores hold no file contents. A card filled from query 22 (paths the tree no longer has, found with no
+phrase given) names its row by its rule; its `tree` holds the git commands that read the same facts again. The data
+file also carries the `NamedPath` nodes and `NAMES` relationships, and the page fills them into its copy of a
+whole-history store.
 `Test-OutsideGraph.ps1` builds a synthetic repository (with a two-parent merge), checks the importer, the queries,
-the scope and the limit, and checks the committed stores, their subjects and the outputs of queries 10 to 12
-against `demo/outside/README.md`.
+the scope and the limit, then a rule that names a file a later commit deletes beside a path that never existed
+(with a side branch merged after the deletion) and query 22 on it, and checks the committed stores, their
+subjects, their named paths, the outputs of queries 10 to 12 and the rows of query 22 against
+`demo/outside/README.md`. On 6 December it printed `PASSED: 174 checks`.
 
 ## What this graph does not know
 

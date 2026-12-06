@@ -2,7 +2,7 @@
 // The build view shows one dataset at a time: this repository's own build (data/build.json), or the public Git
 // history of an outside repository (data/outside-<name>.json, listed in data/datasets.json, fetched when chosen).
 import { decodeBuild, decodeLoop, staleWork, docsShare, commitsUnder, revisionsInForce, findDecision, shareUnder,
-  mostRewritten, rulesOlderThanFiles, underInstructions, rewritesSince, commitsMadeUnderBoth, phraseStood, loopTimeline, timeKey } from './model.js';
+  mostRewritten, rulesOlderThanFiles, underInstructions, rewritesSince, commitsMadeUnderBoth, phraseStood, pathsTheTreeNoLongerHas, loopTimeline, timeKey } from './model.js';
 import * as Q from './cypher.js';
 import { createSky } from './sky.js';
 import { createLoopView } from './loopview.js';
@@ -255,6 +255,7 @@ function fillFacts() {
     h('li', {}, `Rules are found mechanically: each heading of ${fileNames.join(', ')} is one rule, and the text before the first heading is one more. A renamed heading ends one rule and begins another${ended ? `, so ${plural(ended, 'rule is', 'rules are')} no longer in the files` : ''}.`),
     h('li', {}, '“Made under” means the words were in the instruction files of the commit\'s first parent, not that an agent or a person read them or followed them. Git records commits, not agent sessions: no harness, model or session is attached to a commit.'),
     h('li', {}, 'The store keeps each file\'s last change, not every commit that touched it. So the most it says about work is “last changed while these words stood, and not since”. A commit whose files were all changed again later has no area here and sits in the row “changed again”.'),
+    B.namedPaths.length ? h('li', {}, `The store holds the ${plural(B.namedPaths.length, 'file path', 'file paths')} that the rules' words name and Git knows as a file, found by the importer with no list given: ${n(B.namedPaths.filter((p) => p.inTree).length)} in the tree and ${n(B.namedPaths.filter((p) => !p.inTree).length)} that left it, each with the commit it left in. A folder, a file name with no folder and a path that was never a file in the history this store covers (${m.since ? `the commits since ${longDay(m.since)}` : 'every commit'}) are not held, and a rename is a path that left.`) : null,
     h('li', {}, 'Not read: nested instruction files, .cursor/rules/, .claude/, and imports such as @AGENTS.md in CLAUDE.md. More in ', link(`${REPO}/blob/main/demo/outside/README.md`, 'demo/outside/README.md'), '.'),
   ]);
   $('#outside-store').replaceChildren(
@@ -403,6 +404,8 @@ function outsideCypher() {
   const card = findings.cards.find((x) => x.id === state.finding);
   if (card && s === card.revision) {
     const statement = card.f.statement ? ` Statement ${card.f.statement + 1} filled the card.` : '';
+    // Query 22 is given no phrase: its rows are the paths the graph found, and the card names one of them by its rule.
+    if (card.f.path != null) return Q.fromFile(QO, card.f.query, `The query behind “${card.f.title}”, run by the exporter on ${store}. It is given no phrase and no parameter: one row per rule and path the graph found, and the row for “${card.f.phrase}”${card.f.row?.rule ? ` in “${card.f.row.rule}”` : ''} filled the card.`);
     if (card.f.row) return Q.fromFile(QO, card.f.query, `The query behind “${card.f.title}”, run by the exporter on ${store}: one row per quoted phrase, and the row for “${card.f.phrase}”${card.f.row.rule ? ` in “${card.f.row.rule}”` : ''} filled the card.`);
     return Q.fromFile(QO, card.f.query, `The query behind “${card.f.title}”, run by the exporter on ${store}; its one row filled the card.${statement}`,
       card.f.values.files != null ? ['demo/outside-queries/02-still-as-it-was.cypher', 'demo/outside-queries/02b-still-as-it-was-by-area.cypher'] : []);
@@ -615,24 +618,31 @@ function markedWords(text, phrase) {
 /**
  * A finding about quoted words: the words, how long they have stood (from the query's row, and the page's own walk
  * over SUPERSEDES from the data), the revisions that carry them, and what the tree has, read outside the graph with
- * git, with the commands beside it.
+ * git, with the commands beside it. A card filled from query 22 carries the path the graph found (f.path): the
+ * store itself holds what the tree has, as a NamedPath that LEFT_IN a commit, and git reads the same facts again.
  */
 function inspectWordsFinding(card) {
   const v = card.revision, f = card.f, st = card.stood, carriers = card.carriers ?? [];
   const rows = Object.entries(f.values).map(([k, x]) => [k, Array.isArray(x) ? x.join(', ') : String(x)]);
+  const found = f.path != null ? pathsTheTreeNoLongerHas(B).find((r) => r.head === v && r.namedPath.path === f.path) : null;
   return [
-    h('p', { class: 'kind' }, 'Finding · words and the tree'),
+    h('p', { class: 'kind' }, f.path != null ? 'Finding · found by the graph, no phrase given' : 'Finding · words and the tree'),
     h('h2', {}, f.title),
     h('blockquote', { class: 'quoted' }, h('code', {}, f.phrase)),
     h('p', { class: 'finding-line' }, f.line),
     h('p', { class: 'muted' }, 'Every number and date in that line is filled from the row of the query beside this panel, run on the committed store.'),
     st ? h('p', {}, `Walking back over SUPERSEDES from the current words, the page finds the same: ${plural(st.carriers.length, 'revision carries', 'revisions carry')} the words, of ${n(st.revisionsOfTheRule)}, the first of them #${st.first.seq} of ${longDay(st.first.at)}, and ${plural(st.commits.length, 'commit was', 'commits were')} made while one of them stood${st.commits.length ? `, ${span(st.commits[0].day, st.commits[st.commits.length - 1].day, longDay)}` : ''}. Ringed in the sky.`) : null,
     h('ol', { class: 'hops' }, carriers.map((x) => h('li', {}, pickButton(x, `#${x.seq}`), ` ${longDay(x.at)}, by `, pickButton(x.introducedBy, x.introducedBy.short)))),
+    found ? h('p', {}, 'The store holds the path these words name, ', h('code', {}, found.namedPath.path), ', as a NamedPath that is not in the tree. It left the tree in ', pickButton(found.left, found.left.short),
+      ` on ${longDay(found.left.day)}`, found.last ? ['; the last commit that had the file is ', pickButton(found.last, found.last.short)] : null, '. ',
+      found.after ? `Walking the data file's own rows, the page finds the same count as the query: ${n(found.after.length)} of the ${plural(found.commits.length, 'commit', 'commits')} made while the rule named the path have a first-parent line that goes back to that commit, so they were made after the file had left the tree.` : null) : null,
     f.tree ? h('div', { class: 'tree-read' },
-      h('h3', {}, 'What the tree has, read outside the graph, with git'),
+      h('h3', {}, f.path != null ? 'The same facts, read again with git' : 'What the tree has, read outside the graph, with git'),
       h('p', {}, f.tree.says),
-      h('p', { class: 'muted' }, 'How long the words have stood is not how long the tree has lacked what they name. Where the tree changed after the words were written, the commands below give that commit and the commits made since.'),
-      h('p', { class: 'muted' }, 'The store holds no file contents, so this part is not a query. These are the commands, on a bare clone, and what they printed.'),
+      f.path != null
+        ? h('p', { class: 'muted' }, 'The importer read these facts from Git and wrote them into the store as (:Revision)-[:NAMES]->(:NamedPath)-[:LEFT_IN]->(:Commit); the query beside this panel reads them back with no phrase given. These are commands on a bare clone that read them again, and what they printed.')
+        : [h('p', { class: 'muted' }, 'How long the words have stood is not how long the tree has lacked what they name. Where the tree changed after the words were written, the commands below give that commit and the commits made since.'),
+          h('p', { class: 'muted' }, 'The store holds no file contents, so this part is not a query. These are the commands, on a bare clone, and what they printed.')],
       f.tree.read.map((r) => h('div', { class: 'git-read' }, h('pre', { class: 'cmd' }, r.command), h('pre', { class: 'out' }, r.output || '(no output)')))) : null,
     h('details', {}, h('summary', {}, 'The query\'s row, as exported'), facts(rows)),
     notFollowed(),
