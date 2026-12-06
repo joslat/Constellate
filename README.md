@@ -262,7 +262,9 @@ pwsh -File ./demo/replay.ps1 -Recording ./demo/recordings/first-live-claude/mani
 The first command verifies the recording and prints its report; the second opens the app. Both fetch the pinned
 Relate binary and import the recorded observations into an isolated store. On Windows the verification exits 0
 and reports 23 rows before the approved rule, 24 rows after, and the exact approved sentence. The first command
-also passed on GitHub's Linux and macOS runners; **the app's window is verified on Windows only.**
+also passed on GitHub's Linux and macOS runners; **the app's window is verified on Windows only.** In the app,
+Memory, then the scope *Git history*, opens the build store and the three outside stores read-only, with the Cypher
+it ran ([this build](docs/images/app/git-history.png), [Relate's repository](docs/images/app/git-history-relate.png)).
 
 **5. Live, with a model (Windows).** From the root of a clone, in PowerShell 7:
 
@@ -362,6 +364,10 @@ parent (the stores call that link `MADE_UNDER`), not to anything an agent receiv
   Live, it can send one fixed lookup of that exact revision to a rule-review session, once, with your permission;
   four tests against a real Relate process cover what the store admits, and it ran once on 3 December with consent
   given by a test fixture, not by a person. Its dialog has no test. The model-backed overseer of the design is not built.
+- **Git history in the app.** The Memory view's *Git history* scope reads the four Git-derived stores with fixed,
+  read-only Cypher and never writes them. Two independent agents checked it; it was opened in the real app on
+  6 December. Dense stores are small in the graph area: 64 of 78 file counts for Relate's Toolchain rule do not fit
+  at once, and the screen says so.
 - **Platforms.** Windows x64 is the verified desktop platform; the app's window is not verified on macOS or Linux.
   The store queries and the keyless replay check passed on GitHub's Windows, Linux and macOS runners on
   5 December 2026, before the outside stores and the browser replay were added
@@ -379,7 +385,7 @@ parent (the stores call that link `MADE_UNDER`), not to anything an agent receiv
 - **Tests.** 3,918 tests on 5 December; a full run takes about 50 minutes on Windows. That day's full run, made
   without the pinned binary set, had 135 failures; with it set, the hooks project went to 19, all in the group that
   exercises symbolic links, and the full solution was not run again
-  ([baseline](docs/reviews/2026-12-05-baseline.md)). The desktop app's own tests, 770 on 6 December, all pass. Point them at the pinned binary
+  ([baseline](docs/reviews/2026-12-05-baseline.md)). The desktop app's own tests, 772 on 6 December, all pass. Point them at the pinned binary
   first: `$env:CONSTELLATE_RELATE_BINARY = pwsh tools/relate/Get-Relate.ps1 | Select-Object -Last 1`, then
   `dotnet test Constellate.slnx -c Release`. The full-suite workflow (`CI`) runs on GitHub's Linux machine for
   every push and passes there. On GitHub's Windows and macOS machines part of the suite fails, for reasons not
