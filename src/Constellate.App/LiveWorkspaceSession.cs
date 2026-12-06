@@ -123,6 +123,7 @@ public sealed partial class LiveWorkspaceSession : IAsyncDisposable
             options.CodexAllowanceExecutablePath is not null, options.HandoverClaudeExecutablePath is not null);
         RunDirectory = run; DataDirectory = storage.DataDirectory; Workspace = storage.Workspace; sourceVersions = new(run); this.dotnetPath = dotnetPath;
         InitializeAllowance(options, allowanceReader, accountAllowanceReader);
+        LoadKeptChats();
     }
 
     public static Task<LiveWorkspaceSession> OpenAsync(LiveWorkspaceOptions options, Action<Action> dispatch, CancellationToken ct = default)

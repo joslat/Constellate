@@ -35,14 +35,16 @@ public sealed class MindHost : IAsyncDisposable
     private readonly WorktreeObservations worktrees;
     private readonly MindDispatcher taskReceipts;
     private readonly ConcurrentDictionary<string, SourceRegistration> registrations;
+    private readonly string workspace;
     /// <summary>Bounded historical MCP response construction facts; no client-receipt or durable-replay claim.</summary>
     public EvidenceReadSnapshot EvidenceReads => evidenceReads.Snapshot();
 
     private MindHost(WebApplication application, Uri address, ComposerService composer, EnteredResetBalanceService resetBalances,
         RuleRetentionService ruleRetention, WorkspaceTaskService workspaceTasks, EvidenceReadObservations evidenceReads, ClaudeSubagentObservations subagents,
         WorktreeObservations worktrees, HandoffService? handoffs, HostInteractionMemory? memory,
-        MindDispatcher taskReceipts, ConcurrentDictionary<string, SourceRegistration> registrations)
+        MindDispatcher taskReceipts, ConcurrentDictionary<string, SourceRegistration> registrations, string workspace)
     {
+        this.workspace = workspace;
         _application = application; Address = address; Composer = composer; ResetBalances = resetBalances; RuleRetention = ruleRetention;
         WorkspaceTasks = workspaceTasks;
         this.taskReceipts = taskReceipts;
@@ -187,7 +189,7 @@ public sealed class MindHost : IAsyncDisposable
             ct.ThrowIfCancellationRequested();
             return new MindHost(app, new Uri(addresses.Addresses.Single()), new ComposerService(store, options.Workspace, options.ComposerHarness),
                 new EnteredResetBalanceService(store, options.Workspace), new RuleRetentionService(store, options.Workspace), new WorkspaceTaskService(store, options.Workspace),
-                evidenceReads, subagents, worktrees, handoffs, memory, dispatcher, registry);
+                evidenceReads, subagents, worktrees, handoffs, memory, dispatcher, registry, options.Workspace);
         }
         catch
         {
@@ -225,6 +227,26 @@ public sealed class MindHost : IAsyncDisposable
         if (!registrations.TryAdd(source.Owner, source))
             throw new MindStoreException(MindStoreError.Conflict, "The task session is already open.");
         return new WorkspaceTaskSession(receipt.Event.Workspace, source, secret, taskReceipts,
+            () => registrations.TryRemove(KeyValuePair.Create(source.Owner, source)));
+    }
+
+    /// <summary>
+    /// Trusted in-process continuation of an owned task session that the ledger already holds: a fresh rule-reader credential
+    /// under the session's original owner name. It records nothing, creates no session and saves no task. The store still
+    /// decides, event by event, whether that session exists, is open and can take another command.
+    /// </summary>
+    public WorkspaceTaskSession ReopenTaskSession(string taskId, bool ruleReadOnly = false)
+    {
+        const string prefix = "task:";
+        if (taskId is null || !taskId.StartsWith(prefix, StringComparison.Ordinal) || !Guid.TryParseExact(taskId[prefix.Length..], "N", out _))
+            throw new MindStoreException(MindStoreError.InvalidInput, "An owned task identity is required.");
+        var identity = taskId[prefix.Length..];
+        var secret = Convert.ToHexString(RandomNumberGenerator.GetBytes(32));
+        var source = new SourceRegistration(secret, "workspace-task:" + identity, "session:" + identity,
+            HarnessId.ClaudeCode, canUseTools: true) { OwnedTask = taskId, RuleReadOnly = ruleReadOnly };
+        if (!registrations.TryAdd(source.Owner, source))
+            throw new MindStoreException(MindStoreError.Conflict, "The task session is already open.");
+        return new WorkspaceTaskSession(workspace, source, secret, taskReceipts,
             () => registrations.TryRemove(KeyValuePair.Create(source.Owner, source)));
     }
 

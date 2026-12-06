@@ -25,6 +25,11 @@ internal static class ControlledTestHost
 /// It decides nothing: the test tells it which key to read first, and afterwards it reads the key named in the message.
 /// A test can hold a turn open, have a turn end without a lookup, or have the child post an event with the session's own
 /// credential, to show what a session can and cannot bring about.
+/// Like Claude Code, it keeps a native session only when it is not told <c>--no-session-persistence</c>, and it continues
+/// one only when <c>--resume</c> names a session it kept. Anything else it refuses: it says so on stderr and exits with 1
+/// before it reads any input. A test can also have it refuse a kept session, or open another session than the one named.
+/// It refuses after it has started and closed the bridge of its MCP configuration. That order is this stand-in's own: what
+/// the real client does first is not established here.
 /// </summary>
 internal static class ControlledOwnedClaudeChild
 {
@@ -33,6 +38,10 @@ internal static class ControlledOwnedClaudeChild
     internal const string JournalFile = "journal.jsonl";
     internal const string NativeSession = "controlled-native-session";
     internal const string ForgedEventPattern = "forged-*.json";
+    internal const string OtherNativeSession = "controlled-other-session";
+    internal const string RefuseResumeFile = "refuse-resume";
+    internal const string ResumeOtherSessionFile = "resume-other-session";
+    internal static string KeptSessionFile(string native) => "kept-" + native;
     private static readonly Regex NamedInput = new("with this exact input: (\\{[^{}]*\\})", RegexOptions.CultureInvariant);
 
     /// <summary>The path a test passes as the Claude Code executable: this test project's own native host.</summary>
@@ -57,6 +66,26 @@ internal static class ControlledOwnedClaudeChild
         void Journal(object entry) => File.AppendAllText(Path.Combine(control, JournalFile), JsonSerializer.Serialize(entry) + "\n");
 
         Journal(new { entry = "launch", args });
+        var resumed = Array.IndexOf(args, "--resume") is var at and >= 0 && at + 1 < args.Length ? args[at + 1] : null;
+        if (resumed is null)
+        {
+            if (!args.Contains("--no-session-persistence"))
+            {
+                await File.WriteAllTextAsync(Path.Combine(control, KeptSessionFile(NativeSession)), "");
+                Journal(new { entry = "kept", session = NativeSession });
+            }
+        }
+        else if (File.Exists(Path.Combine(control, RefuseResumeFile)) || !File.Exists(Path.Combine(control, KeptSessionFile(resumed))))
+        {
+            Journal(new { entry = "resume-refused", session = resumed });
+            var bridge = await ConnectAsync(args);
+            await Task.Delay(300);
+            await bridge.DisposeAsync();
+            Console.Error.WriteLine("No conversation found with session ID: " + resumed);
+            return 1;
+        }
+        else Journal(new { entry = "resumed", session = resumed });
+        var native = resumed is null ? NativeSession : File.Exists(Path.Combine(control, ResumeOtherSessionFile)) ? OtherNativeSession : resumed;
         var initialization = await ReadAsync();
         if (initialization is not { } first || first.GetProperty("request").GetProperty("subtype").GetString() != "initialize") return 43;
         Emit(new { type = "control_response", response = new { request_id = first.GetProperty("request_id"), subtype = "success" } });
@@ -76,13 +105,14 @@ internal static class ControlledOwnedClaudeChild
                     Journal(new { entry = "tools", names = tools });
                     Emit(new
                     {
-                        type = "system", subtype = "init", session_id = NativeSession, model = "controlled-claude",
+                        type = "system", subtype = "init", session_id = native, model = "controlled-claude",
                         tools = tools.Select(tool => "mcp__constellate__" + tool).ToArray(),
                         mcp_servers = new[] { new { name = "constellate", status = "connected" } }
                     });
                 }
-                Emit(new { type = "user", isReplay = true, session_id = NativeSession, uuid = input.GetProperty("uuid"), message = input.GetProperty("message") });
-                var key = turn == 1 ? (await File.ReadAllTextAsync(Path.Combine(control, InitialKeyFile))).Trim()
+                Emit(new { type = "user", isReplay = true, session_id = native, uuid = input.GetProperty("uuid"), message = input.GetProperty("message") });
+                // Only a first process starts from the task brief. A continued one reads a rule only when a message names it.
+                var key = turn == 1 && resumed is null ? (await File.ReadAllTextAsync(Path.Combine(control, InitialKeyFile))).Trim()
                     : NamedInput.Match(text) is { Success: true } named
                         ? JsonDocument.Parse(named.Groups[1].Value).RootElement.GetProperty("key").GetString() : null;
                 if (key is not null && !File.Exists(Path.Combine(control, SkipLookupFile(turn))))
@@ -108,7 +138,11 @@ internal static class ControlledOwnedClaudeChild
                         await Task.Delay(20);
                     }
                 Journal(new { entry = "result", turn });
-                Emit(new { type = "result", subtype = "success", is_error = false, session_id = NativeSession, result = "Controlled reply " + turn + "." });
+                Emit(new
+                {
+                    type = "result", subtype = "success", is_error = false, session_id = native,
+                    result = (resumed is null ? "Controlled reply " : "Controlled reply after resume ") + turn + "."
+                });
             }
         }
         finally { if (mind is not null) await mind.DisposeAsync(); }

@@ -787,6 +787,7 @@ public sealed partial class MainWindow : Window
             Detail(session.Ended is { } ended ? "Process exited " + ReplayTime.Format(ended) : "Process exit not reported");
             RenderOwnedSessionCommands(session);
             RenderOwnedSessionEnd(session);
+            RenderChatResume(session);
             RenderTaskCompletion(task);
             if (_controller.View != ReplayView.Memory) OpenTaskMemoryAction(task);
         }
