@@ -221,8 +221,9 @@ export async function fillOutside(db, raw, onProgress = () => {}, yieldToPage = 
 
 const LOOP_LABELS = ['Artifact', 'Check', 'ConstellateSchema', 'Decision', 'Harness', 'Interaction', 'LedgerApproval',
   'LedgerProposal', 'Packet', 'Revision', 'SceneEvent', 'Session', 'Task', 'Workspace'];
-const LOOP_TYPES = ['CHECKED_AGAINST', 'DERIVED_FROM', 'HAS_DECISION', 'HAS_TASK', 'HEAD', 'INCLUDES', 'PRODUCED',
-  'PROPOSED_BY', 'RECEIVED', 'RUN_ON', 'SUPERSEDES', 'SUPPORTED_BY', 'WORKS_ON'];
+const LOOP_TYPES = ['ANSWERS', 'APPROVES', 'CHECKED_AGAINST', 'DERIVED_FROM', 'HAS_DECISION', 'HAS_PROPOSAL', 'HAS_TASK', 'HEAD',
+  'INCLUDES', 'MADE_BY', 'PRODUCED', 'PROPOSED_BY', 'PROPOSES', 'RECEIVED', 'RECORDS', 'RUN_ON', 'SUPERSEDES', 'SUPPORTED_BY',
+  'WORKS_ON'];
 // A temporary key ties relationships to the nodes they join; it is removed when the load ends.
 const LOOP_NODE = Object.fromEntries(LOOP_LABELS.map((l) => [l, `UNWIND $rows AS r CREATE (n:${l}) SET n = r.properties, n.\`_loadKey\` = r.id`]));
 const LOOP_REL = Object.fromEntries(LOOP_TYPES.map((t) => [t,

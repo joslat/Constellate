@@ -51,6 +51,8 @@ public static class MemoryProjection
 
     public static string Basis(RuleNode? revision, bool packagedRecording = false) => revision?.ImportedOrigins is { Count: > 0 } ? "Imported history · source claim" : revision?.Basis switch
     {
+        // Where a session proposed these exact words, the label says who worded them. The stored basis stays user-stated.
+        "user-stated" when revision.ProposedAsWrittenBy is { } role => (packagedRecording ? "Recorded approval" : "Approved by you") + " · proposed by " + role,
         "user-stated" => packagedRecording ? "Recorded approval" : "Said by you",
         "agent-inferred" => "An assumption", "tool-observed" => "Observed", _ => "not reported"
     };

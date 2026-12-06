@@ -269,7 +269,7 @@ behind every picture.
   driver. The host is the only writer and writes fixed Cypher with parameters.
 - Approved rules exported as a Markdown store, so a rule travels with `git clone`.
 - Five single-file `.rl` stores made with `relate clone` and committed to the repository: the
-  recorded loop (49 nodes, 33 relationships), the build of the repository itself, read from
+  recorded loop (49 nodes, 66 relationships), the build of the repository itself, read from
   Git (2,953 nodes, 11,787 relationships), and the instruction history of three public
   repositories, Relate's own among them.
 - Relate's own MCP server, so a judge's agent can query the store with no code of ours.

@@ -146,6 +146,11 @@ graph paths and not application code.
 (Session)-[:WORKS_ON]->(Task)
 (Session)-[:PRODUCED]->(Artifact {id, path, digest})
 (Check {id, passed, rowCount, missing})-[:CHECKED_AGAINST]->(Artifact)
+(Decision)-[:HAS_PROPOSAL]->(LedgerProposal)-[:PROPOSES]->(Revision)  what a session proposed
+(LedgerProposal)-[:MADE_BY]->(Session)
+(LedgerApproval)-[:APPROVES]->(Revision)                             what the owner approved
+(LedgerApproval)-[:ANSWERS]->(LedgerProposal)
+(SceneEvent {seq, at, json})-[:RECORDS]->(the one node that log entry recorded)
 ```
 
 The same model as a picture. The thick arrows are the five hops of the second query below, from a check back to
@@ -166,8 +171,15 @@ flowchart LR
   Workspace -- HAS_TASK --> Task
   Session -- WORKS_ON --> Task
   Session -- RUN_ON --> Harness
+  Decision -- HAS_PROPOSAL --> LedgerProposal
+  LedgerProposal -- PROPOSES --> Revision
+  LedgerProposal -- MADE_BY --> Session
+  LedgerApproval -- APPROVES --> Revision
+  LedgerApproval -- ANSWERS --> LedgerProposal
   linkStyle 0,1,2,3,4 stroke-width:4px
 ```
+
+Not in the picture: each entry of the event log (`SceneEvent`) points with `RECORDS` at the one node it recorded.
 **Who still holds a replaced rule, and what did they make?** A session "holds" a replaced rule when it received
 that revision and no newer one; nothing more is claimed. The path over `SUPERSEDES` has any length: a session
 that received the rule three revisions ago is found the same way.
@@ -208,10 +220,12 @@ RETURN check.rowCount AS rows,
 One row: 24 rows, `ImportBatch.cs`, the Fixer, its packet, and the approved sentence, word for word. The path is
 five hops: check, file, session, delivery, rule, sentence. These are the
 exact texts of `demo/queries/01-stale-work.cypher` and `02-path-to-your-words.cypher`; both answer in about 3 ms.
-The shipped store has 49 nodes and 33 relationships (counted with `relate`); 22 of the nodes are recorded event-log
-entries. 27 of the 49 nodes have no relationship: those 22 entries, kept as JSON, and five bookkeeping nodes (three
-proposals, one approval, the schema version). The paths on this page run over the other 22 nodes; linking the
-event log to what it recorded is not done. The file is 57 KB. It is small on purpose: one task, four sessions. The larger graphs are under
+The shipped store has 49 nodes and 66 relationships (counted with `relate`); 22 of the nodes are recorded event-log
+entries. One of the 49 nodes has no relationship: the schema version marker. Each of the 22 entries, kept as JSON,
+is linked by `RECORDS` to the node it recorded; the three proposals and the one approval are linked to their
+revision, their session and their rule. The two queries above run over 22 of the nodes;
+[`04-what-the-event-log-recorded.cypher`](demo/queries/04-what-the-event-log-recorded.cypher) walks from a log
+entry to what it recorded and on to the rule. The file is 57 KB. It is small on purpose: one task, four sessions. The larger graphs are under
 [What it found](#what-it-found).
 
 ## Setup and run
@@ -367,7 +381,7 @@ parent (the stores call that link `MADE_UNDER`), not to anything an agent receiv
 | `.relate/store/` in the repository you work on | The live ledger, a Relate directory store | No |
 | `.mind/` in the repository you work on | Approved rules and their sentences, as a Relate Markdown store. This checkout holds none | Yes, there |
 | `demo/constellate-loop.rl` | The single-file Relate store of the recorded run | Yes |
-| `demo/queries/` | The three Cypher files for that store | Yes |
+| `demo/queries/` | The four Cypher files for that store | Yes |
 | `demo/constellate-build.rl` | The single-file store of this repository's build, read from Git | Yes |
 | `demo/build-queries/` | The Cypher files for the build store | Yes |
 | `demo/outside/*.rl` | Three single-file stores: the instruction history of relatedb/relate, block/goose and browser-use | Yes |

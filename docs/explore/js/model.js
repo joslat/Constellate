@@ -334,6 +334,25 @@ export function decodeLoop(raw) {
   return { meta: raw.meta, nodes, rels, all, of, outs, ins, sessions, decisions, stale, paths };
 }
 
+/**
+ * Who worded an approved revision. Returns the session whose proposal held exactly the approved words, or null when
+ * the approved sentence differs from every proposal the event log holds for that rule (then the label names no
+ * proposer). It walks the store's own relationships: the rule to its proposals (HAS_PROPOSAL), each proposal to the
+ * event-log entry that recorded it (RECORDS) for the words as proposed, and to the session that made it (MADE_BY).
+ */
+export function wordedBy(loop, revision) {
+  const p = revision.props;
+  if (p.basis !== 'user-stated' || p.state !== 'approved' || !revision.decision) return null;
+  for (const proposal of loop.outs(revision.decision, 'HAS_PROPOSAL')) {
+    for (const event of loop.ins(proposal, 'RECORDS')) {
+      let entry = null;
+      try { entry = JSON.parse(event.props.json); } catch { /* an entry that does not parse names no words */ }
+      if (entry?.Payload?.Revision?.text === p.text) return loop.outs(proposal, 'MADE_BY')[0] ?? null;
+    }
+  }
+  return null;
+}
+
 // ---- The recorded loop, in time ------------------------------------------------------------------
 // Every mark of the loop drawing gets its moment from a value the store recorded: a time on the node or on the
 // relationship, or the event-log entry (SceneEvent) that recorded it. A mark with no such value gets no moment;

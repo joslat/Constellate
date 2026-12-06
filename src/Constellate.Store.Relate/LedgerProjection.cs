@@ -262,7 +262,10 @@ public sealed partial class RelateMindStore
             await Run(tx, "MATCH (r:Revision {id:$id}), (c:Check {id:$check}) CREATE (r)-[:SUPPORTED_BY]->(c)", new { id, check });
         if (head is null)
             await Run(tx, "MATCH (d:Decision {key:$key}),(r:Revision {id:$id}) SET r.basis='agent-inferred', r.at=datetime($at) CREATE (d)-[:HEAD]->(r)", new { key, id, at = e.At.ToString("O") });
-        await Run(tx, "CREATE (:LedgerProposal {revision:$id,key:$key,expectedHead:$expected})", new { id, key, expected = head?.Id ?? id });
+        // The proposal joins the graph in the statement that writes it: its rule, its candidate and its proposer.
+        var written = await Rows(tx, "MATCH (d:Decision {key:$key}), (r:Revision {id:$id}), (s:Session {id:$session}) CREATE (p:LedgerProposal {revision:$id,key:$key,expectedHead:$expected}) CREATE (d)-[:HAS_PROPOSAL]->(p), (p)-[:PROPOSES]->(r), (p)-[:MADE_BY]->(s) RETURN p.revision AS revision",
+            new { id, key, session = e.Session, expected = head?.Id ?? id });
+        if (written.Count != 1) throw Error(MindStoreError.DataIntegrityError, "Proposal lost its rule, candidate or proposer.");
     }
 
     private async Task<bool> ApproveEventAsync(IAsyncQueryRunner tx, SceneEvent e, CancellationToken ct)
@@ -318,8 +321,10 @@ public sealed partial class RelateMindStore
         await CaptureWordsAsync(tx, p.GetProperty("Interaction"));
         await Run(tx, "MATCH (d:Decision {key:$key})-[edge:HEAD]->(old:Revision), (r:Revision {id:$id}), (i:Interaction {id:$interaction}) DELETE edge SET old.state='superseded',r.text=$text,r.basis='user-stated',r.state='approved',r.at=datetime($at) CREATE (d)-[:HEAD]->(r), (r)-[:SUPERSEDES]->(old), (r)-[:DERIVED_FROM]->(i)",
             new { key, id, interaction, text = Text(r, "text"), at = Text(r, "at") });
-        await Run(tx, "CREATE (:LedgerApproval {candidate:$candidate,interaction:$interaction,key:$key,replaces:$replaces,result:$result,words:$words,snapshot:$snapshot})",
+        // The approval joins the graph in the statement that writes it: the revision it approved and the proposal it answered.
+        var approval = await Rows(tx, "MATCH (r:Revision {id:$result}), (p:LedgerProposal {revision:$candidate}) CREATE (a:LedgerApproval {candidate:$candidate,interaction:$interaction,key:$key,replaces:$replaces,result:$result,words:$words,snapshot:$snapshot}) CREATE (a)-[:APPROVES]->(r), (a)-[:ANSWERS]->(p) RETURN a.result AS result",
             new { candidate = candidateId, interaction, key, replaces = head.Id, result = id, words = Text(r, "text"), snapshot = JsonSerializer.Serialize(new Revision(id, Text(r, "text"), "user-stated", "approved", e.At, true)) });
+        if (approval.Count != 1) throw Error(MindStoreError.DataIntegrityError, "Approval lost its revision or its proposal.");
         return true;
     }
 
