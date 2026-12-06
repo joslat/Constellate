@@ -60,6 +60,25 @@ jobs:
             throw "03-full-proof did not return rowsBefore 23, rowsAfter 24 and the user's sentence."
           }
           Write-Output "03-full-proof: rowsBefore 23, rowsAfter 24, sentence matches."
+      - name: The README's shell lines, as written (bash)
+        shell: bash
+        run: |
+          set -euo pipefail
+          relate() { "$CONSTELLATE_RELATE_BINARY" "$@"; }
+          # The first result, as the README writes it. Its output is captured here, so Relate chooses a format for a pipe.
+          out=$(relate query -d demo/constellate-loop.rl --read-only --width 100 < demo/queries/01-stale-work.cypher)
+          echo "$out" | grep -q 'Importer' || { echo "no Importer row"; exit 1; }
+          echo "$out" | grep -q 'Proposer' || { echo "no Proposer row"; exit 1; }
+          rows=$(relate query -d demo/constellate-loop.rl --read-only --json < demo/queries/01-stale-work.cypher | grep -o '"session"' | wc -l)
+          [ "$rows" -eq 2 ] || { echo "expected 2 rows, got $rows"; exit 1; }
+          # The same line as a terminal shows it.
+          relate query -d demo/constellate-loop.rl --read-only --mode table --width 100 < demo/queries/01-stale-work.cypher
+          # Setup and run, path 2.
+          relate query -d demo/constellate-loop.rl --read-only --markdown < demo/queries/01-stale-work.cypher | head -n 4 | cut -c1-120
+          relate query -d demo/outside/relate.rl --read-only --markdown < demo/outside-queries/01-most-rewritten-rules.cypher | head -n 5 | cut -c1-160
+          # Reading must not rewrite a committed store.
+          git diff --exit-code --stat -- demo
+          echo "README lines: ok"
       - name: Numbers and links in the README agree with the stores
         shell: pwsh
         run: |
