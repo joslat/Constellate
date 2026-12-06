@@ -136,7 +136,7 @@ public sealed partial class MainWindow
                 var status = facts.LastOrDefault(fact => fact.Fact is SessionCommandEvent.TurnSucceeded or SessionCommandEvent.TurnFailed)?.Fact;
                 var echoed = facts.Any(fact => fact.Fact == SessionCommandEvent.InputEcho);
                 var skipped = facts.Any(fact => fact.Fact == SessionCommandEvent.DispatchSkipped);
-                var author = command.Overseer is null ? userAuthor : echoed ?
+                var author = !command.ByOverseer ? userAuthor : echoed ?
                     ownsSession ? "Overseer · sent on your behalf" : "Overseer · sent on the operator’s behalf" : "Overseer";
                 var caption = skipped ? "Request skipped before dispatch" : status is not null ? SessionCommandPresentation.Fact(status) :
                     echoed ? "Delivered · reply pending" : "Requested · delivery unconfirmed";

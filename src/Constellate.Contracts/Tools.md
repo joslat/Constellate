@@ -92,7 +92,9 @@ only, and a task role bound to one decision keeps its two reads. No tool or rout
 ## Proposals and internal approval
 
 A Decision without HEAD is empty. Its first proposal can have evidence = []; it becomes an
-agent-inferred assumption with state proposed and IsHead = true. With an existing head, require
+agent-inferred assumption with state proposed and IsHead = true, except as amended in
+[Item kinds (W4)](#item-kinds-w4): a proposal that names a kind for a new key, or any proposal for a key that still has
+no HEAD, waits for the composer. With an existing head, require
 at least one valid Check, return IsHead = false and leave that head unchanged. Show absence of
 initial evidence plainly. An assumption never replaces a user-stated rule by itself.
 

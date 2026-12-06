@@ -393,6 +393,7 @@ public sealed partial class MainWindow : Window
         RestoreLedgerHeader();
         RefreshReplayTransport();
         AdvanceOverseerGrant();
+        AdvanceOverseerPlan();
         var navigationFocus = NavigationActionFocus();
         var animateSurfaces = BeginSurfaceRefresh();
         var scene = _controller.Scene;
@@ -809,6 +810,7 @@ public sealed partial class MainWindow : Window
         }
         else Detail("Explicit task: " + (session.Task ?? "not reported"));
         RenderOverseerGuidance(session);
+        if (session.Task is { } planned && _controller.Scene.TaskBriefs.ContainsKey(planned)) RenderWorkPlan(session);
         foreach (var handover in _controller.Scene.Handovers.Values.Where(handover => handover.From == session.Id || handover.To == session.Id))
         {
             Section("HAND-OVER CONTEXT");

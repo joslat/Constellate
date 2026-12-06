@@ -213,7 +213,12 @@ public sealed record WordsNode(string Id, string Text, string Author, DateTimeOf
 }
 
 internal sealed record SessionCommandRequest(Guid Id, string Session, string Action, string? Text, Guid? Target,
-    string Source, DateTimeOffset At, string? Revision = null, OverseerRuleRead? Overseer = null);
+    string Source, DateTimeOffset At, string? Revision = null, OverseerRuleRead? Overseer = null)
+{
+    /// <summary>The Overseer's drafted plan follow-up and the permission it was sent under (W3).</summary>
+    internal OverseerPlanFollowUp? OverseerPlan { get; init; }
+    internal bool ByOverseer => Overseer is not null || OverseerPlan is not null;
+}
 internal sealed record SessionCommandFact(Guid Id, string Fact, string Source, DateTimeOffset At);
 internal sealed record RuleRetractionNode(Guid Id, string Revision, string Reason, DateTimeOffset At, long Sequence,
     string? ApprovalSource = null, RuleRetractionReview? Review = null);
@@ -265,10 +270,12 @@ public sealed class ReplayScene(string workspace)
     public string KindOf(string key) => kinds.GetValueOrDefault(key) ?? DecisionKind.Rule;
 
     /// <summary>
-    /// A proposal made by a session that the owner started from the app's form, for a task the owner wrote. Such a
-    /// proposal is the person's own statement relayed by the session: it waits for the composer and needs no check.
+    /// A proposal made by a session that the owner started from the app's form, for a task the owner wrote, on a key that
+    /// has no head yet. Such a proposal is the person's own statement relayed by the session: it waits for the composer and
+    /// needs no check. A proposal against an existing head is a correction, which W4 does not build: it keeps the
+    /// evidence gate and any checkpoint-history lock.
     /// </summary>
-    internal bool ProposedInChat(RuleNode rule) => rule.Proposer is { } proposer &&
+    internal bool ProposedInChat(RuleNode rule) => rule.Proposer is { } proposer && !Heads.ContainsKey(rule.Key) &&
         Sessions.GetValueOrDefault(proposer)?.Task is { } task && TaskBriefs.ContainsKey(task);
 
     internal bool CanRetainRule(string revision) => Rules.TryGetValue(revision, out var rule) &&
@@ -418,7 +425,10 @@ public sealed class ReplayScene(string workspace)
                     request.TryGetProperty("text", out var commandText) ? commandText.GetString() : null,
                     request.TryGetProperty("target", out var target) && target.ValueKind != JsonValueKind.Null ? target.GetGuid() : null,
                     item.SourceId, item.At, request.TryGetProperty("revision", out var deliveredRule) ? deliveredRule.GetString() : null,
-                    request.TryGetProperty("Overseer", out var grant) ? OverseerRuleRead.FromPayload(grant) : null));
+                    request.TryGetProperty("Overseer", out var grant) ? OverseerRuleRead.FromPayload(grant) : null)
+                {
+                    OverseerPlan = request.TryGetProperty("OverseerPlan", out var drafted) ? OverseerPlanFollowUp.FromPayload(drafted) : null
+                });
                 break;
             case SceneKind.SessionCommandObserved:
                 var command = p.GetProperty("Command");

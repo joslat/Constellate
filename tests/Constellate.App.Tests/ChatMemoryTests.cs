@@ -142,6 +142,44 @@ public sealed class ChatMemoryTests(ITestOutputHelper output)
         Assert.Equal("Rule", memory.Kind("rule"));
     }
 
+    [Fact]
+    public void OnlyAFormSessionProposalOnAKeyWithoutAHeadBypassesTheEvidenceGate()
+    {
+        // The recorded checkpoint story, with a session the owner started from the form. That session proposes a correction
+        // of import.checkpoint, which has a head, and a practice under a new key.
+        var story = ReplayTests.Story().Events.ToList();
+        var at = story[^1].At.AddMinutes(1);
+        var workspace = story[0].Workspace;
+        var seq = story[^1].Seq;
+        SceneEvent Next(string? session, HarnessId harness, SceneKind kind, object payload, string? source = null)
+        {
+            seq++;
+            return new(seq, source ?? "chat-scope:" + seq, at, workspace, session, harness, kind,
+                session is null ? Observed.Observed : Observed.Inferred, JsonSerializer.SerializeToElement(payload));
+        }
+        story.Add(Next(null, HarnessId.None, SceneKind.TaskCreated, new { Task = new { id = "task:form", goal = Brief } },
+            TaskCreationEvent.Identity(workspace, "task:form")));
+        story.Add(Next("form-session", HarnessId.ClaudeCode, SceneKind.SessionStarted, new { role = "Coding", Task = new { id = "task:form" } }));
+        story.Add(Next("form-session", HarnessId.ClaudeCode, SceneKind.InputNeeded, new
+        {
+            Decision = new { key = "import.checkpoint" }, Revision = new { id = "correction", text = "Another sentence.", state = "proposed" },
+            PROPOSED_BY = "form-session", SUPPORTED_BY = "r2-17-before"
+        }));
+        story.Add(Next("form-session", HarnessId.ClaudeCode, SceneKind.InputNeeded, new
+        {
+            Decision = new { key = Key, kind = "practice" }, Revision = new { id = "practice", text = Said, state = "proposed" },
+            PROPOSED_BY = "form-session"
+        }));
+        var scene = ReplayDocument.FromRecordedEvents(story.Select(item => new RecordedEvent(item,
+            new("receipt:" + item.SourceId, item.Workspace, item.SourceId, item.Seq),
+            new(ProjectionDisposition.Applied, ExportStatus.NotApplicable, false)))).At(seq);
+        Assert.Equal(Brief, scene.TaskBriefs["task:form"]);
+
+        Assert.True(scene.Heads.ContainsKey("import.checkpoint"));
+        Assert.False(scene.ProposedInChat(scene.Rules["correction"]));
+        Assert.True(scene.ProposedInChat(scene.Rules["practice"]));
+    }
+
     private sealed class Memory : IAsyncDisposable
     {
         private readonly ITestOutputHelper output;

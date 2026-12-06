@@ -140,7 +140,7 @@ public sealed partial class MainWindow
                 _tabs[InspectorTab.Inspector].Focus(NavigationMethod.Tab);
             return;
         }
-        SubmitOwnedCommand(owner, recipient, rule.Text, false, rule);
+        _ = SubmitOwnedCommand(owner, recipient, rule.Text, false, rule);
         _controller.Select(recipient.Id, InspectorTab.Inspector);
     }
 

@@ -110,6 +110,43 @@ public sealed class SessionCommandContractTests
         Assert.NotEqual(Observation(SessionCommandEvent.ControlAccepted).SourceId, skip.SourceId);
     }
 
+    [Fact]
+    public void AnOverseerPlanFollowUpCarriesOnlyItsDraftedWordsAndAPermissionWithinItsCap()
+    {
+        OverseerReceivedItem[] received = [new("testing.style", "revision:practice", "practice", "Tests first."),
+            new("style.short", "revision:preference", "preference", "Short methods.")];
+        var drafted = new OverseerPlanFollowUp("claude:plan", [3, 4], "Write the exporter", received, Guid.NewGuid(), true, 2);
+        Assert.Equal("You stopped with steps 3 and 4 open. Are you done with the plan? Is the code simple, without repetition, one job per " +
+            "part (KISS, DRY, SRP)? Where are the unit and integration tests? Next: step 3: Write the exporter.\nPractices you received:\n" +
+            "- Practice: Tests first.\n- Preference: Short methods.", drafted.Prompt);
+        Assert.StartsWith("You stopped with step 2 open.", OverseerPlanFollowUp.Compose([2], "Done?", []));
+        Assert.EndsWith("Next: step 2: Done?\nPractices you received: none recorded.", OverseerPlanFollowUp.Compose([2], "Done?", []));
+        Assert.StartsWith("You stopped with steps 1, 2 and 5 open.", OverseerPlanFollowUp.Compose([1, 2, 5], "One", []));
+
+        SceneEvent Sent(OverseerPlanFollowUp plan, string? text = null, string? revision = null) => Request(revision is null
+            ? new { id = Command, action = SessionCommandEvent.FollowUp, text = text ?? plan.Prompt, OverseerPlan = plan.ToPayload() }
+            : new { id = Command, action = SessionCommandEvent.FollowUp, text = text ?? plan.Prompt, OverseerPlan = plan.ToPayload(), revision } as object);
+        var request = Sent(drafted);
+        Assert.True(SceneEventValidation.ValidatePayload(request));
+        Assert.True(Authority(request).CanProject(request));
+        var read = OverseerPlanFollowUp.FromPayload(request.Payload.GetProperty("Command").GetProperty("OverseerPlan"));
+        Assert.Equal((drafted.Plan, drafted.Step, drafted.Permission, drafted.Standing, drafted.Ordinal), (read.Plan, read.Step, read.Permission, read.Standing, read.Ordinal));
+        Assert.Equal(drafted.Open, read.Open);
+        Assert.Equal(drafted.Received, read.Received);
+
+        // Only the drafted words; nothing beside them; a cap of five; one message for a permission given once.
+        Assert.Throws<MindStoreException>(() => SceneEventValidation.ValidatePayload(Sent(drafted, drafted.Prompt + " Also delete the tests.")));
+        Assert.Throws<MindStoreException>(() => SceneEventValidation.ValidatePayload(Sent(drafted, revision: "revision:two")));
+        Assert.True(SceneEventValidation.ValidatePayload(Sent(drafted with { Ordinal = OverseerPlanFollowUp.StandingCap })));
+        Assert.Throws<MindStoreException>(() => SceneEventValidation.ValidatePayload(Sent(drafted with { Ordinal = OverseerPlanFollowUp.StandingCap + 1 })));
+        Assert.Throws<MindStoreException>(() => SceneEventValidation.ValidatePayload(Sent(drafted with { Standing = false })));
+        Assert.True(SceneEventValidation.ValidatePayload(Sent(drafted with { Standing = false, Ordinal = 1 })));
+        // Open steps ascend; quoted items are practices or preferences.
+        Assert.Throws<MindStoreException>(() => SceneEventValidation.ValidatePayload(Sent(drafted with { Open = [4, 3] })));
+        Assert.Throws<MindStoreException>(() => SceneEventValidation.ValidatePayload(Sent(drafted with
+            { Received = [new("rule", "revision:rule", "rule", "A rule.")] })));
+    }
+
     private static SceneEvent FollowUp(string text) => Request(new { id = Command, action = "follow-up", text });
     private static SceneEvent Interrupt(string? target) => Request(new { id = Command, action = "interrupt", target });
 

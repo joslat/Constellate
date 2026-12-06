@@ -42,6 +42,8 @@ public sealed class WorkspaceSessionCommandAttempt
     public Guid? Target { get; }
     public string? Revision { get; }
     public OverseerRuleRead? Overseer { get; }
+    /// <summary>The Overseer's drafted plan follow-up, sent with the owner's permission (W3).</summary>
+    public OverseerPlanFollowUp? OverseerPlan { get; internal init; }
 }
 
 /// <summary>Workspace task commands for the in-process app owner.</summary>
@@ -134,6 +136,10 @@ public sealed class WorkspaceTaskService(IMindStore store, string workspace)
     public WorkspaceSessionCommandAttempt CaptureOverseerRuleRead(string task, string session, OverseerRuleRead approved) =>
         CaptureSessionCommand(task, session, approved.Prompt, null, null, approved);
 
+    /// <summary>The Overseer's drafted plan follow-up, with the permission the owner gave for it (W3).</summary>
+    public WorkspaceSessionCommandAttempt CaptureOverseerPlanFollowUp(string task, string session, OverseerPlanFollowUp drafted) =>
+        CaptureSessionCommand(task, session, drafted.Prompt, null, null, plan: drafted);
+
     public Task<RecordedEvent> SaveSessionCommandAsync(WorkspaceSessionCommandAttempt attempt, CancellationToken ct = default)
     {
         ArgumentNullException.ThrowIfNull(attempt);
@@ -141,11 +147,12 @@ public sealed class WorkspaceTaskService(IMindStore store, string workspace)
     }
 
     private WorkspaceSessionCommandAttempt CaptureSessionCommand(string task, string session, string? text, Guid? target, string? revision,
-        OverseerRuleRead? overseer = null)
+        OverseerRuleRead? overseer = null, OverseerPlanFollowUp? plan = null)
     {
         var id = Guid.NewGuid();
         object command;
-        if (overseer is not null) command = new
+        if (plan is not null) command = new { id, action = SessionCommandEvent.FollowUp, text, OverseerPlan = plan.ToPayload() };
+        else if (overseer is not null) command = new
         {
             id, action = SessionCommandEvent.FollowUp, text,
             Overseer = new { key = overseer.Key, revision = overseer.Revision, earlierPacket = overseer.EarlierPacket, initialization = overseer.Initialization }
@@ -159,7 +166,7 @@ public sealed class WorkspaceTaskService(IMindStore store, string workspace)
         var observed = new SceneEvent(0, SessionCommandEvent.RequestSource(id), DateTimeOffset.UtcNow, workspace, null,
             HarnessId.None, SceneKind.SessionCommandRequested, Observed.Observed, payload);
         SceneEventValidation.ValidatePayload(observed);
-        return new(observed, id, session, text, target, revision, overseer);
+        return new(observed, id, session, text, target, revision, overseer) { OverseerPlan = plan };
     }
 
     private async Task<RecordedEvent> SaveAsync(SceneEvent original, EventCapabilities capability, CancellationToken ct,

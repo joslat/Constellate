@@ -19,6 +19,7 @@ public sealed partial class LiveWorkspaceSession
     private string? activeBriefSession;
     private CancellationTokenSource? briefStop;
     private ClaudeBriefSession? activeBriefInteraction;
+    private bool activeBriefRuleReadOnly;
     internal event Action? OwnedBriefActivityChanged;
 
     internal bool SupportsBriefs => briefExecutable is not null;
@@ -69,6 +70,7 @@ public sealed partial class LiveWorkspaceSession
             var stop = new CancellationTokenSource();
             briefStop = stop;
             activeBriefTask = request.Task.TaskId;
+            activeBriefRuleReadOnly = request.RuleReadOnly;
             activeBriefSession = null;
             var interaction = new ClaudeBriefSession();
             activeBriefInteraction = interaction;

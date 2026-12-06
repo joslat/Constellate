@@ -24,7 +24,8 @@ internal static class ControlledTestHost
 /// Constellate bridge named in the MCP configuration it was given, and looks a rule up through that bridge once per turn.
 /// It decides nothing: the test tells it which key to read first, and afterwards it reads the key named in the message.
 /// A test can hold a turn open, have a turn end without a lookup, have the child call named tools through its bridge in a
-/// turn, or have the child post an event with the session's own credential, to show what a session can and cannot bring about.
+/// turn, have it write named files with Claude Code's Write tool and the product's own file hooks, or have the child post
+/// an event with the session's own credential, to show what a session can and cannot bring about.
 /// Like Claude Code, it keeps a native session only when it is not told <c>--no-session-persistence</c>, and it continues
 /// one only when <c>--resume</c> names a session it kept. Anything else it refuses: it says so on stderr and exits with 1
 /// before it reads any input. A test can also have it refuse a kept session, or open another session than the one named.
@@ -59,6 +60,11 @@ internal static class ControlledOwnedClaudeChild
     internal static string SkipLookupFile(int turn) => "skip-lookup-turn-" + turn;
     /// <summary>A JSON array of {"name", "arguments"} tool calls the child makes through its bridge in that turn, before its lookup.</summary>
     internal static string CallsFile(int turn) => "calls-turn-" + turn;
+    /// <summary>
+    /// A JSON array of {"path", "content"} files the child writes in that turn, after its calls, as Claude Code's Write tool
+    /// does: a tool_use frame, the PreToolUse hook the product configured, the write, the PostToolUse hook, a tool_result frame.
+    /// </summary>
+    internal static string WritesFile(int turn) => "writes-turn-" + turn;
 
     internal static bool IsLaunch(string[] args) => Follows(args, "--output-format", "stream-json") &&
         Follows(args, "--input-format", "stream-json") && args.Contains("--replay-user-messages") && args.Contains("--mcp-config");
@@ -144,6 +150,27 @@ internal static class ControlledOwnedClaudeChild
                         });
                     }
                 }
+                if (File.Exists(Path.Combine(control, WritesFile(turn))))
+                {
+                    using var writes = JsonDocument.Parse(await File.ReadAllTextAsync(Path.Combine(control, WritesFile(turn))));
+                    using var settings = JsonDocument.Parse(await File.ReadAllTextAsync(args[Array.IndexOf(args, "--settings") + 1]));
+                    var index = 0;
+                    foreach (var write in writes.RootElement.EnumerateArray())
+                    {
+                        var call = "controlled-write-" + turn + "-" + ++index;
+                        var path = write.GetProperty("path").GetString()!;
+                        var content = write.GetProperty("content").GetString()!;
+                        var tool = new { file_path = path, content };
+                        Emit(new { type = "assistant", session_id = native, message = new { content = new[] { new { type = "tool_use", id = call, name = "Write", input = tool } } } });
+                        await HookAsync(settings.RootElement, "PreToolUse", native, call, tool);
+                        var full = Path.Combine(Environment.CurrentDirectory, path.Replace('/', Path.DirectorySeparatorChar));
+                        Directory.CreateDirectory(Path.GetDirectoryName(full)!);
+                        await File.WriteAllTextAsync(full, content, new UTF8Encoding(false));
+                        await HookAsync(settings.RootElement, "PostToolUse", native, call, tool);
+                        Emit(new { type = "user", session_id = native, message = new { content = new[] { new { type = "tool_result", tool_use_id = call, content = "Written.", is_error = false } } } });
+                        Journal(new { entry = "write", turn, path });
+                    }
+                }
                 if (key is not null && !File.Exists(Path.Combine(control, SkipLookupFile(turn))))
                 {
                     // The echo above and this lookup reach the host on separate channels, as they do for the native client.
@@ -197,6 +224,26 @@ internal static class ControlledOwnedClaudeChild
             Arguments = server.GetProperty("args").EnumerateArray().Select(value => value.GetString()!).ToArray(),
             EnvironmentVariables = server.GetProperty("env").EnumerateObject().ToDictionary(pair => pair.Name, pair => pair.Value.GetString())
         }));
+    }
+
+    /// <summary>Runs one file hook exactly as the product configured it for Claude Code, with Claude Code's hook input.</summary>
+    private static async Task HookAsync(JsonElement settings, string hook, string native, string call, object input)
+    {
+        var handler = settings.GetProperty("hooks").GetProperty(hook)[0].GetProperty("hooks")[0];
+        var start = new System.Diagnostics.ProcessStartInfo(handler.GetProperty("command").GetString()!)
+        {
+            WorkingDirectory = Environment.CurrentDirectory, UseShellExecute = false, CreateNoWindow = true, RedirectStandardInput = true
+        };
+        foreach (var arg in handler.GetProperty("args").EnumerateArray()) start.ArgumentList.Add(arg.GetString()!);
+        using var child = System.Diagnostics.Process.Start(start)!;
+        await child.StandardInput.BaseStream.WriteAsync(JsonSerializer.SerializeToUtf8Bytes(new
+        {
+            hook_event_name = hook, session_id = native, tool_use_id = call, tool_name = "Write", cwd = Environment.CurrentDirectory,
+            tool_input = input
+        }));
+        child.StandardInput.Close();
+        await child.WaitForExitAsync();
+        if (child.ExitCode != 0) throw new IOException("The file hook failed.");
     }
 
     /// <summary>Posts one event to the host's event route with this session's own bearer credential.</summary>

@@ -29,7 +29,7 @@ public sealed partial class MainWindow
             var facts = scene.SessionCommandFacts.Where(fact => fact.Id == command.Id).ToArray();
             if (facts.Length == 0) Detail("Acknowledgement unconfirmed.");
             foreach (var fact in facts) Detail(SessionCommandPresentation.Fact(fact.Fact, command.Revision is not null,
-                command.Overseer is not null), name: "RecordedSessionCommandFact");
+                command.ByOverseer), name: "RecordedSessionCommandFact");
             if (command.Revision is { } revision)
             {
                 Link("Selected revision", revision);
@@ -45,6 +45,8 @@ public sealed partial class MainWindow
                 if (issued is not null) Link("Exact rule issued during the Overseer turn", issued.Packet);
                 else if (!facts.Any(fact => fact.Fact == SessionCommandEvent.DispatchSkipped)) Detail("Exact rule issuance unconfirmed.");
             }
+            if (command.OverseerPlan is { } drafted && _controller.Scene.Artifacts.ContainsKey(drafted.Plan))
+                Link("Plan version the follow-up was drafted from", drafted.Plan, SceneKind.FileWritten);
             if (command.Text is not null && facts.Any(fact => fact.Fact == SessionCommandEvent.InputEcho) &&
                 !facts.Any(fact => fact.Fact is SessionCommandEvent.TurnSucceeded or SessionCommandEvent.TurnFailed))
                 Detail("Turn result unconfirmed.");
@@ -106,23 +108,25 @@ public sealed partial class MainWindow
         _conversationInput.Focus(NavigationMethod.Tab);
     }
 
-    private void SubmitOwnedCommand(LiveWorkspaceSession workspace, SessionNode session, string? text, bool retry,
-        RuleNode? rule = null, OverseerRuleRead? overseer = null, bool keepChatFocus = false)
+    /// <returns>The original command, or null when it could not be started.</returns>
+    private Task<bool>? SubmitOwnedCommand(LiveWorkspaceSession workspace, SessionNode session, string? text, bool retry,
+        RuleNode? rule = null, OverseerRuleRead? overseer = null, bool keepChatFocus = false, OverseerPlanFollowUp? plan = null)
     {
-        if (_windowClosed || !_sessionCommandAction.IsCompleted) return;
+        if (_windowClosed || !_sessionCommandAction.IsCompleted) return null;
         var submitted = retry ? workspace.PendingConversationMessage(session) : text;
         Task<bool> command;
-        try { command = workspace.DispatchOwnedCommandAsync(session, text, retry, _windowLifetime.Token, rule, overseer); }
+        try { command = workspace.DispatchOwnedCommandAsync(session, text, retry, _windowLifetime.Token, rule, overseer, plan); }
         catch (Exception error) when (error is InvalidOperationException or MindStoreException)
         {
             _sessionCommandStatus = (session.Id, "The command is unavailable at this point in the session.");
             Refresh(this, EventArgs.Empty);
-            return;
+            return null;
         }
         if (!keepChatFocus) _views[_controller.View].Focus(NavigationMethod.Tab);
         _sessionCommandStatus = (session.Id, "Confirming the original request…");
         _sessionCommandAction = PresentOwnedCommandAsync(workspace, session, command, submitted);
         Refresh(this, EventArgs.Empty);
+        return command;
     }
 
     private async Task PresentOwnedCommandAsync(LiveWorkspaceSession workspace, SessionNode session, Task<bool> command, string? text)

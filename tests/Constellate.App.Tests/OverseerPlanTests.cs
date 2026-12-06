@@ -1,0 +1,499 @@
+using System.Text;
+using System.Text.Json;
+using System.Text.Json.Nodes;
+using Avalonia.Controls;
+using Avalonia.Headless;
+using Avalonia.Headless.XUnit;
+using Avalonia.Interactivity;
+using Avalonia.LogicalTree;
+using Avalonia.Threading;
+using Constellate.Contracts;
+using Xunit;
+
+namespace Constellate.App.Tests;
+
+/// <summary>
+/// W3, the Overseer keeps the work moving on the plan, in a live selected workspace. The store, the host, the bridge, the
+/// launcher, the file hooks and the window are the product's own. The Claude Code process is
+/// <see cref="ControlledOwnedClaudeChild"/>: no model runs. It writes and ticks PLAN.md only as a test tells it to, so this
+/// shows what the product does with a plan and a stop, not that a model would keep one.
+/// </summary>
+public sealed class OverseerPlanTests(ITestOutputHelper output)
+{
+    private const string PracticeKey = "testing.style";
+    private const string Said = "I like DRY, KISS and SRP, with unit tests for each part and an integration test for the whole.";
+    private const string Brief = "Build the importer and the exporter.";
+    private const string AskForPlan = "Write the plan in PLAN.md as steps, then take the first step.";
+
+    // The product's words, copied from its source. A wording change must fail a test here.
+    private const string Questions = "Are you done with the plan? Is the code simple, without repetition, one job per part (KISS, DRY, SRP)? " +
+        "Where are the unit and integration tests?";
+    private const string OverseerAuthor = "Overseer · sent on your behalf";
+    private const string Plan = "PLAN · PLAN.md";
+    private const string Overseer = "OVERSEER · PLAN";
+    private const string Stopped = "The session stopped with plan steps open";
+    private const string Asks = "Overseer asks. It does not grade the code, approve a rule or tick a step.";
+    private const string Done = "Keep going ended: every step in PLAN.md is ticked.";
+
+    private static string Steps(params bool[] ticked)
+    {
+        string[] words = ["Write the importer", "Write the exporter", "Add the unit tests", "Add the integration test"];
+        return string.Concat(words.Take(ticked.Length).Select((step, index) => "- [" + (ticked[index] ? "x" : " ") + "] " + step + "\n"));
+    }
+
+    [AvaloniaFact]
+    public async Task ADraftFollowsAStopWithStepsOpenSendSendsItOnceAndKeepGoingRunsUntilEveryStepIsTicked()
+    {
+        await using var work = await PlanWork.OpenAsync(output, control =>
+        {
+            // The brief's turn: the person's practice, proposed in the chat. The owner approves it before the plan is written.
+            control.Calls(1, new { name = "propose_revision", arguments = new { key = PracticeKey, text = Said, evidence = Array.Empty<object>(), kind = "practice" } });
+            // Asked to plan, the session reads the practice, writes the plan, takes step 1 and ticks it.
+            control.Calls(2, new { name = "read_decision", arguments = new { key = PracticeKey } });
+            control.Writes(2, ("PLAN.md", Steps(false, false, false, false)), ("src/Importer.cs", "class Importer {}\n"),
+                ("PLAN.md", Steps(true, false, false, false)));
+            // Sent the Overseer's draft, it takes step 2. Then step 3 and step 4, under "Keep going".
+            control.Writes(3, ("src/Exporter.cs", "class Exporter {}\n"), ("PLAN.md", Steps(true, true, false, false)));
+            control.Writes(4, ("tests/ImporterTests.cs", "class ImporterTests {}\n"), ("PLAN.md", Steps(true, true, true, false)));
+            control.Writes(5, ("tests/RoundTripTests.cs", "class RoundTripTests {}\n"), ("PLAN.md", Steps(true, true, true, true)));
+        });
+        var (window, controller) = (work.Window, work.Controller);
+        var ct = TestContext.Current.CancellationToken;
+
+        var session = await work.StartSessionAsync(Brief);
+        // No plan was written: no plan and no Overseer.
+        work.Inspect(session);
+        Assert.DoesNotContain(Plan, work.Texts());
+        Assert.DoesNotContain(Overseer, work.Texts());
+        await work.ApproveAsync(PracticeKey, Said);
+
+        await work.SendAsync(session, AskForPlan);
+        await work.UntilAsync(() => work.Named("OverseerPlanDraft") is not null, "the Overseer drafted a follow-up");
+        var practice = controller.Scene.Rules[controller.Scene.Heads[PracticeKey]];
+        Assert.Contains(controller.Scene.Deliveries, delivery => delivery.Session == session.Id && delivery.Revision == practice.Id);
+
+        // The plan, from the latest recorded version: each step, its tick, who ticked it and when, and the files made before it.
+        var versions = Versions(controller);
+        Assert.Equal(2, versions.Length);
+        var importer = Assert.Single(controller.Scene.Artifacts.Values, file => file.Path == "src/Importer.cs");
+        Assert.Equal("Latest recorded version · written by Session · Coding · " + At(controller, versions[1]), work.Named("PlanVersion"));
+        Assert.Equal("[x] 1. Write the importer", work.Named("PlanStep1"));
+        Assert.Equal("ticked by Session · Coding · " + At(controller, versions[1]), work.Named("PlanTick1"));
+        Assert.Equal("Files recorded before this tick: src/Importer.cs", work.Named("PlanFiles1"));
+        Assert.Equal(new[] { "[ ] 2. Write the exporter", "[ ] 3. Add the unit tests", "[ ] 4. Add the integration test" },
+            new[] { work.Named("PlanStep2"), work.Named("PlanStep3"), work.Named("PlanStep4") });
+        Assert.Null(work.Named("PlanTick2"));
+        // A tick is the session's claim: the plan never calls a step done or verified.
+        Assert.DoesNotContain(work.PlanRows(), text => text is not null &&
+            (text.Contains("done", StringComparison.OrdinalIgnoreCase) || text.Contains("verified", StringComparison.OrdinalIgnoreCase)));
+        Assert.Equal("Session · Coding", "Session · " + controller.Scene.Sessions[importer.Session].Role);
+
+        // The draft: the open steps, the next step's own words, and the practice this session received, word for word.
+        var first = "You stopped with steps 2, 3 and 4 open. " + Questions + " Next: step 2: Write the exporter.\n" +
+            "Practices you received:\n- Practice: " + Said;
+        Assert.Equal(new[] { Overseer, Stopped, first, "Send", "Keep going until the plan is done" }, work.OverseerRows().Take(5));
+        Assert.Contains(Asks, work.OverseerRows());
+        // Shown, not sent.
+        await work.QuietAsync();
+        Assert.Empty(Commands(controller));
+        Assert.Equal(new[] { Brief, AskForPlan }, work.Messages());
+
+        // Send: this message, once, recorded as the Overseer's on the owner's behalf.
+        work.Press("OverseerPlanSend");
+        var sent = await work.TurnAsync(1, "the sent draft's turn ended");
+        Assert.Equal(first, sent.Text);
+        Assert.Equal((false, 1, versions[1].Id), (sent.OverseerPlan!.Standing, sent.OverseerPlan.Ordinal, sent.OverseerPlan.Plan));
+        Assert.Equal(new[] { Brief, AskForPlan, first }, work.Messages());
+        Assert.Equal(new[] { SessionCommandEvent.InputEcho, SessionCommandEvent.TurnSucceeded }, work.Facts(sent));
+        controller.Select(session.Id, InspectorTab.Inspector);
+        work.Calm();
+        Click(window, "OpenConversationSession");
+        Assert.Equal(OverseerAuthor, Assert.Single(work.Bubbles("RecordedFollowUpText"), bubble => bubble[1] == first)[0]);
+        work.Inspect(session);
+        Assert.Contains("Overseer plan follow-up authorized once · " + ReplayTime.Format(sent.At, seconds: true), work.Texts());
+
+        // The next stop: a new draft, and again nothing is sent without permission.
+        var second = "You stopped with steps 3 and 4 open. " + Questions + " Next: step 3: Add the unit tests.\n" +
+            "Practices you received:\n- Practice: " + Said;
+        await work.UntilAsync(() => work.Named("OverseerPlanDraft") == second, "the Overseer drafted the next follow-up");
+        Assert.Equal("ticked by Session · Coding · " + At(controller, Versions(controller)[2]), work.Named("PlanTick2"));
+        Assert.Equal("Files recorded before this tick: src/Exporter.cs", work.Named("PlanFiles2"));
+        await work.QuietAsync();
+        Assert.Single(Commands(controller));
+
+        // At a selected time the plan is shown as it was, and the Overseer offers nothing.
+        controller.Seek(controller.Scene.Seq - 1);
+        work.Calm();
+        Assert.True(controller.IsReplay);
+        Assert.Contains(Plan, work.Texts());
+        Assert.DoesNotContain(Overseer, work.Texts());
+        controller.ReturnToLive();
+        work.Inspect(session);
+
+        // Keep going: the draft goes now, and the next one after each stop, until every step is ticked.
+        work.Press("OverseerPlanKeepGoing");
+        await work.TurnAsync(3, "the second standing message's turn ended");
+        await work.UntilAsync(() => work.Named("OverseerPlanNotice") == Done, "keep going ended");
+        var commands = Commands(controller);
+        Assert.Equal(3, commands.Length);
+        var standing = commands.Skip(1).Select(command => command.OverseerPlan!).ToArray();
+        Assert.All(standing, item => Assert.True(item.Standing));
+        Assert.Equal(new[] { 1, 2 }, standing.Select(item => item.Ordinal));
+        Assert.Equal(standing[0].Permission, standing[1].Permission);
+        Assert.Equal(new[] { second, "You stopped with step 4 open. " + Questions + " Next: step 4: Add the integration test.\n" +
+            "Practices you received:\n- Practice: " + Said }, commands.Skip(1).Select(command => command.Text));
+        Assert.Equal(new[] { Brief, AskForPlan }.Concat(commands.Select(command => command.Text!)), work.Messages());
+        Assert.All(Enumerable.Range(1, 4), step => Assert.StartsWith("[x] ", work.Named("PlanStep" + step)));
+        Assert.Null(work.Named("OverseerPlanDraft"));
+        await work.QuietAsync();
+        Assert.Equal(3, Commands(controller).Length);
+
+        // The store admits a drafted follow-up only from the latest recorded plan.
+        var stale = new OverseerPlanFollowUp(Versions(controller)[^2].Id, [4], "Add the integration test",
+            [new(PracticeKey, practice.Id, "practice", Said)], Guid.NewGuid(), false, 1);
+        var refused = await Assert.ThrowsAsync<MindStoreException>(() =>
+            work.Owner.DispatchOwnedCommandAsync(session, stale.Prompt, retry: false, ct, plan: stale));
+        Assert.Equal(MindStoreError.Conflict, refused.Error);
+        await work.QuietAsync();
+        Assert.Equal(3, Commands(controller).Length);
+    }
+
+    [AvaloniaFact]
+    public async Task KeepGoingStopsAtItsCapRevokeStopsItAndTheSessionCannotGiveItToItself()
+    {
+        await using var work = await PlanWork.OpenAsync(output, control =>
+        {
+            // The session writes a plan in its first turn and never ticks a step.
+            control.Writes(1, ("PLAN.md", Steps(false, false, false)));
+            control.Hold(7);
+        });
+        var controller = work.Controller;
+        var session = await work.StartSessionAsync(Brief);
+        work.Inspect(session);
+        await work.UntilAsync(() => work.Named("OverseerPlanDraft") is not null, "the Overseer drafted a follow-up");
+        var draft = "You stopped with steps 1, 2 and 3 open. " + Questions + " Next: step 1: Write the importer.\n" +
+            "Practices you received: none recorded.";
+        Assert.Equal(draft, work.Named("OverseerPlanDraft"));
+
+        // Keep going sends after each stop, five messages at most, and then stops by itself.
+        work.Press("OverseerPlanKeepGoing");
+        // The count left is what the ledger holds: the first message may already be recorded.
+        var standing = work.Named("OverseerPlanStanding");
+        Assert.Equal("Keep going until the plan is done · allowed · " + (5 - Commands(controller).Length) + " of 5 messages left", standing);
+        await work.TurnAsync(5, "the fifth standing message's turn ended");
+        await work.UntilAsync(() => work.Named("OverseerPlanNotice") is not null, "keep going ended at its cap");
+        Assert.Equal("Keep going ended after 5 messages. Nothing more is sent without your permission.", work.Named("OverseerPlanNotice"));
+        await work.QuietAsync();
+        var capped = Commands(controller);
+        Assert.Equal(new[] { 1, 2, 3, 4, 5 }, capped.Select(command => command.OverseerPlan!.Ordinal));
+        Assert.Single(capped.Select(command => command.OverseerPlan!.Permission).Distinct());
+        Assert.All(capped, command => Assert.Equal(draft, command.Text));
+        Assert.Null(work.Named("OverseerPlanStanding"));
+        Assert.Equal(draft, work.Named("OverseerPlanDraft"));
+
+        // A new permission. Its first message is held by the session, which meanwhile posts that very request itself,
+        // once as the host would record it and once in its own name. The owner revokes the permission while it works.
+        work.Press("OverseerPlanKeepGoing");
+        await work.UntilAsync(() => Commands(controller).Length == 6 && work.Messages().Length == 7, "the sixth message reached the session");
+        var held = Commands(controller)[^1];
+        Assert.Equal("Keep going until the plan is done · allowed · 4 of 5 messages left", work.Named("OverseerPlanStanding"));
+        var id = Guid.NewGuid();
+        var forged = held.OverseerPlan! with { Permission = Guid.NewGuid() };
+        var asHost = new SceneEvent(0, SessionCommandEvent.RequestSource(id), DateTimeOffset.UtcNow, work.Owner.Workspace, null,
+            HarnessId.None, SceneKind.SessionCommandRequested, Observed.Observed, JsonSerializer.SerializeToElement(new
+            {
+                Task = new { id = session.Task }, Session = new { id = session.Id },
+                Command = new { id, action = SessionCommandEvent.FollowUp, text = forged.Prompt, OverseerPlan = forged.ToPayload() }
+            }));
+        Assert.True(SceneEventValidation.ValidatePayload(asHost));
+        var hostForm = SceneEventJson.Serialize(asHost);
+        var sessionForm = JsonNode.Parse(hostForm)!.AsObject();
+        sessionForm["Session"] = session.Id;
+        sessionForm["Harness"] = "ClaudeCode";
+        work.Forge("forged-1-as-host.json", hostForm);
+        work.Forge("forged-2-as-session.json", sessionForm.ToJsonString());
+        await work.UntilAsync(() => work.Journal("forged").Length == 2, "the session posted both requests");
+        var statuses = work.Journal("forged").Select(entry => entry.GetProperty("status").GetInt32()).ToArray();
+        output.WriteLine("Session-posted statuses: " + string.Join(", ", statuses));
+        Assert.Equal(403, statuses[0]);
+        Assert.Equal(403, statuses[1]);
+        Click(work.Window, "OverseerRevoke");
+        Assert.Null(work.Named("OverseerPlanStanding"));
+
+        work.Release(7);
+        await work.TurnAsync(6, "the held message's turn ended");
+        await work.QuietAsync();
+        await work.QuietAsync();
+        Assert.Equal(6, Commands(controller).Length);
+        Assert.Equal(draft, work.Named("OverseerPlanDraft"));
+        Assert.DoesNotContain(controller.Document.Records, record => record.Metadata.Projection == ProjectionDisposition.Applied &&
+            record.Event.Kind == SceneKind.SessionCommandRequested && record.Event.SourceId == SessionCommandEvent.RequestSource(id));
+    }
+
+    private static ArtifactNode[] Versions(ReplayController controller) => WorkPlan.Versions(controller.Scene).ToArray();
+
+    private static string At(ReplayController controller, ArtifactNode version) => ReplayTime.Format(
+        controller.Document.Records.Single(record => record.Event.Seq == version.ObservationSequence).Event.At, seconds: true);
+
+    private static SessionCommandRequest[] Commands(ReplayController controller) =>
+        controller.Scene.SessionCommands.Values.Where(command => command.OverseerPlan is not null).ToArray();
+
+    internal sealed class Script(string folder)
+    {
+        internal void Calls(int turn, params object[] calls) =>
+            File.WriteAllText(Path.Combine(folder, ControlledOwnedClaudeChild.CallsFile(turn)), JsonSerializer.Serialize(calls), new UTF8Encoding(false));
+
+        internal void Writes(int turn, params (string Path, string Content)[] files) =>
+            File.WriteAllText(Path.Combine(folder, ControlledOwnedClaudeChild.WritesFile(turn)),
+                JsonSerializer.Serialize(files.Select(file => new { path = file.Path, content = file.Content })), new UTF8Encoding(false));
+
+        internal void Hold(int turn) => File.WriteAllText(Path.Combine(folder, ControlledOwnedClaudeChild.HoldFile(turn)), "");
+    }
+
+    private sealed class PlanWork : IAsyncDisposable
+    {
+        private readonly ITestOutputHelper output;
+        private readonly LiveWorkspaceTests.Paths paths;
+        private readonly string control;
+
+        private PlanWork(ITestOutputHelper output, LiveWorkspaceTests.Paths paths, string control, LiveWorkspaceSession owner, MainWindow window)
+        {
+            this.output = output; this.paths = paths; this.control = control; Owner = owner; Window = window;
+        }
+
+        internal LiveWorkspaceSession Owner { get; }
+        internal MainWindow Window { get; }
+        internal ReplayController Controller => Owner.Controller;
+
+        internal static async Task<PlanWork> OpenAsync(ITestOutputHelper output, Action<Script> configure)
+        {
+            var ct = TestContext.Current.CancellationToken;
+            var paths = new LiveWorkspaceTests.Paths(shortPath: true);
+            LiveWorkspaceSession? owner = null;
+            try
+            {
+                var repository = Path.Combine(paths.Root, "repository");
+                await SelectedWorkspaceTests.InitializeAsync(repository);
+                await SelectedWorkspaceTests.WriteMindAsync(repository, "Save each row and its checkpoint together.");
+                await SelectedWorkspaceTests.GitAsync(repository, "add", ".mind");
+                await SelectedWorkspaceTests.GitAsync(repository, "-c", "user.name=Fixture", "-c", "user.email=fixture@example.invalid",
+                    "commit", "--quiet", "-m", "Controlled plan source");
+                var options = paths.Options with
+                {
+                    WorkspacePath = repository, Harness = HarnessId.ClaudeCode, ClaudeExecutablePath = ControlledOwnedClaudeChild.Executable
+                };
+                var folder = Path.Combine(paths.Root, ControlledOwnedClaudeChild.ControlFolder);
+                Directory.CreateDirectory(folder);
+                await File.WriteAllTextAsync(Path.Combine(folder, ControlledOwnedClaudeChild.InitialKeyFile), "rule", ct);
+                configure(new Script(folder));
+                owner = await LiveWorkspaceSession.OpenAsync(options, action => Dispatcher.UIThread.Post(action),
+                    inputs => new ClaudeWorkflowTests.ControlledClaude(inputs), ct);
+                Assert.True(owner.Status.Ready);
+                var window = App.CreateLiveWindow(owner);
+                window.Show();
+                Settle();
+                return new(output, paths, folder, owner, window);
+            }
+            catch
+            {
+                if (owner is not null) await owner.DisposeAsync();
+                paths.Dispose();
+                throw;
+            }
+        }
+
+        /// <summary>The owner starts a session from the window's own form, with file tools, and its first turn finishes.</summary>
+        internal async Task<SessionNode> StartSessionAsync(string brief)
+        {
+            Click(Window, "StartOwnedSession");
+            var form = Assert.Single(Window.OwnedWindows, dialog => dialog.Name == "OwnedSessionForm");
+            Find<TextBox>(form, "OwnedSessionBriefInput").Text = brief;
+            Assert.NotEqual(true, Find<CheckBox>(form, "OwnedSessionRuleReadOnly").IsChecked);
+            Settle();
+            Click(form, "ConfirmOwnedSession");
+            await UntilAsync(() => Controller.Scene.Sessions.Count == 1 && Owner.OwnedBriefControls(Session).Activity.CanFollowUp &&
+                Controller.Document.Records.Any(record => record.Event.Kind == SceneKind.TurnEnded && record.Event.Session == Session.Id),
+                "the session's first turn finished");
+            return Session;
+        }
+
+        private SessionNode Session => Controller.Scene.Sessions.Values.Single();
+
+        /// <summary>The owner answers the session's proposal in the composer, with the same words.</summary>
+        internal async Task ApproveAsync(string key, string words)
+        {
+            Controller.SetView(ReplayView.Memory);
+            Settle();
+            Click(Window.GetLogicalDescendants().OfType<Button>()
+                .Single(button => button.Name?.StartsWith("MemoryDecision", StringComparison.Ordinal) == true && Equals(button.Tag, key)));
+            Find<TextBox>(Window, "ComposerInput").Text = words;
+            Settle();
+            Click(Window, "SendButton");
+            await Window.ActionCompletion.WaitAsync(TimeSpan.FromSeconds(30), TestContext.Current.CancellationToken);
+            await UntilAsync(() => Controller.Scene.Heads.ContainsKey(key), "the practice was kept");
+            Inspect(Session);
+        }
+
+        /// <summary>The owner writes in the session's thread and sends. Returns when the turn's reply is recorded.</summary>
+        internal async Task SendAsync(SessionNode session, string words)
+        {
+            Inspect(session);
+            Click(Window, "OpenConversationSession");
+            int Replies() => Controller.Document.Records.Count(record => record.Event.Kind == SceneKind.TurnEnded && record.Event.Session == session.Id);
+            var replies = Replies();
+            Find<TextBox>(Window, "OwnedFollowUpInput").Text = words;
+            Settle();
+            Click(Window, "SendOwnedFollowUp");
+            await UntilAsync(() => Replies() == replies + 1 && Owner.OwnedBriefControls(session).Activity.CanFollowUp, "the turn finished");
+            Inspect(session);
+        }
+
+        /// <summary>Returns the nth Overseer plan message once its turn's result and reply are recorded.</summary>
+        internal async Task<SessionCommandRequest> TurnAsync(int count, string what)
+        {
+            await UntilAsync(() => Commands(Controller) is { } sent && sent.Length >= count && sent[count - 1] is var command &&
+                Controller.Scene.SessionCommandFacts.Any(fact => fact.Id == command.Id && fact.Fact == SessionCommandEvent.TurnSucceeded) &&
+                MemorySearchPresentation.Sources(Controller.Document, Controller.Scene.Seq).Any(turn =>
+                    turn.Kind == SceneKind.TurnEnded && turn.InteractionId == "claude-reply:" + command.Id.ToString("N")), what);
+            return Commands(Controller)[count - 1];
+        }
+
+        internal void Inspect(SessionNode session)
+        {
+            Controller.SetView(ReplayView.Timeline);
+            Controller.Select(session.Id, InspectorTab.Inspector);
+            Settle();
+        }
+
+        internal string? Named(string name)
+        {
+            Settle();
+            return Window.GetLogicalDescendants().OfType<TextBlock>().SingleOrDefault(block => block.Name == name)?.Text;
+        }
+
+        internal string?[] Texts() => Window.GetLogicalDescendants().OfType<TextBlock>().Select(block => block.Text).ToArray();
+
+        /// <summary>The Inspector's plan rows, from the plan heading to the Overseer's.</summary>
+        internal string?[] PlanRows()
+        {
+            var heading = Window.GetLogicalDescendants().OfType<TextBlock>().Single(block => block.Text == Plan);
+            var rows = Assert.IsAssignableFrom<Panel>(heading.Parent).Children;
+            return rows.Skip(rows.IndexOf(heading)).TakeWhile(row => row is not TextBlock { Text: Overseer })
+                .Select(row => row switch { TextBlock text => text.Text, Button { Content: TextBlock caption } => caption.Text, _ => null }).ToArray();
+        }
+
+        /// <summary>The Inspector's rows from the Overseer's plan heading on, in order.</summary>
+        internal string?[] OverseerRows()
+        {
+            var heading = Window.GetLogicalDescendants().OfType<TextBlock>().Single(block => block.Text == Overseer);
+            var rows = Assert.IsAssignableFrom<Panel>(heading.Parent).Children;
+            return rows.Skip(rows.IndexOf(heading)).Select(row => row switch
+            {
+                TextBlock text => text.Text,
+                Button { Content: string caption } => caption,
+                Button { Content: TextBlock caption } => caption.Text,
+                _ => null
+            }).ToArray();
+        }
+
+        internal string?[][] Bubbles(string name) => Window.GetLogicalDescendants().OfType<TextBlock>().Where(block => block.Name == name)
+            .Select(block => Assert.IsAssignableFrom<Panel>(block.Parent).Children.Select(row => (row as TextBlock)?.Text).ToArray()).ToArray();
+
+        internal void Press(string name) => OverseerPlanTests.Click(Window, name);
+
+        internal string[] Facts(SessionCommandRequest command) =>
+            Controller.Scene.SessionCommandFacts.Where(fact => fact.Id == command.Id).Select(fact => fact.Fact).ToArray();
+
+        internal JsonElement[] Journal(string entry)
+        {
+            var path = Path.Combine(control, ControlledOwnedClaudeChild.JournalFile);
+            if (!File.Exists(path)) return [];
+            using var file = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite);
+            using var reader = new StreamReader(file, Encoding.UTF8);
+            return reader.ReadToEnd().Split('\n', StringSplitOptions.RemoveEmptyEntries)
+                .Select(line => { using var document = JsonDocument.Parse(line); return document.RootElement.Clone(); })
+                .Where(line => line.GetProperty("entry").GetString() == entry).ToArray();
+        }
+
+        internal string[] Messages() => Journal("message").Select(entry => entry.GetProperty("text").GetString()!).ToArray();
+
+        internal void Release(int turn) => File.WriteAllText(Path.Combine(control, ControlledOwnedClaudeChild.ReleaseFile(turn)), "");
+
+        internal void Forge(string file, string json)
+        {
+            var staged = Path.Combine(control, file + ".staged");
+            File.WriteAllText(staged, json, new UTF8Encoding(false));
+            File.Move(staged, Path.Combine(control, file));
+        }
+
+        internal void Calm() => OverseerPlanTests.Settle();
+
+        /// <summary>Long enough for a request that had been made to reach the ledger and the process.</summary>
+        internal async Task QuietAsync()
+        {
+            var ct = TestContext.Current.CancellationToken;
+            for (var pass = 0; pass < 12; pass++)
+            {
+                Settle();
+                await Task.Delay(50, ct);
+            }
+            await Owner.RefreshAsync(ct);
+            Settle();
+        }
+
+        internal async Task UntilAsync(Func<bool> reached, string what)
+        {
+            var ct = TestContext.Current.CancellationToken;
+            for (var attempt = 0; attempt < 900; attempt++)
+            {
+                Settle();
+                if (reached()) return;
+                await Owner.RefreshAsync(ct);
+                Settle();
+                if (reached()) return;
+                await Task.Delay(50, ct);
+            }
+            var journal = Path.Combine(control, ControlledOwnedClaudeChild.JournalFile);
+            if (File.Exists(journal)) output.WriteLine(File.ReadAllText(journal));
+            output.WriteLine(string.Join(Environment.NewLine, Controller.Document.Records.Select(record =>
+                record.Event.Seq + " " + record.Event.Kind + "/" + record.Metadata.Projection)));
+            output.WriteLine(string.Join(Environment.NewLine, Texts()));
+            Assert.Fail("Timed out waiting until " + what + ".");
+        }
+
+        public async ValueTask DisposeAsync()
+        {
+            try
+            {
+                Window.Close();
+                await Window.ConnectionShutdown;
+            }
+            finally
+            {
+                try { await Owner.DisposeAsync(); }
+                finally { paths.Dispose(); }
+            }
+        }
+    }
+
+    private static T Find<T>(Window window, string name) where T : Control =>
+        window.GetLogicalDescendants().OfType<T>().Single(item => item.Name == name);
+
+    private static void Click(Window window, string name) => Click(Find<Button>(window, name));
+
+    private static void Click(Button button)
+    {
+        Assert.True(button.IsEffectivelyVisible && button.IsEffectivelyEnabled, button.Name + " is not available.");
+        button.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+        Settle();
+    }
+
+    private static void Settle()
+    {
+        for (var pass = 0; pass < 3; pass++)
+        {
+            Dispatcher.UIThread.RunJobs();
+            AvaloniaHeadlessPlatform.ForceRenderTimerTick();
+        }
+    }
+}

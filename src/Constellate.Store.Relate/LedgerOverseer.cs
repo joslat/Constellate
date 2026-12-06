@@ -39,6 +39,37 @@ public sealed partial class RelateMindStore
             throw Error(MindStoreError.Conflict, "This session already has an Overseer request for this revision.");
     }
 
+    /// <summary>
+    /// The Overseer's drafted plan follow-up (W3). Its words were checked against the payload when the event was validated.
+    /// Here: it reads the latest recorded PLAN.md, it quotes only what this session received, word for word and of its
+    /// recorded kind, and its permission belongs to this session and admits this message within its cap. The step's own
+    /// words come from the plan file, whose bytes the ledger does not keep.
+    /// </summary>
+    private async Task RequireOverseerPlanAsync(IAsyncQueryRunner tx, string session, OverseerPlanFollowUp plan)
+    {
+        var latest = await Rows(tx, """
+            MATCH (:Session)-[:PRODUCED]->(a:Artifact {path:$path}) RETURN a.id AS id,a.observedSequence AS sequence ORDER BY sequence DESC LIMIT 1
+            """, new { path = OverseerPlanFollowUp.PlanPath });
+        if (latest.Count != 1 || latest[0]["id"].As<string>() != plan.Plan)
+            throw Error(MindStoreError.Conflict, "The drafted follow-up must read the latest recorded plan.");
+        foreach (var item in plan.Received)
+        {
+            var received = await Rows(tx, """
+                MATCH (:Session {id:$session})-[:RECEIVED]->(:Packet)-[:INCLUDES]->(r:Revision {id:$revision}),
+                      (:Workspace {id:$workspace})-[:HAS_DECISION]->(d:Decision {key:$key})-[:HEAD]->(:Revision)-[:SUPERSEDES*0..]->(r)
+                RETURN DISTINCT d.kind AS kind,r.text AS text
+                """, new { session, revision = item.Revision, workspace = options.Workspace, key = item.Key });
+            if (received.Count != 1 || DecisionKind.Read(received[0]["kind"].As<string?>()) != item.Kind ||
+                received[0]["text"].As<string?>() != item.Text)
+                throw Error(MindStoreError.Conflict, "The drafted follow-up quotes only what this session received.");
+        }
+        var sent = await Rows(tx, """
+            MATCH (s:Session)-[:HAS_COMMAND]->(c:SessionCommand {overseerPermission:$permission}) RETURN s.id AS session,c.overseerStanding AS standing
+            """, new { permission = plan.Permission.ToString("D") });
+        if (sent.Count != plan.Ordinal - 1 || sent.Any(row => row["session"].As<string>() != session || row["standing"].As<bool>() != plan.Standing))
+            throw Error(MindStoreError.Conflict, "The Overseer permission does not admit this message.");
+    }
+
     private async Task<(string? Command, bool AwaitingEcho, string? Turn)> AuthorizedOverseerReadAsync(IAsyncQueryRunner tx, string session,
         string key, string revision)
     {

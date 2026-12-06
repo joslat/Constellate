@@ -148,7 +148,9 @@ unlinked proposal is linked to it, because the statement finds the proposal by i
 ## Proposals and approval
 
 A Decision without HEAD is an empty key. Its first proposal may have no Check evidence and
-stands as an agent-inferred HEAD, state proposed, IsHead = true. An existing-head proposal
+stands as an agent-inferred HEAD, state proposed, IsHead = true, except as amended in
+[W4](#item-kinds-and-proposals-that-wait-w4): a first proposal that names a kind, and a later one for a key that still
+has no HEAD, waits for the composer instead. An existing-head proposal
 requires at least one valid Check, has IsHead = false and does not change HEAD.
 
 Persist the head against which a proposal was made. After installing an initial assumption, its
@@ -195,6 +197,10 @@ records it, as `Decision.kind` in its payload; the projection stores it on the n
 Decision carries no kind. A recorded kind for a key that already exists conflicts and never projects; a proposal for an
 existing key keeps that key's kind. A Decision without a stored kind is a rule. That covers every store written before
 this change, the committed demo stores and the authored story. Nothing migrates and no store is rewritten.
+
+The store port's `ProposeRevisionAsync` gains an overload with an optional `kind` and a default body that runs the
+original operation when the kind is null ([IMindStore.cs](IMindStore.cs)), and a `Revision` result gains the optional
+`Kind`, left out of the JSON when null ([StoreModels.cs](StoreModels.cs)).
 
 A first proposal without a kind still installs the agent-inferred assumption described above. A proposal with a kind
 for a new key creates the Decision with no HEAD and waits for the composer; so does any later proposal for a key that
@@ -289,7 +295,7 @@ workspace. Envelope Session supplies the affected session; registered context re
 | Value shape | Allowed fields |
 |---|---|
 | Id reference | id: nonblank string |
-| Decision reference | key: nonblank string |
+| Decision reference | key: nonblank string; on an InputNeeded proposal only, optional kind: rule, preference or practice (W4) |
 | Workspace bootstrap | id, name: nonblank strings |
 | Task bootstrap | id, goal: nonblank strings |
 | Harness bootstrap | id, name: nonblank strings |
@@ -323,7 +329,7 @@ Check and Artifact properties remain nullable where observations are absent.
 | ToolReturned helper recall delivery | tool = recall, Packet id reference, Revision array of 1..64 id references, basis = hook returned | none | trusted host/replay with required envelope Session: Packet, INCLUDES each revision, RECEIVED |
 | FileWritten | Artifact version or an array of versions | SUPERSEDES old Artifact id only with one new version | trusted file observer/replay: PRODUCED and optional artifact SUPERSEDES |
 | CheckRecorded | Check result, Artifact id reference | none | authorized check runner/replay: Check and CHECKED_AGAINST |
-| InputNeeded proposal | Decision key reference, Revision {id,state:proposed}, PROPOSED_BY Session id | Revision text/basis/at when reported; SUPPORTED_BY Check id or bounded Check-id array | trusted host/replay: candidate/key/expected head, proposer/evidence, waiting gate |
+| InputNeeded proposal | Decision reference (key; optional kind (W4)), Revision {id,state:proposed}, PROPOSED_BY Session id | Revision text/basis/at when reported; SUPPORTED_BY Check id or bounded Check-id array | trusted host/replay: candidate/key/expected head, proposer/evidence, waiting gate |
 | InputAnswered approval | Decision key reference, full user-stated approved Revision, Interaction | Candidate id reference; SUPERSEDES old Revision id, PROPOSED_BY Session id, SUPPORTED_BY Check id or bounded Check-id array | internal composer/replay: exact words and approved HEAD transition atomically |
 | InputAnswered composer delivery | Packet id reference, Revision id reference, basis = sent by you | none | internal composer/replay: separate packet delivery, no second approval |
 | TurnEnded words-only | Interaction | none | trusted composer/recorder: record words, never HEAD/approval/delivery |
@@ -521,6 +527,31 @@ Inspector can be revoked before admission. If the live selection changes
 or the feed becomes unavailable before the saved request is sent, the
 owner records `dispatch-skipped`. It keeps the request and permits a later
 manual turn. Unknown dispatch or result keeps the original request visible.
+
+An Overseer plan follow-up (W3, 6 December 2026; see
+[the decision record](../../docs/contract-decisions-overseer-plan.md)) carries
+`OverseerPlan: { plan, open, step, received, permission, standing, ordinal }`
+instead of `revision` or `Overseer`. `plan` is the artifact id of the PLAN.md
+version the draft was read from; `open` is the ascending list of open step
+numbers; `step` is the first open step's own words; `received` lists
+`{ key, revision, kind, text }` for each practice or preference the session
+received. Its `text` must equal `OverseerPlanFollowUp.Compose(open, step,
+received)` ([SessionCommandEvent.cs](SessionCommandEvent.cs)), the fixed
+template: no other words are admitted. `permission` is a canonical UUID for
+one owner permission: given once (`standing: false`, `ordinal: 1`) or as a
+standing "keep going" permission (`standing: true`, `ordinal` 1 to 5). The
+store admits it only when `plan` is the latest recorded `PLAN.md` artifact,
+each received item was delivered to this session in a packet with that text
+and its decision's recorded kind, and the permission's earlier commands all
+belong to this session with the same `standing`, numbering `ordinal - 1`.
+The task must have no recorded outcome. The request is stored on the
+SessionCommand as `overseerPlan`, `overseerPermission` and `overseerStanding`.
+The step's words come from the plan file; the ledger keeps no file bytes and
+does not check them. Revoking a standing permission is the owner's act in the
+window and is not recorded, as a waiting rule-check permission is not: the
+window sends nothing more under it. The store admits at most five messages
+under one permission. Only the host's command identity records the request:
+a session's own credential is refused, as for every command.
 
 An `interrupt` command carries `target`, the UUID of the active follow-up
 or null while the initial brief is still active. Idle processes cannot accept

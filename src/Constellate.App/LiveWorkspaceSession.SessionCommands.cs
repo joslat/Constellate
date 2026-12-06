@@ -16,7 +16,7 @@ public sealed partial class LiveWorkspaceSession
 
     internal string? PendingConversationMessage(SessionNode session)
     {
-        lock (sync) return pendingSessionCommand is { Revision: null, Overseer: null } pending && pending.SessionId == session.Id
+        lock (sync) return pendingSessionCommand is { Revision: null, Overseer: null, OverseerPlan: null } pending && pending.SessionId == session.Id
             ? pending.Text : null;
     }
 
@@ -62,8 +62,18 @@ public sealed partial class LiveWorkspaceSession
         }
     }
 
+    /// <summary>
+    /// Whether the Overseer may draft a plan follow-up for this session: it is the active session the owner started, it may
+    /// work on files (not "Review shared rules only"), it is ready for a follow-up, and no request is waiting (W3).
+    /// </summary>
+    internal bool CanSendOverseerPlan(SessionNode session)
+    {
+        lock (sync) return CanTargetActiveBrief(session) && !activeBriefRuleReadOnly && pendingSessionCommand is null &&
+            originalSessionCommand?.IsCompleted != false && activeBriefInteraction!.Activity.CanFollowUp;
+    }
+
     internal Task<bool> DispatchOwnedCommandAsync(SessionNode session, string? text, bool retry, CancellationToken ct,
-        RuleNode? rule = null, OverseerRuleRead? overseer = null)
+        RuleNode? rule = null, OverseerRuleRead? overseer = null, OverseerPlanFollowUp? plan = null)
     {
         lock (sync)
         {
@@ -75,8 +85,12 @@ public sealed partial class LiveWorkspaceSession
                 throw new InvalidOperationException("The selected rule or recipient is no longer available.");
             if (overseer is not null && (retry || rule is not null || text != overseer.Prompt || SelectOverseerRuleRead(session) != overseer))
                 throw new InvalidOperationException("The original Overseer permission is no longer available.");
+            if (plan is not null && (retry || rule is not null || overseer is not null || text != plan.Prompt || !CanSendOverseerPlan(session)))
+                throw new InvalidOperationException("The Overseer plan follow-up is unavailable for this session.");
             var tasks = host!.WorkspaceTasks;
-            var attempt = pendingSessionCommand ??= overseer is not null
+            var attempt = pendingSessionCommand ??= plan is not null
+                ? tasks.CaptureOverseerPlanFollowUp(activeBriefTask!, session.Id, plan)
+                : overseer is not null
                 ? tasks.CaptureOverseerRuleRead(activeBriefTask!, session.Id, overseer)
                 : rule is not null
                 ? tasks.CaptureRuleDelivery(activeBriefTask!, session.Id, rule.Id, text!)
@@ -108,7 +122,8 @@ public sealed partial class LiveWorkspaceSession
             if (!CanContinueOverseer()) throw new InvalidOperationException("The original live selection changed.");
             receipt = await host!.WorkspaceTasks.SaveSessionCommandAsync(attempt, cancellation.Token).ConfigureAwait(false);
         }
-        catch (Exception error) when (attempt.Overseer is not null && error is not OutOfMemoryException || error is MindStoreException
+        catch (Exception error) when ((attempt.Overseer is not null || attempt.OverseerPlan is not null) && error is not OutOfMemoryException ||
+            error is MindStoreException
             { Error: MindStoreError.NotFound or MindStoreError.Conflict or MindStoreError.InvalidInput or MindStoreError.PayloadTooLarge or MindStoreError.Forbidden })
         {
             lock (sync) pendingSessionCommand = null;
@@ -125,7 +140,7 @@ public sealed partial class LiveWorkspaceSession
             original = CanContinueOverseer() ? interaction.DispatchAsync(receipt) : interaction.SkipOverseerAsync(receipt, cancellation.Token);
         }
         await original.ConfigureAwait(false);
-        return attempt.Text is not null && attempt.Revision is null && attempt.Overseer is null;
+        return attempt.Text is not null && attempt.Revision is null && attempt.Overseer is null && attempt.OverseerPlan is null;
 
         bool CanContinueOverseer() => overseerNavigation is null ||
             ledger?.Controller is { FollowingLive: true, FeedAvailable: true } current &&
