@@ -49,11 +49,22 @@ public static class MemoryProjection
         return keys.Length == 1 ? keys[0] : null;
     }
 
-    public static string Basis(RuleNode? revision, bool packagedRecording = false) => revision?.ImportedOrigins is { Count: > 0 } ? "Imported history · source claim" : revision?.Basis switch
+    public static string Basis(RuleNode? revision, bool packagedRecording = false)
     {
-        // Where a session proposed these exact words, the label says who worded them. The stored basis stays user-stated.
-        "user-stated" when revision.ProposedAsWrittenBy is { } role => (packagedRecording ? "Recorded approval" : "Approved by you") + " · proposed by " + role,
-        "user-stated" => packagedRecording ? "Recorded approval" : "Said by you",
-        "agent-inferred" => "An assumption", "tool-observed" => "Observed", _ => "not reported"
+        var basis = revision?.ImportedOrigins is { Count: > 0 } ? "Imported history · source claim" : revision?.Basis switch
+        {
+            // Where a session proposed these exact words, the label says who worded them. The stored basis stays user-stated.
+            "user-stated" when revision.ProposedAsWrittenBy is { } role => (packagedRecording ? "Recorded approval" : "Approved by you") + " · proposed by " + role,
+            "user-stated" => packagedRecording ? "Recorded approval" : "Said by you",
+            "agent-inferred" => "An assumption", "tool-observed" => "Observed", _ => "not reported"
+        };
+        // A preference or a practice says what it is first (W4). A rule reads as it always has.
+        return revision is null || revision.Kind == DecisionKind.Rule ? basis : KindName(revision.Kind) + " · " + char.ToLowerInvariant(basis[0]) + basis[1..];
+    }
+
+    /// <summary>The name of a decision kind as the app shows it.</summary>
+    public static string KindName(string kind) => kind switch
+    {
+        DecisionKind.Preference => "Preference", DecisionKind.Practice => "Practice", _ => "Rule"
     };
 }

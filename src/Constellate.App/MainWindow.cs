@@ -350,8 +350,9 @@ public sealed partial class MainWindow : Window
         _input.IsReadOnly = !enabled;
         _send.IsEnabled = enabled && !string.IsNullOrWhiteSpace(_input.Text) && _input.Text.Length <= ContractLimits.MaxRevisionTextLength &&
             (_controller.CanCompose || _live!.MatchesFileAcknowledgement(_input.Text));
-        _send.Content = retryOnly ? "Retry" : "Approve rule";
-        _composerTitle.Text = _controller.IsReplay ? "COMPOSER · REPLAY" : retryOnly ? "COMPOSER · ACKNOWLEDGEMENT RETRY" : "COMPOSER · RULE APPROVAL";
+        var kind = MemoryProjection.KindName(_controller.ComposerCandidate?.Kind ?? DecisionKind.Rule);
+        _send.Content = retryOnly ? "Retry" : "Approve " + kind.ToLowerInvariant();
+        _composerTitle.Text = _controller.IsReplay ? "COMPOSER · REPLAY" : retryOnly ? "COMPOSER · ACKNOWLEDGEMENT RETRY" : "COMPOSER · " + kind.ToUpperInvariant() + " APPROVAL";
         _composerState.Text = _controller.ComposerStatus ?? (_controller.IsConnected ? _controller.ComposerReason : "Replay is read-only");
         if (retryOnly) _composerState.Text = _live!.MatchesFileAcknowledgement(_input.Text ?? "")
             ? "Retry the original approval acknowledgement with the unchanged sentence. Its interaction and capture time are retained."
@@ -364,7 +365,9 @@ public sealed partial class MainWindow : Window
                 ? "Checkpoint history is preserved. Continuation is unavailable in this app instance. Your draft is kept."
                 : "The proposal has not completed its evidence checks. Your draft is kept.";
         }
-        if (_workspace?.CheckpointHistoryOnly == true && _controller.SelectionKind != ReplaySelectionKind.FileCandidate)
+        // A proposal from a session the owner started in this app is not checkpoint history; it can be answered (W4).
+        var chatProposal = _controller.ComposerCandidate is { } candidate && _controller.Scene.ProposedInChat(candidate);
+        if (_workspace?.CheckpointHistoryOnly == true && _controller.SelectionKind != ReplaySelectionKind.FileCandidate && !chatProposal)
         {
             _composerTitle.Text = "CHECKPOINT HISTORY · REVIEW ONLY";
             if (!_actionPending && !_controller.IsSending && _controller.FeedAvailable)
@@ -448,8 +451,12 @@ public sealed partial class MainWindow : Window
         _clock.Text = ReplayTime.Format(scene.At, seconds: true);
         _updating = true; _scrubber.Maximum = _controller.Document.LastSequence; _scrubber.Value = scene.Seq; _updating = false;
         if (pending is not null)
-            _attentionText.Text = (_controller.IsReplay || _workspace?.CheckpointHistoryOnly == true ? "◇  Recorded proposal · read-only · "
-                : _workspace?.ProposalReadyForComposer == true ? "◇  Waiting on your explicit answer · " : "◇  Proposal recorded · select to review · ") + ReplayLabels.Rule(pending.Key);
+        {
+            var chat = _workspace is not null && scene.ProposedInChat(pending);
+            _attentionText.Text = (_controller.IsReplay || _workspace?.CheckpointHistoryOnly == true && !chat ? "◇  Recorded proposal · read-only · "
+                : _workspace?.ProposalReadyForComposer == true || chat ? "◇  Waiting on your explicit answer · " : "◇  Proposal recorded · select to review · ") +
+                (pending.Kind == DecisionKind.Rule ? "" : MemoryProjection.KindName(pending.Kind) + " · ") + ReplayLabels.Rule(pending.Key);
+        }
         else if (pendingFile is not null)
             _attentionText.Text = (_controller.IsReplay ? "○  Recorded file edit · read-only · " : "○  File edit · inspect source and permission checks · ") + (pendingFile.Key ?? "rule not reported");
         else _attentionText.Text = "No input to review at this position";
@@ -664,25 +671,29 @@ public sealed partial class MainWindow : Window
         var scene = _controller.Scene;
         var pending = scene.PendingProposals.Any(candidate => candidate.Id == rule.Id);
         var headingStart = _details.Children.Count;
-        Section("◇  RULE · " + rule.Key);
+        Section("◇  " + MemoryProjection.KindName(rule.Kind).ToUpperInvariant() + " · " + rule.Key);
         DetailTitle(rule.Text ?? "Proposal wording not reported");
         FullDetail(rule.Id);
         Detail(RuleTimeCaption(rule), name: "RuleTimeCaption");
         Detail(rule.ImportedOrigins is { Count: > 0 } ? ImportedRuleBasis
-            : pending ? "Agent proposal · not the current rule" : rule.Basis == "user-stated" ? MemoryProjection.Basis(rule, PackagedRecording) + " · " + ReplayTime.Format(rule.At)
+            : pending ? (rule.Kind == DecisionKind.Rule ? "Agent proposal · not the current rule"
+                : MemoryProjection.KindName(rule.Kind) + " proposal · kept only when you approve it") : rule.Basis == "user-stated" ? MemoryProjection.Basis(rule, PackagedRecording) + " · " + ReplayTime.Format(rule.At)
             : rule.Basis == "agent-inferred" ? "An assumption" : "Basis: " + (rule.Basis ?? "not reported"), name: "RuleBasisCaption");
         // Current selection determines the matching lead; never consult the previous rendered lead.
         if (SelectedRuleForLead?.Id == rule.Id)
             foreach (var control in _details.Children.Skip(headingStart)) { control.Classes.Add("full-detail"); control.IsVisible = _fullDetails; }
         if (pending)
         {
-            Detail("Proposed by " + (rule.Proposer is { } proposer ? TraceLabel(proposer) : "not reported") + ". The existing rule remains in place.");
+            // A key that has no head yet holds nothing until the owner approves (W4); otherwise the existing rule stays.
+            Detail("Proposed by " + (rule.Proposer is { } proposer ? TraceLabel(proposer) : "not reported") +
+                (scene.Heads.ContainsKey(rule.Key) ? ". The existing rule remains in place." : ". Nothing is kept for this key until you approve it."));
             if (rule.Proposer is not null) FullDetail("Proposer: " + rule.Proposer);
             Detail(_controller.Document.Origin == ReplayOrigin.AuthoredFixture
                 ? "Proposal time and duration: not reported. The fixture stages this gate at the approval anchor."
                 : "Proposal time: " + ReplayTime.Format(rule.At) + ". Duration: not reported.");
             if (rule.Evidence is not null) { Link("Evidence · " + TraceLabel(rule.Evidence), rule.Evidence); FullDetail(rule.Evidence); }
-            Detail("Only your explicit approval in an eligible live workspace can save the exact sentence as a rule.");
+            Detail("Only your explicit approval in an eligible live workspace can save the exact sentence as a " +
+                MemoryProjection.KindName(rule.Kind).ToLowerInvariant() + ".");
         }
         else
         {
@@ -835,7 +846,7 @@ public sealed partial class MainWindow : Window
             : "Check · " + (check.Passed ? "passed" : "failed") + (check.Rows is null ? "" : " · " + check.Rows + " rows");
         if (scene.Artifacts.TryGetValue(id, out var artifact)) return "File · " + artifact.Path;
         if (scene.Sessions.TryGetValue(id, out var session)) return "Session · " + (session.Role ?? "role not reported");
-        if (scene.Rules.TryGetValue(id, out var rule)) return "Rule · " + rule.Key;
+        if (scene.Rules.TryGetValue(id, out var rule)) return MemoryProjection.KindName(rule.Kind) + " · " + rule.Key;
         if (scene.Words.TryGetValue(id, out var words)) return words.Author == "you" ? SentenceCaption(words) : "Words · " + words.Author;
         if (scene.Deliveries.Any(delivery => delivery.Packet == id)) return "Delivery · recorded issuance";
         return id;

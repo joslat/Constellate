@@ -23,8 +23,8 @@ internal static class ControlledTestHost
 /// A controlled stand-in for one owned Claude Code process. It answers the stream-JSON input the product writes, starts the
 /// Constellate bridge named in the MCP configuration it was given, and looks a rule up through that bridge once per turn.
 /// It decides nothing: the test tells it which key to read first, and afterwards it reads the key named in the message.
-/// A test can hold a turn open, have a turn end without a lookup, or have the child post an event with the session's own
-/// credential, to show what a session can and cannot bring about.
+/// A test can hold a turn open, have a turn end without a lookup, have the child call named tools through its bridge in a
+/// turn, or have the child post an event with the session's own credential, to show what a session can and cannot bring about.
 /// Like Claude Code, it keeps a native session only when it is not told <c>--no-session-persistence</c>, and it continues
 /// one only when <c>--resume</c> names a session it kept. Anything else it refuses: it says so on stderr and exits with 1
 /// before it reads any input. A test can also have it refuse a kept session, or open another session than the one named.
@@ -57,6 +57,8 @@ internal static class ControlledOwnedClaudeChild
     internal static string HoldFile(int turn) => "hold-turn-" + turn;
     internal static string ReleaseFile(int turn) => "release-turn-" + turn;
     internal static string SkipLookupFile(int turn) => "skip-lookup-turn-" + turn;
+    /// <summary>A JSON array of {"name", "arguments"} tool calls the child makes through its bridge in that turn, before its lookup.</summary>
+    internal static string CallsFile(int turn) => "calls-turn-" + turn;
 
     internal static bool IsLaunch(string[] args) => Follows(args, "--output-format", "stream-json") &&
         Follows(args, "--input-format", "stream-json") && args.Contains("--replay-user-messages") && args.Contains("--mcp-config");
@@ -126,6 +128,22 @@ internal static class ControlledOwnedClaudeChild
                 var key = turn == 1 && resumed is null ? (await File.ReadAllTextAsync(Path.Combine(control, InitialKeyFile))).Trim()
                     : NamedInput.Match(text) is { Success: true } named
                         ? JsonDocument.Parse(named.Groups[1].Value).RootElement.GetProperty("key").GetString() : null;
+                if (File.Exists(Path.Combine(control, CallsFile(turn))))
+                {
+                    using var calls = JsonDocument.Parse(await File.ReadAllTextAsync(Path.Combine(control, CallsFile(turn))));
+                    foreach (var call in calls.RootElement.EnumerateArray())
+                    {
+                        var name = call.GetProperty("name").GetString()!;
+                        var arguments = call.GetProperty("arguments").EnumerateObject()
+                            .ToDictionary(member => member.Name, member => (object?)member.Value.Clone());
+                        var called = await mind.CallToolAsync(name, arguments);
+                        Journal(new
+                        {
+                            entry = "call", turn, name, error = called.IsError == true,
+                            content = string.Concat(called.Content.OfType<TextContentBlock>().Select(block => block.Text))
+                        });
+                    }
+                }
                 if (key is not null && !File.Exists(Path.Combine(control, SkipLookupFile(turn))))
                 {
                     // The echo above and this lookup reach the host on separate channels, as they do for the native client.

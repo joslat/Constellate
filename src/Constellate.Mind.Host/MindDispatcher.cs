@@ -18,7 +18,7 @@ public sealed class MindDispatcher(IMindStore store, string workspace, HandoffSe
             return await handoffs.CallAsync(caller, name, arguments, ct);
         if (caller.RuleReadOnly && name != "read_decision")
             throw new MindStoreException(MindStoreError.Forbidden, "This session looks up a named workspace rule.");
-        if (caller.OwnedTask is not null && !AgentTools.IsWorkspaceTaskRead(name))
+        if (caller.OwnedTask is not null && !AgentTools.IsWorkspaceTaskRead(name) && !(caller.CanPropose && AgentTools.IsWorkspaceTaskProposal(name)))
             throw new MindStoreException(MindStoreError.Forbidden, "This session can only read workspace rules.");
         if (name == "read_handover") throw new MindStoreException(MindStoreError.Forbidden, "Hand-over is unavailable in this scope.");
         var session = new SessionRef(workspace, caller.Session);
@@ -37,12 +37,12 @@ public sealed class MindDispatcher(IMindStore store, string workspace, HandoffSe
                     throw new MindStoreException(MindStoreError.Forbidden, "The request belongs to a different task.");
                 var decisions = await store.ListDecisionsAsync(task, ct);
                 return decisions.Where(d => caller.ToolDecisionKey is null || d.Key == caller.ToolDecisionKey)
-                    .Select(d => new PublicDecision(d.Key, d.Head.Basis, d.Head.State, d.Summary, d.Truncated)).ToArray();
+                    .Select(d => new PublicDecision(d.Key, d.Head.Basis, d.Head.State, d.Summary, d.Truncated, DecisionKind.Read(d.Head.Kind))).ToArray();
             case "read_evidence":
                 WireInput.Object(arguments, "check");
                 return await store.ReadEvidenceAsync(WireInput.Text(arguments, "check"), ct);
             case "propose_revision":
-                WireInput.Object(arguments, "key", "text", "evidence");
+                WireInput.Object(arguments, "key", "text", "evidence", "kind");
                 var key = WireInput.Text(arguments, "key");
                 var text = WireInput.Text(arguments, "text", ContractLimits.MaxRevisionTextLength);
                 if (!arguments.TryGetProperty("evidence", out var evidence) || evidence.ValueKind != JsonValueKind.Array ||
@@ -52,7 +52,16 @@ public sealed class MindDispatcher(IMindStore store, string workspace, HandoffSe
                     WireInput.Object(item, "Check");
                     return new EvidenceRef(WireInput.Text(item, "Check"));
                 }).ToArray();
-                return await store.ProposeRevisionAsync(session, key, text, references, ct);
+                string? kind = null;
+                if (arguments.TryGetProperty("kind", out _))
+                {
+                    kind = WireInput.Text(arguments, "kind");
+                    if (!DecisionKind.IsKnown(kind)) WireInput.Invalid();
+                }
+                // What a session started from the app's form proposes is the person's, so it always waits for the composer:
+                // on a new key it is kept as a rule unless a kind is named, and it never stands as an assumption.
+                if (caller.OwnedTask is not null) kind ??= DecisionKind.Rule;
+                return await store.ProposeRevisionAsync(session, key, text, references, kind, ct);
             default:
                 throw new MindStoreException(MindStoreError.NotFound, "Tool is unavailable.");
         }
@@ -96,4 +105,4 @@ public sealed class MindDispatcher(IMindStore store, string workspace, HandoffSe
     }
 }
 
-public sealed record PublicDecision(string Key, string Basis, string State, string Summary, bool Truncated);
+public sealed record PublicDecision(string Key, string Basis, string State, string Summary, bool Truncated, string Kind = DecisionKind.Rule);

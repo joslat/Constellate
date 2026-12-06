@@ -178,6 +178,10 @@ public sealed record RuleNode(string Id, string Key, string? Text, string? Basis
     /// a session's proposal. Null when the owner's sentence differs from every proposal. A label only: the stored
     /// basis is unchanged.</summary>
     internal string? ProposedAsWrittenBy { get; init; }
+
+    /// <summary>The kind of this revision's decision as the ledger recorded it when its key was created (W4); a rule when
+    /// none was recorded.</summary>
+    internal string Kind { get; init; } = DecisionKind.Rule;
 }
 public sealed record SessionNode(string Id, string? Role, HarnessId Harness, DateTimeOffset Started,
     DateTimeOffset? Ended = null, string? Task = null);
@@ -253,8 +257,19 @@ public sealed class ReplayScene(string workspace)
     private readonly HashSet<Observed> _bases = [];
     private readonly Dictionary<string, IReadOnlyList<string>> predecessors = new(StringComparer.Ordinal);
     private readonly HashSet<string> pinnedRules = new(StringComparer.Ordinal);
+    private readonly Dictionary<string, string> kinds = new(StringComparer.Ordinal);
 
     public bool IsRulePinned(string revision) => pinnedRules.Contains(revision);
+
+    /// <summary>The kind recorded by the proposal that created this key; a rule when none was recorded (W4).</summary>
+    public string KindOf(string key) => kinds.GetValueOrDefault(key) ?? DecisionKind.Rule;
+
+    /// <summary>
+    /// A proposal made by a session that the owner started from the app's form, for a task the owner wrote. Such a
+    /// proposal is the person's own statement relayed by the session: it waits for the composer and needs no check.
+    /// </summary>
+    internal bool ProposedInChat(RuleNode rule) => rule.Proposer is { } proposer &&
+        Sessions.GetValueOrDefault(proposer)?.Task is { } task && TaskBriefs.ContainsKey(task);
 
     internal bool CanRetainRule(string revision) => Rules.TryGetValue(revision, out var rule) &&
         Heads.TryGetValue(rule.Key, out var head) && (head == revision || Ancestors(head).Contains(revision));
@@ -332,13 +347,15 @@ public sealed class ReplayScene(string workspace)
                 var combined = rule;
                 if (Rules.TryGetValue(rule.Id, out var existing))
                 {
-                    if (existing with { ImportedOrigins = null, Supersedes = null } != rule with { ImportedOrigins = null, Supersedes = null })
+                    // Imported claims carry no kind. The kind is the ledger's, so it is not compared.
+                    if (existing with { ImportedOrigins = null, Supersedes = null, Kind = DecisionKind.Rule } !=
+                        rule with { ImportedOrigins = null, Supersedes = null, Kind = DecisionKind.Rule })
                         throw new InvalidDataException("Imported revision claims conflict with the canonical prefix.");
                     var origins = (existing.ImportedOrigins ?? []).Concat(rule.ImportedOrigins ?? []).Distinct().ToArray();
                     combined = rule with { Supersedes = older.Count == 1 ? older[0] : null,
                         ImportedOrigins = origins.Length == 0 ? null : Array.AsReadOnly(origins) };
                 }
-                Rules[rule.Id] = combined;
+                Rules[rule.Id] = combined with { Kind = KindOf(rule.Key) };
             }
         }
         foreach (var candidate in state.FileCandidates)
@@ -446,6 +463,7 @@ public sealed class ReplayScene(string workspace)
                 if (p.TryGetProperty("Task", out var task)) { Task = Required(task, "id"); Goal = Required(task, "goal"); }
                 if (p.TryGetProperty("Revision", out var initial) && p.TryGetProperty("Decision", out var decision))
                 {
+                    kinds.TryAdd(Required(decision, "key"), DecisionKind.Rule);
                     var node = Rule(initial, Required(decision, "key"));
                     if (!predecessors.ContainsKey(node.Id)) SetPredecessors(node.Id, []);
                     node = node with { ImportedOrigins = Rules.GetValueOrDefault(node.Id)?.ImportedOrigins };
@@ -485,15 +503,20 @@ public sealed class ReplayScene(string workspace)
                 Checks[checkNode.Id] = checkNode;
                 break;
             case SceneKind.InputNeeded when p.TryGetProperty("Revision", out var candidate):
-                var proposed = Rule(candidate, Required(p.GetProperty("Decision"), "key")) with
+                var proposedDecision = p.GetProperty("Decision");
+                var proposedKind = Optional(proposedDecision, "kind");
+                var createdKey = kinds.TryAdd(Required(proposedDecision, "key"), proposedKind ?? DecisionKind.Rule);
+                var proposed = Rule(candidate, Required(proposedDecision, "key")) with
                 { Proposer = Optional(p, "PROPOSED_BY"), Evidence = EvidenceId(p) };
                 proposed = proposed with { ImportedOrigins = Rules.GetValueOrDefault(proposed.Id)?.ImportedOrigins,
                     Supersedes = Rules.GetValueOrDefault(proposed.Id)?.Supersedes };
                 Rules[proposed.Id] = proposed;
-                // An applied first proposal is the installed assumption; later proposals leave HEAD alone.
-                Heads.TryAdd(proposed.Key, proposed.Id);
+                // An applied first proposal is the installed assumption; later proposals leave HEAD alone. A proposal
+                // that created its key with a kind, and any later one while that key has no head, waits for approval.
+                if (createdKey && proposedKind is null) Heads.TryAdd(proposed.Key, proposed.Id);
                 break;
             case SceneKind.InputAnswered when p.TryGetProperty("Decision", out var approvedDecision):
+                kinds.TryAdd(Required(approvedDecision, "key"), DecisionKind.Rule);
                 var approved = Rule(p.GetProperty("Revision"), Required(approvedDecision, "key"));
                 var words = ReadWords(p.GetProperty("Interaction"));
                 Words[words.Id] = words;
@@ -532,9 +555,9 @@ public sealed class ReplayScene(string workspace)
         }
     }
 
-    private static RuleNode Rule(JsonElement value, string key) => new(Required(value, "id"), key,
+    private RuleNode Rule(JsonElement value, string key) => new(Required(value, "id"), key,
         Optional(value, "text"), Optional(value, "basis"), Optional(value, "state") ?? "proposed",
-        value.TryGetProperty("at", out var at) ? at.GetDateTimeOffset() : null);
+        value.TryGetProperty("at", out var at) ? at.GetDateTimeOffset() : null) { Kind = KindOf(key) };
     private static WordsNode ReadWords(JsonElement value) => new(Required(value, "id"), Required(value, "text"), Required(value, "author"), value.GetProperty("at").GetDateTimeOffset());
     private static string? EvidenceId(JsonElement value) => value.TryGetProperty("SUPPORTED_BY", out var evidence)
         ? evidence.ValueKind == JsonValueKind.String ? evidence.GetString() : evidence.EnumerateArray().FirstOrDefault().ValueKind == JsonValueKind.String ? evidence[0].GetString() : null : null;

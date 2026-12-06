@@ -43,7 +43,7 @@ ordinary live bootstrap remain unchanged.
 | Workspace | id | name |
 | Task | id | goal |
 | Harness | id | name |
-| Decision | key | scope |
+| Decision | key | scope; optional kind (W4) |
 | Revision | id | text, basis, state, at |
 | Session | id | role, started, ended |
 | Packet | id | none |
@@ -184,6 +184,28 @@ or evidence. Candidate/note resolution and the canonical head/approval commit at
 immutable original approval result is resolved before checking current staleness on retry.
 Other unresolved edits keep publication blocked and retain their disk bytes. See
 [the accepted restoration policy](../../docs/contract-decisions-mind-restore.md#r6-sessionless-composer-approval-and-truthful-projection).
+
+## Item kinds and proposals that wait (W4)
+
+Added on 6 December 2026 under the owner's approval of a rule, preference or practice proposed from the chat and kept
+only on the owner's approval. See [W4](../../docs/contract-decisions-memory-kinds.md).
+
+A Decision may hold a `kind`: `rule`, `preference` or `practice`. Only the InputNeeded proposal that creates the key
+records it, as `Decision.kind` in its payload; the projection stores it on the new Decision. A bootstrap or approval
+Decision carries no kind. A recorded kind for a key that already exists conflicts and never projects; a proposal for an
+existing key keeps that key's kind. A Decision without a stored kind is a rule. That covers every store written before
+this change, the committed demo stores and the authored story. Nothing migrates and no store is rewritten.
+
+A first proposal without a kind still installs the agent-inferred assumption described above. A proposal with a kind
+for a new key creates the Decision with no HEAD and waits for the composer; so does any later proposal for a key that
+still has no HEAD. A waiting LedgerProposal has no `expectedHead`. Its approval installs the first HEAD: the composer
+words, user-stated and approved, DERIVED_FROM the Interaction, with no SUPERSEDES. It is finalized under its candidate
+id, since it was never HEAD or issued. A waiting proposal whose key gained a head after it was made conflicts on
+approval. A key without HEAD issues no Packet and is not listed. The app's scene applies the same rules to the recorded
+events, so a replay shows the same items, kinds and waiting proposals.
+
+What a session started from the app's form proposes always waits: the host names `rule` for it when the session named
+no kind. Such a session holds no approval capability; its credential cannot record composer words or an approval.
 
 ## Event format and persistence
 

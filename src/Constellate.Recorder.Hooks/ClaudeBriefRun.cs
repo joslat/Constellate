@@ -26,7 +26,12 @@ public sealed class ClaudeBriefOptions(StandardCliOptions launch, string checkou
         ? "Review only the workspace rules available from Constellate. Use the requested rule keys and report what you find."
         : "Work only in the selected checkout, using the offered tools. Before changing files, list workspace rules for task " +
         JsonSerializer.Serialize(Launch.Key) + " and read any applicable rules. Keep protected configuration and ledger files untouched. " +
-        "Finish with a concise report. Only the human can approve a rule.";
+        MemoryPolicy + " Finish with a concise report. Only the human can approve a rule.";
+
+    /// <summary>What a session that may propose is told about what the person states in the chat (W4).</summary>
+    internal const string MemoryPolicy = "When the person states a rule, a preference or a way of working, propose it with propose_revision " +
+        "under a new key, with its kind (rule, preference or practice), the person's own words as the text and no evidence. " +
+        "It is kept only when the person approves it in Constellate.";
 
     internal void Validate()
     {

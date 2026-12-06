@@ -260,8 +260,9 @@ public sealed partial class RealLedgerFlowTests
             Assert.Empty(await PostAsync<PublicDecision[]>(client, "tools/list_decisions", new { task = attempt.TaskId }, ct));
             using (var crossTask = await client.PostAsJsonAsync("tools/list_decisions", new { task = TaskId }, ct))
                 Assert.Equal(HttpStatusCode.Forbidden, crossTask.StatusCode);
-            using (var proposal = await client.PostAsJsonAsync("tools/propose_revision", new { key = "controlled", text = "Controlled prose", evidence = Array.Empty<object>() }, ct))
-                Assert.Equal(HttpStatusCode.Forbidden, proposal.StatusCode);
+            // Since W4 this scope may propose (RealLedgerFlowTests.ChatProposals); a tool outside its scope is still refused.
+            using (var outside = await client.PostAsJsonAsync("tools/read_handover", new { task = attempt.TaskId }, ct))
+                Assert.Equal(HttpStatusCode.Forbidden, outside.StatusCode);
             scope.Dispose();
             using (var revoked = await client.PostAsJsonAsync("tools/list_decisions", new { task = attempt.TaskId }, ct))
                 Assert.Equal(HttpStatusCode.Unauthorized, revoked.StatusCode);

@@ -9,7 +9,7 @@ public sealed partial class RelateMindStore
     private const string DecisionHeadsQuery = """
         MATCH (w:Workspace {id:$workspace})-[:HAS_DECISION]->(d:Decision)-[:HEAD]->(r:Revision)
         WHERE r.deliveryRetracted IS NULL OR r.deliveryRetracted = false
-        RETURN d.key AS key,r ORDER BY key
+        RETURN d.key AS key,d.kind AS kind,r ORDER BY key
         """;
     public async Task<EventPage> ReadEventsAsync(long afterSeq, int pageSize, CancellationToken ct)
     {
@@ -33,7 +33,7 @@ public sealed partial class RelateMindStore
             throw Error(MindStoreError.DataIntegrityError, "Decision has multiple heads.");
         return rows.Select(row =>
         {
-            var revision = RevisionFrom(row["r"].As<INode>(), true);
+            var revision = RevisionFrom(row["r"].As<INode>(), true) with { Kind = DecisionKind.Read(row["kind"].As<string?>()) };
             return MindPolicy.Summarize(row["key"].As<string>(), revision);
         }).ToArray();
     }

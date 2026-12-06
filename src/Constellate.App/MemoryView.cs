@@ -161,7 +161,9 @@ public sealed partial class MemoryView : Grid
             ToolTip.SetTip(keyLabel, "Select this row to read the exact words and revision history of the " + ReplayLabels.Rule(decision.Key) + ".");
             keyLabel.MaxHeight = 44; keyLabel.TextTrimming = TextTrimming.CharacterEllipsis;
             row.Children.Add(keyLabel);
-            var words = Text(decision.Head?.Text ?? "Head wording not reported", 13, Night.Text);
+            // A key that only holds proposals keeps nothing until the owner approves one (W4).
+            var headWords = decision.Head?.Text ?? (decision.Pending.Count > 0 ? "Not kept · awaiting your approval" : "Head wording not reported");
+            var words = Text(headWords, 13, Night.Text);
             Grid.SetColumn(words, 1); row.Children.Add(words);
             var check = decision.Checks.Count == 0 ? filter is null ? "check not reported" : "no checks shown"
                 : string.Join(", ", decision.Checks.Select(item => item.IsFileDigest ? ReplayLabels.Result(item) : item.Passed ? "passed" : "failed").Distinct());
@@ -175,10 +177,13 @@ public sealed partial class MemoryView : Grid
             var essential = new StackPanel { Spacing = 6 };
             essential.Children.Add(Text("◇ " + ReplayLabels.Rule(decision.Key), 13, Night.Text));
             essential.Children.Add(Text(values[0], 11, Night.Secondary));
-            essential.Children.Add(Text(decision.Head?.Text ?? "Head wording not reported", 13, Night.Text));
+            essential.Children.Add(Text(headWords, 13, Night.Text));
             essential.Children.Add(Text(values[1] + " · " + values[2] + " · since " + values[3], 11, Night.Secondary));
             DetailLayout(essential, false); DetailLayout(row, true);
-            stack.Children.Add(essential); stack.Children.Add(row);
+            // Every item says what it is: a rule, a preference or a practice (W4).
+            var kind = Text(MemoryProjection.KindName(scene.KindOf(decision.Key)), 10, Night.Muted);
+            kind.Name = "MemoryDecisionKind" + decisionIndex;
+            stack.Children.Add(kind); stack.Children.Add(essential); stack.Children.Add(row);
             if (decision.Pending.Count > 0)
             {
                 var count = decision.Pending.Count;

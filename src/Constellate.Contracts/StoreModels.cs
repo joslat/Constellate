@@ -8,7 +8,32 @@ public sealed record InteractionRef(string Id);
 
 public sealed record Revision(
     string Id, string Text, string Basis, string State, DateTimeOffset At, bool IsHead = false,
-    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] SharedMindOrigin? Origin = null);
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] SharedMindOrigin? Origin = null)
+{
+    /// <summary>
+    /// The kind of the decision this revision belongs to, as read_decision, list_decisions, propose_revision and the
+    /// composer's approval report it. Null where a result does not report it, and in a stored approval snapshot.
+    /// A decision written without a kind is a <see cref="DecisionKind.Rule"/>.
+    /// </summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? Kind { get; init; }
+}
+
+/// <summary>
+/// What a decision holds (W4): a rule, a preference or a practice. A kind is kept only by the proposal that creates its key.
+/// Every decision written without one, including every store written before kinds existed, reads as a rule.
+/// </summary>
+public static class DecisionKind
+{
+    public const string Rule = "rule";
+    public const string Preference = "preference";
+    public const string Practice = "practice";
+
+    public static bool IsKnown(string? kind) => kind is Rule or Preference or Practice;
+
+    /// <summary>The stored kind, or a rule when none was stored.</summary>
+    public static string Read(string? stored) => stored ?? Rule;
+}
 public sealed record Packet(string Id, IReadOnlyList<Revision> Includes);
 
 public sealed record StaleHolder(
