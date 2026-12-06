@@ -10,8 +10,8 @@ internal readonly record struct BuildHistoryFocus(string? Rule, string? Area)
 }
 
 /// <summary>
-/// Projects what the build store answered into the Memory Navigator's graph. Decisions, revisions, HEAD and SUPERSEDES
-/// are stored in the build store. A line from a replaced revision to an area is one row of a query, not a stored
+/// Projects what a store derived from Git answered into the Memory Navigator's graph. Decisions, revisions, HEAD and SUPERSEDES
+/// are stored in the store. A line from a replaced revision to an area is one row of a query, not a stored
 /// relationship, and every place that describes it says so.
 /// </summary>
 internal static class BuildHistoryGraph
@@ -22,11 +22,22 @@ internal static class BuildHistoryGraph
     /// what is selected first, when the store holds it; nothing drawn comes from this name.</summary>
     internal const string Headline = "agents.loop.first-harness#1";
 
+    /// <summary>For each outside repository, the replaced revision behind its finding in <c>demo/outside/README.md</c>. Used only
+    /// to choose what is selected first, when the store holds it; nothing drawn comes from these names.</summary>
+    private static readonly Dictionary<string, string> OutsideHeadlines = new(StringComparer.Ordinal)
+    {
+        ["https://github.com/relatedb/relate"] = "AGENTS.md|## Toolchain#1",
+        ["https://github.com/block/goose"] = "AGENTS.md|### Test#1",
+        ["https://github.com/browser-use/browser-use"] = "CLAUDE.md|# CLAUDE.md#1"
+    };
+
     internal const string QueryResultDescription = "Query result, not a stored relationship: files still in the tree that commits changed " +
         "while a brief held these words, and that no commit has changed under the rule's current words.";
-    internal const string HeadDescription = "Stored in the build store, derived from Git: the rule points to the revision whose words are " +
+    internal const string OutsideQueryResultDescription = "Query result, not a stored relationship: files in the tree whose last change was " +
+        "made while a brief held these words, not by the commit that replaced them, and that have not changed since.";
+    internal const string HeadDescription = "Stored in the store, derived from Git: the rule points to the revision whose words are " +
         "in the tree of the commit the store was built from.";
-    internal const string SupersedesDescription = "Stored in the build store, derived from Git: the newer words of this rule replace the " +
+    internal const string SupersedesDescription = "Stored in the store, derived from Git: the newer words of this rule replace the " +
         "older words, consecutive versions of the committed text. Its arrow is dashed.";
 
     internal static IReadOnlyDictionary<string, string> Relationships { get; } = new Dictionary<string, string>(StringComparer.Ordinal)
@@ -35,6 +46,21 @@ internal static class BuildHistoryGraph
         ["SUPERSEDES"] = SupersedesDescription,
         [QueryResult] = QueryResultDescription
     };
+    internal static IReadOnlyDictionary<string, string> OutsideRelationships { get; } = new Dictionary<string, string>(StringComparer.Ordinal)
+    {
+        ["HEAD"] = HeadDescription,
+        ["SUPERSEDES"] = SupersedesDescription,
+        [QueryResult] = OutsideQueryResultDescription
+    };
+
+    internal static string QueryResultMeaning(BuildHistory history) => history.Outside is null ? QueryResultDescription : OutsideQueryResultDescription;
+
+    /// <summary>The revision selected when the store is first drawn, or null when the store does not hold it.</summary>
+    internal static string? HeadlineOf(BuildHistory history)
+    {
+        var id = history.Outside is null ? Headline : history.Outside.Repository is { } repository ? OutsideHeadlines.GetValueOrDefault(repository) : null;
+        return id is not null && history.Rules.Any(row => row.Revision == id) ? id : null;
+    }
 
     internal const double RowSpacing = 34;
     internal const double ChainSpacing = 28;
@@ -82,8 +108,9 @@ internal static class BuildHistoryGraph
             var key = Key(MemoryGraphKind.Area, area.Key);
             nodes.TryAdd(key, new(key, area.Key, null,
                 [("Area", area.Key), ("Replaced revisions that left files here", area.Select(row => row.Revision).Distinct(StringComparer.Ordinal).Count().ToString(CultureInfo.InvariantCulture)),
-                 ("Basis", "query result over the build store")]));
+                 ("Basis", "query result over the store")]));
         }
+        var meaning = QueryResultMeaning(history);
         foreach (var row in history.Rules)
         {
             if (row.Head) edges.Add(new("HEAD", Key(MemoryGraphKind.Decision, row.Decision), Key(MemoryGraphKind.Revision, row.Revision)) { Description = HeadDescription });
@@ -93,7 +120,7 @@ internal static class BuildHistoryGraph
         foreach (var row in areaRows.Where(row => focus.Rule is { } rule && ruleOf[row.Revision] == rule || focus.Area is { } area && row.Area == area))
             edges.Add(new(QueryResult, Key(MemoryGraphKind.Revision, row.Revision), Key(MemoryGraphKind.Area, row.Area))
             {
-                Caption = Files(row.Files), CaptionAtTarget = true, Description = QueryResultDescription, Basis = "query result"
+                Caption = Files(row.Files), CaptionAtTarget = true, Description = meaning, Basis = "query result"
             });
         var unique = edges.Distinct().ToArray();
         return MemoryGraph.Create(nodes.Values, unique, Layout(rules.Select(rule => (rule.Key,

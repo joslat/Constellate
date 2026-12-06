@@ -219,12 +219,14 @@ public sealed class BuildHistoryTests
         {
             memory.ReducedMotion = true;
             var scope = Find<ComboBox>(memory, "MemoryScopeChoice");
-            Assert.Equal(["Workspace", "Task", "Session", "Personal", "Build history"], scope.ItemsSource!.Cast<string>());
+            Assert.Equal(["Workspace", "Task", "Session", "Personal", "Git history"], scope.ItemsSource!.Cast<string>());
             Assert.Equal(0, source.Loads);
             Click(Find<Button>(memory, "MemoryLayoutGraph"));
-            scope.SelectedItem = "Build history";
+            scope.SelectedItem = "Git history";
             Settle();
-            Assert.Equal("Reading the build store, read-only…", Find<TextBlock>(memory, "MemoryGraphEmpty").Text);
+            Assert.Equal("Reading demo/constellate-build.rl, read-only…", Find<TextBlock>(memory, "MemoryGraphEmpty").Text);
+            // With one store there is nothing to choose between.
+            Assert.False(Find<ComboBox>(memory, "BuildHistoryStoreChoice").IsVisible);
             await Loaded(memory);
 
             var canvas = Find<MemoryGraphCanvas>(memory, "BuildHistoryCanvas");
@@ -294,11 +296,11 @@ public sealed class BuildHistoryTests
         var (window, memory, _) = Open(new BuildStoreReader(missing));
         try
         {
-            Find<ComboBox>(memory, "MemoryScopeChoice").SelectedItem = "Build history";
+            Find<ComboBox>(memory, "MemoryScopeChoice").SelectedItem = "Git history";
             Settle();
             await Loaded(memory);
             var empty = Find<TextBlock>(memory, "MemoryGraphEmpty");
-            Assert.Equal("Build history unavailable: no store file at " + missing + ".", empty.Text);
+            Assert.Equal("Git history unavailable: no store file at " + missing + ".", empty.Text);
             Assert.False(Find<TextBlock>(memory, "BuildHistoryProvenance").IsVisible);
             Assert.False(Find<Button>(memory, "BuildHistoryShowCypher").IsVisible);
             Assert.Null(Find<MemoryGraphCanvas>(memory, "BuildHistoryCanvas").PositionOf(new(MemoryGraphKind.Revision, Harness + "#1")));
@@ -318,11 +320,11 @@ public sealed class BuildHistoryTests
         var (window, memory, _) = Open(new BuildStoreReader(store));
         try
         {
-            Find<ComboBox>(memory, "MemoryScopeChoice").SelectedItem = "Build history";
+            Find<ComboBox>(memory, "MemoryScopeChoice").SelectedItem = "Git history";
             Settle();
             await Loaded(memory);
             var empty = Find<TextBlock>(memory, "MemoryGraphEmpty");
-            Assert.StartsWith("Build history unavailable: ", empty.Text, StringComparison.Ordinal);
+            Assert.StartsWith("Git history unavailable: ", empty.Text, StringComparison.Ordinal);
             Assert.False(Find<TextBlock>(memory, "BuildHistoryProvenance").IsVisible);
             Assert.False(Find<MemoryGraphCanvas>(memory, "BuildHistoryCanvas").Focusable);
             Assert.Equal(before, Hash(store));
@@ -338,10 +340,10 @@ public sealed class BuildHistoryTests
         try
         {
             Click(Find<Button>(memory, "MemoryLayoutGraph"));
-            Find<ComboBox>(memory, "MemoryScopeChoice").SelectedItem = "Build history";
+            Find<ComboBox>(memory, "MemoryScopeChoice").SelectedItem = "Git history";
             Settle();
             await Loaded(memory);
-            Assert.Equal("Build history not drawn: demo/constellate-build.rl holds 20,001 entries (nodes plus relationships), and this view draws " +
+            Assert.Equal("Git history not drawn: demo/constellate-build.rl holds 20,001 entries (nodes plus relationships), and this view draws " +
                 "stores of up to 20,000 entries.", Find<TextBlock>(memory, "MemoryGraphEmpty").Text);
             Assert.True(Find<TextBlock>(memory, "MemoryGraphEmpty").IsEffectivelyVisible);
             var canvas = Find<MemoryGraphCanvas>(memory, "BuildHistoryCanvas");
@@ -368,7 +370,7 @@ public sealed class BuildHistoryTests
             var ledgerSelection = memory.CurrentGraphSelection;
             var ledgerGraph = memory.CurrentGraph;
             var scope = Find<ComboBox>(memory, "MemoryScopeChoice");
-            scope.SelectedItem = "Build history";
+            scope.SelectedItem = "Git history";
             Settle();
             await Loaded(memory);
             // Leaving with the clock where it was finds the ledger graph, its camera and its selection exactly as they were.
@@ -377,7 +379,7 @@ public sealed class BuildHistoryTests
             Assert.Equal(ledgerAt, ledger.PositionOf(revision));
             Assert.Equal(ledgerSelection, memory.CurrentGraphSelection);
             Assert.Same(ledgerGraph, memory.CurrentGraph);
-            scope.SelectedItem = "Build history";
+            scope.SelectedItem = "Git history";
             Settle();
             var canvas = Find<MemoryGraphCanvas>(memory, "BuildHistoryCanvas");
             Click(Find<Button>(memory, "MemoryGraphZoomIn"));
@@ -405,7 +407,7 @@ public sealed class BuildHistoryTests
             Assert.False(Find<StackPanel>(memory, "BuildHistoryPanel").IsVisible);
 
             // Back again: the store is not read twice and its camera is where it was.
-            scope.SelectedItem = "Build history";
+            scope.SelectedItem = "Git history";
             Settle();
             Assert.Equal(at, canvas.PositionOf(headline));
             Assert.Equal(selection, memory.CurrentGraphSelection);
@@ -422,7 +424,7 @@ public sealed class BuildHistoryTests
         {
             memory.ReducedMotion = false;
             Click(Find<Button>(memory, "MemoryLayoutGraph"));
-            Find<ComboBox>(memory, "MemoryScopeChoice").SelectedItem = "Build history";
+            Find<ComboBox>(memory, "MemoryScopeChoice").SelectedItem = "Git history";
             Settle();
             await Loaded(memory);
             var canvas = Find<MemoryGraphCanvas>(memory, "BuildHistoryCanvas");
@@ -450,7 +452,7 @@ public sealed class BuildHistoryTests
         {
             memory.ReducedMotion = true;
             Click(Find<Button>(memory, "MemoryLayoutGraph"));
-            Find<ComboBox>(memory, "MemoryScopeChoice").SelectedItem = "Build history";
+            Find<ComboBox>(memory, "MemoryScopeChoice").SelectedItem = "Git history";
             Settle();
             await Loaded(memory);
             Settle();
@@ -512,6 +514,259 @@ public sealed class BuildHistoryTests
         finally { window.Close(); }
     }
 
+    private const string Toolchain = "AGENTS.md|## Toolchain";
+
+    private static BuildHistory OutsideFixture() => new(
+        @"C:\fixture\demo\outside\relate.rl", "bd56080d070f730d76c90dc3d85ba3daef1478b1", "git", 6437, 8418,
+        [
+            new(Toolchain, "## Toolchain", "AGENTS.md", Toolchain + "#1", 1, "2026-01-10T09:00:00Z", "- MSRV: Rust 1.88", "1111111", false, null),
+            new(Toolchain, "## Toolchain", "AGENTS.md", Toolchain + "#2", 2, "2026-11-24T09:00:00Z", "- MSRV: Rust 1.99, pinned 1.99.1 (ADR-0671)", "deb659e", true, Toolchain + "#1")
+        ],
+        [new(Toolchain + "#1", 300, "2026-01-10", "2026-11-24")],
+        [new(Toolchain + "#1", "relate/relate-executor", 134), new(Toolchain + "#1", "surfaces/relate-cli", 52)],
+        BuildStoreReader.OutsideStatements.Select((statement, index) => new BuildStatementTiming(statement, 200 + index, 20.5 + index, 2)).ToArray())
+    { Outside = new("https://github.com/relatedb/relate", "Apache-2.0", null) };
+
+    [Fact]
+    public void EveryStatementIsAConstantReadOnlyAndUnboundedInRows()
+    {
+        // Both kinds share three statements; only the per-area one differs, because an outside store has LAST_CHANGED_BY and no TOUCHED.
+        Assert.Equal(BuildStoreReader.Statements.Take(3), BuildStoreReader.OutsideStatements.Take(3));
+        Assert.Contains("TOUCHED", BuildStoreReader.Statements[3].Cypher, StringComparison.Ordinal);
+        Assert.Contains("LAST_CHANGED_BY", BuildStoreReader.OutsideStatements[3].Cypher, StringComparison.Ordinal);
+        Assert.DoesNotContain("TOUCHED", BuildStoreReader.OutsideStatements[3].Cypher, StringComparison.Ordinal);
+        foreach (var statement in BuildStoreReader.Statements.Concat(BuildStoreReader.OutsideStatements).Distinct())
+        {
+            // No parameter and no write clause: the text is what the app was built with, and it only reads.
+            Assert.DoesNotContain("$", statement.Cypher, StringComparison.Ordinal);
+            foreach (var write in new[] { "CREATE", "MERGE", "SET ", "DELETE", "REMOVE", "DROP", "LOAD CSV" })
+                Assert.DoesNotContain(write, statement.Cypher, StringComparison.OrdinalIgnoreCase);
+            Assert.Equal(["query", statement.Cypher, "-d", @"C:\store.rl", "--read-only", "--json", "--max-rows", "0"],
+                BuildStoreReader.Arguments(statement, @"C:\store.rl"));
+        }
+    }
+
+    [Fact]
+    public void ReplayOptionsAcceptAbsoluteOutsideStoresAfterTheBuildStore()
+    {
+        var build = Path.Combine(Path.GetTempPath(), "demo", "constellate-build.rl");
+        var relate = Path.Combine(Path.GetTempPath(), "demo", "outside", "relate.rl");
+        var goose = Path.Combine(Path.GetTempPath(), "demo", "outside", "goose.rl");
+        var both = ReplayOptions.Parse(["--build-store", build, "--outside-stores", relate + Path.PathSeparator + goose]);
+        Assert.Equal([relate, goose], both.OutsideStorePaths);
+        Assert.Equal([build, relate, goose], both.GitHistoryStorePaths);
+        Assert.Equal([relate], ReplayOptions.Parse(["--outside-stores", relate]).GitHistoryStorePaths);
+        Assert.Empty(ReplayOptions.Parse(["--events", "x.jsonl"]).GitHistoryStorePaths);
+        Assert.Throws<ArgumentException>(() => ReplayOptions.Parse(["--outside-stores", "demo/outside/relate.rl"]));
+        Assert.Throws<ArgumentException>(() => ReplayOptions.Parse(["--outside-stores", relate + Path.PathSeparator + "goose.rl"]));
+        Assert.Throws<ArgumentException>(() => ReplayOptions.Parse(["--outside-stores", Path.PathSeparator.ToString()]));
+        Assert.Throws<ArgumentException>(() => ReplayOptions.Parse(["--outside-stores", relate, "--outside-stores", goose]));
+    }
+
+    [Fact]
+    public void AnOutsideStoreSaysWhichRepositoryItIsAndThatItIsNotTheLedger()
+    {
+        var history = OutsideFixture();
+        Assert.Equal("Agent instructions of relatedb/relate · 6,437 nodes and 8,418 relationships in outside/relate.rl, built from commit bd56080 · " +
+            "Apache-2.0 · derived from Git, not the workspace ledger · no person's name is stored · read-only · not tied to the replay clock",
+            MemoryView.Provenance(history));
+        var scoped = history with { Outside = new("https://github.com/block/goose", "Apache-2.0", "2025-09-01") };
+        Assert.Contains("Agent instructions of block/goose · ", MemoryView.Provenance(scoped), StringComparison.Ordinal);
+        Assert.Contains(", built from commit bd56080, commits since 2025-09-01 · ", MemoryView.Provenance(scoped), StringComparison.Ordinal);
+        var unreported = history with { Outside = new(null, null, null) };
+        Assert.StartsWith("Agent instructions of a repository not reported · ", MemoryView.Provenance(unreported), StringComparison.Ordinal);
+        Assert.Contains(" · licence not reported · ", MemoryView.Provenance(unreported), StringComparison.Ordinal);
+        // The build store keeps its own line.
+        Assert.StartsWith("Build history · ", MemoryView.Provenance(Fixture()), StringComparison.Ordinal);
+
+        // Its query-result lines say what an outside store can know: a file's last change, not every change.
+        var graph = BuildHistoryGraph.Create(history, new(Toolchain, null));
+        var lines = graph.Edges.Where(edge => edge.Type == BuildHistoryGraph.QueryResult).ToArray();
+        Assert.Equal(["134 files", "52 files"], lines.Select(edge => edge.Caption!).Order(StringComparer.Ordinal));
+        Assert.All(lines, edge => Assert.Equal(BuildHistoryGraph.OutsideQueryResultDescription, MemoryGraph.Describe(edge)));
+        Assert.Contains("last change", BuildHistoryGraph.OutsideQueryResultDescription, StringComparison.Ordinal);
+        Assert.Equal(Toolchain + "#1", BuildHistoryGraph.HeadlineOf(history));
+        Assert.Null(BuildHistoryGraph.HeadlineOf(history with { Outside = new("https://example.org/other", null, null) }));
+        Assert.Equal(Harness + "#1", BuildHistoryGraph.HeadlineOf(Fixture()));
+    }
+
+    public static TheoryData<string, string, long, long, string?, int> OutsideStores => new()
+    {
+        // Name, repository, nodes, relationships and scope as demo/outside/README.md records them; the per-area rows as its query 02b observed.
+        { "relate", "https://github.com/relatedb/relate", 6437, 8418, null, 2006 },
+        { "goose", "https://github.com/block/goose", 6962, 11950, "2025-09-01", 781 },
+        { "browser-use", "https://github.com/browser-use/browser-use", 5693, 14013, "2025-09-01", 10 }
+    };
+
+    [Theory]
+    [MemberData(nameof(OutsideStores))]
+    public async Task EachCommittedOutsideStoreIsReadWholeAndLeftUnchanged(string name, string repository, long nodes, long relationships, string? since, int areaRows)
+    {
+        var store = OutsideStore(name);
+        var folder = Path.GetDirectoryName(store)!;
+        var before = Hash(store);
+        var listing = Directory.GetFileSystemEntries(folder).Order(StringComparer.Ordinal).ToArray();
+        var load = await new BuildStoreReader(store).LoadAsync(CancellationToken.None);
+        Assert.Null(load.Failure);
+        var history = load.History!;
+        Assert.True(history.WithinLimit);
+        Assert.Equal(new OutsideOrigin(repository, history.Outside!.Licence, since), history.Outside);
+        Assert.False(string.IsNullOrEmpty(history.Outside.Licence));
+        Assert.Equal((nodes, relationships), (history.Nodes, history.Relationships));
+        Assert.Equal(BuildStoreReader.OutsideStatements, history.Timings.Select(timing => timing.Statement));
+
+        // Separate statements, each run the same read-only way, count what the view must have read whole.
+        var binary = ReplayBinary.Resolve(null);
+        Assert.Equal(await Count(binary, store, "MATCH (v:Revision) RETURN count(v) AS value"), history.Rules.Count);
+        const string replaced = "MATCH (d:Decision)-[:HEAD]->(current:Revision)-[:SUPERSEDES*1..]->(old:Revision) " +
+            "MATCH (newer:Revision)-[:SUPERSEDES]->(old) MATCH (newer)-[:INTRODUCED_BY]->(replacing:Commit) " +
+            "MATCH (old)<-[:INCLUDES]-(b:Brief)<-[:MADE_UNDER]-(c:Commit)<-[:LAST_CHANGED_BY]-(f:File) " +
+            "WHERE c <> replacing AND NOT EXISTS { (b)-[:INCLUDES]->(current) } ";
+        Assert.Equal(await Count(binary, store, replaced + "WITH DISTINCT old.id AS revision, f.area AS area RETURN count(*) AS value"), history.Areas.Count);
+        Assert.Equal(areaRows, history.Areas.Count);
+
+        var graph = BuildHistoryGraph.Create(history, BuildHistoryFocus.None);
+        Assert.Equal(await Count(binary, store, "MATCH (d:Decision) WHERE EXISTS { (:Revision {decision: d.key}) } RETURN count(d) AS value"),
+            graph.Nodes.Keys.Count(key => key.Kind == MemoryGraphKind.Decision));
+        Assert.Equal(await Count(binary, store, "MATCH (:Decision)-[r:HEAD]->(:Revision) RETURN count(r) AS value"), graph.Edges.Count(edge => edge.Type == "HEAD"));
+        Assert.Equal(await Count(binary, store, "MATCH (:Revision)-[r:SUPERSEDES]->(:Revision) RETURN count(r) AS value"), graph.Edges.Count(edge => edge.Type == "SUPERSEDES"));
+        Assert.NotNull(BuildHistoryGraph.HeadlineOf(history));
+
+        var provenance = MemoryView.Provenance(history);
+        Assert.StartsWith("Agent instructions of " + repository["https://github.com/".Length..] + " · ", provenance, StringComparison.Ordinal);
+        Assert.Contains("derived from Git, not the workspace ledger · no person's name is stored · read-only", provenance, StringComparison.Ordinal);
+        Assert.Contains(", built from commit " + history.BuiltFrom[..7], provenance, StringComparison.Ordinal);
+
+        Assert.Equal(before, Hash(store));
+        Assert.Equal(listing, Directory.GetFileSystemEntries(folder).Order(StringComparer.Ordinal).ToArray());
+        TestContext.Current.TestOutputHelper?.WriteLine(name + ": " +
+            string.Join(", ", history.Timings.Select(timing => timing.Rows + " rows in " + timing.Milliseconds + " ms (Relate " + timing.RelateMilliseconds + " ms)")));
+    }
+
+    [AvaloniaFact]
+    public async Task TheStoreChooserSwitchesStoresAndReadsEachOnce()
+    {
+        var build = new FakeSource(new(Fixture(), null));
+        var relate = new FakeSource(new(OutsideFixture(), null));
+        var (window, memory, _) = OpenStores([build, relate]);
+        try
+        {
+            memory.ReducedMotion = true;
+            Click(Find<Button>(memory, "MemoryLayoutGraph"));
+            Find<ComboBox>(memory, "MemoryScopeChoice").SelectedItem = "Git history";
+            Settle();
+            await Loaded(memory);
+            var stores = Find<ComboBox>(memory, "BuildHistoryStoreChoice");
+            Assert.True(stores.IsEffectivelyVisible);
+            Assert.False(string.IsNullOrEmpty(AutomationProperties.GetName(stores)));
+            Assert.Equal(["demo/constellate-build.rl", "outside/relate.rl"], stores.ItemsSource!.Cast<string>());
+            Assert.Equal((1, 0), (build.Loads, relate.Loads));
+            var provenance = Find<TextBlock>(memory, "BuildHistoryProvenance");
+            Assert.StartsWith("Build history · ", provenance.Text, StringComparison.Ordinal);
+
+            stores.SelectedIndex = 1;
+            Settle();
+            Assert.Equal("Reading outside/relate.rl, read-only…", Find<TextBlock>(memory, "MemoryGraphEmpty").Text);
+            await Loaded(memory);
+            Assert.Equal((1, 1), (build.Loads, relate.Loads));
+            Assert.Equal(MemoryView.Provenance(OutsideFixture()), provenance.Text);
+            Assert.True(provenance.IsEffectivelyVisible);
+            var canvas = Find<MemoryGraphCanvas>(memory, "BuildHistoryCanvas");
+            var headline = new MemoryGraphKey(MemoryGraphKind.Revision, Toolchain + "#1");
+            Assert.NotNull(canvas.PositionOf(headline));
+            Assert.Null(canvas.PositionOf(new(MemoryGraphKind.Revision, Harness + "#1")));
+            Assert.Equal(new MemoryGraphSelection(headline, null), memory.CurrentGraphSelection);
+            Assert.StartsWith("Query-result lines drawn for the rule ## Toolchain: 2 of 2 rows, 186 files left by " + Toolchain + "#1",
+                Find<TextBlock>(memory, "BuildHistoryFocus").Text, StringComparison.Ordinal);
+
+            // The Cypher shown is the outside form, as run against this store.
+            Click(Find<Button>(memory, "BuildHistoryShowCypher"));
+            Assert.Equal(BuildStoreReader.OutsideStatements.Select(statement => statement.Cypher),
+                memory.GetLogicalDescendants().OfType<SelectableTextBlock>().Where(item => item.Name == "BuildHistoryStatement").Select(item => item.Text));
+            Assert.Contains(memory.GetLogicalDescendants().OfType<TextBlock>(), item => item.Text != null && item.Text.EndsWith("against outside/relate.rl. The text is fixed in the app; no input is placed in it.", StringComparison.Ordinal));
+            var legend = Find<Expander>(memory, "MemoryGraphRelationshipLegend");
+            legend.IsExpanded = true; Settle();
+            Assert.Contains(legend.GetLogicalDescendants().OfType<TextBlock>(), item => item.Text == "QUERY_RESULT · " + BuildHistoryGraph.OutsideQueryResultDescription);
+            legend.IsExpanded = false; Settle();
+
+            // Back to the build store: its answer is kept, not read again, and its own words return.
+            stores.SelectedIndex = 0;
+            Settle();
+            Assert.Equal((1, 1), (build.Loads, relate.Loads));
+            Assert.StartsWith("Build history · ", provenance.Text, StringComparison.Ordinal);
+            Assert.NotNull(canvas.PositionOf(new(MemoryGraphKind.Revision, Harness + "#1")));
+            Assert.Null(canvas.PositionOf(headline));
+            Assert.Equal(new MemoryGraphSelection(new(MemoryGraphKind.Revision, Harness + "#1"), null), memory.CurrentGraphSelection);
+            Assert.False(Find<ScrollViewer>(memory, "BuildHistoryCypherScroll").IsVisible);
+            legend.IsExpanded = true; Settle();
+            Assert.Contains(legend.GetLogicalDescendants().OfType<TextBlock>(), item => item.Text == "QUERY_RESULT · " + BuildHistoryGraph.QueryResultDescription);
+
+            // Leaving the scope restores the ledger; the chooser is part of the scope only.
+            Find<ComboBox>(memory, "MemoryScopeChoice").SelectedItem = "Workspace";
+            Settle();
+            Assert.False(stores.IsEffectivelyVisible);
+            Assert.True(Find<MemoryGraphCanvas>(memory, "MemoryGraphCanvas").IsEffectivelyVisible);
+        }
+        finally { window.Close(); }
+    }
+
+    [AvaloniaFact]
+    public async Task RelatesOwnRepositoryRendersAt1440By900AndIsLeftUnchanged()
+    {
+        var build = CommittedStore();
+        var relate = OutsideStore("relate");
+        var before = (Hash(build), Hash(relate));
+        var (window, memory, _) = OpenStores([new BuildStoreReader(build), new BuildStoreReader(relate)], 1440, 900);
+        try
+        {
+            memory.ReducedMotion = true;
+            Click(Find<Button>(memory, "MemoryLayoutGraph"));
+            Find<ComboBox>(memory, "MemoryScopeChoice").SelectedItem = "Git history";
+            Settle();
+            await Loaded(memory);
+            Find<ComboBox>(memory, "BuildHistoryStoreChoice").SelectedIndex = 1;
+            Settle();
+            await Loaded(memory);
+            Settle();
+            Assert.Null(Find<TextBlock>(memory, "MemoryGraphEmpty") is { IsVisible: true } empty ? empty.Text : null);
+            var canvas = Find<MemoryGraphCanvas>(memory, "BuildHistoryCanvas");
+            var provenance = Find<TextBlock>(memory, "BuildHistoryProvenance");
+            Assert.True(provenance.IsEffectivelyVisible);
+            Assert.Equal("Agent instructions of relatedb/relate · 6,437 nodes and 8,418 relationships in outside/relate.rl, built from commit bd56080 · " +
+                "Apache-2.0 · derived from Git, not the workspace ledger · no person's name is stored · read-only · not tied to the replay clock", provenance.Text);
+            var headline = new MemoryGraphKey(MemoryGraphKind.Revision, "AGENTS.md|## Toolchain#1");
+            Assert.NotNull(canvas.PositionOf(headline));
+            var lines = memory.CurrentGraph.Edges.Where(edge => edge.Type == BuildHistoryGraph.QueryResult).ToArray();
+            Assert.NotEmpty(lines);
+            Assert.All(lines, edge => Assert.Equal(headline, edge.From));
+            // The README's finding: 1,452 files in all were last changed while the 1.88 words stood, and not since.
+            Assert.EndsWith("1452 files left by AGENTS.md|## Toolchain#1 (R1 · replaced). 45 replaced revisions have such areas; " +
+                "select a rule, a revision or an area to draw its lines.", Find<TextBlock>(memory, "BuildHistoryFocus").Text, StringComparison.Ordinal);
+            using (var frame = window.CaptureRenderedFrame())
+            {
+                Assert.NotNull(frame);
+                var folder = Path.Combine(AppContext.BaseDirectory, "Rendered"); Directory.CreateDirectory(folder);
+                frame.Save(Path.Combine(folder, "git-history-relate-1440x900.png"), Avalonia.Media.Imaging.PngBitmapEncoderOptions.Default);
+            }
+
+            // Nothing overlaps; counts that find no room are said, never silently dropped.
+            foreach (var (node, bounds) in canvas.LabelBounds)
+                Assert.DoesNotContain(canvas.LabelBounds, other => other.Node != node && other.Bounds.Intersects(bounds));
+            foreach (var caption in canvas.EdgeCaptions)
+                Assert.DoesNotContain(canvas.EdgeCaptions, other => other.Edge != caption.Edge && other.Bounds.Intersects(caption.Bounds));
+            var note = Find<TextBlock>(memory, "BuildHistoryHiddenCounts");
+            Assert.Equal(canvas.HiddenCaptions > 0, note.IsVisible);
+            if (note.IsVisible) Assert.StartsWith(canvas.HiddenCaptions + " of " + lines.Length + " file counts are not shown", note.Text, StringComparison.Ordinal);
+            TestContext.Current.TestOutputHelper?.WriteLine("relate: " + lines.Length + " lines, " + canvas.HiddenCaptions + " counts hidden, first open " +
+                memory.BuildHistoryLoadMilliseconds + " ms");
+        }
+        finally { window.Close(); }
+        Assert.Equal(before, (Hash(build), Hash(relate)));
+    }
+
+    private static string OutsideStore(string name) =>
+        Path.Combine(Path.GetDirectoryName(Path.GetDirectoryName(CommittedStore())!)!, "demo", "outside", name + ".rl");
+
     private sealed class FakeSource(BuildHistoryLoad load) : IBuildHistorySource
     {
         private int loads;
@@ -520,13 +775,16 @@ public sealed class BuildHistoryTests
         public Task<BuildHistoryLoad> LoadAsync(CancellationToken ct) { Interlocked.Increment(ref loads); return Task.FromResult(load); }
     }
 
-    private static (MainWindow Window, MemoryView Memory, ReplayController Controller) Open(IBuildHistorySource? source, double width = 1440, double height = 900)
+    private static (MainWindow Window, MemoryView Memory, ReplayController Controller) Open(IBuildHistorySource? source, double width = 1440, double height = 900) =>
+        OpenStores(source is null ? [] : [source], width, height);
+
+    private static (MainWindow Window, MemoryView Memory, ReplayController Controller) OpenStores(IBuildHistorySource[] sources, double width = 1440, double height = 900)
     {
         var controller = new ReplayController(ReplayTests.Story());
         controller.ShowMoment(StoryMoment.Passing);
         controller.SetView(ReplayView.Memory);
         var window = App.CreateWindow(controller);
-        if (source is not null) window.AttachBuildHistory(source);
+        if (sources.Length > 0) window.AttachBuildHistory(sources);
         window.Width = width; window.Height = height;
         window.Show();
         Settle();

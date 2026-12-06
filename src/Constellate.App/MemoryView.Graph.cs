@@ -87,7 +87,7 @@ public sealed partial class MemoryView
         zoomIn.Click += (_, _) => graphCanvas.Zoom(1.22);
         fit.Click += (_, _) => graphCanvas.Fit();
         locate.Click += (_, _) => graphCanvas.Locate(memoryLayout == MemoryLayout.Graph);
-        AutomationProperties.SetName(buildCanvas, "Build history graph, derived from Git");
+        AutomationProperties.SetName(buildCanvas, "Git history graph, read-only");
         foreach (var canvas in new[] { ledgerCanvas, buildCanvas })
         {
             canvas.Selected += item => SelectGraphItem(item, center: true);
@@ -180,6 +180,8 @@ public sealed partial class MemoryView
     private void FillGraphLegends(bool build)
     {
         nodeLegend.Children.Clear(); relationshipLegend.Children.Clear();
+        // An outside repository's store has no manifest: its rules are the headings of its instruction files.
+        var outside = build && buildLoad?.History?.Outside is not null;
         var size = Text(build ? BuildNodeSizeLegend : NodeSizeLegend, 10, Night.Secondary);
         size.Name = "MemoryGraphNodeSizeLegend";
         nodeLegend.Children.Add(size);
@@ -195,6 +197,7 @@ public sealed partial class MemoryView
             var label = kind switch
             {
                 MemoryGraphKind.Revision when build => "Revision · amber when replaced",
+                MemoryGraphKind.Decision when outside => "Rule · a heading of an instruction file",
                 MemoryGraphKind.Decision when build => "Rule · its title, from the manifest",
                 MemoryGraphKind.Area => "Area · a part of the repository, from the query",
                 MemoryGraphKind.Revision => "Revision · amber when replaced or waiting",
@@ -206,7 +209,7 @@ public sealed partial class MemoryView
             row.Children.Add(Text(label, 10, Night.Secondary)); kinds.Children.Add(row);
         }
         relationshipLegend.Children.Add(Text("Arrows point from source to target.", 10, Night.Secondary));
-        foreach (var (relationship, meaning) in build ? BuildHistoryGraph.Relationships : MemoryGraph.Relationships)
+        foreach (var (relationship, meaning) in outside ? BuildHistoryGraph.OutsideRelationships : build ? BuildHistoryGraph.Relationships : MemoryGraph.Relationships)
             relationshipLegend.Children.Add(Text(relationship + " · " + meaning, 10, Night.Secondary));
 
         static Control Badge(string glyph, IBrush color) => new Border

@@ -5,7 +5,7 @@ using Constellate.Store.Relate;
 
 namespace Constellate.App;
 
-/// <summary>One statement the Build history scope runs. The text is a constant: nothing an agent, a model or the
+/// <summary>One statement the Git history scope runs. The text is a constant: nothing an agent, a model or the
 /// store supplied is ever part of it.</summary>
 internal sealed record BuildHistoryStatement(string Name, string Cypher);
 
@@ -17,11 +17,17 @@ internal sealed record BuildAreaRow(string Revision, string Area, long Files);
 /// <c>elapsed_ms</c> when it reported one.</summary>
 internal sealed record BuildStatementTiming(BuildHistoryStatement Statement, long Milliseconds, double? RelateMilliseconds, int Rows);
 
-/// <summary>What the build store answered. Every number on screen comes from here.</summary>
+/// <summary>What the store's own <c>BuildGraph</c> node says about an outside repository: it was built by the outside
+/// importer (<c>kind: 'outside'</c>), from which repository, under which licence, and from which day when it is scoped.</summary>
+internal sealed record OutsideOrigin(string? Repository, string? Licence, string? Since);
+
+/// <summary>What a store derived from Git answered: Constellate's own build store, or an outside repository's store
+/// (<see cref="Outside"/> set). Every number on screen comes from here.</summary>
 internal sealed record BuildHistory(string StorePath, string BuiltFrom, string Source, long Nodes, long Relationships,
     IReadOnlyList<BuildRuleRow> Rules, IReadOnlyList<BuildCommitSpan> Commits, IReadOnlyList<BuildAreaRow> Areas,
     IReadOnlyList<BuildStatementTiming> Timings)
 {
+    internal OutsideOrigin? Outside { get; init; }
     internal long Entries => Nodes + Relationships;
     internal bool WithinLimit => Entries <= BuildStoreReader.EntryLimit;
 }
@@ -35,8 +41,12 @@ internal interface IBuildHistorySource
 }
 
 /// <summary>
-/// Reads the build-history store with the pinned Relate CLI, read-only. Each constant statement runs once in its own
-/// child process with <c>--read-only --json --max-rows 0</c>. The store file is never written and nothing is created beside it.
+/// Reads a store derived from Git with the pinned Relate CLI, read-only: Constellate's own build store, or an outside
+/// repository's store built by <c>tools/buildgraph/Build-OutsideGraph.ps1</c>. Each constant statement runs once in its
+/// own child process with <c>--read-only --json --max-rows 0</c>. The store file is never written and nothing is created
+/// beside it. The two kinds share their schema except for files: the build store records every <c>TOUCHED</c>, an
+/// outside store only each file's <c>LAST_CHANGED_BY</c>, so the per-area statement is the one constant written for the
+/// kind the store's own <c>BuildGraph</c> node names.
 /// </summary>
 internal sealed class BuildStoreReader(string storePath, string? requestedBinary = null) : IBuildHistorySource
 {
@@ -46,10 +56,13 @@ internal sealed class BuildStoreReader(string storePath, string? requestedBinary
     /// <summary>How long a child that has printed a complete answer may take to exit before it is stopped.</summary>
     internal static readonly TimeSpan ExitGrace = TimeSpan.FromMilliseconds(400);
     private const int MaxAnswerBytes = 16 * 1024 * 1024;
+    /// <summary>The <c>BuildGraph.kind</c> the outside importer writes. The build store has no kind.</summary>
+    internal const string OutsideKind = "outside";
 
     internal static readonly BuildHistoryStatement Provenance = new("the store's size and origin",
         "MATCH (g:BuildGraph) CALL { MATCH (n) RETURN count(n) AS nodes } CALL { MATCH ()-[r]->() RETURN count(r) AS relationships } " +
-        "RETURN g.builtFrom AS builtFrom, g.source AS source, nodes, relationships");
+        "RETURN g.builtFrom AS builtFrom, g.source AS source, g.kind AS kind, g.repository AS repository, g.licence AS licence, " +
+        "g.since AS since, nodes, relationships");
     internal static readonly BuildHistoryStatement RulesAndRevisions = new("rules and revisions",
         "MATCH (d:Decision) MATCH (v:Revision {decision: d.key}) OPTIONAL MATCH (d)-[:HEAD]->(h:Revision) " +
         "OPTIONAL MATCH (v)-[:INTRODUCED_BY]->(i:Commit) OPTIONAL MATCH (v)-[:SUPERSEDES]->(o:Revision) " +
@@ -63,7 +76,17 @@ internal sealed class BuildStoreReader(string storePath, string? requestedBinary
         "MATCH (old)<-[:INCLUDES]-(:Brief)<-[:MADE_UNDER]-(:Commit)-[:TOUCHED]->(f:File {inTree: true}) " +
         "WHERE NOT EXISTS { (f)<-[:TOUCHED]-(:Commit)-[:MADE_UNDER]->(:Brief)-[:INCLUDES]->(current) } " +
         "WITH old.id AS revision, f.area AS area, count(DISTINCT f) AS files RETURN revision, area, files ORDER BY revision, files DESC");
+    /// <summary>The outside stores' form of the per-area statement, as <c>demo/outside-queries/02b-still-as-it-was-by-area.cypher</c>
+    /// asks it: files in the tree whose last change was made under a brief that held the replaced words and not the current
+    /// ones, leaving out the commit that replaced the words.</summary>
+    internal static readonly BuildHistoryStatement FilesLastChangedUnderOldWords = new("files last changed under replaced words, per area",
+        "MATCH (d:Decision)-[:HEAD]->(current:Revision)-[:SUPERSEDES*1..]->(old:Revision) " +
+        "MATCH (newer:Revision)-[:SUPERSEDES]->(old) MATCH (newer)-[:INTRODUCED_BY]->(replacing:Commit) " +
+        "MATCH (old)<-[:INCLUDES]-(b:Brief)<-[:MADE_UNDER]-(c:Commit)<-[:LAST_CHANGED_BY]-(f:File) " +
+        "WHERE c <> replacing AND NOT EXISTS { (b)-[:INCLUDES]->(current) } " +
+        "WITH old.id AS revision, f.area AS area, count(DISTINCT f) AS files RETURN revision, area, files ORDER BY revision, files DESC");
     internal static IReadOnlyList<BuildHistoryStatement> Statements { get; } = [Provenance, RulesAndRevisions, CommitsUnderWords, FilesLeftUnderOldWords];
+    internal static IReadOnlyList<BuildHistoryStatement> OutsideStatements { get; } = [Provenance, RulesAndRevisions, CommitsUnderWords, FilesLastChangedUnderOldWords];
 
     public string StorePath { get; } = Path.GetFullPath(storePath);
 
@@ -88,15 +111,19 @@ internal sealed class BuildStoreReader(string storePath, string? requestedBinary
             return Failed(Shape(Provenance));
         timings.Add(provenance.Timing!);
         var source = Text(head, "source") ?? "not reported";
+        // The store names its own kind. Only the two kinds written by tools/buildgraph are read; anything else is refused.
+        var kind = Text(head, "kind");
+        if (kind is not (null or OutsideKind)) return Failed("the store says it is of kind " + kind + ", which this view does not read.");
+        var outside = kind == OutsideKind ? new OutsideOrigin(Text(head, "repository"), Text(head, "licence"), Text(head, "since")) : null;
         // Over the limit nothing else is read: the view says why it draws nothing.
         if (nodes + relationships > EntryLimit)
-            return new(new(StorePath, builtFrom, source, nodes, relationships, [], [], [], timings), null);
+            return new(new(StorePath, builtFrom, source, nodes, relationships, [], [], [], timings) { Outside = outside }, null);
 
         var rules = await RunAsync(binary, RulesAndRevisions, ct).ConfigureAwait(false);
         if (rules.Failure is { } rulesFailure) return Failed(rulesFailure);
         var commits = await RunAsync(binary, CommitsUnderWords, ct).ConfigureAwait(false);
         if (commits.Failure is { } commitsFailure) return Failed(commitsFailure);
-        var areas = await RunAsync(binary, FilesLeftUnderOldWords, ct).ConfigureAwait(false);
+        var areas = await RunAsync(binary, outside is null ? FilesLeftUnderOldWords : FilesLastChangedUnderOldWords, ct).ConfigureAwait(false);
         if (areas.Failure is { } areasFailure) return Failed(areasFailure);
         try
         {
@@ -109,7 +136,7 @@ internal sealed class BuildStoreReader(string storePath, string? requestedBinary
             var areaRows = areas.Rows.Select(row => new BuildAreaRow(Required(row, "revision"), Required(row, "area"),
                 Number(row, "files") ?? throw new FormatException())).ToArray();
             timings.Add(rules.Timing!); timings.Add(commits.Timing!); timings.Add(areas.Timing!);
-            return new(new(StorePath, builtFrom, source, nodes, relationships, ruleRows, spans, areaRows, timings), null);
+            return new(new(StorePath, builtFrom, source, nodes, relationships, ruleRows, spans, areaRows, timings) { Outside = outside }, null);
         }
         catch (FormatException) { return Failed("Relate's answers were not in the expected shape."); }
         catch (InvalidOperationException) { return Failed("Relate's answers were not in the expected shape."); }
@@ -117,7 +144,7 @@ internal sealed class BuildStoreReader(string storePath, string? requestedBinary
         static string Required(JsonElement row, string name) => Text(row, name) ?? throw new FormatException();
     }
 
-    private static BuildHistoryLoad Failed(string reason) => new(null, "Build history unavailable: " + reason);
+    private static BuildHistoryLoad Failed(string reason) => new(null, "Git history unavailable: " + reason);
     private static string Shape(BuildHistoryStatement statement) => "Relate's answer to " + statement.Name + " was not in the expected shape.";
 
     private sealed record Answer(IReadOnlyList<JsonElement> Rows, BuildStatementTiming? Timing, string? Failure);
@@ -130,8 +157,7 @@ internal sealed class BuildStoreReader(string storePath, string? requestedBinary
             // Nothing is created beside the store: the child starts in the temporary folder.
             WorkingDirectory = Path.GetTempPath()
         };
-        foreach (var argument in new[] { "query", statement.Cypher, "-d", StorePath, "--read-only", "--json", "--max-rows", "0" })
-            start.ArgumentList.Add(argument);
+        foreach (var argument in Arguments(statement, StorePath)) start.ArgumentList.Add(argument);
         foreach (var key in start.Environment.Keys.Where(key => key.StartsWith("RELATE_", StringComparison.OrdinalIgnoreCase)).ToArray())
             start.Environment.Remove(key);
         start.Environment["DO_NOT_TRACK"] = "1";
@@ -156,6 +182,11 @@ internal sealed class BuildStoreReader(string storePath, string? requestedBinary
             return new(rows, new(statement, elapsed, relate, rows.Length), null);
         }
     }
+
+    /// <summary>The CLI arguments for one statement: the constant text, the store opened read-only, and every row returned
+    /// (the CLI stops at 100 rows without <c>--max-rows 0</c>). No parameter is passed: no statement takes one.</summary>
+    internal static string[] Arguments(BuildHistoryStatement statement, string store) =>
+        ["query", statement.Cypher, "-d", store, "--read-only", "--json", "--max-rows", "0"];
 
     /// <summary>A complete answer is one JSON object with a <c>data</c> array.</summary>
     internal static bool Complete(byte[] bytes)

@@ -9,16 +9,22 @@ using Avalonia.Threading;
 namespace Constellate.App;
 
 /// <summary>
-/// The "Build history" scope: a second Relate store, derived from this repository's Git history, drawn read-only with
-/// the Memory graph. It is not the workspace ledger, and nothing in it moves with the replay clock.
+/// The "Git history" scope: further Relate stores, each derived from one repository's Git history (Constellate's own
+/// build store, and the outside repositories' stores), drawn read-only with the Memory graph. None is the workspace
+/// ledger, and nothing in them moves with the replay clock. When more than one store is offered, a chooser inside the
+/// scope picks the store; each is read once, when it is first shown.
 /// </summary>
 public sealed partial class MemoryView
 {
-    internal const string BuildHistoryScopeName = "Build history";
-    private IBuildHistorySource? buildSource;
+    internal const string BuildHistoryScopeName = "Git history";
+    private IReadOnlyList<IBuildHistorySource> buildSources = [];
+    private int buildIndex;
     private readonly CancellationTokenSource buildCancellation = new();
-    private BuildHistoryLoad? buildLoad;
-    private long? buildLoadMilliseconds;
+    private BuildHistoryLoad?[] buildLoads = [];
+    private long?[] buildLoadTimes = [];
+    private Task?[] buildLoadings = [];
+    private BuildHistoryLoad? buildLoad => buildIndex < buildLoads.Length ? buildLoads[buildIndex] : null;
+    private long? buildLoadMilliseconds => buildIndex < buildLoadTimes.Length ? buildLoadTimes[buildIndex] : null;
     private BuildHistoryFocus buildFocus;
     private MemoryGraph buildGraph = MemoryGraph.Empty;
     private MemoryGraphSelection buildSelection;
@@ -26,6 +32,7 @@ public sealed partial class MemoryView
     private bool buildCardDeferred;
     private (MemoryGraph Graph, MemoryGraphSelection Selection, bool ShowEdges, string? Empty, bool EmptyShown) ledgerState;
     private readonly StackPanel buildPanel = new() { Name = "BuildHistoryPanel", Spacing = 6, IsVisible = false };
+    private readonly ComboBox storeChoice = new() { Name = "BuildHistoryStoreChoice", MinWidth = 220, FontSize = 12, IsVisible = false };
     private readonly TextBlock buildProvenance = new() { Name = "BuildHistoryProvenance", FontSize = 12, Foreground = Night.Text,
         TextWrapping = TextWrapping.Wrap, IsVisible = false };
     private readonly TextBlock buildFocusLine = new() { Name = "BuildHistoryFocus", FontSize = 11, Foreground = Night.Secondary,
@@ -34,27 +41,36 @@ public sealed partial class MemoryView
         TextWrapping = TextWrapping.Wrap, IsVisible = false };
     private readonly Button showCypher =new() { Name = "BuildHistoryShowCypher", Content = "Show the Cypher", FontSize = 11, IsVisible = false };
     private readonly StackPanel cypherStatements = new() { Name = "BuildHistoryCypher", Spacing = 6 };
-    private readonly ScrollViewer cypherScroll = new() { MaxHeight = 150, IsVisible = false,
+    private readonly ScrollViewer cypherScroll = new() { Name = "BuildHistoryCypherScroll", MaxHeight = 150, IsVisible = false,
         HorizontalScrollBarVisibility = Avalonia.Controls.Primitives.ScrollBarVisibility.Disabled };
 
-    /// <summary>Completes when the store's answers are on screen; null until the scope is first chosen.</summary>
-    internal Task? BuildHistoryLoading { get; private set; }
+    /// <summary>Completes when the chosen store's answers are on screen; null until that store is first shown.</summary>
+    internal Task? BuildHistoryLoading => buildIndex < buildLoadings.Length ? buildLoadings[buildIndex] : null;
     internal long? BuildHistoryLoadMilliseconds => buildLoadMilliseconds;
 
-    /// <summary>Offers the "Build history" scope. Without a call nothing in the view changes.</summary>
-    internal void SetBuildHistory(IBuildHistorySource source)
+    /// <summary>Offers the "Git history" scope with one store or more, the first shown first. Without a call nothing in the view changes.</summary>
+    internal void SetBuildHistory(IReadOnlyList<IBuildHistorySource> sources)
     {
+        if (sources.Count == 0) return;
         var chosen = scopeChoice.SelectedIndex;
-        buildSource = source;
+        buildSources = sources.ToArray();
+        buildLoads = new BuildHistoryLoad?[buildSources.Count];
+        buildLoadTimes = new long?[buildSources.Count];
+        buildLoadings = new Task?[buildSources.Count];
+        buildIndex = 0;
+        storeChoice.ItemsSource = buildSources.Select(source => DisplayPath(source.StorePath)).ToArray();
+        storeChoice.SelectedIndex = 0;
+        storeChoice.IsVisible = buildSources.Count > 1;
         scopeChoice.ItemsSource = ScopeNames();
         scopeChoice.SelectedIndex = chosen;
     }
 
     private Control CreateBuildHistoryPanel()
     {
-        AutomationProperties.SetName(buildProvenance, "Build history provenance");
+        AutomationProperties.SetName(storeChoice, "Store derived from Git");
+        AutomationProperties.SetName(buildProvenance, "Git history provenance");
         AutomationProperties.SetName(buildFocusLine, "Query-result lines drawn");
-        AutomationProperties.SetName(showCypher, "Show the Cypher statements run against the build store");
+        AutomationProperties.SetName(showCypher, "Show the Cypher statements run against the store");
         AutomationProperties.SetName(cypherScroll, "Cypher statements as run");
         cypherScroll.Content = cypherStatements;
         showCypher.Click += (_, _) =>
@@ -62,6 +78,8 @@ public sealed partial class MemoryView
             cypherScroll.IsVisible = !cypherScroll.IsVisible;
             showCypher.Content = cypherScroll.IsVisible ? "Hide the Cypher" : "Show the Cypher";
         };
+        storeChoice.SelectionChanged += (_, _) => ChooseBuildStore(storeChoice.SelectedIndex);
+        buildPanel.Children.Add(storeChoice);
         buildPanel.Children.Add(buildProvenance);
         var focusRow = new Grid { ColumnDefinitions = new ColumnDefinitions("*,Auto"), ColumnSpacing = 10, Children = { buildFocusLine, showCypher } };
         Grid.SetColumn(showCypher, 1);
@@ -98,24 +116,43 @@ public sealed partial class MemoryView
         UpdateGraphCardOcclusion();
     }
 
+    /// <summary>Shows another store in the scope. Its graph starts afresh; a store already read is not read again.</summary>
+    private void ChooseBuildStore(int index)
+    {
+        if (index < 0 || index >= buildSources.Count || index == buildIndex) return;
+        if (IsBuildScope) graphCanvas.CancelGesture();
+        buildIndex = index;
+        buildFocus = BuildHistoryFocus.None;
+        buildGraph = MemoryGraph.Empty;
+        buildSelection = default; buildShowEdges = false; buildCardDeferred = false;
+        buildCanvas.SetGraph(buildGraph, null);
+        cypherScroll.IsVisible = false; showCypher.Content = "Show the Cypher";
+        if (!IsBuildScope) return;
+        memoryGraph = buildGraph; graphSelection = default; showGraphEdges = false;
+        buildCanvas.SetSelection(default);
+        FillGraphLegends(true);
+        Refresh();
+    }
+
     private void RefreshBuildHistory()
     {
-        if (buildSource is not { } source) return;
+        if (buildIndex >= buildSources.Count) return;
+        var source = buildSources[buildIndex];
         if (buildLoad is null)
         {
-            if (BuildHistoryLoading is null) StartBuildHistoryLoad(source);
-            ShowBuildHistoryState("Reading the build store, read-only…");
+            if (BuildHistoryLoading is null) StartBuildHistoryLoad(buildIndex, source);
+            ShowBuildHistoryState("Reading " + DisplayPath(source.StorePath) + ", read-only…");
         }
-        else if (buildLoad.History is not { } history) ShowBuildHistoryState(buildLoad.Failure ?? "Build history unavailable.");
+        else if (buildLoad.History is not { } history) ShowBuildHistoryState(buildLoad.Failure ?? "Git history unavailable.");
         else if (!history.WithinLimit)
         {
-            ShowBuildHistoryState("Build history not drawn: " + DisplayPath(history.StorePath) + " holds " + Count(history.Entries) +
+            ShowBuildHistoryState("Git history not drawn: " + DisplayPath(history.StorePath) + " holds " + Count(history.Entries) +
                 " entries (nodes plus relationships), and this view draws stores of up to " + Count(BuildStoreReader.EntryLimit) + " entries.");
             buildProvenance.Text = Provenance(history); buildProvenance.IsVisible = true;
         }
         else if (history.Rules.Count == 0)
         {
-            ShowBuildHistoryState("Build history: " + DisplayPath(history.StorePath) + " answered with no rules or revisions, so there is nothing to draw.");
+            ShowBuildHistoryState("Git history: " + DisplayPath(history.StorePath) + " answered with no rules or revisions, so there is nothing to draw.");
             buildProvenance.Text = Provenance(history); buildProvenance.IsVisible = true;
         }
         else
@@ -148,25 +185,26 @@ public sealed partial class MemoryView
             " file counts are not shown at this zoom and size; zoom or pan the graph, or read every count in the Relationships list of the Mixed layout.";
     }
 
-    private void StartBuildHistoryLoad(IBuildHistorySource source)
+    private void StartBuildHistoryLoad(int index, IBuildHistorySource source)
     {
         var clock = Stopwatch.StartNew();
         var token = buildCancellation.Token;
         var completion = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
-        BuildHistoryLoading = completion.Task;
+        buildLoadings[index] = completion.Task;
         // The store is read once, off the UI thread; the answer is applied on it.
         _ = Task.Run(async () =>
         {
             BuildHistoryLoad result;
             try { result = await source.LoadAsync(token).ConfigureAwait(false); }
-            catch (OperationCanceledException) { result = new(null, "Build history unavailable: reading the store was stopped."); }
+            catch (OperationCanceledException) { result = new(null, "Git history unavailable: reading the store was stopped."); }
             catch (Exception error) when (error is not OutOfMemoryException)
-            { result = new(null, "Build history unavailable: the store could not be read."); }
+            { result = new(null, "Git history unavailable: the store could not be read."); }
             var elapsed = clock.ElapsedMilliseconds;
             Dispatcher.UIThread.Post(() =>
             {
-                buildLoad = result; buildLoadMilliseconds = elapsed;
-                if (IsBuildScope) Refresh();
+                buildLoads[index] = result; buildLoadTimes[index] = elapsed;
+                // A store that finishes reading while another is shown waits for its turn.
+                if (IsBuildScope && index == buildIndex) Refresh();
                 completion.TrySetResult();
             });
         }, CancellationToken.None);
@@ -174,14 +212,15 @@ public sealed partial class MemoryView
 
     private void DrawBuildHistory(BuildHistory history)
     {
-        var headline = new MemoryGraphKey(MemoryGraphKind.Revision, BuildHistoryGraph.Headline);
-        var initial = history.Rules.Any(row => row.Revision == headline.Id) ? new MemoryGraphSelection(headline, null) : default;
+        var initial = BuildHistoryGraph.HeadlineOf(history) is { } headline
+            ? new MemoryGraphSelection(new(MemoryGraphKind.Revision, headline), null) : default;
         buildFocus = BuildHistoryGraph.FocusOf(history, initial, BuildHistoryFocus.None);
         buildGraph = BuildHistoryGraph.Create(history, buildFocus);
         memoryGraph = buildGraph;
         buildCanvas.SetGraph(buildGraph, null);
         if (graphSelection == default && initial != default) { graphSelection = initial; buildCardDeferred = true; showGraphEdges = false; }
         buildCanvas.SetSelection(graphSelection);
+        FillGraphLegends(true);
         RenderBuildHistoryCypher(history);
     }
 
@@ -221,10 +260,25 @@ public sealed partial class MemoryView
                 total.ToString(CultureInfo.InvariantCulture) + " ms.", 11, Night.Secondary));
     }
 
-    internal static string Provenance(BuildHistory history) =>
-        "Build history · " + Count(history.Nodes) + " nodes and " + Count(history.Relationships) + " relationships in " +
-        DisplayPath(history.StorePath) + ", built from " + (history.BuiltFrom.Length > 7 ? history.BuiltFrom[..7] : history.BuiltFrom) +
-        " · derived from " + (history.Source == "git" ? "Git" : history.Source) + ", not the workspace ledger · read-only · not tied to the replay clock";
+    /// <summary>What the store is: whose history, its size, the commit it was built from, and that it is derived from Git and
+    /// is not the workspace ledger. An outside store also names its repository, its licence, its scope when it has one, and
+    /// that no person's name is stored in it (the outside importer keeps none).</summary>
+    internal static string Provenance(BuildHistory history)
+    {
+        var commit = history.BuiltFrom.Length > 7 ? history.BuiltFrom[..7] : history.BuiltFrom;
+        var derived = " · derived from " + (history.Source == "git" ? "Git" : history.Source) + ", not the workspace ledger";
+        var size = Count(history.Nodes) + " nodes and " + Count(history.Relationships) + " relationships in " + DisplayPath(history.StorePath);
+        if (history.Outside is not { } outside)
+            return "Build history · " + size + ", built from " + commit + derived + " · read-only · not tied to the replay clock";
+        return "Agent instructions of " + RepositoryName(outside.Repository) + " · " + size + ", built from commit " + commit +
+            (outside.Since is { } since ? ", commits since " + since : "") + " · " + (outside.Licence ?? "licence not reported") + derived +
+            " · no person's name is stored · read-only · not tied to the replay clock";
+    }
+
+    /// <summary>A GitHub repository as owner/name; any other address as it is.</summary>
+    internal static string RepositoryName(string? repository) =>
+        repository is null ? "a repository not reported"
+        : repository.StartsWith("https://github.com/", StringComparison.Ordinal) ? repository["https://github.com/".Length..] : repository;
 
     /// <summary>The store's folder and file name, as a reader of the repository would write it.</summary>
     internal static string DisplayPath(string path) =>

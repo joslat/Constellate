@@ -32,8 +32,8 @@ public sealed partial class MemoryView
         syncGraphSelection = true;
     }
 
-    /// <summary>The chooser's entries, in the order of <see cref="MemoryScope"/>. "Build history" is offered only when a build store was supplied.</summary>
-    private string[] ScopeNames() => buildSource is null
+    /// <summary>The chooser's entries, in the order of <see cref="MemoryScope"/>. "Git history" is offered only when a store derived from Git was supplied.</summary>
+    private string[] ScopeNames() => buildSources.Count == 0
         ? ["Workspace", "Task", "Session", "Personal"]
         : ["Workspace", "Task", "Session", "Personal", BuildHistoryScopeName];
 

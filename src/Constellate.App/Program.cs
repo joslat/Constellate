@@ -102,8 +102,9 @@ public static class Program
             exit = await opening.PresentAsync(() =>
             {
                 var window = App.CreateWindow(controller);
-                // A separate store derived from Git, read only when its scope is first chosen.
-                if (options.BuildStorePath is { } buildStore) window.AttachBuildHistory(new BuildStoreReader(buildStore, options.RelateBinaryPath));
+                // Separate stores derived from Git, each read only when it is first shown.
+                if (options.GitHistoryStorePaths.Count > 0)
+                    window.AttachBuildHistory([.. options.GitHistoryStorePaths.Select(store => new BuildStoreReader(store, options.RelateBinaryPath))]);
                 return window;
             }).ConfigureAwait(false);
         }
