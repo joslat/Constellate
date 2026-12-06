@@ -337,3 +337,19 @@ for the project or for the person, kept only on the owner's approval; (3) the Ov
 (the plan's next step, the owner's practices, its questions) to a session Constellate started, once per click or
 under a standing permission the owner can revoke, with a cap. Agents still never approve. Model spend up to US$5
 needs no further question.
+
+## 6 December 2026, afternoon: the order of work to submission, macOS
+
+The owner: "we build it to support all the use cases in windows, then we polish the app and code to work flawless
+in mac, and we use the github macos runners- once it all works we make the repository public [...] we go for
+this ASAP: 1. make our demo and walkthrough possible and all working so the demo-basic walkthrough is possible and
+works for real, record demo and build the video!! 2. make our windows avalonia ui app to be compatible with mac os
+(github macos - can we try to install and run it there? otherwise once this is done and runs we can try this in a
+rented mac online! and troubleshoot) - and update the readme and super-visual walkthrough 3. try it. also another
+"WIN" is the visual language to reperesnt what the agent is doing!!"
+
+Taken under these words: the walkthrough's builds first (memory from the chat, the Overseer on the plan, the
+query behind the path), then each session's calls drawn as it works (W11, brought back from after the
+submission), then the recording and the film; macOS readiness as its own lane, built and cross-compiled on
+Windows and run on GitHub's macOS runners once the repository is public; a rented Mac only if the runner shows a
+problem that logs and screenshots cannot explain.
