@@ -971,7 +971,7 @@ public sealed class PersonalMindTests(ITestOutputHelper output)
                 RulesHeading, OwnWords,
                 "From repository · rule · revision " + head.Id + " · promoted by you " + Shown(grown.PromotedAt),
                 "From repository · rule · revision an-earlier-revision · promoted by you " + Shown("2026-12-02T08:00:00.0000000+00:00"),
-                "Earlier words · Earlier words.",
+                "Earlier words · Earlier words.", OverriddenHere,
                 WorkspacesHeading, elsewhereRow, "repository · folder not reported · last opened not reported"
             ], Listed(memory));
 
