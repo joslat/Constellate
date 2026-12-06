@@ -214,7 +214,7 @@ alias relate="$(pwsh tools/relate/Get-Relate.ps1 | tail -1)"                    
 Set-Alias relate (pwsh tools/relate/Get-Relate.ps1 | Select-Object -Last 1)               # PowerShell
 ```
 
-In a terminal, leave out `--markdown` and Relate prints a table fitted to the window. Keep `--read-only`: Relate 1.0.1 rewrites a `.rl` file when it opens it without the flag (1.5.0 does not). Add
+In a terminal, leave out `--markdown` for Relate's own table, and add `--width 116` (or your window's width) so that long cells wrap: in a Windows console, Relate 1.5.0 did not fit the table to the window by itself. Keep `--read-only`: Relate 1.0.1 rewrites a `.rl` file when it opens it without the flag (1.5.0 does not). Add
 `--max-rows 0` for more than 100 rows. All queries, with their outputs: [`demo/README.md`](demo/README.md) for
 the recorded run and this build, [`demo/outside/README.md`](demo/outside/README.md) for the outside repositories.
 
