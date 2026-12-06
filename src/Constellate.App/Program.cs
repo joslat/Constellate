@@ -99,7 +99,14 @@ public static class Program
             replay = await ReplaySession.OpenAsync(options, ct).ConfigureAwait(false);
             ct.ThrowIfCancellationRequested();
             var controller = replay.Controller;
-            exit = await opening.PresentAsync(() => App.CreateWindow(controller)).ConfigureAwait(false);
+            exit = await opening.PresentAsync(() =>
+            {
+                var window = App.CreateWindow(controller);
+                // Separate stores derived from Git, each read only when it is first shown.
+                if (options.GitHistoryStorePaths.Count > 0)
+                    window.AttachBuildHistory([.. options.GitHistoryStorePaths.Select(store => new BuildStoreReader(store, options.RelateBinaryPath))]);
+                return window;
+            }).ConfigureAwait(false);
         }
         catch (OperationCanceledException error) when (ct.IsCancellationRequested)
         {

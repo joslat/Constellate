@@ -14,6 +14,9 @@ public sealed partial class MainWindow
     private bool _memoryPending;
     private (string Revision, RuleRetentionStatus Status)? _retentionStatus;
 
+    /// <summary>Offers the Memory Navigator's read-only "Git history" scope for one or more stores derived from Git, the first shown first.</summary>
+    internal void AttachBuildHistory(params IBuildHistorySource[] sources) => _memory.SetBuildHistory(sources);
+
     private void UpdateRuleRetention()
     {
         var owned = !_windowClosed && _workspace is not null && !_controller.IsReplay && _controller.View == ReplayView.Memory;

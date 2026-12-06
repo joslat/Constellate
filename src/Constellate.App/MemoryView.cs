@@ -61,7 +61,7 @@ public sealed partial class MemoryView : Grid
         };
         Grid.SetColumn(retention, 2); filters.Children.Add(retention);
         Grid.SetRow(retentionNotice, 1); Grid.SetColumnSpan(retentionNotice, 3); filters.Children.Add(retentionNotice);
-        Children.Add(new StackPanel { Spacing = 10, Children = { CreateMemoryScopeBar(), filters } });
+        Children.Add(new StackPanel { Spacing = 10, Children = { CreateMemoryScopeBar(), filters, CreateBuildHistoryPanel() } });
         scroll.Content = content;
         Grid.SetRow(scroll, 1); Children.Add(scroll);
         Grid.SetRow(memoryGraphPanel, 1); Children.Add(memoryGraphPanel);
@@ -102,11 +102,14 @@ public sealed partial class MemoryView : Grid
     {
         scroll.IsVisible = ShowsRuleList;
         memoryGraphPanel.IsVisible = !scroll.IsVisible;
+        buildPanel.IsVisible = IsBuildScope;
         if (!scroll.IsVisible)
         {
             decisionControls.IsVisible = workspaceSearch.IsVisible = false;
             PresentRetention(null);
             EnableSearchActions();
+            // Build history is not tied to the replay clock, the harness filter or the workspace's selection.
+            if (IsBuildScope) { scopeTarget.IsVisible = false; RefreshBuildHistory(); return; }
             var graphScene = controller.Scene;
             var graphFilter = controller.HarnessFilter;
             ResolveScope(graphScene, graphFilter);

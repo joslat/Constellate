@@ -7,6 +7,13 @@ public sealed record ReplayOptions(string EventsPath, string? RelateBinaryPath =
     StoryMoment Moment = StoryMoment.Waiting, bool VerifyReplay = false)
 {
     public string? RecordingManifestPath { get; init; }
+    /// <summary>A separate, read-only Relate store derived from Git, shown first in the Memory Navigator's "Git history" scope.</summary>
+    public string? BuildStorePath { get; init; }
+    /// <summary>Outside repositories' stores, derived from Git and read-only, offered after the build store in the same scope.
+    /// Given as one value, absolute paths separated by <see cref="Path.PathSeparator"/>.</summary>
+    public IReadOnlyList<string> OutsideStorePaths { get; init; } = [];
+    /// <summary>Every store the "Git history" scope offers, in the order it offers them.</summary>
+    public IReadOnlyList<string> GitHistoryStorePaths => BuildStorePath is { } build ? [build, .. OutsideStorePaths] : OutsideStorePaths;
     public static ReplayOptions Parse(string[] args)
     {
         var values = new Dictionary<string, string>(StringComparer.Ordinal);
@@ -20,7 +27,7 @@ public sealed record ReplayOptions(string EventsPath, string? RelateBinaryPath =
                 verify = true;
                 continue;
             }
-            if (name is not ("--events" or "--recording" or "--relate-binary" or "--replay-root" or "--moment"))
+            if (name is not ("--events" or "--recording" or "--relate-binary" or "--replay-root" or "--moment" or "--build-store" or "--outside-stores"))
                 throw new ArgumentException("Unknown replay argument.");
             if (index + 1 >= args.Length || string.IsNullOrWhiteSpace(args[index + 1]) || args[index + 1].StartsWith("--", StringComparison.Ordinal))
                 throw new ArgumentException(name + " requires a value.");
@@ -31,9 +38,15 @@ public sealed record ReplayOptions(string EventsPath, string? RelateBinaryPath =
         var moment = StoryMoment.Waiting;
         if (values.TryGetValue("--moment", out var selected) && (!Enum.TryParse(selected, true, out moment) || !Enum.IsDefined(moment)))
             throw new ArgumentException("--moment requires Waiting, Impact or Passing.");
+        if (values.TryGetValue("--build-store", out var buildStore) && !Path.IsPathFullyQualified(buildStore))
+            throw new ArgumentException("--build-store requires an absolute path.");
+        string[] outside = values.TryGetValue("--outside-stores", out var list)
+            ? list.Split(Path.PathSeparator, StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries) : [];
+        if (values.ContainsKey("--outside-stores") && (outside.Length == 0 || !outside.All(Path.IsPathFullyQualified)))
+            throw new ArgumentException("--outside-stores requires absolute paths separated by '" + Path.PathSeparator + "'.");
         return new(values.GetValueOrDefault("--events") ?? Path.Combine(AppContext.BaseDirectory, "Story", "checkpoint-story.events.jsonl"),
             values.GetValueOrDefault("--relate-binary"), values.GetValueOrDefault("--replay-root"), moment, verify)
-            { RecordingManifestPath = values.GetValueOrDefault("--recording") };
+            { RecordingManifestPath = values.GetValueOrDefault("--recording"), BuildStorePath = buildStore, OutsideStorePaths = outside };
     }
 }
 

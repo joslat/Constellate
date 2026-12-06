@@ -22,6 +22,7 @@ public sealed partial class MemoryView
     private string? selectedSession;
     private bool updatingScopeTarget;
     internal bool IsWorkspaceScope => memoryScope == MemoryScope.Workspace;
+    internal bool IsBuildScope => memoryScope == MemoryScope.BuildHistory;
     internal event Action? TaskTimelineOpened;
 
     internal void ChooseRecordedTask(string id)
@@ -31,16 +32,26 @@ public sealed partial class MemoryView
         syncGraphSelection = true;
     }
 
+    /// <summary>The chooser's entries, in the order of <see cref="MemoryScope"/>. "Git history" is offered only when a store derived from Git was supplied.</summary>
+    private string[] ScopeNames() => buildSources.Count == 0
+        ? ["Workspace", "Task", "Session", "Personal"]
+        : ["Workspace", "Task", "Session", "Personal", BuildHistoryScopeName];
+
     private Control CreateMemoryScopeBar()
     {
-        scopeChoice.ItemsSource = Enum.GetNames<MemoryScope>();
+        scopeChoice.ItemsSource = ScopeNames();
         scopeChoice.SelectedIndex = (int)memoryScope;
         scopeChoice.SelectionChanged += (_, _) =>
         {
             if (scopeChoice.SelectedIndex < 0) return;
-            memoryScope = (MemoryScope)scopeChoice.SelectedIndex;
+            var next = (MemoryScope)scopeChoice.SelectedIndex;
+            var crossing = (next == MemoryScope.BuildHistory) != IsBuildScope;
+            if (crossing && next == MemoryScope.BuildHistory) EnterBuildHistory();
+            else if (crossing) LeaveBuildHistory();
+            memoryScope = next;
             scroll.Offset = default;
-            Refresh();
+            if (crossing) { FillGraphLegends(IsBuildScope); ApplyMemoryLayout(); }
+            else Refresh();
         };
         scopeTarget.SelectionChanged += (_, _) =>
         {
@@ -127,7 +138,7 @@ public sealed partial class MemoryView
 
     private (SessionNode[] Group, bool HasTargets) ResolveScope(ReplayScene scene, HarnessId? harness)
     {
-        if (memoryScope is MemoryScope.Workspace or MemoryScope.Personal)
+        if (memoryScope is MemoryScope.Workspace or MemoryScope.Personal or MemoryScope.BuildHistory)
         {
             scopeTarget.IsVisible = false;
             return ([], false);

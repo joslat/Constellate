@@ -3,8 +3,8 @@ using Constellate.Contracts;
 
 namespace Constellate.App;
 
-internal enum MemoryScope { Workspace, Task, Session, Personal }
-internal enum MemoryGraphKind { Workspace, Task, Decision, Revision, Packet, Session, Harness, Artifact, Check, Interaction }
+internal enum MemoryScope { Workspace, Task, Session, Personal, BuildHistory }
+internal enum MemoryGraphKind { Workspace, Task, Decision, Revision, Packet, Session, Harness, Artifact, Check, Interaction, Area }
 
 internal readonly record struct MemoryGraphKey(MemoryGraphKind Kind, string Id);
 internal sealed record MemoryGraphNode(MemoryGraphKey Key, string Label, string? Words,
@@ -12,7 +12,21 @@ internal sealed record MemoryGraphNode(MemoryGraphKey Key, string Label, string?
 internal sealed record MemoryGraphEdge(string Type, MemoryGraphKey From, MemoryGraphKey To, string? Basis = null, DateTimeOffset? At = null)
 {
     internal bool InputAcknowledged { get; init; }
+    /// <summary>The words drawn on the line instead of its type, for example a count the query returned.</summary>
+    internal string? Caption { get; init; }
+    /// <summary>Where on the line its caption sits, from its source (0) to its target (1).</summary>
+    internal double CaptionPosition { get; init; } = .5;
+    /// <summary>The caption sits on the line just before its target, where lines to a column of targets are furthest apart.</summary>
+    internal bool CaptionAtTarget { get; init; }
+    /// <summary>What this relationship is, when it is not described by its type alone.</summary>
+    internal string? Description { get; init; }
 }
+
+/// <summary>Fixed places for a graph that brings its own layout. Labels of the kinds in <see cref="SideLabels"/> sit beside
+/// their node on the given side and are always drawn; other labels are drawn for the selection and its neighbours only,
+/// and a neighbour's label that would cover another label is left out.</summary>
+internal sealed record MemoryGraphLayout(IReadOnlyDictionary<MemoryGraphKey, Avalonia.Point> Positions,
+    IReadOnlyDictionary<MemoryGraphKey, int> SideLabels, double SideLabelWidth);
 
 /// <summary>Only relationships present in the selected ledger prefix and the existing read model.</summary>
 internal sealed class MemoryGraph
@@ -20,16 +34,21 @@ internal sealed class MemoryGraph
     internal static readonly MemoryGraph Empty = new([], []);
     internal IReadOnlyDictionary<MemoryGraphKey, MemoryGraphNode> Nodes { get; }
     internal IReadOnlyList<MemoryGraphEdge> Edges { get; }
+    internal MemoryGraphLayout? Layout { get; }
 
-    private MemoryGraph(IEnumerable<MemoryGraphNode> nodes, IReadOnlyList<MemoryGraphEdge> edges)
+    private MemoryGraph(IEnumerable<MemoryGraphNode> nodes, IReadOnlyList<MemoryGraphEdge> edges, MemoryGraphLayout? layout = null)
     {
         Nodes = nodes.ToDictionary(node => node.Key);
         Edges = edges;
+        Layout = layout;
     }
+
+    internal static MemoryGraph Create(IEnumerable<MemoryGraphNode> nodes, IReadOnlyList<MemoryGraphEdge> edges, MemoryGraphLayout? layout) =>
+        new(nodes, edges, layout);
 
     internal static MemoryGraph At(ReplayScene scene, ReplayDocument document, MemoryScope scope, string? target, HarnessId? harness)
     {
-        if (scope == MemoryScope.Personal || scope != MemoryScope.Workspace && target is null) return Empty;
+        if (scope is MemoryScope.Personal or MemoryScope.BuildHistory || scope != MemoryScope.Workspace && target is null) return Empty;
         var workspaceWide = scope == MemoryScope.Workspace;
         var sessions = scene.Sessions.Values.Where(session => (harness is null || session.Harness == harness) &&
             (workspaceWide || (scope == MemoryScope.Task ? session.Task : session.Id) == target)).ToDictionary(session => session.Id);
@@ -218,8 +237,8 @@ internal sealed class MemoryGraph
 
     internal static string Describe(string relationship) => Relationships.GetValueOrDefault(relationship) ?? "Recorded relationship.";
 
-    internal static string Describe(MemoryGraphEdge edge) => edge.Type == "RECEIVED"
+    internal static string Describe(MemoryGraphEdge edge) => edge.Description ?? (edge.Type == "RECEIVED"
         ? edge.InputAcknowledged ? "Claude acknowledged these exact words. Model use is unreported."
             : "The host recorded issuing this packet. Acknowledgement and model use are unreported."
-        : Describe(edge.Type);
+        : Describe(edge.Type));
 }

@@ -22,5 +22,12 @@ $arguments = @('run', '--project', (Join-Path $checkout 'src/Constellate.App'), 
     '--relate-binary', $env:CONSTELLATE_RELATE_BINARY,
     '--replay-root', (Join-Path $checkout '.relate/replay'), '--moment', $Moment)
 if ($Verify) { $arguments += '--verify-replay' }
+# The stores derived from Git beside this script are offered read-only in the Memory Navigator's "Git history" scope:
+# this repository's build store first, then the outside repositories' stores, Relate's own first.
+$buildStore = Join-Path $PSScriptRoot 'constellate-build.rl'
+if (Test-Path -LiteralPath $buildStore -PathType Leaf) { $arguments += @('--build-store', [IO.Path]::GetFullPath($buildStore)) }
+$outsideStores = @('relate', 'goose', 'browser-use') | ForEach-Object { Join-Path $PSScriptRoot "outside/$_.rl" } |
+    Where-Object { Test-Path -LiteralPath $_ -PathType Leaf } | ForEach-Object { [IO.Path]::GetFullPath($_) }
+if ($outsideStores) { $arguments += @('--outside-stores', ($outsideStores -join [IO.Path]::PathSeparator)) }
 & dotnet @arguments
 if ($LASTEXITCODE -ne 0) { throw "Constellate replay exited with code $LASTEXITCODE." }
