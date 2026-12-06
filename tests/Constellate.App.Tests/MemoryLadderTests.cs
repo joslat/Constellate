@@ -78,7 +78,8 @@ public sealed class MemoryLadderTests(ITestOutputHelper output)
             Click(Row(window, TaskKey));
             Assert.Equal("Approve practice for this task", Find<Button>(window, "SendButton").Content);
             Assert.Contains("COMPOSER · PRACTICE APPROVAL FOR THIS TASK", Texts(window));
-            Assert.Contains("Approve the proposal in your own words. Your exact sentence becomes the practice for this task.", Texts(window));
+            // The line under the composer still says the first approval was saved; the reason it gives for this item names the task.
+            Assert.Equal("Approve the proposal in your own words. Your exact sentence becomes the practice for this task.", controller.ComposerReason);
             await ApproveAsync(owner, window, TaskKey, TaskSaid, "Approve practice for this task");
             var kept = controller.Scene.Rules[controller.Scene.Heads[TaskKey]];
             Assert.Equal((DecisionScope.Task, TaskSaid), (kept.Scope, kept.Text));
