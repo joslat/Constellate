@@ -48,11 +48,14 @@ public sealed partial class MemoryView
             if (scopeChoice.SelectedIndex < 0) return;
             var next = (MemoryScope)scopeChoice.SelectedIndex;
             var crossing = (next == MemoryScope.BuildHistory) != IsBuildScope;
+            // With a home store, the Personal scope has its own legends and the page around the view says what is shown.
+            var personalCrossing = personal.Availability == PersonalAvailability.Home && (next == MemoryScope.Personal) != IsPersonalScope;
             if (crossing && next == MemoryScope.BuildHistory) EnterBuildHistory();
             else if (crossing) LeaveBuildHistory();
             memoryScope = next;
             scroll.Offset = default;
             if (crossing) { FillGraphLegends(IsBuildScope); ApplyMemoryLayout(); BuildScopeChanged?.Invoke(); }
+            else if (personalCrossing) { FillGraphLegends(false); Refresh(); BuildScopeChanged?.Invoke(); }
             else Refresh();
         };
         scopeTarget.SelectionChanged += (_, _) =>
@@ -73,9 +76,7 @@ public sealed partial class MemoryView
     {
         if (memoryScope == MemoryScope.Personal)
         {
-            scopeTarget.IsVisible = false;
-            content.Children.Add(Text("Personal memory is unavailable in this workspace.", 14, Night.Text));
-            content.Children.Add(Text("Cross-project preferences and facts about harnesses need a connected home mind.", 12, Night.Secondary));
+            RenderPersonalScope(focusedControl);
             return;
         }
 

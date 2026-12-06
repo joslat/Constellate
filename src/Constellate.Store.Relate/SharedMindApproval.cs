@@ -78,8 +78,10 @@ public sealed partial class RelateMindStore
         await Run(tx, "MATCH (d:Decision {key:$key})-[edge:HEAD]->(old:Revision {id:$expected}), (i:Interaction {id:$interaction}) DELETE edge SET old.state='superseded' CREATE (r:Revision {id:$id,text:$text,basis:'user-stated',state:'approved',at:datetime($at)}) CREATE (d)-[:HEAD]->(r),(r)-[:SUPERSEDES]->(old),(r)-[:DERIVED_FROM]->(i)",
             new { key, expected = head.Id, interaction = interactionId, id, text = Text(revision, "text"), at = e.At.ToString("O") });
         var snapshot = new Revision(id, Text(revision, "text"), "user-stated", "approved", e.At, true);
-        await Run(tx, "CREATE (:LedgerApproval {candidate:$candidate,interaction:$interaction,key:$key,replaces:$replaces,result:$result,words:$words,snapshot:$snapshot,targetKind:'file-candidate'})",
+        // A file candidate has no LedgerProposal: the approval is linked to the revision it approved, and to nothing else.
+        var approval = await Rows(tx, "MATCH (r:Revision {id:$result}) CREATE (a:LedgerApproval {candidate:$candidate,interaction:$interaction,key:$key,replaces:$replaces,result:$result,words:$words,snapshot:$snapshot,targetKind:'file-candidate'}) CREATE (a)-[:APPROVES]->(r) RETURN a.result AS result",
             new { candidate = candidate.Id, interaction = interactionId, key, replaces = head.Id, result = id, words = snapshot.Text, snapshot = JsonSerializer.Serialize(snapshot) });
+        if (approval.Count != 1) throw Integrity();
         await SaveCandidateAsync(tx, candidate with { State = MindFileCandidateState.Resolved, ResultRevision = id, Interaction = interactionId });
         var resolved = note with { ActiveCandidateId = null, Resolution = new(candidate.Id, candidate.NoteGeneration, note.ObservedContentDigest, id, interactionId) };
         await Run(tx, "MATCH (n:SharedMindNote {id:$id}) SET n.payload=$payload",

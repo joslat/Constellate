@@ -11,7 +11,7 @@ public sealed record ReplayNarrative(string Summary, string ControlSummary, stri
     {
         var passed = scene.Checks.Values.LastOrDefault(check => !check.IsFileDigest && check.Passed && HarnessPresentation.IncludesCheck(scene, filter, check));
         var path = passed is null ? [] : scene.Trace(passed.Id);
-        var words = packagedRecording ? "the recorded sentence" : "your sentence";
+        var words = packagedRecording ? "the recorded sentence" : ReplayLabels.OwnerSentence(path.Count > 0 ? scene.Words.GetValueOrDefault(path[5]) : null);
         var guidance = passed is null ? null : path.Count > 0
             ? "Select the passing check to light the recorded path back to " + words + "."
             : "A unique recorded path to " + words + " is unavailable for this check.";
@@ -30,7 +30,9 @@ public sealed record ReplayNarrative(string Summary, string ControlSummary, stri
         else if (scene.Rules.Values.Any(rule => rule.WordsId is not null))
         {
             var stale = scene.StaleHolders("import.checkpoint").Count(session => filter is null || session.Harness == filter);
-            summary = (packagedRecording ? "The recorded sentence changed the rule" : "Your sentence changed the rule") +
+            var changed = scene.Rules.Values.Where(rule => rule.WordsId is not null).OrderBy(rule => rule.At).LastOrDefault();
+            summary = (packagedRecording ? "The recorded sentence changed the rule"
+                : ReplayLabels.OwnerSentenceTitle(changed is null ? null : scene.Words.GetValueOrDefault(changed.WordsId!)) + " changed the rule") +
                 $" · {stale} session{(stale == 1 ? "" : "s")} received an earlier revision";
         }
         else summary = scene.Goal ?? "Task goal not reported";
@@ -74,6 +76,10 @@ internal static class ReplayLabels
         if (line.Length <= 72) return line.ToString();
         return line[..(char.IsHighSurrogate(line[71]) ? 71 : 72)].ToString() + "…";
     }
+    /// <summary>"your sentence", or "the approved sentence" where a session proposed these exact words and the
+    /// owner approved them as written.</summary>
+    internal static string OwnerSentence(WordsNode? words) => words?.ProposedBy is null ? "your sentence" : "the approved sentence";
+    internal static string OwnerSentenceTitle(WordsNode? words) => words?.ProposedBy is null ? "Your sentence" : "The approved sentence";
     internal static string WordsAuthor(string author, bool packagedRecording) => author == "you"
         ? packagedRecording ? "Recorded author" : "You"
         : author;
@@ -108,7 +114,7 @@ internal static class ReplayLabels
         : scene.Artifacts.TryGetValue(id, out var file) ? Path.GetFileName(file.Path.Replace('\\', '/'))
         : scene.Checks.TryGetValue(id, out var check) ? Result(check)
         : scene.Words.TryGetValue(id, out var words) ? words.Author != "you" ? "Recorded words · " + words.Author
-            : packagedRecording ? "Recorded sentence" : "Your sentence"
+            : packagedRecording ? "Recorded sentence" : OwnerSentenceTitle(words)
         : scene.Deliveries.Any(delivery => delivery.Packet == id) ? "Delivery" : "Observation not reported";
     internal static string Tip(ReplayScene scene, string id, bool full, bool packagedRecording = false)
     {

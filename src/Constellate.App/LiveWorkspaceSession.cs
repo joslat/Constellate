@@ -123,6 +123,7 @@ public sealed partial class LiveWorkspaceSession : IAsyncDisposable
             options.CodexAllowanceExecutablePath is not null, options.HandoverClaudeExecutablePath is not null);
         RunDirectory = run; DataDirectory = storage.DataDirectory; Workspace = storage.Workspace; sourceVersions = new(run); this.dotnetPath = dotnetPath;
         InitializeAllowance(options, allowanceReader, accountAllowanceReader);
+        LoadKeptChats();
     }
 
     public static Task<LiveWorkspaceSession> OpenAsync(LiveWorkspaceOptions options, Action<Action> dispatch, CancellationToken ct = default)
@@ -169,6 +170,7 @@ public sealed partial class LiveWorkspaceSession : IAsyncDisposable
         session.handoverAuthorizer = handoverAuthorizer;
         session.handoverConfirmer = handoverConfirmer;
         session.handoverCapture = handoverCapture;
+        session.ConfigureHome(options, paths.Binary);
         var stage = LiveWorkspaceStage.Store;
         var operation = LiveStoreOperation.SourceBinding;
         try
@@ -285,6 +287,8 @@ public sealed partial class LiveWorkspaceSession : IAsyncDisposable
                 options.WorkspacePath is null ? "Live private workspace" : "Selected local repository · fresh coding run", ct).ConfigureAwait(false);
             ct.ThrowIfCancellationRequested();
             if (!session.Status.Ready) throw new IOException("Coding readiness was not confirmed.");
+            // The workspace is open. Recording it in the home store runs beside the window and cannot fail the opening.
+            session.StartHomeRegistration();
             return session;
         }
         catch (Exception error) when (error is not OutOfMemoryException)
@@ -364,6 +368,10 @@ public sealed partial class LiveWorkspaceSession : IAsyncDisposable
             try { await originalMemory.ConfigureAwait(false); }
             catch (OperationCanceledException) { }
             catch (Exception error) when (error is not OutOfMemoryException) { failed = true; }
+        foreach (var originalPersonal in PersonalTasks())
+            try { await originalPersonal.ConfigureAwait(false); }
+            catch (OperationCanceledException) { }
+            catch (Exception error) when (error is not OutOfMemoryException) { /* The window showed the home store's own failure. */ }
         if (latestBrief is not null)
             try { await latestBrief.ConfigureAwait(false); }
             catch (OperationCanceledException) { }
@@ -373,6 +381,9 @@ public sealed partial class LiveWorkspaceSession : IAsyncDisposable
             catch (Exception error) when (error is not OutOfMemoryException) { /* The original command may have unconfirmed evidence. */ }
         if (briefEnd is not null)
             try { await briefEnd.ConfigureAwait(false); }
+            catch (Exception error) when (error is not OutOfMemoryException) { /* Request failures are shown by the original action. */ }
+        if (keptChatEnd is not null)
+            try { await keptChatEnd.ConfigureAwait(false); }
             catch (Exception error) when (error is not OutOfMemoryException) { /* Request failures are shown by the original action. */ }
         if (taskFinish is not null)
             try { await taskFinish.ConfigureAwait(false); }

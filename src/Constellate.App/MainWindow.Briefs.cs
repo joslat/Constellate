@@ -31,6 +31,11 @@ public sealed partial class MainWindow
         AutomationProperties.SetName(model, "Model");
         var ruleReview = new CheckBox { Name = "OwnedSessionRuleReadOnly", Content = "Review shared rules only" };
         ToolTip.SetTip(ruleReview, "Claude can look up shared rules by key. File tools are disabled.");
+        // Off unless the owner asks: only then does Claude Code keep its own session for this chat.
+        var keepChat = new CheckBox { Name = "OwnedSessionKeepChat", Content = ChatResumePresentation.OptIn, IsChecked = false };
+        var keepChatNote = Label(ChatResumePresentation.OptInNote, 11, Night.Secondary);
+        keepChatNote.Name = "OwnedSessionKeepChatNote";
+        keepChatNote.TextWrapping = TextWrapping.Wrap;
         var status = Label("", 11, Night.Secondary);
         status.TextWrapping = TextWrapping.Wrap;
         var send = new Button { Name = "ConfirmOwnedSession", Content = "Start Claude Code", IsEnabled = !string.IsNullOrWhiteSpace(input.Text) };
@@ -41,9 +46,9 @@ public sealed partial class MainWindow
         var pane = new StackPanel { Spacing = 9, Margin = new Thickness(26), Children =
         {
             Label("Start a session", 22), Label("Claude Code · " + workspace.ConfiguredWorkspaceName, 14), label,
-            Label("Model", 12), model, ruleReview, Label("Task brief", 12), input, status, toolbar
+            Label("Model", 12), model, ruleReview, keepChat, keepChatNote, Label("Task brief", 12), input, status, toolbar
         } };
-        var dialog = new Window { Name = "OwnedSessionForm", Title = "Start a session", Width = 540, Height = 506,
+        var dialog = new Window { Name = "OwnedSessionForm", Title = "Start a session", Width = 540, Height = 596,
             CanResize = false, WindowStartupLocation = WindowStartupLocation.CenterOwner, Content = new ScrollViewer { Content = pane } };
         OwnedBriefRequest? submitted = null;
         input.TextChanged += (_, _) => { _briefDraft = input.Text; send.IsEnabled = !string.IsNullOrWhiteSpace(input.Text); };
@@ -54,7 +59,7 @@ public sealed partial class MainWindow
         {
             if (_windowClosed || _actionPending || !workspace.CanStartBrief || string.IsNullOrWhiteSpace(input.Text)) return;
             try { submitted = workspace.CaptureBrief(input.Text, model.SelectedIndex == 1 ? ClaudeBriefModel.Haiku : ClaudeBriefModel.Sonnet,
-                ruleReview.IsChecked == true); }
+                ruleReview.IsChecked == true, keepChat.IsChecked == true); }
             catch (MindStoreException) { status.Text = "Enter a valid task brief."; return; }
             dialog.Close();
         };
@@ -86,6 +91,7 @@ public sealed partial class MainWindow
                 null => "Session start or exit is unconfirmed. Check Timeline for recorded evidence.",
                 { CleanupConfirmed: false } => "Claude Code cleanup is unconfirmed.",
                 { StartRecorded: false } => "Brief saved. Session start is unconfirmed.",
+                { SessionLeftOpen: true } => "Claude Code process exited. The chat is kept.",
                 { EndRecorded: true, ExitCode: { } exit } => $"Claude Code process exited with code {exit}.",
                 { EndRecorded: true } => "Claude Code process exited.",
                 _ => "Claude Code started. Process exit is unconfirmed."

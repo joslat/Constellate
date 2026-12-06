@@ -21,6 +21,13 @@ public sealed record LiveWorkspaceOptions(string DotnetPath, string? RelateBinar
     public Uri? MemoryOllamaEndpoint { get; init; }
     [JsonIgnore]
     internal WorkspaceSelection? DesktopSelection { get; init; }
+    /// <summary>The folder of the home store, which holds the personal mind. Null opens no home store: nothing is read or
+    /// written outside the workspace. The desktop launch supplies the profile default; see <see cref="HomeStore.DefaultRoot()"/>.
+    /// The folder is in the owner's profile, so it is never written into a report. A folder that cannot be used never
+    /// stops the workspace from opening: <see cref="Validate"/> does not look at it, the workspace opens without a home
+    /// store, and the window says why; see <see cref="HomeStore.ProblemWith"/>.</summary>
+    [JsonIgnore]
+    public string? HomeRoot { get; init; }
 
     internal (string Binary, string Root, string Dotnet, string HostDll) Validate()
     {

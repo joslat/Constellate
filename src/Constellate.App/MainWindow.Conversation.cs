@@ -150,6 +150,10 @@ public sealed partial class MainWindow
         }
         foreach (var file in scene.Artifacts.Values.Where(file => file.Session == session.Id))
             lines.Add((file.ObservationSequence, (SceneKind.FileWritten, file.Id), () => Link(file.Path, file.Id, SceneKind.FileWritten)));
+        // Added last, so that it follows every row the ledger had recorded when Claude Code was started again.
+        if (!_controller.IsReplay && _workspace is { } resumeOwner)
+            foreach (var after in resumeOwner.ChatContinuations(session.Id))
+                lines.Add((after, (SceneKind.SessionContinued, "chat-continuation:" + after), ConversationResumeMarker));
         var ordered = lines.OrderBy(item => item.Sequence).ToArray();
         var previousRow = _conversationSelectedRow;
         if (followHistory) _conversationSelectedRow = ordered.Length > 0 ? ordered[^1].Key : null;
@@ -177,6 +181,8 @@ public sealed partial class MainWindow
             _details.Children.Add(use);
             Link("Review Overseer permissions in Inspector", session.Id);
         }
+        RenderConversationClosed(session);
+        RenderChatResume(session);
         RenderOwnedSessionCommands(session, includeLiveControls: true, showHistory: false);
     }
 

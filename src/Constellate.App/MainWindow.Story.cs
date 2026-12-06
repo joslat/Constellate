@@ -162,7 +162,7 @@ public sealed partial class MainWindow
             var twoRevisions = model.EarlierInstruction is not null && scene.Ancestors(rule.Id).Count == 1;
             Text(changed, twoRevisions ? "Current rule · R2" : "Current rule", true); Text(changed, rule.Text ?? "Rule words are not reported.");
             var actualWords = rule.Basis == "user-stated" && rule.WordsId is { } wordId && scene.Words.TryGetValue(wordId, out var human) && human.Author == "you" && human.Text == rule.Text;
-            Text(changed, actualWords ? RecordedSentenceCaption + "." : rule.Basis == "agent-inferred" ? "An assumption, not a recorded human correction." : "Recorded basis: " + (rule.Basis ?? "not reported") + ". A matching human interaction is not reported.");
+            Text(changed, actualWords ? SentenceCaption(scene.Words.GetValueOrDefault(rule.WordsId!)) + "." : rule.Basis == "agent-inferred" ? "An assumption, not a recorded human correction." : "Recorded basis: " + (rule.Basis ?? "not reported") + ". A matching human interaction is not reported.");
             if (rule.ImportedOrigins is { Count: > 0 }) Text(changed, "Imported history is also present; original imported states are source claims.");
             if (model.EarlierInstruction is { } earlier)
             {
@@ -213,7 +213,7 @@ public sealed partial class MainWindow
             // The read-only caveat for recorded history is kept at Full detail, under the header.
             Text(next, saved ? "Saved checkpoint generation cannot resume here. Inspect its recorded result." : model.Latest is not null ? "Follow the recorded result back to where it came from." : "Inspect the recorded evidence.");
             if (model.Latest is { } latest) Link(next, model.HumanSentence is not null
-                ? PackagedRecording ? "Inspect result → recorded sentence" : "Inspect result → your sentence"
+                ? PackagedRecording ? "Inspect result → recorded sentence" : "Inspect result → " + ReplayLabels.OwnerSentence(model.HumanSentence)
                 : "Inspect the importer check", latest.Id);
             else if (model.ObservedChecks.Count > 0) next.Children.Add(ActionButton("Inspect recorded checks", () => _controller.SetView(ReplayView.Timeline)));
             else if (model.Instruction is { } instruction) Link(next, "Inspect the rule", instruction.Id);

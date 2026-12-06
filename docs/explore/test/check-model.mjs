@@ -10,7 +10,7 @@ import { readFileSync, existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 import { decodeBuild, decodeLoop, staleWork, docsShare, commitsUnder, revisionsInForce, findDecision, shareUnder, BANDS,
-  mostRewritten, rulesOlderThanFiles, underInstructions, rewritesSince, commitsMadeUnderBoth, phraseStood, pathsTheTreeNoLongerHas, loopTimeline, loopAt } from '../js/model.js';
+  mostRewritten, rulesOlderThanFiles, underInstructions, rewritesSince, commitsMadeUnderBoth, phraseStood, pathsTheTreeNoLongerHas, loopTimeline, loopAt, wordedBy } from '../js/model.js';
 import * as Q from '../js/cypher.js';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../..');
@@ -111,6 +111,35 @@ check('loop 01 stale holders', loop.stale.map((s) => s.session.props.role).sort(
 const [l2] = query('demo/constellate-loop.rl', fileText('demo/queries/02-path-to-your-words.cypher'));
 check('loop 02 path', loop.paths.map((p) => [p.check.props.rowCount, p.artifact.props.path, p.session.props.role, p.words.props.text]),
   l2.map((r) => [r.rows, r.file, r.session, r.words]));
+
+// The links of the event log, the proposals and the approval (demo/queries/04), and who worded the approved sentence.
+const [l4] = query('demo/constellate-loop.rl', fileText('demo/queries/04-what-the-event-log-recorded.cypher'));
+const recordedBy = (e) => loop.outs(e, 'RECORDS');
+const reachesRule = loop.of('SceneEvent').filter((e) => recordedBy(e).some((x) => ['INCLUDES', 'PROPOSES', 'APPROVES'].some((t) => loop.outs(x, t).length)));
+check('loop 04: the entries that reach a rule, by sequence number and what they recorded',
+  reachesRule.map((e) => [e.props.seq, recordedBy(e)[0].label]).sort((a, b) => a[0] - b[0]), l4.map((r) => [r.entry, r.recorded]));
+const [alone] = query('demo/constellate-loop.rl', 'MATCH (n) WHERE NOT (n)--() RETURN labels(n)[0] AS label ORDER BY label');
+check('loop: nodes without a relationship, in the data file and in the store',
+  loop.all.filter((x) => !x.out.length && !x.in.length).map((x) => x.label).sort(), alone.map((r) => r.label));
+check('loop: every event-log entry records exactly one node', loop.of('SceneEvent').map((e) => recordedBy(e).length).every((k) => k === 1), true);
+check('loop: each proposal has its rule, its revision and its session; the approval its revision and its proposal',
+  [loop.of('LedgerProposal').map((p) => [loop.ins(p, 'HAS_PROPOSAL')[0]?.props.key === p.props.key, loop.outs(p, 'PROPOSES')[0]?.props.id === p.props.revision, loop.outs(p, 'MADE_BY')[0]?.label]),
+    loop.of('LedgerApproval').map((a) => [loop.outs(a, 'APPROVES')[0]?.props.id === a.props.result, loop.outs(a, 'ANSWERS')[0]?.props.revision === a.props.candidate])],
+  [loop.of('LedgerProposal').map(() => [true, true, 'Session']), loop.of('LedgerApproval').map(() => [true, true])]);
+// In the recorded run the Proposer's proposal held other words than the approved sentence: the label names no proposer.
+const approvedRevision = loop.of('Revision').find((v) => v.props.state === 'approved');
+const proposalEntry = JSON.parse(loop.ins(loop.ins(approvedRevision, 'PROPOSES')[0], 'RECORDS')[0].props.json);
+check('loop: the approved sentence differs from the words of the proposal the log recorded, so no proposer is named',
+  [proposalEntry.Payload.Revision.text === approvedRevision.props.text, wordedBy(loop, approvedRevision)], [false, null]);
+// The same data with the proposal's words made equal to the approved sentence: the label names the session that proposed.
+{
+  const raw = read('docs/explore/data/loop.json');
+  const eventRow = raw.nodes.rows.find(([, labels, props]) => labels[0] === 'SceneEvent' && props.seq === proposalEntry.Seq);
+  const entry = JSON.parse(eventRow[2].json); entry.Payload.Revision.text = approvedRevision.props.text; eventRow[2].json = JSON.stringify(entry);
+  const same = decodeLoop(raw);
+  check('loop: where a session proposed the approved words exactly, the label names that session',
+    wordedBy(same, same.of('Revision').find((v) => v.props.state === 'approved'))?.props.role, 'Proposer');
+}
 
 // ---- The recorded loop in time: the replay ---------------------------------------------------------
 // Every mark the loop drawing shows has a moment taken from a recorded value, the three story steps resolve to

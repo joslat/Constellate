@@ -211,7 +211,9 @@ public sealed class StandardCliLaunch
                 if (!brief.RuleReadOnly) Add("Read", "Write", "Edit", "mcp__constellate__list_decisions");
                 Add("mcp__constellate__read_decision", "--disallowedTools", "mcp__constellate__propose_revision",
                     "mcp__constellate__read_evidence", "--permission-mode", "manual", "--permission-prompts", "none", "--disable-slash-commands",
-                    "--no-chrome", "--no-session-persistence");
+                    "--no-chrome");
+                // Unchanged without the owner's opt-in: the one flag that disables Claude Code's own session persistence.
+                Add(ClaudeChatRetention.Arguments(brief.Retention));
                 if (options.BitdeerRoute?.ClientLimitsEnabled == true) Add("--max-budget-usd", "0.25", "--max-turns", "8");
                 if (brief.Interaction is not null) Add("--input-format", "stream-json", "--replay-user-messages");
                 Add("--append-system-prompt", brief.Policy);
@@ -383,7 +385,7 @@ public sealed class StandardCliLaunch
         }
     }
 
-    private static void CreatePrivate(string path)
+    internal static void CreatePrivate(string path)
     {
         RealPath(path); if (Path.Exists(path)) throw Invalid();
         if (OperatingSystem.IsWindows())

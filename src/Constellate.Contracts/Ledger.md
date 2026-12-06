@@ -89,6 +89,62 @@ superseded. Delivery basis is tool returned, hook returned or sent by you. It re
 through the stated route. An owned session command may separately confirm the native input
 echo. The Inspector shows available acknowledgement evidence and leaves model use unreported.
 
+## Links from proposals, approvals and the event log
+
+Added on 6 December 2026 with the user's approval ("You can add relationships"). These relationships
+join the operational nodes to the story graph. They add no story node and no story relationship: the
+authored story stays at 23 nodes and 32 relationships between them, and every existing query returns
+what it returned before.
+
+| From | Relationship | To | Written when, and by which fixed statement |
+|---|---|---|---|
+| Decision | HAS_PROPOSAL | LedgerProposal | an applied InputNeeded proposal; the statement that creates the LedgerProposal |
+| LedgerProposal | PROPOSES | Revision | the same statement; the candidate named by `LedgerProposal.revision` |
+| LedgerProposal | MADE_BY | Session | the same statement; the session that proposed, which is the envelope Session |
+| LedgerApproval | APPROVES | Revision | an applied InputAnswered approval; the statement that creates the LedgerApproval; the revision named by `LedgerApproval.result` |
+| LedgerApproval | ANSWERS | LedgerProposal | the same statement, when the approval answered a session's proposal; the proposal whose `revision` is `LedgerApproval.candidate` |
+| SceneEvent | RECORDS | the one node the applied event wrote | one fixed statement for each target label, in the transaction that creates the SceneEvent |
+
+The properties these nodes already carried (`key`, `revision`, `expectedHead`, `candidate`, `result`,
+`replaces`, `interaction`) stay, and the store still reads by them. The relationships are what a reader
+of the graph follows.
+
+A rule's history is a path. `(Decision)-[:HEAD]->(Revision)-[:SUPERSEDES*0..]->(Revision)` reaches every
+revision that was ever the head. It does not reach a candidate that a session proposed against an
+existing head and that was never approved, or that was approved under a fresh revision id. That
+candidate is reached by `(Decision)-[:HAS_PROPOSAL]->(LedgerProposal)-[:PROPOSES]->(Revision)`. With
+both, every Revision of a Decision is reachable from it by relationship.
+
+An approval of a host-created `MindFileCandidate` has no LedgerProposal. It gets APPROVES and no ANSWERS.
+
+RECORDS is written only for an event whose projection is applied, and only when that event names exactly
+one node of the kinds below. A raw-only event verifies nothing and is never linked, even when it names a
+node that exists. The event's kind selects the statement; the id is a parameter.
+
+| Applied event | RECORDS target |
+|---|---|
+| SessionStarted, SessionEnded | the envelope Session |
+| ToolReturned delivery, InputAnswered composer delivery | the Packet |
+| FileWritten with one version | the Artifact |
+| CheckRecorded | the Check |
+| InputNeeded proposal | the LedgerProposal |
+| InputAnswered approval | the LedgerApproval |
+| TurnEnded words-only | the Interaction |
+| RuleRetentionChanged | the Revision |
+
+Every other applied kind stays unlinked: a bootstrap SettingsChanged and a FileWritten of several
+versions name more than one node, and the task, command, run, worktree, hand-over, retraction and
+artifact-commit events have no reviewed target yet. No target is invented. An unlinked event is still
+in the log, in order, with its JSON.
+
+ConstellateSchema stays alone. It is the version marker and the sequence counter of the store, and it
+describes no node of the story.
+
+These relationships are additive and keep schema v2. A store written before them opens as it did:
+nothing is read through them, and no upgrade runs. Its older proposals, approvals and events simply
+lack the links; what is written after the store is opened has them. A new approval of an older,
+unlinked proposal is linked to it, because the statement finds the proposal by its `revision` property.
+
 ## Proposals and approval
 
 A Decision without HEAD is an empty key. Its first proposal may have no Check evidence and

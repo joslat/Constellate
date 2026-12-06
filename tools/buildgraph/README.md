@@ -195,7 +195,8 @@ tasks. `loop.json` holds every node and relationship of the loop store. Tables a
 file has a `meta` block with the store, `builtFrom` (build store), counts by label and type, the
 total entries, the queries that drew it and the script that wrote it. The output is ordered and
 carries no time stamp: deleting both files and running the script again gave the same SHA-256.
-On 5 December, from the shipped stores, `build.json` was 422,073 bytes and `loop.json` 40,356.
+On 5 December, from the shipped stores, `build.json` was 422,073 bytes and `loop.json` 40,356. On 6 December the
+loop store gained the links of its event log; `loop.json` is 41,236 bytes and `build.json` is unchanged.
 
 To review citations by hand, `Build-Graph.ps1 -CitationLog <file>` writes one line per resolved
 hex run: the record, the run, the commit, and `exact` or `stripped`.

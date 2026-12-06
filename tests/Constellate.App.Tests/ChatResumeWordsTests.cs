@@ -1,0 +1,92 @@
+using Constellate.Recorder.Hooks;
+using Xunit;
+
+namespace Constellate.App.Tests;
+
+/// <summary>
+/// The sentences a person reads when Claude Code did not continue a kept chat, and the Inspector's line about the exit of a
+/// kept chat's last process. Each is built from what the launcher observed, so each case here is one set of observations.
+/// </summary>
+public sealed class ChatResumeWordsTests
+{
+    private const string NothingStarted = " Constellate started nothing in its place.";
+    private const string CleanupUnconfirmed = " Claude Code cleanup is unconfirmed.";
+    private static readonly DateTimeOffset At = new(2026, 12, 6, 10, 46, 25, TimeSpan.Zero);
+
+    [Fact]
+    public void ADifferentSessionIsSaidAsObservedAndPromisesNothingAboutWhatClaudeCodeStarted()
+    {
+        // The owner's message had been written to the process before it reported which session it opened.
+        var sent = ChatResumePresentation.RefusalCause(Refusal(StandardCliOutcome.InvalidProtocol, -1) with
+        {
+            ResumeSessionMismatch = true, MessageWritten = true
+        });
+        Assert.Equal("Claude Code opened a different session than the saved one. Your message had already been sent to it. " +
+            "Constellate stopped that process and recorded none of its reply.", sent);
+        // Nothing here says that no new chat was started, or that nothing of that process was recorded: its exit is.
+        Assert.DoesNotContain("No new chat", sent, StringComparison.Ordinal);
+        Assert.DoesNotContain("nothing", sent, StringComparison.OrdinalIgnoreCase);
+
+        // Without a message there is no reply to speak of.
+        Assert.Equal("Claude Code opened a different session than the saved one. Constellate stopped that process.",
+            ChatResumePresentation.RefusalCause(Refusal(StandardCliOutcome.InvalidProtocol, -1) with { ResumeSessionMismatch = true }));
+        Assert.Equal("Claude Code did not resume this chat.", ChatResumePresentation.Refused);
+    }
+
+    [Fact]
+    public void AnExitBeforeTheSavedSessionWasReportedIsSaidWithItsOwnCodeAndNothingIsCalledStopped()
+    {
+        Assert.Equal("Claude Code exited with code 1 before it reported the saved session." + NothingStarted,
+            ChatResumePresentation.RefusalCause(Refusal(StandardCliOutcome.NativeFailure, 1)));
+        // The process ended by itself with code 0 and no frame of it failed: nothing was stopped and there was no reply.
+        var clean = ChatResumePresentation.RefusalCause(Refusal(StandardCliOutcome.InvalidProtocol, 0));
+        Assert.Equal("Claude Code exited with code 0 before it reported the saved session." + NothingStarted, clean);
+        Assert.DoesNotContain("stopped", clean, StringComparison.Ordinal);
+        Assert.DoesNotContain("reply", clean, StringComparison.Ordinal);
+        // A frame that was not accepted is said as that.
+        Assert.Equal("Claude Code sent output that Constellate did not accept, before the saved session was confirmed." + NothingStarted,
+            ChatResumePresentation.RefusalCause(Refusal(StandardCliOutcome.InvalidProtocol, 0) with { ResumeFrameRefused = true }));
+        // An exit code that a stop may have produced is not reported as Claude Code's own exit.
+        Assert.Equal("Claude Code’s process ended before it reported the saved session." + NothingStarted,
+            ChatResumePresentation.RefusalCause(Refusal(StandardCliOutcome.InvalidProtocol, -1)));
+        // Unconfirmed cleanup is added to whatever was observed.
+        Assert.Equal("Claude Code exited with code 1 before it reported the saved session." + NothingStarted + CleanupUnconfirmed,
+            ChatResumePresentation.RefusalCause(Refusal(StandardCliOutcome.NativeFailure, 1, cleanupConfirmed: false)));
+    }
+
+    [Fact]
+    public void TheInspectorSaysWhichExitTheLedgerHoldsWhichIsHeldAndWhichIsUnconfirmed()
+    {
+        var time = ReplayTime.Format(At);
+        Assert.Equal("Process exited " + time, ChatResumePresentation.ExitLine(At, null));
+        // The ledger's own end comes first, whatever is held.
+        Assert.Equal("Process exited " + time, ChatResumePresentation.ExitLine(At, new(At.AddMinutes(-1), 1, Settled: false, Open: false)));
+        Assert.Equal("Process exit not reported", ChatResumePresentation.ExitLine(null, null));
+        Assert.Equal("Process exit not reported", ChatResumePresentation.ExitLine(null, new(null, null, Settled: false, Open: true)));
+        Assert.Equal("Last Claude Code process exited " + time + ". The chat is kept, so the ledger records no end.",
+            ChatResumePresentation.ExitLine(null, new(At, 0, Settled: true, Open: true)));
+        Assert.Equal("Last Claude Code process exited " + time + ". That exit is not in the ledger. End Session records it.",
+            ChatResumePresentation.ExitLine(null, new(At, 0, Settled: true, Open: false)));
+        Assert.Equal("Last Claude Code process exited " + time + " with code 1. Its cleanup is unconfirmed, so the ledger records no end.",
+            ChatResumePresentation.ExitLine(null, new(At, 1, Settled: false, Open: true)));
+    }
+
+    [Fact]
+    public void TheOptInSaysWhatTheOptionDoesAndThatContinuingIsNotYetVerified()
+    {
+        Assert.Equal("This starts Claude Code without --no-session-persistence, so that it can keep this chat. " +
+            "Constellate keeps a note of Claude Code’s session id in its private run folder, not in the repository, the ledger or .mind. " +
+            "Continuing a kept chat has not yet been verified with a real Claude Code session.", ChatResumePresentation.OptInNote);
+        // What only a real Claude Code session could show is not stated as fact anywhere a person reads it.
+        Assert.Equal("Claude Code was started again for this chat and reported the saved session id.", ChatResumePresentation.Confirmed);
+        Assert.Equal("Claude Code was started with this chat’s saved id and accepts messages. It has not yet reported which session it opened.",
+            ChatResumePresentation.Ready);
+        Assert.Equal("Resume session starts Claude Code again and asks it to continue that saved chat. " +
+            "The messages in Conversation are the ledger’s record, not Claude Code’s saved context.", ChatResumePresentation.LedgerNote);
+        Assert.Equal("Context recall: not verified", ChatResumePresentation.Recall);
+    }
+
+    private static ClaudeBriefResult Refusal(StandardCliOutcome outcome, int? exitCode, bool cleanupConfirmed = true) =>
+        new(outcome, StartRecorded: true, EndRecorded: cleanupConfirmed, exitCode, ReportedModel: null, ResultSucceeded: null,
+            ClientCostUsd: null, cleanupConfirmed) { ResumeRefused = true, ProcessStarted = true };
+}

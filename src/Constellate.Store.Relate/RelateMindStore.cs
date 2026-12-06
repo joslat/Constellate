@@ -197,6 +197,7 @@ public sealed partial class RelateMindStore : IMindStore, IAsyncDisposable
                 ? Text(canonical.Payload.GetProperty("Packet"), "id") : null
         };
         await Run(tx, "CREATE (e:SceneEvent {workspace:$workspace,sourceId:$source,seq:$seq,json:$json,content:$content,owner:$owner,receipt:$receipt,projection:$projection,export:$export,late:$late,at:datetime($at),composerWords:$composerWords}) SET e.interaction=$interaction,e.checkId=$checkId,e.artifactCommitKey=$artifactCommitKey,e.exportSource=$exportSource,e.packetId=$packetId", values);
+        if (applied) await LinkRecordedAsync(tx, canonical);
         await Run(tx, "MATCH (s:ConstellateSchema {id:'constellate-ledger'}) SET s.lastSeq=$seq, s.lastAt=CASE WHEN s.lastAt IS NULL OR s.lastAt < datetime($at) THEN datetime($at) ELSE s.lastAt END", values);
         return new(canonical, new(id, options.Workspace, canonical.SourceId, seq), new(applied ? ProjectionDisposition.Applied : ProjectionDisposition.RawOnly, export, late));
     }

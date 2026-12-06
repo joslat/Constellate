@@ -1,0 +1,1281 @@
+using System.Reflection;
+using System.Security.Cryptography;
+using System.Text;
+using System.Text.Json;
+using Avalonia.Controls;
+using Avalonia.Headless;
+using Avalonia.Headless.XUnit;
+using Avalonia.Interactivity;
+using Avalonia.LogicalTree;
+using Avalonia.Threading;
+using Constellate.Contracts;
+using Constellate.Recorder.Hooks;
+using Xunit;
+
+namespace Constellate.App.Tests;
+
+/// <summary>
+/// Continuing an opted-in Claude Code chat after the app has been closed, in a live selected workspace. The store, the host,
+/// the bridge, the launcher and the window are the product's own. The Claude Code process is
+/// <see cref="ControlledOwnedClaudeChild"/>: no model runs, and no real Claude Code session is kept or resumed.
+/// </summary>
+public sealed class ChatResumeTests(ITestOutputHelper output)
+{
+    private const string RuleKey = "rule";
+    private const string Brief = "Review the shared rule named rule.";
+    private const string FirstFollowUp = "First follow-up, before the restart.";
+    private const string AfterRestart = "And this one after the restart.";
+    private const string SecondAfterRestart = "A second one after the restart.";
+    private const string AfterSecondRestart = "And one after the second restart.";
+    private const string LookupAfterRestart = "Look the rule up again with this exact input: {\"key\":\"rule\"}";
+    private const string SecondBrief = "Review the shared rule named rule a second time.";
+    private const string SecondNativeSession = "controlled-second-session";
+    private const string Busy = "Another owned session is open. Resume is available after it ends.";
+
+    // The product's words, copied from its source. A wording change must fail a test here.
+    private const string OptIn = "Keep this chat so it can be continued after a restart";
+    private const string OptInNote = "This starts Claude Code without --no-session-persistence, so that it can keep this chat. " +
+        "Constellate keeps a note of Claude Code’s session id in its private run folder, not in the repository, the ledger or .mind. " +
+        "Continuing a kept chat has not yet been verified with a real Claude Code session.";
+    private const string Section = "SAVED CHAT";
+    private const string Offer = "This chat was started so that Claude Code keeps its own context for it on this machine. " +
+        "Constellate is running no Claude Code process for it now.";
+    private const string LedgerNote = "Resume session starts Claude Code again and asks it to continue that saved chat. " +
+        "The messages in Conversation are the ledger’s record, not Claude Code’s saved context.";
+    private const string ResumeButton = "Resume session";
+    private const string Ready = "Claude Code was started with this chat’s saved id and accepts messages. " +
+        "It has not yet reported which session it opened.";
+    private const string Confirmed = "Claude Code was started again for this chat and reported the saved session id.";
+    private const string Recall = "Context recall: not verified";
+    private const string Refused = "Claude Code did not resume this chat.";
+    private const string RefusedByExit = "Claude Code exited with code 1 before it reported the saved session. " +
+        "Constellate started nothing in its place.";
+    private const string RefusedByOtherSession = "Claude Code opened a different session than the saved one. " +
+        "Your message had already been sent to it. Constellate stopped that process and recorded none of its reply.";
+    private const string RefusedEarlier = "Resume session was refused in an earlier run of this app. The cause shown then was not kept.";
+    private const string CleanupUnconfirmed = " Claude Code cleanup is unconfirmed.";
+    private const string EndUnconfirmed = "The end of this session is not confirmed, so the ledger records none.";
+    private const string NoKeptChatEnd = "End Session is not offered here: no confirmed exit of this chat’s last Claude Code process is held.";
+    private const string KeptChatEndAfterResume = "It is offered after Resume session.";
+    private const string EndRequestedExitUnconfirmed = "End requested. Process exit is unconfirmed.";
+    private const string Blocked = "This chat cannot be continued here. A message sent to it has no recorded result, " +
+        "and the ledger takes no further turn after that.";
+    private const string Incomplete = "Resume did not complete. Whether Claude Code started is not reported. Resume session can be tried again.";
+    private const string KeptChatEnded = "End requested. The exit of this chat’s last Claude Code process was recorded.";
+    private const string HistoryKept = "The recorded conversation is kept.";
+    private const string Marker = "Claude Code was started again here to continue this chat. " +
+        "The messages above are the ledger’s record. Claude Code’s saved context is not shown.";
+    private const string Policy = "Review only the workspace rules available from Constellate. Use the requested rule keys and report what you find.";
+
+    // What one finished first turn of a rule-review session puts in the ledger today, with or without the opt-in.
+    private static readonly string[] FirstTurnLedger =
+    [
+        "TaskCreated/Applied", "SessionStarted/Applied", "HarnessObserved/RawOnly", "ToolReturned/Applied",
+        "HarnessObserved/RawOnly", "TurnEnded/Applied"
+    ];
+
+    [AvaloniaFact]
+    public async Task TheOptInIsOffByDefaultAndSaysWhatIsKeptAndWhere()
+    {
+        await using var chat = await Chat.OpenAsync(output);
+        Click(chat.Window, "StartOwnedSession");
+        var form = Assert.Single(chat.Window.OwnedWindows, dialog => dialog.Name == "OwnedSessionForm");
+        var keep = Find<CheckBox>(form, "OwnedSessionKeepChat");
+        Assert.Equal(OptIn, keep.Content);
+        Assert.False(keep.IsChecked);
+        Assert.True(keep.IsEffectivelyVisible && keep.IsEffectivelyEnabled);
+        var note = Find<TextBlock>(form, "OwnedSessionKeepChatNote");
+        Assert.Equal(OptInNote, note.Text);
+        Assert.True(note.IsEffectivelyVisible);
+        // It sits with the other choice of the same form, and that one is unchanged.
+        Assert.Equal(new object?[] { "Review shared rules only", OptIn }, form.GetLogicalDescendants().OfType<CheckBox>().Select(box => box.Content));
+        Click(form, "CancelOwnedSession");
+        Assert.Empty(chat.Window.OwnedWindows);
+        // Opening and closing the form starts nothing and keeps nothing.
+        Assert.Empty(chat.Journal("launch"));
+        Assert.False(Directory.Exists(Path.Combine(chat.RunRoot, ClaudeChatResumeRecords.Folder)));
+    }
+
+    [AvaloniaFact]
+    public async Task WithoutTheOptInTheLaunchIsWhatItWasAndNothingIsKeptOrOffered()
+    {
+        await using var chat = await Chat.OpenAsync(output);
+        var before = chat.RepositoryFiles();
+        await chat.StartSessionAsync(keepChat: false);
+        var session = chat.Session;
+
+        // Argument for argument what the launcher passed before this feature existed.
+        Assert.Equal(chat.ExpectedLaunch(["--no-session-persistence"]), chat.Launches().Single());
+        Assert.Empty(chat.Journal("kept"));
+        Assert.Equal(FirstTurnLedger, chat.Ledger());
+        Assert.False(Directory.Exists(Path.Combine(chat.RunRoot, ClaudeChatResumeRecords.Folder)));
+        Assert.Equal(before, chat.RepositoryFiles());
+        Assert.Null(chat.Owner.ChatResume(session));
+        Assert.DoesNotContain(chat.Window.GetLogicalDescendants().OfType<TextBlock>(), block => block.Text == Section);
+
+        // Closing the app records the exit of the process, as it always has, and reopening offers nothing.
+        await chat.ReopenAsync();
+        var reopened = chat.Session;
+        Assert.Equal(session.Id, reopened.Id);
+        Assert.NotNull(reopened.Ended);
+        Assert.Equal("SessionEnded/Applied", chat.Ledger().Last());
+        Assert.Null(chat.Owner.ChatResume(reopened));
+        Assert.False(chat.Owner.CanResumeChat(reopened));
+        Assert.Equal(new[] { "Process exited " + ReplayTime.Format(reopened.Ended) }, After(chat.Window, "OwnedSessionBrief", 1));
+        Click(chat.Window, "OpenConversationSession");
+        Assert.DoesNotContain(chat.Window.GetLogicalDescendants().OfType<Control>(),
+            control => control.Name is "ResumeOwnedChat" or "ChatResumeOffer" or "ChatResumeStatus" or "ConversationClosed");
+        Assert.DoesNotContain(chat.Window.GetLogicalDescendants().OfType<TextBlock>(), block => block.Text == Section);
+        Assert.False(Find<TextBox>(chat.Window, "OwnedFollowUpInput").IsEffectivelyVisible);
+        Assert.Single(chat.Launches());
+    }
+
+    [AvaloniaFact]
+    public async Task WithTheOptInClaudeCodeKeepsItsSessionAndOnlyThePrivateRunFolderRecordsWhereItIs()
+    {
+        await using var chat = await Chat.OpenAsync(output);
+        var before = chat.RepositoryFiles();
+        await chat.StartSessionAsync(keepChat: true);
+        var session = chat.Session;
+
+        // The same launch without the one flag that disables Claude Code's own persistence. Nothing is resumed.
+        Assert.Equal(chat.ExpectedLaunch([]), chat.Launches().Single());
+        Assert.Equal(ControlledOwnedClaudeChild.NativeSession, chat.Journal("kept").Single().GetProperty("session").GetString());
+
+        // The app's private run folder holds one record: where the native session is and how its process was started.
+        var folder = Path.Combine(chat.RunRoot, ClaudeChatResumeRecords.Folder);
+        var path = Assert.Single(Directory.GetFiles(folder));
+        Assert.Equal(ClaudeChatResumeRecords.PathFor(chat.RunRoot, chat.Owner.Workspace, session.Id), path);
+        using (var record = JsonDocument.Parse(await File.ReadAllTextAsync(path, TestContext.Current.CancellationToken)))
+        {
+            var root = record.RootElement;
+            Assert.Equal(new[]
+            {
+                "version", "workspace", "session", "task", "harness", "nativeSession", "checkout", "model", "ruleReadOnly", "lastExitAt", "lastExitCode",
+                "lastExitUnsettled", "resumeRefused"
+            }, root.EnumerateObject().Select(property => property.Name));
+            // No process of this chat has exited yet, and nothing has refused to continue it.
+            Assert.Equal((JsonValueKind.Null, JsonValueKind.Null), (root.GetProperty("lastExitAt").ValueKind, root.GetProperty("lastExitCode").ValueKind));
+            Assert.Equal((JsonValueKind.False, JsonValueKind.False),
+                (root.GetProperty("lastExitUnsettled").ValueKind, root.GetProperty("resumeRefused").ValueKind));
+            Assert.Equal(1, root.GetProperty("version").GetInt32());
+            Assert.Equal(chat.Owner.Workspace, root.GetProperty("workspace").GetString());
+            Assert.Equal(session.Id, root.GetProperty("session").GetString());
+            Assert.Equal(session.Task, root.GetProperty("task").GetString());
+            Assert.Equal("claude-code", root.GetProperty("harness").GetString());
+            Assert.Equal(ControlledOwnedClaudeChild.NativeSession, root.GetProperty("nativeSession").GetString());
+            Assert.Equal(chat.Repository, root.GetProperty("checkout").GetString());
+            Assert.Equal("sonnet", root.GetProperty("model").GetString());
+            Assert.True(root.GetProperty("ruleReadOnly").GetBoolean());
+        }
+        // It holds none of the conversation.
+        var text = await File.ReadAllTextAsync(path, TestContext.Current.CancellationToken);
+        Assert.DoesNotContain(Brief, text, StringComparison.Ordinal);
+        Assert.DoesNotContain("Controlled reply", text, StringComparison.Ordinal);
+
+        // The workspace repository holds what it held, and nothing of the record. The ledger holds what it holds today.
+        Assert.Equal(before, chat.RepositoryFiles());
+        Assert.False(Path.GetFullPath(folder).StartsWith(Path.GetFullPath(chat.Repository) + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase));
+        Assert.DoesNotContain(Directory.EnumerateFileSystemEntries(chat.Repository, "*", SearchOption.AllDirectories),
+            entry => Path.GetFileName(entry) is var name && (name == ClaudeChatResumeRecords.Folder || name == Path.GetFileName(path)));
+        Assert.Equal(FirstTurnLedger, chat.Ledger());
+
+        // While its own process runs there is nothing to resume.
+        Assert.Null(chat.Owner.ChatResume(session));
+        Assert.DoesNotContain(chat.Window.GetLogicalDescendants().OfType<Button>(), button => button.Name == "ResumeOwnedChat");
+    }
+
+    [AvaloniaFact]
+    public async Task AfterClosingAndReopeningTheChatIsOfferedAndResumeContinuesThatExactSessionOnTheSameLedgerSession()
+    {
+        await using var chat = await Chat.OpenAsync(output);
+        await chat.StartSessionAsync(keepChat: true);
+        var original = chat.Session;
+        Click(chat.Window, "OpenConversationSession");
+        await chat.SendAsync(FirstFollowUp);
+        Assert.Equal(new[] { Brief, FirstFollowUp }, chat.Messages());
+        var deliveries = chat.Controller.Scene.Deliveries.Select(delivery => delivery.Packet).ToArray();
+        Assert.Single(deliveries);
+
+        // Closing the app stops the process. The chat is not ended, so the ledger records no session end.
+        await chat.ReopenAsync();
+        var session = chat.Session;
+        Assert.Equal((original.Id, original.Task, original.Started), (session.Id, session.Task, session.Started));
+        Assert.Null(session.Ended);
+        Assert.DoesNotContain(chat.Ledger(), row => row.StartsWith("SessionEnded", StringComparison.Ordinal));
+        // Reopening alone starts no process.
+        Assert.Single(chat.Launches());
+        Assert.Equal(ChatResumeState.Available, chat.Owner.ChatResume(session)?.State);
+
+        // Inspector: the exit Constellate saw and holds privately, and the offer, where the owner looks at the session.
+        Assert.Equal(new[] { LastExit(chat.HeldExit(session)) }, After(chat.Window, "OwnedSessionBrief", 1));
+        Assert.Equal(new[] { Offer, LedgerNote, ResumeButton },
+            After(chat.Window, chat.Window.GetLogicalDescendants().OfType<TextBlock>().Single(block => block.Text == Section), 3));
+        // Conversation: the turns the ledger recorded, read-only, then the same offer beneath them.
+        Click(chat.Window, "OpenConversationSession");
+        Assert.Equal(new[]
+        {
+            "Task brief | " + Brief, "Claude Code | Controlled reply 1.",
+            "Recorded author | " + FirstFollowUp + " | Claude reported a successful turn", "Claude Code | Controlled reply 2.",
+            Section, Offer, LedgerNote, ResumeButton
+        }, Thread(chat.Window));
+        Assert.False(Find<TextBox>(chat.Window, "OwnedFollowUpInput").IsEffectivelyVisible);
+
+        Click(chat.Window, "ResumeOwnedChat");
+        await chat.UntilAsync(() => chat.Owner.ChatResume(session)?.State == ChatResumeState.Ready, "the continued process accepted input");
+
+        // Claude Code was started with its own resume mechanism for exactly the saved native session, and nothing else changed.
+        var launches = chat.Launches();
+        Assert.Equal(2, launches.Length);
+        Assert.Equal(chat.ExpectedLaunch(["--resume", ControlledOwnedClaudeChild.NativeSession], launch: 1), launches[1]);
+        Assert.Equal(ControlledOwnedClaudeChild.NativeSession, chat.Journal("resumed").Single().GetProperty("session").GetString());
+
+        // The reply box is usable again. The screen says what was started, not that anything is remembered.
+        Assert.Equal(new[]
+        {
+            "Task brief | " + Brief, "Claude Code | Controlled reply 1.",
+            "You | " + FirstFollowUp + " | Claude reported a successful turn", "Claude Code | Controlled reply 2.",
+            Marker, Section, Ready, Recall
+        }, Thread(chat.Window));
+        var input = Find<TextBox>(chat.Window, "OwnedFollowUpInput");
+        Assert.True(input.IsEffectivelyVisible && input.IsEffectivelyEnabled);
+        Assert.Equal("Ready", Find<TextBlock>(chat.Window, "ConversationStatus").Text);
+        // Starting it sent nothing: the next message is the owner's.
+        Assert.Equal(new[] { Brief, FirstFollowUp }, chat.Messages());
+        var resumedAt = chat.Controller.Scene.Seq;
+
+        await chat.SendAsync(AfterRestart);
+        Assert.Equal(new[] { Brief, FirstFollowUp, AfterRestart }, chat.Messages());
+        await chat.UntilAsync(() => chat.Owner.ChatResume(session)?.State == ChatResumeState.Confirmed, "Claude Code reported the saved session");
+        Assert.Equal(new[]
+        {
+            "Task brief | " + Brief, "Claude Code | Controlled reply 1.",
+            "You | " + FirstFollowUp + " | Claude reported a successful turn", "Claude Code | Controlled reply 2.",
+            Marker,
+            "You | " + AfterRestart + " | Claude reported a successful turn", "Claude Code | Controlled reply after resume 1.",
+            Section, Confirmed, Recall
+        }, Thread(chat.Window));
+
+        // The same ledger session: one session, one start, no end, no second delivery. Every new record is on that session.
+        var scene = chat.Controller.Scene;
+        Assert.Equal(session.Id, Assert.Single(scene.Sessions.Values).Id);
+        Assert.Null(chat.Session.Ended);
+        var records = chat.Controller.Document.Records;
+        Assert.Single(records, record => record.Event.Kind == SceneKind.SessionStarted);
+        Assert.DoesNotContain(records, record => record.Event.Kind == SceneKind.SessionEnded);
+        Assert.Single(records, record => record.Event.Kind == SceneKind.TaskCreated);
+        Assert.Equal(deliveries, scene.Deliveries.Select(delivery => delivery.Packet));
+        Assert.Equal(new[] { session.Id, session.Id }, scene.SessionCommands.Values.Select(command => command.Session));
+        var added = records.Where(record => record.Event.Seq > resumedAt).ToArray();
+        Assert.Equal(new[]
+        {
+            "SessionCommandRequested/Applied", "HarnessObserved/RawOnly", "SessionCommandObserved/Applied",
+            "SessionCommandObserved/Applied", "TurnEnded/Applied"
+        }, added.Select(Row));
+        Assert.All(added, record => Assert.Equal(session.Id, record.Event.Session ??
+            record.Event.Payload.GetProperty("Session").GetProperty("id").GetString()));
+        // The native session the continued process reported is the one the first process reported.
+        Assert.Equal(new[] { ControlledOwnedClaudeChild.NativeSession }, records.Where(record => record.Event.Kind == SceneKind.HarnessObserved)
+            .Select(record => record.Event.Payload.GetProperty("Cli").GetProperty("nativeSessionId").GetString()).Distinct());
+        Assert.Equal(2, chat.Launches().Length);
+    }
+
+    [AvaloniaFact]
+    public async Task AChatContinuedAfterTwoRestartsKeepsEveryTurnOnItsLedgerSessionAndNoFrameOrdinalIsUsedTwice()
+    {
+        await using var chat = await Chat.OpenAsync(output);
+        await chat.StartSessionAsync(keepChat: true);
+        Click(chat.Window, "OpenConversationSession");
+        await chat.SendAsync(FirstFollowUp);
+
+        // Each process counts its frames from one. Two turns after the restart reach the ordinals the first process used.
+        await chat.ReopenAsync();
+        var session = chat.Session;
+        await ResumeAsync(chat, session);
+        await chat.SendAsync(AfterRestart);
+        await chat.SendAsync(SecondAfterRestart);
+
+        // Closing again leaves it open and offered again. The second continuation names the same saved session.
+        await chat.ReopenAsync();
+        Assert.Null(chat.Session.Ended);
+        Assert.Equal(ChatResumeState.Available, chat.Owner.ChatResume(chat.Session)?.State);
+        Assert.Equal(2, chat.Launches().Length);
+        // The thread still shows where the first continuation began, although this run of the app made none.
+        Click(chat.Window, "OpenConversationSession");
+        Assert.Equal(new[]
+        {
+            "Task brief | " + Brief, "Claude Code | Controlled reply 1.",
+            "Recorded author | " + FirstFollowUp + " | Claude reported a successful turn", "Claude Code | Controlled reply 2.",
+            Marker,
+            "Recorded author | " + AfterRestart + " | Claude reported a successful turn", "Claude Code | Controlled reply after resume 1.",
+            "Recorded author | " + SecondAfterRestart + " | Claude reported a successful turn", "Claude Code | Controlled reply after resume 2.",
+            Section, Offer, LedgerNote, ResumeButton
+        }, Thread(chat.Window));
+        SelectInInspector(chat, chat.Session);
+        await ResumeAsync(chat, session);
+        await chat.SendAsync(AfterSecondRestart);
+        await chat.SendAsync(LookupAfterRestart);
+        var launches = chat.Launches();
+        Assert.Equal(3, launches.Length);
+        Assert.Equal(chat.ExpectedLaunch(["--resume", ControlledOwnedClaudeChild.NativeSession], launch: 1), launches[1]);
+        Assert.Equal(chat.ExpectedLaunch(["--resume", ControlledOwnedClaudeChild.NativeSession], launch: 2), launches[2]);
+        Assert.Equal(new[] { Brief, FirstFollowUp, AfterRestart, SecondAfterRestart, AfterSecondRestart, LookupAfterRestart }, chat.Messages());
+
+        // Every turn has its recorded result on the one ledger session, and the thread shows them in order.
+        var scene = chat.Controller.Scene;
+        Assert.Equal(session.Id, Assert.Single(scene.Sessions.Values).Id);
+        Assert.Equal(Enumerable.Repeat(session.Id, 5), scene.SessionCommands.Values.Select(command => command.Session));
+        Assert.Equal(5, scene.SessionCommandFacts.Count(fact => fact.Fact == SessionCommandEvent.TurnSucceeded));
+        // The rule the second continuation looked up was delivered to that same session: one delivery more, not a copy of the first.
+        var lookups = chat.Journal("lookup");
+        Assert.Equal(new[] { false, false }, lookups.Select(lookup => lookup.GetProperty("error").GetBoolean()));
+        Assert.Equal(new[] { session.Id, session.Id }, scene.Deliveries.Select(delivery => delivery.Session));
+        Assert.Equal(2, scene.Deliveries.Select(delivery => delivery.Packet).Distinct().Count());
+        var records = chat.Controller.Document.Records;
+        Assert.Single(records, record => record.Event.Kind == SceneKind.SessionStarted);
+        Assert.DoesNotContain(records, record => record.Event.Kind == SceneKind.SessionEnded);
+        Assert.Equal(new[]
+        {
+            "Task brief | " + Brief, "Claude Code | Controlled reply 1.",
+            "You | " + FirstFollowUp + " | Claude reported a successful turn", "Claude Code | Controlled reply 2.",
+            // The first continuation was made in an earlier run of the app. Its mark is read from the ledger's frames.
+            Marker,
+            "You | " + AfterRestart + " | Claude reported a successful turn", "Claude Code | Controlled reply after resume 1.",
+            "You | " + SecondAfterRestart + " | Claude reported a successful turn", "Claude Code | Controlled reply after resume 2.",
+            Marker,
+            "You | " + AfterSecondRestart + " | Claude reported a successful turn", "Claude Code | Controlled reply after resume 1.",
+            "You | " + LookupAfterRestart + " | Claude reported a successful turn", "Claude Code | Controlled reply after resume 2.",
+            Section, Confirmed, Recall
+        }, Thread(chat.Window));
+
+        // Within the session one ordinal names one frame: the continued processes were numbered after the earlier ones.
+        var commandFrames = records.Where(record => record.Event.Kind == SceneKind.SessionCommandObserved)
+            .Select(record => record.Event.Payload.GetProperty("Native").GetProperty("ordinal").GetInt64()).ToArray();
+        Assert.Equal(10, commandFrames.Length);
+        Assert.Equal(commandFrames.Order(), commandFrames);
+        Assert.Equal(commandFrames.Length, commandFrames.Distinct().Count());
+        var cliFrames = records.Where(record => record.Event.Kind == SceneKind.HarnessObserved)
+            .Select(record => record.Event.Payload.GetProperty("Cli")).ToArray();
+        Assert.Equal(3, cliFrames.Select(frame => frame.GetProperty("run").GetString()).Distinct().Count());
+        var ordinals = cliFrames.Select(frame => frame.GetProperty("ordinal").GetInt64()).ToArray();
+        Assert.Equal(ordinals.Order(), ordinals);
+        Assert.Equal(ordinals.Length, ordinals.Distinct().Count());
+
+        // Ending it while its process runs closes it, as for any owned session.
+        chat.Controller.SetView(ReplayView.Timeline);
+        chat.Controller.Select(session.Id, InspectorTab.Inspector);
+        Settle();
+        Click(chat.Window, "EndOwnedSession");
+        await chat.UntilAsync(() => chat.Session.Ended is not null &&
+            !File.Exists(ClaudeChatResumeRecords.PathFor(chat.RunRoot, chat.Owner.Workspace, session.Id)), "the end and the exit were recorded");
+        Assert.Null(chat.Owner.ChatResume(chat.Session));
+        Assert.Equal(3, chat.Launches().Length);
+    }
+
+    [AvaloniaFact]
+    public async Task AChatClosedInTheMiddleOfATurnIsNotOfferedSaysWhyAndCanStillBeEnded()
+    {
+        await using var chat = await Chat.OpenAsync(output);
+        await chat.StartSessionAsync(keepChat: true);
+        Click(chat.Window, "OpenConversationSession");
+        chat.Control(ControlledOwnedClaudeChild.HoldFile(2));
+        Find<TextBox>(chat.Window, "OwnedFollowUpInput").Text = FirstFollowUp;
+        Settle();
+        Click(chat.Window, "SendOwnedFollowUp");
+        await chat.UntilAsync(() => chat.Messages().Length == 2 &&
+            chat.Controller.Scene.SessionCommandFacts.Any(fact => fact.Fact == SessionCommandEvent.InputEcho), "the turn was under way");
+
+        // The app is closed while Claude Code is working. The turn has no recorded result.
+        await chat.ReopenAsync();
+        var session = chat.Session;
+        Assert.Null(session.Ended);
+        Assert.Equal(ChatResumeState.Blocked, chat.Owner.ChatResume(session)?.State);
+        Assert.False(chat.Owner.CanResumeChat(session));
+        await Assert.ThrowsAsync<InvalidOperationException>(() => chat.Owner.ResumeChatAsync(session, TestContext.Current.CancellationToken));
+        Click(chat.Window, "OpenConversationSession");
+        var thread = Thread(chat.Window);
+        Assert.Equal(new[] { "Task brief | " + Brief, "Claude Code | Controlled reply 1." }, thread.Take(2));
+        Assert.StartsWith("Recorded author | " + FirstFollowUp + " | ", thread[2], StringComparison.Ordinal);
+        Assert.DoesNotContain("successful", thread[2], StringComparison.Ordinal);
+        Assert.Equal(new[] { Section, Blocked }, thread.Skip(3));
+        Assert.DoesNotContain(chat.Window.GetLogicalDescendants().OfType<Button>(), button => button.Name == "ResumeOwnedChat");
+        Assert.False(Find<TextBox>(chat.Window, "OwnedFollowUpInput").IsEffectivelyVisible);
+        Assert.Single(chat.Launches());
+
+        // It can still be ended, without starting anything, and is then a closed session with its history.
+        chat.Controller.SetView(ReplayView.Timeline);
+        chat.Controller.Select(session.Id, InspectorTab.Inspector);
+        Settle();
+        Click(chat.Window, "EndKeptChat");
+        await chat.UntilAsync(() => chat.Session.Ended is not null &&
+            Find<TextBlock>(chat.Window, "OwnedSessionEndStatus").Text == KeptChatEnded, "the end request and the held exit were recorded");
+        Assert.Null(chat.Owner.ChatResume(chat.Session));
+        Assert.False(File.Exists(ClaudeChatResumeRecords.PathFor(chat.RunRoot, chat.Owner.Workspace, session.Id)));
+        Assert.Single(chat.Launches());
+    }
+
+    [AvaloniaFact]
+    public async Task AResumeThatFailsBeforeAnyProcessReportsSaysSoMarksNothingInTheThreadAndCanBeTriedAgain()
+    {
+        await using var chat = await Chat.OpenAsync(output);
+        await chat.StartSessionAsync(keepChat: true);
+        await chat.ReopenAsync();
+        var session = chat.Session;
+        var ledger = chat.Ledger();
+        var record = ClaudeChatResumeRecords.PathFor(chat.RunRoot, chat.Owner.Workspace, session.Id);
+
+        // The checkout no longer names this workspace when the owner presses Resume session: the launch is refused before it starts.
+        var identity = Path.Combine(chat.Repository, ".relate", "workspace.identity");
+        var original = await File.ReadAllTextAsync(identity, TestContext.Current.CancellationToken);
+        await File.WriteAllTextAsync(identity, "live:" + Guid.NewGuid().ToString("N"), TestContext.Current.CancellationToken);
+        Click(chat.Window, "OpenConversationSession");
+        Click(chat.Window, "ResumeOwnedChat");
+        await chat.UntilAsync(() => chat.Window.GetLogicalDescendants().OfType<TextBlock>()
+            .Any(block => block.Name == "ChatResumeStatus" && block.Text == Incomplete), "the failed resume was reported");
+        await File.WriteAllTextAsync(identity, original, TestContext.Current.CancellationToken);
+
+        // Nothing was started, the thread marks no continuation, the ledger and the record are what they were.
+        Assert.Equal(new[]
+        {
+            "Task brief | " + Brief, "Claude Code | Controlled reply 1.", Section, Offer, LedgerNote, Incomplete, ResumeButton
+        }, Thread(chat.Window));
+        Assert.Empty(chat.Owner.ChatContinuations(session.Id));
+        Assert.Single(chat.Launches());
+        Assert.Equal(ledger, chat.Ledger());
+        Assert.True(File.Exists(record));
+        Assert.False(Find<TextBox>(chat.Window, "OwnedFollowUpInput").IsEffectivelyVisible);
+
+        // The same chat is still offered, and the next attempt continues it.
+        Assert.True(chat.Owner.CanResumeChat(session));
+        Click(chat.Window, "ResumeOwnedChat");
+        await chat.UntilAsync(() => chat.Owner.ChatResume(session)?.State == ChatResumeState.Ready, "the continued process accepted input");
+        Assert.Equal(chat.ExpectedLaunch(["--resume", ControlledOwnedClaudeChild.NativeSession], launch: 1), chat.Launches()[1]);
+        await chat.SendAsync(AfterRestart);
+        Assert.Equal(ChatResumeState.Confirmed, chat.Owner.ChatResume(session)?.State);
+        Assert.Equal(new[] { Brief, AfterRestart }, chat.Messages());
+    }
+
+    [AvaloniaFact]
+    public async Task WithTwoKeptChatsResumeContinuesTheOneTheOwnerSelectedAndLeavesTheOtherAsItWas()
+    {
+        await using var chat = await Chat.OpenAsync(output);
+        await chat.StartSessionAsync(keepChat: true);
+        await chat.ReopenAsync();
+        // A second kept chat in the same workspace, whose Claude Code session has another native id.
+        chat.Control(ControlledOwnedClaudeChild.NativeSessionFile, SecondNativeSession);
+        await chat.StartSessionAsync(keepChat: true, SecondBrief);
+        await chat.ReopenAsync();
+        var sessions = chat.Controller.Scene.Sessions.Values.OrderBy(item => item.Started).ToArray();
+        Assert.Equal(2, sessions.Length);
+        var (first, second) = (sessions[0], sessions[1]);
+        Assert.Equal(new[] { Brief, SecondBrief }, sessions.Select(item => chat.Controller.Scene.TaskBriefs[item.Task!]));
+        Assert.All(sessions, item => Assert.Equal(ChatResumeState.Available, chat.Owner.ChatResume(item)?.State));
+        Assert.Equal(2, Directory.GetFiles(Path.Combine(chat.RunRoot, ClaudeChatResumeRecords.Folder)).Length);
+
+        // The owner selects the first one and resumes it.
+        chat.Controller.Select(first.Id, InspectorTab.Inspector);
+        Settle();
+        Click(chat.Window, "OpenConversationSession");
+        Assert.Equal(first.Id, Find<Button>(chat.Window, "ResumeOwnedChat").Tag);
+        Click(chat.Window, "ResumeOwnedChat");
+        await chat.UntilAsync(() => chat.Owner.ChatResume(first)?.State == ChatResumeState.Ready, "the selected chat's process accepted input");
+        var launches = chat.Launches();
+        Assert.Equal(3, launches.Length);
+        Assert.Equal(chat.ExpectedLaunch(["--resume", ControlledOwnedClaudeChild.NativeSession], launch: 2), launches[2]);
+        Assert.DoesNotContain(SecondNativeSession, launches[2]);
+        await chat.SendAsync(AfterRestart, first);
+        Assert.Equal(ChatResumeState.Confirmed, chat.Owner.ChatResume(first)?.State);
+
+        // The new turn is on the selected ledger session. The other chat has no new record, is still kept, and waits its turn.
+        Assert.Equal(first.Id, Assert.Single(chat.Controller.Scene.SessionCommands.Values).Session);
+        Assert.Equal(new[] { Brief, SecondBrief, AfterRestart }, chat.Messages());
+        Assert.Equal(ChatResumeState.Available, chat.Owner.ChatResume(second)?.State);
+        Assert.False(chat.Owner.CanResumeChat(second));
+        chat.Controller.Select(second.Id, InspectorTab.Inspector);
+        Settle();
+        Click(chat.Window, "OpenConversationSession");
+        Assert.Equal(new[]
+        {
+            "Task brief | " + SecondBrief, "Claude Code | Controlled reply 1.", Section, Offer, LedgerNote, Busy, ResumeButton
+        }, Thread(chat.Window));
+        Assert.False(Find<Button>(chat.Window, "ResumeOwnedChat").IsEffectivelyEnabled);
+        Assert.False(Find<TextBox>(chat.Window, "OwnedFollowUpInput").IsEffectivelyVisible);
+        Assert.Equal(3, chat.Launches().Length);
+    }
+
+    [AvaloniaFact]
+    public async Task ASessionTheOwnerEndedIsClosedKeepsItsHistoryAndIsNotOffered()
+    {
+        await using var chat = await Chat.OpenAsync(output);
+        await chat.StartSessionAsync(keepChat: true);
+        var session = chat.Session;
+        var record = ClaudeChatResumeRecords.PathFor(chat.RunRoot, chat.Owner.Workspace, session.Id);
+        Assert.True(File.Exists(record));
+
+        Click(chat.Window, "EndOwnedSession");
+        await chat.UntilAsync(() => chat.Session.Ended is not null && !File.Exists(record), "the end and the exit were recorded");
+        await AssertClosedAsync();
+
+        await chat.ReopenAsync();
+        await AssertClosedAsync();
+        Assert.Single(chat.Launches());
+
+        async Task AssertClosedAsync()
+        {
+            var ended = chat.Session;
+            var requested = chat.Controller.Scene.SessionEndRequests[ended.Id];
+            Assert.NotNull(ended.Ended);
+            Assert.False(File.Exists(record));
+            Assert.Null(chat.Owner.ChatResume(ended));
+            Assert.False(chat.Owner.CanResumeChat(ended));
+            await Assert.ThrowsAsync<InvalidOperationException>(() => chat.Owner.ResumeChatAsync(ended, TestContext.Current.CancellationToken));
+            chat.Controller.SetView(ReplayView.Timeline);
+            chat.Controller.Select(ended.Id, InspectorTab.Inspector);
+            Settle();
+            Assert.Equal("End requested " + ReplayTime.Format(requested, seconds: true), Find<TextBlock>(chat.Window, "RecordedSessionEndRequest").Text);
+            Assert.DoesNotContain(chat.Window.GetLogicalDescendants().OfType<TextBlock>(), block => block.Text == Section);
+            Click(chat.Window, "OpenConversationSession");
+            // The recorded conversation is still there, it says that it is closed, and nothing offers to continue it.
+            var thread = Thread(chat.Window);
+            Assert.Equal(new[]
+            {
+                "Task brief | " + Brief, "Claude Code | Controlled reply 1.",
+                "Session closed. End requested " + ReplayTime.Format(requested, seconds: true) + ". " + HistoryKept
+            }, thread);
+            Assert.DoesNotContain(chat.Window.GetLogicalDescendants().OfType<Button>(), button => button.Name == "ResumeOwnedChat");
+            Assert.False(Find<TextBox>(chat.Window, "OwnedFollowUpInput").IsEffectivelyVisible);
+        }
+    }
+
+    [AvaloniaFact]
+    public async Task AKeptChatCanBeEndedWithoutStartingClaudeCodeAgainAndIsThenClosedWithItsLastObservedExit()
+    {
+        await using var chat = await Chat.OpenAsync(output);
+        await chat.StartSessionAsync(keepChat: true);
+        var path = ClaudeChatResumeRecords.PathFor(chat.RunRoot, chat.Owner.Workspace, chat.Session.Id);
+        await chat.ReopenAsync();
+        var session = chat.Session;
+        Assert.Null(session.Ended);
+
+        // Closing the app held the observed exit of the process in the private record. The ledger has no end for the open chat.
+        DateTimeOffset heldExit;
+        using (var record = JsonDocument.Parse(await File.ReadAllTextAsync(path, TestContext.Current.CancellationToken)))
+        {
+            heldExit = record.RootElement.GetProperty("lastExitAt").GetDateTimeOffset();
+            Assert.Equal(0, record.RootElement.GetProperty("lastExitCode").GetInt32());
+        }
+        Assert.True(chat.Owner.CanEndKeptChat(session));
+        Assert.Equal("End Session", Caption(Find<Button>(chat.Window, "EndKeptChat")));
+        Click(chat.Window, "EndKeptChat");
+        await chat.UntilAsync(() => chat.Session.Ended is not null && !File.Exists(path) &&
+            Find<TextBlock>(chat.Window, "OwnedSessionEndStatus").Text == KeptChatEnded,
+            "the end request and the held exit were recorded");
+
+        // The owner's request, then the exit that was observed when the app closed. No process was started for it.
+        Assert.Equal(new[] { "SessionEndRequested/Applied", "SessionEnded/Applied" }, chat.Ledger().TakeLast(2));
+        var exit = chat.Controller.Document.Records[^1].Event;
+        Assert.Equal(heldExit, exit.At);
+        Assert.Equal(heldExit, chat.Session.Ended);
+        Assert.Equal(("owned-cli-exit", 0), (exit.Payload.GetProperty("origin").GetString(), exit.Payload.GetProperty("exitCode").GetInt32()));
+        Assert.Single(chat.Launches());
+        Assert.Null(chat.Owner.ChatResume(chat.Session));
+        Assert.False(chat.Owner.CanEndKeptChat(chat.Session));
+        Assert.DoesNotContain(chat.Window.GetLogicalDescendants().OfType<Button>(), button => button.Name is "EndKeptChat" or "ResumeOwnedChat");
+        Click(chat.Window, "OpenConversationSession");
+        var requested = chat.Controller.Scene.SessionEndRequests[session.Id];
+        Assert.Equal(new[]
+        {
+            "Task brief | " + Brief, "Claude Code | Controlled reply 1.",
+            "Session closed. End requested " + ReplayTime.Format(requested, seconds: true) + ". " + HistoryKept
+        }, Thread(chat.Window));
+
+        await chat.ReopenAsync();
+        Assert.Null(chat.Owner.ChatResume(chat.Session));
+        Assert.Single(chat.Launches());
+    }
+
+    [AvaloniaFact]
+    public async Task AResumeThatClaudeCodeRefusesIsSaidPlainlyAndNoFreshChatIsStartedInItsPlace()
+    {
+        await using var chat = await Chat.OpenAsync(output);
+        await chat.StartSessionAsync(keepChat: true);
+        var record = ClaudeChatResumeRecords.PathFor(chat.RunRoot, chat.Owner.Workspace, chat.Session.Id);
+        chat.Control(ControlledOwnedClaudeChild.RefuseResumeFile);
+        await chat.ReopenAsync();
+        var session = chat.Session;
+        Assert.Null(session.Ended);
+        Click(chat.Window, "OpenConversationSession");
+        Click(chat.Window, "ResumeOwnedChat");
+        await chat.UntilAsync(() => chat.Owner.ChatResume(session)?.State == ChatResumeState.Refused && chat.Session.Ended is not null,
+            "the refusal and the exit were recorded");
+
+        // Said plainly, with what was observed, under the recorded turns. No reply box, nothing to press.
+        Assert.Equal(new[]
+        {
+            "Task brief | " + Brief, "Claude Code | Controlled reply 1.", Section, Refused, RefusedByExit, HistoryKept
+        }, Thread(chat.Window));
+        Assert.DoesNotContain(chat.Window.GetLogicalDescendants().OfType<Button>(), button => button.Name == "ResumeOwnedChat");
+        Assert.False(Find<TextBox>(chat.Window, "OwnedFollowUpInput").IsEffectivelyVisible);
+        Assert.False(chat.Owner.CanResumeChat(chat.Session));
+
+        // One attempt, with the resume argument, and it was the last process: nothing was started in its place.
+        await chat.QuietAsync();
+        var launches = chat.Launches();
+        Assert.Equal(2, launches.Length);
+        Assert.Equal(chat.ExpectedLaunch(["--resume", ControlledOwnedClaudeChild.NativeSession], launch: 1), launches[1]);
+        Assert.Equal(ControlledOwnedClaudeChild.NativeSession, chat.Journal("resume-refused").Single().GetProperty("session").GetString());
+        Assert.Equal(new[] { Brief }, chat.Messages());
+        Assert.Empty(chat.Journal("resumed"));
+
+        // Still one ledger session, now closed by the observed exit of that attempt. Its record is gone.
+        var records = chat.Controller.Document.Records;
+        Assert.Equal(session.Id, Assert.Single(chat.Controller.Scene.Sessions.Values).Id);
+        Assert.Single(records, item => item.Event.Kind == SceneKind.SessionStarted);
+        Assert.Single(records, item => item.Event.Kind == SceneKind.TaskCreated);
+        var exit = Assert.Single(records, item => item.Event.Kind == SceneKind.SessionEnded).Event.Payload;
+        Assert.Equal(("owned-cli-exit", 1), (exit.GetProperty("origin").GetString(), exit.GetProperty("exitCode").GetInt32()));
+        Assert.Empty(chat.Controller.Scene.SessionCommands);
+        Assert.False(File.Exists(record));
+
+        // After another restart it is a closed session with its history, and it is not offered again.
+        await chat.ReopenAsync();
+        Assert.Null(chat.Owner.ChatResume(chat.Session));
+        Click(chat.Window, "OpenConversationSession");
+        Assert.Equal(new[] { "Task brief | " + Brief, "Claude Code | Controlled reply 1." }, Thread(chat.Window));
+        Assert.Equal(2, chat.Launches().Length);
+    }
+
+    [AvaloniaFact]
+    public async Task AContinuedProcessThatOpensAnotherSessionIsStoppedAndItsReplyIsNotRecordedUnderTheOldSession()
+    {
+        await using var chat = await Chat.OpenAsync(output);
+        await chat.StartSessionAsync(keepChat: true);
+        chat.Control(ControlledOwnedClaudeChild.ResumeOtherSessionFile);
+        await chat.ReopenAsync();
+        var session = chat.Session;
+        Click(chat.Window, "OpenConversationSession");
+        Click(chat.Window, "ResumeOwnedChat");
+        await chat.UntilAsync(() => chat.Owner.ChatResume(session)?.State == ChatResumeState.Ready, "the continued process accepted input");
+
+        Find<TextBox>(chat.Window, "OwnedFollowUpInput").Text = AfterRestart;
+        Settle();
+        Click(chat.Window, "SendOwnedFollowUp");
+        await chat.UntilAsync(() => chat.Owner.ChatResume(session)?.State == ChatResumeState.Refused && chat.Session.Ended is not null,
+            "the other session was refused and the exit was recorded");
+
+        // The owner's message was requested, and that is all the ledger says about it. No reply was taken from the other session.
+        Assert.Equal(new[]
+        {
+            "Task brief | " + Brief, "Claude Code | Controlled reply 1.",
+            "Recorded author | " + AfterRestart + " | Requested · delivery unconfirmed",
+            Section, Refused, RefusedByOtherSession, HistoryKept
+        }, Thread(chat.Window));
+        var records = chat.Controller.Document.Records;
+        Assert.Equal(new[] { ControlledOwnedClaudeChild.NativeSession }, records.Where(item => item.Event.Kind == SceneKind.HarnessObserved)
+            .Select(item => item.Event.Payload.GetProperty("Cli").GetProperty("nativeSessionId").GetString()).Distinct());
+        Assert.Single(records, item => item.Event.Kind == SceneKind.TurnEnded);
+        Assert.Empty(chat.Controller.Scene.SessionCommandFacts);
+        Assert.Equal(session.Id, Assert.Single(chat.Controller.Scene.Sessions.Values).Id);
+        Assert.False(Find<TextBox>(chat.Window, "OwnedFollowUpInput").IsEffectivelyVisible);
+        Assert.Equal(2, chat.Launches().Length);
+    }
+
+    [AvaloniaFact]
+    public async Task ARefusalBeforeTheBridgeStartsRecordsNoEndKeepsThePrivateRecordAndSaysTheEndIsNotConfirmed()
+    {
+        await using var chat = await Chat.OpenAsync(output);
+        await chat.StartSessionAsync(keepChat: true);
+        var path = ClaudeChatResumeRecords.PathFor(chat.RunRoot, chat.Owner.Workspace, chat.Session.Id);
+        // Claude Code refuses before it has started the bridge of its MCP configuration. Which comes first in the real
+        // client is not established; in this order the launcher cannot confirm the cleanup of the process.
+        chat.Control(ControlledOwnedClaudeChild.RefuseResumeFile);
+        chat.Control(ControlledOwnedClaudeChild.RefuseBeforeBridgeFile);
+        await chat.ReopenAsync();
+        var session = chat.Session;
+        var ledger = chat.Ledger();
+        Click(chat.Window, "OpenConversationSession");
+        chat.UnconfirmedCleanupExpected = true;
+        Click(chat.Window, "ResumeOwnedChat");
+        await chat.UntilAsync(() => chat.Owner.ChatResume(session)?.State == ChatResumeState.Refused &&
+            chat.Record(session).GetProperty("resumeRefused").GetBoolean(), "the refusal was observed and noted");
+        await chat.QuietAsync();
+
+        // The thread says what was observed, and that the end is not confirmed. Nothing offers to continue.
+        Assert.Equal(new[]
+        {
+            "Task brief | " + Brief, "Claude Code | Controlled reply 1.", Section, Refused, RefusedByExit + CleanupUnconfirmed,
+            EndUnconfirmed, HistoryKept
+        }, Thread(chat.Window));
+        Assert.DoesNotContain(chat.Window.GetLogicalDescendants().OfType<Button>(), button => button.Name == "ResumeOwnedChat");
+        Assert.False(Find<TextBox>(chat.Window, "OwnedFollowUpInput").IsEffectivelyVisible);
+
+        // The ledger has no end for the session and nothing else new: an exit whose cleanup is unconfirmed is not a session end.
+        Assert.Equal(ledger, chat.Ledger());
+        Assert.Null(chat.Session.Ended);
+
+        // The private record is kept, with what is known: the exit that was seen, that it is unsettled, and the refusal.
+        Assert.True(File.Exists(path));
+        var record = chat.Record(session);
+        Assert.True(HoldsUnsettledExit(chat, session));
+        Assert.Equal(1, record.GetProperty("lastExitCode").GetInt32());
+        Assert.True(record.GetProperty("resumeRefused").GetBoolean());
+        Assert.False(chat.Owner.CanResumeChat(session));
+        Assert.False(chat.Owner.CanEndKeptChat(session));
+        await Assert.ThrowsAsync<InvalidOperationException>(() => chat.Owner.ResumeChatAsync(session, TestContext.Current.CancellationToken));
+
+        // The Inspector shows the exit that was seen and why End Session is missing.
+        SelectInInspector(chat, session);
+        Assert.Equal(new[] { LastExitUnconfirmed(record) }, After(chat.Window, "OwnedSessionBrief", 1));
+        Assert.Equal(new[] { NoKeptChatEnd }, Named(chat.Window, "KeptChatNoEnd"));
+        Assert.DoesNotContain(chat.Window.GetLogicalDescendants().OfType<Button>(),
+            button => button.Name is "EndKeptChat" or "EndOwnedSession" or "ResumeOwnedChat");
+        Assert.Equal(2, chat.Launches().Length);
+        Assert.Equal(new[] { Brief }, chat.Messages());
+
+        // After the app is closed and opened again the chat is still not offered, and it still says that its end is not confirmed.
+        await chat.ReopenAsync(cleanupUnconfirmed: true);
+        var reopened = chat.Session;
+        Assert.Null(reopened.Ended);
+        Assert.Equal(ledger, chat.Ledger());
+        Assert.True(File.Exists(path));
+        Assert.Equal(ChatResumeState.Refused, chat.Owner.ChatResume(reopened)?.State);
+        Assert.False(chat.Owner.CanResumeChat(reopened));
+        Assert.False(chat.Owner.CanEndKeptChat(reopened));
+        Assert.Equal(new[] { LastExitUnconfirmed(record) }, After(chat.Window, "OwnedSessionBrief", 1));
+        Assert.Equal(new[] { NoKeptChatEnd }, Named(chat.Window, "KeptChatNoEnd"));
+        Click(chat.Window, "OpenConversationSession");
+        Assert.Equal(new[]
+        {
+            "Task brief | " + Brief, "Claude Code | Controlled reply 1.", Section, Refused, RefusedEarlier, EndUnconfirmed, HistoryKept
+        }, Thread(chat.Window));
+        Assert.DoesNotContain(chat.Window.GetLogicalDescendants().OfType<Button>(),
+            button => button.Name is "EndKeptChat" or "EndOwnedSession" or "ResumeOwnedChat");
+        Assert.Equal(2, chat.Launches().Length);
+    }
+
+    [AvaloniaFact]
+    public async Task EndSessionRightAfterResumeKeepsTheRecordSaysTheExitIsUnconfirmedAndOnlyASettledExitBecomesTheEnd()
+    {
+        await using var chat = await Chat.OpenAsync(output);
+        await chat.StartSessionAsync(keepChat: true);
+        var path = ClaudeChatResumeRecords.PathFor(chat.RunRoot, chat.Owner.Workspace, chat.Session.Id);
+        await chat.ReopenAsync();
+        var session = chat.Session;
+        await ResumeAsync(chat, session);
+
+        // The owner ends the chat before sending anything. This stand-in starts its bridge with its first message, so the
+        // continued process exits without a bridge ever being seen, and the launcher cannot confirm its cleanup.
+        SelectInInspector(chat, session);
+        chat.UnconfirmedCleanupExpected = true;
+        Click(chat.Window, "EndOwnedSession");
+        await chat.UntilAsync(() => Named(chat.Window, "OwnedSessionEndStatus").SequenceEqual([EndRequestedExitUnconfirmed]) &&
+            HoldsUnsettledExit(chat, session), "the end request was recorded and the unsettled exit was noted");
+        await chat.QuietAsync();
+
+        await AssertEndRequestedWithoutAnEndAsync();
+        Assert.Equal(new[] { EndRequestedExitUnconfirmed }, Named(chat.Window, "OwnedSessionEndStatus"));
+
+        // After a restart it is the same: asked to end, no end in the ledger, the record still there, and nothing to resume.
+        await chat.ReopenAsync(cleanupUnconfirmed: true);
+        await AssertEndRequestedWithoutAnEndAsync();
+        Click(chat.Window, "OpenConversationSession");
+        Assert.Equal(new[] { "Task brief | " + Brief, "Claude Code | Controlled reply 1." }, Thread(chat.Window));
+        Assert.False(Find<TextBox>(chat.Window, "OwnedFollowUpInput").IsEffectivelyVisible);
+
+        // The same state with a settled exit is what an End Session leaves when the exit settled and only its record in the
+        // ledger failed. No test can make the ledger fail there, so the record is rewritten by hand to hold the exit as
+        // settled. End Session is then offered, records that exit, and asks for no second end request.
+        var held = chat.Record(chat.Session);
+        await chat.ReopenAsync(whileClosed: () => File.WriteAllText(path,
+            File.ReadAllText(path).Replace("\"lastExitUnsettled\":true", "\"lastExitUnsettled\":false", StringComparison.Ordinal)));
+        var settled = chat.Session;
+        Assert.False(chat.Record(settled).GetProperty("lastExitUnsettled").GetBoolean());
+        Assert.Null(chat.Owner.ChatResume(settled));
+        Assert.True(chat.Owner.CanEndKeptChat(settled));
+        Assert.Equal(new[]
+        {
+            "Last Claude Code process exited " + ReplayTime.Format(held.GetProperty("lastExitAt").GetDateTimeOffset()) +
+            ". That exit is not in the ledger. End Session records it."
+        }, After(chat.Window, "OwnedSessionBrief", 1));
+        Assert.Empty(Named(chat.Window, "KeptChatNoEnd"));
+        Click(chat.Window, "EndKeptChat");
+        await chat.UntilAsync(() => chat.Session.Ended is not null && !File.Exists(path) &&
+            Named(chat.Window, "OwnedSessionEndStatus").SequenceEqual([KeptChatEnded]), "the held exit was recorded");
+        Assert.Single(chat.Ledger(), row => row == "SessionEndRequested/Applied");
+        Assert.Equal("SessionEnded/Applied", chat.Ledger().Last());
+        var exit = chat.Controller.Document.Records[^1].Event;
+        Assert.Equal(held.GetProperty("lastExitAt").GetDateTimeOffset(), exit.At);
+        Assert.Equal(("owned-cli-exit", held.GetProperty("lastExitCode").GetInt32()),
+            (exit.Payload.GetProperty("origin").GetString(), exit.Payload.GetProperty("exitCode").GetInt32()));
+        Assert.False(chat.Owner.CanEndKeptChat(chat.Session));
+        Assert.Equal(2, chat.Launches().Length);
+
+        async Task AssertEndRequestedWithoutAnEndAsync()
+        {
+            var current = chat.Session;
+            var requested = chat.Controller.Scene.SessionEndRequests[current.Id];
+            Assert.Null(current.Ended);
+            Assert.Equal("SessionEndRequested/Applied", chat.Ledger().Last());
+            Assert.DoesNotContain(chat.Ledger(), row => row.StartsWith("SessionEnded", StringComparison.Ordinal));
+            Assert.True(File.Exists(path));
+            Assert.True(HoldsUnsettledExit(chat, current));
+            Assert.False(chat.Record(current).GetProperty("resumeRefused").GetBoolean());
+            Assert.Null(chat.Owner.ChatResume(current));
+            Assert.False(chat.Owner.CanResumeChat(current));
+            Assert.False(chat.Owner.CanEndKeptChat(current));
+            await Assert.ThrowsAsync<InvalidOperationException>(() => chat.Owner.ResumeChatAsync(current, TestContext.Current.CancellationToken));
+            SelectInInspector(chat, current);
+            Assert.Equal(new[] { LastExitUnconfirmed(chat.Record(current)) }, After(chat.Window, "OwnedSessionBrief", 1));
+            Assert.Equal(new[] { "End requested " + ReplayTime.Format(requested, seconds: true) }, Named(chat.Window, "RecordedSessionEndRequest"));
+            Assert.Equal(new[] { NoKeptChatEnd }, Named(chat.Window, "KeptChatNoEnd"));
+            Assert.DoesNotContain(chat.Window.GetLogicalDescendants().OfType<TextBlock>(), block => block.Text == Section);
+            Assert.DoesNotContain(chat.Window.GetLogicalDescendants().OfType<Button>(),
+                button => button.Name is "EndKeptChat" or "EndOwnedSession" or "ResumeOwnedChat");
+            Assert.Equal(2, chat.Launches().Length);
+            Assert.Equal(new[] { Brief }, chat.Messages());
+        }
+    }
+
+    [AvaloniaFact]
+    public async Task ClosingTheAppRightAfterResumeKeepsTheChatOfferedSaysTheExitIsUnconfirmedAndItCanBeContinuedAndEnded()
+    {
+        await using var chat = await Chat.OpenAsync(output);
+        await chat.StartSessionAsync(keepChat: true);
+        var path = ClaudeChatResumeRecords.PathFor(chat.RunRoot, chat.Owner.Workspace, chat.Session.Id);
+        await chat.ReopenAsync();
+        var session = chat.Session;
+        var ledger = chat.Ledger();
+        await ResumeAsync(chat, session);
+
+        // The app is closed before any message is sent. The continued process exits without a bridge ever being seen, so
+        // the closing app says that its cleanup was not confirmed.
+        chat.UnconfirmedCleanupExpected = true;
+        await chat.ReopenAsync(cleanupUnconfirmed: true);
+
+        // The chat is open and offered as before. The record holds the exit that was seen, as unsettled, and nothing was recorded.
+        var reopened = chat.Session;
+        Assert.Null(reopened.Ended);
+        Assert.Equal(ledger, chat.Ledger());
+        Assert.True(HoldsUnsettledExit(chat, reopened));
+        Assert.False(chat.Record(reopened).GetProperty("resumeRefused").GetBoolean());
+        Assert.Equal(ChatResumeState.Available, chat.Owner.ChatResume(reopened)?.State);
+        Assert.True(chat.Owner.CanResumeChat(reopened));
+        // That exit cannot become the session's end, so End Session is not offered until a process runs again. The Inspector says so.
+        Assert.False(chat.Owner.CanEndKeptChat(reopened));
+        Assert.Equal(new[] { LastExitUnconfirmed(chat.Record(reopened)) }, After(chat.Window, "OwnedSessionBrief", 1));
+        Assert.Equal(new[] { NoKeptChatEnd + " " + KeptChatEndAfterResume }, Named(chat.Window, "KeptChatNoEnd"));
+        Assert.DoesNotContain(chat.Window.GetLogicalDescendants().OfType<Button>(), button => button.Name is "EndKeptChat" or "EndOwnedSession");
+        Assert.Equal(2, chat.Launches().Length);
+
+        // It is continued again, takes a turn on the same ledger session, and is then ended with a settled exit.
+        await ResumeAsync(chat, reopened);
+        Assert.Equal(3, chat.Launches().Length);
+        await chat.SendAsync(AfterRestart);
+        Assert.Equal(ChatResumeState.Confirmed, chat.Owner.ChatResume(reopened)?.State);
+        Assert.Equal(new[] { Brief, AfterRestart }, chat.Messages());
+        Assert.Equal(reopened.Id, Assert.Single(chat.Controller.Scene.Sessions.Values).Id);
+        SelectInInspector(chat, reopened);
+        Click(chat.Window, "EndOwnedSession");
+        await chat.UntilAsync(() => chat.Session.Ended is not null && !File.Exists(path), "the end and the exit were recorded");
+        Assert.Equal("SessionEnded/Applied", chat.Ledger().Last());
+        Assert.Null(chat.Owner.ChatResume(chat.Session));
+    }
+
+    /// <summary>One selected workspace with one shared rule, its window, and the controlled Claude Code child beside it.</summary>
+    private sealed class Chat : IAsyncDisposable
+    {
+        private readonly ITestOutputHelper output;
+        private readonly LiveWorkspaceTests.Paths paths;
+        private readonly string control;
+        private readonly LiveWorkspaceOptions options;
+
+        private Chat(ITestOutputHelper output, LiveWorkspaceTests.Paths paths, string repository, string control, LiveWorkspaceOptions options,
+            LiveWorkspaceSession owner, MainWindow window)
+        {
+            this.output = output; this.paths = paths; Repository = repository; this.control = control; this.options = options;
+            Owner = owner; Window = window;
+        }
+
+        internal string Repository { get; }
+        internal string RunRoot => paths.Root;
+        internal LiveWorkspaceSession Owner { get; private set; }
+        internal MainWindow Window { get; private set; }
+        internal ReplayController Controller => Owner.Controller;
+        /// <summary>The session that started last. The tests with one session assert that it is the only one.</summary>
+        internal SessionNode Session => Controller.Scene.Sessions.Values.MaxBy(item => item.Started)!;
+
+        internal static async Task<Chat> OpenAsync(ITestOutputHelper output)
+        {
+            var ct = TestContext.Current.CancellationToken;
+            var paths = new LiveWorkspaceTests.Paths(shortPath: true);
+            try
+            {
+                var repository = Path.Combine(paths.Root, "repository");
+                await SelectedWorkspaceTests.InitializeAsync(repository);
+                await SelectedWorkspaceTests.WriteMindAsync(repository, "Save each row and its checkpoint together.");
+                await SelectedWorkspaceTests.GitAsync(repository, "add", ".mind");
+                await SelectedWorkspaceTests.GitAsync(repository, "-c", "user.name=Fixture", "-c", "user.email=fixture@example.invalid",
+                    "commit", "--quiet", "-m", "Controlled chat source");
+                var options = paths.Options with
+                {
+                    WorkspacePath = repository, Harness = HarnessId.ClaudeCode, ClaudeExecutablePath = ControlledOwnedClaudeChild.Executable
+                };
+                Assert.True(File.Exists(options.ClaudeExecutablePath), "The controlled Claude Code child is this test project's own host.");
+                var control = Path.Combine(paths.Root, ControlledOwnedClaudeChild.ControlFolder);
+                Directory.CreateDirectory(control);
+                await File.WriteAllTextAsync(Path.Combine(control, ControlledOwnedClaudeChild.InitialKeyFile), RuleKey, ct);
+                var (owner, window) = await OpenWorkspaceAsync(options);
+                Assert.Empty(owner.Controller.Scene.Sessions);
+                return new(output, paths, repository, control, options, owner, window);
+            }
+            catch
+            {
+                paths.Dispose();
+                throw;
+            }
+        }
+
+        private static async Task<(LiveWorkspaceSession Owner, MainWindow Window)> OpenWorkspaceAsync(LiveWorkspaceOptions options)
+        {
+            var owner = await LiveWorkspaceSession.OpenAsync(options, action => Dispatcher.UIThread.Post(action),
+                inputs => new ClaudeWorkflowTests.ControlledClaude(inputs), TestContext.Current.CancellationToken);
+            try
+            {
+                Assert.True(owner.Status.Ready);
+                var window = App.CreateLiveWindow(owner);
+                window.Show();
+                Settle();
+                return (owner, window);
+            }
+            catch
+            {
+                await owner.DisposeAsync();
+                throw;
+            }
+        }
+
+        /// <summary>The owner starts a rule-review session from the window's own form and its first turn finishes.</summary>
+        internal async Task StartSessionAsync(bool keepChat, string brief = Brief)
+        {
+            try
+            {
+                var sessions = Controller.Scene.Sessions.Count;
+                Click(Window, "StartOwnedSession");
+                var form = Assert.Single(Window.OwnedWindows, dialog => dialog.Name == "OwnedSessionForm");
+                Find<TextBox>(form, "OwnedSessionBriefInput").Text = brief;
+                Find<CheckBox>(form, "OwnedSessionRuleReadOnly").IsChecked = true;
+                if (keepChat) Find<CheckBox>(form, "OwnedSessionKeepChat").IsChecked = true;
+                Settle();
+                Click(form, "ConfirmOwnedSession");
+                await UntilAsync(() => Controller.Scene.Sessions.Count == sessions + 1 &&
+                    Controller.Scene.Deliveries.Any(delivery => delivery.Session == Session.Id), "the session received the rule");
+                await UntilAsync(() => Owner.OwnedBriefControls(Session).Activity.CanFollowUp &&
+                    Controller.Document.Records.Any(record => record.Event.Kind == SceneKind.TurnEnded && record.Event.Session == Session.Id),
+                    "the first turn finished");
+                SelectSession();
+            }
+            catch
+            {
+                Dump();
+                throw;
+            }
+        }
+
+        /// <summary>
+        /// The app is closed and opened again on the same workspace and the same private run root.
+        /// With <paramref name="cleanupUnconfirmed"/> the closing app must say that its cleanup was not confirmed, as it does
+        /// when an owned process has exited without its bridge ever being seen.
+        /// </summary>
+        internal async Task ReopenAsync(bool cleanupUnconfirmed = false, Action? whileClosed = null)
+        {
+            try
+            {
+                Window.Close();
+                await Window.ConnectionShutdown;
+                if (cleanupUnconfirmed)
+                {
+                    var failure = await Assert.ThrowsAsync<IOException>(async () => await Owner.DisposeAsync());
+                    Assert.Equal("Live workspace cleanup was not fully confirmed.", failure.Message);
+                    ReleaseLease();
+                    UnconfirmedCleanupExpected = false;
+                }
+                else await Owner.DisposeAsync();
+                whileClosed?.Invoke();
+                (Owner, Window) = await OpenWorkspaceAsync(options);
+                await Owner.RefreshAsync(TestContext.Current.CancellationToken);
+                Settle();
+                SelectSession();
+            }
+            catch
+            {
+                Dump();
+                throw;
+            }
+        }
+
+        private void SelectSession()
+        {
+            Controller.SetView(ReplayView.Timeline);
+            Controller.Select(Session.Id, InspectorTab.Inspector);
+            Settle();
+        }
+
+        /// <summary>
+        /// The owner types in the thread's reply box and sends. Returns when Claude Code has reported the end of the turn and
+        /// the ledger holds its reply. The reply is a later record than the turn's result, and the thread's caption for the
+        /// message depends on it.
+        /// </summary>
+        internal async Task SendAsync(string words, SessionNode? to = null)
+        {
+            try
+            {
+                var session = to ?? Session;
+                int Replies() => Controller.Document.Records.Count(record => record.Event.Kind == SceneKind.TurnEnded && record.Event.Session == session.Id);
+                var turns = Controller.Scene.SessionCommandFacts.Count(fact => fact.Fact == SessionCommandEvent.TurnSucceeded);
+                var replies = Replies();
+                Find<TextBox>(Window, "OwnedFollowUpInput").Text = words;
+                Settle();
+                Click(Window, "SendOwnedFollowUp");
+                await UntilAsync(() => Controller.Scene.SessionCommandFacts.Count(fact => fact.Fact == SessionCommandEvent.TurnSucceeded) == turns + 1 &&
+                    Replies() == replies + 1 && Owner.OwnedBriefControls(session).Activity.CanFollowUp &&
+                    Find<TextBlock>(Window, "ConversationStatus").Text == "Ready", "the turn for \"" + words + "\" finished and its reply was recorded");
+                Settle();
+            }
+            catch
+            {
+                Dump();
+                throw;
+            }
+        }
+
+        internal void Control(string file, string content = "") => File.WriteAllText(Path.Combine(control, file), content);
+
+        /// <summary>Set by a test at the point where it makes an owned process exit without its bridge ever being seen.</summary>
+        internal bool UnconfirmedCleanupExpected { get; set; }
+
+        /// <summary>
+        /// An app whose cleanup was not confirmed keeps its writer lease on the workspace until its process ends. The test
+        /// process does not end, so the lease of the closed owner is dropped here. This stands for the end of the app's process.
+        /// </summary>
+        private void ReleaseLease() => ((IDisposable)typeof(LiveWorkspaceSession)
+            .GetField("storage", BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(Owner)!).Dispose();
+
+        /// <summary>The private record of a kept chat as it is on disk.</summary>
+        internal JsonElement Record(SessionNode session)
+        {
+            // The app replaces the file in one move. A read that meets the move is tried again.
+            for (var attempt = 0; ; attempt++)
+            {
+                try
+                {
+                    using var file = new FileStream(ClaudeChatResumeRecords.PathFor(RunRoot, Owner.Workspace, session.Id),
+                        FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete);
+                    using var record = JsonDocument.Parse(file);
+                    return record.RootElement.Clone();
+                }
+                catch (Exception error) when (attempt < 40 && error is UnauthorizedAccessException or JsonException ||
+                    attempt < 40 && error is IOException and not FileNotFoundException and not DirectoryNotFoundException)
+                {
+                    System.Threading.Thread.Sleep(25);
+                }
+            }
+        }
+
+        /// <summary>The observed exit of the chat's last process, as the private record holds it.</summary>
+        internal DateTimeOffset HeldExit(SessionNode session)
+        {
+            using var record = JsonDocument.Parse(File.ReadAllText(ClaudeChatResumeRecords.PathFor(RunRoot, Owner.Workspace, session.Id)));
+            return record.RootElement.GetProperty("lastExitAt").GetDateTimeOffset();
+        }
+
+        internal JsonElement[] Journal(string entry)
+        {
+            var path = Path.Combine(control, ControlledOwnedClaudeChild.JournalFile);
+            if (!File.Exists(path)) return [];
+            using var file = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite);
+            using var reader = new StreamReader(file, Encoding.UTF8);
+            return reader.ReadToEnd().Split('\n', StringSplitOptions.RemoveEmptyEntries)
+                .Select(line => { using var document = JsonDocument.Parse(line); return document.RootElement.Clone(); })
+                .Where(line => line.GetProperty("entry").GetString() == entry).ToArray();
+        }
+
+        internal string[] Messages() => Journal("message").Select(entry => entry.GetProperty("text").GetString()!).ToArray();
+
+        internal string[][] Launches() => Journal("launch")
+            .Select(entry => entry.GetProperty("args").EnumerateArray().Select(arg => arg.GetString()!).ToArray()).ToArray();
+
+        /// <summary>
+        /// The launch of a rule-review session as the launcher wrote it before this feature, with <paramref name="native"/> in the
+        /// place of its one persistence flag. The two file arguments are private to each process and are checked for where they are.
+        /// </summary>
+        internal string[] ExpectedLaunch(string[] native, int launch = 0)
+        {
+            var actual = Launches()[launch];
+            var settings = actual[Array.IndexOf(actual, "--settings") + 1];
+            var configuration = actual[Array.IndexOf(actual, "--mcp-config") + 1];
+            var run = Path.GetDirectoryName(settings)!;
+            Assert.Equal(Path.Combine(run, "settings.json"), settings);
+            Assert.Equal(Path.Combine(run, "mcp.json"), configuration);
+            Assert.StartsWith("standard-cli-", Path.GetFileName(run), StringComparison.Ordinal);
+            Assert.Equal("owned-briefs", Path.GetFileName(Path.GetDirectoryName(run)));
+            Assert.StartsWith(Path.GetFullPath(RunRoot) + Path.DirectorySeparatorChar, Path.GetFullPath(run), StringComparison.OrdinalIgnoreCase);
+            return
+            [
+                "--print", "--output-format", "stream-json", "--verbose", "--model", "sonnet", "--effort", "low", "--restricted",
+                "--setting-sources", "", "--settings", settings, "--strict-mcp-config", "--mcp-config", configuration, "--tools", "",
+                "--allowedTools", "mcp__constellate__read_decision", "--disallowedTools", "mcp__constellate__propose_revision",
+                "mcp__constellate__read_evidence", "--permission-mode", "manual", "--permission-prompts", "none", "--disable-slash-commands",
+                "--no-chrome", .. native, "--input-format", "stream-json", "--replay-user-messages", "--append-system-prompt", Policy
+            ];
+        }
+
+        /// <summary>The ledger's records in order, as kind and projection.</summary>
+        internal string[] Ledger() => Controller.Document.Records.Select(Row).ToArray();
+
+        /// <summary>Every file of the workspace repository outside Git's own folder and the ignored local store, with its digest.</summary>
+        internal string[] RepositoryFiles() => Directory.EnumerateFiles(Repository, "*", SearchOption.AllDirectories)
+            .Select(path => Path.GetRelativePath(Repository, path).Replace('\\', '/'))
+            .Where(path => !path.StartsWith(".git/", StringComparison.Ordinal) && !path.StartsWith(".relate/", StringComparison.Ordinal))
+            .Order(StringComparer.Ordinal)
+            .Select(path => path + " " + Convert.ToHexStringLower(SHA256.HashData(File.ReadAllBytes(Path.Combine(Repository, path))))).ToArray();
+
+        internal async Task QuietAsync()
+        {
+            var ct = TestContext.Current.CancellationToken;
+            for (var pass = 0; pass < 8; pass++)
+            {
+                Settle();
+                await Task.Delay(50, ct);
+            }
+            await Owner.RefreshAsync(ct);
+            Settle();
+        }
+
+        internal async Task UntilAsync(Func<bool> reached, string what)
+        {
+            var ct = TestContext.Current.CancellationToken;
+            try
+            {
+                for (var attempt = 0; attempt < 600; attempt++)
+                {
+                    Settle();
+                    if (reached()) return;
+                    await Owner.RefreshAsync(ct);
+                    Settle();
+                    if (reached()) return;
+                    await Task.Delay(50, ct);
+                }
+            }
+            catch
+            {
+                Dump();
+                throw;
+            }
+            Dump();
+            Assert.Fail("Timed out waiting until " + what + ".");
+        }
+
+        private void Dump()
+        {
+            var journal = Path.Combine(control, ControlledOwnedClaudeChild.JournalFile);
+            if (File.Exists(journal)) output.WriteLine(File.ReadAllText(journal));
+            output.WriteLine(string.Join(Environment.NewLine, Ledger()));
+        }
+
+        public async ValueTask DisposeAsync()
+        {
+            try
+            {
+                Window.Close();
+                await Window.ConnectionShutdown;
+            }
+            finally
+            {
+                try { await Owner.DisposeAsync(); }
+                catch (IOException) when (UnconfirmedCleanupExpected) { ReleaseLease(); }
+                finally { paths.Dispose(); }
+            }
+        }
+    }
+
+    private static string Row(RecordedEvent record) => record.Event.Kind + "/" + record.Metadata.Projection;
+
+    private static string LastExit(DateTimeOffset at) =>
+        "Last Claude Code process exited " + ReplayTime.Format(at) + ". The chat is kept, so the ledger records no end.";
+
+    private static string LastExitUnconfirmed(JsonElement record) =>
+        "Last Claude Code process exited " + ReplayTime.Format(record.GetProperty("lastExitAt").GetDateTimeOffset()) + " with code " +
+        record.GetProperty("lastExitCode").GetInt32() + ". Its cleanup is unconfirmed, so the ledger records no end.";
+
+    /// <summary>The record holds an exit that was seen while the cleanup of its process was not confirmed.</summary>
+    private static bool HoldsUnsettledExit(Chat chat, SessionNode session) =>
+        chat.Record(session) is var record && record.GetProperty("lastExitUnsettled").GetBoolean() &&
+        record.GetProperty("lastExitAt").ValueKind == JsonValueKind.String && record.GetProperty("lastExitCode").ValueKind == JsonValueKind.Number;
+
+    private static void SelectInInspector(Chat chat, SessionNode session)
+    {
+        chat.Controller.SetView(ReplayView.Timeline);
+        chat.Controller.Select(session.Id, InspectorTab.Inspector);
+        Settle();
+    }
+
+    private static string?[] Named(Window window, string name) =>
+        window.GetLogicalDescendants().OfType<TextBlock>().Where(block => block.Name == name).Select(block => block.Text).ToArray();
+
+    /// <summary>The owner opens the selected session's thread and presses Resume session there.</summary>
+    private static async Task ResumeAsync(Chat chat, SessionNode session)
+    {
+        Click(chat.Window, "OpenConversationSession");
+        Click(chat.Window, "ResumeOwnedChat");
+        await chat.UntilAsync(() => chat.Owner.ChatResume(session)?.State == ChatResumeState.Ready, "the continued process accepted input");
+    }
+
+    /// <summary>The rows of the Conversation tab beneath its session label and its switch control, each bubble on one line.</summary>
+    private static string?[] Thread(Window window)
+    {
+        var label = window.GetLogicalDescendants().OfType<TextBlock>().Single(block => block.Name == "ConversationSessionLabel");
+        var rows = Assert.IsAssignableFrom<Panel>(label.Parent).Children;
+        var first = rows.IndexOf(rows.Single(row => row.Name == "SwitchConversationSession")) + 1;
+        return rows.Skip(first).Select(row => row is Border bubble
+            ? string.Join(" | ", bubble.GetLogicalDescendants().OfType<TextBlock>().Select(block => block.Text))
+            : Caption(row)).ToArray();
+    }
+
+    /// <summary>The rows that follow the named row in the Inspector.</summary>
+    private static string?[] After(Window window, string name, int count) =>
+        After(window, window.GetLogicalDescendants().OfType<TextBlock>().Single(block => block.Name == name), count);
+
+    private static string?[] After(Window window, TextBlock heading, int count)
+    {
+        var rows = Assert.IsAssignableFrom<Panel>(heading.Parent).Children;
+        return rows.Skip(rows.IndexOf(heading) + 1).Take(count).Select(Caption).ToArray();
+    }
+
+    private static string? Caption(Control control) => control switch
+    {
+        TextBlock text => text.Text,
+        Button { Content: string caption } => caption,
+        Button { Content: TextBlock caption } => caption.Text,
+        _ => null
+    };
+
+    private static T Find<T>(Window window, string name) where T : Control =>
+        window.GetLogicalDescendants().OfType<T>().Single(item => item.Name == name);
+
+    private static void Click(Window window, string name)
+    {
+        var button = Find<Button>(window, name);
+        Assert.True(button.IsEffectivelyVisible && button.IsEffectivelyEnabled, name + " is not available.");
+        button.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+        Settle();
+    }
+
+    private static void Settle()
+    {
+        for (var pass = 0; pass < 3; pass++)
+        {
+            Dispatcher.UIThread.RunJobs();
+            AvaloniaHeadlessPlatform.ForceRenderTimerTick();
+        }
+    }
+}

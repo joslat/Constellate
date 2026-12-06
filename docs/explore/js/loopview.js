@@ -8,7 +8,7 @@
 // reaches lights as it arrives. A jump to the end uncovers the new marks behind a band of light, left to right
 // (the opening sweep). Motion follows edges that are in the store. It stops for prefers-reduced-motion, for the
 // page's Pause button, when the tab is hidden and when off screen; then marks simply appear.
-import { loopAt } from './model.js';
+import { loopAt, wordedBy } from './model.js';
 
 const C = {
   bg: '#0f1829', trail: '#5b7299', text: '#f0f4fc', muted: '#b5c3d8', faint: '#8494ad', harness: '#a2caff',
@@ -379,7 +379,9 @@ export function createLoopView(canvas, loop, timeline, { onPick, onHover, reduce
     const waiting = !said && !replaced && p.state === 'proposed';
     const seq = v.decision ? v.decision.revisions.indexOf(v) + 1 : 0;
     const change = waiting && seq > 1;    // a proposed change to a rule that already had words
-    const head = `R${seq} · ${said ? `approved by you, ${hhmm(p.at)} UTC` : replaced ? 'replaced' : change ? 'proposed, waits on you' : waiting ? 'an assumption, not approved' : p.state}`;
+    // Where a session proposed these exact words, the label says so; where the sentence differs from every proposal, it names no proposer.
+    const by = said ? wordedBy(loop, v) : null;
+    const head = `R${seq} · ${said ? `approved by you${by ? ` · proposed by ${by.props.role ?? 'a session'}` : ''}, ${hhmm(p.at)} UTC` : replaced ? 'replaced' : change ? 'proposed, waits on you' : waiting ? 'an assumption, not approved' : p.state}`;
     return { p, said, replaced, waiting, head, text: p.text ?? '', headSize: narrow ? 10.5 : 12, textSize: narrow ? 10 : 11 };
   }
   function labelRoom(v) {

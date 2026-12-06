@@ -38,8 +38,29 @@ public sealed class ClaudeBriefSession
     private Dispatch? interrupt;
     private bool resultUnconfirmed;
     private bool closed;
+    private bool continued;
+    private volatile bool messageWritten;
 
     public event Action? ActivityChanged;
+
+    /// <summary>
+    /// The conversation of a process that continues a saved native session. It sends no brief: the first input is the
+    /// owner's next message, and it is accepted once Claude Code has acknowledged the input channel.
+    /// </summary>
+    public static ClaudeBriefSession Continue(string savedNativeSession)
+    {
+        if (!ClaudeChatRetention.IsNativeSessionId(savedNativeSession))
+            throw new ArgumentException("A saved native session id is required.", nameof(savedNativeSession));
+        return new() { continued = true, nativeSession = savedNativeSession };
+    }
+
+    public bool Continued => continued;
+
+    /// <summary>Claude Code acknowledged the input channel of this process.</summary>
+    public bool InputAcknowledged => initialized.Task.IsCompletedSuccessfully;
+
+    /// <summary>A user message, the brief or a follow-up, was written to the input of this process.</summary>
+    public bool MessageWritten => messageWritten;
 
     public string? RuleReadInitialization
     {
@@ -141,14 +162,18 @@ public sealed class ClaudeBriefSession
             subtype = "initialize", hooks = new { }, sdkMcpServers = Array.Empty<string>()
         }).AsMemory(), ct);
         await initialized.Task.WaitAsync(ct);
-        Task initial;
-        lock (gate)
+        if (!continued)
         {
-            ct.ThrowIfCancellationRequested();
-            turn = new(null, Guid.NewGuid(), brief);
-            initial = writer.WriteLineAsync(UserLine(turn, "").AsMemory(), ct);
+            Task initial;
+            lock (gate)
+            {
+                ct.ThrowIfCancellationRequested();
+                turn = new(null, Guid.NewGuid(), brief);
+                initial = writer.WriteLineAsync(UserLine(turn, "").AsMemory(), ct);
+            }
+            await initial;
+            messageWritten = true;
         }
-        await initial;
         await foreach (var dispatch in commands.Reader.ReadAllAsync(ct).ConfigureAwait(false))
         {
             try
@@ -199,7 +224,11 @@ public sealed class ClaudeBriefSession
                 skipped = finished;
             }
         }
-        if (write is not null) await write.ConfigureAwait(false);
+        if (write is not null)
+        {
+            await write.ConfigureAwait(false);
+            if (dispatch.Text is not null) messageWritten = true;
+        }
         else
         {
             await skipped!.ResultRecorded.Task.WaitAsync(ct).ConfigureAwait(false);
@@ -211,11 +240,11 @@ public sealed class ClaudeBriefSession
     {
         lock (gate)
         {
-            if (turn is null || nativeSession is not null && session != nativeSession)
+            if (turn is null && !continued || nativeSession is not null && session != nativeSession)
                 throw new InvalidDataException("The native initialization does not identify the active turn.");
             nativeSession = session;
             ruleReadInitialization ??= ruleReadSource;
-            turn.NativeStarted = true;
+            if (turn is not null) turn.NativeStarted = true;
         }
         ActivityChanged?.Invoke();
     }
@@ -234,6 +263,12 @@ public sealed class ClaudeBriefSession
         {
             if (!accepted || !initialized.TrySetResult())
                 throw new InvalidDataException("The Claude input initialization was not confirmed once.");
+            if (!continued) return;
+            // No brief precedes the owner's next message here. This placeholder is never an interrupt target.
+            var before = new Turn(null, Guid.Empty, "");
+            before.ResultRecorded.TrySetResult();
+            lock (gate) settled = before;
+            ActivityChanged?.Invoke();
             return;
         }
         string session;

@@ -25,7 +25,7 @@ public sealed partial class MainWindow
     private string _sourceFull = "";
     private string _sourceEssential = "";
     private bool PackagedRecording => _controller.Document.RecordingContext is not null;
-    private string RecordedSentenceCaption => PackagedRecording ? "Recorded sentence" : "Your sentence";
+    private string SentenceCaption(WordsNode? words) => PackagedRecording ? "Recorded sentence" : ReplayLabels.OwnerSentenceTitle(words);
     private string RecordedAuthorPrefix => PackagedRecording ? "Source author label: " : "Author: ";
 
     private void ReturnToLatest()
@@ -122,8 +122,8 @@ public sealed partial class MainWindow
         var passed = WorkspaceStory.Read(_controller.Document, scene, _controller.HarnessFilter).Latest is { Passed: true } importerResult ? importerResult : null;
         if (passed is not null)
             _resultAction.Content = ReplayLabels.Result(passed) +
-                (HumanSentence(passed) is null ? " · inspect result · sentence path unavailable"
-                    : PackagedRecording ? " · Trace this result to the recorded sentence" : " · Trace this result to your sentence");
+                (HumanSentence(passed) is not { } passedWords ? " · inspect result · sentence path unavailable"
+                    : PackagedRecording ? " · Trace this result to the recorded sentence" : " · Trace this result to " + ReplayLabels.OwnerSentence(passedWords));
         else _resultAction.Content = "Passing result unavailable at this position";
         SetSurfaceVisible(_resultAction, _controller.View == ReplayView.Workspace && !BrowsingTasks && passed is not null && (_fullDetails || _showConnections), animate);
         ToolTip.SetTip(_resultAction, "Select the passing check and follow its recorded path to the sentence, when that path is unique; recorded links do not prove model causality.");
@@ -150,7 +150,7 @@ public sealed partial class MainWindow
     {
         var scene = _controller.Scene;
         string Step(string id) => scene.Checks.ContainsKey(id) ? "check" : scene.Artifacts.ContainsKey(id) ? "file" : scene.Sessions.ContainsKey(id) ? "session"
-            : scene.Words.ContainsKey(id) ? (PackagedRecording ? "recorded sentence" : "your sentence") : scene.Rules.ContainsKey(id) ? "rule"
+            : scene.Words.TryGetValue(id, out var sentence) ? (PackagedRecording ? "recorded sentence" : ReplayLabels.OwnerSentence(sentence)) : scene.Rules.ContainsKey(id) ? "rule"
             : scene.Deliveries.Any(item => item.Packet == id) ? "delivery" : "step not reported";
         if (path.Count == 0) return "Recorded path not reported.";
         var chain = string.Join(" → ", path.Select(Step));
@@ -220,11 +220,11 @@ public sealed partial class MainWindow
             var path = scene.Trace(check.Id);
             if (HumanSentence(check) is { } words)
             {
-                Text(RecordedSentenceCaption.ToUpperInvariant(), true); Text(words.Text);
+                Text(SentenceCaption(words).ToUpperInvariant(), true); Text(words.Text);
                 Text(PathChain(path));
                 panel.Children.Add(new Expander { Name = "ResultPathLimits", Header = "What this does not prove", Content = new TextBlock { TextWrapping = TextWrapping.Wrap, Foreground = Night.Text,
                     Text = "One unique recorded path connects this result to the sentence. Associations and issuance do not prove model causality." } });
-                var sentence = ActionButton(PackagedRecording ? "Inspect recorded sentence" : "Inspect your sentence", () => InspectStory(words.Id, words: true));
+                var sentence = ActionButton(PackagedRecording ? "Inspect recorded sentence" : "Inspect " + ReplayLabels.OwnerSentence(words), () => InspectStory(words.Id, words: true));
                 sentence.Name = "InspectResultSentence"; panel.Children.Add(sentence);
             }
             else Text("A unique path to a human sentence is not reported. No sentence is inferred.");

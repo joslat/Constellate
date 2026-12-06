@@ -84,6 +84,9 @@ public sealed partial class MainWindow : Window
         _memory.RetentionRequested += BeginRuleRetention;
         _memory.TaskTimelineOpened += () => _views[ReplayView.Timeline].Focus(NavigationMethod.Tab);
         _memory.BuildScopeChanged += () => RefreshComprehension();
+        _memory.PersonalReadRequested += BeginPersonalRead;
+        _memory.KeepPersonalRequested += OpenKeepPersonal;
+        _memory.RemovePersonalRequested += OpenRemovePersonal;
         Width = 1440;
         Height = 900;
         MinWidth = 1100;
@@ -472,6 +475,7 @@ public sealed partial class MainWindow : Window
             !_windowClosed && _workspace is not null && _workspace.MemoryEnabled && _controller.IsConnected &&
             _controller.FollowingLive && _controller.FeedAvailable && _controller.View == ReplayView.Memory, _actionPending || _memoryPending);
         UpdateRuleRetention();
+        UpdatePersonalMind();
         _memory.Refresh();
         foreach (var (tab, button) in _tabs)
         {
@@ -634,7 +638,7 @@ public sealed partial class MainWindow : Window
             RenderArtifactCommits(id, scene.ArtifactCommits.GetValueOrDefault(id) ?? Array.Empty<ObservedArtifactCommit>());
         }
         else if (observation is null && scene.Words.TryGetValue(id, out var words))
-        { DetailTitle(words.Author == "you" ? RecordedSentenceCaption : "Recorded words"); Detail(RecordedAuthorPrefix + words.Author); Detail(words.Text); FullDetail(words.Id); Detail(ReplayTime.Format(words.At)); }
+        { DetailTitle(words.Author == "you" ? SentenceCaption(words) : "Recorded words"); Detail(RecordedAuthorPrefix + words.Author); Detail(words.Text); FullDetail(words.Id); Detail(ReplayTime.Format(words.At)); }
         else if (observation is null && scene.Deliveries.FirstOrDefault(delivery => delivery.Packet == id) is { } delivery)
         {
             DetailTitle("Delivery"); FullDetail(delivery.Packet); Detail(delivery.Basis + " · " + ReplayTime.Format(delivery.At, seconds: true));
@@ -682,7 +686,7 @@ public sealed partial class MainWindow : Window
         }
         else
         {
-            if (rule.WordsId is not null) WordsLink(RecordedSentenceCaption, rule.WordsId);
+            if (rule.WordsId is not null) WordsLink(SentenceCaption(scene.Words.GetValueOrDefault(rule.WordsId)), rule.WordsId);
             RenderGiveRule(rule);
             RenderRuleRetraction(rule);
             if (rule.Proposer is not null) { Link("Proposed by " + TraceLabel(rule.Proposer), rule.Proposer); FullDetail(rule.Proposer); }
@@ -752,7 +756,7 @@ public sealed partial class MainWindow : Window
         Detail(ReplayLabels.MissingRows(check.Missing));
         var human = HumanSentence(check);
         Divider(); Section(human is null ? "RECORDED ASSOCIATIONS · HUMAN SENTENCE NOT REPORTED"
-            : PackagedRecording ? "RECORDED PATH TO THE SENTENCE" : "RECORDED PATH TO YOUR SENTENCE");
+            : PackagedRecording ? "RECORDED PATH TO THE SENTENCE" : "RECORDED PATH TO " + ReplayLabels.OwnerSentence(human).ToUpperInvariant());
         var path = _controller.Scene.Trace(check.Id);
         if (path.Count == 0) { Detail("A unique path to human words is not reported for this check."); Link(TraceLabel(check.Artifact), check.Artifact); FullDetail(check.Artifact); }
         else foreach (var step in path)
@@ -784,9 +788,11 @@ public sealed partial class MainWindow : Window
             FullDetail("Task id: " + task);
             Section("TASK BRIEF");
             Detail(brief, name: "OwnedSessionBrief");
-            Detail(session.Ended is { } ended ? "Process exited " + ReplayTime.Format(ended) : "Process exit not reported");
+            Detail(ChatResumePresentation.ExitLine(session.Ended,
+                _controller.IsReplay || BrowsingArchive ? null : _workspace?.KeptChatLastExit(session)));
             RenderOwnedSessionCommands(session);
             RenderOwnedSessionEnd(session);
+            RenderChatResume(session);
             RenderTaskCompletion(task);
             if (_controller.View != ReplayView.Memory) OpenTaskMemoryAction(task);
         }
@@ -830,7 +836,7 @@ public sealed partial class MainWindow : Window
         if (scene.Artifacts.TryGetValue(id, out var artifact)) return "File · " + artifact.Path;
         if (scene.Sessions.TryGetValue(id, out var session)) return "Session · " + (session.Role ?? "role not reported");
         if (scene.Rules.TryGetValue(id, out var rule)) return "Rule · " + rule.Key;
-        if (scene.Words.TryGetValue(id, out var words)) return words.Author == "you" ? RecordedSentenceCaption : "Words · " + words.Author;
+        if (scene.Words.TryGetValue(id, out var words)) return words.Author == "you" ? SentenceCaption(words) : "Words · " + words.Author;
         if (scene.Deliveries.Any(delivery => delivery.Packet == id)) return "Delivery · recorded issuance";
         return id;
     }

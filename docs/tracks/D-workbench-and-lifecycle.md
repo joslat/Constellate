@@ -199,6 +199,77 @@ the user chooses. Archive and replay remain read-only. Reopen leaves
 recorded requests and pending approvals visible. The next message requires
 an explicit **Send**.
 
+### Built on 6 December, on branch `lane/chat-resume`
+
+No real Claude Code session has resumed through this code. The tests use a controlled stand-in for the Claude Code
+process. The real restart and the context check described above are still open. Until that run is done, the screen
+states nothing that only a real session could show: each sentence says what Constellate did or observed.
+
+- **Opt-in.** The **Start a session** form has a second checkbox, off by default: "Keep this chat so it can be continued
+  after a restart". With it the launcher leaves out `--no-session-persistence`. Without it the launch arguments are
+  unchanged. The note beneath it says what the option does and ends with "Continuing a kept chat has not yet been
+  verified with a real Claude Code session." Remove that sentence when the real restart run has been done.
+- **Private record.** When Claude Code reports its native session id, the app writes one file under its run root, in
+  `resumable-chats`: the workspace, the ledger session and task, the harness, the native session id, the checkout, the
+  model, the tool scope, the observed exit of the chat's last process, whether the cleanup of that process was confirmed,
+  and whether Claude Code refused to continue the chat. It holds no message and no credential, and it is refused if the
+  run root lies inside the repository. It is deleted only when the ledger holds the session's end.
+- **Resume.** A kept chat that is open in the ledger and has no running process shows **Resume session** in its Inspector
+  and beneath its recorded messages. Resuming starts Claude Code with `--resume` and the saved id, on the same ledger
+  session, with a fresh credential. The ledger gets no second session and no second start. Reopening alone starts nothing.
+- **Decision: a kept chat has no ledger end until it is ended.** The ledger takes no command on an ended session, and a
+  session can start only once. So for a kept chat the exit of a process is not recorded as `SessionEnded` when the app
+  closes or the launcher's time bound stops it. The exit is held in the private record. **End Session**, with or without a
+  running process, records the owner's request and then that exit. This differs from "preserve the earlier exit and record
+  the new process boundaries on the same thread": the ledger has no event for a process boundary inside one session, and
+  adding one would change a contract. The continued process is visible in the ledger as CLI frames with a new run id.
+  While the chat is open and no process runs for it, its Inspector shows the held exit: "Last Claude Code process exited
+  … The chat is kept, so the ledger records no end."
+- **Decision: an exit whose cleanup is unconfirmed never becomes a session end.** The contract for `SessionEnded` with
+  origin `owned-cli-exit` requires that the process, its streams and its bridge have settled. When the launcher cannot
+  confirm that, for a kept chat as for every owned session, the ledger gets no end. The private record is kept and holds
+  what was seen: the exit time and code, marked as unsettled. The Inspector says "Last Claude Code process exited … with
+  code … Its cleanup is unconfirmed, so the ledger records no end." and "End Session is not offered here: no confirmed
+  exit of this chat's last Claude Code process is held." If the chat is still offered, **Resume session** starts a new
+  process, and its settled exit can end the chat. A chat that was refused, or that was asked to end, with only an
+  unsettled exit stays open in the ledger, as an owned session without the opt-in does in the same case, and its task
+  cannot be archived. Recording that exit as the end would need a change to the contract, which is the owner's.
+- **Not established: when real Claude Code starts its bridge.** The launcher confirms cleanup only when it has seen the
+  session's MCP bridge start and close. The stand-in starts its bridge with the first message of a process, and before a
+  refusal unless a test asks otherwise. Whether real Claude Code starts the bridge before it refuses a resume, or before
+  the first message of a continued process, is not known. If it does not, a refusal, **End Session** right after
+  **Resume session**, and closing the app right after **Resume session** all end with unconfirmed cleanup: the app
+  starts no further owned session in that run and reports unconfirmed cleanup when it closes. Tests cover these three
+  cases with the stand-in.
+- **Decision: a continued process numbers its frames after the session's earlier ones.** Each Claude Code process counts
+  its output frames from one, and the ledger ties a command to its echo and its result by frame ordinal within the
+  session. Without this, the second message after a restart reused an ordinal of the first process and the ledger refused
+  its echo. So at resume the app takes the highest frame ordinal the ledger holds for the session and the launcher adds it
+  to every frame ordinal of the continued process. No contract and no store rule changed. Sessions without the opt-in
+  have one process and are numbered as before.
+- **Refusal.** If the continued process ends, or reports another native session, before it reports the saved one, the
+  thread says "Claude Code did not resume this chat." and then what was observed. For an exit: "Claude Code exited with
+  code … before it reported the saved session. Constellate started nothing in its place." For another session: "Claude
+  Code opened a different session than the saved one. Your message had already been sent to it. Constellate stopped that
+  process and recorded none of its reply." When no message had been written to that process, the cause ends instead
+  with "Constellate stopped that process." Nothing says that no new chat was started: Claude Code did open one. When cleanup is confirmed the exit closes
+  the ledger session and the record is removed. When it is not, the thread adds "The end of this session is not
+  confirmed, so the ledger records none.", the record is kept and marked refused, and the chat is not offered again,
+  also after a restart. Any exit before the first report counts as a refusal, so a failure that might pass, such as no
+  sign-in, also ends the chat. Whether such an exit should leave the chat offered is open for the owner.
+- **Continuations are marked from the ledger.** The thread line "Claude Code was started again here to continue this
+  chat. …" is placed where the session's CLI frames change to another run id, so an earlier continuation is still marked
+  after the app is closed and opened again. A continuation that has recorded no frame yet is marked for the current run.
+- **One change outside the opt-in.** Conversation shows "Session closed. End requested … The recorded conversation is
+  kept." for every session that has an end request and an end, also one started without the opt-in, and also in a
+  recording and in the archive. The line is read from the ledger. The recorded story holds no end request, so it is
+  unaffected.
+- **A resume that fails before any process reports.** For example the checkout no longer names the workspace. The thread
+  says "Resume did not complete. Whether Claude Code started is not reported. Resume session can be tried again." It
+  marks no continuation, the ledger and the record are unchanged, and the chat is still offered.
+- **Limit.** A chat whose last message has no recorded result cannot take another turn, because the ledger refuses a
+  follow-up while one is unsettled. The thread says so. It can still be ended.
+
 ## Coding tools and VS Code attachment
 
 Constellate starts its own Claude Code CLI session. That route offers file

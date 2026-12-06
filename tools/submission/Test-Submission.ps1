@@ -86,6 +86,13 @@ Add-Result 'loop store' '02-path-to-your-words ends in the approved sentence' ((
 $hops = ([regex]::Matches(((Get-QueryFile 'demo/queries/02-path-to-your-words.cypher') -replace '(?m)^\s*//.*$', ''), '-\[:')).Count
 Add-Result 'loop store' 'the path query walks five relationships, the five hops the README names' (($hops -eq 5) -and ((Get-Content -LiteralPath (Join-Path $root 'README.md') -Raw).Contains('five hops: check, file, session, delivery, rule, sentence'))) "relationships: $hops"
 Add-Result 'loop store' '03-full-proof: 23 rows before, 24 after, the sentence' ((@($proof).Count -eq 1) -and ($proof[0].rowsBefore -eq 23) -and ($proof[0].rowsAfter -eq 24) -and ($proof[0].approvedInstruction -ceq $sentence)) "rows: $(@($proof).Count)"
+$log = (Invoke-Store $loop (Get-QueryFile 'demo/queries/04-what-the-event-log-recorded.cypher'))[0]
+Add-Result 'loop store' '04-what-the-event-log-recorded: 8 entries reach a rule, and the approval answers the Proposer' ((@($log).Count -eq 8) -and ((@($log | Where-Object { $_.recorded -ceq 'LedgerApproval' } | ForEach-Object { $_.who }) -join ',') -ceq 'answers the proposal of the Proposer')) "rows: $(@($log).Count)"
+$alone = (Invoke-Store $loop 'MATCH (n) WHERE NOT (n)--() RETURN labels(n)[0] AS label ORDER BY label')[0]
+$f.loopUnlinked = @($alone).Count
+Add-Result 'loop store' 'the only node without a relationship is the schema version marker' (($f.loopUnlinked -eq 1) -and ($alone[0].label -ceq 'ConstellateSchema')) "without a relationship: $(@($alone | ForEach-Object { $_.label }) -join ', ')"
+$f.loopEventsLinked = Get-Scalar $loop 'MATCH (e:SceneEvent)-[:RECORDS]->() RETURN count(DISTINCT e) AS n'
+Add-Result 'loop store' 'every event-log entry is linked by RECORDS to a node' ($f.loopEventsLinked -eq $f.loopEvents) "$($f.loopEventsLinked) of $($f.loopEvents)"
 
 # --- Facts from the build store ------------------------------------------------------------------
 $f.buildNodes = Get-Scalar $build 'MATCH (n) RETURN count(n) AS n'
@@ -211,6 +218,8 @@ $N = @{}; foreach ($k in $f.Keys) { if ($f[$k] -is [string]) { $N[$k] = $f[$k] }
 $claims = @(
     @('README.md', "The shipped store has $($N.loopNodes) nodes and $($N.loopRels) relationships"),
     @('README.md', "$($N.loopEvents) of the nodes are recorded event-log entries"),
+    @('README.md', "One of the $($N.loopNodes) nodes has no relationship: the schema version marker"),
+    @('README.md', "Each of the $($N.loopEvents) entries, kept as JSON, is linked by ``RECORDS`` to the node it recorded"),
     @('README.md', "The file is $($N.loopKb) KB"),
     @('README.md', 'reports 23 rows before the approved rule, 24 rows after'),
     @('README.md', "Those words have stood since the first commit, through $($N.oRelateLabCommits) commits"),
@@ -243,6 +252,7 @@ $claims = @(
     @('demo/outside/README.md', "`"``cargo test --jobs 2```" has stood since $($N.oGooseJobsSince) (``$($N.oGooseJobsCommit)``), in $($N.oGooseJobsCarrying) of the rule's $($N.oGooseJobsOfRule) revisions; $($N.oGooseJobsCommits) commits were made while it stood, all of them on or after 1 September 2025"),
     @('demo/outside/README.md', "`"lint:check`` - ESLint + Prettier`" has stood since $($N.oGooseLintSince) (``$($N.oGooseLintCommit)``), in $($N.oGooseLintCarrying) of the rule's $($N.oGooseLintOfRule) revisions; $($N.oGooseLintCommits) commits were made while it stood, all held in this store."),
     @('demo/README.md', "$($N.loopNodes) nodes and $($N.loopRels) relationships"),
+    @('demo/README.md', "Each of the $($N.loopEvents) log entries is linked by ``RECORDS`` to the one node it recorded"),
     @('demo/README.md', "The file is $($N.loopBytes) bytes"),
     @('docs/submission.md', "($($N.loopNodes) nodes, $($N.loopRels) relationships)"),
     @('docs/submission.md', "($($N.buildNodes) nodes, $($N.buildRels) relationships)"),

@@ -18,7 +18,7 @@ Run and measured on 4 December from `main` at `b260e39`:
 | Finding | Evidence |
 | --- | --- |
 | The core loop is real | `demo/replay.ps1 -Recording … -Verify -Moment Passing` exits 0 in 26 s: 23 rows, the exact sentence, 24 rows |
-| The store a judge would inspect is small | 49 nodes and 33 relationships; 22 of the nodes are event-log entries |
+| The store a judge would inspect is small | 49 nodes and 33 relationships on 4 December (66 from 6 December, when the event log was linked); 22 of the nodes are event-log entries |
 | The hard requirements were last in a chain | Public repository, committed store, video and README waited behind D9, H10, H5 and B7 |
 | The store takes a minute to ship | `relate clone` gives a 57 KB `.rl`; the proof query on it answers in 3 ms with only the `relate` binary |
 | Most commits did not touch code | 576 of 1,089 commits changed only documentation; on 4 December, 124 of 194 |
@@ -73,7 +73,7 @@ Cypher. If not, the exported files stay.
 
 | Store | Holds | Size | Words |
 | --- | --- | --- | --- |
-| `demo/constellate-loop.rl` | The recorded loop: four Claude Code sessions, the failed and passing checks, the approval | 49 nodes, 33 relationships | The sentence the owner approved, kept word for word |
+| `demo/constellate-loop.rl` | The recorded loop: four Claude Code sessions, the failed and passing checks, the approval | 49 nodes, 33 relationships on 4 December (66 from 6 December) | The sentence the owner approved, kept word for word |
 | `demo/constellate-build.rl` | The build of this repository, read from Git | About 2,900 nodes and 11,000 relationships (estimate; parts below are measured) | Rule text as committed |
 
 ## The build graph
