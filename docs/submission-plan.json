@@ -332,7 +332,7 @@
       "doneWhen": "The diagram is in the README and the film, and every solid part names its evidence.",
       "owner": "Claude", "lane": "README", "est": 3, "deps": ["W1"], "status": "todo", "needs": "", "needsWhat": "", "jury": ["docs", "creativity"], "stretch": "" },
     { "id": "W6", "phase": 5, "order": 43, "title": "The query behind the path, in the app",
-      "what": "Item 1 of 6 December (design gap 2 with gap 9): the Inspector shows the Cypher Relate runs for the path and for who received only a replaced rule, runs it on a click, and shows the rows and the time; and \"rule issued before this file was written: passed, failed or not reported\".",
+      "what": "Item 1 of 6 December (design gap 2 with gap 9): the Inspector shows the Cypher Relate runs for the path and for who received only a replaced rule, runs it on a click, and shows the rows and the time; and \"rule issued before this file was written: passed, failed or not reported\". 6 December: built on lane/query-behind-path and independently checked (safe to merge, no must-fix); its small findings fixed (exact characters in the Cypher boxes, the behaviour check's label, the authored preview said, two comparison tests). Merges with the next full app test run.",
       "doneWhen": "Merged after the full app tests; seen in the app on the live workspace.",
       "owner": "Claude", "lane": "App", "est": 8, "deps": [], "status": "doing", "needs": "", "needsWhat": "", "jury": ["relate", "working"], "stretch": "" },
     { "id": "W3", "phase": 5, "order": 44, "title": "The Overseer keeps the work moving on your plan",
@@ -366,7 +366,7 @@
     { "id": "W11", "phase": 5, "order": 51, "title": "Each session's calls as it works",
       "what": "The visual language of what an agent is doing (design gap 3): a mark and a line per tool call as the session works, in Conversation and on the Timeline, name and times only, so the walkthrough shows agents working. Brought back on 6 December at the owner's request (\"another WIN is the visual language to represent what the agent is doing\").",
       "doneWhen": "Merged after the full app tests.",
-      "owner": "Claude", "lane": "App", "est": 10, "deps": [], "status": "todo", "needs": "", "needsWhat": "", "jury": ["working"], "stretch": "" },
+      "owner": "Claude", "lane": "App", "est": 10, "deps": [], "status": "doing", "needs": "", "needsWhat": "", "jury": ["working"], "stretch": "" },
 
     { "id": "V1", "phase": 6, "order": 52, "title": "Final script and shot list",
       "what": "Third draft of the planned cut (6 December), in docs/submission.md. Three independent readers read three variants cold. All three placed the earlier draft last: it opened on titles and a diagram. Two of three chose opening on Relate's own repository; the owner delegated the choice, so that opening stands. Every caption is now at three words a second or slower, the film goes straight from the path to the query, and the overclaims the readers found are removed. The author's earlier estimate of 79 to 84 was too high: as written the readers gave 62 to 72. The owner's order is kept: product, the app live, the rules as they change, the memory, then the browser and Relate's repository.",
@@ -483,11 +483,11 @@
     { "id": "W12", "phase": 5, "order": 79, "title": "Relate, visible on every write",
       "what": "In the header's \"Mind host, Relate, shared memory\" area: on every write the store confirms, a short pulse runs into the Relate mark and one line names the store and the write in plain words for about three seconds (\"Relate · workspace ledger · the Fixer received revision 2 of import.checkpoint\"; \"Relate · your personal store · a practice kept\"; \"Relate · shared mind · rule written\"). Hover or click lists the last writes with their times, each linking to its node. Session and task are named as views of the workspace ledger; nothing unbuilt is named. Less motion keeps the text without the pulse. The owner asked for Relate to stay visible in a relevant place, with animation that calls the eye.",
       "doneWhen": "In a live run every write shows in the header as it happens, and only acknowledged writes appear.",
-      "owner": "Claude", "lane": "App", "est": 6, "deps": [], "status": "todo", "needs": "", "needsWhat": "", "jury": ["relate", "creativity"], "stretch": "" },
+      "owner": "Claude", "lane": "App", "est": 6, "deps": [], "status": "doing", "needs": "", "needsWhat": "", "jury": ["relate", "creativity"], "stretch": "" },
     { "id": "W13", "phase": 5, "order": 80, "title": "Open the result the agents built",
       "what": "An \"Open\" action on a file version in the Inspector opens it with the system's default program (a browser for a page), so the demo shows the result working beside the app. The app runs nothing an agent wrote.",
       "doneWhen": "In the walkthrough the page the agents built opens beside the app and works.",
-      "owner": "Claude", "lane": "App", "est": 2, "deps": [], "status": "todo", "needs": "", "needsWhat": "", "jury": ["working"], "stretch": "" }
+      "owner": "Claude", "lane": "App", "est": 2, "deps": [], "status": "doing", "needs": "", "needsWhat": "", "jury": ["working"], "stretch": "" }
   ],
   "parked": [
     {
