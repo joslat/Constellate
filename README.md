@@ -25,6 +25,12 @@
   or get a <a href="#first-result-in-30-seconds">first result with one line</a>. The video link is added with the submission.
 </p>
 
+When did you last tell your coding agent to **continue**? To apply **the practices you like**, again? To tell
+you **where it is**? To work **the way you asked**? To show you **why** it decided that?
+
+**With Constellate, you tell it once.** Every agent receives it, the Overseer keeps them on it, only with your
+permission, and Relate shows who received what. What works today, and what comes next, is in the table below.
+
 ## What Constellate is meant to be, and where it stands today
 
 Ambitious, and honest about what works today. The full account, with the timeline, is in

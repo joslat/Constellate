@@ -79,6 +79,14 @@ That is the same rule the app uses for a rule's revisions, where a dashed mark i
 | This week | The query behind each path shown in the app; a rule that changes twice; each session's calls as it works; a rule shared across workspaces; the Overseer's permission given live |
 | After submission | Copilot and Codex live; stating a rule in your own words; a browser version in which your own Claude plays the sessions; macOS |
 
+## The story we tell
+
+When did you last tell your coding agent to **continue**? To apply **the practices you like**, again? To tell you
+**where it is**? To work **the way you asked**? To show you **why** it decided that? Every day.
+
+**With Constellate, you tell it once.** Every agent receives it, the Overseer keeps them on it, only with your
+permission, and Relate shows who received what. In the film each of those questions is answered on screen by the
+app at work, with a green check; a question we cannot answer on screen is not asked.
 ## How the README and the film use this page
 
 1. The ambition, in one or two lines: the One Harness, shared memory at every level, the Overseer under your
