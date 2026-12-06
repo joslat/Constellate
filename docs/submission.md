@@ -89,67 +89,123 @@ Markdown store is named on the card only. The goose finding, where two instructi
 README and the explorer but not in the video.
 ## Video script, next cut (planned)
 
-5 December 2026. A plan, not a cut: it needs a live take in the desktop app, which only the owner can make. The
-owner pointed out that the film had drifted from what was first being built, a shared memory for coding agents,
-kept in Relate, watched live as agents code. This script leads with that, keeps "Git blame for the instructions
-you give your coding agents" as the tagline, and ends on Git history. Target length 1:54. The same plan, with a
-runbook for the live take, is in the video kit (`script-v5-target.md`).
-### The film, shot by shot
+Third draft, 6 December 2026. A plan, not a cut: it needs a live take in the desktop app, which only the owner
+can make. It follows the owner's order: the product, what works now in the app (the chat and the graph, live),
+the rules as they are delivered and changed, the memory explored, then the browser with the recorded run and
+Relate's own repository. It was rebuilt after three independent readers read three variants cold; what they
+found is at the end. Every caption is at or under about three words a second. The same plan, with a runbook for
+the live take, is in the video kit (`script-v5-target.md`).
+### The film, shot by shot (opening 1, recommended)
+
+| # | Time | Length | Picture | Caption on screen, one beat after another | Footage |
+|---|---|---|---|---|---|
+| 1 | 0:00 | 12.0 s | No title. The constellation of relatedb/relate draws in; the Toolchain finding opens its amber fan, the largest picture in the film | **Relate's own repository.** Each star: one revision of an agent rule. · **24 November: the Toolchain rule changed.** · Amber: last changed while the old words stood. 537 of the 2,571 Rust files. **A count, not a verdict.** | Exists (re-cut) |
+| 2 | 0:12.0 | 4.5 s | Title card, the largest type in the film: the white line draws through the mark, then the name and the tagline; the "Built with Relate by Neo4j" lockup | **Constellate.** Git blame for the instructions you give your coding agents. | Re-render (headless) |
+| 3 | 0:16.5 | 8.5 s | **Live, desktop app:** the chat and the graph. A Claude Code session starts on the task, asks for the rule, receives revision 1, writes `ImportBatch.cs` | Git cannot say who received a rule. **A ledger in Relate can.** · **Live, on a small demo task:** a Claude Code session receives an assumption nobody approved. | **Live take** |
+| 4 | 0:25.0 | 5.0 s | Live. The crash-recovery check runs against the file and fails | Its crash-recovery check: **23 of 24 rows.** Row 17 is missing. | **Live take** |
+| 5 | 0:30.0 | 5.5 s | Live. Another session receives the rule and the failed check, and proposes a new revision. The proposal waits | Another session proposes a new revision. **It can propose. It cannot approve.** | **Live take** |
+| 6 | 0:35.5 | 6.0 s | Live. The owner types one sentence in the app's input box and approves. Nothing else moves. The sentence is enlarged and held two seconds after approval | You type one sentence. **It becomes the rule, word for word.** | **Live take** (the owner types) |
+| 7 | 0:41.5 | 5.0 s | Live. Two sessions turn amber | **Amber: two sessions received only the old rule.** One proposed the fix. | **Live take** |
+| 8 | 0:46.5 | 6.0 s | Live. A fresh session starts with the task only, receives revision 2, writes the importer again; the check passes | A fresh session receives your rule. **Its check passes: 24 of 24.** | **Live take** |
+| 9 | 0:52.5 | 7.0 s | Live. The passing check is selected and the white path lights; then the same path in Memory, by session, with the relationship names on the lines: checked against, produced, received, includes, derived from | Select the check. **Five hops back to the sentence you typed.** · In Memory, by session: each hop is a named relationship. | **Live take** |
+| 10 | 0:59.5 | 6.5 s | Browser, enlarged and still: `01-stale-work.cypher`, with `-[:SUPERSEDES*1..]->` highlighted | **Who received only a replaced revision?** One MATCH, any number of SUPERSEDES hops. Small line: The recorded run: demo/constellate-loop.rl | Exists (the highlight is new) |
+| 11 | 1:06.0 | 5.5 s | Run in the page; two rows come back under the query | In a browser tab: **two rows.** The Importer, check failed. The Proposer, no file. | Exists |
+| 12 | 1:11.5 | 6.5 s | A terminal. The command stands whole and still for three seconds, then its two-row table: `relate query -d demo/constellate-loop.rl --read-only --markdown < demo/queries/01-stale-work.cypher` | The recorded run is one .rl file. **One line, the same two rows.** | **New: a terminal, 30 seconds of the owner's screen** |
+| 13 | 1:18.0 | 5.5 s | How a delivery is recorded, the animated diagram | **One writer:** fixed, parameterized Cypher over Bolt. **No model writes the ledger.** | Exists (retimed; new caption) |
+| 14 | 1:23.5 | 2.0 s | Title, large type | **No ledger? Ask Git history.** | New card (headless) |
+| 15 | 1:25.5 | 8.0 s | The Cypher box on Relate's repository: the query, Run, the rows | **Relate's repository again.** One rule, 8 revisions, 6 to 30 November. Relate's WebAssembly build walks them all in this tab. | Exists (trimmed) |
+| 16 | 1:33.5 | 6.5 s | The constellation of block/goose, enlarged, with its finding open | **block/goose:** two instruction files disagree about the keyring. **370 commits were made while both texts stood.** | Re-film, enlarged (headless) |
+| 17 | 1:40.0 | 12.5 s | Close, built. A green check; a white line draws through the file, the session, the delivery and the rule to the sentence; two amber marks; then the address, held six seconds | **Which instruction is behind this result?** The sentence you approved. · **Who received only the old one?** Two sessions. · **Now open Relate's own repository.** joslat.github.io/Constellate/explore, in a browser tab, nothing to install. Built with Relate by Neo4j | Re-render (headless): the delivery joins the line |
+
+Total 112.5 s (1:52.5). Three and a half seconds are in hand under 1:56, for the live beats.
+
+### Opening 2: the vision first (the owner's order, word for word)
+
+Shots 1 and 2 change, and Relate's repository moves to the end. Everything else is the same.
 
 | # | Time | Length | Picture | Caption on screen | Footage |
 |---|---|---|---|---|---|
-| 1 | 0:00 | 11.0 s | Opening, built, shorter than today's. A green check with `check passed · 24 of 24 rows`; the first question; the second question while two amber sessions light, one with a file; then the mark, the name and the tagline in large type; "Built with Relate" | **Which instruction is behind this pass?** · **And what was made under the one you replaced?** · **Constellate** · Git blame for the instructions you give your coding agents. | Re-render of the opening (headless) |
-| 2 | 0:11 | 8.5 s | How a delivery is recorded, the animated diagram: Claude Code sessions, four MCP tools, the mind host (the only writer), fixed Cypher over Bolt, the ledger in Relate, the owner, three readers | An agent asks for a rule. **The delivery is recorded.** · It may propose. **Only you approve.** · **One Relate graph.** Three ways to read it. | Exists (10 s; retimed to 8.5 s) |
-| 3 | 0:19.5 | 6.0 s | **Live, desktop app.** A Claude Code session starts on the task, asks for the rule, receives revision 1 (an assumption), writes `ImportBatch.cs` | Live. A Claude Code session asks for the rule, and receives **an assumption nobody approved.** | **Live take** |
-| 4 | 0:25.5 | 5.0 s | Live. The crash-recovery check runs against the file and fails | Its crash-recovery check: **23 of 24 rows.** Row 17 is missing. | **Live take** |
-| 5 | 0:30.5 | 6.0 s | Live. Another session receives the rule and the failed check, and proposes a new revision. The proposal waits | Another agent proposes a rule. **It can propose. It cannot decide.** | **Live take** |
-| 6 | 0:36.5 | 8.0 s | Live. The owner types one sentence in the app's input box and approves. The rule changes; two sessions turn amber | You type one sentence. **It becomes the rule, word for word.** Then: **Two sessions received only the old one.** | **Live take** (the owner types) |
-| 7 | 0:44.5 | 6.0 s | Live. A fresh session starts with the task only, receives revision 2, writes the importer again; the check passes | A fresh session receives your rule. **Its check passes: 24 of 24.** | **Live take** |
-| 8 | 0:50.5 | 6.0 s | Live. The passing check is selected; the white path lights back to the sentence | Select the check. **Five hops back to the sentence you typed.** | **Live take** |
-| 9 | 0:56.5 | 4.5 s | Browser, enlarged: `01-stale-work.cypher`, whole and still | Every run is kept as a graph. **Who received only a replaced revision?** Small line: On the public recording of 18 November 2026. | Exists |
-| 10 | 1:01.0 | 6.5 s | Run; two rows come back under the query | One MATCH over SUPERSEDES, in a browser tab. **Two rows.** | Exists |
-| 11 | 1:07.5 | 5.0 s | A terminal: `relate query -d demo/constellate-loop.rl --read-only --markdown < demo/queries/01-stale-work.cypher` and its two-row table | The same store, the same query, **one line.** | **New: a terminal, 30 seconds of the owner's screen** |
-| 12 | 1:12.5 | 2.6 s | Title, the largest type in the film | **Then we asked Git history the same question.** | Exists |
-| 13 | 1:15.1 | 10.6 s | The constellation of relatedb/relate; the Toolchain finding opens | **Relate's own repository:** 22 agent rules, 67 revisions. Then: 24 November: Toolchain rule, Rust 1.88 to 1.99. **Amber: last changed under the old words.** 537 of 2,571 Rust files. Small line: From Git alone: which words stood at each commit, not who received them. | Exists |
-| 14 | 1:25.7 | 8.5 s | The Cypher box on Relate's repository: the query, Run, the rows, their own rule first | **Relate's WebAssembly build** runs the same pattern in this tab: 8 revisions of one rule. | Exists (trimmed) |
-| 15 | 1:34.2 | 7.0 s | The constellation of block/goose with its finding open | **block/goose:** two instruction files disagree about the keyring. 370 commits were made while both stood. | Re-film, enlarged (headless). The tour clip has it at whole-page size |
-| 16 | 1:41.2 | 12.5 s | Close, built. The first picture again; the line draws to "the sentence you approved"; two amber marks | **The sentence you approved.** · **Under the old rule: two sessions, one file.** · **Now you can ask.** · joslat.github.io/Constellate/explore, in a browser tab, nothing to install · the repository address · Built with Relate by Neo4j | Exists (one second trimmed) |
+| 1 | 0:00 | 8.0 s | No title. The live desktop app, slightly dimmed: sessions appearing in time order, the graph growing | **One shared memory for your coding agents.** You oversee it. · You change a rule. **Which sessions received only the old one?** | **Live take** |
+| 2 | 0:08.0 | 4.5 s | Title card, as above | **Constellate.** Git blame for the instructions you give your coding agents. | Re-render (headless) |
+| 3 to 13 | 0:12.5 | 67.0 s | As shots 3 to 13 above. Shot 3 drops its first beat and is 6.0 s | | |
+| 14 | 1:17.0 | 2.0 s | Title | **No ledger? Ask Git history.** | New card |
+| 15 | 1:19.0 | 12.0 s | Relate's repository and the Toolchain finding, as shot 1 above, with its three beats | As shot 1 above | Exists (re-cut) |
+| 16 | 1:31.0 | 7.0 s | The Cypher box on Relate's repository | One rule, 8 revisions, 6 to 30 November. **Relate's WebAssembly build** walks them all in this tab. | Exists (trimmed) |
+| 17 | 1:38.0 | 6.0 s | block/goose | As shot 16 above | Re-film |
+| 18 | 1:44.0 | 12.0 s | Close | As shot 17 above | Re-render |
 
-Total 113.7 s. If seconds are left: four seconds of the app's Memory Navigator by session, after shot 8
-("The same graph, one session at a time: what it received and produced.").
+Total 116.0 s (1:56). Nothing is in hand.
 
-Left out, on purpose: the "Four shapes" card (the diagram, the terminal and the browser show three of the four;
-the Markdown store has nothing to show), and this repository's own build (the goose finding has a consequence;
-"our own build" is still in the README and the explorer). Swap shot 15 back if the owner prefers.
+**Which to choose.** Two of the three readers chose opening 1: it is the only opening this jury has not seen
+many times that day, and it shows real public data before the title. One chose the vision first: the problem is
+in plain words within seven seconds, and the film climbs from the demo task to Relate's repository. On average
+the two scored the same. Opening 2 costs the seconds in hand and starts in the gallery's most crowded theme
+(55 entries on memory for agents).
+
+**The diagram.** The owner asked for the architecture early. All three readers lost the thread when the diagram
+came before anything had happened (0:11 in the first draft), so it stands after the terminal here, where "the
+ledger" has been seen. The earliest place the readers' findings allow is after shot 3; it would then split the
+story between the delivery and the failed check.
+
+**The overseer and other harnesses.** The app has an Overseer (a suggested reply, and a permission to send one
+reply that the owner can revoke), and code for Copilot and Codex. Neither is on the README's list of what works:
+the live loop was proven on Claude Code only, and the Overseer's walkthrough was set aside on 4 December. The
+film shows them only if the rehearsal shows them working; "You oversee it" is true today, because only the
+owner approves a rule.
 
 ### What exists and what is new
 
 | Footage | State | Who, and what it takes |
 |---|---|---|
-| The live take (shots 3 to 8, about 37 s on screen) | **To record** | The owner at the PC for about an hour: a rehearsal, then the take. The coding agent starts the app, starts the sessions and records the app's window; **the owner types the sentence and approves it** (no agent may). A small model spend, inside the approved US$5 |
-| The terminal one-liner (shot 11) | To record | Thirty seconds of the owner's screen; the coding agent can do it alone when the screen is free |
-| The opening at 11 s (shot 1) | To render | The coding agent, headless |
-| The goose finding, enlarged (shot 15) | To film | The coding agent, headless |
+| The live take (shots 3 to 9, about 43 s on screen) | **To record** | The owner at the PC for about an hour: a rehearsal, then the take. The coding agent starts the app, starts the sessions and records the app's window; **the owner types the sentence and approves it** (no agent may). A small model spend, inside the approved US$5 |
+| The terminal one-liner (shot 12) | To record | Thirty seconds of the owner's screen, in the same sitting |
+| An agent answering over Relate's MCP server (optional, 4 s after shot 12) | To record | The same sitting, if time allows. One reader would give no credit to MCP as a caption only |
+| The title card (shot 2), the "No ledger?" card (shot 14) | To render | The coding agent, headless |
+| The close with the delivery in the line (shot 17) | To render | The coding agent, headless |
+| The goose finding, enlarged (shot 16) | To film | The coding agent, headless |
+| The query with the SUPERSEDES pattern highlighted (shot 10) | To overlay | The coding agent, headless |
 | Everything else | Exists in this kit | |
 
-### What this direction is expected to score
+### Checks before cutting
 
-The coding agent's estimate, by the same sceptical standard the two reviewers used (the video alone). It is an
-estimate; a cold review of the new cut would test it.
+1. **Shot 1, amber.** The caption must match what the fan lights. If the fan lights all 1,452 files, the caption
+   says "last changed while the old words stood" for amber and gives the Rust count as a share of the Rust files,
+   as written above.
+2. **Shot 15.** The query on screen is a variable-length match over `SUPERSEDES` (the explorer's example uses
+   `-[:SUPERSEDES*0..]->`). If the clip shows another query, film it again.
+3. **Shot 9.** The relationship names on the lines are those of `demo/queries/02-path-to-your-words.cypher`:
+   CHECKED_AGAINST, PRODUCED, RECEIVED, INCLUDES, DERIVED_FROM.
+4. **Shot 17.** The address must open on Relate's repository: show `…/explore/?repo=relate`, or make that
+   repository the page's default.
+5. **"Live".** The word stays only if the take recorded on the day is the one in the cut. If the take fails and
+   the recording of 18 November is cut in, the caption says "Recorded" and the sentence was approved, not typed.
+6. **The typed sentence** must be legible at 720p. Enlarge it in the cut if the take does not show it large.
 
-| Criterion | Cut 3, as reviewed | This cut, if the live take works | What still caps it |
-|---|---|---|---|
-| Relate and connected context (30) | 21 | 25 to 26 | The Markdown store is never shown; MCP is in a diagram, not a recording |
-| Functionality and completeness (25) | 16 | 20 to 21 | One harness, a Windows app, one small task |
-| Usefulness (20) | 12 | 14 to 15 | The live case is a planted 24-row task; there is no evidence from a user |
-| Documentation and reproducibility (15) | 10 | 12 to 13 | |
-| Creativity (10) | 8 | 8 to 9 | |
-| **Total** | **67** | **79 to 84** | |
+### What the three readers found
 
-Without the live take (version 4 plus the diagram, the terminal and goose): about 72 to 76.
+Three independent readers, each asked to read as a different kind of judge, read three variants cold and scored
+them from the script alone:
 
-It will not reach a full score. Two things cap it, and neither is a matter of editing: the use is shown on a
-small planted task, and the app runs on Windows with one harness.
+| Variant | Opening | Reader 1 | Reader 2 | Reader 3 | Mean |
+|---|---|---|---|---|---|
+| A, the first draft | Titles, then the diagram | 62 | 68 | 68 | 66 |
+| B | Relate's repository | 69 | 68 | 72 | 70 |
+| C | The problem in plain words, over the live app | 67 | 71 | 71 | 70 |
+
+- **All three placed the first draft last.** Each lost the thread at the diagram at 0:11 to 0:13.
+- **Captions were too fast** in every variant; the worst was B's opening at 4.6 words a second. This draft
+  recounts every shot.
+- **The middle sagged**: four explaining shots in a row after the path lights. This draft goes straight from
+  the path to the query that answers the question, and folds the Memory view into the path shot.
+- **Overclaims they caught**, all removed here: "working from" and "made under" (only the delivery is recorded);
+  "the store is one file" (the live ledger is a directory store; the recording is the single file); "three
+  readers" (four are shown); "the same pattern" on Git history; "a new rule" for a new revision; "Now you can
+  ask" above an address that answers only from Git history; a drawn line with four hops beside "five hops".
+- **The estimate of 79 to 84 in the first draft was the author's and was too high.** As written, the readers
+  gave 62 to 72. With their changes made, the author expects the mid-70s; that is untested.
+
+Two things cap the score, and neither is a matter of editing: the use is shown on a small planted task, and the
+app runs on Windows with one harness.
 
 ## Devpost text
 
