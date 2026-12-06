@@ -355,3 +355,13 @@ Windows and run on GitHub's macOS runners once the repository is public; a rente
 problem that logs and screenshots cannot explain.
 
 The owner, on the questions put after that (the public timing for the macOS runner, Wednesday by default; and taking the screen for live tests and the recording, with a heads-up each time): "Ok to all!!"
+
+## 6 December 2026, late: the memory ladder, and a third build at once
+
+After reading where the memory rungs stand against the design (personal and task memory not yet delivered, the
+Overseer quoting only workspace items), the owner wrote: "ok, we MUST build this then... and verify it works...
+would you implement or design this differently?" The proposal kept the design's overlay and "local beats general",
+with one item carrying two labels (kind and scope), no separate session-only memory (a session's memory is its kept
+chat and what it received and made), task memory as a scope, and verification by tests plus one Cypher query over
+the store at the end of the recorded run. Asked whether to start it as a third workflow beyond the two-workflow cap,
+the owner chose "Start it now".
