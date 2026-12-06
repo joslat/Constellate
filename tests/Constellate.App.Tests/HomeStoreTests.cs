@@ -165,22 +165,31 @@ public sealed class HomeStoreTests
         Assert.False(typeof(HomeStore).IsVisible);
         Assert.Equal("Constellate.App", typeof(HomeStore).Assembly.GetName().Name);
         // The mind host answers a session's credential. Neither it nor what it is built from refers to the app, so it
-        // has no type through which a tool could reach the home store, and nothing in it is named for the personal mind.
-        // That is why there is no route to refuse: no tool that promotes, keeps or removes a personal rule exists.
+        // has no type through which a tool could reach the home store. That is why there is no route to refuse: no tool
+        // that promotes, keeps or removes a personal rule exists. Since W5 the host writes read-only personal copies into
+        // this workspace's own ledger, after an act of the owner in the app; those types, and only those, are named for
+        // the personal mind, and none of them reads or writes the home store.
         var pending = new Queue<Assembly>([typeof(Constellate.Mind.Host.MindHost).Assembly]);
         var seen = new HashSet<string>(StringComparer.Ordinal);
+        var personal = new List<string>();
         while (pending.TryDequeue(out var assembly))
         {
             var name = assembly.GetName().Name!;
             if (!seen.Add(name)) continue;
             Assert.NotEqual("Constellate.App", name);
-            Assert.DoesNotContain(assembly.GetTypes(), type => type.FullName is { } full &&
-                (full.Contains("HomeStore", StringComparison.OrdinalIgnoreCase) || full.Contains("Personal", StringComparison.OrdinalIgnoreCase)));
+            Assert.DoesNotContain(assembly.GetTypes(), type => type.FullName is { } full && full.Contains("HomeStore", StringComparison.OrdinalIgnoreCase));
+            personal.AddRange(assembly.GetTypes().Where(type => !type.IsNested && type.FullName is { } full &&
+                full.Contains("Personal", StringComparison.OrdinalIgnoreCase)).Select(type => type.FullName!));
             foreach (var reference in assembly.GetReferencedAssemblies().Where(reference => reference.Name!.StartsWith("Constellate.", StringComparison.Ordinal)))
                 pending.Enqueue(Assembly.Load(reference));
         }
         Assert.Contains("Constellate.Mind.Host", seen);
         Assert.True(seen.Count > 1, "The mind host's own Constellate references were not walked.");
+        Assert.Equal(
+        [
+            "Constellate.Contracts.PersonalOverlayEvent", "Constellate.Mind.Host.PersonalOverlayAttempt", "Constellate.Mind.Host.PersonalOverlayService",
+            "Constellate.Store.Relate.PersonalCopy", "Constellate.Store.Relate.PersonalOverlayState"
+        ], personal.Order(StringComparer.Ordinal));
     }
 
     [Fact]
