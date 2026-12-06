@@ -208,10 +208,12 @@ Claude Code 2.1.337 installed through npm:
 
 Not verified on that day:
 
-- Step 2 and step 3 open the app's window; neither was opened while this page was written. Step 2's pictures are
-  the README's.
-- `demo/live.ps1` without `-DryRun`, and with `-VerifyStartup`, so its `git init` of a new workspace has not run.
-  No model session ran.
+- Step 2 opens the app's window on the recording; it was not opened while this page was written, and its pictures
+  are the README's. Step 3's window was opened once, later that day, as said below.
+- A model session started through `demo/live.ps1`. Later on the same day `pwsh demo/live.ps1 -VerifyStartup` ran
+  and exited 0, on a workspace it made itself and on one passed with `-Workspace`: the store and the mind host
+  started, the report said `ModelExecuted: false`, and nothing was left running. The app's window also opened in
+  live mode through the launcher, on its "Checkpoint demo" card; nothing was pressed in it.
 - A clone inside OneDrive. The launcher's check was run through a junction, which Windows marks the same way.
 - The signed-in Claude Code route end to end. The app has not been rerun end to end with it; see
   [What works and what does not](../README.md#what-works-and-what-does-not).

@@ -253,8 +253,9 @@ Git folder. On the Bitdeer route it always turns on the app's client limits: eac
 `--max-budget-usd 0.25` and `--max-turns 8`. `-DryRun` prints the commands and starts nothing.
 [`docs/setup-windows.md`](docs/setup-windows.md) goes step by step from a clean Windows 11 PC to a passing check,
 with what to click in the app. Clone outside OneDrive and other synced folders, for example into `C:\src`, because
-the app will not run from under a link. The launcher's checks and its dry run were run on 6 December 2026; a live
-start through it was not.
+the app will not run from under a link. On 6 December 2026 the launcher's checks, its dry run and its startup check (`-VerifyStartup`: the store and
+the mind host start, no model runs) passed, and the app's window opened in live mode through it. No session was
+started through it.
 
 <details>
 <summary>The commands it runs (Windows; use your own absolute paths)</summary>
