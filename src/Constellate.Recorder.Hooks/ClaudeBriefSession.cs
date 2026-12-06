@@ -39,6 +39,7 @@ public sealed class ClaudeBriefSession
     private bool resultUnconfirmed;
     private bool closed;
     private bool continued;
+    private volatile bool messageWritten;
 
     public event Action? ActivityChanged;
 
@@ -57,6 +58,9 @@ public sealed class ClaudeBriefSession
 
     /// <summary>Claude Code acknowledged the input channel of this process.</summary>
     public bool InputAcknowledged => initialized.Task.IsCompletedSuccessfully;
+
+    /// <summary>A user message, the brief or a follow-up, was written to the input of this process.</summary>
+    public bool MessageWritten => messageWritten;
 
     public string? RuleReadInitialization
     {
@@ -168,6 +172,7 @@ public sealed class ClaudeBriefSession
                 initial = writer.WriteLineAsync(UserLine(turn, "").AsMemory(), ct);
             }
             await initial;
+            messageWritten = true;
         }
         await foreach (var dispatch in commands.Reader.ReadAllAsync(ct).ConfigureAwait(false))
         {
@@ -219,7 +224,11 @@ public sealed class ClaudeBriefSession
                 skipped = finished;
             }
         }
-        if (write is not null) await write.ConfigureAwait(false);
+        if (write is not null)
+        {
+            await write.ConfigureAwait(false);
+            if (dispatch.Text is not null) messageWritten = true;
+        }
         else
         {
             await skipped!.ResultRecorded.Task.WaitAsync(ct).ConfigureAwait(false);

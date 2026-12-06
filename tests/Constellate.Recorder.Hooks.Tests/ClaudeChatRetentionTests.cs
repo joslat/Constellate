@@ -102,8 +102,48 @@ public sealed class ClaudeChatRetentionTests
                 ClaudeChatResumeRecords.PathFor(runs, record.Workspace, record.Session), CancellationToken.None));
             Assert.Equal(new[]
             {
-                "version", "workspace", "session", "task", "harness", "nativeSession", "checkout", "model", "ruleReadOnly", "lastExitAt", "lastExitCode"
+                "version", "workspace", "session", "task", "harness", "nativeSession", "checkout", "model", "ruleReadOnly", "lastExitAt", "lastExitCode",
+                "lastExitUnsettled", "resumeRefused"
             }, written.RootElement.EnumerateObject().Select(property => property.Name));
+        }
+        finally { root.Delete(recursive: true); }
+    }
+
+    [Fact]
+    public async Task TheRecordKeepsAnUnsettledExitAndARefusalAndARecordWithoutThoseMarksReadsAsSettledAndNotRefused()
+    {
+        var root = Directory.CreateTempSubdirectory("constellate-chat-resume-");
+        try
+        {
+            var ct = CancellationToken.None;
+            var runs = root.CreateSubdirectory("runs").FullName;
+            var checkout = root.CreateSubdirectory("checkout").FullName;
+            var identity = Guid.NewGuid().ToString("N");
+            var record = new ClaudeChatResumeRecord(1, "live:" + identity, "session:" + identity, "task:" + identity,
+                ClaudeChatResumeRecords.HarnessName, Native, checkout, "sonnet", true);
+            var path = ClaudeChatResumeRecords.PathFor(runs, record.Workspace, record.Session);
+
+            // What is known when a continued process was refused and its cleanup was not confirmed.
+            var refused = record with { LastExitAt = DateTimeOffset.UtcNow, LastExitCode = 1, LastExitUnsettled = true, ResumeRefused = true };
+            await ClaudeChatResumeRecords.WriteAsync(runs, refused, ct);
+            Assert.Equal(refused, Assert.Single(ClaudeChatResumeRecords.Read(runs, record.Workspace, checkout)));
+
+            // An unsettled exit is an exit that was seen. Without one the mark says nothing, and the record is refused.
+            await Assert.ThrowsAsync<InvalidDataException>(() => ClaudeChatResumeRecords.WriteAsync(runs, record with { LastExitUnsettled = true }, ct));
+            Assert.Equal(refused, Assert.Single(ClaudeChatResumeRecords.Read(runs, record.Workspace, checkout)));
+
+            // A record written before these marks existed held only settled exits and no refusal, and reads as that.
+            var held = record with { LastExitAt = DateTimeOffset.UtcNow, LastExitCode = 0 };
+            await ClaudeChatResumeRecords.WriteAsync(runs, held, ct);
+            using (var written = JsonDocument.Parse(await File.ReadAllTextAsync(path, ct)))
+            {
+                var earlier = written.RootElement.EnumerateObject().Where(property => property.Name is not ("lastExitUnsettled" or "resumeRefused"))
+                    .ToDictionary(property => property.Name, property => property.Value.Clone());
+                await File.WriteAllTextAsync(path, JsonSerializer.Serialize(earlier), ct);
+            }
+            var read = Assert.Single(ClaudeChatResumeRecords.Read(runs, record.Workspace, checkout));
+            Assert.Equal(held, read);
+            Assert.False(read.LastExitUnsettled || read.ResumeRefused);
         }
         finally { root.Delete(recursive: true); }
     }

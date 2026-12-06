@@ -17,12 +17,19 @@ internal enum ChatResumeState
     Ready,
     /// <summary>The continuing process reported the saved native session.</summary>
     Confirmed,
-    /// <summary>Claude Code did not continue the saved chat. Nothing was started in its place.</summary>
+    /// <summary>Claude Code did not continue the saved chat.</summary>
     Refused
 }
 
 /// <param name="Detail">The observed cause of a refusal, or of a continuing process that could not be started.</param>
-internal sealed record ChatResumeView(ChatResumeState State, string? Detail = null);
+/// <param name="EndUnconfirmed">For a refusal: the ledger holds no end for the session.</param>
+internal sealed record ChatResumeView(ChatResumeState State, string? Detail = null, bool EndUnconfirmed = false);
+
+/// <summary>What the private record holds about the exit of a kept chat's last process, while no process runs for it.</summary>
+/// <param name="At">When that exit was observed, or null when none was.</param>
+/// <param name="Settled">The cleanup of that process was confirmed, so End Session can record the exit as the session's end.</param>
+/// <param name="Open">The chat is neither refused nor asked to end.</param>
+internal sealed record KeptChatExit(DateTimeOffset? At, int? Code, bool Settled, bool Open);
 
 /// <summary>
 /// Continuing an opted-in Claude Code chat after its process has gone, on the ledger session it already has.
@@ -31,7 +38,7 @@ internal sealed record ChatResumeView(ChatResumeState State, string? Detail = nu
 /// </summary>
 public sealed partial class LiveWorkspaceSession
 {
-    private sealed record ChatResumeOutcome(bool Refused, string Detail);
+    private sealed record ChatResumeOutcome(bool Refused, string Detail, bool EndRecorded);
 
     private readonly Dictionary<string, ClaudeChatResumeRecord> keptChats = new(StringComparer.Ordinal);
     private readonly Dictionary<string, ChatResumeOutcome> resumeOutcomes = new(StringComparer.Ordinal);
@@ -62,11 +69,13 @@ public sealed partial class LiveWorkspaceSession
                     : confirmedChat == session.Id ? new(ChatResumeState.Confirmed)
                     : activeBriefInteraction?.InputAcknowledged == true ? new(ChatResumeState.Ready) : new(ChatResumeState.Starting);
             var outcome = resumeOutcomes.GetValueOrDefault(session.Id);
-            if (outcome is { Refused: true }) return new(ChatResumeState.Refused, outcome.Detail);
+            if (outcome is { Refused: true }) return new(ChatResumeState.Refused, outcome.Detail, !outcome.EndRecorded);
             if (!keptChats.TryGetValue(session.Id, out var record) || record.Task != session.Task ||
                 current.Scene.Sessions.GetValueOrDefault(session.Id) is not { Ended: null } ||
                 current.Scene.SessionEndRequests.ContainsKey(session.Id) || !current.Scene.TaskBriefs.ContainsKey(record.Task))
                 return null;
+            // Refused in an earlier run of the app, with no session end in the ledger. It is not offered again.
+            if (record.ResumeRefused) return new(ChatResumeState.Refused, ChatResumePresentation.RefusedEarlier, true);
             return new(HasUnsettledCommand(current.Scene, session.Id) ? ChatResumeState.Blocked : ChatResumeState.Available, outcome?.Detail);
         }
     }
@@ -76,16 +85,19 @@ public sealed partial class LiveWorkspaceSession
         lock (sync) return CanStartBrief && keptChatEnd?.IsCompleted != false && ChatResume(session) is { State: ChatResumeState.Available };
     }
 
-    /// <summary>A kept chat with no running process can be ended as it is: the held exit of its last process becomes its end.</summary>
+    /// <summary>
+    /// A kept chat with no running process can be ended as it is: the held exit of its last process becomes its end.
+    /// Only a settled exit can: one whose cleanup was not confirmed is never recorded as a session end.
+    /// </summary>
     internal bool CanEndKeptChat(SessionNode session)
     {
         lock (sync)
             return !closed && keptChatEnd?.IsCompleted != false && briefEnd?.IsCompleted != false &&
                 !(activeBriefSession == session.Id && latestBrief?.IsCompleted == false) &&
-                keptChats.GetValueOrDefault(session.Id) is { LastExitAt: not null, LastExitCode: not null } record && record.Task == session.Task &&
+                keptChats.GetValueOrDefault(session.Id) is { LastExitAt: not null, LastExitCode: not null, LastExitUnsettled: false } record &&
+                record.Task == session.Task &&
                 ledger?.Controller is { FollowingLive: true, FeedAvailable: true } current &&
-                current.Scene.Sessions.GetValueOrDefault(session.Id) is { Ended: null } &&
-                (!current.Scene.SessionEndRequests.ContainsKey(session.Id) || pendingKeptEnd?.Session == session.Id);
+                current.Scene.Sessions.GetValueOrDefault(session.Id) is { Ended: null };
     }
 
     /// <summary>Trusted human action only. Starts no process: it records the owner's end request and the held exit.</summary>
@@ -96,18 +108,20 @@ public sealed partial class LiveWorkspaceSession
             if (!CanEndKeptChat(session)) throw new InvalidOperationException("A kept chat without a running process is required.");
             ct.ThrowIfCancellationRequested();
             var record = keptChats[session.Id];
-            if (pendingKeptEnd?.Session != session.Id)
+            // An end request the ledger already holds, from an end whose exit was not recorded then, is not asked for twice.
+            var requested = pendingKeptEnd?.Session != session.Id && ledger!.Controller.Scene.SessionEndRequests.ContainsKey(session.Id);
+            if (!requested && pendingKeptEnd?.Session != session.Id)
                 pendingKeptEnd = (session.Id, host!.WorkspaceTasks.CaptureEndRequest(record.Task, session.Id));
-            var attempt = pendingKeptEnd.Value.Attempt;
+            var attempt = requested ? null : pendingKeptEnd!.Value.Attempt;
             return keptChatEnd = Task.Run(() => EndKeptChatCoreAsync(record, attempt, ct), CancellationToken.None);
         }
     }
 
-    private async Task EndKeptChatCoreAsync(ClaudeChatResumeRecord record, WorkspaceTaskLifecycleAttempt attempt, CancellationToken ct)
+    private async Task EndKeptChatCoreAsync(ClaudeChatResumeRecord record, WorkspaceTaskLifecycleAttempt? attempt, CancellationToken ct)
     {
         using var cancellation = CancellationTokenSource.CreateLinkedTokenSource(ct, baselineLifetime.Token);
-        await host!.WorkspaceTasks.SaveLifecycleAsync(attempt, cancellation.Token).ConfigureAwait(false);
-        using var scope = host.ReopenTaskSession(record.Task, record.RuleReadOnly);
+        if (attempt is not null) await host!.WorkspaceTasks.SaveLifecycleAsync(attempt, cancellation.Token).ConfigureAwait(false);
+        using var scope = host!.ReopenTaskSession(record.Task, record.RuleReadOnly);
         // The observation the launcher made when that process exited, recorded now that the owner has ended the chat.
         await scope.RecordAsync(new(0, "task-run:" + record.Session + ":" + SceneKind.SessionEnded, record.LastExitAt!.Value, Workspace,
             record.Session, HarnessId.ClaudeCode, SceneKind.SessionEnded, Observed.Observed,
@@ -120,18 +134,59 @@ public sealed partial class LiveWorkspaceSession
         }
     }
 
-    /// <summary>When the last process of an open kept chat was seen to exit, while no process runs for it. Held privately, not in the ledger.</summary>
-    internal DateTimeOffset? KeptChatLastExit(SessionNode session)
+    /// <summary>
+    /// What is held privately about the exit of a kept chat's last process, while the ledger has no end for the session and no
+    /// process runs for it. Null when the session was not kept.
+    /// </summary>
+    internal KeptChatExit? KeptChatLastExit(SessionNode session)
     {
         lock (sync)
-            return !closed && session.Ended is null && !(activeBriefSession == session.Id && latestBrief?.IsCompleted == false) &&
-                keptChats.GetValueOrDefault(session.Id) is { } record && record.Task == session.Task ? record.LastExitAt : null;
+        {
+            if (closed || session.Ended is not null || activeBriefSession == session.Id && latestBrief?.IsCompleted == false ||
+                keptChats.GetValueOrDefault(session.Id) is not { } record || record.Task != session.Task) return null;
+            var open = !record.ResumeRefused && resumeOutcomes.GetValueOrDefault(session.Id) is not { Refused: true } &&
+                ledger?.Controller.Scene.SessionEndRequests.ContainsKey(session.Id) != true;
+            return new(record.LastExitAt, record.LastExitCode, record.LastExitAt is not null && !record.LastExitUnsettled, open);
+        }
     }
 
-    /// <summary>The ledger sequence after which each continuing process of this session was started, in this app run.</summary>
+    /// <summary>
+    /// The ledger sequences after which a continuing process of this session is marked in its thread. A continuation that
+    /// recorded a frame is read from the ledger: its frames carry another run than the frames before them, so it is still
+    /// marked after the app is closed and opened again. One that has recorded no frame yet is known to this app run only.
+    /// </summary>
     internal IReadOnlyList<long> ChatContinuations(string session)
     {
-        lock (sync) return chatContinuations.Where(item => item.Session == session).Select(item => item.After).ToArray();
+        lock (sync)
+        {
+            var marks = new List<long>();
+            string? run = null;
+            long lastFrame = 0, waiting = 0;
+            foreach (var record in ledger?.Controller.Document.Records ?? [])
+            {
+                var item = record.Event;
+                if (item.Payload.ValueKind != JsonValueKind.Object) continue;
+                if (item.Kind == SceneKind.SessionCommandRequested)
+                {
+                    // The message that is waiting for its first observation when a process reports its first frame was sent to that process.
+                    if (item.Payload.TryGetProperty("Session", out var target) && target.ValueKind == JsonValueKind.Object &&
+                        target.TryGetProperty("id", out var id) && id.ValueKind == JsonValueKind.String && id.GetString() == session)
+                        waiting = item.Seq;
+                }
+                else if (item.Session != session) continue;
+                else if (item.Kind == SceneKind.SessionCommandObserved) waiting = 0;
+                else if (item.Kind == SceneKind.HarnessObserved && item.Payload.TryGetProperty("Cli", out var frame) &&
+                    frame.ValueKind == JsonValueKind.Object && frame.TryGetProperty("run", out var named) &&
+                    named.ValueKind == JsonValueKind.String && named.GetString() is { } reported)
+                {
+                    if (run is not null && reported != run) marks.Add((waiting != 0 ? waiting : item.Seq) - 1);
+                    run = reported;
+                    lastFrame = item.Seq;
+                }
+            }
+            marks.AddRange(chatContinuations.Where(item => item.Session == session && item.After >= lastFrame).Select(item => item.After));
+            return marks.Distinct().ToArray();
+        }
     }
 
     /// <summary>Trusted human action only. Starts Claude Code with its own resume mechanism for exactly the saved native session.</summary>
@@ -212,25 +267,28 @@ public sealed partial class LiveWorkspaceSession
         lock (sync)
         {
             if (facts.ResumeRefused)
-                resumeOutcomes[session] = new(true, (facts.ResumeSessionMismatch ? "Claude Code reported a different session than the saved one. Constellate stopped that process and recorded nothing from it."
-                    : facts.ProcessOutcome == StandardCliOutcome.NativeFailure && facts.ExitCode is { } code
-                        ? $"Claude Code exited with code {code} before it reported the saved session."
-                        : "Claude Code was stopped after an unexpected reply, before it reported the saved session.") +
-                    (facts.CleanupConfirmed ? "" : " Claude Code cleanup is unconfirmed."));
+                resumeOutcomes[session] = new(true, ChatResumePresentation.RefusalCause(facts), facts.EndRecorded);
             else if (resumed && !facts.ResumeConfirmed && facts.ProcessOutcome == StandardCliOutcome.StartUnavailable)
-                resumeOutcomes[session] = new(false, "Claude Code could not be started. The saved chat is unchanged.");
+                resumeOutcomes[session] = new(false, ChatResumePresentation.NotStarted, false);
             // The thread marks only a process that was started and not refused.
             if (resumed && resumeOutcomes.ContainsKey(session)) ForgetLastContinuation(session);
-            // Ended by the owner, or refused by Claude Code: nothing is left to continue.
-            if (!facts.SessionLeftOpen)
+            // The ledger holds the session's end, after the owner's request or a refusal: nothing is left to continue or to end.
+            if (facts.EndRecorded)
             {
                 if (keptChats.Remove(session)) ClaudeChatResumeRecords.Delete(ChatResumeRoot, Workspace, session);
             }
-            else if (keptChats.TryGetValue(session, out var record))
-                held = record with { LastExitAt = facts.ExitObservedAt, LastExitCode = facts.ExitObservedAt is null ? null : facts.ExitCode };
+            // No end was recorded, so the record stays, with what was observed of this process. Without a process it stays as it was.
+            else if (facts.ProcessStarted && keptChats.TryGetValue(session, out var record))
+                held = record with
+                {
+                    LastExitAt = facts.ProcessExitAt, LastExitCode = facts.ProcessExitAt is null ? null : facts.ExitCode,
+                    LastExitUnsettled = facts.ProcessExitAt is not null && facts.ExitObservedAt is null,
+                    ResumeRefused = record.ResumeRefused || facts.ResumeRefused
+                };
         }
         if (held is null) return;
-        // The chat stays open, so the ledger gets no end. The observed exit is held privately until the owner ends the chat.
+        // The ledger has no end for this session. What was observed of the exit is held privately: a settled exit until the owner
+        // ends the chat, an unsettled one only to be shown.
         try { await ClaudeChatResumeRecords.WriteAsync(ChatResumeRoot, held, CancellationToken.None).ConfigureAwait(false); }
         catch (Exception error) when (error is IOException or UnauthorizedAccessException or InvalidDataException) { return; }
         lock (sync) if (keptChats.ContainsKey(session)) keptChats[session] = held;

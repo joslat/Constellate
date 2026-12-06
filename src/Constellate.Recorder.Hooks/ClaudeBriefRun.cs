@@ -63,8 +63,20 @@ public sealed record ClaudeBriefResult(StandardCliOutcome ProcessOutcome, bool S
     /// <summary>A continued process stopped by itself, or reported another session, before it reported the saved one.</summary>
     public bool ResumeRefused { get; init; }
     public bool ResumeSessionMismatch { get; init; }
+    /// <summary>A continued process sent a frame that was not accepted, other than one naming another session, before the saved session was confirmed.</summary>
+    public bool ResumeFrameRefused { get; init; }
+    /// <summary>A user message, the brief or a follow-up, was written to the input of this process.</summary>
+    public bool MessageWritten { get; init; }
+    /// <summary>A process was started for this launch.</summary>
+    public bool ProcessStarted { get; init; }
     /// <summary>When the exit of this process was observed, if its cleanup was confirmed.</summary>
     public DateTimeOffset? ExitObservedAt { get; init; }
+    /// <summary>
+    /// When the exit of the process itself was observed and its exit code is known, whether or not its cleanup was confirmed.
+    /// Without confirmed cleanup this is not a session end: the ledger takes one only after the process, its streams and its
+    /// bridge have settled.
+    /// </summary>
+    public DateTimeOffset? ProcessExitAt { get; init; }
 }
 
 /// <summary>Records one original Claude process and, when requested, its final replies.</summary>
@@ -105,6 +117,7 @@ public static class ClaudeBriefRun
         var framesBefore = resume is null ? 0 : retention!.FramesBefore;
         var nativeReported = false;
         var resumeMismatch = false;
+        var frameRefused = false;
         string? model = null;
         bool? succeeded = null;
         var oneShotResultObserved = false;
@@ -167,13 +180,27 @@ public static class ClaudeBriefRun
             ToolDenialsReported = toolDenials, WriteToolOffered = writeOffered, MindConnectionReported = mindConnected,
             NativeSessionKept = retention is not null && nativeKept, SessionLeftOpen = leftOpen,
             ResumeConfirmed = resume is not null && nativeReported, ResumeRefused = refused, ResumeSessionMismatch = resumeMismatch,
-            ExitObservedAt = cleanupConfirmed && process.ExitCode is not null ? owner.ExitObservedAt : null
+            ResumeFrameRefused = refused && !resumeMismatch && frameRefused,
+            MessageWritten = interaction?.MessageWritten == true, ProcessStarted = owner.ProcessId is not null,
+            ExitObservedAt = cleanupConfirmed && process.ExitCode is not null ? owner.ExitObservedAt : null,
+            ProcessExitAt = process.ChildClosed && process.ExitCode is not null ? owner.ExitObservedAt : null
         };
 
         SceneEvent Lifecycle(SceneKind kind, DateTimeOffset at, object payload) => new(0, "task-run:" + binding.Session + ":" + kind,
             at, binding.Workspace, binding.Session, HarnessId.ClaudeCode, kind, Observed.Observed, JsonSerializer.SerializeToElement(payload));
 
         async Task AcceptAsync(ReadOnlyMemory<byte> bytes, long ordinal, DateTimeOffset received)
+        {
+            try { await AcceptFrameAsync(bytes, ordinal, received).ConfigureAwait(false); }
+            catch
+            {
+                // Kept only to say afterwards why a continued process was not accepted.
+                if (!nativeReported) frameRefused = true;
+                throw;
+            }
+        }
+
+        async Task AcceptFrameAsync(ReadOnlyMemory<byte> bytes, long ordinal, DateTimeOffset received)
         {
             // A continued process counts its frames from one again. They are numbered after the session's earlier ones.
             ordinal += framesBefore;

@@ -52,8 +52,15 @@ public sealed class ClaudeChatRetention
 /// While the chat is open its ledger session has no end. The observed exit of its last process is held here, so that
 /// ending the chat without starting Claude Code again can record that exit as the session's end.
 /// </summary>
+/// <param name="LastExitAt">When the exit of the chat's last process was observed, with <paramref name="LastExitCode"/>.</param>
+/// <param name="LastExitUnsettled">
+/// That exit was observed, but the cleanup of the process was not confirmed. It is kept to be shown, and it never becomes a
+/// session end: the ledger takes one only after the process, its streams and its bridge have settled.
+/// </param>
+/// <param name="ResumeRefused">Claude Code did not continue this chat when asked, so it is not offered again.</param>
 public sealed record ClaudeChatResumeRecord(int Version, string Workspace, string Session, string Task, string Harness,
-    string NativeSession, string Checkout, string Model, bool RuleReadOnly, DateTimeOffset? LastExitAt = null, int? LastExitCode = null);
+    string NativeSession, string Checkout, string Model, bool RuleReadOnly, DateTimeOffset? LastExitAt = null, int? LastExitCode = null,
+    bool LastExitUnsettled = false, bool ResumeRefused = false);
 
 /// <summary>Private files under the app's run root, one for each kept chat. Never inside a workspace repository.</summary>
 public static class ClaudeChatResumeRecords
@@ -129,7 +136,7 @@ public static class ClaudeChatResumeRecords
     {
         const string task = "task:";
         return record is { Version: 1, Harness: HarnessName, Model: "sonnet" or "haiku" } &&
-            record.LastExitAt.HasValue == record.LastExitCode.HasValue &&
+            record.LastExitAt.HasValue == record.LastExitCode.HasValue && (record.LastExitAt.HasValue || !record.LastExitUnsettled) &&
             record.Workspace is { Length: > 0 and <= ContractLimits.MaxIdentifierLength } &&
             record.Task is { } owned && owned.StartsWith(task, StringComparison.Ordinal) &&
             Guid.TryParseExact(owned[task.Length..], "N", out _) && record.Session == "session:" + owned[task.Length..] &&

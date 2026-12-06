@@ -28,8 +28,10 @@ internal static class ControlledTestHost
 /// Like Claude Code, it keeps a native session only when it is not told <c>--no-session-persistence</c>, and it continues
 /// one only when <c>--resume</c> names a session it kept. Anything else it refuses: it says so on stderr and exits with 1
 /// before it reads any input. A test can also have it refuse a kept session, or open another session than the one named.
-/// It refuses after it has started and closed the bridge of its MCP configuration. That order is this stand-in's own: what
-/// the real client does first is not established here.
+/// It refuses after it has started and closed the bridge of its MCP configuration, unless a test asks it to refuse before
+/// it starts one. A continued process starts its bridge when its first message arrives, as a first process does. Both orders
+/// are this stand-in's own: whether the real client starts its bridge before it refuses, or before its first message, is
+/// not established here.
 /// </summary>
 internal static class ControlledOwnedClaudeChild
 {
@@ -40,6 +42,8 @@ internal static class ControlledOwnedClaudeChild
     internal const string ForgedEventPattern = "forged-*.json";
     internal const string OtherNativeSession = "controlled-other-session";
     internal const string RefuseResumeFile = "refuse-resume";
+    /// <summary>With <see cref="RefuseResumeFile"/>: the refusal comes before any bridge is started.</summary>
+    internal const string RefuseBeforeBridgeFile = "refuse-before-bridge";
     internal const string ResumeOtherSessionFile = "resume-other-session";
     /// <summary>When present, the native session id a first process reports, in place of <see cref="NativeSession"/>.</summary>
     internal const string NativeSessionFile = "native-session-id";
@@ -82,9 +86,12 @@ internal static class ControlledOwnedClaudeChild
         else if (File.Exists(Path.Combine(control, RefuseResumeFile)) || !File.Exists(Path.Combine(control, KeptSessionFile(resumed))))
         {
             Journal(new { entry = "resume-refused", session = resumed });
-            var bridge = await ConnectAsync(args);
-            await Task.Delay(300);
-            await bridge.DisposeAsync();
+            if (!File.Exists(Path.Combine(control, RefuseBeforeBridgeFile)))
+            {
+                var bridge = await ConnectAsync(args);
+                await Task.Delay(300);
+                await bridge.DisposeAsync();
+            }
             Console.Error.WriteLine("No conversation found with session ID: " + resumed);
             return 1;
         }

@@ -2,32 +2,37 @@ using Avalonia.Controls;
 using Avalonia.Media;
 using Avalonia.Threading;
 using Constellate.Contracts;
+using Constellate.Recorder.Hooks;
 
 namespace Constellate.App;
 
 /// <summary>
 /// The exact words for a kept Claude Code chat. They separate two things: what the ledger recorded, which the thread shows,
-/// and what Claude Code saved for itself, which it does not. Nothing here says that a model recalls anything.
+/// and what Claude Code saved for itself, which it does not. Nothing here says that a model recalls anything, and nothing
+/// states as fact what only a real Claude Code session could show: each sentence is what Constellate did or observed.
 /// </summary>
 internal static class ChatResumePresentation
 {
     internal const string OptIn = "Keep this chat so it can be continued after a restart";
-    internal const string OptInNote = "Claude Code keeps this chat’s context on this machine so that it can be continued after the app restarts. " +
-        "Constellate notes only where to find it, in its private run folder. " +
-        "None of that context is written to the repository, the ledger or .mind.";
+    internal const string OptInNote = "This starts Claude Code without --no-session-persistence, so that it can keep this chat. " +
+        "Constellate keeps a note of Claude Code’s session id in its private run folder, not in the repository, the ledger or .mind. " +
+        "Continuing a kept chat has not yet been verified with a real Claude Code session.";
     internal const string Section = "SAVED CHAT";
     internal const string Offer = "This chat was started so that Claude Code keeps its own context for it on this machine. " +
         "Constellate is running no Claude Code process for it now.";
-    internal const string LedgerNote = "Resume session starts Claude Code again on this session with that saved context. " +
+    internal const string LedgerNote = "Resume session starts Claude Code again and asks it to continue that saved chat. " +
         "The messages in Conversation are the ledger’s record, not Claude Code’s saved context.";
     internal const string Resume = "Resume session";
     internal const string Busy = "Another owned session is open. Resume is available after it ends.";
     internal const string Starting = "Starting Claude Code with the saved chat…";
     internal const string Ready = "Claude Code was started with this chat’s saved id and accepts messages. " +
-        "It reports which session it opened when the first message is sent.";
-    internal const string Confirmed = "This chat was continued with Claude Code’s saved context. Claude Code reported the saved session id.";
+        "It has not yet reported which session it opened.";
+    internal const string Confirmed = "Claude Code was started again for this chat and reported the saved session id.";
     internal const string Recall = "Context recall: not verified";
-    internal const string Refused = "Claude Code did not resume this chat. No new chat was started in its place.";
+    internal const string Refused = "Claude Code did not resume this chat.";
+    internal const string RefusedEarlier = "Resume session was refused in an earlier run of this app. The cause shown then was not kept.";
+    internal const string EndUnconfirmed = "The end of this session is not confirmed, so the ledger records none.";
+    internal const string NotStarted = "Claude Code could not be started. The saved chat is unchanged.";
     internal const string HistoryKept = "The recorded conversation is kept.";
     internal const string Blocked = "This chat cannot be continued here. A message sent to it has no recorded result, " +
         "and the ledger takes no further turn after that.";
@@ -38,9 +43,45 @@ internal static class ChatResumePresentation
     internal const string Marker = "Claude Code was started again here to continue this chat. " +
         "The messages above are the ledger’s record. Claude Code’s saved context is not shown.";
 
+    internal const string NoKeptChatEnd = "End Session is not offered here: no confirmed exit of this chat’s last Claude Code process is held.";
+    internal const string KeptChatEndAfterResume = "It is offered after Resume session.";
+
     /// <summary>The exit Constellate observed and holds privately while the chat stays open in the ledger.</summary>
     internal static string LastExit(DateTimeOffset at) =>
         "Last Claude Code process exited " + ReplayTime.Format(at) + ". The chat is kept, so the ledger records no end.";
+
+    /// <summary>A settled exit that is held for a chat which is refused or asked to end, and is not in the ledger.</summary>
+    internal static string LastExitHeld(DateTimeOffset at) =>
+        "Last Claude Code process exited " + ReplayTime.Format(at) + ". That exit is not in the ledger. End Session records it.";
+
+    /// <summary>An exit that was seen while the cleanup of its process was not confirmed. It is shown and never recorded as an end.</summary>
+    internal static string LastExitUnconfirmed(DateTimeOffset at, int code) =>
+        "Last Claude Code process exited " + ReplayTime.Format(at) + " with code " + code +
+        ". Its cleanup is unconfirmed, so the ledger records no end.";
+
+    /// <summary>The Inspector's line about the exit of an owned session's process, from the ledger or from the private record.</summary>
+    internal static string ExitLine(DateTimeOffset? ended, KeptChatExit? held) =>
+        ended is { } recorded ? "Process exited " + ReplayTime.Format(recorded)
+        : held is not { At: { } at } ? "Process exit not reported"
+        : !held.Settled ? LastExitUnconfirmed(at, held.Code ?? 0)
+        : held.Open ? LastExit(at) : LastExitHeld(at);
+
+    /// <summary>
+    /// Why a continued process was not accepted, in the words of what was observed. It promises nothing about what
+    /// Claude Code did with a session of its own.
+    /// </summary>
+    internal static string RefusalCause(ClaudeBriefResult facts) =>
+        (facts.ResumeSessionMismatch
+            ? "Claude Code opened a different session than the saved one." + (facts.MessageWritten
+                ? " Your message had already been sent to it. Constellate stopped that process and recorded none of its reply."
+                : " Constellate stopped that process.")
+            : (facts.ResumeFrameRefused ? "Claude Code sent output that Constellate did not accept, before the saved session was confirmed."
+                : facts is { ProcessOutcome: StandardCliOutcome.NativeFailure, ExitCode: { } failed }
+                    ? $"Claude Code exited with code {failed} before it reported the saved session."
+                : facts is { ProcessOutcome: StandardCliOutcome.InvalidProtocol, ExitCode: 0 }
+                    ? "Claude Code exited with code 0 before it reported the saved session."
+                : "Claude Code’s process ended before it reported the saved session.") + " Constellate started nothing in its place.") +
+        (facts.CleanupConfirmed ? "" : " Claude Code cleanup is unconfirmed.");
 
     internal static string Closed(DateTimeOffset requested) =>
         "Session closed. End requested " + ReplayTime.Format(requested, seconds: true) + ". " + HistoryKept;
@@ -87,6 +128,7 @@ public sealed partial class MainWindow
             case ChatResumeState.Refused:
                 Detail(ChatResumePresentation.Refused, name: "ChatResumeStatus");
                 if (view.Detail is { } cause) Detail(cause, name: "ChatResumeCause");
+                if (view.EndUnconfirmed) Detail(ChatResumePresentation.EndUnconfirmed, name: "ChatResumeEndUnconfirmed");
                 Detail(ChatResumePresentation.HistoryKept, name: "ChatResumeHistory");
                 break;
         }
@@ -102,7 +144,15 @@ public sealed partial class MainWindow
     /// <summary>End Session for a kept chat that has no running process. It starts none.</summary>
     private void RenderKeptChatEnd(LiveWorkspaceSession workspace, SessionNode session)
     {
-        if (!workspace.CanEndKeptChat(session)) return;
+        if (!workspace.CanEndKeptChat(session))
+        {
+            // A kept chat whose last process left no settled exit cannot be ended from here. The Inspector says why.
+            if (!BrowsingArchive && workspace.KeptChatLastExit(session) is { Settled: false })
+                Detail(workspace.ChatResume(session) is { State: ChatResumeState.Available }
+                    ? ChatResumePresentation.NoKeptChatEnd + " " + ChatResumePresentation.KeptChatEndAfterResume
+                    : ChatResumePresentation.NoKeptChatEnd, name: "KeptChatNoEnd");
+            return;
+        }
         var end = ActionButton("End Session", () =>
         {
             if (_windowClosed || !_endBriefAction.IsCompleted || !workspace.CanEndKeptChat(session)) return;
