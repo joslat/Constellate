@@ -44,6 +44,8 @@ public sealed partial class WorkspaceCanvas(ReplayController controller, Action?
         }
     }
     public IReadOnlyList<string> VisibleNodeIds => _targets.Select(target => target.Id).ToArray();
+    // Captions continue a line ("R2  said by you"): only the first letter is lowered, so a session's role keeps its case.
+    private static string LowerFirst(string text) => text.Length == 0 ? text : char.ToLowerInvariant(text[0]) + text[1..];
     internal IReadOnlyList<string> VisibleRuleCaptions => _ruleCaptions.AsReadOnly();
     public Point? PositionOf(string id) => _targets.Where(target => target.Id == id).Select(target =>
         (Point?)target.Bounds.Center.Transform(SceneToCanvas)).FirstOrDefault();
@@ -174,7 +176,7 @@ public sealed partial class WorkspaceCanvas(ReplayController controller, Action?
             var packagedRecording = controller.Document.RecordingContext is not null;
             var caption = current.ImportedOrigins is { Count: > 0 } ? "Imported history · source claim"
                 : current.State == "proposed" ? packagedRecording ? "R2  recorded proposal" : "R2  proposed · waits on you"
-                : "R2  " + MemoryProjection.Basis(current, packagedRecording).ToLowerInvariant() + ", " + (current.At is { } at ? ReplayTime.Short(at) : "time not reported");
+                : "R2  " + LowerFirst(MemoryProjection.Basis(current, packagedRecording)) + ", " + (current.At is { } at ? ReplayTime.Short(at) : "time not reported");
             _ruleCaptions.Add(caption); Text(context, caption, 594, ruleY - 17, 13, Night.Text);
             RuleWords(context, current.Text ?? "Proposal wording not reported", 594, ruleY + 5, Night.Secondary);
             if (current.State == "proposed" && current.Proposer is not null && positions.TryGetValue(current.Proposer, out var proposerX))
@@ -196,7 +198,7 @@ public sealed partial class WorkspaceCanvas(ReplayController controller, Action?
                 Line(context, new Point(570, ruleY - 18), new Point(570, 43), Night.Text, 2);
                 context.DrawEllipse(Night.Ground, new Pen(Night.Text, 2), new Point(570, 35), 8, 8);
                 context.DrawEllipse(Night.Text, null, new Point(570, 35), 2, 2);
-                Text(context, (words.Author == "you" ? packagedRecording ? "Recorded sentence" : "Your sentence"
+                Text(context, (words.Author == "you" ? packagedRecording ? "Recorded sentence" : ReplayLabels.OwnerSentenceTitle(words)
                     : ReplayLabels.WordsAuthor(words.Author, packagedRecording)) + ", " + ReplayTime.Short(words.At), 588, 25, 13, Night.Text);
                 Target(new Rect(552, 15, 190, 35), words.Id, ReplaySelectionKind.RecordedTurn);
             }

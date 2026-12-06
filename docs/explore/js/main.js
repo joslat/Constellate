@@ -2,7 +2,7 @@
 // The build view shows one dataset at a time: this repository's own build (data/build.json), or the public Git
 // history of an outside repository (data/outside-<name>.json, listed in data/datasets.json, fetched when chosen).
 import { decodeBuild, decodeLoop, staleWork, docsShare, commitsUnder, revisionsInForce, findDecision, shareUnder,
-  mostRewritten, rulesOlderThanFiles, underInstructions, rewritesSince, commitsMadeUnderBoth, phraseStood, pathsTheTreeNoLongerHas, loopTimeline, timeKey } from './model.js';
+  mostRewritten, rulesOlderThanFiles, underInstructions, rewritesSince, commitsMadeUnderBoth, phraseStood, pathsTheTreeNoLongerHas, loopTimeline, timeKey, wordedBy } from './model.js';
 import * as Q from './cypher.js';
 import { createSky } from './sky.js';
 import { createLoopView } from './loopview.js';
@@ -271,10 +271,11 @@ function fillLoopFacts() {
   const notDrawn = LP.all.filter((x) => !drawnLabels.has(x.label) && x.label !== 'Decision');
   const scene = notDrawn.filter((x) => x.label === 'SceneEvent').length;
   const others = [...new Set(notDrawn.filter((x) => x.label !== 'SceneEvent').map((x) => x.label))].sort();
+  const linked = notDrawn.filter((x) => x.label === 'SceneEvent' && LP.outs(x, 'RECORDS').length).length;
   $('#loop-lede').replaceChildren(
     `The public recording of one live Claude Code run on ${longDay(runStart)}, ${runStart.slice(11, 16)} to ${runEnd.slice(11, 16)} UTC: ${plural(sessions.length, 'session', 'sessions')} on one task. One session received an assumption nobody had approved and wrote the importer; its check failed. Another session proposed a rule. The owner approved one sentence, and it became the rule. A fresh session received it from the tool and wrote the importer again; that check passed.`);
   $('#loop-store').replaceChildren(
-    'Store ', h('code', {}, LP.meta.store), `: ${n(l.nodes)} nodes and ${n(l.relationships)} relationships, ${n(l.entries)} entries. The sentence was proposed by an agent and approved by the owner, and is kept word for word. Not drawn here: ${plural(scene, 'scene event', 'scene events')}, the recorded event log, from which the replay takes the moment of a proposal, an approval and each file written, and which the panel lists at each moment; and ${plural(notDrawn.length - scene, 'bookkeeping node', 'bookkeeping nodes')} (${others.join(', ')}). All are in the store and in the live query box below. The same run in a read-only preview of the product: `,
+    'Store ', h('code', {}, LP.meta.store), `: ${n(l.nodes)} nodes and ${n(l.relationships)} relationships, ${n(l.entries)} entries. The sentence was proposed by an agent and approved by the owner, and is kept word for word. Not drawn here: ${plural(scene, 'scene event', 'scene events')}, the recorded event log (${linked === scene ? 'each' : `${n(linked)} of them`} linked in the store to the node it recorded, by RECORDS), from which the replay takes the moment of a proposal, an approval and each file written, and which the panel lists at each moment; and ${plural(notDrawn.length - scene, 'bookkeeping node', 'bookkeeping nodes')} (${others.join(', ')}). All are in the store and in the live query box below. The same run in a read-only preview of the product: `,
     link('../memory-navigator.html', 'Memory Navigator'), '.');
   $('#live-build-count').textContent = n(c.entries);
   $('#live-loop-count').textContent = n(l.entries);
@@ -876,7 +877,8 @@ function tipParts(o) {
     const r = loopView?.scene().revisions.get(o) ?? p;
     const said = r.basis === 'user-stated' && r.state === 'approved';
     const seq = o.decision ? o.decision.revisions.indexOf(o) + 1 : 0;
-    return { kind: said ? 'Rule · approved' : r.state === 'superseded' ? 'Rule · replaced' : r.state === 'proposed' ? (seq > 1 ? 'Rule · proposed, waits for approval' : 'Rule · an assumption, not approved') : `Rule · ${r.state}`,
+    const by = said ? wordedBy(LP, o) : null;
+    return { kind: said ? (by ? `Rule · approved by you · proposed by ${by.props.role ?? 'a session'}` : 'Rule · approved') : r.state === 'superseded' ? 'Rule · replaced' : r.state === 'proposed' ? (seq > 1 ? 'Rule · proposed, waits for approval' : 'Rule · an assumption, not approved') : `Rule · ${r.state}`,
       title: `${o.decision?.props.key ?? 'revision'} R${seq}`, body: r.text,
       facts: [r.at ? `${said ? 'approved' : r.state === 'superseded' ? 'replaced' : 'recorded'} at ${hhmm(r.at)} UTC` : null],
       what: 'A rule’s words at one moment. An agent can propose words; only the owner’s approval makes them the rule.', act: 'Click to read its record.' };

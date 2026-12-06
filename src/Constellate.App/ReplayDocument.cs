@@ -172,7 +172,13 @@ public sealed class ReplayDocument
 
 public sealed record RuleNode(string Id, string Key, string? Text, string? Basis, string State,
     DateTimeOffset? At, string? Proposer = null, string? Evidence = null, string? WordsId = null,
-    string? Supersedes = null, IReadOnlyList<SharedMindOrigin>? ImportedOrigins = null);
+    string? Supersedes = null, IReadOnlyList<SharedMindOrigin>? ImportedOrigins = null)
+{
+    /// <summary>The role of the session that proposed these exact words, when the approved words are identical to
+    /// a session's proposal. Null when the owner's sentence differs from every proposal. A label only: the stored
+    /// basis is unchanged.</summary>
+    internal string? ProposedAsWrittenBy { get; init; }
+}
 public sealed record SessionNode(string Id, string? Role, HarnessId Harness, DateTimeOffset Started,
     DateTimeOffset? Ended = null, string? Task = null);
 internal sealed record TaskCompletion(string Outcome, DateTimeOffset At, IReadOnlyList<TaskEvidenceReference> Evidence);
@@ -196,7 +202,11 @@ public sealed record CheckNode(string Id, string Artifact, bool Passed, long? Ro
     internal string? ObservedDigest { get; init; }
     internal bool IsFileDigest => ObservedDigest is not null;
 }
-public sealed record WordsNode(string Id, string Text, string Author, DateTimeOffset At);
+public sealed record WordsNode(string Id, string Text, string Author, DateTimeOffset At)
+{
+    /// <summary>Set with <see cref="RuleNode.ProposedAsWrittenBy"/>: a session proposed this sentence, word for word.</summary>
+    internal string? ProposedBy { get; init; }
+}
 
 internal sealed record SessionCommandRequest(Guid Id, string Session, string Action, string? Text, Guid? Target,
     string Source, DateTimeOffset At, string? Revision = null, OverseerRuleRead? Overseer = null);
@@ -489,6 +499,12 @@ public sealed class ReplayScene(string workspace)
                 Words[words.Id] = words;
                 var candidateId = p.TryGetProperty("Candidate", out var candidateRef) ? Required(candidateRef, "id") : approved.Id;
                 var oldProposal = Rules.GetValueOrDefault(candidateId);
+                // Who worded the sentence: a session's proposal for this rule that holds exactly the approved words.
+                // The answered candidate is looked at first, then the rule's other session proposals, oldest first.
+                var worded = new[] { oldProposal }.Concat(Rules.Values.Where(rule => rule.Key == approved.Key).OrderBy(rule => rule.At).ThenBy(rule => rule.Id, StringComparer.Ordinal))
+                    .FirstOrDefault(rule => rule is { Proposer: not null, WordsId: null } && rule.Text is not null && string.Equals(rule.Text, approved.Text, StringComparison.Ordinal));
+                var wordedBy = worded is null ? null : Sessions.GetValueOrDefault(worded.Proposer!)?.Role ?? "a session";
+                if (wordedBy is not null) Words[words.Id] = words with { ProposedBy = wordedBy };
                 var previousHead = Heads.GetValueOrDefault(approved.Key);
                 if (!predecessors.TryGetValue(approved.Id, out var replaced))
                 {
@@ -498,7 +514,8 @@ public sealed class ReplayScene(string workspace)
                 }
                 approved = approved with { WordsId = words.Id, Supersedes = replaced.Count == 1 ? replaced[0] : null,
                     ImportedOrigins = Rules.GetValueOrDefault(approved.Id)?.ImportedOrigins,
-                    Proposer = Optional(p, "PROPOSED_BY") ?? oldProposal?.Proposer, Evidence = EvidenceId(p) ?? oldProposal?.Evidence };
+                    Proposer = Optional(p, "PROPOSED_BY") ?? oldProposal?.Proposer, Evidence = EvidenceId(p) ?? oldProposal?.Evidence,
+                    ProposedAsWrittenBy = wordedBy };
                 ResolvedCandidates.Add(candidateId);
                 foreach (var oldId in replaced)
                     if (Rules.TryGetValue(oldId, out var old)) Rules[old.Id] = old with { State = "superseded" };

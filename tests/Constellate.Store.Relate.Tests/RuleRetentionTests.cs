@@ -41,6 +41,10 @@ public sealed class RuleRetentionTests
         Assert.Equal(saved.Receipt, (await fixture.Store.RecordAsync(pin, authority, ct)).Receipt);
         Assert.False(await Pinned());
         Assert.Equal(newer.Id, Assert.Single(await fixture.Store.ListDecisionsAsync(null, ct)).Head.Id);
+        // Each applied change records the revision it pinned or released; the raw-only one from another owner records nothing.
+        var (recorded, _, _) = await fixture.Driver.ExecutableQuery("MATCH (e:SceneEvent)-[:RECORDS]->(r:Revision {id:$revision}) RETURN e.seq AS seq ORDER BY seq")
+            .WithParameters(new { revision = head.Id }).ExecuteAsync();
+        Assert.Equal(new[] { saved.Event.Seq, removed.Event.Seq }, recorded.Select(row => row["seq"].As<long>()));
 
         async Task<bool> Pinned()
         {

@@ -48,6 +48,13 @@ public sealed class FileCandidateApprovalTests(ITestOutputHelper output)
         var (rows, _, _) = await f.Driver.ExecutableQuery("MATCH (r:Revision {id:$old}) RETURN r.text AS text,r.state AS state")
             .WithParameters(new { old = "r1" }).ExecuteAsync();
         Assert.Equal("Imported A.", Assert.Single(rows)["text"].As<string>()); Assert.Equal("superseded", rows[0]["state"].As<string>());
+        // The approval of a file candidate is linked to the revision it approved; there is no proposal to answer.
+        var (approvalLinks, _, _) = await f.Driver.ExecutableQuery("MATCH (a:LedgerApproval {candidate:$candidate})-[r]->(n) RETURN type(r) AS type,labels(n)[0] AS label,n.id AS id")
+            .WithParameters(new { candidate = candidate.Id }).ExecuteAsync();
+        var link = Assert.Single(approvalLinks); Assert.Equal("APPROVES", link["type"].As<string>()); Assert.Equal("Revision", link["label"].As<string>()); Assert.Equal(approved.Id, link["id"].As<string>());
+        var (recorded, _, _) = await f.Driver.ExecutableQuery("MATCH (e:SceneEvent)-[:RECORDS]->(a:LedgerApproval {candidate:$candidate}) RETURN e.seq AS seq")
+            .WithParameters(new { candidate = candidate.Id }).ExecuteAsync();
+        Assert.Equal(approval.Event.Seq, Assert.Single(recorded)["seq"].As<long>());
         var (fake, _, _) = await f.Driver.ExecutableQuery("MATCH (r:Revision {id:$candidate}) RETURN count(r) AS count").WithParameters(new { candidate = candidate.Id }).ExecuteAsync();
         Assert.Equal(0, Assert.Single(fake)["count"].As<long>());
         var (sessions, _, _) = await f.Driver.ExecutableQuery("MATCH (s:Session) RETURN count(s) AS count").ExecuteAsync();

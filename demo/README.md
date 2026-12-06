@@ -10,24 +10,37 @@ missing, 24 after, approved by `you`, your exact sentence). With only the `relat
 
 ### What is in it
 
-49 nodes and 33 relationships (counted with `relate`). 22 of the nodes are `SceneEvent`, the recorded event log.
+49 nodes and 66 relationships (counted with `relate`). 22 of the nodes are `SceneEvent`, the recorded event log.
 
 | Node label | Count | | Relationship | Count |
 | --- | --- | --- | --- | --- |
-| SceneEvent | 22 | | CHECKED_AGAINST | 2 |
-| Packet | 4 | | DERIVED_FROM | 1 |
-| Session | 4 | | HAS_DECISION | 2 |
-| Artifact | 3 | | HAS_TASK | 1 |
-| LedgerProposal | 3 | | HEAD | 2 |
-| Revision | 3 | | INCLUDES | 4 |
-| Check | 2 | | PRODUCED | 3 |
-| Decision | 2 | | PROPOSED_BY | 3 |
-| ConstellateSchema | 1 | | RECEIVED | 4 |
-| Harness | 1 | | RUN_ON | 4 |
-| Interaction | 1 | | SUPERSEDES | 2 |
-| LedgerApproval | 1 | | SUPPORTED_BY | 1 |
-| Task | 1 | | WORKS_ON | 4 |
-| Workspace | 1 | | | |
+| SceneEvent | 22 | | RECORDS | 22 |
+| Packet | 4 | | INCLUDES | 4 |
+| Session | 4 | | RECEIVED | 4 |
+| Artifact | 3 | | RUN_ON | 4 |
+| LedgerProposal | 3 | | WORKS_ON | 4 |
+| Revision | 3 | | HAS_PROPOSAL | 3 |
+| Check | 2 | | MADE_BY | 3 |
+| Decision | 2 | | PRODUCED | 3 |
+| ConstellateSchema | 1 | | PROPOSED_BY | 3 |
+| Harness | 1 | | PROPOSES | 3 |
+| Interaction | 1 | | CHECKED_AGAINST | 2 |
+| LedgerApproval | 1 | | HAS_DECISION | 2 |
+| Task | 1 | | HEAD | 2 |
+| Workspace | 1 | | SUPERSEDES | 2 |
+| | | | ANSWERS | 1 |
+| | | | APPROVES | 1 |
+| | | | DERIVED_FROM | 1 |
+| | | | HAS_TASK | 1 |
+| | | | SUPPORTED_BY | 1 |
+
+One node has no relationship: `ConstellateSchema`, the version marker of the store. Each of the 22 log entries is
+linked by `RECORDS` to the one node it recorded: a session (8), a packet (4), a file version (3), a proposal (3),
+a check (2), the approval (1), the owner's sentence (1). Each `LedgerProposal` is linked to its rule
+(`HAS_PROPOSAL`), to the revision it proposed (`PROPOSES`) and to the session that made it (`MADE_BY`). The
+`LedgerApproval` is linked to the revision it approved (`APPROVES`) and to the proposal it answered (`ANSWERS`).
+These links were added on 6 December 2026; the schema is in
+[`src/Constellate.Contracts/Ledger.md`](../src/Constellate.Contracts/Ledger.md).
 
 The file is 57,344 bytes. It is small on purpose: Constellate performs well up to about 20,000 entries and is
 meant for short and medium tasks. The store holds no file path of this machine, no e-mail address and no
@@ -60,7 +73,7 @@ file's SHA-256 every time we ran them. With `--read-only` the SHA-256 stayed the
 Pass `--markdown` (or `--json`) too. When the output is piped, `relate` otherwise prints a compact format for
 agents, not a table.
 
-### Three queries
+### Four queries
 
 Run these from the repository root. Each file starts with a comment that says what it answers.
 
@@ -69,6 +82,7 @@ Run these from the repository root. Each file starts with a comment that says wh
 | `demo/queries/01-stale-work.cypher` | Who still holds a replaced rule for `import.checkpoint`, what did they make, how did its checks go? | 2 |
 | `demo/queries/02-path-to-your-words.cypher` | From the passing check to the artifact, the session, the packet, the revision and your words | 1 |
 | `demo/queries/03-full-proof.cypher` | The whole proof in one row (same query as `demo/checkpoint-proof.cypher`) | 1 |
+| `demo/queries/04-what-the-event-log-recorded.cypher` | From a log entry to the node it recorded, the revision that node names, and the rule | 8 |
 
 PowerShell 7.4 or later (stdin form, then argument form):
 
@@ -116,8 +130,29 @@ old rule and made no file.
 | 23         | [17]          | 24        | []           | ["Importer", "Proposer"] | "Fixer"            | "ImportBatch.cs" | "tool returned" | "summary.format" | "SummaryExport.cs" | "you"      | "The importer must save each row and its checkpoint together." |
 ```
 
-With `--json`, `relate` also prints its own timing. On the committed file, `elapsed_ms` was 2.7 for query 01,
-2.3 for query 02 and 3.0 for query 03.
+#### 04-what-the-event-log-recorded
+
+Three proposals, four deliveries and the one approval. The other 14 entries recorded a session, a file version, a
+check or the owner's sentence, and name no revision. `revisionNow` is the revision's state today. Entry 94 proposed
+other words than the approved sentence: the proposal's own words are in that entry's JSON, and the approved words
+are on the revision.
+
+```text
+| entry | recorded         | who                                    | rule                | revisionNow  |
+|-------|------------------|----------------------------------------|---------------------|--------------|
+| 18    | "LedgerProposal" | "proposed by the Importer"             | "import.checkpoint" | "superseded" |
+| 22    | "Packet"         | "received by the Importer"             | "import.checkpoint" | "superseded" |
+| 50    | "LedgerProposal" | "proposed by the Control"              | "summary.format"    | "proposed"   |
+| 55    | "Packet"         | "received by the Control"              | "summary.format"    | "proposed"   |
+| 83    | "Packet"         | "received by the Proposer"             | "import.checkpoint" | "superseded" |
+| 94    | "LedgerProposal" | "proposed by the Proposer"             | "import.checkpoint" | "approved"   |
+| 103   | "LedgerApproval" | "answers the proposal of the Proposer" | "import.checkpoint" | "approved"   |
+| 119   | "Packet"         | "received by the Fixer"                | "import.checkpoint" | "approved"   |
+```
+
+With `--json`, `relate` also prints its own timing. On the committed file, on 6 December, `elapsed_ms` was 2.8 for
+query 01, 2.6 for query 02, 4.9 for query 03 and 2.7 for query 04: the middle value of three runs each, while
+other work ran on the machine.
 
 ### Open it in Neo4j Browser
 
@@ -137,7 +172,7 @@ relate serve --database :memory: --load demo/constellate-loop.rl --bolt 7687 --a
 Three queries that draw well:
 
 ```cypher
-// The whole recorded loop: 49 nodes and 33 relationships.
+// The whole recorded loop: 66 relationships between 48 of the 49 nodes. The schema marker has none.
 MATCH (a)-[r]->(b) RETURN a, r, b
 ```
 
@@ -159,7 +194,9 @@ RETURN p
 Checked on 5 December 2026 on Windows with Relate 1.0.1: the server starts and listens on `127.0.0.1:7687`, the
 hosted Browser accepts the address, and the three queries return rows with the command line (33 relationships, one
 path of five hops, 162 paths to 77 files). The last step, the Browser drawing the graph, is not verified: Chrome
-held the connection for its local-network permission, which only a person can grant.
+held the connection for its local-network permission, which only a person can grant. On 6 December the store
+gained the links of the event log: the first query now returns 66 relationships with the command line. The server
+was not started again for it.
 ### Rebuild the file
 
 ```powershell
