@@ -8,8 +8,8 @@ namespace Constellate.App;
 internal static class ToolCallPresentation
 {
     internal const string ReplyNote = "Claude Code’s reply is recorded when this turn ends. No partial text is shown.";
-    internal const string Recorded = "Recorded: the tool’s name, the digest of the frame that reported it and the time it arrived. " +
-        "Its arguments and its output are not recorded.";
+    internal const string Recorded = "Recorded: the tool’s name, its native call id, the type, protocol, digest, size and position of the " +
+        "frame that reported it, and the time it arrived. Its arguments and its output are not recorded.";
 
     /// <summary>"Read · 14:02:07 · returned 14:02:08", "… · return not reported", or while open "Working · Read since 14:02:07".</summary>
     internal static string Line(ToolCallNode call) => call.State switch
@@ -21,9 +21,20 @@ internal static class ToolCallPresentation
         _ => call.Label + " · " + Time(call.CalledAt) + " · return not reported"
     };
 
-    internal static string Tip(ToolCallNode call) => Recorded + "\nCall frame " + call.CalledDigest +
-        (call.ReturnedDigest is { } returned ? "\nReturn frame " + returned : "\nReturn frame not reported") +
-        (call.Delivery is { } delivery ? "\nRule given in packet " + delivery.Packet : "") + "\nTimes are UTC.";
+    /// <summary>What the record holds for this call, field by field; a packet only when exactly one delivery could be paired with it.</summary>
+    internal static string Tip(ToolCallNode call) => Recorded +
+        "\nTool " + (call.Tool ?? "not reported") + " · call id " + (call.CallId ?? "not reported") +
+        "\nCall frame " + call.CalledDigest + Frame(call.CalledBytes, call.Run, call.CalledOrdinal, call.Block) + " · received " + Time(call.CalledAt) +
+        (call.ReturnedDigest is { } returned
+            ? "\nReturn frame " + returned + Frame(call.ReturnedBytes, call.Run, call.ReturnedOrdinal, call.ReturnedBlock) +
+                (call.ReturnedAt is { } at ? " · received " + Time(at) : "")
+            : "\nReturn frame not reported") +
+        (call.Delivery is { } delivery ? "\nRule given in packet " + delivery.Packet + " · " + Time(delivery.At) : "") + "\nTimes are UTC.";
+
+    private static string Frame(long? bytes, string run, long? ordinal, long? block) =>
+        (bytes is { } size ? " · " + size.ToString(CultureInfo.InvariantCulture) + " bytes" : " · size not reported") +
+        " · run " + run + (ordinal is { } frame ? " · frame " + frame.ToString(CultureInfo.InvariantCulture) : " · frame not reported") +
+        (block is { } index ? " · block " + index.ToString(CultureInfo.InvariantCulture) : "");
 
     internal static string Time(DateTimeOffset at) => at.ToUniversalTime().ToString("HH:mm:ss", CultureInfo.InvariantCulture);
 }

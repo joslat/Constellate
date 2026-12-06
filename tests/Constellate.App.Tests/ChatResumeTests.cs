@@ -881,6 +881,79 @@ public sealed class ChatResumeTests(ITestOutputHelper output)
         Assert.Null(chat.Owner.ChatResume(chat.Session));
     }
 
+    /// <summary>
+    /// A kept chat's process stops while its call to read_decision is open, and later the app is closed and opened again. Nothing
+    /// recorded ends the call: the chat is kept, so its exit is held privately. The window owns the session and knows that no
+    /// process runs for it, so the call reads "return not reported" and the hexagon has no ring, in that app run and after it.
+    /// </summary>
+    [AvaloniaFact]
+    public async Task AKeptChatsOpenCallIsNotDrawnAtWorkOnceItsProcessHasStoppedNorAfterTheAppIsOpenedAgain()
+    {
+        await using var chat = await Chat.OpenAsync(output);
+        chat.Control(ControlledOwnedClaudeChild.ToolFramesFile);
+        chat.Control(ControlledOwnedClaudeChild.HoldToolFile(1));
+        Click(chat.Window, "StartOwnedSession");
+        var form = Assert.Single(chat.Window.OwnedWindows, dialog => dialog.Name == "OwnedSessionForm");
+        Find<TextBox>(form, "OwnedSessionBriefInput").Text = Brief;
+        Find<CheckBox>(form, "OwnedSessionRuleReadOnly").IsChecked = true;
+        Find<CheckBox>(form, "OwnedSessionKeepChat").IsChecked = true;
+        Settle();
+        Click(form, "ConfirmOwnedSession");
+        await chat.UntilAsync(() => chat.Controller.Scene.Sessions.Count == 1 &&
+            chat.Controller.ToolCalls.OpenFor(chat.Session.Id).Count == 1, "the call to read_decision is open");
+        var session = chat.Session;
+
+        // While its own process runs, the call is open: the ring, the tool's name and "Working".
+        var canvas = ShowAtWork(chat, session);
+        Assert.Equal(new[] { session.Id }, canvas.WorkingSessions);
+        Assert.Equal(new[] { "read_decision" }, canvas.VisibleWorkLabels);
+        Assert.True(canvas.WorkRingTurns);
+        Assert.Matches(@"^Working · read_decision since \d\d:\d\d:\d\d$", Assert.Single(Named(chat.Window, "ConversationToolCall")));
+
+        // The process stops with the call open. Nothing is recorded that ends the call: by the record alone it could still be open.
+        chat.Control(ControlledOwnedClaudeChild.ExitToolFile(1));
+        await chat.UntilAsync(() => chat.Owner.ChatResume(session)?.State == ChatResumeState.Available, "the process exited and the chat is kept");
+        await chat.QuietAsync();
+        var call = Assert.Single(chat.Controller.Scene.ToolCalls.For(session.Id));
+        Assert.Equal((ToolCallProjection.ReadDecision, true, (DateTimeOffset?)null), (call.Tool, call.RunningUnknown, call.ClosedAt));
+        Assert.Null(chat.Session.Ended);
+        Assert.Equal(1, Assert.Single(chat.Journal("exit-with-tool-open")).GetProperty("turn").GetInt32());
+        AssertNotAtWork(chat, ShowAtWork(chat, session), session);
+
+        // The app is closed and opened again. The window owns the kept chat and runs no process for it.
+        await chat.ReopenAsync();
+        Assert.Equal(ChatResumeState.Available, chat.Owner.ChatResume(chat.Session)?.State);
+        AssertNotAtWork(chat, ShowAtWork(chat, chat.Session), chat.Session);
+        Settle();
+        using var frame = chat.Window.CaptureRenderedFrame();
+        Assert.NotNull(frame);
+        var directory = Path.Combine(AppContext.BaseDirectory, "Rendered");
+        Directory.CreateDirectory(directory);
+        frame.Save(Path.Combine(directory, "agent-at-work-kept-chat-reopened.png"), Avalonia.Media.Imaging.PngBitmapEncoderOptions.Default);
+    }
+
+    /// <summary>The Workspace canvas, with the session's thread open beside it.</summary>
+    private static WorkspaceCanvas ShowAtWork(Chat chat, SessionNode session)
+    {
+        chat.Controller.SetView(ReplayView.Workspace); Settle();
+        // A workspace with a task opens on its task list; Activity is the canvas.
+        if (chat.Window.GetLogicalDescendants().OfType<Button>().FirstOrDefault(button => button.Name == "WorkspaceActivity") is
+            { IsEffectivelyVisible: true, IsEffectivelyEnabled: true }) Click(chat.Window, "WorkspaceActivity");
+        chat.Controller.Select(session.Id, InspectorTab.Conversation); Settle();
+        return chat.Window.GetLogicalDescendants().OfType<WorkspaceCanvas>().Single();
+    }
+
+    private static void AssertNotAtWork(Chat chat, WorkspaceCanvas canvas, SessionNode session)
+    {
+        Assert.True(chat.Controller.FollowingLive && chat.Controller.FeedAvailable, "The window follows the live ledger.");
+        Assert.Equal(ToolCallState.ReturnNotReported, Assert.Single(chat.Controller.ToolCalls.For(session.Id)).State);
+        Assert.Empty(canvas.WorkingSessions);
+        Assert.Empty(canvas.VisibleWorkLabels);
+        Assert.False(canvas.WorkMotionRunning);
+        Assert.Matches(@"^read_decision · \d\d:\d\d:\d\d · return not reported$", Assert.Single(Named(chat.Window, "ConversationToolCall")));
+        Assert.Empty(Named(chat.Window, "ConversationWorkingNote"));
+    }
+
     /// <summary>One selected workspace with one shared rule, its window, and the controlled Claude Code child beside it.</summary>
     private sealed class Chat : IAsyncDisposable
     {

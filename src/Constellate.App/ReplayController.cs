@@ -69,6 +69,34 @@ public sealed class ReplayController
         : fileApprovalSource is null ? "File approval is unavailable on this borrowed connection."
         : file.SourceId != fileApprovalSource ? "This source is read-only in the selected workspace."
         : "Approve rule saves your exact sentence as a fresh revision.";
+    /// <summary>
+    /// Set by a window that owns sessions: whether the process that reported a call is running now, from the owner's own process
+    /// state. Null for a call of a session it does not own.
+    /// </summary>
+    internal Func<ToolCallNode, bool?>? OwnedProcessRunning { get; set; }
+    private (ReplayScene Scene, ToolCallProjection Calls)? toolCalls;
+
+    /// <summary>
+    /// The scene's tool calls as this window can state them. A call with no return, no end and nothing later from its process is
+    /// open only while its session is known to be running: for a session this window owns, from the owner's own process state;
+    /// for any other session, only at the latest recorded moment of a live ledger. Otherwise its return is not reported.
+    /// </summary>
+    internal ToolCallProjection ToolCalls
+    {
+        get
+        {
+            var scene = Scene;
+            var live = IsConnected && FollowingLive && FeedAvailable;
+            var owner = OwnedProcessRunning;
+            var resolved = scene.ToolCalls.Resolve(call => owner?.Invoke(call) ?? live);
+            // The same calls in the same states keep the same projection, so a refresh that changed nothing changes no drawing.
+            if (toolCalls is { } cached && ReferenceEquals(cached.Scene, scene) &&
+                (ReferenceEquals(cached.Calls, resolved) || cached.Calls.Calls.SequenceEqual(resolved.Calls))) return cached.Calls;
+            toolCalls = (scene, resolved);
+            return resolved;
+        }
+    }
+
     public event EventHandler? Changed;
     internal void MarkNavigation() => Interlocked.Increment(ref navigationVersion);
     private void Navigated() { MarkNavigation(); Changed?.Invoke(this, EventArgs.Empty); }

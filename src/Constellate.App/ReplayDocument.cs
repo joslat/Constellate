@@ -245,7 +245,8 @@ public sealed class ReplayScene(string workspace)
     public Dictionary<string, WordsNode> Words { get; } = new(StringComparer.Ordinal);
     public ObservedRunProjection Runs { get; internal set; } = ObservedRunProjection.Empty;
     public WorktreeProjection Worktrees { get; internal set; } = WorktreeProjection.Empty;
-    /// <summary>Recorded tool calls by session: name, frame digest and time only.</summary>
+    /// <summary>Recorded tool calls by session: the tool's name, its call id and the facts of its frames, never arguments or output.
+    /// A window states them through <see cref="ReplayController.ToolCalls"/>, which knows which processes run.</summary>
     internal ToolCallProjection ToolCalls { get; set; } = ToolCallProjection.Empty;
     public IReadOnlyDictionary<string, ObservedHandover> Handovers { get; internal set; } = new ReadOnlyDictionary<string, ObservedHandover>(new Dictionary<string, ObservedHandover>());
     private readonly Dictionary<string, FileCandidateNode> fileCandidates = new(StringComparer.Ordinal);

@@ -23,7 +23,8 @@ public sealed class TimelineView : Grid
     internal bool FullDetails { get => canvas.FullDetails; set => canvas.FullDetails = value; }
     internal bool ReducedMotion { get => canvas.ReducedMotion; set => canvas.ReducedMotion = value; }
     public bool ReplacedDeliveriesOnly { get; private set; }
-    public TimelineProjection Projection => TimelineProjection.Create(controller.Document, controller.Scene, ReplacedDeliveriesOnly, controller.HarnessFilter);
+    public TimelineProjection Projection => TimelineProjection.Create(controller.Document, controller.Scene, ReplacedDeliveriesOnly, controller.HarnessFilter,
+        controller.ToolCalls);
 
     public TimelineView(ReplayController controller, Action? revealInspector = null)
     {
@@ -96,9 +97,9 @@ public sealed partial class TimelineCanvas(ReplayController controller, Func<Tim
     }
     private readonly List<HitTarget> targets = [];
     private readonly List<HitTarget> captions = [];
-    private readonly List<(string Id, ToolCallState? State)> toolBeads = [];
-    /// <summary>The tool-call beads painted in the last frame, with their state.</summary>
-    internal IReadOnlyList<(string Id, ToolCallState? State)> ToolBeads => toolBeads;
+    private readonly List<(string Id, ToolCallState? State, Rect Bounds)> toolBeads = [];
+    /// <summary>The tool-call beads painted in the last frame, with their state and where each was drawn.</summary>
+    internal IReadOnlyList<(string Id, ToolCallState? State, Rect Bounds)> ToolBeads => toolBeads;
     private const double Left = 155, Right = 20;
     private bool fullDetails;
     internal bool FullDetails
@@ -244,13 +245,11 @@ public sealed partial class TimelineCanvas(ReplayController controller, Func<Tim
             var groups = model.Runs.Groups.Where(group => group.RootSession == lane.SessionId).ToArray();
             var lowerRowAvailable = groups.Length == 0 && laneMarks.All(mark => mark.At is not null);
             DrawDepartures(context, lane.Id);
+            ToolCallBeads(context, laneMarks.Where(mark => mark.Kind == TimelineMarkKind.ToolCall && mark.At is not null), X, y, laneIdentity,
+                model.ObservedThrough);
             foreach (var mark in laneMarks)
             {
-                if (mark.Kind == TimelineMarkKind.ToolCall)
-                {
-                    ToolCallBead(context, mark, X, y, laneIdentity, model.ObservedThrough);
-                    continue;
-                }
+                if (mark.Kind == TimelineMarkKind.ToolCall) continue;
                 if (mark.At is null)
                 {
                     using var arrival = context.PushOpacity(AppearanceOf(mark));
@@ -343,20 +342,40 @@ public sealed partial class TimelineCanvas(ReplayController controller, Func<Tim
         }
     }
 
-    /// <summary>One tool call: a small bead under the lane's bar, from the call to its return. Filled in the harness colour
-    /// once it returned, hollow while it is open, dashed when its return was not reported. Its arguments and output are not recorded.</summary>
-    private void ToolCallBead(DrawingContext context, TimelineMark mark, Func<DateTimeOffset, double> xAt, double laneY, IBrush identity,
-        DateTimeOffset? observedThrough)
+    /// <summary>
+    /// The lane's tool calls, one small bead each under the session's bar, from the call to its return: filled in the harness
+    /// colour once it returned, hollow while it is open, dashed when its return was not reported. A bead that would touch an
+    /// earlier one takes the second row; when both rows are taken, it starts a small gap after the row that ends first. So the
+    /// beads of one session never merge. Their arguments and output are not recorded.
+    /// </summary>
+    private void ToolCallBeads(DrawingContext context, IEnumerable<TimelineMark> calls, Func<DateTimeOffset, double> xAt, double laneY,
+        IBrush identity, DateTimeOffset? observedThrough)
     {
-        var start = xAt(mark.At!.Value);
-        var end = mark.Until is { } until ? xAt(until)
-            : mark.CallState == ToolCallState.Open && observedThrough is { } through ? xAt(through) : start;
-        var bead = new Rect(start - 3, laneY + 23, Math.Max(6, end - start + 6), 6);
-        using var arrival = context.PushOpacity(AppearanceOf(mark));
-        if (mark.CallState == ToolCallState.Returned) context.DrawRectangle(identity, null, bead, 1, 1);
-        else if (mark.CallState == ToolCallState.Open) context.DrawRectangle(Night.Ground, new Pen(Night.Text, 1.2), bead, 1, 1);
-        else context.DrawRectangle(Night.Ground, new Pen(Night.Muted, 1.2, new DashStyle([2, 2], 0)), bead, 1, 1);
-        toolBeads.Add((mark.Id, mark.CallState));
+        const double Height = 5, RowStep = 6, Gap = 2, MinWidth = 6, DashedMinWidth = 14;
+        var rowEnds = new[] { double.NegativeInfinity, double.NegativeInfinity };
+        // In the order the calls were made: OrderBy keeps that order for calls recorded at the same time.
+        foreach (var mark in calls.OrderBy(mark => mark.At))
+        {
+            var start = xAt(mark.At!.Value);
+            var end = mark.Until is { } until ? xAt(until)
+                : mark.CallState == ToolCallState.Open && observedThrough is { } through ? xAt(through) : start;
+            var dashed = mark.CallState is not (ToolCallState.Returned or ToolCallState.Open);
+            var width = Math.Max(dashed ? DashedMinWidth : MinWidth, end - start + MinWidth);
+            var left = start - MinWidth / 2;
+            var row = Array.FindIndex(rowEnds, rowEnd => rowEnd + Gap <= left);
+            if (row < 0)
+            {
+                row = rowEnds[0] <= rowEnds[1] ? 0 : 1;
+                left = rowEnds[row] + Gap;
+            }
+            rowEnds[row] = left + width;
+            var bead = new Rect(left, laneY + 22 + row * RowStep, width, Height);
+            using var arrival = context.PushOpacity(AppearanceOf(mark));
+            if (mark.CallState == ToolCallState.Returned) context.DrawRectangle(identity, null, bead, 1, 1);
+            else if (mark.CallState == ToolCallState.Open) context.DrawRectangle(Night.Ground, new Pen(Night.Text, 1.2), bead, 1, 1);
+            else context.DrawRectangle(Night.Ground, new Pen(Night.Secondary, 1.2, new DashStyle([3, 2], 0)), bead, 1, 1);
+            toolBeads.Add((mark.Id, mark.CallState, bead));
+        }
     }
 
     private static SceneKind? ConversationObservation(TimelineMarkKind kind) => kind switch

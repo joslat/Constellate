@@ -31,7 +31,8 @@ public sealed record TimelineProjection(IReadOnlyList<TimelineLane> Lanes, IRead
     public static TimelineProjection Create(ReplayDocument document, ReplayScene scene, bool replacedDeliveriesOnly = false) =>
         Create(document, scene, replacedDeliveriesOnly, null);
 
-    internal static TimelineProjection Create(ReplayDocument document, ReplayScene scene, bool replacedDeliveriesOnly, HarnessId? filter)
+    internal static TimelineProjection Create(ReplayDocument document, ReplayScene scene, bool replacedDeliveriesOnly, HarnessId? filter,
+        ToolCallProjection? toolCalls = null)
     {
         var prefix = document.ProjectedEvents.Where(item => item.Seq <= scene.Seq).ToArray();
         var marks = new List<TimelineMark>();
@@ -65,7 +66,7 @@ public sealed record TimelineProjection(IReadOnlyList<TimelineLane> Lanes, IRead
                     SessionCommandPresentation.Fact(fact.Fact, observedCommand.Revision is not null, observedCommand.Overseer is not null), [])
                     { ObservationSource = fact.Source, IsCommandFact = true });
         // One small bead per recorded tool call, in its session's lane: from the call to its return, hollow while open.
-        foreach (var call in scene.ToolCalls.Calls)
+        foreach (var call in (toolCalls ?? scene.ToolCalls).Calls)
             if (scene.Sessions.ContainsKey(call.Session))
                 marks.Add(new(call.Id, SessionLane(call.Session), TimelineMarkKind.ToolCall, call.CalledAt, call.Label, [])
                     { Until = call.ClosedAt, CallState = call.State });

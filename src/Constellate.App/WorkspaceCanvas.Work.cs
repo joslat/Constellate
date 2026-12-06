@@ -16,9 +16,14 @@ public sealed partial class WorkspaceCanvas
     /// <summary>One revolution of the working ring takes this long: slow, so it reads as work and not as an alarm.</summary>
     internal static readonly TimeSpan WorkingTurn = TimeSpan.FromSeconds(8);
     internal const double WorkingRadius = 47;
+    /// <summary>The ring is redrawn this often while it turns: 3.75 degrees a step, about eight frames a second.</summary>
+    internal static readonly TimeSpan RingTick = TimeSpan.FromMilliseconds(125);
+    /// <summary>A returned call's name fades with the delivery line, so it is redrawn as often as that line for its 600 ms.</summary>
+    internal static readonly TimeSpan FadeTick = TimeSpan.FromMilliseconds(40);
     private Dictionary<string, ToolCallNode> _openCalls = new(StringComparer.Ordinal);
     private readonly Dictionary<string, (ToolCallNode Call, long Started)> _closingCalls = new(StringComparer.Ordinal);
     private ReplayScene? _workScene;
+    private ToolCallProjection? _workCalls;
     private bool _workVisible;
     private DispatcherTimer? _workTimer;
     private long _workEpoch;
@@ -34,6 +39,8 @@ public sealed partial class WorkspaceCanvas
     internal IReadOnlyCollection<string> WorkingSessions => _workingSessions;
     /// <summary>True while the working ring turns or a returned call's name is fading.</summary>
     internal bool WorkMotionRunning => _workTimer?.IsEnabled == true;
+    /// <summary>How often the work motion redraws now, or null while it is still.</summary>
+    internal TimeSpan? WorkTick => _workTimer?.IsEnabled == true ? _workTimer.Interval : null;
     /// <summary>The ring turns only for a live ledger this window follows, never in history and never under Less motion.</summary>
     internal bool WorkRingTurns => !ReducedMotion && _workVisible && _openCalls.Count > 0 &&
         controller.IsConnected && controller.FollowingLive && controller.FeedAvailable;
@@ -41,22 +48,27 @@ public sealed partial class WorkspaceCanvas
     internal void PresentWork(bool visible, bool animate)
     {
         var scene = controller.Scene;
-        if (!ReferenceEquals(scene, _workScene) || visible != _workVisible)
+        var calls = controller.ToolCalls;
+        if (!ReferenceEquals(calls, _workCalls) || !ReferenceEquals(scene, _workScene) || visible != _workVisible)
         {
-            var open = visible ? scene.ToolCalls.Calls.Where(call => call.State == ToolCallState.Open)
+            var open = visible ? calls.Calls.Where(call => call.State == ToolCallState.Open)
                 .ToDictionary(call => call.Id, StringComparer.Ordinal) : new Dictionary<string, ToolCallNode>(StringComparer.Ordinal);
             // Only a call seen open in the previous frame and returned in this later one fades. A seek draws the still frame.
-            if (visible && _workVisible && animate && !ReducedMotion && _workScene is { } prior && scene.Seq > prior.Seq)
+            // In the same frame only what is known of a process changed: a call no longer known to run loses its ring at once.
+            var sameFrame = ReferenceEquals(scene, _workScene) && visible == _workVisible;
+            if (sameFrame) { /* A fade in progress continues. */ }
+            else if (visible && _workVisible && animate && !ReducedMotion && _workScene is { } prior && scene.Seq > prior.Seq)
             {
                 var now = Stopwatch.GetTimestamp();
                 foreach (var stale in _closingCalls.Where(item => Stopwatch.GetElapsedTime(item.Value.Started, now) >= ArrivalMotion.LineDuration)
                     .Select(item => item.Key).ToArray()) _closingCalls.Remove(stale);
                 foreach (var (id, call) in _openCalls)
-                    if (!open.ContainsKey(id) && scene.ToolCalls.Calls.FirstOrDefault(item => item.Id == id) is { State: ToolCallState.Returned } returned)
+                    if (!open.ContainsKey(id) && calls.Calls.FirstOrDefault(item => item.Id == id) is { State: ToolCallState.Returned } returned)
                         _closingCalls[id] = (returned, now);
             }
             else _closingCalls.Clear();
             _openCalls = open;
+            _workCalls = calls;
             _workScene = scene;
             _workVisible = visible;
         }
@@ -68,7 +80,9 @@ public sealed partial class WorkspaceCanvas
         if (WorkRingTurns || _closingCalls.Count > 0)
         {
             if (_workEpoch == 0) _workEpoch = Stopwatch.GetTimestamp();
-            _workTimer ??= new DispatcherTimer(TimeSpan.FromMilliseconds(40), DispatcherPriority.Render, (_, _) => AdvanceWork());
+            _workTimer ??= new DispatcherTimer(RingTick, DispatcherPriority.Render, (_, _) => AdvanceWork());
+            var tick = _closingCalls.Count > 0 ? FadeTick : RingTick;
+            if (_workTimer.Interval != tick) _workTimer.Interval = tick;
             if (!_workTimer.IsEnabled) _workTimer.Start();
         }
         else StopWorkMotion();
@@ -80,6 +94,7 @@ public sealed partial class WorkspaceCanvas
         foreach (var done in _closingCalls.Where(item => Stopwatch.GetElapsedTime(item.Value.Started, now) >= ArrivalMotion.LineDuration)
             .Select(item => item.Key).ToArray()) _closingCalls.Remove(done);
         if (!WorkRingTurns && _closingCalls.Count == 0) StopWorkMotion();
+        else UpdateWorkTimer();
         InvalidateVisual();
     }
 
@@ -99,7 +114,7 @@ public sealed partial class WorkspaceCanvas
     private void DrawWork(DrawingContext context, SessionNode session, double x, double y, IBrush identity, double stemTop, double stemBottom,
         bool hasStem, double labelScale)
     {
-        var calls = controller.Scene.ToolCalls.For(session.Id);
+        var calls = controller.ToolCalls.For(session.Id);
         if (calls.Count == 0) return;
         if (FullDetails) CallTicks(context, calls, x, stemTop, stemBottom, hasStem, identity);
         var open = calls.Where(call => call.State == ToolCallState.Open).ToArray();
@@ -115,7 +130,7 @@ public sealed partial class WorkspaceCanvas
         if (fading.Call is null) return;
         var progress = ArrivalMotion.Progress(fading.Started, now, ArrivalMotion.LineDuration);
         if (progress >= 1) return;
-        var label = controller.Scene.ToolCalls.Calls.FirstOrDefault(call => call.Id == fading.Call.Id)?.Label ?? fading.Call.Label;
+        var label = controller.ToolCalls.Calls.FirstOrDefault(call => call.Id == fading.Call.Id)?.Label ?? fading.Call.Label;
         WorkLabel(context, label, x, y, identity, 1 - ArrivalMotion.EaseInOut(progress), labelScale);
     }
 

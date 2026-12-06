@@ -71,6 +71,9 @@ internal static class ControlledOwnedClaudeChild
     /// <summary>With <see cref="ToolFramesFile"/>: the lookup's call is reported and held open until the release file appears.</summary>
     internal static string HoldToolFile(int turn) => "hold-tool-turn-" + turn;
     internal static string ReleaseToolFile(int turn) => "release-tool-turn-" + turn;
+    /// <summary>While the lookup's call is held open: the child exits at once, with no return, no result and no end of its own.</summary>
+    internal static string ExitToolFile(int turn) => "exit-tool-turn-" + turn;
+    internal const int ExitedWithToolOpen = 47;
 
     internal static bool IsLaunch(string[] args) => Follows(args, "--output-format", "stream-json") &&
         Follows(args, "--input-format", "stream-json") && args.Contains("--replay-user-messages") && args.Contains("--mcp-config");
@@ -177,6 +180,11 @@ internal static class ControlledOwnedClaudeChild
                         for (var waited = 0; !File.Exists(Path.Combine(control, ReleaseToolFile(turn))); waited++)
                         {
                             if (waited > 6000) return 46;
+                            if (File.Exists(Path.Combine(control, ExitToolFile(turn))))
+                            {
+                                Journal(new { entry = "exit-with-tool-open", turn });
+                                return ExitedWithToolOpen;
+                            }
                             await Task.Delay(20);
                         }
                     // The echo above and this lookup reach the host on separate channels, as they do for the native client.

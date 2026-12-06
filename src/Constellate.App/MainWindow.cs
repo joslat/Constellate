@@ -67,6 +67,8 @@ public sealed partial class MainWindow : Window
         _workspace = workspace;
         _allowanceSource = workspace.Harness;
         workspace.OwnedBriefActivityChanged += OnOwnedBriefActivityChanged;
+        // A call of a session this window owns is drawn open only while its own process runs.
+        workspace.Controller.OwnedProcessRunning = workspace.OwnedProcessRunning;
         Refresh(this, EventArgs.Empty);
     }
 

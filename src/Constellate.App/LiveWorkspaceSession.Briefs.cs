@@ -41,6 +41,22 @@ public sealed partial class LiveWorkspaceSession
             }
         }
     }
+    /// <summary>
+    /// Whether the process that reported this call is running now, from this owner's own process state. Null for a session that
+    /// this owner does not launch. Only the holder of the workspace lease starts a process on the owned route, and only its own
+    /// process records frames there, so a session started on that route that this owner is not running has no process now.
+    /// A continuing process started after the call was recorded did not report it.
+    /// </summary>
+    internal bool? OwnedProcessRunning(ToolCallNode call)
+    {
+        lock (sync)
+        {
+            if (!call.OwnedLaunch && activeBriefSession != call.Session && !keptChats.ContainsKey(call.Session)) return null;
+            if (closed || activeBriefSession != call.Session || latestBrief?.IsCompleted != false) return false;
+            return !chatContinuations.Any(item => item.Session == call.Session && item.After >= call.CalledSequence);
+        }
+    }
+
     internal bool CanStartBrief
     {
         get
