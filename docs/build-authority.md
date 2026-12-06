@@ -271,3 +271,28 @@ that does not need the owner was done by then. Decisions taken under the instruc
   a workspace, delivery to sessions, promotion proposed by the Overseer.
 - **A gap list** between the original design and the app is being drawn up, read-only, to choose what follows.
 - Each lane has an independent check and reaches `main` only after the full app tests pass, run alone.
+
+## 6 December 2026: the live take by computer control, a third workflow, and relationships for the ledger
+
+The owner, away from the PC: "For the live take, you can do it without me. You don't need me. You can do a
+computer control. [...] you can do the live run with computer use and record it. No problem at all. You can even
+record the side in text what you are doing on the screen". On a third workflow of two agents for the query that
+finds a stale path with no phrase given: "So you can do it." On relationships for the ledger's unlinked nodes:
+"You can add relationships. Yes, you can. Sure. If it helps and it makes sense, do it." On the screen: "Feel
+free to do computer use."
+
+Decisions taken under these words:
+
+- **The live take** was made on 6 December in the desktop app with the signed-in Claude Code, operated through UI
+  Automation by a script. The script entered the sentence in the composer and pressed "Approve rule". This is the
+  owner's delegation of the owner's own action, for this take; it is not a change to the product: sessions still
+  have no tool that approves, and nothing but the app's window was used. The sentence entered is the one the
+  owner approved on 18 November. The film, the README and `docs/reviews/2026-12-06-live-take.md` say who operated
+  the app. The owner can replace the approval beat with their own hand at any time.
+- **The ledger's schema** gains relationships for proposals, the approval and the recorded event log, on
+  `lane/ledger-links`, with an independent check; it reaches `main` only after the full app tests pass alone.
+- **The outside importer** learns which file paths a rule's words name, on `lane/named-paths`, so that a query
+  finds a path the tree no longer has with no phrase given.
+- **A simulated jury** (eight judges named "Sim" and a first name, built from the public professional work of
+  the people named as judges) is kept with the video tools on D:, outside this repository, and is used to judge
+  each round of the film and the README. Its numbers are reported as they come.

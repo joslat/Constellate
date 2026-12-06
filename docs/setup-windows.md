@@ -215,7 +215,8 @@ Not verified on that day:
   started, the report said `ModelExecuted: false`, and nothing was left running. The app's window also opened in
   live mode through the launcher, on its "Checkpoint demo" card; nothing was pressed in it.
 - A clone inside OneDrive. The launcher's check was run through a junction, which Windows marks the same way.
-- The signed-in Claude Code route end to end. The app has not been rerun end to end with it; see
+- The signed-in Claude Code route with a person at the keyboard. It ran end to end on 6 December through this
+  launcher, with a script pressing the app's buttons ([log](reviews/2026-12-06-live-take.md)); see
   [What works and what does not](../README.md#what-works-and-what-does-not).
 - A truly clean PC: the tools were already installed, and the .NET packages already downloaded.
 - The app's window on macOS and Linux.

@@ -9,7 +9,9 @@ The README has the short table. This page keeps the full account, as it stood on
     ([recording and provenance](demo/recordings/first-live-claude/README.md)).
   - **30 November, GLM-5.3 through Bitdeer, in the app.** The owner typed the sentence in the app. Its evidence is
     not public.
-  - The app has not been rerun end to end with a signed-in Claude Code.
+  - **6 December, signed-in Claude Code, in the app.** The owner was away; on the owner's instruction a script
+    pressed the app's buttons through UI Automation and entered the sentence the owner approved on 18 November
+    ([log](reviews/2026-12-06-live-take.md)). A person at the keyboard has not rerun this route.
 - **The Overseer, as far as it goes.** It uses no model. In the Inspector it reads the ledger and says when the
   selected session was delivered a revision that an approved one has since replaced
   ([seen on the public recording](docs/images/app/overseer-guidance.png) on 6 December; two headless tests cover it).
