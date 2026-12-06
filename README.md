@@ -239,16 +239,34 @@ Relate binary and import the recorded observations into an isolated store. On Wi
 and reports 23 rows before the approved rule, 24 rows after, and the exact approved sentence. The first command
 also passed on GitHub's Linux and macOS runners; **the app's window is verified on Windows only.**
 
-**5. Live, with a model.** The [walkthrough](https://joslat.github.io/Constellate/walkthrough.html#live) shows how
-to start the roles, approve the rule and rerun the check.
-
-<details>
-<summary>The command (Windows; use your own absolute paths)</summary>
+**5. Live, with a model.** From the root of a clone, in PowerShell 7:
 
 ```powershell
-dotnet build Constellate.slnx -c Release
-dotnet run --project src/Constellate.App -c Release --no-build -- --live --dotnet 'C:\Program Files\dotnet\dotnet.exe' --harness claude-code --claude-executable 'C:\path\to\claude.exe' --relate-binary './tools/relate/bin/relate-windows-amd64.exe' --workspace 'C:\path\to\repository'
+pwsh demo/live.ps1                                   # your signed-in Claude Code
+pwsh demo/live.ps1 -BitdeerModel zai-org/GLM-5.3     # Bitdeer; first, in the same window: $env:BITDEER_API_KEY = Read-Host 'Bitdeer API key' -MaskInput
 ```
+
+The launcher checks the .NET SDK, PowerShell, Git and the Claude Code command line. It fetches the pinned Relate
+binary and builds the app. It then makes a new, empty Git workspace under `%LOCALAPPDATA%\Constellate\workspaces\`
+and starts the app in live mode on it. It prints the line that reopens that workspace; `-Workspace` names another
+Git folder. On the Bitdeer route it always turns on the app's client limits: each Claude Code session runs with
+`--max-budget-usd 0.25` and `--max-turns 8`. `-DryRun` prints the commands and starts nothing.
+[`docs/setup-windows.md`](docs/setup-windows.md) goes step by step from a clean Windows 11 PC to a passing check,
+with what to click in the app. Clone outside OneDrive and other synced folders, for example into `C:\src`, because
+the app will not run from under a link. The launcher's checks and its dry run were run on 6 December 2026; a live
+start through it was not.
+
+<details>
+<summary>The commands it runs (Windows; use your own absolute paths)</summary>
+
+```powershell
+git init --initial-branch=main 'C:\path\to\workspace'
+dotnet build src/Constellate.App/Constellate.App.csproj -c Release
+dotnet run --project src/Constellate.App/Constellate.App.csproj -c Release --no-build -- --live --dotnet 'C:\Program Files\dotnet\dotnet.exe' --harness claude-code --claude-executable 'C:\path\to\claude.exe' --relate-binary 'C:\path\to\Constellate\tools\relate\bin\relate-windows-amd64.exe' --workspace 'C:\path\to\workspace'
+```
+
+For Bitdeer, add `--claude-bitdeer-model zai-org/GLM-5.3 --claude-bitdeer-client-limits` and set `BITDEER_API_KEY`
+in the same window.
 
 </details>
 
@@ -256,8 +274,8 @@ Paths 1, 2 and 4 use no model, and path 3 uses your own agent's. This path uses 
 
 | Route | Provider and model | Where the key goes |
 |---|---|---|
-| Bitdeer | Bitdeer, model `zai-org/GLM-5.3`, driven through the Claude Code command line | Set `BITDEER_API_KEY` in the PowerShell window that starts the app, and add `--claude-bitdeer-model zai-org/GLM-5.3` to the command |
-| Your own Claude Code | Anthropic, the model your Claude Code is set to | Sign in to Claude Code first (`claude`, then `/login`). The app starts that command line and holds no key of its own |
+| Bitdeer | Bitdeer, model `zai-org/GLM-5.3`, driven through the Claude Code command line | Set `BITDEER_API_KEY` with `Read-Host -MaskInput` in the PowerShell window that starts the app (typed into a command line, it is saved in your history), then `pwsh demo/live.ps1 -BitdeerModel zai-org/GLM-5.3` |
+| Your own Claude Code | Anthropic, Claude Sonnet: the app starts each session with `--model sonnet` and without your Claude Code settings | Sign in to Claude Code first (`claude`, then `/login`). The app starts that command line and holds no key of its own |
 
 [`.env.example`](.env.example) names the same variables. Which route ran when is under
 [What works and what does not](#what-works-and-what-does-not).
