@@ -214,7 +214,7 @@ alias relate="$(pwsh tools/relate/Get-Relate.ps1 | tail -1)"                    
 Set-Alias relate (pwsh tools/relate/Get-Relate.ps1 | Select-Object -Last 1)               # PowerShell
 ```
 
-Keep `--read-only`: Relate 1.0.1 rewrites a `.rl` file when it opens it without the flag (1.5.0 does not). Add
+In a terminal, leave out `--markdown` and Relate prints a table fitted to the window. Keep `--read-only`: Relate 1.0.1 rewrites a `.rl` file when it opens it without the flag (1.5.0 does not). Add
 `--max-rows 0` for more than 100 rows. All queries, with their outputs: [`demo/README.md`](demo/README.md) for
 the recorded run and this build, [`demo/outside/README.md`](demo/outside/README.md) for the outside repositories.
 
@@ -364,7 +364,7 @@ read it. How the stores are built: [`tools/buildgraph/README.md`](tools/buildgra
   The store queries and the keyless replay check passed on GitHub's Windows, Linux and macOS runners on
   5 December 2026 ([Judge path](https://github.com/joslat/Constellate/actions/workflows/judge-path.yml)). The
   explorer is checked in headless Chrome. On 6 December its first-visit checks also passed in WebKit 27.2, the engine
-  of Safari, and in Firefox 159, both on Windows ([the check](docs/explore/test/check-other-browsers.mjs)); a real
+  of Safari, and in Firefox 159, both on Windows ([the check](docs/explore/test/check-other-browsers.mjs)). At an iPhone's screen size in WebKit the pages fit without sideways scrolling. A real
   Mac and a phone were not tried.
 - **Relate versions.** The app and its tests pin 1.0.1. Every shipped store was also opened and queried on 1.5.0.
 - **Outside repositories.** Three, read from Git at one pinned commit each; two of them hold only commits since
