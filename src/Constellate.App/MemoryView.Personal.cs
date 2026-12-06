@@ -26,6 +26,8 @@ public sealed partial class MemoryView
         TextWrapping = TextWrapping.Wrap, IsVisible = false };
     private readonly TextBlock personalLimits = new() { Name = "PersonalMindNotInThisVersion", FontSize = 11, Foreground = Night.Muted,
         TextWrapping = TextWrapping.Wrap, Text = PersonalMindWords.NotInThisVersion };
+    private readonly TextBlock personalRecords = new() { Name = "PersonalMindRecordsWorkspaces", FontSize = 11, Foreground = Night.Secondary,
+        TextWrapping = TextWrapping.Wrap, Text = PersonalMindWords.RecordsWorkspaces };
     private readonly Button personalReadAgain = new() { Name = "PersonalMindReadAgain", Content = PersonalMindWords.ReadAgain, FontSize = 11,
         VerticalAlignment = VerticalAlignment.Top };
     private readonly Button keepPersonal = new() { Name = "KeepPersonalRule", Content = PersonalMindWords.Keep, IsVisible = false, FontSize = 12 };
@@ -60,6 +62,7 @@ public sealed partial class MemoryView
         personalPanel.Children.Add(first);
         personalPanel.Children.Add(personalStatus);
         personalPanel.Children.Add(personalNotice);
+        personalPanel.Children.Add(personalRecords);
         personalPanel.Children.Add(personalLimits);
         return personalPanel;
     }
@@ -69,7 +72,7 @@ public sealed partial class MemoryView
     {
         filters.ColumnDefinitions = new ColumnDefinitions("*,Auto,Auto,Auto");
         filters.RowDefinitions = new RowDefinitions("Auto,Auto,Auto");
-        ToolTip.SetTip(keepPersonal, "Keep the selected rule's current words for yourself, in the home store on this machine. You confirm the exact words first.");
+        ToolTip.SetTip(keepPersonal, PersonalMindWords.KeepTip);
         keepPersonal.Click += (_, _) =>
         {
             if (IsWorkspaceList && keepPersonal.IsEnabled && keepPersonalTarget is { } revision) KeepPersonalRequested?.Invoke(revision);
@@ -80,16 +83,18 @@ public sealed partial class MemoryView
 
     /// <summary>The control is offered only in a live workspace with a home store, for the selected rule's current revision
     /// when it is approved and its words are the owner's own. Otherwise it is absent and a short line says why. In a
-    /// recording, and in a workspace opened without a home store, that line is shown at Full detail.</summary>
+    /// recording, and in a workspace opened without a home store, that line is shown at Full detail. When the home
+    /// folder was found unusable, the control stands disabled beside the sentence that says why, at every detail.</summary>
     private void PresentPersonalPromotion(MemoryDecision? decision)
     {
         keepPersonalTarget = null;
         string? line = null;
-        var offer = false; var fullDetailOnly = false;
+        var offer = false; var fullDetailOnly = false; var unusable = false;
         if (decision is not null && IsWorkspaceList)
         {
             if (personal.Availability == PersonalAvailability.Recording) { line = PersonalMindWords.RecordingReason; fullDetailOnly = true; }
             else if (personal.Availability == PersonalAvailability.NoHome) { line = PersonalMindWords.NoHomeReason; fullDetailOnly = true; }
+            else if (personal.Availability == PersonalAvailability.Unusable) { line = personal.Reason; unusable = true; }
             else if (!personal.Live) line = PersonalMindWords.NotLiveReason;
             else if (LiveWorkspaceSession.PersonalIneligibility(controller.Scene, decision.Head) is { } reason) line = reason;
             else
@@ -101,9 +106,10 @@ public sealed partial class MemoryView
         }
         var enabled = offer && !personal.Busy;
         if (!enabled && keepPersonal.IsFocused && controller.View == ReplayView.Memory) showReplacedControl.Focus(NavigationMethod.Tab);
-        keepPersonal.IsVisible = offer;
+        keepPersonal.IsVisible = offer || unusable;
         keepPersonal.IsEnabled = enabled;
         keepPersonalLine.Text = line;
+        ToolTip.SetTip(keepPersonalLine, unusable && personal.Root is { } given ? PersonalMindWords.GivenFolderTip(given) : null);
         keepPersonalLine.Foreground = offer ? Night.Text : Night.Secondary;
         if (line is not null && fullDetailOnly) DetailLayout(keepPersonalLine, true);
         else keepPersonalLine.IsVisible = line is not null;
@@ -117,11 +123,16 @@ public sealed partial class MemoryView
         if (!ShowsPersonalMind) return;
         if (personal is { Snapshot: null, Loading: false, Failure: null }) PersonalReadRequested?.Invoke();
         var snapshot = personal.Snapshot;
-        personalProvenance.IsVisible = snapshot is not null;
-        personalProvenance.Text = snapshot is null ? null : PersonalMindWords.Provenance(snapshot);
+        // Counts are written only for a store that answered. A missing or empty folder is said in words, not as zeros.
+        var answered = snapshot is { Exists: true };
+        personalProvenance.IsVisible = answered;
+        personalProvenance.Text = answered ? PersonalMindWords.Provenance(snapshot!) : null;
+        ToolTip.SetTip(personalProvenance, answered ? PersonalMindWords.FolderTip(snapshot!.Root) : null);
         var status = personal.Loading && snapshot is null ? PersonalMindWords.Reading
             : personal.Failure is { } failure ? failure
+            : snapshot is { Exists: false } ? PersonalMindWords.NoStore(snapshot)
             : snapshot is { Items.Count: 0 } ? PersonalMindWords.Empty + " " + PersonalMindWords.HowToKeep : null;
+        ToolTip.SetTip(personalStatus, snapshot is { Exists: false } && personal.Failure is null ? PersonalMindWords.FolderTip(snapshot.Root) : null);
         if (personal.WorkspaceRecorded == false) status = (status is null ? "" : status + " ") + PersonalMindWords.WorkspaceNotRecorded;
         personalStatus.Text = status; personalStatus.IsVisible = status is not null;
         personalNotice.Text = personal.Notice; personalNotice.IsVisible = personal.Notice is not null;
@@ -132,7 +143,9 @@ public sealed partial class MemoryView
     {
         PersonalAvailability.Recording => PersonalMindWords.NotInRecordingGraph,
         PersonalAvailability.NoHome => PersonalMindWords.NoHomeGraph,
-        _ => personal.Snapshot is not null ? PersonalMindWords.Empty : personal.Failure ?? PersonalMindWords.Reading
+        PersonalAvailability.Unusable => personal.Reason ?? PersonalMindWords.NoHomeGraph,
+        _ => personal.Snapshot is { Exists: false } ? PersonalMindWords.NoStoreGraph
+            : personal.Snapshot is not null ? PersonalMindWords.Empty : personal.Failure ?? PersonalMindWords.Reading
     };
 
     /// <summary>The Personal scope's list: each personal rule with its instances, then the workspaces this home has seen.</summary>
@@ -142,11 +155,19 @@ public sealed partial class MemoryView
         if (personal.Availability != PersonalAvailability.Home)
         {
             content.Children.Add(Text(PersonalMindWords.Unavailable, 14, Night.Text));
-            content.Children.Add(Text(personal.Availability == PersonalAvailability.Recording ? PersonalMindWords.NotInRecording : PersonalMindWords.NoHome,
-                12, Night.Secondary));
+            var why = Text(personal.Availability switch
+            {
+                PersonalAvailability.Recording => PersonalMindWords.NotInRecording,
+                PersonalAvailability.Unusable => personal.Reason ?? PersonalMindWords.NoHome,
+                _ => PersonalMindWords.NoHome
+            }, 12, Night.Secondary);
+            why.Name = "PersonalMindUnavailableReason";
+            if (personal is { Availability: PersonalAvailability.Unusable, Root: { } given }) ToolTip.SetTip(why, PersonalMindWords.GivenFolderTip(given));
+            content.Children.Add(why);
             return;
         }
-        if (personal.Snapshot is not { } snapshot) return;
+        // A folder with no store has nothing to list: the line above says so, and no heading stands over nothing.
+        if (personal.Snapshot is not { Exists: true } snapshot) return;
         var focusedItem = focusedControl is Button { Name: "RemovePersonalRule", Tag: PersonalItem focused } ? focused.Id : null;
         Button? replacement = null;
         if (snapshot.Items.Count > 0) content.Children.Add(Text(PersonalMindWords.RulesHeading, 11, Night.Muted));
@@ -168,7 +189,7 @@ public sealed partial class MemoryView
             }
             var remove = new Button { Name = "RemovePersonalRule", Content = PersonalMindWords.Remove, Tag = item, FontSize = 11,
                 IsEnabled = !personal.Busy, HorizontalAlignment = HorizontalAlignment.Left };
-            ToolTip.SetTip(remove, "Delete this personal rule and its instance references from the home store. You confirm first.");
+            ToolTip.SetTip(remove, PersonalMindWords.RemoveTip);
             remove.Click += (_, _) => { if (ShowsPersonalMind && !personal.Busy) RemovePersonalRequested?.Invoke(item); };
             card.Children.Add(remove);
             if (item.Id == focusedItem) replacement = remove;
@@ -183,6 +204,7 @@ public sealed partial class MemoryView
         {
             var row = Text(PersonalMindWords.Workspace(workspace), 12, Night.Secondary);
             row.Name = "HomeWorkspace";
+            if (workspace.Path is { } folder) ToolTip.SetTip(row, PersonalMindWords.StoredFolderTip(folder));
             content.Children.Add(row);
         }
         var focus = TopLevel.GetTopLevel(this)?.FocusManager?.GetFocusedElement();

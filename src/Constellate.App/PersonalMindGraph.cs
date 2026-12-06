@@ -2,8 +2,9 @@ using System.Globalization;
 
 namespace Constellate.App;
 
-/// <summary>Whether this window can show a personal mind: a recording never can, a live workspace can when it was given a home store.</summary>
-internal enum PersonalAvailability { Recording, NoHome, Home }
+/// <summary>Whether this window can show a personal mind: a recording never can, a live workspace can when it was given
+/// a home store. <see cref="Unusable"/> is a live workspace whose home folder was found unusable when it opened.</summary>
+internal enum PersonalAvailability { Recording, NoHome, Unusable, Home }
 
 /// <summary>What the window knows of the home store, for the Memory view's Personal scope and its promotion control.</summary>
 internal sealed record PersonalMindState(PersonalAvailability Availability, string? Root = null, HomeSnapshot? Snapshot = null,
@@ -12,6 +13,9 @@ internal sealed record PersonalMindState(PersonalAvailability Availability, stri
     internal static readonly PersonalMindState Recording = new(PersonalAvailability.Recording);
     /// <summary>What the last "Keep as a personal rule…" did, shown beside the control while that revision is selected.</summary>
     internal (string Revision, string Text)? KeepNotice { get; init; }
+    /// <summary>With <see cref="PersonalAvailability.Unusable"/>: the one sentence that says why the home store was not
+    /// opened. The Personal scope, the graph and the disabled promotion control all show this same sentence.</summary>
+    internal string? Reason { get; init; }
 }
 
 /// <summary>The words the app uses for the personal mind. A personal rule is kept and promoted by the owner; no word
@@ -19,7 +23,7 @@ internal sealed record PersonalMindState(PersonalAvailability Availability, stri
 internal static class PersonalMindWords
 {
     internal const string Unavailable = "Personal memory is unavailable in this workspace.";
-    internal const string NotInRecording = "Personal rules are kept in a home store on your own machine, by you, from a live workspace. " +
+    internal const string NotInRecording = "Personal rules are kept in a home store, by you, from a live workspace. " +
         "A recording holds none and never opens or creates that store.";
     internal const string NotInRecordingGraph = "Personal memory is not part of a recording.";
     internal const string NoHome = "This workspace was opened without a home store, so personal rules are neither read nor kept here.";
@@ -32,7 +36,11 @@ internal static class PersonalMindWords
     internal const string KeepTitle = "Keep as a personal rule";
     internal const string KeepConfirm = "Keep these words";
     internal const string Cancel = "Cancel";
-    internal const string StaysHere = "It stays on this machine and never enters the repository.";
+    internal const string StaysOutside = "The home store is outside this workspace's repository. Keeping these words changes nothing in the workspace.";
+    internal const string RetractedHere = "In this workspace this rule is retracted for future delivery. Keeping it as a personal rule does not change that.";
+    internal const string KeepTip = "Keep the selected rule's current words for yourself, in the home store. You confirm the exact words first.";
+    internal const string RemoveTip = "Delete this personal rule and its instance references from the home store. You confirm first.";
+    internal const string KeepRefused = "The workspace or the selected rule changed before you confirmed. Nothing was kept.";
     internal const string NotGivenYet = "Sessions are not given personal rules yet.";
     internal const string NotInThisVersion = "Not in this version: personal rules are not overlaid into a workspace and are not given to sessions; " +
         "the Overseer proposes no promotion; nothing about a harness is kept here.";
@@ -56,25 +64,75 @@ internal static class PersonalMindWords
     internal const string WorkspaceNotRecorded = "This workspace could not be recorded in the home store.";
     internal const string ReadAgain = "Read again";
     internal const string Heading = "Your personal rules";
-    internal const string Subtitle = "Rules you chose to keep for yourself, read from the home store on this machine. This is not the workspace ledger.";
+    internal const string Subtitle = "Rules you chose to keep for yourself, read from the home store. This is not the workspace ledger.";
     internal const string Source = "Kept by you in the home store. No session is given these rules.";
-    internal const string HeadingTip = "The home store on this machine. It is not this workspace's ledger and it is not in any repository.";
+    internal const string HeadingTip = "The home store. It is not this workspace's ledger, and its folder is outside this workspace's repository.";
+    internal const string RecordsWorkspaces = "Opening a workspace live records its name and folder in the home store. " +
+        "This version has no control that removes a workspace entry.";
+    internal const string HowCreated = "A home store is created there when a workspace is opened live or when you keep a rule.";
+    internal const string NoStoreGraph = "There is no home store to draw.";
 
-    internal static string KeptIn(string root) => "It will be kept in the home store at " + root + ".";
-    internal static string RemoveFrom(string root) => "This deletes the personal rule and its instance references from the home store at " + root + ".";
+    internal static string KeptIn(string root) => "It will be kept in the home store at " + Folder(root) + ".";
+    internal static string RemoveFrom(string root) => "This deletes the personal rule and its instance references from the home store at " + Folder(root) + ".";
+    /// <summary>The whole folder, for the tooltip of a line that writes it short.</summary>
+    internal static string FolderTip(string root) => "The home store's folder: " + root;
+    /// <summary>A workspace's whole folder as the home store holds it, for the tooltip of its row.</summary>
+    internal static string StoredFolderTip(string folder) => "Folder, as stored: " + folder;
+    /// <summary>The whole folder that was given and is not used, for the tooltip of the sentence that says why.</summary>
+    internal static string GivenFolderTip(string root) => "The home folder this workspace was given: " + root;
+
+    /// <summary>The lines under the exact words in the confirmation of "Keep as a personal rule…".</summary>
+    internal static string[] KeepNotes(string root, bool retracted) => retracted
+        ? [KeptIn(root), StaysOutside, RetractedHere, NotGivenYet] : [KeptIn(root), StaysOutside, NotGivenYet];
+
+    /// <summary>A folder as the screen writes it: one inside the profile folder is written from "~", so the account's
+    /// name is not on screen. The whole path is in the tooltip of the line and, for a workspace, in its graph card.</summary>
+    internal static string Folder(string path, string? profile = null)
+    {
+        profile ??= Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
+        try
+        {
+            if (!Path.IsPathFullyQualified(path) || !Path.IsPathFullyQualified(profile)) return path;
+            var home = Path.GetFullPath(profile).TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar);
+            var full = Path.GetFullPath(path).TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar);
+            // A drive or the file system's root is nobody's profile.
+            var top = (Path.GetPathRoot(home) ?? "").TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar);
+            if (home.Length <= top.Length) return path;
+            return HomeStore.IsWithin(full, home) ? "~" + full[home.Length..] : path;
+        }
+        catch (Exception error) when (error is not OutOfMemoryException) { return path; }
+    }
+
+    /// <summary>Why the home store was not opened for this workspace. One sentence, shown in the Personal scope, in its
+    /// graph and beside the disabled "Keep as a personal rule…". Each reason is what the app checked when it opened.</summary>
+    internal static string NotOpened(HomeProblem problem, string root) => "The home store was not opened: " + problem switch
+    {
+        HomeProblem.NotAbsolute => "its folder, “" + root + "”, is not an absolute path",
+        HomeProblem.InsideWorkspace => "the home folder " + Folder(root) + " is inside this workspace's repository",
+        HomeProblem.ContainsWorkspace => "this workspace's repository is inside the home folder " + Folder(root),
+        HomeProblem.FileInTheWay => "a file stands where the home folder " + Folder(root) + ", or a folder above it, should be",
+        HomeProblem.Redirected => "the home folder " + Folder(root) + ", or a folder above it, is a link or another redirected folder",
+        _ => "the home folder " + Folder(root) + " could not be checked"
+    } + ". Personal rules are neither read nor kept here.";
+
+    /// <summary>What the Personal scope says when the home store's folder is missing or empty, in place of counts.</summary>
+    internal static string NoStore(HomeSnapshot snapshot) => (snapshot.EmptyFolder
+        ? "The home folder " + Folder(snapshot.Root) + " is empty: it holds no home store."
+        : "The home folder " + Folder(snapshot.Root) + " does not exist, so there is no home store to read.") + " " + HowCreated;
 
     /// <summary>What the Personal scope shows, where it is kept and how much of it there is.</summary>
     internal static string Provenance(HomeSnapshot snapshot) =>
         "Personal mind · " + Count(snapshot.Items.Count, "personal rule") + " with " + Count(snapshot.Instances, "instance") + ", and " +
-        Count(snapshot.Workspaces.Count, "workspace") + " seen, in the home store at " + snapshot.Root +
-        " · promoted by you · kept on this machine · not in any repository · not given to sessions yet";
+        Count(snapshot.Workspaces.Count, "workspace") + " seen, in the home store at " + Folder(snapshot.Root) +
+        " · promoted by you · outside this workspace's repository · not given to sessions yet";
 
     internal static string From(PersonalInstance instance) =>
         "From " + (instance.WorkspaceName ?? "a workspace whose name is not reported") + " · " + instance.Key + " · revision " + instance.Revision +
         " · promoted by you " + Time(instance.PromotedAt);
 
     internal static string Workspace(HomeWorkspace workspace) =>
-        (workspace.Name ?? "name not reported") + " · " + (workspace.Path ?? "folder not reported") + " · last opened " + Time(workspace.LastOpenedAt);
+        (workspace.Name ?? "name not reported") + " · " + (workspace.Path is { } path ? Folder(path) : "folder not reported") +
+        " · last opened " + Time(workspace.LastOpenedAt);
 
     /// <summary>A stored time as the screen writes it; a missing one is "not reported".</summary>
     internal static string Time(string? stored) => stored is null ? "not reported"

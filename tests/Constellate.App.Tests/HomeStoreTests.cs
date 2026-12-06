@@ -54,15 +54,133 @@ public sealed class HomeStoreTests
         Assert.ThrowsAny<ArgumentException>(() => AppLaunchOptions.Parse(["--home-root", chosen]));
         Assert.False(Directory.Exists(profile));
         Assert.False(Directory.Exists(chosen));
+    }
 
-        // The home store cannot be a workspace repository, lie inside one, or contain one.
+    [Fact]
+    public void AHomeFolderThatCannotBeUsedIsNamedWithItsReasonAndNeverRefusesTheWorkspace()
+    {
+        using var paths = new LiveWorkspaceTests.Paths();
         var repository = Path.Combine(paths.Root, "repository");
+        var gitHome = Path.Combine(paths.Root, "git-home");
+        var chosen = Path.Combine(paths.Root, "profile", ".constellate", "home");
         Directory.CreateDirectory(repository);
-        foreach (var inside in new[] { repository, Path.Combine(repository, ".constellate", "home"), Path.Combine(repository, ".mind", "home"), paths.Root })
-            Assert.Throws<ArgumentException>(() => (paths.Options with { WorkspacePath = repository, HomeRoot = inside }).Validate());
-        Assert.Throws<ArgumentException>(() => (paths.Options with { HomeRoot = "relative-home" }).Validate());
-        _ = (paths.Options with { WorkspacePath = repository, HomeRoot = chosen }).Validate();
-        Assert.False(Directory.Exists(chosen));
+
+        // The launch validation does not look at the home folder, so no home folder can stop a workspace from opening:
+        // not one inside the repository (a repository at the profile folder), one that contains it, or a relative one.
+        foreach (var given in new[] { repository, HomeStore.DefaultRoot(repository), Path.Combine(repository, ".mind", "home"), paths.Root, "relative-home", chosen })
+            _ = (paths.Options with { WorkspacePath = repository, HomeRoot = given }).Validate();
+
+        // The workspace decides when it opens, without throwing. It must be an absolute folder outside the workspace's
+        // checkout and Git home, and must not contain them.
+        Assert.Null(HomeStore.ProblemWith(chosen, repository, gitHome));
+        Assert.Equal(HomeProblem.NotAbsolute, HomeStore.ProblemWith("relative-home", repository, gitHome));
+        Assert.Equal(HomeProblem.InsideWorkspace, HomeStore.ProblemWith(repository, repository, gitHome));
+        Assert.Equal(HomeProblem.InsideWorkspace, HomeStore.ProblemWith(HomeStore.DefaultRoot(repository), repository, gitHome));
+        Assert.Equal(HomeProblem.InsideWorkspace, HomeStore.ProblemWith(Path.Combine(gitHome, "home"), repository, gitHome));
+        Assert.Equal(HomeProblem.ContainsWorkspace, HomeStore.ProblemWith(paths.Root, repository, gitHome));
+        Assert.Equal(HomeProblem.ContainsWorkspace, HomeStore.ProblemWith(Path.Combine(paths.Root, "git-home"), repository, Path.Combine(gitHome, "worktrees", "one")));
+        // A folder name the system cannot resolve is not checked further, and is not used.
+        Assert.Equal(HomeProblem.NotChecked, HomeStore.ProblemWith(Path.Combine(paths.Root, "a\0b"), repository, gitHome));
+
+        // A file named .constellate in the profile: a file stands where a folder above the home folder should be.
+        var profile = Path.Combine(paths.Root, "profile-with-a-file");
+        Directory.CreateDirectory(profile);
+        File.WriteAllText(Path.Combine(profile, ".constellate"), "not a folder");
+        Assert.Equal(HomeProblem.FileInTheWay, HomeStore.ProblemWith(HomeStore.DefaultRoot(profile), repository, gitHome));
+        File.WriteAllText(Path.Combine(paths.Root, "a-file"), "not a folder");
+        Assert.Equal(HomeProblem.FileInTheWay, HomeStore.ProblemWith(Path.Combine(paths.Root, "a-file"), repository, gitHome));
+
+        // A redirected folder on the path, where this system lets the test make one.
+        var target = Path.Combine(paths.Root, "redirect-target");
+        var link = Path.Combine(paths.Root, "redirected-profile");
+        Directory.CreateDirectory(target);
+        var linked = false;
+        try { Directory.CreateSymbolicLink(link, target); linked = true; }
+        catch (Exception error) when (error is IOException or UnauthorizedAccessException) { /* Making a link needs a privilege this account may lack. */ }
+        if (!linked && OperatingSystem.IsWindows())
+        {
+            // A junction needs no privilege, and is how a Windows profile folder is usually redirected.
+            using var junction = System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo("cmd.exe", ["/c", "mklink", "/J", link, target])
+                { CreateNoWindow = true, UseShellExecute = false, RedirectStandardOutput = true, RedirectStandardError = true })!;
+            junction.WaitForExit();
+            linked = junction.ExitCode == 0 && Directory.Exists(link);
+            Assert.True(linked, "The junction for the redirected profile was not made.");
+        }
+        if (linked)
+            try { Assert.Equal(HomeProblem.Redirected, HomeStore.ProblemWith(HomeStore.DefaultRoot(link), repository, gitHome)); }
+            finally { Directory.Delete(link); }
+
+        // Finding the reason created nothing.
+        Assert.False(Directory.Exists(Path.Combine(paths.Root, "profile")));
+        Assert.False(Directory.Exists(Path.Combine(repository, ".constellate")));
+        Assert.False(Directory.Exists(gitHome));
+        Assert.Equal(".constellate", Assert.Single(Directory.EnumerateFileSystemEntries(profile).Select(Path.GetFileName)));
+
+        // The sentence for each reason says what was checked: this workspace's repository, never "any repository".
+        const string end = ". Personal rules are neither read nor kept here.";
+        var shown = PersonalMindWords.Folder(chosen);
+        Assert.Equal("The home store was not opened: its folder, “relative-home”, is not an absolute path" + end,
+            PersonalMindWords.NotOpened(HomeProblem.NotAbsolute, "relative-home"));
+        Assert.Equal("The home store was not opened: the home folder " + shown + " is inside this workspace's repository" + end,
+            PersonalMindWords.NotOpened(HomeProblem.InsideWorkspace, chosen));
+        Assert.Equal("The home store was not opened: this workspace's repository is inside the home folder " + shown + end,
+            PersonalMindWords.NotOpened(HomeProblem.ContainsWorkspace, chosen));
+        Assert.Equal("The home store was not opened: a file stands where the home folder " + shown + ", or a folder above it, should be" + end,
+            PersonalMindWords.NotOpened(HomeProblem.FileInTheWay, chosen));
+        Assert.Equal("The home store was not opened: the home folder " + shown + ", or a folder above it, is a link or another redirected folder" + end,
+            PersonalMindWords.NotOpened(HomeProblem.Redirected, chosen));
+        Assert.Equal("The home store was not opened: the home folder " + shown + " could not be checked" + end,
+            PersonalMindWords.NotOpened(HomeProblem.NotChecked, chosen));
+        Assert.Equal("The home folder this workspace was given: " + chosen, PersonalMindWords.GivenFolderTip(chosen));
+    }
+
+    [Fact]
+    public void AFolderInsideTheProfileIsWrittenFromTheTildeAndAnyOtherFolderWhole()
+    {
+        var separator = Path.DirectorySeparatorChar;
+        var profile = Path.Combine(Path.GetTempPath(), "a-profile-that-is-never-created-" + Guid.NewGuid().ToString("N"), "account-name");
+        var home = HomeStore.DefaultRoot(profile);
+        Assert.Equal("~" + separator + ".constellate" + separator + "home", PersonalMindWords.Folder(home, profile));
+        Assert.Equal("~" + separator + ".constellate" + separator + "home", PersonalMindWords.Folder(home + separator, profile + separator));
+        Assert.Equal("~", PersonalMindWords.Folder(profile, profile));
+        Assert.DoesNotContain("account-name", PersonalMindWords.Folder(Path.Combine(profile, "source", "repository"), profile), StringComparison.Ordinal);
+        // A folder beside the profile, one that only starts with the same letters, and a relative one are written whole.
+        var beside = Path.Combine(Path.GetDirectoryName(profile)!, "elsewhere", "home");
+        Assert.Equal(beside, PersonalMindWords.Folder(beside, profile));
+        Assert.Equal(profile + "-2", PersonalMindWords.Folder(profile + "-2", profile));
+        Assert.Equal("relative-home", PersonalMindWords.Folder("relative-home", profile));
+        // No profile, or a drive as the profile, shortens nothing.
+        Assert.Equal(home, PersonalMindWords.Folder(home, ""));
+        Assert.Equal(home, PersonalMindWords.Folder(home, Path.GetPathRoot(home)!));
+        // Without a profile named, the account's own profile folder is the one that is shortened.
+        Assert.Equal("~" + separator + ".constellate" + separator + "home", PersonalMindWords.Folder(HomeStore.DefaultRoot()));
+        Assert.Equal("The home store's folder: " + home, PersonalMindWords.FolderTip(home));
+        Assert.False(Directory.Exists(Path.GetDirectoryName(profile)));
+    }
+
+    [Fact]
+    public void NoSessionToolReachesTheHomeStore()
+    {
+        // The home store's type is the app's own and is not visible outside it.
+        Assert.False(typeof(HomeStore).IsVisible);
+        Assert.Equal("Constellate.App", typeof(HomeStore).Assembly.GetName().Name);
+        // The mind host answers a session's credential. Neither it nor what it is built from refers to the app, so it
+        // has no type through which a tool could reach the home store, and nothing in it is named for the personal mind.
+        // That is why there is no route to refuse: no tool that promotes, keeps or removes a personal rule exists.
+        var pending = new Queue<Assembly>([typeof(Constellate.Mind.Host.MindHost).Assembly]);
+        var seen = new HashSet<string>(StringComparer.Ordinal);
+        while (pending.TryDequeue(out var assembly))
+        {
+            var name = assembly.GetName().Name!;
+            if (!seen.Add(name)) continue;
+            Assert.NotEqual("Constellate.App", name);
+            Assert.DoesNotContain(assembly.GetTypes(), type => type.FullName is { } full &&
+                (full.Contains("HomeStore", StringComparison.OrdinalIgnoreCase) || full.Contains("Personal", StringComparison.OrdinalIgnoreCase)));
+            foreach (var reference in assembly.GetReferencedAssemblies().Where(reference => reference.Name!.StartsWith("Constellate.", StringComparison.Ordinal)))
+                pending.Enqueue(Assembly.Load(reference));
+        }
+        Assert.Contains("Constellate.Mind.Host", seen);
+        Assert.True(seen.Count > 1, "The mind host's own Constellate references were not walked.");
     }
 
     [Fact]
@@ -121,9 +239,18 @@ public sealed class HomeStoreTests
 
         // Reading and removing do not create the store.
         var missing = await home.ReadAsync(ct);
-        Assert.Equal((root, false, 0, 0), (missing.Root, missing.Exists, missing.Items.Count, missing.Workspaces.Count));
+        Assert.Equal((root, false, false, 0, 0), (missing.Root, missing.Exists, missing.EmptyFolder, missing.Items.Count, missing.Workspaces.Count));
         Assert.False(await home.RemoveAsync(HomeStore.ItemId(Workspace, "rule"), ct));
         Assert.False(Directory.Exists(Path.Combine(paths.Root, "profile")));
+
+        // A folder that exists and holds nothing holds no store. Reading it and removing from it leave it empty: no
+        // Relate files are written into it and no lease is created beside it.
+        Directory.CreateDirectory(root);
+        var empty = await home.ReadAsync(ct);
+        Assert.Equal((root, false, true, 0, 0), (empty.Root, empty.Exists, empty.EmptyFolder, empty.Items.Count, empty.Workspaces.Count));
+        Assert.False(await home.RemoveAsync(HomeStore.ItemId(Workspace, "rule"), ct));
+        Assert.Empty(Directory.EnumerateFileSystemEntries(root));
+        Assert.Equal(["home"], Directory.EnumerateFileSystemEntries(Path.GetDirectoryName(root)!).Select(Path.GetFileName));
 
         // Opening a workspace records it; opening it again updates the same entry.
         var folder = Path.Combine(paths.Root, "repository");

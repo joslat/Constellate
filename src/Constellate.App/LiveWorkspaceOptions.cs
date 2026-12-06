@@ -23,7 +23,9 @@ public sealed record LiveWorkspaceOptions(string DotnetPath, string? RelateBinar
     internal WorkspaceSelection? DesktopSelection { get; init; }
     /// <summary>The folder of the home store, which holds the personal mind. Null opens no home store: nothing is read or
     /// written outside the workspace. The desktop launch supplies the profile default; see <see cref="HomeStore.DefaultRoot()"/>.
-    /// The folder is in the owner's profile, so it is never written into a report.</summary>
+    /// The folder is in the owner's profile, so it is never written into a report. A folder that cannot be used never
+    /// stops the workspace from opening: <see cref="Validate"/> does not look at it, the workspace opens without a home
+    /// store, and the window says why; see <see cref="HomeStore.ProblemWith"/>.</summary>
     [JsonIgnore]
     public string? HomeRoot { get; init; }
 
@@ -61,14 +63,6 @@ public sealed record LiveWorkspaceOptions(string DotnetPath, string? RelateBinar
             if (!Path.IsPathFullyQualified(WorkspacePath)) throw new ArgumentException("A selected workspace requires an absolute path.");
             if (DesktopSelection?.Create == true) WorkspaceSelection.RequireNewCheckout(WorkspacePath);
             else RequireRealDirectory(WorkspacePath);
-        }
-        if (HomeRoot is not null)
-        {
-            if (!Path.IsPathFullyQualified(HomeRoot)) throw new ArgumentException("The home store requires an absolute folder.");
-            // Personal rules never enter a repository: the home store cannot be a workspace's folder or lie inside one.
-            if (WorkspacePath is not null && (HomeStore.IsWithin(HomeRoot, WorkspacePath) || HomeStore.IsWithin(WorkspacePath, HomeRoot)))
-                throw new ArgumentException("The home store must be outside the workspace repository.");
-            RequireRealDirectory(HomeRoot, allowMissing: true);
         }
         return (binary, root, dotnet, host);
     }

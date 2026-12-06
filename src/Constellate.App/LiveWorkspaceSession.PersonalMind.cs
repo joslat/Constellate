@@ -18,18 +18,26 @@ public sealed partial class LiveWorkspaceSession
 
     /// <summary>The home store's folder, or null when this workspace was opened without one.</summary>
     internal string? HomeRoot => home?.Root;
+    /// <summary>The home folder this workspace was given and does not use, with the reason, or null. The workspace is
+    /// open all the same; nothing was created, read or written at that folder.</summary>
+    internal (HomeProblem Problem, string Root)? HomeUnusable { get; private set; }
     /// <summary>Completes when the home store has been asked to record this workspace. Never faults.</summary>
     internal Task HomeRegistration { get; private set; } = Task.CompletedTask;
     /// <summary>True once the home store recorded this workspace, false when it could not, null while that is not known.</summary>
     internal bool? HomeRecordedWorkspace => Volatile.Read(ref homeRegistered) switch { 1 => true, 2 => false, _ => null };
 
+    /// <summary>Decides whether the home folder is used. It never throws: a problem with the home folder, the profile
+    /// default included, leaves this workspace without a home store and keeps the reason for the window to say.</summary>
     private void ConfigureHome(LiveWorkspaceOptions options, string binary)
     {
         if (options.HomeRoot is not { } root) return;
-        // Personal rules never enter a repository. A home folder inside this checkout or its Git home is not used.
-        if (HomeStore.IsWithin(root, storage.Checkout) || HomeStore.IsWithin(root, storage.Location.Home) ||
-            HomeStore.IsWithin(storage.Checkout, root)) return;
-        home = new HomeStore(root, binary);
+        // Personal rules stay outside this workspace's repository: a home folder inside this checkout or its Git home,
+        // or one that contains them, is not used. Neither is one with a file or a redirected folder on its path.
+        var problem = HomeStore.ProblemWith(root, storage.Checkout, storage.Location.Home);
+        if (problem is null)
+            try { home = new HomeStore(root, binary); return; }
+            catch (Exception error) when (error is not OutOfMemoryException) { problem = HomeProblem.NotChecked; }
+        HomeUnusable = (problem.Value, root);
     }
 
     /// <summary>Opening a live workspace is the owner's act that records it in the home store. It runs beside the window
@@ -58,6 +66,10 @@ public sealed partial class LiveWorkspaceSession
         return revision.State == "approved" && revision.Basis == "user-stated" && revision.ImportedOrigins is not { Count: > 0 } &&
             !string.IsNullOrWhiteSpace(revision.Text) ? null : NotYourWords;
     }
+
+    /// <summary>True when this revision's retraction was reviewed and merged, which the app shows as "Retracted for future
+    /// delivery". Such a rule can still be kept as personal; the confirmation says that it is retracted here.</summary>
+    internal static bool RetractedForFutureDelivery(ReplayScene scene, string revision) => scene.RuleRetractionFor(revision)?.Review is not null;
 
     /// <summary>The owner confirmed "Keep as a personal rule…" for this revision. The words are read here, from the
     /// current ledger, must be the words the confirmation showed, and travel to the home store unchanged.</summary>

@@ -15,7 +15,6 @@ namespace Constellate.App;
 /// </summary>
 public sealed partial class MainWindow
 {
-    internal const string KeepRefused = "The selected rule changed before you confirmed. Nothing was kept.";
     private HomeSnapshot? _personalSnapshot;
     private bool _personalLoading;
     private string? _personalFailure;
@@ -29,7 +28,14 @@ public sealed partial class MainWindow
     private void UpdatePersonalMind()
     {
         if (_workspace is not { } owner) { _memory.SetPersonalMind(_live is null ? PersonalMindState.Recording : new(PersonalAvailability.NoHome)); return; }
-        if (owner.HomeRoot is not { } root) { _memory.SetPersonalMind(new(PersonalAvailability.NoHome)); return; }
+        if (owner.HomeRoot is not { } root)
+        {
+            // A home folder that could not be used did not stop the workspace from opening. The view says why.
+            _memory.SetPersonalMind(owner.HomeUnusable is { } unusable
+                ? new(PersonalAvailability.Unusable, unusable.Root) { Reason = PersonalMindWords.NotOpened(unusable.Problem, unusable.Root) }
+                : new(PersonalAvailability.NoHome));
+            return;
+        }
         _memory.SetPersonalMind(new(PersonalAvailability.Home, root, _personalSnapshot, _personalLoading, _personalFailure,
             Busy: _personalBusy || _actionPending || !_controller.FeedAvailable, Live: !_windowClosed && !_controller.IsReplay,
             Notice: _personalNotice, WorkspaceRecorded: owner.HomeRecordedWorkspace) { KeepNotice = _personalKeepNotice });
@@ -95,15 +101,17 @@ public sealed partial class MainWindow
             LiveWorkspaceSession.PersonalIneligibility(_controller.Scene, rule) is not null) return;
         var words = rule.Text!;
         var submitted = await ConfirmPersonalAsync("KeepPersonalRuleForm", PersonalMindWords.KeepTitle, ReplayLabels.Rule(rule.Key), words,
-            [PersonalMindWords.KeptIn(root), PersonalMindWords.StaysHere, PersonalMindWords.NotGivenYet],
-            "ConfirmKeepPersonalRule", PersonalMindWords.KeepConfirm);
+            PersonalMindWords.KeepNotes(root, LiveWorkspaceSession.RetractedForFutureDelivery(_controller.Scene, rule.Id)),
+            "ConfirmKeepPersonalRule", PersonalMindWords.KeepConfirm, PersonalMindWords.FolderTip(root));
         if (_windowClosed) return;
         if (!submitted) { RestorePersonalFocus("KeepPersonalRule"); return; }
         Task<PersonalKeepStatus> keep;
         try { keep = owner.KeepAsPersonalRuleAsync(rule.Id, words, _windowLifetime.Token); }
         catch (Exception error) when (error is InvalidOperationException or ObjectDisposedException)
         {
-            _personalKeepNotice = (rule.Id, KeepRefused);
+            // The workspace refuses for several reasons: it left the present, its feed stopped, the rule's current
+            // revision moved or its words differ. The line names both, since the window does not know which.
+            _personalKeepNotice = (rule.Id, PersonalMindWords.KeepRefused);
             Refresh(this, EventArgs.Empty);
             return;
         }
@@ -136,7 +144,7 @@ public sealed partial class MainWindow
             _controller.View != ReplayView.Memory || !_memory.ShowsPersonalMind) return;
         var submitted = await ConfirmPersonalAsync("RemovePersonalRuleForm", PersonalMindWords.RemoveTitle, null, item.Words,
             [PersonalMindWords.RemoveFrom(root), PersonalMindWords.RemoveLeavesWorkspace],
-            "ConfirmRemovePersonalRule", PersonalMindWords.RemoveConfirm);
+            "ConfirmRemovePersonalRule", PersonalMindWords.RemoveConfirm, PersonalMindWords.FolderTip(root));
         if (_windowClosed) return;
         if (!submitted) { RestorePersonalFocus("RemovePersonalRule", item.Id); return; }
         Task<bool> remove;
@@ -165,8 +173,10 @@ public sealed partial class MainWindow
     }
 
     /// <summary>One confirmation for an act on the personal mind: the exact words, what will happen and where, and two
-    /// buttons. Cancel has the keyboard when it opens and is the default; Escape and closing the dialog cancel.</summary>
-    private async Task<bool> ConfirmPersonalAsync(string name, string title, string? rule, string words, string[] lines, string confirmName, string confirmText)
+    /// buttons. Cancel has the keyboard when it opens and is the default; Escape and closing the dialog cancel. The
+    /// first line names the home folder as the screen writes it; <paramref name="folderTip"/> is the whole folder.</summary>
+    private async Task<bool> ConfirmPersonalAsync(string name, string title, string? rule, string words, string[] lines, string confirmName,
+        string confirmText, string folderTip)
     {
         var confirm = new Button { Name = confirmName, Content = confirmText };
         var cancel = new Button { Name = "CancelPersonalRule", Content = PersonalMindWords.Cancel, IsDefault = true };
@@ -183,6 +193,7 @@ public sealed partial class MainWindow
         {
             var note = Label(line, 12, Night.Secondary);
             note.TextWrapping = TextWrapping.Wrap;
+            if (notes.Children.Count == 0) { note.Name = "PersonalRuleHomeFolder"; ToolTip.SetTip(note, folderTip); }
             notes.Children.Add(note);
         }
         var actions = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8, Children = { confirm, cancel } };

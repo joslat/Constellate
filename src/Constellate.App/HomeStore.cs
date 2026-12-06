@@ -19,11 +19,17 @@ internal sealed record PersonalItem(string Id, string Words, string? PromotedAt,
 /// <summary>A workspace the owner opened live while this home was in use. The folder path is private to the home store.</summary>
 internal sealed record HomeWorkspace(string Id, string? Name, string? Path, string? LastOpenedAt);
 
-/// <summary>What the home store answered. <see cref="Exists"/> is false when there is no store folder yet; nothing is created to read.</summary>
+/// <summary>What the home store answered. <see cref="Exists"/> is false when there is no store to read: its folder does
+/// not exist, or exists and holds nothing (<see cref="EmptyFolder"/>). Nothing is created or opened to find that out.</summary>
 internal sealed record HomeSnapshot(string Root, bool Exists, IReadOnlyList<PersonalItem> Items, IReadOnlyList<HomeWorkspace> Workspaces)
 {
     internal int Instances => Items.Sum(item => item.Instances.Count);
+    /// <summary>True when the folder exists and holds no entry, so there is no store in it.</summary>
+    internal bool EmptyFolder { get; init; }
 }
+
+/// <summary>Why a folder is not used as the home store of a workspace. Found by looking at paths and folder attributes only.</summary>
+internal enum HomeProblem { NotAbsolute, InsideWorkspace, ContainsWorkspace, FileInTheWay, Redirected, NotChecked }
 
 internal enum PersonalPromotion { Kept, InstanceAdded, AlreadyKept }
 
@@ -101,6 +107,30 @@ internal sealed class HomeStore
         return inner.Equals(outer, comparison) || inner.StartsWith(outer + Path.DirectorySeparatorChar, comparison);
     }
 
+    /// <summary>Why <paramref name="root"/> is not used as the home store of the workspace at <paramref name="checkout"/>,
+    /// or null when it can be. It must be an absolute folder outside the workspace's checkout and Git home, must not
+    /// contain them, and must have no file and no redirected folder on its path. Nothing is created, opened or thrown.</summary>
+    internal static HomeProblem? ProblemWith(string root, string checkout, string gitHome)
+    {
+        try
+        {
+            if (!Path.IsPathFullyQualified(root)) return HomeProblem.NotAbsolute;
+            if (IsWithin(root, checkout) || IsWithin(root, gitHome)) return HomeProblem.InsideWorkspace;
+            if (IsWithin(checkout, root) || IsWithin(gitHome, root)) return HomeProblem.ContainsWorkspace;
+            for (var directory = new DirectoryInfo(Path.GetFullPath(root)); directory is not null; directory = directory.Parent)
+            {
+                if (!directory.Exists)
+                {
+                    if (File.Exists(directory.FullName)) return HomeProblem.FileInTheWay;
+                    continue;
+                }
+                if ((directory.Attributes & FileAttributes.ReparsePoint) != 0) return HomeProblem.Redirected;
+            }
+            return null;
+        }
+        catch (Exception error) when (error is not OutOfMemoryException) { return HomeProblem.NotChecked; }
+    }
+
     internal static string ItemId(string workspace, string key) => "personal:" + Digest(workspace + "\0" + key);
     internal static string InstanceId(string workspace, string key, string revision) => "instance:" + Digest(workspace + "\0" + key + "\0" + revision);
     private static string Digest(string value) => Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(value)))[..32].ToLowerInvariant();
@@ -151,7 +181,8 @@ internal sealed class HomeStore
             return true;
         }), ct);
 
-    /// <summary>Reads what the store holds. A store that does not exist is not created.</summary>
+    /// <summary>Reads what the store holds. A store that does not exist is not created: a missing folder and an empty
+    /// folder are left exactly as they are, with no lease taken and no Relate process started.</summary>
     internal async Task<HomeSnapshot> ReadAsync(CancellationToken ct)
     {
         var read = await UseAsync(create: false, async driver =>
@@ -173,7 +204,7 @@ internal sealed class HomeStore
                 .OrderByDescending(workspace => workspace.LastOpenedAt, StringComparer.Ordinal).ThenBy(workspace => workspace.Id, StringComparer.Ordinal).ToArray();
             return new HomeSnapshot(Root, true, items, workspaces);
         }, ct).ConfigureAwait(false);
-        return read ?? new HomeSnapshot(Root, false, [], []);
+        return read ?? new HomeSnapshot(Root, false, [], []) { EmptyFolder = Directory.Exists(Root) };
     }
 
     private async Task<T?> UseAsync<T>(bool create, Func<IDriver, Task<T>> operation, CancellationToken ct)
@@ -190,6 +221,9 @@ internal sealed class HomeStore
                 else Directory.CreateDirectory(Root, UnixFileMode.UserRead | UnixFileMode.UserWrite | UnixFileMode.UserExecute);
                 LiveWorkspaceOptions.RequireRealDirectory(Root);
             }
+            // A folder that holds nothing holds no store. Reading or removing must not start Relate in it, which would
+            // write Relate's own files there, and must not create the lease beside it.
+            else if (!create && !Directory.EnumerateFileSystemEntries(Root).Any()) return default;
             var binary = ReplayBinary.Resolve(requestedBinary);
             await using var lease = await AcquireLeaseAsync(ct).ConfigureAwait(false);
             await using var process = await RelateProcess.StartAsync(new(binary, Root), ct).ConfigureAwait(false);
