@@ -58,6 +58,8 @@ public sealed partial class MainWindow
         }
         block.Children.Add(buttons);
 
+        if (store is not null && _controller.Document.Origin == ReplayOrigin.AuthoredFixture)
+            Detail("This store holds the authored design preview, not a recorded run.", name: "StoreQueryAuthored", parent: block);
         if (store is null) Detail("Running it on the store is not available in this view.", name: "StoreQueryUnavailable", parent: block);
         else if (!atEnd)
             Detail("The store holds the whole record, so the query runs only at its last position, where the drawing shows the same moment.",
@@ -69,7 +71,7 @@ public sealed partial class MainWindow
             foreach (var statement in StoreQueryPresentation.Statements(kind))
             {
                 Detail(statement.Step, parent: block);
-                var text = new SelectableTextBlock { Name = "StoreCypherStatement", Text = statement.Cypher, FontFamily = Night.Mono, FontSize = 10.5,
+                var text = new SelectableTextBlock { Name = "StoreCypherStatement", Text = statement.Cypher, FontFamily = Night.Mono, FontSize = 10.5, FontFeatures = ExactCharacters,
                     Foreground = Night.Text, TextWrapping = TextWrapping.Wrap };
                 AutomationProperties.SetName(text, "Cypher · " + statement.Step);
                 block.Children.Add(new Border { Background = Night.Raised, BorderBrush = Night.Line, BorderThickness = new Thickness(1),
@@ -77,7 +79,7 @@ public sealed partial class MainWindow
             }
             Section("PARAMETERS", block);
             foreach (var parameter in StoreQueryPresentation.Parameters(kind, _controller.Document.Workspace, target))
-                block.Children.Add(new SelectableTextBlock { Name = "StoreCypherParameter", Text = parameter, FontFamily = Night.Mono, FontSize = 10.5,
+                block.Children.Add(new SelectableTextBlock { Name = "StoreCypherParameter", Text = parameter, FontFamily = Night.Mono, FontSize = 10.5, FontFeatures = ExactCharacters,
                     Foreground = Night.Secondary, TextWrapping = TextWrapping.Wrap });
         }
 
@@ -128,13 +130,16 @@ public sealed partial class MainWindow
     }
 
     /// <summary>Gap 9: the existing behaviour check, one line per revision issued to the session that wrote this file version.</summary>
+    /// <summary>JetBrains Mono joins "->" and "<-" into arrow glyphs; the Cypher boxes show the characters Relate runs.</summary>
+    private static readonly FontFeatureCollection ExactCharacters = [new FontFeature { Tag = "calt", Value = 0 }, new FontFeature { Tag = "liga", Value = 0 }];
+
     private void RenderRuleIssuance(ArtifactNode artifact)
     {
         Section("BEHAVIOUR CHECK · " + Path.GetFileName(artifact.Path.Replace('\\', '/')), parent: null);
         foreach (var line in RuleIssuancePresentation.For(_controller.Document, _controller.Scene, artifact))
         {
             Detail(line.Text, name: "RuleIssuedBeforeWrite");
-            FullDetail("Behaviour check rule-issued-before-write (AgentEval tool-order assertion over the recorded events): " + line.Notice);
+            FullDetail("Behaviour check rule-issued-before-write (an AgentEval tool-call assertion; the order comes from the recorded sequence): " + line.Notice);
             if (line.Packet is { } packet) Link(TraceLabel(packet), packet);
         }
         Detail(RuleIssuancePresentation.Caveat, name: "RuleIssuedBeforeWriteCaveat");

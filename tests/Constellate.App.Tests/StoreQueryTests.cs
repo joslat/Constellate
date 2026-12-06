@@ -65,6 +65,11 @@ public sealed class StoreQueryTests
         // A store answer that leaves out a drawn session is reported as a difference, not hidden.
         var partial = StoreQueryPresentation.CompareStale(scene, Rule, stale.Where(holder => holder.Role == "Importer").ToArray());
         Assert.False(partial.Agrees); Assert.StartsWith("Differs from the list drawn above. Drawn, not returned by the store: Proposer (", partial.Text, StringComparison.Ordinal);
+        // The right sessions with different files is a difference too.
+        Assert.False(StoreQueryPresentation.CompareStale(scene, Rule, stale.Select(holder => holder with { Produced = [] }).ToArray()).Agrees);
+        // A path whose words differ from the drawn sentence is reported, not called agreement.
+        var otherWords = StoreQueryPresentation.CompareTrace(scene, passing.Id, [path with { Words = "other" }]);
+        Assert.False(otherWords.Agrees); Assert.StartsWith("Differs from the path drawn:", otherWords.Text, StringComparison.Ordinal);
     }
 
     [AvaloniaFact]
