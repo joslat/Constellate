@@ -98,8 +98,13 @@ No Relate on this machine: [Setup and run](#setup-and-run) fetches a pinned bina
 For a developer who runs several coding-agent sessions (Claude Code, Copilot, Codex) on one repository.
 
 - A fresh chat does not know the rule you set an hour ago.
-- An agent works from an assumption that nobody stated.
+- A session is given an assumption that nobody stated.
 - A check fails, and nobody can say which instruction is behind the code.
+
+What this entry shows of that, and what it does not: the one case where a replaced rule meets a failing check is
+a small task with an assumption supplied on purpose, run live three times. The ledger was not running while this
+repository was built, so there is no unplanted case from it; what was found in real work comes from Git history
+([What it found](#what-it-found)), which records what the instruction files said, not who received them.
 
 Coding agents have memory. What they lack is a record of **who was told what, and where it came from**.
 Constellate keeps that record, the ledger, as a graph in a Relate store:
@@ -141,7 +146,7 @@ graph paths and not application code.
 (Revision)-[:PROPOSED_BY]->(Session)
 (Revision)-[:SUPPORTED_BY]->(Check)                                  the evidence
 (Packet {id})-[:INCLUDES]->(Revision)
-(Session {id, role})-[:RECEIVED {basis, at}]->(Packet)               the delivery
+(Session {id, role})-[:RECEIVED {basis, at}]->(Packet)               the delivery: this relationship and its Packet
 (Session)-[:RUN_ON]->(Harness)
 (Session)-[:WORKS_ON]->(Task)
 (Session)-[:PRODUCED]->(Artifact {id, path, digest})
