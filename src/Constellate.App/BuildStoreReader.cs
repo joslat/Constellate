@@ -76,7 +76,7 @@ internal sealed class BuildStoreReader(string storePath, string? requestedBinary
     internal static readonly BuildHistoryStatement CommitsUnderWords = new("commits made under a brief that held each revision's words",
         "MATCH (v:Revision)<-[:INCLUDES]-(:Brief)<-[:MADE_UNDER]-(c:Commit) " +
         "RETURN v.id AS revision, count(DISTINCT c) AS commits, min(c.day) AS firstDay, max(c.day) AS lastDay ORDER BY revision");
-    internal static readonly BuildHistoryStatement FilesLeftUnderOldWords = new("files left under replaced words, per area",
+    internal static readonly BuildHistoryStatement FilesLeftUnderOldWords = new("files changed while replaced words stood, per area",
         "MATCH (d:Decision)-[:HEAD]->(current:Revision)-[:SUPERSEDES*1..]->(old:Revision) " +
         "MATCH (old)<-[:INCLUDES]-(:Brief)<-[:MADE_UNDER]-(:Commit)-[:TOUCHED]->(f:File {inTree: true}) " +
         "WHERE NOT EXISTS { (f)<-[:TOUCHED]-(:Commit)-[:MADE_UNDER]->(:Brief)-[:INCLUDES]->(current) } " +
@@ -84,7 +84,7 @@ internal sealed class BuildStoreReader(string storePath, string? requestedBinary
     /// <summary>The outside stores' form of the per-area statement, as <c>demo/outside-queries/02b-still-as-it-was-by-area.cypher</c>
     /// asks it: files in the tree whose last change was made under a brief that held the replaced words and not the current
     /// ones, leaving out the commit that replaced the words.</summary>
-    internal static readonly BuildHistoryStatement FilesLastChangedUnderOldWords = new("files last changed under replaced words, per area",
+    internal static readonly BuildHistoryStatement FilesLastChangedUnderOldWords = new("files last changed while replaced words stood, per area",
         "MATCH (d:Decision)-[:HEAD]->(current:Revision)-[:SUPERSEDES*1..]->(old:Revision) " +
         "MATCH (newer:Revision)-[:SUPERSEDES]->(old) MATCH (newer)-[:INTRODUCED_BY]->(replacing:Commit) " +
         "MATCH (old)<-[:INCLUDES]-(b:Brief)<-[:MADE_UNDER]-(c:Commit)<-[:LAST_CHANGED_BY]-(f:File) " +

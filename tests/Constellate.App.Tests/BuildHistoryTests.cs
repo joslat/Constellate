@@ -81,14 +81,14 @@ public sealed class BuildHistoryTests
         Assert.Equal([(Order + "#1", "docs/reviews", "3 files"), (Order + "#2", "tools", "2 files")],
             lines.Select(edge => (edge.From.Id, edge.To.Id, edge.Caption)).Order());
         Assert.All(lines, edge => Assert.Equal("Query result, not a stored relationship: files still in the tree that commits changed " +
-            "while a brief held these words, and that no commit has changed under the rule's current words.", MemoryGraph.Describe(edge)));
+            "while a brief held these words, and that no commit has changed while a brief held the rule's current words.", MemoryGraph.Describe(edge)));
         Assert.Equal(BuildHistoryGraph.QueryResultDescription, BuildHistoryGraph.Relationships[BuildHistoryGraph.QueryResult]);
 
         var headline = BuildHistoryGraph.Create(history, new(Harness, null));
         Assert.Equal(["1 file", "16 files", "69 files"], headline.Edges.Where(edge => edge.Type == BuildHistoryGraph.QueryResult)
             .Select(edge => edge.Caption!).Order(StringComparer.Ordinal));
-        Assert.Equal("Query-result lines drawn for the rule The harness the loop must work on first: 3 of 5 rows, 86 files changed while " +
-            Harness + "#1 (R1 · replaced) stood, and not while the current words have stood. 3 replaced revisions have such areas; select a rule, a revision or an area to draw its lines.",
+        Assert.Equal("Query-result lines drawn for the rule The harness the loop must work on first: 3 of 5 rows, 86 files changed by commits whose first parent held " +
+            Harness + "#1 (R1 · replaced), and by no commit whose first parent held the rule's current words. 3 replaced revisions have such areas; select a rule, a revision or an area to draw its lines.",
             BuildHistoryGraph.FocusSentence(history, new(Harness, null), headline));
         var area = BuildHistoryGraph.Create(history, new(null, "docs/reviews"));
         Assert.Equal([Harness + "#1", Order + "#1"], area.Edges.Where(edge => edge.Type == BuildHistoryGraph.QueryResult).Select(edge => edge.From.Id).Order());
@@ -161,9 +161,13 @@ public sealed class BuildHistoryTests
         Assert.Equal(await Count(binary, store, "MATCH (:Revision)-[r:SUPERSEDES]->(:Revision) RETURN count(r) AS value"), graph.Edges.Count(edge => edge.Type == "SUPERSEDES"));
         Assert.Equal(BuildStoreReader.Statements, history.Timings.Select(timing => timing.Statement));
         Assert.All(history.Timings, timing => Assert.True(timing.Milliseconds > 0));
-        // Every rule of the build store has a HEAD, so each revision is current or replaced.
-        Assert.All(graph.Nodes.Values.Where(node => node.Key.Kind == MemoryGraphKind.Revision),
-            node => Assert.Contains(node.Facts.Single(fact => fact.Label == "State").Value, new[] { "current", "replaced" }));
+        // Every rule of the build store has a HEAD, so each revision is current or replaced, as many of each as the store holds.
+        var states = graph.Nodes.Values.Where(node => node.Key.Kind == MemoryGraphKind.Revision)
+            .Select(node => node.Facts.Single(fact => fact.Label == "State").Value).ToArray();
+        Assert.Equal(await Count(binary, store, "MATCH (:Decision)-[:HEAD]->(v:Revision) RETURN count(v) AS value"), states.Count(state => state == "current"));
+        Assert.Equal(await Count(binary, store, "MATCH (v:Revision) WHERE EXISTS { (:Revision)-[:SUPERSEDES]->(v) } RETURN count(v) AS value"),
+            states.Count(state => state == "replaced"));
+        Assert.Equal(states.Length, states.Count(state => state is "current" or "replaced"));
 
         Assert.Equal(before, Hash(store));
         Assert.Equal(listing, Directory.GetFileSystemEntries(folder).Order(StringComparer.Ordinal).ToArray());
@@ -611,25 +615,30 @@ public sealed class BuildHistoryTests
         var graph = BuildHistoryGraph.Create(history, BuildHistoryFocus.None);
         MemoryGraphNode Revision(string id) => graph.Nodes[new(MemoryGraphKind.Revision, id)];
 
-        // Newer words replaced R1; R2 was never replaced, the rule ended with it. A rule of one revision that ended is not replaced either.
+        // Newer words replaced R1; no revision is newer than R2 and the rule is not in the tree. A lone revision of an ended rule is not replaced either.
+        // The label does not say these were the rule's last words: revisions are distinct texts, and earlier words can come back.
         Assert.Equal("R1 · replaced", Revision(Gone + "#1").Label);
         Assert.Contains(("State", (string?)"replaced"), Revision(Gone + "#1").Facts);
         foreach (var ended in new[] { Gone + "#2", "AGENTS.md|## Lone#1" })
         {
-            Assert.EndsWith(" · last words", Revision(ended).Label, StringComparison.Ordinal);
+            Assert.EndsWith(" · rule ended", Revision(ended).Label, StringComparison.Ordinal);
             Assert.Contains(("State", (string?)BuildHistoryGraph.Ended), Revision(ended).Facts);
             Assert.DoesNotContain(Revision(ended).Facts, fact => fact.Label == "State" && fact.Value is "replaced" or "superseded" or "current");
         }
         Assert.Equal("R2 · current", Revision(Toolchain + "#2").Label);
         Assert.Equal("R1 · replaced", Revision(Toolchain + "#1").Label);
         Assert.DoesNotContain(graph.Edges, edge => edge.Type == "HEAD" && edge.From.Id is Gone or "AGENTS.md|## Lone");
-        Assert.Contains(("Heading in the tree of the built commit", (string?)"no, so the rule has no HEAD"), graph.Nodes[new(MemoryGraphKind.Decision, Gone)].Facts);
-        Assert.Contains(("Heading in the tree of the built commit", (string?)"yes"), graph.Nodes[new(MemoryGraphKind.Decision, Toolchain)].Facts);
+        Assert.Contains(("Rule in the tree of the built commit", (string?)"no, so the rule has no HEAD"), graph.Nodes[new(MemoryGraphKind.Decision, Gone)].Facts);
+        Assert.Contains(("Rule in the tree of the built commit", (string?)"yes"), graph.Nodes[new(MemoryGraphKind.Decision, Toolchain)].Facts);
+        // SUPERSEDES is described as both importers make it: distinct texts in first-seen order.
+        Assert.All(graph.Edges.Where(edge => edge.Type == "SUPERSEDES"), edge => Assert.Equal(BuildHistoryGraph.SupersedesDescription, MemoryGraph.Describe(edge)));
+        Assert.Contains("distinct texts in the order each was first seen", BuildHistoryGraph.SupersedesDescription, StringComparison.Ordinal);
+        Assert.Equal(BuildHistoryGraph.SupersedesDescription, BuildHistoryGraph.OutsideRelationships["SUPERSEDES"]);
 
         // The build store records no inTree: its rule cards say nothing about it, and a revision the store neither points to
         // nor replaces is not reported rather than given a state.
         var build = BuildHistoryGraph.Create(Fixture(), BuildHistoryFocus.None);
-        Assert.DoesNotContain(build.Nodes.Values.SelectMany(node => node.Facts), fact => fact.Label == "Heading in the tree of the built commit");
+        Assert.DoesNotContain(build.Nodes.Values.SelectMany(node => node.Facts), fact => fact.Label == "Rule in the tree of the built commit");
         Assert.Equal(("not reported", "not reported"), BuildHistoryGraph.State(Fixture().Rules[0] with { Supersedes = null }, superseded: false));
     }
 
@@ -675,8 +684,8 @@ public sealed class BuildHistoryTests
         Assert.Equal(await Count(binary, store, "MATCH (:Revision)-[r:SUPERSEDES]->(:Revision) RETURN count(r) AS value"), graph.Edges.Count(edge => edge.Type == "SUPERSEDES"));
         Assert.NotNull(BuildHistoryGraph.HeadlineOf(history));
 
-        // Each revision's state is what the store holds: replaced only when newer words SUPERSEDE it; a rule whose heading
-        // left the tree ends with its last words, not with a replacement; no revision is left without a state.
+        // Each revision's state is what the store holds: replaced only when newer words SUPERSEDE it; where a rule is not in
+        // the tree, its revision with no newer one says so and is not called replaced; no revision is left without a state.
         var states = graph.Nodes.Values.Where(node => node.Key.Kind == MemoryGraphKind.Revision)
             .Select(node => node.Facts.Single(fact => fact.Label == "State").Value).ToArray();
         Assert.Equal(await Count(binary, store, "MATCH (v:Revision) WHERE EXISTS { (:Revision)-[:SUPERSEDES]->(v) } RETURN count(v) AS value"),
@@ -730,7 +739,7 @@ public sealed class BuildHistoryTests
             Assert.NotNull(canvas.PositionOf(headline));
             Assert.Null(canvas.PositionOf(new(MemoryGraphKind.Revision, Harness + "#1")));
             Assert.Equal(new MemoryGraphSelection(headline, null), memory.CurrentGraphSelection);
-            Assert.StartsWith("Query-result lines drawn for the rule ## Toolchain: 2 of 2 rows, 186 files last changed while " + Toolchain + "#1",
+            Assert.StartsWith("Query-result lines drawn for the rule ## Toolchain: 2 of 2 rows, 186 files last changed while " + Toolchain + "#1 (R1 · replaced) stood, not counting the commit that replaced them.",
                 Find<TextBlock>(memory, "BuildHistoryFocus").Text, StringComparison.Ordinal);
 
             // The Cypher shown is the outside form, as run against this store.
@@ -794,7 +803,7 @@ public sealed class BuildHistoryTests
             Assert.NotEmpty(lines);
             Assert.All(lines, edge => Assert.Equal(headline, edge.From));
             // The README's finding: 1,452 files in all were last changed while the 1.88 words stood, and not since.
-            Assert.EndsWith("1,452 files last changed while AGENTS.md|## Toolchain#1 (R1 · replaced) stood. 45 replaced revisions have such areas; " +
+            Assert.EndsWith("1,452 files last changed while AGENTS.md|## Toolchain#1 (R1 · replaced) stood, not counting the commit that replaced them. 45 replaced revisions have such areas; " +
                 "select a rule, a revision or an area to draw its lines.", Find<TextBlock>(memory, "BuildHistoryFocus").Text, StringComparison.Ordinal);
             using (var frame = window.CaptureRenderedFrame())
             {

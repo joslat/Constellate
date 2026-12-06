@@ -32,14 +32,13 @@ internal static class BuildHistoryGraph
     };
 
     internal const string QueryResultDescription = "Query result, not a stored relationship: files still in the tree that commits changed " +
-        "while a brief held these words, and that no commit has changed under the rule's current words.";
+        "while a brief held these words, and that no commit has changed while a brief held the rule's current words.";
     internal const string OutsideQueryResultDescription = "Query result, not a stored relationship: files in the tree whose last change was " +
         "made while a brief held these words, not by the commit that replaced them, and that have not changed since.";
     internal const string HeadDescription = "Stored in the store, derived from Git: the rule points to the revision whose words are " +
         "in the tree of the commit the store was built from.";
+    /// <summary>Both importers make one revision per distinct text of a rule, in the order each was first seen.</summary>
     internal const string SupersedesDescription = "Stored in the store, derived from Git: the newer words of this rule replace the " +
-        "older words, consecutive versions of the committed text. Its arrow is dashed.";
-    internal const string OutsideSupersedesDescription = "Stored in the store, derived from Git: the newer words of this rule replace the " +
         "older words. Revisions are the rule's distinct texts in the order each was first seen, so words that came back are not a new " +
         "revision. Its arrow is dashed.";
 
@@ -52,7 +51,7 @@ internal static class BuildHistoryGraph
     internal static IReadOnlyDictionary<string, string> OutsideRelationships { get; } = new Dictionary<string, string>(StringComparer.Ordinal)
     {
         ["HEAD"] = HeadDescription,
-        ["SUPERSEDES"] = OutsideSupersedesDescription,
+        ["SUPERSEDES"] = SupersedesDescription,
         [QueryResult] = OutsideQueryResultDescription
     };
 
@@ -87,8 +86,8 @@ internal static class BuildHistoryGraph
             var revisions = rule.GroupBy(row => row.Revision, StringComparer.Ordinal).Select(group => group.First()).ToArray();
             (string, string?)[] facts = [("Rule key", rule.Key), ("Brief file", first.Path ?? "not reported"),
                 ("Revisions in the store", revisions.Length.ToString(CultureInfo.InvariantCulture))];
-            // The outside stores record whether the rule's heading is in the tree of the built commit; the build store does not.
-            if (first.InTree is { } inTree) facts = [.. facts, ("Heading in the tree of the built commit", inTree ? "yes" : "no, so the rule has no HEAD")];
+            // The outside stores record whether the rule is in the tree of the built commit; the build store does not.
+            if (first.InTree is { } inTree) facts = [.. facts, ("Rule in the tree of the built commit", inTree ? "yes" : "no, so the rule has no HEAD")];
             nodes.TryAdd(decision, new(decision, first.Title ?? rule.Key, null, facts));
             var older = revisions.Select(row => row.Supersedes).OfType<string>().ToHashSet(StringComparer.Ordinal);
             foreach (var row in revisions)
@@ -113,7 +112,7 @@ internal static class BuildHistoryGraph
         {
             var key = Key(MemoryGraphKind.Area, area.Key);
             nodes.TryAdd(key, new(key, area.Key, null,
-                [("Area", area.Key), ("Replaced revisions that left files here", area.Select(row => row.Revision).Distinct(StringComparer.Ordinal).Count().ToString(CultureInfo.InvariantCulture)),
+                [("Area", area.Key), ("Replaced revisions with rows for this area", area.Select(row => row.Revision).Distinct(StringComparer.Ordinal).Count().ToString(CultureInfo.InvariantCulture)),
                  ("Basis", "query result over the store")]));
         }
         var meaning = QueryResultMeaning(history);
@@ -121,8 +120,7 @@ internal static class BuildHistoryGraph
         {
             if (row.Head) edges.Add(new("HEAD", Key(MemoryGraphKind.Decision, row.Decision), Key(MemoryGraphKind.Revision, row.Revision)) { Description = HeadDescription });
             if (row.Supersedes is { } older && nodes.ContainsKey(Key(MemoryGraphKind.Revision, older)))
-                edges.Add(new("SUPERSEDES", Key(MemoryGraphKind.Revision, row.Revision), Key(MemoryGraphKind.Revision, older))
-                    { Description = history.Outside is null ? SupersedesDescription : OutsideSupersedesDescription });
+                edges.Add(new("SUPERSEDES", Key(MemoryGraphKind.Revision, row.Revision), Key(MemoryGraphKind.Revision, older)) { Description = SupersedesDescription });
         }
         foreach (var row in areaRows.Where(row => focus.Rule is { } rule && ruleOf[row.Revision] == rule || focus.Area is { } area && row.Area == area))
             edges.Add(new(QueryResult, Key(MemoryGraphKind.Revision, row.Revision), Key(MemoryGraphKind.Area, row.Area))
@@ -161,9 +159,9 @@ internal static class BuildHistoryGraph
         // One replaced revision's rows count distinct files each, so their sum is a count of files; across revisions a file can repeat.
         var total = sources.Length == 1
             ? ", " + Files(history.Areas.Where(row => row.Revision == sources[0] && drawn.Any(edge => edge.To.Id == row.Area)).Sum(row => row.Files)) +
-              (history.Outside is null ? " changed while " : " last changed while ") + sources[0] +
+              (history.Outside is null ? " changed by commits whose first parent held " : " last changed while ") + sources[0] +
               (graph.Nodes.GetValueOrDefault(new(MemoryGraphKind.Revision, sources[0])) is { } source ? " (" + source.Label + ")" : "") +
-              (history.Outside is null ? " stood, and not while the current words have stood" : " stood")
+              (history.Outside is null ? ", and by no commit whose first parent held the rule's current words" : " stood, not counting the commit that replaced them")
             : ", from " + sources.Length.ToString(CultureInfo.InvariantCulture) + " replaced revisions; each line gives its own count";
         var scope = subject is null ? "No query-result lines are drawn yet"
             : drawn.Length == 0 ? "No query-result lines for " + subject + ": the query returned no rows for it"
@@ -173,15 +171,15 @@ internal static class BuildHistoryGraph
             " such areas; select a rule, a revision or an area to draw its lines.";
     }
 
-    internal const string Ended = "last words before the heading left the tree";
+    internal const string Ended = "no newer revision; the rule is not in the tree of the built commit";
 
     /// <summary>A revision's state, from what the store holds: current when HEAD points to it, replaced when a newer revision
-    /// SUPERSEDES it, and its rule's last words when the store says the rule's heading is not in the tree. Only a replaced
+    /// SUPERSEDES it, and ended when no newer revision exists and the store says the rule is not in the tree. Only a replaced
     /// revision is drawn amber. Anything else is not reported.</summary>
     internal static (string State, string Tag) State(BuildRuleRow row, bool superseded) =>
         row.Head ? ("current", "current")
         : superseded ? ("replaced", "replaced")
-        : row.InTree == false ? (Ended, "last words")
+        : row.InTree == false ? (Ended, "rule ended")
         : ("not reported", "not reported");
 
     internal static string Files(long files) => files.ToString("N0", CultureInfo.InvariantCulture) + (files == 1 ? " file" : " files");
