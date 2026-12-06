@@ -1,0 +1,73 @@
+name: Desktop app on macOS
+
+# The desktop app is built and verified on Windows. This job builds it on GitHub's macOS runner, runs the app's
+# tests there, opens its window on the keyless replay and keeps a screenshot, so that what is said about macOS
+# rests on what ran. It is started by hand only: on a private repository every run uses paid minutes.
+# No key and no model: the replay plays the recorded run of 18 November.
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  app-on-macos:
+    name: Desktop app (${{ matrix.os }})
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 75
+    env:
+      DOTNET_NOLOGO: "true"
+      DOTNET_CLI_TELEMETRY_OPTOUT: "true"
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+      - uses: actions/setup-dotnet@67a3573c9a986a3f9c594539f4ab511d57bb3ce9 # v4.3.1
+        with:
+          global-json-file: global.json
+      - name: Acquire pinned Relate
+        shell: pwsh
+        run: ./tools/relate/Get-Relate.ps1 -ExportGitHubEnvironment
+      - name: Build the solution
+        shell: pwsh
+        run: |
+          dotnet build Constellate.slnx -c Release
+          if ($LASTEXITCODE -ne 0) { throw "dotnet build exited $LASTEXITCODE" }
+      - name: The app's own tests
+        shell: pwsh
+        run: |
+          dotnet test tests/Constellate.App.Tests -c Release --no-build --logger "trx;LogFileName=app-tests.trx" --results-directory "$env:RUNNER_TEMP/test-results"
+          if ($LASTEXITCODE -ne 0) { throw "app tests exited $LASTEXITCODE" }
+      - name: Open the window on the replay and take a screenshot
+        if: always()
+        shell: pwsh
+        run: |
+          $out = Join-Path $env:RUNNER_TEMP 'screens'; New-Item -ItemType Directory -Force $out | Out-Null
+          $log = Join-Path $out 'replay.log'
+          $replay = Start-Process pwsh -PassThru -RedirectStandardOutput $log -RedirectStandardError "$log.err" -ArgumentList @(
+            '-NoProfile', '-File', './demo/replay.ps1', '-Recording', './demo/recordings/first-live-claude/manifest.json', '-Moment', 'Passing')
+          # The script builds the app into its own folder first; wait for the window's process, then give it time to draw.
+          $until = (Get-Date).AddMinutes(12)
+          while ((Get-Date) -lt $until -and -not (Get-Process -Name 'Constellate.App' -ErrorAction SilentlyContinue)) { Start-Sleep -Seconds 5 }
+          $app = Get-Process -Name 'Constellate.App' -ErrorAction SilentlyContinue
+          Write-Output "app process: $([bool]$app)"
+          Start-Sleep -Seconds 40
+          & screencapture -x (Join-Path $out 'app-window.png')
+          Write-Output "screencapture exited $LASTEXITCODE"
+          if ($app) { $app | Stop-Process -Force }
+          if (-not $replay.HasExited) { $replay | Stop-Process -Force }
+          Get-Content $log -Tail 40 -ErrorAction SilentlyContinue
+          Get-Content "$log.err" -Tail 40 -ErrorAction SilentlyContinue
+          if (-not $app) { throw 'The app window did not start.' }
+      - name: Keep the test results and the screenshot
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: macos-app-${{ matrix.os }}
+          path: |
+            ${{ runner.temp }}/test-results
+            ${{ runner.temp }}/screens
+          if-no-files-found: warn

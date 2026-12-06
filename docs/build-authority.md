@@ -353,3 +353,5 @@ query behind the path), then each session's calls drawn as it works (W11, brough
 submission), then the recording and the film; macOS readiness as its own lane, built and cross-compiled on
 Windows and run on GitHub's macOS runners once the repository is public; a rented Mac only if the runner shows a
 problem that logs and screenshots cannot explain.
+
+The owner, on the questions put after that (the public timing for the macOS runner, Wednesday by default; and taking the screen for live tests and the recording, with a heads-up each time): "Ok to all!!"
