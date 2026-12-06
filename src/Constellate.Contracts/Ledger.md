@@ -534,7 +534,8 @@ An Overseer plan follow-up (W3, 6 December 2026; see
 instead of `revision` or `Overseer`. `plan` is the artifact id of the PLAN.md
 version the draft was read from; `open` is the ascending list of open step
 numbers, 1 to 64 of them, each at most 1024 (`OverseerPlanFollowUp.MaxStep`);
-`step` is the first open step's own words; `received` lists
+`step` is the first open step's own words, without a leading repeat of its own number (`3. `, `3) `, `3: `,
+or `Step 3` with any of those, in any case: the number stays in `open`); `received` lists
 `{ key, revision, kind, text }` for each practice or preference the session
 received. Its `text` must equal `OverseerPlanFollowUp.Compose(open, step,
 received)` ([SessionCommandEvent.cs](SessionCommandEvent.cs)), the fixed
