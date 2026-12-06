@@ -148,6 +148,26 @@ graph paths and not application code.
 (Check {id, passed, rowCount, missing})-[:CHECKED_AGAINST]->(Artifact)
 ```
 
+The same model as a picture. The thick arrows are the five hops of the second query below, from a check back to
+the approved sentence:
+
+```mermaid
+flowchart LR
+  Check -- CHECKED_AGAINST --> Artifact
+  Session -- PRODUCED --> Artifact
+  Session -- RECEIVED --> Packet
+  Packet -- INCLUDES --> Revision
+  Revision -- DERIVED_FROM --> Interaction["Interaction<br/>the approved sentence"]
+  Decision -- HEAD --> Revision
+  Revision -- SUPERSEDES --> Revision
+  Revision -- PROPOSED_BY --> Session
+  Revision -- SUPPORTED_BY --> Check
+  Workspace -- HAS_DECISION --> Decision
+  Workspace -- HAS_TASK --> Task
+  Session -- WORKS_ON --> Task
+  Session -- RUN_ON --> Harness
+  linkStyle 0,1,2,3,4 stroke-width:4px
+```
 **Who still holds a replaced rule, and what did they make?** A session "holds" a replaced rule when it received
 that revision and no newer one; nothing more is claimed. The path over `SUPERSEDES` has any length: a session
 that received the rule three revisions ago is found the same way.
@@ -302,6 +322,18 @@ them.
 | [block/goose](https://joslat.github.io/Constellate/explore/?repo=goose) | commits since 1 September 2025 (18,912 entries) | On 9 October 2026 the Test rule of `AGENTS.md` gained a line that disables the system keyring. The Copilot code-review instructions still list `gnome-keyring` among what CI installs, and `ci.yml` no longer installs it, while four other workflows still do (those facts read with git, outside the graph). 370 commits were made while both texts stood. The same Copilot instructions list `cargo test --jobs 2` where `ci.yml` runs `cargo test --locked`; those words have stood through 3,401 commits |
 | [browser-use/browser-use](https://joslat.github.io/Constellate/explore/?repo=browser-use) | commits since 1 September 2025 (19,706 entries) | On 4 November 2026 `CLAUDE.md` was rewritten for version 1.0. 21 of the 148 files in the tree were last changed while the old description stood, 3 of them by the rewrite's own commits that day |
 
+**On your own repository.** The importer reads any local clone with `git` only and runs nothing from it. On
+6 December it built a store from a year of block/goose in 11 seconds:
+
+```powershell
+git clone --bare https://github.com/<owner>/<repository> ../mine.git
+pwsh tools/buildgraph/Build-OutsideGraph.ps1 -Repository ../mine.git -Name mine -Url https://github.com/<owner>/<repository> -Licence <SPDX id> -Destination ../mine.rl
+relate query -d ../mine.rl --read-only --width 150 < demo/outside-queries/01-most-rewritten-rules.cypher
+```
+
+It needs PowerShell 7 and the pinned Relate binary (`pwsh tools/relate/Get-Relate.ps1`). A history above about
+20,000 entries is refused; add `-Since yyyy-MM-dd` to take the recent part. Queries 01 to 07 in
+[`demo/outside-queries/`](demo/outside-queries/) run on any such store.
 Queries, outputs, scope and limits: [`demo/outside/README.md`](demo/outside/README.md). Licences:
 [`THIRD-PARTY-NOTICES.md`](THIRD-PARTY-NOTICES.md). Relate ships its own Git extension, `git-to-graph` (commits,
 files, people, what changes together); these stores add what it does not hold, the instruction files' words at
