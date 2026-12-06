@@ -161,6 +161,9 @@ public sealed class BuildHistoryTests
         Assert.Equal(await Count(binary, store, "MATCH (:Revision)-[r:SUPERSEDES]->(:Revision) RETURN count(r) AS value"), graph.Edges.Count(edge => edge.Type == "SUPERSEDES"));
         Assert.Equal(BuildStoreReader.Statements, history.Timings.Select(timing => timing.Statement));
         Assert.All(history.Timings, timing => Assert.True(timing.Milliseconds > 0));
+        // Every rule of the build store has a HEAD, so each revision is current or replaced.
+        Assert.All(graph.Nodes.Values.Where(node => node.Key.Kind == MemoryGraphKind.Revision),
+            node => Assert.Contains(node.Facts.Single(fact => fact.Label == "State").Value, new[] { "current", "replaced" }));
 
         Assert.Equal(before, Hash(store));
         Assert.Equal(listing, Directory.GetFileSystemEntries(folder).Order(StringComparer.Ordinal).ToArray());
@@ -590,6 +593,46 @@ public sealed class BuildHistoryTests
         Assert.Equal(Harness + "#1", BuildHistoryGraph.HeadlineOf(Fixture()));
     }
 
+    [Fact]
+    public void ARuleWhoseHeadingLeftTheTreeIsNotCalledReplaced()
+    {
+        const string Gone = "AGENTS.md|## Old section";
+        var history = OutsideFixture();
+        history = history with
+        {
+            Rules =
+            [
+                .. history.Rules.Select(row => row with { InTree = true }),
+                new(Gone, "## Old section", "AGENTS.md", Gone + "#1", 1, "2026-02-01T09:00:00Z", "First words.", "2222222", false, null) { InTree = false },
+                new(Gone, "## Old section", "AGENTS.md", Gone + "#2", 2, "2026-03-01T09:00:00Z", "Second words.", "3333333", false, Gone + "#1") { InTree = false },
+                new("AGENTS.md|## Lone", "## Lone", "AGENTS.md", "AGENTS.md|## Lone#1", 1, "2026-04-01T09:00:00Z", "Only words.", "4444444", false, null) { InTree = false }
+            ]
+        };
+        var graph = BuildHistoryGraph.Create(history, BuildHistoryFocus.None);
+        MemoryGraphNode Revision(string id) => graph.Nodes[new(MemoryGraphKind.Revision, id)];
+
+        // Newer words replaced R1; R2 was never replaced, the rule ended with it. A rule of one revision that ended is not replaced either.
+        Assert.Equal("R1 · replaced", Revision(Gone + "#1").Label);
+        Assert.Contains(("State", (string?)"replaced"), Revision(Gone + "#1").Facts);
+        foreach (var ended in new[] { Gone + "#2", "AGENTS.md|## Lone#1" })
+        {
+            Assert.EndsWith(" · last words", Revision(ended).Label, StringComparison.Ordinal);
+            Assert.Contains(("State", (string?)BuildHistoryGraph.Ended), Revision(ended).Facts);
+            Assert.DoesNotContain(Revision(ended).Facts, fact => fact.Label == "State" && fact.Value is "replaced" or "superseded" or "current");
+        }
+        Assert.Equal("R2 · current", Revision(Toolchain + "#2").Label);
+        Assert.Equal("R1 · replaced", Revision(Toolchain + "#1").Label);
+        Assert.DoesNotContain(graph.Edges, edge => edge.Type == "HEAD" && edge.From.Id is Gone or "AGENTS.md|## Lone");
+        Assert.Contains(("Heading in the tree of the built commit", (string?)"no, so the rule has no HEAD"), graph.Nodes[new(MemoryGraphKind.Decision, Gone)].Facts);
+        Assert.Contains(("Heading in the tree of the built commit", (string?)"yes"), graph.Nodes[new(MemoryGraphKind.Decision, Toolchain)].Facts);
+
+        // The build store records no inTree: its rule cards say nothing about it, and a revision the store neither points to
+        // nor replaces is not reported rather than given a state.
+        var build = BuildHistoryGraph.Create(Fixture(), BuildHistoryFocus.None);
+        Assert.DoesNotContain(build.Nodes.Values.SelectMany(node => node.Facts), fact => fact.Label == "Heading in the tree of the built commit");
+        Assert.Equal(("not reported", "not reported"), BuildHistoryGraph.State(Fixture().Rules[0] with { Supersedes = null }, superseded: false));
+    }
+
     public static TheoryData<string, string, long, long, string?, int> OutsideStores => new()
     {
         // Name, repository, nodes, relationships and scope as demo/outside/README.md records them; the per-area rows as its query 02b observed.
@@ -631,6 +674,17 @@ public sealed class BuildHistoryTests
         Assert.Equal(await Count(binary, store, "MATCH (:Decision)-[r:HEAD]->(:Revision) RETURN count(r) AS value"), graph.Edges.Count(edge => edge.Type == "HEAD"));
         Assert.Equal(await Count(binary, store, "MATCH (:Revision)-[r:SUPERSEDES]->(:Revision) RETURN count(r) AS value"), graph.Edges.Count(edge => edge.Type == "SUPERSEDES"));
         Assert.NotNull(BuildHistoryGraph.HeadlineOf(history));
+
+        // Each revision's state is what the store holds: replaced only when newer words SUPERSEDE it; a rule whose heading
+        // left the tree ends with its last words, not with a replacement; no revision is left without a state.
+        var states = graph.Nodes.Values.Where(node => node.Key.Kind == MemoryGraphKind.Revision)
+            .Select(node => node.Facts.Single(fact => fact.Label == "State").Value).ToArray();
+        Assert.Equal(await Count(binary, store, "MATCH (v:Revision) WHERE EXISTS { (:Revision)-[:SUPERSEDES]->(v) } RETURN count(v) AS value"),
+            states.Count(state => state == "replaced"));
+        Assert.Equal(await Count(binary, store, "MATCH (d:Decision {inTree: false}) MATCH (v:Revision {decision: d.key}) " +
+            "WHERE NOT EXISTS { (:Revision)-[:SUPERSEDES]->(v) } RETURN count(v) AS value"), states.Count(state => state == BuildHistoryGraph.Ended));
+        Assert.Equal(await Count(binary, store, "MATCH (:Decision)-[:HEAD]->(v:Revision) RETURN count(v) AS value"), states.Count(state => state == "current"));
+        Assert.DoesNotContain("not reported", states);
 
         var provenance = MemoryView.Provenance(history);
         Assert.StartsWith("Agent instructions of " + repository["https://github.com/".Length..] + " · ", provenance, StringComparison.Ordinal);

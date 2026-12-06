@@ -82,17 +82,20 @@ internal static class BuildHistoryGraph
             var first = rule.First();
             var decision = Key(MemoryGraphKind.Decision, rule.Key);
             var revisions = rule.GroupBy(row => row.Revision, StringComparer.Ordinal).Select(group => group.First()).ToArray();
-            nodes.TryAdd(decision, new(decision, first.Title ?? rule.Key, null,
-                [("Rule key", rule.Key), ("Brief file", first.Path ?? "not reported"),
-                 ("Revisions in the store", revisions.Length.ToString(CultureInfo.InvariantCulture))]));
+            (string, string?)[] facts = [("Rule key", rule.Key), ("Brief file", first.Path ?? "not reported"),
+                ("Revisions in the store", revisions.Length.ToString(CultureInfo.InvariantCulture))];
+            // The outside stores record whether the rule's heading is in the tree of the built commit; the build store does not.
+            if (first.InTree is { } inTree) facts = [.. facts, ("Heading in the tree of the built commit", inTree ? "yes" : "no, so the rule has no HEAD")];
+            nodes.TryAdd(decision, new(decision, first.Title ?? rule.Key, null, facts));
+            var older = revisions.Select(row => row.Supersedes).OfType<string>().ToHashSet(StringComparer.Ordinal);
             foreach (var row in revisions)
             {
                 ruleOf[row.Revision] = rule.Key;
                 var key = Key(MemoryGraphKind.Revision, row.Revision);
-                var state = row.Head ? "current" : "replaced";
+                var (state, tag) = State(row, older.Contains(row.Revision));
                 var day = Day(row.At);
                 var span = spans.GetValueOrDefault(row.Revision);
-                nodes.TryAdd(key, new(key, "R" + row.Seq.ToString(CultureInfo.InvariantCulture) + " · " + state, row.Text,
+                nodes.TryAdd(key, new(key, "R" + row.Seq.ToString(CultureInfo.InvariantCulture) + " · " + tag, row.Text,
                 [
                     ("Rule", (first.Title ?? rule.Key) + " · " + rule.Key), ("Revision id", row.Revision), ("State", state),
                     ("Introduced by", (row.IntroducedBy ?? "commit not reported") + " on " + (day ?? "date not reported")),
@@ -163,6 +166,17 @@ internal static class BuildHistoryGraph
         return scope + ". " + revisions.ToString(CultureInfo.InvariantCulture) + (revisions == 1 ? " replaced revision has" : " replaced revisions have") +
             " such areas; select a rule, a revision or an area to draw its lines.";
     }
+
+    internal const string Ended = "last words before the heading left the tree";
+
+    /// <summary>A revision's state, from what the store holds: current when HEAD points to it, replaced when a newer revision
+    /// SUPERSEDES it, and its rule's last words when the store says the rule's heading is not in the tree. Only a replaced
+    /// revision is drawn amber. Anything else is not reported.</summary>
+    internal static (string State, string Tag) State(BuildRuleRow row, bool superseded) =>
+        row.Head ? ("current", "current")
+        : superseded ? ("replaced", "replaced")
+        : row.InTree == false ? (Ended, "last words")
+        : ("not reported", "not reported");
 
     internal static string Files(long files) => files.ToString(CultureInfo.InvariantCulture) + (files == 1 ? " file" : " files");
 

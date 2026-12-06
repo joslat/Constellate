@@ -9,8 +9,13 @@ namespace Constellate.App;
 /// store supplied is ever part of it.</summary>
 internal sealed record BuildHistoryStatement(string Name, string Cypher);
 
+/// <summary>One revision of one rule. <see cref="InTree"/> is the store's <c>Decision.inTree</c>: an outside store sets it false for a
+/// rule whose heading is not in the tree of the built commit (that rule has no HEAD); the build store does not record it.</summary>
 internal sealed record BuildRuleRow(string Decision, string? Title, string? Path, string Revision, long Seq, string? At, string? Text,
-    string? IntroducedBy, bool Head, string? Supersedes);
+    string? IntroducedBy, bool Head, string? Supersedes)
+{
+    internal bool? InTree { get; init; }
+}
 internal sealed record BuildCommitSpan(string Revision, long Commits, string? FirstDay, string? LastDay);
 internal sealed record BuildAreaRow(string Revision, string Area, long Files);
 /// <summary>What one statement cost in this session: the app's own wall clock around the child process, and Relate's own
@@ -66,7 +71,7 @@ internal sealed class BuildStoreReader(string storePath, string? requestedBinary
     internal static readonly BuildHistoryStatement RulesAndRevisions = new("rules and revisions",
         "MATCH (d:Decision) MATCH (v:Revision {decision: d.key}) OPTIONAL MATCH (d)-[:HEAD]->(h:Revision) " +
         "OPTIONAL MATCH (v)-[:INTRODUCED_BY]->(i:Commit) OPTIONAL MATCH (v)-[:SUPERSEDES]->(o:Revision) " +
-        "RETURN d.key AS decision, d.title AS title, d.path AS path, v.id AS revision, v.seq AS seq, v.at AS at, v.text AS text, " +
+        "RETURN d.key AS decision, d.title AS title, d.path AS path, d.inTree AS inTree, v.id AS revision, v.seq AS seq, v.at AS at, v.text AS text, " +
         "i.short AS introducedBy, h.id = v.id AS head, o.id AS supersedes ORDER BY decision, seq");
     internal static readonly BuildHistoryStatement CommitsUnderWords = new("commits made under a brief that held each revision's words",
         "MATCH (v:Revision)<-[:INCLUDES]-(:Brief)<-[:MADE_UNDER]-(c:Commit) " +
@@ -130,7 +135,7 @@ internal sealed class BuildStoreReader(string storePath, string? requestedBinary
             var ruleRows = rules.Rows.Select(row => new BuildRuleRow(Required(row, "decision"), Text(row, "title"), Text(row, "path"),
                 Required(row, "revision"), Number(row, "seq") ?? throw new FormatException(), Text(row, "at"), Text(row, "text"),
                 Text(row, "introducedBy"), row.TryGetProperty("head", out var isHead) && isHead.ValueKind == JsonValueKind.True,
-                Text(row, "supersedes"))).ToArray();
+                Text(row, "supersedes")) { InTree = Flag(row, "inTree") }).ToArray();
             var spans = commits.Rows.Select(row => new BuildCommitSpan(Required(row, "revision"), Number(row, "commits") ?? throw new FormatException(),
                 Text(row, "firstDay"), Text(row, "lastDay"))).ToArray();
             var areaRows = areas.Rows.Select(row => new BuildAreaRow(Required(row, "revision"), Required(row, "area"),
@@ -211,6 +216,9 @@ internal sealed class BuildStoreReader(string storePath, string? requestedBinary
 
     private static string? Text(JsonElement row, string name) =>
         row.TryGetProperty(name, out var value) && value.ValueKind == JsonValueKind.String ? value.GetString() : null;
+
+    private static bool? Flag(JsonElement row, string name) =>
+        row.TryGetProperty(name, out var value) ? value.ValueKind switch { JsonValueKind.True => true, JsonValueKind.False => false, _ => null } : null;
 
     private static long? Number(JsonElement row, string name) =>
         row.TryGetProperty(name, out var value) && value.ValueKind == JsonValueKind.Number && value.TryGetInt64(out var number) ? number : null;
