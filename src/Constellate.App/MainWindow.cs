@@ -84,6 +84,9 @@ public sealed partial class MainWindow : Window
         _memory.RetentionRequested += BeginRuleRetention;
         _memory.TaskTimelineOpened += () => _views[ReplayView.Timeline].Focus(NavigationMethod.Tab);
         _memory.BuildScopeChanged += () => RefreshComprehension();
+        _memory.PersonalReadRequested += BeginPersonalRead;
+        _memory.KeepPersonalRequested += OpenKeepPersonal;
+        _memory.RemovePersonalRequested += OpenRemovePersonal;
         Width = 1440;
         Height = 900;
         MinWidth = 1100;
@@ -472,6 +475,7 @@ public sealed partial class MainWindow : Window
             !_windowClosed && _workspace is not null && _workspace.MemoryEnabled && _controller.IsConnected &&
             _controller.FollowingLive && _controller.FeedAvailable && _controller.View == ReplayView.Memory, _actionPending || _memoryPending);
         UpdateRuleRetention();
+        UpdatePersonalMind();
         _memory.Refresh();
         foreach (var (tab, button) in _tabs)
         {

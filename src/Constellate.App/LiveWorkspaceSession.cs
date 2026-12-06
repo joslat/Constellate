@@ -169,6 +169,7 @@ public sealed partial class LiveWorkspaceSession : IAsyncDisposable
         session.handoverAuthorizer = handoverAuthorizer;
         session.handoverConfirmer = handoverConfirmer;
         session.handoverCapture = handoverCapture;
+        session.ConfigureHome(options, paths.Binary);
         var stage = LiveWorkspaceStage.Store;
         var operation = LiveStoreOperation.SourceBinding;
         try
@@ -285,6 +286,8 @@ public sealed partial class LiveWorkspaceSession : IAsyncDisposable
                 options.WorkspacePath is null ? "Live private workspace" : "Selected local repository · fresh coding run", ct).ConfigureAwait(false);
             ct.ThrowIfCancellationRequested();
             if (!session.Status.Ready) throw new IOException("Coding readiness was not confirmed.");
+            // The workspace is open. Recording it in the home store runs beside the window and cannot fail the opening.
+            session.StartHomeRegistration();
             return session;
         }
         catch (Exception error) when (error is not OutOfMemoryException)
@@ -364,6 +367,10 @@ public sealed partial class LiveWorkspaceSession : IAsyncDisposable
             try { await originalMemory.ConfigureAwait(false); }
             catch (OperationCanceledException) { }
             catch (Exception error) when (error is not OutOfMemoryException) { failed = true; }
+        foreach (var originalPersonal in PersonalTasks())
+            try { await originalPersonal.ConfigureAwait(false); }
+            catch (OperationCanceledException) { }
+            catch (Exception error) when (error is not OutOfMemoryException) { /* The window showed the home store's own failure. */ }
         if (latestBrief is not null)
             try { await latestBrief.ConfigureAwait(false); }
             catch (OperationCanceledException) { }

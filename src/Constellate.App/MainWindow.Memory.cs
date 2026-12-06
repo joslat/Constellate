@@ -43,7 +43,8 @@ public sealed partial class MainWindow
 
     private void ApplyGitHistoryHeader()
     {
-        if (_controller.View != ReplayView.Memory || !_memory.IsBuildScope) return;
+        if (_controller.View != ReplayView.Memory || !_memory.IsBuildScope && !ApplyPersonalHeader()) return;
+        if (!_memory.IsBuildScope) return;
         _ledgerSubtitle = _subtitle.Text;
         _ledgerHeadingTip = ToolTip.GetTip(_heading);
         _gitHistoryHeader = true;
