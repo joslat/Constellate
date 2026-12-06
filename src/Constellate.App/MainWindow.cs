@@ -417,8 +417,9 @@ public sealed partial class MainWindow : Window
         if (recording is not null) _source.Text += "\nDeclared recording context: " + recording.WorkspaceName +
             " · source " + recording.Source.Commit[..8] + " · selected recorded observations";
         if (_controller.Document.MetadataSummary(scene.Seq) is { } metadata) _source.Text += "\n" + metadata;
-        if (_controller.ConnectionNotice is { } notice) _source.Text += " · " + notice;
-        if (_controller.FeedError is { } error) _source.Text += "\n" + error;
+        // The connection notice and a feed error, as the source line carries them. The Git history header appends the same text.
+        _sourceNoticesFull = (_controller.ConnectionNotice is { } notice ? " · " + notice : "") + (_controller.FeedError is { } error ? "\n" + error : "");
+        _source.Text += _sourceNoticesFull;
         if (currentContext) _source.Text += "\nCurrent configured context · workspace " + _workspace!.Workspace + " · task " + task;
         var savedCheckpoint = _workspace?.CheckpointHistoryOnly == true;
         var essentialNotice = savedCheckpoint && _controller.ConnectionNotice is "Selected local repository · fresh coding run" or "Live private workspace"
@@ -434,12 +435,12 @@ public sealed partial class MainWindow : Window
         var recordedNotInferred = _controller.Document.Origin == ReplayOrigin.StoreRecording && scene.Bases.Count > 0 && !scene.Bases.Contains(Observed.Inferred);
         if (recordedNotInferred) _source.Text += packageLine + (exportConflict ? "\nAn export conflict is recorded." : exportPending ? "\nSome exports remain unconfirmed." : "") + rawOnlyLine;
         _sourceFull = _source.Text;
+        _sourceNoticesEssential = (essentialNotice is { } connectionNotice ? " · " + connectionNotice : "") + (_controller.FeedError is { } feedError ? "\n" + feedError : "");
         _sourceEssential = (recordedNotInferred
                 ? "Recorded, not inferred. What could not be observed is listed in Full detail."
                 : "Source: " + (scene.Bases.Count == 0 ? "not reported" : string.Join(", ", scene.Bases)) + " · " + _controller.Document.OriginLabel.ToLowerInvariant() + packageLine +
                     (exportConflict ? "\nAn export conflict is recorded; review Full detail." : exportPending ? "\nSome exports remain unconfirmed; review Full detail." : "") + rawOnlyLine) +
-            (essentialNotice is { } connectionNotice ? " · " + connectionNotice : "") +
-            (_controller.FeedError is { } feedError ? "\n" + feedError : "") +
+            _sourceNoticesEssential +
             (currentContext && !savedCheckpoint ? "\nConfigured context is separate from historical observations." : "");
         _clock.Text = ReplayTime.Format(scene.At, seconds: true);
         _updating = true; _scrubber.Maximum = _controller.Document.LastSequence; _scrubber.Value = scene.Seq; _updating = false;

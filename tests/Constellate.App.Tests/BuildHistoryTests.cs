@@ -825,7 +825,7 @@ public sealed class BuildHistoryTests
             TestContext.Current.TestOutputHelper?.WriteLine("relate: " + lines.Length + " lines, " + canvas.HiddenCaptions + " counts hidden, first open " +
                 memory.BuildHistoryLoadMilliseconds + " ms, graph area " + canvas.Bounds.Width + " x " + canvas.Bounds.Height);
             // The page around the store says what it is: not the ledger's heading, explanation or "Recorded, not inferred".
-            Assert.Equal((MainWindow.GitHistoryHeading, MainWindow.GitHistorySubtitle, MainWindow.GitHistorySource, false), Header(window));
+            Assert.Equal((MainWindow.GitHistoryHeading, MainWindow.GitHistoryHeadingTip, MainWindow.GitHistorySubtitle, MainWindow.GitHistorySource, false), Header(window));
         }
         finally { window.Close(); }
         Assert.Equal(before, (Hash(build), Hash(relate)));
@@ -840,13 +840,15 @@ public sealed class BuildHistoryTests
             memory.ReducedMotion = true;
             Click(Find<Button>(memory, "MemoryLayoutGraph"));
             var scope = Find<ComboBox>(memory, "MemoryScopeChoice");
-            var git = ("Agent instructions in Git history", "Read-only stores derived from Git commits. This is not the workspace ledger.",
+            var git = ("Agent instructions in Git history", "Stores derived from Git commits, opened read-only. They are not this workspace's ledger.",
+                "Read-only stores derived from Git commits. This is not the workspace ledger.",
                 "Derived from Git. No session, agent or person is recorded in these stores.", false);
-            Assert.Equal(git, (MainWindow.GitHistoryHeading, MainWindow.GitHistorySubtitle, MainWindow.GitHistorySource, false));
+            Assert.Equal(git, (MainWindow.GitHistoryHeading, MainWindow.GitHistoryHeadingTip, MainWindow.GitHistorySubtitle, MainWindow.GitHistorySource, false));
 
             // The ledger's header, as it stands today in the Memory view at Essential.
             var essential = Header(window);
             Assert.Equal("Shared rules and revision history", essential.Heading);
+            Assert.StartsWith("This task at a glance: the rule, its result and the next step;", essential.HeadingTip, StringComparison.Ordinal);
             Assert.Equal("Rules and their recorded history.", essential.Subtitle);
             Assert.True(essential.Explanation);
             Assert.StartsWith("Explanation: the importer writes rows", Find<TextBlock>(window, "RuleMeaning").Text, StringComparison.Ordinal);
@@ -895,8 +897,9 @@ public sealed class BuildHistoryTests
             Settle();
             var timeline = Header(window);
             Assert.Equal("Recorded work in time", timeline.Heading);
-            Assert.NotEqual(git.Item2, timeline.Subtitle);
-            Assert.NotEqual(git.Item3, timeline.Source);
+            Assert.NotEqual(MainWindow.GitHistoryHeadingTip, timeline.HeadingTip);
+            Assert.NotEqual(MainWindow.GitHistorySubtitle, timeline.Subtitle);
+            Assert.NotEqual(MainWindow.GitHistorySource, timeline.Source);
             Assert.True(timeline.Explanation);
             controller.SetView(ReplayView.Memory);
             Settle();
@@ -908,9 +911,51 @@ public sealed class BuildHistoryTests
         finally { window.Close(); }
     }
 
-    /// <summary>The page's heading block: heading, subtitle, source line, and whether the importer explanation paragraph shows.</summary>
-    private static (string? Heading, string? Subtitle, string? Source, bool Explanation) Header(MainWindow window) =>
-        (Find<TextBlock>(window, "ViewHeading").Text, Find<TextBlock>(window, "ViewSubtitle").Text, Find<TextBlock>(window, "SourceContext").Text,
+    [AvaloniaFact]
+    public async Task AboveGitHistoryTheLedgersConnectionNoticeAndFeedErrorStillShow()
+    {
+        const string Notice = "Controlled connected workspace", Lost = "Controlled ledger connection unavailable";
+        var controller = new ReplayController(ReplayTests.Story());
+        controller.Connect(Notice);
+        controller.SetView(ReplayView.Memory);
+        var window = App.CreateWindow(controller);
+        window.AttachBuildHistory(new FakeSource(new(Fixture(), null)));
+        window.Show();
+        Settle();
+        try
+        {
+            var memory = Find<MemoryView>(window, "LedgerMemoryView");
+            memory.ReducedMotion = true;
+            var scope = Find<ComboBox>(memory, "MemoryScopeChoice");
+            var detail = Find<ToggleButton>(window, "FullDetail");
+            Assert.EndsWith(" · " + Notice, Header(window).Source, StringComparison.Ordinal);
+            scope.SelectedItem = "Git history";
+            Settle();
+            await Loaded(memory);
+            Assert.Equal(MainWindow.GitHistorySource + " · " + Notice, Header(window).Source);
+
+            // The feed fails while the scope is shown: the error follows the Git sentence, as it follows the ledger's source line.
+            controller.FeedUnavailable(Lost);
+            Settle();
+            var carried = " · " + Notice + "\n" + Lost;
+            Assert.Equal(MainWindow.GitHistorySource + carried, Header(window).Source);
+            detail.RaiseEvent(new RoutedEventArgs(Button.ClickEvent)); Settle();
+            Assert.Equal(MainWindow.GitHistorySource + carried, Header(window).Source);
+            scope.SelectedItem = "Workspace";
+            Settle();
+            Assert.StartsWith("Source: ", Header(window).Source, StringComparison.Ordinal);
+            Assert.EndsWith(carried, Header(window).Source, StringComparison.Ordinal);
+            Find<ToggleButton>(window, "EssentialDetail").RaiseEvent(new RoutedEventArgs(Button.ClickEvent)); Settle();
+            Assert.StartsWith("Source: ", Header(window).Source, StringComparison.Ordinal);
+            Assert.EndsWith(carried, Header(window).Source, StringComparison.Ordinal);
+        }
+        finally { window.Close(); }
+    }
+
+    /// <summary>The page's heading block: heading and its tooltip, subtitle, source line, and whether the importer explanation paragraph shows.</summary>
+    private static (string? Heading, string? HeadingTip, string? Subtitle, string? Source, bool Explanation) Header(MainWindow window) =>
+        (Find<TextBlock>(window, "ViewHeading").Text, ToolTip.GetTip(Find<TextBlock>(window, "ViewHeading")) as string,
+            Find<TextBlock>(window, "ViewSubtitle").Text, Find<TextBlock>(window, "SourceContext").Text,
             Find<TextBlock>(window, "RuleMeaning").IsEffectivelyVisible);
 
     private static string OutsideStore(string name) =>
