@@ -138,6 +138,53 @@ $f.oBrowserUseFiles = $rewrite.files
 $f.oBrowserUseTree = $rewrite.filesInTree
 $f.oBrowserUseSameDay = $rewrite.filesBySameDayCommits
 
+# Words that name what the tree does not have: how long each quoted phrase has stood (queries 20 and 21). The tree's
+# part is read with git outside the graph and is not checked here; the words' part is, row by row.
+$wordsQueries = [ordered]@{ relate = 'demo/outside-queries/20-relate-words-the-tree-does-not-have.cypher'; goose = 'demo/outside-queries/21-goose-words-the-tree-does-not-have.cypher' }
+$wordsRows = @{}
+foreach ($name in $wordsQueries.Keys) { $wordsRows[$name] = @((Invoke-Store $outside[$name] (Get-QueryFile $wordsQueries[$name]))[0]) }
+function Get-WordsRow([string]$Store, [string]$Phrase, [string]$Rule) {
+    $rows = @($wordsRows[$Store] | Where-Object { $_.phrase -ceq $Phrase -and (-not $Rule -or $_.rule -ceq $Rule) })
+    $what = if ($Rule) { "'$Phrase' in '$Rule'" } else { "'$Phrase'" }
+    Add-Result 'outside stores' "$Store words: one row for $what" ($rows.Count -eq 1) "rows: $($rows.Count)"
+    $r = $rows[0]
+    $carriers = @($r.carriedBy)
+    Add-Result 'outside stores' "$Store words: the path back from the current words lists every revision that carries `"$Phrase`", down to the first" (($carriers.Count -eq $r.revisionsCarryingIt) -and $carriers[-1].EndsWith("#$($r.firstRevision)") -and ($r.revisionsCarryingIt -le $r.revisionsOfTheRule)) "$($carriers[0]) to $($carriers[-1])"
+    return $r
+}
+Add-Result 'outside stores' 'relate words: query 20 returns five rows, one per phrase and rule' ($wordsRows.relate.Count -eq 5) "rows: $($wordsRows.relate.Count)"
+Add-Result 'outside stores' 'goose words: query 21 returns two rows, one per phrase and rule' ($wordsRows.goose.Count -eq 2) "rows: $($wordsRows.goose.Count)"
+$lab = Get-WordsRow 'relate' '`lab fs-to-graph`'
+$previewMerge = Get-WordsRow 'relate' 'relate-core/src/preview.rs' 'Merge bar and review-loop bounds'
+$previewCypher = Get-WordsRow 'relate' 'relate-core/src/preview.rs' 'Cypher dialect'
+$crates = Get-WordsRow 'relate' "8 light crates' unit suites"
+$parser = Get-WordsRow 'relate' '(`RELATE_PARSER=planner-ir`)'
+$jobs = Get-WordsRow 'goose' '`cargo test --jobs 2`'
+$lint = Get-WordsRow 'goose' 'lint:check` - ESLint + Prettier'
+foreach ($r in $jobs, $lint) { Add-Result 'outside stores' "goose words: every commit made while `"$($r.phrase)`" stood is in the store's scope" ($r.inScope -eq $r.commitsWhileItStood) "$($r.inScope) of $($r.commitsWhileItStood)" }
+$f.oRelateFirstCommit = [string]$lab.sinceCommit
+$f.oRelateLabSince = [string]$lab.since; $f.oRelateLabCarrying = $lab.revisionsCarryingIt; $f.oRelateLabOfRule = $lab.revisionsOfTheRule; $f.oRelateLabCommits = $lab.commitsWhileItStood
+$f.oRelatePreviewMergeCarrying = $previewMerge.revisionsCarryingIt; $f.oRelatePreviewMergeOfRule = $previewMerge.revisionsOfTheRule
+$f.oRelatePreviewCypherCarrying = $previewCypher.revisionsCarryingIt; $f.oRelatePreviewCypherOfRule = $previewCypher.revisionsOfTheRule
+$f.oRelatePreviewSince = [string]$previewMerge.since; $f.oRelatePreviewCommits = $previewMerge.commitsWhileItStood
+Add-Result 'outside stores' 'relate words: the preview path has stood as long in both rules' (($previewMerge.since -ceq $previewCypher.since) -and ($previewMerge.commitsWhileItStood -eq $previewCypher.commitsWhileItStood)) "$($previewMerge.since), $($previewMerge.commitsWhileItStood); $($previewCypher.since), $($previewCypher.commitsWhileItStood)"
+$f.oRelateCratesSince = [string]$crates.since; $f.oRelateCratesCommit = [string]$crates.sinceCommit; $f.oRelateCratesFirst = $crates.firstRevision
+$f.oRelateCratesCarrying = $crates.revisionsCarryingIt; $f.oRelateCratesOfRule = $crates.revisionsOfTheRule; $f.oRelateCratesCommits = $crates.commitsWhileItStood
+$f.oRelateParserSince = [string]$parser.since; $f.oRelateParserCarrying = $parser.revisionsCarryingIt; $f.oRelateParserOfRule = $parser.revisionsOfTheRule; $f.oRelateParserCommits = $parser.commitsWhileItStood
+foreach ($pair in @(@($jobs, 'oGooseJobs'), @($lint, 'oGooseLint'))) {
+    $r = $pair[0]; $k = $pair[1]
+    $f["${k}Since"] = [string]$r.since; $f["${k}Commit"] = [string]$r.sinceCommit; $f["${k}Carrying"] = $r.revisionsCarryingIt; $f["${k}OfRule"] = $r.revisionsOfTheRule; $f["${k}Commits"] = $r.commitsWhileItStood
+}
+# The README's two output blocks are the queries' answers, row by row.
+$outsideReadme = Get-Content -LiteralPath (Join-Path $root 'demo/outside/README.md') -Raw
+foreach ($name in $wordsQueries.Keys) {
+    $file = [regex]::Escape($wordsQueries[$name])
+    $block = [regex]::Match($outsideReadme, "Query: ``$file`` on ``$name\.rl``\. Output, one row per\s+phrase and rule:\s*``````json\r?\n(.+?)\r?\n``````", 'Singleline')
+    $shown = if ($block.Success) { @($block.Groups[1].Value -split "`r?`n" | ForEach-Object { ($_ | ConvertFrom-Json -DateKind String) | ConvertTo-Json -Compress -Depth 5 }) } else { @() }
+    $stored = @($wordsRows[$name] | ForEach-Object { $_ | ConvertTo-Json -Compress -Depth 5 })
+    Add-Result 'outside stores' "demo/outside/README.md shows the output of $($wordsQueries[$name]) as the store returns it" ($block.Success -and (($shown -join "`n") -ceq ($stored -join "`n"))) "$($shown.Count) rows shown, $($stored.Count) returned"
+}
+
 # --- The explorer's data files come from the same stores -----------------------------------------
 $data = Get-Content -LiteralPath (Join-Path $root 'docs/explore/data/build.json') -Raw | ConvertFrom-Json
 Add-Result 'explorer data' 'build.json was exported from the committed build store' ($data.meta.builtFrom.StartsWith($f.builtFrom)) "builtFrom $($data.meta.builtFrom)"
@@ -153,6 +200,9 @@ $claims = @(
     @('README.md', "$($N.loopEvents) of the nodes are recorded event-log entries"),
     @('README.md', "The file is $($N.loopKb) KB"),
     @('README.md', 'reports 23 rows before the approved rule, 24 rows after'),
+    @('README.md', "Those words have stood since the first commit, through $($N.oRelateLabCommits) commits"),
+    @('README.md', "names 9 ($($N.oRelateCratesCommits) commits)"),
+    @('README.md', "those words have stood through $($N.oGooseJobsCommits) commits"),
     @('README.md', 'this returns two rows'),
     @('README.md', "$($N.buildCommit) commits, $($N.buildFile) files, $($N.buildDecision) rules with $($N.buildRevision) revisions"),
     @('README.md', "$($N.buildRecord) review records and $($N.buildTask) tasks"),
@@ -171,6 +221,12 @@ $claims = @(
     @('README.md', "$($N.oGooseBoth) commits were made while both texts stood"),
     @('README.md', "commits since 1 September 2025 ($($N.oBrowserUseEntries) entries)"),
     @('README.md', "$($N.oBrowserUseFiles) of the $($N.oBrowserUseTree) files in the tree were last changed under the old description, $($N.oBrowserUseSameDay) of them by the rewrite's own commits"),
+    @('demo/outside/README.md', "`"``lab fs-to-graph```" has stood since $($N.oRelateLabSince) (``$($N.oRelateFirstCommit)``, the first commit), in $($N.oRelateLabCarrying) of the rule's $($N.oRelateLabOfRule) revisions; $($N.oRelateLabCommits) commits were made while it stood."),
+    @('demo/outside/README.md', "`"relate-core/src/preview.rs`" has stood since $($N.oRelatePreviewSince) (``$($N.oRelateFirstCommit)``) in both rules: in $($N.oRelatePreviewMergeCarrying) of the $($N.oRelatePreviewMergeOfRule) revisions of `"Merge bar and review-loop bounds`" and in $($N.oRelatePreviewCypherCarrying) of the $($N.oRelatePreviewCypherOfRule) revisions of `"Cypher dialect`". $($N.oRelatePreviewCommits) commits were made while it stood in each."),
+    @('demo/outside/README.md', "`"8 light crates' unit suites`" has stood since $($N.oRelateCratesSince) (``$($N.oRelateCratesCommit)``), revision $($N.oRelateCratesFirst) of the rule, in $($N.oRelateCratesCarrying) of its $($N.oRelateCratesOfRule) revisions; $($N.oRelateCratesCommits) commits were made while it stood."),
+    @('demo/outside/README.md', "`"(``RELATE_PARSER=planner-ir``)`" has stood since $($N.oRelateParserSince) (``$($N.oRelateFirstCommit)``), in $($N.oRelateParserCarrying) of the rule's $($N.oRelateParserOfRule) revisions; $($N.oRelateParserCommits) commits were made while it stood."),
+    @('demo/outside/README.md', "`"``cargo test --jobs 2```" has stood since $($N.oGooseJobsSince) (``$($N.oGooseJobsCommit)``), in $($N.oGooseJobsCarrying) of the rule's $($N.oGooseJobsOfRule) revisions; $($N.oGooseJobsCommits) commits were made while it stood, all of them on or after 1 September 2025"),
+    @('demo/outside/README.md', "`"lint:check`` - ESLint + Prettier`" has stood since $($N.oGooseLintSince) (``$($N.oGooseLintCommit)``), in $($N.oGooseLintCarrying) of the rule's $($N.oGooseLintOfRule) revisions; $($N.oGooseLintCommits) commits were made while it stood, all held in this store."),
     @('demo/README.md', "$($N.loopNodes) nodes and $($N.loopRels) relationships"),
     @('demo/README.md', "The file is $($N.loopBytes) bytes"),
     @('docs/submission.md', "($($N.loopNodes) nodes, $($N.loopRels) relationships)"),

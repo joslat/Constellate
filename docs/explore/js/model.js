@@ -173,6 +173,22 @@ export function commitsMadeUnderBoth(a, b) {
   return commitsUnder(a).filter((c) => other.has(c));
 }
 
+/**
+ * How long a quoted phrase has stood in a rule, as demo/outside-queries/20 and 21 ask it: from the rule's current
+ * words back over SUPERSEDES while every revision holds the phrase. Returns the revisions that carry it, newest
+ * first, the oldest of them, the number of revisions of the rule in all, and the commits made while one of them
+ * stood. Null when the current words do not hold the phrase.
+ */
+export function phraseStood(head, phrase) {
+  if (!head || !head.isHead || !head.text.includes(phrase)) return null;
+  const carriers = [];
+  for (let v = head; v && v.text.includes(phrase); v = v.supersedes) carriers.push(v);
+  let all = 0;
+  for (let v = head; v; v = v.supersedes) all++;
+  const commits = [...new Set(carriers.flatMap((v) => commitsUnder(v)))].sort((a, b) => a.t - b.t || a.i - b.i);
+  return { carriers, first: carriers[carriers.length - 1], revisionsOfTheRule: all, commits };
+}
+
 /** Steps from a revision forward to its rule's current words over SUPERSEDES, or null when the rule ended (query 03). */
 export function rewritesSince(revision) {
   if (!revision.decision.head) return null;

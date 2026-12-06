@@ -10,7 +10,7 @@ import { readFileSync, existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 import { decodeBuild, decodeLoop, staleWork, docsShare, commitsUnder, revisionsInForce, findDecision, shareUnder, BANDS,
-  mostRewritten, rulesOlderThanFiles, underInstructions, rewritesSince, commitsMadeUnderBoth, loopTimeline, loopAt } from '../js/model.js';
+  mostRewritten, rulesOlderThanFiles, underInstructions, rewritesSince, commitsMadeUnderBoth, phraseStood, loopTimeline, loopAt } from '../js/model.js';
 import * as Q from '../js/cypher.js';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../..');
@@ -263,9 +263,23 @@ for (const ds of datasets.filter((d) => d.kind === 'outside')) {
   // count from the data agrees where the card is about files last changed under replaced words.
   for (const f of raw.meta.findings) {
     const v = m.revisions[f.revisionIndex];
-    const rows = query(store, readFileSync(path.join(root, f.query), 'utf8'))[f.statement];
-    check(`${tag}: finding "${f.title}" is one row, and the data file holds its values`, [rows.length, Object.fromEntries(Object.keys(f.values).map((k) => [k, rows[0][k]]))], [1, f.values]);
+    const all = query(store, readFileSync(path.join(root, f.query), 'utf8'))[f.statement];
+    // A query with one row per quoted phrase: the card's row names it by the values of some of its columns.
+    const rows = f.row ? all.filter((r) => Object.entries(f.row).every(([k, x]) => String(r[k]) === x)) : all;
+    check(`${tag}: finding "${f.title}" is one row, and the data file holds its values`, [rows.length, Object.fromEntries(Object.keys(f.values).map((k) => [k, rows[0]?.[k]]))], [1, f.values]);
     check(`${tag}: finding revision`, v.id, f.revision);
+    if (f.phrase != null) {
+      // Quoted words: the page walks back over SUPERSEDES from the data, and gets what Relate gets from the store.
+      const r = rows[0], st = phraseStood(v, f.phrase);
+      check(`${tag}: finding "${f.title}": the revisions that carry the words, by the page's walk, by the data file's carriers and by Relate`,
+        [st?.carriers.map((x) => x.id), f.carriers.map((i) => m.revisions[i].id)], [r.carriedBy, r.carriedBy]);
+      check(`${tag}: finding "${f.title}": first revision, its date and commit, revisions of the rule, commits while the words stood, first and last day, counted by the page`,
+        [st.first.seq, st.first.at.slice(0, 10), st.first.introducedBy.short, st.carriers.length, st.revisionsOfTheRule, st.commits.length, st.commits[0]?.day, st.commits[st.commits.length - 1]?.day],
+        [r.firstRevision, r.since, r.sinceCommit, r.revisionsCarryingIt, r.revisionsOfTheRule, r.commitsWhileItStood, r.firstDay, r.lastDay]);
+      if (r.inScope != null) check(`${tag}: finding "${f.title}": commits in the store's scope, counted by the page`, st.commits.filter((c) => c.inScope).length, r.inScope);
+      check(`${tag}: finding "${f.title}": the card says what the tree has, with each git command and its output`,
+        [typeof f.tree?.says === 'string' && f.tree.says.length > 0, (f.tree?.read ?? []).length > 0 && f.tree.read.every((x) => x.command.startsWith('git --git-dir=$') && typeof x.output === 'string')], [true, true]);
+    }
     if (f.with != null) check(`${tag}: finding "${f.title}": commits made under both revisions, counted by the page`, commitsMadeUnderBoth(v, m.revisions[f.withIndex]).length, f.values.commitsMadeUnderBoth);
     const s = staleWork(v);
     if (s && f.values.files != null) check(`${tag}: finding files counted by the page`, s.files.length, f.values.files);
@@ -279,6 +293,17 @@ for (const ds of datasets.filter((d) => d.kind === 'outside')) {
     if (s) check(`${tag}: generated revision query ${v.id}`, [s.files.length, s.commits.length, s.firstDay, s.lastDay, under.length, under.filter((x) => x.inScope).length],
       [g[0][0].filesInTree, g[0][0].commitsThatLastChangedThem, g[0][0].firstDay, g[0][0].lastDay, g[1][0].commitsMadeUnderIt, g[1][0].inScope]);
     else check(`${tag}: generated revision query ${v.id}`, [under.length, under.filter((x) => x.inScope).length], [g[0][0].commitsMadeUnderIt, g[0][0].inScope]);
+  }
+  // Queries 20 and 21, every row: how long each quoted phrase has stood, by the page's walk and by Relate.
+  for (const qf of raw.meta.queryFiles.filter((x) => /\/2\d-[^/]+\.cypher$/.test(x.path) && x.text.includes(store))) {
+    const [rows] = query(store, qf.text);
+    const phrases = [...qf.text.match(/^UNWIND \[(.*)\] AS phrase$/m)[1].matchAll(/'([^']*)'|"([^"]*)"/g)].map((x) => x[1] ?? x[2]);
+    const page = phrases.flatMap((p) => m.decisions.filter((d) => d.head && d.head.text.includes(p)).map((d) => {
+      const st = phraseStood(d.head, p);
+      return JSON.stringify([p, d.path, d.title, st.first.seq, st.first.at.slice(0, 10), st.carriers.length, st.revisionsOfTheRule, st.commits.length, st.carriers.map((x) => x.id)]);
+    })).sort();
+    check(`${tag}: ${qf.path.split('/').pop()}, every phrase and rule (${rows.length} rows), page against store`, page,
+      rows.map((r) => JSON.stringify([r.phrase, r.file, r.rule, r.firstRevision, r.since, r.revisionsCarryingIt, r.revisionsOfTheRule, r.commitsWhileItStood, r.carriedBy])).sort());
   }
   const top = mostRewritten(m)[0].newest;
   const [gc1, gc2] = query(store, Q.outsideCommit(top.introducedBy, store).text);

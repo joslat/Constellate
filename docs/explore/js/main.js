@@ -2,7 +2,7 @@
 // The build view shows one dataset at a time: this repository's own build (data/build.json), or the public Git
 // history of an outside repository (data/outside-<name>.json, listed in data/datasets.json, fetched when chosen).
 import { decodeBuild, decodeLoop, staleWork, docsShare, commitsUnder, revisionsInForce, findDecision, shareUnder,
-  mostRewritten, rulesOlderThanFiles, underInstructions, rewritesSince, commitsMadeUnderBoth, loopTimeline, timeKey } from './model.js';
+  mostRewritten, rulesOlderThanFiles, underInstructions, rewritesSince, commitsMadeUnderBoth, phraseStood, loopTimeline, timeKey } from './model.js';
 import * as Q from './cypher.js';
 import { createSky } from './sky.js';
 import { createLoopView } from './loopview.js';
@@ -216,7 +216,9 @@ function computeFindings() {
  * (query 06), both counted here from the data and checked against Relate by test/check-model.mjs.
  */
 function computeOutsideFindings() {
-  const cards = B.meta.findings.map((f, k) => ({ id: `finding-${k}`, f, revision: B.revisions[f.revisionIndex] }))
+  // A card about quoted words carries the revisions that hold them; the page walks the same path from the data.
+  const cards = B.meta.findings.map((f, k) => ({ id: `finding-${k}`, f, revision: B.revisions[f.revisionIndex],
+    carriers: f.carriers ? f.carriers.map((i) => B.revisions[i]) : null, stood: f.phrase != null ? phraseStood(B.revisions[f.revisionIndex], f.phrase) : null }))
     .filter((x) => x.revision && x.revision.id === x.f.revision);
   const rewrites = mostRewritten(B), named = rulesOlderThanFiles(B), under = underInstructions(B);
   const opening = cards[0] ? { selected: cards[0].revision, finding: cards[0].id } : null;
@@ -363,8 +365,14 @@ function buildSummary() {
   return '';
 }
 
+/** The revisions that carry a finding's quoted words, while that finding is on and its revision is picked. */
+function carriedNow() {
+  const card = findings?.outside ? findings.cards.find((x) => x.id === state.finding) : null;
+  return card && card.carriers && state.selected === card.revision ? card.carriers : null;
+}
+
 function refreshBuild() {
-  sky.setState({ selected: state.selected, mode: state.finding === 'docs' || state.finding === 'named' ? state.finding : null });
+  sky.setState({ selected: state.selected, mode: state.finding === 'docs' || state.finding === 'named' ? state.finding : null, carry: carriedNow() });
   document.querySelectorAll('#findings .finding').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.finding === state.finding)));
   document.querySelectorAll('#rules-list button').forEach((b) => b.setAttribute('aria-current', String(b.dataset.rev === state.selected?.id)));
   if (state.view !== 'build') return;   // the panel beside the sky belongs to the view on screen
@@ -395,6 +403,7 @@ function outsideCypher() {
   const card = findings.cards.find((x) => x.id === state.finding);
   if (card && s === card.revision) {
     const statement = card.f.statement ? ` Statement ${card.f.statement + 1} filled the card.` : '';
+    if (card.f.row) return Q.fromFile(QO, card.f.query, `The query behind “${card.f.title}”, run by the exporter on ${store}: one row per quoted phrase, and the row for “${card.f.phrase}”${card.f.row.rule ? ` in “${card.f.row.rule}”` : ''} filled the card.`);
     return Q.fromFile(QO, card.f.query, `The query behind “${card.f.title}”, run by the exporter on ${store}; its one row filled the card.${statement}`,
       card.f.values.files != null ? ['demo/outside-queries/02-still-as-it-was.cypher', 'demo/outside-queries/02b-still-as-it-was-by-area.cypher'] : []);
   }
@@ -597,7 +606,42 @@ function lastChangedBox(v, s) {
     h('p', { class: 'muted' }, 'A file counts here only by where its last change was made. The store does not hold its earlier changes, and the graph does not show whether the file is wrong.'));
 }
 
+/** The words as committed, with each place the quoted phrase stands marked. */
+function markedWords(text, phrase) {
+  const parts = text.split(phrase);
+  return parts.flatMap((p, k) => (k ? [h('mark', {}, phrase), p] : [p]));
+}
+
+/**
+ * A finding about quoted words: the words, how long they have stood (from the query's row, and the page's own walk
+ * over SUPERSEDES from the data), the revisions that carry them, and what the tree has, read outside the graph with
+ * git, with the commands beside it.
+ */
+function inspectWordsFinding(card) {
+  const v = card.revision, f = card.f, st = card.stood, carriers = card.carriers ?? [];
+  const rows = Object.entries(f.values).map(([k, x]) => [k, Array.isArray(x) ? x.join(', ') : String(x)]);
+  return [
+    h('p', { class: 'kind' }, 'Finding · words and the tree'),
+    h('h2', {}, f.title),
+    h('blockquote', { class: 'quoted' }, h('code', {}, f.phrase)),
+    h('p', { class: 'finding-line' }, f.line),
+    h('p', { class: 'muted' }, 'Every number and date in that line is filled from the row of the query beside this panel, run on the committed store.'),
+    st ? h('p', {}, `Walking back over SUPERSEDES from the current words, the page finds the same: ${plural(st.carriers.length, 'revision carries', 'revisions carry')} the words, of ${n(st.revisionsOfTheRule)}, the first of them #${st.first.seq} of ${longDay(st.first.at)}, and ${plural(st.commits.length, 'commit was', 'commits were')} made while one of them stood${st.commits.length ? `, ${span(st.commits[0].day, st.commits[st.commits.length - 1].day, longDay)}` : ''}. Ringed in the sky.`) : null,
+    h('ol', { class: 'hops' }, carriers.map((x) => h('li', {}, pickButton(x, `#${x.seq}`), ` ${longDay(x.at)}, by `, pickButton(x.introducedBy, x.introducedBy.short)))),
+    f.tree ? h('div', { class: 'tree-read' },
+      h('h3', {}, 'What the tree has, read outside the graph, with git'),
+      h('p', {}, f.tree.says),
+      h('p', { class: 'muted' }, 'How long the words have stood is not how long the tree has lacked what they name. Where the tree changed after the words were written, the commands below give that commit and the commits made since.'),
+      h('p', { class: 'muted' }, 'The store holds no file contents, so this part is not a query. These are the commands, on a bare clone, and what they printed.'),
+      f.tree.read.map((r) => h('div', { class: 'git-read' }, h('pre', { class: 'cmd' }, r.command), h('pre', { class: 'out' }, r.output || '(no output)')))) : null,
+    h('details', {}, h('summary', {}, 'The query\'s row, as exported'), facts(rows)),
+    notFollowed(),
+    h('details', { class: 'words' }, h('summary', {}, `The words, as committed (${v.decision.path}, ${ruleName(v)})`), h('pre', {}, markedWords(v.text, f.phrase))),
+  ];
+}
+
 function inspectOutsideFinding(card) {
+  if (card.f.phrase != null) return inspectWordsFinding(card);
   const v = card.revision, f = card.f, s = staleWork(v), under = commitsUnder(v);
   const rows = Object.entries(f.values).map(([k, x]) => [k, Array.isArray(x) ? x.join(', ') : String(x)]);
   // A finding about two texts at once: the card's number is the commits made while both stood.
