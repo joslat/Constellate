@@ -125,7 +125,11 @@ public sealed partial class MainWindow
         if (_endBriefStatus is { } status && status.Session == session.Id)
             Detail(!_endBriefAction.IsCompleted && workspace.EndStopDispatched(session.Id)
                 ? "Waiting for process exit…" : status.Message, name: "OwnedSessionEndStatus");
-        if (!workspace.CanEndBrief(session)) return;
+        if (!workspace.CanEndBrief(session))
+        {
+            RenderKeptChatEnd(workspace, session);
+            return;
+        }
         var action = ActionButton(workspace.IsEndRequestRetry(session.Id) ? "Confirm original end request" : "End Session",
             () => RequestSessionEnd(workspace, session));
         action.Name = "EndOwnedSession";

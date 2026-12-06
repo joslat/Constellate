@@ -41,6 +41,8 @@ internal static class ControlledOwnedClaudeChild
     internal const string OtherNativeSession = "controlled-other-session";
     internal const string RefuseResumeFile = "refuse-resume";
     internal const string ResumeOtherSessionFile = "resume-other-session";
+    /// <summary>When present, the native session id a first process reports, in place of <see cref="NativeSession"/>.</summary>
+    internal const string NativeSessionFile = "native-session-id";
     internal static string KeptSessionFile(string native) => "kept-" + native;
     private static readonly Regex NamedInput = new("with this exact input: (\\{[^{}]*\\})", RegexOptions.CultureInvariant);
 
@@ -67,12 +69,14 @@ internal static class ControlledOwnedClaudeChild
 
         Journal(new { entry = "launch", args });
         var resumed = Array.IndexOf(args, "--resume") is var at and >= 0 && at + 1 < args.Length ? args[at + 1] : null;
+        var own = File.Exists(Path.Combine(control, NativeSessionFile))
+            ? (await File.ReadAllTextAsync(Path.Combine(control, NativeSessionFile))).Trim() : NativeSession;
         if (resumed is null)
         {
             if (!args.Contains("--no-session-persistence"))
             {
-                await File.WriteAllTextAsync(Path.Combine(control, KeptSessionFile(NativeSession)), "");
-                Journal(new { entry = "kept", session = NativeSession });
+                await File.WriteAllTextAsync(Path.Combine(control, KeptSessionFile(own)), "");
+                Journal(new { entry = "kept", session = own });
             }
         }
         else if (File.Exists(Path.Combine(control, RefuseResumeFile)) || !File.Exists(Path.Combine(control, KeptSessionFile(resumed))))
@@ -85,7 +89,7 @@ internal static class ControlledOwnedClaudeChild
             return 1;
         }
         else Journal(new { entry = "resumed", session = resumed });
-        var native = resumed is null ? NativeSession : File.Exists(Path.Combine(control, ResumeOtherSessionFile)) ? OtherNativeSession : resumed;
+        var native = resumed is null ? own : File.Exists(Path.Combine(control, ResumeOtherSessionFile)) ? OtherNativeSession : resumed;
         var initialization = await ReadAsync();
         if (initialization is not { } first || first.GetProperty("request").GetProperty("subtype").GetString() != "initialize") return 43;
         Emit(new { type = "control_response", response = new { request_id = first.GetProperty("request_id"), subtype = "success" } });

@@ -76,15 +76,15 @@ public sealed partial class LiveWorkspaceSession
             pendingEnd = null;
             endDispatched = false;
             resumingChat = null;
-            var started = Task.Run(() => RunBriefAsync(request, null, request.Task.Brief, interaction, stop.Token, ct), CancellationToken.None);
+            var started = Task.Run(() => RunBriefAsync(request, null, 0, request.Task.Brief, interaction, stop.Token, ct), CancellationToken.None);
             briefAttempts.Add(request.Task.TaskId, started);
             return latestBrief = started;
         }
     }
 
     /// <summary>One owned process: a first one for a saved task request, or one that continues a kept chat on its ledger session.</summary>
-    private async Task<OwnedBriefOutcome> RunBriefAsync(OwnedBriefRequest? request, ClaudeChatResumeRecord? resume, string brief,
-        ClaudeBriefSession interaction, CancellationToken stop, CancellationToken ct)
+    private async Task<OwnedBriefOutcome> RunBriefAsync(OwnedBriefRequest? request, ClaudeChatResumeRecord? resume, long framesBefore,
+        string brief, ClaudeBriefSession interaction, CancellationToken stop, CancellationToken ct)
     {
         using var cancellation = CancellationTokenSource.CreateLinkedTokenSource(ct, stop, baselineLifetime.Token);
         var token = cancellation.Token;
@@ -113,7 +113,7 @@ public sealed partial class LiveWorkspaceSession
             Interaction = interaction, RuleReadOnly = ruleReadOnly, CaptureReplies = true,
             Retention = !keepChat ? null : new ClaudeChatRetention
             {
-                ResumeNativeSession = resume?.NativeSession,
+                ResumeNativeSession = resume?.NativeSession, FramesBefore = framesBefore,
                 NativeSessionObserved = (native, cancel) => ObserveKeptChatAsync(session, task, native, model, ruleReadOnly, resume, cancel),
                 // Only End Session cancels this source, and only after the end request has its receipt.
                 EndRequested = () => stop.IsCancellationRequested
@@ -124,7 +124,7 @@ public sealed partial class LiveWorkspaceSession
         try { facts = await ClaudeBriefRun.ExecuteAsync(options, scope.RecordAsync, token).ConfigureAwait(false); }
         finally { interaction.ActivityChanged -= OnOwnedBriefActivityChanged; }
         if (!facts.CleanupConfirmed) lock (sync) briefCleanupUnconfirmed = true;
-        if (keepChat) SettleKeptChat(session, resume is not null, facts);
+        if (keepChat) await SettleKeptChatAsync(session, resume is not null, facts).ConfigureAwait(false);
         return new(task, session, facts);
     }
 

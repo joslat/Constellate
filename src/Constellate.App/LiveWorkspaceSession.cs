@@ -375,6 +375,9 @@ public sealed partial class LiveWorkspaceSession : IAsyncDisposable
         if (briefEnd is not null)
             try { await briefEnd.ConfigureAwait(false); }
             catch (Exception error) when (error is not OutOfMemoryException) { /* Request failures are shown by the original action. */ }
+        if (keptChatEnd is not null)
+            try { await keptChatEnd.ConfigureAwait(false); }
+            catch (Exception error) when (error is not OutOfMemoryException) { /* Request failures are shown by the original action. */ }
         if (taskFinish is not null)
             try { await taskFinish.ConfigureAwait(false); }
             catch (Exception error) when (error is not OutOfMemoryException) { /* The original save may need receipt readback. */ }

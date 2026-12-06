@@ -784,7 +784,9 @@ public sealed partial class MainWindow : Window
             FullDetail("Task id: " + task);
             Section("TASK BRIEF");
             Detail(brief, name: "OwnedSessionBrief");
-            Detail(session.Ended is { } ended ? "Process exited " + ReplayTime.Format(ended) : "Process exit not reported");
+            Detail(session.Ended is { } ended ? "Process exited " + ReplayTime.Format(ended)
+                : !_controller.IsReplay && !BrowsingArchive && _workspace?.KeptChatLastExit(session) is { } lastExit
+                    ? ChatResumePresentation.LastExit(lastExit) : "Process exit not reported");
             RenderOwnedSessionCommands(session);
             RenderOwnedSessionEnd(session);
             RenderChatResume(session);

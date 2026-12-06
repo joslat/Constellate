@@ -16,7 +16,7 @@ internal static class ChatResumePresentation
         "Constellate notes only where to find it, in its private run folder. " +
         "None of that context is written to the repository, the ledger or .mind.";
     internal const string Section = "SAVED CHAT";
-    internal const string Offer = "Claude Code kept its own context for this chat on this machine. " +
+    internal const string Offer = "This chat was started so that Claude Code keeps its own context for it on this machine. " +
         "Constellate is running no Claude Code process for it now.";
     internal const string LedgerNote = "Resume session starts Claude Code again on this session with that saved context. " +
         "The messages in Conversation are the ledger’s record, not Claude Code’s saved context.";
@@ -31,9 +31,16 @@ internal static class ChatResumePresentation
     internal const string HistoryKept = "The recorded conversation is kept.";
     internal const string Blocked = "This chat cannot be continued here. A message sent to it has no recorded result, " +
         "and the ledger takes no further turn after that.";
-    internal const string NotStarted = "Claude Code could not be started. The saved chat is unchanged.";
+    internal const string Incomplete = "Resume did not complete. Whether Claude Code started is not reported. " +
+        "Resume session can be tried again.";
+    internal const string KeptChatEnded = "End requested. The exit of this chat’s last Claude Code process was recorded.";
+    internal const string KeptChatEndUnconfirmed = "The end was not fully recorded. Use End Session again to confirm it.";
     internal const string Marker = "Claude Code was started again here to continue this chat. " +
         "The messages above are the ledger’s record. Claude Code’s saved context is not shown.";
+
+    /// <summary>The exit Constellate observed and holds privately while the chat stays open in the ledger.</summary>
+    internal static string LastExit(DateTimeOffset at) =>
+        "Last Claude Code process exited " + ReplayTime.Format(at) + ". The chat is kept, so the ledger records no end.";
 
     internal static string Closed(DateTimeOffset requested) =>
         "Session closed. End requested " + ReplayTime.Format(requested, seconds: true) + ". " + HistoryKept;
@@ -92,6 +99,44 @@ public sealed partial class MainWindow
             Detail(ChatResumePresentation.Closed(requested), name: "ConversationClosed");
     }
 
+    /// <summary>End Session for a kept chat that has no running process. It starts none.</summary>
+    private void RenderKeptChatEnd(LiveWorkspaceSession workspace, SessionNode session)
+    {
+        if (!workspace.CanEndKeptChat(session)) return;
+        var end = ActionButton("End Session", () =>
+        {
+            if (_windowClosed || !_endBriefAction.IsCompleted || !workspace.CanEndKeptChat(session)) return;
+            Task ended;
+            try { ended = workspace.EndKeptChatAsync(session, _windowLifetime.Token); }
+            catch (InvalidOperationException)
+            {
+                _endBriefStatus = (session.Id, "This session is no longer available to end.");
+                Refresh(this, EventArgs.Empty);
+                return;
+            }
+            _views[_controller.View].Focus(Avalonia.Input.NavigationMethod.Tab);
+            _endBriefStatus = (session.Id, "Recording the end request…");
+            _endBriefAction = PresentKeptChatEndAsync(session.Id, ended);
+            Refresh(this, EventArgs.Empty);
+        });
+        end.Name = "EndKeptChat";
+        end.IsEnabled = _endBriefAction.IsCompleted;
+        _details.Children.Add(end);
+    }
+
+    private async Task PresentKeptChatEndAsync(string session, Task ended)
+    {
+        var status = ChatResumePresentation.KeptChatEnded;
+        try { await ended.ConfigureAwait(false); }
+        catch (Exception error) when (error is not OutOfMemoryException) { status = ChatResumePresentation.KeptChatEndUnconfirmed; }
+        if (!Volatile.Read(ref _windowClosed)) Dispatcher.UIThread.Post(() =>
+        {
+            if (_windowClosed) return;
+            _endBriefStatus = (session, status);
+            Refresh(this, EventArgs.Empty);
+        });
+    }
+
     private Control ConversationResumeMarker()
     {
         var marker = new TextBlock
@@ -128,8 +173,8 @@ public sealed partial class MainWindow
         if (!Volatile.Read(ref _windowClosed)) Dispatcher.UIThread.Post(() =>
         {
             if (_windowClosed) return;
-            // What the process reported is read from the workspace. This line covers only a launch that never ran.
-            if (!started) _resumeStatus = (session, ChatResumePresentation.NotStarted);
+            // What a process reported is read from the workspace. This line covers a resume that ended with no such report.
+            if (!started) _resumeStatus = (session, ChatResumePresentation.Incomplete);
             Refresh(this, EventArgs.Empty);
         });
     }

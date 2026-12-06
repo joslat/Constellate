@@ -21,6 +21,13 @@ public sealed class ClaudeChatRetention
     /// <summary>The native session to continue, or null for a first process whose native session is to be kept.</summary>
     public string? ResumeNativeSession { get; init; }
 
+    /// <summary>
+    /// For a continued process: the highest frame ordinal the ledger already holds for this session. The frames of this
+    /// process are numbered after it, so that within the session one ordinal still names one frame. Each process starts
+    /// its own count at one, and the ledger ties a command to its echo and its result by ordinal within the session.
+    /// </summary>
+    public long FramesBefore { get; init; }
+
     /// <summary>Called once, with the native session id this process reported in its first initialization frame.</summary>
     public required Func<string, CancellationToken, Task> NativeSessionObserved { get; init; }
 
@@ -42,9 +49,11 @@ public sealed class ClaudeChatRetention
 /// <summary>
 /// What Constellate itself keeps in order to continue one opted-in chat: where Claude Code's own session is, and how the
 /// owned process was started. It holds no message, no reply and no credential.
+/// While the chat is open its ledger session has no end. The observed exit of its last process is held here, so that
+/// ending the chat without starting Claude Code again can record that exit as the session's end.
 /// </summary>
 public sealed record ClaudeChatResumeRecord(int Version, string Workspace, string Session, string Task, string Harness,
-    string NativeSession, string Checkout, string Model, bool RuleReadOnly);
+    string NativeSession, string Checkout, string Model, bool RuleReadOnly, DateTimeOffset? LastExitAt = null, int? LastExitCode = null);
 
 /// <summary>Private files under the app's run root, one for each kept chat. Never inside a workspace repository.</summary>
 public static class ClaudeChatResumeRecords
@@ -120,6 +129,7 @@ public static class ClaudeChatResumeRecords
     {
         const string task = "task:";
         return record is { Version: 1, Harness: HarnessName, Model: "sonnet" or "haiku" } &&
+            record.LastExitAt.HasValue == record.LastExitCode.HasValue &&
             record.Workspace is { Length: > 0 and <= ContractLimits.MaxIdentifierLength } &&
             record.Task is { } owned && owned.StartsWith(task, StringComparison.Ordinal) &&
             Guid.TryParseExact(owned[task.Length..], "N", out _) && record.Session == "session:" + owned[task.Length..] &&

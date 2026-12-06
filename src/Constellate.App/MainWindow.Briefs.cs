@@ -91,6 +91,7 @@ public sealed partial class MainWindow
                 null => "Session start or exit is unconfirmed. Check Timeline for recorded evidence.",
                 { CleanupConfirmed: false } => "Claude Code cleanup is unconfirmed.",
                 { StartRecorded: false } => "Brief saved. Session start is unconfirmed.",
+                { SessionLeftOpen: true } => "Claude Code process exited. The chat is kept.",
                 { EndRecorded: true, ExitCode: { } exit } => $"Claude Code process exited with code {exit}.",
                 { EndRecorded: true } => "Claude Code process exited.",
                 _ => "Claude Code started. Process exit is unconfirmed."

@@ -36,7 +36,8 @@ public sealed class ClaudeBriefOptions(StandardCliOptions launch, string checkou
             !Path.IsPathFullyQualified(Checkout) || !Directory.Exists(Checkout) ||
             string.IsNullOrWhiteSpace(Brief) || Brief.Length > ContractLimits.MaxTaskBriefLength ||
             Path.GetExtension(Launch.Executable).ToLowerInvariant() is ".cmd" or ".bat" or ".ps1" ||
-            Retention?.ResumeNativeSession is { } native && (Interaction is not { Continued: true } || !ClaudeChatRetention.IsNativeSessionId(native)))
+            Retention?.ResumeNativeSession is { } native && (Interaction is not { Continued: true } || !ClaudeChatRetention.IsNativeSessionId(native)) ||
+            Retention is { FramesBefore: < 0 } or { ResumeNativeSession: null, FramesBefore: not 0 })
             throw new InvalidDataException("The Claude task launch is invalid.");
         _ = new UTF8Encoding(false, true).GetByteCount(Brief);
         StandardCliLaunch.RealPath(Checkout);
@@ -62,6 +63,8 @@ public sealed record ClaudeBriefResult(StandardCliOutcome ProcessOutcome, bool S
     /// <summary>A continued process stopped by itself, or reported another session, before it reported the saved one.</summary>
     public bool ResumeRefused { get; init; }
     public bool ResumeSessionMismatch { get; init; }
+    /// <summary>When the exit of this process was observed, if its cleanup was confirmed.</summary>
+    public DateTimeOffset? ExitObservedAt { get; init; }
 }
 
 /// <summary>Records one original Claude process and, when requested, its final replies.</summary>
@@ -99,6 +102,7 @@ public static class ClaudeBriefRun
         // A continued process is bound to the saved native session before its first frame. Any other session is refused.
         string? nativeSession = resume;
         var nativeKept = resume is not null;
+        var framesBefore = resume is null ? 0 : retention!.FramesBefore;
         var nativeReported = false;
         var resumeMismatch = false;
         string? model = null;
@@ -162,7 +166,8 @@ public static class ClaudeBriefRun
             FileCaptureUnconfirmed = captured is { CaptureUnavailable: true } or { UnconfirmedOperations: > 0 },
             ToolDenialsReported = toolDenials, WriteToolOffered = writeOffered, MindConnectionReported = mindConnected,
             NativeSessionKept = retention is not null && nativeKept, SessionLeftOpen = leftOpen,
-            ResumeConfirmed = resume is not null && nativeReported, ResumeRefused = refused, ResumeSessionMismatch = resumeMismatch
+            ResumeConfirmed = resume is not null && nativeReported, ResumeRefused = refused, ResumeSessionMismatch = resumeMismatch,
+            ExitObservedAt = cleanupConfirmed && process.ExitCode is not null ? owner.ExitObservedAt : null
         };
 
         SceneEvent Lifecycle(SceneKind kind, DateTimeOffset at, object payload) => new(0, "task-run:" + binding.Session + ":" + kind,
@@ -170,6 +175,8 @@ public static class ClaudeBriefRun
 
         async Task AcceptAsync(ReadOnlyMemory<byte> bytes, long ordinal, DateTimeOffset received)
         {
+            // A continued process counts its frames from one again. They are numbered after the session's earlier ones.
+            ordinal += framesBefore;
             using var document = JsonDocument.Parse(bytes);
             var item = document.RootElement;
             if (item.ValueKind != JsonValueKind.Object) throw new InvalidDataException("Invalid Claude task frame.");
