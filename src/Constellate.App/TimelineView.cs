@@ -100,7 +100,10 @@ public sealed partial class TimelineCanvas(ReplayController controller, Func<Tim
     private readonly List<HitTarget> captions = [];
     private readonly List<(string Id, ToolCallState? State, Rect Bounds)> toolBeads = [];
     private readonly List<(IReadOnlyList<string> Calls, Rect Bounds, string Label)> toolBursts = [];
+    private readonly List<(string Id, Rect Bounds, int Earlier, string Text)> wordLabels = [];
     private Func<DateTimeOffset, double>? axis;
+    /// <summary>The words labels painted in the last frame: the words each one shows, where, and how many earlier words it counts.</summary>
+    internal IReadOnlyList<(string Id, Rect Bounds, int Earlier, string Text)> WordLabels => wordLabels;
     /// <summary>The tool-call beads painted in the last frame, with their state and where each was drawn.</summary>
     internal IReadOnlyList<(string Id, ToolCallState? State, Rect Bounds)> ToolBeads => toolBeads;
     /// <summary>The bursts painted in the last frame as one bracket each: the calls it holds, its span and its count.</summary>
@@ -136,6 +139,7 @@ public sealed partial class TimelineCanvas(ReplayController controller, Func<Tim
         captions.Clear();
         toolBeads.Clear();
         toolBursts.Clear();
+        wordLabels.Clear();
         axis = null;
         BeginObservationPaint();
         var model = projection();
@@ -190,9 +194,10 @@ public sealed partial class TimelineCanvas(ReplayController controller, Func<Tim
                 var word = new ObservationGlyph(mark, new(x, y), isUser ? Night.Text : Night.Secondary, isUser);
                 paintedObservations[ObservationKey(mark)] = word;
                 DrawObservation(context, word);
-                Text(context, mark.Label, Math.Max(Left, x - 345), y - 27, Night.Secondary, 11, 345);
                 Target(x, y, mark.Id, ReplaySelectionKind.RecordedTurn);
             }
+            WordsLabels(context, model.Marks.Where(item => item.Lane == lane.Id && item.Kind == TimelineMarkKind.Words && item.At is not null)
+                .Select(item => (item, X(item.At!.Value))).ToArray(), y - 27, Bounds.Width - Right);
         }
         for (var index = 0; index < ruleKeys.Length; index++)
         {
@@ -352,6 +357,96 @@ public sealed partial class TimelineCanvas(ReplayController controller, Func<Tim
         }
     }
 
+    private const double WordsLabelMax = 300, WordsLabelMin = 60, WordsLabelGap = 12, WordsLabelReach = 8;
+
+    private sealed class WordsLabel(TimelineMark newest, double from, double to, bool endsAtMark)
+    {
+        internal TimelineMark Newest { get; } = newest;
+        internal double From { get; set; } = from;
+        internal double To { get; } = to;
+        internal bool EndsAtMark { get; } = endsAtMark;
+        internal int Earlier { get; set; }
+    }
+
+    /// <summary>
+    /// The labels of one words lane, laid out so that no two overlap (the 6 December rehearsal drew words seconds apart over
+    /// each other). From the newest words back: a label shows the first line of its words; it ends over its mark where they fit
+    /// there, or else takes the side of the mark with more room, and keeps clear of the newer label on its right. Words whose
+    /// mark lies under a newer label, or that have no room left for a readable label, are not written over it: the newer label
+    /// beside them counts them ("2 earlier · ..."). Each mark stays at its recorded time; the words of a counted mark are read
+    /// on hover, the peek, or in the Inspector.
+    /// </summary>
+    private void WordsLabels(DrawingContext context, IReadOnlyList<(TimelineMark Mark, double X)> marks, double top, double right)
+    {
+        var ordered = marks.OrderByDescending(item => item.Mark.At).ThenByDescending(item => item.Mark.Id, StringComparer.Ordinal).ToArray();
+        var placed = new List<WordsLabel>();
+        var limit = right;
+        for (var index = 0; index < ordered.Length; index++)
+        {
+            var (mark, x) = ordered[index];
+            var natural = Natural(mark, 0);
+            var needed = Math.Min(natural, WordsLabelMin);
+            var to = Math.Min(x + WordsLabelReach, limit);
+            WordsLabel? label = null;
+            if (placed.Count == 0 || to >= x - WordsLabelReach)
+            {
+                // A label ends over its mark where its words fit there; otherwise it takes the side of the mark with more room.
+                var (endFrom, startFrom) = (Math.Max(Left, to - natural), Math.Max(Left, x - WordsLabelReach));
+                var startTo = Math.Min(limit, startFrom + natural);
+                var (ending, starting) = (to - endFrom, startTo - startFrom);
+                var endsAtMark = ending >= natural - 0.5 || ending >= starting;
+                var room = endsAtMark ? ending : starting;
+                if (room >= needed || placed.Count == 0 && room > 0)
+                    label = endsAtMark ? new(mark, endFrom, to, endsAtMark: true) : new(mark, startFrom, startTo, endsAtMark: false);
+            }
+            if (label is not null)
+            {
+                placed.Add(label);
+                limit = label.From - WordsLabelGap;
+                continue;
+            }
+            if (placed.Count == 0) continue;
+            var newer = placed[^1];
+            newer.Earlier++;
+            // A label that ends over its mark widens to the left for its count, never narrower than it was, and not over the
+            // next earlier mark, which may still have room for a label of its own.
+            if (newer.EndsAtMark)
+            {
+                var floor = index + 1 < ordered.Length ? Math.Max(Left, ordered[index + 1].X + WordsLabelReach + WordsLabelGap) : Left;
+                newer.From = Math.Min(newer.From, Math.Max(floor, newer.To - Natural(newer.Newest, newer.Earlier)));
+            }
+            limit = newer.From - WordsLabelGap;
+        }
+        foreach (var label in placed)
+        {
+            var text = WordsText(label.Newest, label.Earlier);
+            var format = FormatText(text, Night.Secondary, 11, label.To - label.From, mono: false);
+            if (label.Earlier > 0) format.SetForegroundBrush(Night.Muted, 0, CountPrefix(label.Earlier).Length);
+            var left = label.EndsAtMark ? label.To - format.Width : label.From;
+            using (context.PushOpacity(AppearanceOf(label.Newest))) context.DrawText(format, new(left, top));
+            wordLabels.Add((label.Newest.Id, new Rect(left, top, format.Width, format.Height), label.Earlier, text));
+        }
+    }
+
+    private static string CountPrefix(int earlier) => earlier.ToString(CultureInfo.InvariantCulture) + " earlier · ";
+    private static string WordsText(TimelineMark mark, int earlier) => (earlier > 0 ? CountPrefix(earlier) : "") + FirstLine(mark.Label);
+    private static double Natural(TimelineMark mark, int earlier) =>
+        Math.Ceiling(FormatText(WordsText(mark, earlier), Night.Secondary, 11, WordsLabelMax, mono: false).Width);
+    private static string FirstLine(string text)
+    {
+        var end = text.IndexOfAny(['\r', '\n']);
+        return end < 0 ? text : text[..end];
+    }
+
+    /// <summary>The peek of recorded words: their first lines, up to a short paragraph.</summary>
+    private static string Peek(string text)
+    {
+        var lines = text.Replace("\r", "", StringComparison.Ordinal).Split('\n');
+        var peek = string.Join("\n", lines.Take(3));
+        if (peek.Length > 280) return peek[..(char.IsHighSurrogate(peek[279]) ? 279 : 280)] + "…";
+        return lines.Length > 3 ? peek + " …" : peek;
+    }
+
     private const int BeadRows = 4;
     private const double BeadTop = 22, BeadHeight = 4, BeadRowStep = 5, BeadGap = 2, BeadMinWidth = 6, DashedBeadMinWidth = 14;
 
@@ -492,7 +587,9 @@ public sealed partial class TimelineCanvas(ReplayController controller, Func<Tim
         var id = target?.Identity.Id;
         if (id == hovered) return;
         hovered = id;
-        ToolTip.SetTip(this, target is { } found ? found.Description ??
+        // Recorded words are read on hover, the peek: the mark keeps its time, and a crowded lane counts them on a newer label.
+        ToolTip.SetTip(this, target is { } found ? found.Description ?? (found.Kind == ReplaySelectionKind.RecordedTurn &&
+            controller.Scene.Words.TryGetValue(found.Id, out var words) ? Peek(words.Text) + "\n" : "") +
             ReplayLabels.Tip(controller.Scene, found.Id, FullDetails, controller.Document.RecordingContext is not null) : null);
         InvalidateVisual();
     }

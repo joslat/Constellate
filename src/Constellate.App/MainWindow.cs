@@ -45,6 +45,8 @@ public sealed partial class MainWindow : Window
     private readonly TextBlock _attentionText = new() { VerticalAlignment = VerticalAlignment.Center };
     private readonly TextBlock _source = new() { Name = "SourceContext", Foreground = Night.Muted, FontSize = 11, TextWrapping = TextWrapping.Wrap };
     private readonly TextBlock _control = new() { Foreground = Night.Secondary, FontSize = 12, TextWrapping = TextWrapping.Wrap };
+    /// <summary>The Control line and "Explain Control": the checkpoint demo's, shown only where it applies.</summary>
+    private readonly Grid _controlRow;
     private readonly TextBlock _footerNote = Label("Above: what a session was given. Below: what it made.", 11, Night.Muted);
     private readonly Grid _center;
     private readonly Border _attention;
@@ -178,7 +180,7 @@ public sealed partial class MainWindow : Window
         var comparison = ActionButton("Explain Control", () => { RevealInspector(); _showComparison = true; _controller.Select(null, InspectorTab.Inspector); });
         comparison.Name = "InspectComparison";
         ToolTip.SetTip(comparison, "Explain the Control session: the separate summary rule it received, its deliveries and its file. This does not start work.");
-        var comparisonRow = new Grid { ColumnDefinitions = new ColumnDefinitions("*,Auto"), ColumnSpacing = 8 };
+        var comparisonRow = _controlRow = new Grid { ColumnDefinitions = new ColumnDefinitions("*,Auto"), ColumnSpacing = 8 };
         comparisonRow.Children.Add(_control); Grid.SetColumn(comparison, 1); comparisonRow.Children.Add(comparison); footer.Children.Add(comparisonRow);
         _footerNote.Name = "WorkspaceFooterNote"; footer.Children.Add(_footerNote);
         Grid.SetRow(footer, 2); stage.Children.Add(footer); center.Children.Add(stage); center.Children.Add(_handoverSheet);
@@ -425,7 +427,8 @@ public sealed partial class MainWindow : Window
             : _controller.View == ReplayView.Memory ? "Recorded rules, sessions, file versions and evidence at the selected time"
             : _controller.View == ReplayView.Presence ? "3 supported harness readers · 1 loaded workspace · current activity not reported"
             : narrative.Summary;
-        if (currentContext && _controller.View == ReplayView.Workspace && scene.Goal is null && scene.Words.Count == 0 && !scene.Checks.Values.Any(check => !check.IsFileDigest && check.Passed))
+        if (currentContext && _controller.View == ReplayView.Workspace && scene.Goal is null && scene.Words.Count == 0 &&
+            !scene.Checks.Values.Any(check => !check.IsFileDigest && check.Passed) && CheckpointDemoApplies)
             _subtitle.Text = _workspace!.ConfiguredTaskGoal + " · current configured task";
         _source.Text = "Source: " + (scene.Bases.Count == 0 ? "not reported" : string.Join(", ", scene.Bases)) + " · " + _controller.Document.OriginLabel.ToLowerInvariant() + " · timing shown in UTC";
         if (recording is not null) _source.Text += "\nDeclared recording context: " + recording.WorkspaceName +
@@ -471,6 +474,7 @@ public sealed partial class MainWindow : Window
         SetSurfaceVisible(_attention, !BrowsingArchive && (pending is not null || pendingFile is not null), animateSurfaces,
             visible => _center.RowDefinitions[2].Height = new GridLength(visible ? 40 : 0));
         _control.Text = narrative.ControlSummary;
+        _controlRow.IsVisible = CheckpointDemoApplies;
         _workspaceScroll.VerticalScrollBarVisibility = scene.Worktrees.Bands.Count > 0 ? ScrollBarVisibility.Auto : ScrollBarVisibility.Disabled;
         _canvas.InvalidateMeasure();
         _reviewHandover.IsVisible = _controller.View != ReplayView.Presence;
@@ -594,9 +598,12 @@ public sealed partial class MainWindow : Window
         RenderSelectedSource(selectedFile ? scene.Artifacts[id!] : null);
         if (showMemory) RenderContextMemory(id);
         RenderOwnedBriefDetails();
-        if (!selectedFile && !BrowsingArchive && (_controller.View != ReplayView.Timeline || scene.TaskBriefs.Count == 0)) RenderLiveWorkflow();
-        // The graph is the Workspace default, so a live action's outcome must stay readable beside a selected file too.
-        else if (_workspace is not null && _controller.View == ReplayView.Workspace && _actionNotice is not null) Detail(_actionNotice, name: "ActionNotice");
+        var checkpointTask = !selectedFile && !BrowsingArchive && (_controller.View != ReplayView.Timeline || scene.TaskBriefs.Count == 0);
+        if (checkpointTask && CheckpointDemoApplies) RenderLiveWorkflow();
+        // The graph is the Workspace default, so a live action's outcome must stay readable beside a selected file too, and in
+        // a workspace the checkpoint demo does not apply to, where its task is not shown.
+        else if (_workspace is not null && (checkpointTask || _controller.View == ReplayView.Workspace) && _actionNotice is not null)
+            Detail(_actionNotice, name: "ActionNotice");
         if (showMemory) return;
         if (id is null)
         {
@@ -729,6 +736,7 @@ public sealed partial class MainWindow : Window
             foreach (var delivery in scene.Deliveries.Where(delivery => delivery.Revision == head))
             { Link((scene.Sessions.GetValueOrDefault(delivery.Session)?.Role ?? "Role not reported") + " · " + delivery.Basis, delivery.Packet); FullDetail(delivery.Packet); }
         }
+        if (!CheckpointDemoApplies) return;
         Section(_controller.HarnessFilter is null ? "CONTROL" : "CONTROL · WHOLE WORKSPACE");
         Detail(ReplayNarrative.For(scene).ControlSummary);
     }

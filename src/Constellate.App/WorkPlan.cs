@@ -7,6 +7,13 @@ namespace Constellate.App;
 /// <summary>One line of PLAN.md, "- [ ] step" or "- [x] step". A tick is the session's own claim, written in the file.</summary>
 internal sealed record PlanStep(int Number, string Text, bool Ticked)
 {
+    /// <summary>
+    /// The step's words as the plan shows them and the Overseer quotes them: without a leading repeat of the step's own number
+    /// ("3. ", "3) ", "Step 3: "), so that the number is written once. The number is the step's place in the plan; words that
+    /// start with any other number are kept as written.
+    /// </summary>
+    internal string Words => WorkPlan.WithoutOwnNumber(Number, Text);
+
     /// <summary>The recorded version from which the tick has stood without a break: who wrote that version, and when it was observed.</summary>
     internal ArtifactNode? TickedIn { get; init; }
     internal DateTimeOffset? TickedAt { get; init; }
@@ -27,6 +34,17 @@ internal sealed partial record WorkPlan(ArtifactNode Version, DateTimeOffset? Ve
 {
     [GeneratedRegex(@"^\s*[-*]\s+\[([ xX])\]\s+(.*\S)\s*$", RegexOptions.CultureInvariant)]
     private static partial Regex StepLine();
+
+    [GeneratedRegex(@"^(?:step\s+)?(?<number>[0-9]{1,9})(?:[.)]|\s*:)\s+(?=\S)", RegexOptions.CultureInvariant | RegexOptions.IgnoreCase)]
+    private static partial Regex LeadingNumber();
+
+    /// <summary>The words without a leading "3. ", "3) " or "Step 3: " when 3 is <paramref name="number"/>; otherwise the words as written.</summary>
+    internal static string WithoutOwnNumber(int number, string text)
+    {
+        var match = LeadingNumber().Match(text);
+        return match.Success && int.Parse(match.Groups["number"].Value, System.Globalization.CultureInfo.InvariantCulture) == number
+            ? text[match.Length..] : text;
+    }
 
     internal IReadOnlyList<PlanStep> Open => Steps.Where(step => !step.Ticked).ToArray();
 
@@ -135,9 +153,10 @@ internal sealed partial record WorkPlan(ArtifactNode Version, DateTimeOffset? Ve
             .TakeLast(OverseerPlanFollowUp.MaxReceived)
             .Select(rule => new OverseerReceivedItem(rule.Key, rule.Id, rule.Kind, rule.Text!))
             .ToArray();
-        var draft = new OverseerPlanFollowUp(Version.Id, open.Select(step => step.Number).ToArray(), open[0].Text, received,
+        // The step number is carried in Open; the quoted words do not repeat it.
+        var draft = new OverseerPlanFollowUp(Version.Id, open.Select(step => step.Number).ToArray(), open[0].Words, received,
             permission, standing, ordinal);
-        if (draft.Prompt.Length <= ContractLimits.MaxTaskBriefLength && open[0].Text.Length <= ContractLimits.MaxRevisionTextLength) return draft;
+        if (draft.Prompt.Length <= ContractLimits.MaxTaskBriefLength && open[0].Words.Length <= ContractLimits.MaxRevisionTextLength) return draft;
         unavailable = "No draft: the next step's words and the practices received do not fit in one follow-up.";
         return null;
     }

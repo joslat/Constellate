@@ -36,9 +36,14 @@ public sealed class OverseerPlanTests(ITestOutputHelper output)
     private const string Done = "Keep going ended: every step in PLAN.md is ticked.";
     private const string KeepGoing = "Keep going until every step is ticked";
 
+    /// <summary>
+    /// The plan's lines. Three of them start with their own number, written as sessions write them ("1. ", "Step 3: ", "4) "):
+    /// the plan shows each number once and the Overseer quotes the words without it (6 December rehearsal), so every
+    /// expectation below reads as for unnumbered steps.
+    /// </summary>
     private static string Steps(params bool[] ticked)
     {
-        string[] words = ["Write the importer", "Write the exporter", "Add the unit tests", "Add the integration test"];
+        string[] words = ["1. Write the importer", "Write the exporter", "Step 3: Add the unit tests", "4) Add the integration test"];
         return string.Concat(words.Take(ticked.Length).Select((step, index) => "- [" + (ticked[index] ? "x" : " ") + "] " + step + "\n"));
     }
 
@@ -94,6 +99,7 @@ public sealed class OverseerPlanTests(ITestOutputHelper output)
             "Practices you received:\n- Practice: " + Said;
         Assert.Equal(new[] { Overseer, Stopped, first, "Send", KeepGoing }, work.OverseerRows().Take(5));
         Assert.Contains(Asks, work.OverseerRows());
+        Capture(window, "overseer-plan-stopped-timeline-and-plan-1440x900.png", reveal: "PlanStep1");
         // Shown, not sent.
         await work.QuietAsync();
         Assert.Empty(Commands(controller));
@@ -146,6 +152,7 @@ public sealed class OverseerPlanTests(ITestOutputHelper output)
         Assert.Equal(new[] { Brief, AskForPlan }.Concat(commands.Select(command => command.Text!)), work.Messages());
         Assert.All(Enumerable.Range(1, 4), step => Assert.StartsWith("[x] ", work.Named("PlanStep" + step)));
         Assert.Null(work.Named("OverseerPlanDraft"));
+        Capture(window, "overseer-plan-done-timeline-and-plan-1440x900.png", reveal: "PlanStep1");
         await work.QuietAsync();
         Assert.Equal(3, Commands(controller).Length);
 
@@ -307,7 +314,7 @@ public sealed class OverseerPlanTests(ITestOutputHelper output)
         internal void Fail(int turn) => File.WriteAllText(Path.Combine(folder, ControlledOwnedClaudeChild.FailFile(turn)), "");
     }
 
-    private sealed class PlanWork : IAsyncDisposable
+    internal sealed class PlanWork : IAsyncDisposable
     {
         private readonly ITestOutputHelper output;
         private readonly LiveWorkspaceTests.Paths paths;
@@ -565,6 +572,17 @@ public sealed class OverseerPlanTests(ITestOutputHelper output)
         Assert.True(button.IsEffectivelyVisible && button.IsEffectivelyEnabled, button.Name + " is not available.");
         button.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
         Settle();
+    }
+
+    /// <summary>A headless frame of the window at 1440 by 900, beside the other rendered test frames; no desktop window is opened.</summary>
+    internal static void Capture(Window window, string name, string? reveal = null)
+    {
+        (window.Width, window.Height) = (1440, 900);
+        Settle();
+        if (reveal is not null) { window.GetLogicalDescendants().OfType<TextBlock>().Single(block => block.Name == reveal).BringIntoView(); Settle(); }
+        using var frame = window.CaptureRenderedFrame(); Assert.NotNull(frame);
+        var directory = Path.Combine(AppContext.BaseDirectory, "Rendered"); Directory.CreateDirectory(directory);
+        frame.Save(Path.Combine(directory, name), Avalonia.Media.Imaging.PngBitmapEncoderOptions.Default);
     }
 
     private static void Settle()

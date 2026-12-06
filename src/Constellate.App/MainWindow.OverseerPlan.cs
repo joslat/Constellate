@@ -121,7 +121,7 @@ public sealed partial class MainWindow
         if (plan.Steps.Count == 0) Detail("No step lines (\"- [ ] step\") in this version.", name: "PlanNoSteps");
         foreach (var step in plan.Steps)
         {
-            Detail((step.Ticked ? "[x] " : "[ ] ") + step.Number + ". " + step.Text, name: "PlanStep" + step.Number);
+            Detail((step.Ticked ? "[x] " : "[ ] ") + step.Number + ". " + step.Words, name: "PlanStep" + step.Number);
             if (step.TickedIn is { } version)
                 Detail(step.TickedWhenFirstRecorded ? "already ticked when first recorded"
                     : "ticked in the version written by " + TraceLabel(version.Session) + " at " + ReplayTime.Format(step.TickedAt, seconds: true),
