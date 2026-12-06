@@ -36,6 +36,7 @@ public sealed partial class MainWindow
 
     private void RefreshComprehension(bool animate = true)
     {
+        RestoreLedgerHeader();
         var scene = _controller.Scene;
         var newer = _controller.Document.Events.Count(item => item.Seq > scene.Seq);
         var latest = _controller.IsConnected && _controller.FollowingLive;
@@ -130,6 +131,7 @@ public sealed partial class MainWindow
         RefreshSelectionLead();
         RefreshStory(animate);
         RefreshTaskBrowser(animate);
+        ApplyGitHistoryHeader();
     }
 
     // Essential pitch, only when exactly one rule's current revision is a non-imported human statement that

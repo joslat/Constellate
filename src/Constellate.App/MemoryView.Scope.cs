@@ -24,6 +24,8 @@ public sealed partial class MemoryView
     internal bool IsWorkspaceScope => memoryScope == MemoryScope.Workspace;
     internal bool IsBuildScope => memoryScope == MemoryScope.BuildHistory;
     internal event Action? TaskTimelineOpened;
+    /// <summary>Raised after the scope crosses into or out of Git history, so the page around the view can say what is shown.</summary>
+    internal event Action? BuildScopeChanged;
 
     internal void ChooseRecordedTask(string id)
     {
@@ -50,7 +52,7 @@ public sealed partial class MemoryView
             else if (crossing) LeaveBuildHistory();
             memoryScope = next;
             scroll.Offset = default;
-            if (crossing) { FillGraphLegends(IsBuildScope); ApplyMemoryLayout(); }
+            if (crossing) { FillGraphLegends(IsBuildScope); ApplyMemoryLayout(); BuildScopeChanged?.Invoke(); }
             else Refresh();
         };
         scopeTarget.SelectionChanged += (_, _) =>

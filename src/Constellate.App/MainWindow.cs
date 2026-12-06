@@ -37,9 +37,9 @@ public sealed partial class MainWindow : Window
     private readonly Border _enteredBalancesHost = new() { Name = "EnteredBalancesHost", IsVisible = false };
     private RecordedReplayContext? _recordedDetailsContext;
     private bool _detailsPresenceOrder;
-    private readonly TextBlock _heading = new() { FontSize = 20, FontWeight = FontWeight.SemiBold };
+    private readonly TextBlock _heading = new() { Name = "ViewHeading", FontSize = 20, FontWeight = FontWeight.SemiBold };
     private readonly TextBlock _viewLabel = new() { FontSize = 11, Foreground = Night.Muted };
-    private readonly TextBlock _subtitle = new() { Foreground = Night.Secondary, TextWrapping = TextWrapping.Wrap };
+    private readonly TextBlock _subtitle = new() { Name = "ViewSubtitle", Foreground = Night.Secondary, TextWrapping = TextWrapping.Wrap };
     private readonly TextBlock _clock = new() { FontFamily = Night.Mono, VerticalAlignment = VerticalAlignment.Center };
     private readonly TextBlock _breadcrumb = new() { Name = "ScopeBreadcrumb", VerticalAlignment = VerticalAlignment.Center, TextTrimming = TextTrimming.CharacterEllipsis };
     private readonly TextBlock _attentionText = new() { VerticalAlignment = VerticalAlignment.Center };
@@ -83,6 +83,7 @@ public sealed partial class MainWindow : Window
         _memory.RetryRequested += () => BeginMemoryAction(null, retry: true);
         _memory.RetentionRequested += BeginRuleRetention;
         _memory.TaskTimelineOpened += () => _views[ReplayView.Timeline].Focus(NavigationMethod.Tab);
+        _memory.BuildScopeChanged += () => RefreshComprehension();
         Width = 1440;
         Height = 900;
         MinWidth = 1100;
@@ -383,6 +384,7 @@ public sealed partial class MainWindow : Window
 
     private void Refresh(object? sender, EventArgs args)
     {
+        RestoreLedgerHeader();
         RefreshReplayTransport();
         AdvanceOverseerGrant();
         var navigationFocus = NavigationActionFocus();

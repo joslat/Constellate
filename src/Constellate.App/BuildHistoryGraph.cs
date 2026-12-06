@@ -165,8 +165,8 @@ internal static class BuildHistoryGraph
             : ", from " + sources.Length.ToString(CultureInfo.InvariantCulture) + " replaced revisions; each line gives its own count";
         var scope = subject is null ? "No query-result lines are drawn yet"
             : drawn.Length == 0 ? "No query-result lines for " + subject + ": the query returned no rows for it"
-            : "Query-result lines drawn for " + subject + ": " + drawn.Length.ToString(CultureInfo.InvariantCulture) + " of " +
-              history.Areas.Count.ToString(CultureInfo.InvariantCulture) + " rows" + total;
+            : "Query-result lines drawn for " + subject + ": " + drawn.Length.ToString("N0", CultureInfo.InvariantCulture) + " of " +
+              history.Areas.Count.ToString("N0", CultureInfo.InvariantCulture) + " rows" + total;
         return scope + ". " + revisions.ToString(CultureInfo.InvariantCulture) + (revisions == 1 ? " replaced revision has" : " replaced revisions have") +
             " such areas; select a rule, a revision or an area to draw its lines.";
     }
