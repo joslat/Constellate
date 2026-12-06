@@ -1,3 +1,7 @@
+using System.ComponentModel;
+using Avalonia.Controls;
+using Avalonia.Layout;
+using Avalonia.Media;
 using Constellate.Contracts;
 
 namespace Constellate.App;
@@ -5,6 +9,18 @@ namespace Constellate.App;
 public sealed partial class MainWindow
 {
     private CancellationTokenSource? _sourceRead;
+    private Func<string?>? _checkoutSource;
+
+    /// <summary>The one call to the shell. Tests replace it; the app runs nothing an agent wrote through it.</summary>
+    internal Action<string> OpenWithShell { get; set; } = RecordedFileOpening.OpenWithSystem;
+    /// <summary>This machine's checkout of the workspace, or null when the window has none (a recording, a preview).</summary>
+    internal Func<string?> WorkspaceCheckout
+    {
+        get => _checkoutSource ?? (() => _workspace?.CheckoutLocation.Checkout);
+        set => _checkoutSource = value;
+    }
+    /// <summary>Completes when the latest Open has compared the file on disk and, if it may, handed it to the shell.</summary>
+    internal Task FileOpenCompletion { get; private set; } = Task.CompletedTask;
 
     private void RenderSelectedSource(ArtifactNode? artifact)
     {
@@ -68,6 +84,7 @@ public sealed partial class MainWindow
         var name = Path.GetFileName(artifact.Path.Replace('\\', '/'));
         DetailTitle(name, _fileSource);
         if (name != artifact.Path) Detail(artifact.Path, literal: true, parent: _fileSource);
+        _fileSource.Children.Add(FileOpenRow(artifact));
         if (loading)
         {
             Detail("Loading recorded source…", name: "ArtifactSourceLoading", parent: _fileSource);
@@ -80,5 +97,62 @@ public sealed partial class MainWindow
         }
         Section("RECORDED SOURCE", _fileSource);
         RenderSourceText("RecordedArtifactSource", bytes.Value.Span, sequence, _fileSource);
+    }
+
+    /// <summary>"Open" on a file version: the file on disk, with the system's default program, when it still has the
+    /// recorded digest. Otherwise the screen says it changed and offers to open it anyway. Not offered where this window
+    /// has no checkout of the workspace, nor for a file type that could run as a program.</summary>
+    private Control FileOpenRow(ArtifactNode artifact)
+    {
+        var panel = new StackPanel { Name = "RecordedFileOpen", Spacing = 6 };
+        var note = new TextBlock { Name = "RecordedFileOpenNote", FontSize = 12, Foreground = Night.Secondary, TextWrapping = TextWrapping.Wrap };
+        var reason = WorkspaceCheckout() is null
+            ? _controller.Document.Origin == ReplayOrigin.AuthoredFixture ? RecordedFileOpening.AuthoredPreview : RecordedFileOpening.NotOnThisMachine
+            : !RecordedFileOpening.IsDocument(artifact.Path) ? RecordedFileOpening.NotADocument : null;
+        if (reason is not null)
+        {
+            note.Text = reason;
+            panel.Children.Add(note);
+            return panel;
+        }
+        note.IsVisible = false;
+        var open = new Button { Name = "OpenRecordedFile", Content = "Open" };
+        var anyway = new Button { Name = "OpenRecordedFileAnyway", Content = "Open anyway", IsVisible = false };
+        anyway.Classes.Add("quiet");
+        ToolTip.SetTip(open, "Opens this file on disk with the system's default program when it still has the recorded digest. Constellate runs nothing an agent wrote.");
+        ToolTip.SetTip(anyway, "Opens the file on disk as it is now, with the system's default program.");
+        open.Click += (_, _) => FileOpenCompletion = OpenRecordedFileAsync(artifact, note, anyway, force: false);
+        anyway.Click += (_, _) => FileOpenCompletion = OpenRecordedFileAsync(artifact, note, anyway, force: true);
+        panel.Children.Add(new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8, Children = { open, anyway } });
+        panel.Children.Add(note);
+        return panel;
+    }
+
+    private async Task OpenRecordedFileAsync(ArtifactNode artifact, TextBlock note, Button anyway, bool force)
+    {
+        var checkout = WorkspaceCheckout();
+        var path = checkout is null ? null : RecordedFileOpening.Locate(checkout, artifact.Path);
+        FileOnDisk disk;
+        try { disk = path is null ? FileOnDisk.Missing : await Task.Run(() => RecordedFileOpening.Compare(path, artifact.Digest)); }
+        catch (Exception error) when (error is IOException or UnauthorizedAccessException) { disk = FileOnDisk.Missing; }
+        if (_windowClosed) return;
+        var open = disk == FileOnDisk.Same || force && disk is FileOnDisk.Changed or FileOnDisk.NotComparable;
+        string text;
+        if (open)
+        {
+            try { OpenWithShell(path!); text = RecordedFileOpening.Opened; }
+            catch (Exception error) when (error is Win32Exception or InvalidOperationException or IOException or PlatformNotSupportedException)
+            { text = RecordedFileOpening.OpenFailed; }
+        }
+        else text = disk switch
+        {
+            FileOnDisk.Changed => RecordedFileOpening.Changed,
+            FileOnDisk.NotComparable => RecordedFileOpening.NotComparable,
+            FileOnDisk.Link => RecordedFileOpening.Link,
+            _ => RecordedFileOpening.Missing
+        };
+        note.Text = text;
+        note.IsVisible = true;
+        anyway.IsVisible = !open && disk is FileOnDisk.Changed or FileOnDisk.NotComparable;
     }
 }

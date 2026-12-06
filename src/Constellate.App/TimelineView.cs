@@ -22,6 +22,7 @@ public sealed class TimelineView : Grid
     private readonly Button deliveries = new() { Name = "TimelineDeliveriesButton", Content = "All deliveries", FontSize = 11 };
     internal bool FullDetails { get => canvas.FullDetails; set => canvas.FullDetails = value; }
     internal bool ReducedMotion { get => canvas.ReducedMotion; set => canvas.ReducedMotion = value; }
+    internal IReadOnlyList<string> VisibleNodeIds => canvas.VisibleNodeIds;
     public bool ReplacedDeliveriesOnly { get; private set; }
     public TimelineProjection Projection => TimelineProjection.Create(controller.Document, controller.Scene, ReplacedDeliveriesOnly, controller.HarnessFilter);
 

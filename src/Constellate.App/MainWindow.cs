@@ -68,6 +68,7 @@ public sealed partial class MainWindow : Window
         _allowanceSource = workspace.Harness;
         workspace.OwnedBriefActivityChanged += OnOwnedBriefActivityChanged;
         Refresh(this, EventArgs.Empty);
+        _ = AnnounceHomeRegistrationAsync(workspace);
     }
 
     public MainWindow(ReplayController controller, LiveLedgerSession? live = null)
@@ -270,6 +271,7 @@ public sealed partial class MainWindow : Window
         _ruleApprovalFoot = Surface(composer, Night.Panel, new Thickness(0,1,0,0)); Grid.SetRow(_ruleApprovalFoot, 2); side.Children.Add(_ruleApprovalFoot);
         _conversationFoot = BuildConversationComposer(); Grid.SetRow(_conversationFoot, 2); side.Children.Add(_conversationFoot);
         BuildInspectorRail(body, side);
+        AttachRelateWrites(root);
         Content = root;
         controller.Changed += Refresh;
         if (live is not null) Opened += (_, _) => live.Start();
@@ -279,6 +281,7 @@ public sealed partial class MainWindow : Window
         {
             controller.Changed -= Refresh;
             StopReplayPlayback();
+            StopWriteLine();
             SettleSurfaces();
             CloseConnection();
         };
@@ -387,6 +390,7 @@ public sealed partial class MainWindow : Window
 
     private void Refresh(object? sender, EventArgs args)
     {
+        ObserveRelateWrites();
         RestoreLedgerHeader();
         RefreshReplayTransport();
         AdvanceOverseerGrant();
