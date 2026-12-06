@@ -61,7 +61,8 @@ public sealed partial class MemoryView : Grid
         };
         Grid.SetColumn(retention, 2); filters.Children.Add(retention);
         Grid.SetRow(retentionNotice, 1); Grid.SetColumnSpan(retentionNotice, 3); filters.Children.Add(retentionNotice);
-        Children.Add(new StackPanel { Spacing = 10, Children = { CreateMemoryScopeBar(), filters, CreateBuildHistoryPanel() } });
+        AddPersonalPromotion(filters);
+        Children.Add(new StackPanel { Spacing = 10, Children = { CreateMemoryScopeBar(), filters, CreateBuildHistoryPanel(), CreatePersonalPanel() } });
         scroll.Content = content;
         Grid.SetRow(scroll, 1); Children.Add(scroll);
         Grid.SetRow(memoryGraphPanel, 1); Children.Add(memoryGraphPanel);
@@ -79,6 +80,7 @@ public sealed partial class MemoryView : Grid
 
     private void PresentRetention(MemoryDecision? selectedDecision)
     {
+        PresentPersonalPromotion(selectedDecision);
         var (owned, busy, pendingRevision, pendingPin) = retentionState;
         retentionTarget = null;
         var selected = controller.LedgerSelection;
@@ -103,6 +105,7 @@ public sealed partial class MemoryView : Grid
         scroll.IsVisible = ShowsRuleList;
         memoryGraphPanel.IsVisible = !scroll.IsVisible;
         buildPanel.IsVisible = IsBuildScope;
+        PresentPersonalPanel();
         if (!scroll.IsVisible)
         {
             decisionControls.IsVisible = workspaceSearch.IsVisible = false;

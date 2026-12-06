@@ -21,6 +21,9 @@ public sealed record LiveWorkspaceOptions(string DotnetPath, string? RelateBinar
     public Uri? MemoryOllamaEndpoint { get; init; }
     [JsonIgnore]
     internal WorkspaceSelection? DesktopSelection { get; init; }
+    /// <summary>The folder of the home store, which holds the personal mind. Null opens no home store: nothing is read or
+    /// written outside the workspace. The desktop launch supplies the profile default; see <see cref="HomeStore.DefaultRoot()"/>.</summary>
+    public string? HomeRoot { get; init; }
 
     internal (string Binary, string Root, string Dotnet, string HostDll) Validate()
     {
@@ -56,6 +59,14 @@ public sealed record LiveWorkspaceOptions(string DotnetPath, string? RelateBinar
             if (!Path.IsPathFullyQualified(WorkspacePath)) throw new ArgumentException("A selected workspace requires an absolute path.");
             if (DesktopSelection?.Create == true) WorkspaceSelection.RequireNewCheckout(WorkspacePath);
             else RequireRealDirectory(WorkspacePath);
+        }
+        if (HomeRoot is not null)
+        {
+            if (!Path.IsPathFullyQualified(HomeRoot)) throw new ArgumentException("The home store requires an absolute folder.");
+            // Personal rules never enter a repository: the home store cannot be a workspace's folder or lie inside one.
+            if (WorkspacePath is not null && (HomeStore.IsWithin(HomeRoot, WorkspacePath) || HomeStore.IsWithin(WorkspacePath, HomeRoot)))
+                throw new ArgumentException("The home store must be outside the workspace repository.");
+            RequireRealDirectory(HomeRoot, allowMissing: true);
         }
         return (binary, root, dotnet, host);
     }

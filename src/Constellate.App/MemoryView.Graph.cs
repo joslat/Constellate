@@ -40,6 +40,7 @@ public sealed partial class MemoryView
     private MemoryGraph memoryGraph = MemoryGraph.Empty;
     private MemoryGraphSelection graphSelection;
     private (ReplayScene Scene, ReplayDocument Document, MemoryScope Scope, string? Target, HarnessId? Filter)? presentedGraph;
+    private bool personalLegends;
     private bool showGraphEdges;
     private bool graphSelectionInitialized;
     private bool syncGraphSelection;
@@ -182,12 +183,15 @@ public sealed partial class MemoryView
         nodeLegend.Children.Clear(); relationshipLegend.Children.Clear();
         // An outside repository's store has no manifest: its rules are the headings of its instruction files.
         var outside = build && buildLoad?.History?.Outside is not null;
+        // The Personal scope of a home store draws what that store holds, so its legends say what is stored there.
+        var home = personalLegends = !build && ShowsPersonalMind;
         var size = Text(build ? BuildNodeSizeLegend : NodeSizeLegend, 10, Night.Secondary);
         size.Name = "MemoryGraphNodeSizeLegend";
         nodeLegend.Children.Add(size);
         var kinds = nodeLegend;
         MemoryGraphKind[] shown = build ? [MemoryGraphKind.Decision, MemoryGraphKind.Revision, MemoryGraphKind.Area]
-            : Enum.GetValues<MemoryGraphKind>().Where(kind => kind != MemoryGraphKind.Area).ToArray();
+            : home ? PersonalMindGraph.NodeKinds.Select(entry => entry.Kind).ToArray()
+            : Enum.GetValues<MemoryGraphKind>().Where(kind => kind is not (MemoryGraphKind.Area or MemoryGraphKind.PersonalItem or MemoryGraphKind.Instance)).ToArray();
         foreach (var kind in shown)
         {
             var row = new WrapPanel { ItemSpacing = 6, LineSpacing = 2 };
@@ -196,6 +200,7 @@ public sealed partial class MemoryView
             if (kind == MemoryGraphKind.Revision) row.Children.Add(Badge(MemoryGraphCanvas.Mark(kind), MemoryGraphCanvas.NodeTone(kind, attention: true)));
             var label = kind switch
             {
+                _ when home => PersonalMindGraph.NodeKinds.First(entry => entry.Kind == kind).Label,
                 MemoryGraphKind.Revision when build => "Revision · amber when replaced",
                 MemoryGraphKind.Decision when outside => "Rule · a heading of an instruction file",
                 MemoryGraphKind.Decision when build => "Rule · its title, from the manifest",
@@ -209,7 +214,8 @@ public sealed partial class MemoryView
             row.Children.Add(Text(label, 10, Night.Secondary)); kinds.Children.Add(row);
         }
         relationshipLegend.Children.Add(Text("Arrows point from source to target.", 10, Night.Secondary));
-        foreach (var (relationship, meaning) in outside ? BuildHistoryGraph.OutsideRelationships : build ? BuildHistoryGraph.Relationships : MemoryGraph.Relationships)
+        foreach (var (relationship, meaning) in outside ? BuildHistoryGraph.OutsideRelationships : build ? BuildHistoryGraph.Relationships
+            : home ? PersonalMindGraph.Relationships : MemoryGraph.Relationships)
             relationshipLegend.Children.Add(Text(relationship + " · " + meaning, 10, Night.Secondary));
 
         static Control Badge(string glyph, IBrush color) => new Border
@@ -274,8 +280,16 @@ public sealed partial class MemoryView
     {
         var target = memoryScope is MemoryScope.Task or MemoryScope.Session && scopeTarget.SelectedItem is ScopeTarget current ? current.Id : null;
         var scope = (scene, controller.Document, memoryScope, target, filter);
-        var changed = presentedGraph != scope;
-        if (!changed && !syncGraphSelection) return;
+        // The Personal scope of a home store draws that store's answer. It does not move with the clock or the live feed.
+        var homeGraph = ShowsPersonalMind;
+        var snapshot = homeGraph ? personal.Snapshot : null;
+        var changed = homeGraph ? presentedGraph?.Scope != MemoryScope.Personal || !ReferenceEquals(presentedPersonal, snapshot) : presentedGraph != scope;
+        if (homeGraph != personalLegends) FillGraphLegends(false);
+        if (!changed && !syncGraphSelection)
+        {
+            if (homeGraph) graphEmpty.Text = PersonalGraphEmptyText();
+            return;
+        }
         if (changed)
         {
             // Same workspace, scope, target and filter: only the clock moved or the live feed grew (each live update is a
@@ -283,7 +297,9 @@ public sealed partial class MemoryView
             var continuing = presentedGraph is { } previous && previous.Document.Workspace == controller.Document.Workspace &&
                 previous.Scope == memoryScope && previous.Target == target && previous.Filter == filter;
             presentedGraph = scope;
-            memoryGraph = MemoryGraph.At(scene, controller.Document, memoryScope, target, filter);
+            presentedPersonal = snapshot;
+            memoryGraph = homeGraph ? snapshot is null ? MemoryGraph.Empty : PersonalMindGraph.Create(snapshot)
+                : MemoryGraph.At(scene, controller.Document, memoryScope, target, filter);
             var canvasFocused = graphCanvas.IsFocused;
             graphCanvas.SetGraph(memoryGraph, scene, continuing);
             if (canvasFocused && !graphCanvas.Focusable && controller.View == ReplayView.Memory) scopeChoice.Focus(NavigationMethod.Tab);
@@ -303,7 +319,7 @@ public sealed partial class MemoryView
         graphCanvas.SetSelection(graphSelection);
         locate.IsEnabled = VisibleGraphItem(graphSelection);
         graphEmpty.IsVisible = memoryGraph.Nodes.Count == 0;
-        graphEmpty.Text = memoryScope == MemoryScope.Personal ? "Personal memory needs a connected home mind."
+        graphEmpty.Text = memoryScope == MemoryScope.Personal ? PersonalGraphEmptyText()
             : "No graph observations in this scope at the selected clock and harness filter.";
         RenderGraphRows(); RenderGraphDetail();
     }
@@ -461,6 +477,8 @@ public sealed partial class MemoryView
         MemoryGraphKind.Artifact => "File version",
         MemoryGraphKind.Interaction => "Recorded words",
         MemoryGraphKind.Decision when IsBuildScope => "Rule",
+        MemoryGraphKind.PersonalItem => "Personal rule",
+        MemoryGraphKind.Instance => "Promoted revision",
         _ => kind.ToString()
     };
 }

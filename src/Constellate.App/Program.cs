@@ -48,6 +48,7 @@ public static class Program
     private static int StartDesktop(AppLaunchOptions launch, string[] args, TextWriter errors, CancellationToken ct)
     {
         if (ct.IsCancellationRequested) return 130;
+        launch = WithHome(launch);
         var chooseWorkspace = launch.Live is { WorkspacePath: null };
         using var workspaces = launch.Live is { Harness: Constellate.Contracts.HarnessId.ClaudeCode } route
             ? new DesktopWorkspaces(route, errors, ct, LiveWorkspaceSession.CreateCodingOwner) : null;
@@ -88,6 +89,12 @@ public static class Program
         var outcome = operation.GetAwaiter().GetResult();
         return exit == 0 ? outcome : exit;
     }
+
+    /// <summary>The interactive live desktop keeps the personal mind in the profile's home store unless --home-root names
+    /// another folder. A recording, the startup verification and the headless cohort open no home store.</summary>
+    internal static AppLaunchOptions WithHome(AppLaunchOptions launch, Func<string>? defaultRoot = null) =>
+        launch is { Mode: AppLaunchMode.Live, Live: { HomeRoot: null } live }
+            ? launch with { Live = live with { HomeRoot = (defaultRoot ?? HomeStore.DefaultRoot)() } } : launch;
 
     private static async Task<int> RunReplayDesktopAsync(ReplayOptions options, DesktopOpening opening, TextWriter errors)
     {

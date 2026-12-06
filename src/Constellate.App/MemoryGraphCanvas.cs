@@ -781,8 +781,8 @@ internal sealed class MemoryGraphCanvas : Control
     internal static int Column(MemoryGraphKind kind) => kind switch
     {
         MemoryGraphKind.Workspace or MemoryGraphKind.Decision or MemoryGraphKind.Interaction => 0,
-        MemoryGraphKind.Task or MemoryGraphKind.Revision => 1,
-        MemoryGraphKind.Packet => 2,
+        MemoryGraphKind.Task or MemoryGraphKind.Revision or MemoryGraphKind.Instance => 1,
+        MemoryGraphKind.Packet or MemoryGraphKind.PersonalItem => 2,
         MemoryGraphKind.Session => 3,
         MemoryGraphKind.Artifact or MemoryGraphKind.Harness => 4,
         _ => 5
@@ -792,7 +792,7 @@ internal sealed class MemoryGraphCanvas : Control
     internal static IBrush NodeTone(MemoryGraphKind kind, bool failed = false, bool attention = false) => kind switch
     {
         MemoryGraphKind.Revision when attention => Night.Amber,
-        MemoryGraphKind.Decision or MemoryGraphKind.Revision => Night.Text,
+        MemoryGraphKind.Decision or MemoryGraphKind.Revision or MemoryGraphKind.PersonalItem => Night.Text,
         MemoryGraphKind.Packet => Night.Green,
         MemoryGraphKind.Check => failed ? Night.Red : Night.Green,
         MemoryGraphKind.Session or MemoryGraphKind.Harness => Night.Copilot,

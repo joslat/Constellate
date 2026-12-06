@@ -4,7 +4,7 @@ using Constellate.Contracts;
 namespace Constellate.App;
 
 internal enum MemoryScope { Workspace, Task, Session, Personal, BuildHistory }
-internal enum MemoryGraphKind { Workspace, Task, Decision, Revision, Packet, Session, Harness, Artifact, Check, Interaction, Area }
+internal enum MemoryGraphKind { Workspace, Task, Decision, Revision, Packet, Session, Harness, Artifact, Check, Interaction, Area, PersonalItem, Instance }
 
 internal readonly record struct MemoryGraphKey(MemoryGraphKind Kind, string Id);
 internal sealed record MemoryGraphNode(MemoryGraphKey Key, string Label, string? Words,
