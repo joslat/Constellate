@@ -94,7 +94,9 @@ public static partial class SceneEventValidation
             Invalid("An Overseer plan follow-up quotes a bounded list of received items.");
         foreach (var item in received.EnumerateArray())
         {
-            Object(item, ["key", "revision", "kind", "text"]);
+            Object(item, ["key", "revision", "kind", "text"], ["scope"]);
+            // A workspace item carries no scope; a task or a personal item names its own (W5).
+            if (item.TryGetProperty("scope", out _)) OneOf(item, "scope", DecisionScope.Task, DecisionScope.Personal);
             Identifier(item, "key");
             Identifier(item, "revision");
             OneOf(item, "kind", DecisionKind.Practice, DecisionKind.Preference);

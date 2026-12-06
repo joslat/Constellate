@@ -59,6 +59,9 @@ public sealed record EventContext(
         if (observed.Kind == SceneKind.RuleRetentionChanged)
             return NormalizedHow == Observed.Observed && SourceOwner == RuleRetentionEvent.Owner &&
                 Capabilities.HasFlag(EventCapabilities.RuleRetention | EventCapabilities.HostIdentity);
+        if (observed.Kind == SceneKind.PersonalItemOverlaid)
+            return NormalizedHow == Observed.Observed && SourceOwner == PersonalOverlayEvent.Owner &&
+                Capabilities.HasFlag(EventCapabilities.PersonalOverlay | EventCapabilities.HostIdentity);
         if (observed.Kind == SceneKind.RuleRetractionChanged)
             return NormalizedHow == Observed.Observed && SourceOwner == RuleRetractionEvent.Owner &&
                 Workspace == observed.Workspace && Session == observed.Session && Harness == observed.Harness &&
@@ -165,7 +168,8 @@ public enum EventCapabilities
     TaskCreation = 1 << 18,
     TaskLifecycle = 1 << 19,
     RuleRetraction = 1 << 20,
-    All = (1 << 21) - 1
+    PersonalOverlay = 1 << 21,
+    All = (1 << 22) - 1
 }
 
 /// <summary>Host-derived identities, never native hook JSON or model-selected authority.</summary>

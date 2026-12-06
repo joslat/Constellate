@@ -358,8 +358,11 @@ public sealed partial class MainWindow : Window
         _send.IsEnabled = enabled && !string.IsNullOrWhiteSpace(_input.Text) && _input.Text.Length <= ContractLimits.MaxRevisionTextLength &&
             (_controller.CanCompose || _live!.MatchesFileAcknowledgement(_input.Text));
         var kind = MemoryProjection.KindName(_controller.ComposerCandidate?.Kind ?? DecisionKind.Rule);
-        _send.Content = retryOnly ? "Retry" : "Approve " + kind.ToLowerInvariant();
-        _composerTitle.Text = _controller.IsReplay ? "COMPOSER · REPLAY" : retryOnly ? "COMPOSER · ACKNOWLEDGEMENT RETRY" : "COMPOSER · " + kind.ToUpperInvariant() + " APPROVAL";
+        // An item kept for one task says so where it is approved (W5): "Approve practice for this task".
+        var scope = MemoryProjection.ForScope(_controller.ComposerCandidate);
+        _send.Content = retryOnly ? "Retry" : "Approve " + kind.ToLowerInvariant() + scope;
+        _composerTitle.Text = _controller.IsReplay ? "COMPOSER · REPLAY" : retryOnly ? "COMPOSER · ACKNOWLEDGEMENT RETRY"
+            : "COMPOSER · " + kind.ToUpperInvariant() + " APPROVAL" + scope.ToUpperInvariant();
         _composerState.Text = _controller.ComposerStatus ?? (_controller.IsConnected ? _controller.ComposerReason : "Replay is read-only");
         if (retryOnly) _composerState.Text = _live!.MatchesFileAcknowledgement(_input.Text ?? "")
             ? "Retry the original approval acknowledgement with the unchanged sentence. Its interaction and capture time are retained."
@@ -636,6 +639,7 @@ public sealed partial class MainWindow : Window
             else { DetailTitle(id); Detail("This file edit is not available at the current clock position."); }
         }
         else if (observation is null && scene.Rules.TryGetValue(id, out var rule)) RenderRule(rule);
+        else if (observation is null && scene.PersonalRevisions.TryGetValue(id, out var personalCopy)) RenderPersonalCopy(personalCopy);
         else if (observation is null && scene.TaskBriefs.TryGetValue(id, out var brief)) RenderTaskRequest(id, brief);
         else if (observation is null or SceneKind.CheckRecorded && scene.Checks.TryGetValue(id, out var check)) RenderCheck(check);
         else if (observation is null or SceneKind.SessionStarted && scene.Sessions.TryGetValue(id, out var session)) RenderSession(session);
@@ -669,7 +673,7 @@ public sealed partial class MainWindow : Window
             Link("Given to " + (scene.Sessions.GetValueOrDefault(delivery.Session)?.Role ?? "role not reported"), delivery.Session);
             FullDetail("Session: " + delivery.Session);
             foreach (var revision in scene.Deliveries.Where(item => item.Packet == id).Select(item => item.Revision).Distinct(StringComparer.Ordinal))
-            { Link(TraceLabel(revision), revision); FullDetail("Revision: " + revision); }
+            { Link(DeliveredLabel(revision), revision); FullDetail("Revision: " + revision); }
             Detail(delivery.InputAcknowledged ? "Claude acknowledged these exact words. Model use is unreported."
                 : "The host recorded issuing this packet. Acknowledgement and model use are unreported.");
         }
@@ -699,6 +703,7 @@ public sealed partial class MainWindow : Window
         // Current selection determines the matching lead; never consult the previous rendered lead.
         if (SelectedRuleForLead?.Id == rule.Id)
             foreach (var control in _details.Children.Skip(headingStart)) { control.Classes.Add("full-detail"); control.IsVisible = _fullDetails; }
+        RenderRuleScope(rule);
         if (pending)
         {
             // A key that has no head yet holds nothing until the owner approves (W4); otherwise the existing rule stays.

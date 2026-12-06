@@ -27,6 +27,8 @@ public sealed class MindHost : IAsyncDisposable
     public ComposerService Composer { get; }
     public EnteredResetBalanceService ResetBalances { get; }
     public RuleRetentionService RuleRetention { get; }
+    /// <summary>The personal overlay (W5): owned application actions with no route and no tool.</summary>
+    public PersonalOverlayService PersonalOverlay { get; }
     public WorkspaceTaskService WorkspaceTasks { get; }
     public HandoffService? Handoffs { get; }
     public HostInteractionMemory? Memory { get; }
@@ -42,11 +44,13 @@ public sealed class MindHost : IAsyncDisposable
     private MindHost(WebApplication application, Uri address, ComposerService composer, EnteredResetBalanceService resetBalances,
         RuleRetentionService ruleRetention, WorkspaceTaskService workspaceTasks, EvidenceReadObservations evidenceReads, ClaudeSubagentObservations subagents,
         WorktreeObservations worktrees, HandoffService? handoffs, HostInteractionMemory? memory,
-        MindDispatcher taskReceipts, ConcurrentDictionary<string, SourceRegistration> registrations, string workspace)
+        MindDispatcher taskReceipts, ConcurrentDictionary<string, SourceRegistration> registrations, string workspace,
+        PersonalOverlayService personalOverlay)
     {
         this.workspace = workspace;
         _application = application; Address = address; Composer = composer; ResetBalances = resetBalances; RuleRetention = ruleRetention;
         WorkspaceTasks = workspaceTasks;
+        PersonalOverlay = personalOverlay;
         this.taskReceipts = taskReceipts;
         this.registrations = registrations;
         this.evidenceReads = evidenceReads; this.subagents = subagents; this.worktrees = worktrees; Handoffs = handoffs; Memory = memory;
@@ -189,7 +193,8 @@ public sealed class MindHost : IAsyncDisposable
             ct.ThrowIfCancellationRequested();
             return new MindHost(app, new Uri(addresses.Addresses.Single()), new ComposerService(store, options.Workspace, options.ComposerHarness),
                 new EnteredResetBalanceService(store, options.Workspace), new RuleRetentionService(store, options.Workspace), new WorkspaceTaskService(store, options.Workspace),
-                evidenceReads, subagents, worktrees, handoffs, memory, dispatcher, registry, options.Workspace);
+                evidenceReads, subagents, worktrees, handoffs, memory, dispatcher, registry, options.Workspace,
+                new PersonalOverlayService(store, options.Workspace));
         }
         catch
         {

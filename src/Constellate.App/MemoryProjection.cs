@@ -67,4 +67,28 @@ public static class MemoryProjection
     {
         DecisionKind.Preference => "Preference", DecisionKind.Practice => "Practice", _ => "Rule"
     };
+
+    /// <summary>The words that follow an item's kind where it is approved or given (W5): " for this task" for an item kept for
+    /// one task, nothing for a workspace item.</summary>
+    internal static string ForScope(RuleNode? revision) => revision?.Scope == DecisionScope.Task ? " for this task" : "";
+
+    /// <summary>Where a delivered item came from, as the Inspector says it (W5); null for a workspace item.</summary>
+    internal static string? ScopeOrigin(RuleNode? revision) => revision?.Scope switch
+    {
+        DecisionScope.Personal => "from your personal memory",
+        DecisionScope.Task => "for this task",
+        _ => null
+    };
+
+    /// <summary>The scope line of an item in Memory's Workspace list (W5).</summary>
+    internal static string ScopeLine(ReplayScene scene, RuleNode? revision) => revision?.Scope switch
+    {
+        DecisionScope.Personal => "Personal · from your personal memory · read-only here",
+        DecisionScope.Task => "Task · kept for " + TaskLabel(scene, revision.Task) + " only",
+        _ => "Workspace · shared through .mind/"
+    };
+
+    /// <summary>A task as a line names it: its brief's first line when it was recorded, its id otherwise.</summary>
+    internal static string TaskLabel(ReplayScene scene, string? task) => task is null ? "a task not reported"
+        : scene.TaskBriefs.TryGetValue(task, out var brief) ? "“" + PersonalMindGraph.Label(brief) + "”" : task;
 }

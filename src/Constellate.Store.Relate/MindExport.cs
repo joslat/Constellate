@@ -339,11 +339,13 @@ public sealed partial class RelateMindStore
         // A single read transaction serialized with ledger writes prevents mixed-head snapshots.
         var nodes = new { max = SharedMindLimits.MaxNodes + 1 };
         var edges = new { max = SharedMindLimits.MaxEdges + 1 };
-        var revisions = await Rows(tx, "MATCH (r:Revision) WHERE r.state IN ['approved','superseded'] RETURN r.id AS id,r.text AS text,r.basis AS basis,r.state AS state,toString(r.at) AS at ORDER BY id LIMIT $max", nodes);
+        // Only the workspace's own items are shared (W5): a revision with a scope is a task item's or a personal copy, and it
+        // stays in the working store. Nothing personal and nothing kept for one task is written to .mind/.
+        var revisions = await Rows(tx, "MATCH (r:Revision) WHERE r.state IN ['approved','superseded'] AND r.scope IS NULL RETURN r.id AS id,r.text AS text,r.basis AS basis,r.state AS state,toString(r.at) AS at ORDER BY id LIMIT $max", nodes);
         var decisions = await Rows(tx, "MATCH (w:Workspace {id:$workspace})-[:HAS_DECISION]->(d:Decision)-[:HEAD]->(r:Revision) WHERE r.state='approved' RETURN d.key AS key,d.scope AS scope,r.id AS head ORDER BY key LIMIT $max", new { workspace = options.Workspace, nodes.max });
-        var interactions = await Rows(tx, "MATCH (:Revision)-[:DERIVED_FROM]->(i:Interaction) RETURN DISTINCT i.id AS id,i.author AS author,i.text AS text,toString(i.at) AS at ORDER BY id LIMIT $max", nodes);
-        var supersedes = await Rows(tx, "MATCH (r:Revision)-[:SUPERSEDES]->(old:Revision) RETURN r.id AS newer,old.id AS older LIMIT $max", edges);
-        var derives = await Rows(tx, "MATCH (r:Revision)-[:DERIVED_FROM]->(i:Interaction) RETURN r.id AS revision,i.id AS interaction LIMIT $max", edges);
+        var interactions = await Rows(tx, "MATCH (r:Revision)-[:DERIVED_FROM]->(i:Interaction) WHERE r.scope IS NULL RETURN DISTINCT i.id AS id,i.author AS author,i.text AS text,toString(i.at) AS at ORDER BY id LIMIT $max", nodes);
+        var supersedes = await Rows(tx, "MATCH (r:Revision)-[:SUPERSEDES]->(old:Revision) WHERE r.scope IS NULL AND old.scope IS NULL RETURN r.id AS newer,old.id AS older LIMIT $max", edges);
+        var derives = await Rows(tx, "MATCH (r:Revision)-[:DERIVED_FROM]->(i:Interaction) WHERE r.scope IS NULL RETURN r.id AS revision,i.id AS interaction LIMIT $max", edges);
         var retractions = (known.Retractions ?? []).ToDictionary(claim => claim.Id);
         var approved = await Rows(tx, """
             MATCH (r:RuleRetraction {workspace:$workspace,source:$source})

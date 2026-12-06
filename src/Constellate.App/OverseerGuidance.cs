@@ -41,14 +41,25 @@ internal sealed record OverseerGuidance(string Title, string Detail, string? Rev
             var ancestors = scene.Ancestors(head.Id);
             var delivery = scene.Deliveries.LastOrDefault(item => item.Session == session.Id && ancestors.Contains(item.Revision));
             if (delivery is null) continue;
-            var key = JsonSerializer.Serialize(head.Key);
-            var draft = session.Ended is null
-                ? $"Use the Constellate read_decision tool to retrieve the current rule for this exact key: {key}. " +
-                  "Read it and explain what it changes in your plan. Leave the checkout and shared rules untouched."
-                : null;
-            return new("An approved rule replaced a delivered revision",
-                $"The ledger shows an earlier revision of {head.Key} delivered to this session.",
-                head.Id, delivery.Packet, draft);
+            // Every kind and every scope (W5): a rule reads as it always has; a practice, a preference or an item kept for this
+            // task says what it is.
+            var kind = MemoryProjection.KindName(head.Kind).ToLowerInvariant();
+            return new("An approved " + kind + " replaced a delivered revision",
+                $"The ledger shows an earlier revision of {head.Key}{MemoryProjection.ForScope(head)} delivered to this session.",
+                head.Id, delivery.Packet, FollowUp(session, head.Key, kind));
+        }
+
+        // A personal item the owner has since kept with newer words, when no local item overrides it for this session (W5).
+        foreach (var (key, headId) in scene.PersonalHeads.OrderBy(pair => pair.Key, StringComparer.Ordinal))
+        {
+            if (scene.OverriddenBy(key, session.Task) is not null || !scene.PersonalRevisions.TryGetValue(headId, out var head) ||
+                !scene.PersonalStaleHolders(key).Any(holder => holder.Id == session.Id)) continue;
+            var ancestors = scene.Ancestors(headId);
+            var delivery = scene.Deliveries.LastOrDefault(item => item.Session == session.Id && ancestors.Contains(item.Revision));
+            if (delivery is null) continue;
+            var kind = MemoryProjection.KindName(head.Kind).ToLowerInvariant();
+            return new("Newer words of your personal " + kind + " replaced a delivered revision",
+                $"The ledger shows earlier words of your personal {kind} {key} delivered to this session.", headId, delivery.Packet, FollowUp(session, key, kind));
         }
 
         if (session.Ended is not null && session.Task is { } owned && scene.TaskBriefs.ContainsKey(owned))
@@ -57,4 +68,9 @@ internal sealed record OverseerGuidance(string Title, string Detail, string? Rev
             ? new("Review the failed turn", "Inspect the recorded result and related evidence.")
             : null;
     }
+
+    private static string? FollowUp(SessionNode session, string key, string kind) => session.Ended is null
+        ? $"Use the Constellate read_decision tool to retrieve the current {kind} for this exact key: {JsonSerializer.Serialize(key)}. " +
+          "Read it and explain what it changes in your plan. Leave the checkout and shared rules untouched."
+        : null;
 }

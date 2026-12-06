@@ -178,7 +178,10 @@ public sealed partial class RelateMindStore : IMindStore, IAsyncDisposable
         var canonical = observed with { Seq = seq, How = context.NormalizedHow };
         var applied = context.CanProject(canonical);
         if (applied) applied = await ProjectAsync(tx, canonical, context, ct);
-        var export = applied && (canonical.Kind == SceneKind.InputAnswered && canonical.Payload.TryGetProperty("Interaction", out _) ||
+        // An approval of an item kept for one task stays in the working store (W5): it is not exported to .mind/.
+        var taskItem = applied && canonical.Kind == SceneKind.InputAnswered && canonical.Payload.TryGetProperty("Decision", out var answered) &&
+            (await DecisionScopeAsync(tx, Text(answered, "key")))?.Scope == DecisionScope.Task;
+        var export = applied && !taskItem && (canonical.Kind == SceneKind.InputAnswered && canonical.Payload.TryGetProperty("Interaction", out _) ||
             !options.Replay && canonical.Kind == SceneKind.RuleRetractionChanged && Text(canonical.Payload, "action") == RuleRetractionEvent.Approve)
             ? ExportStatus.Pending : ExportStatus.NotApplicable;
         var late = state["at"] is not null && canonical.At < Date(state["at"]);

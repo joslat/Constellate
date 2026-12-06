@@ -28,6 +28,13 @@ public sealed partial class RelateMindStore
             var tasks = await ReadAsync("MATCH (w:Workspace {id:$workspace})-[:HAS_TASK]->(t:Task {id:$task}) RETURN t", new { workspace = options.Workspace, task = taskId }, ct);
             if (tasks.Count == 0) throw Error(MindStoreError.NotFound, "Task is not registered in this workspace.");
         }
+        if (taskId is not null)
+        {
+            // What this task's sessions are given (W5): one statement decides it, with every item's scope.
+            await using var session = driver.AsyncSession();
+            var delivered = Delivered(await DeliverableAsync(session, taskId).WaitAsync(ct));
+            return delivered.Select(item => MindPolicy.Summarize(item.Key, item.Revision)).ToArray();
+        }
         var rows = await ReadAsync(DecisionHeadsQuery, new { workspace = options.Workspace }, ct);
         if (rows.GroupBy(row => row["key"].As<string>()).Any(group => group.Count() > 1))
             throw Error(MindStoreError.DataIntegrityError, "Decision has multiple heads.");
@@ -36,6 +43,39 @@ public sealed partial class RelateMindStore
             var revision = RevisionFrom(row["r"].As<INode>(), true) with { Kind = DecisionKind.Read(row["kind"].As<string?>()) };
             return MindPolicy.Summarize(row["key"].As<string>(), revision);
         }).ToArray();
+    }
+
+    /// <summary>One row of <see cref="LedgerStatements.Deliverable"/>: an item a session of the task may be given, with its
+    /// scope, or a personal item that a local item overrides.</summary>
+    private sealed record DeliverableItem(string Key, string Kind, string Scope, Revision Revision, string? OverriddenBy);
+
+    private async Task<IReadOnlyList<DeliverableItem>> DeliverableAsync(IAsyncQueryRunner runner, string? task)
+    {
+        var rows = await Rows(runner, LedgerStatements.Deliverable, new { workspace = options.Workspace, task });
+        return rows.Select(row =>
+        {
+            var kind = row["kind"].As<string>();
+            var scope = row["scope"].As<string>();
+            return new DeliverableItem(row["key"].As<string>(), kind, scope,
+                RevisionFrom(row["r"].As<INode>(), true) with { Kind = kind, Scope = scope }, row["overriddenBy"].As<string?>());
+        }).ToArray();
+    }
+
+    /// <summary>What is delivered: every item no local item overrides. A key names at most one of them.</summary>
+    private static IReadOnlyList<DeliverableItem> Delivered(IReadOnlyList<DeliverableItem> items)
+    {
+        var delivered = items.Where(item => item.OverriddenBy is null).ToArray();
+        if (delivered.GroupBy(item => item.Key, StringComparer.Ordinal).Any(group => group.Count() > 1))
+            throw Error(MindStoreError.DataIntegrityError, "Decision has multiple heads.");
+        return delivered;
+    }
+
+    /// <summary>The task this session was started for, or null when it has none.</summary>
+    private static async Task<string?> SessionTaskAsync(IAsyncQueryRunner tx, string session)
+    {
+        var rows = await Rows(tx, "MATCH (:Session {id:$session})-[:WORKS_ON]->(t:Task) RETURN t.id AS id", new { session });
+        if (rows.Count > 1) throw Error(MindStoreError.DataIntegrityError, "Session works on more than one task.");
+        return rows.Count == 0 ? null : rows[0]["id"].As<string>();
     }
 
     public async Task<Evidence> ReadEvidenceAsync(string checkId, CancellationToken ct)

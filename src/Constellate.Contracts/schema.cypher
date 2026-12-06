@@ -10,6 +10,8 @@ CREATE CONSTRAINT run_id IF NOT EXISTS FOR (r:Run) REQUIRE r.id IS UNIQUE;
 CREATE CONSTRAINT worktree_id IF NOT EXISTS FOR (w:Worktree) REQUIRE w.id IS UNIQUE;
 CREATE CONSTRAINT handoff_id IF NOT EXISTS FOR (h:Handoff) REQUIRE h.id IS UNIQUE;
 CREATE CONSTRAINT packet_id IF NOT EXISTS FOR (p:Packet) REQUIRE p.id IS UNIQUE;
+// W5: the read-only copy of the owner's personal item for one key, overlaid from the home store.
+CREATE CONSTRAINT personal_item_key IF NOT EXISTS FOR (p:PersonalItem) REQUIRE p.key IS UNIQUE;
 
 CREATE CONSTRAINT artifact_id IF NOT EXISTS FOR (a:Artifact) REQUIRE a.id IS UNIQUE;
 CREATE CONSTRAINT git_commit_id IF NOT EXISTS FOR (g:GitCommit) REQUIRE g.id IS UNIQUE;

@@ -61,6 +61,9 @@ public sealed partial class RelateMindStore
             case SceneKind.RuleRetentionChanged:
                 await ProjectRuleRetentionAsync(tx, p);
                 break;
+            case SceneKind.PersonalItemOverlaid:
+                await ProjectPersonalOverlayAsync(tx, e);
+                break;
             case SceneKind.RuleRetractionChanged:
                 return await ProjectRuleRetractionAsync(tx, e, ct);
             case SceneKind.WorktreeObserved:
@@ -204,7 +207,10 @@ public sealed partial class RelateMindStore
         await RequireDeliveryInputsAsync(tx, packet, revisionIds);
         if (p.TryGetProperty("key", out var key))
         {
-            var head = await HeadAsync(tx, key.GetString()!);
+            // What this session may be given is decided by the one delivery statement (W5): the workspace's item, its task's
+            // own item, or the owner's personal item when no local item uses the key.
+            var task = await SessionTaskAsync(tx, e.Session!);
+            var head = Delivered(await DeliverableAsync(tx, task)).SingleOrDefault(item => item.Key == key.GetString())?.Revision;
             if (head is null || Text(r, "id") != head.Id) throw Error(MindStoreError.Conflict, "Delivery must issue the current decision head.");
             var linked = OptionalText(p, "OverseerCommand");
             if (e.Harness == HarnessId.ClaudeCode)
@@ -249,11 +255,21 @@ public sealed partial class RelateMindStore
         var id = Text(revision, "id");
         await Absent(tx, "MATCH (r:Revision {id:$id}) RETURN r", id);
         var head = await HeadAsync(tx, key);
-        var exists = head is not null || (await Rows(tx, "MATCH (d:Decision {key:$key}) RETURN d", new { key })).Count != 0;
+        var owner = await DecisionScopeAsync(tx, key);
+        var exists = head is not null || owner is not null;
         // A kind is kept only by the proposal that creates its key (W4). Such a proposal, and any later one on a key that
         // still has no head, waits for the composer. Only a first proposal without a kind installs an assumption.
         if (kind is not null && exists) throw Error(MindStoreError.Conflict, "A decision kind is set only by the proposal that creates its key.");
-        var waits = head is null && (kind is not null || exists);
+        // A task item (W5) is kept for its proposer's own task. Only that task's sessions propose on its key, and a task
+        // item never stands as an assumption: it waits for the composer like every item created with a kind.
+        var task = OptionalText(decision, "task");
+        if (task is not null && await SessionTaskAsync(tx, e.Session!) != task)
+            throw Error(MindStoreError.Forbidden, "A task item is kept for its proposer's own task.");
+        if (owner is { Scope: DecisionScope.Task } kept && (task is not null ? kept.Task != task : await SessionTaskAsync(tx, e.Session!) != kept.Task) ||
+            task is not null && owner is { Scope: not DecisionScope.Task })
+            throw Error(MindStoreError.Conflict, "This key is kept for a different scope.");
+        var taskItem = task ?? (owner is { Scope: DecisionScope.Task } existingTask ? existingTask.Task : null);
+        var waits = head is null && (kind is not null || exists || taskItem is not null);
         var evidence = EvidenceIds(p);
         MindPolicy.ValidateProposal(head is not null, evidence.Length);
         foreach (var check in evidence) await Require(tx, "MATCH (c:Check {id:$id}) RETURN c", check);
@@ -261,10 +277,15 @@ public sealed partial class RelateMindStore
         {
             await RequireWorkspace(tx);
             if (OptionalText(revision, "text") is null) throw Error(MindStoreError.InvalidInput, "Initial assumption requires its literal text.");
-            await Run(tx, "MATCH (w:Workspace {id:$workspace}) MERGE (d:Decision {key:$key}) ON CREATE SET d.scope='workspace', d.kind=$kind MERGE (w)-[:HAS_DECISION]->(d)", new { workspace = options.Workspace, key, kind });
+            if (taskItem is null)
+                await Run(tx, "MATCH (w:Workspace {id:$workspace}) MERGE (d:Decision {key:$key}) ON CREATE SET d.scope='workspace', d.kind=$kind MERGE (w)-[:HAS_DECISION]->(d)", new { workspace = options.Workspace, key, kind });
+            else if ((await Rows(tx, "MATCH (w:Workspace {id:$workspace})-[:HAS_TASK]->(t:Task {id:$task}) MERGE (d:Decision {key:$key}) ON CREATE SET d.scope='task', d.task=$task, d.kind=$kind MERGE (t)-[:HAS_DECISION]->(d) RETURN d.key AS key",
+                    new { workspace = options.Workspace, task = taskItem, key, kind = kind ?? DecisionKind.Rule })).Count != 1)
+                throw Error(MindStoreError.NotFound, "The task is not registered in this workspace.");
         }
-        await Run(tx, "MATCH (s:Session {id:$session}) CREATE (r:Revision {id:$id,state:'proposed'}) SET r.text=$text,r.basis=$basis,r.at=CASE WHEN $at IS NULL THEN null ELSE datetime($at) END CREATE (r)-[:PROPOSED_BY]->(s)",
-            new { session = e.Session, id, text = OptionalText(revision, "text"), basis = OptionalText(revision, "basis"), at = OptionalText(revision, "at") });
+        await Run(tx, "MATCH (s:Session {id:$session}) CREATE (r:Revision {id:$id,state:'proposed'}) SET r.text=$text,r.basis=$basis,r.at=CASE WHEN $at IS NULL THEN null ELSE datetime($at) END,r.scope=$scope CREATE (r)-[:PROPOSED_BY]->(s)",
+            new { session = e.Session, id, text = OptionalText(revision, "text"), basis = OptionalText(revision, "basis"), at = OptionalText(revision, "at"),
+                scope = taskItem is null ? null : DecisionScope.Task });
         foreach (var check in evidence)
             await Run(tx, "MATCH (r:Revision {id:$id}), (c:Check {id:$check}) CREATE (r)-[:SUPPORTED_BY]->(c)", new { id, check });
         if (head is null && !waits)
@@ -337,6 +358,8 @@ public sealed partial class RelateMindStore
         else
             await Run(tx, "MATCH (d:Decision {key:$key})-[edge:HEAD]->(old:Revision), (r:Revision {id:$id}), (i:Interaction {id:$interaction}) DELETE edge SET old.state='superseded',r.text=$text,r.basis='user-stated',r.state='approved',r.at=datetime($at) CREATE (d)-[:HEAD]->(r), (r)-[:SUPERSEDES]->(old), (r)-[:DERIVED_FROM]->(i)",
                 new { key, id, interaction, text = Text(r, "text"), at = Text(r, "at") });
+        // A task item's revisions stay in the working store, marked with their scope (W5); they never enter .mind/.
+        await Run(tx, "MATCH (d:Decision {key:$key})-[:HEAD]->(r:Revision {id:$id}) WHERE d.scope='task' SET r.scope='task'", new { key, id });
         // The approval joins the graph in the statement that writes it: the revision it approved and the proposal it answered.
         var approval = await Rows(tx, "MATCH (r:Revision {id:$result}), (p:LedgerProposal {revision:$candidate}) CREATE (a:LedgerApproval {candidate:$candidate,interaction:$interaction,key:$key,replaces:$replaces,result:$result,words:$words,snapshot:$snapshot}) CREATE (a)-[:APPROVES]->(r), (a)-[:ANSWERS]->(p) RETURN a.result AS result",
             new { candidate = candidateId, interaction, key, replaces = head?.Id, result = id, words = Text(r, "text"), snapshot = JsonSerializer.Serialize(new Revision(id, Text(r, "text"), "user-stated", "approved", e.At, true)) });
@@ -414,9 +437,23 @@ public sealed partial class RelateMindStore
         r.Properties.TryGetValue("origin", out var origin) ? SharedMindValidation.Parse<SharedMindOrigin>(origin.As<string>()) : null);
     private async Task<Revision?> HeadAsync(IAsyncQueryRunner tx, string key)
     {
-        var rows = await Rows(tx, "MATCH (w:Workspace {id:$workspace})-[:HAS_DECISION]->(d:Decision {key:$key})-[:HEAD]->(r:Revision) RETURN r,d.kind AS kind", new { workspace = options.Workspace, key });
+        // The workspace's item for this key, or an item kept for one of its tasks (W5): keys are unique in the store.
+        var rows = await Rows(tx, """
+            MATCH (d:Decision {key:$key})-[:HEAD]->(r:Revision)
+            WHERE EXISTS { (:Workspace {id:$workspace})-[:HAS_DECISION]->(d) } OR EXISTS { (:Workspace {id:$workspace})-[:HAS_TASK]->(:Task)-[:HAS_DECISION]->(d) }
+            RETURN r,d.kind AS kind,d.scope AS scope
+            """, new { workspace = options.Workspace, key });
         if (rows.Count > 1) throw Error(MindStoreError.DataIntegrityError, "Decision has multiple heads.");
-        return rows.Count == 0 ? null : RevisionFrom(rows[0]["r"].As<INode>(), true) with { Kind = DecisionKind.Read(rows[0]["kind"].As<string?>()) };
+        return rows.Count == 0 ? null : RevisionFrom(rows[0]["r"].As<INode>(), true) with
+        { Kind = DecisionKind.Read(rows[0]["kind"].As<string?>()), Scope = DecisionScope.Read(rows[0]["scope"].As<string?>()) };
+    }
+
+    /// <summary>The scope of an existing decision, and its task when it is kept for one (W5); null when the key is new.</summary>
+    private static async Task<(string Scope, string? Task)?> DecisionScopeAsync(IAsyncQueryRunner tx, string key)
+    {
+        var rows = await Rows(tx, "MATCH (d:Decision {key:$key}) RETURN d.scope AS scope,d.task AS task", new { key });
+        if (rows.Count > 1) throw Error(MindStoreError.DataIntegrityError, "Decision key is ambiguous.");
+        return rows.Count == 0 ? null : (DecisionScope.Read(rows[0]["scope"].As<string?>()), rows[0]["task"].As<string?>());
     }
 
     /// <summary>The stored kind of an existing decision of this workspace, a rule when it has none, or null when the key is new.</summary>

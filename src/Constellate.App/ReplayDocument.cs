@@ -184,6 +184,16 @@ public sealed record RuleNode(string Id, string Key, string? Text, string? Basis
     /// <summary>The kind of this revision's decision as the ledger recorded it when its key was created (W4); a rule when
     /// none was recorded.</summary>
     internal string Kind { get; init; } = DecisionKind.Rule;
+
+    /// <summary>The rung this item is kept on (W5), as the ledger recorded it: the workspace's, one task's, or a read-only copy
+    /// of the owner's personal item.</summary>
+    internal string Scope { get; init; } = DecisionScope.Workspace;
+
+    /// <summary>The task an item of scope task is kept for; null otherwise.</summary>
+    internal string? Task { get; init; }
+
+    /// <summary>For a personal copy, the home store's item it was copied from; null otherwise.</summary>
+    internal string? PersonalItem { get; init; }
 }
 public sealed record SessionNode(string Id, string? Role, HarnessId Harness, DateTimeOffset Started,
     DateTimeOffset? Ended = null, string? Task = null);
@@ -268,6 +278,39 @@ public sealed class ReplayScene(string workspace)
     private readonly Dictionary<string, IReadOnlyList<string>> predecessors = new(StringComparer.Ordinal);
     private readonly HashSet<string> pinnedRules = new(StringComparer.Ordinal);
     private readonly Dictionary<string, string> kinds = new(StringComparer.Ordinal);
+    private readonly Dictionary<string, string> taskKeys = new(StringComparer.Ordinal);
+
+    /// <summary>The read-only copies of the owner's personal items in this workspace (W5), by revision id. They are not in
+    /// <see cref="Rules"/>: a personal key may also be a workspace key, and the workspace's item is the one that counts.</summary>
+    internal Dictionary<string, RuleNode> PersonalRevisions { get; } = new(StringComparer.Ordinal);
+    /// <summary>The current personal copy of each key, while the owner's personal mind holds it.</summary>
+    internal Dictionary<string, string> PersonalHeads { get; } = new(StringComparer.Ordinal);
+
+    /// <summary>A revision by id: a workspace or task item's, or a personal copy.</summary>
+    internal RuleNode? RevisionOf(string id) => Rules.GetValueOrDefault(id) ?? PersonalRevisions.GetValueOrDefault(id);
+
+    /// <summary>The task this key is kept for, when a proposal created it for one task (W5); null for a workspace key.</summary>
+    internal string? TaskOf(string key) => taskKeys.GetValueOrDefault(key);
+
+    /// <summary>Local beats general (W5): the key of the workspace's item, or of the given task's own item, that overrides the
+    /// personal item of this key; null when no local item with a current revision uses the key.</summary>
+    internal string? OverriddenBy(string key, string? task) => Heads.TryGetValue(key, out var head) && Rules.TryGetValue(head, out var local) &&
+        (local.Scope != DecisionScope.Task || local.Task == task) ? key : null;
+
+    /// <summary>The personal copies a session of this task is given: the current copy of each key no local item overrides.</summary>
+    internal IEnumerable<RuleNode> DeliveredPersonal(string? task) => PersonalHeads
+        .Where(pair => OverriddenBy(pair.Key, task) is null && PersonalRevisions.ContainsKey(pair.Value))
+        .Select(pair => PersonalRevisions[pair.Value]);
+
+    /// <summary>Sessions that received an earlier copy of this personal key and not its current one.</summary>
+    internal IReadOnlyList<SessionNode> PersonalStaleHolders(string key)
+    {
+        if (!PersonalHeads.TryGetValue(key, out var head)) return [];
+        var history = Ancestors(head);
+        return Sessions.Values.Where(session =>
+            Deliveries.Any(delivery => delivery.Session == session.Id && history.Contains(delivery.Revision)) &&
+            !Deliveries.Any(delivery => delivery.Session == session.Id && delivery.Revision == head)).ToArray();
+    }
 
     public bool IsRulePinned(string revision) => pinnedRules.Contains(revision);
 
@@ -517,9 +560,29 @@ public sealed class ReplayScene(string workspace)
                 { ObservedDigest = Optional(check, "observedDigest") };
                 Checks[checkNode.Id] = checkNode;
                 break;
+            case SceneKind.PersonalItemOverlaid:
+                var personal = p.GetProperty("Personal");
+                var personalKey = Required(personal, "key");
+                if (Required(p, "action") == PersonalOverlayEvent.Withdraw) { PersonalHeads.Remove(personalKey); break; }
+                var copy = Rule(p.GetProperty("Revision"), personalKey) with
+                { Kind = Required(personal, "kind"), Scope = DecisionScope.Personal, Task = null, PersonalItem = Required(personal, "item") };
+                var fresh = !PersonalRevisions.ContainsKey(copy.Id);
+                if (PersonalHeads.TryGetValue(personalKey, out var earlierCopy) && earlierCopy != copy.Id)
+                {
+                    // As in the store: a fresh copy keeps the one it replaces behind it; a copy that returns does not.
+                    if (fresh) SetPredecessors(copy.Id, [earlierCopy]);
+                    if (PersonalRevisions.TryGetValue(earlierCopy, out var replacedCopy))
+                        PersonalRevisions[earlierCopy] = replacedCopy with { State = "superseded" };
+                }
+                var copiedOlder = Predecessors(copy.Id);
+                PersonalRevisions[copy.Id] = copy with { Supersedes = copiedOlder.Count == 1 ? copiedOlder[0] : null };
+                PersonalHeads[personalKey] = copy.Id;
+                break;
             case SceneKind.InputNeeded when p.TryGetProperty("Revision", out var candidate):
                 var proposedDecision = p.GetProperty("Decision");
                 var proposedKind = Optional(proposedDecision, "kind");
+                // A proposal that keeps a new key for one task records that task (W5); the key keeps it.
+                if (Optional(proposedDecision, "task") is { } keptFor) taskKeys.TryAdd(Required(proposedDecision, "key"), keptFor);
                 var createdKey = kinds.TryAdd(Required(proposedDecision, "key"), proposedKind ?? DecisionKind.Rule);
                 var proposed = Rule(candidate, Required(proposedDecision, "key")) with
                 { Proposer = Optional(p, "PROPOSED_BY"), Evidence = EvidenceId(p) };
@@ -572,7 +635,8 @@ public sealed class ReplayScene(string workspace)
 
     private RuleNode Rule(JsonElement value, string key) => new(Required(value, "id"), key,
         Optional(value, "text"), Optional(value, "basis"), Optional(value, "state") ?? "proposed",
-        value.TryGetProperty("at", out var at) ? at.GetDateTimeOffset() : null) { Kind = KindOf(key) };
+        value.TryGetProperty("at", out var at) ? at.GetDateTimeOffset() : null)
+    { Kind = KindOf(key), Scope = TaskOf(key) is null ? DecisionScope.Workspace : DecisionScope.Task, Task = TaskOf(key) };
     private static WordsNode ReadWords(JsonElement value) => new(Required(value, "id"), Required(value, "text"), Required(value, "author"), value.GetProperty("at").GetDateTimeOffset());
     private static string? EvidenceId(JsonElement value) => value.TryGetProperty("SUPPORTED_BY", out var evidence)
         ? evidence.ValueKind == JsonValueKind.String ? evidence.GetString() : evidence.EnumerateArray().FirstOrDefault().ValueKind == JsonValueKind.String ? evidence[0].GetString() : null : null;

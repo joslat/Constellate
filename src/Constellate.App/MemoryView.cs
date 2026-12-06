@@ -189,7 +189,10 @@ public sealed partial class MemoryView : Grid
             // Every item says what it is: a rule, a preference or a practice (W4).
             var kind = Text(MemoryProjection.KindName(scene.KindOf(decision.Key)), 10, Night.Muted);
             kind.Name = "MemoryDecisionKind" + decisionIndex;
-            stack.Children.Add(kind); stack.Children.Add(essential); stack.Children.Add(row);
+            // And where it is kept (W5): the workspace's, or one task's only.
+            var scope = Text(MemoryProjection.ScopeLine(scene, decision.Head ?? decision.Revisions.LastOrDefault()), 10, Night.Muted);
+            scope.Name = "MemoryDecisionScope" + decisionIndex;
+            stack.Children.Add(kind); stack.Children.Add(scope); stack.Children.Add(essential); stack.Children.Add(row);
             if (decision.Pending.Count > 0)
             {
                 var count = decision.Pending.Count;
@@ -205,6 +208,7 @@ public sealed partial class MemoryView : Grid
             if (decision.Key == focusedKey) replacement = button;
         }
         if (decisions.Count == 0) content.Children.Add(Text("No decision observations at this clock position.", 13, Night.Muted));
+        RenderPersonalCopies(scene, filter);
         var selected = decisions.FirstOrDefault(item => item.Key == selectedKey);
         PresentRetention(selected);
         if (selected is null) content.Children.Add(Text("Select a decision or an unambiguous recorded path to inspect revision history.", 12, Night.Muted));

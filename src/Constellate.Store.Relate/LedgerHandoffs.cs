@@ -35,8 +35,8 @@ public sealed partial class RelateMindStore
         if (observed.Kind == SceneKind.ToolReturned)
         {
             if (Value<string?>(handoff, "contextSource") is not null) throw Error(MindStoreError.Conflict, "Hand-over context already has its immutable receipt.");
-            var heads = await Rows(tx, DecisionHeadsQuery, new { workspace = options.Workspace });
-            var keys = heads.Select(item => item["key"].As<string>()).Order(StringComparer.Ordinal).ToArray();
+            // The context requires every item the task's sessions are given (W5), as list_decisions lists it for the task.
+            var keys = Delivered(await DeliverableAsync(tx, taskId)).Select(item => item.Key).Order(StringComparer.Ordinal).ToArray();
             if (keys.Distinct(StringComparer.Ordinal).Count() != keys.Length)
                 throw Error(MindStoreError.DataIntegrityError, "Task scope contains ambiguous decision heads.");
             if (keys.Length > ContractLimits.MaxPacketRevisions || !keys.SequenceEqual(payload.GetProperty("requiredKeys").EnumerateArray().Select(item => item.GetString()!).Order(StringComparer.Ordinal)))

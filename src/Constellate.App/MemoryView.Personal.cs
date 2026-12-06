@@ -187,6 +187,7 @@ public sealed partial class MemoryView
                     card.Children.Add(new SelectableTextBlock { Name = "PersonalRuleEarlierWords", Text = "Earlier words · " + instance.Words,
                         Foreground = Night.Secondary, FontSize = 12, TextWrapping = TextWrapping.Wrap });
             }
+            AddPersonalGiven(card, item);
             var remove = new Button { Name = "RemovePersonalRule", Content = PersonalMindWords.Remove, Tag = item, FontSize = 11,
                 IsEnabled = !personal.Busy, HorizontalAlignment = HorizontalAlignment.Left };
             ToolTip.SetTip(remove, PersonalMindWords.RemoveTip);
