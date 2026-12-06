@@ -15,7 +15,8 @@ whatever harness runs them. A harness that drives harnesses.
 
 **Shared memory, at every level.** What you teach one agent, every agent receives: not only rules, but your
 preferences, how you like to work (tests first, integration tests, evaluations) and the lessons that held, each
-with where it came from. Rules and their history are
+with where it came from. You say it in the chat, as you would to a colleague; the agent proposes it as a rule or a
+preference, and it is kept once you approve it. Rules and their history are
 kept in Relate graphs at each level: the session, the task, the workspace, you (a personal mind that travels with
 you from one workspace to the next), and across harnesses. Every delivery is recorded, so for any result you can
 ask which rule was behind it and where that rule came from.
@@ -24,6 +25,12 @@ ask which rule was behind it and where that rule came from.
 that has since changed, and makes good use of your subscriptions, for example by proposing to hand unfinished
 work to another harness or account when one runs out. It is powerful, and it is on a leash: it acts only with
 your permission.
+
+It keeps the work moving on your plan. You see the plan, step by step, with which session took each step and
+what it made. When an agent stops, the Overseer looks at the plan and asks, in your words: "You stopped with
+steps 3 and 4 open. Are you done? Is it simple, without repetition, one job per part? Where are the unit and
+integration tests?" Then it gives the next step, or tells it to go on in order. It asks; it does not grade the
+code. You can let it keep going on its own until the plan is done, and take that back at any time.
 
 ### What does not change on the way there
 
