@@ -284,7 +284,12 @@ foreach ($n in $names) {
     $datasets.Add([ordered]@{ name = $n; file = "outside-$n.json"; kind = 'outside'; repository = [string]$g.repository; licence = [string]$g.licence; scope = [string]$g.scope
                               description = [string]$cards.description })
 }
-Write-Data 'datasets.json' ([ordered]@{
-    meta = [ordered]@{ generatedBy = $generatedBy; about = 'The datasets the explorer can open, this repository''s own build first. file is relative to docs/explore/data.' }
-    datasets = $datasets
-})
+# With -Name only the named datasets were read, so the list would be short: it is left as it is. Run without -Name
+# after changing a description or adding a store.
+if ($Name) { Write-Host 'datasets.json left as it is, because -Name was given.' }
+else {
+    Write-Data 'datasets.json' ([ordered]@{
+        meta = [ordered]@{ generatedBy = $generatedBy; about = 'The datasets the explorer can open, this repository''s own build first. file is relative to docs/explore/data.' }
+        datasets = $datasets
+    })
+}

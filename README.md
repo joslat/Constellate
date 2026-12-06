@@ -59,28 +59,46 @@ stores disagree.
 
 ## First result in 30 seconds
 
-The recorded run, in three sentences. An agent wrote an importer under an assumption nobody had approved, and a
-crash-recovery check found 23 of 24 rows. A second agent proposed a rule; the owner approved one sentence, and
-that sentence became the rule. A fresh session received it, fixed the importer, and the check passed with 24 of 24.
+The recorded run, in three sentences. A session received an assumption nobody had approved, supplied on purpose
+for this run, and wrote an importer; a crash-recovery check found 23 of 24 rows. A second session proposed a new
+revision; the owner approved one sentence, and that sentence became the rule. A fresh session received it, wrote
+the importer again, and the check passed with 24 of 24.
 
-Who still holds the rule that was replaced, and what did they make? With
+Who received only the rule that was replaced, and what did they make? With
 [Relate](https://github.com/relatedb/relate/releases) installed, in bash or zsh:
 
 ```bash
 git clone https://github.com/joslat/Constellate && cd Constellate
-relate query -d demo/constellate-loop.rl --read-only --markdown < demo/queries/01-stale-work.cypher
+relate query -d demo/constellate-loop.rl --read-only --width 100 < demo/queries/01-stale-work.cypher
 ```
 
-| session | produced | checkPassed | rows | missingRows |
-|---|---|---|---|---|
-| `"Importer"` | `"ImportBatch.cs"` | `false` | `23` | `[17]` |
-| `"Proposer"` | `<null>` | `<null>` | `<null>` | `<null>` |
+```text
++------------+-----------------------------+------------------+-------------+--------+-------------+
+| session    | replacedRule                | produced         | checkPassed | rows   | missingRows |
++------------+-----------------------------+------------------+-------------+--------+-------------+
+| "Importer" | "Before saving each row,    | "ImportBatch.cs" | false       | 23     | [17]        |
+|            | durably advance the         |                  |             |        |             |
+|            | checkpoint cursor to that   |                  |             |        |             |
+|            | row's ID in a separate      |                  |             |        |             |
+|            | commit. Resume by skipping  |                  |             |        |             |
+|            | every input row whose ID is |                  |             |        |             |
+|            | less than or equal to the   |                  |             |        |             |
+|            | saved cursor."              |                  |             |        |             |
+| "Proposer" | "Before saving each row,    | <null>           | <null>      | <null> | <null>      |
+|            | durably advance the         |                  |             |        |             |
+|            | checkpoint cursor to that   |                  |             |        |             |
+|            | row's ID in a separate      |                  |             |        |             |
+|            | commit. Resume by skipping  |                  |             |        |             |
+|            | every input row whose ID is |                  |             |        |             |
+|            | less than or equal to the   |                  |             |        |             |
+|            | saved cursor."              |                  |             |        |             |
++------------+-----------------------------+------------------+-------------+--------+-------------+
+```
 
 The Importer received the replaced rule and its file lost row 17. The Proposer received it and wrote nothing.
-(The full output also carries the replaced rule's text.) In PowerShell 7, pipe the file instead:
+`--width` wraps the long cell; `--markdown` prints the same two rows for a pipe. In PowerShell 7, pipe the file in:
 `Get-Content -Raw demo/queries/01-stale-work.cypher | relate query -d demo/constellate-loop.rl --read-only --markdown`.
 No Relate on this machine: [Setup and run](#setup-and-run) fetches a pinned binary, or use the browser link above.
-
 ## Use case
 
 For a developer who runs several coding-agent sessions (Claude Code, Copilot, Codex) on one repository.
@@ -95,8 +113,8 @@ Constellate keeps that record, the ledger, as a graph in a Relate store:
 | What | How |
 |---|---|
 | **Every delivery is recorded.** | Each time a session is given a rule, the graph keeps which session, which revision of the rule, when and how. |
-| **An agent may propose; only you permit.** | A proposal waits with its evidence. It becomes a rule only when you approve it in the app's input box, and the sentence is kept word for word. Agents have no tool that approves. |
-| **Stale work is one query.** | Change a rule, and you see every session that still holds a replaced revision, with the files it wrote and their checks. |
+| **An agent may propose; only you permit.** | A proposed revision waits with its evidence. It becomes the rule's approved words only when you approve it in the app's input box, and the sentence is kept word for word. Agents have no tool that approves. |
+| **Stale work is one query.** | Change a rule, and you see every session that received only a replaced revision, with the files it wrote and their checks. |
 | **Every result has a way back.** | Select a passing check. A path runs to the file, the session, the delivery, the rule and the sentence it came from. |
 
 Agents get four tools: `read_decision`, `list_decisions`, `read_evidence` and `propose_revision`. One local
@@ -201,7 +219,7 @@ relate query -d demo/outside/relate.rl --read-only --markdown < demo/outside-que
 
 The second line walks Relate's own repository: which of its agent rules changed most often, a variable-length
 path over `SUPERSEDES`. In PowerShell 7, pipe the file in: `Get-Content -Raw <file> | relate query -d <store>
---read-only --markdown`. Both lines were run on Relate 1.0.1 and on 1.5.0.
+--read-only --markdown`. Both lines were run on Relate 1.0.1 and on 1.5.0, on Windows (Git Bash and PowerShell).
 
 Without Relate installed, this repository fetches the pinned 1.0.1 binary and checks its SHA-256. That needs
 PowerShell 7 (`pwsh`), on any system:
@@ -216,12 +234,18 @@ Set-Alias relate (pwsh tools/relate/Get-Relate.ps1 | Select-Object -Last 1)     
 
 In a terminal, leave out `--markdown` for Relate's own table, and add `--width 116` (or your window's width) so that long cells wrap: in a Windows console, Relate 1.5.0 did not fit the table to the window by itself. Keep `--read-only`: Relate 1.0.1 rewrites a `.rl` file when it opens it without the flag (1.5.0 does not). Add
 `--max-rows 0` for more than 100 rows. All queries, with their outputs: [`demo/README.md`](demo/README.md) for
-the recorded run and this build, [`demo/outside/README.md`](demo/outside/README.md) for the outside repositories.
+the recorded run, [`tools/buildgraph/README.md`](tools/buildgraph/README.md) for this build,
+[`demo/outside/README.md`](demo/outside/README.md) for the outside repositories.
 
 **3. With your own agent.** `pwsh demo/agent/New-McpConfig.ps1` writes a configuration that starts Relate's own
 read-only MCP server (`relate serve --mcp stdio --read-only`) on the store, with no code of ours in between.
 [`demo/agent/`](demo/agent) has the command for Claude Code, questions to ask and a real transcript. The script
-was run on Windows only.
+was run on Windows only. With Relate installed no script is needed; the server is this one command, for your
+agent's MCP configuration (run on 1.5.0, where it offers `read_cypher` and `get_schema`):
+
+```bash
+relate serve --database "$PWD/demo/constellate-loop.rl" --mcp stdio --read-only
+```
 
 **4. The desktop app, replaying the recorded run. No key.** Needs the .NET SDK 10.0.4xx and PowerShell 7.4 or
 later. Windows x64 also needs the
@@ -239,48 +263,24 @@ Relate binary and import the recorded observations into an isolated store. On Wi
 and reports 23 rows before the approved rule, 24 rows after, and the exact approved sentence. The first command
 also passed on GitHub's Linux and macOS runners; **the app's window is verified on Windows only.**
 
-**5. Live, with a model.** From the root of a clone, in PowerShell 7:
+**5. Live, with a model (Windows).** From the root of a clone, in PowerShell 7:
 
 ```powershell
 pwsh demo/live.ps1                                   # your signed-in Claude Code
-pwsh demo/live.ps1 -BitdeerModel zai-org/GLM-5.3     # Bitdeer; first, in the same window: $env:BITDEER_API_KEY = Read-Host 'Bitdeer API key' -MaskInput
+pwsh demo/live.ps1 -BitdeerModel zai-org/GLM-5.3     # Bitdeer, with BITDEER_API_KEY set in the same window
 ```
-
-The launcher checks the .NET SDK, PowerShell, Git and the Claude Code command line. It fetches the pinned Relate
-binary and builds the app. It then makes a new, empty Git workspace under `%LOCALAPPDATA%\Constellate\workspaces\`
-and starts the app in live mode on it. It prints the line that reopens that workspace; `-Workspace` names another
-Git folder. On the Bitdeer route it always turns on the app's client limits: each Claude Code session runs with
-`--max-budget-usd 0.25` and `--max-turns 8`. `-DryRun` prints the commands and starts nothing.
-[`docs/setup-windows.md`](docs/setup-windows.md) goes step by step from a clean Windows 11 PC to a passing check,
-with what to click in the app. Clone outside OneDrive and other synced folders, for example into `C:\src`, because
-the app will not run from under a link. On 6 December 2026 the launcher's checks, its dry run and its startup check (`-VerifyStartup`: the store and
-the mind host start, no model runs) passed, and the app's window opened in live mode through it. No session was
-started through it.
-
-<details>
-<summary>The commands it runs (Windows; use your own absolute paths)</summary>
-
-```powershell
-git init --initial-branch=main 'C:\path\to\workspace'
-dotnet build src/Constellate.App/Constellate.App.csproj -c Release
-dotnet run --project src/Constellate.App/Constellate.App.csproj -c Release --no-build -- --live --dotnet 'C:\Program Files\dotnet\dotnet.exe' --harness claude-code --claude-executable 'C:\path\to\claude.exe' --relate-binary 'C:\path\to\Constellate\tools\relate\bin\relate-windows-amd64.exe' --workspace 'C:\path\to\workspace'
-```
-
-For Bitdeer, add `--claude-bitdeer-model zai-org/GLM-5.3 --claude-bitdeer-client-limits` and set `BITDEER_API_KEY`
-in the same window.
-
-</details>
-
-Paths 1, 2 and 4 use no model, and path 3 uses your own agent's. This path uses one of:
 
 | Route | Provider and model | Where the key goes |
 |---|---|---|
-| Bitdeer | Bitdeer, model `zai-org/GLM-5.3`, driven through the Claude Code command line | Set `BITDEER_API_KEY` with `Read-Host -MaskInput` in the PowerShell window that starts the app (typed into a command line, it is saved in your history), then `pwsh demo/live.ps1 -BitdeerModel zai-org/GLM-5.3` |
-| Your own Claude Code | Anthropic, Claude Sonnet: the app starts each session with `--model sonnet` and without your Claude Code settings | Sign in to Claude Code first (`claude`, then `/login`). The app starts that command line and holds no key of its own |
+| Your own Claude Code | Anthropic, Claude Sonnet: the app starts each session with `--model sonnet` | Sign in to Claude Code first (`claude`, then `/login`). The app starts that command line and holds no key of its own |
+| Bitdeer | Bitdeer, model `zai-org/GLM-5.3`, driven through the Claude Code command line | `$env:BITDEER_API_KEY = Read-Host 'Bitdeer API key' -MaskInput` in the window that starts the app ([`.env.example`](.env.example) names the variable) |
 
-[`.env.example`](.env.example) names the same variables. Which route ran when is under
-[What works and what does not](#what-works-and-what-does-not).
-
+The launcher checks what live mode needs, builds the app, makes a new empty Git workspace and starts the app on
+it. [`docs/setup-windows.md`](docs/setup-windows.md) has every step from a clean Windows 11 PC to a passing check,
+the spending limits and the commands the launcher runs. On 6 December 2026 the launcher's checks, its dry run and
+its startup check (`-VerifyStartup`: the store and the mind host start, no model runs) passed, and the app's window
+opened in live mode through it. No session was started through it. Paths 1, 2 and 4 use no model, and path 3 uses
+your own agent's. Which route ran when is under [What works and what does not](#what-works-and-what-does-not).
 ## What it found
 
 ### In other people's repositories
@@ -299,9 +299,9 @@ them.
 
 | Repository | Held in the store | What the graph shows |
 |---|---|---|
-| [relatedb/relate](https://joslat.github.io/Constellate/explore/?repo=relate) | all 1,163 commits; 22 rules with 67 revisions of their words (14,855 entries) | Its `AGENTS.md` names things its tree does not have. It lists `lab fs-to-graph` among the CLI's commands; the CLI's command words have no `lab`, and its own spec says `lab` is not a command word. Those words have stood since the first commit, through 1,162 commits. It also says "8 light crates" where the draft smoke job in `ci.yml` names 9 (693 commits). A query counts how long each phrase stood; what the tree has is read with git ([all four, with the commands](demo/outside/README.md)). Its agent rules also change often: "Merge bar and review-loop bounds" has had 8 revisions between 6 and 30 November 2026. When the Toolchain rule went from "MSRV: Rust 1.88" to "MSRV: Rust 1.99, pinned 1.99.1" on 24 November, 537 of the 2,571 Rust files in the tree had last been changed while the old words stood, among 1,452 files of every kind |
-| [block/goose](https://joslat.github.io/Constellate/explore/?repo=goose) | commits since 1 September 2025 (18,912 entries) | Two instruction files disagree. On 9 October 2026 the Test rule of `AGENTS.md` gained a line that disables the system keyring. The Copilot code-review instructions still list `gnome-keyring` among what CI installs, and `ci.yml` no longer installs it, while four other workflows still do (those facts read with git, outside the graph). 370 commits were made while both texts stood. The same Copilot instructions list `cargo test --jobs 2` where `ci.yml` runs `cargo test --locked`; those words have stood through 3,401 commits |
-| [browser-use/browser-use](https://joslat.github.io/Constellate/explore/?repo=browser-use) | commits since 1 September 2025 (19,706 entries) | On 4 November 2026 `CLAUDE.md` was rewritten for version 1.0. 21 of the 148 files in the tree were last changed under the old description, 3 of them by the rewrite's own commits that day |
+| [relatedb/relate](https://joslat.github.io/Constellate/explore/?repo=relate) | all 1,163 commits; 22 rules with 67 revisions of their words (14,855 entries) | Its `AGENTS.md` lists `lab fs-to-graph` among the CLI's commands; the CLI's command words have no `lab`, and its own spec says `lab` is not a command word. Those words have stood since the first commit, through 1,162 commits. It also says "8 light crates" where the draft smoke job in `ci.yml` names 9 (693 commits). A query counts how long each phrase stood; what the tree has is read with git ([every phrase, with the commands](demo/outside/README.md)). Its agent rules also change often: "Merge bar and review-loop bounds" has had 8 revisions between 6 and 30 November 2026. When the Toolchain rule went from "MSRV: Rust 1.88" to "MSRV: Rust 1.99, pinned 1.99.1" on 24 November, 537 of the 2,571 Rust files in the tree had last been changed while the old words stood, among 1,452 files of every kind |
+| [block/goose](https://joslat.github.io/Constellate/explore/?repo=goose) | commits since 1 September 2025 (18,912 entries) | On 9 October 2026 the Test rule of `AGENTS.md` gained a line that disables the system keyring. The Copilot code-review instructions still list `gnome-keyring` among what CI installs, and `ci.yml` no longer installs it, while four other workflows still do (those facts read with git, outside the graph). 370 commits were made while both texts stood. The same Copilot instructions list `cargo test --jobs 2` where `ci.yml` runs `cargo test --locked`; those words have stood through 3,401 commits |
+| [browser-use/browser-use](https://joslat.github.io/Constellate/explore/?repo=browser-use) | commits since 1 September 2025 (19,706 entries) | On 4 November 2026 `CLAUDE.md` was rewritten for version 1.0. 21 of the 148 files in the tree were last changed while the old description stood, 3 of them by the rewrite's own commits that day |
 
 Queries, outputs, scope and limits: [`demo/outside/README.md`](demo/outside/README.md). Licences:
 [`THIRD-PARTY-NOTICES.md`](THIRD-PARTY-NOTICES.md). Relate ships its own Git extension, `git-to-graph` (commits,
@@ -310,7 +310,7 @@ each commit.
 
 ### In this repository's own build
 
-Coding agents built this repository in three weeks, under rules that changed along the way. An earlier importer
+Coding agents built this repository in three weeks, and its rules changed along the way. An earlier importer
 of the same kind reads that history, as of commit `1795fbc`, into
 [`demo/constellate-build.rl`](demo/constellate-build.rl): 1,102 commits, 1,326 files, 47 rules with 68 revisions
 of their words, 274 review records and 101 tasks. That is 2,953 nodes and 11,787 relationships
@@ -323,18 +323,18 @@ of their words, 274 review records and 101 tasks. That is 2,953 nodes and 11,787
 - **Where the effort went.** 584 of the 1,102 commits changed only documentation
   ([`04`](demo/build-queries/04-commits-that-touched-no-code.cypher)).
 - **After a lean-delivery rule.** A rule asking for the smallest adequate implementation and less process entered
-  the brief on 29 November. Of the 463 commits made under it, 58% changed only documentation; of the 639 before it,
+  the brief on 29 November. Of the 463 commits made while it stood, 58% changed only documentation; of the 639 before it,
   50% ([`05`](demo/build-queries/05-share-under-a-rule.cypher)).
 
-Git records commits, not agent sessions. "Made under" means the rule was in the commit's tree, not that an agent
-read it. How the stores are built: [`tools/buildgraph/README.md`](tools/buildgraph/README.md).
+Git records commits, not agent sessions. Each commit is linked to the instruction files in the tree of its first
+parent (the stores call that link `MADE_UNDER`), not to anything an agent received. How the stores are built: [`tools/buildgraph/README.md`](tools/buildgraph/README.md).
 
 ## Where the data lives
 
 | Path | What | In Git |
 |---|---|---|
 | `.relate/store/` in the repository you work on | The live ledger, a Relate directory store | No |
-| `.mind/` in the repository you work on | Approved rules and their sentences, as a Relate Markdown store. Empty in this checkout | Yes |
+| `.mind/` in the repository you work on | Approved rules and their sentences, as a Relate Markdown store. This checkout holds none | Yes, there |
 | `demo/constellate-loop.rl` | The single-file Relate store of the recorded run | Yes |
 | `demo/queries/` | The three Cypher files for that store | Yes |
 | `demo/constellate-build.rl` | The single-file store of this repository's build, read from Git | Yes |
@@ -363,9 +363,10 @@ read it. How the stores are built: [`tools/buildgraph/README.md`](tools/buildgra
   given by a test fixture, not by a person. Its dialog has no test. The model-backed overseer of the design is not built.
 - **Platforms.** Windows x64 is the verified desktop platform; the app's window is not verified on macOS or Linux.
   The store queries and the keyless replay check passed on GitHub's Windows, Linux and macOS runners on
-  5 December 2026 ([Judge path](https://github.com/joslat/Constellate/actions/workflows/judge-path.yml)). The
+  5 December 2026, before the outside stores and the browser replay were added
+  ([Judge path](https://github.com/joslat/Constellate/actions/workflows/judge-path.yml)). The
   explorer is checked in headless Chrome. On 6 December its first-visit checks also passed in WebKit 27.2, the engine
-  of Safari, and in Firefox 159, both on Windows ([the check](docs/explore/test/check-other-browsers.mjs)). At an iPhone's screen size in WebKit the pages fit without sideways scrolling. A real
+  of Safari, and in Firefox 159, both on Windows ([the check](docs/explore/test/check-other-browsers.mjs)). At 390 px wide in headless Chrome the pages fit without sideways scrolling. A real
   Mac and a phone were not tried.
 - **Relate versions.** The app and its tests pin 1.0.1. Every shipped store was also opened and queried on 1.5.0.
 - **Outside repositories.** Three, read from Git at one pinned commit each; two of them hold only commits since
@@ -374,8 +375,10 @@ read it. How the stores are built: [`tools/buildgraph/README.md`](tools/buildgra
   well-known instruction paths are read, not nested instruction files.
 - **Other harnesses.** The live loop was proven on Claude Code only. Support for Copilot and Codex is incomplete
   and was used for no result on this page.
-- **Tests.** 3,918 tests; the full run takes about 50 minutes on Windows, where 19 fail, in the group that
-  exercises symbolic links ([baseline](docs/reviews/2026-12-05-baseline.md)). Point them at the pinned binary
+- **Tests.** 3,918 tests on 5 December; a full run takes about 50 minutes on Windows. That day's full run, made
+  without the pinned binary set, had 135 failures; with it set, the hooks project went to 19, all in the group that
+  exercises symbolic links, and the full solution was not run again
+  ([baseline](docs/reviews/2026-12-05-baseline.md)). The desktop app's own tests, 770 on 6 December, all pass. Point them at the pinned binary
   first: `$env:CONSTELLATE_RELATE_BINARY = pwsh tools/relate/Get-Relate.ps1 | Select-Object -Last 1`, then
   `dotnet test Constellate.slnx -c Release`. The full-suite workflow (`CI`) runs on GitHub's Linux machine for
   every push and passes there. On GitHub's Windows and macOS machines part of the suite fails, for reasons not

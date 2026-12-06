@@ -3,7 +3,7 @@
   "description": "browser-use/browser-use: AGENTS.md and CLAUDE.md through the rewrite to 1.0, commits since 1 September 2025.",
   "findings": [
     {
-      "title": "Files last changed under the 0.x description",
+      "title": "Files last changed while the 0.x description stood",
       "line": "On {replacedOn} ({replacedIn}) CLAUDE.md stopped saying \"{before}\" and began \"{after}\". {files} of the {filesInTree} files in the tree were last changed while the old words stood, and not since. {filesBySameDayCommits} of them were last changed by the {sameDayCommits} commits made that same day just before it on its first-parent line; the other {otherFiles} were last changed from {firstDay} to {lastDay}.",
       "revision": "CLAUDE.md|# CLAUDE.md#1",
       "query": "demo/outside-queries/12-browser-use-before-1.0.cypher",

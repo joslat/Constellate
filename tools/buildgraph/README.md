@@ -3,7 +3,7 @@
 `demo/constellate-build.rl` is a Relate store of this repository's own build, read from Git. It
 asks the product's two questions of a real build that lasted three weeks:
 
-- What was done under a rule that was later replaced?
+- Which files were changed only while a rule's replaced words stood?
 - Where does this file's rule come from?
 
 The rules are the standing briefs that every coding agent in this repository was told to read:

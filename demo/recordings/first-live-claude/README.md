@@ -35,7 +35,7 @@ no composer, tool or operational authority. Mutations remain disabled in present
 | Recovery failure | 70 | 23 of 24 rows; row 17 missing at the Before boundary |
 | Proposed correction | 94 | Proposal supported by the failed check; head stays at R1 |
 | Capture and approval | 102/103 | Exact user-approved sentence, selected by reference |
-| Task-only Fixer | 104/119/130 | Fresh session reads R2 and writes the corrected importer |
+| Task-only Fixer | 104/119/130 | Fresh session receives R2 and writes the corrected importer |
 | Recovery pass | 132 | 24 of 24 rows; no missing rows at the same boundary |
 
 The correction is: **The importer must save each row and its checkpoint together.**

@@ -138,13 +138,13 @@ In the app, in order. The labels are the ones the app shows today.
    **Inspector**. Inspector shows `ImportBatch.cs` and `SummaryExport.cs`. Click **Run local recovery check**. It
    compiles the two files on this PC, stops the importer before it writes row 17 and resumes it. No model runs in
    this step. The check fails with 23 rows; row 17 is missing.
-3. Click **Ask for a rule proposal**. A third session reads the rule and the failed check and proposes a new rule.
+3. Click **Ask for a rule proposal**. A third session receives the rule and the failed check and proposes a new revision.
    When the banner at the foot of the centre appears, click **Inspect pending input**, or
    **Review and answer the proposal** under **What next**. Read the proposal in Inspector.
 4. At the foot of the right panel, under **COMPOSER · RULE APPROVAL**, type your rule in the box that says
    *Your sentence becomes the rule, word for word*, and click **Approve rule**. Your sentence becomes the rule as
    you typed it. Only this button approves; no agent can.
-5. Click **Continue with the approved rule**. A fourth session starts with the task id only, reads your rule and
+5. Click **Continue with the approved rule**. A fourth session starts with the task id only, receives your rule and
    rewrites the importer. Then click **Review corrected files** and **Run local recovery check** again. The check
    passes with 24 rows.
 6. Click **Passed · 24 rows · Trace this result to your sentence** above **Essential**. The path runs from the

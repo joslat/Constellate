@@ -148,7 +148,7 @@ RETURN p
 ```
 
 ```cypher
-// On the build store (serve demo/constellate-build.rl the same way): code changed only under the replaced rule.
+// On the build store (serve demo/constellate-build.rl the same way): code changed only while the replaced rule stood.
 MATCH (:Decision {key: 'agents.loop.first-harness'})-[:HEAD]->(current:Revision)-[:SUPERSEDES]->(old:Revision)
 MATCH p=(old)<-[:INCLUDES]-(:Brief)<-[:MADE_UNDER]-(:Commit)-[:TOUCHED]->(f:File {inTree: true})
 WHERE f.path STARTS WITH 'src/'

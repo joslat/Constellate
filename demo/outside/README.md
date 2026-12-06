@@ -142,7 +142,7 @@ are under [browser-use, and what was read and left out](#browser-use-and-what-wa
 does not show what Copilot, or anyone, did with either
 text.
 
-### browser-use: files last changed under the 0.x description
+### browser-use: files last changed while the 0.x description stood
 
 On 4 November 2026 (committer's day; 5 November in UTC), commit `9830b54` changed the opening of `CLAUDE.md` from
 "Browser-Use is an async python >= 3.11 library that implements AI browser driver abilities using LLMs + CDP

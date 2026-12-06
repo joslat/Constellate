@@ -458,8 +458,8 @@ export function createSky(canvas, model, { onPick, onHover, onIntroDone = () => 
       label(title, L.right - 2, 12, C.white, { align: 'right', size: L.narrow ? 11 : 12, weight: 600 });
       const amberWord = festive ? '' : 'amber: ';
       const sub = !derived.stale ? `${count(k, 'commit', 'commits')} made under it`
-        : derived.stale.light ? `${count(k, 'commit', 'commits')} made under it · ${amberWord}${count(derived.stale.files.length, 'file', 'files')} last changed under it, not since`
-          : `${count(k, 'commit', 'commits')} made under it · ${amberWord}${count(derived.stale.files.length, 'file', 'files')} not touched under #${derived.stale.current.seq}`;
+        : derived.stale.light ? `${count(k, 'commit', 'commits')} made under it · ${amberWord}${count(derived.stale.files.length, 'file', 'files')} last changed while it stood, not since`
+          : `${count(k, 'commit', 'commits')} made under it · ${amberWord}${count(derived.stale.files.length, 'file', 'files')} not changed while #${derived.stale.current.seq} has stood`;
       label(sub, L.right - 2, 27, derived.stale && !festive ? C.amber : C.muted, { align: 'right', size: L.narrow ? 10 : 11, weight: 500 });
       if (!sel.isHead && sel.decision.head) { const [nx, ny] = L.pos.get(sel.decision.head); ring(nx, ny, starR(sel.decision.head) + 4, C.star, 1); }
     }
