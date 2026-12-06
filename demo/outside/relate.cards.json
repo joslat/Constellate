@@ -28,19 +28,21 @@
       }
     },
     {
-      "title": "AGENTS.md names relate-core/src/preview.rs; the tree has relate-core/src/preview/mod.rs",
+      "title": "AGENTS.md names relate-core/src/preview.rs; 156 commits before bd56080 it became preview/mod.rs",
       "line": "{file}, rule “{rule}”: “{phrase}” has stood since {since} ({sinceCommit}), in {revisionsCarryingIt} of the rule's {revisionsOfTheRule} revisions. {commitsWhileItStood} commits were made while it stood, from {firstDay} to {lastDay}.",
       "revision": "AGENTS.md|## Merge bar and review-loop bounds#8",
       "query": "demo/outside-queries/20-relate-words-the-tree-does-not-have.cypher",
       "statement": 0,
       "row": { "phrase": "relate-core/src/preview.rs", "rule": "Merge bar and review-loop bounds" },
       "tree": {
-        "says": "At bd56080 the tree has relate/relate-core/src/preview/mod.rs and preview/tests.rs, and no preview.rs. Commit 6aa28251 renamed preview.rs to preview/mod.rs on 2026-12-02, and 156 commits have been made since, counted with git. The same path is in a second rule, “Cypher dialect”: the query's other row for this phrase.",
+        "says": "Commit 6aa28251 renamed preview.rs to preview/mod.rs on 2026-12-02, and 156 commits have been made since, counted with git. From the first commit, eb2e7a3a, until then the tree had preview.rs. At bd56080 the tree has relate/relate-core/src/preview/mod.rs and preview/tests.rs, and no preview.rs. The same path is in a second rule, “Cypher dialect”: the query's other row for this phrase.",
         "read": [
           { "command": "git --git-dir=$RELATE ls-tree -r --name-only bd56080d070f -- relate/relate-core/src | grep preview", "output": "relate/relate-core/src/preview/mod.rs\nrelate/relate-core/src/preview/tests.rs" },
           { "command": "git --git-dir=$RELATE diff -M --name-status 6aa28251^ 6aa28251 -- relate/relate-core/src/", "output": "R065\trelate/relate-core/src/preview.rs\trelate/relate-core/src/preview/mod.rs\nA\trelate/relate-core/src/preview/tests.rs" },
           { "command": "git --git-dir=$RELATE log -1 --format='%h %cs' 6aa28251", "output": "6aa28251 2026-12-02" },
-          { "command": "git --git-dir=$RELATE rev-list --count 6aa28251..bd56080d070f", "output": "156" }
+          { "command": "git --git-dir=$RELATE rev-list --count 6aa28251..bd56080d070f", "output": "156" },
+          { "command": "git --git-dir=$RELATE cat-file -t eb2e7a3a:relate/relate-core/src/preview.rs", "output": "blob" },
+          { "command": "git --git-dir=$RELATE log --format='%h %cs' --diff-filter=D bd56080d070f -- relate/relate-core/src/preview.rs", "output": "6aa28251 2026-12-02" }
         ]
       }
     },

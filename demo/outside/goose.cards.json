@@ -29,24 +29,6 @@
       }
     },
     {
-      "title": "The Copilot instructions say CI installs gnome-keyring; the apt steps of ci.yml do not",
-      "line": "{file}, rule “{rule}”: “{phrase}” has stood since {since} ({sinceCommit}), in {revisionsCarryingIt} of the rule's {revisionsOfTheRule} revisions. {commitsWhileItStood} commits were made while it stood, from {firstDay} to {lastDay}, {inScope} of them in the store's scope.",
-      "revision": ".github/copilot-instructions.md|### What Our CI Checks (`.github/workflows/ci.yml`)#4",
-      "query": "demo/outside-queries/21-goose-words-the-tree-does-not-have.cypher",
-      "statement": 0,
-      "row": { "phrase": "libdbus, gnome-keyring, libxcb" },
-      "tree": {
-        "says": "At fa09753 every apt step in ci.yml installs `libdbus-1-dev libxcb1-dev`, and the file holds no gnome-keyring; the parent of 3a17633f3 held it 6 times. 3a17633f3 removed it on 2026-10-09, and 370 commits have been made since, counted with git.",
-        "read": [
-          { "command": "git --git-dir=$GOOSE show fa09753f35bf:.github/workflows/ci.yml | grep -n 'apt install'", "output": "99:          sudo apt install -y libdbus-1-dev libxcb1-dev\n178:          sudo apt install -y libdbus-1-dev libxcb1-dev\n220:          sudo apt install -y libdbus-1-dev libxcb1-dev\n252:          sudo apt install -y libdbus-1-dev libxcb1-dev\n319:          sudo apt install -y libdbus-1-dev libxcb1-dev\n360:          sudo apt install -y libdbus-1-dev libxcb1-dev" },
-          { "command": "git --git-dir=$GOOSE show fa09753f35bf:.github/workflows/ci.yml | grep -c gnome-keyring", "output": "0" },
-          { "command": "git --git-dir=$GOOSE show 3a17633f3^:.github/workflows/ci.yml | grep -c gnome-keyring", "output": "6" },
-          { "command": "git --git-dir=$GOOSE log -1 --format='%h %cs' -S'gnome-keyring' fa09753f35bf -- .github/workflows/ci.yml", "output": "3a17633f3 2026-10-09" },
-          { "command": "git --git-dir=$GOOSE rev-list --count 3a17633f3..fa09753f35bf", "output": "370" }
-        ]
-      }
-    },
-    {
       "title": "The Copilot instructions call lint:check “ESLint + Prettier”; the script runs no Prettier",
       "line": "{file}, rule “{rule}”: “{phrase}” has stood since {since} ({sinceCommit}), in {revisionsCarryingIt} of the rule's {revisionsOfTheRule} revisions. {commitsWhileItStood} commits were made while it stood, from {firstDay} to {lastDay}, {inScope} of them in the store's scope.",
       "revision": ".github/copilot-instructions.md|### What Our CI Checks (`.github/workflows/ci.yml`)#4",

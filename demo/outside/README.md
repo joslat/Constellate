@@ -136,7 +136,10 @@ were made while both texts stood. Query: `demo/outside-queries/11-goose-two-harn
 *Read outside the graph, with `git show`:* `3a17633` changed `.github/workflows/ci.yml`, `AGENTS.md` and one
 source file, not `.github/copilot-instructions.md`. At `fa09753`, `ci.yml` no longer contains `gnome-keyring`; at
 `b83b194`, the commit that wrote the Copilot rule's current words, it did. So the Copilot code-review instructions
-describe a CI step that `ci.yml` no longer has. The graph does not show what Copilot, or anyone, did with either
+describe a CI step that `ci.yml` no longer has. Four other workflows under `.github/workflows` install
+`gnome-keyring` at `fa09753`, among them `pr-smoke-test.yml`, which runs on pull requests to `main`; the commands
+are under [browser-use, and what was read and left out](#browser-use-and-what-was-read-and-left-out). The graph
+does not show what Copilot, or anyone, did with either
 text.
 
 ### browser-use: files last changed under the 0.x description
@@ -162,11 +165,11 @@ The graph shows when these files last changed, not whether any of them disagrees
 
 ## Words that name what the tree does not have
 
-An agent read each instruction file at the pinned commit and checked every path, command, count and setting it
+An agent read each instruction file at the pinned commit and checked paths, commands, counts and settings it
 names against the tree at that commit, with git plumbing on the bare clone. A second agent then tried to refute
 each claim, looking for a rename, a submodule, a generated file or a reading under which the words still hold.
-Each claim that survived was checked again by hand with the commands shown below, and is listed here only when one
-look at those commands confirms it.
+An agent then checked each claim that survived again, command by command, with the commands shown below, and a
+claim is listed here only when those commands confirm it.
 
 Each finding has two parts. How long the words have stood is the graph's: queries 20 and 21 hold the quoted
 phrases as constants and, for each rule whose current words hold one, walk back from the current words over a
@@ -175,7 +178,8 @@ path and the commits made under a brief that included one of them. What the tree
 because the stores hold paths and no file contents: it is read outside the graph, with git, and each command is
 given beside its output. `$RELATE` and `$GOOSE` stand for the bare clones made under [Rebuild](#rebuild), and
 every command is plumbing on them. Each store count of commits was also counted with `git rev-list --count`, and
-the two agree.
+the two agree. How long the words have stood is not how long the tree has lacked what they name. Where the tree
+changed after the words were written, the git part gives the commit that changed it and the commits made since.
 
 Query: `demo/outside-queries/20-relate-words-the-tree-does-not-have.cypher` on `relate.rl`. Output, one row per
 phrase and rule:
@@ -193,7 +197,6 @@ phrase and rule:
 
 ```json
 {"carriedBy":[".github/copilot-instructions.md|### What Our CI Checks (`.github/workflows/ci.yml`)#4",".github/copilot-instructions.md|### What Our CI Checks (`.github/workflows/ci.yml`)#3",".github/copilot-instructions.md|### What Our CI Checks (`.github/workflows/ci.yml`)#2",".github/copilot-instructions.md|### What Our CI Checks (`.github/workflows/ci.yml`)#1"],"commitsWhileItStood":3401,"file":".github/copilot-instructions.md","firstDay":"2025-11-11","firstRevision":1,"inScope":3401,"lastDay":"2026-12-04","phrase":"`cargo test --jobs 2`","revisionsCarryingIt":4,"revisionsOfTheRule":4,"rule":"What Our CI Checks (`.github/workflows/ci.yml`)","since":"2025-11-11","sinceCommit":"fb68966"}
-{"carriedBy":[".github/copilot-instructions.md|### What Our CI Checks (`.github/workflows/ci.yml`)#4",".github/copilot-instructions.md|### What Our CI Checks (`.github/workflows/ci.yml`)#3",".github/copilot-instructions.md|### What Our CI Checks (`.github/workflows/ci.yml`)#2",".github/copilot-instructions.md|### What Our CI Checks (`.github/workflows/ci.yml`)#1"],"commitsWhileItStood":3401,"file":".github/copilot-instructions.md","firstDay":"2025-11-11","firstRevision":1,"inScope":3401,"lastDay":"2026-12-04","phrase":"libdbus, gnome-keyring, libxcb","revisionsCarryingIt":4,"revisionsOfTheRule":4,"rule":"What Our CI Checks (`.github/workflows/ci.yml`)","since":"2025-11-11","sinceCommit":"fb68966"}
 {"carriedBy":[".github/copilot-instructions.md|### What Our CI Checks (`.github/workflows/ci.yml`)#4",".github/copilot-instructions.md|### What Our CI Checks (`.github/workflows/ci.yml`)#3",".github/copilot-instructions.md|### What Our CI Checks (`.github/workflows/ci.yml`)#2",".github/copilot-instructions.md|### What Our CI Checks (`.github/workflows/ci.yml`)#1"],"commitsWhileItStood":3401,"file":".github/copilot-instructions.md","firstDay":"2025-11-11","firstRevision":1,"inScope":3401,"lastDay":"2026-12-04","phrase":"lint:check` - ESLint + Prettier","revisionsCarryingIt":4,"revisionsOfTheRule":4,"rule":"What Our CI Checks (`.github/workflows/ci.yml`)","since":"2025-11-11","sinceCommit":"fb68966"}
 ```
 
@@ -230,7 +233,7 @@ $ git --git-dir=$RELATE log --format='%h %cs' -S'is not a command word' bd56080d
 eb2e7a3a 2026-11-06
 ```
 
-### relate: `AGENTS.md` names `relate-core/src/preview.rs`; the tree has `relate-core/src/preview/mod.rs`
+### relate: `AGENTS.md` names `relate-core/src/preview.rs`; 156 commits before `bd56080` it became `preview/mod.rs`
 
 **The words.** `AGENTS.md` names the path in two rules: "Merge bar and review-loop bounds", lines 548 and 549, and
 "Cypher dialect", line 730 (`git --git-dir=$RELATE show bd56080d070f:AGENTS.md | sed -n '548,549p;729,730p'`):
@@ -244,11 +247,12 @@ RELATE_PREVIEW=<name>` error. The registry (`relate-core/src/preview.rs`)
 
 **How long, from the graph.** "relate-core/src/preview.rs" has stood since 2026-11-06 (`eb2e7a3`) in both rules:
 in 8 of the 8 revisions of "Merge bar and review-loop bounds" and in 4 of the 4 revisions of "Cypher dialect".
-1,162 commits were made while it stood in each.
+1,162 commits were made while it stood in each. The file was renamed 156 commits before `bd56080`, counted with git
+below; until then the tree had `preview.rs`.
 
-**What the tree has, read outside the graph, with git.** At `bd56080` the tree has
-`relate/relate-core/src/preview/mod.rs` and `preview/tests.rs`, and no `preview.rs`. Commit `6aa28251` renamed
-`preview.rs` to `preview/mod.rs` on 2026-12-02, and 156 commits have been made since.
+**What the tree has, read outside the graph, with git.** Commit `6aa28251` renamed `preview.rs` to
+`preview/mod.rs` on 2026-12-02, and 156 commits have been made since. At `bd56080` the tree has
+`relate/relate-core/src/preview/mod.rs` and `preview/tests.rs`, and no `preview.rs`.
 
 ```text
 $ git --git-dir=$RELATE ls-tree -r --name-only bd56080d070f -- relate/relate-core/src | grep preview
@@ -261,6 +265,10 @@ $ git --git-dir=$RELATE log -1 --format='%h %cs' 6aa28251
 6aa28251 2026-12-02
 $ git --git-dir=$RELATE rev-list --count 6aa28251..bd56080d070f
 156
+$ git --git-dir=$RELATE cat-file -t eb2e7a3a:relate/relate-core/src/preview.rs
+blob
+$ git --git-dir=$RELATE log --format='%h %cs' --diff-filter=D bd56080d070f -- relate/relate-core/src/preview.rs
+6aa28251 2026-12-02
 ```
 
 ### relate: `AGENTS.md` says "8 light crates"; the draft smoke job in `ci.yml` lists 9
@@ -360,42 +368,6 @@ $ git --git-dir=$GOOSE rev-list --count d4f66f485..fa09753f35bf
 3372
 ```
 
-### goose: the Copilot instructions say CI installs gnome-keyring; the apt steps of `ci.yml` do not
-
-This is the Copilot line of the earlier goose finding, with the file and commit that show what `ci.yml` has.
-
-**The words.** `.github/copilot-instructions.md`, same rule, line 66
-(`git --git-dir=$GOOSE show fa09753f35bf:.github/copilot-instructions.md | sed -n 66p`):
-
-```text
-- Installs system dependencies (libdbus, gnome-keyring, libxcb)
-```
-
-**How long, from the graph.** "libdbus, gnome-keyring, libxcb" has stood since 2025-11-11 (`fb68966`), in 4 of the
-rule's 4 revisions; 3,401 commits were made while it stood, all held in this store.
-
-**What the tree has, read outside the graph, with git.** At `fa09753` every apt step in `ci.yml` installs
-`libdbus-1-dev libxcb1-dev`, and the file holds no `gnome-keyring`; the parent of `3a17633f3` held it 6 times.
-`3a17633f3` removed it on 2026-10-09, and 370 commits have been made since.
-
-```text
-$ git --git-dir=$GOOSE show fa09753f35bf:.github/workflows/ci.yml | grep -n 'apt install'
-99:          sudo apt install -y libdbus-1-dev libxcb1-dev
-178:          sudo apt install -y libdbus-1-dev libxcb1-dev
-220:          sudo apt install -y libdbus-1-dev libxcb1-dev
-252:          sudo apt install -y libdbus-1-dev libxcb1-dev
-319:          sudo apt install -y libdbus-1-dev libxcb1-dev
-360:          sudo apt install -y libdbus-1-dev libxcb1-dev
-$ git --git-dir=$GOOSE show fa09753f35bf:.github/workflows/ci.yml | grep -c gnome-keyring
-0
-$ git --git-dir=$GOOSE show 3a17633f3^:.github/workflows/ci.yml | grep -c gnome-keyring
-6
-$ git --git-dir=$GOOSE log -1 --format='%h %cs' -S'gnome-keyring' fa09753f35bf -- .github/workflows/ci.yml
-3a17633f3 2026-10-09
-$ git --git-dir=$GOOSE rev-list --count 3a17633f3..fa09753f35bf
-370
-```
-
 ### goose: the Copilot instructions call `lint:check` "ESLint + Prettier"; the script runs no Prettier
 
 **The words.** `.github/copilot-instructions.md`, same rule, line 62
@@ -433,7 +405,26 @@ fb68966b1 2025-11-11
 The same reading of browser-use's `AGENTS.md` and `CLAUDE.md` at `f109c38` found no path, command or setting that
 the tree at that commit does not have.
 
-Three more claims were read and are not listed above. In relate, `AGENTS.md` says to dispatch the baseline workflow
+Four more claims were read and are not listed above. In goose, the Copilot instructions say, under the rule that
+names `ci.yml`, that CI "Installs system dependencies (libdbus, gnome-keyring, libxcb)". At `fa09753` `ci.yml`
+holds no `gnome-keyring`, and four other workflows install it, among them `pr-smoke-test.yml` ("Live Provider
+Tests"), which runs on pull requests to `main`:
+
+```text
+$ git --git-dir=$GOOSE grep -n gnome-keyring fa09753f35bf -- .github/workflows
+fa09753f35bf:.github/workflows/create-version-bump-pr.yaml:39:          sudo apt install -y libdbus-1-dev gnome-keyring libxcb1-dev
+fa09753f35bf:.github/workflows/model-toolcall-conformance.yml:44:          sudo apt install -y libdbus-1-dev gnome-keyring libxcb1-dev jq
+fa09753f35bf:.github/workflows/patch-release.yaml:34:        sudo apt install -y libdbus-1-dev gnome-keyring libxcb1-dev
+fa09753f35bf:.github/workflows/pr-smoke-test.yml:63:          sudo apt install -y libdbus-1-dev gnome-keyring libxcb1-dev
+$ git --git-dir=$GOOSE show fa09753f35bf:.github/workflows/pr-smoke-test.yml | sed -n '1,4p;16p'
+on:
+  pull_request:
+    branches:
+      - main
+name: Live Provider Tests
+```
+
+In relate, `AGENTS.md` says to dispatch the baseline workflow
 "on `ubuntu-24.04`", while the workflow runs on a repository variable whose value is not in the tree. In relate,
 `AGENTS.md` says the memory-shape load test "is not in the CI compare set"; the sentence still describes the
 `loadtest-baselines` job, while a separate per-PR job compares it. In goose, `AGENTS.md` points to
@@ -460,7 +451,7 @@ ran on the machine); a file with several statements has one pair per statement.
 | `11-goose-two-harnesses` (variable-length `SUPERSEDES` path) | | 1 row; 14.6, 14.5 | |
 | `12-browser-use-before-1.0` (quantified path over `PARENT`) | | | 1 row; 16.7, 16.0 |
 | `20-relate-words-the-tree-does-not-have` (variable-length `SUPERSEDES` path) | 5 rows; 72.5, 54.1 | | |
-| `21-goose-words-the-tree-does-not-have` (variable-length `SUPERSEDES` path) | | 3 rows; 111.0, 105.9 | |
+| `21-goose-words-the-tree-does-not-have` (variable-length `SUPERSEDES` path) | | 2 rows; 55.6, 54.6 | |
 
 The files given to query 03 were `relate/relate-executor/src/adjacency/bitpack.rs`, `.github/workflows/ci.yml` and
 `.github/CONTRIBUTING.md`.

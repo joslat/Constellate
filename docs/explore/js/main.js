@@ -631,6 +631,7 @@ function inspectWordsFinding(card) {
     f.tree ? h('div', { class: 'tree-read' },
       h('h3', {}, 'What the tree has, read outside the graph, with git'),
       h('p', {}, f.tree.says),
+      h('p', { class: 'muted' }, 'How long the words have stood is not how long the tree has lacked what they name. Where the tree changed after the words were written, the commands below give that commit and the commits made since.'),
       h('p', { class: 'muted' }, 'The store holds no file contents, so this part is not a query. These are the commands, on a bare clone, and what they printed.'),
       f.tree.read.map((r) => h('div', { class: 'git-read' }, h('pre', { class: 'cmd' }, r.command), h('pre', { class: 'out' }, r.output || '(no output)')))) : null,
     h('details', {}, h('summary', {}, 'The query\'s row, as exported'), facts(rows)),

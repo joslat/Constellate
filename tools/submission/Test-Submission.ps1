@@ -153,16 +153,15 @@ function Get-WordsRow([string]$Store, [string]$Phrase, [string]$Rule) {
     return $r
 }
 Add-Result 'outside stores' 'relate words: query 20 returns five rows, one per phrase and rule' ($wordsRows.relate.Count -eq 5) "rows: $($wordsRows.relate.Count)"
-Add-Result 'outside stores' 'goose words: query 21 returns three rows, one per phrase and rule' ($wordsRows.goose.Count -eq 3) "rows: $($wordsRows.goose.Count)"
+Add-Result 'outside stores' 'goose words: query 21 returns two rows, one per phrase and rule' ($wordsRows.goose.Count -eq 2) "rows: $($wordsRows.goose.Count)"
 $lab = Get-WordsRow 'relate' '`lab fs-to-graph`'
 $previewMerge = Get-WordsRow 'relate' 'relate-core/src/preview.rs' 'Merge bar and review-loop bounds'
 $previewCypher = Get-WordsRow 'relate' 'relate-core/src/preview.rs' 'Cypher dialect'
 $crates = Get-WordsRow 'relate' "8 light crates' unit suites"
 $parser = Get-WordsRow 'relate' '(`RELATE_PARSER=planner-ir`)'
 $jobs = Get-WordsRow 'goose' '`cargo test --jobs 2`'
-$gnome = Get-WordsRow 'goose' 'libdbus, gnome-keyring, libxcb'
 $lint = Get-WordsRow 'goose' 'lint:check` - ESLint + Prettier'
-foreach ($r in $jobs, $gnome, $lint) { Add-Result 'outside stores' "goose words: every commit made while `"$($r.phrase)`" stood is in the store's scope" ($r.inScope -eq $r.commitsWhileItStood) "$($r.inScope) of $($r.commitsWhileItStood)" }
+foreach ($r in $jobs, $lint) { Add-Result 'outside stores' "goose words: every commit made while `"$($r.phrase)`" stood is in the store's scope" ($r.inScope -eq $r.commitsWhileItStood) "$($r.inScope) of $($r.commitsWhileItStood)" }
 $f.oRelateFirstCommit = [string]$lab.sinceCommit
 $f.oRelateLabSince = [string]$lab.since; $f.oRelateLabCarrying = $lab.revisionsCarryingIt; $f.oRelateLabOfRule = $lab.revisionsOfTheRule; $f.oRelateLabCommits = $lab.commitsWhileItStood
 $f.oRelatePreviewMergeCarrying = $previewMerge.revisionsCarryingIt; $f.oRelatePreviewMergeOfRule = $previewMerge.revisionsOfTheRule
@@ -172,7 +171,7 @@ Add-Result 'outside stores' 'relate words: the preview path has stood as long in
 $f.oRelateCratesSince = [string]$crates.since; $f.oRelateCratesCommit = [string]$crates.sinceCommit; $f.oRelateCratesFirst = $crates.firstRevision
 $f.oRelateCratesCarrying = $crates.revisionsCarryingIt; $f.oRelateCratesOfRule = $crates.revisionsOfTheRule; $f.oRelateCratesCommits = $crates.commitsWhileItStood
 $f.oRelateParserSince = [string]$parser.since; $f.oRelateParserCarrying = $parser.revisionsCarryingIt; $f.oRelateParserOfRule = $parser.revisionsOfTheRule; $f.oRelateParserCommits = $parser.commitsWhileItStood
-foreach ($pair in @(@($jobs, 'oGooseJobs'), @($gnome, 'oGooseGnome'), @($lint, 'oGooseLint'))) {
+foreach ($pair in @(@($jobs, 'oGooseJobs'), @($lint, 'oGooseLint'))) {
     $r = $pair[0]; $k = $pair[1]
     $f["${k}Since"] = [string]$r.since; $f["${k}Commit"] = [string]$r.sinceCommit; $f["${k}Carrying"] = $r.revisionsCarryingIt; $f["${k}OfRule"] = $r.revisionsOfTheRule; $f["${k}Commits"] = $r.commitsWhileItStood
 }
@@ -224,7 +223,6 @@ $claims = @(
     @('demo/outside/README.md', "`"8 light crates' unit suites`" has stood since $($N.oRelateCratesSince) (``$($N.oRelateCratesCommit)``), revision $($N.oRelateCratesFirst) of the rule, in $($N.oRelateCratesCarrying) of its $($N.oRelateCratesOfRule) revisions; $($N.oRelateCratesCommits) commits were made while it stood."),
     @('demo/outside/README.md', "`"(``RELATE_PARSER=planner-ir``)`" has stood since $($N.oRelateParserSince) (``$($N.oRelateFirstCommit)``), in $($N.oRelateParserCarrying) of the rule's $($N.oRelateParserOfRule) revisions; $($N.oRelateParserCommits) commits were made while it stood."),
     @('demo/outside/README.md', "`"``cargo test --jobs 2```" has stood since $($N.oGooseJobsSince) (``$($N.oGooseJobsCommit)``), in $($N.oGooseJobsCarrying) of the rule's $($N.oGooseJobsOfRule) revisions; $($N.oGooseJobsCommits) commits were made while it stood, all of them on or after 1 September 2025"),
-    @('demo/outside/README.md', "`"libdbus, gnome-keyring, libxcb`" has stood since $($N.oGooseGnomeSince) (``$($N.oGooseGnomeCommit)``), in $($N.oGooseGnomeCarrying) of the rule's $($N.oGooseGnomeOfRule) revisions; $($N.oGooseGnomeCommits) commits were made while it stood, all held in this store."),
     @('demo/outside/README.md', "`"lint:check`` - ESLint + Prettier`" has stood since $($N.oGooseLintSince) (``$($N.oGooseLintCommit)``), in $($N.oGooseLintCarrying) of the rule's $($N.oGooseLintOfRule) revisions; $($N.oGooseLintCommits) commits were made while it stood, all held in this store."),
     @('demo/README.md', "$($N.loopNodes) nodes and $($N.loopRels) relationships"),
     @('demo/README.md', "The file is $($N.loopBytes) bytes"),

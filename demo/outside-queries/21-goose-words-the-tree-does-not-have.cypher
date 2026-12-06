@@ -6,10 +6,10 @@
 // revision on it holds the phrase. Then that revision's date and commit, how many revisions of the rule have
 // carried the phrase, of how many in all, and how many commits were made while a revision carrying it stood
 // (MADE_UNDER a brief that INCLUDES one), with how many of them are in the store's scope (on or after 2025-09-01).
-// The third phrase starts at lint:check because revisions 1 and 2 say `npm run lint:check` and 3 and 4 say
-// `pnpm run lint:check`. Observed at fa09753: all three phrases since fb68966 on 2025-11-11, in all 4 revisions of
+// The second phrase starts at lint:check because revisions 1 and 2 say `npm run lint:check` and 3 and 4 say
+// `pnpm run lint:check`. Observed at fa09753: both phrases since fb68966 on 2025-11-11, in all 4 revisions of
 // the rule "What Our CI Checks", 3401 commits, every one of them in scope.
-UNWIND ['`cargo test --jobs 2`', 'libdbus, gnome-keyring, libxcb', 'lint:check` - ESLint + Prettier'] AS phrase
+UNWIND ['`cargo test --jobs 2`', 'lint:check` - ESLint + Prettier'] AS phrase
 MATCH (d:Decision)-[:HEAD]->(head:Revision)
 WHERE head.text CONTAINS phrase
 MATCH run = (head)-[:SUPERSEDES*0..]->(first:Revision)
