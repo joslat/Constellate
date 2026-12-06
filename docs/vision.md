@@ -13,7 +13,9 @@ own memory and its own way of being told the rules. Constellate is meant to be t
 gives each of them the rules that hold for the work, records what each one made, and watches over all of them,
 whatever harness runs them. A harness that drives harnesses.
 
-**Shared memory, at every level.** What you teach one agent, every agent receives. Rules and their history are
+**Shared memory, at every level.** What you teach one agent, every agent receives: not only rules, but your
+preferences, how you like to work (tests first, integration tests, evaluations) and the lessons that held, each
+with where it came from. Rules and their history are
 kept in Relate graphs at each level: the session, the task, the workspace, you (a personal mind that travels with
 you from one workspace to the next), and across harnesses. Every delivery is recorded, so for any result you can
 ask which rule was behind it and where that rule came from.
@@ -36,7 +38,7 @@ your permission.
 | Pillar | Works today | Next |
 |---|---|---|
 | **The One Harness** | Drives Claude Code: starts sessions with their roles and models, gives each its rules over MCP (`read_decision`, `list_decisions`, `read_evidence`, `propose_revision`), records what each one made and the checks that ran on it, ends a session, and can continue a kept chat after a restart (built, in review). On 6 December the whole loop ran live in the app with four Claude Code sessions ([log](reviews/2026-12-06-live-take.md)). Any agent that speaks MCP can read the same records through Relate's own MCP server ([agent kit](../demo/agent/)). A Copilot recorder exists; its replay is authored and labelled so | Each session's calls shown as it works. Copilot and Codex live in the loop, after submission |
-| **Shared memory** | Session, task and workspace in one Relate ledger, with four scopes in the app's Memory view. Approved rules travel with the repository as Markdown files (`.mind/`). A personal mind, first version: a rule you approved can be kept in your own Relate store outside the workspace (built, in review). The same questions asked of plain Git history, for any repository that keeps agent instructions in files | A rule you keep in one workspace given to a session in another, marked as coming from your personal mind. Stating or correcting a rule in your own words from the Memory view |
+| **Shared memory** | Session, task and workspace in one Relate ledger, with four scopes in the app's Memory view. Approved rules travel with the repository as Markdown files (`.mind/`). A personal mind, first version: a rule you approved can be kept in your own Relate store outside the workspace (built, in review). The same questions asked of plain Git history, for any repository that keeps agent instructions in files | A rule you keep in one workspace given to a session in another, marked as coming from your personal mind. Stating or correcting a rule in your own words from the Memory view. More than rules: each item marked as a rule, a preference, a practice or a lesson (with the check or session it was learned from), as the design's personal mind intends |
 | **The Overseer** | Rule-based, no model: it says when a session was given a revision that an approved one has since replaced. It can send that session the current revision once, only with your permission (covered by tests; not yet given by a person in a live run). Readers for Claude, Codex and Copilot usage, and a tested hand-over recommendation policy | Your permission given in a live run. The usage gauge live. Hand-over between harnesses live. A model-backed Overseer |
 
 ### Platforms
