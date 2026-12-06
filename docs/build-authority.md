@@ -296,3 +296,20 @@ Decisions taken under these words:
 - **A simulated jury** (eight judges named "Sim" and a first name, built from the public professional work of
   the people named as judges) is kept with the video tools on D:, outside this repository, and is used to judge
   each round of the film and the README. Its numbers are reported as they come.
+
+## 6 December 2026, evening: items 1 to 4, the spend, one harness
+
+Proposed: (1) the query behind the path in the app, with the "rule issued before the file was written" line;
+(2) a rule that changes twice, recorded live and published as a second store; (3) a session's tool calls shown as
+it works; (4) stating or correcting a rule in your own words from Memory, which needs a composer-only contract
+operation (narrow version: existing rule keys only). Model spend for item 2, a with-and-without measurement and
+one case nobody planted, with a cap of US$5 in all. Copilot and Codex left until after submission.
+
+The owner's words: "1, 2, 3 and 4 - ok for me if they make sense to you. the spend is approved, all good here."
+On other harnesses: "claude code is ok so far, no need for other at the moment [...] I would suggest to skip
+this at this moment."
+
+Decisions taken under these words: items 1 to 3 are built this week in that order; item 4's contract change is
+approved in its narrow form and is built after items 1 to 3, or after submission if they take the time. The
+spend cap is US$5 in all, measured by Claude Code's own reported cost; each use stops at its own estimate. No
+agent starts Copilot or Codex work before submission.
