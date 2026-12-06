@@ -238,8 +238,8 @@ internal static class ControlledOwnedClaudeChild
                         ? JsonDocument.Parse(named.Groups[1].Value).RootElement.GetProperty("key").GetString() : null;
                 if (File.Exists(Path.Combine(control, CallsFile(turn))))
                 {
-                    using var calls = JsonDocument.Parse(await File.ReadAllTextAsync(Path.Combine(control, CallsFile(turn))));
-                    foreach (var call in calls.RootElement.EnumerateArray())
+                    using var callsDocument = JsonDocument.Parse(await File.ReadAllTextAsync(Path.Combine(control, CallsFile(turn))));
+                    foreach (var call in callsDocument.RootElement.EnumerateArray())
                     {
                         var name = call.GetProperty("name").GetString()!;
                         var arguments = call.GetProperty("arguments").EnumerateObject()
