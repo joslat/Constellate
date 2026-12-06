@@ -99,7 +99,7 @@ the live take, is in the video kit (`script-v5-target.md`).
 
 | # | Time | Length | Picture | Caption on screen, one beat after another | Footage |
 |---|---|---|---|---|---|
-| 1 | 0:00 | 12.0 s | No title. The constellation of relatedb/relate draws in; the Toolchain finding opens its amber fan, the largest picture in the film | **Relate's own repository.** Each star: one revision of an agent rule. · **24 November: the Toolchain rule changed.** · Amber: last changed while the old words stood. 537 of the 2,571 Rust files. **A count, not a verdict.** | Exists (re-cut) |
+| 1 | 0:00 | 14.0 s | No title. The explorer on relatedb/relate, enlarged: the constellation draws in, then the finding opens: the rule's two revisions are ringed and the panel quotes the words and what the tree has | **Relate's own repository.** Each star: one rule revision. · Its AGENTS.md lists a CLI command: **lab fs-to-graph.** · The CLI's own spec says that command is retired. · **1,162 commits were made while the words stood.** | Exists (filmed 6 December) |
 | 2 | 0:12.0 | 4.5 s | Title card, the largest type in the film: the white line draws through the mark, then the name and the tagline; the "Built with Relate by Neo4j" lockup | **Constellate.** Git blame for the instructions you give your coding agents. | Re-render (headless) |
 | 3 | 0:16.5 | 8.5 s | **Live, desktop app:** the chat and the graph. A Claude Code session starts on the task, asks for the rule, receives revision 1, writes `ImportBatch.cs` | Git cannot say who received a rule. **A ledger in Relate can.** · **Live, on a small demo task:** a Claude Code session receives an assumption nobody approved. | **Live take** |
 | 4 | 0:25.0 | 5.0 s | Live. The crash-recovery check runs against the file and fails | Its crash-recovery check: **23 of 24 rows.** Row 17 is missing. | **Live take** |
@@ -113,11 +113,11 @@ the live take, is in the video kit (`script-v5-target.md`).
 | 12 | 1:11.5 | 6.5 s | A terminal. The command stands whole and still for three seconds, then its two-row table: `relate query -d demo/constellate-loop.rl --read-only < demo/queries/01-stale-work.cypher`, in Relate's own table format | The recorded run is one .rl file. **One line, the same two rows.** | **New: a terminal, 30 seconds of the owner's screen** |
 | 13 | 1:18.0 | 5.5 s | How a delivery is recorded, the animated diagram | **One writer:** fixed, parameterized Cypher over Bolt. **No model writes the ledger.** | Exists (retimed; new caption) |
 | 14 | 1:23.5 | 2.0 s | Title, large type | **No ledger? Ask Git history.** | New card (headless) |
-| 15 | 1:25.5 | 8.0 s | The Cypher box on Relate's repository: the query, Run, the rows | **Relate's repository again.** One rule, 8 revisions, 6 to 30 November. Relate's WebAssembly build walks them all in this tab. | Exists (trimmed) |
-| 16 | 1:33.5 | 6.5 s | The constellation of block/goose, enlarged, with its finding open | **block/goose:** two instruction files disagree about the keyring. **370 commits were made while both texts stood.** | Re-film, enlarged (headless) |
+| 15 | 1:25.5 | 8.0 s | The Cypher box on Relate's repository with query 20: Run, and five rows come back, 1162 in the first | **How long have those words stood?** One query walks SUPERSEDES back. · **Relate's WebAssembly build** answers in this tab: 1,162 commits. | Exists (filmed 6 December) |
+| 16 | | | (block/goose left the film after the cold review of the preview: its panel cannot be read in six seconds. Its findings stay in the README and the explorer.) | | |
 | 17 | 1:40.0 | 12.5 s | Close, built. A green check; a white line draws through the file, the session, the delivery and the rule to the sentence; two amber marks; then the address, held six seconds | **Which instruction is behind this result?** The sentence you approved. · **Who received only the old one?** Two sessions. · **Now open Relate's own repository.** joslat.github.io/Constellate/explore, in a browser tab, nothing to install. Built with Relate by Neo4j | Re-render (headless): the delivery joins the line |
 
-Total 117.0 s (1:57) with shot 9 at 11.5 s; every shot after it starts 4.5 s later than the table says. Three seconds are in hand under 2:00. If the live beats need more, the diagram (shot 13) goes first.
+Total 112.5 s (1:52.5): shot 1 is 14 s, shot 9 is 11.5 s and block/goose is out, so the times after shot 1 in the table are not exact; the cut list has the real ones. Seven seconds are in hand under 2:00 for the live beats. A cold review of the preview (63 of 100 from the video alone, with the recorded run standing in for the live take) asked for this opening, for "one query" in place of "one MATCH", and for goose to go.
 
 ### Opening 2: the vision first (the owner's order, word for word)
 
