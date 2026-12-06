@@ -269,7 +269,7 @@ public sealed partial class MemoryView
         var derived = " · derived from " + (history.Source == "git" ? "Git" : history.Source) + ", not the workspace ledger";
         var size = Count(history.Nodes) + " nodes and " + Count(history.Relationships) + " relationships in " + DisplayPath(history.StorePath);
         if (history.Outside is not { } outside)
-            return "Build history · " + size + ", built from " + commit + derived + " · read-only · not tied to the replay clock";
+            return "Build history · " + size + ", built from commit " + commit + derived + " · read-only · not tied to the replay clock";
         return "Agent instructions of " + RepositoryName(outside.Repository) + " · " + size + ", built from commit " + commit +
             (outside.Since is { } since ? ", commits since " + since : "") + " · " + (outside.Licence ?? "licence not reported") + derived +
             " · no person's name is stored · read-only · not tied to the replay clock";

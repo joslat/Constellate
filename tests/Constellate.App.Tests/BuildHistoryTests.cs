@@ -87,8 +87,8 @@ public sealed class BuildHistoryTests
         var headline = BuildHistoryGraph.Create(history, new(Harness, null));
         Assert.Equal(["1 file", "16 files", "69 files"], headline.Edges.Where(edge => edge.Type == BuildHistoryGraph.QueryResult)
             .Select(edge => edge.Caption!).Order(StringComparer.Ordinal));
-        Assert.Equal("Query-result lines drawn for the rule The harness the loop must work on first: 3 of 5 rows, 86 files left by " +
-            Harness + "#1 (R1 · replaced). 3 replaced revisions have such areas; select a rule, a revision or an area to draw its lines.",
+        Assert.Equal("Query-result lines drawn for the rule The harness the loop must work on first: 3 of 5 rows, 86 files changed while " +
+            Harness + "#1 (R1 · replaced) stood, and not while the current words have stood. 3 replaced revisions have such areas; select a rule, a revision or an area to draw its lines.",
             BuildHistoryGraph.FocusSentence(history, new(Harness, null), headline));
         var area = BuildHistoryGraph.Create(history, new(null, "docs/reviews"));
         Assert.Equal([Harness + "#1", Order + "#1"], area.Edges.Where(edge => edge.Type == BuildHistoryGraph.QueryResult).Select(edge => edge.From.Id).Order());
@@ -243,7 +243,7 @@ public sealed class BuildHistoryTests
             Assert.False(Find<TextBlock>(memory, "MemoryGraphEmpty").IsVisible);
 
             var provenance = Find<TextBlock>(memory, "BuildHistoryProvenance");
-            Assert.Equal("Build history · 40 nodes and 60 relationships in demo/constellate-build.rl, built from 1795fbc · derived from Git, " +
+            Assert.Equal("Build history · 40 nodes and 60 relationships in demo/constellate-build.rl, built from commit 1795fbc · derived from Git, " +
                 "not the workspace ledger · read-only · not tied to the replay clock", provenance.Text);
             Assert.Equal(Avalonia.Media.TextWrapping.Wrap, provenance.TextWrapping);
             Assert.True(provenance.IsEffectivelyVisible);
@@ -730,7 +730,7 @@ public sealed class BuildHistoryTests
             Assert.NotNull(canvas.PositionOf(headline));
             Assert.Null(canvas.PositionOf(new(MemoryGraphKind.Revision, Harness + "#1")));
             Assert.Equal(new MemoryGraphSelection(headline, null), memory.CurrentGraphSelection);
-            Assert.StartsWith("Query-result lines drawn for the rule ## Toolchain: 2 of 2 rows, 186 files left by " + Toolchain + "#1",
+            Assert.StartsWith("Query-result lines drawn for the rule ## Toolchain: 2 of 2 rows, 186 files last changed while " + Toolchain + "#1",
                 Find<TextBlock>(memory, "BuildHistoryFocus").Text, StringComparison.Ordinal);
 
             // The Cypher shown is the outside form, as run against this store.
@@ -794,7 +794,7 @@ public sealed class BuildHistoryTests
             Assert.NotEmpty(lines);
             Assert.All(lines, edge => Assert.Equal(headline, edge.From));
             // The README's finding: 1,452 files in all were last changed while the 1.88 words stood, and not since.
-            Assert.EndsWith("1452 files left by AGENTS.md|## Toolchain#1 (R1 · replaced). 45 replaced revisions have such areas; " +
+            Assert.EndsWith("1,452 files last changed while AGENTS.md|## Toolchain#1 (R1 · replaced) stood. 45 replaced revisions have such areas; " +
                 "select a rule, a revision or an area to draw its lines.", Find<TextBlock>(memory, "BuildHistoryFocus").Text, StringComparison.Ordinal);
             using (var frame = window.CaptureRenderedFrame())
             {

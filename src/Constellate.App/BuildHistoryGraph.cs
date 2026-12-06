@@ -39,6 +39,9 @@ internal static class BuildHistoryGraph
         "in the tree of the commit the store was built from.";
     internal const string SupersedesDescription = "Stored in the store, derived from Git: the newer words of this rule replace the " +
         "older words, consecutive versions of the committed text. Its arrow is dashed.";
+    internal const string OutsideSupersedesDescription = "Stored in the store, derived from Git: the newer words of this rule replace the " +
+        "older words. Revisions are the rule's distinct texts in the order each was first seen, so words that came back are not a new " +
+        "revision. Its arrow is dashed.";
 
     internal static IReadOnlyDictionary<string, string> Relationships { get; } = new Dictionary<string, string>(StringComparer.Ordinal)
     {
@@ -49,7 +52,7 @@ internal static class BuildHistoryGraph
     internal static IReadOnlyDictionary<string, string> OutsideRelationships { get; } = new Dictionary<string, string>(StringComparer.Ordinal)
     {
         ["HEAD"] = HeadDescription,
-        ["SUPERSEDES"] = SupersedesDescription,
+        ["SUPERSEDES"] = OutsideSupersedesDescription,
         [QueryResult] = OutsideQueryResultDescription
     };
 
@@ -118,7 +121,8 @@ internal static class BuildHistoryGraph
         {
             if (row.Head) edges.Add(new("HEAD", Key(MemoryGraphKind.Decision, row.Decision), Key(MemoryGraphKind.Revision, row.Revision)) { Description = HeadDescription });
             if (row.Supersedes is { } older && nodes.ContainsKey(Key(MemoryGraphKind.Revision, older)))
-                edges.Add(new("SUPERSEDES", Key(MemoryGraphKind.Revision, row.Revision), Key(MemoryGraphKind.Revision, older)) { Description = SupersedesDescription });
+                edges.Add(new("SUPERSEDES", Key(MemoryGraphKind.Revision, row.Revision), Key(MemoryGraphKind.Revision, older))
+                    { Description = history.Outside is null ? SupersedesDescription : OutsideSupersedesDescription });
         }
         foreach (var row in areaRows.Where(row => focus.Rule is { } rule && ruleOf[row.Revision] == rule || focus.Area is { } area && row.Area == area))
             edges.Add(new(QueryResult, Key(MemoryGraphKind.Revision, row.Revision), Key(MemoryGraphKind.Area, row.Area))
@@ -156,8 +160,10 @@ internal static class BuildHistoryGraph
         var sources = drawn.Select(edge => edge.From.Id).Distinct(StringComparer.Ordinal).ToArray();
         // One replaced revision's rows count distinct files each, so their sum is a count of files; across revisions a file can repeat.
         var total = sources.Length == 1
-            ? ", " + Files(history.Areas.Where(row => row.Revision == sources[0] && drawn.Any(edge => edge.To.Id == row.Area)).Sum(row => row.Files)) + " left by " + sources[0] +
-              (graph.Nodes.GetValueOrDefault(new(MemoryGraphKind.Revision, sources[0])) is { } source ? " (" + source.Label + ")" : "")
+            ? ", " + Files(history.Areas.Where(row => row.Revision == sources[0] && drawn.Any(edge => edge.To.Id == row.Area)).Sum(row => row.Files)) +
+              (history.Outside is null ? " changed while " : " last changed while ") + sources[0] +
+              (graph.Nodes.GetValueOrDefault(new(MemoryGraphKind.Revision, sources[0])) is { } source ? " (" + source.Label + ")" : "") +
+              (history.Outside is null ? " stood, and not while the current words have stood" : " stood")
             : ", from " + sources.Length.ToString(CultureInfo.InvariantCulture) + " replaced revisions; each line gives its own count";
         var scope = subject is null ? "No query-result lines are drawn yet"
             : drawn.Length == 0 ? "No query-result lines for " + subject + ": the query returned no rows for it"
@@ -178,7 +184,7 @@ internal static class BuildHistoryGraph
         : row.InTree == false ? (Ended, "last words")
         : ("not reported", "not reported");
 
-    internal static string Files(long files) => files.ToString(CultureInfo.InvariantCulture) + (files == 1 ? " file" : " files");
+    internal static string Files(long files) => files.ToString("N0", CultureInfo.InvariantCulture) + (files == 1 ? " file" : " files");
 
     private static string? Day(string? at) => at is null ? null : at.Length >= 10 ? at[..10] : at;
 
