@@ -57,7 +57,7 @@ public sealed class ReplayController
         : SelectionKind == ReplaySelectionKind.FileCandidate ? SelectedFileCandidate is { } file
             ? FileCandidateReason(file) : "This file edit is not available at the current clock position."
         : ComposerCandidate is null ? "Select a pending proposal to answer."
-        : "Approve the proposal in your own words. Your exact sentence becomes the rule.";
+        : "Approve the proposal in your own words. Your exact sentence becomes the " + MemoryProjection.KindName(ComposerCandidate.Kind).ToLowerInvariant() + ".";
 
     public string FileCandidateReason(FileCandidateNode file) => !IsConnected || !FollowingLive
         ? "Replay is read-only. Return to Live to review file edits."

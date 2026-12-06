@@ -11,6 +11,14 @@ public interface IMindStore
     Task<Revision> ProposeRevisionAsync(
         SessionRef by, string key, string text, EvidenceRef[] evidence, CancellationToken ct);
 
+    // The same operation with a kind (W4). A kind is kept only when the proposal creates its key, and such a proposal
+    // waits for the composer: it installs no assumption. For an existing key the kind is not recorded. Without a kind
+    // the operation above runs unchanged. A store that keeps no kinds refuses one rather than drop it.
+    Task<Revision> ProposeRevisionAsync(
+        SessionRef by, string key, string text, EvidenceRef[] evidence, string? kind, CancellationToken ct) =>
+        kind is null ? ProposeRevisionAsync(by, key, text, evidence, ct)
+            : throw new MindStoreException(MindStoreError.InvalidInput, "This store does not keep decision kinds.");
+
     // Composer only. Candidate is a session-proposal Revision or a host-created MindFileCandidate.
     // Retry identity is (bound workspace, candidate id, trusted composer Interaction id).
     // File candidates always create a fresh user-stated Revision; their operational record is not a Revision.

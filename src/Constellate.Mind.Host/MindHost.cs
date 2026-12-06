@@ -94,7 +94,7 @@ public sealed class MindHost : IAsyncDisposable
                 var caller = Caller(request.User, allowScopedTools: true);
                 if (!caller.CanUseTools) throw new MindStoreException(MindStoreError.Forbidden, "Agent tools are unavailable.");
                 return ValueTask.FromResult(new ListToolsResult { Tools = caller.RuleReadOnly ? AgentTools.RuleReadDefinitions
-                    : caller.OwnedTask is not null ? AgentTools.WorkspaceTaskDefinitions
+                    : caller.OwnedTask is not null ? caller.CanPropose ? AgentTools.Definitions : AgentTools.WorkspaceTaskDefinitions
                     : handoffs?.IsRecipient(caller) == true ? AgentTools.HandoffDefinitions : AgentTools.Definitions });
             })
             .WithCallToolHandler(async (request, cancellation) =>
@@ -223,7 +223,7 @@ public sealed class MindHost : IAsyncDisposable
         var identity = attempt.TaskId["task:".Length..];
         var secret = Convert.ToHexString(RandomNumberGenerator.GetBytes(32));
         var source = new SourceRegistration(secret, "workspace-task:" + identity, "session:" + identity,
-            HarnessId.ClaudeCode, canUseTools: true) { OwnedTask = attempt.TaskId, RuleReadOnly = ruleReadOnly };
+            HarnessId.ClaudeCode, canUseTools: true) { OwnedTask = attempt.TaskId, RuleReadOnly = ruleReadOnly, CanPropose = !ruleReadOnly };
         if (!registrations.TryAdd(source.Owner, source))
             throw new MindStoreException(MindStoreError.Conflict, "The task session is already open.");
         return new WorkspaceTaskSession(receipt.Event.Workspace, source, secret, taskReceipts,
@@ -243,7 +243,7 @@ public sealed class MindHost : IAsyncDisposable
         var identity = taskId[prefix.Length..];
         var secret = Convert.ToHexString(RandomNumberGenerator.GetBytes(32));
         var source = new SourceRegistration(secret, "workspace-task:" + identity, "session:" + identity,
-            HarnessId.ClaudeCode, canUseTools: true) { OwnedTask = taskId, RuleReadOnly = ruleReadOnly };
+            HarnessId.ClaudeCode, canUseTools: true) { OwnedTask = taskId, RuleReadOnly = ruleReadOnly, CanPropose = !ruleReadOnly };
         if (!registrations.TryAdd(source.Owner, source))
             throw new MindStoreException(MindStoreError.Conflict, "The task session is already open.");
         return new WorkspaceTaskSession(workspace, source, secret, taskReceipts,

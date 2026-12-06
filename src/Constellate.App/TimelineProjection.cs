@@ -63,7 +63,7 @@ public sealed record TimelineProjection(IReadOnlyList<TimelineLane> Lanes, IRead
             if (scene.SessionCommands.TryGetValue(fact.Id, out var observedCommand) &&
                 (filter is null || scene.Sessions.GetValueOrDefault(observedCommand.Session)?.Harness == filter))
                 marks.Add(new(observedCommand.Session, SessionLane(observedCommand.Session), TimelineMarkKind.SessionCommand, fact.At,
-                    SessionCommandPresentation.Fact(fact.Fact, observedCommand.Revision is not null, observedCommand.Overseer is not null), [])
+                    SessionCommandPresentation.Fact(fact.Fact, observedCommand.Revision is not null, observedCommand.ByOverseer), [])
                     { ObservationSource = fact.Source, IsCommandFact = true });
         // One small bead per recorded tool call, in its session's lane: from the call to its own return, hollow while open.
         foreach (var call in (toolCalls ?? scene.ToolCalls).Calls)

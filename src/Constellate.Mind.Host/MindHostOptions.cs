@@ -15,6 +15,8 @@ public sealed class SourceRegistration
     internal string? OwnedTask { get; init; }
     internal string? ToolDecisionKey { get; private init; }
     internal bool RuleReadOnly { get; init; }
+    /// <summary>A session started from the app's form that does not only review rules may also propose and read evidence (W4).</summary>
+    internal bool CanPropose { get; init; }
     /// <summary>Trusted opt-in observer configuration, never supplied by hook/model JSON.</summary>
     public ClaudeSubagentObserverBinding? SubagentObserver { get; init; }
     public WorktreeObservationBinding? WorktreeObserver { get; init; }

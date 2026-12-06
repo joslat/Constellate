@@ -11,6 +11,54 @@ public sealed record OverseerRuleRead(string Key, string Revision, string Earlie
         value.GetProperty("revision").GetString()!, value.GetProperty("earlierPacket").GetString()!, value.GetProperty("initialization").GetString()!);
 }
 
+/// <summary>A practice or preference that the session received, quoted word for word in an Overseer plan follow-up (W3).</summary>
+public sealed record OverseerReceivedItem(string Key, string Revision, string Kind, string Text);
+
+/// <summary>
+/// The Overseer's drafted follow-up on the work plan (W3). Its words are fixed by <see cref="Compose"/>: the open step
+/// numbers and the first open step's own words from the latest recorded <see cref="PlanPath"/>, then the practices and
+/// preferences the session received, word for word. It asks; it grades nothing, approves nothing and ticks nothing. It is
+/// sent once per click of the owner, or under a standing permission for one session with a cap of <see cref="StandingCap"/>
+/// messages. <see cref="Permission"/> names that permission and <see cref="Ordinal"/> is this message's place in it.
+/// </summary>
+public sealed record OverseerPlanFollowUp(string Plan, IReadOnlyList<int> Open, string Step,
+    IReadOnlyList<OverseerReceivedItem> Received, Guid Permission, bool Standing, int Ordinal)
+{
+    public const string PlanPath = "PLAN.md";
+    public const int StandingCap = 5;
+    public const int MaxOpen = 64;
+    /// <summary>The highest step number a follow-up can name.</summary>
+    public const int MaxStep = MaxOpen * 16;
+    public const int MaxReceived = 32;
+
+    public string Prompt => Compose(Open, Step, Received);
+
+    public static string Compose(IReadOnlyList<int> open, string step, IReadOnlyList<OverseerReceivedItem> received)
+    {
+        if (open.Count == 0) throw new ArgumentException("A follow-up names at least one open step.", nameof(open));
+        var steps = open.Count == 1 ? "step " + open[0] : "steps " + string.Join(", ", open.Take(open.Count - 1)) + " and " + open[^1];
+        var end = step.EndsWith('.') || step.EndsWith('!') || step.EndsWith('?') ? "" : ".";
+        return $"You stopped with {steps} open. Are you done with the plan? Is the code simple, without repetition, one job per part " +
+            $"(KISS, DRY, SRP)? Where are the unit and integration tests? Next: step {open[0]}: {step}{end}\nPractices you received:" +
+            (received.Count == 0 ? " none current." : string.Concat(received.Select(item =>
+                "\n- " + (item.Kind == DecisionKind.Preference ? "Preference" : "Practice") + ": " + item.Text)));
+    }
+
+    public object ToPayload() => new
+    {
+        plan = Plan, open = Open, step = Step,
+        received = Received.Select(item => new { key = item.Key, revision = item.Revision, kind = item.Kind, text = item.Text }).ToArray(),
+        permission = Permission.ToString("D"), standing = Standing, ordinal = Ordinal
+    };
+
+    public static OverseerPlanFollowUp FromPayload(JsonElement value) => new(value.GetProperty("plan").GetString()!,
+        value.GetProperty("open").EnumerateArray().Select(item => item.GetInt32()).ToArray(), value.GetProperty("step").GetString()!,
+        value.GetProperty("received").EnumerateArray().Select(item => new OverseerReceivedItem(item.GetProperty("key").GetString()!,
+            item.GetProperty("revision").GetString()!, item.GetProperty("kind").GetString()!, item.GetProperty("text").GetString()!)).ToArray(),
+        Guid.ParseExact(value.GetProperty("permission").GetString()!, "D"), value.GetProperty("standing").GetBoolean(),
+        value.GetProperty("ordinal").GetInt32());
+}
+
 /// <summary>Identity of one user action and the independent facts received from its owned process.</summary>
 public static class SessionCommandEvent
 {

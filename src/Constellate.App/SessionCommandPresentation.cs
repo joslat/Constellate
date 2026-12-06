@@ -6,6 +6,8 @@ internal static class SessionCommandPresentation
 {
     internal static string Request(SessionCommandRequest command) =>
         command.Overseer is not null ? "Overseer rule check authorized" :
+        command.OverseerPlan is { } plan ? "Overseer plan follow-up authorized" + (plan.Standing
+            ? " · keep going, message " + plan.Ordinal + " of " + OverseerPlanFollowUp.StandingCap : " once") :
         command.Revision is not null ? "Rule delivery requested" :
         command.Action == SessionCommandEvent.FollowUp ? "Follow-up requested" : "Interrupt requested";
 

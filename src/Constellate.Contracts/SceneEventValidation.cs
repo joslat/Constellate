@@ -242,7 +242,7 @@ public static partial class SceneEventValidation
             case SceneKind.InputNeeded when payload.TryGetProperty("Revision", out _):
                 RequireSession(observed);
                 Object(payload, ["Decision", "Revision", "PROPOSED_BY"], ["SUPPORTED_BY"]);
-                Decision(payload.GetProperty("Decision"));
+                Decision(payload.GetProperty("Decision"), proposal: true);
                 var proposed = payload.GetProperty("Revision");
                 Revision(proposed, requireText: false, requireState: true);
                 OneOf(proposed, "state", "proposed");
@@ -319,11 +319,13 @@ public static partial class SceneEventValidation
             Invalid("A native event reference requires a nonempty GUID.");
     }
 
-    private static void Decision(JsonElement value)
+    private static void Decision(JsonElement value, bool proposal = false)
     {
-        Object(value, ["key"], ["scope"]);
+        // Only a proposal may name a kind (W4); it is kept only when that proposal creates its key.
+        Object(value, ["key"], proposal ? ["scope", "kind"] : ["scope"]);
         Identifier(value, "key");
         if (value.TryGetProperty("scope", out _)) OneOf(value, "scope", "workspace");
+        if (value.TryGetProperty("kind", out _)) OneOf(value, "kind", DecisionKind.Rule, DecisionKind.Preference, DecisionKind.Practice);
     }
 
     private static void Revision(JsonElement value, bool requireText, bool requireState)

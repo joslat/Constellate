@@ -43,9 +43,9 @@ SessionRef comes from bound caller context; validate every referenced object wit
 | Tool | Arguments | Result | Side effects |
 |---|---|---|---|
 | read_decision | key: string | Packet(Id, Includes), containing current Revision | atomically issue Packet/INCLUDES/RECEIVED, basis tool returned, host issuance time |
-| list_decisions | task: string | one-line public decision list: Key, Basis, State, Summary, Truncated | none; no delivery |
+| list_decisions | task: string | one-line public decision list: Key, Basis, State, Summary, Truncated, Kind | none; no delivery |
 | read_evidence | check: string | Evidence(Check, Artifact), one exact version | none; no delivery |
-| propose_revision | key: string, text: string, evidence: EvidenceRef array, each identifying Check | Revision with Id, state proposed and IsHead | candidate/proposer/evidence/expected-head record; only an initial assumption installs HEAD |
+| propose_revision | key: string, text: string, evidence: EvidenceRef array, each identifying Check; optional kind: rule, preference or practice | Revision with Id, state proposed, IsHead and Kind | candidate/proposer/evidence/expected-head record; only an initial assumption without a kind installs HEAD |
 
 The evidence argument contains reference objects such as {"Check":"r1-17-before"}. Core result
 objects retain the PascalCase properties of their C# records; metadata enum values retain the
@@ -74,10 +74,27 @@ acknowledgement or proof of use/understanding. Preserve exact issued revision te
 A fresh retried read may issue another Packet; this contract does not promise idempotent read
 responses without a stable request identity.
 
+## Item kinds (W4)
+
+Added on 6 December 2026; see [W4](../../docs/contract-decisions-memory-kinds.md) and
+[Ledger.md](Ledger.md#item-kinds-and-proposals-that-wait-w4). `read_decision` revisions, `list_decisions` rows,
+`propose_revision` results and the composer's approval result report `Kind`, the kind of the revision's decision:
+`rule`, `preference` or `practice`, and `rule` for a decision written without one. A Revision result that does not
+report it omits the property. `propose_revision` takes an optional `kind`. It is kept only when the proposal creates
+its key, and such a proposal waits for the composer instead of standing as an assumption. For an existing key the kind
+is not recorded. Any other value is invalid_input. The store port's proposal operation gains a kind overload; the
+count of operations is unchanged.
+
+A session the owner starts from the app's form, other than "Review shared rules only", is offered all four tools.
+What it proposes always waits: the host names `rule` when it named no kind. A rule-review session keeps read_decision
+only, and a task role bound to one decision keeps its two reads. No tool or route approves.
+
 ## Proposals and internal approval
 
 A Decision without HEAD is empty. Its first proposal can have evidence = []; it becomes an
-agent-inferred assumption with state proposed and IsHead = true. With an existing head, require
+agent-inferred assumption with state proposed and IsHead = true, except as amended in
+[Item kinds (W4)](#item-kinds-w4): a proposal that names a kind for a new key, or any proposal for a key that still has
+no HEAD, waits for the composer. With an existing head, require
 at least one valid Check, return IsHead = false and leave that head unchanged. Show absence of
 initial evidence plainly. An assumption never replaces a user-stated rule by itself.
 

@@ -202,6 +202,7 @@ public sealed partial class LiveWorkspaceSession
             var stop = new CancellationTokenSource();
             briefStop = stop;
             activeBriefTask = record.Task;
+            activeBriefRuleReadOnly = record.RuleReadOnly;
             activeBriefSession = session.Id;
             var interaction = ClaudeBriefSession.Continue(record.NativeSession);
             activeBriefInteraction = interaction;
