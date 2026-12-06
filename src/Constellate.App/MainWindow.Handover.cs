@@ -140,7 +140,7 @@ public sealed partial class MainWindow
             session.Task == owner.TaskId && session.Harness == owner.Harness).ToArray();
         if (_handoverSource is null && sources.Length != 0) _handoverSource = sources[0].Id;
         Text("FROM · " + HarnessPresentation.Name(owner.Harness));
-        UpdateHandoverSources(ui, sources.Select(session => session.Id).ToArray(), sources.Select(session => (session.Role ?? "Session") + " · " + session.Id).ToArray());
+        UpdateHandoverSources(ui, sources.Select(session => session.Id).ToArray(), sources.Select(session => (session.Name ?? "Session") + " · " + session.Id).ToArray());
         ui.Source.IsEnabled = editable && sources.Length > 0;
         content = ui.AccountFacts;
         Text("TO · Claude Code");

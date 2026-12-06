@@ -22,7 +22,7 @@ public sealed partial class WorkspaceCanvas(ReplayController controller, Action?
     private bool _fullCanvasDetails;
     private string? _hoveredNode;
     internal bool FullDetails { get => _fullCanvasDetails; set { _fullCanvasDetails = value; if (_hoveredNode is { } id) ToolTip.SetTip(this, NodeIdentity(id)); InvalidateVisual(); } }
-    internal string NodeLabel(string id) => controller.Scene.Sessions.TryGetValue(id, out var session) ? session.Role ?? "Role not reported"
+    internal string NodeLabel(string id) => controller.Scene.Sessions.TryGetValue(id, out var session) ? session.Name ?? "Role not reported"
         : controller.Scene.Artifacts.TryGetValue(id, out var artifact) ? Path.GetFileName(artifact.Path.Replace('\\', '/')) : "Observation not reported";
     internal string NodeIdentity(string id) => ReplayLabels.Tip(controller.Scene, id, FullDetails, controller.Document.RecordingContext is not null);
     private readonly List<Rect> _trayBounds = [];

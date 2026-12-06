@@ -70,7 +70,7 @@ public static class ReplayVerification
     internal static IReadOnlyList<string> Summarize(ReplayScene scene, Evidence? before, string? beforeRevision, Evidence? after,
         IReadOnlyList<StaleHolder> stale, IReadOnlyList<Provenance> provenance)
     {
-        string Role(string? session) => session is not null && scene.Sessions.TryGetValue(session, out var known) ? known.Role ?? "role not reported" : "session not reported";
+        string Role(string? session) => session is not null && scene.Sessions.TryGetValue(session, out var known) ? known.Name ?? "role not reported" : "session not reported";
         // The R number is the revision's place in the recorded chain of replacements.
         string Revision(string? revision) => revision is null ? "revision not reported"
             : scene.Rules.ContainsKey(revision) ? revision + " (R" + (scene.Ancestors(revision).Count + 1) + ")" : revision;

@@ -67,7 +67,7 @@ internal static class ReplayLabels
 {
     internal static string Rule(string key) => key switch
     { "import.checkpoint" => "Importer recovery rule", "summary.format" => "Summary export format", _ => key };
-    internal static string Session(ReplayScene scene, string id) => scene.Sessions.GetValueOrDefault(id)?.Role ?? "Role not reported";
+    internal static string Session(ReplayScene scene, string id) => scene.Sessions.GetValueOrDefault(id)?.Name ?? "Role not reported";
     internal static string TaskBrief(string brief)
     {
         var line = brief.AsSpan().TrimStart();

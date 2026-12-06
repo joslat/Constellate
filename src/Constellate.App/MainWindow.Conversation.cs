@@ -190,7 +190,7 @@ public sealed partial class MainWindow
     }
 
     private static string ConversationLabel(SessionNode session) =>
-        HarnessPresentation.Name(session.Harness) + " · " + (session.Role ?? "Session") + " · " + ReplayTime.Format(session.Started);
+        HarnessPresentation.Name(session.Harness) + " · " + (session.Name ?? "Session") + " · " + ReplayTime.Format(session.Started);
 
     private Border Bubble(string author, string words, string name, string? status = null)
     {

@@ -76,3 +76,15 @@ input validation amendment and post-run imported-state recovery are separate sam
 Both independent source/evidence audits closed with no findings on the frozen caption correction.
 The coordinator authorized this commit; Root integration and actual-input headless renders remain
 pending. This status-only note substitution changes no code/test hash or retained64-case evidence.
+
+## 6 December 2026: Coding sessions are numbered
+
+Every session started from "Start session…" records the role `Coding`, so in the walkthrough three of them looked the same.
+The screen now names each by the order its start was recorded in the workspace: "Coding 1", "Coding 2", "Coding 3"
+(`SessionNode.Number` and `SessionNode.Name`, set where the scene applies a `SessionStarted`). The recorded role stays
+`Coding`; the number is only that order, taken from the recorded starts, so it is the same in every window, after the
+workspace is reopened and at every replay position. A single session is "Coding 1". Other roles, among them the
+checkpoint demo's Importer, Control, Proposer and Fixer, keep their own names. The name is used wherever a session is
+named: the Timeline's lanes, the Workspace canvas, the Inspector, Conversation, Memory, deliveries and the Relate write
+line ("session Coding 2"). The Memory graph's "Role" fact still shows the recorded role. Tests:
+`CodingSessionNumberTests` and `ChatMemoryTests.SessionsStartedFromTheFormAreNumberedInStartOrderAndKeepTheirNumbersWhenTheWorkspaceIsReopened`.
