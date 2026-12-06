@@ -198,7 +198,7 @@ RETURN count(c) AS commitsMadeUnderIt, sum(CASE WHEN c.inScope THEN 1 ELSE 0 END
 `;
   if (v.isHead || !v.decision.head) {
     return {
-      title: v.isHead ? `The commits made under ${v.id}, the current words of this rule.` : `The commits made under ${v.id}, the last words of a rule no longer in the file.`,
+      title: v.isHead ? `The commits made under ${v.id}, the current words of this rule.` : `The commits made under ${v.id}, the newest revision of a rule no longer in the file.`,
       store, outside: true,
       text: `// Commits made under a brief (a state of the instruction files) that held ${v.id}.
 ${under}`,

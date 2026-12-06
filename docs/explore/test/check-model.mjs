@@ -251,8 +251,8 @@ for (const ds of datasets.filter((d) => d.kind === 'outside')) {
 
   // 05: rules that ended, with the date their next state without them was first seen.
   const [q05] = query(store, text('05-rules-that-ended'));
-  check(`${tag}: 05 rules that ended (${q05.length})`, m.decisions.filter((d) => d.ended).map((d) => key02([d.path, d.title, d.last.seq, d.last.at.slice(0, 10), d.endedAt?.slice(0, 10) ?? null])).sort(),
-    q05.map((r) => key02([r.file, r.rule, r.revisions, r.lastWordsFrom, r.nextStateWithoutItOn])).sort());
+  check(`${tag}: 05 rules that ended (${q05.length})`, m.decisions.filter((d) => d.ended).map((d) => key02([d.path, d.title, d.last.seq, d.stood.seq, d.stood.at.slice(0, 10), d.endedAt?.slice(0, 10) ?? null])).sort(),
+    q05.map((r) => key02([r.file, r.rule, r.revisions, r.lastWordsWereRevision, r.lastWordsFrom, r.nextStateWithoutItOn])).sort());
 
   // 06: current rules whose words name a file that changed after them.
   const [q06] = query(store, text('06-rules-older-than-the-files-they-name'));

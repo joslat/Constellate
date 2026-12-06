@@ -381,7 +381,7 @@ export function createSky(canvas, model, { onPick, onHover, onIntroDone = () => 
     const [sx, sy] = L.pos.get(v);
     const r = starR(v);
     if (!v.isHead) {
-      // Replaced words, or the last words of a rule no longer in the file: a hollow star, dashed, struck through.
+      // Replaced words, or the newest revision of a rule no longer in the file: a hollow star, dashed, struck through.
       const col = bright ? C.white : '#a9b6cc';
       dot(sx, sy, r, C.skyLow);
       ctx.setLineDash([2, 1.6]); ring(sx, sy, r, col, 1.3); ctx.setLineDash([]);

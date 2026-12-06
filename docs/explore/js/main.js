@@ -900,7 +900,7 @@ function outsideTipParts(o) {
     return { kind: `Rule · ${o.isHead ? 'current words' : o.supersededBy ? 'replaced words' : 'no longer in the file'}`, title: `${o.decision.title} #${o.seq}`, body: o.decision.path,
       facts: [`in the file from ${year(o.at)}`, `${plural(under, 'commit', 'commits')} made while these words stood`],
       warn: stale && stale.files.length ? `${plural(stale.files.length, 'file', 'files')} last changed while these words stood, and not since` : null,
-      what: 'A star is a rule’s words at one moment. Filled is current; hollow and struck through is replaced, or the last words of a rule no longer in the file. Its size is the number of commits made under it.',
+      what: 'A star is a rule’s words at one moment. Filled is current; hollow and struck through is replaced, or the newest revision of a rule no longer in the file. Its size is the number of commits made under it.',
       act: 'Click to light everything made under these words.' };
   }
   if (o.kind === 'brief') {

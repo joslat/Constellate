@@ -73,7 +73,7 @@ export function decodeBuild(raw) {
     f.last = f.touches[f.touches.length - 1] ?? null;
   }
   const decisions = raw.decisions.rows.map(([key, title, path, head, inTree], i) => ({
-    i, kind: 'decision', key, title, path, head, inTree: outside ? inTree : true, ended: outside && !inTree, endedAt: null, last: null, revisions: [] }));
+    i, kind: 'decision', key, title, path, head, inTree: outside ? inTree : true, ended: outside && !inTree, endedAt: null, last: null, stood: null, revisions: [] }));
   const revisions = raw.revisions.rows.map(([id, decision, seq, text, at, introducedBy, supersedes, inBriefs], i) => ({
     i, kind: 'revision', id, decision: decisions[decision], seq, text, at, t: t(at), introducedBy: commits[introducedBy],
     supersedes, supersededBy: null, briefs: inBriefs.map((b) => briefs[b]), isHead: false, ended: false, outside }));
@@ -89,9 +89,11 @@ export function decodeBuild(raw) {
       // No HEAD in the store: the rule's heading is not in the file at the built commit. Its words stood until
       // the next state of the instruction files without them was first seen (query 05).
       d.head = null; d.last.ended = true;
-      const lastBrief = d.last.briefs.reduce((m, b) => (m == null || b.at > m ? b.at : m), null);
+      // The words that stood last are not always the newest revision: earlier words can come back (query 07).
+      const lastBrief = d.revisions.flatMap((v) => v.briefs).reduce((m, b) => (m == null || b.at > m ? b.at : m), null);
       const next = briefs.filter((b) => lastBrief != null && b.at > lastBrief).reduce((m, b) => (m == null || b.at < m ? b.at : m), null);
       d.endedAt = next;
+      d.stood = d.revisions.find((v) => v.briefs.some((b) => b.at === lastBrief)) ?? d.last;
     } else { d.head = d.last; d.head.isHead = true; }
   }
   const records = raw.records.rows.map(([path, kind, date, cites]) => ({ path, kind, date, cites: cites.map((c) => commits[c]) }));
