@@ -73,7 +73,7 @@ file's SHA-256 every time we ran them. With `--read-only` the SHA-256 stayed the
 Pass `--markdown` (or `--json`) too. When the output is piped, `relate` otherwise prints a compact format for
 agents, not a table.
 
-### Four queries
+### Five queries
 
 Run these from the repository root. Each file starts with a comment that says what it answers.
 
@@ -83,6 +83,7 @@ Run these from the repository root. Each file starts with a comment that says wh
 | `demo/queries/02-path-to-your-words.cypher` | From the passing check to the artifact, the session, the packet, the revision and your words | 1 |
 | `demo/queries/03-full-proof.cypher` | The whole proof in one row (same query as `demo/checkpoint-proof.cypher`) | 1 |
 | `demo/queries/04-what-the-event-log-recorded.cypher` | From a log entry to the node it recorded, the revision that node names, and the rule | 8 |
+| `demo/queries/05-what-each-session-received-by-rung.cypher` | What each session received, and from which rung: workspace, its task, or your personal memory. On this store every row is a workspace rule; on a live workspace's working store all three rungs show | 4 |
 
 PowerShell 7.4 or later (stdin form, then argument form):
 

@@ -115,7 +115,8 @@ public sealed partial class RelateMindStore
                 // Operational retries return the immutable authorized result; explicit recovery owns publication.
                 // The durable target kind, not the candidate ID or current mutable state, selects this behavior.
                 var prior = previous.Single();
-                return (Revision: JsonSerializer.Deserialize<Revision>(prior["snapshot"].As<string>())! with { Kind = await DecisionKindAsync(tx, prior["key"].As<string>()) },
+                return (Revision: JsonSerializer.Deserialize<Revision>(prior["snapshot"].As<string>())! with
+                    { Kind = await DecisionKindAsync(tx, prior["key"].As<string>()), Scope = (await DecisionScopeAsync(tx, prior["key"].As<string>()))?.Scope },
                     Recover: prior["targetKind"]?.ToString() != "file-candidate");
             }
             var file = await FileCandidateAsync(tx, revisionId);
@@ -130,7 +131,8 @@ public sealed partial class RelateMindStore
                     Revision = new { id, fileInteraction.text, basis = "user-stated", state = "approved", at = fileAt }, Interaction = fileInteraction
                 }, "host:approval:" + Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(revisionId + "\0" + yourWords.Id))).ToLowerInvariant(), fileAt);
                 await RecordHostAsync(tx, fileEvent, EventCapabilities.Approval, ct);
-                return (Revision: new Revision(id, fileInteraction.text, "user-stated", "approved", fileAt, true) { Kind = await DecisionKindAsync(tx, key) }, Recover: true);
+                return (Revision: new Revision(id, fileInteraction.text, "user-stated", "approved", fileAt, true)
+                    { Kind = await DecisionKindAsync(tx, key), Scope = (await DecisionScopeAsync(tx, key))?.Scope }, Recover: true);
             }
             var proposal = await Rows(tx, "MATCH (p:LedgerProposal {revision:$candidate}), (r:Revision {id:$candidate})-[:PROPOSED_BY]->(s:Session)-[:RUN_ON]->(h:Harness) RETURN p.key AS key,s.id AS session,h.id AS harness", new { candidate = revisionId });
             if (proposal.Count != 1) throw Error(MindStoreError.NotFound, "Candidate proposal does not exist.");
@@ -147,7 +149,8 @@ public sealed partial class RelateMindStore
             }, source, at);
             await RecordHostAsync(tx, observed, EventCapabilities.Approval, ct);
             return (Revision: new Revision(resultId, interaction.text, "user-stated", "approved", at, true)
-                { Kind = await DecisionKindAsync(tx, proposal[0]["key"].As<string>()) }, Recover: true);
+                { Kind = await DecisionKindAsync(tx, proposal[0]["key"].As<string>()), Scope = (await DecisionScopeAsync(tx, proposal[0]["key"].As<string>()))?.Scope },
+                Recover: true);
         }, ct);
         if (result.Recover) await RecoverExportsAsync(ct);
         return result.Revision;

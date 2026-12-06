@@ -100,11 +100,14 @@ public sealed partial class MemoryView
         var copies = scene.PersonalRevisions.Values.Where(copy => copy.PersonalItem == item.Id).Select(copy => copy.Id).ToHashSet(StringComparer.Ordinal);
         var sessions = scene.Deliveries.Where(delivery => copies.Contains(delivery.Revision)).Select(delivery => delivery.Session)
             .Distinct(StringComparer.Ordinal).Select(session => ReplayLabels.Session(scene, session)).ToArray();
-        var here = Text(sessions.Length == 0 ? "Not given to a session in this workspace yet."
-            : "Given in this workspace to " + sessions.Length + (sessions.Length == 1 ? " session: " : " sessions: ") + string.Join(", ", sessions) + ".",
-            11, Night.Secondary);
-        here.Name = "PersonalRuleGivenHere";
-        card.Children.Add(here);
+        // Only what was recorded is said: a line appears once this workspace's ledger holds a delivery of it.
+        if (sessions.Length > 0)
+        {
+            var here = Text("Given in this workspace to " + sessions.Length + (sessions.Length == 1 ? " session: " : " sessions: ") +
+                string.Join(", ", sessions) + ".", 11, Night.Secondary);
+            here.Name = "PersonalRuleGivenHere";
+            card.Children.Add(here);
+        }
         if (item.Key is { } key && scene.PersonalHeads.TryGetValue(key, out var head) && copies.Contains(head) && scene.OverriddenBy(key, null) is { } local)
         {
             var overridden = Text("Overridden in this workspace by the workspace's " + local + ": its own item is given instead.", 11, Night.Amber);

@@ -198,12 +198,15 @@ public sealed class HomeStoreTests
         [
             "MERGE (s:ConstellateSchema {id:$schema}) ON CREATE SET s.version=$version, s.createdAt=$at",
             "MERGE (w:Workspace {id:$workspace}) ON CREATE SET w.firstOpenedAt=$at SET w.name=$name, w.path=$path, w.lastOpenedAt=$at",
-            "MERGE (p:PersonalItem {id:$item}) ON CREATE SET p.firstPromotedAt=$at SET p.words=$words, p.promotedAt=$at",
+            "MERGE (p:PersonalItem {id:$item}) ON CREATE SET p.firstPromotedAt=$at SET p.words=$words, p.promotedAt=$at, p.kind=$kind",
             "MATCH (p:PersonalItem {id:$item}) MERGE (w:Workspace {id:$workspace}) ON CREATE SET w.name=$name " +
             "CREATE (i:Instance {id:$instance, key:$key, revision:$revision, words:$words, promotedAt:$at}) " +
             "CREATE (p)-[:HAS_INSTANCE]->(i) CREATE (i)-[:FROM_WORKSPACE]->(w)",
             "MATCH (p:PersonalItem {id:$item})-[:HAS_INSTANCE]->(i:Instance) DETACH DELETE i",
-            "MATCH (p:PersonalItem {id:$item}) DETACH DELETE p"
+            "MATCH (p:PersonalItem {id:$item}) DETACH DELETE p",
+            // W5: what a workspace recorded about the sessions given a personal rule, when it brought its overlay up to date.
+            "MATCH (p:PersonalItem {id:$item}) MERGE (w:Workspace {id:$workspace}) ON CREATE SET w.name=$name " +
+            "MERGE (p)-[g:GIVEN_IN]->(w) SET g.sessions=$sessions, g.recordedAt=$at"
         ], HomeStore.WritingStatements.Select(statement => statement.Cypher));
 
         foreach (var statement in HomeStore.WritingStatements)

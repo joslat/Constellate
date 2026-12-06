@@ -180,6 +180,37 @@ public sealed class MemoryLadderTests(ITestOutputHelper output)
         Assert.Empty(await Strings(fixture.Driver, "MATCH (p:PersonalItem {key:'forged.key'}) RETURN p.key AS row"));
     }
 
+    [Fact]
+    public async Task TheSavedQueryListsWhatEachSessionReceivedFromEachRung()
+    {
+        await using var fixture = await TestStore.StartAsync(bootstrapMetadata: TwoTasks);
+        await Start(fixture, "chat-1", "resume-import");
+        await Start(fixture, "other-1", "export-summary");
+        await Copy(fixture, Key, DecisionKind.Practice, PersonalRevision, PersonalWords);
+        var task = await fixture.Store.ProposeRevisionAsync(new(Workspace, "chat-1"), "import.rows", "Rows.", [], DecisionKind.Practice, DecisionScope.Task, default);
+        await StoreBehaviorTests.Approve(fixture, task.Id, "words-task", "Write the checkpoint after every row.");
+        var shared = await fixture.Store.ProposeRevisionAsync(new(Workspace, "other-1"), "shared.rule", "Shared.", [], DecisionKind.Rule, default);
+        await StoreBehaviorTests.Approve(fixture, shared.Id, "words-shared", "Every export is one file.");
+        foreach (var key in new[] { Key, "import.rows", "shared.rule" }) await fixture.Store.ReadDecisionAsync(new(Workspace, "chat-1"), key, default);
+        foreach (var key in new[] { Key, "shared.rule" }) await fixture.Store.ReadDecisionAsync(new(Workspace, "other-1"), key, default);
+
+        var root = new DirectoryInfo(AppContext.BaseDirectory);
+        while (!File.Exists(Path.Combine(root.FullName, "Constellate.slnx"))) root = root.Parent!;
+        var query = await File.ReadAllTextAsync(Path.Combine(root.FullName, "demo", "queries", "05-what-each-session-received-by-rung.cypher"));
+        var (rows, _, _) = await fixture.Driver.ExecutableQuery(query).ExecuteAsync();
+        var shown = rows.Select(row => string.Join(" | ", row["session"].As<string>(), row["task"].As<string>(), row["rung"].As<string>(),
+            row["kind"].As<string>(), row["key"].As<string>(), row["words"].As<string>())).ToArray();
+        output.WriteLine(string.Join("\n", shown));
+        Assert.Equal(
+        [
+            "chat-1 | Recover rows | personal | practice | " + Key + " | " + PersonalWords,
+            "chat-1 | Recover rows | task | practice | import.rows | Write the checkpoint after every row.",
+            "chat-1 | Recover rows | workspace | rule | shared.rule | Every export is one file.",
+            "other-1 | Export the summary | personal | practice | " + Key + " | " + PersonalWords,
+            "other-1 | Export the summary | workspace | rule | shared.rule | Every export is one file."
+        ], shown);
+    }
+
     internal static async Task Copy(TestStore fixture, string key, string kind, string revision, string words)
     {
         var observed = OverlayEvent(new

@@ -43,7 +43,8 @@ ordinary live bootstrap remain unchanged.
 | Workspace | id | name |
 | Task | id | goal |
 | Harness | id | name |
-| Decision | key | scope; optional kind (W4) |
+| Decision | key | scope (workspace, or task with its task id: W5); optional kind (W4) |
+| PersonalItem | key | kind, item (the home store's item), copiedAt, withdrawnAt: the read-only personal copy of one key (W5) |
 | Revision | id | text, basis, state, at |
 | Session | id | role, started, ended |
 | Packet | id | none |
@@ -52,7 +53,7 @@ ordinary live bootstrap remain unchanged.
 | Interaction | id | author, text, at |
 
 Schema v1 constrains these identities. Decision.key is unique in its served store, not globally
-across stores. Personal/multi-repository overlay semantics require a reviewed extension.
+across stores. The personal overlay is that reviewed extension (W5): a personal copy is held by a PersonalItem, not a Decision.
 Dates are Cypher datetime values exposed as DateTimeOffset. Missing observations remain absent/
 nullable, never zero, false or a guessed end time/commit. An Artifact identifies a version, not a
 filename. The fixture's short digests are illustrative seed values, not measured full hashes.
@@ -68,6 +69,9 @@ ended time for chat-4. Operational metadata must not add invented properties to 
 |---|---|---|---|
 | Workspace | HAS_TASK | Task | workspace membership |
 | Workspace | HAS_DECISION | Decision | workspace membership |
+| Task | HAS_DECISION | Decision | an item kept for this task only (W5) |
+| Workspace | HAS_PERSONAL | PersonalItem | a personal copy in this workspace's working store (W5) |
+| PersonalItem | HEAD | Revision | the current copy of the key; none after a withdrawal (W5) |
 | Decision | HEAD | Revision | one current head when a rule exists |
 | Revision | SUPERSEDES | Revision | newer to older; acyclic |
 | Revision | DERIVED_FROM | Interaction | exact recorded human words |
@@ -213,6 +217,34 @@ events, so a replay shows the same items, kinds and waiting proposals.
 What a session started from the app's form proposes always waits: the host names `rule` for it when the session named
 no kind. Such a session holds no approval capability; its credential cannot record composer words or an approval.
 
+## The memory ladder: task items and personal copies (W5)
+
+Added on 7 December 2026 under the owner's approval of a delivery that comes from the personal mind, marked so, and the
+four rungs of the design. See [W5](../../docs/contract-decisions-memory-ladder.md).
+
+Every item has a scope: `workspace` (the default, every item written before), `task` or `personal`. A proposal may keep a
+new key for its session's own task: `Decision {key, kind, scope:"task", task}`. The projection creates the Decision with
+`scope='task'` and `task`, held by `Task HAS_DECISION`, not by the Workspace; its revisions carry `scope='task'`. It has
+no HEAD until the composer approves, as any item created with a kind. Only sessions that `WORKS_ON` that task propose on
+its key; another task's session conflicts and a session with no task is forbidden. The approval of a task item records
+export not-applicable.
+
+A personal copy is the host's `PersonalItemOverlaid` event, `personalOverlayProtocol: "personal-overlay-v1"`, with
+`action: "copy"` (`Personal {key, kind, item}`, `Revision {id, text, basis: user-stated, state: approved, at}`) or
+`action: "withdraw"` (`Personal {key}`). It is sessionless, harness none, observed, with a `host:personal-overlay:` source,
+and projects only for the owner `constellate-personal-mind` with the `PersonalOverlay` capability. A copy creates the
+Revision with the home store's id and words exactly, `scope='personal'`, `personalKey` and `personalItem`, and makes it the
+HEAD of the workspace's `PersonalItem` for that key. A newer copy moves the HEAD, marks the earlier copy superseded and,
+when the copy is new, adds `SUPERSEDES` from it to the earlier one. A withdrawal removes the HEAD; withdrawing a key with
+no copy conflicts. Copying the current copy again conflicts.
+
+What a session may be given is decided by one statement, `LedgerStatements.Deliverable` ([LedgerStatements.cs](../Constellate.Store.Relate/LedgerStatements.cs)):
+the workspace's items, the items kept for the session's task and the personal copies, each with kind and scope; a
+personal copy whose key a workspace item or one of the task's items uses is returned with `overriddenBy` and is not
+delivered; a revision retracted for future delivery is not returned. `read_decision`, `list_decisions` for a task, a
+delivery's projection, a hand-over's required context and an Overseer plan follow-up's received items all use it.
+Revisions with a scope are never exported to `.mind/`.
+
 ## Event format and persistence
 
 `HarnessId.None` is an explicit unreported harness, appended after the existing enum values.
@@ -329,7 +361,8 @@ Check and Artifact properties remain nullable where observations are absent.
 | ToolReturned helper recall delivery | tool = recall, Packet id reference, Revision array of 1..64 id references, basis = hook returned | none | trusted host/replay with required envelope Session: Packet, INCLUDES each revision, RECEIVED |
 | FileWritten | Artifact version or an array of versions | SUPERSEDES old Artifact id only with one new version | trusted file observer/replay: PRODUCED and optional artifact SUPERSEDES |
 | CheckRecorded | Check result, Artifact id reference | none | authorized check runner/replay: Check and CHECKED_AGAINST |
-| InputNeeded proposal | Decision reference (key; optional kind (W4)), Revision {id,state:proposed}, PROPOSED_BY Session id | Revision text/basis/at when reported; SUPPORTED_BY Check id or bounded Check-id array | trusted host/replay: candidate/key/expected head, proposer/evidence, waiting gate |
+| PersonalItemOverlaid (W5) | personalOverlayProtocol = personal-overlay-v1, action = copy with Personal {key, kind, item} and a user-stated approved Revision {id, text, at}, or action = withdraw with Personal {key} | none | owned mind host (owner constellate-personal-mind, PersonalOverlay capability) or explicit applied recorded replay: PersonalItem for the key and its HEAD copy, or its withdrawal; never exported |
+| InputNeeded proposal | Decision reference (key; optional kind (W4); optional scope task with its task id (W5)), Revision {id,state:proposed}, PROPOSED_BY Session id | Revision text/basis/at when reported; SUPPORTED_BY Check id or bounded Check-id array | trusted host/replay: candidate/key/expected head, proposer/evidence, waiting gate |
 | InputAnswered approval | Decision key reference, full user-stated approved Revision, Interaction | Candidate id reference; SUPERSEDES old Revision id, PROPOSED_BY Session id, SUPPORTED_BY Check id or bounded Check-id array | internal composer/replay: exact words and approved HEAD transition atomically |
 | InputAnswered composer delivery | Packet id reference, Revision id reference, basis = sent by you | none | internal composer/replay: separate packet delivery, no second approval |
 | TurnEnded words-only | Interaction | none | trusted composer/recorder: record words, never HEAD/approval/delivery |
@@ -537,7 +570,9 @@ numbers, 1 to 64 of them, each at most 1024 (`OverseerPlanFollowUp.MaxStep`);
 `step` is the first open step's own words, without a leading repeat of its own number (`3. `, `3) `, `3: `,
 or `Step 3` with any of those, in any case: the number stays in `open`); `received` lists
 `{ key, revision, kind, text }` for each practice or preference the session
-received. Its `text` must equal `OverseerPlanFollowUp.Compose(open, step,
+received, with an optional `scope` (`task` or `personal`, W5) for an item kept for the session's task or copied from
+the owner's personal memory, quoted "For this task, practice: …" or "Personal preference: …"; such an item is admitted
+when the delivery statement still gives it to this session from that rung. Its `text` must equal `OverseerPlanFollowUp.Compose(open, step,
 received)` ([SessionCommandEvent.cs](SessionCommandEvent.cs)), the fixed
 template: no other words are admitted. `permission` is a canonical UUID for
 one owner permission: given once (`standing: false`, `ordinal: 1`) or as a

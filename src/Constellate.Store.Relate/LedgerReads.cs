@@ -40,7 +40,8 @@ public sealed partial class RelateMindStore
             throw Error(MindStoreError.DataIntegrityError, "Decision has multiple heads.");
         return rows.Select(row =>
         {
-            var revision = RevisionFrom(row["r"].As<INode>(), true) with { Kind = DecisionKind.Read(row["kind"].As<string?>()) };
+            var revision = RevisionFrom(row["r"].As<INode>(), true) with
+            { Kind = DecisionKind.Read(row["kind"].As<string?>()), Scope = DecisionScope.Workspace };
             return MindPolicy.Summarize(row["key"].As<string>(), revision);
         }).ToArray();
     }

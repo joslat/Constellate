@@ -18,6 +18,7 @@ public sealed partial class LiveWorkspaceSession
 {
     internal const string NotYourWords = "Only a rule you approved in your own words can be kept as personal.";
     internal const string NotCurrent = "Only the current revision of a rule can be kept as personal.";
+    internal const string NotWorkspaceItem = "An item kept for one task stays with that task; it is not kept as personal.";
 
     private HomeStore? home;
     private readonly List<Task> personalTasks = [];
@@ -131,6 +132,7 @@ public sealed partial class LiveWorkspaceSession
     internal static string? PersonalIneligibility(ReplayScene scene, RuleNode? revision)
     {
         if (revision is null || !scene.Heads.TryGetValue(revision.Key, out var head) || head != revision.Id) return NotCurrent;
+        if (revision.Scope != DecisionScope.Workspace) return NotWorkspaceItem;
         return revision.State == "approved" && revision.Basis == "user-stated" && revision.ImportedOrigins is not { Count: > 0 } &&
             !string.IsNullOrWhiteSpace(revision.Text) ? null : NotYourWords;
     }
@@ -204,8 +206,9 @@ public sealed partial class LiveWorkspaceSession
             {
                 using var cancellation = CancellationTokenSource.CreateLinkedTokenSource(ct, baselineLifetime.Token);
                 var removed = await store.RemoveAsync(item, cancellation.Token).ConfigureAwait(false);
-                // A key the personal mind no longer holds is withdrawn from this workspace's overlay (W5).
-                if (removed) await OverlayPersonalMindAsync(store, cancellation.Token).ConfigureAwait(false);
+                // A key the personal mind no longer holds is withdrawn from this workspace's overlay (W5), also when another
+                // window had already removed it.
+                await OverlayPersonalMindAsync(store, cancellation.Token).ConfigureAwait(false);
                 return removed;
             }));
         }

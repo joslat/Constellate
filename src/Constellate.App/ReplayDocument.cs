@@ -326,7 +326,8 @@ public sealed class ReplayScene(string workspace)
     internal bool ProposedInChat(RuleNode rule) => rule.Proposer is { } proposer && !Heads.ContainsKey(rule.Key) &&
         Sessions.GetValueOrDefault(proposer)?.Task is { } task && TaskBriefs.ContainsKey(task);
 
-    internal bool CanRetainRule(string revision) => Rules.TryGetValue(revision, out var rule) &&
+    // Retention keeps a workspace item's revision; an item kept for one task is not pinned (W5).
+    internal bool CanRetainRule(string revision) => Rules.TryGetValue(revision, out var rule) && rule.Scope == DecisionScope.Workspace &&
         Heads.TryGetValue(rule.Key, out var head) && (head == revision || Ancestors(head).Contains(revision));
 
     internal RuleRetractionNode? RuleRetractionFor(string revision) => RuleRetractions.Values

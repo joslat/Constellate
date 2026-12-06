@@ -46,7 +46,20 @@ public sealed record OverseerPlanFollowUp(string Plan, IReadOnlyList<int> Open, 
         return $"You stopped with {steps} open. Are you done with the plan? Is the code simple, without repetition, one job per part " +
             $"(KISS, DRY, SRP)? Where are the unit and integration tests? Next: step {open[0]}: {step}{end}\nPractices you received:" +
             (received.Count == 0 ? " none current." : string.Concat(received.Select(item =>
-                "\n- " + (item.Kind == DecisionKind.Preference ? "Preference" : "Practice") + ": " + item.Text)));
+                "\n- " + Quote(item))));
+    }
+
+    /// <summary>One received item as the follow-up quotes it (W5): "Practice: …" for a workspace item, as always; "Personal
+    /// preference: …" for one from the owner's personal memory; "For this task, practice: …" for one kept for this task.</summary>
+    public static string Quote(OverseerReceivedItem item)
+    {
+        var kind = item.Kind == DecisionKind.Preference ? "preference" : "practice";
+        return item.Scope switch
+        {
+            DecisionScope.Personal => "Personal " + kind + ": " + item.Text,
+            DecisionScope.Task => "For this task, " + kind + ": " + item.Text,
+            _ => char.ToUpperInvariant(kind[0]) + kind[1..] + ": " + item.Text
+        };
     }
 
     public object ToPayload() => new
