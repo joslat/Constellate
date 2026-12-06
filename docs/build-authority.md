@@ -313,3 +313,27 @@ Decisions taken under these words: items 1 to 3 are built this week in that orde
 approved in its narrow form and is built after items 1 to 3, or after submission if they take the time. The
 spend cap is US$5 in all, measured by Claude Code's own reported cost; each use stops at its own estimate. No
 agent starts Copilot or Codex work before submission.
+
+## 6 December 2026, night: the vision walkthrough first; the web version; decisions
+
+The owner: "this above is super cool and should be our priority and also part of the readme and video script -
+add this ASAP to it and give it super RELEVANCE IN THE PLAN and claude artifact for submission!!" The README and the
+film show the vision, what works today, the timeline, the architecture, and an accelerated walkthrough of key
+moments of "the one (meta)harness (IMPORTANT) and its VISUAL LANGUAGE (IMPORTANT) and the shared memory
+(important) at Every LEVEL (important) and the Overseer (IMPORTANT) that does the work that usually you do to
+manage the AI - so you don't have to (IMPORTANT)!"
+
+On the web version using the judges' own Claude: "this is a great idea, can you asssign an agent to design it and
+build it and see if it works? (and add it to the plan)".
+
+Decisions, the owner's words: "a delivery that comes from my personal mind, how I like to work - yes! we could also
+add a project mind decision from the chat : this is to be built with Relate! wording ok, the one harness and
+overseer (on a leash) yes - approved!" On spend: "model spend is ok until 5USD do not aks me anymore for anything
+below that please."
+
+Taken under these words and the 16 November delegation of contract amendments: the contract may change for (1) a
+delivery that comes from the personal mind, marked so; (2) a rule, preference or practice proposed from the chat
+for the project or for the person, kept only on the owner's approval; (3) the Overseer sending a drafted follow-up
+(the plan's next step, the owner's practices, its questions) to a session Constellate started, once per click or
+under a standing permission the owner can revoke, with a cap. Agents still never approve. Model spend up to US$5
+needs no further question.
