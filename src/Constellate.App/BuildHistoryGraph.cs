@@ -31,8 +31,8 @@ internal static class BuildHistoryGraph
         ["https://github.com/browser-use/browser-use"] = "CLAUDE.md|# CLAUDE.md#1"
     };
 
-    internal const string QueryResultDescription = "Query result, not a stored relationship: files still in the tree that commits changed " +
-        "while a brief held these words, and that no commit has changed while a brief held the rule's current words.";
+    internal const string QueryResultDescription = "Query result, not a stored relationship: files still in the tree changed by commits " +
+        "whose first parent held these words, and by no commit whose first parent held the rule's current words.";
     internal const string OutsideQueryResultDescription = "Query result, not a stored relationship: files in the tree whose last change was " +
         "made while a brief held these words, not by the commit that replaced them, and that have not changed since.";
     internal const string HeadDescription = "Stored in the store, derived from Git: the rule points to the revision whose words are " +
@@ -161,7 +161,7 @@ internal static class BuildHistoryGraph
             ? ", " + Files(history.Areas.Where(row => row.Revision == sources[0] && drawn.Any(edge => edge.To.Id == row.Area)).Sum(row => row.Files)) +
               (history.Outside is null ? " changed by commits whose first parent held " : " last changed while ") + sources[0] +
               (graph.Nodes.GetValueOrDefault(new(MemoryGraphKind.Revision, sources[0])) is { } source ? " (" + source.Label + ")" : "") +
-              (history.Outside is null ? ", and by no commit whose first parent held the rule's current words" : " stood, not counting the commit that replaced them")
+              (history.Outside is null ? ", and by no commit whose first parent held the rule's current words" : " stood, not counting files last changed by the commit that replaced these words")
             : ", from " + sources.Length.ToString(CultureInfo.InvariantCulture) + " replaced revisions; each line gives its own count";
         var scope = subject is null ? "No query-result lines are drawn yet"
             : drawn.Length == 0 ? "No query-result lines for " + subject + ": the query returned no rows for it"

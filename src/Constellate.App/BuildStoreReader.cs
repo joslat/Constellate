@@ -76,7 +76,7 @@ internal sealed class BuildStoreReader(string storePath, string? requestedBinary
     internal static readonly BuildHistoryStatement CommitsUnderWords = new("commits made under a brief that held each revision's words",
         "MATCH (v:Revision)<-[:INCLUDES]-(:Brief)<-[:MADE_UNDER]-(c:Commit) " +
         "RETURN v.id AS revision, count(DISTINCT c) AS commits, min(c.day) AS firstDay, max(c.day) AS lastDay ORDER BY revision");
-    internal static readonly BuildHistoryStatement FilesLeftUnderOldWords = new("files changed while replaced words stood, per area",
+    internal static readonly BuildHistoryStatement FilesLeftUnderOldWords = new("files changed by commits whose first parent held replaced words, per area",
         "MATCH (d:Decision)-[:HEAD]->(current:Revision)-[:SUPERSEDES*1..]->(old:Revision) " +
         "MATCH (old)<-[:INCLUDES]-(:Brief)<-[:MADE_UNDER]-(:Commit)-[:TOUCHED]->(f:File {inTree: true}) " +
         "WHERE NOT EXISTS { (f)<-[:TOUCHED]-(:Commit)-[:MADE_UNDER]->(:Brief)-[:INCLUDES]->(current) } " +

@@ -80,8 +80,8 @@ public sealed class BuildHistoryTests
         var lines = graph.Edges.Where(edge => edge.Type == BuildHistoryGraph.QueryResult).ToArray();
         Assert.Equal([(Order + "#1", "docs/reviews", "3 files"), (Order + "#2", "tools", "2 files")],
             lines.Select(edge => (edge.From.Id, edge.To.Id, edge.Caption)).Order());
-        Assert.All(lines, edge => Assert.Equal("Query result, not a stored relationship: files still in the tree that commits changed " +
-            "while a brief held these words, and that no commit has changed while a brief held the rule's current words.", MemoryGraph.Describe(edge)));
+        Assert.All(lines, edge => Assert.Equal("Query result, not a stored relationship: files still in the tree changed by commits " +
+            "whose first parent held these words, and by no commit whose first parent held the rule's current words.", MemoryGraph.Describe(edge)));
         Assert.Equal(BuildHistoryGraph.QueryResultDescription, BuildHistoryGraph.Relationships[BuildHistoryGraph.QueryResult]);
 
         var headline = BuildHistoryGraph.Create(history, new(Harness, null));
@@ -739,7 +739,7 @@ public sealed class BuildHistoryTests
             Assert.NotNull(canvas.PositionOf(headline));
             Assert.Null(canvas.PositionOf(new(MemoryGraphKind.Revision, Harness + "#1")));
             Assert.Equal(new MemoryGraphSelection(headline, null), memory.CurrentGraphSelection);
-            Assert.StartsWith("Query-result lines drawn for the rule ## Toolchain: 2 of 2 rows, 186 files last changed while " + Toolchain + "#1 (R1 · replaced) stood, not counting the commit that replaced them.",
+            Assert.StartsWith("Query-result lines drawn for the rule ## Toolchain: 2 of 2 rows, 186 files last changed while " + Toolchain + "#1 (R1 · replaced) stood, not counting files last changed by the commit that replaced these words.",
                 Find<TextBlock>(memory, "BuildHistoryFocus").Text, StringComparison.Ordinal);
 
             // The Cypher shown is the outside form, as run against this store.
@@ -803,7 +803,7 @@ public sealed class BuildHistoryTests
             Assert.NotEmpty(lines);
             Assert.All(lines, edge => Assert.Equal(headline, edge.From));
             // The README's finding: 1,452 files in all were last changed while the 1.88 words stood, and not since.
-            Assert.EndsWith("1,452 files last changed while AGENTS.md|## Toolchain#1 (R1 · replaced) stood, not counting the commit that replaced them. 45 replaced revisions have such areas; " +
+            Assert.EndsWith("1,452 files last changed while AGENTS.md|## Toolchain#1 (R1 · replaced) stood, not counting files last changed by the commit that replaced these words. 45 replaced revisions have such areas; " +
                 "select a rule, a revision or an area to draw its lines.", Find<TextBlock>(memory, "BuildHistoryFocus").Text, StringComparison.Ordinal);
             using (var frame = window.CaptureRenderedFrame())
             {
