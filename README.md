@@ -354,6 +354,12 @@ read it. How the stores are built: [`tools/buildgraph/README.md`](tools/buildgra
   - **30 November, GLM-5.3 through Bitdeer, in the app.** The owner typed the sentence in the app. Its evidence is
     not public.
   - The app has not been rerun end to end with a signed-in Claude Code.
+- **The Overseer, as far as it goes.** It uses no model. In the Inspector it reads the ledger and says when the
+  selected session was delivered a revision that an approved one has since replaced
+  ([seen on the public recording](docs/images/app/overseer-guidance.png) on 6 December; two headless tests cover it).
+  Live, it can send one fixed lookup of that exact revision to a rule-review session, once, with your permission;
+  four tests against a real Relate process cover what the store admits, and it ran once on 3 December with consent
+  given by a test fixture, not by a person. Its dialog has no test. The model-backed overseer of the design is not built.
 - **Platforms.** Windows x64 is the verified desktop platform; the app's window is not verified on macOS or Linux.
   The store queries and the keyless replay check passed on GitHub's Windows, Linux and macOS runners on
   5 December 2026 ([Judge path](https://github.com/joslat/Constellate/actions/workflows/judge-path.yml)). The
