@@ -303,7 +303,7 @@ The launcher checks what live mode needs, builds the app, makes a new empty Git 
 it. [`docs/setup-windows.md`](docs/setup-windows.md) has every step from a clean Windows 11 PC to a passing check,
 the spending limits and the commands the launcher runs. On 6 December 2026 the launcher's checks, its dry run and
 its startup check (`-VerifyStartup`: the store and the mind host start, no model runs) passed, and the app's window
-opened in live mode through it. No session was started through it. Paths 1, 2 and 4 use no model, and path 3 uses
+opened in live mode through it. Later that day the whole loop ran through it, with four Claude Code sessions, to a passing check ([log](docs/reviews/2026-12-06-live-take.md)); a script pressed the app's buttons. Paths 1, 2 and 4 use no model, and path 3 uses
 your own agent's. Which route ran when is under [What works and what does not](#what-works-and-what-does-not).
 ## What it found
 
