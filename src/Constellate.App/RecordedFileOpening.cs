@@ -18,7 +18,7 @@ internal static class RecordedFileOpening
     internal const string NotComparable = "The recorded digest cannot be compared with the file on disk.";
     internal const string NotADocument = "Open is offered for pages, images, PDFs and text. This file type can run as a program, so Constellate does not open it.";
     internal const string NoCheckout = "Open is not offered: this window has no checkout of this workspace.";
-    internal const string NotInThisCheckout = "Open is not offered: the recorded path is not a path inside this checkout.";
+    internal const string NotInThisCheckout = "Open is not offered: the recorded path is not written as a path relative to this checkout.";
     internal const string AuthoredPreview = "Open is not offered: the authored design preview has no files on disk.";
     internal const string Opened = "Opened with the system's default program.";
     internal const string OpenFailed = "The system could not open the file.";

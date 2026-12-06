@@ -393,7 +393,7 @@ public sealed class RelateWriteTests
                 Assert.True(File.Exists(absolute));
                 controller.Select("absolute@1", InspectorTab.Inspector); Settle();
                 Assert.DoesNotContain(window.GetLogicalDescendants().OfType<Button>(), button => button.Name == "OpenRecordedFile");
-                Assert.Equal("Open is not offered: the recorded path is not a path inside this checkout.", Find<TextBlock>(window, "RecordedFileOpenNote").Text);
+                Assert.Equal("Open is not offered: the recorded path is not written as a path relative to this checkout.", Find<TextBlock>(window, "RecordedFileOpenNote").Text);
 
                 // A bare name from a session's own folder is looked for in the checkout, and the sentence says so.
                 controller.Select("own-folder@1", InspectorTab.Inspector); Settle();
