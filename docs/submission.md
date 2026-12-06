@@ -252,7 +252,14 @@ it was followed.
 code written under the old words stays. One script reads any such repository into a Relate
 store: each heading of `AGENTS.md` or `CLAUDE.md` is a rule, each change of its words a
 revision, each commit linked to the words that stood when it was made. No person is stored.
-In Relate's own repository, the Toolchain rule went from Rust 1.88 to 1.99 on 24 November;
+An agent then compared the words with each repository's own files, a second agent tried to
+refute every hit, and each survivor is shipped as a quote, a count from a committed query and
+the git command that shows what the tree has. Relate's own `AGENTS.md` lists `lab fs-to-graph`
+among the CLI's commands; the CLI's command words have no `lab`, and its own spec says `lab` is
+not a command word. 1,162 commits were made while those words stood. It also says 8 light
+crates where the CI file names 9. In block/goose, the Copilot instructions list
+`cargo test --jobs 2` where CI runs `cargo test --locked`. In browser-use we found nothing.
+Also in Relate's repository, the Toolchain rule went from Rust 1.88 to 1.99 on 24 November;
 1,452 files were last changed while the old words stood, 537 of them among the 2,571 Rust
 files in the tree. In block/goose, two instruction files describe the system keyring
 differently; 370 commits were made while both texts stood. The counts say what the instruction
@@ -261,8 +268,9 @@ files held when files last changed, nothing more.
 **Try it.** Open the explorer in a browser, on Relate's own repository:
 https://joslat.github.io/Constellate/explore/?repo=relate . Watch the recorded run replay:
 https://joslat.github.io/Constellate/explore/#loop . Query a shipped store with one `relate`
-line. Point your own agent at it. Run the recorded replay in the desktop app with no key. The
-README gives each step.
+line. Point your own agent at it. Run the recorded replay in the desktop app with no key. On
+Windows, `pwsh demo/live.ps1` starts the app live with your own Claude Code. The README gives
+each step, and `docs/setup-windows.md` starts from a clean PC.
 
 **Challenges.** When the build began, on Relate 1.0.1, Relate had no .NET package, so the app
 talks Bolt to a `relate serve` child process with the Neo4j driver; Relate's own .NET client
@@ -298,4 +306,9 @@ https://joslat.github.io/Constellate/explore/#loop . Video: added by the owner.
   five criteria used above. The owner pastes this text and checks the form's fields.
 - The explorer and repository links above work only once the repository is public (task S0).
 - The desktop app is verified on Windows only. The store queries and the keyless replay pass
-  on Windows, Linux and macOS runners.
+  on Windows, Linux and macOS runners. The explorer passes its first-visit checks in Chrome,
+  in WebKit (Safari's engine) and in Firefox, on Windows; a real Mac and a phone were not tried.
+- A workflow that opens the app on macOS and Linux runners and keeps a screenshot is written
+  and can first run after S0.
+- The live take for the video is still to be recorded; until then the film uses the recorded
+  run and says so.

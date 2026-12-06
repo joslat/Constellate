@@ -234,6 +234,7 @@ $claims = @(
     @('docs/submission.md', "$($N.staleFiles) files were changed only before"),
     @('docs/submission.md', "$($N.oRelateStale) files were last changed while the old words stood, $($N.oRelateRust) of them among the $($N.oRelateRustTree) Rust"),
     @('docs/submission.md', "$($N.oGooseBoth) commits were made while both texts stood"),
+    @('docs/submission.md', "$($N.oRelateLabCommits) commits were made while those words stood"),
     @('docs/submission.md', "$($N.staleCode) are code"),
     @('docs/submission.md', "$($N.docsOnly) of $($N.buildCommit) commits changed only documentation"),
     @('docs/submission.md', "from $($N.leanBeforePct)% to $($N.leanUnderPct)%"),
