@@ -160,12 +160,291 @@ were last changed from 2 September 2025 to 15 October 2026; 10 of them are not i
 
 The graph shows when these files last changed, not whether any of them disagrees with the 1.0 description.
 
+## Words that name what the tree does not have
+
+An agent read each instruction file at the pinned commit and checked every path, command, count and setting it
+names against the tree at that commit, with git plumbing on the bare clone. A second agent then tried to refute
+each claim, looking for a rename, a submodule, a generated file or a reading under which the words still hold.
+Each claim that survived was checked again by hand with the commands shown below, and is listed here only when one
+look at those commands confirms it.
+
+Each finding has two parts. How long the words have stood is the graph's: queries 20 and 21 hold the quoted
+phrases as constants and, for each rule whose current words hold one, walk back from the current words over a
+variable-length `SUPERSEDES` path while every revision on it holds the phrase, then count the revisions on that
+path and the commits made under a brief that included one of them. What the tree has cannot come from the graph,
+because the stores hold paths and no file contents: it is read outside the graph, with git, and each command is
+given beside its output. `$RELATE` and `$GOOSE` stand for the bare clones made under [Rebuild](#rebuild), and
+every command is plumbing on them. Each store count of commits was also counted with `git rev-list --count`, and
+the two agree.
+
+Query: `demo/outside-queries/20-relate-words-the-tree-does-not-have.cypher` on `relate.rl`. Output, one row per
+phrase and rule:
+
+```json
+{"carriedBy":["AGENTS.md|## Cypher dialect#4","AGENTS.md|## Cypher dialect#3","AGENTS.md|## Cypher dialect#2","AGENTS.md|## Cypher dialect#1"],"commitsWhileItStood":1162,"file":"AGENTS.md","firstDay":"2026-11-06","firstRevision":1,"lastDay":"2026-12-05","phrase":"(`RELATE_PARSER=planner-ir`)","revisionsCarryingIt":4,"revisionsOfTheRule":4,"rule":"Cypher dialect","since":"2026-11-06","sinceCommit":"eb2e7a3"}
+{"carriedBy":["AGENTS.md|### 3. CLI usage and flags#2","AGENTS.md|### 3. CLI usage and flags#1"],"commitsWhileItStood":1162,"file":"AGENTS.md","firstDay":"2026-11-06","firstRevision":1,"lastDay":"2026-12-05","phrase":"`lab fs-to-graph`","revisionsCarryingIt":2,"revisionsOfTheRule":2,"rule":"3. CLI usage and flags","since":"2026-11-06","sinceCommit":"eb2e7a3"}
+{"carriedBy":["AGENTS.md|## Cypher dialect#4","AGENTS.md|## Cypher dialect#3","AGENTS.md|## Cypher dialect#2","AGENTS.md|## Cypher dialect#1"],"commitsWhileItStood":1162,"file":"AGENTS.md","firstDay":"2026-11-06","firstRevision":1,"lastDay":"2026-12-05","phrase":"relate-core/src/preview.rs","revisionsCarryingIt":4,"revisionsOfTheRule":4,"rule":"Cypher dialect","since":"2026-11-06","sinceCommit":"eb2e7a3"}
+{"carriedBy":["AGENTS.md|## Merge bar and review-loop bounds#8","AGENTS.md|## Merge bar and review-loop bounds#7","AGENTS.md|## Merge bar and review-loop bounds#6","AGENTS.md|## Merge bar and review-loop bounds#5","AGENTS.md|## Merge bar and review-loop bounds#4","AGENTS.md|## Merge bar and review-loop bounds#3","AGENTS.md|## Merge bar and review-loop bounds#2","AGENTS.md|## Merge bar and review-loop bounds#1"],"commitsWhileItStood":1162,"file":"AGENTS.md","firstDay":"2026-11-06","firstRevision":1,"lastDay":"2026-12-05","phrase":"relate-core/src/preview.rs","revisionsCarryingIt":8,"revisionsOfTheRule":8,"rule":"Merge bar and review-loop bounds","since":"2026-11-06","sinceCommit":"eb2e7a3"}
+{"carriedBy":["AGENTS.md|## Merge bar and review-loop bounds#8","AGENTS.md|## Merge bar and review-loop bounds#7","AGENTS.md|## Merge bar and review-loop bounds#6","AGENTS.md|## Merge bar and review-loop bounds#5"],"commitsWhileItStood":693,"file":"AGENTS.md","firstDay":"2026-11-18","firstRevision":5,"lastDay":"2026-12-05","phrase":"8 light crates' unit suites","revisionsCarryingIt":4,"revisionsOfTheRule":8,"rule":"Merge bar and review-loop bounds","since":"2026-11-18","sinceCommit":"1ff7391"}
+```
+
+Query: `demo/outside-queries/21-goose-words-the-tree-does-not-have.cypher` on `goose.rl`. Output, one row per
+phrase and rule:
+
+```json
+{"carriedBy":[".github/copilot-instructions.md|### What Our CI Checks (`.github/workflows/ci.yml`)#4",".github/copilot-instructions.md|### What Our CI Checks (`.github/workflows/ci.yml`)#3",".github/copilot-instructions.md|### What Our CI Checks (`.github/workflows/ci.yml`)#2",".github/copilot-instructions.md|### What Our CI Checks (`.github/workflows/ci.yml`)#1"],"commitsWhileItStood":3401,"file":".github/copilot-instructions.md","firstDay":"2025-11-11","firstRevision":1,"inScope":3401,"lastDay":"2026-12-04","phrase":"`cargo test --jobs 2`","revisionsCarryingIt":4,"revisionsOfTheRule":4,"rule":"What Our CI Checks (`.github/workflows/ci.yml`)","since":"2025-11-11","sinceCommit":"fb68966"}
+{"carriedBy":[".github/copilot-instructions.md|### What Our CI Checks (`.github/workflows/ci.yml`)#4",".github/copilot-instructions.md|### What Our CI Checks (`.github/workflows/ci.yml`)#3",".github/copilot-instructions.md|### What Our CI Checks (`.github/workflows/ci.yml`)#2",".github/copilot-instructions.md|### What Our CI Checks (`.github/workflows/ci.yml`)#1"],"commitsWhileItStood":3401,"file":".github/copilot-instructions.md","firstDay":"2025-11-11","firstRevision":1,"inScope":3401,"lastDay":"2026-12-04","phrase":"libdbus, gnome-keyring, libxcb","revisionsCarryingIt":4,"revisionsOfTheRule":4,"rule":"What Our CI Checks (`.github/workflows/ci.yml`)","since":"2025-11-11","sinceCommit":"fb68966"}
+{"carriedBy":[".github/copilot-instructions.md|### What Our CI Checks (`.github/workflows/ci.yml`)#4",".github/copilot-instructions.md|### What Our CI Checks (`.github/workflows/ci.yml`)#3",".github/copilot-instructions.md|### What Our CI Checks (`.github/workflows/ci.yml`)#2",".github/copilot-instructions.md|### What Our CI Checks (`.github/workflows/ci.yml`)#1"],"commitsWhileItStood":3401,"file":".github/copilot-instructions.md","firstDay":"2025-11-11","firstRevision":1,"inScope":3401,"lastDay":"2026-12-04","phrase":"lint:check` - ESLint + Prettier","revisionsCarryingIt":4,"revisionsOfTheRule":4,"rule":"What Our CI Checks (`.github/workflows/ci.yml`)","since":"2025-11-11","sinceCommit":"fb68966"}
+```
+
+### relate: `AGENTS.md` lists `lab fs-to-graph`; the CLI's command words have no `lab`
+
+**The words.** `AGENTS.md`, rule "3. CLI usage and flags", lines 112 to 115 at `bd56080`
+(`git --git-dir=$RELATE show bd56080d070f:AGENTS.md | sed -n '112,115p'`):
+
+```text
+- Exit-after lifecycle verbs = **positional commands**, first argument
+  only: `skill install|remove`, `upgrade` (alias `update`), `telemetry
+  on|off|status`, `pull`, `push` (ADR-0401), `info`, `lab fs-to-graph`,
+  `lab git-to-graph`, `serve` (ADR-0232, ADR-0248; runs until
+```
+
+**How long, from the graph.** "`lab fs-to-graph`" has stood since 2026-11-06 (`eb2e7a3`, the first commit), in 2
+of the rule's 2 revisions; 1,162 commits were made while it stood. With git,
+`git --git-dir=$RELATE rev-list --count eb2e7a3a..bd56080d070f` prints `1162`.
+
+**What the tree has, read outside the graph, with git.** At `bd56080` the command words of the CLI do not include
+`lab`, and no source file of the CLI holds `"lab"` as a quoted string. `docs/api/cli/spec.md` says the importers
+mount as `relate run fs-to-graph` and `relate run git-to-graph`, and that `lab` is not a command word. The spec has
+said so since the first commit, and the CLI source held no quoted `"lab"` there either.
+
+```text
+$ git --git-dir=$RELATE show bd56080d070f:surfaces/relate-cli/src/flags/lifecycle.rs | sed -n '/COMMAND_WORDS: &\[&str\] = &\[/,/^\];/p' | tr -d ' \n'
+pub(crate)constCOMMAND_WORDS:&[&str]=&["query","clone","skill","upgrade","update","telemetry","feedback","agent-feedback","pull","push","import","run","info","serve","agent-context","extension",];
+$ git --git-dir=$RELATE grep -n -F '"lab"' bd56080d070f -- surfaces/relate-cli/src
+$ git --git-dir=$RELATE grep -n -F '"lab"' eb2e7a3a -- surfaces/relate-cli/src
+$ git --git-dir=$RELATE show bd56080d070f:docs/api/cli/spec.md | grep -n -e 'not a command word' -e 'mount as'
+1703:(a checkout's history) mount as `relate run fs-to-graph` /
+1722:2026-10-28 user direction): no stub, no compat — `lab` is not a command word
+$ git --git-dir=$RELATE log --format='%h %cs' -S'is not a command word' bd56080d070f -- docs/api/cli/spec.md
+eb2e7a3a 2026-11-06
+```
+
+### relate: `AGENTS.md` names `relate-core/src/preview.rs`; the tree has `relate-core/src/preview/mod.rs`
+
+**The words.** `AGENTS.md` names the path in two rules: "Merge bar and review-loop bounds", lines 548 and 549, and
+"Cypher dialect", line 730 (`git --git-dir=$RELATE show bd56080d070f:AGENTS.md | sed -n '548,549p;729,730p'`):
+
+```text
+  registry (LABS-703; the `PreviewFeatures` seam,
+  relate-core/src/preview.rs) so levels/profiles need no new machinery
+fails with the authored `preview feature '<name>' is not enabled: set
+RELATE_PREVIEW=<name>` error. The registry (`relate-core/src/preview.rs`)
+```
+
+**How long, from the graph.** "relate-core/src/preview.rs" has stood since 2026-11-06 (`eb2e7a3`) in both rules:
+in 8 of the 8 revisions of "Merge bar and review-loop bounds" and in 4 of the 4 revisions of "Cypher dialect".
+1,162 commits were made while it stood in each.
+
+**What the tree has, read outside the graph, with git.** At `bd56080` the tree has
+`relate/relate-core/src/preview/mod.rs` and `preview/tests.rs`, and no `preview.rs`. Commit `6aa28251` renamed
+`preview.rs` to `preview/mod.rs` on 2026-12-02, and 156 commits have been made since.
+
+```text
+$ git --git-dir=$RELATE ls-tree -r --name-only bd56080d070f -- relate/relate-core/src | grep preview
+relate/relate-core/src/preview/mod.rs
+relate/relate-core/src/preview/tests.rs
+$ git --git-dir=$RELATE diff -M --name-status 6aa28251^ 6aa28251 -- relate/relate-core/src/
+R065	relate/relate-core/src/preview.rs	relate/relate-core/src/preview/mod.rs
+A	relate/relate-core/src/preview/tests.rs
+$ git --git-dir=$RELATE log -1 --format='%h %cs' 6aa28251
+6aa28251 2026-12-02
+$ git --git-dir=$RELATE rev-list --count 6aa28251..bd56080d070f
+156
+```
+
+### relate: `AGENTS.md` says "8 light crates"; the draft smoke job in `ci.yml` lists 9
+
+**The words.** `AGENTS.md`, rule "Merge bar and review-loop bounds", lines 608 to 610
+(`git --git-dir=$RELATE show bd56080d070f:AGENTS.md | sed -n '608,610p'`):
+
+```text
+- **Open every PR as draft.** Drafts run the fast gate only — clippy,
+  lint, the draft smoke lane (8 light crates' unit suites on a warm
+  shared cache), three opencode reviews (code/stellar, security, rust).
+```
+
+**How long, from the graph.** "8 light crates' unit suites" has stood since 2026-11-18 (`1ff7391`), revision 5 of
+the rule, in 4 of its 8 revisions; 693 commits were made while it stood. With git,
+`git --git-dir=$RELATE rev-list --count 1ff7391d..bd56080d070f` prints `693`.
+
+**What the tree has, read outside the graph, with git.** At `bd56080` the draft smoke job in
+`.github/workflows/ci.yml` says "the 9 light crates", and its test step names nine. The step named the same nine at
+`1ff7391d`, the commit that wrote "8 light crates".
+
+```text
+$ git --git-dir=$RELATE show bd56080d070f:.github/workflows/ci.yml | grep -n -e 'the 9 light crates' -e 'Light unit suites'
+455:    # test lanes): the 9 light crates — warm dev-v2 shared cache, nextest
+489:      - name: Light unit suites (core, catalog, model, parser, error, splitter, front, formatter, feedback)
+$ git --git-dir=$RELATE show 1ff7391d:.github/workflows/ci.yml | grep -n 'Light unit suites'
+380:      - name: Light unit suites (core, catalog, model, parser, error, splitter, front, formatter, feedback)
+$ git --git-dir=$RELATE log --format='%h %cs' -S"8 light crates" bd56080d070f -- AGENTS.md
+1ff7391d 2026-11-18
+```
+
+### relate: `AGENTS.md` gives `RELATE_PARSER=planner-ir`; outside Markdown the tree names it only in comments
+
+**The words.** `AGENTS.md`, rule "Cypher dialect", lines 752 to 754
+(`git --git-dir=$RELATE show bd56080d070f:AGENTS.md | sed -n '752,754p'`):
+
+```text
+Query front-end = **Relate's parser** via `relate-front` (ADR-0046); the
+historical planner-IR parser is diagnostic-only
+(`RELATE_PARSER=planner-ir`). The pattern engines carry the same
+```
+
+**How long, from the graph.** "(`RELATE_PARSER=planner-ir`)" has stood since 2026-11-06 (`eb2e7a3`), in 4 of the
+rule's 4 revisions; 1,162 commits were made while it stood.
+
+**What the tree has, read outside the graph, with git.** At `bd56080`, outside Markdown files, `RELATE_PARSER`
+appears only in three doc comments that call it a precedent, and no file outside Markdown holds `planner-ir`.
+ADR-0519 says `RELATE_PARSER`, "retired by ADR-0277", "was a diagnostic" engine switch. At the first commit the
+same three files were the only ones outside Markdown to name it.
+
+```text
+$ git --git-dir=$RELATE grep -n RELATE_PARSER bd56080d070f -- ':!*.md'
+bd56080d070f:relate/relate-executor/src/graph/services.rs:259:    /// `RELATE_PATTERN_ENGINE` once (the `RELATE_PARSER`
+bd56080d070f:relate/relate-executor/src/pattern_engine.rs:4://! `RELATE_PARSER` precedent's resolution site and precedence,
+bd56080d070f:relate/relate/src/open_config.rs:581:/// `RELATE_PARSER` precedent's resolution site and precedence. See
+$ git --git-dir=$RELATE grep -n -F 'planner-ir' bd56080d070f -- ':!*.md'
+$ git --git-dir=$RELATE show bd56080d070f:docs/adr/0519-diagnostic-pattern-engine-switch.md | sed -n 33p | sed -E 's/\[(ADR-[0-9]+)\]\([^)]*\)/\1/g'
+`RELATE_PARSER` (ADR-0046, retired by ADR-0277) was a diagnostic
+$ git --git-dir=$RELATE grep -c RELATE_PARSER eb2e7a3a -- ':!*.md'
+eb2e7a3a:relate/relate-executor/src/graph/services.rs:1
+eb2e7a3a:relate/relate-executor/src/pattern_engine.rs:1
+eb2e7a3a:relate/relate/src/open_config.rs:1
+```
+
+### goose: the Copilot instructions list `cargo test --jobs 2`; `ci.yml` runs `cargo test --locked`
+
+**The words.** `.github/copilot-instructions.md`, rule "What Our CI Checks (`.github/workflows/ci.yml`)", line 57
+at `fa09753` (`git --git-dir=$GOOSE show fa09753f35bf:.github/copilot-instructions.md | sed -n '53p;57p'`):
+
+```text
+### What Our CI Checks (`.github/workflows/ci.yml`)
+- `cargo test --jobs 2` - All tests
+```
+
+**How long, from the graph.** "`cargo test --jobs 2`" has stood since 2025-11-11 (`fb68966`), in 4 of the rule's 4
+revisions; 3,401 commits were made while it stood, all of them on or after 1 September 2025 and so all held in this
+store. With git, `git --git-dir=$GOOSE rev-list --count fb68966b1..fa09753f35bf` prints `3401`.
+
+**What the tree has, read outside the graph, with git.** At `fa09753` no file under `.github` holds `--jobs`
+except the Copilot instructions, and the Rust test step of `ci.yml` runs `cargo test --locked`. `cargo test --jobs 2`
+left `ci.yml` in `d4f66f485` on 2025-11-14, and 3,372 commits have been made since.
+
+```text
+$ git --git-dir=$GOOSE grep -n -e '--jobs' fa09753f35bf -- .github
+fa09753f35bf:.github/copilot-instructions.md:57:- `cargo test --jobs 2` - All tests
+$ git --git-dir=$GOOSE show fa09753f35bf:.github/workflows/ci.yml | grep -n -x ' *cargo test --locked'
+104:          cargo test --locked
+$ git --git-dir=$GOOSE log --format='%h %cs' -S'--jobs 2' fa09753f35bf -- .github/workflows/ci.yml
+d4f66f485 2025-11-14
+48a38dc03 2025-08-03
+9606948a9 2025-07-10
+$ git --git-dir=$GOOSE show d4f66f485 -- .github/workflows/ci.yml | grep '^[-+] .*cargo test'
+-          cargo test --jobs 2
++          cargo test -- --skip scenario_tests::scenarios::tests
++          cargo test --jobs 1 scenario_tests::scenarios::tests
+$ git --git-dir=$GOOSE rev-list --count d4f66f485..fa09753f35bf
+3372
+```
+
+### goose: the Copilot instructions say CI installs gnome-keyring; the apt steps of `ci.yml` do not
+
+This is the Copilot line of the earlier goose finding, with the file and commit that show what `ci.yml` has.
+
+**The words.** `.github/copilot-instructions.md`, same rule, line 66
+(`git --git-dir=$GOOSE show fa09753f35bf:.github/copilot-instructions.md | sed -n 66p`):
+
+```text
+- Installs system dependencies (libdbus, gnome-keyring, libxcb)
+```
+
+**How long, from the graph.** "libdbus, gnome-keyring, libxcb" has stood since 2025-11-11 (`fb68966`), in 4 of the
+rule's 4 revisions; 3,401 commits were made while it stood, all held in this store.
+
+**What the tree has, read outside the graph, with git.** At `fa09753` every apt step in `ci.yml` installs
+`libdbus-1-dev libxcb1-dev`, and the file holds no `gnome-keyring`; the parent of `3a17633f3` held it 6 times.
+`3a17633f3` removed it on 2026-10-09, and 370 commits have been made since.
+
+```text
+$ git --git-dir=$GOOSE show fa09753f35bf:.github/workflows/ci.yml | grep -n 'apt install'
+99:          sudo apt install -y libdbus-1-dev libxcb1-dev
+178:          sudo apt install -y libdbus-1-dev libxcb1-dev
+220:          sudo apt install -y libdbus-1-dev libxcb1-dev
+252:          sudo apt install -y libdbus-1-dev libxcb1-dev
+319:          sudo apt install -y libdbus-1-dev libxcb1-dev
+360:          sudo apt install -y libdbus-1-dev libxcb1-dev
+$ git --git-dir=$GOOSE show fa09753f35bf:.github/workflows/ci.yml | grep -c gnome-keyring
+0
+$ git --git-dir=$GOOSE show 3a17633f3^:.github/workflows/ci.yml | grep -c gnome-keyring
+6
+$ git --git-dir=$GOOSE log -1 --format='%h %cs' -S'gnome-keyring' fa09753f35bf -- .github/workflows/ci.yml
+3a17633f3 2026-10-09
+$ git --git-dir=$GOOSE rev-list --count 3a17633f3..fa09753f35bf
+370
+```
+
+### goose: the Copilot instructions call `lint:check` "ESLint + Prettier"; the script runs no Prettier
+
+**The words.** `.github/copilot-instructions.md`, same rule, line 62
+(`git --git-dir=$GOOSE show fa09753f35bf:.github/copilot-instructions.md | sed -n 62p`):
+
+```text
+- `pnpm run lint:check` - ESLint + Prettier
+```
+
+**How long, from the graph.** The quoted phrase starts at `lint:check`, because revisions 1 and 2 say
+`npm run lint:check` and revisions 3 and 4 say `pnpm run lint:check`. "lint:check` - ESLint + Prettier" has stood
+since 2025-11-11 (`fb68966`), in 4 of the rule's 4 revisions; 3,401 commits were made while it stood, all held in
+this store.
+
+**What the tree has, read outside the graph, with git.** At `fa09753` `lint:check` in `ui/desktop/package.json` runs
+`typecheck`, `eslint` and `i18n:check`, and no file under `.github/workflows` holds `prettier` or `format:check`;
+`ci.yml` runs `pnpm run lint:check`. At `fb68966b1`, where the words were written, `lint:check` ran `typecheck` and
+`eslint`, and no workflow held `prettier` either.
+
+```text
+$ git --git-dir=$GOOSE show fa09753f35bf:ui/desktop/package.json | grep -n '"lint:check"'
+34:    "lint:check": "pnpm run typecheck && eslint \"src/**/*.{ts,tsx}\" --max-warnings 0 --no-warn-ignored && pnpm run i18n:check",
+$ git --git-dir=$GOOSE grep -n -i -e prettier -e format:check fa09753f35bf -- .github/workflows
+$ git --git-dir=$GOOSE grep -n 'lint:check' fa09753f35bf -- .github/workflows
+fa09753f35bf:.github/workflows/ci.yml:412:        run: source ../../bin/activate-hermit && pnpm run lint:check
+$ git --git-dir=$GOOSE show fb68966b1:ui/desktop/package.json | grep -n '"lint:check"'
+31:    "lint:check": "npm run typecheck && eslint \"src/**/*.{ts,tsx}\" --max-warnings 0 --no-warn-ignored",
+$ git --git-dir=$GOOSE grep -n -i prettier fb68966b1 -- .github/workflows
+$ git --git-dir=$GOOSE log --format='%h %cs' -S'lint:check` - ESLint + Prettier' fa09753f35bf -- .github/copilot-instructions.md
+fb68966b1 2025-11-11
+```
+
+### browser-use, and what was read and left out
+
+The same reading of browser-use's `AGENTS.md` and `CLAUDE.md` at `f109c38` found no path, command or setting that
+the tree at that commit does not have.
+
+Three more claims were read and are not listed above. In relate, `AGENTS.md` says to dispatch the baseline workflow
+"on `ubuntu-24.04`", while the workflow runs on a repository variable whose value is not in the tree. In relate,
+`AGENTS.md` says the memory-shape load test "is not in the CI compare set"; the sentence still describes the
+`loadtest-baselines` job, while a separate per-PR job compares it. In goose, `AGENTS.md` points to
+`providers/base.rs` for the Provider trait, and that file exists and re-exports the trait.
+
 ## The queries
 
 `demo/outside-queries/`. Each file starts with a comment that says what it returns and what was observed. 01 to 07
-run on any outside store; 10, 11 and 12 each name the one store they are for. Times are relate's `elapsed_ms`, two
-runs each, Relate 1.0.1 on the owner's Windows machine, 5 December 2026; a file with several statements has one
-pair per statement.
+run on any outside store; 10, 11, 12, 20 and 21 each name the one store they are for. Times are relate's `elapsed_ms`, two
+runs each, Relate 1.0.1 on the owner's Windows machine, 5 December 2026 (20 and 21 on 6 December, while other jobs
+ran on the machine); a file with several statements has one pair per statement.
 
 | Query | relate | goose | browser-use |
 | --- | --- | --- | --- |
@@ -180,12 +459,17 @@ pair per statement.
 | `10-relate-toolchain` | 1 and 8 rows; 89.4, 88.8; 4.5, 5.8 | | |
 | `11-goose-two-harnesses` (variable-length `SUPERSEDES` path) | | 1 row; 14.6, 14.5 | |
 | `12-browser-use-before-1.0` (quantified path over `PARENT`) | | | 1 row; 16.7, 16.0 |
+| `20-relate-words-the-tree-does-not-have` (variable-length `SUPERSEDES` path) | 5 rows; 72.5, 54.1 | | |
+| `21-goose-words-the-tree-does-not-have` (variable-length `SUPERSEDES` path) | | 3 rows; 111.0, 105.9 | |
 
 The files given to query 03 were `relate/relate-executor/src/adjacency/bitpack.rs`, `.github/workflows/ci.yml` and
 `.github/CONTRIBUTING.md`.
 
 ## What these stores do not know
 
+- **No file contents.** A store holds the paths in the tree and the words of the instruction files, not what any
+  other file says. So whether the tree has what the words name is read with git, outside the graph, and each such
+  fact above is given beside the command that printed it. Queries 20 and 21 answer only how long the words stood.
 - **Words in the tree, not words read.** `MADE_UNDER` is the state of the instruction files in a commit's first
   parent. Nothing here observes what an agent or a person loaded, read or followed. Git records commits, not
   sessions.

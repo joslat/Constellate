@@ -9,6 +9,60 @@
       "with": "AGENTS.md|### Test#2",
       "query": "demo/outside-queries/11-goose-two-harnesses.cypher",
       "statement": 0
+    },
+    {
+      "title": "The Copilot instructions list “cargo test --jobs 2”; ci.yml runs “cargo test --locked”",
+      "line": "{file}, rule “{rule}”: “{phrase}” has stood since {since} ({sinceCommit}), in {revisionsCarryingIt} of the rule's {revisionsOfTheRule} revisions. {commitsWhileItStood} commits were made while it stood, from {firstDay} to {lastDay}, {inScope} of them in the store's scope.",
+      "revision": ".github/copilot-instructions.md|### What Our CI Checks (`.github/workflows/ci.yml`)#4",
+      "query": "demo/outside-queries/21-goose-words-the-tree-does-not-have.cypher",
+      "statement": 0,
+      "row": { "phrase": "`cargo test --jobs 2`" },
+      "tree": {
+        "says": "At fa09753 no file under .github holds `--jobs` except the Copilot instructions, and the Rust test step of ci.yml runs `cargo test --locked`. `cargo test --jobs 2` left ci.yml in d4f66f485 on 2025-11-14, and 3,372 commits have been made since, counted with git.",
+        "read": [
+          { "command": "git --git-dir=$GOOSE grep -n -e '--jobs' fa09753f35bf -- .github", "output": "fa09753f35bf:.github/copilot-instructions.md:57:- `cargo test --jobs 2` - All tests" },
+          { "command": "git --git-dir=$GOOSE show fa09753f35bf:.github/workflows/ci.yml | grep -n -x ' *cargo test --locked'", "output": "104:          cargo test --locked" },
+          { "command": "git --git-dir=$GOOSE log --format='%h %cs' -S'--jobs 2' fa09753f35bf -- .github/workflows/ci.yml", "output": "d4f66f485 2025-11-14\n48a38dc03 2025-08-03\n9606948a9 2025-07-10" },
+          { "command": "git --git-dir=$GOOSE show d4f66f485 -- .github/workflows/ci.yml | grep '^[-+] .*cargo test'", "output": "-          cargo test --jobs 2\n+          cargo test -- --skip scenario_tests::scenarios::tests\n+          cargo test --jobs 1 scenario_tests::scenarios::tests" },
+          { "command": "git --git-dir=$GOOSE rev-list --count d4f66f485..fa09753f35bf", "output": "3372" }
+        ]
+      }
+    },
+    {
+      "title": "The Copilot instructions say CI installs gnome-keyring; the apt steps of ci.yml do not",
+      "line": "{file}, rule “{rule}”: “{phrase}” has stood since {since} ({sinceCommit}), in {revisionsCarryingIt} of the rule's {revisionsOfTheRule} revisions. {commitsWhileItStood} commits were made while it stood, from {firstDay} to {lastDay}, {inScope} of them in the store's scope.",
+      "revision": ".github/copilot-instructions.md|### What Our CI Checks (`.github/workflows/ci.yml`)#4",
+      "query": "demo/outside-queries/21-goose-words-the-tree-does-not-have.cypher",
+      "statement": 0,
+      "row": { "phrase": "libdbus, gnome-keyring, libxcb" },
+      "tree": {
+        "says": "At fa09753 every apt step in ci.yml installs `libdbus-1-dev libxcb1-dev`, and the file holds no gnome-keyring; the parent of 3a17633f3 held it 6 times. 3a17633f3 removed it on 2026-10-09, and 370 commits have been made since, counted with git.",
+        "read": [
+          { "command": "git --git-dir=$GOOSE show fa09753f35bf:.github/workflows/ci.yml | grep -n 'apt install'", "output": "99:          sudo apt install -y libdbus-1-dev libxcb1-dev\n178:          sudo apt install -y libdbus-1-dev libxcb1-dev\n220:          sudo apt install -y libdbus-1-dev libxcb1-dev\n252:          sudo apt install -y libdbus-1-dev libxcb1-dev\n319:          sudo apt install -y libdbus-1-dev libxcb1-dev\n360:          sudo apt install -y libdbus-1-dev libxcb1-dev" },
+          { "command": "git --git-dir=$GOOSE show fa09753f35bf:.github/workflows/ci.yml | grep -c gnome-keyring", "output": "0" },
+          { "command": "git --git-dir=$GOOSE show 3a17633f3^:.github/workflows/ci.yml | grep -c gnome-keyring", "output": "6" },
+          { "command": "git --git-dir=$GOOSE log -1 --format='%h %cs' -S'gnome-keyring' fa09753f35bf -- .github/workflows/ci.yml", "output": "3a17633f3 2026-10-09" },
+          { "command": "git --git-dir=$GOOSE rev-list --count 3a17633f3..fa09753f35bf", "output": "370" }
+        ]
+      }
+    },
+    {
+      "title": "The Copilot instructions call lint:check “ESLint + Prettier”; the script runs no Prettier",
+      "line": "{file}, rule “{rule}”: “{phrase}” has stood since {since} ({sinceCommit}), in {revisionsCarryingIt} of the rule's {revisionsOfTheRule} revisions. {commitsWhileItStood} commits were made while it stood, from {firstDay} to {lastDay}, {inScope} of them in the store's scope.",
+      "revision": ".github/copilot-instructions.md|### What Our CI Checks (`.github/workflows/ci.yml`)#4",
+      "query": "demo/outside-queries/21-goose-words-the-tree-does-not-have.cypher",
+      "statement": 0,
+      "row": { "phrase": "lint:check` - ESLint + Prettier" },
+      "tree": {
+        "says": "At fa09753 lint:check in ui/desktop/package.json runs typecheck, eslint and i18n:check, and no file under .github/workflows holds prettier or format:check; ci.yml runs `pnpm run lint:check`. At fb68966b1, where the words were written, lint:check ran typecheck and eslint, and no workflow held prettier either. The quote starts at lint:check because revisions 1 and 2 say `npm run lint:check` and 3 and 4 `pnpm run lint:check`.",
+        "read": [
+          { "command": "git --git-dir=$GOOSE show fa09753f35bf:ui/desktop/package.json | grep -n '\"lint:check\"'", "output": "34:    \"lint:check\": \"pnpm run typecheck && eslint \\\"src/**/*.{ts,tsx}\\\" --max-warnings 0 --no-warn-ignored && pnpm run i18n:check\"," },
+          { "command": "git --git-dir=$GOOSE grep -n -i -e prettier -e format:check fa09753f35bf -- .github/workflows", "output": "" },
+          { "command": "git --git-dir=$GOOSE grep -n 'lint:check' fa09753f35bf -- .github/workflows", "output": "fa09753f35bf:.github/workflows/ci.yml:412:        run: source ../../bin/activate-hermit && pnpm run lint:check" },
+          { "command": "git --git-dir=$GOOSE show fb68966b1:ui/desktop/package.json | grep -n '\"lint:check\"'", "output": "31:    \"lint:check\": \"npm run typecheck && eslint \\\"src/**/*.{ts,tsx}\\\" --max-warnings 0 --no-warn-ignored\"," },
+          { "command": "git --git-dir=$GOOSE grep -n -i prettier fb68966b1 -- .github/workflows", "output": "" }
+        ]
+      }
     }
   ]
 }
