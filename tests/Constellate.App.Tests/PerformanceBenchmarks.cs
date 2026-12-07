@@ -27,7 +27,7 @@ namespace Constellate.App.Tests;
 /// Results go to CONSTELLATE_BENCH_OUT (default D:\Constellate-scratch\fast-smooth) under CONSTELLATE_BENCH_LABEL (default
 /// "run"). Data: a temporary copy of the walkthrough's workspace (CONSTELLATE_BENCH_WORKSPACE, default
 /// D:\Constellate\live\final-1, never opened itself), the checkpoint story, and synthetic ledgers written through the store's own
-/// write path into the output folder (made once, then reused, so that "before" and "after" read the same ledgers).
+/// write path into the output folder (made once, then reused, so that "before" and "after" read the same ledgers, plus the few live events each run adds).
 /// No model, no screen: controlled coding sessions and the headless platform only.
 /// </summary>
 public sealed class PerformanceBenchmarks

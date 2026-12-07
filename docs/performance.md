@@ -33,7 +33,10 @@ Raw results (JSON per run, with every sample, and the run logs) are written to `
 **What the numbers mean.** The headless platform rasterizes in software on the window's own thread. On a desktop that
 work runs on the render thread with the graphics card, so a person sees less than these figures, never more; the parts
 in the app's own code (projection, the redraw, layout) are the same. Before and after were measured the same way on the
-same data, so the difference is the change. The runs kept here were taken with no other test host, ffmpeg or headless
+same ledgers, so the difference is the change; each run adds a few live events to the reused ledgers (before 1,042
+events, after 1,060; the chat ledger 1,843 and 1,858), so the after runs read slightly more and the gains are, if
+anything, understated. The replay step's before-figure on the 1,000-event ledger has only 2 samples, because slow steps
+make playback skip ahead; the independent check reproduced it (83 and 89 ms) against 23 to 30 ms after. The runs kept here were taken with no other test host, ffmpeg or headless
 Chromium running on this machine (checked before each run and every 5 seconds during it); two earlier runs that overlapped
 other work were discarded and repeated. Before: commit e15f7c8 (the benchmark, no fix); after: 612a546 (the three fixes
 and the frictions); both with the same benchmark file.
@@ -53,7 +56,7 @@ next rendered frame; the full tables with the 95th percentiles follow).
 | A click on a mark, the Inspector follows (Timeline) | 1,000-event ledger | 94.2 | 65.0 |
 | A click on a mark with the Conversation open, the chat starts to move | 1,000-event ledger | 111.5 | 73.8 |
 | One clock step while scrubbing (Workspace) | 1,000-event ledger | 77.2 | 45.3 |
-| One replay step while playing (Workspace) | 1,000-event ledger | 80.4 | 22.8 |
+| One replay step while playing (Workspace) | 1,000-event ledger | 80.4 (2 samples) | 22.8 |
 | A live event arrives (Workspace) | 1,000-event ledger | 112.7 | 69.1 |
 | The Memory view shown | 1,000-event ledger | 123.0 | 64.4 |
 | The live window's first frame | 1,000-event ledger | 204.5 | 38.2 |
