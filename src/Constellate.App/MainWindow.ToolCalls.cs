@@ -41,7 +41,11 @@ internal static class ToolCallPresentation
 
 public sealed partial class MainWindow
 {
-    /// <summary>One folded line per call in the thread. While it is open, an owned session's thread also says when the reply comes.</summary>
+    /// <summary>
+    /// One folded line per call in the thread. While it is open, an owned session's thread also says when the reply comes. The line
+    /// sits in a frame with no line of its own, so that, when a click goes to this call, it carries the selection outline and the
+    /// glow as a bubble does (7 December).
+    /// </summary>
     private Control ToolCallRow(ToolCallNode call, bool ownsSession)
     {
         var open = call.State == ToolCallState.Open;
@@ -53,13 +57,18 @@ public sealed partial class MainWindow
             TextAlignment = TextAlignment.Center, HorizontalAlignment = Avalonia.Layout.HorizontalAlignment.Stretch
         };
         ToolTip.SetTip(row, ToolCallPresentation.Tip(call));
-        _details.Children.Add(row);
+        var frame = new Border
+        {
+            Name = "ConversationToolCallRow", Child = row, BorderThickness = new Avalonia.Thickness(1), BorderBrush = Brushes.Transparent,
+            CornerRadius = new Avalonia.CornerRadius(6), Padding = new Avalonia.Thickness(1)
+        };
+        _details.Children.Add(frame);
         if (open && ownsSession && !_controller.IsReplay)
             _details.Children.Add(new TextBlock
             {
                 Name = "ConversationWorkingNote", Text = ToolCallPresentation.ReplyNote, FontSize = 10, Foreground = Night.Muted,
                 TextWrapping = TextWrapping.Wrap, TextAlignment = TextAlignment.Center
             });
-        return row;
+        return frame;
     }
 }

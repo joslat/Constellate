@@ -53,8 +53,8 @@ public sealed partial class MainWindow
             : latest ? savedRun ? "Latest recorded" : "Latest"
             : newer > 0 ? _fullDetails ? "Return to latest · " + newer + " newer" : "Return to latest"
             : "Latest recorded";
-        ToolTip.SetTip(_liveButton, resumeLive ? "Follow live work again (" + newer + " newer recorded events)."
-            : "Jump to the latest loaded moment (" + newer + " newer recorded events); this starts no work and approves nothing.");
+        ToolTip.SetTip(_liveButton, (resumeLive ? "Follow live work again (" + newer + " newer recorded events)."
+            : "Jump to the latest loaded moment (" + newer + " newer recorded events); this starts no work and approves nothing.") + "\nKey: " + EndKey);
         var importer = scene.Rules.Values.Any(rule => rule.Key == "import.checkpoint");
         _ruleMeaning.IsVisible = importer && _controller.View != ReplayView.Presence;
         // Same text at both detail levels: the header height, and so the canvas geometry, must not change with the level.

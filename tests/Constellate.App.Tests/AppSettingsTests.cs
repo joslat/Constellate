@@ -19,10 +19,12 @@ namespace Constellate.App.Tests;
 public sealed class AppSettingsTests
 {
     [Fact]
-    public void TheCatalogDefinesEachSettingOnceInItsThreeGroups()
+    public void TheCatalogDefinesEachSettingOnceInItsTwoGroups()
     {
         Assert.Equal(SettingsCatalog.All.Count, SettingsCatalog.All.Select(setting => setting.Key).Distinct().Count());
-        Assert.Equal(new[] { "The Overseer", "Clicking the picture", "Display" }, SettingsCatalog.All.Select(setting => setting.Group).Distinct());
+        // What a click opens is no longer a setting (7 December): the tab you are on decides.
+        Assert.Equal(new[] { "The Overseer", "Display" }, SettingsCatalog.All.Select(setting => setting.Group).Distinct());
+        Assert.DoesNotContain(SettingsCatalog.All, setting => setting.Key == "click.opens" || setting.EnvironmentVariable == "CONSTELLATE_CLICK_OPENS");
         Assert.All(SettingsCatalog.All, setting =>
         {
             Assert.False(string.IsNullOrWhiteSpace(setting.Title));
@@ -37,8 +39,8 @@ public sealed class AppSettingsTests
         Assert.Equal(("5", 1, 10), (cap.Default, cap.Min, cap.Max));
         Assert.Equal("For every workspace: let the Overseer keep sessions going", SettingsCatalog.Get(SettingsCatalog.OverseerEveryWorkspace).Title);
         Assert.Equal("off", SettingsCatalog.Get(SettingsCatalog.OverseerEveryWorkspace).Default);
-        var click = SettingsCatalog.Get(SettingsCatalog.ClickOpens);
-        Assert.Equal(("inspector", "Open the Conversation at that turn"), (click.Default, click.Show("conversation")));
+        var detail = SettingsCatalog.Get(SettingsCatalog.StartDetail);
+        Assert.Equal(("essential", "Full detail"), (detail.Default, detail.Show("full")));
     }
 
     [Fact]
@@ -48,28 +50,28 @@ public sealed class AppSettingsTests
         var path = Path.Combine(folder.Root, "nested", "settings.json");
         var settings = new AppSettings(path, _ => null);
         // Defaults: nothing saved, nothing written.
-        Assert.Equal(("off", 5, "inspector"), (settings.Value(SettingsCatalog.OverseerEveryWorkspace),
-            settings.Number(SettingsCatalog.OverseerMessagesPerSession), settings.Value(SettingsCatalog.ClickOpens)));
+        Assert.Equal(("off", 5, "essential"), (settings.Value(SettingsCatalog.OverseerEveryWorkspace),
+            settings.Number(SettingsCatalog.OverseerMessagesPerSession), settings.Value(SettingsCatalog.StartDetail)));
         Assert.False(File.Exists(path));
 
         var changed = new List<string?>();
         settings.Changed += changed.Add;
         settings.Set(SettingsCatalog.OverseerEveryWorkspace, "on");
         settings.Set(SettingsCatalog.OverseerMessagesPerSession, "8");
-        settings.Set(SettingsCatalog.ClickOpens, "Conversation");
-        settings.Set(SettingsCatalog.ClickOpens, "conversation");
-        Assert.Equal(new[] { SettingsCatalog.OverseerEveryWorkspace, SettingsCatalog.OverseerMessagesPerSession, SettingsCatalog.ClickOpens }, changed);
+        settings.Set(SettingsCatalog.StartDetail, "Full");
+        settings.Set(SettingsCatalog.StartDetail, "full");
+        Assert.Equal(new[] { SettingsCatalog.OverseerEveryWorkspace, SettingsCatalog.OverseerMessagesPerSession, SettingsCatalog.StartDetail }, changed);
         Assert.Throws<ArgumentException>(() => settings.Set(SettingsCatalog.OverseerMessagesPerSession, "11"));
-        Assert.Throws<ArgumentException>(() => settings.Set(SettingsCatalog.ClickOpens, "timeline"));
+        Assert.Throws<ArgumentException>(() => settings.Set(SettingsCatalog.StartDetail, "timeline"));
 
         // Only your choices are in the file, in their saved form, and a new reader finds them.
         using (var saved = JsonDocument.Parse(File.ReadAllText(path)))
-            Assert.Equal(new[] { ("overseer.every-workspace", "on"), ("overseer.messages-per-session", "8"), ("click.opens", "conversation") },
+            Assert.Equal(new[] { ("overseer.every-workspace", "on"), ("overseer.messages-per-session", "8"), ("display.detail", "full") },
                 saved.RootElement.EnumerateObject().Select(property => (property.Name, property.Value.GetString()!)));
         var again = new AppSettings(path, _ => null);
         Assert.True(again.IsOn(SettingsCatalog.OverseerEveryWorkspace));
         Assert.Equal(8, again.Number(SettingsCatalog.OverseerMessagesPerSession));
-        Assert.Equal("conversation", again.Value(SettingsCatalog.ClickOpens));
+        Assert.Equal("full", again.Value(SettingsCatalog.StartDetail));
 
         again.Reset();
         Assert.Empty(again.Saved);
@@ -83,29 +85,29 @@ public sealed class AppSettingsTests
         using var folder = new Folder();
         var path = Path.Combine(folder.Root, "settings.json");
         File.WriteAllText(path, """
-            {"overseer.messages-per-session":"7","click.opens":"conversation","display.less-motion":"sideways",
-             "an.unknown.key":"on","overseer.every-workspace":true}
+            {"overseer.messages-per-session":"7","display.detail":"full","display.less-motion":"sideways",
+             "an.unknown.key":"on","click.opens":"conversation","overseer.every-workspace":true}
             """);
         var environment = new Dictionary<string, string>
         {
-            ["CONSTELLATE_OVERSEER_MESSAGES_PER_SESSION"] = "3", ["CONSTELLATE_CLICK_OPENS"] = "everywhere",
+            ["CONSTELLATE_OVERSEER_MESSAGES_PER_SESSION"] = "3", ["CONSTELLATE_DETAIL"] = "everywhere",
             ["CONSTELLATE_OVERSEER_EVERY_WORKSPACE"] = "on"
         };
         var settings = new AppSettings(path, name => environment.GetValueOrDefault(name));
         // The variable wins and says so; a value the setting does not take is ignored, in the file or in the environment.
         Assert.Equal(3, settings.Number(SettingsCatalog.OverseerMessagesPerSession));
         Assert.Equal("CONSTELLATE_OVERSEER_MESSAGES_PER_SESSION", settings.OverriddenBy(SettingsCatalog.OverseerMessagesPerSession));
-        Assert.Equal("conversation", settings.Value(SettingsCatalog.ClickOpens));
-        Assert.Null(settings.OverriddenBy(SettingsCatalog.ClickOpens));
+        Assert.Equal("full", settings.Value(SettingsCatalog.StartDetail));
+        Assert.Null(settings.OverriddenBy(SettingsCatalog.StartDetail));
         Assert.Equal("off", settings.Value(SettingsCatalog.LessMotion));
         // No variable gives the Overseer a permission "from your general settings": that choice is made in the panel only.
         Assert.Equal("off", settings.Value(SettingsCatalog.OverseerEveryWorkspace));
         Assert.Null(settings.OverriddenBy(SettingsCatalog.OverseerEveryWorkspace));
-        Assert.Equal(new[] { SettingsCatalog.ClickOpens, SettingsCatalog.OverseerMessagesPerSession }, settings.Saved.Keys.Order(StringComparer.Ordinal));
-        // Saving drops what is unknown and keeps your choice under the variable for when it is gone.
+        Assert.Equal(new[] { SettingsCatalog.StartDetail, SettingsCatalog.OverseerMessagesPerSession }, settings.Saved.Keys.Order(StringComparer.Ordinal));
+        // Saving drops what is unknown, the old "click.opens" included, and keeps your choice under the variable for when it is gone.
         settings.Set(SettingsCatalog.LessMotion, "on");
         using (var saved = JsonDocument.Parse(File.ReadAllText(path)))
-            Assert.DoesNotContain(saved.RootElement.EnumerateObject(), property => property.Name == "an.unknown.key");
+            Assert.DoesNotContain(saved.RootElement.EnumerateObject(), property => property.Name is "an.unknown.key" or "click.opens");
         Assert.Equal(7, new AppSettings(path, _ => null).Number(SettingsCatalog.OverseerMessagesPerSession));
 
         // An unreadable file means the defaults.
@@ -151,7 +153,7 @@ public sealed class AppSettingsTests
                 Assert.Contains(setting.Title, texts);
                 Assert.Contains(setting.Help, texts);
             }
-            Assert.Equal(new[] { "THE OVERSEER", "CLICKING THE PICTURE", "DISPLAY" }, texts.Where(text => text is "THE OVERSEER" or "CLICKING THE PICTURE" or "DISPLAY"));
+            Assert.Equal(new[] { "THE OVERSEER", "DISPLAY" }, texts.Where(text => text is "THE OVERSEER" or "CLICKING THE PICTURE" or "DISPLAY"));
             // A replay window has no workspace to give a permission in, and says so.
             Assert.Equal("Open a workspace where you start Claude Code sessions to give the Overseer a permission there.",
                 Find<TextBlock>(window, "SettingsOverseerWorkspaceState").Text);
@@ -160,20 +162,15 @@ public sealed class AppSettingsTests
             Assert.Equal("Messages per session", AutomationProperties.GetName(Find<NumericUpDown>(window, "SettingNumber:" + SettingsCatalog.OverseerMessagesPerSession)));
             OverseerPlanTests.Capture(window, "settings-panel-replay-1440x900.png");
 
-            // A choice in the panel applies at once: the Conversation for a click, and the toolbar shows it.
-            Find<RadioButton>(window, "SettingChoice:" + SettingsCatalog.ClickOpens + ":conversation").IsChecked = true;
-            Settle();
-            Assert.Equal("conversation", settings.Value(SettingsCatalog.ClickOpens));
-            Assert.True(controller.ClickOpensConversation);
-            Assert.True(Find<Avalonia.Controls.Primitives.ToggleButton>(window, "ClickOpensChat").IsChecked);
+            // A choice in the panel applies at once, and the toolbar shows it.
             Find<RadioButton>(window, "SettingChoice:" + SettingsCatalog.StartDetail + ":full").IsChecked = true;
             Settle();
             Assert.True(Find<Avalonia.Controls.Primitives.ToggleButton>(window, "FullDetail").IsChecked);
 
             // The filter narrows the list; a search with no match says so.
-            Find<TextBox>(window, "SettingsFilter").Text = "click";
+            Find<TextBox>(window, "SettingsFilter").Text = "detail";
             Settle();
-            Assert.Contains(panel.GetLogicalDescendants().OfType<StackPanel>(), row => row.Name == "Setting:" + SettingsCatalog.ClickOpens);
+            Assert.Contains(panel.GetLogicalDescendants().OfType<StackPanel>(), row => row.Name == "Setting:" + SettingsCatalog.StartDetail);
             Assert.DoesNotContain(panel.GetLogicalDescendants().OfType<StackPanel>(), row => row.Name == "Setting:" + SettingsCatalog.OverseerMessagesPerSession);
             Find<TextBox>(window, "SettingsFilter").Text = "zebra";
             Settle();
@@ -184,7 +181,6 @@ public sealed class AppSettingsTests
             // Defaults forgets your choices; the variable still applies.
             Click(Find<Button>(window, "SettingsDefaults"));
             Assert.Empty(settings.Saved);
-            Assert.False(controller.ClickOpensConversation);
             Assert.True(Find<Avalonia.Controls.Primitives.ToggleButton>(window, "EssentialDetail").IsChecked);
             Assert.True(Find<CheckBox>(window, "ReducedMotion").IsChecked);
 

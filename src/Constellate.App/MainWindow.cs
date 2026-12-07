@@ -193,7 +193,7 @@ public sealed partial class MainWindow : Window
         comparisonRow.Children.Add(_control); Grid.SetColumn(comparison, 1); comparisonRow.Children.Add(comparison); footer.Children.Add(comparisonRow);
         _footerNote.Name = "WorkspaceFooterNote"; footer.Children.Add(_footerNote);
         Grid.SetRow(footer, 2); stage.Children.Add(footer); center.Children.Add(stage); center.Children.Add(_handoverSheet);
-        BuildSettings(center);
+        BuildSettings(body);
         KeyboardNavigation.SetTabNavigation(_handoverSheet, KeyboardNavigationMode.Cycle);
         _handoverSheet.KeyDown += CloseHandoverOnEscape;
 
@@ -293,12 +293,18 @@ public sealed partial class MainWindow : Window
         AttachRelateWrites(root);
         Content = root;
         controller.Changed += Refresh;
+        // A click on a mark moves the chat only while the person can see it: the right-hand panel unfolded (7 December).
+        Func<bool> chatInView = () => InspectorExpanded;
+        controller.ChatInView = chatInView;
         if (live is not null) Opened += (_, _) => live.Start();
         Opened += (_, _) => StartAllowanceClock();
         Opened += (_, _) => StartSurfaceMotion();
+        Closing += (_, _) => SaveWindowPlace();
         Closed += (_, _) =>
         {
             controller.Changed -= Refresh;
+            if (ReferenceEquals(controller.ChatInView, chatInView)) controller.ChatInView = null;
+            StopChatMotion();
             _settings.Changed -= OnSettingChanged;
             _settingsPanel.Detach();
             StopReplayPlayback();
@@ -329,6 +335,7 @@ public sealed partial class MainWindow : Window
             {
                 choose(); e.Handled = true; return;
             }
+            if (ToggleSettingsKey(e)) return;
             if (_input.IsKeyboardFocusWithin || _conversationInput.IsKeyboardFocusWithin || _handoverSheet.IsKeyboardFocusWithin ||
                 _settingsPanel.IsKeyboardFocusWithin) return;
             if (e.KeyModifiers.HasFlag(command))
@@ -336,11 +343,13 @@ public sealed partial class MainWindow : Window
                 ReplayView? view = e.Key switch { Key.D1 => ReplayView.Presence, Key.D2 => ReplayView.Workspace, Key.D3 => ReplayView.Timeline, Key.D4 => ReplayView.Memory, _ => null };
                 if (view is not null) { controller.SetView(view.Value); e.Handled = true; return; }
             }
+            if (ReplayKey(e)) return;
             if (e.Key == Key.Left) controller.Step(-1);
             if (e.Key == Key.Right) controller.Step(1);
         };
         Refresh(this, EventArgs.Empty);
         WindowPlatform.Current.Attach(this);
+        RestoreWindowPlace();
     }
 
     /// <summary>The three jump buttons name the loop's steps, in order, on one line each.</summary>
@@ -594,6 +603,7 @@ public sealed partial class MainWindow : Window
         }
         _detailsScroll.Transitions = null;
         _conversationClock = null;
+        StopChatMotion();
         if (_controller.View == ReplayView.Presence)
         {
             RenderSelectedSource(null);

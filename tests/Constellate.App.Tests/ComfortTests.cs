@@ -1,0 +1,213 @@
+using Avalonia;
+using Avalonia.Animation;
+using Avalonia.Animation.Easings;
+using Avalonia.Automation;
+using Avalonia.Controls;
+using Avalonia.Headless;
+using Avalonia.Headless.XUnit;
+using Avalonia.Input;
+using Avalonia.LogicalTree;
+using Constellate.Shared;
+using Xunit;
+
+namespace Constellate.App.Tests;
+
+/// <summary>
+/// Comfort (7 December 2026). Settings slide in over the right-hand panel and out again, as DemoBrain's settings drawer does (the
+/// pattern only): about 430 pixels wide, across its width in 0.28 s eased in and out, fading in over 0.2 s; with Less motion
+/// they come and go at once. Ctrl+, opens and closes them, Cmd+, on macOS; Escape closes them; the focus goes into the panel
+/// and back to the gear. In a replay, Space plays or pauses, Home goes to the start and End to the latest moment, unless the
+/// focus is in a text box. The tooltips name the keys.
+/// </summary>
+public sealed class ComfortTests
+{
+    [AvaloniaFact]
+    public async Task SettingsSlideInAndOutAndComeAndGoAtOnceWithLessMotion()
+    {
+        var window = Open(new ReplayController(ReplayTests.Story()));
+        try
+        {
+            await QuietAsync();
+            var panel = Find<SettingsPanel>(window, "SettingsPanel");
+            var gear = Find<Button>(window, "SettingsButton");
+            Assert.StartsWith("Settings (Ctrl+,)\n", ToolTip.GetTip(gear) as string, StringComparison.Ordinal);
+            Assert.Equal("Settings", AutomationProperties.GetName(gear));
+            Assert.Equal(430, panel.Width);
+            Assert.False(panel.IsVisible);
+            Assert.Equal((SettingsPanel.Hidden, 0d), (X(panel), panel.Opacity));
+            // Over the right-hand panel, at the window's right.
+            Assert.Equal(Avalonia.Layout.HorizontalAlignment.Right, panel.HorizontalAlignment);
+            Assert.Equal((1, 3), (Grid.GetColumn(panel), Grid.GetColumnSpan(panel)));
+
+            // Ctrl+, slides it in, with the focus in its search box.
+            Press(window, Key.OemComma, RawInputModifiers.Control);
+            Assert.True(panel.IsOpen && panel.IsVisible && panel.IsHitTestVisible);
+            Assert.True(Find<TextBox>(window, "SettingsFilter").IsFocused);
+            var slide = Assert.Single(panel.Transitions!.OfType<TransformOperationsTransition>());
+            Assert.Equal((TimeSpan.FromMilliseconds(280), typeof(CubicEaseInOut)), (slide.Duration, slide.Easing.GetType()));
+            var fade = Assert.Single(panel.Transitions!.OfType<DoubleTransition>());
+            Assert.Equal((Visual.OpacityProperty, TimeSpan.FromMilliseconds(200), typeof(CubicEaseInOut)), (fade.Property, fade.Duration, fade.Easing.GetType()));
+            var halfWay = false;
+            for (var pass = 0; pass < 200 && (X(panel) > 0.01 || panel.Opacity < 0.999); pass++)
+            {
+                if (!halfWay && X(panel) > SettingsPanel.Hidden * 0.25 && X(panel) < SettingsPanel.Hidden * 0.75)
+                {
+                    halfWay = true;
+                    ClickFollowsTabTests.Render(window, "settings-half-way-in-1440x900.png");
+                }
+                await Task.Delay(5, TestContext.Current.CancellationToken);
+                AppSettingsTests.Settle();
+            }
+            Assert.True(halfWay, "The panel was never seen half-way in.");
+            Assert.Equal((0d, 1d), (X(panel), panel.Opacity));
+            ClickFollowsTabTests.Render(window, "settings-open-1440x900.png");
+
+            // Escape slides it out; the focus goes back to the gear; out of reach while it goes, then gone.
+            Press(window, Key.Escape, RawInputModifiers.None);
+            Assert.False(panel.IsOpen);
+            Assert.False(panel.IsHitTestVisible);
+            Assert.True(gear.IsFocused);
+            Assert.True(panel.IsVisible);
+            for (var pass = 0; pass < 200 && panel.IsVisible; pass++)
+            {
+                await Task.Delay(5, TestContext.Current.CancellationToken);
+                AppSettingsTests.Settle();
+            }
+            Assert.False(panel.IsVisible);
+            Assert.Equal((SettingsPanel.Hidden, 0d), (X(panel), panel.Opacity));
+
+            // Ctrl+, from a text box opens it, and again closes it.
+            Press(window, Key.OemComma, RawInputModifiers.Control);
+            Assert.True(panel.IsOpen);
+            Assert.True(Find<TextBox>(window, "SettingsFilter").IsFocused);
+            Press(window, Key.OemComma, RawInputModifiers.Control);
+            Assert.False(panel.IsOpen);
+            Assert.True(gear.IsFocused);
+
+            // Less motion: at once, both ways, with no transition.
+            Find<CheckBox>(window, "ReducedMotion").IsChecked = true;
+            AppSettingsTests.Click(gear);
+            Assert.True(panel.IsOpen && panel.IsVisible);
+            Assert.Null(panel.Transitions);
+            Assert.Equal((0d, 1d), (X(panel), panel.Opacity));
+            AppSettingsTests.Click(Find<Button>(window, "CloseSettings"));
+            Assert.False(panel.IsVisible);
+            Assert.True(gear.IsFocused);
+        }
+        finally { window.Close(); }
+    }
+
+    /// <summary>On macOS the command key is Cmd: Cmd+, opens Settings, Ctrl+, does nothing, and the tooltips write ⌘.</summary>
+    [AvaloniaFact]
+    public void OnMacOSCmdCommaOpensSettingsAndTheTooltipsWriteTheCommandKey()
+    {
+        using var mac = WindowPlatform.UseForTests(WindowPlatform.For(SystemKind.MacOS));
+        var window = Open(new ReplayController(ReplayTests.Story()));
+        try
+        {
+            Find<CheckBox>(window, "ReducedMotion").IsChecked = true;
+            var panel = Find<SettingsPanel>(window, "SettingsPanel");
+            Assert.StartsWith("Settings (⌘,)\n", ToolTip.GetTip(Find<Button>(window, "SettingsButton")) as string, StringComparison.Ordinal);
+            Assert.StartsWith("Timeline (⌘3)\n", ToolTip.GetTip(Find<Button>(window, "TimelineViewButton")) as string, StringComparison.Ordinal);
+            Press(window, Key.OemComma, RawInputModifiers.Control);
+            Assert.False(panel.IsOpen);
+            Press(window, Key.OemComma, RawInputModifiers.Meta);
+            Assert.True(panel.IsOpen && panel.IsVisible);
+            Press(window, Key.OemComma, RawInputModifiers.Meta);
+            Assert.False(panel.IsVisible);
+        }
+        finally { window.Close(); }
+    }
+
+    /// <summary>The rail's views name their shortcuts on Windows and Linux: Ctrl and the view's number.</summary>
+    [AvaloniaFact]
+    public void TheRailNamesItsShortcuts()
+    {
+        using var windows = WindowPlatform.UseForTests(WindowPlatform.For(SystemKind.Windows));
+        var window = Open(new ReplayController(ReplayTests.Story()));
+        try
+        {
+            foreach (var (name, title) in new[] { ("PresenceViewButton", "Presence (Ctrl+1)"), ("WorkspaceViewButton", "Workspace (Ctrl+2)"),
+                ("TimelineViewButton", "Timeline (Ctrl+3)"), ("MemoryViewButton", "Memory (Ctrl+4)"), ("SettingsButton", "Settings (Ctrl+,)") })
+                Assert.StartsWith(title + "\n", ToolTip.GetTip(Find<Button>(window, name)) as string, StringComparison.Ordinal);
+        }
+        finally { window.Close(); }
+    }
+
+    /// <summary>
+    /// In a replay: Space plays and pauses, Home goes to the start, End to the latest loaded moment, and the buttons' tooltips
+    /// name the keys. With the focus in a text box the keys are the text box's own.
+    /// </summary>
+    [AvaloniaFact]
+    public void SpaceHomeAndEndDriveTheReplayAndTheButtonsNameThem()
+    {
+        var controller = new ReplayController(ReplayTests.Story());
+        var window = Open(controller);
+        try
+        {
+            Find<CheckBox>(window, "ReducedMotion").IsChecked = true;
+            controller.SetView(ReplayView.Timeline);
+            controller.Seek(5);
+            AppSettingsTests.Settle();
+            var play = Find<Button>(window, "ReplayPlayPause");
+            Assert.StartsWith(MainWindow.PlayLabel + " (Space)", ToolTip.GetTip(play) as string, StringComparison.Ordinal);
+            Assert.StartsWith(MainWindow.GoToStartLabel + " (Home)", ToolTip.GetTip(Find<Button>(window, "ReplayStart")) as string, StringComparison.Ordinal);
+            Assert.StartsWith(MainWindow.GoToEndLabel + " (End)", ToolTip.GetTip(Find<Button>(window, "ReplayEnd")) as string, StringComparison.Ordinal);
+            Assert.EndsWith("\nKey: End", ToolTip.GetTip(Find<Button>(window, "LiveButton")) as string, StringComparison.Ordinal);
+
+            Find<Button>(window, "TimelineViewButton").Focus(NavigationMethod.Tab);
+            Press(window, Key.Home, RawInputModifiers.None);
+            Assert.Equal(0, controller.Scene.Seq);
+            Press(window, Key.End, RawInputModifiers.None);
+            Assert.Equal(controller.Document.LastSequence, controller.Scene.Seq);
+            Press(window, Key.Home, RawInputModifiers.None);
+            // The focus on something that takes no Space of its own (the panel's resize grip), so Space is the window's.
+            Find<Border>(window, "ResizeInspectorRail").Focus(NavigationMethod.Tab);
+            Press(window, Key.Space, RawInputModifiers.None);
+            Assert.Equal(MainWindow.PauseLabel, AutomationProperties.GetName(play));
+            Assert.StartsWith(MainWindow.PauseLabel + " (Space)", ToolTip.GetTip(play) as string, StringComparison.Ordinal);
+            Press(window, Key.Space, RawInputModifiers.None);
+            Assert.Equal(MainWindow.PlayLabel, AutomationProperties.GetName(play));
+
+            // In a text box, Home and End move the caret: the replay stays where it is.
+            controller.Seek(5);
+            AppSettingsTests.Settle();
+            AppSettingsTests.Click(Find<Button>(window, "SettingsButton"));
+            var filter = Find<TextBox>(window, "SettingsFilter");
+            Assert.True(filter.IsFocused);
+            Press(window, Key.Home, RawInputModifiers.None);
+            Press(window, Key.End, RawInputModifiers.None);
+            Assert.Equal(5, controller.Scene.Seq);
+        }
+        finally { window.Close(); }
+    }
+
+    private static MainWindow Open(ReplayController controller)
+    {
+        var window = new MainWindow(controller, null, new AppSettings(null, _ => null)) { Width = 1440, Height = 900 };
+        window.Show();
+        AppSettingsTests.Settle();
+        return window;
+    }
+
+    private static void Press(Window window, Key key, RawInputModifiers modifiers)
+    {
+        window.KeyPress(key, modifiers, PhysicalKey.None, null);
+        window.KeyRelease(key, modifiers, PhysicalKey.None, null);
+        AppSettingsTests.Settle();
+    }
+
+    /// <summary>How far right the panel stands now, in pixels.</summary>
+    private static double X(SettingsPanel panel) => panel.RenderTransform?.Value.M31 ?? 0;
+
+    private static async Task QuietAsync()
+    {
+        for (var pass = 0; pass < 30; pass++)
+        {
+            AppSettingsTests.Settle();
+            await Task.Delay(25, TestContext.Current.CancellationToken);
+        }
+    }
+
+    private static T Find<T>(Window window, string name) where T : Control => AppSettingsTests.Find<T>(window, name);
+}

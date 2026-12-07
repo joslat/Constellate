@@ -45,17 +45,13 @@ internal sealed record SettingDefinition(string Key, string Group, string Title,
 internal static class SettingsCatalog
 {
     internal const string OverseerGroup = "The Overseer";
-    internal const string ClickingGroup = "Clicking the picture";
     internal const string DisplayGroup = "Display";
 
     internal const string OverseerEveryWorkspace = "overseer.every-workspace";
     internal const string OverseerMessagesPerSession = "overseer.messages-per-session";
-    internal const string ClickOpens = "click.opens";
     internal const string StartDetail = "display.detail";
     internal const string LessMotion = "display.less-motion";
 
-    internal const string Inspector = "inspector";
-    internal const string Conversation = "conversation";
     internal const string Essential = "essential";
     internal const string Full = "full";
 
@@ -72,18 +68,14 @@ internal static class SettingsCatalog
             "A permission in force keeps the cap it was given with.",
             SettingKind.Number, OverseerPermissionEvent.DefaultCap.ToString(CultureInfo.InvariantCulture), "CONSTELLATE_OVERSEER_MESSAGES_PER_SESSION",
             "For the next permission you give", Min: OverseerPermissionEvent.MinCap, Max: OverseerPermissionEvent.MaxCap),
-        new(ClickOpens, ClickingGroup, "When you click a mark",
-            "Open the Inspector, or open the Conversation at that turn. A mark with no row in the chat, such as a rule revision " +
-            "or a delivery, always opens the Inspector.",
-            SettingKind.Choice, Inspector, "CONSTELLATE_CLICK_OPENS", "At once", [Inspector, Conversation],
-            Label: value => value == Conversation ? "Open the Conversation at that turn" : "Open the Inspector"),
         new(StartDetail, DisplayGroup, "Detail level",
             "Essential keeps warnings, exact words and approval controls; Full detail adds identifiers, audit notes and the limits " +
             "of what the record proves. Every event is kept either way.",
             SettingKind.Choice, Essential, "CONSTELLATE_DETAIL", "At once", [Essential, Full],
             Label: value => value == Full ? "Full detail" : "Essential"),
         new(LessMotion, DisplayGroup, "Less motion",
-            "Lines and marks appear without moving; the pulses and the turning ring are left out.",
+            "Lines and marks appear without moving; the pulses and the turning ring are left out. The chat jumps to a row without " +
+            "scrolling or a glow, and Settings appear and go at once.",
             SettingKind.Toggle, "off", "CONSTELLATE_LESS_MOTION", "At once")
     ];
 
@@ -116,8 +108,26 @@ internal sealed class AppSettings
                 if (SettingsCatalog.All.FirstOrDefault(setting => setting.Key == property.Name) is { } setting &&
                     property.Value.ValueKind == JsonValueKind.String && setting.Normalize(property.Value.GetString()) is { } value)
                     saved[setting.Key] = value;
+                else if (property.Name == WindowPlace.Key) Place = WindowPlace.Read(property.Value);
         }
-        catch (Exception error) when (error is IOException or UnauthorizedAccessException or JsonException) { saved.Clear(); }
+        catch (Exception error) when (error is IOException or UnauthorizedAccessException or JsonException) { saved.Clear(); Place = null; }
+    }
+
+    /// <summary>
+    /// True for the desktop app's own settings (<see cref="OpenDefault"/>): its windows remember where they were. A test's
+    /// settings, a file included, never do, and a headless window never reads or writes the place (MainWindow.WindowPlace.cs).
+    /// </summary>
+    internal bool RemembersWindow { get; init; }
+
+    /// <summary>Where the window was, and how its right-hand panel was, when it last closed (7 December); null when not saved.
+    /// Kept in the same file under "window"; it is not a choice, so Defaults keeps it.</summary>
+    internal WindowPlace? Place { get; private set; }
+
+    internal void SetPlace(WindowPlace place)
+    {
+        if (Place == place) return;
+        Place = place;
+        Save();
     }
 
     private static AppSettings? configured;
@@ -135,7 +145,7 @@ internal sealed class AppSettings
 
     internal static string DefaultPath => System.IO.Path.Combine(Platform.Current.AppDataFolder, "Constellate", "settings.json");
 
-    internal static AppSettings OpenDefault() => new(DefaultPath);
+    internal static AppSettings OpenDefault() => new(DefaultPath) { RemembersWindow = true };
 
     /// <summary>The file the choices are saved in, or null when they are kept in memory.</summary>
     internal string? Path => path;
@@ -190,10 +200,11 @@ internal sealed class AppSettings
         try
         {
             Directory.CreateDirectory(System.IO.Path.GetDirectoryName(path)!);
-            var ordered = SettingsCatalog.All.Where(setting => saved.ContainsKey(setting.Key))
-                .ToDictionary(setting => setting.Key, setting => saved[setting.Key], StringComparer.Ordinal);
+            var root = new System.Text.Json.Nodes.JsonObject();
+            foreach (var setting in SettingsCatalog.All.Where(setting => saved.ContainsKey(setting.Key))) root[setting.Key] = saved[setting.Key];
+            if (Place is { } place) root[WindowPlace.Key] = place.ToJson();
             var staged = path + ".saving";
-            File.WriteAllText(staged, JsonSerializer.Serialize(ordered, new JsonSerializerOptions { WriteIndented = true }));
+            File.WriteAllText(staged, root.ToJsonString(new JsonSerializerOptions { WriteIndented = true }));
             File.Move(staged, path, overwrite: true);
         }
         // A choice that could not be written still applies until the window closes; the next start uses what the file holds.

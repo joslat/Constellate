@@ -47,7 +47,7 @@ public sealed partial class MemoryView
                 HorizontalAlignment = HorizontalAlignment.Stretch, HorizontalContentAlignment = HorizontalAlignment.Stretch,
                 Padding = new Thickness(12), Background = selected ? Night.Raised : Night.Panel,
                 BorderBrush = selected ? Night.Text : Night.Line, BorderThickness = new Thickness(1) };
-            button.Click += (_, _) => controller.Select(copy.Id, InspectorTab.Inspector);
+            button.Click += (_, _) => controller.SelectVisual(copy.Id, ReplaySelectionKind.LedgerItem, null);
             content.Children.Add(button);
         }
     }
@@ -86,7 +86,7 @@ public sealed partial class MemoryView
                 HorizontalAlignment = HorizontalAlignment.Stretch, HorizontalContentAlignment = HorizontalAlignment.Stretch,
                 Padding = new Thickness(12), Background = controller.LedgerSelection == shown.Id ? Night.Raised : Night.Panel,
                 BorderBrush = Night.Line, BorderThickness = new Thickness(1) };
-            button.Click += (_, _) => controller.Select(shown.Id, InspectorTab.Inspector);
+            button.Click += (_, _) => controller.SelectVisual(shown.Id, ReplaySelectionKind.LedgerItem, null);
             content.Children.Add(button);
         }
     }
