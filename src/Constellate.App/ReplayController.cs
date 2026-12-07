@@ -96,6 +96,9 @@ public sealed class ReplayController
         }
     }
 
+    /// <summary>Another scene's tool calls as this window can state them (see <see cref="ToolCalls"/>).</summary>
+    internal ToolCallProjection ToolCallsAt(ReplayScene scene) => OwnedProcessRunning is { } running ? scene.ToolCalls.Resolve(running) : scene.ToolCalls;
+
     public event EventHandler? Changed;
     internal void MarkNavigation() => Interlocked.Increment(ref navigationVersion);
     private void Navigated() { MarkNavigation(); Changed?.Invoke(this, EventArgs.Empty); }

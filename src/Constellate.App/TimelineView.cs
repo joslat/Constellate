@@ -26,6 +26,28 @@ public sealed class TimelineView : Grid
     public bool ReplacedDeliveriesOnly { get; private set; }
     public TimelineProjection Projection => TimelineProjection.Create(controller.Document, controller.Scene, ReplacedDeliveriesOnly, controller.HarnessFilter,
         controller.ToolCalls);
+    private (ReplayDocument Document, ReplayScene Scene)? latest;
+    private (ReplayScene Scene, bool ReplacedOnly, HarnessId? Harness, TimelineProjection Projection)? whole;
+
+    /// <summary>
+    /// The whole record this window holds, where the clock is earlier than its latest observed moment: the Timeline keeps the
+    /// rows that record needs, so that lanes stay put while scrubbing and in replay. Null at the latest moment and while
+    /// following live, where lanes grow as new events arrive.
+    /// </summary>
+    internal (TimelineProjection Projection, ReplayScene Scene)? Whole
+    {
+        get
+        {
+            var document = controller.Document;
+            if (controller.FollowingLive || controller.Scene.Seq >= document.LastSequence) return null;
+            if (latest is not { } known || !ReferenceEquals(known.Document, document)) latest = known = (document, document.At(document.LastSequence));
+            if (whole is { } cached && ReferenceEquals(cached.Scene, known.Scene) && cached.ReplacedOnly == ReplacedDeliveriesOnly &&
+                cached.Harness == controller.HarnessFilter) return (cached.Projection, known.Scene);
+            var projection = TimelineProjection.Create(document, known.Scene, ReplacedDeliveriesOnly, controller.HarnessFilter, controller.ToolCallsAt(known.Scene));
+            whole = (known.Scene, ReplacedDeliveriesOnly, controller.HarnessFilter, projection);
+            return (projection, known.Scene);
+        }
+    }
 
     public TimelineView(ReplayController controller, Action? revealInspector = null)
     {
@@ -39,7 +61,7 @@ public sealed class TimelineView : Grid
         Grid.SetColumn(filter, 1); controls.Children.Add(filter); Children.Add(controls);
         deliveries.Click += (_, _) => controller.Select(null, InspectorTab.Inspector);
         Grid.SetColumn(deliveries, 2); controls.Children.Add(deliveries);
-        canvas = new TimelineCanvas(controller, () => Projection, revealInspector)
+        canvas = new TimelineCanvas(controller, () => Projection, revealInspector, () => Whole)
         { Name = "TimelineCanvas", MinHeight = 470, Focusable = true, FocusAdorner = null };
         Avalonia.Automation.AutomationProperties.SetName(canvas, "Timeline observations");
         Avalonia.Automation.AutomationProperties.SetHelpText(canvas, "Use Up and Down to choose an observation. Enter opens its details.");
@@ -87,7 +109,8 @@ public sealed class TimelineView : Grid
     internal static double RunHeight(ObservedGroupNode group) => 65 + (group.Folded ? 24 : Math.Max(1, group.Members.Count) * 18);
 }
 
-public sealed partial class TimelineCanvas(ReplayController controller, Func<TimelineProjection> projection, Action? revealInspector = null) : Control
+public sealed partial class TimelineCanvas(ReplayController controller, Func<TimelineProjection> projection, Action? revealInspector = null,
+    Func<(TimelineProjection Projection, ReplayScene Scene)?>? whole = null) : Control
 {
     private readonly record struct HitTarget(Rect Bounds, string Id, ReplaySelectionKind Kind, bool IsMarker = false,
         string? Observation = null, string? Description = null, SceneKind? ObservationKind = null)
@@ -142,6 +165,7 @@ public sealed partial class TimelineCanvas(ReplayController controller, Func<Tim
         wordLabels.Clear();
         laneBands.Clear();
         laidLabels.Clear();
+        laidCaptions.Clear();
         laneRows.Clear();
         axis = null;
         BeginObservationPaint();
@@ -702,9 +726,9 @@ public sealed partial class TimelineCanvas(ReplayController controller, Func<Tim
     }
 
     /// <summary>
-    /// A caption in its row (<see cref="PlaceCaptions"/>): the mark's name, and "+n" for the marks of its kind beside it that
-    /// had no room. Hovering it reads its own mark and names the counted ones; each counted mark keeps its words on its own
-    /// hover and in the Inspector.
+    /// A caption in its row (<see cref="PlaceCaptions"/>): the words the plan chose for its mark, whole or shortened as planned,
+    /// and "+n" for the marks it counts. Hovering it reads its own mark and names each counted mark with its recorded time and
+    /// what it names as recorded; each counted mark keeps its words on its own hover and in the Inspector.
     /// </summary>
     private void Caption(DrawingContext context, string lane, CaptionPlan caption)
     {
@@ -713,30 +737,44 @@ public sealed partial class TimelineCanvas(ReplayController controller, Func<Tim
         var selected = controller.LedgerSelection == mark.Id;
         var brush = selected ? Night.Text : check ? Night.Secondary : Night.Muted;
         var bounds = caption.Bounds;
-        var count = caption.Counted.Count > 0 ? FormatText(CountText(caption.Counted.Count), Night.Secondary, caption.Size, 60, caption.Mono) : null;
-        var room = bounds.Width - 4 - (count is null ? 0 : count.Width + 4);
+        var written = caption.Shown;
         if (selected || hovered == mark.Id) InteractionVisuals.Outline(context, bounds, selected);
         using (context.PushOpacity(AppearanceOf(mark)))
         {
-            var shown = caption.Text;
-            if (room >= 12)
+            var x = bounds.X + 2;
+            if (written.Length > 0)
             {
-                var text = FormatText(caption.Text, brush, caption.Size, room, caption.Mono);
-                text.MaxLineCount = 1;
-                context.DrawText(text, bounds.Position + new Vector(2, 0));
-                room = text.Width;
+                var text = FormatText(written, brush, caption.Size, 100_000, caption.Mono);
+                context.DrawText(text, new(x, bounds.Y));
+                x += Math.Ceiling(text.Width) + 4;
             }
-            else (shown, room) = ("", -4);
-            if (count is not null)
+            if (caption.Counted.Count > 0)
             {
-                context.DrawText(count, bounds.Position + new Vector(2 + room + 4, 0));
-                shown += (shown.Length > 0 ? " " : "") + CountText(caption.Counted.Count);
+                context.DrawText(FormatText(CountText(caption.Counted.Count), Night.Secondary, caption.Size, 60, caption.Mono), new(x, bounds.Y));
+                written += (written.Length > 0 ? " " : "") + CountText(caption.Counted.Count);
             }
-            laidLabels.Add((lane, shown, bounds));
         }
+        laidLabels.Add((lane, written, bounds));
         var description = caption.Counted.Count == 0 ? null : ReplayLabels.Tip(controller.Scene, mark.Id, FullDetails, controller.Document.RecordingContext is not null) +
-            "\nAlso here: " + string.Join(", ", caption.Counted.Select(other => CaptionText(other, Bounds.Width - 4).Label));
+            "\nAlso here:" + string.Concat(caption.Counted.Select(other => "\n" + CountedLine(other)));
+        laidCaptions.Add((lane, mark, caption.Shown, caption.Counted, description));
         captions.Add(new(bounds, mark.Id, ReplaySelectionKind.LedgerItem, Description: description, ObservationKind: ConversationObservation(mark.Kind)));
+    }
+
+    /// <summary>A counted mark on its caption's hover: its recorded time, and what it names as recorded.</summary>
+    private string CountedLine(TimelineMark mark)
+    {
+        var scene = controller.Scene;
+        var named = mark.Kind switch
+        {
+            TimelineMarkKind.Artifact => "file " + (scene.Artifacts.TryGetValue(mark.Id, out var file) ? file.Path : mark.Id),
+            // The rule key of each revision it delivered; a revision the scene has no rule for is named by its recorded id.
+            TimelineMarkKind.Delivery => "delivery of " + string.Join(", ", mark.Revisions.Select(id => scene.Rules.GetValueOrDefault(id)?.Key ?? id)
+                .Distinct(StringComparer.Ordinal)),
+            TimelineMarkKind.Check => "check " + mark.Id,
+            _ => mark.Label
+        };
+        return (mark.At is { } at ? at.ToUniversalTime().ToString("HH:mm:ss", CultureInfo.InvariantCulture) : "time not reported") + " · " + named;
     }
 
     private readonly record struct ObservationGlyph(TimelineMark Mark, Point Position, IBrush Brush, bool UserWords = false);

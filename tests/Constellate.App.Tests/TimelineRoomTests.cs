@@ -35,14 +35,150 @@ public sealed class TimelineRoomTests
     [AvaloniaFact]
     public async Task TheRecordedCheckpointDemoHasRoomOnTheTimeline()
     {
-        var manifest = Path.Combine(AppContext.BaseDirectory, "Story", "recordings", "first-live-claude", "manifest.json");
-        await using var replay = await ReplaySession.OpenAsync(new ReplayOptions(Path.Combine(AppContext.BaseDirectory, "Story", "checkpoint-story.events.jsonl"))
-            { RecordingManifestPath = manifest }, Ct);
+        await using var replay = await Recorded();
         Check(replay.Document, "checkpoint-recorded");
     }
 
     [AvaloniaFact]
     public void ADenseSessionLaneHasRoomOnTheTimeline() => Check(Dense(), "dense-lane");
+
+    /// <summary>
+    /// Nothing is dropped for want of room. A file whose caption fits in neither row, beside two checks' captions, is counted on
+    /// the nearest check's caption; a file whose name is wider than the lane has no caption of its own, and no other caption is
+    /// placed in its band, so a small "+1" is written beside its mark. Each hover names the file with its recorded time and path.
+    /// </summary>
+    [AvaloniaFact]
+    public void ACaptionWithNoRoomIsCountedNeverDropped()
+    {
+        var document = Crowded();
+        var controller = new ReplayController(document);
+        controller.Seek(document.LastSequence);
+        controller.SetView(ReplayView.Timeline);
+        var window = App.CreateWindow(controller);
+        try
+        {
+            window.Width = 1280; window.Height = 800;
+            window.Show();
+            Settle(); Settle();
+            var timeline = window.GetLogicalDescendants().OfType<TimelineCanvas>().Single();
+            Capture(window, "timeline-room-crowded-1280x800.png");
+            AssertRoom(timeline, controller.Scene, "crowded");
+            var captions = timeline.LaidCaptions;
+            var crowded = captions.Single(caption => caption.Counted.Any(mark => mark.Id == "crowded.js@1"));
+            Assert.Equal(TimelineMarkKind.Check, crowded.Mark.Kind);
+            Assert.Contains("\n09:00:00 · file src/crowded.js", crowded.Description);
+            var alone = captions.Single(caption => caption.Mark.Id == "long.js@1");
+            Assert.Equal("", alone.Shown);
+            Assert.Equal(["long.js@1"], alone.Counted.Select(mark => mark.Id));
+            Assert.EndsWith("\nAlso here:\n09:00:00 · file src/" + LongName, alone.Description);
+            Assert.Contains(timeline.LaidLabels, label => label.Text == "+1");
+        }
+        finally { window.Close(); }
+    }
+
+    /// <summary>
+    /// Lanes stay put while scrubbing and in replay: the rows are planned from the whole record the window holds. From the start
+    /// to the end, at every step, every lane drawn has the top it has at the end, and the canvas keeps its height.
+    /// </summary>
+    [AvaloniaFact]
+    public async Task TheFinalOneLanesStayPutWhileScrubbing()
+    {
+        var document = await FinalOne();
+        Assert.SkipWhen(document is null, "The final-1 store is not on this machine (D:\\Constellate\\live\\final-1\\.relate\\store).");
+        StayPut(document!, "final-1");
+    }
+
+    [AvaloniaFact]
+    public async Task TheRecordedCheckpointLanesStayPutWhileScrubbing()
+    {
+        await using var replay = await Recorded();
+        StayPut(replay.Document, "checkpoint-recorded");
+    }
+
+    /// <summary>
+    /// Every mark of the recorded checkpoint story keeps the x it had on main (6e1e7b1) at 1586x993: room is vertical only. The
+    /// golden was taken from main's own frame, the clock at the last sequence, Essential detail.
+    /// </summary>
+    [AvaloniaFact]
+    public async Task TheRecordedCheckpointMarksKeepMainsPositions()
+    {
+        await using var replay = await Recorded();
+        var golden = JsonDocument.Parse(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Golden", "timeline-checkpoint-recorded-1586x993.json"))).RootElement;
+        var controller = new ReplayController(replay.Document);
+        controller.Seek(replay.Document.LastSequence);
+        controller.SetView(ReplayView.Timeline);
+        var window = App.CreateWindow(controller);
+        try
+        {
+            window.Width = 1586; window.Height = 993;
+            window.Show();
+            Settle(); Settle();
+            var timeline = window.GetLogicalDescendants().OfType<TimelineCanvas>().Single();
+            Assert.Equal(golden.GetProperty("CanvasWidth").GetDouble(), timeline.Bounds.Width);
+            var expected = golden.GetProperty("Marks").EnumerateArray()
+                .Select(mark => $"{mark.GetProperty("Lane").GetString()} {mark.GetProperty("Kind").GetString()} {mark.GetProperty("Id").GetString()} " +
+                    mark.GetProperty("X").GetDouble().ToString("0.000", System.Globalization.CultureInfo.InvariantCulture))
+                .Order(StringComparer.Ordinal).ToArray();
+            var actual = timeline.MarkGlyphs.Select(mark => $"{mark.Lane} {mark.Kind} {mark.Id} " +
+                    Math.Round(mark.Center.X, 3).ToString("0.000", System.Globalization.CultureInfo.InvariantCulture))
+                .Order(StringComparer.Ordinal).ToArray();
+            Assert.Equal(expected, actual);
+            Assert.Empty(timeline.ToolBeads);
+        }
+        finally { window.Close(); }
+    }
+
+    private static Task<ReplaySession> Recorded()
+    {
+        var manifest = Path.Combine(AppContext.BaseDirectory, "Story", "recordings", "first-live-claude", "manifest.json");
+        return ReplaySession.OpenAsync(new ReplayOptions(Path.Combine(AppContext.BaseDirectory, "Story", "checkpoint-story.events.jsonl"))
+            { RecordingManifestPath = manifest }, Ct);
+    }
+
+    private static void StayPut(ReplayDocument document, string name)
+    {
+        var controller = new ReplayController(document);
+        controller.Seek(document.LastSequence);
+        controller.SetView(ReplayView.Timeline);
+        var window = App.CreateWindow(controller);
+        try
+        {
+            window.Width = 1586; window.Height = 993;
+            window.Show();
+            Settle(); Settle();
+            var timeline = window.GetLogicalDescendants().OfType<TimelineCanvas>().Single();
+            var end = timeline.LaneBands.ToDictionary(band => band.Lane, band => (band.Top, band.Bottom), StringComparer.Ordinal);
+            // The height the canvas asks of its scroll viewer (its frame also fills the viewport, which the footer's legend sets).
+            var height = timeline.DesiredSize.Height;
+            Assert.True(end.Count > 3, $"{name}: {end.Count} bands at the end.");
+            var steps = document.Events.Select(item => item.Seq).Prepend(0).ToArray();
+            // Four frames of the replay, for the eye: the first step that draws a lane, a third, two thirds and the end.
+            var frames = new[] { -1, steps.Length / 3, 2 * steps.Length / 3, steps.Length - 1 };
+            var drawn = 0;
+            for (var index = 0; index < steps.Length; index++)
+            {
+                controller.Seek(steps[index]);
+                Settle();
+                if (frames[0] < 0 && timeline.LaneBands.Count > 1) frames[0] = index;
+                foreach (var (lane, top, bottom) in timeline.LaneBands)
+                {
+                    Assert.True(end.TryGetValue(lane, out var expected), $"{name} at {steps[index]}: lane {lane} is not drawn at the end.");
+                    Assert.True(Math.Abs(expected.Top - top) < 0.01 && Math.Abs(expected.Bottom - bottom) < 0.01,
+                        $"{name} at {steps[index]}: lane {lane} runs from {top} to {bottom}, at the end from {expected.Top} to {expected.Bottom}.");
+                    drawn++;
+                }
+                Assert.True(height == timeline.DesiredSize.Height, $"{name} at {steps[index]}: the canvas asks {timeline.DesiredSize.Height}, at the end {height}; " +
+                    string.Join(", ", timeline.LaneBands.Select(band => $"{band.Lane} {band.Top}-{band.Bottom}")));
+                if (Array.IndexOf(frames, index) is var frame and >= 0 && Out() is not null)
+                {
+                    Capture(window, $"timeline-room-{name}-replay-{frame + 1}-of-4.png");
+                    CaptureCanvas(timeline, $"timeline-room-{name}-replay-{frame + 1}-of-4-canvas.png");
+                }
+            }
+            Assert.True(drawn > steps.Length, $"{name}: {drawn} lane frames over {steps.Length} steps.");
+        }
+        finally { window.Close(); }
+    }
 
     private static void Check(ReplayDocument document, string name)
     {
@@ -63,12 +199,12 @@ public sealed class TimelineRoomTests
                 // The canvas whole, as it scrolls.
                 CaptureCanvas(timeline, $"timeline-room-{name}-{size}-canvas.png");
                 Dump(timeline, $"timeline-room-{name}-{size}-marks.json");
-                AssertRoom(timeline, size);
+                AssertRoom(timeline, controller.Scene, size);
                 // Full detail names each delivery by its packet: longer captions, the same room.
                 timeline.FullDetails = true;
                 Settle(); Settle();
                 CaptureCanvas(timeline, $"timeline-room-{name}-{size}-full-detail-canvas.png");
-                AssertRoom(timeline, size + " full detail");
+                AssertRoom(timeline, controller.Scene, size + " full detail");
                 timeline.FullDetails = false;
                 Settle();
             }
@@ -78,9 +214,11 @@ public sealed class TimelineRoomTests
 
     /// <summary>
     /// The checks every frame keeps: no two texts overlap; no text leaves its lane's band, nor covers a mark, a bead or a
-    /// burst's bracket; every mark sits in its lane's band at the x of its recorded time; the canvas holds every band.
+    /// burst's bracket; every mark sits in its lane's band at the x of its recorded time; the canvas holds every band. A file's
+    /// name is written whole or not at all; shortened words keep at least eight characters; every delivery, file and check is
+    /// written or counted on exactly one caption, and a caption's hover names each mark it counts with its recorded time.
     /// </summary>
-    private static void AssertRoom(TimelineCanvas timeline, string size)
+    private static void AssertRoom(TimelineCanvas timeline, ReplayScene scene, string size)
     {
         var bands = timeline.LaneBands;
         Assert.Equal(bands.Count, bands.Select(band => band.Lane).Distinct(StringComparer.Ordinal).Count());
@@ -113,8 +251,37 @@ public sealed class TimelineRoomTests
                 $"{size}: {glyph.Kind} {glyph.Id} {glyph.Bounds} leaves its band {glyph.Lane} ({top} to {bottom}).");
             Assert.Equal(timeline.AxisX(glyph.At)!.Value, glyph.Center.X, 3);
         }
+        var written = new List<string>();
+        foreach (var (lane, mark, shown, counted, description) in timeline.LaidCaptions)
+        {
+            if (mark.Kind == TimelineMarkKind.Artifact && !timeline.FullDetails)
+                Assert.True(shown.Length == 0 || shown == ReplayLabels.Item(scene, mark.Id), $"{size}: the file {ReplayLabels.Item(scene, mark.Id)} is written '{shown}'.");
+            if (shown.EndsWith('…')) Assert.True(shown.Length - 1 >= 8, $"{size}: '{shown}' keeps fewer than eight characters.");
+            if (shown.Length > 0) written.Add(Key(mark));
+            written.AddRange(counted.Select(Key));
+            if (counted.Count == 0) { Assert.Null(description); continue; }
+            var lines = description!.Split('\n');
+            var also = Array.IndexOf(lines, "Also here:");
+            Assert.True(also > 0, $"{size}: '{description}'.");
+            Assert.Equal(counted.Count, lines.Length - also - 1);
+            foreach (var (line, other) in lines.Skip(also + 1).Zip(counted))
+            {
+                Assert.StartsWith(other.At!.Value.ToUniversalTime().ToString("HH:mm:ss", System.Globalization.CultureInfo.InvariantCulture) + " · ", line);
+                Assert.EndsWith(other.Kind switch
+                {
+                    TimelineMarkKind.Artifact => "file " + scene.Artifacts[other.Id].Path,
+                    TimelineMarkKind.Delivery => "delivery of " + string.Join(", ", other.Revisions.Select(id => scene.Rules.GetValueOrDefault(id)?.Key ?? id)
+                        .Distinct(StringComparer.Ordinal)),
+                    _ => "check " + other.Id
+                }, line);
+            }
+        }
+        var named = glyphs.Where(glyph => glyph.Kind is TimelineMarkKind.Delivery or TimelineMarkKind.Artifact or TimelineMarkKind.Check)
+            .Select(glyph => $"{glyph.Lane} {glyph.Kind} {glyph.Id}").Order(StringComparer.Ordinal).ToArray();
+        Assert.Equal(named, written.Order(StringComparer.Ordinal).ToArray());
 
         static Rect Inner(Rect bounds) => bounds.Deflate(0.5);
+        static string Key(TimelineMark mark) => $"{mark.Lane} {mark.Kind} {mark.Id}";
     }
 
     /// <summary>
@@ -269,6 +436,35 @@ public sealed class TimelineRoomTests
         }
         Frame(58, SceneKind.HarnessObserved, "result", subtype: "success");
         Add(Event("dense:other", 60, "session:other", SceneKind.SessionStarted, new { role = "Reviewer" }), true);
+        return ReplayDocument.Connected(Workspace, records.ToArray());
+    }
+
+    private static readonly string LongName = new string('l', 150) + ".js";
+
+    /// <summary>
+    /// Two lanes at the start of the axis: one with a file and two checks of it within half a second, the other with one file
+    /// whose name is wider than the lane.
+    /// </summary>
+    private static ReplayDocument Crowded()
+    {
+        var records = new List<RecordedEvent>();
+        void Add(string source, double second, string? session, SceneKind kind, object payload)
+        {
+            var seq = records.Count + 1;
+            records.Add(new(new(seq, source, Start.AddSeconds(second), Workspace, session, HarnessId.ClaudeCode, kind, Observed.Observed,
+                JsonSerializer.SerializeToElement(payload)), new("receipt-" + seq, Workspace, source, seq),
+                new(ProjectionDisposition.Applied, ExportStatus.NotApplicable, false)));
+        }
+        Add("crowded:start", 0, Session, SceneKind.SessionStarted, new { role = "Coding" });
+        Add("crowded:other", 0.1, "session:long", SceneKind.SessionStarted, new { role = "Reviewer" });
+        Add("crowded:file", 0.5, Session, SceneKind.FileWritten, new { Artifact = new { id = "crowded.js@1", path = "src/crowded.js", digest = "sha256:" + new string('1', 64) } });
+        Add("crowded:long", 0.6, "session:long", SceneKind.FileWritten, new { Artifact = new { id = "long.js@1", path = "src/" + LongName, digest = "sha256:" + new string('2', 64) } });
+        foreach (var (check, rows, at) in new[] { ("crowded-check-1", 24, 0.4), ("crowded-check-2", 23, 0.7) })
+            Add("crowded:" + check, at, null, SceneKind.CheckRecorded, new
+            {
+                Check = new { id = check, passed = rows == 24, rowCount = rows, missing = rows == 24 ? Array.Empty<int>() : [17], at = Start.AddSeconds(at) },
+                Artifact = new { id = "crowded.js@1" }
+            });
         return ReplayDocument.Connected(Workspace, records.ToArray());
     }
 

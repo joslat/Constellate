@@ -1,0 +1,73 @@
+{
+  "Source": "main 6e1e7b1: the checkpoint story with the first-live-claude recording, window 1586x993, Essential detail, clock at the last sequence. X is each mark centre on the Timeline canvas, rounded to 3 places.",
+  "CanvasWidth": 1055,
+  "Marks": [
+    {
+      "Id": "claude:b26929c382c0414e32334b6a02b9c4eb9099a785f0cccc76f5735316641cca74:sha256:22e276091f5185d11d8a9650a8dd34fad2fa23fb4914725fedf0cc0f2f4541e1",
+      "Kind": "Artifact",
+      "Lane": "session:session:247cfe5353ee491f996df19e873818c1",
+      "X": 190.193
+    },
+    {
+      "Id": "packet:a255943f5b484ed0a6d0211fe74c0f4b",
+      "Kind": "Delivery",
+      "Lane": "session:session:247cfe5353ee491f996df19e873818c1",
+      "X": 188.953
+    },
+    {
+      "Id": "claude:1003adacbd98f0f37e31243f421a3578c6d8cc5aba1f6c22821d7576dff5e820:sha256:fc12b1b1304674f6fd8fa673ba3fecfadc12a4706f27ef2ff1b600e6a86363f2",
+      "Kind": "Artifact",
+      "Lane": "session:session:476fb1eadf2a4bcbb0dfff9e3189c3a9",
+      "X": 963.444
+    },
+    {
+      "Id": "observed-17-before:2b2eb63289114730bba4a14fc8c784cb",
+      "Kind": "Check",
+      "Lane": "session:session:476fb1eadf2a4bcbb0dfff9e3189c3a9",
+      "X": 977.889
+    },
+    {
+      "Id": "packet:67652e8768ce481586a6f266af51e385",
+      "Kind": "Delivery",
+      "Lane": "session:session:476fb1eadf2a4bcbb0dfff9e3189c3a9",
+      "X": 962.164
+    },
+    {
+      "Id": "claude:3a8e1703e4aa4114e7e56332577254ac4938dccf5364074a0c724d2868303faa:sha256:56b54a3643e877636a44fdc708e7078e8c174e0e09d13d63c738d83ac8776f67",
+      "Kind": "Artifact",
+      "Lane": "session:session:bdafbc52794b4bc099e1a99193c67593",
+      "X": 187.357
+    },
+    {
+      "Id": "observed-17-before:15fca48ba2ed4c34866492f7d8d9fbd9",
+      "Kind": "Check",
+      "Lane": "session:session:bdafbc52794b4bc099e1a99193c67593",
+      "X": 208.087
+    },
+    {
+      "Id": "packet:47bcbce81ed74d899bf32b77f38bd365",
+      "Kind": "Delivery",
+      "Lane": "session:session:bdafbc52794b4bc099e1a99193c67593",
+      "X": 185.748
+    },
+    {
+      "Id": "packet:8e5b8fd928b54a56950d227b02e17ad6",
+      "Kind": "Delivery",
+      "Lane": "session:session:fcb6a948b520405d95bb51293baf41db",
+      "X": 215.373
+    },
+    {
+      "Id": "revision:47f96a30f30f453484c30a4621591e3d",
+      "Kind": "Proposal",
+      "Lane": "session:session:fcb6a948b520405d95bb51293baf41db",
+      "X": 215.97
+    },
+    {
+      "Id": "interaction:418ceeca4c8e48fa83a0ec623faf0674",
+      "Kind": "Words",
+      "Lane": "words:you",
+      "X": 954.059
+    }
+  ],
+  "Beads": []
+}
