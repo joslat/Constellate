@@ -287,10 +287,16 @@ internal sealed class RunLogFile : IDisposable
 /// <summary>
 /// What the run log never holds: every string is scrubbed before it is written. Secrets (values of environment variables whose
 /// names say key, token, secret, password, credential, auth or connection, and values a process registers) become
-/// <c>[redacted]</c>; the home folder becomes <c>~</c>; the user's name, standing as a word of its own, becomes <c>[user]</c>.
+/// <c>[redacted]</c>; the home folder becomes <c>~</c>; the user's name, standing as a word of its own, becomes <c>[user]</c>; and
+/// any other profile folder's name (a Windows short name such as RUNNER~1, another account's folder under /Users or /home)
+/// becomes <c>[user]</c> too.
 /// </summary>
 internal sealed class RunLogScrubber
 {
+    private static readonly System.Text.RegularExpressions.Regex ProfileFolders = new(
+        """(?<root>[A-Za-z]:[\\/]Users[\\/]|/Users/|/home/)(?!(?:Shared|Public|Default|All Users|\[user\])(?:[\\/]|$))(?<name>[^\\/\s"':;]+)""",
+        System.Text.RegularExpressions.RegexOptions.CultureInvariant);
+
     internal const string Redacted = "[redacted]";
     internal const string User = "[user]";
     /// <summary>The shortest secret replaced: shorter values (a flag, a port) would blank ordinary words.</summary>
@@ -350,7 +356,7 @@ internal sealed class RunLogScrubber
         foreach (var home in homes)
             result = Replace(result, home, "~", paths, wordStart: false);
         if (user is not null) result = Replace(result, user, User, StringComparison.OrdinalIgnoreCase, wordStart: true);
-        return result;
+        return ProfileFolders.Replace(result, match => match.Groups["root"].Value + User);
     }
 
     /// <summary>Replaces each occurrence that ends a word (and, with <paramref name="wordStart"/>, starts one): "ada" in

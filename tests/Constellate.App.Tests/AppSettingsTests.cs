@@ -19,10 +19,10 @@ namespace Constellate.App.Tests;
 public sealed class AppSettingsTests
 {
     [Fact]
-    public void TheCatalogDefinesEachSettingOnceInItsThreeGroups()
+    public void TheCatalogDefinesEachSettingOnceInItsFourGroups()
     {
         Assert.Equal(SettingsCatalog.All.Count, SettingsCatalog.All.Select(setting => setting.Key).Distinct().Count());
-        Assert.Equal(new[] { "The Overseer", "Clicking the picture", "Display" }, SettingsCatalog.All.Select(setting => setting.Group).Distinct());
+        Assert.Equal(new[] { "The Overseer", "Clicking the picture", "Display", "Diagnostics" }, SettingsCatalog.All.Select(setting => setting.Group).Distinct());
         Assert.All(SettingsCatalog.All, setting =>
         {
             Assert.False(string.IsNullOrWhiteSpace(setting.Title));
