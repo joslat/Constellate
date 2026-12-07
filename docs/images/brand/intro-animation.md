@@ -30,13 +30,16 @@ cut together without a seam.
   input box; the desktop app, a browser tab on Relate's WebAssembly build, and an agent on Relate's own MCP server
   read the graph. Built on 5 December after two reviewers said the video never shows how a delivery gets recorded.
   It is a diagram, not a recording, and says only what the README's "How it uses Relate" section says.
-- **The architecture, meant and today, 15 seconds** ([intro/arch-v2/](intro/arch-v2/)): built on 7 December from
-  the same layout as [`docs/architecture.md`](../../architecture.md)'s picture. The whole design appears dashed and
-  dim ("What Constellate is meant to be"); what works today then lights band by band (You, the One Harness, shared
-  memory in Relate, the Overseer), with particles running along the solid links in the direction of what flows, while
-  what is built and not yet run stays dashed as its band lights; the end holds the picture with its legend and the
-  three-state key ("Solid: works today. Dashed: built, not yet run. Dim: designed, next."). Drawn in Starchart, a
-  visual notation for coding agents. Rendered to the video kit as `sources/built/constellate-architecture-v2.mp4`.
+- **The architecture, meant and today, 24.5 seconds** ([intro/arch-v2/](intro/arch-v2/)): built on 7 December from
+  the same layout as [`docs/architecture.md`](../../architecture.md)'s picture, drawn in Starchart, a visual notation
+  for coding agents. The whole design appears dashed and dim ("What Constellate is meant to be"), with the key, which
+  names every mark, beside it from the first second. The camera then pushes in on each band in turn (You, the One
+  Harness, shared memory in Relate, the Overseer), the rest shaded, while what works today lights by its fill, a
+  thicker frame and full-strength words; what is built and not yet run stays dashed. Each link lights with the later of
+  the two parts it joins, and particles run along it only while its band is in view. Inside the ledger the path then
+  lights from a passing check back to your sentence. The end holds the whole picture, as in the document, with the
+  caption "Solid: works today. Dashed: not yet." Rendered to the video kit as
+  `sources/built/constellate-architecture-v2.mp4`.
 What the review changed, and why:
 
 - The first version lit six amber marks, each tied to the passing check. The recorded run has two sessions that

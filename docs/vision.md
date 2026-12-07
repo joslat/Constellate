@@ -1,7 +1,7 @@
 # Constellate: where it is going, and where it stands today
 
-6 December 2026. This is the ambition behind Constellate, the design it follows, and an honest account of what
-works today. The README and the film take their framing from this page: they state the ambition once, then show
+6 December 2026; where it stands, the platforms and the timeline as of 7 December. This is the ambition behind
+Constellate, the design it follows, and an honest account of what works today. The README and the film take their framing from this page: they state the ambition once, then show
 only what works, each claim labelled as working today or as next.
 To see what works today step by step, from installing it to the Overseer at work: [Walk along with me](walkthrough/README.md).
 
@@ -45,19 +45,22 @@ code. You can let it keep going on its own until the plan is done, and take that
 
 | Pillar | Works today | Next |
 |---|---|---|
-| **The One Harness** | Drives Claude Code: starts sessions with their roles and models, gives each its rules over MCP (`read_decision`, `list_decisions`, `read_evidence`, `propose_revision`), records what each one made and the checks that ran on it, ends a session, and can continue a kept chat after a restart (built, in review). On 6 December the whole loop ran live in the app with four Claude Code sessions ([log](reviews/2026-12-06-live-take.md)). Any agent that speaks MCP can read the same records through Relate's own MCP server ([agent kit](../demo/agent/)). A Copilot recorder exists; its replay is authored and labelled so | Each session's calls shown as it works. Copilot and Codex live in the loop, after submission |
-| **Shared memory** | Session, task and workspace in one Relate ledger, with four scopes in the app's Memory view. Approved rules travel with the repository as Markdown files (`.mind/`). A personal mind, first version: a rule you approved can be kept in your own Relate store outside the workspace (built, in review). The same questions asked of plain Git history, for any repository that keeps agent instructions in files | A rule you keep in one workspace given to a session in another, marked as coming from your personal mind. Stating or correcting a rule in your own words from the Memory view. More than rules: each item marked as a rule, a preference, a practice or a lesson (with the check or session it was learned from), as the design's personal mind intends |
-| **The Overseer** | Rule-based, no model: it says when a session was given a revision that an approved one has since replaced. It can send that session the current revision once, only with your permission (covered by tests; not yet given by a person in a live run). Readers for Claude, Codex and Copilot usage, and a tested hand-over recommendation policy | Your permission given in a live run. The usage gauge live. Hand-over between harnesses live. A model-backed Overseer |
+| **The One Harness** | Drives Claude Code: starts sessions with their roles and models, gives each its rules over MCP (`read_decision`, `list_decisions`, `read_evidence`, `propose_revision`), records what each one made and the checks that ran on it, and ends a session. Each session's tool calls are drawn as it works. On 6 December the whole loop ran live in the app with four Claude Code sessions ([log](reviews/2026-12-06-live-take.md)); on 7 December a live walkthrough built a small page over three sessions ([log](reviews/2026-12-07-live-walkthrough.md)). Any agent that speaks MCP can read the same records through Relate's own MCP server ([agent kit](../demo/agent/)). A Copilot recorder exists; its replay is authored and labelled so | Continuing a kept chat after a restart, and the agent's words while it works: both on `main` (ecc8b22, ac0b4c6), built, not yet run with a live session. Copilot and Codex live in the loop, after submission |
+| **Shared memory** | Rules, preferences and practices said in the chat, each marked as what it is and kept in your words once you approve it. Session, task and workspace in one Relate ledger, with four scopes in the app's Memory view; a later session receives the workspace's items. Your personal mind: a preference or practice you keep as personal is held in your own Relate store outside the workspace, and a session in another workspace receives it, marked as coming from your personal memory. Approved rules travel with the repository as Markdown files (`.mind/`). The same questions asked of plain Git history, for any repository that keeps agent instructions in files | A task's items given to the task's later sessions: on `main` (1fe62d8), built, not yet run. Stating or correcting a rule in your own words from the Memory view. Lessons, each with the check or session it was learned from. Memory shared across harnesses |
+| **The Overseer** | Rule-based, no model: it says when a session was given a revision that an approved one has since replaced. It keeps a session on your plan: when the session stops with steps open, it drafts the next step with your practices and its questions, and with your permission for that session it sends it once (Send) or after each stop until every step is ticked (Keep going). Readers for Claude, Codex and Copilot usage, and a tested hand-over recommendation policy | Keep going's cap and taking it back, seen in a live run (covered by tests). Your standing permission for a workspace or for every workspace, in Settings (on `main`, 82a53e8), and the one-time send of the current rule, each given by a person in a live run. The usage gauge live. Hand-over between harnesses live. A model-backed Overseer |
 
 ### Platforms
 
 - **Windows:** the desktop app is built and verified on Windows today.
-- **macOS:** the desktop app builds for macOS, for both Mac chips, and has not yet run on a Mac: there is no Mac
-  here. Its first run is on GitHub's Mac runner after the repository is public (task M2). The store queries and the
-  replay check already pass on GitHub's macOS runner.
-- **Linux:** the same queries and replay check pass on GitHub's Linux runner; the app's window has not been tried
-  there.
-- **The browser:** the explorer runs Relate's WebAssembly build in the page, with nothing to install.
+- **macOS:** the desktop app builds for macOS, for both Mac chips, cross-compiled on Windows (7 December, task M1).
+  Its window has not yet opened on a Mac: there is no Mac here. Its first run is on GitHub's Mac runner after the
+  repository is public (task M2). The store queries and the app's own headless replay check (`--verify-replay`)
+  passed on GitHub's macOS runner on 5 December, before that platform layer.
+- **Linux:** the same queries and the app's headless replay check passed on GitHub's Linux runner on 5 December; the
+  app's window has not been tried there.
+- **The browser:** the explorer runs Relate's WebAssembly build in the page, with nothing to install. That build
+  cannot open a `.rl` file, so the page fills its store from data exported from the committed stores and checks its
+  counts against theirs.
 
 ## The design, and how much of it is built
 
@@ -81,8 +84,9 @@ The picture, its status table with the proof for each part, and where the data l
 | 4 December | The plan reordered around what the jury sees |
 | 5 December | The browser explorer; the build history of this repository as a graph; three public repositories read from Git |
 | 6 December | The loop live in the app again, filmed; a second live session answering in its own words; the graph finds, with no phrase given, a file that a rule in Relate's own `AGENTS.md` still names; chat resume and the personal mind built; proposals, approvals and the event log joined to the graph |
-| This week | The query behind each path shown in the app; a rule that changes twice; each session's calls as it works; a rule shared across workspaces; the Overseer's permission given live |
-| After submission | Copilot and Codex live; stating a rule in your own words; a browser version in which your own Claude plays the sessions; macOS |
+| 7 December | A live walkthrough in the app: a rule, a preference, a practice and a task item said once in the chat and kept in the owner's words; later sessions received them; each session's tool calls drawn as it worked; the personal preference and practice received in a second workspace; the Overseer kept a session on its plan with Keep going, pressed on the owner's standing instruction. Merged to `main` (06b4ee4 and the merges before it): the Overseer's standing permission in Settings, chat resume, continuing a task, the agent's words while it works, the run log, and the platform layer with the bundle for both Mac chips |
+| This week | The query behind each path shown in the app; a rule that changes twice; a resumed chat, a continued task and the Overseer's standing permission, each in a live run |
+| After submission | Copilot and Codex live; stating a rule in your own words; a browser version in which your own Claude plays the sessions; the app's first run on a Mac |
 
 ## The story we tell
 
