@@ -51,3 +51,11 @@ session…" form, driven through UI Automation by the operating script `D:\Const
 
 Copilot and Codex; the Mac (M2); long sessions near the 20,000-entry limit; a provider error or a crash mid-turn; a
 clean install on another computer.
+
+## Later the same night
+
+- Finding 7 fixed on lane/memory-guidance: with the new sentence the real model proposed all four items.
+- Finding 8, from the same real-Claude run: asked to read back what was kept, session 1 called list_decisions only, which
+  records no delivery, yet the summaries it returned are each item's literal first line up to 160 characters, so short
+  items come back whole. The model quoted the approved words exactly; the ledger recorded nothing received. Being fixed:
+  an item whose words list_decisions returns whole is recorded as delivered, as read_decision is.
