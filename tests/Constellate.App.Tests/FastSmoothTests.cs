@@ -49,6 +49,62 @@ public sealed class FastSmoothTests
         Assert.True(await Task.Run(() => owner.CheckpointHistoryOnly, ct));
     }
 
+    /// <summary>
+    /// Fix 3: a live event in an open Conversation puts the rows that did not change back as they were (the same controls) and
+    /// draws only what is new or changed: here, the agent's words while working, then a tool call whose return arrived.
+    /// </summary>
+    [AvaloniaFact]
+    public void AnOpenChatKeepsItsUnchangedRowsAndDrawsOnlyNewOrChangedRows()
+    {
+        var recording = ChatBubblesTests.Recording();
+        var workspace = recording[0].Event.Workspace;
+        var session = recording.Select(record => record.Event).First(item => item.Kind == SceneKind.SessionStarted).Session!;
+        var at = recording[^1].Event.At;
+        const string run = "standard-cli-fast-smooth";
+        SceneEvent Frame(int second, SceneKind kind, long ordinal, string type, string? tool) => new(0,
+            SceneEventValidation.CliFrameSourceId(run, ordinal, kind, 0), at.AddSeconds(second), workspace, session, HarnessId.ClaudeCode, kind,
+            Observed.Observed, JsonSerializer.SerializeToElement(tool is null
+                ? (object)new { Cli = new { protocol = "claude-code-stream-json-v1", run, ordinal, receivedAt = at.AddSeconds(second),
+                    frameDigest = "sha256:" + new string('e', 63) + ordinal, frameBytes = 160, type, toolCallId = "toolu_late", blockIndex = 0 } }
+                : new { Cli = new { protocol = "claude-code-stream-json-v1", run, ordinal, receivedAt = at.AddSeconds(second),
+                    frameDigest = "sha256:" + new string('e', 63) + ordinal, frameBytes = 160, type, toolCallId = "toolu_late", toolName = tool, blockIndex = 0 } }));
+        var call = Frame(10, SceneKind.ToolCalled, 1, "assistant", "Bash");
+        var wordsId = InterimWordsEvent.Identity(Guid.Parse("dddddddd-0000-0000-0000-000000000004"), 3, 0);
+        var words = new SceneEvent(0, wordsId, at.AddSeconds(12), workspace, session, HarnessId.ClaudeCode, SceneKind.InterimWordsObserved,
+            Observed.Observed, JsonSerializer.SerializeToElement(new { Interaction = new { id = wordsId, author = "claude-code",
+                text = "The tests run; one more file to read.", at = at.AddSeconds(12) } }));
+        var returned = Frame(14, SceneKind.ToolReturned, 2, "user", null);
+
+        var controller = new ReplayController(ReplayDocument.Connected(workspace, With(recording, call)));
+        controller.Connect("Controlled live test · no harness attached");
+        controller.SetView(ReplayView.Timeline);
+        var window = App.CreateWindow(controller); window.Width = 1440; window.Height = 900; window.Show(); Settle();
+        try
+        {
+            controller.Select(session, InspectorTab.Inspector); Settle();
+            Find<Button>(window, "OpenConversationSession").RaiseEvent(new RoutedEventArgs(Button.ClickEvent)); Settle();
+            Assert.Equal(InspectorTab.Conversation, controller.Tab);
+            var before = Rows(window);
+            var late = Assert.Single(before, row => Text(row).Contains("return not reported", StringComparison.Ordinal) && Text(row).StartsWith("Bash", StringComparison.Ordinal));
+
+            // New words while working: every row is the same control as before, and one row is new.
+            controller.Receive(ReplayDocument.Connected(workspace, With(recording, call, words))); Settle();
+            var withWords = Rows(window);
+            Assert.Equal(before.Length + 1, withWords.Length);
+            Assert.All(before, row => Assert.Contains(row, withWords));
+            Assert.Single(withWords.Except(before), row => Text(row).Contains("one more file to read", StringComparison.Ordinal));
+
+            // The call's return: that row is drawn again with what it now says; the others are kept.
+            controller.Receive(ReplayDocument.Connected(workspace, With(recording, call, words, returned))); Settle();
+            var after = Rows(window);
+            Assert.Equal(withWords.Length, after.Length);
+            Assert.DoesNotContain(late, after);
+            Assert.All(withWords.Where(row => row != late), row => Assert.Contains(row, after));
+            Assert.Contains(after.Except(withWords), row => Text(row).Contains("returned", StringComparison.Ordinal) && Text(row).StartsWith("Bash", StringComparison.Ordinal));
+        }
+        finally { window.Close(); }
+    }
+
     private static RecordedEvent[] With(RecordedEvent[] recording, params SceneEvent[] more)
     {
         var records = recording.ToList();
