@@ -19,7 +19,7 @@ namespace Constellate.App.Tests;
 /// browser at it, so the page can load its own module scripts, which a browser refuses from a file. The launcher is a
 /// stand-in: no browser opens, and the requests are made here, to 127.0.0.1.
 /// </summary>
-public sealed class PageServingTests
+public sealed class PageServingTests(ITestOutputHelper output)
 {
     private const string Workspace = "cooking-lab";
     private const string Page = "<!doctype html><title>What can I cook?</title><script type=\"module\" src=\"src/app.js\"></script>";
@@ -250,6 +250,58 @@ public sealed class PageServingTests
         // The server stops with its window.
         Assert.Null(window.PageServer);
         await Assert.ThrowsAnyAsync<SocketException>(() => ConnectAsync(IPAddress.Loopback, port));
+    }
+
+    /// <summary>
+    /// In a live workspace the Inspector reads a file version's recorded source from the ledger after the file is selected, and
+    /// draws the file again when it arrives. Open pressed before then used to lose its line: the browser had been opened, and the
+    /// redrawn Inspector said nothing. What Open found now stays under the file until the owner selects something else.
+    /// </summary>
+    [AvaloniaFact]
+    public async Task InALiveWorkspaceWhatOpenFoundStaysWhenTheRecordedSourceArrivesAfterThePress()
+    {
+        var ct = TestContext.Current.CancellationToken;
+        using var paths = new LiveWorkspaceTests.Paths(shortPath: true);
+        var script = new WalkthroughEndToEndTests.Script(Path.Combine(paths.Root, ControlledOwnedClaudeChild.ControlFolder));
+        var choice = WorkspaceSelection.New(paths.Root, "page");
+        var options = paths.Options with
+        {
+            Harness = HarnessId.ClaudeCode, ClaudeExecutablePath = ControlledOwnedClaudeChild.Executable,
+            WorkspacePath = choice.Checkout, DesktopSelection = choice
+        };
+        await using var walk = await WalkthroughEndToEndTests.Walk.OpenAsync(output, options, script, controlled: true);
+        script.SkipLookup(1);
+        script.Writes(1, ("index.html", Page), ("src/app.js", Module));
+        var session = await walk.StartSessionAsync("Write the page.");
+        var page = Assert.Single(walk.Controller.Scene.Artifacts.Values, file => file.Path == "index.html");
+        var opened = new List<string>();
+        walk.Window.OpenWithShell = opened.Add;
+        walk.Controller.SetView(ReplayView.Timeline);
+
+        // The file is selected and Open pressed at once, while its recorded source is still being read.
+        walk.Controller.Select(page.Id, InspectorTab.Inspector);
+        Assert.Equal("Loading recorded source…", Find<TextBlock>(walk.Window, "ArtifactSourceLoading").Text);
+        var pressed = Find<TextBlock>(walk.Window, "RecordedFileOpenNote");
+        Find<Button>(walk.Window, "OpenRecordedFile").RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+        await walk.Window.FileOpenCompletion.WaitAsync(TimeSpan.FromSeconds(30), ct);
+        await walk.UntilAsync(() => walk.Window.GetLogicalDescendants().OfType<TextBox>().SingleOrDefault(box => box.Name == "RecordedArtifactSource")?.Text == Page,
+            "the recorded source was shown");
+        var address = Assert.Single(opened);
+        Assert.Equal($"http://127.0.0.1:{Assert.IsType<WorkspacePageServer>(walk.Window.PageServer).Endpoint.Port}/index.html", address);
+        // The file was drawn again when its source arrived, and the line under it says what Open did.
+        var shown = Find<TextBlock>(walk.Window, "RecordedFileOpenNote");
+        Assert.NotSame(pressed, shown);
+        Assert.Equal((true, $"Served from this workspace on this computer only ({address}) and opened in your browser. index.html matches its " +
+            "recorded version; the files it loads are served as they are on disk now."), (shown.IsVisible, shown.Text));
+        Assert.False(Find<Button>(walk.Window, "OpenRecordedFileAnyway").IsVisible);
+
+        // Another selection, and back: the line has gone with the selection it answered.
+        walk.Controller.Select(session.Id, InspectorTab.Inspector);
+        walk.Settle();
+        walk.Controller.Select(page.Id, InspectorTab.Inspector);
+        await walk.UntilAsync(() => walk.Window.GetLogicalDescendants().OfType<TextBox>().Any(box => box.Name == "RecordedArtifactSource"), "the recorded source was shown again");
+        Assert.False(Find<TextBlock>(walk.Window, "RecordedFileOpenNote").IsVisible);
+        Assert.Single(opened);
     }
 
     private static async Task<(int Status, string Head, byte[] Body)> RequestAsync(int port, string line, string? host = "", string extra = "")

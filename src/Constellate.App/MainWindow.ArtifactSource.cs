@@ -27,6 +27,11 @@ public sealed partial class MainWindow
     }
     /// <summary>Completes when the latest Open has compared the file on disk and, if it may, handed it to the shell.</summary>
     internal Task FileOpenCompletion { get; private set; } = Task.CompletedTask;
+    /// <summary>What the latest Open found, for the file version and the selection it was pressed in. A live refresh draws the
+    /// Inspector again; the line stays until the owner selects something else.</summary>
+    private (string Artifact, long Navigation, string Text, bool Anyway)? _fileOpenNote;
+    /// <summary>The Open row the Inspector shows now: the line and "Open anyway" under the selected file version.</summary>
+    private (string Artifact, TextBlock Note, Button Anyway)? _fileOpenRow;
 
     private void RenderSelectedSource(ArtifactNode? artifact)
     {
@@ -124,9 +129,12 @@ public sealed partial class MainWindow
             panel.Children.Add(note);
             return panel;
         }
-        note.IsVisible = false;
+        (string Artifact, long Navigation, string Text, bool Anyway)? kept =
+            _fileOpenNote is { } found && found.Artifact == artifact.Id && found.Navigation == _controller.NavigationVersion ? found : null;
+        note.Text = kept?.Text;
+        note.IsVisible = kept is not null;
         var open = new Button { Name = "OpenRecordedFile", Content = "Open" };
-        var anyway = new Button { Name = "OpenRecordedFileAnyway", Content = "Open anyway", IsVisible = false };
+        var anyway = new Button { Name = "OpenRecordedFileAnyway", Content = "Open anyway", IsVisible = kept?.Anyway == true };
         anyway.Classes.Add("quiet");
         ToolTip.SetTip(open, RecordedFileOpening.OpenTip);
         ToolTip.SetTip(anyway, RecordedFileOpening.IsPage(artifact.Path) ? RecordedFileOpening.ServeAnywayTip : RecordedFileOpening.AnywayTip);
@@ -134,11 +142,13 @@ public sealed partial class MainWindow
         anyway.Click += (_, _) => FileOpenCompletion = OpenRecordedFileAsync(artifact, note, anyway, force: true);
         panel.Children.Add(new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8, Children = { open, anyway } });
         panel.Children.Add(note);
+        _fileOpenRow = (artifact.Id, note, anyway);
         return panel;
     }
 
     private async Task OpenRecordedFileAsync(ArtifactNode artifact, TextBlock note, Button anyway, bool force)
     {
+        var pressedIn = _controller.NavigationVersion;
         // The checkout is read again: nothing is looked for, and nothing is said about the file, without one.
         var checkout = WorkspaceCheckout();
         var path = checkout is null ? null : RecordedFileOpening.Locate(checkout, artifact.Path);
@@ -160,9 +170,15 @@ public sealed partial class MainWindow
         }
         else text = disk is { } found ? RecordedFileOpening.Says(found, artifact.Path)
             : checkout is null ? RecordedFileOpening.NoCheckout : RecordedFileOpening.NotInThisCheckout;
+        var offerAnyway = !open && disk is FileOnDisk.Changed or FileOnDisk.NotComparable;
+        _fileOpenNote = (artifact.Id, pressedIn, text, offerAnyway);
+        // The Inspector may have been drawn again while the file was compared (the recorded source arrived, or the ledger grew):
+        // the line goes under the file as it is shown now, while it is still the selection Open was pressed in.
+        if (pressedIn == _controller.NavigationVersion && _fileOpenRow is { } shown && shown.Artifact == artifact.Id)
+            (note, anyway) = (shown.Note, shown.Anyway);
         note.Text = text;
         note.IsVisible = true;
-        anyway.IsVisible = !open && disk is FileOnDisk.Changed or FileOnDisk.NotComparable;
+        anyway.IsVisible = offerAnyway;
     }
 
     /// <summary>A page is served from this window's checkout, on this computer only, and the browser is opened at it. The
