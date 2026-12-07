@@ -24,7 +24,7 @@ public sealed partial class MainWindow
         Section("SESSION COMMANDS");
         foreach (var command in history)
         {
-            Detail(SessionCommandPresentation.Request(command) + " · " + ReplayTime.Format(command.At, seconds: true));
+            Detail(SessionCommandPresentation.Request(command, scene) + " · " + ReplayTime.Format(command.At, seconds: true));
             if (command.Text is { } text) Detail(text, name: "RecordedFollowUpText");
             var facts = scene.SessionCommandFacts.Where(fact => fact.Id == command.Id).ToArray();
             if (facts.Length == 0) Detail("Acknowledgement unconfirmed.");

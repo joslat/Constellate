@@ -182,10 +182,11 @@ public sealed partial class MainWindow
                 var skipped = facts.Any(fact => fact.Fact == SessionCommandEvent.DispatchSkipped);
                 var author = !command.ByOverseer ? userAuthor : echoed ?
                     ownsSession ? "Overseer · sent on your behalf" : "Overseer · sent on the operator’s behalf" : "Overseer";
-                // Sent with no click under the owner's workspace permission (7 December): which one, and its place under the cap.
-                if (echoed && command.OverseerPlan is { Grant: not null } underGrant)
+                // Sent with no click under the owner's workspace permission (7 December): which one, and its place under the one
+                // cap per session, counting the messages the Overseer sent this session by itself up to this one.
+                if (echoed && command.OverseerPlan is { Grant: not null })
                     author += (ownsSession ? " · under your workspace permission · " : " · under the workspace permission · ") +
-                        underGrant.Ordinal + " of " + underGrant.Cap;
+                        SessionCommandPresentation.ForSession(command, scene);
                 var caption = skipped ? "Request skipped before dispatch" : status is not null ? SessionCommandPresentation.Fact(status) :
                     echoed ? "Delivered · reply pending" : "Requested · delivery unconfirmed";
                 if (status is not null && !replyIds.Contains("claude-reply:" + command.Id.ToString("N"))) caption += " · reply text unavailable";

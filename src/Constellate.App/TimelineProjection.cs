@@ -58,7 +58,7 @@ public sealed record TimelineProjection(IReadOnlyList<TimelineLane> Lanes, IRead
         foreach (var command in scene.SessionCommands.Values)
             if (filter is null || scene.Sessions.GetValueOrDefault(command.Session)?.Harness == filter)
                 marks.Add(new(command.Session, SessionLane(command.Session), TimelineMarkKind.SessionCommand, command.At,
-                    SessionCommandPresentation.Request(command), []) { ObservationSource = command.Source });
+                    SessionCommandPresentation.Request(command, scene), []) { ObservationSource = command.Source });
         foreach (var fact in scene.SessionCommandFacts)
             if (scene.SessionCommands.TryGetValue(fact.Id, out var observedCommand) &&
                 (filter is null || scene.Sessions.GetValueOrDefault(observedCommand.Session)?.Harness == filter))

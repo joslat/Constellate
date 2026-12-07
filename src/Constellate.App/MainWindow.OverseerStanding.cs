@@ -202,8 +202,7 @@ public sealed partial class MainWindow
     /// owner sent with Send is the owner's own and is not counted; and a "Keep going" the owner gives again for one session is the
     /// owner's own new word, with its own count, as it was (MainWindow.OverseerPlan.cs).
     /// </summary>
-    private int SentByOverseer(string session) =>
-        _controller.Scene.SessionCommands.Values.Count(command => command.Session == session && command.OverseerPlan is { Standing: true });
+    private int SentByOverseer(string session) => _controller.Scene.OverseerSentByItself(session);
 
     /// <summary>
     /// Under the workspace grant, answers each new stop of a session Constellate started once, with no click: its draft is sent
