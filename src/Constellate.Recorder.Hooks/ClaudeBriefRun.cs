@@ -30,7 +30,8 @@ public sealed class ClaudeBriefOptions(StandardCliOptions launch, string checkou
 
     /// <summary>What a session that may propose is told about what the person states in the chat (W4), and that an item meant for
     /// this task only is proposed with scope task (W5).</summary>
-    internal const string MemoryPolicy = "When the person states a rule, a preference or a way of working, propose it with propose_revision " +
+    internal const string MemoryPolicy = "When the person states a rule (a decision about how the project is built, such as its language, a library or its database, is a rule), " +
+        "a preference or a way of working, propose it with propose_revision " +
         "under a new key, with its kind (rule, preference or practice), the person's own words as the text and no evidence. " +
         "When the person says it is for this task only, also give scope task. " +
         "It is kept only when the person approves it in Constellate.";
