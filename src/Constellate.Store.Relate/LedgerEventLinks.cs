@@ -50,7 +50,7 @@ public sealed partial class RelateMindStore
                 var candidate = p.TryGetProperty("Candidate", out var named) ? Text(named, "id") : Text(p.GetProperty("Revision"), "id");
                 await Link(RecordsApproval, candidate, Text(p.GetProperty("Interaction"), "id"));
                 break;
-            case SceneKind.TurnEnded:
+            case SceneKind.TurnEnded or SceneKind.InterimWordsObserved:
                 await Link(RecordsInteraction, Text(p.GetProperty("Interaction"), "id"));
                 break;
             case SceneKind.RuleRetentionChanged:

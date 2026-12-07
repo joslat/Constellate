@@ -7,7 +7,7 @@ namespace Constellate.App;
 /// <summary>The words for one recorded tool call: one folded line, and what the record holds.</summary>
 internal static class ToolCallPresentation
 {
-    internal const string ReplyNote = "Claude Code’s reply is recorded when this turn ends. No partial text is shown.";
+    internal const string ReplyNote = "Claude Code’s words appear as it moves on, and its reply when this turn ends. No partial text is shown.";
     internal const string Recorded = "Recorded: the tool’s name, its native call id, the type, protocol, digest, size and position of the " +
         "frame that reported it, and the time it arrived. Its arguments and its output are not recorded.";
 
@@ -48,7 +48,9 @@ public sealed partial class MainWindow
         var row = new TextBlock
         {
             Name = "ConversationToolCall", Text = ToolCallPresentation.Line(call), FontFamily = Night.Mono, FontSize = 11,
-            Foreground = open ? Night.Text : Night.Secondary, TextWrapping = TextWrapping.Wrap, LineHeight = 18
+            Foreground = open ? Night.Text : Night.Secondary, TextWrapping = TextWrapping.Wrap, LineHeight = 18,
+            // Not words: a centred row between the chat's bubbles.
+            TextAlignment = TextAlignment.Center, HorizontalAlignment = Avalonia.Layout.HorizontalAlignment.Stretch
         };
         ToolTip.SetTip(row, ToolCallPresentation.Tip(call));
         _details.Children.Add(row);
@@ -56,7 +58,7 @@ public sealed partial class MainWindow
             _details.Children.Add(new TextBlock
             {
                 Name = "ConversationWorkingNote", Text = ToolCallPresentation.ReplyNote, FontSize = 10, Foreground = Night.Muted,
-                TextWrapping = TextWrapping.Wrap
+                TextWrapping = TextWrapping.Wrap, TextAlignment = TextAlignment.Center
             });
         return row;
     }

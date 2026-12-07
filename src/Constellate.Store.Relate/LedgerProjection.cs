@@ -146,6 +146,14 @@ public sealed partial class RelateMindStore
                 else await RequireWorkspace(tx);
                 await CaptureWordsAsync(tx, p.GetProperty("Interaction"));
                 break;
+            case SceneKind.InterimWordsObserved:
+                // What the session's agent wrote while it worked, as written, said by that session; never a rule's words.
+                await RequireSession(tx, e.Session!, e.Harness);
+                var said = p.GetProperty("Interaction");
+                await Absent(tx, "MATCH (i:Interaction {id:$id}) RETURN i", Text(said, "id"));
+                await Run(tx, "MATCH (s:Session {id:$session}) CREATE (s)-[:SAID]->(:Interaction {id:$id,author:$author,text:$text,at:datetime($at),interim:true})",
+                    new { common.session, id = Text(said, "id"), author = Text(said, "author"), text = Text(said, "text"), at = Text(said, "at") });
+                break;
         }
         return true;
     }

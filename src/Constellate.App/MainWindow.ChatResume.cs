@@ -192,7 +192,7 @@ public sealed partial class MainWindow
         var marker = new TextBlock
         {
             Name = "ConversationResumeMarker", Text = ChatResumePresentation.Marker, FontSize = 11, Foreground = Night.Muted,
-            TextWrapping = TextWrapping.Wrap
+            TextWrapping = TextWrapping.Wrap, TextAlignment = TextAlignment.Center
         };
         _details.Children.Add(marker);
         return marker;

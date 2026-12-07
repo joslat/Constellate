@@ -214,6 +214,8 @@ internal sealed record TaskCompletion(string Outcome, DateTimeOffset At, IReadOn
 /// <summary>A session started on a task that already exists: the task it continues and the person's own instruction for it.</summary>
 internal sealed record TaskContinuation(string Task, string Instruction, DateTimeOffset At, long Sequence);
 internal sealed record TaskArchiveState(bool Archived, string Source, DateTimeOffset At);
+/// <summary>One text block an agent wrote while it worked on a turn, as written, in recorded order (see InterimWordsEvent).</summary>
+internal sealed record InterimWordsNode(string Id, string Session, string Author, string Text, DateTimeOffset At, long Sequence);
 public sealed record DeliveryNode(string Packet, string Session, string Revision, string Basis, DateTimeOffset At)
 {
     internal Guid? OverseerCommand { get; init; }
@@ -287,6 +289,9 @@ public sealed class ReplayScene(string workspace)
         new ReadOnlyDictionary<string, IReadOnlyList<ObservedArtifactCommit>>(new Dictionary<string, IReadOnlyList<ObservedArtifactCommit>>());
     public Dictionary<string, CheckNode> Checks { get; } = new(StringComparer.Ordinal);
     public Dictionary<string, WordsNode> Words { get; } = new(StringComparer.Ordinal);
+    /// <summary>What each session's agent wrote while it worked, in recorded order. Not words of the Timeline's words lane:
+    /// those are the turns' final replies and your sentences.</summary>
+    internal List<InterimWordsNode> InterimWords { get; } = [];
     public ObservedRunProjection Runs { get; internal set; } = ObservedRunProjection.Empty;
     public WorktreeProjection Worktrees { get; internal set; } = WorktreeProjection.Empty;
     /// <summary>Recorded tool calls by session: the tool's name, its call id and the facts of its frames, never arguments or output.
@@ -663,6 +668,10 @@ public sealed class ReplayScene(string workspace)
             case SceneKind.TurnEnded when p.TryGetProperty("Interaction", out var captured):
                 var capturedWords = ReadWords(captured);
                 Words[capturedWords.Id] = capturedWords;
+                break;
+            case SceneKind.InterimWordsObserved when item.Session is { } speaker:
+                var said = ReadWords(p.GetProperty("Interaction"));
+                InterimWords.Add(new(said.Id, speaker, said.Author, said.Text, said.At, item.Seq));
                 break;
         }
     }
