@@ -97,6 +97,19 @@ the rules as they are delivered and changed, the memory explored, then the brows
 Relate's own repository. It was rebuilt after three independent readers read three variants cold; what they
 found is at the end. Every caption is at or under about three words a second. The same plan, with a runbook for
 the live take, is in the video kit (`script-v5-target.md`).
+### The dreamer's voice (the owner, 7 December)
+
+The owner's own words for the opening and the close, to carry the story cut: "I am a dreamer. This time I dreamed a bit
+big, and almost didn't make it. I built a maker of makers: a harness that drives the coding harnesses and keeps them
+going to the end, with a visual language for coding agents at work that I hadn't seen before; a layer of shared memory
+on top, so it remembers what I like and how I want things, in a session and in that project; and my own Overseer, on a
+leash, to supervise what I am building and keep the agents working on it."
+
+Guards, agreed: "that I hadn't seen before", never "nobody has seen before" (no "first ever"); Claude Code is driven live
+today, Copilot and Codex are next; "a maker of makers" is shown, not claimed: in the 7 December takes Constellate's
+agents built a small Relate app live ("What can I cook?", recipes in a Relate graph queried with Cypher in the browser).
+A full second entry built through Constellate is a stretch after the film, the README and the fixes, and only after
+re-checking the rules on more than one entry per person.
 ### The story cut (planned, replaces the vision cut's order; 6 December, evening)
 
 The owner's structure: a short intro and motto, how we work today (the pains, each with a red cross), the same
