@@ -19,7 +19,8 @@ public sealed class VisualRunTests
 {
     // --- Pure timing ---------------------------------------------------------------------------
 
-    [Fact]
+    // The motion types read the app's resources: run inside the headless app, so this class also passes on its own.
+    [AvaloniaFact]
     public void ProgressRunsFromTheStartTimestampAndIsClamped()
     {
         var started = 1_000_000L;
@@ -31,7 +32,8 @@ public sealed class VisualRunTests
         Assert.Equal(1, ArrivalMotion.Progress(started, started, TimeSpan.Zero));
     }
 
-    [Fact]
+    // The motion types read the app's resources: run inside the headless app, so this class also passes on its own.
+    [AvaloniaFact]
     public void EasingsStartAtZeroEndAtOneAndShapeTheMiddle()
     {
         foreach (var ease in new Func<double, double>[] { ArrivalMotion.EaseOut, ArrivalMotion.EaseInOut })
@@ -61,7 +63,8 @@ public sealed class VisualRunTests
         Assert.True(startSpeed < middleSpeed && endSpeed < middleSpeed);
     }
 
-    [Fact]
+    // The motion types read the app's resources: run inside the headless app, so this class also passes on its own.
+    [AvaloniaFact]
     public void ALineIsDrawnFromItsStartAndLabelsWaitForItsTip()
     {
         var from = new Point(530, 105);
@@ -91,7 +94,8 @@ public sealed class VisualRunTests
         Assert.Equal(1, ArrivalMotion.SegmentReveal(.2, 30, 0, 30));
     }
 
-    [Fact]
+    // The motion types read the app's resources: run inside the headless app, so this class also passes on its own.
+    [AvaloniaFact]
     public void TheHaloWidensFadesAndLeavesNothingAtTheEnd()
     {
         var (startRadius, startOpacity) = ArrivalMotion.Halo(13, 0);
@@ -150,11 +154,11 @@ public sealed class VisualRunTests
 
             Press(play);
             AssertButton(play, MainWindow.PauseLabel, null);
-            window.AdvanceReplayPlayback(TimeSpan.FromSeconds(4.5 / controller.Document.Events.Count));
+            window.AdvanceReplayPlayback(WalkthroughFixesTests.Playback(controller.Document, 1.125));
             Assert.True(controller.Scene.Seq > 0);
             AssertButton(start, MainWindow.GoToStartLabel, null);
             Assert.Equal(layout, Layout());
-            window.AdvanceReplayPlayback(TimeSpan.FromSeconds(5));
+            window.AdvanceReplayPlayback(MainWindow.LongestReplay);
             Assert.Equal(controller.Document.LastSequence, controller.Scene.Seq);
             AssertButton(play, MainWindow.PlayLabel, null);
             AssertButton(end, MainWindow.GoToEndLabel, MainWindow.AtEndReason);
@@ -174,8 +178,12 @@ public sealed class VisualRunTests
         }
     }
 
+    /// <summary>
+    /// Following live work, Go to start and Play are the way into replay (7 December walkthrough: Go to start was greyed, so
+    /// the obvious first click did nothing). Go to end, already at the latest moment, is greyed and says so.
+    /// </summary>
     [AvaloniaFact]
-    public void LiveWorkGreysEveryReplayControlWithoutMovingTheStrip()
+    public void LiveWorkOffersGoToStartAndPlayWithoutMovingTheStrip()
     {
         var controller = new ReplayController(ReplayTests.Story());
         controller.Connect("controlled workspace");
@@ -189,13 +197,20 @@ public sealed class VisualRunTests
             var (start, play, end) = Buttons(window);
             var liveBounds = (StripLayout(window), scrubber.Bounds.Height, scrubber.Bounds.Y);
             Assert.True(transport.IsEffectivelyVisible && transport.IsHitTestVisible);
-            Assert.False(transport.IsEnabled);
-            AssertButton(start, MainWindow.GoToStartLabel, MainWindow.FollowingLiveReason);
-            AssertButton(play, MainWindow.PlayLabel, MainWindow.FollowingLiveReason);
+            Assert.True(transport.IsEnabled);
+            AssertButton(start, MainWindow.GoToStartLabel, null, MainWindow.LeaveLiveStartHint);
+            AssertButton(play, MainWindow.PlayLabel, null, MainWindow.LeaveLivePlayHint);
             AssertButton(end, MainWindow.GoToEndLabel, MainWindow.FollowingLiveReason);
             var sequence = controller.Scene.Seq;
-            Press(play); Press(start); Press(end);
+            Press(end);
             Assert.Equal(sequence, controller.Scene.Seq);
+            Assert.True(controller.FollowingLive);
+            // Go to start leaves live work for the first recorded moment, as moving the clock there does.
+            Press(start);
+            Assert.False(controller.FollowingLive);
+            Assert.Equal(0, controller.Scene.Seq);
+            Assert.Equal(liveBounds, (StripLayout(window), scrubber.Bounds.Height, scrubber.Bounds.Y));
+            Press(Find<Button>(window, "LiveButton"));
             Assert.True(controller.FollowingLive);
 
             controller.ShowMoment(StoryMoment.Waiting); Settle();
@@ -208,14 +223,21 @@ public sealed class VisualRunTests
 
             Press(Find<Button>(window, "LiveButton"));
             Assert.True(controller.FollowingLive);
-            AssertButton(play, MainWindow.PlayLabel, MainWindow.FollowingLiveReason);
+            AssertButton(play, MainWindow.PlayLabel, null, MainWindow.LeaveLivePlayHint);
             Assert.Equal(liveBounds, (StripLayout(window), scrubber.Bounds.Height, scrubber.Bounds.Y));
 
             controller.SetView(ReplayView.Timeline); Settle();
             Assert.True(transport.IsEffectivelyVisible);
-            AssertButton(start, MainWindow.GoToStartLabel, MainWindow.FollowingLiveReason);
-            AssertButton(play, MainWindow.PlayLabel, MainWindow.FollowingLiveReason);
+            AssertButton(start, MainWindow.GoToStartLabel, null, MainWindow.LeaveLiveStartHint);
+            AssertButton(play, MainWindow.PlayLabel, null, MainWindow.LeaveLivePlayHint);
             AssertButton(end, MainWindow.GoToEndLabel, MainWindow.FollowingLiveReason);
+            // Play from live plays the run from its first recorded moment.
+            Press(play);
+            Assert.False(controller.FollowingLive);
+            Assert.Equal(0, controller.Scene.Seq);
+            AssertButton(play, MainWindow.PauseLabel, null);
+            window.AdvanceReplayPlayback(WalkthroughFixesTests.Playback(controller.Document, 1.125));
+            Assert.Equal(controller.Document.Events[0].Seq, controller.Scene.Seq);
         }
         finally { window.Close(); }
     }
@@ -277,7 +299,7 @@ public sealed class VisualRunTests
             var canvas = Find<WorkspaceCanvas>(window, "WorkspaceCanvas");
             Assert.False(canvas.MarkMotionRunning);
             Press(Buttons(window).Play);
-            window.AdvanceReplayPlayback(TimeSpan.FromSeconds(4.5 / controller.Document.Events.Count));
+            window.AdvanceReplayPlayback(WalkthroughFixesTests.Playback(controller.Document, 1.125));
             Assert.Equal(9, controller.Scene.Seq);
             Press(Buttons(window).Play); // Pause where the file arrived; pausing is not navigation.
             Assert.Equal(9, controller.Scene.Seq);
@@ -340,7 +362,7 @@ public sealed class VisualRunTests
 
             controller.Seek(8); Settle();
             Press(Buttons(window).Play);
-            window.AdvanceReplayPlayback(TimeSpan.FromSeconds(4.5 / controller.Document.Events.Count));
+            window.AdvanceReplayPlayback(WalkthroughFixesTests.Playback(controller.Document, 1.125));
             Assert.True(canvas.MarkMotionRunning);
             Find<CheckBox>(window, "ReducedMotion").IsChecked = true;
             Assert.False(canvas.MarkMotionRunning);
@@ -349,7 +371,7 @@ public sealed class VisualRunTests
             Assert.Equal(1, canvas.MarkOpacity(file));
 
             // With less motion the recording still plays, but each step arrives as a still frame.
-            window.AdvanceReplayPlayback(TimeSpan.FromSeconds(12.5 / controller.Document.Events.Count)); Settle();
+            window.AdvanceReplayPlayback(WalkthroughFixesTests.Playback(controller.Document, 3.125)); Settle();
             Assert.True(controller.Scene.Seq > 9);
             Assert.False(canvas.MarkMotionRunning);
             Assert.All(canvas.VisibleNodeIds, id => Assert.Equal(1, canvas.LineReveal(id)));
@@ -401,17 +423,17 @@ public sealed class VisualRunTests
         return (transport.Bounds.Size, transport.TranslatePoint(default, window)!.Value.X, transport.Bounds.Y, start.Bounds, play.Bounds, end.Bounds);
     }
 
-    private static void AssertButton(Button button, string label, string? unavailable)
+    private static void AssertButton(Button button, string label, string? unavailable, string? hint = null)
     {
         Assert.True(button.IsEffectivelyVisible);
         Assert.Equal(label, AutomationProperties.GetName(button));
-        Assert.Equal(unavailable, AutomationProperties.GetHelpText(button));
+        Assert.Equal(unavailable ?? hint, AutomationProperties.GetHelpText(button));
         Assert.Equal(unavailable is null, button.IsEnabled);
         Assert.Equal(unavailable is null, button.IsEffectivelyEnabled);
         Assert.True(ToolTip.GetShowOnDisabled(button));
         var tip = ToolTip.GetTip(button)?.ToString();
         Assert.StartsWith(label, tip, StringComparison.Ordinal);
-        if (unavailable is not null) Assert.Contains(unavailable, tip, StringComparison.Ordinal);
+        if ((unavailable ?? hint) is { } help) Assert.Contains(help, tip, StringComparison.Ordinal);
     }
 
     private static string Frame(Window window, Control area)

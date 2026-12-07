@@ -880,8 +880,8 @@ public sealed class WalkthroughEndToEndTests(ITestOutputHelper output)
                 .Where(item => item.Session == session.Id && item.Kind == SceneKind.TurnEnded).Select(item => item.InteractionId).ToList().IndexOf(turn.InteractionId), index);
         }
 
-        /// <summary>From the live end, the clock is moved back, then Go to start, Play recording and Go to end; the scene at the end, and
-        /// back at Latest, is the scene as it was.</summary>
+        /// <summary>From the live end, Go to start (which leaves live following, as moving the clock does), Play recording and Go to
+        /// end; the scene at the end, and back at Latest, is the scene as it was.</summary>
         internal async Task ReplayTransportLeavesTheSceneAsItWasAsync()
         {
             Controller.SetView(ReplayView.Timeline);
@@ -889,11 +889,9 @@ public sealed class WalkthroughEndToEndTests(ITestOutputHelper output)
             await QuietAsync();
             var before = Snapshot();
             Assert.False(Controller.IsReplay);
-            Assert.False(Find<Button>(Window, "ReplayStart").IsEnabled); // Following live work: move the clock first.
-            Find<Slider>(Window, "ReplayScrubber").Value = Controller.Document.LastSequence - 1;
-            Settle();
-            Assert.True(Controller.IsReplay);
+            Assert.True(Find<Button>(Window, "ReplayStart").IsEnabled); // The 7 December fix: Go to start works from live.
             Click("ReplayStart");
+            Assert.True(Controller.IsReplay);
             Assert.Equal(0, Controller.Scene.Seq);
             Click("ReplayPlayPause");
             Window.AdvanceReplayPlayback(TimeSpan.FromSeconds(1));

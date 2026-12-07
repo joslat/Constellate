@@ -66,6 +66,54 @@ public sealed class MemoryLadderSceneTests
         Assert.Equal([Rows], plan.Draft(scene, Coding, Guid.NewGuid(), false, 1, out _)!.Received.Select(item => item.Key));
     }
 
+    /// <summary>
+    /// 7 December walkthrough: "For this task: one HTML page and plain JavaScript modules, with no build step." was approved as
+    /// a rule for the task; a session of that task would not have seen it quoted, as the quote took practices and preferences only. Every item kept for the session's
+    /// own task is quoted, whatever its kind; a workspace rule is not; and the composed words pass the ledger's own check.
+    /// </summary>
+    [Fact]
+    public void ThePlanFollowUpQuotesARuleKeptForTheSessionsTaskButNotAWorkspaceRule()
+    {
+        const string page = "For this task: one HTML page and plain JavaScript modules, with no build step.";
+        const string relate = "This project is built with Relate.";
+        var scene = new ReplayScene(Workspace);
+        scene.TaskBriefs["task:coding"] = "Build the page.";
+        Apply(scene, Start(Coding, "task:coding"));
+        Apply(scene, Start(Other, "task:other"));
+        Apply(scene, Proposal(Coding, "testing.style", "p1", "Unit tests for each part.", kind: DecisionKind.Practice));
+        Apply(scene, Approval(Coding, "testing.style", "p1", "Unit tests for each part.", "words-1"));
+        Apply(scene, Proposal(Coding, "task-html", "t1", page, task: "task:coding", kind: DecisionKind.Rule));
+        Apply(scene, Approval(Coding, "task-html", "t1", page, "words-2"));
+        Apply(scene, Proposal(Coding, "built-with-relate", "w1", relate, kind: DecisionKind.Rule));
+        Apply(scene, Approval(Coding, "built-with-relate", "w1", relate, "words-3"));
+        foreach (var (key, revision) in new[] { ("testing.style", "p1"), ("task-html", "t1"), ("built-with-relate", "w1") })
+            Apply(scene, Read(Coding, key, revision));
+        Assert.Equal((DecisionScope.Task, DecisionKind.Rule), (scene.Rules["t1"].Scope, scene.Rules["t1"].Kind));
+        Assert.Equal((DecisionScope.Workspace, DecisionKind.Rule), (scene.Rules["w1"].Scope, scene.Rules["w1"].Kind));
+
+        var plan = Plan(scene);
+        var draft = plan.Draft(scene, Coding, Guid.NewGuid(), false, 1, out _)!;
+        Assert.Equal([("testing.style", DecisionKind.Practice, DecisionScope.Workspace), ("task-html", DecisionKind.Rule, DecisionScope.Task)],
+            draft.Received.Select(item => (item.Key, item.Kind, item.Scope)));
+        Assert.EndsWith("\nPractices and rules you received:\n- Practice: Unit tests for each part.\n- For this task, rule: " + page,
+            draft.Prompt, StringComparison.Ordinal);
+
+        // The ledger's check of the composed words admits it: the words are the drafted ones, and the payload reads back the same.
+        var command = Guid.NewGuid();
+        var sent = new SceneEvent(0, SessionCommandEvent.RequestSource(command), At, Workspace, null, HarnessId.None,
+            SceneKind.SessionCommandRequested, Observed.Observed, JsonSerializer.SerializeToElement(new
+            {
+                Task = new { id = "task:coding" }, Session = new { id = Coding },
+                Command = new { id = command, action = SessionCommandEvent.FollowUp, text = draft.Prompt, OverseerPlan = draft.ToPayload() }
+            }));
+        Assert.True(SceneEventValidation.ValidatePayload(sent));
+        Assert.Equal(draft.Received, OverseerPlanFollowUp.FromPayload(JsonSerializer.SerializeToElement(draft.ToPayload())).Received);
+
+        // Another task's session is not quoted this task's rule, even where a delivery to it is drawn.
+        scene.Deliveries.Add(new("packet:other-page", Other, "t1", "tool returned", At));
+        Assert.DoesNotContain(plan.Draft(scene, Other, Guid.NewGuid(), false, 1, out _)?.Received ?? [], item => item.Key == "task-html");
+    }
+
     [Fact]
     public void NewerWordsOfAPersonalItemReplaceTheCopyAndTheOverseerSaysASessionHoldsTheEarlierOne()
     {

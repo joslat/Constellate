@@ -11,7 +11,10 @@ public sealed record OverseerRuleRead(string Key, string Revision, string Earlie
         value.GetProperty("revision").GetString()!, value.GetProperty("earlierPacket").GetString()!, value.GetProperty("initialization").GetString()!);
 }
 
-/// <summary>A practice or preference that the session received, quoted word for word in an Overseer plan follow-up (W3).</summary>
+/// <summary>
+/// A practice or preference that the session received, or any item kept for the session's own task (a rule too), quoted word
+/// for word in an Overseer plan follow-up (W3, W5).
+/// </summary>
 public sealed record OverseerReceivedItem(string Key, string Revision, string Kind, string Text)
 {
     /// <summary>The rung the item was received from (W5): the workspace's, this task's or the owner's personal memory. The
@@ -22,7 +25,7 @@ public sealed record OverseerReceivedItem(string Key, string Revision, string Ki
 /// <summary>
 /// The Overseer's drafted follow-up on the work plan (W3). Its words are fixed by <see cref="Compose"/>: the open step
 /// numbers and the first open step's own words from the latest recorded <see cref="PlanPath"/>, then the practices and
-/// preferences the session received, word for word. It asks; it grades nothing, approves nothing and ticks nothing. It is
+/// preferences the session received and the items kept for its own task, whatever their kind, word for word. It asks; it grades nothing, approves nothing and ticks nothing. It is
 /// sent once per click of the owner, or under a standing permission for one session with a cap of <see cref="StandingCap"/>
 /// messages. <see cref="Permission"/> names that permission and <see cref="Ordinal"/> is this message's place in it.
 /// </summary>
@@ -44,16 +47,19 @@ public sealed record OverseerPlanFollowUp(string Plan, IReadOnlyList<int> Open, 
         var steps = open.Count == 1 ? "step " + open[0] : "steps " + string.Join(", ", open.Take(open.Count - 1)) + " and " + open[^1];
         var end = step.EndsWith('.') || step.EndsWith('!') || step.EndsWith('?') ? "" : ".";
         return $"You stopped with {steps} open. Are you done with the plan? Is the code simple, without repetition, one job per part " +
-            $"(KISS, DRY, SRP)? Where are the unit and integration tests? Next: step {open[0]}: {step}{end}\nPractices you received:" +
+            $"(KISS, DRY, SRP)? Where are the unit and integration tests? Next: step {open[0]}: {step}{end}\n" +
+            // A rule kept for this task is named with the practices (7 December walkthrough); without one it reads as before.
+            (received.Any(item => item.Kind == DecisionKind.Rule) ? "Practices and rules you received:" : "Practices you received:") +
             (received.Count == 0 ? " none current." : string.Concat(received.Select(item =>
                 "\n- " + Quote(item))));
     }
 
     /// <summary>One received item as the follow-up quotes it (W5): "Practice: …" for a workspace item, as always; "Personal
-    /// preference: …" for one from the owner's personal memory; "For this task, practice: …" for one kept for this task.</summary>
+    /// preference: …" for one from the owner's personal memory; "For this task, practice: …" or "For this task, rule: …" for
+    /// one kept for this task.</summary>
     public static string Quote(OverseerReceivedItem item)
     {
-        var kind = item.Kind == DecisionKind.Preference ? "preference" : "practice";
+        var kind = item.Kind switch { DecisionKind.Preference => "preference", DecisionKind.Rule => "rule", _ => "practice" };
         return item.Scope switch
         {
             DecisionScope.Personal => "Personal " + kind + ": " + item.Text,

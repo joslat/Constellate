@@ -17,7 +17,8 @@ namespace Constellate.App.Tests;
 /// </summary>
 public sealed class CheckpointDemoScopeTests(ITestOutputHelper output)
 {
-    private static readonly string[] DemoButtons = ["StartTaskButton", "StoryStartCheckpointTask", "InspectComparison"];
+    private static readonly string[] DemoButtons = ["StartTaskButton", "StoryStartCheckpointTask", "InspectComparison",
+        "WaitingMoment", "ImpactMoment", "PassingMoment"];
 
     [AvaloniaFact]
     public async Task AWorkspaceWithItsOwnBriefsAndNoCheckpointHistoryShowsNoneOfTheDemosLines()
@@ -25,14 +26,19 @@ public sealed class CheckpointDemoScopeTests(ITestOutputHelper output)
         await using var work = await OverseerPlanTests.PlanWork.OpenAsync(output, _ => { });
         var (window, controller) = (work.Window, work.Controller);
 
-        // No brief of its own yet: the demo can still be started here.
+        // No brief of its own yet: the demo can still be started here. Its story is not recorded, so its story buttons
+        // ("1 Proposal waits", ...) have no moment to go to and do not show; the clock slider takes their room (7 December).
         controller.SetView(ReplayView.Workspace);
         controller.Select(null, InspectorTab.Inspector);
         Settle();
         Assert.Contains(window.GetLogicalDescendants().OfType<Button>(), button => button.Name == "StartTaskButton");
+        WalkthroughFixesTests.AssertMoments(window, shown: false, named: true);
 
         var session = await work.StartSessionAsync("Build the importer and the exporter.");
         Assert.NotEmpty(controller.Scene.TaskBriefs);
+        controller.SetView(ReplayView.Timeline);
+        Settle();
+        WalkthroughFixesTests.AssertMoments(window, shown: false, named: true);
         foreach (var view in new[] { ReplayView.Workspace, ReplayView.Memory, ReplayView.Timeline })
         {
             controller.SetView(view);

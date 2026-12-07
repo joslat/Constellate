@@ -434,7 +434,7 @@ public sealed class WindowTests
             Assert.DoesNotContain(Find<ScrollViewer>(window, "ContextDetailsScroll").GetLogicalDescendants().OfType<Button>(),
                 button => button.IsEffectivelyVisible && Equals(button.Tag, "ImportBatch.cs@2"));
             Click("ReplayPlayPause");
-            window.AdvanceReplayPlayback(TimeSpan.FromSeconds(4));
+            window.AdvanceReplayPlayback(MainWindow.LongestReplay);
             Settle();
             Assert.Equal(controller.Document.LastSequence, controller.Scene.Seq);
             Assert.Equal("r2-17-before", CurrentRow().Tag);

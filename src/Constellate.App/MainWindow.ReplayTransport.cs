@@ -19,9 +19,25 @@ public sealed partial class MainWindow
     internal const string AtEndReason = "Already at the end of the recording.";
     internal const string NoEventsReason = "Nothing to replay: no events are recorded yet.";
     internal const string BrowsingTasksReason = "Nothing to replay in the task list. Choose Activity to replay the recording.";
-    internal const string FollowingLiveReason = "Following live work. Move the clock or choose a History moment to replay.";
+    /// <summary>Why Go to end is greyed while following live work.</summary>
+    internal const string FollowingLiveReason = "Following live work: this is already the latest moment.";
+    /// <summary>What Go to start and Play do from live work: they are the way into replay, as moving the clock is.</summary>
+    internal const string LeaveLiveStartHint = "Leaves live work and shows the run from its first recorded moment. Live returns to it.";
+    internal const string LeaveLivePlayHint = "Leaves live work and plays the run from its first recorded moment. Live returns to it.";
     private const string OtherViewReason = "Replay works in the Workspace and Timeline views.";
-    private static readonly TimeSpan ReplayDuration = TimeSpan.FromSeconds(4);
+
+    /// <summary>
+    /// The playback pace (7 December walkthrough: 138 recorded steps went by in under 5 seconds). A full play of a recording
+    /// gives each recorded step <see cref="ReplayStepPace"/>, and lasts at least <see cref="ShortestReplay"/> and at most
+    /// <see cref="LongestReplay"/>, whatever the run's length: the 21 steps of the checkpoint story take 15 seconds, a run of
+    /// 138 steps 40. Each step keeps the clock-step motion; with Less motion the steps come at the same pace, without it.
+    /// </summary>
+    internal static readonly TimeSpan ReplayStepPace = TimeSpan.FromMilliseconds(300);
+    internal static readonly TimeSpan ShortestReplay = TimeSpan.FromSeconds(15), LongestReplay = TimeSpan.FromSeconds(40);
+
+    /// <summary>How long a full play of a recording of this many steps lasts.</summary>
+    internal static TimeSpan ReplayPlaybackDuration(int steps) =>
+        TimeSpan.FromTicks(Math.Clamp(ReplayStepPace.Ticks * Math.Max(steps, 1), ShortestReplay.Ticks, LongestReplay.Ticks));
     private static readonly Geometry PlayGlyph = Geometry.Parse("M 4,2 L 13,8 L 4,14 Z");
     private static readonly Geometry PauseGlyph = Geometry.Parse("M 4,3 H 7 V 13 H 4 Z M 9,3 H 12 V 13 H 9 Z");
     private readonly DispatcherTimer _replayTimer = new() { Interval = TimeSpan.FromMilliseconds(60) };
@@ -38,7 +54,8 @@ public sealed partial class MainWindow
     private int _replayStartPosition, _replayPosition;
     private long _replayStartedAt, _replayNavigationVersion;
 
-    private bool CanPlayRecording => !_windowClosed && _controller.IsReplay && !BrowsingTasks && _controller.Document.Events.Count > 0 &&
+    /// <summary>The recording can be replayed here: from history, or from live work, which Go to start and Play leave.</summary>
+    private bool CanPlayRecording => !_windowClosed && !BrowsingTasks && _controller.Document.Events.Count > 0 &&
         _controller.View is ReplayView.Workspace or ReplayView.Timeline;
 
     /// <summary>The controls stay in place in the views that replay; elsewhere the strip leaves.</summary>
@@ -51,7 +68,6 @@ public sealed partial class MainWindow
         _controller.View is not (ReplayView.Workspace or ReplayView.Timeline) ? OtherViewReason
         : _controller.Document.Events.Count == 0 ? NoEventsReason
         : BrowsingTasks ? BrowsingTasksReason
-        : !_controller.IsReplay ? FollowingLiveReason
         : _windowClosed ? OtherViewReason
         : null;
 
@@ -84,7 +100,9 @@ public sealed partial class MainWindow
     {
         var button = ActionButton(label, () =>
         {
-            if (!CanPlayRecording || (end ? AtReplayEnd : AtReplayStart)) return;
+            // Following live, Go to end has nowhere to go; Go to start leaves live work for the first recorded moment, as
+            // moving the clock there does.
+            if (!CanPlayRecording || (end ? AtReplayEnd || !_controller.IsReplay : AtReplayStart)) return;
             StopReplayPlayback();
             _controller.Seek(end ? _controller.Document.LastSequence : 0);
         });
@@ -104,12 +122,14 @@ public sealed partial class MainWindow
         SetTransportButton(button, label, null);
     }
 
-    private static void SetTransportButton(Button button, string label, string? unavailable)
+    /// <summary>A greyed control says why; an available one may say what it does (<paramref name="hint"/>).</summary>
+    private static void SetTransportButton(Button button, string label, string? unavailable, string? hint = null)
     {
         button.IsEnabled = unavailable is null;
+        var help = unavailable ?? hint;
         AutomationProperties.SetName(button, label);
-        AutomationProperties.SetHelpText(button, unavailable);
-        ToolTip.SetTip(button, unavailable is null ? label : label + "\n" + unavailable);
+        AutomationProperties.SetHelpText(button, help);
+        ToolTip.SetTip(button, help is null ? label : label + "\n" + help);
     }
 
     private void ToggleReplayPlayback()
@@ -130,7 +150,8 @@ public sealed partial class MainWindow
                     Refresh(this, EventArgs.Empty);
                 }
             }
-            if (_controller.Scene.Seq == _controller.Document.LastSequence) _controller.Seek(0);
+            // From live work, or at the end, the run plays from its first recorded moment; leaving live as moving the clock does.
+            if (!_controller.IsReplay || _controller.Scene.Seq == _controller.Document.LastSequence) _controller.Seek(0);
             _playingReplay = _controller.Document;
             _replayStartPosition = _replayPosition = _playingReplay.Events.TakeWhile(item => item.Seq <= _controller.Scene.Seq).Count();
             _replayNavigationVersion = _controller.NavigationVersion;
@@ -146,7 +167,7 @@ public sealed partial class MainWindow
         RefreshReplayTransport();
         if (_playingReplay is null) return;
         // Event position rather than sequence distance keeps sparse recordings at the same replay speed.
-        var advanced = Math.Floor(elapsed / ReplayDuration * document.Events.Count);
+        var advanced = Math.Floor(elapsed / ReplayPlaybackDuration(document.Events.Count) * document.Events.Count);
         var next = _replayStartPosition + (int)Math.Clamp(advanced, 0, document.Events.Count - _replayStartPosition);
         if (next <= _replayPosition) return;
         _replayPosition = next;
@@ -168,12 +189,13 @@ public sealed partial class MainWindow
         _replayTransport.IsEnabled = ReplayTransportShown && available;
         if (enteringTimeline && _windowOpened && !_canvas.ReducedMotion) _surfaceTransitions[_replayTransport].AnimateOpen();
         var unavailable = ReplayUnavailableReason;
+        var live = !_controller.IsReplay;
         var focused = new[] { _replayStart, _playPause, _replayEnd }.FirstOrDefault(button => button.IsFocused);
-        SetTransportButton(_replayStart, GoToStartLabel, unavailable ?? (AtReplayStart ? AtStartReason : null));
-        SetTransportButton(_replayEnd, GoToEndLabel, unavailable ?? (AtReplayEnd ? AtEndReason : null));
+        SetTransportButton(_replayStart, GoToStartLabel, unavailable ?? (AtReplayStart ? AtStartReason : null), live ? LeaveLiveStartHint : null);
+        SetTransportButton(_replayEnd, GoToEndLabel, unavailable ?? (live ? FollowingLiveReason : AtReplayEnd ? AtEndReason : null));
         var playing = _playingReplay is not null;
         _playPauseIcon.Data = playing ? PauseGlyph : PlayGlyph;
-        SetTransportButton(_playPause, playing ? PauseLabel : PlayLabel, unavailable);
+        SetTransportButton(_playPause, playing ? PauseLabel : PlayLabel, unavailable, live ? LeaveLivePlayHint : null);
         // A control that greys out under the keyboard hands focus to Play, or to the current view.
         if (focused is not null && !(focused.IsEnabled && _replayTransport.IsEnabled))
         {
@@ -186,5 +208,43 @@ public sealed partial class MainWindow
     {
         _playingReplay = null;
         _replayTimer.Stop();
+    }
+
+    /// <summary>The clock slider's least width, beside the Live button and the story buttons.</summary>
+    internal const double MinScrubberWidth = 200;
+    private Grid _clockRow = null!;
+    private StackPanel _momentsPanel = null!;
+    private readonly List<(Button Button, TextBlock Text, string Label, string Number)> _storyMoments = [];
+    private readonly Dictionary<Button, double> _storyMomentWidths = [];
+
+    /// <summary>
+    /// The story buttons show only where <see cref="StoryMomentsShown"/>; hidden, the slider takes their room. Shown in a row
+    /// too short for their names beside a slider of <see cref="MinScrubberWidth"/>, they keep their step numbers only ("1",
+    /// "2", "3"); the full names stay their accessible names and lead their tooltips.
+    /// </summary>
+    private void FitStoryMoments()
+    {
+        if (_storyMoments.Count == 0) return;
+        var shown = StoryMomentsShown;
+        var compact = false;
+        if (shown && _clockRow.Bounds.Width > 0)
+        {
+            // Each button's width with its full name, measured once while it shows it.
+            foreach (var moment in _storyMoments)
+                if (moment.Button.IsVisible && moment.Text.Text == moment.Label && moment.Button.DesiredSize.Width > 0)
+                    _storyMomentWidths[moment.Button] = moment.Button.DesiredSize.Width;
+            if (_storyMoments.All(moment => _storyMomentWidths.ContainsKey(moment.Button)))
+            {
+                var named = _storyMoments.Sum(moment => _storyMomentWidths[moment.Button] + _momentsPanel.Spacing) +
+                    (_liveButton.IsVisible ? _liveButton.DesiredSize.Width : -_momentsPanel.Spacing);
+                compact = _clockRow.Bounds.Width - _clock.Width - _clockRow.ColumnSpacing * 2 - named < MinScrubberWidth;
+            }
+        }
+        foreach (var moment in _storyMoments)
+        {
+            if (moment.Button.IsVisible != shown) moment.Button.IsVisible = shown;
+            var text = compact ? moment.Number : moment.Label;
+            if (moment.Text.Text != text) moment.Text.Text = text;
+        }
     }
 }

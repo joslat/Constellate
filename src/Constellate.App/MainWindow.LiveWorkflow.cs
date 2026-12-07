@@ -100,23 +100,33 @@ public sealed partial class MainWindow
         (parent ?? _details).Children.Add(button);
     }
 
-    private (ReplayDocument Document, bool Applies)? _recordedCheckpointDemo;
+    private (ReplayDocument Document, bool Recorded)? _recordedCheckpointDemo;
 
     /// <summary>
     /// Where the checkpoint demo's lines belong (its task, "Start checkpoint task", and the Control line): a live workspace the
     /// demo applies to (<see cref="LiveWorkspaceSession.CheckpointDemoApplies"/>), or a recording or borrowed ledger that holds
     /// one of the demo's rules. A decision for the workspace, not the selected time.
     /// </summary>
-    private bool CheckpointDemoApplies
+    private bool CheckpointDemoApplies => _workspace is { } owner ? owner.CheckpointDemoApplies : CheckpointDemoRecorded;
+
+    /// <summary>
+    /// Where the demo's story buttons ("1 Proposal waits", "2 Rule changed", "3 Fix passes") show: where the demo applies and
+    /// its story is in the record, so there is a recorded moment to go to. A fresh workspace where the demo could still be
+    /// started has none yet, and a workspace of the owner's own briefs never shows them (7 December walkthrough).
+    /// </summary>
+    private bool StoryMomentsShown => CheckpointDemoApplies && CheckpointDemoRecorded;
+
+    /// <summary>The record (the ledger and the shared mind, through its latest event) holds one of the demo's rules.</summary>
+    private bool CheckpointDemoRecorded
     {
         get
         {
-            if (_workspace is { } owner) return owner.CheckpointDemoApplies;
             var document = _controller.Document;
-            if (_recordedCheckpointDemo is { } known && ReferenceEquals(known.Document, document)) return known.Applies;
-            var applies = CheckpointDemo.Recorded(document.LiveAtFence());
-            _recordedCheckpointDemo = (document, applies);
-            return applies;
+            if (_recordedCheckpointDemo is { } known && ReferenceEquals(known.Document, document)) return known.Recorded;
+            // Following live, the scene on screen is the record through its latest event already.
+            var recorded = CheckpointDemo.Recorded(_controller.IsConnected && _controller.FollowingLive ? _controller.Scene : document.LiveAtFence());
+            _recordedCheckpointDemo = (document, recorded);
+            return recorded;
         }
     }
 

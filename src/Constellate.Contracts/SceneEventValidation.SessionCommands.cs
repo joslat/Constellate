@@ -99,7 +99,10 @@ public static partial class SceneEventValidation
             if (item.TryGetProperty("scope", out _)) OneOf(item, "scope", DecisionScope.Task, DecisionScope.Personal);
             Identifier(item, "key");
             Identifier(item, "revision");
-            OneOf(item, "kind", DecisionKind.Practice, DecisionKind.Preference);
+            // A practice or a preference from any rung; a rule only when it was kept for the session's own task (W5).
+            if (item.TryGetProperty("scope", out var scope) && scope.GetString() == DecisionScope.Task)
+                OneOf(item, "kind", DecisionKind.Practice, DecisionKind.Preference, DecisionKind.Rule);
+            else OneOf(item, "kind", DecisionKind.Practice, DecisionKind.Preference);
             Text(item, "text", ContractLimits.MaxRevisionTextLength);
         }
         _ = CanonicalActionId(plan, "permission");
