@@ -19,7 +19,8 @@ public sealed class VisualRunTests
 {
     // --- Pure timing ---------------------------------------------------------------------------
 
-    [Fact]
+    // The motion types read the app's resources: run inside the headless app, so this class also passes on its own.
+    [AvaloniaFact]
     public void ProgressRunsFromTheStartTimestampAndIsClamped()
     {
         var started = 1_000_000L;
@@ -31,7 +32,8 @@ public sealed class VisualRunTests
         Assert.Equal(1, ArrivalMotion.Progress(started, started, TimeSpan.Zero));
     }
 
-    [Fact]
+    // The motion types read the app's resources: run inside the headless app, so this class also passes on its own.
+    [AvaloniaFact]
     public void EasingsStartAtZeroEndAtOneAndShapeTheMiddle()
     {
         foreach (var ease in new Func<double, double>[] { ArrivalMotion.EaseOut, ArrivalMotion.EaseInOut })
@@ -61,7 +63,8 @@ public sealed class VisualRunTests
         Assert.True(startSpeed < middleSpeed && endSpeed < middleSpeed);
     }
 
-    [Fact]
+    // The motion types read the app's resources: run inside the headless app, so this class also passes on its own.
+    [AvaloniaFact]
     public void ALineIsDrawnFromItsStartAndLabelsWaitForItsTip()
     {
         var from = new Point(530, 105);
@@ -91,7 +94,8 @@ public sealed class VisualRunTests
         Assert.Equal(1, ArrivalMotion.SegmentReveal(.2, 30, 0, 30));
     }
 
-    [Fact]
+    // The motion types read the app's resources: run inside the headless app, so this class also passes on its own.
+    [AvaloniaFact]
     public void TheHaloWidensFadesAndLeavesNothingAtTheEnd()
     {
         var (startRadius, startOpacity) = ArrivalMotion.Halo(13, 0);
