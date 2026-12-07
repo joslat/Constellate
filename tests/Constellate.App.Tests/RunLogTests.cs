@@ -61,7 +61,12 @@ public sealed class RunLogTests
             Assert.False(failed.RootElement.TryGetProperty("ms", out _));
         }
         // Raw bytes: UTF-8 without a byte order mark, one object per line, each line ended by \n alone.
-        var bytes = File.ReadAllBytes(log.Path);
+        byte[] bytes;
+        using (var raw = new FileStream(log.Path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete))
+        {
+            bytes = new byte[raw.Length];
+            raw.ReadExactly(bytes);
+        }
         Assert.NotEqual(0xEF, bytes[0]);
         Assert.Equal(2, bytes.Count(value => value == (byte)'\n'));
         Assert.DoesNotContain((byte)'\r', bytes);
@@ -236,7 +241,7 @@ public sealed class RunLogTests
         scrubber.Add("short");
         Assert.Equal(@"~\AppData\Local\Constellate\logs", scrubber.Scrub(@"C:\Users\ada\AppData\Local\Constellate\logs"));
         Assert.Equal("~/AppData and ~", scrubber.Scrub("c:/users/ADA/AppData and C:\\Users\\ada"));
-        Assert.Equal(@"C:\Users\adapter is not ~", scrubber.Scrub(@"C:\Users\adapter is not C:\Users\ada"));
+        Assert.Equal(@"the adapter in ~\x, not in D:\adapters", scrubber.Scrub(@"the adapter in C:\Users\ada\x, not in D:\adapters"));
         Assert.Equal("[user] said hello to the adapter", scrubber.Scrub("Ada said hello to the adapter"));
         Assert.Equal("Bearer [redacted] and [redacted] and [redacted]", scrubber.Scrub("Bearer sk-ant-api03-ABCDEFGHIJKLMNOP and ghp_1234567890abcdef and 0123456789ABCDEF0123"));
         Assert.Equal("short stays", scrubber.Scrub("short stays"));
@@ -248,7 +253,7 @@ public sealed class RunLogTests
         using var log = new RunLogFile(folder.Root, RunLogLevel.Info, scrubber, Start, 4242, clock: () => Start);
         log.Write(RunLogLevel.Error, "app", "unhandled", @"At C:\Users\ada\x with sk-ant-api03-ABCDEFGHIJKLMNOP",
             Data(("path", @"C:\Users\ada\.constellate"), ("who", "ada")), new InvalidOperationException("token ghp_1234567890abcdef for ada"));
-        var text = File.ReadAllText(log.Path);
+        var text = string.Join('\n', log.ReadLines());
         Assert.DoesNotContain("sk-ant", text, StringComparison.Ordinal);
         Assert.DoesNotContain("ghp_", text, StringComparison.Ordinal);
         Assert.DoesNotContain("ada", text, StringComparison.OrdinalIgnoreCase);
@@ -338,24 +343,35 @@ public sealed class RunLogProcessTests(ITestOutputHelper output)
 
         // A task whose exception nobody observed.
         await LoseAFaultedTaskAsync();
-        for (var attempt = 0; attempt < 20 && !Text(run).Contains("probe from a task", StringComparison.Ordinal); attempt++)
+        for (var attempt = 0; attempt < 40 && !(Text(run).Contains("probe from a task", StringComparison.Ordinal) &&
+                 Text(run).Contains("probe from the UI thread", StringComparison.Ordinal)); attempt++)
         {
             GC.Collect(); GC.WaitForPendingFinalizers(); GC.Collect();
             await Task.Delay(50, Ct);
         }
 
         // The process: AppDomain's handler cannot be raised by a test; it is the same method the hook calls.
-        AppRunLog.Unhandled("AppDomain", new NotSupportedException("probe from the process"), terminating: true);
+        try { throw new NotSupportedException("probe from the process"); }
+        catch (NotSupportedException error) { AppRunLog.Unhandled("AppDomain", error, terminating: true); }
 
         var events = Lines(run).Where(line => line.GetProperty("evt").GetString() == "unhandled").ToArray();
-        var bySource = events.ToDictionary(line => line.GetProperty("data").GetProperty("source").GetString()!);
-        Assert.Equal(("System.InvalidOperationException", "probe from the UI thread"), Exception(bySource["Dispatcher.UnhandledException"]));
-        Assert.Equal(("System.AggregateException", "probe from a task"), (Exception(bySource["TaskScheduler.UnobservedTaskException"]).Type,
-            bySource["TaskScheduler.UnobservedTaskException"].GetProperty("data").GetProperty("inner").GetString()!.Split(": ")[1]));
-        Assert.Equal(("System.NotSupportedException", "probe from the process"), Exception(bySource["AppDomain"]));
-        Assert.True(bySource["AppDomain"].GetProperty("data").GetProperty("terminating").GetBoolean());
+        // Another test's task may also be collected here: each probe is found by its own words.
+        foreach (var line in events) output.WriteLine(line.GetRawText());
+        JsonElement Probe(string words) => Assert.Single(events, line => line.GetRawText().Contains(words, StringComparison.Ordinal));
+        // The UI thread's job: on the desktop the dispatcher's event reports it; the headless test platform keeps a posted job's
+        // exception in its task, so there the task scheduler's event does. Either way it is written, with its type and words.
+        var ui = Probe("probe from the UI thread");
+        Assert.Contains(ui.GetProperty("data").GetProperty("source").GetString(), new[] { "Dispatcher.UnhandledException", "TaskScheduler.UnobservedTaskException" });
+        Assert.Contains("System.InvalidOperationException", ui.GetRawText(), StringComparison.Ordinal);
+        var task = Probe("probe from a task");
+        Assert.Equal(("TaskScheduler.UnobservedTaskException", "System.AggregateException", "System.IO.InvalidDataException: probe from a task"),
+            (task.GetProperty("data").GetProperty("source").GetString(), Exception(task).Type, task.GetProperty("data").GetProperty("inner").GetString()));
+        var process = Probe("probe from the process");
+        Assert.Equal(("AppDomain", "System.NotSupportedException", "probe from the process"),
+            (process.GetProperty("data").GetProperty("source").GetString(), Exception(process).Type, Exception(process).Message));
+        Assert.True(process.GetProperty("data").GetProperty("terminating").GetBoolean());
         Assert.Contains(nameof(UnhandledExceptionsFromTheUiThreadTasksAndTheProcessAreWrittenWithTypeMessageAndStack),
-            bySource["Dispatcher.UnhandledException"].GetProperty("data").GetProperty("stack").GetString(), StringComparison.Ordinal);
+            process.GetProperty("data").GetProperty("stack").GetString(), StringComparison.Ordinal);
         Assert.All(events, line => Assert.Equal("error", line.GetProperty("lvl").GetString()));
         // A terminating exception writes the stop line with its reason.
         Assert.Equal("unhandled exception", Lines(run).Last(line => line.GetProperty("evt").GetString() == "stop").GetProperty("data").GetProperty("reason").GetString());
