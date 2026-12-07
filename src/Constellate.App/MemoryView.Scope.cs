@@ -136,7 +136,7 @@ public sealed partial class MemoryView
             foreach (var delivery in deliveries)
             {
                 var session = scene.Sessions[delivery.Session];
-                var link = Link((session.Role ?? "Unnamed session") + " · " + ReplayTime.Short(delivery.At) + " · " + delivery.Basis, delivery.Packet);
+                var link = Link((session.Name ?? "Unnamed session") + " · " + ReplayTime.Short(delivery.At) + " · " + delivery.Basis, delivery.Packet);
                 link.Tag = delivery;
                 card.Children.Add(link);
             }

@@ -288,6 +288,7 @@ public sealed partial class MainWindow : Window
             StopWriteLine();
             SettleSurfaces();
             CloseConnection();
+            StopPageServer();
         };
         AddHandler(KeyDownEvent, FocusSelectedViewOnFirstTab, RoutingStrategies.Tunnel);
         KeyDown += (_, e) =>
@@ -670,7 +671,7 @@ public sealed partial class MainWindow : Window
         else if (observation is null && scene.Deliveries.FirstOrDefault(delivery => delivery.Packet == id) is { } delivery)
         {
             DetailTitle("Delivery"); FullDetail(delivery.Packet); Detail(delivery.Basis + " · " + ReplayTime.Format(delivery.At, seconds: true));
-            Link("Given to " + (scene.Sessions.GetValueOrDefault(delivery.Session)?.Role ?? "role not reported"), delivery.Session);
+            Link("Given to " + (scene.Sessions.GetValueOrDefault(delivery.Session)?.Name ?? "role not reported"), delivery.Session);
             FullDetail("Session: " + delivery.Session);
             foreach (var revision in scene.Deliveries.Where(item => item.Packet == id).Select(item => item.Revision).Distinct(StringComparer.Ordinal))
             { Link(DeliveredLabel(revision), revision); FullDetail("Revision: " + revision); }
@@ -731,7 +732,7 @@ public sealed partial class MainWindow : Window
         Section("RECEIVED AN EARLIER REVISION · " + stale.Count);
         foreach (var (holder, files) in stale)
         {
-            Link(holder.Role ?? "Role not reported", holder.Id); FullDetail(holder.Id);
+            Link(holder.Name ?? "Role not reported", holder.Id); FullDetail(holder.Id);
             foreach (var file in files) { Link(file.Path, file.Id); FullDetail(file.Id); }
         }
         RenderFromRelate(StoreQueryKind.Stale, rule.Key);
@@ -739,7 +740,7 @@ public sealed partial class MainWindow : Window
         {
             Section(rule.Id == head ? "GIVEN THE CURRENT REVISION" : "RECEIPTS FOR THE RULE IN EFFECT");
             foreach (var delivery in scene.Deliveries.Where(delivery => delivery.Revision == head))
-            { Link((scene.Sessions.GetValueOrDefault(delivery.Session)?.Role ?? "Role not reported") + " · " + delivery.Basis, delivery.Packet); FullDetail(delivery.Packet); }
+            { Link((scene.Sessions.GetValueOrDefault(delivery.Session)?.Name ?? "Role not reported") + " · " + delivery.Basis, delivery.Packet); FullDetail(delivery.Packet); }
         }
         if (!CheckpointDemoApplies) return;
         Section(_controller.HarnessFilter is null ? "CONTROL" : "CONTROL · WHOLE WORKSPACE");
@@ -811,7 +812,7 @@ public sealed partial class MainWindow : Window
 
     private void RenderSession(SessionNode session)
     {
-        DetailTitle(session.Role ?? "Role not reported"); FullDetail(session.Id);
+        DetailTitle(session.Name ?? "Role not reported"); FullDetail(session.Id);
         var conversation = ActionButton("Open in Conversation", () => OpenConversation(session));
         conversation.Name = "OpenConversationSession";
         _details.Children.Add(conversation);
@@ -870,7 +871,7 @@ public sealed partial class MainWindow : Window
         if (scene.Checks.TryGetValue(id, out var check)) return check.IsFileDigest ? ReplayLabels.Result(check)
             : "Check · " + (check.Passed ? "passed" : "failed") + (check.Rows is null ? "" : " · " + check.Rows + " rows");
         if (scene.Artifacts.TryGetValue(id, out var artifact)) return "File · " + artifact.Path;
-        if (scene.Sessions.TryGetValue(id, out var session)) return "Session · " + (session.Role ?? "role not reported");
+        if (scene.Sessions.TryGetValue(id, out var session)) return "Session · " + (session.Name ?? "role not reported");
         if (scene.Rules.TryGetValue(id, out var rule)) return MemoryProjection.KindName(rule.Kind) + " · " + rule.Key;
         if (scene.Words.TryGetValue(id, out var words)) return words.Author == "you" ? SentenceCaption(words) : "Words · " + words.Author;
         if (scene.Deliveries.Any(delivery => delivery.Packet == id)) return "Delivery · recorded issuance";

@@ -38,35 +38,18 @@ public sealed class TimelineWordsLaneTests
         {
             Settle();
             var timeline = window.GetLogicalDescendants().OfType<TimelineCanvas>().Single();
-            var labels = timeline.WordLabels;
             var words = controller.Scene.Words.Values.ToArray();
             Assert.True(words.Length >= 12);
-
-            // No two labels overlap, in a lane or across lanes.
-            for (var first = 0; first < labels.Count; first++)
-                for (var second = first + 1; second < labels.Count; second++)
-                    Assert.False(labels[first].Bounds.Intersects(labels[second].Bounds),
-                        $"Label '{labels[first].Text}' {labels[first].Bounds} overlaps '{labels[second].Text}' {labels[second].Bounds}.");
-
-            // Each mark is drawn at its own recorded time, labelled or not.
-            foreach (var item in words)
-                Assert.Equal(timeline.AxisX(item.At)!.Value, timeline.PositionOf(item.Id)!.Value.X, 3);
-
-            // Every words mark of a lane is labelled or counted on a newer label of that lane: none is lost, none counted twice.
-            foreach (var lane in words.GroupBy(item => item.Author))
-            {
-                var shown = labels.Where(label => controller.Scene.Words[label.Id].Author == lane.Key).ToArray();
-                Assert.Equal(lane.Count(), shown.Sum(label => 1 + label.Earlier));
-                // The newest words of the lane always have their label, which says how many earlier words it stands for.
-                var newest = lane.OrderBy(item => item.At).ThenBy(item => item.Id, StringComparer.Ordinal).Last();
-                var label = Assert.Single(shown, item => item.Id == newest.Id);
-                Assert.Equal((label.Earlier > 0 ? label.Earlier + " earlier · " : "") + FirstLine(newest.Text), label.Text);
-            }
-            // The burst at the end is crowded: its earlier words are counted, not drawn over each other. The story's own
-            // sentence, minutes before it, has room: it keeps a label of its own and is never counted into the burst's.
-            Assert.Contains(labels, label => label.Earlier > 0);
             var story = Assert.Single(words, item => !item.Id.StartsWith("words-", StringComparison.Ordinal));
-            Assert.Contains(labels, label => label.Id == story.Id && label.Earlier == 0 && label.Text == FirstLine(story.Text));
+            var labels = Laid();
+
+            // The burst at the end is crowded: its earlier words are counted, not drawn over each other.
+            Assert.Contains(labels, label => label.Earlier > 0);
+            // The newest label has room first. At 1440 pixels the story's own sentence, minutes before the burst, sits under
+            // the room the newest label needs for its count and its words: it joins that count rather than squeezing them.
+            var you = Assert.Single(labels, label => label.Id == "words-10");
+            Assert.Equal(("6 earlier · Thank you. Stop here.", 21), (you.Text, you.Shown));
+            Assert.DoesNotContain(labels, label => label.Id == story.Id);
 
             // A counted mark keeps its words: hovering it reads them (the peek); selecting it opens them in the Inspector.
             var counted = words.First(item => labels.All(label => label.Id != item.Id) && item.Author == "you" && item.Text == Overseer);
@@ -75,6 +58,45 @@ public sealed class TimelineWordsLaneTests
             Settle();
             Assert.StartsWith(FirstLine(Overseer), (string)ToolTip.GetTip(timeline)!, StringComparison.Ordinal);
             Capture(window, "timeline-words-lane-1440x900.png");
+
+            // Wider, the story's sentence has room beside the newest label: it keeps a label of its own and is never counted
+            // into the burst's, while the newest words stay whole.
+            window.Width = 1920;
+            Settle();
+            labels = Laid();
+            Assert.Contains(labels, label => label.Id == story.Id && label.Earlier == 0 && label.Text == FirstLine(story.Text));
+            var wide = Assert.Single(labels, label => label.Id == "words-10");
+            Assert.Equal(("5 earlier · Thank you. Stop here.", 21), (wide.Text, wide.Shown));
+
+            // The checks every layout keeps, at any width.
+            IReadOnlyList<(string Id, Rect Bounds, int Earlier, string Text, int Shown)> Laid()
+            {
+                var laid = timeline.WordLabels.ToArray();
+                // No two labels overlap, in a lane or across lanes.
+                for (var first = 0; first < laid.Length; first++)
+                    for (var second = first + 1; second < laid.Length; second++)
+                        Assert.False(laid[first].Bounds.Intersects(laid[second].Bounds),
+                            $"Label '{laid[first].Text}' {laid[first].Bounds} overlaps '{laid[second].Text}' {laid[second].Bounds}.");
+
+                // Each mark is drawn at its own recorded time, labelled or not.
+                foreach (var item in words)
+                    Assert.Equal(timeline.AxisX(item.At)!.Value, timeline.PositionOf(item.Id)!.Value.X, 3);
+
+                // Every words mark of a lane is labelled or counted on a newer label of that lane: none is lost, none counted twice.
+                foreach (var lane in words.GroupBy(item => item.Author))
+                {
+                    var shown = laid.Where(label => controller.Scene.Words[label.Id].Author == lane.Key).ToArray();
+                    Assert.Equal(lane.Count(), shown.Sum(label => 1 + label.Earlier));
+                    // The newest words of the lane always have their label, which says how many earlier words it stands for.
+                    var newest = lane.OrderBy(item => item.At).ThenBy(item => item.Id, StringComparer.Ordinal).Last();
+                    var label = Assert.Single(shown, item => item.Id == newest.Id);
+                    Assert.Equal((label.Earlier > 0 ? label.Earlier + " earlier · " : "") + FirstLine(newest.Text), label.Text);
+                    // Its count does not eat its words: at least 24 characters of them are readable (all, when shorter).
+                    Assert.True(label.Shown >= Math.Min(24, FirstLine(newest.Text).Length),
+                        $"Newest label '{label.Text}' shows {label.Shown} characters of its words.");
+                }
+                return laid;
+            }
         }
         finally { window.Close(); }
     }

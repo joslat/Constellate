@@ -106,7 +106,7 @@ public sealed record TimelineProjection(IReadOnlyList<TimelineLane> Lanes, IRead
             .Distinct(StringComparer.Ordinal).Order(StringComparer.Ordinal)
             .Select(author => new TimelineLane(WordsLane(author), "Author: " + author, "recorded words", null, null, TimelineLaneKind.Words, Author: author)));
         lanes.AddRange(scene.Sessions.Values.Where(item => !scene.Runs.Members.ContainsKey(item.Id)).OrderBy(item => item.Started).ThenBy(item => item.Id, StringComparer.Ordinal)
-            .Select(item => new TimelineLane(SessionLane(item.Id), item.Id, item.Role, item.Started, item.Ended, TimelineLaneKind.Session, item.Id)));
+            .Select(item => new TimelineLane(SessionLane(item.Id), item.Id, item.Name, item.Started, item.Ended, TimelineLaneKind.Session, item.Id)));
         if (marks.Any(item => item.Lane == UnattributedLane)) lanes.Add(new(UnattributedLane, "Session not reported", null, null, null, TimelineLaneKind.Unattributed));
         var installed = new HashSet<string>(StringComparer.Ordinal);
         foreach (var head in scene.Heads.Values)

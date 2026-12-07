@@ -1,4 +1,5 @@
 using System.ComponentModel;
+using System.Net.Sockets;
 using Avalonia.Controls;
 using Avalonia.Layout;
 using Avalonia.Media;
@@ -10,9 +11,14 @@ public sealed partial class MainWindow
 {
     private CancellationTokenSource? _sourceRead;
     private Func<string?>? _checkoutSource;
+    private WorkspacePageServer? _pageServer;
 
-    /// <summary>The one call to the shell. Tests replace it; the app runs nothing an agent wrote through it.</summary>
+    /// <summary>The one call to the shell, with a file's path or a served page's address. Tests replace it; the app runs
+    /// nothing an agent wrote through it.</summary>
     internal Action<string> OpenWithShell { get; set; } = RecordedFileOpening.OpenWithSystem;
+    /// <summary>The server of this window's checkout while it runs: started by the first Open of a page, reused, stopped when
+    /// the window closes or its checkout changes.</summary>
+    internal WorkspacePageServer? PageServer => _pageServer;
     /// <summary>This machine's checkout of the workspace, or null when the window has none (a recording, a preview).</summary>
     internal Func<string?> WorkspaceCheckout
     {
@@ -123,7 +129,7 @@ public sealed partial class MainWindow
         var anyway = new Button { Name = "OpenRecordedFileAnyway", Content = "Open anyway", IsVisible = false };
         anyway.Classes.Add("quiet");
         ToolTip.SetTip(open, RecordedFileOpening.OpenTip);
-        ToolTip.SetTip(anyway, "Opens the file at this path in this checkout as it is now, with the system's default program.");
+        ToolTip.SetTip(anyway, RecordedFileOpening.IsPage(artifact.Path) ? RecordedFileOpening.ServeAnywayTip : RecordedFileOpening.AnywayTip);
         open.Click += (_, _) => FileOpenCompletion = OpenRecordedFileAsync(artifact, note, anyway, force: false);
         anyway.Click += (_, _) => FileOpenCompletion = OpenRecordedFileAsync(artifact, note, anyway, force: true);
         panel.Children.Add(new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8, Children = { open, anyway } });
@@ -145,7 +151,8 @@ public sealed partial class MainWindow
         if (_windowClosed) return;
         var open = disk == FileOnDisk.Same || force && disk is FileOnDisk.Changed or FileOnDisk.NotComparable;
         string text;
-        if (open)
+        if (open && RecordedFileOpening.IsPage(artifact.Path)) text = OpenServedPage(checkout!, artifact.Path, disk!.Value);
+        else if (open)
         {
             try { OpenWithShell(path!); text = RecordedFileOpening.Opened; }
             catch (Exception error) when (error is Win32Exception or InvalidOperationException or IOException or PlatformNotSupportedException)
@@ -156,5 +163,32 @@ public sealed partial class MainWindow
         note.Text = text;
         note.IsVisible = true;
         anyway.IsVisible = !open && disk is FileOnDisk.Changed or FileOnDisk.NotComparable;
+    }
+
+    /// <summary>A page is served from this window's checkout, on this computer only, and the browser is opened at it. The
+    /// server only reads files and sends them; the page's own scripts run in the browser.</summary>
+    private string OpenServedPage(string checkout, string recordedPath, FileOnDisk disk)
+    {
+        Uri? address;
+        try
+        {
+            var root = Path.TrimEndingDirectorySeparator(Path.GetFullPath(checkout));
+            // A window serves one checkout: another checkout stops the server of the first.
+            if (_pageServer is { } running && !string.Equals(running.Root, root, StringComparison.Ordinal)) StopPageServer();
+            _pageServer ??= WorkspacePageServer.Start(root);
+            address = _pageServer.Address(recordedPath);
+        }
+        catch (Exception error) when (error is SocketException or IOException or UnauthorizedAccessException) { return RecordedFileOpening.NotServed; }
+        if (address is null) return RecordedFileOpening.NotServable(recordedPath);
+        try { OpenWithShell(address.AbsoluteUri); }
+        catch (Exception error) when (error is Win32Exception or InvalidOperationException or IOException or PlatformNotSupportedException)
+        { return RecordedFileOpening.ServedNotOpened(address); }
+        return RecordedFileOpening.Served(address, recordedPath, disk);
+    }
+
+    private void StopPageServer()
+    {
+        _pageServer?.Dispose();
+        _pageServer = null;
     }
 }

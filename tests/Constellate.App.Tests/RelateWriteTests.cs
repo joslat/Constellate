@@ -359,10 +359,12 @@ public sealed class RelateWriteTests
                 // The tooltip states the limit: a page's own scripts run in the browser.
                 Assert.Equal(RecordedFileOpening.OpenTip, ToolTip.GetTip(open));
                 Assert.Contains("runs the page's own scripts", RecordedFileOpening.OpenTip, StringComparison.Ordinal);
-                // The file on disk still has the recorded digest: it goes to the system's default program, once.
+                // The page on disk still has the recorded digest: it is served from this checkout on this computer only, and the
+                // browser is opened at it, once (W13b).
                 await ClickAsync(window, open);
-                Assert.Equal([Path.GetFullPath(page)], opened);
-                Assert.Equal(RecordedFileOpening.Opened, note.Text);
+                var address = window.PageServer!.Address("site/index.html")!;
+                Assert.Equal([address.AbsoluteUri], opened);
+                Assert.Equal(RecordedFileOpening.Served(address, "site/index.html", FileOnDisk.Same), note.Text);
 
                 // Different on disk: nothing opens, the screen says what it found where, and offers to open it anyway.
                 await File.AppendAllTextAsync(page, "<p>edited later</p>", TestContext.Current.CancellationToken);

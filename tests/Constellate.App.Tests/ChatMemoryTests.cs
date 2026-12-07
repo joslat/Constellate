@@ -88,7 +88,7 @@ public sealed class ChatMemoryTests(ITestOutputHelper output)
         var inspector = memory.Texts(window);
         Assert.Contains("◇  PRACTICE · " + Key, inspector);
         Assert.Equal("Practice proposal · kept only when you approve it", Named(window, "RuleBasisCaption"));
-        Assert.Contains("Proposed by Session · Coding. Nothing is kept for this key until you approve it.", inspector);
+        Assert.Contains("Proposed by Session · Coding 1. Nothing is kept for this key until you approve it.", inspector);
         Assert.Contains("Only your explicit approval in an eligible live workspace can save the exact sentence as a practice.", inspector);
         Assert.Contains("COMPOSER · PRACTICE APPROVAL", inspector);
         Assert.Contains("Approve the proposal in your own words. Your exact sentence becomes the practice.", inspector);
@@ -105,10 +105,10 @@ public sealed class ChatMemoryTests(ITestOutputHelper output)
         await memory.UntilAsync(() => controller.Scene.Heads.ContainsKey(Key), "the practice was kept");
         var kept = controller.Scene.Rules[controller.Scene.Heads[Key]];
         Assert.Equal((pending.Id, Said, "user-stated", "approved", "practice"), (kept.Id, kept.Text, kept.Basis, kept.State, kept.Kind));
-        Assert.Equal("Practice · approved by you · proposed by Coding", MemoryProjection.Basis(kept));
+        Assert.Equal("Practice · approved by you · proposed by Coding 1", MemoryProjection.Basis(kept));
         Assert.Empty(controller.Scene.PendingProposals);
         Settle();
-        Assert.Contains("Practice · approved by you · proposed by Coding", memory.Texts(memory.Row(Key)));
+        Assert.Contains("Practice · approved by you · proposed by Coding 1", memory.Texts(memory.Row(Key)));
         Assert.Equal("Practice", memory.Kind(Key));
 
         // The first session ends. A later session, for another task, receives the practice marked as one.
@@ -143,6 +143,34 @@ public sealed class ChatMemoryTests(ITestOutputHelper output)
         Settle();
         Assert.Equal("Practice", memory.Kind(Key));
         Assert.Equal("Rule", memory.Kind("rule"));
+    }
+
+    /// <summary>Three sessions started from the form, each recorded with the role Coding, are told apart by the order of their
+    /// recorded starts, in the window that ran them and after the app is closed and opened again.</summary>
+    [AvaloniaFact]
+    public async Task SessionsStartedFromTheFormAreNumberedInStartOrderAndKeepTheirNumbersWhenTheWorkspaceIsReopened()
+    {
+        await using var memory = await Memory.OpenAsync(output);
+        var started = new List<SessionNode>();
+        foreach (var brief in new[] { "Write the importer.", "Write the exporter.", "Write the page." })
+        {
+            var session = await memory.StartSessionAsync(brief);
+            started.Add(session);
+            await memory.EndAsync(session);
+        }
+        string?[] Names() => started.Select(session => memory.Controller.Scene.Sessions[session.Id].Name).ToArray();
+        Assert.Equal(new[] { "Coding 1", "Coding 2", "Coding 3" }, Names());
+        Assert.All(started, session => Assert.Equal("Coding", memory.Controller.Scene.Sessions[session.Id].Role));
+        memory.Controller.Select(started[1].Id, InspectorTab.Inspector);
+        Settle();
+        Assert.Contains("Coding 2", memory.Texts(memory.Window));
+
+        await memory.ReopenAsync();
+        Assert.Equal(new[] { "Coding 1", "Coding 2", "Coding 3" }, Names());
+        // In the reopened window too, the Timeline's lanes carry the numbers.
+        var lanes = TimelineProjection.Create(memory.Controller.Document, memory.Controller.Scene, false, null, memory.Controller.ToolCalls).Lanes;
+        Assert.Equal(new[] { "Coding 1", "Coding 2", "Coding 3" },
+            started.Select(session => Assert.Single(lanes, lane => lane.SessionId == session.Id).Role));
     }
 
     [Fact]

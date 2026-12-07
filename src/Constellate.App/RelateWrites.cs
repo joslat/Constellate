@@ -137,11 +137,13 @@ internal sealed class RelateWriteFeed
     {
         var item = record.Event;
         var payload = item.Payload;
-        var role = item.Session is { } id ? scene.Sessions.GetValueOrDefault(id)?.Role : null;
+        var actor = item.Session is { } id ? scene.Sessions.GetValueOrDefault(id) : null;
+        var role = actor?.Name;
         var sessionName = "session " + (role ?? "(role not reported)");
         // What a session did is named inside the session; an observation without one is named alone.
         string Of(string what) => item.Session is null ? what : sessionName + " · " + what;
-        var recipient = role is null ? "a session whose role is not reported" : "the " + role;
+        // A role names one session ("the Importer"); a numbered one is named as a session ("session Coding 2").
+        var recipient = role is null ? "a session whose role is not reported" : actor!.Number is null ? "the " + role : sessionName;
         var source = item.Session is not null && item.Harness is HarnessId.Copilot or HarnessId.ClaudeCode or HarnessId.Codex
             ? RelateWriteSource.Session : RelateWriteSource.Neither;
         RelateWrite Write(string words, string? node = null, SceneKind? observation = null, RelateWriteSource? by = null) =>
@@ -213,7 +215,7 @@ internal sealed class RelateWriteFeed
             case SceneKind.TaskFinished: return Write("task " + (Reference(payload, "Task") ?? "(not reported)") + " finished");
             case SceneKind.SessionEndRequested:
                 var ending = Reference(payload, "Session");
-                var endingRole = ending is null ? null : scene.Sessions.GetValueOrDefault(ending)?.Role;
+                var endingRole = ending is null ? null : scene.Sessions.GetValueOrDefault(ending)?.Name;
                 return Write("end of session " + (endingRole ?? "(role not reported)") + " requested", ending, SceneKind.SessionStarted, you);
             case SceneKind.TaskArchiveChanged:
                 var archived = payload.TryGetProperty("archived", out var archive) && archive.ValueKind == JsonValueKind.True;

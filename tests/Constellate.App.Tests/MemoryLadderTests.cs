@@ -153,7 +153,7 @@ public sealed class MemoryLadderTests(ITestOutputHelper output)
             Settle();
             await window.PersonalMindCompletion.WaitAsync(TimeSpan.FromSeconds(60), ct);
             Settle();
-            Assert.Equal("Given in this workspace to 1 session: Coding.", Named(window, "PersonalRuleGivenHere"));
+            Assert.Equal("Given in this workspace to 1 session: Coding 1.", Named(window, "PersonalRuleGivenHere"));
 
             // Nothing personal is written to the second workspace's .mind/, and its ledger keeps the copy as the host's act.
             var mind = Path.Combine(second, ".mind");

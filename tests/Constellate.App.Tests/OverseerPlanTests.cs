@@ -82,9 +82,9 @@ public sealed class OverseerPlanTests(ITestOutputHelper output)
         var versions = Versions(controller);
         Assert.Equal(2, versions.Length);
         var importer = Assert.Single(controller.Scene.Artifacts.Values, file => file.Path == "src/Importer.cs");
-        Assert.Equal("Latest recorded version · written by Session · Coding · " + At(controller, versions[1]), work.Named("PlanVersion"));
+        Assert.Equal("Latest recorded version · written by Session · Coding 1 · " + At(controller, versions[1]), work.Named("PlanVersion"));
         Assert.Equal("[x] 1. Write the importer", work.Named("PlanStep1"));
-        Assert.Equal("ticked in the version written by Session · Coding at " + At(controller, versions[1]), work.Named("PlanTick1"));
+        Assert.Equal("ticked in the version written by Session · Coding 1 at " + At(controller, versions[1]), work.Named("PlanTick1"));
         Assert.Equal("Files recorded before this tick: src/Importer.cs", work.Named("PlanFiles1"));
         Assert.Equal(new[] { "[ ] 2. Write the exporter", "[ ] 3. Add the unit tests", "[ ] 4. Add the integration test" },
             new[] { work.Named("PlanStep2"), work.Named("PlanStep3"), work.Named("PlanStep4") });
@@ -92,7 +92,8 @@ public sealed class OverseerPlanTests(ITestOutputHelper output)
         // A tick is the session's claim: the plan never calls a step done or verified.
         Assert.DoesNotContain(work.PlanRows(), text => text is not null &&
             (text.Contains("done", StringComparison.OrdinalIgnoreCase) || text.Contains("verified", StringComparison.OrdinalIgnoreCase)));
-        Assert.Equal("Session · Coding", "Session · " + controller.Scene.Sessions[importer.Session].Role);
+        // The recorded role stays Coding; the screen numbers the session by the order of its recorded start.
+        Assert.Equal(("Coding", "Coding 1"), (controller.Scene.Sessions[importer.Session].Role, controller.Scene.Sessions[importer.Session].Name));
 
         // The draft: the open steps, the next step's own words, and the practice this session received, word for word.
         var first = "You stopped with steps 2, 3 and 4 open. " + Questions + " Next: step 2: Write the exporter.\n" +
@@ -123,7 +124,7 @@ public sealed class OverseerPlanTests(ITestOutputHelper output)
         var second = "You stopped with steps 3 and 4 open. " + Questions + " Next: step 3: Add the unit tests.\n" +
             "Practices you received:\n- Practice: " + Said;
         await work.UntilAsync(() => work.Named("OverseerPlanDraft") == second, "the Overseer drafted the next follow-up");
-        Assert.Equal("ticked in the version written by Session · Coding at " + At(controller, Versions(controller)[2]), work.Named("PlanTick2"));
+        Assert.Equal("ticked in the version written by Session · Coding 1 at " + At(controller, Versions(controller)[2]), work.Named("PlanTick2"));
         Assert.Equal("Files recorded before this tick: src/Exporter.cs", work.Named("PlanFiles2"));
         await work.QuietAsync();
         Assert.Single(Commands(controller));
