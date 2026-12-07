@@ -143,15 +143,17 @@ internal sealed partial record WorkPlan(ArtifactNode Version, DateTimeOffset? Ve
             unavailable = "No draft: step " + past.Number + " is open, and a follow-up names steps up to " + OverseerPlanFollowUp.MaxStep + " only.";
             return null;
         }
+        // From every rung (W5): the workspace's items, this task's own items and the personal items no local item overrides,
+        // each quoted only while it is what this session would be given now.
+        var task = scene.Sessions.GetValueOrDefault(session)?.Task;
         var received = scene.Deliveries.Where(delivery => delivery.Session == session)
-            .Select(delivery => scene.Rules.GetValueOrDefault(delivery.Revision))
+            .Select(delivery => scene.RevisionOf(delivery.Revision))
             .OfType<RuleNode>()
             .Where(rule => rule is { Kind: DecisionKind.Practice or DecisionKind.Preference, State: "approved" } &&
-                !string.IsNullOrWhiteSpace(rule.Text) && scene.Heads.GetValueOrDefault(rule.Key) == rule.Id &&
-                scene.RuleRetractionFor(rule.Id)?.Review is null)
+                !string.IsNullOrWhiteSpace(rule.Text) && Current(scene, rule, task))
             .DistinctBy(rule => rule.Id, StringComparer.Ordinal)
             .TakeLast(OverseerPlanFollowUp.MaxReceived)
-            .Select(rule => new OverseerReceivedItem(rule.Key, rule.Id, rule.Kind, rule.Text!))
+            .Select(rule => new OverseerReceivedItem(rule.Key, rule.Id, rule.Kind, rule.Text!) { Scope = rule.Scope })
             .ToArray();
         // The step number is carried in Open; the quoted words do not repeat it.
         var draft = new OverseerPlanFollowUp(Version.Id, open.Select(step => step.Number).ToArray(), open[0].Words, received,
@@ -160,4 +162,14 @@ internal sealed partial record WorkPlan(ArtifactNode Version, DateTimeOffset? Ve
         unavailable = "No draft: the next step's words and the practices received do not fit in one follow-up.";
         return null;
     }
+
+    /// <summary>True while this revision is what a session of this task is given for its key: the current revision of a
+    /// workspace item or of the task's own item, not retracted for future delivery; or the current personal copy of a key no
+    /// local item overrides.</summary>
+    private static bool Current(ReplayScene scene, RuleNode rule, string? task) => rule.Scope switch
+    {
+        DecisionScope.Personal => scene.PersonalHeads.GetValueOrDefault(rule.Key) == rule.Id && scene.OverriddenBy(rule.Key, task) is null,
+        DecisionScope.Task when rule.Task != task => false,
+        _ => scene.Heads.GetValueOrDefault(rule.Key) == rule.Id && scene.RuleRetractionFor(rule.Id)?.Review is null
+    };
 }

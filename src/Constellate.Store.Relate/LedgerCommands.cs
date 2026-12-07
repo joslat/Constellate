@@ -21,7 +21,12 @@ public sealed partial class RelateMindStore
             var issued = await WriteAsync<(Packet? Packet, string? WaitingFor)>(async tx =>
             {
                 var harness = await SessionHarnessAsync(tx, session.Session);
-                var revision = await HeadAsync(tx, key) ?? throw Error(MindStoreError.NotFound, "Decision has no head.");
+                // One statement decides what this session may be given (W5): the workspace's item for this key, its task's
+                // own item, or the owner's personal item when no local item uses the key.
+                var task = await SessionTaskAsync(tx, session.Session);
+                var item = Delivered(await DeliverableAsync(tx, task)).SingleOrDefault(candidate => candidate.Key == key)
+                    ?? throw Error(MindStoreError.NotFound, "Decision has no head.");
+                var revision = item.Revision;
                 var overseer = harness == HarnessId.ClaudeCode ? await AuthorizedOverseerReadAsync(tx, session.Session, key, revision.Id) : default;
                 if (waitingFor is not null && (overseer.Turn != waitingFor || Stopwatch.GetElapsedTime(started) >= TimeSpan.FromSeconds(2)))
                     throw Error(MindStoreError.Forbidden, "The original Overseer request is unavailable.");
@@ -49,7 +54,11 @@ public sealed partial class RelateMindStore
     public Task<Revision> ProposeRevisionAsync(SessionRef by, string key, string text, EvidenceRef[] evidence, CancellationToken ct) =>
         ProposeRevisionAsync(by, key, text, evidence, null, ct);
 
-    public async Task<Revision> ProposeRevisionAsync(SessionRef by, string key, string text, EvidenceRef[] evidence, string? kind, CancellationToken ct)
+    public Task<Revision> ProposeRevisionAsync(SessionRef by, string key, string text, EvidenceRef[] evidence, string? kind, CancellationToken ct) =>
+        ProposeRevisionAsync(by, key, text, evidence, kind, null, ct);
+
+    public async Task<Revision> ProposeRevisionAsync(SessionRef by, string key, string text, EvidenceRef[] evidence, string? kind, string? scope,
+        CancellationToken ct)
     {
         ValidateSessionRef(by);
         SceneEventValidation.Identifier(key);
@@ -57,6 +66,8 @@ public sealed partial class RelateMindStore
         if (evidence is null || evidence.Length > ContractLimits.MaxEvidenceReferences)
             throw Error(MindStoreError.InvalidInput, "Invalid evidence bounds.");
         if (kind is not null && !DecisionKind.IsKnown(kind)) throw Error(MindStoreError.InvalidInput, "Unknown decision kind.");
+        if (scope is not null && !DecisionScope.IsProposable(scope)) throw Error(MindStoreError.InvalidInput, "Unknown decision scope.");
+        var forTask = scope == DecisionScope.Task;
         return await WriteAsync(async tx =>
         {
             var harness = await SessionHarnessAsync(tx, by.Session);
@@ -65,6 +76,17 @@ public sealed partial class RelateMindStore
             // The kind is recorded only by the proposal that creates its key. An existing key keeps its own kind.
             var existing = await DecisionKindAsync(tx, key);
             object decision = existing is null && kind is not null ? new { key, kind } : new { key };
+            if (forTask)
+            {
+                // A task item is kept for the proposing session's own task (W5). It is created with its kind and waits for the
+                // composer; a later proposal names the same task, and only a key that task already keeps.
+                var task = await SessionTaskAsync(tx, by.Session) ?? throw Error(MindStoreError.Forbidden, "This session has no task to keep an item for.");
+                var owner = await DecisionScopeAsync(tx, key);
+                if (owner is not null && owner != (DecisionScope.Task, task))
+                    throw Error(MindStoreError.Conflict, "This key is kept for a different scope.");
+                decision = existing is null ? new { key, kind = kind ?? DecisionKind.Rule, scope = DecisionScope.Task, task }
+                    : new { key, scope = DecisionScope.Task, task };
+            }
             var observed = HostEvent(by.Session, harness, SceneKind.InputNeeded, new
             {
                 Decision = decision, Revision = new { id, text, basis = "agent-inferred", state = "proposed", at },
@@ -73,7 +95,7 @@ public sealed partial class RelateMindStore
             await RecordHostAsync(tx, observed, EventCapabilities.Proposals, ct);
             var row = await Require(tx, "MATCH (r:Revision {id:$id}) RETURN r", id);
             return RevisionFrom(row["r"].As<INode>(), (await HeadAsync(tx, key))?.Id == id) with
-            { Kind = DecisionKind.Read(await DecisionKindAsync(tx, key)) };
+            { Kind = DecisionKind.Read(await DecisionKindAsync(tx, key)), Scope = (await DecisionScopeAsync(tx, key))?.Scope ?? DecisionScope.Workspace };
         }, ct);
     }
 
@@ -93,7 +115,8 @@ public sealed partial class RelateMindStore
                 // Operational retries return the immutable authorized result; explicit recovery owns publication.
                 // The durable target kind, not the candidate ID or current mutable state, selects this behavior.
                 var prior = previous.Single();
-                return (Revision: JsonSerializer.Deserialize<Revision>(prior["snapshot"].As<string>())! with { Kind = await DecisionKindAsync(tx, prior["key"].As<string>()) },
+                return (Revision: JsonSerializer.Deserialize<Revision>(prior["snapshot"].As<string>())! with
+                    { Kind = await DecisionKindAsync(tx, prior["key"].As<string>()), Scope = (await DecisionScopeAsync(tx, prior["key"].As<string>()))?.Scope },
                     Recover: prior["targetKind"]?.ToString() != "file-candidate");
             }
             var file = await FileCandidateAsync(tx, revisionId);
@@ -108,7 +131,8 @@ public sealed partial class RelateMindStore
                     Revision = new { id, fileInteraction.text, basis = "user-stated", state = "approved", at = fileAt }, Interaction = fileInteraction
                 }, "host:approval:" + Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(revisionId + "\0" + yourWords.Id))).ToLowerInvariant(), fileAt);
                 await RecordHostAsync(tx, fileEvent, EventCapabilities.Approval, ct);
-                return (Revision: new Revision(id, fileInteraction.text, "user-stated", "approved", fileAt, true) { Kind = await DecisionKindAsync(tx, key) }, Recover: true);
+                return (Revision: new Revision(id, fileInteraction.text, "user-stated", "approved", fileAt, true)
+                    { Kind = await DecisionKindAsync(tx, key), Scope = (await DecisionScopeAsync(tx, key))?.Scope }, Recover: true);
             }
             var proposal = await Rows(tx, "MATCH (p:LedgerProposal {revision:$candidate}), (r:Revision {id:$candidate})-[:PROPOSED_BY]->(s:Session)-[:RUN_ON]->(h:Harness) RETURN p.key AS key,s.id AS session,h.id AS harness", new { candidate = revisionId });
             if (proposal.Count != 1) throw Error(MindStoreError.NotFound, "Candidate proposal does not exist.");
@@ -125,7 +149,8 @@ public sealed partial class RelateMindStore
             }, source, at);
             await RecordHostAsync(tx, observed, EventCapabilities.Approval, ct);
             return (Revision: new Revision(resultId, interaction.text, "user-stated", "approved", at, true)
-                { Kind = await DecisionKindAsync(tx, proposal[0]["key"].As<string>()) }, Recover: true);
+                { Kind = await DecisionKindAsync(tx, proposal[0]["key"].As<string>()), Scope = (await DecisionScopeAsync(tx, proposal[0]["key"].As<string>()))?.Scope },
+                Recover: true);
         }, ct);
         if (result.Recover) await RecoverExportsAsync(ct);
         return result.Revision;

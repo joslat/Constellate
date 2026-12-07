@@ -20,9 +20,44 @@ public static class LedgerStatements
                i.text AS words,by.id AS proposedBy,ev.id AS evidence ORDER BY session,packet,revision,proposedBy,evidence
         """;
 
-    /// <summary>The rule's current revision. Parameters: <c>$workspace</c>, <c>$key</c>.</summary>
-    public const string StaleHead =
-        "MATCH (w:Workspace {id:$workspace})-[:HAS_DECISION]->(d:Decision {key:$key})-[:HEAD]->(r:Revision) RETURN r.id AS id";
+    /// <summary>The rule's current revision: a workspace item, or an item kept for one of the workspace's tasks (W5).
+    /// Parameters: <c>$workspace</c>, <c>$key</c>.</summary>
+    public const string StaleHead = """
+        MATCH (d:Decision {key:$key})-[:HEAD]->(r:Revision)
+        WHERE EXISTS { (:Workspace {id:$workspace})-[:HAS_DECISION]->(d) } OR EXISTS { (:Workspace {id:$workspace})-[:HAS_TASK]->(:Task)-[:HAS_DECISION]->(d) }
+        RETURN r.id AS id
+        """;
+
+    /// <summary>
+    /// What a session of one task may be given, from each rung of the ladder (W5): the workspace's items, the items kept for
+    /// that task, and the read-only copies of the owner's personal items. Local beats general: a personal item whose key a
+    /// workspace item or one of this task's items uses is returned with <c>overriddenBy</c> set to that key, and is not
+    /// delivered. A revision retracted for future delivery is not returned. The store runs this one statement to decide what
+    /// read_decision issues, what list_decisions lists for a task, what a hand-over's context requires and what an Overseer
+    /// follow-up may quote. Parameters: <c>$workspace</c>, <c>$task</c> (null for a session with no task: then no task items).
+    /// </summary>
+    public const string Deliverable = """
+        MATCH (w:Workspace {id:$workspace})
+        CALL {
+          WITH w
+          MATCH (w)-[:HAS_DECISION]->(d:Decision)-[:HEAD]->(r:Revision)
+          RETURN d.key AS key, d.kind AS kind, 'workspace' AS scope, r, null AS overriddenBy
+          UNION ALL
+          WITH w
+          MATCH (w)-[:HAS_TASK]->(:Task {id:$task})-[:HAS_DECISION]->(d:Decision)-[:HEAD]->(r:Revision)
+          RETURN d.key AS key, d.kind AS kind, 'task' AS scope, r, null AS overriddenBy
+          UNION ALL
+          WITH w
+          MATCH (w)-[:HAS_PERSONAL]->(p:PersonalItem)-[:HEAD]->(r:Revision)
+          OPTIONAL MATCH (local:Decision {key:p.key})-[:HEAD]->(:Revision)
+          WHERE EXISTS { (w)-[:HAS_DECISION]->(local) } OR EXISTS { (w)-[:HAS_TASK]->(:Task {id:$task})-[:HAS_DECISION]->(local) }
+          RETURN p.key AS key, p.kind AS kind, 'personal' AS scope, r, local.key AS overriddenBy
+        }
+        WITH key, kind, scope, r, overriddenBy
+        WHERE r.deliveryRetracted IS NULL OR r.deliveryRetracted = false
+        RETURN key, coalesce(kind, 'rule') AS kind, scope, r, overriddenBy
+        ORDER BY key, scope
+        """;
 
     /// <summary>Every replacement pair. No parameters.</summary>
     public const string StaleSupersedes = "MATCH (newer:Revision)-[:SUPERSEDES]->(older:Revision) RETURN newer.id AS newer,older.id AS older";

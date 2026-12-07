@@ -59,16 +59,19 @@ public sealed partial class RelateMindStore
             """, new { workspace, owner });
         if (initializations.Select(row => Recorded(row["e"].As<INode>()).Event).Any(item => RuleOnlyInitialization(item, session)))
             throw Error(MindStoreError.Forbidden, "A session that reviews shared rules only takes no plan follow-up.");
+        // Each quoted item must be what the one delivery statement gives this session now (W5), from the rung the quote names:
+        // the workspace's item, this task's own item, or the owner's personal item that no local item overrides. And this
+        // session must have received that very revision.
+        var deliverable = plan.Received.Count == 0 ? [] : Delivered(await DeliverableAsync(tx, await SessionTaskAsync(tx, session)));
         foreach (var item in plan.Received)
         {
-            var received = await Rows(tx, """
-                MATCH (:Session {id:$session})-[:RECEIVED]->(:Packet)-[:INCLUDES]->(r:Revision {id:$revision,state:'approved'}),
-                      (:Workspace {id:$workspace})-[:HAS_DECISION]->(d:Decision {key:$key})-[:HEAD]->(r)
-                WHERE r.deliveryRetracted IS NULL OR r.deliveryRetracted=false
-                RETURN DISTINCT d.kind AS kind,r.text AS text
-                """, new { session, revision = item.Revision, workspace, key = item.Key });
-            if (received.Count != 1 || DecisionKind.Read(received[0]["kind"].As<string?>()) != item.Kind ||
-                received[0]["text"].As<string?>() != item.Text)
+            var current = deliverable.SingleOrDefault(candidate => candidate.Key == item.Key && candidate.Scope == item.Scope &&
+                candidate.Revision.Id == item.Revision);
+            var received = current is null ? [] : await Rows(tx, """
+                MATCH (:Session {id:$session})-[:RECEIVED]->(:Packet)-[:INCLUDES]->(r:Revision {id:$revision}) RETURN r.id AS id LIMIT 1
+                """, new { session, revision = item.Revision });
+            if (current is null || received.Count != 1 || current.Revision.State != "approved" || current.Kind != item.Kind ||
+                current.Revision.Text != item.Text)
                 throw Error(MindStoreError.Conflict, "The drafted follow-up quotes only the current approved words this session received.");
         }
         var sent = await Rows(tx, """

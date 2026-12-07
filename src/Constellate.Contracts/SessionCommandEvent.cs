@@ -12,7 +12,12 @@ public sealed record OverseerRuleRead(string Key, string Revision, string Earlie
 }
 
 /// <summary>A practice or preference that the session received, quoted word for word in an Overseer plan follow-up (W3).</summary>
-public sealed record OverseerReceivedItem(string Key, string Revision, string Kind, string Text);
+public sealed record OverseerReceivedItem(string Key, string Revision, string Kind, string Text)
+{
+    /// <summary>The rung the item was received from (W5): the workspace's, this task's or the owner's personal memory. The
+    /// quote says so for a task or a personal item; a workspace item is quoted as it always was.</summary>
+    public string Scope { get; init; } = DecisionScope.Workspace;
+}
 
 /// <summary>
 /// The Overseer's drafted follow-up on the work plan (W3). Its words are fixed by <see cref="Compose"/>: the open step
@@ -41,20 +46,37 @@ public sealed record OverseerPlanFollowUp(string Plan, IReadOnlyList<int> Open, 
         return $"You stopped with {steps} open. Are you done with the plan? Is the code simple, without repetition, one job per part " +
             $"(KISS, DRY, SRP)? Where are the unit and integration tests? Next: step {open[0]}: {step}{end}\nPractices you received:" +
             (received.Count == 0 ? " none current." : string.Concat(received.Select(item =>
-                "\n- " + (item.Kind == DecisionKind.Preference ? "Preference" : "Practice") + ": " + item.Text)));
+                "\n- " + Quote(item))));
+    }
+
+    /// <summary>One received item as the follow-up quotes it (W5): "Practice: …" for a workspace item, as always; "Personal
+    /// preference: …" for one from the owner's personal memory; "For this task, practice: …" for one kept for this task.</summary>
+    public static string Quote(OverseerReceivedItem item)
+    {
+        var kind = item.Kind == DecisionKind.Preference ? "preference" : "practice";
+        return item.Scope switch
+        {
+            DecisionScope.Personal => "Personal " + kind + ": " + item.Text,
+            DecisionScope.Task => "For this task, " + kind + ": " + item.Text,
+            _ => char.ToUpperInvariant(kind[0]) + kind[1..] + ": " + item.Text
+        };
     }
 
     public object ToPayload() => new
     {
         plan = Plan, open = Open, step = Step,
-        received = Received.Select(item => new { key = item.Key, revision = item.Revision, kind = item.Kind, text = item.Text }).ToArray(),
+        // A workspace item keeps the original shape; a task or personal item says its scope (W5).
+        received = Received.Select(item => item.Scope == DecisionScope.Workspace
+            ? (object)new { key = item.Key, revision = item.Revision, kind = item.Kind, text = item.Text }
+            : new { key = item.Key, revision = item.Revision, kind = item.Kind, text = item.Text, scope = item.Scope }).ToArray(),
         permission = Permission.ToString("D"), standing = Standing, ordinal = Ordinal
     };
 
     public static OverseerPlanFollowUp FromPayload(JsonElement value) => new(value.GetProperty("plan").GetString()!,
         value.GetProperty("open").EnumerateArray().Select(item => item.GetInt32()).ToArray(), value.GetProperty("step").GetString()!,
         value.GetProperty("received").EnumerateArray().Select(item => new OverseerReceivedItem(item.GetProperty("key").GetString()!,
-            item.GetProperty("revision").GetString()!, item.GetProperty("kind").GetString()!, item.GetProperty("text").GetString()!)).ToArray(),
+            item.GetProperty("revision").GetString()!, item.GetProperty("kind").GetString()!, item.GetProperty("text").GetString()!)
+            { Scope = item.TryGetProperty("scope", out var scope) ? scope.GetString()! : DecisionScope.Workspace }).ToArray(),
         Guid.ParseExact(value.GetProperty("permission").GetString()!, "D"), value.GetProperty("standing").GetBoolean(),
         value.GetProperty("ordinal").GetInt32());
 }

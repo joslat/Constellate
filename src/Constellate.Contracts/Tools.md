@@ -42,17 +42,18 @@ SessionRef comes from bound caller context; validate every referenced object wit
 
 | Tool | Arguments | Result | Side effects |
 |---|---|---|---|
-| read_decision | key: string | Packet(Id, Includes), containing current Revision | atomically issue Packet/INCLUDES/RECEIVED, basis tool returned, host issuance time |
-| list_decisions | task: string | one-line public decision list: Key, Basis, State, Summary, Truncated, Kind | none; no delivery |
+| read_decision | key: string | Packet(Id, Includes), containing the Revision the delivery statement gives this session for the key, with Kind and Scope (W5) | atomically issue Packet/INCLUDES/RECEIVED, basis tool returned, host issuance time |
+| list_decisions | task: string | one-line public decision list: Key, Basis, State, Summary, Truncated, Kind, Scope (W5) | none; no delivery |
 | read_evidence | check: string | Evidence(Check, Artifact), one exact version | none; no delivery |
-| propose_revision | key: string, text: string, evidence: EvidenceRef array, each identifying Check; optional kind: rule, preference or practice | Revision with Id, state proposed, IsHead and Kind | candidate/proposer/evidence/expected-head record; only an initial assumption without a kind installs HEAD |
+| propose_revision | key: string, text: string, evidence: EvidenceRef array, each identifying Check; optional kind: rule, preference or practice; optional scope: workspace or task (W5) | Revision with Id, state proposed, IsHead, Kind and Scope | candidate/proposer/evidence/expected-head record; only an initial assumption without a kind or a task scope installs HEAD |
 
 The evidence argument contains reference objects such as {"Check":"r1-17-before"}. Core result
 objects retain the PascalCase properties of their C# records; metadata enum values retain the
 explicit wire strings specified below. Event payload fields keep the seed-cased grammar from
 Ledger.md. The helper namespace uses its separate lowerCamelCase compatibility projection.
 
-A known task sees all current workspace decision heads in v1. Do not infer a relevance relation.
+A known task sees all current workspace decision heads, the items kept for that task and the personal copies no local
+item overrides (W5). Do not infer a relevance relation.
 Summary is the literal first line, at most 160 characters, marked Truncated when needed; never
 a model summary. An unknown task fails instead of silently broadening scope.
 
@@ -88,6 +89,17 @@ count of operations is unchanged.
 A session the owner starts from the app's form, other than "Review shared rules only", is offered all four tools.
 What it proposes always waits: the host names `rule` when it named no kind. A rule-review session keeps read_decision
 only, and a task role bound to one decision keeps its two reads. No tool or route approves.
+
+## The memory ladder (W5)
+
+Added on 7 December 2026; see [W5](../../docs/contract-decisions-memory-ladder.md) and
+[Ledger.md](Ledger.md#the-memory-ladder-task-items-and-personal-copies-w5). What a session is given comes from one
+store statement: the workspace's items, the items kept for the session's task and read-only copies of the owner's
+personal items, each reported with `Scope`: `workspace`, `task` or `personal`. A personal item whose key a workspace item
+or the task's own item uses is overridden and not given. `propose_revision` with `scope: "task"` keeps a new key for the
+calling session's own task; it waits for the composer and only that task's sessions are given it. No tool writes a
+personal item: copies are the host's own act after the owner opened a live workspace or kept an item as personal.
+`list_decisions` with no task (the internal profile and Memory reads) still lists the workspace's own items only.
 
 ## Proposals and internal approval
 

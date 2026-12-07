@@ -14,7 +14,21 @@ internal sealed record HomeStatement(string Name, string Cypher);
 internal sealed record PersonalInstance(string Id, string Workspace, string? WorkspaceName, string Key, string Revision, string Words, string? PromotedAt);
 
 /// <summary>A sentence the owner chose to keep. Its words are those of its latest promotion; earlier words stay on its instances.</summary>
-internal sealed record PersonalItem(string Id, string Words, string? PromotedAt, IReadOnlyList<PersonalInstance> Instances);
+internal sealed record PersonalItem(string Id, string Words, string? PromotedAt, IReadOnlyList<PersonalInstance> Instances)
+{
+    /// <summary>The kind it was kept with (W5): a rule, a preference or a practice. An item kept before kinds were stored is a rule.</summary>
+    internal string Kind { get; init; } = Constellate.Contracts.DecisionKind.Rule;
+    /// <summary>What the workspaces that overlaid this item recorded about it: how many of their sessions were given it.</summary>
+    internal IReadOnlyList<PersonalGiven> Given { get; init; } = [];
+    /// <summary>The rule key its words came from: the key of its latest promotion.</summary>
+    internal string? Key => Current?.Key;
+    /// <summary>The promotion whose words are the item's words: its id is the revision id a workspace's copy carries.</summary>
+    internal PersonalInstance? Current => Instances.LastOrDefault(instance => string.Equals(instance.Words, Words, StringComparison.Ordinal));
+}
+
+/// <summary>What one workspace recorded, when it last brought its personal overlay up to date, about one personal item: how
+/// many of its sessions had been given it. A count at that time, not a live one.</summary>
+internal sealed record PersonalGiven(string Workspace, string? WorkspaceName, long Sessions, string? RecordedAt);
 
 /// <summary>A workspace the owner opened live while this home was in use. The folder path is private to the home store.</summary>
 internal sealed record HomeWorkspace(string Id, string? Name, string? Path, string? LastOpenedAt);
@@ -34,7 +48,11 @@ internal enum HomeProblem { NotAbsolute, InsideWorkspace, ContainsWorkspace, Fil
 internal enum PersonalPromotion { Kept, InstanceAdded, AlreadyKept }
 
 /// <summary>What the owner confirmed: the sentence word for word, and the workspace, rule and revision it came from.</summary>
-internal sealed record PersonalPromotionRequest(string Workspace, string WorkspaceName, string Key, string Revision, string Words, DateTimeOffset At);
+internal sealed record PersonalPromotionRequest(string Workspace, string WorkspaceName, string Key, string Revision, string Words, DateTimeOffset At)
+{
+    /// <summary>The kind of the rule it came from (W5).</summary>
+    internal string Kind { get; init; } = Constellate.Contracts.DecisionKind.Rule;
+}
 
 /// <summary>
 /// The home store: a Relate directory store in the owner's profile folder that holds the personal mind and the list of
@@ -61,7 +79,7 @@ internal sealed class HomeStore
     internal static readonly HomeStatement FindItem = new("find a personal rule",
         "MATCH (p:PersonalItem {id:$item}) RETURN p.id AS id");
     internal static readonly HomeStatement KeepItem = new("keep a personal rule's words",
-        "MERGE (p:PersonalItem {id:$item}) ON CREATE SET p.firstPromotedAt=$at SET p.words=$words, p.promotedAt=$at");
+        "MERGE (p:PersonalItem {id:$item}) ON CREATE SET p.firstPromotedAt=$at SET p.words=$words, p.promotedAt=$at, p.kind=$kind");
     internal static readonly HomeStatement KeepInstance = new("keep a reference to the promoted revision",
         "MATCH (p:PersonalItem {id:$item}) MERGE (w:Workspace {id:$workspace}) ON CREATE SET w.name=$name " +
         "CREATE (i:Instance {id:$instance, key:$key, revision:$revision, words:$words, promotedAt:$at}) " +
@@ -72,15 +90,20 @@ internal sealed class HomeStore
         "MATCH (p:PersonalItem {id:$item}) DETACH DELETE p");
     internal static readonly HomeStatement ReadItems = new("read personal rules and their instances",
         "MATCH (p:PersonalItem) OPTIONAL MATCH (p)-[:HAS_INSTANCE]->(i:Instance)-[:FROM_WORKSPACE]->(w:Workspace) " +
-        "RETURN p.id AS item, p.words AS words, p.promotedAt AS promotedAt, i.id AS instance, i.key AS key, i.revision AS revision, " +
+        "RETURN p.id AS item, p.words AS words, p.promotedAt AS promotedAt, p.kind AS kind, i.id AS instance, i.key AS key, i.revision AS revision, " +
         "i.words AS instanceWords, i.promotedAt AS instanceAt, w.id AS workspace, w.name AS workspaceName");
+    internal static readonly HomeStatement RecordGiven = new("record how many of a workspace's sessions were given a personal rule",
+        "MATCH (p:PersonalItem {id:$item}) MERGE (w:Workspace {id:$workspace}) ON CREATE SET w.name=$name " +
+        "MERGE (p)-[g:GIVEN_IN]->(w) SET g.sessions=$sessions, g.recordedAt=$at");
+    internal static readonly HomeStatement ReadGiven = new("read what workspaces recorded about their sessions given a personal rule",
+        "MATCH (p:PersonalItem)-[g:GIVEN_IN]->(w:Workspace) RETURN p.id AS item, w.id AS workspace, w.name AS name, g.sessions AS sessions, g.recordedAt AS at");
     internal static readonly HomeStatement ReadWorkspaces = new("read the workspaces this home has seen",
         "MATCH (w:Workspace) RETURN w.id AS id, w.name AS name, w.path AS path, w.lastOpenedAt AS lastOpenedAt");
 
     /// <summary>Every statement that writes the home store. No other text is ever sent to it with a write clause.</summary>
     internal static IReadOnlyList<HomeStatement> WritingStatements { get; } =
-        [CreateSchema, RecordWorkspace, KeepItem, KeepInstance, RemoveInstances, RemoveItem];
-    internal static IReadOnlyList<HomeStatement> ReadingStatements { get; } = [ReadSchema, FindInstance, FindItem, ReadItems, ReadWorkspaces];
+        [CreateSchema, RecordWorkspace, KeepItem, KeepInstance, RemoveInstances, RemoveItem, RecordGiven];
+    internal static IReadOnlyList<HomeStatement> ReadingStatements { get; } = [ReadSchema, FindInstance, FindItem, ReadItems, ReadWorkspaces, ReadGiven];
 
     private readonly string? requestedBinary;
 
@@ -161,7 +184,7 @@ internal sealed class HomeStore
         {
             if ((await Rows(tx, FindInstance, new { instance }).ConfigureAwait(false)).Count != 0) return PersonalPromotion.AlreadyKept;
             var known = (await Rows(tx, FindItem, new { item }).ConfigureAwait(false)).Count != 0;
-            await Run(tx, KeepItem, new { item, words = request.Words, at }).ConfigureAwait(false);
+            await Run(tx, KeepItem, new { item, words = request.Words, at, kind = request.Kind }).ConfigureAwait(false);
             await Run(tx, KeepInstance, new
             {
                 item, instance, workspace = request.Workspace, name = request.WorkspaceName, key = request.Key,
@@ -183,13 +206,35 @@ internal sealed class HomeStore
 
     /// <summary>Reads what the store holds. A store that does not exist is not created: a missing folder and an empty
     /// folder are left exactly as they are, with no lease taken and no Relate process started.</summary>
-    internal async Task<HomeSnapshot> ReadAsync(CancellationToken ct)
+    internal Task<HomeSnapshot> ReadAsync(CancellationToken ct) => SyncAsync(null, ct);
+
+    /// <summary>What one workspace reports when it brings its personal overlay up to date (W5): for each personal item, how many
+    /// of its sessions have been given it so far. Only items the store holds are recorded.</summary>
+    internal sealed record GivenReport(string Workspace, string WorkspaceName, IReadOnlyDictionary<string, long> Sessions, DateTimeOffset At);
+
+    /// <summary>Records what this workspace reports, then reads what the store holds, in one use of the store. With no report
+    /// it only reads. A store that does not exist is neither created nor written.</summary>
+    internal async Task<HomeSnapshot> SyncAsync(GivenReport? report, CancellationToken ct)
     {
         var read = await UseAsync(create: false, async driver =>
         {
+            if (report is { Sessions.Count: > 0 })
+                await WriteAsync(driver, async tx =>
+                {
+                    foreach (var (item, sessions) in report.Sessions.OrderBy(pair => pair.Key, StringComparer.Ordinal))
+                        await Run(tx, RecordGiven, new { item, workspace = report.Workspace, name = report.WorkspaceName, sessions, at = Stamp(report.At) })
+                            .ConfigureAwait(false);
+                    return true;
+                }).ConfigureAwait(false);
             await using var session = driver.AsyncSession();
             var itemRows = await Rows(session, ReadItems, new { }).ConfigureAwait(false);
             var workspaceRows = await Rows(session, ReadWorkspaces, new { }).ConfigureAwait(false);
+            var givenRows = await Rows(session, ReadGiven, new { }).ConfigureAwait(false);
+            var given = givenRows.GroupBy(row => row["item"].As<string>(), StringComparer.Ordinal).ToDictionary(group => group.Key,
+                group => (IReadOnlyList<PersonalGiven>)group.Select(row => new PersonalGiven(row["workspace"].As<string>(), row["name"]?.As<string>(),
+                        row["sessions"].As<long>(), row["at"]?.As<string>()))
+                    .OrderBy(entry => entry.WorkspaceName, StringComparer.Ordinal).ThenBy(entry => entry.Workspace, StringComparer.Ordinal).ToArray(),
+                StringComparer.Ordinal);
             var items = itemRows.GroupBy(row => row["item"].As<string>(), StringComparer.Ordinal).Select(group =>
             {
                 var first = group.First();
@@ -197,7 +242,11 @@ internal sealed class HomeStore
                         row["instance"].As<string>(), row["workspace"].As<string>(), row["workspaceName"]?.As<string>(), row["key"].As<string>(),
                         row["revision"].As<string>(), row["instanceWords"].As<string>(), row["instanceAt"]?.As<string>()))
                     .OrderBy(instance => instance.PromotedAt, StringComparer.Ordinal).ThenBy(instance => instance.Id, StringComparer.Ordinal).ToArray();
-                return new PersonalItem(group.Key, first["words"].As<string>(), first["promotedAt"]?.As<string>(), instances);
+                return new PersonalItem(group.Key, first["words"].As<string>(), first["promotedAt"]?.As<string>(), instances)
+                {
+                    Kind = first["kind"]?.As<string>() ?? Constellate.Contracts.DecisionKind.Rule,
+                    Given = given.GetValueOrDefault(group.Key) ?? []
+                };
             }).OrderBy(item => item.PromotedAt, StringComparer.Ordinal).ThenBy(item => item.Id, StringComparer.Ordinal).ToArray();
             var workspaces = workspaceRows.Select(row => new HomeWorkspace(row["id"].As<string>(), row["name"]?.As<string>(),
                     row["path"]?.As<string>(), row["lastOpenedAt"]?.As<string>()))

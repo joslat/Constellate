@@ -56,7 +56,10 @@ public sealed partial class LiveWorkspaceSession
                 Controller.LedgerSelection != session.Id || !HarnessPresentation.IncludesSession(Controller.Scene, Controller.HarnessFilter, session.Id)) return null;
             var scene = Controller.Scene;
             if (OverseerGuidance.At(scene, session) is not { Revision: { } revision, Packet: { } packet, Draft: not null } ||
-                !scene.Rules.TryGetValue(revision, out var rule) || scene.SessionCommands.Values.Any(command => command.Session == session.Id &&
+                !scene.Rules.TryGetValue(revision, out var rule) || rule.Scope == DecisionScope.Task ||
+                // A task item is held by its task, not the workspace: the store grants no Overseer read of it, so none is offered;
+                // the stale notice and the plan follow-up still name it (W5).
+                scene.SessionCommands.Values.Any(command => command.Session == session.Id &&
                     command.Overseer?.Revision == revision)) return null;
             return new(rule.Key, revision, packet, initialization);
         }

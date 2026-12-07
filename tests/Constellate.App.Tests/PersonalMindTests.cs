@@ -59,15 +59,16 @@ public sealed class PersonalMindTests(ITestOutputHelper output)
     private const string HowCreated = "A home store is created there when a workspace is opened live or when you keep a rule.";
     private const string NoStoreGraph = "There is no home store to draw.";
     private const string HeadingTip = "The home store. It is not this workspace's ledger, and its folder is outside this workspace's repository.";
-    private const string NotGivenYet = "Sessions are not given personal rules yet.";
+    private const string GivenToSessions = "Each workspace you open live gets a read-only copy for its sessions; where a workspace item uses " +
+        "the same key, the workspace's item is given instead. The copy is never written to .mind/.";
+    private const string OverriddenHere = "Overridden in this workspace by the workspace's rule: its own item is given instead.";
     private const string Kept = "Kept as a personal rule in the home store.";
     private const string AlreadyKept = "This revision is already kept as a personal rule. Nothing was added.";
     private const string Reading = "Reading the home store…";
     private const string ReadFailed = "The home store could not be read. Nothing in it was changed.";
     private const string Empty = "No personal rules yet. To keep one, choose the Workspace scope, select a rule you approved in your own words, " +
         "and choose “Keep as a personal rule…”.";
-    private const string NotInThisVersion = "Not in this version: personal rules are not overlaid into a workspace and are not given to sessions; " +
-        "the Overseer proposes no promotion; nothing about a harness is kept here.";
+    private const string NotInThisVersion = "Not in this version: the Overseer proposes no promotion; nothing about a harness is kept here.";
     private const string RulesHeading = "PERSONAL RULES · PROMOTED BY YOU";
     private const string WorkspacesHeading = "Workspaces this home has seen";
     private const string Remove = "Remove…";
@@ -78,7 +79,7 @@ public sealed class PersonalMindTests(ITestOutputHelper output)
     private const string WorkspaceNotRecorded = "This workspace could not be recorded in the home store.";
     private const string Heading = "Your personal rules";
     private const string Subtitle = "Rules you chose to keep for yourself, read from the home store. This is not the workspace ledger.";
-    private const string Source = "Kept by you in the home store. No session is given these rules.";
+    private const string Source = "Kept by you in the home store. Sessions are given read-only copies; a workspace item with the same key comes first.";
     private const string PersonalRuleLegend = "Personal rule · a sentence you chose to keep, stored word for word";
     private const string InstanceLegend = "Promoted revision · the rule key, revision and words it came from, as stored";
     private const string WorkspaceLegend = "Workspace · one this home has seen, stored with its name and folder";
@@ -106,7 +107,7 @@ public sealed class PersonalMindTests(ITestOutputHelper output)
     private static string Provenance(int rules, int instances, int workspaces, string root) =>
         "Personal mind · " + rules + (rules == 1 ? " personal rule" : " personal rules") + " with " + instances + (instances == 1 ? " instance" : " instances") +
         ", and " + workspaces + (workspaces == 1 ? " workspace" : " workspaces") + " seen, in the home store at " + Folder(root) +
-        " · promoted by you · outside this workspace's repository · not given to sessions yet";
+        " · promoted by you · outside this workspace's repository · given to sessions as read-only copies";
     private static string Shown(string? stored) =>
         DateTimeOffset.Parse(stored!, CultureInfo.InvariantCulture, DateTimeStyles.RoundtripKind).ToUniversalTime().ToString("yyyy-MM-dd HH:mm 'UTC'", CultureInfo.InvariantCulture);
 
@@ -140,8 +141,8 @@ public sealed class PersonalMindTests(ITestOutputHelper output)
             Assert.True(LiveWorkspaceSession.RetractedForFutureDelivery(retracting, "checkpoint-r2"));
             Assert.False(LiveWorkspaceSession.RetractedForFutureDelivery(retracting, "checkpoint-r1"));
             Assert.Null(LiveWorkspaceSession.PersonalIneligibility(retracting, retracting.Rules["checkpoint-r2"]));
-            Assert.Equal([KeptIn(home), StaysOutside, NotGivenYet], PersonalMindWords.KeepNotes(home, retracted: false));
-            Assert.Equal([KeptIn(home), StaysOutside, RetractedHere, NotGivenYet], PersonalMindWords.KeepNotes(home, retracted: true));
+            Assert.Equal([KeptIn(home), StaysOutside, GivenToSessions], PersonalMindWords.KeepNotes(home, retracted: false));
+            Assert.Equal([KeptIn(home), StaysOutside, RetractedHere, GivenToSessions], PersonalMindWords.KeepNotes(home, retracted: true));
             Assert.False(Directory.Exists(Path.GetDirectoryName(Path.GetDirectoryName(home))));
 
             // In a recording the control is absent. The reason is one line, shown at Full detail.
@@ -536,7 +537,7 @@ public sealed class PersonalMindTests(ITestOutputHelper output)
             Assert.True(await owner.RefreshAsync(ct));
             Settle();
 
-            // From here on nothing under the workspace folder may change, and its ledger gains nothing.
+            // From here on nothing under the workspace folder may change, and its ledger gains only the personal overlay (W5).
             var tree = Tree(repo);
             var ledger = (controller.Document.Records.Count, controller.Document.LastSequence, controller.Scene.Rules.Count);
             Assert.Contains(".mind/Revision/revision.md", tree.Keys);
@@ -574,7 +575,7 @@ public sealed class PersonalMindTests(ITestOutputHelper output)
             var dialog = Assert.Single(window.OwnedWindows, form => form.Name == "KeepPersonalRuleForm");
             Assert.Equal(KeepTitle, dialog.Title);
             Assert.False(dialog.CanResize);
-            Assert.Equal([KeepTitle, RuleKey, OwnWords, KeptIn(homeRoot), StaysOutside, NotGivenYet, KeepConfirm, Cancel], Texts(dialog));
+            Assert.Equal([KeepTitle, RuleKey, OwnWords, KeptIn(homeRoot), StaysOutside, GivenToSessions, KeepConfirm, Cancel], Texts(dialog));
             Assert.Equal(FolderTip(homeRoot), ToolTip.GetTip(Find<TextBlock>(dialog, "PersonalRuleHomeFolder")));
             Assert.Equal(KeepTip, ToolTip.GetTip(keep));
             var buttons = dialog.GetLogicalDescendants().OfType<Button>().ToArray();
@@ -655,10 +656,11 @@ public sealed class PersonalMindTests(ITestOutputHelper output)
             Assert.Equal(NotInThisVersion, Find<TextBlock>(window, "PersonalMindNotInThisVersion").Text);
             Assert.Equal(RecordsWorkspaces, Find<TextBlock>(window, "PersonalMindRecordsWorkspaces").Text);
             Assert.True(Find<TextBlock>(window, "PersonalMindRecordsWorkspaces").IsEffectivelyVisible);
+            // The item was copied into this workspace too, where the workspace's own rule uses its key (W5).
             Assert.Equal(
             [
                 RulesHeading, OwnWords,
-                "From repository · rule · revision " + head.Id + " · promoted by you " + Shown(item.PromotedAt),
+                "From repository · rule · revision " + head.Id + " · promoted by you " + Shown(item.PromotedAt), OverriddenHere,
                 WorkspacesHeading, "repository · " + Folder(repo) + " · last opened " + Shown(seen.LastOpenedAt)
             ], Listed(memory));
             // The page around the view says this is the home store, not the workspace ledger.
@@ -680,7 +682,7 @@ public sealed class PersonalMindTests(ITestOutputHelper output)
             Assert.Equal(
             [
                 RulesHeading, OwnWords,
-                "From repository · rule · revision " + head.Id + " · promoted by you " + Shown(item.PromotedAt),
+                "From repository · rule · revision " + head.Id + " · promoted by you " + Shown(item.PromotedAt), OverriddenHere,
                 WorkspacesHeading, "repository · " + Folder(repo) + " · last opened " + Shown(seen.LastOpenedAt)
             ], Listed(memory));
             Assert.Equal(Provenance(1, 1, 1, homeRoot), Find<TextBlock>(window, "PersonalMindProvenance").Text);
@@ -762,11 +764,17 @@ public sealed class PersonalMindTests(ITestOutputHelper output)
             Settle();
             Assert.Equal(ledgerHeading, Find<TextBlock>(window, "ViewHeading").Text);
 
-            // Nothing under the workspace folder changed, and the workspace ledger gained nothing.
+            // Nothing under the workspace folder changed. The workspace ledger gained only the personal overlay (W5): a copy on
+            // each keep, a withdrawal on each removal, recorded by the host and never exported. Its rules did not change.
             stage = "workspace-untouched";
             Assert.True(await owner.RefreshAsync(ct));
             Settle();
-            Assert.Equal(ledger, (controller.Document.Records.Count, controller.Document.LastSequence, controller.Scene.Rules.Count));
+            Assert.Equal(ledger.Item3, controller.Scene.Rules.Count);
+            var overlay = controller.Document.Records.Skip(ledger.Item1).ToArray();
+            Assert.Equal(["copy", "withdraw", "copy", "withdraw"], overlay.Select(record => record.Event.Kind == SceneKind.PersonalItemOverlaid
+                ? record.Event.Payload.GetProperty("action").GetString() : record.Event.Kind.ToString()));
+            Assert.All(overlay, record => Assert.Equal((ProjectionDisposition.Applied, ExportStatus.NotApplicable), (record.Metadata.Projection, record.Metadata.Export)));
+            Assert.False(controller.Scene.PersonalHeads.ContainsKey(RuleKey));
             Assert.Equal(tree, Tree(repo));
             Assert.False(HomeStore.IsWithin(homeRoot, repo));
             // The profile folder holds the home store and its lease, and nothing else.
@@ -777,10 +785,11 @@ public sealed class PersonalMindTests(ITestOutputHelper output)
             var data = owner.DataDirectory;
             window.Close(); await window.ConnectionShutdown; window = null;
             await owner.DisposeAsync(); owner = null;
-            // The workspace's own store holds no personal item and no instance.
+            // The workspace's own store holds the withdrawn copy's key and no instance: the home store's references stay there.
             var labels = await HomeStoreTests.CountsAsync(data, "MATCH (n) UNWIND labels(n) AS name RETURN name, count(*) AS total", ct);
-            Assert.DoesNotContain("PersonalItem", labels.Keys);
+            Assert.Equal(1, labels["PersonalItem"]);
             Assert.DoesNotContain("Instance", labels.Keys);
+            Assert.Empty(await HomeStoreTests.CountsAsync(data, "MATCH (:PersonalItem)-[:HEAD]->(r) RETURN r.id AS name, count(*) AS total", ct));
 
             async Task NothingKeptAsync()
             {
@@ -962,7 +971,7 @@ public sealed class PersonalMindTests(ITestOutputHelper output)
                 RulesHeading, OwnWords,
                 "From repository · rule · revision " + head.Id + " · promoted by you " + Shown(grown.PromotedAt),
                 "From repository · rule · revision an-earlier-revision · promoted by you " + Shown("2026-12-02T08:00:00.0000000+00:00"),
-                "Earlier words · Earlier words.",
+                "Earlier words · Earlier words.", OverriddenHere,
                 WorkspacesHeading, elsewhereRow, "repository · folder not reported · last opened not reported"
             ], Listed(memory));
 

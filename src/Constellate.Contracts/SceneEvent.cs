@@ -37,7 +37,8 @@ public enum SceneKind
     TaskArchiveChanged,
     SessionCommandRequested,
     SessionCommandObserved,
-    RuleRetractionChanged
+    RuleRetractionChanged,
+    PersonalItemOverlaid
 }
 
 [JsonConverter(typeof(StrictStringEnumConverter<HarnessId>))]

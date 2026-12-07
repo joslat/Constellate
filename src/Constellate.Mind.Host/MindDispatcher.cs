@@ -37,12 +37,13 @@ public sealed class MindDispatcher(IMindStore store, string workspace, HandoffSe
                     throw new MindStoreException(MindStoreError.Forbidden, "The request belongs to a different task.");
                 var decisions = await store.ListDecisionsAsync(task, ct);
                 return decisions.Where(d => caller.ToolDecisionKey is null || d.Key == caller.ToolDecisionKey)
-                    .Select(d => new PublicDecision(d.Key, d.Head.Basis, d.Head.State, d.Summary, d.Truncated, DecisionKind.Read(d.Head.Kind))).ToArray();
+                    .Select(d => new PublicDecision(d.Key, d.Head.Basis, d.Head.State, d.Summary, d.Truncated, DecisionKind.Read(d.Head.Kind),
+                        DecisionScope.Read(d.Head.Scope))).ToArray();
             case "read_evidence":
                 WireInput.Object(arguments, "check");
                 return await store.ReadEvidenceAsync(WireInput.Text(arguments, "check"), ct);
             case "propose_revision":
-                WireInput.Object(arguments, "key", "text", "evidence", "kind");
+                WireInput.Object(arguments, "key", "text", "evidence", "kind", "scope");
                 var key = WireInput.Text(arguments, "key");
                 var text = WireInput.Text(arguments, "text", ContractLimits.MaxRevisionTextLength);
                 if (!arguments.TryGetProperty("evidence", out var evidence) || evidence.ValueKind != JsonValueKind.Array ||
@@ -58,10 +59,19 @@ public sealed class MindDispatcher(IMindStore store, string workspace, HandoffSe
                     kind = WireInput.Text(arguments, "kind");
                     if (!DecisionKind.IsKnown(kind)) WireInput.Invalid();
                 }
+                // A session may keep a new item for its own task only (W5); personal items come only from the owner's own act.
+                string? scope = null;
+                if (arguments.TryGetProperty("scope", out _))
+                {
+                    scope = WireInput.Text(arguments, "scope");
+                    if (!DecisionScope.IsProposable(scope)) WireInput.Invalid();
+                    if (scope == DecisionScope.Workspace) scope = null;
+                }
                 // What a session started from the app's form proposes is the person's, so it always waits for the composer:
                 // on a new key it is kept as a rule unless a kind is named, and it never stands as an assumption.
                 if (caller.OwnedTask is not null) kind ??= DecisionKind.Rule;
-                return await store.ProposeRevisionAsync(session, key, text, references, kind, ct);
+                return scope is null ? await store.ProposeRevisionAsync(session, key, text, references, kind, ct)
+                    : await store.ProposeRevisionAsync(session, key, text, references, kind, scope, ct);
             default:
                 throw new MindStoreException(MindStoreError.NotFound, "Tool is unavailable.");
         }
@@ -105,4 +115,5 @@ public sealed class MindDispatcher(IMindStore store, string workspace, HandoffSe
     }
 }
 
-public sealed record PublicDecision(string Key, string Basis, string State, string Summary, bool Truncated, string Kind = DecisionKind.Rule);
+public sealed record PublicDecision(string Key, string Basis, string State, string Summary, bool Truncated, string Kind = DecisionKind.Rule,
+    string Scope = DecisionScope.Workspace);

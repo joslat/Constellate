@@ -27,6 +27,7 @@ public sealed class ChatMemoryTests(ITestOutputHelper output)
     // The product's words, copied from its source. A wording change must fail a test here.
     private const string MemoryPolicy = "When the person states a rule, a preference or a way of working, propose it with propose_revision " +
         "under a new key, with its kind (rule, preference or practice), the person's own words as the text and no evidence. " +
+        "When the person says it is for this task only, also give scope task. " +
         "It is kept only when the person approves it in Constellate.";
 
     [AvaloniaFact]

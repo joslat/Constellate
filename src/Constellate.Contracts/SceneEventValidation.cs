@@ -21,7 +21,7 @@ public static partial class SceneEventValidation
         if (observed.Harness == HarnessId.None && (observed.Session is not null ||
             observed.Kind is not (SceneKind.TurnEnded or SceneKind.InputAnswered or SceneKind.RuleRetentionChanged or SceneKind.TaskCreated or
                 SceneKind.TaskFinished or SceneKind.SessionEndRequested or SceneKind.TaskArchiveChanged or SceneKind.SessionCommandRequested or
-                SceneKind.RuleRetractionChanged)))
+                SceneKind.RuleRetractionChanged or SceneKind.PersonalItemOverlaid)))
             Invalid("No-harness observations are limited to sessionless human actions.");
     }
 
@@ -48,6 +48,8 @@ public static partial class SceneEventValidation
             return SessionCommand(observed);
         if (observed.Kind == SceneKind.RuleRetractionChanged)
             return RuleRetraction(observed);
+        if (observed.Kind == SceneKind.PersonalItemOverlaid || payload.TryGetProperty("personalOverlayProtocol", out _))
+            return PersonalOverlay(observed);
         if (observed.Kind == SceneKind.RuleRetentionChanged || payload.TryGetProperty("ruleRetentionProtocol", out _))
         {
             if (observed.Kind != SceneKind.RuleRetentionChanged || observed.Session is not null || observed.Harness != HarnessId.None ||
@@ -321,10 +323,18 @@ public static partial class SceneEventValidation
 
     private static void Decision(JsonElement value, bool proposal = false)
     {
-        // Only a proposal may name a kind (W4); it is kept only when that proposal creates its key.
-        Object(value, ["key"], proposal ? ["scope", "kind"] : ["scope"]);
+        // Only a proposal may name a kind (W4); it is kept only when that proposal creates its key. Only a proposal may keep a
+        // new key for its session's own task (W5): scope task names that task.
+        Object(value, ["key"], proposal ? ["scope", "kind", "task"] : ["scope"]);
         Identifier(value, "key");
-        if (value.TryGetProperty("scope", out _)) OneOf(value, "scope", "workspace");
+        if (value.TryGetProperty("scope", out _))
+        {
+            if (proposal) OneOf(value, "scope", DecisionScope.Workspace, DecisionScope.Task);
+            else OneOf(value, "scope", DecisionScope.Workspace);
+        }
+        if (IsString(value, "scope", DecisionScope.Task) != value.TryGetProperty("task", out _))
+            Invalid("A task item names its task, and only a task item does.");
+        if (value.TryGetProperty("task", out _)) Identifier(value, "task");
         if (value.TryGetProperty("kind", out _)) OneOf(value, "kind", DecisionKind.Rule, DecisionKind.Preference, DecisionKind.Practice);
     }
 

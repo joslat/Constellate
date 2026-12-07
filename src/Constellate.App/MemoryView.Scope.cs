@@ -90,6 +90,8 @@ public sealed partial class MemoryView
             timeline.Click += (_, _) => OpenTaskTimeline(task.Id);
             content.Children.Add(timeline);
         }
+        // The task's own rung (W5): the items kept for it.
+        if (memoryScope == MemoryScope.Task && scopeTarget.SelectedItem is ScopeTarget chosen) RenderTaskItems(scene, chosen.Id);
         if (group.Length == 0)
         {
             var kind = memoryScope == MemoryScope.Task ? "task" : "session";
@@ -108,9 +110,16 @@ public sealed partial class MemoryView
         if (revisions.Length == 0) content.Children.Add(Text("No rule deliveries were recorded for this scope at this clock position.", 13, Night.Secondary));
         foreach (var deliveries in revisions)
         {
-            var rule = scene.Rules.GetValueOrDefault(deliveries.Key);
+            var rule = scene.RevisionOf(deliveries.Key);
             var card = new StackPanel { Spacing = 6 };
             card.Children.Add(Text(rule is null ? "Rule name not reported" : ReplayLabels.Rule(rule.Key), 13, Night.Text));
+            // Where it came from (W5): "from your personal memory" or "for this task".
+            if (MemoryProjection.ScopeOrigin(rule) is { } origin)
+            {
+                var from = Text(MemoryProjection.KindName(rule!.Kind) + " · " + origin, 11, Night.Secondary);
+                from.Name = "ScopedMemoryOrigin";
+                card.Children.Add(from);
+            }
             if (rule is not null)
             {
                 var state = RuleStatus(scene, rule, scene.PendingProposals.Any(item => item.Id == rule.Id));

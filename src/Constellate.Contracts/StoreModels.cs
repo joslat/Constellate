@@ -17,6 +17,33 @@ public sealed record Revision(
     /// </summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public string? Kind { get; init; }
+
+    /// <summary>
+    /// The rung of the ladder this item is kept on (W5): <see cref="DecisionScope.Workspace"/>, <see cref="DecisionScope.Task"/>
+    /// for an item kept for one task, or <see cref="DecisionScope.Personal"/> for a read-only copy of the owner's personal item.
+    /// read_decision and list_decisions report it on what they deliver; null where a result does not report it.
+    /// </summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? Scope { get; init; }
+}
+
+/// <summary>
+/// The rungs an item is kept on (W5). A workspace item is the workspace's own: it is shared through <c>.mind/</c>. A task item
+/// is kept for one task in the working store, approved by the composer like any item and delivered only to that task's
+/// sessions. A personal item is a read-only copy of the owner's personal item, overlaid from the home store; it never enters
+/// <c>.mind/</c>. Local beats general: a workspace or task item that uses a personal item's key overrides it.
+/// </summary>
+public static class DecisionScope
+{
+    public const string Workspace = "workspace";
+    public const string Task = "task";
+    public const string Personal = "personal";
+
+    /// <summary>The scopes a session may name when it proposes: personal items come only from the owner's own act.</summary>
+    public static bool IsProposable(string? scope) => scope is Workspace or Task;
+
+    /// <summary>The stored scope, or the workspace when none was stored.</summary>
+    public static string Read(string? stored) => stored ?? Workspace;
 }
 
 /// <summary>

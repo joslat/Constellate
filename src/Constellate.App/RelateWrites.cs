@@ -205,6 +205,12 @@ internal sealed class RelateWriteFeed
             case SceneKind.RuleRetentionChanged when Reference(payload, "Revision") is { } pinned:
                 var pin = payload.TryGetProperty("pinned", out var flag) && flag.ValueKind == JsonValueKind.True;
                 return Write(Revision(pinned, scene, null) + (pin ? " pinned" : " unpinned"), pinned, by: you);
+            case SceneKind.PersonalItemOverlaid:
+                // The host's copy of one of your personal items, written after you opened the workspace or kept or removed it (W5).
+                var personalKey = payload.TryGetProperty("Personal", out var personal) ? Text(personal, "key") : null;
+                var withdrawn = payload.TryGetProperty("action", out var overlay) && overlay.GetString() == PersonalOverlayEvent.Withdraw;
+                return Write("your personal item " + (personalKey ?? "(key not reported)") + (withdrawn ? " withdrawn here" : " copied in, read-only"),
+                    withdrawn ? null : Reference(payload, "Revision"), by: you);
             case SceneKind.TaskCreated: return Write("task " + (Reference(payload, "Task") ?? "(not reported)") + " created", by: you);
             case SceneKind.TaskFinished: return Write("task " + (Reference(payload, "Task") ?? "(not reported)") + " finished");
             case SceneKind.SessionEndRequested:
@@ -233,6 +239,7 @@ internal sealed class RelateWriteFeed
     /// <summary>"revision 2 of import.checkpoint": the number is the revision's place in its recorded chain.</summary>
     private static string Revision(string id, ReplayScene scene, string? key) => scene.Rules.TryGetValue(id, out var rule)
         ? "revision " + (scene.Ancestors(id).Count + 1) + " of " + rule.Key
+        : scene.PersonalRevisions.TryGetValue(id, out var copy) ? "your personal " + MemoryProjection.KindName(copy.Kind).ToLowerInvariant() + " " + copy.Key
         : "a revision of " + (key ?? "a rule");
 
     private static string Revisions(JsonElement payload, ReplayScene scene)

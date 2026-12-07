@@ -18,8 +18,8 @@ internal sealed record PersonalMindState(PersonalAvailability Availability, stri
     internal string? Reason { get; init; }
 }
 
-/// <summary>The words the app uses for the personal mind. A personal rule is kept and promoted by the owner; no word
-/// here says that an agent received it.</summary>
+/// <summary>The words the app uses for the personal mind. A personal rule is kept and promoted by the owner; a read-only copy is
+/// given to sessions in each workspace opened live (W5), and what a session received is said only where the ledger recorded it.</summary>
 internal static class PersonalMindWords
 {
     internal const string Unavailable = "Personal memory is unavailable in this workspace.";
@@ -41,9 +41,9 @@ internal static class PersonalMindWords
     internal const string KeepTip = "Keep the selected rule's current words for yourself, in the home store. You confirm the exact words first.";
     internal const string RemoveTip = "Delete this personal rule and its instance references from the home store. You confirm first.";
     internal const string KeepRefused = "The workspace or the selected rule changed before you confirmed. Nothing was kept.";
-    internal const string NotGivenYet = "Sessions are not given personal rules yet.";
-    internal const string NotInThisVersion = "Not in this version: personal rules are not overlaid into a workspace and are not given to sessions; " +
-        "the Overseer proposes no promotion; nothing about a harness is kept here.";
+    internal const string GivenToSessions = "Each workspace you open live gets a read-only copy for its sessions; where a workspace item uses " +
+        "the same key, the workspace's item is given instead. The copy is never written to .mind/.";
+    internal const string NotInThisVersion = "Not in this version: the Overseer proposes no promotion; nothing about a harness is kept here.";
     internal const string RecordingReason = "Personal rules are kept from a live workspace, not from a recording.";
     internal const string NoHomeReason = "This workspace was opened without a home store, so a rule cannot be kept as personal here.";
     internal const string NotLiveReason = "Return to Live to keep a rule as personal.";
@@ -65,7 +65,7 @@ internal static class PersonalMindWords
     internal const string ReadAgain = "Read again";
     internal const string Heading = "Your personal rules";
     internal const string Subtitle = "Rules you chose to keep for yourself, read from the home store. This is not the workspace ledger.";
-    internal const string Source = "Kept by you in the home store. No session is given these rules.";
+    internal const string Source = "Kept by you in the home store. Sessions are given read-only copies; a workspace item with the same key comes first.";
     internal const string HeadingTip = "The home store. It is not this workspace's ledger, and its folder is outside this workspace's repository.";
     internal const string RecordsWorkspaces = "Opening a workspace live records its name and folder in the home store. " +
         "This version has no control that removes a workspace entry.";
@@ -83,7 +83,7 @@ internal static class PersonalMindWords
 
     /// <summary>The lines under the exact words in the confirmation of "Keep as a personal rule…".</summary>
     internal static string[] KeepNotes(string root, bool retracted) => retracted
-        ? [KeptIn(root), StaysOutside, RetractedHere, NotGivenYet] : [KeptIn(root), StaysOutside, NotGivenYet];
+        ? [KeptIn(root), StaysOutside, RetractedHere, GivenToSessions] : [KeptIn(root), StaysOutside, GivenToSessions];
 
     /// <summary>A folder as the screen writes it: one inside the profile folder is written from "~", so the account's
     /// name is not on screen. The whole path is in the tooltip of the line and, for a workspace, in its graph card.</summary>
@@ -124,7 +124,7 @@ internal static class PersonalMindWords
     internal static string Provenance(HomeSnapshot snapshot) =>
         "Personal mind · " + Count(snapshot.Items.Count, "personal rule") + " with " + Count(snapshot.Instances, "instance") + ", and " +
         Count(snapshot.Workspaces.Count, "workspace") + " seen, in the home store at " + Folder(snapshot.Root) +
-        " · promoted by you · outside this workspace's repository · not given to sessions yet";
+        " · promoted by you · outside this workspace's repository · given to sessions as read-only copies";
 
     internal static string From(PersonalInstance instance) =>
         "From " + (instance.WorkspaceName ?? "a workspace whose name is not reported") + " · " + instance.Key + " · revision " + instance.Revision +
@@ -180,7 +180,7 @@ internal static class PersonalMindGraph
             var key = new MemoryGraphKey(MemoryGraphKind.PersonalItem, item.Id);
             nodes.TryAdd(key, new(key, Label(item.Words), item.Words,
                 [("Home store identity", item.Id), ("Promoted by you", PersonalMindWords.Time(item.PromotedAt)),
-                 ("Instances", item.Instances.Count.ToString(CultureInfo.InvariantCulture)), ("Given to sessions", "no, not in this version"),
+                 ("Instances", item.Instances.Count.ToString(CultureInfo.InvariantCulture)), ("Given to sessions", Given(item)),
                  ("Basis", "stored in the home store")]));
             foreach (var instance in item.Instances)
             {
@@ -195,6 +195,11 @@ internal static class PersonalMindGraph
         }
         return MemoryGraph.Create(nodes.Values, edges, null);
     }
+
+    /// <summary>What the workspaces that overlaid this item recorded about the sessions given it, as a card says it.</summary>
+    internal static string Given(PersonalItem item) => item.Given.Count == 0 ? "not recorded by a workspace yet"
+        : string.Join("; ", item.Given.Select(given => given.Sessions.ToString(CultureInfo.InvariantCulture) + " in " +
+            (given.WorkspaceName ?? "a workspace whose name is not reported") + ", recorded " + PersonalMindWords.Time(given.RecordedAt)));
 
     /// <summary>The start of the sentence, as a node's short label. The whole sentence is in the node's card.</summary>
     internal static string Label(string words)
