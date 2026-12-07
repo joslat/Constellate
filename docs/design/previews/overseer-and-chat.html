@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Design preview: the Overseer's leash, and the chat</title>
+<style>
+  :root { --ground:#0f1626; --panel:#141d33; --raised:#1a2642; --line:#27324d; --strong:#7380a2; --text:#f0efec;
+          --secondary:#c3c2b7; --muted:#9299ab; --blue:#398ff1; --amber:#ffb600; --red:#ef443e; --green:#12ba47;
+          --agent:#1d2b4a; --you:#203a37; --overseer:#2e2548; --overseer-line:#a28bf5; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--ground); color:var(--text); font:15px/1.5 Inter, "Segoe UI", system-ui, sans-serif; }
+  .wrap { max-width:1180px; margin:0 auto; padding:28px 28px 60px; }
+  .preview { display:inline-block; font-size:12px; letter-spacing:.06em; text-transform:uppercase; color:var(--amber);
+             border:1px solid var(--amber); border-radius:4px; padding:2px 8px; }
+  h1 { font-size:30px; margin:12px 0 4px; }
+  h2 { font-size:20px; margin:44px 0 6px; }
+  p.lead, p.note { color:var(--secondary); margin:4px 0 0; max-width:900px; }
+  p.note { color:var(--muted); font-size:13px; }
+  .grid2 { display:grid; grid-template-columns:1fr 1fr; gap:22px; margin-top:18px; }
+  .card { background:var(--panel); border:1px solid var(--line); border-radius:10px; padding:18px; }
+  .label { font-size:12px; color:var(--muted); letter-spacing:.06em; text-transform:uppercase; }
+
+  /* the ladder */
+  .ladder { display:flex; flex-direction:column; gap:10px; margin-top:14px; }
+  .rung { display:grid; grid-template-columns:150px 1fr 150px; align-items:center; gap:14px; background:var(--raised);
+          border:1px solid var(--line); border-radius:8px; padding:12px 14px; }
+  .rung b { font-size:16px; }
+  .rung .where { color:var(--secondary); font-size:13.5px; }
+  .pill { justify-self:end; font-size:12px; padding:3px 10px; border-radius:999px; border:1px solid; white-space:nowrap; }
+  .built { color:var(--green); border-color:var(--green); }
+  .building { color:var(--blue); border-color:var(--blue); }
+  .next { color:var(--amber); border-color:var(--amber); }
+  .later { color:var(--muted); border-color:var(--strong); }
+  .wins { margin-top:10px; color:var(--secondary); font-size:13.5px; }
+  .never { border:1px solid var(--red); border-radius:8px; padding:12px 14px; margin-top:14px; }
+  .never .label { color:var(--red); }
+  .never ul { margin:6px 0 0 18px; padding:0; color:var(--secondary); font-size:13.5px; }
+
+  /* switches */
+  .switches { display:flex; flex-direction:column; gap:8px; margin-top:12px; }
+  .sw { display:grid; grid-template-columns:44px 1fr 110px; gap:12px; align-items:center; background:var(--raised);
+        border-radius:8px; padding:10px 12px; }
+  .toggle { width:38px; height:22px; border-radius:11px; background:var(--line); position:relative; }
+  .toggle::after { content:""; position:absolute; top:3px; left:3px; width:16px; height:16px; border-radius:50%; background:var(--muted); }
+  .toggle.on { background:var(--blue); } .toggle.on::after { left:19px; background:var(--text); }
+  .sw .t { font-weight:600; } .sw .h { color:var(--muted); font-size:12.5px; }
+
+  /* the chat */
+  .window { background:var(--panel); border:1px solid var(--line); border-radius:10px; overflow:hidden; }
+  .tabs { display:flex; gap:22px; padding:10px 16px; border-bottom:1px solid var(--line); font-size:14px; color:var(--secondary); }
+  .tabs .on { color:var(--text); font-weight:600; border-bottom:2px solid var(--text); padding-bottom:6px; }
+  .banner { margin:10px 12px 0; padding:8px 12px; border-radius:8px; background:#21203a; border:1px solid var(--overseer-line);
+            font-size:13px; color:var(--text); display:flex; justify-content:space-between; gap:10px; }
+  .banner a { color:var(--overseer-line); text-decoration:underline; }
+  .chat { padding:14px 12px 18px; display:flex; flex-direction:column; gap:10px; }
+  .msg { max-width:84%; border-radius:12px; padding:9px 12px 10px; font-size:14px; }
+  .msg .who { font-size:12px; color:var(--secondary); margin-bottom:3px; }
+  .msg .cap { font-size:11.5px; color:var(--muted); margin-top:5px; }
+  .agent { align-self:flex-start; background:var(--agent); border-top-left-radius:4px; }
+  .agent.interim { background:#18233d; font-size:13px; color:var(--secondary); max-width:70%; }
+  .you { align-self:flex-end; background:var(--you); border-top-right-radius:4px; }
+  .overseer { align-self:flex-end; background:var(--overseer); border:1px solid var(--overseer-line); border-top-right-radius:4px; }
+  .overseer .who { color:var(--overseer-line); }
+  .sys { align-self:center; font-size:12px; color:var(--muted); font-family:"JetBrains Mono", Consolas, monospace;
+         border:1px solid var(--line); border-radius:999px; padding:2px 10px; }
+  .sys.ok { color:var(--green); border-color:#1c4f33; }
+  .selected { outline:2px solid var(--text); outline-offset:1px; }
+
+  /* click toggle */
+  .toolbar { display:flex; gap:8px; align-items:center; flex-wrap:wrap; margin-top:12px; font-size:13px; }
+  .btn { border:1px solid var(--strong); border-radius:6px; padding:5px 10px; color:var(--text); }
+  .btn.sel { background:var(--text); color:var(--ground); }
+  .seg { display:inline-flex; border:1px solid var(--strong); border-radius:6px; overflow:hidden; }
+  .seg span { padding:5px 10px; } .seg .sel { background:var(--blue); color:#fff; }
+
+  /* timeline */
+  svg text { font-family:Inter, "Segoe UI", sans-serif; }
+  .legend { display:flex; gap:18px; flex-wrap:wrap; font-size:12.5px; color:var(--muted); margin-top:8px; }
+  .sw-chip { display:inline-block; width:12px; height:12px; border-radius:3px; vertical-align:-1px; margin-right:6px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <span class="preview">Design preview · not a screenshot</span>
+  <h1>The Overseer on a leash, and a chat you can read at a glance</h1>
+  <p class="lead">What is being built today, 7 December, from your notes. The app's real screens replace this page when
+  the builds are merged and recorded.</p>
+
+  <h2>1 · Where you give the Overseer permission</h2>
+  <p class="lead">Three levels. You give it once; the narrowest word wins; only you can give it or take it back, and the ledger records both.</p>
+  <div class="grid2">
+    <div class="card">
+      <div class="label">The levels</div>
+      <div class="ladder">
+        <div class="rung"><b>General</b><span class="where">Settings → The Overseer → "For every workspace". Applied to a workspace once, when it opens, and recorded there as "from your general settings".</span><span class="pill building">building today</span></div>
+        <div class="rung"><b>Workspace</b><span class="where">Settings → "In this workspace", or the Overseer card. Every session Constellate starts here, each with its own cap.</span><span class="pill building">building today</span></div>
+        <div class="rung"><b>Session</b><span class="where">"Keep going until every step is ticked" on one session. At most 5 messages.</span><span class="pill built">built</span></div>
+      </div>
+      <p class="wins">Narrowest word wins: a session you stopped stays stopped; a workspace where you took it back stays without it.</p>
+      <div class="never">
+        <div class="label">Never, at any level</div>
+        <ul>
+          <li>approve or withdraw a rule, a practice or a preference (your sentence, your click)</li>
+          <li>answer a harness's tool-permission prompt</li>
+          <li>push, publish, delete, or raise its own cap</li>
+          <li>write to a session Constellate did not start</li>
+        </ul>
+      </div>
+    </div>
+    <div class="card">
+      <div class="label">Finer permissions, one switch each</div>
+      <div class="switches">
+        <div class="sw"><span class="toggle on"></span><div><div class="t">Keep going on the plan</div><div class="h">When a session stops with steps open: next step, your practices, KISS/DRY/SRP, tests. Cap: messages per session.</div></div><span class="pill building">today</span></div>
+        <div class="sw"><span class="toggle"></span><div><div class="t">Ask for the checks</div><div class="h">After the last tick: "run your tests and tell me what passed". Once per plan.</div></div><span class="pill next">next</span></div>
+        <div class="sw"><span class="toggle"></span><div><div class="t">Answer "shall I continue?"</div><div class="h">Only for the plan's own next step; you see the question first.</div></div><span class="pill later">later</span></div>
+        <div class="sw"><span class="toggle"></span><div><div class="t">Retry after a provider error</div><div class="h">Once per failure, never after a refusal.</div></div><span class="pill later">later</span></div>
+        <div class="sw"><span class="toggle"></span><div><div class="t">Start the next session</div><div class="h">When a session cannot go on. Comes only with a spend cap in money.</div></div><span class="pill later">later</span></div>
+        <div class="sw"><span class="toggle"></span><div><div class="t">Quiet hours · Tell me</div><div class="h">Act only overnight; notify when it acts or stops.</div></div><span class="pill later">later</span></div>
+      </div>
+      <p class="note">Full reasoning: docs/design/overseer-permissions.md</p>
+    </div>
+  </div>
+
+  <h2>2 · The chat: who said what, by where it sits</h2>
+  <p class="lead">The agent on the left. You on the right. The Overseer on the right too, since it speaks for you, but in its own colour and always labelled. Everything that is not words sits in the middle, small. New: what Claude says while it works, which is not recorded today.</p>
+  <div class="grid2">
+    <div class="window">
+      <div class="tabs"><span>Inspector</span><span class="on">Conversation</span><span>Memory</span></div>
+      <div class="banner"><span>Overseer · keeps sessions going in this workspace · from your general settings</span><a>Take back</a></div>
+      <div class="chat">
+        <div class="msg you"><div class="who">You · instruction for this session</div>Continue the plan in PLAN.md.</div>
+        <div class="sys">✓ received · pref-dry-kiss-srp · practice-unit-and-integration-tests</div>
+        <div class="msg agent interim"><div class="who">Claude Code · while working</div>I'll read the plan and the practices first.</div>
+        <div class="sys">read_decision · Read PLAN.md · 4 calls</div>
+        <div class="sys">✎ src/graph.js · src/data.js</div>
+        <div class="msg agent selected"><div class="who">Claude Code</div>Steps 1 and 2 are done: the graph module and the Cypher query, each with a unit test. I stopped before step 3.</div>
+        <div class="msg overseer"><div class="who">Overseer · sent on your behalf</div>You stopped with steps 3, 4 and 5 open. Is the code simple, without repetition, one job per part (KISS, DRY, SRP)? Where are the tests? Next: step 3.<div class="cap">under your workspace permission · 1 of 5</div></div>
+        <div class="msg agent interim"><div class="who">Claude Code · while working</div>Now the UI modules, with a test for each.</div>
+        <div class="sys ok">✓ every step in PLAN.md is ticked</div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="label">Reading it</div>
+      <p class="note" style="color:var(--secondary);font-size:14px">
+        <span class="sw-chip" style="background:var(--agent)"></span>The agent · left · its own tint<br>
+        <span class="sw-chip" style="background:#18233d"></span>The agent while working · smaller, lighter · new<br>
+        <span class="sw-chip" style="background:var(--you)"></span>You · right<br>
+        <span class="sw-chip" style="background:var(--overseer);outline:1px solid var(--overseer-line)"></span>The Overseer · right · its own colour · "on your behalf"<br>
+        <span class="sw-chip" style="border:1px solid var(--strong)"></span>Calls, files, checks, deliveries · centred chips
+      </p>
+      <div class="label" style="margin-top:22px">Clicking the picture</div>
+      <div class="toolbar"><span class="btn sel">Essential</span><span class="btn">Full detail</span><span class="btn">Less motion</span>
+        <span class="seg"><span>Click opens:</span><span>Inspector</span><span class="sel">Chat</span></span></div>
+      <p class="note" style="margin-top:10px">With "Chat", a click on a reply, a message, a call, a file or a check opens the Conversation at that row, outlined. A mark with no chat row (a rule revision, a delivery) still opens the Inspector. The same choice is in Settings.</p>
+      <p class="note">Exact tints are chosen by the build for AA contrast; the positions and the labels are the design.</p>
+    </div>
+  </div>
+
+  <h2>3 · The Timeline gets room</h2>
+  <p class="lead">Each lane reserves bands for its labels above and below, so nothing crosses into a neighbour; crowded labels stagger to a second row or shorten with "+n". Marks never move off their recorded time.</p>
+  <div class="grid2">
+    <div class="card">
+      <div class="label">Today</div>
+      <svg viewBox="0 0 520 210" width="100%">
+        <text x="8" y="40" fill="#f0efec" font-size="13">You</text>
+        <text x="8" y="88" fill="#f0efec" font-size="13">Author</text>
+        <text x="8" y="160" fill="#f0efec" font-size="13">Coding 2</text>
+        <line x1="90" y1="36" x2="510" y2="36" stroke="#27324d"/><line x1="90" y1="84" x2="510" y2="84" stroke="#27324d"/><line x1="90" y1="156" x2="510" y2="156" stroke="#27324d"/>
+        <text x="150" y="26" fill="#c3c2b7" font-size="11">1 earlier · This project is built with…</text>
+        <text x="130" y="62" fill="#c3c2b7" font-size="11">I wrote the plan to PLAN.md (five st…</text>
+        <text x="290" y="60" fill="#c3c2b7" font-size="11">5 earlier · Step 5 isn't open, and I…</text>
+        <circle cx="200" cy="36" r="5" fill="none" stroke="#f0efec"/><circle cx="330" cy="36" r="5" fill="none" stroke="#f0efec"/>
+        <circle cx="150" cy="84" r="4" fill="#9299ab"/><circle cx="360" cy="84" r="4" fill="#9299ab"/><circle cx="380" cy="84" r="4" fill="#9299ab"/>
+        <text x="330" y="138" fill="#c3c2b7" font-size="11">Delivery Delivery</text>
+        <g fill="none" stroke="#ffb600"><path d="M380 150 l6 6 -6 6 -6 -6z"/><path d="M392 150 l6 6 -6 6 -6 -6z"/><path d="M398 162 l6 6 -6 6 -6 -6z"/><path d="M408 160 l6 6 -6 6 -6 -6z"/></g>
+        <text x="300" y="176" fill="#c3c2b7" font-size="11">16 calls</text><text x="372" y="176" fill="#c3c2b7" font-size="11">4 c…</text>
+        <text x="296" y="192" fill="#9299ab" font-size="10">graph.js data.js</text><text x="372" y="190" fill="#9299ab" font-size="10">data.js</text>
+        <rect x="120" y="48" width="320" height="22" fill="none" stroke="#ef443e" stroke-dasharray="4 3"/>
+        <rect x="290" y="164" width="140" height="34" fill="none" stroke="#ef443e" stroke-dasharray="4 3"/>
+      </svg>
+      <p class="note">Red dashes: where labels collide today (from the 7 December take).</p>
+    </div>
+    <div class="card">
+      <div class="label">After</div>
+      <svg viewBox="0 0 520 260" width="100%">
+        <text x="8" y="44" fill="#f0efec" font-size="13">You</text>
+        <text x="8" y="112" fill="#f0efec" font-size="13">Author</text>
+        <text x="8" y="196" fill="#f0efec" font-size="13">Coding 2</text>
+        <rect x="90" y="14" width="420" height="48" fill="#141d33"/><rect x="90" y="80" width="420" height="52" fill="#141d33"/><rect x="90" y="150" width="420" height="100" fill="#141d33"/>
+        <line x1="90" y1="40" x2="510" y2="40" stroke="#27324d"/><line x1="90" y1="108" x2="510" y2="108" stroke="#27324d"/><line x1="90" y1="192" x2="510" y2="192" stroke="#27324d"/>
+        <text x="150" y="28" fill="#c3c2b7" font-size="11">1 earlier · This project is built with…</text>
+        <circle cx="200" cy="40" r="5" fill="none" stroke="#f0efec"/><circle cx="330" cy="40" r="5" fill="none" stroke="#f0efec"/>
+        <text x="330" y="58" fill="#c3c2b7" font-size="11">+5 · Step 5 isn't open…</text>
+        <text x="130" y="96" fill="#c3c2b7" font-size="11">I wrote the plan to PLAN.md…</text>
+        <circle cx="150" cy="108" r="4" fill="#9299ab"/><circle cx="360" cy="108" r="4" fill="#9299ab"/><circle cx="380" cy="108" r="4" fill="#9299ab"/>
+        <text x="330" y="166" fill="#c3c2b7" font-size="11">Delivery</text><text x="396" y="178" fill="#c3c2b7" font-size="11">Delivery</text>
+        <g fill="none" stroke="#ffb600"><path d="M380 186 l6 6 -6 6 -6 -6z"/><path d="M392 186 l6 6 -6 6 -6 -6z"/><path d="M398 186 l6 6 -6 6 -6 -6z"/><path d="M408 186 l6 6 -6 6 -6 -6z"/></g>
+        <text x="296" y="214" fill="#c3c2b7" font-size="11">16 calls</text><text x="390" y="214" fill="#c3c2b7" font-size="11">4 calls</text>
+        <text x="296" y="234" fill="#9299ab" font-size="10">graph.js · data.js</text><text x="390" y="246" fill="#9299ab" font-size="10">data.js</text>
+      </svg>
+      <p class="note">Same times, more height: labels in their own bands, staggered where needed.</p>
+    </div>
+  </div>
+
+  <h2>4 · A new workspace looks new</h2>
+  <p class="lead">Finding 9: a fresh workspace opened with the checkpoint demo's title and task card. After the fix it shows its own name and "No sessions yet · Start a session to begin"; the checkpoint demo looks exactly as before.</p>
+</div>
+</body>
+</html>
