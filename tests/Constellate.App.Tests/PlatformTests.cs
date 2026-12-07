@@ -129,8 +129,7 @@ public sealed class PlatformTests
         {
             Path = "/opt/homebrew/bin:/usr/bin:/bin",
             Variables = { ["TERM"] = "xterm-256color" },
-            ShellOutput = ToolSearch.PathMarker + "/should/not/be/used
-",
+            ShellOutput = ToolSearch.PathMarker + "/should/not/be/used\n",
             Files = { "/opt/homebrew/bin/git", "/usr/bin/git" }
         };
         var mac = new MacPlatform(fake.Host);
