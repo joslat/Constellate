@@ -1,7 +1,7 @@
 # Walk along with me: the shot list
 
 One entry for each picture in [the guide](README.md), in the guide's order: where the picture comes from, what is
-drawn on it, and its file in `images/`. Every picture is a real still or frame of the live take; nothing is drawn that
+drawn on it, and its file in `images/`. Every picture but three is a real still or frame of the live take (the two pictures of the page in a browser were taken outside the app's window, and one picture is from the earlier take that evening, each labelled); nothing is drawn that
 the take did not record. A step the take has no picture of keeps its place in the guide with the note *No picture of
 this step in the 7 December take*, listed at the end.
 

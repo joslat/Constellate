@@ -14,7 +14,7 @@ Each line is marked with what it plays over:
 - `[guide: install]` is the guide's own text on screen: the take recorded the app's window only, so there is no
   terminal footage.
 
-Nothing is shown that the take did not record. Every line below says what the pictures show: in the take, the first
+Nothing in the walkthrough is shown that the take did not record; the closing shot of the explorer is the public browser explorer. Every line below says what the pictures show: in the take, the first
 session proposed two items, because the preference and the practice were already in the owner's personal memory; the
 operating script typed the owner's words and pressed the buttons, on the owner's standing instruction.
 
@@ -148,9 +148,9 @@ operating script typed the owner's words and pressed the buttons, on the owner's
   made.
 - `[39]` A triangle on the lane is a delivery. A ring is a file. The white ring with a dot is your sentence. White is
   yours.
-- `[39]` Dashed means not settled: waiting on you, or not reported. Amber means it needs your eye. The amber diamonds
+- `[39]` Dashed means not settled: waiting on you, or not reported. Amber means it needs your eye. The amber diamond on a lane is the Overseer's message; the ones just under it are what was recorded of it. Those diamonds
   are the Overseer's messages.
-- `[39]` A square would be a check, with a tick or a cross. There is none here: the sessions could not run their tests,
+- `[39]` A square would be a check, with a tick or a cross. No test result was recorded here: the sessions could not run their tests,
   and nothing is drawn that was not observed.
 
 ## 11. Relate under the hood · 108 words · 43 s
@@ -162,7 +162,7 @@ operating script typed the owner's words and pressed the buttons, on the owner's
   agent writes becomes a statement.
 - `[guide: query 06 and 07]` And this very run ships with the repository, as a Relate store you can query. Ask it what
   is kept at each level, and how the Overseer kept the sessions going.
-- `[browser: the explorer]` No install at all? The explorer runs Relate in your browser, with the Cypher behind every
+- `[explorer: in a browser]` No install at all? The explorer runs Relate in your browser, with the Cypher behind every
   picture.
 
 ## 12. Close · 37 words · 15 s

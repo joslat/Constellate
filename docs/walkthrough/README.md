@@ -8,7 +8,7 @@ The task is "What can I cook?": one web page where you tick the ingredients you 
 can make. Allow about an hour, most of it installing and waiting for Claude Code. In the run shown here, the three
 sessions took about eleven minutes, from 20:12 to 20:23 UTC.
 
-Every picture on this page is a still or a frame of one live run of the app, with real Claude Code, recorded from
+Every picture on this page but three is a still or a frame of one live run of the app, with real Claude Code, recorded from
 start to finish on 7 December 2026. The app was built from commit `3f78f18` of this repository (version 1.0.0); the
 first session ran `claude-sonnet-5-5`, as Claude Code reported at startup. In the pictures the workspace is called
 `take-8dec-b`. The numbers in a picture are named in the band under it, and the band says which moment of
@@ -184,7 +184,7 @@ Settings. On the right is the side panel with three tabs: Inspector, Conversatio
 
 The picture is the form as it opened; the recording holds no frame of it filled in. In the run, **Keep this chat**
 was ticked for the first session, and when that session's Claude Code exited, the Timeline said *Claude Code process
-exited. The chat is kept.* (picture 26).
+exited. The chat is kept.* (the picture of the header with **Take back**).
 
 ## 4. The first implementation, and what to tell Claude
 
@@ -247,7 +247,7 @@ When the session stops, `PLAN.md` is written and its proposals wait for you. A b
 preference and the practice were already in the owner's personal memory, kept in an earlier workspace on 7 December,
 and this new workspace gave them to the session when it read them. It said so while it worked: *"The preference and
 practice are already saved and approved with your exact words, so I'll only propose the other two."* Part 7 shows
-its chat (picture 22). With an empty personal memory, the brief asks for all four to be proposed; approve each one
+its chat (the picture of session 1's chat). With an empty personal memory, the brief asks for all four to be proposed; approve each one
 as below.
 
 ## 5. Approve: your sentence becomes the memory
@@ -382,7 +382,7 @@ pwsh demo/live.ps1
 ```
 
 Start a session there. It receives your personal items, read from your home store and marked as personal. In Memory,
-the Workspace scope lists them under **FROM YOUR PERSONAL MEMORY** (picture 13), as read-only copies that are never
+the Workspace scope lists them under **FROM YOUR PERSONAL MEMORY** (the picture of the Workspace scope's list), as read-only copies that are never
 written to `.mind/`. Select one: the Inspector says where it came from and to whom it was given.
 
 *No picture of this step in the 7 December take: no personal copy was selected in it.*
@@ -391,7 +391,7 @@ written to `.mind/`. Select one: the Inspector says where it came from and to wh
 
 Without the Overseer, when a session stops with steps open, you read its plan and type "go on with step 3, and
 remember the tests". The Overseer drafts that message for you, from a fixed template and with no model: the open
-steps, the next one, the questions you would ask, and the items the session received, quoted. It sends it only with
+steps, the next one, the questions you would ask, and the practices, preferences and task items the session received, quoted. It sends it only with
 your permission.
 
 ### Give it permission once, for the workspace
@@ -463,7 +463,7 @@ In the run it sent three follow-ups to Coding 2, each turn succeeded, and it sto
 ![Every step of PLAN.md ticked: three follow-ups on the lane, the files Coding 2 wrote, tests among them](images/30-every-step-ticked.png)
 
 The sessions wrote unit tests and an integration test, but could not run them: they have no shell. They said so.
-Coding 2 reported: *"I haven't run any of the code, because it needs the Relate WASM build served over http."*
+Coding 2 reported: *"I can't run anything in this session because Bash is disabled."*
 
 **What it never does.** It never approves a rule. It never answers a permission prompt. It never writes to a session
 Constellate did not start. It does not grade the code or tick a step: it asks.
@@ -492,7 +492,7 @@ Start a third session on the open task, with this instruction. It says nothing a
 > after the first new step and report.
 
 Coding 3 receives the rule, the item for this task, the preference and the practice from the shared memory: four
-deliveries, as the ledger records. When it stopped, the Overseer quoted them again and kept it going: four follow-ups
+deliveries, as the ledger records. When it stopped, the Overseer quoted the practice, the preference and the task's item again and kept it going: four follow-ups
 in the run, until all ten steps of `PLAN.md` were ticked. Open the page again to see the new list. With eggs, flour
 and milk ticked it says *Just one ingredient away: Pancakes (missing: butter)*; with butter too, *I can cook:
 Pancakes* and *Just one ingredient away: Omelette (missing: salt)*.
@@ -520,8 +520,8 @@ Everything drawn can be clicked. A click shows the item in the side panel tab yo
 - On **Conversation**, the chat scrolls to where the item begins, or to what led to it, and the row glows for a
   moment. (With **Less motion** on, it jumps there.)
 
-*No picture of this step in the 7 December take: no still shows a click with the Inspector tab open. Pictures 10 and
-31 show what the Inspector shows for a selected proposal and a selected file.*
+*No picture of this step in the 7 December take: no still shows a click with the Inspector tab open. The pictures of a selected proposal and of the opened
+file show what the Inspector shows for each.*
 
 ![A click on the Overseer's mark with the Conversation tab open: the chat goes to its message](images/36-click-conversation.png)
 
@@ -549,13 +549,15 @@ Starchart is the visual notation the app draws in. Its full description is in
 | ◎ a white ring with a dot | Your sentence. White is yours |
 | Dashed | Not settled: a proposal waiting on you (amber ◇), an assumption, or a fact not reported |
 | Three turning arcs and a tool's name (Workspace); a bead under the lane, hollow while open (Timeline) | A session at work, and the tool it is calling |
-| ◆ amber on a session's lane; a violet chat bubble on your side | A message the Overseer sent for you |
-| ◇ amber just under the lane, beside it | What was recorded of that message: acknowledged, a successful turn |
+| An amber diamond on a session's lane; a violet chat bubble on your side | A message the Overseer sent for you |
+| Amber diamonds just under that lane, beside it | What was recorded of that message: acknowledged, a successful turn |
 | Left to right | Time. Above a session is what it was given; below it, what it made |
 
 Colour has few meanings. Amber means it needs your eye: a proposal, or work done under a rule that has since been
 replaced. Red means failure. What cannot be observed is drawn dashed or said as "not reported"; no number is made up.
-The run in the pictures has no check: the sessions could not run their tests, so none was recorded.
+No test result was recorded in this run (no □ on any lane): the sessions could not run their tests. The *Behaviour check*
+the Inspector shows for a file, as in the picture of the opened page, is different: Constellate works it out from the
+ledger, for example *Rule issued before this file was written: passed*.
 
 ![The Timeline at the end of the run, with each kind of mark named](images/39-starchart-timeline.png)
 
@@ -633,7 +635,7 @@ Keep `--read-only`: it opens the store without changing it.
 the text Relate returns on `demo/walkthrough.rl`.*
 
 **In the app.** Where the Inspector draws a path back to your words, its **FROM RELATE** section has **Show the
-Cypher** and **Run on the store** (picture 10): the statement Relate runs, its parameters, and on a click its rows and
+Cypher** and **Run on the store** (the picture of a selected proposal): the statement Relate runs, its parameters, and on a click its rows and
 how long it took.
 
 **In your browser.** [The explorer](../explore/) runs Relate's WebAssembly build in the page, with nothing to install:
@@ -658,6 +660,6 @@ start and end, and each message the Overseer sent or why it stopped. The newest 
 item's words, chat text, a brief, a prompt, a reply, file contents or a key. Open it from **Settings › Diagnostics ›
 Open the log folder**; **Copy a run summary** there is for a bug report. What each line holds:
 [Diagnostics](../cross-platform/diagnostics.md). The run in the pictures logged one line for each of the Overseer's
-seven messages and, for each session, one line when it stopped sending: *every step ticked*.
+seven messages and, for Coding 2 and Coding 3, one line when it stopped sending: *every step ticked*.
 
 To remove Constellate, delete the clone and the folders above. It installs nothing system-wide.
