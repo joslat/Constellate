@@ -151,7 +151,7 @@ public sealed partial class MainWindow
         if (grant is null && notice is null && draft is null && unavailable is null && !underWorkspace) return;
         Section("OVERSEER · PLAN");
         if (notice is not null) Detail(notice, name: "OverseerPlanNotice");
-        var sentByItself = grant is null && RenderOverseerWorkspace(session, offerGrant: false, AddControl);
+        var sentByItself = grant is null && RenderOverseerWorkspace(session, offerGrant: false);
         if (grant is not null)
         {
             var left = grant.Cap - SentUnder(grant);
@@ -183,7 +183,7 @@ public sealed partial class MainWindow
                 });
                 Detail("Send sends this message once. Keep going sends the next draft after each stop, at most " + cap +
                     " messages, until every step is ticked, a turn fails or is interrupted, or you revoke it.");
-                if (WorkspaceGrantInForce() is null) RenderOverseerWorkspace(session, offerGrant: true, AddControl);
+                if (WorkspaceGrantInForce() is null) RenderOverseerWorkspace(session, offerGrant: true);
             }
             else Detail("Send sends this message once.");
         }
@@ -195,7 +195,7 @@ public sealed partial class MainWindow
             var button = ActionButton(label, click);
             button.Name = name;
             button.Tag = session.Id;
-            button.IsEnabled = _sessionCommandAction.IsCompleted && _overseerPermissionAction.IsCompleted;
+            button.IsEnabled = _sessionCommandAction.IsCompleted;
             _details.Children.Add(button);
         }
     }

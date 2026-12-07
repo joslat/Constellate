@@ -271,7 +271,7 @@ public sealed partial class MainWindow
     /// stopped, and "Stop for this session"; or, when no grant is in force, the way to give one. True when the session is under
     /// the grant, so the card offers no per-session "Keep going".
     /// </summary>
-    private bool RenderOverseerWorkspace(SessionNode session, bool offerGrant, Action<string, string, Action> addControl)
+    private bool RenderOverseerWorkspace(SessionNode session, bool offerGrant)
     {
         var scene = _controller.Scene;
         if (WorkspaceGrantInForce() is not { } grant)
@@ -279,7 +279,7 @@ public sealed partial class MainWindow
             if (offerGrant)
             {
                 var cap = _settings.Number(SettingsCatalog.OverseerMessagesPerSession);
-                addControl(WorkspacePermission, "OverseerPlanGiveWorkspace",
+                AddControl(WorkspacePermission, "OverseerPlanGiveWorkspace",
                     () => ChangeOverseerPermission(workspace => workspace.GiveOverseerPermissionAsync(cap, _windowLifetime.Token)));
                 Detail("For every session Constellate starts in this workspace, up to " + cap + " messages each, recorded in its ledger until you take it back.");
             }
@@ -295,8 +295,18 @@ public sealed partial class MainWindow
         if ((run?.Ended ?? run?.Notice) is { } notice) Detail(notice, name: "OverseerWorkspaceNotice");
         Detail("Keeps this session going under your workspace permission · " + SentUnderGrant(session.Id, grant.Source) + " of " + CapOf(grant) +
             " messages sent", name: "OverseerPlanWorkspace");
-        addControl("Stop for this session", "OverseerPlanStopSession",
+        AddControl("Stop for this session", "OverseerPlanStopSession",
             () => ChangeOverseerPermission(workspace => workspace.StopOverseerForSessionAsync(session.Id, _windowLifetime.Token)));
         return true;
+
+        // Giving or stopping a permission is never held back by a message on its way: only by another change being recorded.
+        void AddControl(string label, string name, Action click)
+        {
+            var button = ActionButton(label, click);
+            button.Name = name;
+            button.Tag = session.Id;
+            button.IsEnabled = _overseerPermissionAction.IsCompleted;
+            _details.Children.Add(button);
+        }
     }
 }
