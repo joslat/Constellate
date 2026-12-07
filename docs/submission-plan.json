@@ -467,7 +467,7 @@
     { "id": "U1", "phase": 5, "order": 73, "title": "The app feels fast and smooth: measured first, then the worst three fixed",
       "what": "The owner, 7 December: streamline the user experience, make the UI super good and responsive. Measured with the run log and headless timing on the walkthrough ledger and the checkpoint recording: start to first frame, opening a workspace, a click to the Inspector and to the chat, scrubbing and replay frame times, the chat with hundreds of rows, a live refresh. The three slowest or roughest fixed, with before and after numbers; small UX frictions found on the way fixed if cheap. No rewrites. Constellate is meant for short to medium tasks: it slows past about 20,000 entries, so the demo stays well inside that.",
       "doneWhen": "Before and after numbers for each fixed item, committed; the full app tests pass.",
-      "owner": "Claude", "lane": "App", "est": 1, "deps": ["W19", "W20"], "status": "doing", "needs": "", "needsWhat": "", "jury": ["working", "useful"], "stretch": "" },
+      "owner": "Claude", "lane": "App", "est": 1, "deps": ["W19", "W20"], "status": "done", "needs": "", "needsWhat": "", "jury": ["working", "useful"], "stretch": "" },
 
     { "id": "WA0", "phase": 8, "order": 74, "title": "Starchart: name the visual language",
       "what": "The owner, 7 December, liked Starchart. The visual language for coding agents is named Starchart (a visual notation for coding agents; the Night theme is its colours). Renamed in the docs, the guide, the film captions and the README; the design doc keeps its file name with the new title. The owner is credited as its designer in the doc.",
