@@ -121,7 +121,7 @@ public sealed partial class LiveWorkspaceSession
     {
         using var cancellation = CancellationTokenSource.CreateLinkedTokenSource(ct, baselineLifetime.Token);
         if (attempt is not null) await host!.WorkspaceTasks.SaveLifecycleAsync(attempt, cancellation.Token).ConfigureAwait(false);
-        using var scope = host!.ReopenTaskSession(record.Task, record.RuleReadOnly);
+        using var scope = host!.ReopenTaskSession(record.Task, record.Session, record.RuleReadOnly);
         // The observation the launcher made when that process exited, recorded now that the owner has ended the chat.
         await scope.RecordAsync(new(0, "task-run:" + record.Session + ":" + SceneKind.SessionEnded, record.LastExitAt!.Value, Workspace,
             record.Session, HarnessId.ClaudeCode, SceneKind.SessionEnded, Observed.Observed,
@@ -197,7 +197,9 @@ public sealed partial class LiveWorkspaceSession
             if (!CanResumeChat(session)) throw new InvalidOperationException("This chat cannot be resumed at this position.");
             ct.ThrowIfCancellationRequested();
             var record = keptChats[session.Id];
-            var brief = ledger!.Controller.Scene.TaskBriefs[record.Task];
+            // A session that continued a task was told its own instruction, not the task's brief.
+            var brief = ledger!.Controller.Scene.TaskContinuations.GetValueOrDefault(session.Id)?.Instruction ??
+                ledger.Controller.Scene.TaskBriefs[record.Task];
             briefStop?.Dispose();
             var stop = new CancellationTokenSource();
             briefStop = stop;

@@ -4,6 +4,7 @@ using System.Text.Json;
 using Avalonia.Controls;
 using Avalonia.Headless;
 using Avalonia.Headless.XUnit;
+using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.LogicalTree;
 using Avalonia.Threading;
@@ -178,7 +179,8 @@ public sealed class WalkthroughEndToEndTests(ITestOutputHelper output)
             walk.WorkspaceScope();
             await walk.EndAsync(one);
 
-            // ── Session 2: given the rule, the preference and the practice. It ticks steps 1 and 2 and stops. ─────────────────
+            // ── Session 2 continues the open task: given the rule, the preference, the practice and the task's own item. ───────
+            // It ticks steps 1 and 2 and stops.
             script.Reset();
             script.SkipLookup(1);
             script.Calls(1, Read(RuleKey), Read(PreferenceKey), Read(PracticeKey), Read(TaskKey));
@@ -188,26 +190,32 @@ public sealed class WalkthroughEndToEndTests(ITestOutputHelper output)
             script.Writes(2, ("index.html", Page), ("src/app.js", AppModule), ("PLAN.md", Plan(3, 5)));
             script.Writes(3, ("tests/match.test.js", "import { match } from '../src/match.js';\n"), ("PLAN.md", Plan(4, 5)));
             script.Writes(4, ("tests/page.test.js", "// The page answers Pancakes.\n"), ("PLAN.md", Plan(5, 5)));
+            // The form's default is to continue the open task, session 1's: session 2 works on the same task, with its own words.
             var two = await walk.StartSessionAsync(NextBrief);
-            Assert.NotEqual(one.Task, two.Task);
-            // Every session started from the form is a new task: the item kept for session 1's task is not given to it.
-            // Its fourth call, read_decision of that item's key, is refused as not found, and nothing is given.
-            var refused = walk.Journal("call").Last();
-            Assert.Equal(("read_decision", true), (refused.GetProperty("name").GetString(), refused.GetProperty("error").GetBoolean()));
-            Assert.Contains("not_found", refused.GetProperty("content").GetString(), StringComparison.Ordinal);
-            Assert.DoesNotContain(walk.Controller.Scene.Deliveries, delivery => delivery.Session == two.Id && delivery.Revision == Head(TaskKey).Id);
-            Assert.Equal(new[] { "Rule · " + RuleKey, "Preference · " + PreferenceKey, "Practice · " + PracticeKey }, walk.GivenLines(two));
+            Assert.Equal(one.Task, two.Task);
+            Assert.NotEqual(one.Id, two.Id);
+            // What it was told is its own instruction; the task's brief stays as session 1's owner wrote it.
+            Assert.Equal((1, NextBrief), (walk.Journal("message").Last().GetProperty("turn").GetInt32(), walk.Journal("message").Last().GetProperty("text").GetString()));
+            Assert.Equal(Brief, walk.Controller.Scene.TaskBriefs[one.Task!]);
+            walk.ShowsTaskAndInstruction(two, Brief, NextBrief);
+            walk.ShowsTaskAndInstruction(one, Brief, null);
+            // The item kept "for this task" reaches it: all four reads are answered, the fourth marked for this task.
+            Assert.All(walk.Journal("call").TakeLast(4), call => Assert.False(call.GetProperty("error").GetBoolean()));
+            Assert.Contains(walk.Controller.Scene.Deliveries, delivery => delivery.Session == two.Id && delivery.Revision == Head(TaskKey).Id);
+            Assert.Equal(new[] { "Rule · " + RuleKey, "Preference · " + PreferenceKey, "Practice · " + PracticeKey, "Practice · " + TaskKey + " · for this task" },
+                walk.GivenLines(two));
             // Each delivery is drawn on the Timeline, in session 2's lane.
             Assert.All(walk.Controller.Scene.Deliveries.Where(delivery => delivery.Session == two.Id),
                 delivery => Assert.Contains(delivery.Packet, walk.TimelineMarks()));
             // A workspace key wins over the personal copy: nothing given to it says "from your personal memory".
             Assert.All(walk.Controller.Scene.Deliveries.Where(delivery => delivery.Session == two.Id),
-                delivery => Assert.Equal(DecisionScope.Workspace, walk.Controller.Scene.RevisionOf(delivery.Revision)!.Scope));
+                delivery => Assert.NotEqual(DecisionScope.Personal, walk.Controller.Scene.RevisionOf(delivery.Revision)!.Scope));
             Assert.DoesNotContain(walk.InspectorTexts(), text => text?.Contains(FromPersonal, StringComparison.Ordinal) == true);
 
-            // The Overseer's draft names steps 3 to 5, quotes the items with their scope and asks about KISS, DRY, SRP and the tests.
+            // The Overseer's draft names steps 3 to 5, quotes the items with their scope, the task's own among them, and asks about
+            // KISS, DRY, SRP and the tests.
             walk.Inspect(two);
-            var second = Draft([3, 4, 5], ("Preference", PreferenceSaid), ("Practice", PracticeSaid));
+            var second = Draft([3, 4, 5], ("Preference", PreferenceSaid), ("Practice", PracticeSaid), ("For this task, practice", TaskSaid));
             Assert.Equal(second, await walk.DraftAsync());
             Assert.Contains("(KISS, DRY, SRP)? Where are the unit and integration tests?", second, StringComparison.Ordinal);
             await walk.QuietAsync();
@@ -219,8 +227,8 @@ public sealed class WalkthroughEndToEndTests(ITestOutputHelper output)
             await walk.UntilAsync(() => walk.Named("OverseerPlanNotice") == Done, "keep going ended");
             await walk.QuietAsync();
             var sent = walk.OverseerCommands(two);
-            Assert.Equal(new[] { second, Draft([4, 5], ("Preference", PreferenceSaid), ("Practice", PracticeSaid)),
-                Draft([5], ("Preference", PreferenceSaid), ("Practice", PracticeSaid)) }, sent.Select(command => command.Text));
+            Assert.Equal(new[] { second, Draft([4, 5], ("Preference", PreferenceSaid), ("Practice", PracticeSaid), ("For this task, practice", TaskSaid)),
+                Draft([5], ("Preference", PreferenceSaid), ("Practice", PracticeSaid), ("For this task, practice", TaskSaid)) }, sent.Select(command => command.Text));
             Assert.Equal(new[] { 1, 2, 3 }, sent.Select(command => command.OverseerPlan!.Ordinal));
             Assert.All(sent, command => Assert.True(command.OverseerPlan!.Standing && command.ByOverseer));
             Assert.Single(sent.Select(command => command.OverseerPlan!.Permission).Distinct());
@@ -278,7 +286,7 @@ public sealed class WalkthroughEndToEndTests(ITestOutputHelper output)
             // Go to start, then Play recording, then Go to end leave the scene as it was.
             await walk.ReplayTransportLeavesTheSceneAsItWasAsync();
 
-            // ── Session 3, a new task, is told nothing about the practices. ────────────────────────────────────────────────────
+            // ── Session 3, started as a new task, is told nothing about the practices. ─────────────────────────────────────────
             await walk.EndAsync(two);
             script.Reset();
             script.SkipLookup(1);
@@ -286,7 +294,8 @@ public sealed class WalkthroughEndToEndTests(ITestOutputHelper output)
             script.Writes(1, ("PLAN.md", Plan(5, 7)));
             script.Writes(2, ("src/short.js", "export const short = () => [];\n"), ("PLAN.md", Plan(6, 7)));
             script.Writes(3, ("tests/short.test.js", "import { short } from '../src/short.js';\n"), ("PLAN.md", Plan(7, 7)));
-            var three = await walk.StartSessionAsync(LaterBrief);
+            var three = await walk.StartSessionAsync(LaterBrief, newTask: true);
+            Assert.NotEqual(one.Task, three.Task);
             // What it was told is its brief, which names none of the four.
             var told = walk.Journal("message").Last();
             Assert.Equal((1, LaterBrief), (told.GetProperty("turn").GetInt32(), told.GetProperty("text").GetString()));
@@ -330,11 +339,46 @@ public sealed class WalkthroughEndToEndTests(ITestOutputHelper output)
             foreach (var (name, items) in shown)
                 Assert.Equal(items.OrderBy(item => item.Rung, StringComparer.Ordinal).ThenBy(item => item.Key, StringComparer.Ordinal).ThenBy(item => item.Words, StringComparer.Ordinal),
                     rows.Where(row => row[0] == name).Select(row => new GivenItem(row[2], row[3], row[4], row[5])));
-            Assert.Equal(new[] { Brief, NextBrief, LaterBrief }, rows.Select(row => row[1]).Distinct());
-            // The task rung appears once, for the session of that task; the rule's words are the owner's, as approved.
-            Assert.Equal(new[] { "Coding 1", Brief, "task", "practice", TaskKey, TaskSaid }, Assert.Single(rows, row => row[2] == "task"));
+            // Sessions 1 and 2 worked on one task, whose brief is session 1's; session 3 on its own.
+            Assert.Equal(new[] { Brief, LaterBrief }, rows.Select(row => row[1]).Distinct());
+            // The task rung appears for each session of that task, and for no other; the rule's words are the owner's, as approved.
+            Assert.Equal(new[] { new[] { "Coding 1", Brief, "task", "practice", TaskKey, TaskSaid }, new[] { "Coding 2", Brief, "task", "practice", TaskKey, TaskSaid } },
+                rows.Where(row => row[2] == "task"));
             Assert.Equal(RuleApproved, Assert.Single(rows, row => row[0] == "Coding 3" && row[4] == RuleKey)[5]);
             Assert.DoesNotContain(rows, row => row[2] == "personal");
+
+            // ── Workspace A, opened again: the same sessions on the same tasks, and session 2's own words beside the brief. ──────
+            var existing = await WorkspaceSelection.OpenAsync(first.Checkout, ct);
+            walk = await Walk.OpenAsync(output, options with { WorkspacePath = existing.Checkout, DesktopSelection = existing }, script, controlled: true);
+            await walk.Owner.PersonalOverlaySync.WaitAsync(TimeSpan.FromSeconds(90), ct);
+            var again = walk.Controller.Scene;
+            Assert.Equal(new[] { ((string?)"Coding 1", one.Task), ("Coding 2", one.Task), ("Coding 3", three.Task) },
+                new[] { one, two, three }.Select(session => (again.Sessions[session.Id].Name, again.Sessions[session.Id].Task)));
+            Assert.Equal((one.Task, NextBrief), (again.TaskContinuations[two.Id].Task, again.TaskContinuations[two.Id].Instruction));
+            Assert.Equal(new[] { two.Id }, again.TaskContinuations.Keys);
+            walk.ShowsTaskAndInstruction(two, Brief, NextBrief);
+            walk.ShowsTaskAndInstruction(one, Brief, null);
+            walk.ShowsTaskAndInstruction(three, LaterBrief, null);
+            // The open task now is session 3's: its session started last and it has no outcome. The form offers to continue it.
+            Assert.Equal(three.Task, again.OpenTask);
+            Assert.Equal("Continue: " + LaterBrief, walk.FormDefault());
+            // Replay: at the moment session 2 started, the clock shows the same task, brief and instruction, read-only.
+            var startedTwo = walk.Controller.Document.Records.Single(record => record.Event.Kind == SceneKind.SessionStarted && record.Event.Session == two.Id).Event.Seq;
+            walk.Controller.Seek(startedTwo);
+            walk.Settle();
+            Assert.True(walk.Controller.IsReplay);
+            Assert.Equal((one.Task, NextBrief), (walk.Controller.Scene.Sessions[two.Id].Task, walk.Controller.Scene.TaskContinuations[two.Id].Instruction));
+            Assert.Equal(one.Task, walk.Controller.Scene.OpenTask);
+            walk.ShowsTaskAndInstruction(two, Brief, NextBrief);
+            // Before the continuation was recorded, the session and its words are not there.
+            walk.Controller.Seek(again.TaskContinuations[two.Id].Sequence - 1);
+            walk.Settle();
+            Assert.False(walk.Controller.Scene.TaskContinuations.ContainsKey(two.Id));
+            Assert.False(walk.Controller.Scene.Sessions.ContainsKey(two.Id));
+            walk.Click("LiveButton");
+            Assert.False(walk.Controller.IsReplay);
+            await walk.DisposeAsync();
+            walk = null;
 
             // ── Workspace B, fresh, with the same home store: its first session is given your preference and practice. ─────────
             var other = WorkspaceSelection.New(paths.Root, "cooking-b");
@@ -583,14 +627,31 @@ public sealed class WalkthroughEndToEndTests(ITestOutputHelper output)
             }
         }
 
-        /// <summary>The owner starts a session from the window's form, with file tools, and its first turn finishes.</summary>
-        internal async Task<SessionNode> StartSessionAsync(string brief, bool keepChat = false)
+        /// <summary>
+        /// The owner starts a session from the window's form, with file tools, and its first turn finishes. The form's default
+        /// place is kept (the open task when there is one, a new task otherwise) unless <paramref name="newTask"/> chooses a
+        /// new task. The default is checked on every start.
+        /// </summary>
+        internal async Task<SessionNode> StartSessionAsync(string brief, bool keepChat = false, bool newTask = false)
         {
             Controller.SetView(ReplayView.Timeline);
             Settle();
             var earlier = Controller.Scene.Sessions.Keys.ToHashSet(StringComparer.Ordinal);
+            var open = Controller.Scene.OpenTask;
             Click("StartOwnedSession");
             var form = Assert.Single(Window.OwnedWindows, dialog => dialog.Name == "OwnedSessionForm");
+            var (continueChoice, newChoice) = (Find<RadioButton>(form, "OwnedSessionContinueTask"), Find<RadioButton>(form, "OwnedSessionNewTask"));
+            // Both places are shown and reachable with the keyboard; continuing is the default when there is an open task.
+            Assert.All(new[] { continueChoice, newChoice }, choice => Assert.True(choice.IsVisible && choice.Focusable && KeyboardNavigation.GetIsTabStop(choice)));
+            Assert.Equal((open is not null, open is not null, open is null), (continueChoice.IsChecked == true, continueChoice.IsEnabled, newChoice.IsChecked == true));
+            Assert.Equal(open is null ? "Continue: no open task" : "Continue: " + ReplayLabels.TaskBrief(Controller.Scene.TaskBriefs[open]), continueChoice.Content);
+            Assert.Equal(open is null ? "Task brief" : "Instruction for this session", Find<TextBlock>(form, "OwnedSessionBriefLabel").Text);
+            if (newTask)
+            {
+                newChoice.IsChecked = true;
+                Settle();
+                Assert.Equal("Task brief", Find<TextBlock>(form, "OwnedSessionBriefLabel").Text);
+            }
             Find<TextBox>(form, "OwnedSessionBriefInput").Text = brief;
             Assert.NotEqual(true, Find<CheckBox>(form, "OwnedSessionRuleReadOnly").IsChecked);
             Assert.Equal(0, Find<ComboBox>(form, "OwnedSessionModel").SelectedIndex); // Sonnet, which the app launches at low effort.
@@ -602,8 +663,51 @@ public sealed class WalkthroughEndToEndTests(ITestOutputHelper output)
                 Controller.Document.Records.Any(record => record.Event.Kind == SceneKind.TurnEnded && record.Event.Session == session.Id),
                 "the session's first turn finished");
             var started = Started()!;
-            Assert.Equal(brief, Controller.Scene.TaskBriefs[started.Task!]);
+            if (open is not null && !newTask)
+            {
+                // On the open task, with this session's own words beside the task's brief, which stays as it was.
+                Assert.Equal(open, started.Task);
+                Assert.Equal((open, brief), (Controller.Scene.TaskContinuations[started.Id].Task, Controller.Scene.TaskContinuations[started.Id].Instruction));
+            }
+            else
+            {
+                Assert.Equal(brief, Controller.Scene.TaskBriefs[started.Task!]);
+                Assert.False(Controller.Scene.TaskContinuations.ContainsKey(started.Id));
+            }
             return started;
+        }
+
+        /// <summary>Opens the Start a session form, reads its default place (the checked choice's words) and cancels it.</summary>
+        internal string? FormDefault()
+        {
+            Controller.SetView(ReplayView.Timeline);
+            Settle();
+            Click("StartOwnedSession");
+            var form = Assert.Single(Window.OwnedWindows, dialog => dialog.Name == "OwnedSessionForm");
+            var chosen = new[] { Find<RadioButton>(form, "OwnedSessionContinueTask"), Find<RadioButton>(form, "OwnedSessionNewTask") }
+                .Single(choice => choice.IsChecked == true).Content as string;
+            Click(Find<Button>(form, "CancelOwnedSession"));
+            Assert.DoesNotContain(Window.OwnedWindows, dialog => dialog.Name == "OwnedSessionForm");
+            return chosen;
+        }
+
+        /// <summary>
+        /// The Inspector and the Conversation of the session show its task's brief and, for a session that continued the task,
+        /// its own instruction; for any other session, no instruction.
+        /// </summary>
+        internal void ShowsTaskAndInstruction(SessionNode session, string brief, string? instruction)
+        {
+            Controller.SetView(ReplayView.Timeline);
+            Controller.Select(session.Id, InspectorTab.Inspector);
+            Settle();
+            Assert.Equal((brief, instruction), (Named("OwnedSessionBrief"), Named("OwnedSessionInstruction")));
+            Click("OpenConversationSession");
+            Assert.Equal(InspectorTab.Conversation, Controller.Tab);
+            Assert.Equal(brief, Assert.Single(Bubbles("ConversationBrief"))[1]);
+            if (instruction is null) Assert.Empty(Bubbles("ConversationInstruction"));
+            else Assert.Equal(instruction, Assert.Single(Bubbles("ConversationInstruction"))[1]);
+            Controller.SetTab(InspectorTab.Inspector);
+            Settle();
         }
 
         /// <summary>The owner writes in the session's thread and sends. Returns when the turn's reply is recorded.</summary>
@@ -919,7 +1023,7 @@ public sealed class WalkthroughEndToEndTests(ITestOutputHelper output)
             }
         }
 
-        private static T Find<T>(Window window, string name) where T : Control =>
+        internal static T Find<T>(Window window, string name) where T : Control =>
             window.GetLogicalDescendants().OfType<T>().Single(item => item.Name == name);
 
         public async ValueTask DisposeAsync()

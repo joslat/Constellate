@@ -134,12 +134,14 @@ public static class ClaudeChatResumeRecords
 
     private static bool IsValid(ClaudeChatResumeRecord record)
     {
-        const string task = "task:";
+        const string task = "task:", session = "session:";
+        // The session is its task's first ("session:" and the task's identity) or another session on the same task.
         return record is { Version: 1, Harness: HarnessName, Model: "sonnet" or "haiku" } &&
             record.LastExitAt.HasValue == record.LastExitCode.HasValue && (record.LastExitAt.HasValue || !record.LastExitUnsettled) &&
             record.Workspace is { Length: > 0 and <= ContractLimits.MaxIdentifierLength } &&
             record.Task is { } owned && owned.StartsWith(task, StringComparison.Ordinal) &&
-            Guid.TryParseExact(owned[task.Length..], "N", out _) && record.Session == "session:" + owned[task.Length..] &&
+            Guid.TryParseExact(owned[task.Length..], "N", out _) && record.Session is { } kept && kept.StartsWith(session, StringComparison.Ordinal) &&
+            Guid.TryParseExact(kept[session.Length..], "N", out _) &&
             ClaudeChatRetention.IsNativeSessionId(record.NativeSession) &&
             record.Checkout is { Length: > 0 } checkout && Path.IsPathFullyQualified(checkout);
     }

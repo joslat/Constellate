@@ -212,6 +212,8 @@ internal sealed class RelateWriteFeed
                 return Write("your personal item " + (personalKey ?? "(key not reported)") + (withdrawn ? " withdrawn here" : " copied in, read-only"),
                     withdrawn ? null : Reference(payload, "Revision"), by: you);
             case SceneKind.TaskCreated: return Write("task " + (Reference(payload, "Task") ?? "(not reported)") + " created", by: you);
+            case SceneKind.TaskContinued:
+                return Write("your instruction for a new session on task " + (Reference(payload, "Task") ?? "(not reported)") + " recorded", by: you);
             case SceneKind.TaskFinished: return Write("task " + (Reference(payload, "Task") ?? "(not reported)") + " finished");
             case SceneKind.SessionEndRequested:
                 var ending = Reference(payload, "Session");

@@ -225,6 +225,8 @@ public sealed class MemoryLadderTests(ITestOutputHelper output)
         var sessions = controller.Scene.Sessions.Count;
         Click(Find<Button>(window, "StartOwnedSession"));
         var form = Assert.Single(window.OwnedWindows, dialog => dialog.Name == "OwnedSessionForm");
+        // Each session here is a new task, as every session from the form was before a task could be continued.
+        Find<RadioButton>(form, "OwnedSessionNewTask").IsChecked = true;
         Find<TextBox>(form, "OwnedSessionBriefInput").Text = brief;
         Settle();
         Click(Find<Button>(form, "ConfirmOwnedSession"));

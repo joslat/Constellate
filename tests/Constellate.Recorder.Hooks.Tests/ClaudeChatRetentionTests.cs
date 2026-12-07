@@ -73,6 +73,12 @@ public sealed class ClaudeChatRetentionTests
             Assert.False(File.Exists(path));
             ClaudeChatResumeRecords.Delete(runs, record.Workspace, record.Session);
 
+            // Another session on the same task (one that continued it) keeps its chat in its own record.
+            var continuing = record with { Session = "session:" + Guid.NewGuid().ToString("N") };
+            await ClaudeChatResumeRecords.WriteAsync(runs, continuing, ct);
+            Assert.Equal(continuing, Assert.Single(ClaudeChatResumeRecords.Read(runs, record.Workspace, checkout)));
+            ClaudeChatResumeRecords.Delete(runs, continuing.Workspace, continuing.Session);
+
             // A run root inside the repository, or around it, is refused before anything is written.
             var inside = Path.Combine(checkout, "runs");
             await Assert.ThrowsAsync<InvalidDataException>(() => ClaudeChatResumeRecords.WriteAsync(inside, record, ct));
@@ -80,7 +86,9 @@ public sealed class ClaudeChatRetentionTests
             await Assert.ThrowsAsync<InvalidDataException>(() => ClaudeChatResumeRecords.WriteAsync(runs,
                 record with { Checkout = Path.Combine(runs, ClaudeChatResumeRecords.Folder, "checkout") }, ct));
             await Assert.ThrowsAsync<InvalidDataException>(() => ClaudeChatResumeRecords.WriteAsync(runs,
-                record with { Session = "session:" + Guid.NewGuid().ToString("N") }, ct));
+                record with { Session = "session:not-an-owned-id" }, ct));
+            await Assert.ThrowsAsync<InvalidDataException>(() => ClaudeChatResumeRecords.WriteAsync(runs,
+                record with { Session = "chat-" + Guid.NewGuid().ToString("N") }, ct));
             await Assert.ThrowsAsync<InvalidDataException>(() => ClaudeChatResumeRecords.WriteAsync(runs, record with { NativeSession = "-x" }, ct));
             Assert.Empty(Directory.GetFiles(Path.Combine(runs, ClaudeChatResumeRecords.Folder)));
         }

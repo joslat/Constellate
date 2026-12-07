@@ -376,6 +376,8 @@ public sealed class OverseerPlanTests(ITestOutputHelper output)
             var earlier = Controller.Scene.Sessions.Keys.ToHashSet(StringComparer.Ordinal);
             Click(Window, "StartOwnedSession");
             var form = Assert.Single(Window.OwnedWindows, dialog => dialog.Name == "OwnedSessionForm");
+            // Each session here is a new task, as every session from the form was before a task could be continued.
+            Find<RadioButton>(form, "OwnedSessionNewTask").IsChecked = true;
             Find<TextBox>(form, "OwnedSessionBriefInput").Text = brief;
             var limited = Find<CheckBox>(form, "OwnedSessionRuleReadOnly");
             Assert.NotEqual(true, limited.IsChecked);

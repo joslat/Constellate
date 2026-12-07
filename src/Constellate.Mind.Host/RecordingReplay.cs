@@ -114,7 +114,7 @@ public static class RecordingReplay
                 context = context with { SourceOwner = PersonalOverlayEvent.Owner, Capabilities = capability | EventCapabilities.PersonalOverlay };
             if (item.Expected == ProjectionDisposition.Applied && observed.Kind == SceneKind.RuleRetractionChanged)
                 context = context with { SourceOwner = RuleRetractionEvent.Owner, Capabilities = capability | EventCapabilities.RuleRetraction };
-            if (item.Expected == ProjectionDisposition.Applied && observed.Kind == SceneKind.TaskCreated)
+            if (item.Expected == ProjectionDisposition.Applied && observed.Kind is SceneKind.TaskCreated or SceneKind.TaskContinued)
                 context = context with { SourceOwner = TaskCreationEvent.Owner, Capabilities = capability | EventCapabilities.TaskCreation };
             if (item.Expected == ProjectionDisposition.Applied && observed.Kind is
                 (SceneKind.TaskFinished or SceneKind.SessionEndRequested or SceneKind.TaskArchiveChanged))

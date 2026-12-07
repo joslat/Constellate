@@ -16,10 +16,16 @@ public sealed partial class RelateMindStore
         var revision = OptionalText(command, "revision");
         var overseer = command.TryGetProperty("Overseer", out var grant) ? OverseerRuleRead.FromPayload(grant) : null;
         var plan = command.TryGetProperty("OverseerPlan", out var drafted) ? OverseerPlanFollowUp.FromPayload(drafted) : null;
-        if (!task.StartsWith("task:", StringComparison.Ordinal) || session != "session:" + task["task:".Length..])
+        // An owned session is its task's first ("session:" and the task's identity) or one a recorded continuation requested.
+        // Its process's owner name is made from the session's identity, which for a first session is the task's.
+        if (After(task, OwnedTaskPrefix) is not { } taskIdentity || After(session, OwnedSessionPrefix) is not { } sessionIdentity)
             throw Error(MindStoreError.NotFound, "The original owned Claude Code session is required.");
-        var owner = "workspace-task:" + task["task:".Length..];
+        var owner = OwnedSessionOwnerPrefix + sessionIdentity;
         await RequireSession(tx, session, HarnessId.ClaudeCode);
+        if (sessionIdentity != taskIdentity && (await Rows(tx,
+                "MATCH (:Task {id:$task})-[:HAS_CONTINUATION]->(c:TaskContinuation {session:$session}) RETURN c.session AS session",
+                new { task, session })).Count != 1)
+            throw Error(MindStoreError.NotFound, "The original owned Claude Code session is required.");
         var binding = await Rows(tx, """
             MATCH (:Workspace {id:$workspace})-[:HAS_TASK]->(t:Task {id:$task})<-[:WORKS_ON]-(s:Session {id:$session}),
                   (:SceneEvent {workspace:$workspace,sourceId:$creation,projection:'applied',owner:$taskOwner}),

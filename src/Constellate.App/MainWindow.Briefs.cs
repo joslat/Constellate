@@ -16,7 +16,7 @@ public sealed partial class MainWindow
     private readonly TextBlock _briefWorkbenchStatus;
     private string? _briefDraft;
     private string? _briefStatus;
-    private (string TaskId, long Navigation)? _awaitedBriefSession;
+    private (string SessionId, long Navigation)? _awaitedBriefSession;
     private Task _briefAction = Task.CompletedTask;
 
     private async void OpenBriefForm()
@@ -26,6 +26,31 @@ public sealed partial class MainWindow
             TextWrapping = TextWrapping.Wrap, MinHeight = 120, MaxLength = ContractLimits.MaxTaskBriefLength,
             PlaceholderText = "Describe the work for this checkout" };
         AutomationProperties.SetName(input, "Task brief");
+        // Where the session goes: on the open task, so that what was kept for that task reaches it, or on a new task. The open
+        // task is the one whose session started last and that has no outcome; continuing it is the default when there is one.
+        var open = workspace.OpenTask;
+        var continueTask = new RadioButton { Name = "OwnedSessionContinueTask", GroupName = "OwnedSessionPlace", IsChecked = open is not null,
+            IsEnabled = open is not null, Content = open is { } task ? "Continue: " + ReplayLabels.TaskBrief(task.Brief) : "Continue: no open task" };
+        AutomationProperties.SetName(continueTask, open is { } named ? "Continue the open task: " + ReplayLabels.TaskBrief(named.Brief) : "Continue: no open task");
+        var newTask = new RadioButton { Name = "OwnedSessionNewTask", GroupName = "OwnedSessionPlace", Content = "New task", IsChecked = open is null };
+        AutomationProperties.SetName(newTask, "New task");
+        var briefLabel = Label("Task brief", 12);
+        briefLabel.Name = "OwnedSessionBriefLabel";
+        var placeNote = Label("", 11, Night.Secondary);
+        placeNote.Name = "OwnedSessionPlaceNote";
+        placeNote.TextWrapping = TextWrapping.Wrap;
+        void ShowPlace()
+        {
+            var continuing = continueTask.IsChecked == true;
+            briefLabel.Text = continuing ? "Instruction for this session" : "Task brief";
+            AutomationProperties.SetName(input, briefLabel.Text);
+            input.PlaceholderText = continuing ? "What this session should do on the task" : "Describe the work for this checkout";
+            placeNote.Text = continuing ? "The task's brief stays as written. This session is told your instruction and is given what was kept for this task."
+                : "A new task, with this brief. What was kept for another task does not reach it.";
+        }
+        ShowPlace();
+        continueTask.IsCheckedChanged += (_, _) => ShowPlace();
+        newTask.IsCheckedChanged += (_, _) => ShowPlace();
         var model = new ComboBox { Name = "OwnedSessionModel", SelectedIndex = 0, HorizontalAlignment = HorizontalAlignment.Stretch,
             ItemsSource = workspace.UsesClaudeBitdeerRoute ? new[] { "Configured Bitdeer model" } : ["Sonnet", "Haiku"] };
         AutomationProperties.SetName(model, "Model");
@@ -46,9 +71,10 @@ public sealed partial class MainWindow
         var pane = new StackPanel { Spacing = 9, Margin = new Thickness(26), Children =
         {
             Label("Start a session", 22), Label("Claude Code · " + workspace.ConfiguredWorkspaceName, 14), label,
-            Label("Model", 12), model, ruleReview, keepChat, keepChatNote, Label("Task brief", 12), input, status, toolbar
+            Label("Where the session goes", 12), continueTask, newTask, placeNote,
+            Label("Model", 12), model, ruleReview, keepChat, keepChatNote, briefLabel, input, status, toolbar
         } };
-        var dialog = new Window { Name = "OwnedSessionForm", Title = "Start a session", Width = 540, Height = 596,
+        var dialog = new Window { Name = "OwnedSessionForm", Title = "Start a session", Width = 540, Height = 700,
             CanResize = false, WindowStartupLocation = WindowStartupLocation.CenterOwner, Content = new ScrollViewer { Content = pane } };
         OwnedBriefRequest? submitted = null;
         input.TextChanged += (_, _) => { _briefDraft = input.Text; send.IsEnabled = !string.IsNullOrWhiteSpace(input.Text); };
@@ -58,9 +84,15 @@ public sealed partial class MainWindow
         send.Click += (_, _) =>
         {
             if (_windowClosed || _actionPending || !workspace.CanStartBrief || string.IsNullOrWhiteSpace(input.Text)) return;
+            var continuing = continueTask.IsChecked == true ? open?.Id : null;
+            if (continueTask.IsChecked == true && (continuing is null || workspace.OpenTask?.Id != continuing))
+            {
+                status.Text = "The open task has changed. Close this form and start the session again.";
+                return;
+            }
             try { submitted = workspace.CaptureBrief(input.Text, model.SelectedIndex == 1 ? ClaudeBriefModel.Haiku : ClaudeBriefModel.Sonnet,
-                ruleReview.IsChecked == true, keepChat.IsChecked == true); }
-            catch (MindStoreException) { status.Text = "Enter a valid task brief."; return; }
+                ruleReview.IsChecked == true, keepChat.IsChecked == true, continuing); }
+            catch (MindStoreException) { status.Text = continuing is null ? "Enter a valid task brief." : "Enter a valid instruction."; return; }
             dialog.Close();
         };
         await dialog.ShowDialog(this);
@@ -73,7 +105,7 @@ public sealed partial class MainWindow
         _briefStatus = "Saving the brief and starting Claude Code…";
         _controller.SetView(ReplayView.Timeline);
         _views[ReplayView.Timeline].Focus(NavigationMethod.Tab);
-        _awaitedBriefSession = (request.Task.TaskId, _controller.NavigationVersion);
+        _awaitedBriefSession = (request.Task.SessionId, _controller.NavigationVersion);
         _briefAction = PresentBriefAsync(workspace, request);
         Refresh(this, EventArgs.Empty);
     }
@@ -122,8 +154,7 @@ public sealed partial class MainWindow
         if (awaited.Navigation != _controller.NavigationVersion || !_controller.FollowingLive ||
             _controller.HarnessFilter is { } harness && harness != HarnessId.ClaudeCode)
         { _awaitedBriefSession = null; return; }
-        var session = scene.Sessions.Values.FirstOrDefault(candidate => candidate.Task == awaited.TaskId);
-        if (session is null) return;
+        if (scene.Sessions.GetValueOrDefault(awaited.SessionId) is not { } session) return;
         _awaitedBriefSession = null;
         Dispatcher.UIThread.Post(() =>
         {
@@ -137,15 +168,23 @@ public sealed partial class MainWindow
     private void RenderOwnedBriefDetails()
     {
         var scene = _controller.Scene;
-        if (_controller.View == ReplayView.Timeline && (_controller.Selection is null || !scene.Sessions.ContainsKey(_controller.Selection)) &&
-            (_controller.LedgerSelection is not { } selected || !scene.TaskBriefs.ContainsKey(selected)) &&
-            scene.TaskBriefs.LastOrDefault() is { Key: { } task, Value: { } brief } && !scene.Sessions.Values.Any(session => session.Task == task))
+        var nothingSelected = _controller.View == ReplayView.Timeline && (_controller.Selection is null || !scene.Sessions.ContainsKey(_controller.Selection)) &&
+            (_controller.LedgerSelection is not { } selected || !scene.TaskBriefs.ContainsKey(selected));
+        if (nothingSelected && scene.TaskBriefs.LastOrDefault() is { Key: { } task, Value: { } brief } && !scene.Sessions.Values.Any(session => session.Task == task))
         {
             Section("TASK BRIEF");
             Detail(brief, name: "UnstartedTaskBrief");
             Detail("Brief saved. Session start not reported.");
             OpenTaskMemoryAction(task);
             RenderTaskCompletion(task);
+        }
+        // A session requested on the open task whose start has not been recorded: the owner's words are, the start is not.
+        if (nothingSelected && scene.TaskContinuations.LastOrDefault() is { Key: { } requested, Value: { } continued } &&
+            !scene.Sessions.ContainsKey(requested) && scene.TaskBriefs.TryGetValue(continued.Task, out var continuedBrief))
+        {
+            Section("INSTRUCTION FOR THIS SESSION");
+            Detail(continued.Instruction, name: "UnstartedSessionInstruction");
+            Detail("Continues “" + ReplayLabels.TaskBrief(continuedBrief) + "”. Instruction saved. Session start not reported.");
         }
     }
 

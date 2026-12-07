@@ -304,6 +304,8 @@ public sealed class ChatMemoryTests(ITestOutputHelper output)
             var sessions = Controller.Scene.Sessions.Count;
             Click(Window, "StartOwnedSession");
             var form = Assert.Single(Window.OwnedWindows, dialog => dialog.Name == "OwnedSessionForm");
+            // Each session here is a new task, as every session from the form was before a task could be continued.
+            Find<RadioButton>(form, "OwnedSessionNewTask").IsChecked = true;
             Find<TextBox>(form, "OwnedSessionBriefInput").Text = brief;
             Assert.NotEqual(true, Find<CheckBox>(form, "OwnedSessionRuleReadOnly").IsChecked);
             Settle();

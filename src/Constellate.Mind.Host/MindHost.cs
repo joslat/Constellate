@@ -225,9 +225,10 @@ public sealed class MindHost : IAsyncDisposable
             receipt = await WorkspaceTasks.SaveAsync(attempt, ct).ConfigureAwait(false);
         }
         ct.ThrowIfCancellationRequested();
-        var identity = attempt.TaskId["task:".Length..];
+        // The owner name follows the session: a task's first session has the task's identity; a continuing one, its own.
+        var identity = attempt.SessionId["session:".Length..];
         var secret = Convert.ToHexString(RandomNumberGenerator.GetBytes(32));
-        var source = new SourceRegistration(secret, "workspace-task:" + identity, "session:" + identity,
+        var source = new SourceRegistration(secret, "workspace-task:" + identity, attempt.SessionId,
             HarnessId.ClaudeCode, canUseTools: true) { OwnedTask = attempt.TaskId, RuleReadOnly = ruleReadOnly, CanPropose = !ruleReadOnly };
         if (!registrations.TryAdd(source.Owner, source))
             throw new MindStoreException(MindStoreError.Conflict, "The task session is already open.");
@@ -240,14 +241,16 @@ public sealed class MindHost : IAsyncDisposable
     /// under the session's original owner name. It records nothing, creates no session and saves no task. The store still
     /// decides, event by event, whether that session exists, is open and can take another command.
     /// </summary>
-    public WorkspaceTaskSession ReopenTaskSession(string taskId, bool ruleReadOnly = false)
+    public WorkspaceTaskSession ReopenTaskSession(string taskId, string sessionId, bool ruleReadOnly = false)
     {
-        const string prefix = "task:";
-        if (taskId is null || !taskId.StartsWith(prefix, StringComparison.Ordinal) || !Guid.TryParseExact(taskId[prefix.Length..], "N", out _))
-            throw new MindStoreException(MindStoreError.InvalidInput, "An owned task identity is required.");
-        var identity = taskId[prefix.Length..];
+        const string prefix = "task:", sessionPrefix = "session:";
+        if (taskId is null || !taskId.StartsWith(prefix, StringComparison.Ordinal) || !Guid.TryParseExact(taskId[prefix.Length..], "N", out _) ||
+            sessionId is null || !sessionId.StartsWith(sessionPrefix, StringComparison.Ordinal) ||
+            !Guid.TryParseExact(sessionId[sessionPrefix.Length..], "N", out _))
+            throw new MindStoreException(MindStoreError.InvalidInput, "An owned task and session identity are required.");
+        var identity = sessionId[sessionPrefix.Length..];
         var secret = Convert.ToHexString(RandomNumberGenerator.GetBytes(32));
-        var source = new SourceRegistration(secret, "workspace-task:" + identity, "session:" + identity,
+        var source = new SourceRegistration(secret, "workspace-task:" + identity, sessionId,
             HarnessId.ClaudeCode, canUseTools: true) { OwnedTask = taskId, RuleReadOnly = ruleReadOnly, CanPropose = !ruleReadOnly };
         if (!registrations.TryAdd(source.Owner, source))
             throw new MindStoreException(MindStoreError.Conflict, "The task session is already open.");
