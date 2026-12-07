@@ -50,8 +50,8 @@ steps open, it drafts the next step from a template, quoting your practices and 
 draft only with your permission. Each follow-up is recorded in the ledger first, then sent to the session on your
 behalf. The finer permissions are designed and not built: ask for the checks, answer "shall I go on?", retry once,
 start the next session, quiet hours, tell me. So are usage budgets, hand-over between subscriptions and harnesses, and
-an Overseer backed by a model. The usage readers and a hand-over policy exist, with tests, but nothing uses them live
-yet.
+an Overseer backed by a model. Usage readers and a hand-over policy are built with tests, and the app has a chip that
+reads an account's usage when you press Refresh, but no budget or hand-over works from end to end yet.
 
 ## What is built today, and what comes next
 
@@ -96,6 +96,7 @@ the parts that are not drawn are kept here so that nothing built or promised goe
 | One fixed rule read sent with your consent, once | Overseer | Built, not yet run | No | `OverseerPermissionTests` (nine headless tests; a session cannot give itself the permission, the host answers 403), `RealLedgerFlowTests.Overseer`; run once on 3 December with consent from a test fixture; a person's consent is task P6 |
 | Finer permissions: ask for the checks, answer "shall I go on?", retry once, start the next session, quiet hours, tell me; a spend cap in money | Overseer | Designed | Yes | [`design/overseer-permissions.md`](design/overseer-permissions.md), permissions 2 to 7 |
 | Usage budgets, and hand-over between subscriptions and harnesses | Overseer | Designed | Yes | Readers and a policy are built with tests (`src/Constellate.Budget/`; `ClaudeUsageTests`, `CodexUsageTests`, `HandoverPolicyTests`; the host's `HandoffHostTests`); the gauge and a live hand-over are not built from end to end ([vision](vision.md)) |
+| An account's usage in the app, read when you press Refresh | Overseer | Built, not yet run | No | `MainWindow.Allowance.cs`, [`AllowanceWindows.md`](../src/Constellate.App/AllowanceWindows.md); `AllowanceTests`; no record of it seen with a live account in this delivery |
 | An Overseer backed by a model | Overseer | Designed | Yes | [`design/application.md`](design/application.md), "The overseer's model"; [status](status.md): not built |
 | The run log, one file per run on each system, never holding words or keys | All | Windows: built and verified. macOS and Linux: built, not yet run | No | Merged into `integration/7dec` (7c6b737); `RunLogTests`, among them `ALiveRunsLogHoldsWhatHappenedAndNeverTheWordsTheTokenTheUserOrTheHome`; read on Windows on 7 December ([diagnostics](cross-platform/diagnostics.md)) |
 
