@@ -11,10 +11,11 @@ public sealed partial class App : Application
     private readonly ReplayController? preparedController;
     private readonly string? startupError;
     private readonly DesktopOpening? opening;
+    private readonly SmokeTest? smoke;
 
     public App() { }
     internal App(ReplayController? controller, string? error) { preparedController = controller; startupError = error; }
-    internal App(DesktopOpening startup) => opening = startup;
+    internal App(DesktopOpening startup, SmokeTest? smokeTest = null) { opening = startup; smoke = smokeTest; }
 
     public override void Initialize() => AvaloniaXamlLoader.Load(this);
 
@@ -41,9 +42,40 @@ public sealed partial class App : Application
     public override void OnFrameworkInitializationCompleted()
     {
         if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
+        {
             desktop.MainWindow = opening is not null ? opening.CreateWindow(main => desktop.MainWindow = main) : preparedController is null
                 ? CreateUnavailableWindow(startupError ?? "The replay was not prepared.") : CreateWindow(preparedController);
+            smoke?.Start(() => desktop.MainWindow, code => desktop.Shutdown(code));
+        }
+        // On macOS the menu bar is the app's menu (rule 13); without one the framework names itself there.
+        if (WindowPlatform.Current.UseNativeMenu) NativeMenu.SetMenu(this, CreateApplicationMenu());
         base.OnFrameworkInitializationCompleted();
+    }
+
+    /// <summary>The application menu of the macOS menu bar. The system adds Hide, Show All and Quit around it.</summary>
+    internal static NativeMenu CreateApplicationMenu()
+    {
+        var about = new NativeMenuItem("About Constellate");
+        about.Click += (_, _) => CreateAboutWindow().Show();
+        var menu = new NativeMenu();
+        menu.Items.Add(about);
+        return menu;
+    }
+
+    internal static Window CreateAboutWindow()
+    {
+        var version = typeof(App).Assembly.GetCustomAttributes(typeof(System.Reflection.AssemblyInformationalVersionAttribute), false)
+            .OfType<System.Reflection.AssemblyInformationalVersionAttribute>().FirstOrDefault()?.InformationalVersion ?? "not reported";
+        return new Window
+        {
+            Name = "AboutConstellate", Title = "About Constellate", Width = 420, Height = 180, CanResize = false,
+            WindowStartupLocation = WindowStartupLocation.CenterScreen,
+            Content = new TextBlock
+            {
+                Text = "Constellate\nVersion " + version + "\n\nA shared mind for coding agents, kept in a Relate store.",
+                Margin = new Thickness(28), TextWrapping = Avalonia.Media.TextWrapping.Wrap
+            }
+        };
     }
 
     public static Window CreateUnavailableWindow(string error)

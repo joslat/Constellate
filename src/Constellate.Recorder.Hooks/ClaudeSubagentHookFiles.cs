@@ -99,7 +99,7 @@ internal static class ClaudeSubagentHookFiles
         StandardCliLaunch.RealPath(path);
         var temporary = path + "." + Guid.NewGuid().ToString("N") + ".tmp";
         var options = new FileStreamOptions { Mode = FileMode.CreateNew, Access = FileAccess.Write, Share = FileShare.None };
-        if (!OperatingSystem.IsWindows()) options.UnixCreateMode = UnixFileMode.UserRead | UnixFileMode.UserWrite;
+        Platform.Current.RestrictNewFile(options);
         await using (var output = new FileStream(temporary, options))
         { await output.WriteAsync(bytes, ct); await output.FlushAsync(ct); output.Flush(true); }
         Require(temporary, false);

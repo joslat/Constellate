@@ -101,7 +101,7 @@ internal sealed class LiveWorkspaceStorage(FileStream lease, string workspace, G
         var parent = WorkspaceSelection.RequireNewCheckout(checkout);
         var staging = Path.Combine(parent, ".constellate-new-" + Guid.NewGuid().ToString("N"));
         ct.ThrowIfCancellationRequested();
-        WorkspaceDirectory.CreateStage(staging);
+        Platform.Current.CreateFreshDirectory(staging);
         var published = false;
         try
         {
@@ -114,7 +114,7 @@ internal sealed class LiveWorkspaceStorage(FileStream lease, string workspace, G
             LiveWorkspaceOptions.RequireRealDirectory(staging);
             ct.ThrowIfCancellationRequested();
             // The completed checkout is published on the same volume without replacing a caller's folder.
-            WorkspaceDirectory.Publish(staging, checkout);
+            Platform.Current.MoveDirectoryWithoutReplacing(staging, checkout);
             published = true;
         }
         finally
@@ -132,8 +132,7 @@ internal sealed class LiveWorkspaceStorage(FileStream lease, string workspace, G
         LiveWorkspaceOptions.RequireRealDirectory(path, allowMissing: true);
         // CreateDirectory's Unix mode applies only to new directories; caller-owned modes
         // are never reset. Children carrying private data get their own private boundary.
-        if (OperatingSystem.IsWindows()) Directory.CreateDirectory(path);
-        else Directory.CreateDirectory(path, UnixFileMode.UserRead | UnixFileMode.UserWrite | UnixFileMode.UserExecute);
+        Platform.Current.CreateOwnerDirectory(path);
         LiveWorkspaceOptions.RequireRealDirectory(path);
     }
 
@@ -169,7 +168,7 @@ internal sealed class LiveWorkspaceStorage(FileStream lease, string workspace, G
             RedirectStandardOutput = true, RedirectStandardError = true };
         foreach (var key in start.Environment.Keys.Where(key => key.StartsWith("GIT_", StringComparison.OrdinalIgnoreCase)).ToArray()) start.Environment.Remove(key);
         start.Environment["GIT_CONFIG_NOSYSTEM"] = "1";
-        start.Environment["GIT_CONFIG_GLOBAL"] = OperatingSystem.IsWindows() ? "NUL" : "/dev/null";
+        start.Environment["GIT_CONFIG_GLOBAL"] = Platform.Current.NullDevice;
         foreach (var argument in new[] { "--no-optional-locks", "-c", "core.fsmonitor=false", "init", "--quiet", "--initial-branch=main", "--template=" + template })
             start.ArgumentList.Add(argument);
         using var child = Process.Start(start) ?? throw new IOException("Fresh workspace initialization failed.");

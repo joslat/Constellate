@@ -364,13 +364,13 @@ internal sealed class CliOutboxJournal : IDisposable
     {
         StandardCliLaunch.RealPath(Path.Combine(directory, "owner.lock"));
         var options = new FileStreamOptions { Mode = mode, Access = FileAccess.ReadWrite, Share = FileShare.None };
-        if (mode == FileMode.CreateNew && !OperatingSystem.IsWindows()) options.UnixCreateMode = UnixFileMode.UserRead | UnixFileMode.UserWrite;
+        if (mode == FileMode.CreateNew) Platform.Current.RestrictNewFile(options);
         return new(Path.Combine(directory, "owner.lock"), options);
     }
     private static FileStream OpenNew(string path)
     {
         var options = new FileStreamOptions { Mode = FileMode.CreateNew, Access = FileAccess.Write, Share = FileShare.None };
-        if (!OperatingSystem.IsWindows()) options.UnixCreateMode = UnixFileMode.UserRead | UnixFileMode.UserWrite;
+        Platform.Current.RestrictNewFile(options);
         return new(path, options);
     }
     public void Dispose() => owner.Dispose();

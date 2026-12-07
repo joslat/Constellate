@@ -103,3 +103,26 @@ because nothing else asks which system it is on.
 - **The architecture test** (rules 1, 3, 4): no `OperatingSystem.Is`, `.exe`, `cmd.exe`, `conhost`, or Windows
   native call outside `src/Shared/Platform/` and the files `WindowsPlatform` owns.
 - **Every target compiles:** `dotnet build -r osx-arm64`, `-r osx-x64` and `-r linux-x64` on Windows.
+
+## As built (M1, 7 December 2026)
+
+- **Namespace `Constellate.Shared`, not `Constellate.Platform`.** From code in any `Constellate.*` namespace, a
+  namespace named `Constellate.Platform` would win the lookup of `Platform` and hide the class, so the layer joins the
+  existing shared namespace. `IWindowPlatform` and `WindowPlatform` live in `Constellate.App` (files under
+  `src/Constellate.App/Platform/`).
+- **Linked as source,** like the other files in `src/Shared/`, into the app, the store, the mind host and both
+  recorders (`<Compile Include="../Shared/Platform/*.cs" />` and a global `using Constellate.Shared`). Each assembly
+  identifies the system once, in `Platform.Detect`, with the same result.
+- **The interface grew** what the moved callers needed: `RuntimeKey` (the Relate manifest's `osx-arm64`),
+  `ApplicationFolders` (a bundle's `Contents/Resources`), `NullDevice`, two comparisons (`PathComparison`, exact off
+  Windows, for identity checks; `VolumePathComparison`, case-insensitive on Windows and macOS, where `HomeStore`
+  already folded case), `PathIdentity`, `IsReservedName`, `TrimsTrailingDotsAndSpaces`, `CreateOwnerDirectory`,
+  `CreatePrivateDirectory`, `IsPrivate`, `CreateFreshDirectory`, `MoveDirectoryWithoutReplacing`, `RestrictNewFile`,
+  `IsSharingViolation`, `PrepareEnvironment` and `EnvironmentNote`.
+- **Seams.** `PlatformHost` carries the environment, the file system, the architecture, the login-shell runner and
+  the Unix mode bits; `PathRules` builds Unix paths as strings. So `MacPlatform` and `LinuxPlatform` are tested on
+  Windows (`tests/Constellate.App.Tests/PlatformTests.cs`), and each real implementation on its own system.
+- **The process tree** is a job object with kill-on-close on Windows. On Unix it is the walked tree
+  (`Kill(entireProcessTree: true)`), because .NET's `Process.Start` cannot put a child in a new process group.
+- **Tests:** `Platform.UseForTests` and `WindowPlatform.UseForTests` replace the platform for the current
+  asynchronous flow only, so test classes running in parallel do not see each other's fakes.

@@ -54,9 +54,9 @@ public sealed class WorktreeObservationBinding
         JsonSerializer.SerializeToElement(new { worktreeProtocol = "worktree-v1", Worktree = new
         { id = Snapshot.Id, repository = Snapshot.Repository, folder = Snapshot.Folder, branch = Snapshot.Branch } }));
     private static string Hash(string path) => Convert.ToHexStringLower(SHA256.HashData(Encoding.UTF8.GetBytes(
-        OperatingSystem.IsWindows() ? Path.GetFullPath(path).ToUpperInvariant() : Path.GetFullPath(path))));
+        Platform.Current.PathIdentity(Path.GetFullPath(path)))));
     private static bool Same(string first, string second) => string.Equals(Path.TrimEndingDirectorySeparator(Path.GetFullPath(first)),
-        Path.TrimEndingDirectorySeparator(Path.GetFullPath(second)), OperatingSystem.IsWindows() ? StringComparison.OrdinalIgnoreCase : StringComparison.Ordinal);
+        Path.TrimEndingDirectorySeparator(Path.GetFullPath(second)), Platform.Current.PathComparison);
     private static MindStoreException Conflict() => new(MindStoreError.Conflict, "The configured checkout could not be verified.");
     public override string ToString() => "One trusted physical checkout snapshot";
 }

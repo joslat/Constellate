@@ -48,7 +48,7 @@ public sealed partial class MainWindow
         {
             var manage = ActionButton("Workspaces…", choose);
             manage.Name = "ChooseWorkspaces";
-            ToolTip.SetTip(manage, "Switch to an open workspace or open another Git folder (Ctrl+Shift+O)");
+            ToolTip.SetTip(manage, "Switch to an open workspace or open another Git folder (" + WindowPlatform.Current.Shortcut("Shift+O") + ")");
             workspaceHeader.Children.Add(manage);
         }
         _presenceContent.Children.Add(workspaceHeader);

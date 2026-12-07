@@ -271,7 +271,7 @@ public sealed class AgentHostTestSessionLauncher : IAsyncDisposable
             directories[0].ValueKind != JsonValueKind.String || !Uri.TryCreate(directories[0].GetString(), UriKind.Absolute, out var uri) ||
             !uri.IsFile || !string.IsNullOrEmpty(uri.Host) || !string.IsNullOrEmpty(uri.Query) || !string.IsNullOrEmpty(uri.Fragment) ||
             !string.Equals(Path.TrimEndingDirectorySeparator(Path.GetFullPath(uri.LocalPath)), expected,
-                OperatingSystem.IsWindows() ? StringComparison.OrdinalIgnoreCase : StringComparison.Ordinal))
+                Platform.Current.PathComparison))
             throw new InvalidDataException("The created session or chat did not advertise the exact isolated workspace.");
     }
 

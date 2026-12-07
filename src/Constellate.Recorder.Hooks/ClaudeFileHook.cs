@@ -95,7 +95,7 @@ internal static class ClaudeFileHook
         if (phase == "post" && !sameCall.Any(row => row.Value.Phase == "pre")) throw ClaudeFileCaptureFiles.Invalid();
         if (rows.Count >= ClaudeFileCaptureFiles.MaxBoundaries ||
             rows.Select(row => (row.Value.NativeSession, row.Value.Call)).Distinct().Count() >= ClaudeFileCaptureFiles.MaxVersions && sameCall.Length == 0 ||
-            rows.Select(row => row.Value.Path).Append(relative).Distinct(OperatingSystem.IsWindows() ? StringComparer.OrdinalIgnoreCase : StringComparer.Ordinal).Count() > ClaudeFileCaptureFiles.MaxPaths)
+            rows.Select(row => row.Value.Path).Append(relative).Distinct(Platform.Current.PathComparer).Count() > ClaudeFileCaptureFiles.MaxPaths)
             throw ClaudeFileCaptureFiles.Invalid();
         var path = Path.Combine(config.Checkout, relative.Replace('/', Path.DirectorySeparatorChar));
         var exists = File.Exists(path);

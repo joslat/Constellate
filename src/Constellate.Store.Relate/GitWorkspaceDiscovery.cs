@@ -77,7 +77,7 @@ public static class GitWorkspaceDiscovery
         ct.ThrowIfCancellationRequested();
         var common = Path.GetFullPath(last.CommonDirectory);
         var repository = "repo:" + Convert.ToHexStringLower(SHA256.HashData(Encoding.UTF8.GetBytes(
-            OperatingSystem.IsWindows() ? common.ToUpperInvariant() : common)));
+            Platform.Current.PathIdentity(common))));
         return (repository, commit.ToLowerInvariant());
     }
     internal static async Task<(int Exit, byte[] Bytes)> GitAsync(string checkout, IReadOnlyList<string> arguments, CancellationToken ct,
@@ -87,7 +87,7 @@ public static class GitWorkspaceDiscovery
             RedirectStandardOutput = true, RedirectStandardError = true, WorkingDirectory = checkout };
         foreach (var key in start.Environment.Keys.Where(key => key.StartsWith("GIT_", StringComparison.OrdinalIgnoreCase)).ToArray()) start.Environment.Remove(key);
         start.Environment["GIT_CONFIG_NOSYSTEM"] = "1";
-        start.Environment["GIT_CONFIG_GLOBAL"] = OperatingSystem.IsWindows() ? "NUL" : "/dev/null";
+        start.Environment["GIT_CONFIG_GLOBAL"] = Platform.Current.NullDevice;
         if (ignoreGrafts) start.Environment["GIT_GRAFT_FILE"] = start.Environment["GIT_CONFIG_GLOBAL"];
         foreach (var arg in new[] { "--no-optional-locks", "-c", "core.fsmonitor=false", "-C", checkout }.Concat(arguments)) start.ArgumentList.Add(arg);
         return await ProcessAsync(start, null, maxBytes, TimeSpan.FromSeconds(5), ct, rejectErrors: true).ConfigureAwait(false);
@@ -250,10 +250,10 @@ public static class GitWorkspaceDiscovery
     }
 
     internal static bool SamePath(string first, string second) => string.Equals(Path.TrimEndingDirectorySeparator(Path.GetFullPath(first)),
-        Path.TrimEndingDirectorySeparator(Path.GetFullPath(second)), OperatingSystem.IsWindows() ? StringComparison.OrdinalIgnoreCase : StringComparison.Ordinal);
+        Path.TrimEndingDirectorySeparator(Path.GetFullPath(second)), Platform.Current.PathComparison);
     internal static bool Inside(string path, string parent, bool allowEqual = false) => allowEqual && SamePath(path, parent) ||
         Path.GetFullPath(path).StartsWith(Path.TrimEndingDirectorySeparator(Path.GetFullPath(parent)) + Path.DirectorySeparatorChar,
-            OperatingSystem.IsWindows() ? StringComparison.OrdinalIgnoreCase : StringComparison.Ordinal);
+            Platform.Current.PathComparison);
     internal static string Text(byte[] bytes)
     {
         try { return new UTF8Encoding(false, true).GetString(bytes); }

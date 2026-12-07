@@ -8,12 +8,23 @@ public static class Program
     [STAThread]
     public static int Main(string[] args)
     {
+        // A Mac app opened from Finder or the Dock gets launchd's PATH, not the shell's. Merge the user's tool folders
+        // (and on macOS the login shell's PATH) before anything starts a child by name. Nothing to do on Windows.
+        Platform.Current.PrepareEnvironment();
+        SmokeTest? smoke;
+        try { smoke = SmokeTest.Parse(args, AppContext.BaseDirectory, out args); }
+        catch (ArgumentException error)
+        {
+            Console.Error.WriteLine("Startup arguments unavailable: " + error.Message);
+            return 1;
+        }
         // Remain on the original STA thread when starting Avalonia; asynchronous preparation owns no UI.
         AppLaunchOptions launch;
         try { launch = AppLaunchOptions.Parse(args); }
         catch (Exception error) when (error is ArgumentException or NotSupportedException)
         {
             Console.Error.WriteLine("Startup arguments unavailable: " + error.Message);
+            smoke?.Fail("startup arguments: " + error.Message);
             return 1;
         }
         catch (InvalidDataException error) when (error.Message == "claude_bitdeer_route_invalid")
@@ -40,12 +51,12 @@ public static class Program
             }
             if (launch.Mode == AppLaunchMode.VerifyLiveStartup)
                 return LiveStartupVerification.RunAsync(launch.Live!, Console.Out, Console.Error, cancellation.Token).GetAwaiter().GetResult();
-            return StartDesktop(launch, args, Console.Error, cancellation.Token);
+            return StartDesktop(launch, args, Console.Error, cancellation.Token, smoke);
         }
         finally { Console.CancelKeyPress -= cancel; }
     }
 
-    private static int StartDesktop(AppLaunchOptions launch, string[] args, TextWriter errors, CancellationToken ct)
+    private static int StartDesktop(AppLaunchOptions launch, string[] args, TextWriter errors, CancellationToken ct, SmokeTest? smoke = null)
     {
         if (ct.IsCancellationRequested) return 130;
         launch = WithHome(launch);
@@ -76,11 +87,14 @@ public static class Program
         var exit = 1;
         try
         {
-            exit = AppBuilder.Configure(() => new App(opening)).UsePlatformDetect().WithInterFont().LogToTrace()
+            exit = AppBuilder.Configure(() => new App(opening, smoke)).UsePlatformDetect().WithInterFont().LogToTrace()
                 .StartWithClassicDesktopLifetime(args, Avalonia.Controls.ShutdownMode.OnLastWindowClose);
         }
         catch (Exception error) when (error is not OutOfMemoryException)
-        { errors.WriteLine("Desktop lifetime was not verified."); }
+        {
+            errors.WriteLine("Desktop lifetime was not verified.");
+            smoke?.Fail("the desktop lifetime ended with " + error.GetType().Name + ": " + error.Message);
+        }
         finally
         {
             opening.FinishDesktop(exit, errors);
