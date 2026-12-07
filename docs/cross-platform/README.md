@@ -10,6 +10,7 @@ differences live. They apply to every change from 6 December 2026, by people and
 | [`os-matrix.md`](os-matrix.md) | For each concern (tools, folders, processes, the window, keys...), what Windows, macOS and Linux need |
 | [`platform-layer.md`](platform-layer.md) | The design: one interface, `IPlatform`, with one implementation per system, chosen once at startup (the strategy pattern) |
 | [`inventory.md`](inventory.md) | The data: what in this codebase is Windows-only today, file by file, and the order to move it behind the layer |
+| [`diagnostics.md`](diagnostics.md) | The run log on each system (where, what it holds and never holds), what each CI job keeps, how to read a run with `gh`, and what to attach to a bug report |
 | [`sources.md`](sources.md) | Where the guidance comes from: Avalonia's and Microsoft's documentation |
 
 **The strategy in one paragraph.** The system is identified once, at startup, with `OperatingSystem.IsWindows()`,
@@ -26,8 +27,10 @@ runner, once the repository is public), in [`../submission-plan.json`](../submis
 `.github/workflows/macos-app.yml` is started by hand (the repository is private and its Actions minutes are spent;
 nothing runs on push). Its first run is task M2. When it passes, it proves, on one of GitHub's Apple-silicon Macs:
 
-- The solution builds there, and the app's own tests pass there, including the platform tests that only run on macOS
-  (mode 700, `mkdir` and `renamex_np`, the process tree) and `MacPlatform`'s rules on the real system.
+- The solution builds there, and every test project passes there, each run on its own with blame for hangs and
+  crashes, including the platform tests that only run on macOS (mode 700, `mkdir` and `renamex_np`, the process tree)
+  and `MacPlatform`'s rules on the real system. Each job keeps its evidence (TRX files, the app's run logs, crash reports,
+  the unified log, `env.txt`) and a `summary.md` that says GREEN or NOT GREEN and why: [`diagnostics.md`](diagnostics.md).
 - The app runs from the build output, launched from a shell: `--smoke-test` opens the keyless replay of the recorded
   Claude Code run, renders the first screen and keeps the picture (`mainwindow.png`).
 - `Constellate.app` is assembled for both chips with `tools/macos/New-MacBundle.ps1`, with the pinned macOS Relate

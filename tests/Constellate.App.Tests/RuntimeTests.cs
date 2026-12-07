@@ -196,15 +196,14 @@ public sealed class RuntimeTests
     }
     private static async Task<(int ExitCode, string Output, string Error)> RunCommand(string[] args)
     {
-        var start = new ProcessStartInfo("dotnet") { UseShellExecute = false, CreateNoWindow = true, RedirectStandardOutput = true, RedirectStandardError = true };
-        start.ArgumentList.Add(typeof(Program).Assembly.Location);
-        foreach (var argument in args) start.ArgumentList.Add(argument);
-        using var process = Process.Start(start)!;
+        var logs = AppChild.RealLogFolder();
+        using var process = Process.Start(AppChild.StartInfo("dotnet", args))!;
         var output = process.StandardOutput.ReadToEndAsync();
         var error = process.StandardError.ReadToEndAsync();
         using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(45));
         try { await process.WaitForExitAsync(timeout.Token); }
         catch { if (!process.HasExited) process.Kill(entireProcessTree: true); throw; }
+        AppChild.AssertLeftTheRealLogFolderAlone(process.Id, logs);
         return (process.ExitCode, await output, await error);
     }
 }

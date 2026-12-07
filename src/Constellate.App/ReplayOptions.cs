@@ -57,7 +57,14 @@ public static class ReplayBinary
         if (!string.IsNullOrWhiteSpace(configured))
         {
             var path = Path.GetFullPath(configured);
-            if (!File.Exists(path)) throw new FileNotFoundException("Configured Relate binary is unavailable.", path);
+            if (!File.Exists(path))
+            {
+                RunLog.Error("relate", "binary-missing", "The configured Relate binary does not exist.", null, ("path", path),
+                    ("from", requested is null ? "CONSTELLATE_RELATE_BINARY" : "--relate-binary"));
+                throw new FileNotFoundException("Configured Relate binary is unavailable.", path);
+            }
+            RunLog.Info("relate", "resolved", "The Relate binary was named at startup.", ("path", path),
+                ("from", requested is null ? "CONSTELLATE_RELATE_BINARY" : "--relate-binary"));
             return path;
         }
         var platform = Platform.Current.RuntimeKey;
@@ -78,9 +85,15 @@ public static class ReplayBinary
                     Path.Combine(directory.FullName, "tools", "relate", asset),
                     Path.Combine(directory.FullName, "relate", asset), Path.Combine(directory.FullName, asset)
                 })
-                    if (File.Exists(candidate)) return candidate;
+                    if (File.Exists(candidate))
+                    {
+                        RunLog.Info("relate", "resolved", "The pinned Relate binary was found beside the app.", ("path", candidate), ("from", "search"));
+                        return candidate;
+                    }
             }
         }
+        RunLog.Error("relate", "binary-missing", "No pinned Relate binary was found beside the app.", null, ("asset", asset),
+            ("searched", string.Join(", ", Platform.Current.ApplicationFolders(AppContext.BaseDirectory).Append(Environment.CurrentDirectory))));
         throw new FileNotFoundException("Pinned Relate binary is unavailable. Supply --relate-binary or CONSTELLATE_RELATE_BINARY; the app does not download it.");
     }
 }

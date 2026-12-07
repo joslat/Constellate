@@ -14,10 +14,15 @@ internal enum SettingKind { Toggle, Choice, Number }
 /// </summary>
 /// <param name="Applies">When a change takes effect, in the words the panel shows.</param>
 /// <param name="Label">What the panel shows for a choice, when that is not the saved value itself.</param>
+/// <param name="FromEnvironment">Reads the environment variable's value as this setting's value, when the variable speaks another
+/// language than the setting (CONSTELLATE_LOG names a level; "Write a run log" is on or off). <see cref="Normalize"/> when null.</param>
 internal sealed record SettingDefinition(string Key, string Group, string Title, string Help, SettingKind Kind, string Default,
     string? EnvironmentVariable, string Applies, IReadOnlyList<string>? Choices = null, int Min = 0, int Max = 0,
-    Func<string, string>? Label = null)
+    Func<string, string>? Label = null, Func<string?, string?>? FromEnvironment = null)
 {
+    /// <summary>The value an environment variable fixes, or null when it is unset or says nothing this setting takes.</summary>
+    internal string? FromVariable(string? value) => FromEnvironment is { } read ? read(value) : Normalize(value);
+
     /// <summary>The value in its saved form ("on"/"off", a choice, a whole number in range), or null when this setting does not take it.</summary>
     internal string? Normalize(string? value)
     {
@@ -47,12 +52,14 @@ internal static class SettingsCatalog
     internal const string OverseerGroup = "The Overseer";
     internal const string ClickingGroup = "Clicking the picture";
     internal const string DisplayGroup = "Display";
+    internal const string DiagnosticsGroup = "Diagnostics";
 
     internal const string OverseerEveryWorkspace = "overseer.every-workspace";
     internal const string OverseerMessagesPerSession = "overseer.messages-per-session";
     internal const string ClickOpens = "click.opens";
     internal const string StartDetail = "display.detail";
     internal const string LessMotion = "display.less-motion";
+    internal const string WriteRunLog = "diagnostics.run-log";
 
     internal const string Inspector = "inspector";
     internal const string Conversation = "conversation";
@@ -84,7 +91,13 @@ internal static class SettingsCatalog
             Label: value => value == Full ? "Full detail" : "Essential"),
         new(LessMotion, DisplayGroup, "Less motion",
             "Lines and marks appear without moving; the pulses and the turning ring are left out.",
-            SettingKind.Toggle, "off", "CONSTELLATE_LESS_MOTION", "At once")
+            SettingKind.Toggle, "off", "CONSTELLATE_LESS_MOTION", "At once"),
+        // CONSTELLATE_LOG names a level (debug, info, warn or off); any of them fixes this setting, off as off, the others as on.
+        new(WriteRunLog, DiagnosticsGroup, "Write a run log",
+            "One file per run on this machine: startup, Relate, the store, the mind host, the window, sessions and errors, with " +
+            "durations. Never a rule's words, chat text, a brief, a key or your name. The newest 20 runs are kept.",
+            SettingKind.Toggle, "on", RunLog.LevelVariable, "At once",
+            FromEnvironment: value => RunLog.ParseLevel(value) is { } level ? level == RunLogLevel.Off ? "off" : "on" : null)
     ];
 
     internal static SettingDefinition Get(string key) => All.Single(setting => setting.Key == key);
@@ -147,14 +160,14 @@ internal sealed class AppSettings
     internal string? OverriddenBy(string key)
     {
         var setting = SettingsCatalog.Get(key);
-        return setting.EnvironmentVariable is { } name && setting.Normalize(environment(name)) is not null ? name : null;
+        return setting.EnvironmentVariable is { } name && setting.FromVariable(environment(name)) is not null ? name : null;
     }
 
     /// <summary>The value in force: the environment's, else your saved choice, else the default.</summary>
     internal string Value(string key)
     {
         var setting = SettingsCatalog.Get(key);
-        if (setting.EnvironmentVariable is { } name && setting.Normalize(environment(name)) is { } fixedHere) return fixedHere;
+        if (setting.EnvironmentVariable is { } name && setting.FromVariable(environment(name)) is { } fixedHere) return fixedHere;
         return saved.GetValueOrDefault(key) ?? setting.Default;
     }
 
@@ -172,6 +185,9 @@ internal sealed class AppSettings
         if (saved.GetValueOrDefault(key) == normalized) return;
         saved[key] = normalized;
         Save();
+        // A setting's key and value (on, off, a choice, a number) are never personal.
+        RunLog.Info("settings", "changed", "A setting was changed.", ("key", key), ("value", normalized),
+            ("overriddenBy", OverriddenBy(key)));
         Changed?.Invoke(key);
     }
 
@@ -179,6 +195,7 @@ internal sealed class AppSettings
     internal void Reset()
     {
         if (saved.Count == 0) return;
+        RunLog.Info("settings", "reset", "Every saved choice was forgotten: the defaults again.", ("keys", string.Join(",", saved.Keys)));
         saved.Clear();
         Save();
         Changed?.Invoke(null);

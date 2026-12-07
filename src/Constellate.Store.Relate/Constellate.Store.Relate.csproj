@@ -3,6 +3,8 @@
     <Compile Include="../Shared/WindowsInheritanceCarrier.cs" Link="Shared/WindowsInheritanceCarrier.cs" />
     <!-- The platform layer (docs/cross-platform/platform-layer.md), linked as source like the other shared files. -->
     <Compile Include="../Shared/Platform/*.cs" LinkBase="Shared/Platform" />
+    <!-- The run log (docs/cross-platform/diagnostics.md), linked the same way; the app installs it, the others write to it. -->
+    <Compile Include="../Shared/Diagnostics/*.cs" LinkBase="Shared/Diagnostics" />
     <Using Include="Constellate.Shared" />
     <PackageReference Include="Neo4j.Driver" Version="6.3.0" />
     <ProjectReference Include="../Constellate.Contracts/Constellate.Contracts.csproj" />

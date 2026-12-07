@@ -38,6 +38,7 @@ public sealed class ReplaySession : IAsyncDisposable
             ? await RecordedReplayPackage.LoadAsync(manifest, ct).ConfigureAwait(false) : null;
         var authored = package is null ? ReplayDocument.LoadAuthoredFixture(options.EventsPath) : null;
         var workspace = package?.Workspace ?? authored!.Workspace;
+        var started = System.Diagnostics.Stopwatch.GetTimestamp();
         var binary = ReplayBinary.Resolve(options.RelateBinaryPath);
         var root = Path.GetFullPath(options.ReplayRoot ?? Path.Combine(Path.GetTempPath(), "Constellate", "replays"));
         var run = Path.Combine(root, "run-" + Guid.NewGuid().ToString("N"));
@@ -55,10 +56,14 @@ public sealed class ReplaySession : IAsyncDisposable
             if (records.Count != (package?.Records.Count ?? authored!.Events.Count)) throw new InvalidDataException("Replay did not retain every imported observation.");
             var document = package is null ? ReplayDocument.FromRecordedEvents(records, ReplayOrigin.AuthoredFixture)
                 : ReplayDocument.FromPackage(records.ToArray(), package.Context, package.Records, package.SourceFiles);
+            RunLog.Info("replay", "opened", package is null ? "The authored replay is loaded in its own store." : "The recording is loaded in its own store.",
+                ("events", records.Count), ("moment", options.Moment), ("ms", RunLog.Since(started)));
             return new ReplaySession(process, store, document, run, data, options.Moment);
         }
         catch (Exception error)
         {
+            if (error is not OperationCanceledException || !ct.IsCancellationRequested)
+                RunLog.Error("replay", "failed", "The replay could not be opened.", error, ("ms", RunLog.Since(started)));
             error.Data["ReplayDataDirectory"] = data;
             if (process is not null) error.Data["ReplayProcessId"] = process.ProcessId;
             await CleanupFailedStartupAsync(error, store, process);

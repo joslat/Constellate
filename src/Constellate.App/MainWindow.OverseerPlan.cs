@@ -225,6 +225,7 @@ public sealed partial class MainWindow
         {
             _overseerPlanGrant = null;
             _overseerPlanNotice = (session.Id, "Keep going stopped after a failed or interrupted turn. Nothing more is sent without your permission.");
+            LogOverseerStop(session.Id, "failed or interrupted turn", "keep going");
             return;
         }
         var (plan, reading) = CurrentPlan();
@@ -243,6 +244,9 @@ public sealed partial class MainWindow
         {
             _overseerPlanGrant = null;
             _overseerPlanNotice = (session.Id, ended ?? "Keep going stopped. " + unavailable);
+            LogOverseerStop(session.Id, plan is null ? "plan text not available" : plan.Open.Count == 0 ? "every step ticked"
+                : plan.WrittenOutside ? "plan written by a session Constellate did not start" : sent >= grant.Cap ? "cap reached"
+                : "no draft", "keep going", sent, grant.Cap);
             return;
         }
         grant.AnsweredStop = stop.Id;
@@ -251,12 +255,20 @@ public sealed partial class MainWindow
             if (_windowClosed || !ReferenceEquals(_overseerPlanGrant, grant)) return;
             var sent = !_controller.IsReplay && !BrowsingArchive && _sessionCommandAction.IsCompleted && workspace.CanSendOverseerPlan(session)
                 ? SubmitOwnedCommand(workspace, session, draft.Prompt, retry: false, plan: draft, keepChatFocus: true) : null;
-            if (sent is null) { EndOverseerPlan(grant, "Keep going stopped: the next message could not be sent."); return; }
+            if (sent is null)
+            {
+                LogOverseerStop(session.Id, "next message could not be sent", "keep going");
+                EndOverseerPlan(grant, "Keep going stopped: the next message could not be sent.");
+                return;
+            }
             // A message the ledger or the session did not take ends the permission. Nothing is sent again on a guess.
             _ = sent.ContinueWith(original =>
             {
                 if (!original.IsCompletedSuccessfully && !Volatile.Read(ref _windowClosed))
+                {
+                    LogOverseerStop(session.Id, "last message not confirmed", "keep going");
                     Dispatcher.UIThread.Post(() => EndOverseerPlan(grant, "Keep going stopped: the last message was not confirmed."));
+                }
             }, TaskScheduler.Default);
         });
     }

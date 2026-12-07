@@ -161,9 +161,28 @@ public sealed partial class LiveWorkspaceSession
             }
         };
         interaction.ActivityChanged += OnOwnedBriefActivityChanged;
+        // The session's identity, harness, model and shape only: never the brief, a message or a reply.
+        var began = System.Diagnostics.Stopwatch.GetTimestamp();
+        RunLog.Info("session", "started", resume is null ? "A Claude Code session is starting." : "A kept chat is continuing.",
+            ("session", session), ("task", task), ("harness", HarnessId.ClaudeCode), ("model", model), ("ruleReadOnly", ruleReadOnly),
+            ("keepChat", keepChat), ("continued", resume is not null));
         ClaudeBriefResult facts;
         try { facts = await ClaudeBriefRun.ExecuteAsync(options, scope.RecordAsync, token).ConfigureAwait(false); }
+        catch (Exception error) when (error is not OutOfMemoryException)
+        {
+            if (error is OperationCanceledException && token.IsCancellationRequested)
+                RunLog.Info("session", "ended", "The session was stopped before its process reported an end.", ("session", session),
+                    ("harness", HarnessId.ClaudeCode), ("turns", interaction.TurnsEnded), ("ms", RunLog.Since(began)));
+            else RunLog.Error("session", "failed", "The session's process failed.", error, ("session", session),
+                ("harness", HarnessId.ClaudeCode), ("turns", interaction.TurnsEnded), ("ms", RunLog.Since(began)));
+            throw;
+        }
         finally { interaction.ActivityChanged -= OnOwnedBriefActivityChanged; }
+        RunLog.Write(facts.ProcessOutcome == StandardCliOutcome.Completed || facts.ExitCode == 0 ? RunLogLevel.Info : RunLogLevel.Warn,
+            "session", "ended", "A Claude Code session's process ended.", null, ("session", session), ("harness", HarnessId.ClaudeCode),
+            ("outcome", facts.ProcessOutcome), ("exitCode", facts.ExitCode), ("turns", interaction.TurnsEnded),
+            ("endRecorded", facts.EndRecorded), ("leftOpen", facts.SessionLeftOpen), ("cleanupConfirmed", facts.CleanupConfirmed),
+            ("ms", RunLog.Since(began)));
         if (!facts.CleanupConfirmed) lock (sync) briefCleanupUnconfirmed = true;
         if (keepChat) await SettleKeptChatAsync(session, resume is not null, facts).ConfigureAwait(false);
         return new(task, session, facts);

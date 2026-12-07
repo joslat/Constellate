@@ -3,6 +3,8 @@
     <OutputType>Exe</OutputType>
   </PropertyGroup>
   <ItemGroup>
+    <!-- The run log's writer half only (docs/cross-platform/diagnostics.md): the quota runtime's token is registered so no line holds it. -->
+    <Compile Include="../Shared/Diagnostics/RunLog.cs" Link="Shared/Diagnostics/RunLog.cs" />
     <ProjectReference Include="../Constellate.Contracts/Constellate.Contracts.csproj" />
   </ItemGroup>
   <ItemGroup>

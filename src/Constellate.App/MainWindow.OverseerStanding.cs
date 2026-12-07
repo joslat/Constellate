@@ -217,6 +217,7 @@ public sealed partial class MainWindow
             {
                 run.AnsweredStop = stop.Id;
                 run.Ended = "The Overseer stopped after a failed or interrupted turn. Nothing more is sent to this session by itself.";
+                LogOverseerStop(session.Id, "failed or interrupted turn", "workspace");
                 continue;
             }
             var (plan, reading) = CurrentPlan();
@@ -228,12 +229,17 @@ public sealed partial class MainWindow
             {
                 // No plan yet is not an end: a later turn may write one. A recorded plan that cannot be read leaves nothing to quote.
                 if (WorkPlan.Versions(scene).Count == 0) run.Notice = "No PLAN.md is recorded. Nothing was sent at this stop.";
-                else run.Ended = "The recorded plan's text is not available. The Overseer stopped; nothing more is sent to this session by itself.";
+                else
+                {
+                    run.Ended = "The recorded plan's text is not available. The Overseer stopped; nothing more is sent to this session by itself.";
+                    LogOverseerStop(session.Id, "plan text not available", "workspace");
+                }
                 continue;
             }
             if (plan.Open.Count == 0)
             {
                 run.Ended = "Every step in PLAN.md is ticked. The Overseer stopped; nothing more is sent to this session by itself.";
+                LogOverseerStop(session.Id, "every step ticked", "workspace", sent, cap);
                 continue;
             }
             if (plan.WrittenOutside)
@@ -244,6 +250,7 @@ public sealed partial class MainWindow
             if (sent >= cap)
             {
                 run.Ended = "The Overseer sent " + sent + " of " + cap + " messages to this session. Nothing more is sent to it by itself.";
+                LogOverseerStop(session.Id, "cap reached", "workspace", sent, cap);
                 continue;
             }
             if (plan.Draft(scene, session.Id, run.Permission, standing: true, sent + 1, out var unavailable) is not { } draft)
@@ -260,12 +267,20 @@ public sealed partial class MainWindow
                     _controller.Scene.OverseerStopped(session.Id, source)) return;
                 var sending = _sessionCommandAction.IsCompleted && workspace.CanSendOverseerPlan(session)
                     ? SubmitOwnedCommand(workspace, session, draft.Prompt, retry: false, plan: draft, keepChatFocus: true) : null;
-                if (sending is null) { EndWorkspaceRun(run, "The Overseer stopped: the next message could not be sent."); return; }
+                if (sending is null)
+                {
+                    LogOverseerStop(session.Id, "next message could not be sent", "workspace");
+                    EndWorkspaceRun(run, "The Overseer stopped: the next message could not be sent.");
+                    return;
+                }
                 // A message the ledger or the session did not take ends the run for this session. Nothing is sent again on a guess.
                 _ = sending.ContinueWith(original =>
                 {
                     if (!original.IsCompletedSuccessfully && !Volatile.Read(ref _windowClosed))
+                    {
+                        LogOverseerStop(session.Id, "last message not confirmed", "workspace");
                         Dispatcher.UIThread.Post(() => EndWorkspaceRun(run, "The Overseer stopped: the last message was not confirmed."));
+                    }
                 }, TaskScheduler.Default);
             });
             return;
@@ -279,14 +294,21 @@ public sealed partial class MainWindow
     /// </summary>
     private void RevokeOverseerPlan(SessionNode session)
     {
+        if (_overseerPlanGrant?.Session == session.Id) LogOverseerStop(session.Id, "you revoked Keep going", "keep going");
         _overseerPlanGrant = null;
         if (WorkspaceGrantInForce() is { } grant && !_controller.Scene.OverseerStopped(session.Id, grant.Source))
         {
             RunFor(session.Id, grant.Source).Ended = StoppedForSession;
+            LogOverseerStop(session.Id, "you stopped it for this session", "workspace");
             ChangeOverseerPermission(workspace => workspace.StopOverseerForSessionAsync(session.Id, _windowLifetime.Token));
         }
         Refresh(this, EventArgs.Empty);
     }
+
+    /// <summary>The run log's line for an Overseer stop: the session, why, and the count when there is one. Never a message's words.</summary>
+    private static void LogOverseerStop(string session, string reason, string permission, int? sent = null, int? cap = null) =>
+        RunLog.Info("overseer", "stop", "The Overseer stopped sending to a session.", ("session", session), ("reason", reason),
+            ("permission", permission), ("sent", sent), ("of", cap));
 
     private const string StoppedForSession = "You stopped the Overseer for this session. Your workspace permission still applies to the others.";
 
@@ -326,8 +348,11 @@ public sealed partial class MainWindow
         if ((run?.Ended ?? run?.Notice) is { } notice) Detail(notice, name: "OverseerWorkspaceNotice");
         Detail("Keeps this session going under your workspace permission · " + SentUnderGrant(session.Id, grant.Source) + " of " + CapOf(grant) +
             " messages sent", name: "OverseerPlanWorkspace");
-        AddControl("Stop for this session", "OverseerPlanStopSession",
-            () => ChangeOverseerPermission(workspace => workspace.StopOverseerForSessionAsync(session.Id, _windowLifetime.Token)));
+        AddControl("Stop for this session", "OverseerPlanStopSession", () =>
+        {
+            LogOverseerStop(session.Id, "you stopped it for this session", "workspace");
+            ChangeOverseerPermission(workspace => workspace.StopOverseerForSessionAsync(session.Id, _windowLifetime.Token));
+        });
         return true;
 
         // Giving or stopping a permission is never held back by a message on its way: only by another change being recorded.

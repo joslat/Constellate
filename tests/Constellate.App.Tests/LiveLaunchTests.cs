@@ -180,16 +180,15 @@ public sealed class LiveLaunchTests
     public async Task ActualHeadlessEntryRejectsInvalidOptionsWithoutStartingAnOwner(string fault)
     {
         using var paths = new LiveWorkspaceTests.Paths();
-        var start = new ProcessStartInfo(paths.Options.DotnetPath)
-        { UseShellExecute = false, CreateNoWindow = true, RedirectStandardOutput = true, RedirectStandardError = true };
         var model = fault == "malformed-model" ? "invalid-" + BitdeerAppRouteTests.FixtureCredential : BitdeerAppRouteTests.Model;
         string[] args = fault == "conflicting-flags" ? ["--events", "unused"] :
             ["--dotnet", paths.Options.DotnetPath, "--live-root", paths.Root, "--harness", "claude-code",
              "--claude-executable", paths.Options.DotnetPath, "--claude-bitdeer-model", model, "--claude-bitdeer-client-limits"];
+        var logs = AppChild.RealLogFolder();
+        var start = AppChild.StartInfo(paths.Options.DotnetPath, ["--verify-live-startup", .. args]);
         start.Environment.Remove("BITDEER_API_KEY");
         if (fault == "malformed-key") start.Environment["BITDEER_API_KEY"] = BitdeerAppRouteTests.FixtureCredential + " invalid";
         if (fault == "malformed-model") start.Environment["BITDEER_API_KEY"] = BitdeerAppRouteTests.FixtureCredential;
-        foreach (var value in new[] { typeof(Program).Assembly.Location, "--verify-live-startup" }.Concat(args)) start.ArgumentList.Add(value);
         using var process = Process.Start(start)!;
         var output = process.StandardOutput.ReadToEndAsync(TestContext.Current.CancellationToken);
         var error = process.StandardError.ReadToEndAsync(TestContext.Current.CancellationToken);
@@ -204,6 +203,7 @@ public sealed class LiveLaunchTests
         Assert.DoesNotContain(BitdeerAppRouteTests.FixtureCredential, diagnostic);
         Assert.DoesNotContain(paths.Root, diagnostic);
         Assert.Empty(Directory.EnumerateFileSystemEntries(paths.Root));
+        AppChild.AssertLeftTheRealLogFolderAlone(process.Id, logs);
     }
 
     [AvaloniaFact]
