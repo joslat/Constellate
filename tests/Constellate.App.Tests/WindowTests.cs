@@ -424,7 +424,13 @@ public sealed class WindowTests
             timeline.BringIntoView(new Rect(checkPoint.X - 12, checkPoint.Y - 12, 24, 24));
             Settle();
             SelectAt(timeline, checkPoint);
+            // Folded, the panel stays folded and the chat does not move (7 December): the selection follows the click.
             Assert.Equal("r2-17-before", controller.Selection);
+            Assert.False(Find<Border>(window, "InspectorPanel").IsEffectivelyVisible);
+            Assert.Equal((InspectorTab.Conversation, "ImportBatch.cs@2"), (controller.Tab, CurrentRow().Tag));
+            // Unfolded, the same click takes the chat to the check.
+            Click("ToggleInspectorRail");
+            SelectAt(timeline, checkPoint);
             Assert.True(Find<Border>(window, "InspectorPanel").IsEffectivelyVisible);
             Assert.Equal("r2-17-before", CurrentRow().Tag);
 

@@ -355,13 +355,15 @@ public sealed partial class MemoryView
     }
 
     /// <summary>
-    /// A click on a node of the workspace's graph selects its ledger item too (7 December), as a click on a mark in the Workspace
-    /// or the Timeline does: the Inspector follows, and with the Conversation tab showing the chat goes to where the item begins.
-    /// The personal mind and Git history are other stores; their nodes stay this view's own selection.
+    /// The graph's selection is its own and read-only, as before. With the Conversation tab showing and the right-hand panel
+    /// open (7 December), a click on a node of the workspace's graph also selects its ledger item, so the chat goes to where the
+    /// item begins, as a click on a mark in the Workspace or the Timeline does. The personal mind and Git history are other
+    /// stores; their nodes are never selected in the ledger.
     /// </summary>
     private void SelectLedgerNode(MemoryGraphSelection item)
     {
-        if (IsBuildScope || ShowsPersonalMind || controller.View != ReplayView.Memory || item.Node is not { } node || graphSelection != item) return;
+        if (IsBuildScope || ShowsPersonalMind || controller.View != ReplayView.Memory || item.Node is not { } node || graphSelection != item ||
+            controller.Tab != InspectorTab.Conversation || controller.ChatInView?.Invoke() == false) return;
         var scene = controller.Scene;
         (string Id, SceneKind? Observation)? target = node.Kind switch
         {

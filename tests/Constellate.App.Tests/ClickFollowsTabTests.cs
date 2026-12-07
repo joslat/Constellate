@@ -247,8 +247,8 @@ public sealed class ClickFollowsTabTests
 
     /// <summary>
     /// The views route their clicks the same way: a press on the file in the Workspace graph, on the reply in the Timeline and on
-    /// the proposed revision in the Memory graph each take the chat to its row with the Conversation showing; the Memory view's
-    /// rule list does too, and a rule with no row says so.
+    /// a node in the Memory graph each take the chat to its row with the Conversation showing; the Memory view's rule list does
+    /// too, and a rule with no row says so. With the Inspector showing, the Memory graph keeps its own read-only selection.
     /// </summary>
     [AvaloniaFact]
     public void APressOnAMarkInTheWorkspaceTheTimelineOrMemoryRoutesByTheTab()
@@ -303,6 +303,15 @@ public sealed class ClickFollowsTabTests
                 string.Join(", ", candidates.Select(item => item.Key + " at " + graph.PositionOf(item.Key))));
             Assert.Equal((InspectorTab.Conversation, id, expected),
                 (controller.Tab, controller.Selection, controller.ConversationSelection!.Value.Row!.Value));
+
+            // With the Inspector tab showing, the Memory graph keeps its own read-only selection, as it always has.
+            controller.SetTab(InspectorTab.Inspector);
+            Settle();
+            if (Find<Border>(window, "MemoryGraphCard").IsVisible) AppSettingsTests.Click(Find<Button>(window, "MemoryGraphCloseCard"));
+            var other = candidates.First(item => item.Key != key && graph.PositionOf(item.Key) is { } at && graph.HitAt(at).Node == item.Key);
+            Press(window, graph, graph.PositionOf(other.Key)!.Value);
+            Assert.Equal(other.Key, Find<MemoryView>(window, "LedgerMemoryView").CurrentGraphSelection.Node);
+            Assert.Equal((InspectorTab.Inspector, id), (controller.Tab, controller.Selection));
         }
         finally { window.Close(); }
     }
