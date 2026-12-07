@@ -39,6 +39,7 @@ public sealed class WalkthroughEndToEndTests(ITestOutputHelper output)
     private const string Brief = BriefTitle + "\n" + RuleSaid + " " + PreferenceSaid + " " + PracticeSaid + " For this task only: " +
         "keep the recipes in one JSON file, recipes.json. Write the plan in PLAN.md first.";
     private const string ReadBack = "Read back what was kept.";
+    private const string ReadEach = "Quote each one's words.";
     private const string NextBrief = "Take the steps in PLAN.md.";
     private const string LaterBrief = "Also list the recipes I am one ingredient short of.";
     private const string OtherBrief = "Write the shopping list page.";
@@ -51,6 +52,7 @@ public sealed class WalkthroughEndToEndTests(ITestOutputHelper output)
     private const string KeepGoing = "Keep going until every step is ticked";
     private const string Kept = "Kept as a personal rule in the home store.";
     private const string FromPersonal = "from your personal memory";
+    private const string ListGivesNoWords = "The list names each item without its words: to know, follow or quote an item's words, read it with read_decision.";
     private const string WorkspaceScope = "Workspace · shared through .mind/";
     private const string TaskScope = "Task · kept for “" + BriefTitle + "” only";
 
@@ -146,10 +148,45 @@ public sealed class WalkthroughEndToEndTests(ITestOutputHelper output)
             Assert.All(new[] { RuleApproved, PreferenceSaid, PracticeSaid }, words => Assert.Contains(shared, text => text.Contains(words, StringComparison.Ordinal)));
             Assert.DoesNotContain(shared, text => text.Contains(TaskSaid, StringComparison.Ordinal));
 
-            // Asked to read back what was kept, session 1 is given all four; the task's own item is marked "for this task".
-            script.Calls(2, Read(RuleKey), Read(PreferenceKey), Read(PracticeKey), Read(TaskKey));
+            // Asked to read back what was kept, session 1 first lists (finding 8, LN1). It is named the four items, each with its
+            // kind, scope, state and head revision, and given none of their words. Listing is not receiving: the ledger records
+            // no delivery and the screen draws none. The launch told it that words come only from read_decision.
+            Assert.Contains(ListGivesNoWords, walk.Launches().Single()[Array.IndexOf(walk.Launches().Single(), "--append-system-prompt") + 1], StringComparison.Ordinal);
+            script.Calls(2, List(one.Task!));
             await walk.SendAsync(one, ReadBack);
+            var list = walk.Journal("call").Last();
+            Assert.Equal("list_decisions", list.GetProperty("name").GetString());
+            Assert.False(list.GetProperty("error").GetBoolean());
+            var listedText = list.GetProperty("content").GetString()!;
+            Assert.All(new[] { RuleSaid, RuleApproved, PreferenceSaid, PracticeSaid, TaskSaid, "Relate", "DRY", "recipes.json" },
+                words => Assert.DoesNotContain(words, listedText, StringComparison.Ordinal));
+            using (var listing = JsonDocument.Parse(listedText))
+            {
+                Assert.All(listing.RootElement.EnumerateArray(), row => Assert.Equal(new[] { "Key", "Kind", "Scope", "State", "Basis", "Revision" },
+                    row.EnumerateObject().Select(property => property.Name)));
+                Assert.Equal(new[]
+                {
+                    (PreferenceKey, DecisionKind.Preference, DecisionScope.Workspace, Head(PreferenceKey).Id),
+                    (RuleKey, DecisionKind.Rule, DecisionScope.Workspace, Head(RuleKey).Id),
+                    (TaskKey, DecisionKind.Practice, DecisionScope.Task, Head(TaskKey).Id),
+                    (PracticeKey, DecisionKind.Practice, DecisionScope.Workspace, Head(PracticeKey).Id)
+                }, listing.RootElement.EnumerateArray().Select(row => (row.GetProperty("Key").GetString()!, row.GetProperty("Kind").GetString()!,
+                    row.GetProperty("Scope").GetString()!, row.GetProperty("Revision").GetString()!)).OrderBy(row => row.Item1, StringComparer.Ordinal));
+                Assert.All(listing.RootElement.EnumerateArray(), row => Assert.Equal(("approved", "user-stated"),
+                    (row.GetProperty("State").GetString(), row.GetProperty("Basis").GetString())));
+            }
+            Assert.DoesNotContain(walk.Controller.Scene.Deliveries, delivery => delivery.Session == one.Id);
+            Assert.Empty(walk.GivenLines(one));
+            Assert.DoesNotContain(walk.TimelineMarks(), mark => mark.StartsWith("packet:", StringComparison.Ordinal));
+
+            // Asked for the words, session 1 reads each item and is given all four; the task's own item is marked "for this task".
+            script.Calls(3, Read(RuleKey), Read(PreferenceKey), Read(PracticeKey), Read(TaskKey));
+            await walk.SendAsync(one, ReadEach);
             Assert.All(walk.Journal("call").TakeLast(4), call => Assert.False(call.GetProperty("error").GetBoolean()));
+            // Each read is a delivery, drawn on the Timeline.
+            Assert.Equal(4, walk.Controller.Scene.Deliveries.Count(delivery => delivery.Session == one.Id));
+            Assert.All(walk.Controller.Scene.Deliveries.Where(delivery => delivery.Session == one.Id),
+                delivery => Assert.Contains(delivery.Packet, walk.TimelineMarks()));
             Assert.Equal(new[] { "Rule · " + RuleKey, "Preference · " + PreferenceKey, "Practice · " + PracticeKey, "Practice · " + TaskKey + " · for this task" },
                 walk.GivenLines(one));
             // The Overseer quotes what this session received, each with its scope.
@@ -528,6 +565,8 @@ public sealed class WalkthroughEndToEndTests(ITestOutputHelper output)
         : new { name = "propose_revision", arguments = new { key, text, evidence = Array.Empty<object>(), kind, scope } };
 
     private static object Read(string key) => new { name = "read_decision", arguments = new { key } };
+
+    private static object List(string task) => new { name = "list_decisions", arguments = new { task } };
 
     /// <summary>PLAN.md with the first <paramref name="count"/> steps, the first <paramref name="ticked"/> of them ticked.</summary>
     private static string Plan(int ticked, int count) =>

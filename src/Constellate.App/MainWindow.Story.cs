@@ -13,6 +13,8 @@ public sealed partial class MainWindow
         ColumnSpacing = 14, RowSpacing = 14, Margin = new Thickness(24,12,24,20), MaxWidth = 960, HorizontalAlignment = HorizontalAlignment.Stretch };
     private readonly ScrollViewer _storyView = new() { Name = "WorkspaceStory", HorizontalScrollBarVisibility = Avalonia.Controls.Primitives.ScrollBarVisibility.Disabled };
     internal const string ShowSummaryLabel = "Show summary", ShowGraphLabel = "Show the graph";
+    /// <summary>A fresh workspace's line: its own, with nothing of the checkpoint demo's.</summary>
+    internal const string FreshSubtitle = "No sessions yet · Start a session to begin.";
     private readonly Button _connections = new() { Name = "ShowConnections", Content = ShowSummaryLabel, HorizontalAlignment = HorizontalAlignment.Left };
     private readonly Button _returnToCheckpoint = new() { Name = "ReturnToCheckpoint", Content = "Back to checkpoint task", IsVisible = false };
     // The Workspace opens on the graph; the three summary cards are one click away.
@@ -24,8 +26,9 @@ public sealed partial class MainWindow
     // Review context keeps drafts/feedback visible; it never grants permission to Send or retry.
     private bool ConnectedFileReview => !_controller.IsReplay && _controller.View != ReplayView.Presence &&
         _controller.SelectionKind == ReplaySelectionKind.FileCandidate;
+    // Fresh: nothing recorded here yet but the copies of the owner's personal memory, which every opened workspace receives.
     private bool FreshOwnedWorkspace => _workspace?.SupportsBriefs == true && !_controller.IsReplay &&
-        _controller.View == ReplayView.Workspace && _controller.Document.LastSequence == 0;
+        _controller.View == ReplayView.Workspace && !CheckpointDemo.HasActivity(_controller.Document);
     private bool CanReturnToCheckpoint => _workspace is { CheckpointHistoryOnly: false } owner &&
         owner.BaselineStatus.State != BaselineGenerationState.NotStarted && _controller.IsConnected && !BrowsingArchive;
 
@@ -88,9 +91,7 @@ public sealed partial class MainWindow
         _subtitle.Foreground = pitch is null ? Night.Secondary : Night.Text;
         _subtitle.FontWeight = pitch is null ? FontWeight.Normal : FontWeight.SemiBold;
         if (fresh)
-            _subtitle.Text = _controller.FeedAvailable
-                ? "Start a session with a task brief and follow its work in Timeline."
-                : "The ledger connection is unavailable. Session actions are disabled.";
+            _subtitle.Text = _controller.FeedAvailable ? FreshSubtitle : "The ledger connection is unavailable. Session actions are disabled.";
         else if (!_fullDetails && (!workspace || story))
         {
             _subtitle.Text = workspace ? pitch ?? "What happened · what changed · what next" : _controller.View == ReplayView.Timeline

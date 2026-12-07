@@ -1,4 +1,3 @@
-using System.Security.Cryptography;
 using System.Text.Json;
 using Constellate.Contracts;
 using Constellate.Mind.Host;
@@ -76,7 +75,7 @@ public sealed partial class LiveWorkspaceSession
     {
         if (!HandoverConfigured) return null;
         handoverHostDll = hostDll;
-        handoverSecret = Convert.ToHexString(RandomNumberGenerator.GetBytes(32));
+        handoverSecret = MintedSecret.New();
         handoverRegistration = new(handoverSecret, "handover:" + Guid.NewGuid().ToString("N"),
             "session:" + Guid.NewGuid().ToString("N"), HarnessId.ClaudeCode, EventCapabilities.None, canUseTools: true);
         return new(storage.Checkout, TaskId, ConfiguredTaskGoal, handoverRegistration.Owner, sources, IsHandoverSourceQuiescent)

@@ -26,9 +26,13 @@ public sealed partial class App : Application
     public static MainWindow CreateConnectedWindow(LiveLedgerSession session) => new(session.Controller, session);
 
     /// <summary>The window owns only the borrowed feed; its caller retains the live workspace lifetime.</summary>
-    public static MainWindow CreateLiveWindow(LiveWorkspaceSession session, CancellationToken cancellation = default)
+    public static MainWindow CreateLiveWindow(LiveWorkspaceSession session, CancellationToken cancellation = default) =>
+        CreateLiveWindow(session, null, cancellation);
+
+    /// <param name="settings">The app settings this window uses; <see cref="AppSettings.Current"/> when null.</param>
+    internal static MainWindow CreateLiveWindow(LiveWorkspaceSession session, AppSettings? settings, CancellationToken cancellation = default)
     {
-        var window = new MainWindow(session);
+        var window = new MainWindow(session, settings);
         if (cancellation.CanBeCanceled)
         {
             CancellationTokenRegistration registration = default;
@@ -43,6 +47,8 @@ public sealed partial class App : Application
     {
         if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
         {
+            // The run log follows the UI thread's exceptions, the windows and the lifetime's end (docs/cross-platform/diagnostics.md).
+            AppRunLog.Attach(desktop);
             desktop.MainWindow = opening is not null ? opening.CreateWindow(main => desktop.MainWindow = main) : preparedController is null
                 ? CreateUnavailableWindow(startupError ?? "The replay was not prepared.") : CreateWindow(preparedController);
             smoke?.Start(() => desktop.MainWindow, code => desktop.Shutdown(code));

@@ -2,14 +2,24 @@ using Avalonia;
 using Avalonia.Animation;
 using Avalonia.Animation.Easings;
 using Avalonia.Automation;
+using Avalonia.Collections;
 using Avalonia.Controls;
+using Avalonia.Controls.Shapes;
 using Avalonia.Input;
+using Avalonia.Input.Platform;
 using Avalonia.Layout;
+using Avalonia.LogicalTree;
 using Avalonia.Media;
 using Avalonia.Threading;
 using Constellate.Contracts;
 
 namespace Constellate.App;
+
+/// <summary>
+/// Who wrote a line of the chat, which sets its side, its tint and its size: the agent on the left; you, and the Overseer that
+/// speaks on your behalf, on the right. What is not words (tool calls, files, checks, the resume marker) is a centred row between.
+/// </summary>
+internal enum ChatVoice { Agent, AgentWorking, You, Overseer, OverseerSuggestion }
 
 public sealed partial class MainWindow
 {
@@ -72,6 +82,14 @@ public sealed partial class MainWindow
     private void RenderConversation()
     {
         if (_controller.View == ReplayView.Presence) Section("PRESENCE · READ-ONLY");
+        // A clicked item with no row in this chat: the chat stays where it is and says so, quietly, at its top (7 December).
+        if (_controller.ConversationMissing is { } missing)
+        {
+            Detail("No row in this chat for " + TraceLabel(missing) + "; it is in the Inspector", name: "ConversationNoRow");
+            var line = (TextBlock)_details.Children[^1];
+            line.FontSize = 11;
+            line.Foreground = Night.Muted;
+        }
         var scene = _controller.Scene;
         var jump = _controller.ConversationSelection is { } selection && selection.Navigation == _controller.NavigationVersion &&
             selection.Navigation != _conversationNavigation;
@@ -81,6 +99,9 @@ public sealed partial class MainWindow
             _conversationSession = target.Session;
             _conversationSelectedRow = target.Row;
             _chooseConversation = false;
+            // A row reached by a click is outlined and glows when the chat gets there.
+            _chatGlowOnArrival = true;
+            _chatOutlineHeld = _windowOpened && !_canvas.ReducedMotion;
         }
         var followHistory = _controller.IsReplay && _conversationClock is { } prior && prior != scene.Seq && !jump;
         _conversationClock = scene.Seq;
@@ -127,6 +148,7 @@ public sealed partial class MainWindow
         var userAuthor = ownsSession ? "You" : "Recorded author";
         var commands = scene.SessionCommands.Values.Where(command => command.Session == session.Id && command.Text is not null)
             .ToDictionary(command => command.Source, StringComparer.Ordinal);
+        var hue = HarnessPresentation.Brush(session.Harness);
         if (session.Task is { } task && scene.TaskBriefs.TryGetValue(task, out var brief))
             lines.Add((0, (SceneKind.TaskCreated, task), () => Bubble("Task brief", brief, "ConversationBrief")));
         // A session that continued the task was told its own instruction; the task's brief above stays as written.
@@ -139,7 +161,16 @@ public sealed partial class MainWindow
         foreach (var turn in turns)
         {
             var author = turn.Author == "claude-code" ? "Claude Code" : turn.Author == "you" ? userAuthor : turn.Author;
-            lines.Add((turn.Sequence, (SceneKind.TurnEnded, turn.InteractionId), () => Bubble(author, turn.Text, "ConversationReply")));
+            var voice = turn.Author == "you" ? ChatVoice.You : ChatVoice.Agent;
+            lines.Add((turn.Sequence, (SceneKind.TurnEnded, turn.InteractionId), () => Bubble(author, turn.Text, "ConversationReply", voice: voice, hue: hue)));
+        }
+        // What the agent wrote while it worked, between its tool calls, as recorded. A recording made before these words were
+        // recorded has none, and none is shown.
+        foreach (var said in scene.InterimWords.Where(words => words.Session == session.Id))
+        {
+            var author = (said.Author == "claude-code" ? "Claude Code" : said.Author) + " · while working";
+            lines.Add((said.Sequence, (SceneKind.InterimWordsObserved, said.Id),
+                () => Bubble(author, said.Text, "ConversationInterim", voice: ChatVoice.AgentWorking, hue: hue)));
         }
         foreach (var item in _controller.Document.ProjectedEvents.TakeWhile(item => item.Seq <= scene.Seq))
         {
@@ -151,18 +182,24 @@ public sealed partial class MainWindow
                 var skipped = facts.Any(fact => fact.Fact == SessionCommandEvent.DispatchSkipped);
                 var author = !command.ByOverseer ? userAuthor : echoed ?
                     ownsSession ? "Overseer · sent on your behalf" : "Overseer · sent on the operator’s behalf" : "Overseer";
+                // Sent with no click under the owner's workspace permission (7 December): which one, and its place under the one
+                // cap per session, counting the messages the Overseer sent this session by itself up to this one.
+                if (echoed && command.OverseerPlan is { Grant: not null })
+                    author += (ownsSession ? " · under your workspace permission · " : " · under the workspace permission · ") +
+                        SessionCommandPresentation.ForSession(command, scene);
                 var caption = skipped ? "Request skipped before dispatch" : status is not null ? SessionCommandPresentation.Fact(status) :
                     echoed ? "Delivered · reply pending" : "Requested · delivery unconfirmed";
                 if (status is not null && !replyIds.Contains("claude-reply:" + command.Id.ToString("N"))) caption += " · reply text unavailable";
-                lines.Add((item.Seq, (SceneKind.SessionCommandRequested, command.Source), () => Bubble(author, command.Text!, "RecordedFollowUpText", caption)));
+                var voice = command.ByOverseer ? ChatVoice.Overseer : ChatVoice.You;
+                lines.Add((item.Seq, (SceneKind.SessionCommandRequested, command.Source), () => Bubble(author, command.Text!, "RecordedFollowUpText", caption, voice)));
             }
             if (item.Kind == SceneKind.CheckRecorded && item.Payload.TryGetProperty("Check", out var checkPayload) &&
                 checkPayload.TryGetProperty("id", out var checkId) && checkId.GetString() is { } key && scene.Checks.GetValueOrDefault(key) is { } check &&
                 scene.Artifacts.GetValueOrDefault(check.Artifact)?.Session == session.Id)
-                lines.Add((item.Seq, (SceneKind.CheckRecorded, check.Id), () => Link(ReplayLabels.Result(check), check.Id, SceneKind.CheckRecorded)));
+                lines.Add((item.Seq, (SceneKind.CheckRecorded, check.Id), () => SystemRow(Link(ReplayLabels.Result(check), check.Id, SceneKind.CheckRecorded))));
         }
         foreach (var file in scene.Artifacts.Values.Where(file => file.Session == session.Id))
-            lines.Add((file.ObservationSequence, (SceneKind.FileWritten, file.Id), () => Link(file.Path, file.Id, SceneKind.FileWritten)));
+            lines.Add((file.ObservationSequence, (SceneKind.FileWritten, file.Id), () => SystemRow(Link(file.Path, file.Id, SceneKind.FileWritten))));
         // Each recorded tool call folded to one line, in the order the calls were made, as far as this window knows its process runs.
         foreach (var call in _controller.ToolCalls.For(session.Id))
             lines.Add((call.CalledSequence, (SceneKind.ToolCalled, call.Id), () => ToolCallRow(call, ownsSession)));
@@ -173,18 +210,27 @@ public sealed partial class MainWindow
         var ordered = lines.OrderBy(item => item.Sequence).ToArray();
         var previousRow = _conversationSelectedRow;
         if (followHistory) _conversationSelectedRow = ordered.Length > 0 ? ordered[^1].Key : null;
+        var clicked = _controller.ConversationSelection;
         foreach (var line in ordered)
         {
             var row = line.Render();
-            if (line.Key == _conversationSelectedRow) EmphasizeConversationRow(row, selected: line.Key.Id == _controller.Selection);
+            // The row a click went to stands for the clicked item (a file's call, a session's brief, a message's mark) and carries
+            // its selection outline while that item stays selected (7 December).
+            if (line.Key == _conversationSelectedRow) EmphasizeConversationRow(row, selected: line.Key.Id == _controller.Selection ||
+                clicked?.Row == line.Key && clicked?.Item is { } item && item == _controller.Selection, outline: !_chatOutlineHeld);
         }
+        RefreshChatGlow();
         if (jump || followHistory && previousRow != _conversationSelectedRow) ScrollConversation();
+        // A refresh while the chat is on its way to a row (a live window's new events) draws the rows again and leaves the outline
+        // and the glow to the end of that scroll, which shows them once; with no scroll to wait for, the outline shows now.
+        else if (!ChatMoving) { _chatGlowOnArrival = false; ShowChatOutline(); }
         if (lines.Count == 0) Detail("No messages were recorded for this session at this time.");
 
         var suggestion = OverseerGuidance.At(scene, session)?.Draft;
         if (!_controller.IsReplay && !BrowsingArchive && _workspace?.OwnedBriefControls(session).Activity.CanFollowUp == true && suggestion is not null)
         {
-            Bubble("Overseer · suggested reply", suggestion, "OverseerFollowUpPreview");
+            // Not a message: nothing was sent. It is drawn as a ghost, unfilled; only what was sent is drawn as a message.
+            Bubble("Overseer · suggested reply · not sent yet", suggestion, "OverseerFollowUpPreview", voice: ChatVoice.OverseerSuggestion);
             var draft = _followUpDrafts.GetValueOrDefault(session.Id);
             var use = ActionButton(string.IsNullOrWhiteSpace(draft) ? "Use suggestion" : "Replace draft with suggestion", () =>
             {
@@ -205,44 +251,135 @@ public sealed partial class MainWindow
     private static string ConversationLabel(SessionNode session) =>
         HarnessPresentation.Name(session.Harness) + " · " + (session.Name ?? "Session") + " · " + ReplayTime.Format(session.Started);
 
-    private Border Bubble(string author, string words, string name, string? status = null)
+    /// <summary>
+    /// One message of the chat, in the tints of the design preview the owner approved. The agent's sit on the left, at most 85 % of
+    /// the width, with a stripe of its harness's hue; what it wrote while it worked is smaller and quieter, at most 70 %. Yours and
+    /// the Overseer's sit on the right; the Overseer's in its violet tint with a violet dashed line and a violet caption, since it
+    /// speaks for you. The Overseer's suggested reply, not sent, is a ghost: no fill, the dashed line at reduced strength. Body text
+    /// and captions keep WCAG AA contrast on every tint. The returned border carries the row's selection outline; its wrapper only
+    /// places it.
+    /// </summary>
+    private Border Bubble(string author, string words, string name, string? status = null, ChatVoice voice = ChatVoice.You, IBrush? hue = null)
     {
-        var caption = Label(author, 12, Night.Secondary);
+        var working = voice == ChatVoice.AgentWorking;
+        var left = voice is ChatVoice.Agent or ChatVoice.AgentWorking;
+        var overseer = voice is ChatVoice.Overseer or ChatVoice.OverseerSuggestion;
+        var ghost = voice == ChatVoice.OverseerSuggestion;
+        var caption = Label(author, working ? 11 : 12, overseer ? Night.OverseerLine : Night.Secondary);
         caption.TextWrapping = TextWrapping.Wrap;
-        var message = new StackPanel { Spacing = 4, Margin = new Thickness(9,6), Children = { caption } };
+        var message = new StackPanel { Spacing = working ? 2 : 4, Margin = working ? new Thickness(10,5,10,6) : new Thickness(11,7,11,8), Children = { caption } };
         Detail(words, name: name, parent: message);
-        if (status is not null) message.Children.Add(Label(status, 10, Night.Muted));
-        var bubble = Surface(message, Night.Raised, new Thickness(1));
-        bubble.BorderBrush = Brushes.Transparent;
-        _details.Children.Add(bubble);
+        var body = (TextBlock)message.Children[^1];
+        body.Foreground = working || ghost ? Night.Secondary : Night.Text;
+        if (working) { body.FontSize = 12; body.LineHeight = 17; }
+        if (status is not null) message.Children.Add(Label(status, 10, Night.Secondary));
+        var tint = new Border
+        {
+            Name = "ChatBubbleTint", Child = message, CornerRadius = left ? new CornerRadius(10,10,10,3) : new CornerRadius(10,10,3,10),
+            Background = voice switch
+            {
+                ChatVoice.Agent => Night.AgentBubble, ChatVoice.AgentWorking => Night.AgentWorkingBubble,
+                ChatVoice.Overseer => Night.OverseerBubble, ChatVoice.OverseerSuggestion => Brushes.Transparent, _ => Night.YouBubble
+            }
+        };
+        if (left)
+        {
+            tint.BorderThickness = new Thickness(3,0,0,0);
+            tint.BorderBrush = hue ?? Night.Muted;
+            if (working) tint.BorderBrush = new SolidColorBrush(((ISolidColorBrush)tint.BorderBrush).Color, 0.55);
+        }
+        Control face = tint;
+        // The ghost's line at six tenths keeps 3:1 against the panel, so the unsent reply is still seen as a shape.
+        if (overseer)
+            face = new Panel { Children = { tint, new Rectangle
+            {
+                Name = "OverseerDashes", Stroke = Night.OverseerLine, StrokeThickness = 1, StrokeDashArray = new AvaloniaList<double> { 3, 3 },
+                Opacity = ghost ? 0.6 : 1, RadiusX = 9, RadiusY = 9, IsHitTestVisible = false
+            } } };
+        var bubble = new Border
+        {
+            Child = face, BorderThickness = new Thickness(1), BorderBrush = Brushes.Transparent, CornerRadius = new CornerRadius(12),
+            HorizontalAlignment = left ? HorizontalAlignment.Left : HorizontalAlignment.Right
+        };
+        bubble.Classes.Add(left ? "chat-agent" : "chat-you");
+        bubble.Classes.Add("chat-" + voice.ToString().ToLowerInvariant());
+        // Copy text (7 December): the words exactly as recorded. The Overseer's unsent suggestion is not a recorded message.
+        if (!ghost) bubble.ContextMenu = CopyTextMenu(words);
+        // Fifteen in a hundred of the width stays free on the far side, so the sides read at a glance, and thirty beside what the
+        // agent wrote while it worked. The row itself stays a plain border holding the message, as the chat's rows always were.
+        var place = new Grid
+        {
+            ColumnDefinitions = working ? new ColumnDefinitions("7*,3*") : left ? new ColumnDefinitions("17*,3*") : new ColumnDefinitions("3*,17*")
+        };
+        Grid.SetColumn(bubble, left ? 0 : 1);
+        place.Children.Add(bubble);
+        _details.Children.Add(new Border { Name = "ChatRow", Child = place });
         return bubble;
+    }
+
+    /// <summary>"Copy text" on a chat bubble: puts its recorded words on the clipboard, exactly, with nothing added.</summary>
+    private ContextMenu CopyTextMenu(string words)
+    {
+        var copy = new MenuItem { Name = "CopyChatText", Header = "Copy text" };
+        copy.Click += (_, _) => _ = CopyChatTextAsync(words);
+        return new ContextMenu { Items = { copy } };
+    }
+
+    /// <summary>The copy's task, for a test to wait on.</summary>
+    internal Task ChatCopy { get; private set; } = Task.CompletedTask;
+
+    private Task CopyChatTextAsync(string words)
+    {
+        if (Clipboard is not { } clipboard) return Task.CompletedTask;
+        return ChatCopy = CopyAsync();
+
+        async Task CopyAsync()
+        {
+            try { await clipboard.SetTextAsync(words); }
+            // A clipboard another program holds leaves the words where they are; nothing else changes.
+            catch (Exception error) when (error is not OutOfMemoryException) { }
+        }
+    }
+
+    /// <summary>A row that is not words (a file, a check), centred between the bubbles and quieter than them.</summary>
+    private static Button SystemRow(Button row)
+    {
+        row.Classes.Add("chat-system");
+        row.HorizontalContentAlignment = HorizontalAlignment.Center;
+        row.Foreground = Night.Secondary;
+        if (row.Content is TextBlock text) { text.TextAlignment = TextAlignment.Center; text.FontSize = 12; }
+        return row;
     }
 
     /// <summary>
     /// The row the chat is at. When it is the selected item it carries the visual language's selection, the same 2-pixel
     /// outline in the text colour with rounded corners that marks a selection on the Timeline and the Workspace; otherwise
-    /// (the latest row while the replay clock moves) it keeps the accent line.
+    /// (the latest row while the replay clock moves) it keeps the accent line. While the chat scrolls to a clicked row, the outline
+    /// waits (<paramref name="outline"/> false) and appears when the scroll ends (7 December).
     /// </summary>
-    private static void EmphasizeConversationRow(Control row, bool selected)
+    private static void EmphasizeConversationRow(Control row, bool selected, bool outline = true)
     {
         row.Classes.Add("conversation-current");
         if (selected) row.Classes.Add("conversation-selected");
-        var brush = selected ? Night.Text : Night.Copilot;
+        var shown = selected && outline;
+        var brush = shown ? Night.Text : Night.Copilot;
         if (row is Border bubble)
         {
             bubble.BorderBrush = brush;
-            if (selected) { bubble.BorderThickness = new Thickness(2); bubble.CornerRadius = new CornerRadius(6); }
+            // A chat bubble keeps its own rounder corners under the outline.
+            if (shown) { bubble.BorderThickness = new Thickness(2); bubble.CornerRadius = new CornerRadius(Math.Max(6, bubble.CornerRadius.TopLeft)); }
         }
         else if (row is Button link)
         {
             link.Classes.Remove("quiet");
             link.BorderBrush = brush;
-            if (selected) { link.BorderThickness = new Thickness(2); link.CornerRadius = new CornerRadius(6); }
+            if (shown) { link.BorderThickness = new Thickness(2); link.CornerRadius = new CornerRadius(6); }
         }
     }
 
     private void ScrollConversation()
     {
+        _chatScrollPending = true;
         _detailsScroll.LayoutUpdated -= ScrollConversationAfterLayout;
         _detailsScroll.LayoutUpdated += ScrollConversationAfterLayout;
     }
@@ -255,29 +392,35 @@ public sealed partial class MainWindow
 
     private void ApplyConversationScroll()
     {
-        if (_windowClosed || _chooseConversation || _controller.Tab != InspectorTab.Conversation || !_detailsScroll.IsEffectivelyVisible) return;
-        var row = _details.Children.FirstOrDefault(control => control.Classes.Contains("conversation-current"));
-        if (row is null || !_windowOpened || _canvas.ReducedMotion)
+        _chatScrollPending = false;
+        var glow = _chatGlowOnArrival;
+        _chatGlowOnArrival = false;
+        if (_windowClosed || _chooseConversation || _controller.Tab != InspectorTab.Conversation || !_detailsScroll.IsEffectivelyVisible)
         {
-            _detailsScroll.Transitions = null;
-            if (row is null) _detailsScroll.ScrollToHome();
-            else row.BringIntoView();
+            ShowChatOutline();
             return;
         }
-        var offset = row.TranslatePoint(default, _detailsRoot)?.Y ?? 0;
-        var destination = new Vector(0, Math.Clamp(offset - 12, 0, _detailsScroll.ScrollBarMaximum.Y));
-        if (_detailsScroll.Offset == destination) return;
-        var duration = TimeSpan.FromMilliseconds(160);
-        var transitions = new Transitions
+        // A bubble sits in the wrapper that places it on its side, so the marked row is looked for below the panel's own rows.
+        var row = ChatRow();
+        _detailsScroll.Transitions = null;
+        if (row is null)
         {
-            new VectorTransition { Property = ScrollViewer.OffsetProperty, Duration = duration, Easing = new CubicEaseOut() }
-        };
-        _detailsScroll.Transitions = transitions;
-        _detailsScroll.SetCurrentValue(ScrollViewer.OffsetProperty, destination);
-        DispatcherTimer.RunOnce(() =>
+            StopChatMotion();
+            _detailsScroll.ScrollToHome();
+            return;
+        }
+        // The row's top ends about a quarter of the way down the chat.
+        var top = (row.TranslatePoint(default, _detailsRoot)?.Y ?? 0) + _detailsRoot.Margin.Top;
+        var destination = Math.Clamp(top - _detailsScroll.Viewport.Height * ChatRowPlace, 0, Math.Max(0, _detailsScroll.ScrollBarMaximum.Y));
+        glow &= row.Classes.Contains("conversation-selected");
+        if (!_windowOpened || _canvas.ReducedMotion)
         {
-            if (ReferenceEquals(_detailsScroll.Transitions, transitions)) _detailsScroll.Transitions = null;
-        }, duration);
+            // Less motion: the chat jumps to the row, with no scroll and no glow; the outline still shows.
+            StopChatMotion();
+            _detailsScroll.Offset = new Vector(0, destination);
+            return;
+        }
+        MoveChatTo(destination, glow ? ChatGlowColor(row) : null);
     }
 
     private void RefreshConversationComposer()

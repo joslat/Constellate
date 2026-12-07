@@ -77,7 +77,7 @@ public static partial class SceneEventValidation
     {
         if (command.TryGetProperty("revision", out _) || command.TryGetProperty("Overseer", out _))
             Invalid("An Overseer plan follow-up carries no other grant or delivery.");
-        Object(plan, ["plan", "open", "step", "received", "permission", "standing", "ordinal"]);
+        Object(plan, ["plan", "open", "step", "received", "permission", "standing", "ordinal"], ["cap", "grant"]);
         Identifier(plan, "plan");
         var open = plan.GetProperty("open");
         if (open.ValueKind != JsonValueKind.Array || open.GetArrayLength() is < 1 or > OverseerPlanFollowUp.MaxOpen)
@@ -107,7 +107,24 @@ public static partial class SceneEventValidation
         }
         _ = CanonicalActionId(plan, "permission");
         Boolean(plan, "standing");
-        Integer(plan.GetProperty("ordinal"), 1, plan.GetProperty("standing").GetBoolean() ? OverseerPlanFollowUp.StandingCap : 1);
+        var standing = plan.GetProperty("standing").GetBoolean();
+        // A standing permission's cap is 1 to 10 (7 December); without "cap" it is the 6 December cap of five.
+        var cap = OverseerPlanFollowUp.StandingCap;
+        if (plan.TryGetProperty("cap", out var chosen))
+        {
+            if (!standing) Invalid("Only a standing Overseer permission has a cap.");
+            Integer(chosen, OverseerPermissionEvent.MinCap, OverseerPlanFollowUp.MaxCap);
+            cap = chosen.GetInt32();
+        }
+        // A message under the owner's workspace permission names the recorded grant, and the grant's cap.
+        if (plan.TryGetProperty("grant", out var grant))
+        {
+            Identifier(plan, "grant");
+            if (!standing || !plan.TryGetProperty("cap", out _) ||
+                !grant.GetString()!.StartsWith(OverseerPermissionEvent.SourcePrefix, StringComparison.Ordinal))
+                Invalid("A message under a workspace permission is standing and names its recorded grant and cap.");
+        }
+        Integer(plan.GetProperty("ordinal"), 1, standing ? cap : 1);
         if (command.GetProperty("text").GetString() != OverseerPlanFollowUp.FromPayload(plan).Prompt)
             Invalid("An Overseer plan follow-up permits its drafted words only.");
     }

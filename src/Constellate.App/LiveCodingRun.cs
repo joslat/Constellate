@@ -39,7 +39,7 @@ internal sealed class LiveCodingScope(CodingRole role, string session, string gr
     internal string Secret { get; } = secret;
     internal HarnessId Harness { get; } = harness;
     internal string ObserverSecret { get; } = harness == HarnessId.ClaudeCode
-        ? Convert.ToHexString(System.Security.Cryptography.RandomNumberGenerator.GetBytes(32)) : secret;
+        ? MintedSecret.New() : secret;
     internal SourceRegistration Registration { get; } = harness == HarnessId.ClaudeCode && role == CodingRole.Fixer
         ? SourceRegistration.ForTaskDecision(secret, grant, session, harness, taskId ?? throw new ArgumentNullException(nameof(taskId)), "import.checkpoint")
         : new(secret, grant, session, harness,

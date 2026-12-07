@@ -29,6 +29,25 @@ public sealed class StrictQuotaTests
         finally { File.Delete(path); }
     }
 
+    /// <summary>
+    /// In the app's process the quota runtime's token is registered with the run log before anything else is done with it, so
+    /// no line the log writes can hold it (docs/cross-platform/diagnostics.md). The run log's slot is stood in for here; an
+    /// existing file as the state folder stops the construction right after, without starting a runtime.
+    /// </summary>
+    [Fact]
+    public void TheQuotaRuntimesTokenIsRegisteredWithTheRunLogAsItIsMade()
+    {
+        const string Slot = "Constellate.RunLog";
+        var registered = new System.Collections.Concurrent.ConcurrentQueue<string>();
+        var previous = AppContext.GetData(Slot);
+        var path = Path.GetTempFileName();
+        AppContext.SetData(Slot, Tuple.Create<Func<int, bool>, Action<int, string, string, string, KeyValuePair<string, object?>[], Exception?>, Action<string>>(
+            _ => false, (_, _, _, _, _, _) => { }, registered.Enqueue));
+        try { Assert.ThrowsAny<IOException>(() => new SdkQuotaRuntime(path)); }
+        finally { AppContext.SetData(Slot, previous); File.Delete(path); }
+        Assert.Contains(registered, value => System.Text.RegularExpressions.Regex.IsMatch(value, "^[0-9A-F]{64}$"));
+    }
+
     [Fact]
     public async Task PublicReaderHonorsPreCancellationBeforePrivateStatePathAccess()
     {

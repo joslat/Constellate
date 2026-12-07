@@ -88,7 +88,7 @@ Every recorder produces these and nothing else. The store, the app and the repla
 | Tool | Called by | Returns | Side effect |
 | --- | --- | --- | --- |
 | `read_decision(key)` | An agent | The head revision, in a packet with an id | Records the delivery, with the basis "tool returned" |
-| `list_decisions(task)` | An agent | The keys in scope for the task, with one line each | None |
+| `list_decisions(task)` | An agent | The keys in scope for the task, each with its kind, scope, state, basis and head revision id, and no words: the words come only from `read_decision` | None |
 | `read_evidence(check)` | An agent | The check, the file it ran against and its result | None |
 | `propose_revision(key, text, evidence)` | An agent | The proposal's id, and the state "proposed" | Opens a gate for you. A rule that exists does not change. On a key with no rule yet, the proposal stands as an assumption |
 | `POST /checks` | The test runner | A receipt | Records a check against a file version |

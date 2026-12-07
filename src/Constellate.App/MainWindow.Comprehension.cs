@@ -53,8 +53,8 @@ public sealed partial class MainWindow
             : latest ? savedRun ? "Latest recorded" : "Latest"
             : newer > 0 ? _fullDetails ? "Return to latest · " + newer + " newer" : "Return to latest"
             : "Latest recorded";
-        ToolTip.SetTip(_liveButton, resumeLive ? "Follow live work again (" + newer + " newer recorded events)."
-            : "Jump to the latest loaded moment (" + newer + " newer recorded events); this starts no work and approves nothing.");
+        ToolTip.SetTip(_liveButton, (resumeLive ? "Follow live work again (" + newer + " newer recorded events)."
+            : "Jump to the latest loaded moment (" + newer + " newer recorded events); this starts no work and approves nothing.") + "\nKey: " + EndKey);
         var importer = scene.Rules.Values.Any(rule => rule.Key == "import.checkpoint");
         _ruleMeaning.IsVisible = importer && _controller.View != ReplayView.Presence;
         // Same text at both detail levels: the header height, and so the canvas geometry, must not change with the level.
@@ -90,9 +90,11 @@ public sealed partial class MainWindow
         {
             ToolTip.SetTip(_heading, "This task at a glance: the rule, its result and the next step; Full detail adds the recorded identifiers.");
             ToolTip.SetTip(_breadcrumb, "The loaded record you are viewing; this does not switch workspace or grant any authority.");
+            // A workspace of the owner's own, where the checkpoint demo does not apply, goes by its folder's name (7 December).
+            var own = _workspace is { } local && !CheckpointDemoApplies ? local.ConfiguredWorkspaceName : null;
             _heading.Text = _controller.View == ReplayView.Memory ? "Shared rules and revision history"
-                : _controller.View == ReplayView.Timeline ? "Recorded work in time" : importer ? "Importer recovery" : "Recorded workspace";
-            _breadcrumb.Text = "Constellate  ›  " + (importer ? "Importer recovery" : "Recorded workspace");
+                : _controller.View == ReplayView.Timeline ? "Recorded work in time" : importer ? "Importer recovery" : own ?? "Recorded workspace";
+            _breadcrumb.Text = "Constellate  ›  " + (importer ? "Importer recovery" : own ?? "Recorded workspace");
         }
         else if (_controller.View != ReplayView.Presence)
         {

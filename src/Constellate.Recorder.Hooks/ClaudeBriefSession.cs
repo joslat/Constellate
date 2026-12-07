@@ -40,8 +40,12 @@ public sealed class ClaudeBriefSession
     private bool closed;
     private bool continued;
     private volatile bool messageWritten;
+    private int turnsEnded;
 
     public event Action? ActivityChanged;
+
+    /// <summary>How many turns of this process reported their result, for the run log's turn count.</summary>
+    public int TurnsEnded => Volatile.Read(ref turnsEnded);
 
     /// <summary>
     /// The conversation of a process that continues a saved native session. It sends no brief: the first input is the
@@ -88,6 +92,32 @@ public sealed class ClaudeBriefSession
     {
         get { lock (gate) return !closed && turn is { ResultSeen: false, NativeStarted: true }; }
     }
+
+    /// <summary>
+    /// The active turn whose words may be recorded while it works: the brief's turn, or a follow-up whose input echo was recorded,
+    /// as for its reply. Null between turns.
+    /// </summary>
+    internal Guid? WordsTurn
+    {
+        get
+        {
+            lock (gate) return !closed && turn is { ResultSeen: false, NativeStarted: true } active &&
+                (active.CommandId is null || active.EchoRecorded) ? active.WireId : null;
+        }
+    }
+
+    /// <summary>One text block the agent wrote during <paramref name="wireTurn"/>, as written, at the time its frame arrived.</summary>
+    internal Task<RecordedEvent> RecordWordsAsync(Guid wireTurn, string text, long ordinal, int block, DateTimeOffset at, CancellationToken ct)
+    {
+        var identity = InterimWordsEvent.Identity(wireTurn, ordinal, block);
+        var payload = JsonSerializer.SerializeToElement(new { Interaction = new { id = identity, author = "claude-code", text, at } });
+        return sink!(new(0, identity, at, binding!.Workspace, binding.Session, HarnessId.ClaudeCode,
+            SceneKind.InterimWordsObserved, Observed.Observed, payload), ct);
+    }
+
+    /// <summary>The same bounds as a recorded reply: nonblank, at most a rule's length, without a NUL character.</summary>
+    internal static bool IsRecordableWords([System.Diagnostics.CodeAnalysis.NotNullWhen(true)] string? text) => !string.IsNullOrWhiteSpace(text) &&
+        text.Length <= ContractLimits.MaxRevisionTextLength && !text.Contains('\0');
 
     internal void Attach(StandardCliBinding original, ClaudeEventSink record)
     {
@@ -321,6 +351,7 @@ public sealed class ClaudeBriefSession
             if (nativeSession != session || turn is not { NativeStarted: true, ResultSeen: false } active)
                 throw new InvalidDataException("The Claude result does not identify the active turn.");
             active.ResultSeen = true;
+            turnsEnded++;
             first = active.CommandId is null || !active.EchoRecorded;
         }
         ActivityChanged?.Invoke();
@@ -335,8 +366,7 @@ public sealed class ClaudeBriefSession
         if (active.CommandId is { } id && active.EchoRecorded && succeeded.HasValue)
             await RecordAsync(id, succeeded.Value ? SessionCommandEvent.TurnSucceeded : SessionCommandEvent.TurnFailed,
                 Frame(session, ordinal, bytes), at, ct).ConfigureAwait(false);
-        if ((active.CommandId is null || active.EchoRecorded) && succeeded == true && !string.IsNullOrWhiteSpace(reply) &&
-            reply.Length <= ContractLimits.MaxRevisionTextLength && !reply.Contains('\0'))
+        if ((active.CommandId is null || active.EchoRecorded) && succeeded == true && IsRecordableWords(reply))
         {
             var identity = "claude-reply:" + active.WireId.ToString("N");
             var payload = JsonSerializer.SerializeToElement(new { Interaction = new { id = identity, author = "claude-code", text = reply, at } });

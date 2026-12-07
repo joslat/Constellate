@@ -13,10 +13,12 @@ public sealed partial class MainWindow
 {
     private const string KeepGoing = "Keep going until every step is ticked";
 
-    private sealed class OverseerPlanGrant(string session)
+    private sealed class OverseerPlanGrant(string session, int cap)
     {
         internal string Session { get; } = session;
         internal Guid Permission { get; } = Guid.NewGuid();
+        /// <summary>The owner's "Messages per session" when the permission was given (7 December); five by default.</summary>
+        internal int Cap { get; } = cap;
         /// <summary>The stop that was last answered, so that each stop is answered at most once.</summary>
         internal string? AnsweredStop { get; set; }
     }
@@ -144,18 +146,17 @@ public sealed partial class MainWindow
         string? unavailable = null;
         var stop = plan is not null && workspace.CanSendOverseerPlan(session) && _sessionCommandAction.IsCompleted ? PlanStop(session) : null;
         var draft = stop is not null ? plan!.Draft(_controller.Scene, session.Id, Guid.Empty, false, 1, out unavailable) : null;
-        if (grant is null && notice is null && draft is null && unavailable is null) return;
+        // Under the owner's workspace permission (7 December) the card says so even while the session works.
+        var underWorkspace = grant is null && WorkspaceGrantInForce() is not null;
+        if (grant is null && notice is null && draft is null && unavailable is null && !underWorkspace) return;
         Section("OVERSEER · PLAN");
         if (notice is not null) Detail(notice, name: "OverseerPlanNotice");
+        var sentByItself = grant is null && RenderOverseerWorkspace(session, offerGrant: false);
         if (grant is not null)
         {
-            var left = OverseerPlanFollowUp.StandingCap - SentUnder(grant);
-            Detail(KeepGoing + " · allowed · " + left + " of " + OverseerPlanFollowUp.StandingCap + " messages left", name: "OverseerPlanStanding");
-            AddControl("Revoke permission", "OverseerPlanRevoke", () =>
-            {
-                _overseerPlanGrant = null;
-                Refresh(this, EventArgs.Empty);
-            });
+            var left = grant.Cap - SentUnder(grant);
+            Detail(KeepGoing + " · allowed · " + left + " of " + grant.Cap + " messages left", name: "OverseerPlanStanding");
+            AddControl("Revoke permission", "OverseerPlanRevoke", () => RevokeOverseerPlan(session));
         }
         else if (draft is not null)
         {
@@ -167,16 +168,18 @@ public sealed partial class MainWindow
                     name: "OverseerPlanOutside");
             Detail(draft.Prompt, name: "OverseerPlanDraft");
             AddControl("Send", "OverseerPlanSend", () => SendOverseerPlan(workspace, session, standing: false));
-            if (stop.Failure is null && !plan.WrittenOutside)
+            if (stop.Failure is null && !plan.WrittenOutside && !sentByItself)
             {
+                var cap = _settings.Number(SettingsCatalog.OverseerMessagesPerSession);
                 AddControl(KeepGoing, "OverseerPlanKeepGoing", () =>
                 {
-                    _overseerPlanGrant = new(session.Id);
+                    _overseerPlanGrant = new(session.Id, cap);
                     _overseerPlanNotice = null;
                     Refresh(this, EventArgs.Empty);
                 });
-                Detail("Send sends this message once. Keep going sends the next draft after each stop, at most " + OverseerPlanFollowUp.StandingCap +
+                Detail("Send sends this message once. Keep going sends the next draft after each stop, at most " + cap +
                     " messages, until every step is ticked, a turn fails or is interrupted, or you revoke it.");
+                if (WorkspaceGrantInForce() is null) RenderOverseerWorkspace(session, offerGrant: true);
             }
             else Detail("Send sends this message once.");
         }
@@ -222,6 +225,7 @@ public sealed partial class MainWindow
         {
             _overseerPlanGrant = null;
             _overseerPlanNotice = (session.Id, "Keep going stopped after a failed or interrupted turn. Nothing more is sent without your permission.");
+            LogOverseerStop(session.Id, "failed or interrupted turn", "keep going");
             return;
         }
         var (plan, reading) = CurrentPlan();
@@ -231,13 +235,18 @@ public sealed partial class MainWindow
         var ended = plan is null ? "Keep going stopped: the recorded plan's text is not available."
             : plan.Open.Count == 0 ? "Keep going ended: every step in PLAN.md is ticked."
             : plan.WrittenOutside ? "Keep going stopped: the latest PLAN.md was written by a session Constellate did not start."
-            : sent >= OverseerPlanFollowUp.StandingCap ? "Keep going ended after " + sent + " messages. Nothing more is sent without your permission."
+            : sent >= grant.Cap ? "Keep going ended after " + sent + " messages. Nothing more is sent without your permission."
             : null;
         var draft = ended is null ? plan!.Draft(_controller.Scene, session.Id, grant.Permission, standing: true, sent + 1, out unavailable) : null;
+        // The cap travels with each message: five keeps the shape of 6 December; another cap the owner chose says so.
+        if (draft is not null) draft = draft with { Cap = grant.Cap };
         if (ended is not null || draft is null)
         {
             _overseerPlanGrant = null;
             _overseerPlanNotice = (session.Id, ended ?? "Keep going stopped. " + unavailable);
+            LogOverseerStop(session.Id, plan is null ? "plan text not available" : plan.Open.Count == 0 ? "every step ticked"
+                : plan.WrittenOutside ? "plan written by a session Constellate did not start" : sent >= grant.Cap ? "cap reached"
+                : "no draft", "keep going", sent, grant.Cap);
             return;
         }
         grant.AnsweredStop = stop.Id;
@@ -246,12 +255,20 @@ public sealed partial class MainWindow
             if (_windowClosed || !ReferenceEquals(_overseerPlanGrant, grant)) return;
             var sent = !_controller.IsReplay && !BrowsingArchive && _sessionCommandAction.IsCompleted && workspace.CanSendOverseerPlan(session)
                 ? SubmitOwnedCommand(workspace, session, draft.Prompt, retry: false, plan: draft, keepChatFocus: true) : null;
-            if (sent is null) { EndOverseerPlan(grant, "Keep going stopped: the next message could not be sent."); return; }
+            if (sent is null)
+            {
+                LogOverseerStop(session.Id, "next message could not be sent", "keep going");
+                EndOverseerPlan(grant, "Keep going stopped: the next message could not be sent.");
+                return;
+            }
             // A message the ledger or the session did not take ends the permission. Nothing is sent again on a guess.
             _ = sent.ContinueWith(original =>
             {
                 if (!original.IsCompletedSuccessfully && !Volatile.Read(ref _windowClosed))
+                {
+                    LogOverseerStop(session.Id, "last message not confirmed", "keep going");
                     Dispatcher.UIThread.Post(() => EndOverseerPlan(grant, "Keep going stopped: the last message was not confirmed."));
+                }
             }, TaskScheduler.Default);
         });
     }

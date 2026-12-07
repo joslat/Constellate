@@ -11,11 +11,12 @@ public sealed partial class MainWindow
     private bool _fullDetails;
     private readonly ToggleButton _essentialDetail = new() { Name = "EssentialDetail", Content = new TextBlock { Text = "Essential" }, IsChecked = true };
     private readonly ToggleButton _fullDetail = new() { Name = "FullDetail", Content = new TextBlock { Text = "Full detail" }, IsChecked = false };
+    private readonly CheckBox _reducedMotion = new() { Name = "ReducedMotion", Content = "Less motion", FontSize = 10, Margin = new Thickness(5,0,0,0) };
 
     private Control DetailChoices()
     {
         var choices = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 5, Margin = new Thickness(12,3) };
-        var reduced = new CheckBox { Name = "ReducedMotion", Content = "Less motion", FontSize = 10, Margin = new Thickness(5,0,0,0) };
+        var reduced = _reducedMotion;
         foreach (var button in new[] { _essentialDetail, _fullDetail })
         {
             button.Padding = new Thickness(8,4); button.MinHeight = 26; button.FontSize = 11;
@@ -24,16 +25,18 @@ public sealed partial class MainWindow
         Avalonia.Automation.AutomationProperties.SetName(_essentialDetail, "Essential");
         Avalonia.Automation.AutomationProperties.SetName(_fullDetail, "Full detail");
         ToolTip.SetTip(choices, "Presentation only. Every event is retained. Essential keeps warnings, exact words and approval controls visible; Full detail adds identifiers, audit notes and the limits of what the record proves.");
-        _essentialDetail.Click += (_, _) => SetDetailLevel(false);
-        _fullDetail.Click += (_, _) => SetDetailLevel(true);
+        _essentialDetail.Click += (_, _) => { SetDetailLevel(false); SaveSetting(SettingsCatalog.StartDetail, SettingsCatalog.Essential); };
+        _fullDetail.Click += (_, _) => { SetDetailLevel(true); SaveSetting(SettingsCatalog.StartDetail, SettingsCatalog.Full); };
         reduced.IsCheckedChanged += (_, _) =>
         {
             _canvas.ReducedMotion = reduced.IsChecked == true;
-            _timeline.ReducedMotion = _memory.ReducedMotion = _canvas.ReducedMotion;
-            if (_canvas.ReducedMotion) SettleSurfaces();
+            _timeline.ReducedMotion = _memory.ReducedMotion = _settingsPanel.ReducedMotion = _canvas.ReducedMotion;
+            if (_canvas.ReducedMotion) { SettleSurfaces(); StopChatMotion(); }
+            SaveSetting(SettingsCatalog.LessMotion, reduced.IsChecked == true ? "on" : "off");
         };
         choices.Children.Add(reduced);
         SetDetailLevel(false);
+        ApplySettings();
         return choices;
     }
 

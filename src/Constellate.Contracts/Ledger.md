@@ -50,8 +50,9 @@ ordinary live bootstrap remain unchanged.
 | Packet | id | none |
 | Artifact | id | path, digest; optional observed commit for live versions |
 | Check | id | passed, faultRow, boundary, rowCount, missing, at, kind, observedDigest |
-| Interaction | id | author, text, at |
+| Interaction | id | author, text, at; `interim: true` on words an agent wrote while it worked (InterimWordsObserved, 7 December 2026) |
 | TaskContinuation | none (one per session, by its `session`) | session, instruction, requested, sequence: a session requested on a task that already existed, with the person's own instruction for it |
+| OverseerPermission | source (its event's source id) | level (workspace or session), granted, origin (here or general), cap (1 to 10), session (a stop's session), previous, sequence, at: one recorded act of the owner on the Overseer's standing permission (7 December) |
 
 Schema v1 constrains these identities. Decision.key is unique in its served store, not globally
 across stores. The personal overlay is that reviewed extension (W5): a personal copy is held by a PersonalItem, not a Decision.
@@ -83,6 +84,8 @@ ended time for chat-4. Operational metadata must not add invented properties to 
 | Session | RUN_ON | Harness | registered harness |
 | Session | WORKS_ON | Task | explicit task |
 | Task | HAS_CONTINUATION | TaskContinuation | a session requested on this task after its first, with its own instruction |
+| Session | SAID | Interaction | words the session's agent wrote during a turn, before the turn's result (`interim: true`) |
+| Workspace | HAS_OVERSEER_PERMISSION | OverseerPermission | the owner's grants, revocations and session stops, in sequence; the latest workspace-level one says whether a permission is in force |
 | Session | PRODUCED | Artifact | exact file version |
 | Check | CHECKED_AGAINST | Artifact | one exact target |
 | Artifact | SUPERSEDES | Artifact | newer version to older |
@@ -136,6 +139,7 @@ node that exists. The event's kind selects the statement; the id is a parameter.
 | InputNeeded proposal | the LedgerProposal |
 | InputAnswered approval | the LedgerApproval |
 | TurnEnded words-only | the Interaction |
+| InterimWordsObserved | the Interaction |
 | RuleRetentionChanged | the Revision |
 
 Every other applied kind stays unlinked: a bootstrap SettingsChanged and a FileWritten of several
@@ -369,6 +373,7 @@ Check and Artifact properties remain nullable where observations are absent.
 | InputAnswered approval | Decision key reference, full user-stated approved Revision, Interaction | Candidate id reference; SUPERSEDES old Revision id, PROPOSED_BY Session id, SUPPORTED_BY Check id or bounded Check-id array | internal composer/replay: exact words and approved HEAD transition atomically |
 | InputAnswered composer delivery | Packet id reference, Revision id reference, basis = sent by you | none | internal composer/replay: separate packet delivery, no second approval |
 | TurnEnded words-only | Interaction | none | trusted composer/recorder: record words, never HEAD/approval/delivery |
+| InterimWordsObserved | Interaction whose id is the event's SourceId and whose author is not `you`; Interaction.at equals envelope At; envelope Session and a harness required | none | a recorder with Words for the session (today the owned Claude Code process observer), or explicit applied recorded replay: Interaction `{interim:true}` that the envelope Session SAID; never a rule's words, HEAD, approval, delivery or memory source |
 
 An owned workspace can explicitly record a file digest check against one
 recorded `Artifact` version. Its closed `Check` object contains `id`, `passed`,
@@ -603,7 +608,11 @@ when the delivery statement still gives it to this session from that rung. Its `
 received)` ([SessionCommandEvent.cs](SessionCommandEvent.cs)), the fixed
 template: no other words are admitted. `permission` is a canonical UUID for
 one owner permission: given once (`standing: false`, `ordinal: 1`) or as a
-standing "keep going" permission (`standing: true`, `ordinal` 1 to 5). The
+standing "keep going" permission (`standing: true`, `ordinal` 1 to its cap: five,
+or the optional `cap` of 1 to 10 the owner chose, 7 December). A message sent with
+no click under the owner's workspace permission also carries `grant`, the source
+of the recorded `OverseerPermissionChanged` grant, and that grant's `cap` (see
+[The Overseer's standing permission](#the-overseers-standing-permission-7-december)). The
 store admits it only when `plan` is the latest recorded `PLAN.md` artifact;
 the session's recorded initialization did not report rule-only tools (a
 "Review shared rules only" session gets no plan follow-up: Forbidden); each
@@ -611,15 +620,19 @@ received item is its decision's current HEAD, approved and not retracted for
 future delivery, and was delivered to this session in a packet with that text
 and its decision's recorded kind (a replaced or retracted revision is not
 quoted); and the permission's earlier commands all belong to this session
-with the same `standing`, numbering `ordinal - 1`.
+with the same `standing`, the same cap and the same grant, numbering `ordinal - 1`
+(a message recorded before 7 December carries no cap and had the cap of five).
 The task must have no recorded outcome. The request is stored on the
-SessionCommand as `overseerPlan`, `overseerPermission` and `overseerStanding`.
+SessionCommand as `overseerPlan`, `overseerPermission`, `overseerStanding` and,
+from 7 December, `overseerCap` (a standing message's cap) and `overseerGrant`.
 The step's words come from the plan file; the ledger keeps no file bytes and
-does not check them. Revoking a standing permission is the owner's act in the
-window and is not recorded, as a waiting rule-check permission is not: the
-window sends nothing more under it. The store admits at most five messages
-under one permission. Only the host's command identity records the request:
-a session's own credential is refused, as for every command.
+does not check them. Revoking a permission given in the window for one session is
+the owner's act in the window and is not recorded, as a waiting rule-check
+permission is not: the window sends nothing more under it. A workspace permission
+and its revocation are recorded (next section). The store admits at most the
+cap's number of messages under one permission, never more than ten. Only the
+host's command identity records the request: a session's own credential is
+refused, as for every command.
 
 An `interrupt` command carries `target`, the UUID of the active follow-up
 or null while the initial brief is still active. Idle processes cannot accept
@@ -685,6 +698,75 @@ private working ledger. Raw output, replies and credentials are excluded
 from these payloads. Explicitly applied recorded replay can restore the
 same history without interacting with a process. Authored and raw-only
 fixtures have no command authority.
+
+### Words written while working
+
+Added on 7 December 2026 under the owner's delegated authority (see
+[the decision record](../../docs/contract-decisions-interim-words.md)). Until then only a turn's final
+`result` text was recorded, as the reply (`TurnEnded` with `claude-reply:<turn>`). The words Claude Code
+writes between its tool calls during a turn were not, so the Conversation showed a turn as tool calls and
+one final message.
+
+`InterimWordsObserved` records one text block of one top-level assistant message of the active turn,
+exactly as written, with the reply's bounds (nonblank, at most 8,000 UTF-16 code units, no NUL). Its
+source and Interaction id are `claude-words:<turn>:<frame ordinal>:<block index>`, the turn as the
+32 lowercase hex digits of its input's UUID (the same UUID that names the turn's reply), made only by
+`InterimWordsEvent.Identity`. The author is `claude-code`; envelope At and Interaction.at are the time
+the frame arrived. The owned process records them only when it captures replies, only for the brief's
+turn or a follow-up whose input echo was recorded, and only after its native initialization. A block
+that is word for word the turn's `result` is the reply and is not recorded again. Words held until the
+next frame are filed with their own frame's time, so when another writer records in that window they are
+marked "filed late" in the Relate line and no live motion is played for them; the record stays true, and
+the Timeline does not draw these words. A failed or error result records no reply, so its last text block
+is recorded as words written while working, and it may hold an error message the CLI wrote. A sub-agent's
+words, blank blocks and words outside an active turn are not recorded. Recordings made before this change
+have none, and nothing is inferred for them.
+
+The store keeps each as `(:Session)-[:SAID]->(:Interaction {interim:true})` with the event's RECORDS
+link. It is never a rule's words: no revision derives from it, the shared mind does not export it, the
+memory index does not read it and the Timeline's words lane does not draw it. The Conversation shows the
+words in recorded order between the tool-call rows, captioned "Claude Code · while working".
+## The Overseer's standing permission (7 December)
+
+Added on 7 December 2026 under the owner's delegated authority; see
+[the decision record](../../docs/contract-decisions-overseer-standing.md). The owner
+asked for "a standing permission per workspace and in general (configuration
+panel!)". `OverseerPermissionChanged` is a sessionless, observed `Harness.None`
+event from the owned workspace host, with the reserved `host:overseer-permission:`
+source, the `constellate-overseer-permission` owner and the `OverseerPermission`
+plus `HostIdentity` capabilities. The host records it only after an act of the
+owner in the window: no HTTP route, MCP tool or agent reaches it, and the
+Overseer cannot record one for itself. Its closed payload is one of:
+
+| Act | Payload |
+| --- | --- |
+| Grant | `overseerPermissionProtocol: "overseer-permission-v1"`, `level: "workspace"`, `granted: true`, `origin` (`here` or `general`), `cap` (1 to 10), `previous` |
+| Revocation ("Take back") | `overseerPermissionProtocol`, `level: "workspace"`, `granted: false`, `previous` |
+| Session stop ("Stop for this session") | `overseerPermissionProtocol`, `level: "session"`, `granted: false`, `Session: { id }`, `previous` |
+
+`previous` is the source of the workspace's latest workspace-level permission fact,
+or null when it has none; the store refuses any other value (Conflict). So a grant
+with `origin: "general"`, which the app records when a workspace opens with the
+owner's general setting on and no permission fact of its own, is the workspace's
+first fact and is recorded at most once, and never after a grant or a revocation
+of its own (validation refuses `general` with a `previous`). A revocation and a
+session stop need the grant in force: the latest workspace-level fact is a grant.
+A session stop names a session of a task in this workspace (NotFound otherwise)
+and is recorded once per session and grant. The store keeps each act as
+`(:Workspace)-[:HAS_OVERSEER_PERMISSION]->(:OverseerPermission)`, linked from its
+event with RECORDS; every value is a parameter.
+
+The permission in force is the latest workspace-level fact when it is a grant. A
+plan follow-up that names it in `grant` is admitted only while that grant is in
+force, with its `cap`, while no stop for that session is recorded under it, and
+when every earlier message to that session under the grant used the same
+`permission` (one permission per session, so the cap counts per session). The
+narrowest word wins: a session stopped by the owner stays stopped under the
+workspace grant; a workspace revocation beats the general default. Such a message
+is sent with no click, and the window shows it as "Overseer · sent on your behalf ·
+under your workspace permission · n of N". Everything else about a plan follow-up
+is unchanged: its fixed words, what it may quote, the owned session it goes to,
+and that nothing here approves a rule, ticks a step or grades code.
 
 ## Working-store rule retention
 
@@ -786,7 +868,8 @@ ListDecisionsAsync exposes DecisionSummary(Key, Head, Summary, Truncated), with 
 the full current Revision and Summary containing its deterministic excerpt.
 A null taskId means an internal read of the bound workspace's heads; a non-null taskId must
 identify a known task and follows the v1 workspace-wide scope policy. The external list_decisions
-tool still requires its task and exposes the one-line projection. This allows profile/Memory
+tool still requires its task and exposes no words: key, kind, scope, state, basis and the head revision's id
+([LN1](../../docs/contract-decisions-list-no-words.md)). This allows profile/Memory
 to read literal rules without inventing a session, issuing a Packet or bypassing the store port.
 
 ## Shared-mind export

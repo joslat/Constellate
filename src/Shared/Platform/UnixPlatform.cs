@@ -37,6 +37,7 @@ internal abstract class UnixPlatform(PlatformHost host) : IPlatform
 
     public string AppDataFolder => host.AppDataFolder;
     public string ProfileFolder => host.ProfileFolder;
+    public abstract string LogFolder { get; }
     public virtual IReadOnlyList<string> ApplicationFolders(string baseDirectory) => [baseDirectory];
     public string NullDevice => "/dev/null";
     public StringComparison PathComparison => StringComparison.Ordinal;
@@ -170,6 +171,9 @@ internal sealed class MacPlatform : UnixPlatform
     // A volume is case-insensitive by default but may be case-sensitive: identity checks stay exact (PathComparison).
     public override StringComparison VolumePathComparison => StringComparison.OrdinalIgnoreCase;
 
+    /// <summary>~/Library/Logs/Constellate, where Console.app shows a user's app logs.</summary>
+    public override string LogFolder => PathRules.Unix.Combine(Host.ProfileFolder, "Library", "Logs", "Constellate");
+
     /// <summary>Homebrew on Apple silicon, then on Intel; the per-user folders of the native Claude Code installer, npm's
     /// user prefix and .NET tools; then the .NET installer's own folder.</summary>
     public override IReadOnlyList<string> ToolFolders => ToolSearch.Folders(PathRules.Unix, PathComparer,
@@ -237,6 +241,13 @@ internal sealed class LinuxPlatform(PlatformHost host) : UnixPlatform(host)
     public override string DisplayName => "Linux";
     protected override string RuntimePrefix => "linux";
     public override StringComparison VolumePathComparison => StringComparison.Ordinal;
+
+    /// <summary>$XDG_STATE_HOME/constellate/logs when that names an absolute folder, else ~/.local/state/constellate/logs (the XDG
+    /// base directory specification's place for logs).</summary>
+    public override string LogFolder =>
+        Host.ReadVariable("XDG_STATE_HOME") is { Length: > 0 } state && PathRules.Unix.IsAbsolute(state)
+            ? PathRules.Unix.Combine(PathRules.Unix.TrimEnd(state), "constellate", "logs")
+            : PathRules.Unix.Combine(Host.ProfileFolder, ".local", "state", "constellate", "logs");
 
     public override IReadOnlyList<string> ToolFolders => ToolSearch.Folders(PathRules.Unix, PathComparer,
         UnderProfile([".local", "bin"], [".npm-global", "bin"], [".dotnet", "tools"]),

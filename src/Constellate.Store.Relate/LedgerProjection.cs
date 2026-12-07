@@ -72,6 +72,9 @@ public sealed partial class RelateMindStore
             case SceneKind.PersonalItemOverlaid:
                 await ProjectPersonalOverlayAsync(tx, e);
                 break;
+            case SceneKind.OverseerPermissionChanged:
+                await ProjectOverseerPermissionAsync(tx, e);
+                break;
             case SceneKind.RuleRetractionChanged:
                 return await ProjectRuleRetractionAsync(tx, e, ct);
             case SceneKind.WorktreeObserved:
@@ -145,6 +148,14 @@ public sealed partial class RelateMindStore
                 if (e.Session is not null) await RequireSession(tx, e.Session, e.Harness);
                 else await RequireWorkspace(tx);
                 await CaptureWordsAsync(tx, p.GetProperty("Interaction"));
+                break;
+            case SceneKind.InterimWordsObserved:
+                // What the session's agent wrote while it worked, as written, said by that session; never a rule's words.
+                await RequireSession(tx, e.Session!, e.Harness);
+                var said = p.GetProperty("Interaction");
+                await Absent(tx, "MATCH (i:Interaction {id:$id}) RETURN i", Text(said, "id"));
+                await Run(tx, "MATCH (s:Session {id:$session}) CREATE (s)-[:SAID]->(:Interaction {id:$id,author:$author,text:$text,at:datetime($at),interim:true})",
+                    new { common.session, id = Text(said, "id"), author = Text(said, "author"), text = Text(said, "text"), at = Text(said, "at") });
                 break;
         }
         return true;

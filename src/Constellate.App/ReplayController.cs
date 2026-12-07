@@ -16,7 +16,12 @@ public sealed class ReplayController
     public ReplaySelectionKind SelectionKind { get; private set; }
     private SceneKind? selectedLedgerObservation;
     internal SceneKind? SelectedLedgerObservation => SelectionKind == ReplaySelectionKind.LedgerItem ? selectedLedgerObservation : null;
-    internal (string Session, (SceneKind Kind, string Id)? Row, long Navigation)? ConversationSelection { get; private set; }
+    /// <summary>The chat's session and the row it is at, from the navigation that set it; <c>Item</c> is the selection that
+    /// row stands for when a click on a mark set it (7 December), so that the row carries the selection outline.</summary>
+    internal (string Session, (SceneKind Kind, string Id)? Row, long Navigation, string? Item)? ConversationSelection { get; private set; }
+    private (string Item, long Navigation)? conversationMiss;
+    /// <summary>A clicked item that has no row in the chat, while that click is the latest navigation; the chat says so.</summary>
+    internal string? ConversationMissing => conversationMiss is { } miss && miss.Navigation == NavigationVersion ? miss.Item : null;
     internal string? LedgerSelection => View != ReplayView.Presence && SelectionKind == ReplaySelectionKind.LedgerItem ? Selection : null;
     private string? fileApprovalSource;
     private MemoryTurn? recordedTurn;
@@ -26,6 +31,12 @@ public sealed class ReplayController
     public MemoryTurn? SelectedRecordedTurn => SelectionKind == ReplaySelectionKind.RecordedTurn && recordedTurn is not null
         ? MemorySearchPresentation.Resolve(Document, Scene.Seq, recordedTurn) : null;
     public InspectorTab Tab { get; private set; }
+
+    /// <summary>
+    /// Whether the person can see the chat: set by the window to "the right-hand panel is unfolded". A click on a mark moves the
+    /// chat only while the Conversation tab is showing and this is true; with no window, the Conversation tab alone decides.
+    /// </summary>
+    internal Func<bool>? ChatInView { get; set; }
     public ReplayView View { get; private set; }
     internal HarnessId? HarnessFilter { get; private set; }
     public bool IsConnected { get; private set; }
@@ -96,6 +107,9 @@ public sealed class ReplayController
         }
     }
 
+    /// <summary>Another scene's tool calls as this window can state them (see <see cref="ToolCalls"/>).</summary>
+    internal ToolCallProjection ToolCallsAt(ReplayScene scene) => OwnedProcessRunning is { } running ? scene.ToolCalls.Resolve(running) : scene.ToolCalls;
+
     public event EventHandler? Changed;
     internal void MarkNavigation() => Interlocked.Increment(ref navigationVersion);
     private void Navigated() { MarkNavigation(); Changed?.Invoke(this, EventArgs.Empty); }
@@ -141,7 +155,16 @@ public sealed class ReplayController
         Navigated();
     }
 
-    internal void SelectVisual(string id, ReplaySelectionKind kind, SceneKind? observation, Action? revealDetails = null)
+    /// <summary>
+    /// A click on a mark in the Workspace, the Timeline or Memory (7 December 2026; the owner: "This must depend on what tab is
+    /// active and then we show it there"). The selection, and so the Inspector, follows every click. With the Conversation tab
+    /// showing, the tab stays: while the right-hand panel is unfolded, the chat goes to the row where the item begins
+    /// (<see cref="ConversationTarget"/>), or says it has none; folded, the chat does not move. With the Inspector or Memory tab
+    /// showing, the Inspector opens on the item, as it always has.
+    /// </summary>
+    /// <param name="command">The source of a session command mark (a message you or the Overseer sent, or one of its recorded
+    /// facts), whose row in the chat is the message itself.</param>
+    internal void SelectVisual(string id, ReplaySelectionKind kind, SceneKind? observation, Action? revealDetails = null, string? command = null)
     {
         if (kind is ReplaySelectionKind.ObservedRun or ReplaySelectionKind.ObservedMember)
         {
@@ -150,27 +173,18 @@ public sealed class ReplayController
         }
         if (Tab == InspectorTab.Conversation)
         {
-            var turn = kind == ReplaySelectionKind.RecordedTurn ? MemorySearchPresentation.Find(Document, Scene.Seq, id) : null;
-            var session = observation switch
+            recordedTurn = kind == ReplaySelectionKind.RecordedTurn ? MemorySearchPresentation.Find(Document, Scene.Seq, id) : null;
+            Selection = id;
+            SelectionKind = kind;
+            selectedLedgerObservation = observation;
+            if (ChatInView?.Invoke() ?? true)
             {
-                SceneKind.SessionStarted => id,
-                SceneKind.FileWritten => Scene.Artifacts.GetValueOrDefault(id)?.Session,
-                SceneKind.CheckRecorded when Scene.Checks.GetValueOrDefault(id) is { } check => Scene.Artifacts.GetValueOrDefault(check.Artifact)?.Session,
-                _ when turn is { Kind: SceneKind.TurnEnded } => turn.Session,
-                _ => null
-            };
-            if (session is not null && Scene.Sessions.ContainsKey(session))
-            {
-                var rowKind = kind == ReplaySelectionKind.RecordedTurn ? SceneKind.TurnEnded : observation;
-                revealDetails?.Invoke();
-                recordedTurn = turn;
-                Selection = id;
-                SelectionKind = kind;
-                selectedLedgerObservation = observation;
-                ConversationSelection = (session, rowKind is { } row && row != SceneKind.SessionStarted ? (row, id) : null, NavigationVersion + 1);
-                Navigated();
-                return;
+                if (ConversationTarget.Find(this, id, kind, observation, command) is { } target)
+                    ConversationSelection = (target.Session, target.Row, NavigationVersion + 1, id);
+                else conversationMiss = (id, NavigationVersion + 1);
             }
+            Navigated();
+            return;
         }
         if (observation == SceneKind.FileWritten) revealDetails?.Invoke();
         if (kind == ReplaySelectionKind.RecordedTurn) SelectWords(id);
@@ -216,7 +230,7 @@ public sealed class ReplayController
     internal void OpenConversationAt(string session, (SceneKind Kind, string Id) row)
     {
         Tab = InspectorTab.Conversation;
-        ConversationSelection = (session, row, NavigationVersion + 1);
+        ConversationSelection = (session, row, NavigationVersion + 1, null);
         Navigated();
     }
 

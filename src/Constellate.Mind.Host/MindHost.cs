@@ -29,6 +29,8 @@ public sealed class MindHost : IAsyncDisposable
     public RuleRetentionService RuleRetention { get; }
     /// <summary>The personal overlay (W5): owned application actions with no route and no tool.</summary>
     public PersonalOverlayService PersonalOverlay { get; }
+    /// <summary>The owner's standing permission for the Overseer (7 December): owned application actions with no route and no tool.</summary>
+    public OverseerPermissionService OverseerPermission { get; }
     public WorkspaceTaskService WorkspaceTasks { get; }
     public HandoffService? Handoffs { get; }
     public HostInteractionMemory? Memory { get; }
@@ -45,12 +47,13 @@ public sealed class MindHost : IAsyncDisposable
         RuleRetentionService ruleRetention, WorkspaceTaskService workspaceTasks, EvidenceReadObservations evidenceReads, ClaudeSubagentObservations subagents,
         WorktreeObservations worktrees, HandoffService? handoffs, HostInteractionMemory? memory,
         MindDispatcher taskReceipts, ConcurrentDictionary<string, SourceRegistration> registrations, string workspace,
-        PersonalOverlayService personalOverlay)
+        PersonalOverlayService personalOverlay, OverseerPermissionService overseerPermission)
     {
         this.workspace = workspace;
         _application = application; Address = address; Composer = composer; ResetBalances = resetBalances; RuleRetention = ruleRetention;
         WorkspaceTasks = workspaceTasks;
         PersonalOverlay = personalOverlay;
+        OverseerPermission = overseerPermission;
         this.taskReceipts = taskReceipts;
         this.registrations = registrations;
         this.evidenceReads = evidenceReads; this.subagents = subagents; this.worktrees = worktrees; Handoffs = handoffs; Memory = memory;
@@ -60,6 +63,7 @@ public sealed class MindHost : IAsyncDisposable
     {
         ArgumentNullException.ThrowIfNull(store);
         options.Validate();
+        var started = System.Diagnostics.Stopwatch.GetTimestamp();
         var sources = options.Sources.ToArray();
         var home = options.WorktreeHome is null ? null : await WorktreeObservationBinding.DiscoverHomeAsync(options.WorktreeHome, ct).ConfigureAwait(false);
         foreach (var source in sources.Where(source => source.WorktreeObserver is not null))
@@ -191,13 +195,20 @@ public sealed class MindHost : IAsyncDisposable
             var addresses = app.Services.GetRequiredService<IServer>().Features.Get<IServerAddressesFeature>()!;
             memory = options.Memory is null ? null : new HostInteractionMemory(store, options.Workspace, options.Memory);
             ct.ThrowIfCancellationRequested();
-            return new MindHost(app, new Uri(addresses.Addresses.Single()), new ComposerService(store, options.Workspace, options.ComposerHarness),
+            var address = new Uri(addresses.Addresses.Single());
+            // The port and the counts only: a source's token never enters the log.
+            RunLog.Info("host", "started", "The mind host is listening on this machine.", ("port", address.Port), ("sources", sources.Length),
+                ("handover", handoffs is not null), ("memory", memory is not null), ("ms", RunLog.Since(started)));
+            return new MindHost(app, address, new ComposerService(store, options.Workspace, options.ComposerHarness),
                 new EnteredResetBalanceService(store, options.Workspace), new RuleRetentionService(store, options.Workspace), new WorkspaceTaskService(store, options.Workspace),
                 evidenceReads, subagents, worktrees, handoffs, memory, dispatcher, registry, options.Workspace,
-                new PersonalOverlayService(store, options.Workspace));
+                new PersonalOverlayService(store, options.Workspace), new OverseerPermissionService(store, options.Workspace));
         }
-        catch
+        catch (Exception error)
         {
+            if (error is OperationCanceledException && ct.IsCancellationRequested)
+                RunLog.Info("host", "start-cancelled", "The mind host's start was cancelled.", ("ms", RunLog.Since(started)));
+            else RunLog.Error("host", "start-failed", "The mind host did not start.", error, ("ms", RunLog.Since(started)));
             try { if (handoffs is not null) await handoffs.DisposeAsync(); }
             finally
             {
@@ -228,6 +239,7 @@ public sealed class MindHost : IAsyncDisposable
         // The owner name follows the session: a task's first session has the task's identity; a continuing one, its own.
         var identity = attempt.SessionId["session:".Length..];
         var secret = Convert.ToHexString(RandomNumberGenerator.GetBytes(32));
+        RunLog.Redact(secret);
         var source = new SourceRegistration(secret, "workspace-task:" + identity, attempt.SessionId,
             HarnessId.ClaudeCode, canUseTools: true) { OwnedTask = attempt.TaskId, RuleReadOnly = ruleReadOnly, CanPropose = !ruleReadOnly };
         if (!registrations.TryAdd(source.Owner, source))
@@ -250,6 +262,7 @@ public sealed class MindHost : IAsyncDisposable
             throw new MindStoreException(MindStoreError.InvalidInput, "An owned task and session identity are required.");
         var identity = sessionId[sessionPrefix.Length..];
         var secret = Convert.ToHexString(RandomNumberGenerator.GetBytes(32));
+        RunLog.Redact(secret);
         var source = new SourceRegistration(secret, "workspace-task:" + identity, sessionId,
             HarnessId.ClaudeCode, canUseTools: true) { OwnedTask = taskId, RuleReadOnly = ruleReadOnly, CanPropose = !ruleReadOnly };
         if (!registrations.TryAdd(source.Owner, source))
@@ -302,6 +315,7 @@ public sealed class MindHost : IAsyncDisposable
                 close = Task.Run(async () =>
                 {
                     await published.Task.ConfigureAwait(false);
+                    RunLog.Info("host", "stopping", "The mind host is stopping.", ("port", Address.Port));
                     var memoryClose = Memory?.CloseAsync();
                     try { if (Handoffs is not null) await Handoffs.DisposeAsync(); }
                     finally

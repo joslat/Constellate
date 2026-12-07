@@ -126,7 +126,7 @@ public sealed class ReplayDocument
             return false;
         return _projectedSources?.Contains(item.SourceId) ??
             item.Kind is not (SceneKind.RuleRetentionChanged or SceneKind.TaskCreated or SceneKind.TaskFinished or SceneKind.SessionEndRequested or
-                SceneKind.TaskArchiveChanged or SceneKind.TaskContinued);
+                SceneKind.TaskArchiveChanged or SceneKind.TaskContinued or SceneKind.OverseerPermissionChanged);
     }
 
     public string OriginLabel => Origin switch
@@ -214,6 +214,8 @@ internal sealed record TaskCompletion(string Outcome, DateTimeOffset At, IReadOn
 /// <summary>A session started on a task that already exists: the task it continues and the person's own instruction for it.</summary>
 internal sealed record TaskContinuation(string Task, string Instruction, DateTimeOffset At, long Sequence);
 internal sealed record TaskArchiveState(bool Archived, string Source, DateTimeOffset At);
+/// <summary>One text block an agent wrote while it worked on a turn, as written, in recorded order (see InterimWordsEvent).</summary>
+internal sealed record InterimWordsNode(string Id, string Session, string Author, string Text, DateTimeOffset At, long Sequence);
 public sealed record DeliveryNode(string Packet, string Session, string Revision, string Basis, DateTimeOffset At)
 {
     internal Guid? OverseerCommand { get; init; }
@@ -245,8 +247,16 @@ internal sealed record SessionCommandRequest(Guid Id, string Session, string Act
     /// <summary>The Overseer's drafted plan follow-up and the permission it was sent under (W3).</summary>
     internal OverseerPlanFollowUp? OverseerPlan { get; init; }
     internal bool ByOverseer => Overseer is not null || OverseerPlan is not null;
+    /// <summary>The ledger sequence of the recorded request.</summary>
+    internal long Sequence { get; init; }
 }
 internal sealed record SessionCommandFact(Guid Id, string Fact, string Source, DateTimeOffset At);
+/// <summary>
+/// One recorded act of the owner on the Overseer's standing permission (7 December): a workspace grant with its origin and cap, a
+/// workspace revocation, or a stop for one session under the grant it names in <see cref="Previous"/>.
+/// </summary>
+internal sealed record OverseerPermissionFact(string Source, string Level, bool Granted, string? Origin, int? Cap, string? Session,
+    string? Previous, DateTimeOffset At, long Sequence);
 internal sealed record RuleRetractionNode(Guid Id, string Revision, string Reason, DateTimeOffset At, long Sequence,
     string? ApprovalSource = null, RuleRetractionReview? Review = null);
 internal sealed record RuleRetractionReview(string Repository, string Branch, long PullRequest, string Commit, long ReviewId);
@@ -275,6 +285,28 @@ public sealed class ReplayScene(string workspace)
     internal Dictionary<Guid, SessionCommandRequest> SessionCommands { get; } = [];
     internal List<SessionCommandFact> SessionCommandFacts { get; } = [];
     internal Dictionary<Guid, RuleRetractionNode> RuleRetractions { get; } = [];
+    /// <summary>The owner's recorded grants, revocations and session stops of the Overseer's standing permission, in order.</summary>
+    internal List<OverseerPermissionFact> OverseerPermissions { get; } = [];
+
+    /// <summary>The workspace's latest workspace-level permission fact: its grant or its revocation. Null when it has none.</summary>
+    internal OverseerPermissionFact? LatestOverseerPermission =>
+        OverseerPermissions.LastOrDefault(fact => fact.Level == OverseerPermissionEvent.Workspace);
+
+    /// <summary>The workspace permission in force: "Let the Overseer keep sessions going in this workspace". Null when none is.</summary>
+    internal OverseerPermissionFact? OverseerWorkspaceGrant => LatestOverseerPermission is { Granted: true } grant ? grant : null;
+
+    /// <summary>
+    /// One cap per session (7 December): how many messages the Overseer sent this session by itself, under the session's own
+    /// "Keep going" and under the workspace permission alike, as the ledger records them; up to and including the request
+    /// recorded at <paramref name="through"/> when one is given. A message the owner sent with Send is the owner's own and is
+    /// not counted.
+    /// </summary>
+    internal int OverseerSentByItself(string session, long through = long.MaxValue) => SessionCommands.Values.Count(command =>
+        command.Session == session && command.OverseerPlan is { Standing: true } && command.Sequence <= through);
+
+    /// <summary>The owner stopped the Overseer for this session under this grant: the narrowest word wins.</summary>
+    internal bool OverseerStopped(string session, string grant) => OverseerPermissions.Any(fact =>
+        fact.Level == OverseerPermissionEvent.Session && fact.Session == session && fact.Previous == grant);
     public long Seq { get; private set; }
     public DateTimeOffset? At { get; private set; }
     public IReadOnlyList<Observed> Bases => _bases.Order().ToArray();
@@ -287,6 +319,9 @@ public sealed class ReplayScene(string workspace)
         new ReadOnlyDictionary<string, IReadOnlyList<ObservedArtifactCommit>>(new Dictionary<string, IReadOnlyList<ObservedArtifactCommit>>());
     public Dictionary<string, CheckNode> Checks { get; } = new(StringComparer.Ordinal);
     public Dictionary<string, WordsNode> Words { get; } = new(StringComparer.Ordinal);
+    /// <summary>What each session's agent wrote while it worked, in recorded order. Not words of the Timeline's words lane:
+    /// those are the turns' final replies and your sentences.</summary>
+    internal List<InterimWordsNode> InterimWords { get; } = [];
     public ObservedRunProjection Runs { get; internal set; } = ObservedRunProjection.Empty;
     public WorktreeProjection Worktrees { get; internal set; } = WorktreeProjection.Empty;
     /// <summary>Recorded tool calls by session: the tool's name, its call id and the facts of its frames, never arguments or output.
@@ -506,7 +541,8 @@ public sealed class ReplayScene(string workspace)
                     item.SourceId, item.At, request.TryGetProperty("revision", out var deliveredRule) ? deliveredRule.GetString() : null,
                     request.TryGetProperty("Overseer", out var grant) ? OverseerRuleRead.FromPayload(grant) : null)
                 {
-                    OverseerPlan = request.TryGetProperty("OverseerPlan", out var drafted) ? OverseerPlanFollowUp.FromPayload(drafted) : null
+                    OverseerPlan = request.TryGetProperty("OverseerPlan", out var drafted) ? OverseerPlanFollowUp.FromPayload(drafted) : null,
+                    Sequence = item.Seq
                 });
                 break;
             case SceneKind.SessionCommandObserved:
@@ -521,6 +557,11 @@ public sealed class ReplayScene(string workspace)
                 break;
             case SceneKind.TaskArchiveChanged:
                 TaskArchives[Required(p.GetProperty("Task"), "id")] = new(p.GetProperty("archived").GetBoolean(), item.SourceId, item.At);
+                break;
+            case SceneKind.OverseerPermissionChanged:
+                OverseerPermissions.Add(new(item.SourceId, Required(p, "level"), p.GetProperty("granted").GetBoolean(), Optional(p, "origin"),
+                    p.TryGetProperty("cap", out var permissionCap) ? permissionCap.GetInt32() : null,
+                    p.TryGetProperty("Session", out var stopped) ? Required(stopped, "id") : null, Optional(p, "previous"), item.At, item.Seq));
                 break;
             case SceneKind.RuleRetentionChanged:
                 var retained = Required(p.GetProperty("Revision"), "id");
@@ -663,6 +704,10 @@ public sealed class ReplayScene(string workspace)
             case SceneKind.TurnEnded when p.TryGetProperty("Interaction", out var captured):
                 var capturedWords = ReadWords(captured);
                 Words[capturedWords.Id] = capturedWords;
+                break;
+            case SceneKind.InterimWordsObserved when item.Session is { } speaker:
+                var said = ReadWords(p.GetProperty("Interaction"));
+                InterimWords.Add(new(said.Id, speaker, said.Author, said.Text, said.At, item.Seq));
                 break;
         }
     }

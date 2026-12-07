@@ -64,21 +64,28 @@ public sealed partial class MainWindow : Window
     private bool _updating;
     public Task ConnectionShutdown { get; private set; } = Task.CompletedTask;
 
-    internal MainWindow(LiveWorkspaceSession workspace) : this(workspace.Controller, workspace.Ledger)
+    internal MainWindow(LiveWorkspaceSession workspace, AppSettings? settings = null) : this(workspace.Controller, workspace.Ledger, settings)
     {
         _workspace = workspace;
         _allowanceSource = workspace.Harness;
         workspace.OwnedBriefActivityChanged += OnOwnedBriefActivityChanged;
         // A call of a session this window owns is drawn open only while its own process runs.
         workspace.Controller.OwnedProcessRunning = workspace.OwnedProcessRunning;
+        // Only a live workspace has an Overseer permission to show and take back; a recording has no such control.
+        BuildOverseerStanding(_header);
         Refresh(this, EventArgs.Empty);
         _ = AnnounceHomeRegistrationAsync(workspace);
+        // Opening a live workspace applies the owner's general Overseer setting once, when the workspace has no permission of its own.
+        ApplyGeneralOverseerPermission();
     }
 
-    public MainWindow(ReplayController controller, LiveLedgerSession? live = null)
+    public MainWindow(ReplayController controller, LiveLedgerSession? live = null) : this(controller, live, null) { }
+
+    internal MainWindow(ReplayController controller, LiveLedgerSession? live, AppSettings? settings)
     {
         if (live is not null && !ReferenceEquals(live.Controller, controller)) throw new ArgumentException("The connection must own this controller.", nameof(live));
         _controller = controller;
+        _settings = settings ?? AppSettings.Current;
         _live = live;
         _canvas = new WorkspaceCanvas(controller, RevealInspector) { Name = "WorkspaceCanvas", FocusAdorner = null };
         _timeline = new TimelineView(controller, RevealInspector) { Name = "TimelineView", IsVisible = false };
@@ -149,6 +156,7 @@ public sealed partial class MainWindow : Window
         var header = new StackPanel { Margin = new Thickness(24,18,24,0), Spacing = 7 };
         header.Children.Add(_viewLabel);
         header.Children.Add(_heading); header.Children.Add(_ruleMeaning); header.Children.Add(_subtitle); header.Children.Add(_source); header.Children.Add(_historyState);
+        _header = header;
         var viewTools = new WrapPanel { Orientation = Orientation.Horizontal };
         _detailChoicesHost.Margin = new Thickness(0,0,8,0); _connections.Margin = new Thickness(0,0,8,0);
         viewTools.Children.Add(_detailChoicesHost);
@@ -185,6 +193,7 @@ public sealed partial class MainWindow : Window
         comparisonRow.Children.Add(_control); Grid.SetColumn(comparison, 1); comparisonRow.Children.Add(comparison); footer.Children.Add(comparisonRow);
         _footerNote.Name = "WorkspaceFooterNote"; footer.Children.Add(_footerNote);
         Grid.SetRow(footer, 2); stage.Children.Add(footer); center.Children.Add(stage); center.Children.Add(_handoverSheet);
+        BuildSettings(body);
         KeyboardNavigation.SetTabNavigation(_handoverSheet, KeyboardNavigationMode.Cycle);
         _handoverSheet.KeyDown += CloseHandoverOnEscape;
 
@@ -284,12 +293,20 @@ public sealed partial class MainWindow : Window
         AttachRelateWrites(root);
         Content = root;
         controller.Changed += Refresh;
+        // A click on a mark moves the chat only while the person can see it: the right-hand panel unfolded (7 December).
+        Func<bool> chatInView = () => InspectorExpanded;
+        controller.ChatInView = chatInView;
         if (live is not null) Opened += (_, _) => live.Start();
         Opened += (_, _) => StartAllowanceClock();
         Opened += (_, _) => StartSurfaceMotion();
+        Closing += (_, _) => SaveWindowPlace();
         Closed += (_, _) =>
         {
             controller.Changed -= Refresh;
+            if (ReferenceEquals(controller.ChatInView, chatInView)) controller.ChatInView = null;
+            StopChatMotion();
+            _settings.Changed -= OnSettingChanged;
+            _settingsPanel.Detach();
             StopReplayPlayback();
             StopWriteLine();
             SettleSurfaces();
@@ -318,17 +335,21 @@ public sealed partial class MainWindow : Window
             {
                 choose(); e.Handled = true; return;
             }
-            if (_input.IsKeyboardFocusWithin || _conversationInput.IsKeyboardFocusWithin || _handoverSheet.IsKeyboardFocusWithin) return;
+            if (ToggleSettingsKey(e)) return;
+            if (_input.IsKeyboardFocusWithin || _conversationInput.IsKeyboardFocusWithin || _handoverSheet.IsKeyboardFocusWithin ||
+                _settingsPanel.IsKeyboardFocusWithin) return;
             if (e.KeyModifiers.HasFlag(command))
             {
                 ReplayView? view = e.Key switch { Key.D1 => ReplayView.Presence, Key.D2 => ReplayView.Workspace, Key.D3 => ReplayView.Timeline, Key.D4 => ReplayView.Memory, _ => null };
                 if (view is not null) { controller.SetView(view.Value); e.Handled = true; return; }
             }
+            if (ReplayKey(e)) return;
             if (e.Key == Key.Left) controller.Step(-1);
             if (e.Key == Key.Right) controller.Step(1);
         };
         Refresh(this, EventArgs.Empty);
         WindowPlatform.Current.Attach(this);
+        RestoreWindowPlace();
     }
 
     /// <summary>The three jump buttons name the loop's steps, in order, on one line each.</summary>
@@ -415,6 +436,8 @@ public sealed partial class MainWindow : Window
         AdvanceOverseerGrant();
         _planRefresh++;
         AdvanceOverseerPlan();
+        AdvanceOverseerWorkspace();
+        RefreshOverseerStanding();
         var navigationFocus = NavigationActionFocus();
         var animateSurfaces = BeginSurfaceRefresh();
         var scene = _controller.Scene;
@@ -424,7 +447,8 @@ public sealed partial class MainWindow : Window
         var currentContext = _workspace is not null && !_controller.IsReplay;
         var recording = _controller.Document.RecordingContext;
         var workspaceName = currentContext ? _workspace!.ConfiguredWorkspaceName : recording is not null ? recording.WorkspaceName : scene.WorkspaceName;
-        var task = currentContext ? _workspace!.TaskId : scene.Task;
+        // The configured checkpoint task is named only where the demo applies; a workspace of the owner's own has no such task.
+        var task = currentContext ? CheckpointDemoApplies ? _workspace!.TaskId : null : scene.Task;
         Title = "Constellate — " + workspaceName + " · " + _controller.Document.OriginLabel.ToLowerInvariant() + (_controller.IsReplay ? " replay" : " live");
         _mode.Text = !_controller.IsConnected ? "◷ Replay" : !_controller.FeedAvailable ? "○ Connection unavailable"
             : _controller.FollowingLive ? "● Live" : "◷ Replay · connected";
@@ -449,7 +473,7 @@ public sealed partial class MainWindow : Window
         // The connection notice and a feed error, as the source line carries them. The Git history header appends the same text.
         _sourceNoticesFull = (_controller.ConnectionNotice is { } notice ? " · " + notice : "") + (_controller.FeedError is { } error ? "\n" + error : "");
         _source.Text += _sourceNoticesFull;
-        if (currentContext) _source.Text += "\nCurrent configured context · workspace " + _workspace!.Workspace + " · task " + task;
+        if (currentContext) _source.Text += "\nCurrent configured context · workspace " + _workspace!.Workspace + (task is null ? "" : " · task " + task);
         var savedCheckpoint = _workspace?.CheckpointHistoryOnly == true;
         var essentialNotice = savedCheckpoint && _controller.ConnectionNotice is "Selected local repository · fresh coding run" or "Live private workspace"
             ? null : _controller.ConnectionNotice;
@@ -579,6 +603,7 @@ public sealed partial class MainWindow : Window
         }
         _detailsScroll.Transitions = null;
         _conversationClock = null;
+        StopChatMotion();
         if (_controller.View == ReplayView.Presence)
         {
             RenderSelectedSource(null);
@@ -983,6 +1008,15 @@ internal static class Night
     public static IBrush Amber => Resource("AmberBrush");
     public static IBrush Red => Resource("RedBrush");
     public static IBrush Green => Resource("GreenBrush");
+    /// <summary>The chat's tints (7 December 2026), as in the design preview the owner approved
+    /// (docs/design/previews/overseer-and-chat.html): the agent's blue, a darker step of it while it works, your green, the
+    /// Overseer's violet with its violet line. Text, Secondary and the violet caption keep WCAG AA on each; the sides part by
+    /// position and the Overseer also by its dashed line.</summary>
+    public static IBrush AgentBubble => Resource("AgentBubbleBrush");
+    public static IBrush AgentWorkingBubble => Resource("AgentWorkingBubbleBrush");
+    public static IBrush YouBubble => Resource("YouBubbleBrush");
+    public static IBrush OverseerBubble => Resource("OverseerBubbleBrush");
+    public static IBrush OverseerLine => Resource("OverseerLineBrush");
     public static readonly FontFamily Inter = new("avares://Avalonia.Fonts.Inter/Assets#Inter");
     public static readonly FontFamily Mono = new("avares://Constellate.App/Assets/Fonts#JetBrains Mono");
     private static IBrush Resource(string key) => Application.Current!.Resources.TryGetResource(key,

@@ -11,19 +11,51 @@ public static class Program
         // A Mac app opened from Finder or the Dock gets launchd's PATH, not the shell's. Merge the user's tool folders
         // (and on macOS the login shell's PATH) before anything starts a child by name. Nothing to do on Windows.
         Platform.Current.PrepareEnvironment();
+        return RunLogged(args, AppSettings.OpenDefault());
+    }
+
+    /// <summary>
+    /// One run inside its run log: the log starts before anything that can fail, and its stop line is the last thing written
+    /// (docs/cross-platform/diagnostics.md). Nothing the log does changes the exit code: a file that cannot be written or closed
+    /// loses its lines. <paramref name="file"/> and <paramref name="environment"/> are for tests.
+    /// </summary>
+    internal static int RunLogged(string[] args, AppSettings settings, RunLogFile? file = null, Func<string, string?>? environment = null)
+    {
+        using var log = AppRunLog.Start(settings, AppRunLog.ModeOf(args), file, environment);
+        SmokeTest? smoke = null;
+        var exit = 1;
+        try { return exit = Run(args, settings, found => smoke = found); }
+        catch (Exception error) when (error is not OutOfMemoryException)
+        {
+            RunLog.Error("app", "failed", "The app ended with an exception that reached Main.", error);
+            throw;
+        }
+        finally
+        {
+            log.Stop(exit, exit switch { 0 => "ended normally", 130 => "cancelled", _ => "ended with a failure" });
+            // The smoke folder keeps the whole run log, stop line included, beside its result (docs/cross-platform/diagnostics.md).
+            smoke?.KeepRunLog();
+        }
+    }
+
+    private static int Run(string[] args, AppSettings settings, Action<SmokeTest> smokeFound)
+    {
         SmokeTest? smoke;
         try { smoke = SmokeTest.Parse(args, AppContext.BaseDirectory, out args); }
         catch (ArgumentException error)
         {
             Console.Error.WriteLine("Startup arguments unavailable: " + error.Message);
+            RunLog.Warn("app", "arguments", "The startup arguments were not usable.", ("reason", error.Message));
             return 1;
         }
+        if (smoke is not null) smokeFound(smoke);
         // Remain on the original STA thread when starting Avalonia; asynchronous preparation owns no UI.
         AppLaunchOptions launch;
         try { launch = AppLaunchOptions.Parse(args); }
         catch (Exception error) when (error is ArgumentException or NotSupportedException)
         {
             Console.Error.WriteLine("Startup arguments unavailable: " + error.Message);
+            RunLog.Warn("app", "arguments", "The startup arguments were not usable.", ("reason", error.Message));
             smoke?.Fail("startup arguments: " + error.Message);
             return 1;
         }
@@ -38,6 +70,7 @@ public static class Program
         ConsoleCancelEventHandler cancel = (_, signal) =>
         {
             signal.Cancel = true;
+            RunLog.Info("app", "cancel-requested", "The terminal asked the app to stop (" + signal.SpecialKey + ").");
             try { cancellation.Cancel(); } catch (AggregateException) { /* The retained operation still owns its cancellation and close. */ }
         };
         Console.CancelKeyPress += cancel;
@@ -51,14 +84,17 @@ public static class Program
             }
             if (launch.Mode == AppLaunchMode.VerifyLiveStartup)
                 return LiveStartupVerification.RunAsync(launch.Live!, Console.Out, Console.Error, cancellation.Token).GetAwaiter().GetResult();
-            return StartDesktop(launch, args, Console.Error, cancellation.Token, smoke);
+            return StartDesktop(launch, args, Console.Error, cancellation.Token, settings, smoke);
         }
         finally { Console.CancelKeyPress -= cancel; }
     }
 
-    private static int StartDesktop(AppLaunchOptions launch, string[] args, TextWriter errors, CancellationToken ct, SmokeTest? smoke = null)
+    private static int StartDesktop(AppLaunchOptions launch, string[] args, TextWriter errors, CancellationToken ct, AppSettings settings,
+        SmokeTest? smoke = null)
     {
         if (ct.IsCancellationRequested) return 130;
+        // The desktop app keeps your settings on this machine (7 December); anything else uses the defaults in memory.
+        AppSettings.Current = settings;
         launch = WithHome(launch);
         var chooseWorkspace = launch.Live is { WorkspacePath: null };
         using var workspaces = launch.Live is { Harness: Constellate.Contracts.HarnessId.ClaudeCode } route
@@ -93,6 +129,7 @@ public static class Program
         catch (Exception error) when (error is not OutOfMemoryException)
         {
             errors.WriteLine("Desktop lifetime was not verified.");
+            RunLog.Error("app", "desktop-failed", "The desktop lifetime ended with an exception.", error);
             smoke?.Fail("the desktop lifetime ended with " + error.GetType().Name + ": " + error.Message);
         }
         finally

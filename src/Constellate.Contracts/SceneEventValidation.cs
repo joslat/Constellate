@@ -21,7 +21,8 @@ public static partial class SceneEventValidation
         if (observed.Harness == HarnessId.None && (observed.Session is not null ||
             observed.Kind is not (SceneKind.TurnEnded or SceneKind.InputAnswered or SceneKind.RuleRetentionChanged or SceneKind.TaskCreated or
                 SceneKind.TaskFinished or SceneKind.SessionEndRequested or SceneKind.TaskArchiveChanged or SceneKind.SessionCommandRequested or
-                SceneKind.RuleRetractionChanged or SceneKind.PersonalItemOverlaid or SceneKind.TaskContinued)))
+                SceneKind.RuleRetractionChanged or SceneKind.PersonalItemOverlaid or SceneKind.TaskContinued or
+                SceneKind.OverseerPermissionChanged)))
             Invalid("No-harness observations are limited to sessionless human actions.");
     }
 
@@ -53,12 +54,28 @@ public static partial class SceneEventValidation
             Text(payload, "instruction", ContractLimits.MaxTaskBriefLength);
             return true;
         }
+        if (observed.Kind == SceneKind.InterimWordsObserved)
+        {
+            // An agent's words during a turn: one text block, as written, by the session's own harness (see InterimWordsEvent).
+            if (observed.Session is null || observed.Harness == HarnessId.None || observed.At == default)
+                Invalid("Words written during a turn need their session and observation time.");
+            Object(payload, ["Interaction"]);
+            var words = payload.GetProperty("Interaction");
+            Interaction(words);
+            PrimaryTimestamp(words, "at", observed.At);
+            if (IsString(words, "author", "you")) Invalid("Words written during a turn are the agent's, never the person's.");
+            if (words.GetProperty("id").GetString() != observed.SourceId)
+                Invalid("Words written during a turn are recorded under their own identity.");
+            return true;
+        }
         if (observed.Kind is SceneKind.TaskFinished or SceneKind.SessionEndRequested or SceneKind.TaskArchiveChanged)
             return TaskLifecycle(observed);
         if (observed.Kind is SceneKind.SessionCommandRequested or SceneKind.SessionCommandObserved)
             return SessionCommand(observed);
         if (observed.Kind == SceneKind.RuleRetractionChanged)
             return RuleRetraction(observed);
+        if (observed.Kind == SceneKind.OverseerPermissionChanged || payload.TryGetProperty("overseerPermissionProtocol", out _))
+            return OverseerPermission(observed);
         if (observed.Kind == SceneKind.PersonalItemOverlaid || payload.TryGetProperty("personalOverlayProtocol", out _))
             return PersonalOverlay(observed);
         if (observed.Kind == SceneKind.RuleRetentionChanged || payload.TryGetProperty("ruleRetentionProtocol", out _))

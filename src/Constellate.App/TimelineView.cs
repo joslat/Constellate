@@ -26,6 +26,28 @@ public sealed class TimelineView : Grid
     public bool ReplacedDeliveriesOnly { get; private set; }
     public TimelineProjection Projection => TimelineProjection.Create(controller.Document, controller.Scene, ReplacedDeliveriesOnly, controller.HarnessFilter,
         controller.ToolCalls);
+    private (ReplayDocument Document, ReplayScene Scene)? latest;
+    private (ReplayScene Scene, bool ReplacedOnly, HarnessId? Harness, TimelineProjection Projection)? whole;
+
+    /// <summary>
+    /// The whole record this window holds, where the clock is earlier than its latest observed moment: the Timeline keeps the
+    /// rows that record needs, so that lanes stay put while scrubbing and in replay. Null at the latest moment and while
+    /// following live, where lanes grow as new events arrive.
+    /// </summary>
+    internal (TimelineProjection Projection, ReplayScene Scene)? Whole
+    {
+        get
+        {
+            var document = controller.Document;
+            if (controller.FollowingLive || controller.Scene.Seq >= document.LastSequence) return null;
+            if (latest is not { } known || !ReferenceEquals(known.Document, document)) latest = known = (document, document.At(document.LastSequence));
+            if (whole is { } cached && ReferenceEquals(cached.Scene, known.Scene) && cached.ReplacedOnly == ReplacedDeliveriesOnly &&
+                cached.Harness == controller.HarnessFilter) return (cached.Projection, known.Scene);
+            var projection = TimelineProjection.Create(document, known.Scene, ReplacedDeliveriesOnly, controller.HarnessFilter, controller.ToolCallsAt(known.Scene));
+            whole = (known.Scene, ReplacedDeliveriesOnly, controller.HarnessFilter, projection);
+            return (projection, known.Scene);
+        }
+    }
 
     public TimelineView(ReplayController controller, Action? revealInspector = null)
     {
@@ -39,7 +61,7 @@ public sealed class TimelineView : Grid
         Grid.SetColumn(filter, 1); controls.Children.Add(filter); Children.Add(controls);
         deliveries.Click += (_, _) => controller.Select(null, InspectorTab.Inspector);
         Grid.SetColumn(deliveries, 2); controls.Children.Add(deliveries);
-        canvas = new TimelineCanvas(controller, () => Projection, revealInspector)
+        canvas = new TimelineCanvas(controller, () => Projection, revealInspector, () => Whole)
         { Name = "TimelineCanvas", MinHeight = 470, Focusable = true, FocusAdorner = null };
         Avalonia.Automation.AutomationProperties.SetName(canvas, "Timeline observations");
         Avalonia.Automation.AutomationProperties.SetHelpText(canvas, "Use Up and Down to choose an observation. Enter opens its details.");
@@ -79,17 +101,16 @@ public sealed class TimelineView : Grid
                 ? "   ▬ tool call, to its return · hollow while open · dashed: return not reported · bracket: a burst, with its count" : "");
         timing.Text = model.TimingNote;
         runLegend.IsVisible = model.Runs.Groups.Count > 0;
-        canvas.Height = Math.Max(470, 170 + model.Rules.Select(rule => rule.Revision.Key).Distinct().Count() * 45
-            + Math.Max(0, model.Lanes.Count(lane => lane.Kind == TimelineLaneKind.Words) - 1) * 45
-            + model.Lanes.Count(lane => lane.Kind != TimelineLaneKind.Words) * 80
-            + model.Runs.Groups.Sum(RunHeight));
+        // The canvas is as tall as its lanes: each holds rows for what it shows (TimelineCanvas.Plan).
+        canvas.InvalidateMeasure();
         canvas.InvalidateVisual();
     }
 
     internal static double RunHeight(ObservedGroupNode group) => 65 + (group.Folded ? 24 : Math.Max(1, group.Members.Count) * 18);
 }
 
-public sealed partial class TimelineCanvas(ReplayController controller, Func<TimelineProjection> projection, Action? revealInspector = null) : Control
+public sealed partial class TimelineCanvas(ReplayController controller, Func<TimelineProjection> projection, Action? revealInspector = null,
+    Func<(TimelineProjection Projection, ReplayScene Scene)?>? whole = null) : Control
 {
     private readonly record struct HitTarget(Rect Bounds, string Id, ReplaySelectionKind Kind, bool IsMarker = false,
         string? Observation = null, string? Description = null, SceneKind? ObservationKind = null)
@@ -122,6 +143,7 @@ public sealed partial class TimelineCanvas(ReplayController controller, Func<Tim
             fullDetails = value;
             captions.Clear();
             ClearHover();
+            InvalidateMeasure();
         }
     }
     private string? hovered;
@@ -141,6 +163,10 @@ public sealed partial class TimelineCanvas(ReplayController controller, Func<Tim
         toolBeads.Clear();
         toolBursts.Clear();
         wordLabels.Clear();
+        laneBands.Clear();
+        laidLabels.Clear();
+        laidCaptions.Clear();
+        laneRows.Clear();
         axis = null;
         BeginObservationPaint();
         var model = projection();
@@ -149,10 +175,20 @@ public sealed partial class TimelineCanvas(ReplayController controller, Func<Tim
         var axisWidth = Bounds.Width - Left - Right;
         double X(DateTimeOffset at) => Left + Math.Clamp((at - model.From.Value).TotalSeconds / (model.Through.Value - model.From.Value).TotalSeconds, 0, 1) * axisWidth;
         axis = X;
-        var ruleKeys = model.Rules.Select(item => item.Revision.Key).Distinct(StringComparer.Ordinal).ToArray();
-        var wordsLanes = model.Lanes.Where(lane => lane.Kind == TimelineLaneKind.Words).ToArray();
-        var ruleTop = 115 + Math.Max(0, wordsLanes.Length - 1) * 45;
-        var sessionTop = ruleTop + ruleKeys.Length * 45 + 38;
+        var plan = Plan(model, Bounds.Width);
+        // The height is the plan's. Where this frame's plan is taller or shorter than the one measured (a new projection, or
+        // a width the measure did not see), it measures again, once for each width and height.
+        if (Math.Abs(plan.Height - measuredHeight) > 0.5 && remeasured != (Bounds.Width, plan.Height))
+        {
+            remeasured = (Bounds.Width, plan.Height);
+            Dispatcher.UIThread.Post(InvalidateMeasure, DispatcherPriority.Render);
+        }
+        laneBands.Add(("axis", 0, plan.AxisBottom));
+        // Each lane's band, faintly, behind the axis grid: what belongs to a lane sits on its band.
+        foreach (var (top, bottom) in plan.Words.Select(band => (band.Top, band.Bottom)).Concat(plan.Rules.Select(band => (band.Top, band.Bottom)))
+            .Concat(plan.Sessions.Select(band => (band.Top, band.Bottom))).Concat(plan.Sessions.SelectMany(band => band.Runs).Select(run => (run.Top, run.Bottom))))
+            using (context.PushOpacity(BandOpacity))
+                context.DrawRectangle(Night.Panel, null, new Rect(Left - 8, top + BandInset, Bounds.Width - Left - Right + 16, bottom - top - 2 * BandInset), 4, 4);
         var totalSeconds = (model.Through.Value - model.From.Value).TotalSeconds;
         var tick = model.AxisTickSeconds;
         var step = totalSeconds <= 6 * tick ? tick : Math.Ceiling(totalSeconds / 6 / tick) * tick;
@@ -161,16 +197,17 @@ public sealed partial class TimelineCanvas(ReplayController controller, Func<Tim
             var at = model.From.Value.AddSeconds(second);
             var x = X(at);
             context.DrawLine(new Pen(Night.Line, 1, new DashStyle([3,5], 0)), new(x, 30), new(x, Bounds.Height - 12));
-            Text(context, tick < 60 ? ReplayTime.Format(at, seconds: true) : ReplayTime.Short(at), x - 18, 6, Night.Muted, 10);
+            Label(context, "axis", tick < 60 ? ReplayTime.Format(at, seconds: true) : ReplayTime.Short(at), x - 18, 6, Night.Muted, 10);
         }
-        for (var index = 0; index < wordsLanes.Length; index++)
+        foreach (var band in plan.Words)
         {
-            var lane = wordsLanes[index];
-            var y = 73 + index * 45;
+            var lane = band.Lane;
+            var y = band.MarkY;
+            laneBands.Add((lane.Id, band.Top, band.Bottom));
             var isUser = lane.Author == "you";
             using (context.PushOpacity(AppearanceOf(LaneKey(lane))))
-                Text(context, lane.Label, 4, y - 7, isUser ? Night.Text : Night.Secondary, 12, Left - 12);
-            DrawDepartures(context, lane.Id);
+                Label(context, lane.Id, lane.Label, 4, y - 8, isUser ? Night.Text : Night.Secondary, 12, Left - 12);
+            DrawDepartures(context, lane.Id, FormattableString.Invariant($"{band.Top}|{band.MarkY}"));
             foreach (var mark in model.Marks.Where(item => item.Lane == lane.Id && item.At is not null))
             {
                 var x = X(mark.At!.Value);
@@ -197,15 +234,18 @@ public sealed partial class TimelineCanvas(ReplayController controller, Func<Tim
                 DrawObservation(context, word);
                 Target(x, y, mark.Id, ReplaySelectionKind.RecordedTurn);
             }
+            var laid = wordLabels.Count;
             WordsLabels(context, model.Marks.Where(item => item.Lane == lane.Id && item.Kind == TimelineMarkKind.Words && item.At is not null)
-                .Select(item => (item, X(item.At!.Value))).ToArray(), y - 27, Bounds.Width - Right);
+                .Select(item => (item, X(item.At!.Value))).ToArray(), band.LabelTop, Bounds.Width - Right);
+            foreach (var label in wordLabels.Skip(laid)) laidLabels.Add((lane.Id, label.Text, label.Bounds));
         }
-        for (var index = 0; index < ruleKeys.Length; index++)
+        foreach (var band in plan.Rules)
         {
-            var key = ruleKeys[index];
-            var y = ruleTop + index * 45;
+            var key = band.Key;
+            var y = band.BarY;
+            laneBands.Add(("rule:" + key, band.Top, band.Bottom));
             using (context.PushOpacity(AppearanceOf(RuleLaneKey(key))))
-                Text(context, FullDetails ? key : ReplayLabels.Rule(key), 4, y - 3, Night.Secondary, 10, Left - 10, true);
+                Label(context, "rule:" + key, FullDetails ? key : ReplayLabels.Rule(key), 4, y + 4, Night.Secondary, 10, Left - 10, true);
             foreach (var span in model.Rules.Where(item => item.Revision.Key == key))
             {
                 var rule = span.Revision;
@@ -213,7 +253,7 @@ public sealed partial class TimelineCanvas(ReplayController controller, Func<Tim
                 if (rule.At is null)
                 {
                     using var missingTime = context.PushOpacity(appearance);
-                    Text(context, (FullDetails ? rule.Id : ReplayLabels.Rule(rule.Key)) + " · time not reported", Left, y, Night.Muted, 10);
+                    Label(context, "rule:" + key, (FullDetails ? rule.Id : ReplayLabels.Rule(rule.Key)) + " · time not reported", Left, y + 4, Night.Muted, 10);
                     continue;
                 }
                 var x = X(rule.At.Value);
@@ -222,23 +262,22 @@ public sealed partial class TimelineCanvas(ReplayController controller, Func<Tim
                 var end = X(span.ReplacedAt ?? model.ObservedThrough ?? rule.At.Value);
                 var brush = rule.State == "superseded" ? Night.Muted : Night.Text;
                 var dash = rule.Basis == "agent-inferred" ? new DashStyle([4,3], 0) : null;
-                var rect = new Rect(x, y, Math.Max(8, end - x), 23);
+                var rect = new Rect(x, y, Math.Max(8, end - x), RuleBar);
                 context.DrawRectangle(null, new Pen(brush, 1.5, dash), rect, 5, 5);
-                if (rect.Width > 100) Text(context, (FullDetails ? rule.Id : ReplayLabels.Rule(rule.Key)) + " · " + MemoryProjection.Basis(rule, controller.Document.RecordingContext is not null), x + 7, y + 4, brush, 10, rect.Width - 12, true);
+                if (rect.Width > 100) Label(context, "rule:" + key, (FullDetails ? rule.Id : ReplayLabels.Rule(rule.Key)) + " · " + MemoryProjection.Basis(rule, controller.Document.RecordingContext is not null), x + 7, y + 4, brush, 10, rect.Width - 12, true);
                 targets.Add(new(new Rect(x, y - 3, Math.Max(15, rect.Width), 29), rule.Id, ReplaySelectionKind.LedgerItem));
             }
         }
-        context.DrawLine(new Pen(Night.Line, 1), new(0, sessionTop - 21), new(Bounds.Width, sessionTop - 21));
-        var sessions = model.Lanes.Where(item => item.Kind != TimelineLaneKind.Words).ToArray();
-        double laneY = sessionTop;
-        for (var index = 0; index < sessions.Length; index++)
+        context.DrawLine(new Pen(Night.Line, 1), new(0, plan.Separator), new(Bounds.Width, plan.Separator));
+        foreach (var band in plan.Sessions)
         {
-            var lane = sessions[index];
-            var y = laneY;
+            var lane = band.Lane;
+            var y = band.BarY;
+            laneBands.Add((lane.Id, band.Top, band.Bottom));
             using (context.PushOpacity(AppearanceOf(LaneKey(lane))))
             {
-                Text(context, FullDetails ? lane.Label : lane.Role ?? "Role not reported", 4, y - 4, Night.Text, 13, Left - 12);
-                Text(context, FullDetails ? lane.Role ?? "role not reported" : lane.SessionId is { } known && controller.Scene.Sessions.TryGetValue(known, out var observed)
+                Label(context, lane.Id, FullDetails ? lane.Label : lane.Role ?? "Role not reported", 4, y - 4, Night.Text, 13, Left - 12);
+                Label(context, lane.Id, FullDetails ? lane.Role ?? "role not reported" : lane.SessionId is { } known && controller.Scene.Sessions.TryGetValue(known, out var observed)
                     ? HarnessPresentation.Name(observed.Harness) : "Harness not reported", 4, y + 16, Night.Muted, 10, Left - 12);
                 if (lane.SessionId is { } sourceSession) targets.Add(new(new Rect(0, y - 8, Left - 10, 47), sourceSession, ReplaySelectionKind.LedgerItem,
                     ObservationKind: SceneKind.SessionStarted));
@@ -252,32 +291,32 @@ public sealed partial class TimelineCanvas(ReplayController controller, Func<Tim
                         context.DrawRectangle(Night.Panel, new Pen(identity, 1.5), new Rect(x, y, Math.Max(7, end - x), 21), 4, 4);
                     else
                         context.DrawLine(new Pen(identity, 1.5, new DashStyle([4,4], 0)), new(x, y + 10), new(Math.Max(x + 7, end), y + 10));
-                    if (lane.Ended is null) Text(context, "end not reported", 4, y + 34, Night.Muted, 9, Left - 12);
+                    if (lane.Ended is null) Label(context, lane.Id, "end not reported", 4, y + 34, Night.Muted, 9, Left - 12);
                 }
             }
             var laneMarks = model.Marks.Where(item => item.Lane == lane.Id).ToArray();
             var laneIdentity = lane.SessionId is { } laneSession && controller.Scene.Sessions.TryGetValue(laneSession, out var laneNode)
                 ? HarnessPresentation.Brush(laneNode.Harness) : Night.Muted;
-            var groups = model.Runs.Groups.Where(group => group.RootSession == lane.SessionId).ToArray();
-            var lowerRowAvailable = groups.Length == 0 && laneMarks.All(mark => mark.At is not null);
-            DrawDepartures(context, lane.Id);
-            ToolCallBeads(context, laneMarks.Where(mark => mark.Kind == TimelineMarkKind.ToolCall && mark.At is not null), X, y, laneIdentity,
-                model.ObservedThrough, lane.Ended);
+            DrawDepartures(context, lane.Id, FormattableString.Invariant($"{band.Top}|{band.BarY}|{band.FactsY}"));
+            ToolCallBeads(context, band, laneIdentity);
+            var unknown = 0;
             foreach (var mark in laneMarks)
             {
                 if (mark.Kind == TimelineMarkKind.ToolCall) continue;
                 if (mark.At is null)
                 {
+                    var row = band.UnknownTop + unknown++ * UnknownRow;
                     using var arrival = context.PushOpacity(AppearanceOf(mark));
                     var unknownText = FormatText("◇ " + mark.Label, Night.Amber, 10, Math.Min(axisWidth, 300), false);
                     unknownText.MaxLineCount = 1;
-                    context.DrawText(unknownText, new(Left, y + 48));
-                    targets.Add(new(new Rect(Left, y + 43, Math.Min(axisWidth, 300), 22), mark.Id, ReplaySelectionKind.LedgerItem,
+                    context.DrawText(unknownText, new(Left, row + 3));
+                    laidLabels.Add((lane.Id, "◇ " + mark.Label, new Rect(Left, row + 3, unknownText.Width, unknownText.Height)));
+                    targets.Add(new(new Rect(Left, row, Math.Min(axisWidth, 300), UnknownRow), mark.Id, ReplaySelectionKind.LedgerItem,
                         ObservationKind: ConversationObservation(mark.Kind)));
                     continue;
                 }
                 var x = X(mark.At.Value);
-                var markerY = y + (mark.Kind == TimelineMarkKind.Check || mark.IsCommandFact ? 34 : 10);
+                var markerY = IsFact(mark) ? band.FactsY : y + 10;
                 var replaced = mark.Kind == TimelineMarkKind.Delivery && mark.Revisions.Any(id => controller.Scene.Rules.GetValueOrDefault(id)?.State == "superseded");
                 var brush = mark.Kind is TimelineMarkKind.Proposal or TimelineMarkKind.SessionCommand || replaced ? Night.Amber
                     : mark.Passed is { } passed ? passed ? Night.Green : Night.Red : Night.Text;
@@ -294,24 +333,18 @@ public sealed partial class TimelineCanvas(ReplayController controller, Func<Tim
                         IsMarker: true, Observation: mark.ObservationSource, Description: mark.Label));
                 else Target(x, markerY, mark.Id, observation: ConversationObservation(mark.Kind));
             }
-            foreach (var mark in laneMarks.Where(item => item.At is not null).OrderBy(item => item.Kind == TimelineMarkKind.Check ? 0 : 1)
-                .ThenBy(item => item.At).ThenBy(item => item.Id, StringComparer.Ordinal))
+            foreach (var caption in band.Captions) Caption(context, lane.Id, caption);
+            foreach (var run in band.Runs)
             {
-                if (mark.Kind == TimelineMarkKind.Delivery || (lowerRowAvailable && mark.Kind is TimelineMarkKind.Artifact or TimelineMarkKind.Check))
-                    Caption(context, mark, X(mark.At!.Value), y);
-            }
-            laneY += 80;
-            foreach (var group in groups)
-            {
-                RunBracket(context, group, laneY - 15, X, model.ObservedThrough);
-                laneY += TimelineView.RunHeight(group);
+                laneBands.Add((run.Group.Id, run.Top, run.Bottom));
+                RunBracket(context, run.Group, run.BracketY, X, model.ObservedThrough);
             }
         }
         if (model.Clock is { } clock)
         {
             var x = X(clock);
             context.DrawLine(new Pen(Night.Strong, 1.5), new(x, 30), new(x, Bounds.Height - 8));
-            if (clock != model.ObservedThrough) Text(context, "late observation", Math.Min(x + 4, Bounds.Width - 105), 31, Night.Muted, 10, 105);
+            if (clock != model.ObservedThrough) Label(context, "axis", "late observation", Math.Min(x + 4, Bounds.Width - 105), 31, Night.Muted, 10, 105);
         }
         if (IsFocused && FocusTarget() is { } focused)
         {
@@ -325,6 +358,14 @@ public sealed partial class TimelineCanvas(ReplayController controller, Func<Tim
         }
     }
 
+    /// <summary>A text of a band: drawn, and kept with its band so that no two overlap and none leaves its band.</summary>
+    private void Label(DrawingContext context, string lane, string value, double x, double y, IBrush brush, double size = 12, double width = 900, bool mono = false)
+    {
+        var format = FormatText(value, brush, size, width, mono);
+        context.DrawText(format, new(x, y));
+        laidLabels.Add((lane, value, new Rect(x, y, format.Width, format.Height)));
+    }
+
     private void RunBracket(DrawingContext context, ObservedGroupNode group, double y, Func<DateTimeOffset, double> xAt, DateTimeOffset? observedThrough)
     {
         using var groupFade = context.PushOpacity(AppearanceOf(RunKey(group.Id)));
@@ -333,12 +374,12 @@ public sealed partial class TimelineCanvas(ReplayController controller, Func<Tim
         context.DrawLine(new Pen(identity, 1), new(x, y - 10), new(x, y));
         context.DrawLine(new Pen(identity, 1), new(x, y), new(Math.Max(x + 8, end), y));
         if (group.Closed is not null) context.DrawLine(new Pen(identity, 1), new(end, y - 10), new(end, y));
-        Text(context, "ROOT observation group · " + (group.Closed is null ? "open" : "closed") + " · " + group.Members.Count + " observed", Left, y + 8, Night.Secondary, 10, Bounds.Width - Left - Right);
+        Label(context, group.Id, "ROOT observation group · " + (group.Closed is null ? "open" : "closed") + " · " + group.Members.Count + " observed", Left, y + 8, Night.Secondary, 10, Bounds.Width - Left - Right);
         targets.Add(new(new Rect(Left, y - 10, Bounds.Width - Left - Right, 36), group.Id, ReplaySelectionKind.ObservedRun));
-        Text(context, "Phase not reported · latest response observations", Left, y + 25, Night.Muted, 9, Bounds.Width - Left - Right);
+        Label(context, group.Id, "Phase not reported · latest response observations", Left, y + 25, Night.Muted, 9, Bounds.Width - Left - Right);
         if (group.Folded || group.Members.Count == 0)
         {
-            Text(context, group.Folded ? group.Counts + " · folded" : "No child starts observed.", Left + 10, y + 46, Night.Secondary, 10, Bounds.Width - Left - Right - 10);
+            Label(context, group.Id, group.Folded ? group.Counts + " · folded" : "No child starts observed.", Left + 10, y + 46, Night.Secondary, 10, Bounds.Width - Left - Right - 10);
             return;
         }
         for (var i = 0; i < group.Members.Count; i++)
@@ -351,7 +392,7 @@ public sealed partial class TimelineCanvas(ReplayController controller, Func<Tim
             if (stop >= start) context.DrawLine(pen, new(start, row), new(Math.Max(start + 5, stop), row));
             else context.DrawEllipse(null, new Pen(identity, 1), new(start, row), 3, 3); // Late stop time is a separate fact, not a negative response duration.
             context.DrawEllipse(member.LatestIsStart ? Night.Ground : identity, new Pen(identity, 1), new(stop, row), 3, 3);
-            Text(context, member.Role ?? "type not reported", 12, row - 5, Night.Secondary, 9, Left - 24);
+            Label(context, group.Id, member.Role ?? "type not reported", 12, row - 5, Night.Secondary, 9, Left - 24);
             targets.Add(new(new Rect(10, row - 7, Bounds.Width - Right - 10, 16), member.Id, ReplaySelectionKind.ObservedMember));
             if (controller.SelectionKind == ReplaySelectionKind.ObservedMember && controller.Selection == member.Id)
                 context.DrawRectangle(null, new Pen(Night.Text, 1), new Rect(Left - 5, row - 6, Bounds.Width - Left - Right + 5, 13), 2, 2);
@@ -480,7 +521,7 @@ public sealed partial class TimelineCanvas(ReplayController controller, Func<Tim
     }
 
     private const int BeadRows = 4;
-    private const double BeadTop = 22, BeadHeight = 4, BeadRowStep = 5, BeadGap = 2, BeadMinWidth = 6, DashedBeadMinWidth = 14;
+    private const double BeadHeight = 4, BeadRowStep = 5, BeadGap = 2, BeadMinWidth = 6, DashedBeadMinWidth = 14;
 
     private sealed class Bead(TimelineMark mark, double left, double right)
     {
@@ -497,55 +538,21 @@ public sealed partial class TimelineCanvas(ReplayController controller, Func<Tim
     /// session has no end; the limit applies to the span, not to the call's recorded start, so a call frame recorded after the
     /// end is drawn at its own time. Near that end a bead keeps its minimum width by reaching back over its call: drawing
     /// geometry, not a recorded time. Beads that would touch stack in up to four rows. A burst denser than that is one bracket
-    /// over its recorded span, with its count, within the same limit; no bead is ever moved off its time. Arguments and output
-    /// are not recorded.
+    /// over its recorded span, with its count under it, within the same limit; no bead is ever moved off its time. The rows are
+    /// the lane's own, under the bar and above the checks (<see cref="PlanBeads"/>). Arguments and output are not recorded.
     /// </summary>
-    private void ToolCallBeads(DrawingContext context, IEnumerable<TimelineMark> calls, Func<DateTimeOffset, double> xAt, double laneY,
-        IBrush identity, DateTimeOffset? observedThrough, DateTimeOffset? sessionEnd)
+    private void ToolCallBeads(DrawingContext context, SessionBand band, IBrush identity)
     {
-        var xLimit = (sessionEnd ?? observedThrough) is { } limit ? xAt(limit) : double.PositiveInfinity;
-        var xNow = observedThrough is { } through ? xAt(through) : xLimit;
-        var beads = calls.Select(mark =>
+        foreach (var bead in band.Beads.Beads)
         {
-            var (left, right) = Span([mark], xAt, xNow, xLimit, mark.CallState is ToolCallState.Returned or ToolCallState.Open ? BeadMinWidth : DashedBeadMinWidth);
-            return new Bead(mark, left, right);
-        }).OrderBy(bead => bead.Left).ThenBy(bead => bead.Mark.At).ToArray();
-        var group = new List<Bead>();
-        var rowEnds = new double[BeadRows];
-        Array.Fill(rowEnds, double.NegativeInfinity);
-        var burst = false;
-        var reach = double.NegativeInfinity;
-        foreach (var bead in beads)
-        {
-            if (group.Count > 0 && bead.Left > reach + BeadGap) Flush();
-            group.Add(bead);
-            var row = Array.FindIndex(rowEnds, end => end + BeadGap <= bead.Left);
-            if (row < 0) burst = true;
-            else { rowEnds[row] = bead.Right; bead.Row = row; }
-            reach = Math.Max(reach, bead.Right);
-            // A burst's count is written under its bracket: a later bead that would reach it joins the burst.
-            if (burst) reach = Math.Max(reach, group.Min(item => item.Left) + BurstLabel(group.Count).Width + BeadGap);
+            var rect = new Rect(bead.Left, band.BeadTop + bead.Row * BeadRowStep, Math.Max(1, bead.Right - bead.Left), BeadHeight);
+            using var arrival = context.PushOpacity(AppearanceOf(bead.Mark));
+            if (bead.Mark.CallState == ToolCallState.Returned) context.DrawRectangle(identity, null, rect, 1, 1);
+            else if (bead.Mark.CallState == ToolCallState.Open) context.DrawRectangle(Night.Ground, new Pen(Night.Text, 1.2), rect, 1, 1);
+            else context.DrawRectangle(Night.Ground, new Pen(Night.Secondary, 1.2, new DashStyle([3, 2], 0)), rect, 1, 1);
+            toolBeads.Add((bead.Mark.Id, bead.Mark.CallState, rect));
         }
-        Flush();
-
-        void Flush()
-        {
-            if (group.Count == 0) return;
-            if (burst) ToolCallBurst(context, group, xAt, xNow, xLimit, laneY, identity);
-            else foreach (var bead in group)
-            {
-                var rect = new Rect(bead.Left, laneY + BeadTop + bead.Row * BeadRowStep, Math.Max(1, bead.Right - bead.Left), BeadHeight);
-                using var arrival = context.PushOpacity(AppearanceOf(bead.Mark));
-                if (bead.Mark.CallState == ToolCallState.Returned) context.DrawRectangle(identity, null, rect, 1, 1);
-                else if (bead.Mark.CallState == ToolCallState.Open) context.DrawRectangle(Night.Ground, new Pen(Night.Text, 1.2), rect, 1, 1);
-                else context.DrawRectangle(Night.Ground, new Pen(Night.Secondary, 1.2, new DashStyle([3, 2], 0)), rect, 1, 1);
-                toolBeads.Add((bead.Mark.Id, bead.Mark.CallState, rect));
-            }
-            group.Clear();
-            Array.Fill(rowEnds, double.NegativeInfinity);
-            burst = false;
-            reach = double.NegativeInfinity;
-        }
+        foreach (var burst in band.Beads.Bursts) ToolCallBurst(context, band.Lane.Id, burst, band.BeadTop, identity);
     }
 
     /// <summary>
@@ -564,19 +571,20 @@ public sealed partial class TimelineCanvas(ReplayController controller, Func<Tim
     private static string BurstText(int count) => count.ToString(CultureInfo.InvariantCulture) + " calls";
     private static FormattedText BurstLabel(int count) => FormatText(BurstText(count), Night.Secondary, 9, 120, mono: false);
 
-    /// <summary>A burst too dense for four rows: one bracket over its recorded span, and how many calls it holds.</summary>
-    private void ToolCallBurst(DrawingContext context, IReadOnlyList<Bead> group, Func<DateTimeOffset, double> xAt, double xNow, double xLimit,
-        double laneY, IBrush identity)
+    /// <summary>A burst too dense for four rows: one bracket over its recorded span, and how many calls it holds, under it.</summary>
+    private void ToolCallBurst(DrawingContext context, string lane, BurstPlan burst, double y, IBrush identity)
     {
-        var (left, right) = Span(group.Select(bead => bead.Mark).ToArray(), xAt, xNow, xLimit, BeadMinWidth);
-        var y = laneY + BeadTop;
-        using var arrival = context.PushOpacity(group.Max(bead => AppearanceOf(bead.Mark)));
+        var (left, right) = (burst.Left, burst.Right);
+        using var arrival = context.PushOpacity(burst.Group.Max(bead => AppearanceOf(bead.Mark)));
         var pen = new Pen(identity, 1.2);
         context.DrawLine(pen, new(left, y + BeadHeight + 1), new(left, y));
         context.DrawLine(pen, new(left, y), new(right, y));
         context.DrawLine(pen, new(right, y), new(right, y + BeadHeight + 1));
-        context.DrawText(BurstLabel(group.Count), new(left, y + BeadHeight + 2));
-        toolBursts.Add((group.Select(bead => bead.Mark.Id).ToArray(), new Rect(left, y, right - left, BeadHeight + 1), BurstText(group.Count)));
+        var label = BurstLabel(burst.Group.Count);
+        var at = new Point(Math.Max(Left, Math.Min(left, Bounds.Width - 4 - label.Width)), y + BeadHeight + 2);
+        context.DrawText(label, at);
+        laidLabels.Add((lane, BurstText(burst.Group.Count), new Rect(at, new Size(label.Width, label.Height))));
+        toolBursts.Add((burst.Group.Select(bead => bead.Mark.Id).ToArray(), new Rect(left, y, right - left, BeadHeight + 1), BurstText(burst.Group.Count)));
     }
 
     private static SceneKind? ConversationObservation(TimelineMarkKind kind) => kind switch
@@ -700,7 +708,8 @@ public sealed partial class TimelineCanvas(ReplayController controller, Func<Tim
 
     private void Inspect(HitTarget target)
     {
-        controller.SelectVisual(target.Id, target.Kind, target.ObservationKind, revealInspector);
+        // A message mark carries its command's source: with the Conversation chosen it opens at that message (7 December).
+        controller.SelectVisual(target.Id, target.Kind, target.ObservationKind, revealInspector, command: target.Observation);
     }
     private static void Diamond(DrawingContext context, Point p, IBrush brush, bool dashed = false) =>
         Polygon(context, brush, dashed, new(p.X, p.Y - 6), new(p.X + 6, p.Y), new(p.X, p.Y + 6), new(p.X - 6, p.Y));
@@ -717,37 +726,56 @@ public sealed partial class TimelineCanvas(ReplayController controller, Func<Tim
         context.DrawGeometry(Night.Ground, new Pen(brush, 1.5, dashed ? new DashStyle([2, 2], 0) : null), geometry);
     }
 
-    private void Caption(DrawingContext context, TimelineMark mark, double x, double laneY)
+    /// <summary>
+    /// A caption in its row (<see cref="PlaceCaptions"/>): the words the plan chose for its mark, whole or shortened as planned,
+    /// and "+n" for the marks it counts. Hovering it reads its own mark and names each counted mark with its recorded time and
+    /// what it names as recorded; each counted mark keeps its words on its own hover and in the Inspector.
+    /// </summary>
+    private void Caption(DrawingContext context, string lane, CaptionPlan caption)
     {
-        var delivery = mark.Kind == TimelineMarkKind.Delivery;
+        var mark = caption.Mark;
         var check = mark.Kind == TimelineMarkKind.Check;
-        var left = Left;
-        var right = Bounds.Width - 4;
-        if (right - left < 24) return;
-
-        var label = check ? mark.Label : FullDetails ? delivery ? mark.Id : mark.Label
-            : ReplayLabels.Item(controller.Scene, mark.Id, controller.Document.RecordingContext is not null);
         var selected = controller.LedgerSelection == mark.Id;
-        var text = FormatText(label, selected ? Night.Text : check ? Night.Secondary : Night.Muted,
-            check ? 10 : 9, Math.Min(check ? 110 : 160, right - left - 4), mono: !check);
-        text.MaxLineCount = 1;
-        var width = Math.Min(right - left, Math.Ceiling(text.Width) + 4);
-        var y = laneY + (delivery ? -19 : 45);
-        const double gap = 4;
-        foreach (var start in new[] { x + gap, x - width - gap })
+        var brush = selected ? Night.Text : check ? Night.Secondary : Night.Muted;
+        var bounds = caption.Bounds;
+        var written = caption.Shown;
+        if (selected || hovered == mark.Id) InteractionVisuals.Outline(context, bounds, selected);
+        using (context.PushOpacity(AppearanceOf(mark)))
         {
-            var bounded = Math.Clamp(start, left, right - width);
-            var bounds = new Rect(bounded, y, width, Math.Ceiling(text.Height) + 2);
-            if (x < bounds.Left - 16 || x > bounds.Right + 16 ||
-                targets.Any(other => other.Bounds.Intersects(bounds)) ||
-                captions.Any(other => other.Bounds.Inflate(2).Intersects(bounds))) continue;
-
-            if (selected || hovered == mark.Id) InteractionVisuals.Outline(context, bounds, selected);
-            using (context.PushOpacity(AppearanceOf(mark)))
-                context.DrawText(text, bounds.Position + new Vector(2, 0));
-            captions.Add(new(bounds, mark.Id, ReplaySelectionKind.LedgerItem, ObservationKind: ConversationObservation(mark.Kind)));
-            return;
+            var x = bounds.X + 2;
+            if (written.Length > 0)
+            {
+                var text = FormatText(written, brush, caption.Size, 100_000, caption.Mono);
+                context.DrawText(text, new(x, bounds.Y));
+                x += Math.Ceiling(text.Width) + 4;
+            }
+            if (caption.Counted.Count > 0)
+            {
+                context.DrawText(FormatText(CountText(caption.Counted.Count), Night.Secondary, caption.Size, 60, caption.Mono), new(x, bounds.Y));
+                written += (written.Length > 0 ? " " : "") + CountText(caption.Counted.Count);
+            }
         }
+        laidLabels.Add((lane, written, bounds));
+        var description = caption.Counted.Count == 0 ? null : ReplayLabels.Tip(controller.Scene, mark.Id, FullDetails, controller.Document.RecordingContext is not null) +
+            "\nAlso here:" + string.Concat(caption.Counted.Select(other => "\n" + CountedLine(other)));
+        laidCaptions.Add((lane, mark, caption.Shown, caption.Counted, description));
+        captions.Add(new(bounds, mark.Id, ReplaySelectionKind.LedgerItem, Description: description, ObservationKind: ConversationObservation(mark.Kind)));
+    }
+
+    /// <summary>A counted mark on its caption's hover: its recorded time, and what it names as recorded.</summary>
+    private string CountedLine(TimelineMark mark)
+    {
+        var scene = controller.Scene;
+        var named = mark.Kind switch
+        {
+            TimelineMarkKind.Artifact => "file " + (scene.Artifacts.TryGetValue(mark.Id, out var file) ? file.Path : mark.Id),
+            // The rule key of each revision it delivered; a revision the scene has no rule for is named by its recorded id.
+            TimelineMarkKind.Delivery => "delivery of " + string.Join(", ", mark.Revisions.Select(id => scene.Rules.GetValueOrDefault(id)?.Key ?? id)
+                .Distinct(StringComparer.Ordinal)),
+            TimelineMarkKind.Check => "check " + mark.Id,
+            _ => mark.Label
+        };
+        return (mark.At is { } at ? at.ToUniversalTime().ToString("HH:mm:ss", CultureInfo.InvariantCulture) : "time not reported") + " · " + named;
     }
 
     private readonly record struct ObservationGlyph(TimelineMark Mark, Point Position, IBrush Brush, bool UserWords = false);

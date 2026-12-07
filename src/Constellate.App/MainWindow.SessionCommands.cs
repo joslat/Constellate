@@ -24,7 +24,7 @@ public sealed partial class MainWindow
         Section("SESSION COMMANDS");
         foreach (var command in history)
         {
-            Detail(SessionCommandPresentation.Request(command) + " · " + ReplayTime.Format(command.At, seconds: true));
+            Detail(SessionCommandPresentation.Request(command, scene) + " · " + ReplayTime.Format(command.At, seconds: true));
             if (command.Text is { } text) Detail(text, name: "RecordedFollowUpText");
             var facts = scene.SessionCommandFacts.Where(fact => fact.Id == command.Id).ToArray();
             if (facts.Length == 0) Detail("Acknowledgement unconfirmed.");
@@ -122,10 +122,19 @@ public sealed partial class MainWindow
         try { command = workspace.DispatchOwnedCommandAsync(session, text, retry, _windowLifetime.Token, rule, overseer, plan); }
         catch (Exception error) when (error is InvalidOperationException or MindStoreException)
         {
+            if (plan is not null || overseer is not null)
+                RunLog.Warn("overseer", "send-refused", "The Overseer's message could not be dispatched.", ("session", session.Id),
+                    ("error", error.GetType().Name));
             _sessionCommandStatus = (session.Id, "The command is unavailable at this point in the session.");
             Refresh(this, EventArgs.Empty);
             return null;
         }
+        // The Overseer's sends: the session, the message's number and the cap. Never the message's words.
+        if (plan is not null)
+            RunLog.Info("overseer", "send", "The Overseer sent the plan's next step.", ("session", session.Id), ("n", plan.Ordinal),
+                ("of", plan.Standing ? plan.Cap : 1), ("standing", plan.Standing), ("grant", plan.Grant is not null));
+        else if (overseer is not null)
+            RunLog.Info("overseer", "send", "The Overseer sent a rule's words to the session.", ("session", session.Id), ("n", 1), ("of", 1));
         if (!keepChatFocus) _views[_controller.View].Focus(NavigationMethod.Tab);
         _sessionCommandStatus = (session.Id, "Confirming the original request…");
         _sessionCommandAction = PresentOwnedCommandAsync(workspace, session, command, submitted);

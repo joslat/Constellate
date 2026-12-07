@@ -66,6 +66,8 @@ internal sealed class SdkQuotaRuntime : QuotaRuntimeOwner
 
     public SdkQuotaRuntime(string stateDirectory)
     {
+        // In the app's process the run log never writes this token, whoever passes it (docs/cross-platform/diagnostics.md).
+        Constellate.Shared.RunLog.Redact(Token);
         Directory.CreateDirectory(stateDirectory);
         client = new(new CopilotClientOptions
         {

@@ -43,6 +43,8 @@ public sealed class WorkspaceTaskSession : IDisposable
             SceneKind.FileWritten => source.RuleReadOnly || !projected || !IsCapturedFile(observation),
             SceneKind.SessionCommandObserved => !projected,
             SceneKind.TurnEnded => !projected || !IsCapturedReply(observation) || Volatile.Read(ref confirmedInitialization) is null,
+            // What Claude Code wrote while it worked, one text block at a time, under the recorder's own identity for it.
+            SceneKind.InterimWordsObserved => !projected || !IsCapturedWords(observation) || Volatile.Read(ref confirmedInitialization) is null,
             _ => true
         })) throw new MindStoreException(MindStoreError.Forbidden, "This is outside the task session observation scope.");
         var command = observation.Kind == SceneKind.SessionCommandObserved;
@@ -53,7 +55,7 @@ public sealed class WorkspaceTaskSession : IDisposable
                 EventCapabilities.TaskLifecycle | EventCapabilities.HostIdentity)
             : new EventContext(Workspace, SessionId, HarnessId.ClaudeCode, source.Owner, Observed.Observed,
                 EventCapabilities.Lifecycle | EventCapabilities.Files |
-                    (observation.Kind == SceneKind.TurnEnded ? EventCapabilities.Words : EventCapabilities.None));
+                    (observation.Kind is SceneKind.TurnEnded or SceneKind.InterimWordsObserved ? EventCapabilities.Words : EventCapabilities.None));
         var initialized = OwnedTaskInitialization.From(observation);
         if (initialized is not null)
         {
@@ -97,6 +99,13 @@ public sealed class WorkspaceTaskSession : IDisposable
         return identity.StartsWith(prefix, StringComparison.Ordinal) &&
             Guid.TryParseExact(identity.AsSpan(prefix.Length), "N", out _) &&
             interaction.GetProperty("id").GetString() == identity &&
+            interaction.GetProperty("author").GetString() == "claude-code";
+    }
+
+    private static bool IsCapturedWords(SceneEvent observation)
+    {
+        var interaction = observation.Payload.GetProperty("Interaction");
+        return InterimWordsEvent.IsIdentity(observation.SourceId) && interaction.GetProperty("id").GetString() == observation.SourceId &&
             interaction.GetProperty("author").GetString() == "claude-code";
     }
 

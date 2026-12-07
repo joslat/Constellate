@@ -1,6 +1,5 @@
 using System.Net.Http.Headers;
 using System.Net.Http.Json;
-using System.Security.Cryptography;
 using System.Text;
 using Constellate.Contracts;
 using Constellate.Mind.Host;
@@ -146,6 +145,11 @@ public sealed partial class LiveWorkspaceSession : IAsyncDisposable
         ArgumentNullException.ThrowIfNull(options); ArgumentNullException.ThrowIfNull(dispatch); ArgumentNullException.ThrowIfNull(codingFactory);
         ct.ThrowIfCancellationRequested();
         var paths = options.Validate();
+        var opening = System.Diagnostics.Stopwatch.GetTimestamp();
+        // The folder's name only: never its full path, the brief or anything in it.
+        var folder = options.WorkspacePath is null ? "private workspace" : Path.GetFileName(Path.TrimEndingDirectorySeparator(options.WorkspacePath));
+        RunLog.Info("workspace", "opening", "A workspace is opening.", ("folder", folder), ("harness", options.Harness),
+            ("selected", options.WorkspacePath is not null));
         // Verify before creating any run directories or starting an owned process.
         await RelateProcess.VerifyBinaryAsync(paths.Binary, ct).ConfigureAwait(false);
         ct.ThrowIfCancellationRequested();
@@ -158,6 +162,8 @@ public sealed partial class LiveWorkspaceSession : IAsyncDisposable
         try { storage = await LiveWorkspaceStorage.OpenAsync(run, options.WorkspacePath, options.DesktopSelection, ct).ConfigureAwait(false); }
         catch (Exception error) when (error is not OutOfMemoryException)
         {
+            RunLog.Error("workspace", "open-failed", "The workspace's storage did not open.", error, ("folder", folder),
+                ("stage", LiveWorkspaceStage.Store), ("operation", LiveStoreOperation.WorkspaceStorage), ("ms", RunLog.Since(opening)));
             Exception reported = error is OperationCanceledException && ct.IsCancellationRequested ? error :
                 LiveWorkspaceStartupException.Create(LiveWorkspaceStage.Store, LiveStoreOperation.WorkspaceStorage, error);
             reported.Data["LiveRunDirectory"] = run;
@@ -200,9 +206,9 @@ public sealed partial class LiveWorkspaceSession : IAsyncDisposable
             ct.ThrowIfCancellationRequested(); stage = LiveWorkspaceStage.Host; operation = LiveStoreOperation.NotReported;
             var scopes = Enum.GetValues<CodingRole>().ToDictionary(role => role, role => new LiveCodingScope(role,
                 "session:" + Guid.NewGuid().ToString("N"), "coding:" + Guid.NewGuid().ToString("N"),
-                Convert.ToHexString(RandomNumberGenerator.GetBytes(32)), options.Harness, session.TaskId));
+                MintedSecret.New(), options.Harness, session.TaskId));
             foreach (var scope in scopes.Values) session.codingSessions.Add(scope.Role, scope.Session);
-            var checkSecret = Convert.ToHexString(RandomNumberGenerator.GetBytes(32));
+            var checkSecret = MintedSecret.New();
             var checkRegistration = new SourceRegistration(checkSecret, "baseline-check:" + Guid.NewGuid().ToString("N"), null,
                 options.Harness, EventCapabilities.Checks);
             var registrations = scopes.Values.SelectMany(scope => scope.ObserverRegistration is { } observer
@@ -289,10 +295,17 @@ public sealed partial class LiveWorkspaceSession : IAsyncDisposable
             if (!session.Status.Ready) throw new IOException("Coding readiness was not confirmed.");
             // The workspace is open. Recording it in the home store runs beside the window and cannot fail the opening.
             session.StartHomeRegistration();
+            RunLog.Info("workspace", "opened", "The workspace is open.", ("folder", folder), ("harness", session.Harness),
+                ("briefs", session.SupportsBriefs), ("ms", RunLog.Since(opening)));
             return session;
         }
         catch (Exception error) when (error is not OutOfMemoryException)
         {
+            if (error is OperationCanceledException && ct.IsCancellationRequested)
+                RunLog.Info("workspace", "open-cancelled", "The workspace's opening was cancelled.", ("folder", folder), ("stage", stage),
+                    ("ms", RunLog.Since(opening)));
+            else RunLog.Error("workspace", "open-failed", "The workspace did not open.", error, ("folder", folder), ("stage", stage),
+                ("operation", operation), ("ms", RunLog.Since(opening)));
             Exception reported = error is OperationCanceledException && ct.IsCancellationRequested ? error : LiveWorkspaceStartupException.Create(stage, operation, error);
             reported.Data["LiveRunDirectory"] = session.RunDirectory;
             if (session.ProcessId != 0) reported.Data["LiveProcessId"] = session.ProcessId;

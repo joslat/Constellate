@@ -25,7 +25,8 @@ public sealed class ClaudeBriefOptions(StandardCliOptions launch, string checkou
     internal string Policy => RuleReadOnly
         ? "Review only the workspace rules available from Constellate. Use the requested rule keys and report what you find."
         : "Work only in the selected checkout, using the offered tools. Before changing files, list workspace rules for task " +
-        JsonSerializer.Serialize(Launch.Key) + " and read any applicable rules. Keep protected configuration and ledger files untouched. " +
+        JsonSerializer.Serialize(Launch.Key) + " and read any applicable rules. The list names each item without its words: to know, " +
+        "follow or quote an item's words, read it with read_decision. Keep protected configuration and ledger files untouched. " +
         MemoryPolicy + " Finish with a concise report. Only the human can approve a rule.";
 
     /// <summary>What a session that may propose is told about what the person states in the chat (W4), and that an item meant for
@@ -114,6 +115,9 @@ public static class ClaudeBriefRun
         var fileCalls = new HashSet<string>(StringComparer.Ordinal);
         // Recorded calls without a recorded return, by call identity, with the tool's name when it was reported.
         var toolCalls = new Dictionary<string, string?>(StringComparer.Ordinal);
+        // Text blocks of the active turn's latest message that may yet be its result. The next frame of the turn, or its result
+        // when the words differ from it, shows they were said while working, and they are recorded then, in order.
+        var heldWords = new List<(Guid Turn, string Text, long Ordinal, int Block, DateTimeOffset At)>();
         var startRecorded = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
         var settled = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
         var bridgeBound = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
@@ -162,6 +166,9 @@ public static class ClaudeBriefRun
             try { await owner.DisposeAsync().ConfigureAwait(false); settled.TrySetResult(); ownerClosed = true; }
             catch { settled.TrySetException(new IOException("The Claude task owner did not confirm closure.")); }
         }
+        // A process that stopped before its turn's result still wrote the words it held: they were said while it worked.
+        try { await RecordHeldWordsAsync(null).ConfigureAwait(false); }
+        catch (Exception error) when (error is not OutOfMemoryException) { }
 
         var bridgeClosed = false;
         try { bridgeClosed = (await bridge.ConfigureAwait(false)).OwnedClosed; }
@@ -233,6 +240,9 @@ public static class ClaudeBriefRun
                 await interaction.ObserveEchoAsync(item, bytes, ordinal, received, observationToken).ConfigureAwait(false);
             if (type is "assistant" or "user")
             {
+                // A later frame of the turn: the words held back were not its result.
+                await RecordHeldWordsAsync(null).ConfigureAwait(false);
+                if (type == "assistant") await ObserveWordsAsync(item, ordinal, received).ConfigureAwait(false);
                 await ObserveToolCallsAsync(item, type, bytes, ordinal, received).ConfigureAwait(false);
                 if (files is not null) await ObserveFileToolsAsync(files, item, type, ordinal, received).ConfigureAwait(false);
                 return;
@@ -288,20 +298,57 @@ public static class ClaudeBriefRun
                 if (nativeSession != session || interaction is null && oneShotResultObserved) throw new InvalidDataException("Unbound Claude task result.");
                 if (interaction is null) oneShotResultObserved = true;
                 var result = NativeResult(item, subtype);
+                var reply = interaction is not null && options.CaptureReplies && result == true && item.TryGetProperty("result", out var text) &&
+                    text.ValueKind == JsonValueKind.String ? text.GetString() : null;
+                // The words that are the turn's result are its reply, recorded once, after the words said while it worked.
+                await RecordHeldWordsAsync(reply).ConfigureAwait(false);
                 var retainNative = interaction?.BeginResult(session) ?? true;
                 if (retainNative || result is null) await RecordFrameAsync(cli, ordinal, received).ConfigureAwait(false);
                 var hasDenials = item.TryGetProperty("permission_denials", out var denied);
                 if (hasDenials && denied.ValueKind == JsonValueKind.Array) toolDenials = denied.GetArrayLength();
                 succeeded = result.HasValue ? result.Value && (!hasDenials || toolDenials == 0) : null;
                 if (interaction is not null)
-                {
-                    var reply = options.CaptureReplies && result == true && item.TryGetProperty("result", out var text) &&
-                        text.ValueKind == JsonValueKind.String ? text.GetString() : null;
                     await interaction.CompleteResultAsync(session, result, bytes, ordinal, received, observationToken, reply).ConfigureAwait(false);
-                }
                 if (item.TryGetProperty("total_cost_usd", out var total) && total.ValueKind == JsonValueKind.Number &&
                     total.TryGetDecimal(out var amount) && amount >= 0) cost = amount;
             }
+        }
+
+        // The text blocks of a top-level message of the active turn, exactly as written, when replies are captured. Words that come
+        // with a tool call are recorded at once, before the call; a message of words alone is held until the turn shows more.
+        async Task ObserveWordsAsync(JsonElement item, long ordinal, DateTimeOffset received)
+        {
+            if (!options.CaptureReplies || interaction?.WordsTurn is not { } turn || nativeSession is not { } session ||
+                Label(item, "session_id") != session ||
+                item.TryGetProperty("parent_tool_use_id", out var parent) && parent.ValueKind != JsonValueKind.Null ||
+                !await startRecorded.Task.ConfigureAwait(false)) return;
+            CliJson.RejectDuplicates(item);
+            if (!item.TryGetProperty("message", out var message) || message.ValueKind != JsonValueKind.Object ||
+                !message.TryGetProperty("content", out var content) || content.ValueKind != JsonValueKind.Array) return;
+            var index = -1;
+            var calls = false;
+            foreach (var block in content.EnumerateArray())
+            {
+                index++;
+                if (block.ValueKind != JsonValueKind.Object) continue;
+                var kind = Label(block, "type");
+                if (kind == "tool_use") calls = true;
+                else if (kind == "text" && block.TryGetProperty("text", out var words) && words.ValueKind == JsonValueKind.String &&
+                    words.GetString() is { } text && ClaudeBriefSession.IsRecordableWords(text))
+                    heldWords.Add((turn, text, ordinal, index, received));
+            }
+            if (calls) await RecordHeldWordsAsync(null).ConfigureAwait(false);
+        }
+
+        // Every held block except one that is the turn's reply, word for word, in the order the blocks arrived.
+        async Task RecordHeldWordsAsync(string? reply)
+        {
+            if (heldWords.Count == 0) return;
+            var held = heldWords.ToArray();
+            heldWords.Clear();
+            foreach (var words in held)
+                if (!string.Equals(words.Text, reply, StringComparison.Ordinal))
+                    await interaction!.RecordWordsAsync(words.Turn, words.Text, words.Ordinal, words.Block, words.At, observationToken).ConfigureAwait(false);
         }
 
         // Each top-level call of the active turn and its return, as the tool's name, the frame's digest and the time. Its

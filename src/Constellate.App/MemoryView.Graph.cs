@@ -91,7 +91,12 @@ public sealed partial class MemoryView
         AutomationProperties.SetName(buildCanvas, "Git history graph, read-only");
         foreach (var canvas in new[] { ledgerCanvas, buildCanvas })
         {
-            canvas.Selected += item => SelectGraphItem(item, center: true);
+            var ledger = ReferenceEquals(canvas, ledgerCanvas);
+            canvas.Selected += item =>
+            {
+                SelectGraphItem(item, center: true);
+                if (ledger) SelectLedgerNode(item);
+            };
             Grid.SetRow(canvas, 1); stage.Children.Add(canvas);
             canvas.SizeChanged += (_, _) => ArrangeGraphCard();
         }
@@ -349,6 +354,30 @@ public sealed partial class MemoryView
             row.BringIntoView();
     }
 
+    /// <summary>
+    /// The graph's selection is its own and read-only, as before. With the Conversation tab showing and the right-hand panel
+    /// open (7 December), a click on a node of the workspace's graph also selects its ledger item, so the chat goes to where the
+    /// item begins, as a click on a mark in the Workspace or the Timeline does. The personal mind and Git history are other
+    /// stores; their nodes are never selected in the ledger.
+    /// </summary>
+    private void SelectLedgerNode(MemoryGraphSelection item)
+    {
+        if (IsBuildScope || ShowsPersonalMind || controller.View != ReplayView.Memory || item.Node is not { } node || graphSelection != item ||
+            controller.Tab != InspectorTab.Conversation || controller.ChatInView?.Invoke() == false) return;
+        var scene = controller.Scene;
+        (string Id, SceneKind? Observation)? target = node.Kind switch
+        {
+            MemoryGraphKind.Session => (node.Id, SceneKind.SessionStarted),
+            MemoryGraphKind.Artifact => (node.Id, SceneKind.FileWritten),
+            MemoryGraphKind.Check => (node.Id, SceneKind.CheckRecorded),
+            MemoryGraphKind.Revision or MemoryGraphKind.Packet or MemoryGraphKind.Task or MemoryGraphKind.Interaction => (node.Id, null),
+            MemoryGraphKind.Decision when (scene.Heads.GetValueOrDefault(node.Id) ?? scene.Rules.Values.LastOrDefault(rule => rule.Key == node.Id)?.Id) is { } head
+                => (head, null),
+            _ => null
+        };
+        if (target is { } chosen) controller.SelectVisual(chosen.Id, ReplaySelectionKind.LedgerItem, chosen.Observation);
+    }
+
     private void RenderGraphRows()
     {
         if (!mixedRecords.IsVisible) return;
@@ -368,7 +397,11 @@ public sealed partial class MemoryView
             var row = GraphButton(label, subtitle);
             row.Name = "MemoryGraphRecord";
             row.Tag = item;
-            row.Click += (_, _) => SelectGraphItem(item, center: true);
+            row.Click += (_, _) =>
+            {
+                SelectGraphItem(item, center: true);
+                SelectLedgerNode(item);
+            };
             graphRows.Children.Add(row);
             if (Equals(previouslyFocused, item)) replacement = row;
         }

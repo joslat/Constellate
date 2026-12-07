@@ -18,5 +18,6 @@
   </ItemGroup>
   <ItemGroup>
     <None Update="xunit.runner.json" CopyToOutputDirectory="PreserveNewest" />
+    <None Update="Golden/*.json" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 </Project>

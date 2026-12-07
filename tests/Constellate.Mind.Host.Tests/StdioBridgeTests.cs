@@ -377,7 +377,7 @@ public sealed class StdioBridgeTests
                 httpTools.EnumerateArray().Select(tool => tool.GetProperty("name").GetString()).Order(StringComparer.Ordinal));
             Assert.All(httpTools.EnumerateArray(), tool => Assert.False(tool.TryGetProperty("outputSchema", out _)));
             Assert.All(stdioTools.EnumerateArray(), tool => Assert.False(tool.TryGetProperty("outputSchema", out _)));
-            var list = empty ? Array.Empty<PublicDecision>() : new[] { new PublicDecision("import.checkpoint", "user-stated", "approved", "One exact summary", false) };
+            var list = empty ? Array.Empty<PublicDecision>() : new[] { new PublicDecision("import.checkpoint", "rule", "workspace", "approved", "user-stated", "fixed-head") };
             var calls = new (int Id, string Name, object Arguments, string Text, bool Structured, bool Error)[]
             {
                 (3, "list_decisions", new { task = "task" }, JsonSerializer.Serialize(list, SceneEventJson.Options), false, false),
