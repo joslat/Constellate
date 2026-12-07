@@ -5,7 +5,10 @@
   <ItemGroup>
     <!-- The run log's writer half only (docs/cross-platform/diagnostics.md): the quota runtime's token is registered so no line holds it. -->
     <Compile Include="../Shared/Diagnostics/RunLog.cs" Link="Shared/Diagnostics/RunLog.cs" />
-    <ProjectReference Include="../Constellate.Contracts/Constellate.Contracts.csproj" />
+    <!-- The app passes CopilotSkipCliDownload=true to this project only. Without removing it here, it would flow on to
+         Contracts, which the app also builds without it: two builds of Contracts at once, writing the same obj folder
+         (CS2012 on a fresh clone's first build, 7 December). -->
+    <ProjectReference Include="../Constellate.Contracts/Constellate.Contracts.csproj" GlobalPropertiesToRemove="CopilotSkipCliDownload" />
   </ItemGroup>
   <ItemGroup>
     <PackageReference Include="GitHub.Copilot.SDK" Version="1.0.31" />
