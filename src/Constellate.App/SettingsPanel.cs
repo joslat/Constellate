@@ -1,0 +1,204 @@
+using System.Globalization;
+using Avalonia;
+using Avalonia.Automation;
+using Avalonia.Controls;
+using Avalonia.Input;
+using Avalonia.Layout;
+using Avalonia.LogicalTree;
+using Avalonia.Media;
+
+namespace Constellate.App;
+
+/// <summary>
+/// The Settings panel (7 December 2026), built from <see cref="SettingsCatalog"/>: for each setting its title, one line of
+/// help, when it applies, its control, and "set by &lt;variable&gt;" when an environment variable fixes it here. A filter box
+/// narrows the list; Defaults forgets every saved choice. The window adds the section "In this workspace", whose permission is
+/// recorded in the workspace's ledger, not in the settings file.
+/// </summary>
+internal sealed class SettingsPanel : Border
+{
+    private readonly AppSettings settings;
+    private readonly TextBox filter = new() { Name = "SettingsFilter", PlaceholderText = "Find a setting" };
+    private readonly StackPanel rows = new() { Name = "SettingsRows", Spacing = 4 };
+    private readonly ScrollViewer scroll;
+
+    internal SettingsPanel(AppSettings settings)
+    {
+        this.settings = settings;
+        Name = "SettingsPanel";
+        IsVisible = false;
+        Width = 440;
+        HorizontalAlignment = HorizontalAlignment.Right;
+        Margin = new Thickness(8);
+        Background = Night.Panel;
+        BorderBrush = Night.Strong;
+        BorderThickness = new Thickness(1);
+        CornerRadius = new CornerRadius(8);
+        ZIndex = 20;
+        AutomationProperties.SetName(this, "Settings");
+        KeyboardNavigation.SetTabNavigation(this, KeyboardNavigationMode.Cycle);
+
+        var title = new TextBlock { Text = "Settings", FontSize = 17, FontWeight = FontWeight.SemiBold, Foreground = Night.Text };
+        var lead = new TextBlock
+        {
+            Text = "Saved on this machine. An environment variable still wins, and the panel says so. A permission in this workspace is recorded in its ledger.",
+            FontSize = 11, Foreground = Night.Secondary, TextWrapping = TextWrapping.Wrap
+        };
+        var close = new Button { Name = "CloseSettings", Content = "Close", VerticalAlignment = VerticalAlignment.Top };
+        AutomationProperties.SetName(close, "Close settings");
+        close.Click += (_, _) => CloseRequested?.Invoke();
+        var head = new Grid { ColumnDefinitions = new ColumnDefinitions("*,Auto"), ColumnSpacing = 10, Margin = new Thickness(18, 14, 14, 8) };
+        head.Children.Add(new StackPanel { Spacing = 3, Children = { title, lead } });
+        Grid.SetColumn(close, 1); head.Children.Add(close);
+
+        AutomationProperties.SetName(filter, "Find a setting");
+        filter.Margin = new Thickness(18, 0, 14, 10);
+        filter.TextChanged += (_, _) => Rebuild();
+
+        scroll = new ScrollViewer { Name = "SettingsScroll", Content = rows, Padding = new Thickness(18, 0, 14, 8),
+            HorizontalScrollBarVisibility = Avalonia.Controls.Primitives.ScrollBarVisibility.Disabled };
+
+        var defaults = new Button { Name = "SettingsDefaults", Content = "Defaults" };
+        ToolTip.SetTip(defaults, "Forget every saved choice: back to the defaults. An environment variable still applies; a permission recorded in a workspace stays there.");
+        defaults.Click += (_, _) => settings.Reset();
+        var saved = new TextBlock { Name = "SettingsSavedIn", FontSize = 10, Foreground = Night.Muted, TextWrapping = TextWrapping.Wrap,
+            VerticalAlignment = VerticalAlignment.Center,
+            Text = settings.Path is { } file ? "Saved in " + file : "Kept for this window only; nothing is written." };
+        var foot = new Grid { ColumnDefinitions = new ColumnDefinitions("*,Auto"), ColumnSpacing = 10, Margin = new Thickness(18, 10, 14, 12) };
+        foot.Children.Add(saved);
+        Grid.SetColumn(defaults, 1); foot.Children.Add(defaults);
+
+        var layout = new Grid { RowDefinitions = new RowDefinitions("Auto,Auto,*,Auto") };
+        layout.Children.Add(head);
+        Grid.SetRow(filter, 1); layout.Children.Add(filter);
+        Grid.SetRow(scroll, 2); layout.Children.Add(scroll);
+        var footSurface = new Border { BorderBrush = Night.Line, BorderThickness = new Thickness(0, 1, 0, 0), Child = foot };
+        Grid.SetRow(footSurface, 3); layout.Children.Add(footSurface);
+        Child = layout;
+
+        KeyDown += (_, e) =>
+        {
+            if (e.Key != Key.Escape || e.KeyModifiers != KeyModifiers.None) return;
+            CloseRequested?.Invoke();
+            e.Handled = true;
+        };
+        settings.Changed += OnChanged;
+    }
+
+    /// <summary>A change made here keeps the panel and its focus as they are; one made elsewhere (the toolbar) is shown in place;
+    /// Defaults rebuilds the list.</summary>
+    private void OnChanged(string? key)
+    {
+        if (!IsVisible) return;
+        if (key is null) { Rebuild(); return; }
+        var value = settings.Value(key);
+        foreach (var control in rows.GetLogicalDescendants().OfType<Control>().ToArray())
+            switch (control)
+            {
+                case ToggleSwitch toggle when toggle.Name == "SettingToggle:" + key: toggle.IsChecked = value == "on"; break;
+                case RadioButton option when option.Name == "SettingChoice:" + key + ":" + value: option.IsChecked = true; break;
+                case NumericUpDown number when number.Name == "SettingNumber:" + key:
+                    number.Value = decimal.Parse(value, CultureInfo.InvariantCulture); break;
+            }
+    }
+
+    /// <summary>Stops following the settings, when the window closes; the settings outlive it.</summary>
+    internal void Detach() => settings.Changed -= OnChanged;
+
+    /// <summary>Raised by Close and by Escape.</summary>
+    internal event Action? CloseRequested;
+
+    /// <summary>The section "In this workspace" under The Overseer, built by the window; null when no live workspace is open.</summary>
+    internal Func<Control?>? WorkspaceSection { get; set; }
+
+    internal TextBox Filter => filter;
+
+    internal void Rebuild()
+    {
+        rows.Children.Clear();
+        var terms = (filter.Text ?? "").Split(' ', StringSplitOptions.RemoveEmptyEntries);
+        bool Matches(string text) => terms.All(term => text.Contains(term, StringComparison.OrdinalIgnoreCase));
+        foreach (var group in SettingsCatalog.All.GroupBy(setting => setting.Group))
+        {
+            var shown = group.Where(setting => Matches(group.Key + " " + setting.Title + " " + setting.Help)).ToArray();
+            var workspace = group.Key == SettingsCatalog.OverseerGroup && Matches("The Overseer In this workspace let the Overseer keep sessions going permission")
+                ? WorkspaceSection?.Invoke() : null;
+            if (shown.Length == 0 && workspace is null) continue;
+            rows.Children.Add(new TextBlock
+            {
+                Text = group.Key.ToUpperInvariant(), FontSize = 11, FontWeight = FontWeight.SemiBold, Foreground = Night.Muted,
+                Margin = new Thickness(0, rows.Children.Count == 0 ? 2 : 14, 0, 2)
+            });
+            if (workspace is not null) rows.Children.Add(workspace);
+            foreach (var setting in shown) rows.Children.Add(Row(setting));
+        }
+        if (rows.Children.Count == 0)
+            rows.Children.Add(new TextBlock { Name = "SettingsNoMatch", Text = "No setting matches. Clear the search to see them all.",
+                Foreground = Night.Secondary, TextWrapping = TextWrapping.Wrap });
+    }
+
+    private Control Row(SettingDefinition setting)
+    {
+        var fixedBy = settings.OverriddenBy(setting.Key);
+        var value = settings.Value(setting.Key);
+        var control = Editor(setting, value);
+        control.IsEnabled = fixedBy is null;
+        AutomationProperties.SetName(control, setting.Title);
+        AutomationProperties.SetHelpText(control, setting.Help);
+        var title = new TextBlock { Text = setting.Title, FontSize = 13, FontWeight = FontWeight.SemiBold, Foreground = Night.Text,
+            TextWrapping = TextWrapping.Wrap, VerticalAlignment = VerticalAlignment.Center };
+        var line = new Grid { ColumnDefinitions = new ColumnDefinitions("*,Auto"), ColumnSpacing = 10 };
+        line.Children.Add(title);
+        Grid.SetColumn(control, 1); line.Children.Add(control);
+        var row = new StackPanel { Name = "Setting:" + setting.Key, Spacing = 3, Margin = new Thickness(0, 4, 0, 6), Children = { line } };
+        row.Children.Add(new TextBlock { Text = setting.Help, FontSize = 11, Foreground = Night.Secondary, TextWrapping = TextWrapping.Wrap });
+        row.Children.Add(new TextBlock { Text = "Applies: " + setting.Applies.ToLowerInvariant() + ".", FontSize = 10, Foreground = Night.Muted });
+        if (fixedBy is not null)
+            row.Children.Add(new TextBlock { Name = "SettingFixed:" + setting.Key, Text = "set by " + fixedBy, FontSize = 11, Foreground = Night.Amber });
+        return row;
+    }
+
+    private Control Editor(SettingDefinition setting, string value)
+    {
+        switch (setting.Kind)
+        {
+            case SettingKind.Toggle:
+                var toggle = new ToggleSwitch { Name = "SettingToggle:" + setting.Key, IsChecked = value == "on", OnContent = "On", OffContent = "Off", MinWidth = 0 };
+                toggle.IsCheckedChanged += (_, _) => settings.Set(setting.Key, toggle.IsChecked == true ? "on" : "off");
+                return toggle;
+            case SettingKind.Choice:
+                var choices = new StackPanel { Name = "SettingChoices:" + setting.Key, Orientation = Orientation.Vertical, Spacing = 2 };
+                foreach (var choice in setting.Choices!)
+                {
+                    var option = new RadioButton
+                    {
+                        Name = "SettingChoice:" + setting.Key + ":" + choice, GroupName = "setting:" + setting.Key,
+                        Content = setting.Show(choice), IsChecked = choice == value, FontSize = 12
+                    };
+                    option.IsCheckedChanged += (_, _) => { if (option.IsChecked == true) settings.Set(setting.Key, choice); };
+                    choices.Children.Add(option);
+                }
+                return choices;
+            default:
+                var number = new NumericUpDown
+                {
+                    Name = "SettingNumber:" + setting.Key, Minimum = setting.Min, Maximum = setting.Max, Increment = 1, Width = 112,
+                    FormatString = "0", Value = decimal.Parse(value, CultureInfo.InvariantCulture)
+                };
+                number.ValueChanged += (_, _) =>
+                {
+                    if (number.Value is { } chosen && chosen == decimal.Truncate(chosen) && chosen >= setting.Min && chosen <= setting.Max)
+                        settings.Set(setting.Key, ((int)chosen).ToString(CultureInfo.InvariantCulture));
+                };
+                return number;
+        }
+    }
+
+    /// <summary>Opens the panel with the search box focused, or closes it.</summary>
+    internal void Show(bool open)
+    {
+        if (open) Rebuild();
+        IsVisible = open;
+        if (open) filter.Focus(NavigationMethod.Tab);
+    }
+}

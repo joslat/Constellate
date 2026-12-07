@@ -320,17 +320,34 @@ public sealed class OverseerPlanTests(ITestOutputHelper output)
         private readonly ITestOutputHelper output;
         private readonly LiveWorkspaceTests.Paths paths;
         private readonly string control;
+        private readonly LiveWorkspaceOptions options;
 
-        private PlanWork(ITestOutputHelper output, LiveWorkspaceTests.Paths paths, string control, LiveWorkspaceSession owner, MainWindow window)
+        private PlanWork(ITestOutputHelper output, LiveWorkspaceTests.Paths paths, string control, LiveWorkspaceOptions options,
+            LiveWorkspaceSession owner, MainWindow window)
         {
-            this.output = output; this.paths = paths; this.control = control; Owner = owner; Window = window;
+            this.output = output; this.paths = paths; this.control = control; this.options = options; Owner = owner; Window = window;
         }
 
-        internal LiveWorkspaceSession Owner { get; }
-        internal MainWindow Window { get; }
+        internal LiveWorkspaceSession Owner { get; private set; }
+        internal MainWindow Window { get; private set; }
         internal ReplayController Controller => Owner.Controller;
 
-        internal static async Task<PlanWork> OpenAsync(ITestOutputHelper output, Action<Script> configure)
+        /// <summary>Closes the window and the workspace, then opens the same workspace again in a new window.</summary>
+        internal async Task ReopenAsync(AppSettings? settings = null)
+        {
+            Window.Close();
+            await Window.ConnectionShutdown;
+            await Owner.DisposeAsync();
+            Owner = await LiveWorkspaceSession.OpenAsync(options, action => Dispatcher.UIThread.Post(action),
+                inputs => new ClaudeWorkflowTests.ControlledClaude(inputs), TestContext.Current.CancellationToken);
+            Assert.True(Owner.Status.Ready);
+            Window = App.CreateLiveWindow(Owner, settings);
+            Window.Show();
+            Settle();
+        }
+
+        /// <param name="settings">The app settings the window uses; the defaults in memory when null.</param>
+        internal static async Task<PlanWork> OpenAsync(ITestOutputHelper output, Action<Script> configure, AppSettings? settings = null)
         {
             var ct = TestContext.Current.CancellationToken;
             var paths = new LiveWorkspaceTests.Paths(shortPath: true);
@@ -354,10 +371,10 @@ public sealed class OverseerPlanTests(ITestOutputHelper output)
                 owner = await LiveWorkspaceSession.OpenAsync(options, action => Dispatcher.UIThread.Post(action),
                     inputs => new ClaudeWorkflowTests.ControlledClaude(inputs), ct);
                 Assert.True(owner.Status.Ready);
-                var window = App.CreateLiveWindow(owner);
+                var window = App.CreateLiveWindow(owner, settings);
                 window.Show();
                 Settle();
-                return new(output, paths, folder, owner, window);
+                return new(output, paths, folder, options, owner, window);
             }
             catch
             {
@@ -371,7 +388,8 @@ public sealed class OverseerPlanTests(ITestOutputHelper output)
         /// The owner starts a session from the window's own form, with file tools unless it reviews shared rules only, and its
         /// first turn finishes.
         /// </summary>
-        internal async Task<SessionNode> StartSessionAsync(string brief, bool reviewOnly = false)
+        /// <param name="ready">Also wait until the session can take a follow-up; false when something else may send it one at once.</param>
+        internal async Task<SessionNode> StartSessionAsync(string brief, bool reviewOnly = false, bool ready = true)
         {
             var earlier = Controller.Scene.Sessions.Keys.ToHashSet(StringComparer.Ordinal);
             Click(Window, "StartOwnedSession");
@@ -385,7 +403,7 @@ public sealed class OverseerPlanTests(ITestOutputHelper output)
             Settle();
             Click(form, "ConfirmOwnedSession");
             SessionNode? Started() => Controller.Scene.Sessions.Values.SingleOrDefault(session => !earlier.Contains(session.Id));
-            await UntilAsync(() => Started() is { } session && Owner.OwnedBriefControls(session).Activity.CanFollowUp &&
+            await UntilAsync(() => Started() is { } session && (!ready || Owner.OwnedBriefControls(session).Activity.CanFollowUp) &&
                 Controller.Document.Records.Any(record => record.Event.Kind == SceneKind.TurnEnded && record.Event.Session == session.Id),
                 "the session's first turn finished");
             latest = Started()!.Id;
@@ -402,6 +420,9 @@ public sealed class OverseerPlanTests(ITestOutputHelper output)
             OverseerPlanTests.Click(Window, "EndOwnedSession");
             await UntilAsync(() => Controller.Scene.Sessions[session.Id].Ended is not null && Owner.CanStartBrief, "the session ended");
         }
+
+        /// <summary>The controlled child's script, for a turn of the next session.</summary>
+        internal Script Control => new(control);
 
         internal void Forget(params string[] files)
         {

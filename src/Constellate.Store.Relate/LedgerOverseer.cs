@@ -44,7 +44,9 @@ public sealed partial class RelateMindStore
     /// Here: it reads the latest recorded PLAN.md; the session was not started to review shared rules only; it quotes only
     /// what this session received, word for word and of its recorded kind, and only the current, approved revision of each
     /// item, not one replaced or retracted for future delivery; and its permission belongs to this session and admits this
-    /// message within its cap. The step's own words come from the plan file, whose bytes the ledger does not keep.
+    /// message within its cap. Under the owner's workspace permission (7 December), the grant it names is in force, with its
+    /// cap, and the owner has not stopped the Overseer for this session. The step's own words come from the plan file, whose
+    /// bytes the ledger does not keep.
     /// </summary>
     private async Task RequireOverseerPlanAsync(IAsyncQueryRunner tx, string session, string owner, OverseerPlanFollowUp plan)
     {
@@ -74,10 +76,15 @@ public sealed partial class RelateMindStore
                 current.Revision.Text != item.Text)
                 throw Error(MindStoreError.Conflict, "The drafted follow-up quotes only the current approved words this session received.");
         }
+        if (plan.Grant is not null) await RequireOverseerWorkspaceGrantAsync(tx, session, plan);
         var sent = await Rows(tx, """
-            MATCH (s:Session)-[:HAS_COMMAND]->(c:SessionCommand {overseerPermission:$permission}) RETURN s.id AS session,c.overseerStanding AS standing
+            MATCH (s:Session)-[:HAS_COMMAND]->(c:SessionCommand {overseerPermission:$permission})
+            RETURN s.id AS session,c.overseerStanding AS standing,c.overseerCap AS cap,c.overseerGrant AS grant
             """, new { permission = plan.Permission.ToString("D") });
-        if (sent.Count != plan.Ordinal - 1 || sent.Any(row => row["session"].As<string>() != session || row["standing"].As<bool>() != plan.Standing))
+        // Every message under one permission is on this session, with the same standing, cap and grant; a message recorded
+        // before caps could be chosen (6 December) carries none and had the cap of five.
+        if (sent.Count != plan.Ordinal - 1 || sent.Any(row => row["session"].As<string>() != session || row["standing"].As<bool>() != plan.Standing ||
+                plan.Standing && (row["cap"].As<long?>() ?? OverseerPlanFollowUp.StandingCap) != plan.Cap || row["grant"].As<string?>() != plan.Grant))
             throw Error(MindStoreError.Conflict, "The Overseer permission does not admit this message.");
 
         static bool RuleOnlyInitialization(SceneEvent item, string session) =>

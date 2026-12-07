@@ -170,6 +170,10 @@ public sealed partial class MainWindow
                 var skipped = facts.Any(fact => fact.Fact == SessionCommandEvent.DispatchSkipped);
                 var author = !command.ByOverseer ? userAuthor : echoed ?
                     ownsSession ? "Overseer · sent on your behalf" : "Overseer · sent on the operator’s behalf" : "Overseer";
+                // Sent with no click under the owner's workspace permission (7 December): which one, and its place under the cap.
+                if (echoed && command.OverseerPlan is { Grant: not null } underGrant)
+                    author += (ownsSession ? " · under your workspace permission · " : " · under the workspace permission · ") +
+                        underGrant.Ordinal + " of " + underGrant.Cap;
                 var caption = skipped ? "Request skipped before dispatch" : status is not null ? SessionCommandPresentation.Fact(status) :
                     echoed ? "Delivered · reply pending" : "Requested · delivery unconfirmed";
                 if (status is not null && !replyIds.Contains("claude-reply:" + command.Id.ToString("N"))) caption += " · reply text unavailable";
@@ -196,7 +200,10 @@ public sealed partial class MainWindow
         foreach (var line in ordered)
         {
             var row = line.Render();
-            if (line.Key == _conversationSelectedRow) EmphasizeConversationRow(row, selected: line.Key.Id == _controller.Selection);
+            // A message's mark is its session's: selecting it at this message selects the message's row (7 December).
+            if (line.Key == _conversationSelectedRow) EmphasizeConversationRow(row, selected: line.Key.Id == _controller.Selection ||
+                line.Key.Kind == SceneKind.SessionCommandRequested && _controller.Selection == session.Id &&
+                _controller.ConversationSelection?.Row == line.Key);
         }
         if (jump || followHistory && previousRow != _conversationSelectedRow) ScrollConversation();
         if (lines.Count == 0) Detail("No messages were recorded for this session at this time.");

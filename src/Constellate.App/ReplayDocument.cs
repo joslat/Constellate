@@ -126,7 +126,7 @@ public sealed class ReplayDocument
             return false;
         return _projectedSources?.Contains(item.SourceId) ??
             item.Kind is not (SceneKind.RuleRetentionChanged or SceneKind.TaskCreated or SceneKind.TaskFinished or SceneKind.SessionEndRequested or
-                SceneKind.TaskArchiveChanged or SceneKind.TaskContinued);
+                SceneKind.TaskArchiveChanged or SceneKind.TaskContinued or SceneKind.OverseerPermissionChanged);
     }
 
     public string OriginLabel => Origin switch
@@ -249,6 +249,12 @@ internal sealed record SessionCommandRequest(Guid Id, string Session, string Act
     internal bool ByOverseer => Overseer is not null || OverseerPlan is not null;
 }
 internal sealed record SessionCommandFact(Guid Id, string Fact, string Source, DateTimeOffset At);
+/// <summary>
+/// One recorded act of the owner on the Overseer's standing permission (7 December): a workspace grant with its origin and cap, a
+/// workspace revocation, or a stop for one session under the grant it names in <see cref="Previous"/>.
+/// </summary>
+internal sealed record OverseerPermissionFact(string Source, string Level, bool Granted, string? Origin, int? Cap, string? Session,
+    string? Previous, DateTimeOffset At, long Sequence);
 internal sealed record RuleRetractionNode(Guid Id, string Revision, string Reason, DateTimeOffset At, long Sequence,
     string? ApprovalSource = null, RuleRetractionReview? Review = null);
 internal sealed record RuleRetractionReview(string Repository, string Branch, long PullRequest, string Commit, long ReviewId);
@@ -277,6 +283,19 @@ public sealed class ReplayScene(string workspace)
     internal Dictionary<Guid, SessionCommandRequest> SessionCommands { get; } = [];
     internal List<SessionCommandFact> SessionCommandFacts { get; } = [];
     internal Dictionary<Guid, RuleRetractionNode> RuleRetractions { get; } = [];
+    /// <summary>The owner's recorded grants, revocations and session stops of the Overseer's standing permission, in order.</summary>
+    internal List<OverseerPermissionFact> OverseerPermissions { get; } = [];
+
+    /// <summary>The workspace's latest workspace-level permission fact: its grant or its revocation. Null when it has none.</summary>
+    internal OverseerPermissionFact? LatestOverseerPermission =>
+        OverseerPermissions.LastOrDefault(fact => fact.Level == OverseerPermissionEvent.Workspace);
+
+    /// <summary>The workspace permission in force: "Let the Overseer keep sessions going in this workspace". Null when none is.</summary>
+    internal OverseerPermissionFact? OverseerWorkspaceGrant => LatestOverseerPermission is { Granted: true } grant ? grant : null;
+
+    /// <summary>The owner stopped the Overseer for this session under this grant: the narrowest word wins.</summary>
+    internal bool OverseerStopped(string session, string grant) => OverseerPermissions.Any(fact =>
+        fact.Level == OverseerPermissionEvent.Session && fact.Session == session && fact.Previous == grant);
     public long Seq { get; private set; }
     public DateTimeOffset? At { get; private set; }
     public IReadOnlyList<Observed> Bases => _bases.Order().ToArray();
@@ -526,6 +545,11 @@ public sealed class ReplayScene(string workspace)
                 break;
             case SceneKind.TaskArchiveChanged:
                 TaskArchives[Required(p.GetProperty("Task"), "id")] = new(p.GetProperty("archived").GetBoolean(), item.SourceId, item.At);
+                break;
+            case SceneKind.OverseerPermissionChanged:
+                OverseerPermissions.Add(new(item.SourceId, Required(p, "level"), p.GetProperty("granted").GetBoolean(), Optional(p, "origin"),
+                    p.TryGetProperty("cap", out var permissionCap) ? permissionCap.GetInt32() : null,
+                    p.TryGetProperty("Session", out var stopped) ? Required(stopped, "id") : null, Optional(p, "previous"), item.At, item.Seq));
                 break;
             case SceneKind.RuleRetentionChanged:
                 var retained = Required(p.GetProperty("Revision"), "id");

@@ -23,7 +23,9 @@ public sealed class ArtifactCommitContractTests
             Assert.Equal(1 << 16, (int)EventCapabilities.ArtifactCommits);
             // The memory ladder (W5) added PersonalOverlay as the newest bit; All widens with it.
             Assert.Equal(1 << 21, (int)EventCapabilities.PersonalOverlay);
-            Assert.Equal((1 << 22) - 1, (int)EventCapabilities.All);
+            // The Overseer's standing permission (7 December) added OverseerPermission as the newest bit.
+            Assert.Equal(1 << 22, (int)EventCapabilities.OverseerPermission);
+            Assert.Equal((1 << 23) - 1, (int)EventCapabilities.All);
         }
     }
 

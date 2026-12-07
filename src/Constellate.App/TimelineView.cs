@@ -708,7 +708,8 @@ public sealed partial class TimelineCanvas(ReplayController controller, Func<Tim
 
     private void Inspect(HitTarget target)
     {
-        controller.SelectVisual(target.Id, target.Kind, target.ObservationKind, revealInspector);
+        // A message mark carries its command's source: with the Conversation chosen it opens at that message (7 December).
+        controller.SelectVisual(target.Id, target.Kind, target.ObservationKind, revealInspector, command: target.Observation);
     }
     private static void Diamond(DrawingContext context, Point p, IBrush brush, bool dashed = false) =>
         Polygon(context, brush, dashed, new(p.X, p.Y - 6), new(p.X + 6, p.Y), new(p.X, p.Y + 6), new(p.X - 6, p.Y));

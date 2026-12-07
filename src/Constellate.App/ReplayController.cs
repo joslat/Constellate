@@ -26,6 +26,13 @@ public sealed class ReplayController
     public MemoryTurn? SelectedRecordedTurn => SelectionKind == ReplaySelectionKind.RecordedTurn && recordedTurn is not null
         ? MemorySearchPresentation.Resolve(Document, Scene.Seq, recordedTurn) : null;
     public InspectorTab Tab { get; private set; }
+
+    /// <summary>
+    /// The setting "When you click a mark" (7 December): false opens the Inspector, as always; true opens the Conversation at
+    /// that mark's row when it has one (a reply, your message, an Overseer message, a file, a check, the session itself). A mark
+    /// with no row in the chat, such as a rule revision or a delivery, opens the Inspector either way.
+    /// </summary>
+    internal bool ClickOpensConversation { get; set; }
     public ReplayView View { get; private set; }
     internal HarnessId? HarnessFilter { get; private set; }
     public bool IsConnected { get; private set; }
@@ -144,14 +151,29 @@ public sealed class ReplayController
         Navigated();
     }
 
-    internal void SelectVisual(string id, ReplaySelectionKind kind, SceneKind? observation, Action? revealDetails = null)
+    /// <param name="command">The source of a session command mark (a message you or the Overseer sent, or one of its recorded
+    /// facts), whose row in the chat is the message itself.</param>
+    internal void SelectVisual(string id, ReplaySelectionKind kind, SceneKind? observation, Action? revealDetails = null, string? command = null)
     {
         if (kind is ReplaySelectionKind.ObservedRun or ReplaySelectionKind.ObservedMember)
         {
             SelectObserved(id, kind == ReplaySelectionKind.ObservedMember);
             return;
         }
-        if (Tab == InspectorTab.Conversation)
+        if ((Tab == InspectorTab.Conversation || ClickOpensConversation) && CommandRow(command) is { } message &&
+            Scene.Sessions.ContainsKey(message.Session))
+        {
+            revealDetails?.Invoke();
+            recordedTurn = null;
+            Selection = id;
+            SelectionKind = kind;
+            selectedLedgerObservation = observation;
+            ConversationSelection = (message.Session, (SceneKind.SessionCommandRequested, message.Source), NavigationVersion + 1);
+            Tab = InspectorTab.Conversation;
+            Navigated();
+            return;
+        }
+        if (Tab == InspectorTab.Conversation || ClickOpensConversation)
         {
             var turn = kind == ReplaySelectionKind.RecordedTurn ? MemorySearchPresentation.Find(Document, Scene.Seq, id) : null;
             var session = observation switch
@@ -171,6 +193,7 @@ public sealed class ReplayController
                 SelectionKind = kind;
                 selectedLedgerObservation = observation;
                 ConversationSelection = (session, rowKind is { } row && row != SceneKind.SessionStarted ? (row, id) : null, NavigationVersion + 1);
+                Tab = InspectorTab.Conversation;
                 Navigated();
                 return;
             }
@@ -178,6 +201,16 @@ public sealed class ReplayController
         if (observation == SceneKind.FileWritten) revealDetails?.Invoke();
         if (kind == ReplaySelectionKind.RecordedTurn) SelectWords(id);
         else SelectLedger(id, InspectorTab.Inspector, observation);
+    }
+
+    /// <summary>The message a session command mark stands for: its request, or the request one of its recorded facts belongs to.</summary>
+    private SessionCommandRequest? CommandRow(string? source)
+    {
+        if (source is null) return null;
+        var request = Scene.SessionCommands.Values.FirstOrDefault(command => command.Source == source);
+        if (request is null && Scene.SessionCommandFacts.FirstOrDefault(fact => fact.Source == source) is { } fact)
+            request = Scene.SessionCommands.GetValueOrDefault(fact.Id);
+        return request is { Text: not null } ? request : null;
     }
 
     public void SelectFileCandidate(string id, InspectorTab? tab = null)

@@ -70,6 +70,7 @@ public sealed partial class MainWindow
             _views[view] = button;
             rail.Children.Add(button);
         }
+        rail.Children.Add(SettingsRailButton());
         // Include the icon lane, gap, button padding, frame and space for the focus outline.
         _navigationWidth = Math.Ceiling(_navigationWidth) + 57;
         _navigationRail.Background = Night.Panel;
@@ -142,7 +143,7 @@ public sealed partial class MainWindow
     private void RefreshNavigationRail(bool animate)
     {
         foreach (var label in _navigationLabels) label.IsVisible = !_navigationCollapsed;
-        foreach (var button in _views.Values)
+        foreach (var button in _views.Values.Append(_settingsButton))
             button.HorizontalContentAlignment = _navigationCollapsed ? HorizontalAlignment.Center : HorizontalAlignment.Left;
         ((PathIcon)_navigationToggle.Content!).Data = _navigationCollapsed ? ChevronRight : ChevronLeft;
         SetRailHelp(_navigationToggle, _navigationCollapsed ? "Expand navigation" : "Collapse navigation",

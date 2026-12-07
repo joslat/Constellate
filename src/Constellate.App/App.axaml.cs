@@ -26,9 +26,13 @@ public sealed partial class App : Application
     public static MainWindow CreateConnectedWindow(LiveLedgerSession session) => new(session.Controller, session);
 
     /// <summary>The window owns only the borrowed feed; its caller retains the live workspace lifetime.</summary>
-    public static MainWindow CreateLiveWindow(LiveWorkspaceSession session, CancellationToken cancellation = default)
+    public static MainWindow CreateLiveWindow(LiveWorkspaceSession session, CancellationToken cancellation = default) =>
+        CreateLiveWindow(session, null, cancellation);
+
+    /// <param name="settings">The app settings this window uses; <see cref="AppSettings.Current"/> when null.</param>
+    internal static MainWindow CreateLiveWindow(LiveWorkspaceSession session, AppSettings? settings, CancellationToken cancellation = default)
     {
-        var window = new MainWindow(session);
+        var window = new MainWindow(session, settings);
         if (cancellation.CanBeCanceled)
         {
             CancellationTokenRegistration registration = default;

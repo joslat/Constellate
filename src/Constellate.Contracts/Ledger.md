@@ -52,6 +52,7 @@ ordinary live bootstrap remain unchanged.
 | Check | id | passed, faultRow, boundary, rowCount, missing, at, kind, observedDigest |
 | Interaction | id | author, text, at; `interim: true` on words an agent wrote while it worked (InterimWordsObserved, 7 December 2026) |
 | TaskContinuation | none (one per session, by its `session`) | session, instruction, requested, sequence: a session requested on a task that already existed, with the person's own instruction for it |
+| OverseerPermission | source (its event's source id) | level (workspace or session), granted, origin (here or general), cap (1 to 10), session (a stop's session), previous, sequence, at: one recorded act of the owner on the Overseer's standing permission (7 December) |
 
 Schema v1 constrains these identities. Decision.key is unique in its served store, not globally
 across stores. The personal overlay is that reviewed extension (W5): a personal copy is held by a PersonalItem, not a Decision.
@@ -84,6 +85,7 @@ ended time for chat-4. Operational metadata must not add invented properties to 
 | Session | WORKS_ON | Task | explicit task |
 | Task | HAS_CONTINUATION | TaskContinuation | a session requested on this task after its first, with its own instruction |
 | Session | SAID | Interaction | words the session's agent wrote during a turn, before the turn's result (`interim: true`) |
+| Workspace | HAS_OVERSEER_PERMISSION | OverseerPermission | the owner's grants, revocations and session stops, in sequence; the latest workspace-level one says whether a permission is in force |
 | Session | PRODUCED | Artifact | exact file version |
 | Check | CHECKED_AGAINST | Artifact | one exact target |
 | Artifact | SUPERSEDES | Artifact | newer version to older |
@@ -606,7 +608,11 @@ when the delivery statement still gives it to this session from that rung. Its `
 received)` ([SessionCommandEvent.cs](SessionCommandEvent.cs)), the fixed
 template: no other words are admitted. `permission` is a canonical UUID for
 one owner permission: given once (`standing: false`, `ordinal: 1`) or as a
-standing "keep going" permission (`standing: true`, `ordinal` 1 to 5). The
+standing "keep going" permission (`standing: true`, `ordinal` 1 to its cap: five,
+or the optional `cap` of 1 to 10 the owner chose, 7 December). A message sent with
+no click under the owner's workspace permission also carries `grant`, the source
+of the recorded `OverseerPermissionChanged` grant, and that grant's `cap` (see
+[The Overseer's standing permission](#the-overseers-standing-permission-7-december)). The
 store admits it only when `plan` is the latest recorded `PLAN.md` artifact;
 the session's recorded initialization did not report rule-only tools (a
 "Review shared rules only" session gets no plan follow-up: Forbidden); each
@@ -614,15 +620,19 @@ received item is its decision's current HEAD, approved and not retracted for
 future delivery, and was delivered to this session in a packet with that text
 and its decision's recorded kind (a replaced or retracted revision is not
 quoted); and the permission's earlier commands all belong to this session
-with the same `standing`, numbering `ordinal - 1`.
+with the same `standing`, the same cap and the same grant, numbering `ordinal - 1`
+(a message recorded before 7 December carries no cap and had the cap of five).
 The task must have no recorded outcome. The request is stored on the
-SessionCommand as `overseerPlan`, `overseerPermission` and `overseerStanding`.
+SessionCommand as `overseerPlan`, `overseerPermission`, `overseerStanding` and,
+from 7 December, `overseerCap` (a standing message's cap) and `overseerGrant`.
 The step's words come from the plan file; the ledger keeps no file bytes and
-does not check them. Revoking a standing permission is the owner's act in the
-window and is not recorded, as a waiting rule-check permission is not: the
-window sends nothing more under it. The store admits at most five messages
-under one permission. Only the host's command identity records the request:
-a session's own credential is refused, as for every command.
+does not check them. Revoking a permission given in the window for one session is
+the owner's act in the window and is not recorded, as a waiting rule-check
+permission is not: the window sends nothing more under it. A workspace permission
+and its revocation are recorded (next section). The store admits at most the
+cap's number of messages under one permission, never more than ten. Only the
+host's command identity records the request: a session's own credential is
+refused, as for every command.
 
 An `interrupt` command carries `target`, the UUID of the active follow-up
 or null while the initial brief is still active. Idle processes cannot accept
@@ -716,6 +726,47 @@ The store keeps each as `(:Session)-[:SAID]->(:Interaction {interim:true})` with
 link. It is never a rule's words: no revision derives from it, the shared mind does not export it, the
 memory index does not read it and the Timeline's words lane does not draw it. The Conversation shows the
 words in recorded order between the tool-call rows, captioned "Claude Code · while working".
+## The Overseer's standing permission (7 December)
+
+Added on 7 December 2026 under the owner's delegated authority; see
+[the decision record](../../docs/contract-decisions-overseer-standing.md). The owner
+asked for "a standing permission per workspace and in general (configuration
+panel!)". `OverseerPermissionChanged` is a sessionless, observed `Harness.None`
+event from the owned workspace host, with the reserved `host:overseer-permission:`
+source, the `constellate-overseer-permission` owner and the `OverseerPermission`
+plus `HostIdentity` capabilities. The host records it only after an act of the
+owner in the window: no HTTP route, MCP tool or agent reaches it, and the
+Overseer cannot record one for itself. Its closed payload is one of:
+
+| Act | Payload |
+| --- | --- |
+| Grant | `overseerPermissionProtocol: "overseer-permission-v1"`, `level: "workspace"`, `granted: true`, `origin` (`here` or `general`), `cap` (1 to 10), `previous` |
+| Revocation ("Take back") | `overseerPermissionProtocol`, `level: "workspace"`, `granted: false`, `previous` |
+| Session stop ("Stop for this session") | `overseerPermissionProtocol`, `level: "session"`, `granted: false`, `Session: { id }`, `previous` |
+
+`previous` is the source of the workspace's latest workspace-level permission fact,
+or null when it has none; the store refuses any other value (Conflict). So a grant
+with `origin: "general"`, which the app records when a workspace opens with the
+owner's general setting on and no permission fact of its own, is the workspace's
+first fact and is recorded at most once, and never after a grant or a revocation
+of its own (validation refuses `general` with a `previous`). A revocation and a
+session stop need the grant in force: the latest workspace-level fact is a grant.
+A session stop names a session of a task in this workspace (NotFound otherwise)
+and is recorded once per session and grant. The store keeps each act as
+`(:Workspace)-[:HAS_OVERSEER_PERMISSION]->(:OverseerPermission)`, linked from its
+event with RECORDS; every value is a parameter.
+
+The permission in force is the latest workspace-level fact when it is a grant. A
+plan follow-up that names it in `grant` is admitted only while that grant is in
+force, with its `cap`, while no stop for that session is recorded under it, and
+when every earlier message to that session under the grant used the same
+`permission` (one permission per session, so the cap counts per session). The
+narrowest word wins: a session stopped by the owner stays stopped under the
+workspace grant; a workspace revocation beats the general default. Such a message
+is sent with no click, and the window shows it as "Overseer · sent on your behalf ·
+under your workspace permission · n of N". Everything else about a plan follow-up
+is unchanged: its fixed words, what it may quote, the owned session it goes to,
+and that nothing here approves a rule, ticks a step or grades code.
 
 ## Working-store rule retention
 
