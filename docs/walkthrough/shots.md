@@ -99,25 +99,25 @@ Each icon of part 2: the still it is cut from, the rectangle (left, top, width �
 
 | File | Source | Rectangle | Enlarged |
 |---|---|---|---|
-| `legend/rail-timeline.png` | still 1191.9 s, finale (`011919`) | 4, 199, 110 × 46 | 3× |
-| `legend/rail-memory.png` | still 1191.9 s, finale (`011919`) | 8, 263, 104 × 30 | 3× |
-| `legend/rail-workspace.png` | still 1191.9 s, finale (`011919`) | 8, 151, 104 × 30 | 3× |
-| `legend/rail-presence.png` | still 1191.9 s, finale (`011919`) | 8, 95, 104 × 30 | 3× |
-| `legend/rail-settings.png` | still 1191.9 s, finale (`011919`) | 8, 333, 104 × 30 | 3× |
+| `legend/rail-timeline.png` | still 1191.9 s, finale (`011919`) | 4, 199, 110 × 46 | 2× |
+| `legend/rail-memory.png` | still 1191.9 s, finale (`011919`) | 8, 263, 104 × 30 | 2× |
+| `legend/rail-workspace.png` | still 1191.9 s, finale (`011919`) | 8, 151, 104 × 30 | 2× |
+| `legend/rail-presence.png` | still 1191.9 s, finale (`011919`) | 8, 95, 104 × 30 | 2× |
+| `legend/rail-settings.png` | still 1191.9 s, finale (`011919`) | 8, 333, 104 × 30 | 2× |
 | `legend/rail-collapse.png` | still 1191.9 s, finale (`011919`) | 78, 47, 30 × 26 | 3× |
-| `legend/hdr-relate.png` | still 1191.9 s, finale (`011919`) | 1962, 4, 146 × 32 | 3× |
-| `legend/hdr-write.png` | still 296.4 s, build · the Overseer sent by itself (`002964`) | 1606, 4, 502 × 32 | 2× |
-| `legend/hdr-mindhost.png` | still 1191.9 s, finale (`011919`) | 1884, 6, 80 × 28 | 3× |
+| `legend/hdr-relate.png` | still 1191.9 s, finale (`011919`) | 1962, 4, 146 × 32 | 2× |
+| `legend/hdr-mindhost.png` | still 1191.9 s, finale (`011919`) | 1884, 6, 80 × 28 | 2× |
 | `legend/hdr-harnesses.png` | still 1191.9 s, finale (`011919`) | 1788, 4, 96 × 32 | 3× |
-| `legend/hdr-live.png` | still 1191.9 s, finale (`011919`) | 2340, 6, 58 × 28 | 3× |
+| `legend/hdr-live.png` | still 1191.9 s, finale (`011919`) | 2340, 6, 58 × 28 | 2× |
 | `legend/hdr-replay.png` | still 458.2 s, replay · after Go to start (`004582`) | 2250, 6, 146 × 28 | 2× |
 | `legend/hdr-usage.png` | still 1191.9 s, finale (`011919`) | 2128, 4, 194 × 32 | 2× |
 | `legend/hdr-crumb.png` | still 44.1 s, say · session 1 at work (`000441`) | 8, 2, 344 × 36 | 2× |
 | `legend/hdr-panel-collapse.png` | still 1191.9 s, finale (`011919`) | 2506, 46, 30 × 28 | 3× |
+| `legend/hdr-write.png` | still 296.4 s, build · the Overseer sent by itself (`002964`) | 1614, 4, 494 × 32 | 2× |
 | `legend/bar-overseer.png` | still 1191.9 s, finale (`011919`) | 138, 266, 414 × 26 | 2× |
 | `legend/bar-history.png` | still 458.2 s, replay · after Go to start (`004582`) | 136, 154, 244 × 16 | 2× |
 | `legend/bar-detail.png` | still 1191.9 s, finale (`011919`) | 148, 204, 242 × 34 | 2× |
-| `legend/tl-session-bar.png` | still 1191.9 s, finale (`011919`) | 836, 711, 288 × 32 | 2× |
+| `legend/tl-session-bar.png` | still 1191.9 s, finale (`011919`) | 836, 711, 288 × 30 | 2× |
 | `legend/tl-session-open.png` | still 1191.9 s, finale (`011919`) | 1388, 618, 150 × 26 | 3× |
 | `legend/tl-delivery.png` | still 296.4 s, build · the Overseer sent by itself (`002964`) | 1384, 692, 86 × 40 | 3× |
 | `legend/tl-sentence.png` | still 1191.9 s, finale (`011919`) | 543, 404, 26 × 26 | 4× |
@@ -130,21 +130,21 @@ Each icon of part 2: the still it is cut from, the rectangle (left, top, width �
 | `legend/tl-words.png` | still 1191.9 s, finale (`011919`) | 1078, 439, 310 × 44 | 2× |
 | `legend/tl-calls.png` | still 296.4 s, build · the Overseer sent by itself (`002964`) | 1466, 731, 28 × 27 | 5× |
 | `legend/tl-burst.png` | still 296.4 s, build · the Overseer sent by itself (`002964`) | 1390, 733, 58 × 22 | 4× |
-| `legend/tl-clock.png` | still 1191.9 s, finale (`011919`) | 1470, 495, 80 × 150 | 2× |
+| `legend/tl-clock.png` | still 1191.9 s, finale (`011919`) | 1478, 545, 70 × 100 | 2× |
 | `legend/tl-selected.png` | still 387.5 s, build · by hand (`003875`) | 1443, 708, 30 × 28 | 4× |
 | `legend/tl-waiting.png` | still 58.4 s, say · session 1 stopped (`000584`) | 130, 1354, 400 × 24 | 2× |
 | `legend/ws-modes.png` | still 211.4 s, memory · the Workspace view (`002114`) | 674, 199, 222 × 40 | 2× |
-| `legend/g-session.png` | still 159.2 s, memory · Graph (`001592`) | 1302, 780, 62 × 62 | 3× |
-| `legend/g-revision.png` | still 159.2 s, memory · Graph (`001592`) | 941, 912, 38 × 40 | 3× |
-| `legend/g-decision.png` | still 159.2 s, memory · Graph (`001592`) | 754, 644, 38 × 38 | 3× |
-| `legend/g-packet.png` | still 159.2 s, memory · Graph (`001592`) | 1127, 704, 38 × 38 | 3× |
+| `legend/g-session.png` | still 159.2 s, memory · Graph (`001592`) | 1302, 780, 62 × 62 | 2× |
+| `legend/g-revision.png` | still 159.2 s, memory · Graph (`001592`) | 941, 912, 38 × 40 | 2× |
+| `legend/g-decision.png` | still 159.2 s, memory · Graph (`001592`) | 754, 644, 38 × 38 | 2× |
+| `legend/g-packet.png` | still 159.2 s, memory · Graph (`001592`) | 1127, 704, 38 × 38 | 2× |
 | `legend/g-words.png` | still 159.2 s, memory · Graph (`001592`) | 790, 888, 36 × 36 | 3× |
-| `legend/g-task.png` | still 159.2 s, memory · Graph (`001592`) | 941, 670, 38 × 38 | 3× |
-| `legend/g-artifact.png` | still 159.2 s, memory · Graph (`001592`) | 1500, 826, 38 × 38 | 3× |
-| `legend/g-harness.png` | still 159.2 s, memory · Graph (`001592`) | 1500, 705, 38 × 38 | 3× |
-| `legend/g-workspace.png` | still 159.2 s, memory · Graph (`001592`) | 754, 522, 38 × 38 | 3× |
-| `legend/g-revision-sel.png` | still 159.2 s, memory · Graph (`001592`) | 928, 778, 64 × 64 | 3× |
-| `legend/g-edge.png` | still 159.2 s, memory · Graph (`001592`) | 984, 796, 320 × 28 | 2× |
+| `legend/g-task.png` | still 159.2 s, memory · Graph (`001592`) | 941, 670, 38 × 38 | 2× |
+| `legend/g-artifact.png` | still 159.2 s, memory · Graph (`001592`) | 1500, 826, 38 × 38 | 2× |
+| `legend/g-harness.png` | still 159.2 s, memory · Graph (`001592`) | 1500, 705, 38 × 38 | 2× |
+| `legend/g-workspace.png` | still 159.2 s, memory · Graph (`001592`) | 754, 522, 38 × 38 | 2× |
+| `legend/g-revision-sel.png` | still 159.2 s, memory · Graph (`001592`) | 928, 778, 64 × 64 | 2× |
+| `legend/g-edge.png` | still 159.2 s, memory · Graph (`001592`) | 1100, 797, 210 × 26 | 2× |
 | `legend/panel-tabs.png` | still 1191.9 s, finale (`011919`) | 2190, 42, 312 × 36 | 2× |
 | `legend/panel-composer.png` | still 1191.9 s, finale (`011919`) | 2194, 1244, 344 × 132 | 2× |
 | `legend/chat-you.png` | still 294.5 s, build · the Overseer's message in the chat (`002945`) | 2252, 174, 276 × 64 | 2× |
@@ -152,12 +152,12 @@ Each icon of part 2: the still it is cut from, the rectangle (left, top, width �
 | `legend/chat-working.png` | still 294.5 s, build · the Overseer's message in the chat (`002945`) | 2206, 728, 216 × 92 | 2× |
 | `legend/chat-overseer.png` | still 387.5 s, build · by hand (`003875`) | 2252, 370, 278 × 60 | 2× |
 | `legend/chat-call.png` | still 294.5 s, build · the Overseer's message in the chat (`002945`) | 2206, 600, 316 × 20 | 2× |
-| `legend/rp-transport.png` | still 1191.9 s, finale (`011919`) | 1094, 1346, 106 × 34 | 3× |
-| `legend/rp-transport-replay.png` | still 458.2 s, replay · after Go to start (`004582`) | 1094, 1346, 106 × 34 | 3× |
+| `legend/rp-transport.png` | still 1191.9 s, finale (`011919`) | 1094, 1346, 106 × 34 | 2× |
+| `legend/rp-transport-replay.png` | still 458.2 s, replay · after Go to start (`004582`) | 1094, 1346, 106 × 34 | 2× |
 | `legend/rp-live.png` | still 501.9 s, replay · before Live (`005019`) | 2068, 1342, 98 × 38 | 2× |
-| `legend/rp-latest.png` | still 1191.9 s, finale (`011919`) | 2088, 1348, 56 × 24 | 3× |
-| `legend/rp-clock.png` | still 1191.9 s, finale (`011919`) | 126, 1340, 104 × 22 | 3× |
-| `legend/rp-scrubber.png` | still 458.2 s, replay · after Go to start (`004582`) | 230, 1318, 120 × 30 | 3× |
+| `legend/rp-latest.png` | still 1191.9 s, finale (`011919`) | 2088, 1348, 56 × 24 | 2× |
+| `legend/rp-clock.png` | still 1191.9 s, finale (`011919`) | 126, 1340, 104 × 22 | 2× |
+| `legend/rp-scrubber.png` | still 458.2 s, replay · after Go to start (`004582`) | 230, 1318, 120 × 30 | 2× |
 
 ## What has no picture
 
