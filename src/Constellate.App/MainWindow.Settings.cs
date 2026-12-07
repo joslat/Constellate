@@ -33,7 +33,7 @@ public sealed partial class MainWindow
         text.Measure(Size.Infinity);
         _navigationWidth = Math.Max(_navigationWidth, text.DesiredSize.Width);
         _navigationLabels.Add(text);
-        var mark = Label("⚙", 20);
+        var mark = Label("⚙", 22);
         mark.Width = 24;
         mark.TextAlignment = TextAlignment.Center;
         var button = _settingsButton = new Button
