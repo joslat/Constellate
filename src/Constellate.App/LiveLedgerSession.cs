@@ -1,3 +1,4 @@
+using System.Text.Json;
 using Constellate.Contracts;
 using Constellate.Mind.Host;
 
@@ -20,6 +21,8 @@ public sealed class LiveLedgerSession : IAsyncDisposable
     private readonly SemaphoreSlim sends = new(1, 1);
     private readonly object sync = new();
     private RecordedEvent[] previous;
+    /// <summary>The shared mind of the last read, as JSON, to tell an unchanged read from a changed one.</summary>
+    private string previousMind;
     private long? lifecycleVersion;
     private Task? reader;
     private Task? shutdown;
@@ -56,6 +59,7 @@ public sealed class LiveLedgerSession : IAsyncDisposable
         this.store = store; this.composer = composer; this.workspace = workspace; this.dispatch = dispatch;
         this.fileComposer = fileComposer;
         previous = records;
+        previousMind = JsonSerializer.Serialize(mind);
         lifecycleVersion = mind?.LifecycleVersion;
         Controller = new(ReplayDocument.Connected(workspace, records, mind));
         Controller.Connect(notice, selectedFileSource);
@@ -126,14 +130,21 @@ public sealed class LiveLedgerSession : IAsyncDisposable
                     records[i].Metadata.Late != previous[i].Metadata.Late ||
                     SceneEventJson.Serialize(records[i].Event) != SceneEventJson.Serialize(previous[i].Event))
                     throw new InvalidDataException("The ledger prefix changed.");
+            // Nothing new since the last read: the same events (checked above), the same metadata and the same shared mind. This
+            // reader decides it here, so an idle poll costs the window nothing; the window compared every event of the ledger once
+            // a second on its own thread (U1, docs/performance.md). A window whose feed was unavailable still receives it.
+            var mind = JsonSerializer.Serialize(snapshot.Mind);
+            var unchanged = records.Length == previous.Length && mind == previousMind &&
+                records.Select((record, index) => record.Metadata == previous[index].Metadata).All(same => same);
             var document = ReplayDocument.Connected(workspace, records, snapshot.Mind);
             lifecycleVersion = snapshot.Mind?.LifecycleVersion;
             Volatile.Write(ref previous, records);
+            previousMind = mind;
             var pending = Volatile.Read(ref pendingRuleAcknowledgement);
             var saved = pending is null ? null : RecordedRuleApproval(pending, records);
             Publish(() =>
             {
-                Controller.Receive(document);
+                if (!unchanged || !Controller.FeedAvailable) Controller.Receive(document);
                 if (pending is not null && saved is { } export && Controller.FollowingLive && !Controller.IsSending &&
                     Controller.View != ReplayView.Presence && Controller.SelectionKind == pending.Target.Kind && Controller.Selection == pending.Target.Id &&
                     ReferenceEquals(Interlocked.CompareExchange(ref pendingRuleAcknowledgement, null, pending), pending))
