@@ -69,9 +69,14 @@ constraint: the event's source is already unique.
 - `RealLedgerFlowTests.TheLedgerKeepsTheOwnersWorkspacePermissionItsOriginAndThatTheNarrowestWordWins` (host and real
   store): general once, revocation beats general, session stop, grant in force with its cap, one permission per session,
   the per-session permission with a chosen cap, and a forged owner staying raw-only.
-- `OverseerStandingTests` (app, headless): automatic sends with no click and each stop rule, no automatic send for a plan
-  written outside, the general default recorded once and not again after a revocation, and the click setting's routing.
-- `AppSettingsTests` (app): the settings catalog and store.
+- `OverseerStandingTests` (app, headless, live workspace with the controlled Claude Code child): automatic sends with no
+  click and each stop rule (every step ticked, the cap, a failed turn, a session you stopped, Take back), no automatic send
+  when the latest plan was written by a session Constellate did not start, and the general default recorded once and not
+  again after a revocation, across a reopened window.
+- `AppSettingsTests` (app): the settings catalog and store (round trip, defaults, environment override, unknown keys
+  ignored) and the panel built from them.
+- `ClickSettingTests` (app, headless): "Click opens: Inspector · Chat" routing a click on a file, a check, a session, a reply
+  and an Overseer message to the Conversation at that row, and a rule revision or a delivery to the Inspector.
 
 ## Not in this change
 
