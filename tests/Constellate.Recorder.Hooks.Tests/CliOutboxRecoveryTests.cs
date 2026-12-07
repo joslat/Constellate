@@ -307,7 +307,7 @@ public sealed class CliOutboxRecoveryTests
     }
 
     [Theory]
-    [InlineData(false)]
+    [SymbolicLinkInlineData(false)]
     [InlineData(true)]
     public async Task RedirectedOrNonprivatePublishedFilesAreRejectedWithoutSending(bool nonprivate)
     {

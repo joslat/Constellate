@@ -32,10 +32,10 @@ public sealed class StandardCliRealPathTests(ITestOutputHelper output)
     }
 
     [Theory]
-    [InlineData(false, false)]
-    [InlineData(false, true)]
-    [InlineData(true, false)]
-    [InlineData(true, true)]
+    [SymbolicLinkInlineData(false, false)]
+    [SymbolicLinkInlineData(false, true)]
+    [SymbolicLinkInlineData(true, false)]
+    [SymbolicLinkInlineData(true, true)]
     public void ExistingAndDanglingFileAndDirectorySymlinkLeavesAreRejected(bool directory, bool missingTarget)
     {
         var root = CreateRoot("link-leaf:" + directory + ":" + missingTarget);
@@ -56,8 +56,8 @@ public sealed class StandardCliRealPathTests(ITestOutputHelper output)
     }
 
     [Theory]
-    [InlineData(false)]
-    [InlineData(true)]
+    [SymbolicLinkInlineData(false)]
+    [SymbolicLinkInlineData(true)]
     public void MissingDescendantBelowExistingOrDanglingDirectorySymlinkIsRejected(bool missingTarget)
     {
         var root = CreateRoot("link-ancestor:" + missingTarget);
@@ -83,8 +83,8 @@ public sealed class StandardCliRealPathTests(ITestOutputHelper output)
     }
 
     [Theory]
-    [InlineData(false)]
-    [InlineData(true)]
+    [SymbolicLinkInlineData(false)]
+    [SymbolicLinkInlineData(true)]
     public void NewlyIntroducedFileOrDirectoryLinkAfterAcceptedMissingTailIsRejectedWithoutRepair(bool directory)
     {
         var root = CreateRoot("new-link:" + directory);
@@ -136,7 +136,7 @@ public sealed class StandardCliRealPathTests(ITestOutputHelper output)
 
     private static string CreateLink(string link, string target, bool directory)
     {
-        // Unavailable native link creation is a prerequisite failure, never a skip or fallback.
+        // Where the system allows links (SymbolicLinkFixtures), failing to create one is a failure, never a skip or fallback.
         if (directory) Directory.CreateSymbolicLink(link, target);
         else File.CreateSymbolicLink(link, target);
         Assert.True((File.GetAttributes(link) & FileAttributes.ReparsePoint) != 0, "fixture:actual-native-reparse-point-required");
