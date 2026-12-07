@@ -13,7 +13,7 @@ public static class RecordingReplay
     private const string SourceOwner = "constellate-recording-replay";
     private const EventCapabilities TrustedReplay = EventCapabilities.All &
         ~(EventCapabilities.ComposerWords | EventCapabilities.RuleRetention | EventCapabilities.TaskCreation | EventCapabilities.TaskLifecycle |
-            EventCapabilities.RuleRetraction | EventCapabilities.PersonalOverlay);
+            EventCapabilities.RuleRetraction | EventCapabilities.PersonalOverlay | EventCapabilities.OverseerPermission);
 
     public static Task<IReadOnlyList<RecordedEvent>> LoadAuthoredAsync(IMindStore store, string workspace,
         IReadOnlyList<SceneEvent> events, CancellationToken ct = default)
@@ -112,6 +112,8 @@ public static class RecordingReplay
                 context = context with { SourceOwner = RuleRetentionEvent.Owner, Capabilities = capability | EventCapabilities.RuleRetention };
             if (item.Expected == ProjectionDisposition.Applied && observed.Kind == SceneKind.PersonalItemOverlaid)
                 context = context with { SourceOwner = PersonalOverlayEvent.Owner, Capabilities = capability | EventCapabilities.PersonalOverlay };
+            if (item.Expected == ProjectionDisposition.Applied && observed.Kind == SceneKind.OverseerPermissionChanged)
+                context = context with { SourceOwner = OverseerPermissionEvent.Owner, Capabilities = capability | EventCapabilities.OverseerPermission };
             if (item.Expected == ProjectionDisposition.Applied && observed.Kind == SceneKind.RuleRetractionChanged)
                 context = context with { SourceOwner = RuleRetractionEvent.Owner, Capabilities = capability | EventCapabilities.RuleRetraction };
             if (item.Expected == ProjectionDisposition.Applied && observed.Kind is SceneKind.TaskCreated or SceneKind.TaskContinued)

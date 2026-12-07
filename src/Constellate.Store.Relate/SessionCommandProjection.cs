@@ -76,11 +76,14 @@ public sealed partial class RelateMindStore
             MATCH (s:Session {id:$session})
             CREATE (s)-[:HAS_COMMAND]->(c:SessionCommand {id:$id,action:$action,sequence:$sequence})
             SET c.target=$target,c.revision=$revision,c.overseerKey=$overseerKey,c.overseerRevision=$overseerRevision,
-                c.overseerPlan=$overseerPlan,c.overseerPermission=$overseerPermission,c.overseerStanding=$overseerStanding
+                c.overseerPlan=$overseerPlan,c.overseerPermission=$overseerPermission,c.overseerStanding=$overseerStanding,
+                c.overseerCap=$overseerCap,c.overseerGrant=$overseerGrant
             """, new
         {
             session, id, action, sequence = item.Seq, target, revision, overseerKey = overseer?.Key, overseerRevision = overseer?.Revision,
-            overseerPlan = plan?.Plan, overseerPermission = plan?.Permission.ToString("D"), overseerStanding = plan?.Standing
+            overseerPlan = plan?.Plan, overseerPermission = plan?.Permission.ToString("D"), overseerStanding = plan?.Standing,
+            // A standing permission's cap and, under the owner's workspace permission, its recorded grant (7 December).
+            overseerCap = plan is { Standing: true } ? (long?)plan.Cap : null, overseerGrant = plan?.Grant
         });
     }
 

@@ -72,6 +72,9 @@ public sealed partial class RelateMindStore
             case SceneKind.PersonalItemOverlaid:
                 await ProjectPersonalOverlayAsync(tx, e);
                 break;
+            case SceneKind.OverseerPermissionChanged:
+                await ProjectOverseerPermissionAsync(tx, e);
+                break;
             case SceneKind.RuleRetractionChanged:
                 return await ProjectRuleRetractionAsync(tx, e, ct);
             case SceneKind.WorktreeObserved:

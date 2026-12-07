@@ -26,14 +26,25 @@ public sealed record OverseerReceivedItem(string Key, string Revision, string Ki
 /// The Overseer's drafted follow-up on the work plan (W3). Its words are fixed by <see cref="Compose"/>: the open step
 /// numbers and the first open step's own words from the latest recorded <see cref="PlanPath"/>, then the practices and
 /// preferences the session received and the items kept for its own task, whatever their kind, word for word. It asks; it grades nothing, approves nothing and ticks nothing. It is
-/// sent once per click of the owner, or under a standing permission for one session with a cap of <see cref="StandingCap"/>
-/// messages. <see cref="Permission"/> names that permission and <see cref="Ordinal"/> is this message's place in it.
+/// sent once per click of the owner, or under a standing permission for one session with a cap of <see cref="Cap"/>
+/// messages (<see cref="StandingCap"/> unless the owner chose another, 1 to 10). <see cref="Permission"/> names that permission
+/// and <see cref="Ordinal"/> is this message's place in it. Under the owner's workspace permission (7 December), <see cref="Grant"/>
+/// names the recorded grant it was sent under, with that grant's cap; such a message is sent with no click.
 /// </summary>
 public sealed record OverseerPlanFollowUp(string Plan, IReadOnlyList<int> Open, string Step,
     IReadOnlyList<OverseerReceivedItem> Received, Guid Permission, bool Standing, int Ordinal)
 {
     public const string PlanPath = "PLAN.md";
     public const int StandingCap = 5;
+    /// <summary>The most messages one standing permission can admit, whatever cap the owner chose.</summary>
+    public const int MaxCap = 10;
+
+    /// <summary>The cap of a standing permission: the messages it admits to this session. 1 for a message given once.</summary>
+    public int Cap { get; init; } = StandingCap;
+
+    /// <summary>The source of the recorded workspace grant this message was sent under, or null for a permission given in the
+    /// window for one session (7 December; see docs/contract-decisions-overseer-standing.md).</summary>
+    public string? Grant { get; init; }
     public const int MaxOpen = 64;
     /// <summary>The highest step number a follow-up can name.</summary>
     public const int MaxStep = MaxOpen * 16;
@@ -68,15 +79,22 @@ public sealed record OverseerPlanFollowUp(string Plan, IReadOnlyList<int> Open, 
         };
     }
 
-    public object ToPayload() => new
+    public object ToPayload()
     {
-        plan = Plan, open = Open, step = Step,
-        // A workspace item keeps the original shape; a task or personal item says its scope (W5).
-        received = Received.Select(item => item.Scope == DecisionScope.Workspace
-            ? (object)new { key = item.Key, revision = item.Revision, kind = item.Kind, text = item.Text }
-            : new { key = item.Key, revision = item.Revision, kind = item.Kind, text = item.Text, scope = item.Scope }).ToArray(),
-        permission = Permission.ToString("D"), standing = Standing, ordinal = Ordinal
-    };
+        var payload = new Dictionary<string, object>
+        {
+            ["plan"] = Plan, ["open"] = Open, ["step"] = Step,
+            // A workspace item keeps the original shape; a task or personal item says its scope (W5).
+            ["received"] = Received.Select(item => item.Scope == DecisionScope.Workspace
+                ? (object)new { key = item.Key, revision = item.Revision, kind = item.Kind, text = item.Text }
+                : new { key = item.Key, revision = item.Revision, kind = item.Kind, text = item.Text, scope = item.Scope }).ToArray(),
+            ["permission"] = Permission.ToString("D"), ["standing"] = Standing, ["ordinal"] = Ordinal
+        };
+        // A standing message with the cap of 6 December keeps the original shape; another cap, or a workspace grant, says so.
+        if (Standing && (Cap != StandingCap || Grant is not null)) payload["cap"] = Cap;
+        if (Grant is not null) payload["grant"] = Grant;
+        return payload;
+    }
 
     public static OverseerPlanFollowUp FromPayload(JsonElement value) => new(value.GetProperty("plan").GetString()!,
         value.GetProperty("open").EnumerateArray().Select(item => item.GetInt32()).ToArray(), value.GetProperty("step").GetString()!,
@@ -84,7 +102,11 @@ public sealed record OverseerPlanFollowUp(string Plan, IReadOnlyList<int> Open, 
             item.GetProperty("revision").GetString()!, item.GetProperty("kind").GetString()!, item.GetProperty("text").GetString()!)
             { Scope = item.TryGetProperty("scope", out var scope) ? scope.GetString()! : DecisionScope.Workspace }).ToArray(),
         Guid.ParseExact(value.GetProperty("permission").GetString()!, "D"), value.GetProperty("standing").GetBoolean(),
-        value.GetProperty("ordinal").GetInt32());
+        value.GetProperty("ordinal").GetInt32())
+    {
+        Cap = value.TryGetProperty("cap", out var cap) ? cap.GetInt32() : StandingCap,
+        Grant = value.TryGetProperty("grant", out var grant) ? grant.GetString() : null
+    };
 }
 
 /// <summary>Identity of one user action and the independent facts received from its owned process.</summary>

@@ -29,6 +29,8 @@ public sealed class MindHost : IAsyncDisposable
     public RuleRetentionService RuleRetention { get; }
     /// <summary>The personal overlay (W5): owned application actions with no route and no tool.</summary>
     public PersonalOverlayService PersonalOverlay { get; }
+    /// <summary>The owner's standing permission for the Overseer (7 December): owned application actions with no route and no tool.</summary>
+    public OverseerPermissionService OverseerPermission { get; }
     public WorkspaceTaskService WorkspaceTasks { get; }
     public HandoffService? Handoffs { get; }
     public HostInteractionMemory? Memory { get; }
@@ -45,12 +47,13 @@ public sealed class MindHost : IAsyncDisposable
         RuleRetentionService ruleRetention, WorkspaceTaskService workspaceTasks, EvidenceReadObservations evidenceReads, ClaudeSubagentObservations subagents,
         WorktreeObservations worktrees, HandoffService? handoffs, HostInteractionMemory? memory,
         MindDispatcher taskReceipts, ConcurrentDictionary<string, SourceRegistration> registrations, string workspace,
-        PersonalOverlayService personalOverlay)
+        PersonalOverlayService personalOverlay, OverseerPermissionService overseerPermission)
     {
         this.workspace = workspace;
         _application = application; Address = address; Composer = composer; ResetBalances = resetBalances; RuleRetention = ruleRetention;
         WorkspaceTasks = workspaceTasks;
         PersonalOverlay = personalOverlay;
+        OverseerPermission = overseerPermission;
         this.taskReceipts = taskReceipts;
         this.registrations = registrations;
         this.evidenceReads = evidenceReads; this.subagents = subagents; this.worktrees = worktrees; Handoffs = handoffs; Memory = memory;
@@ -194,7 +197,7 @@ public sealed class MindHost : IAsyncDisposable
             return new MindHost(app, new Uri(addresses.Addresses.Single()), new ComposerService(store, options.Workspace, options.ComposerHarness),
                 new EnteredResetBalanceService(store, options.Workspace), new RuleRetentionService(store, options.Workspace), new WorkspaceTaskService(store, options.Workspace),
                 evidenceReads, subagents, worktrees, handoffs, memory, dispatcher, registry, options.Workspace,
-                new PersonalOverlayService(store, options.Workspace));
+                new PersonalOverlayService(store, options.Workspace), new OverseerPermissionService(store, options.Workspace));
         }
         catch
         {

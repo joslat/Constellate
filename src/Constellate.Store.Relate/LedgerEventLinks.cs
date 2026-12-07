@@ -18,6 +18,7 @@ public sealed partial class RelateMindStore
     private const string RecordsRevision = RecordedEvent + "(n:Revision {id:$id}) CREATE (e)-[:RECORDS]->(n)";
     private const string RecordsProposal = RecordedEvent + "(n:LedgerProposal {revision:$id}) CREATE (e)-[:RECORDS]->(n)";
     private const string RecordsApproval = RecordedEvent + "(n:LedgerApproval {candidate:$id,interaction:$interaction}) CREATE (e)-[:RECORDS]->(n)";
+    private const string RecordsOverseerPermission = RecordedEvent + "(n:OverseerPermission {source:$id}) CREATE (e)-[:RECORDS]->(n)";
 
     /// <summary>Runs once, in the transaction that creates the applied event. Raw-only events are never linked.</summary>
     private async Task LinkRecordedAsync(IAsyncQueryRunner tx, SceneEvent e)
@@ -55,6 +56,9 @@ public sealed partial class RelateMindStore
                 break;
             case SceneKind.RuleRetentionChanged:
                 await Link(RecordsRevision, Text(p.GetProperty("Revision"), "id"));
+                break;
+            case SceneKind.OverseerPermissionChanged:
+                await Link(RecordsOverseerPermission, e.SourceId);
                 break;
         }
 

@@ -60,6 +60,9 @@ public sealed record EventContext(
         if (observed.Kind == SceneKind.RuleRetentionChanged)
             return NormalizedHow == Observed.Observed && SourceOwner == RuleRetentionEvent.Owner &&
                 Capabilities.HasFlag(EventCapabilities.RuleRetention | EventCapabilities.HostIdentity);
+        if (observed.Kind == SceneKind.OverseerPermissionChanged)
+            return NormalizedHow == Observed.Observed && SourceOwner == OverseerPermissionEvent.Owner &&
+                Capabilities.HasFlag(EventCapabilities.OverseerPermission | EventCapabilities.HostIdentity);
         if (observed.Kind == SceneKind.PersonalItemOverlaid)
             return NormalizedHow == Observed.Observed && SourceOwner == PersonalOverlayEvent.Owner &&
                 Capabilities.HasFlag(EventCapabilities.PersonalOverlay | EventCapabilities.HostIdentity);
@@ -170,7 +173,9 @@ public enum EventCapabilities
     TaskLifecycle = 1 << 19,
     RuleRetraction = 1 << 20,
     PersonalOverlay = 1 << 21,
-    All = (1 << 22) - 1
+    /// <summary>The owner's standing permission for the Overseer, recorded by the host after an act in the window (7 December).</summary>
+    OverseerPermission = 1 << 22,
+    All = (1 << 23) - 1
 }
 
 /// <summary>Host-derived identities, never native hook JSON or model-selected authority.</summary>

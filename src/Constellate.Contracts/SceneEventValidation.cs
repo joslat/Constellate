@@ -21,7 +21,8 @@ public static partial class SceneEventValidation
         if (observed.Harness == HarnessId.None && (observed.Session is not null ||
             observed.Kind is not (SceneKind.TurnEnded or SceneKind.InputAnswered or SceneKind.RuleRetentionChanged or SceneKind.TaskCreated or
                 SceneKind.TaskFinished or SceneKind.SessionEndRequested or SceneKind.TaskArchiveChanged or SceneKind.SessionCommandRequested or
-                SceneKind.RuleRetractionChanged or SceneKind.PersonalItemOverlaid or SceneKind.TaskContinued)))
+                SceneKind.RuleRetractionChanged or SceneKind.PersonalItemOverlaid or SceneKind.TaskContinued or
+                SceneKind.OverseerPermissionChanged)))
             Invalid("No-harness observations are limited to sessionless human actions.");
     }
 
@@ -59,6 +60,8 @@ public static partial class SceneEventValidation
             return SessionCommand(observed);
         if (observed.Kind == SceneKind.RuleRetractionChanged)
             return RuleRetraction(observed);
+        if (observed.Kind == SceneKind.OverseerPermissionChanged || payload.TryGetProperty("overseerPermissionProtocol", out _))
+            return OverseerPermission(observed);
         if (observed.Kind == SceneKind.PersonalItemOverlaid || payload.TryGetProperty("personalOverlayProtocol", out _))
             return PersonalOverlay(observed);
         if (observed.Kind == SceneKind.RuleRetentionChanged || payload.TryGetProperty("ruleRetentionProtocol", out _))
