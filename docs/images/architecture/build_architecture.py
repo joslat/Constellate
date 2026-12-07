@@ -6,12 +6,13 @@ Writes, from the coordinates and words below (nothing is generated from data):
 
 * docs/images/architecture/architecture.svg  1920 by 1080, with subsets of Inter and JetBrains Mono (SIL Open Font
   Licence 1.1) and the Relate mark embedded, so it reads the same in a browser, on GitHub and in a video editor.
-* docs/images/brand/intro/arch-v2/            the standalone film (about 29 s, no sound): the whole design dashed and
-  dim, then the camera pushes in on each band as what works today lights, then inside the ledger who still holds a
-  replaced rule and the path from a passing check back to your sentence, then the strip of ways to read it without the
-  app, and an end card with the titles only.
-* docs/images/brand/intro/arch-v2-short/      the cut for the main film (about 11.5 s): the design dim, every band
-  lights at once, then the ledger: who still holds a replaced rule, and the path back to your sentence.
+* docs/images/brand/intro/arch-v2/            the standalone film (about 33 s, no sound): the whole design dashed and
+  dim, then the camera pushes in on each band as what works today lights, then inside the ledger why it is a graph,
+  who still holds a replaced rule (the Importer and the Proposer) and the path from a passing check back to your
+  sentence, then the strip of ways to read it without the app, and an end card with the titles only, still at the end.
+* docs/images/brand/intro/arch-v2-short/      the cut for the main film (about 15 s): the design dim, every band
+  lights at once, then the ledger: why it is a graph, who still holds a replaced rule, and the path back to your
+  sentence.
 * docs/images/architecture/architecture.png  only with --chrome: a headless screenshot of the SVG.
 
 The drawing is in Starchart, a visual notation for coding agents (docs/design/agentic-workspace-visual-language.md and
@@ -130,6 +131,7 @@ class Text:
     anchor: str = "start"
     cls: str = "ts"
     spacing: float = 0
+    end_dy: float = 0   # in the film's end card, how far the words move down to sit in the middle of their box
 
     def bounds(self) -> tuple[float, float]:
         w = text_width(self.s, self.size, self.weight, self.mono, self.spacing)
@@ -149,6 +151,8 @@ class Text:
                  f'font-family="{family}"', f'font-size="{self.size:g}"', f'fill="{self.fill}"']
         if FILM_BUILD:
             attrs.append(f'data-lit="{self.fill}"')
+            if abs(self.end_dy) >= 2:
+                attrs.append(f'data-end-dy="{self.end_dy:.1f}"')
         if self.weight != 400:
             attrs.append(f'font-weight="{self.weight}"')
         if self.anchor != "start":
@@ -159,7 +163,8 @@ class Text:
 
 
 ELEMENTS: list[str] = []
-TOP: list[str] = []                                      # the title row: the kicker, the title and the key
+OVERLAY: list[str] = []                                  # knocked-out link words: in the film, above the particles
+TOP: list[str] = []                                    # the title row: the kicker, the title and the key
 CHECKS: list[tuple[str, Text, float, float, str]] = []   # (where, text, left, right, background)
 SEGMENTS: list[tuple[str, tuple[float, float, float, float], frozenset]] = []   # drawn lines, for the line-through-word check
 PARTICLES: list[dict] = []                               # solid links that carry particles in the film
@@ -167,11 +172,20 @@ STATUS_ROWS: list[tuple[str, str, str]] = []             # (id, status, band) fo
 KEY_ROWS: list[tuple[float, float]] = []                 # (baseline, left) of each row of the key
 
 
+def stays_at_end(t: Text) -> bool:
+    """Whether a line of a box stays on the film's end card: titles, status tags and the lines marked "keep" do;
+    sentences ("ts") and command lines ("tm") leave, as the film's end scene says."""
+    classes = t.cls.split()
+    return "keep" in classes or not ({"ts", "tm"} & set(classes))
+
+
 def box(id_: str, status: str, band: str, x: float, y: float, w: float, h: float, texts: list[Text],
         marks: str = "", strong: bool = False, pad: float = 18, background: str | None = None, tag: str | None = None,
-        tag_y: float | None = None) -> None:
+        tag_y: float | None = None, end_center: bool = True, end_bottom: float | None = None) -> None:
     """A component: a rounded box, its marks and its words. Every line must fit inside the box. A tag, right-aligned on
-    the first line, says the status in words: "built, not yet run" or "next"."""
+    the first line, says the status in words: "built, not yet run" or "next". On the film's end card the lines that stay
+    move down together to the middle of the box (or of its part above `end_bottom`, where chips sit), so that no box
+    shows a title pinned to its top over an empty frame."""
     fill = {"ok": RAISED, "built": BUILT_FILL, "next": PANEL}[status]
     background = background or fill
     frame_cls = "fr strong" if strong else "fr"
@@ -184,6 +198,13 @@ def box(id_: str, status: str, band: str, x: float, y: float, w: float, h: float
         if texts[0].bounds()[1] + 10 > tag_text.bounds()[0] and abs(texts[0].y - tag_text.y) < 1:
             raise SystemExit(f"{id_}: '{texts[0].s}' runs into its tag '{tag}'")
         texts = texts + [tag_text]
+    remaining = [t for t in texts if stays_at_end(t)]
+    if end_center and remaining and len(remaining) < len(texts):
+        top = min(t.y - 0.73 * t.size for t in remaining)
+        bottom = max(t.y for t in remaining)
+        dy = (y + (end_bottom if end_bottom is not None else y + h)) / 2 - (top + bottom) / 2
+        for t in remaining:
+            t.end_dy = dy
     for t in texts:
         if status == "next":
             t.fill = TEXT3
@@ -292,7 +313,7 @@ def segments_of(where: str, d: str, exempt: frozenset = frozenset()) -> None:
 
 def link(id_: str, status: str, band: str, d: str, colour: str, particles: bool = True, width: float = 2.5,
          arrow: bool = True, spacing: float | None = None, bead: float | None = None, speed: float | None = None,
-         exempt: frozenset = frozenset()) -> None:
+         exempt: frozenset = frozenset(), start: float | None = None) -> None:
     """A link, drawn in the direction of what flows. In the film it lights with `band`: the later of its two ends."""
     marker = {TEXT: "ah-text", TEXT2: "ah-grey", CC: "ah-cc", OVERSEER: "ah-violet"}[colour]
     dash = '' if status == "ok" else ' stroke-dasharray="8 6"'
@@ -303,20 +324,25 @@ def link(id_: str, status: str, band: str, d: str, colour: str, particles: bool 
     segments_of(id_, d, exempt)
     if status == "ok" and particles:
         PARTICLES.append({"id": id_, "d": d, "colour": colour, "band": band, "length": path_length(d),
-                          "spacing": spacing or SPACING, "bead": bead or 0.1, "speed": speed or SPEED})
+                          "spacing": spacing or SPACING, "bead": bead or 0.1, "speed": speed or SPEED,
+                          # the dash offset a stream starts from: 0 puts a particle at the link's start
+                          "start": (spacing or SPACING) * 0.6 if start is None else start})
 
 
 def label(id_: str, band: str, texts: list[Text], background: str = GROUND, status: str = "ok",
           knockout: bool = False) -> None:
-    """Words on a link. With knockout, a patch of the ground sits behind them, so the link passes under the words."""
+    """Words on a link. With knockout, a patch of the ground sits behind them, so the link passes under the words; in the
+    film such words are drawn above the particles, so a particle passes under them too and never runs across a word."""
     patch = ""
     if knockout:
         left = min(t.bounds()[0] for t in texts) - 10
         right = max(t.bounds()[1] for t in texts) + 10
         top = min(t.vbounds()[0] for t in texts) - 4
         bottom = max(t.vbounds()[1] for t in texts) + 4
-        patch = f'<rect x="{left:.0f}" y="{top:.0f}" width="{right - left:.0f}" height="{bottom - top:.0f}" fill="{background}"/>'
-    ELEMENTS.append(f'<g id="{id_}" class="lb {status} {band}">' + patch + "".join(t.svg() for t in texts) + "</g>")
+        patch = (f'<rect class="lp" x="{left:.0f}" y="{top:.0f}" width="{right - left:.0f}" height="{bottom - top:.0f}"'
+                 f' fill="{background}"/>')
+    (OVERLAY if knockout else ELEMENTS).append(
+        f'<g id="{id_}" class="lb {status} {band}">' + patch + "".join(t.svg() for t in texts) + "</g>")
     for t in texts:
         CHECKS.append((id_, t, -1e9, 1e9, background))
 
@@ -427,7 +453,9 @@ def top_row(film: bool) -> None:
 # session received; the row headers name the node labels of the schema. On the left, the Importer still holds the
 # replaced revision and its file failed (23 of 24); on the right, the Fixer received revision 2 and its file passed. Under
 # revision 2: your sentence it was derived from, the session that proposed it, the failed check that supported it, and
-# your approval. Every relationship is one the recorded store holds (demo/constellate-loop.rl).
+# your approval. The Proposer is the second session that still holds the replaced revision (it made no file), so its own
+# packet runs to the replaced revision too: demo/queries/01-stale-work.cypher returns the Importer and the Proposer.
+# Every relationship is one the recorded store holds (demo/constellate-loop.rl), and SUPERSEDES is one hop there.
 XA, XB, XP, XS = 880, 1090, 1220, 960      # the stale column, the passing column, the approval, the proposer
 GY = [580, 625, 670, 715, 780, 834]        # check, artifact, session, packet, revision, and the row under revision 2
 TRACE_D = f"M {XB} {GY[0]} V {GY[5]}"
@@ -445,13 +473,15 @@ def ledger_graph(film: bool) -> str:
         out.append(f'<path id="trace" d="{TRACE_D}" fill="none" stroke="{TEXT}" stroke-width="6" stroke-linecap="round"'
                    f' stroke-linejoin="round" opacity="0"/>')
 
-    def edge(id_: str, d: str, words: str, at: tuple[float, float], anchor: str = "middle", stale: bool = False,
+    def edge(id_: str, d: str, words: str, at: tuple[float, float] = (0, 0), anchor: str = "middle", stale: bool = False,
              knockout: bool = False) -> None:
+        """A relationship. With no words, it repeats a type the column beside it already names."""
         cls = "ge op stale" if stale else "ge op"
         out.append(f'<path class="{cls}" d="{d}" fill="none" stroke="{TEXT2}" stroke-width="2" marker-end="url(#ah-small)"/>')
-        t = T(at[0], at[1], words, 16, fill=TEXT3, mono=True, anchor=anchor, cls="tg")
-        (knock if knockout else texts).append(t)
-        segments_of(f"ledger {words}", d, frozenset({words}) if knockout else frozenset())
+        if words:
+            t = T(at[0], at[1], words, 16, fill=TEXT3, mono=True, anchor=anchor, cls="tg")
+            (knock if knockout else texts).append(t)
+        segments_of(f"ledger {words or id_}", d, frozenset({words}) if knockout else frozenset())
 
     def note(x: float, y: float, words: str, anchor: str = "start", fill: str = TEXT2, cls: str = "ts") -> None:
         texts.append(T(x, y, words, 16, fill=fill, anchor=anchor, cls=cls))
@@ -468,18 +498,25 @@ def ledger_graph(film: bool) -> str:
         edge("pr", f"M {x} {GY[2] - 13} V {GY[1] + 12}", "PRODUCED", (lx, mid[1]), anchor, stale)
         edge("re", f"M {x} {GY[2] + 13} V {GY[3] - 11}", "RECEIVED", (lx, mid[2]), anchor, stale)
         edge("in", f"M {x} {GY[3] + 9} V {GY[4] - 16}", "INCLUDES", (lx, mid[3]), anchor, stale)
-    # SUPERSEDES, revision 2 to the one it replaced, drawn as a chain: the query follows it to any length (*1..).
-    edge("su", f"M {XB - 14} {GY[4]} H {XA + 16}", "SUPERSEDES*1..", (XA + 24, GY[4] - 10), "start", stale=True)
-    chevrons = " ".join(f"M {cx + 4} {GY[4] - 5} L {cx - 2} {GY[4]} L {cx + 4} {GY[4] + 5}" for cx in (1052, 1030, 1008))
-    out.append(f'<path class="ge op stale" d="{chevrons}" fill="none" stroke="{TEXT2}" stroke-width="2"'
-               f' stroke-linecap="round" stroke-linejoin="round"/>')
+    # SUPERSEDES, revision 2 to the one it replaced: one hop, as the recorded store holds it. The query follows it to any
+    # length (*1..); the document says so, and the note says that here it is one hop.
+    edge("su", f"M {XB - 14} {GY[4]} H {XA + 16}", "SUPERSEDES", (XA + 20, GY[4] - 10), "start", stale=True)
+    note(XA + 20 + text_width("SUPERSEDES", 16, 400, True) + 6, GY[4] - 10, "one hop", fill=TEXT3, cls="tg")
+    # The second holder: the Proposer received its own packet with the replaced revision and nothing newer, and made no
+    # file (the demo query's second row). Its RECEIVED and INCLUDES run on the diagonal from it to the replaced revision.
+    ux, uy = XA - XS, GY[4] - GY[5]
+    ul = math.hypot(ux, uy)
+    ux, uy = ux / ul, uy / ul
+    qx, qy = XS + 49.7 * ux, GY[5] + 49.7 * uy     # the Proposer's packet, between its hexagon and the diamond
+    edge("pr-re", f"M {XS + 14 * ux:.1f} {GY[5] + 14 * uy:.1f} L {qx - 12.9 * ux:.1f} {qy - 12.9 * uy:.1f}", "", stale=True)
+    edge("pr-in", f"M {qx + 11.9 * ux:.1f} {qy + 11.9 * uy:.1f} L {XA - 12.1 * ux:.1f} {GY[4] - 12.1 * uy:.1f}", "", stale=True)
     # Revision 2's proposal and permission: proposed by a session, supported by the failed check, derived from your
     # sentence, approved by your approval.
     edge("sb", f"M {XB - 7} {GY[4] - 7} L {XA + 10} {GY[0] + 10}", "SUPPORTED_BY",
          ((XA + XB) / 2 + 1.5, (GY[0] + GY[4]) / 2 + 7), knockout=True)
     edge("df", f"M {XB} {GY[4] + 14} V {GY[5] - 12}", "DERIVED_FROM", (XB + 12, (GY[4] + 14 + GY[5] - 12) / 2 + 5), "start")
     edge("ap", f"M {XP - 11} {GY[4]} H {XB + 15}", "APPROVES", (XP - 14, GY[4] - 10), "end")
-    edge("pb", f"M {XB - 7} {GY[4] + 7} L {XS + 16} {GY[5]}", "PROPOSED_BY", (1012, GY[4] + 21), "end")
+    edge("pb", f"M {XB - 7} {GY[4] + 7} L {XS + 16} {GY[5]}", "PROPOSED_BY", (940, GY[4] + 19), "start")
 
     # The nodes.
     def check_mark(id_: str, x: float, y: float, passed: bool, cls: str) -> None:
@@ -506,7 +543,9 @@ def ledger_graph(film: bool) -> str:
                f' {XB - r},{GY[4]}" fill="{GROUND}" stroke="{TEXT2}" stroke-width="2"/>'
                f'<circle cx="{XB}" cy="{GY[4]}" r="4" fill="{TEXT}"/></g>')
     out.append(f'<g id="g-sentence" class="gs">{words_mark(XB, GY[5], 10.5)}</g>')
-    out.append(f'<g id="g-proposer" class="gs">{harness_mark(XS, GY[5], CC, "CC", "ok", film, r=15, where="ledger graph", width=2.5)}</g>')
+    out.append(f'<g id="g-proposer" class="gs stale">{harness_mark(XS, GY[5], CC, "CC", "ok", film, r=15, where="ledger graph", width=2.5)}</g>')
+    out.append(f'<g id="g3-packet" class="gs op stale"><rect class="gk" x="{qx - 9:.1f}" y="{qy - 9:.1f}" width="18" height="18"'
+               f' rx="3" fill="{GROUND}" stroke="{TEXT2}" stroke-width="2"/></g>')
     out.append(approval_mark(XP, GY[4], 10, id_="g-approval"))
 
     # What each node is in the recorded run.
@@ -518,7 +557,7 @@ def ledger_graph(film: bool) -> str:
     note(XB + 24, GY[2] + 5, "Fixer")
     note(XA - 22, GY[4] + 5, "replaced", "end", fill=TEXT3, cls="ts sw")
     note(XB + 20, GY[5] + 5, "your sentence")
-    note(XS - 22, GY[5] + 5, "Proposer", "end")
+    note(XS - 22, GY[5] + 5, "Proposer", "end", cls="ts sw")
     # The two questions the columns answer.
     note(GRAPH_LEFT + 1, GY[0] - 22, "Who still holds a replaced rule", fill=TEXT, cls="ts sw")
     note(GRAPH_RIGHT, GY[0] - 22, "Trace: back to your sentence", "end", fill=TEXT)
@@ -550,7 +589,7 @@ def level_chip(x: float, y: float, words: str, status: str) -> tuple[str, float]
 def draw(film: bool) -> str:
     global FILM_BUILD
     FILM_BUILD = film
-    ELEMENTS.clear(); CHECKS.clear(); PARTICLES.clear(); STATUS_ROWS.clear(); SEGMENTS.clear()
+    ELEMENTS.clear(); OVERLAY.clear(); CHECKS.clear(); PARTICLES.clear(); STATUS_ROWS.clear(); SEGMENTS.clear()
     T = Text
     top_row(film)
 
@@ -569,7 +608,7 @@ def draw(film: bool) -> str:
         T(160, 118, "The desktop app", 22, 600, TEXT, cls="tt"),
         T(160, 141, "Workspace, Timeline, Memory and Presence views,", cls="ts"),
         T(160, 163, "the Inspector and the Conversation; on Windows", cls="ts"),
-    ])
+    ], end_bottom=172)
     chip("app-platforms", "built", "b-you", 156, 172, 518, 24, "Its window on macOS and Linux", "built, not yet run", size=16)
     box("composer", "ok", "b-you", 726, 92, 478, 112, [
         T(746, 118, "The composer: no agent approves", 22, 600, TEXT, cls="tt"),
@@ -580,7 +619,7 @@ def draw(film: bool) -> str:
     box("permission", "ok", "b-you", 1386, 92, 478, 112, [
         T(1406, 118, "Your permission to the Overseer", 22, 600, TEXT, cls="tt"),
         T(1406, 141, "for one session: Keep going, after each stop", cls="ts"),
-    ])
+    ], end_bottom=150)
     chip("send-cap", "built", "b-you", 1402, 150, 446, 24, "Send once; a cap; taking it back", "built, not yet run", size=16)
     chip("settings", "built", "b-you", 1402, 178, 446, 24, "Settings: per workspace, or for all", "built, not yet run", size=16)
 
@@ -618,7 +657,7 @@ def draw(film: bool) -> str:
     t_host = T(676, 350, "Mind host", 26, 600, TEXT, cls="tt")
     box("mindhost", "ok", "b-memory", 656, 320, 618, 92, [
         t_host,
-        T(t_host.bounds()[1] + 16, 350, "the ledger's only writer, inside the app's process", cls="ts"),
+        T(t_host.bounds()[1] + 16, 350, "the ledger's only writer, inside the app's process", cls="ts keep"),
         T(676, 376, "read_decision list_decisions read_evidence propose_revision", 16, mono=True, cls="tm"),
         T(676, 400, "four MCP tools, none of them approves; on this computer only", cls="ts"),
     ])
@@ -632,8 +671,8 @@ def draw(film: bool) -> str:
     box("ledger", "ok", "b-memory", 656, 464, 618, 408, [
         T(714, 499, "Relate: the workspace ledger", 24, 600, TEXT, cls="tt"),
         T(676, 531, "given at", 16, fill=TEXT2, cls="ts"),
-        T(676, 864, "Left, in one query: 01-stale-work.cypher; the app asks in three statements", 16, fill=TEXT3, cls="ts"),
-    ], marks=relate_mark(676, 476, 28, film) + "".join(chips) + ledger_graph(film), strong=True)
+        T(676, 864, "Left: 01-stale-work.cypher returns both, the Importer and the Proposer", 16, fill=TEXT3, cls="ts"),
+    ], marks=relate_mark(676, 476, 28, film) + "".join(chips) + ledger_graph(film), strong=True, end_center=False)
     box("personal", "ok", "b-memory", 656, 908, 300, 50, [
         T(676, 930, "Your personal store", 18, 600, TEXT, cls="tt"),
         T(676, 950, "a Relate store; the app writes it", 16, cls="ts"),
@@ -649,7 +688,7 @@ def draw(film: bool) -> str:
     heading("head-overseer", "b-overseer", 1420, "The Overseer, on a leash", "in the app; rule-based, no model", 1860)
     box("overseer", "ok", "b-overseer", 1416, 320, 448, 78, [
         T(1500, 353, "Overseer", 24, 600, TEXT, cls="tt"),
-        T(1500, 379, "acts only with your permission", cls="ts"),
+        T(1500, 379, "acts only with your permission", cls="ts keep"),
     ], marks=overseer_mark(1458, 359, 25))
     box("stale", "ok", "b-overseer", 1416, 410, 448, 84, [
         T(1436, 438, "Notices a replaced rule", 22, 600, TEXT, cls="tt"),
@@ -672,8 +711,13 @@ def draw(film: bool) -> str:
 
     # ---- read without the app: four of Relate's own doors onto the stores committed in Git
     t_read = T(96, 1023, "Read it without the app", 20, 600, TEXT, cls="tt")
-    t_read2 = T(60, 1052, "Relate's own tools on the stores in Git", 16, fill=TEXT3, cls="tg")
-    ELEMENTS.append(f'<g id="head-readers" class="hd ok b-readers">{relate_mark(60, 1004, 26, film)}{t_read.svg()}{t_read2.svg()}</g>')
+    t_read2 = T(60, 1052, "Relate's own tools: stores in Git or exports", 16, fill=TEXT3, cls="tg")
+    # On the end card the strip's title and its mark move to the middle of the strip, level with the boxes' titles.
+    t_read.end_dy = 1030 - (t_read.y - 0.73 * t_read.size + t_read.y) / 2
+    read_mark = relate_mark(60, 1004, 26, film)
+    if film:
+        read_mark = read_mark.replace("<image ", f'<image data-end-dy="{t_read.end_dy:.1f}" ', 1)
+    ELEMENTS.append(f'<g id="head-readers" class="hd ok b-readers">{read_mark}{t_read.svg()}{t_read2.svg()}</g>')
     CHECKS.append(("head-readers", t_read, 95, 384, PANEL))
     CHECKS.append(("head-readers", t_read2, 59, 384, PANEL))
     for i, (id_, title_, sub, mono) in enumerate((
@@ -700,12 +744,10 @@ def draw(film: bool) -> str:
     link("l-next-harness", "next", "b-memory", "M 538 336 V 736 H 514", TEXT2, particles=False)
     link("l-observed", "ok", "b-memory", "M 514 440 H 636 V 396 H 656", CC)
     link("l-checks", "ok", "b-memory", "M 514 595 H 636 V 440", CC, arrow=False)
-    label("lb-observed", "b-memory", [T(588, 360, "tool calls,", 16, cls="ll", anchor="middle"),
-                                      T(588, 378, "files, turns", 16, cls="ll", anchor="middle"),
-                                      T(588, 396, "and checks:", 16, cls="ll", anchor="middle"),
-                                      T(588, 414, "observed", 16, cls="ll", anchor="middle")])
+    # One word in the gutter: the recorder's box and the checks' box already say what is observed.
+    label("lb-observed", "b-memory", [T(588, 429, "observed", 16, cls="ll", anchor="middle")])
     link("l-writer", "ok", "b-memory", "M 700 412 V 464", TEXT2)
-    label("lb-writer", "b-memory", [T(714, 434, "one writer, parameterized Cypher", 18, cls="ll"),
+    label("lb-writer", "b-memory", [T(714, 434, "one writer, parameterized Cypher", 18, cls="ll keep"),
                                     T(714, 455, "relate serve, Bolt on 127.0.0.1, Relate 1.0.1", 16, fill=TEXT3, mono=True,
                                       cls="ll")], background=PANEL)
     link("l-personal", "ok", "b-memory", "M 760 908 V 872", TEXT2)
@@ -716,9 +758,14 @@ def draw(film: bool) -> str:
                                      T(1345, 550, "ledger", 16, cls="ll", anchor="middle")])
     follow = "the Overseer's follow-ups: recorded, then sent to the session on your behalf"
     link("l-follow", "ok", "b-overseer", "M 1864 590 H 1872 V 977 H 52 V 364 H 64", OVERSEER,
-         spacing=FOLLOW_SPACING, bead=12, speed=FOLLOW_SPEED, exempt=frozenset({follow}))
+         spacing=FOLLOW_SPACING, bead=12, speed=FOLLOW_SPEED, exempt=frozenset({follow}), start=0)
     label("lb-follow", "b-overseer", [T(960, 983, follow, 16, cls="ll", anchor="middle")], knockout=True)
     return "\n".join(ELEMENTS)
+
+
+def overlay() -> str:
+    """The knocked-out link words of the last draw(): after every link in the picture, above the particles in the film."""
+    return "\n".join(OVERLAY)
 
 
 DEFS = f"""<defs>
@@ -870,8 +917,9 @@ CAM = 0.9            # seconds a camera move takes
 SPACING = 110        # pixels between particles, so each short link carries one
 SPEED = 200          # pixels a second
 BEAD = 10            # the diameter of a particle; a 2 px ring of the ground colour sets it off its line
-FOLLOW_SPACING = 1400   # the long follow-up loop carries two comets, not a chain
-FOLLOW_SPEED = 900      # fast enough to go round once while the Overseer is in view
+FOLLOW_SPACING = 1400   # the long follow-up loop carries two comets, not a chain; the first leaves the Overseer as its band lights
+FOLLOW_SPEED = 300      # one and a half times the other beads: a comet the eye can follow, not a streak
+STILL = 1.5             # seconds of the end card with no particle moving, so the last frame is still
 VIEW = (0, TOP_H, 1920, 1080 - TOP_H)   # the frame under the title row
 MAX_ZOOM = 2.2
 SHADE, SHADE_MOVING = 0.62, 0.15        # the shade outside the spotlight; lighter while the spotlight moves
@@ -899,11 +947,13 @@ ALL_BANDS = ["b-you", "b-harness", "b-memory", "b-overseer", "b-readers"]
 
 # Each cut is a list of scenes and captions. A band scene: the band that lights, when the camera starts to move (t0),
 # when the band lights (at), when it ends, the camera's stops (time, rectangle) and the part left in the light. A ledger
-# scene: who still holds a replaced rule lights in amber (stale), then the path from the passing check back to your
-# sentence (trace). An "all" scene lights every band in turn at full view. The end scene returns to the whole picture.
+# scene: the camera pushes in while the caption says why the ledger is a graph, then who still holds a replaced rule
+# lights in amber (stale: the Importer and the Proposer), then the path from the passing check back to your sentence
+# (trace). An "all" scene lights every band in turn at full view. The end scene returns to the whole picture.
+WHY_GRAPH = "<b>Markdown keeps the words.</b> The graph keeps who got them."
 CUTS = {
     "standalone": {
-        "dir": "arch-v2", "comp": "arch2", "duration": 29.5,
+        "dir": "arch-v2", "comp": "arch2", "duration": 33.2,
         "scenes": [
             {"kind": "band", "band": "b-you", "t0": 2.6, "at": 2.9, "end": 6.2, "hole": YOU_HOLE,
              "cams": [(2.6, (40, 84, 1180, 128)), (4.5, (700, 84, 1180, 128))]},
@@ -913,10 +963,10 @@ CUTS = {
              "cams": [(9.0, MEMORY_HOLE)]},
             {"kind": "band", "band": "b-overseer", "t0": 12.6, "at": 13.2, "end": 15.9, "hole": OVERSEER_HOLE,
              "cams": [(12.6, (1390, 234, 500, 580))]},
-            {"kind": "ledger", "t0": 15.9, "stale": 16.8, "trace": 19.3, "end": 22.2, "hole": LEDGER, "cam": LEDGER},
-            {"kind": "band", "band": "b-readers", "t0": 22.2, "at": 22.8, "end": 26.0, "hole": READERS_HOLE,
-             "cams": [(22.2, (30, 980, 1080, 100)), (24.2, (820, 980, 1070, 100))]},
-            {"kind": "end", "t0": 26.0},
+            {"kind": "ledger", "t0": 15.9, "stale": 20.5, "trace": 23.0, "end": 25.9, "hole": LEDGER, "cam": LEDGER},
+            {"kind": "band", "band": "b-readers", "t0": 25.9, "at": 26.5, "end": 29.7, "hole": READERS_HOLE,
+             "cams": [(25.9, (30, 980, 1080, 100)), (27.9, (820, 980, 1070, 100))]},
+            {"kind": "end", "t0": 29.7},
         ],
         "captions": [
             (0.0, 2.6, "What Constellate is meant to be"),
@@ -924,23 +974,25 @@ CUTS = {
             (6.8, 2.2, "<b>Today it drives</b> Claude Code."),
             (9.6, 3.0, "<b>One writer.</b> One ledger per workspace, in Relate."),
             (13.2, 2.7, "<b>The Overseer</b> acts only with your permission."),
-            (16.5, 2.8, "<b>Who still holds</b> the replaced rule?"),
-            (19.3, 3.0, "<b>A passing check</b> leads back to your sentence."),
-            (22.8, 3.2, "<b>Without the app:</b> Relate in a browser tab."),
-            (26.6, 2.9, "<b>Solid:</b> works today. <b>Dashed:</b> not yet."),
+            (16.5, 3.6, WHY_GRAPH),
+            (20.2, 2.8, "<b>Who still holds</b> the replaced rule?"),
+            (23.0, 3.0, "<b>A passing check</b> leads back to your sentence."),
+            (26.5, 3.2, "<b>Without the app:</b> Relate in a browser tab."),
+            (30.3, 2.9, "<b>Solid:</b> works today. <b>Dashed:</b> not yet."),
         ],
     },
     "short": {
-        "dir": "arch-v2-short", "comp": "arch2s", "duration": 11.6,
+        "dir": "arch-v2-short", "comp": "arch2s", "duration": 15.2,
         "scenes": [
             {"kind": "all", "at": 2.4, "step": 0.3, "end": 5.2},
-            {"kind": "ledger", "t0": 5.0, "stale": 5.9, "trace": 8.4, "end": 11.6, "hole": LEDGER, "cam": LEDGER},
+            {"kind": "ledger", "t0": 5.0, "stale": 9.5, "trace": 12.0, "end": 15.2, "hole": LEDGER, "cam": LEDGER},
         ],
         "captions": [
             (0.0, 2.4, "What Constellate is meant to be"),
             (2.5, 2.5, "<b>Lit:</b> what works today."),
-            (5.6, 2.6, "<b>Who still holds</b> the replaced rule?"),
-            (8.4, 3.2, "<b>A passing check</b> leads back to your sentence."),
+            (5.5, 3.6, WHY_GRAPH),
+            (9.2, 2.6, "<b>Who still holds</b> the replaced rule?"),
+            (12.0, 3.2, "<b>A passing check</b> leads back to your sentence."),
         ],
     },
 }
@@ -951,7 +1003,7 @@ def captions_of(cut: dict) -> list[dict]:
     return [{"id": f"cap-{i}", "start": s, "duration": d, "text": t} for i, (s, d, t) in enumerate(cut["captions"])]
 
 
-def film_html(cut: dict, body: str, top: str, faces: str) -> str:
+def film_html(cut: dict, body: str, over: str, top: str, faces: str) -> str:
     comp, duration = cut["comp"], cut["duration"]
     particles = "\n".join(
         f'<path id="ph-{p["id"][2:]}" class="pt {p["band"]}" d="{p["d"]}" fill="none" stroke="{GROUND}"'
@@ -974,7 +1026,8 @@ def film_html(cut: dict, body: str, top: str, faces: str) -> str:
             s["hole"] = list(s["hole"])
         scenes.append(s)
     trace = {"length": path_length(TRACE_D), "stops": TRACE_STOPS}
-    flows = [{"id": p["id"][2:], "band": p["band"], "spacing": p["spacing"], "speed": p["speed"]} for p in PARTICLES]
+    flows = [{"id": p["id"][2:], "band": p["band"], "spacing": p["spacing"], "speed": p["speed"], "start": p["start"]}
+             for p in PARTICLES]
     room = caption_room()
     return f"""<template>
   <style>
@@ -1000,6 +1053,7 @@ def film_html(cut: dict, body: str, top: str, faces: str) -> str:
 <g id="particles">
 {particles}
 </g>
+{over}
 <mask id="spot" maskUnits="userSpaceOnUse" x="-4000" y="-4000" width="12000" height="12000">
   <rect x="-4000" y="-4000" width="12000" height="12000" fill="white"/>
   <rect id="spot-hole" x="0" y="0" width="1920" height="1080" rx="18" fill="black" filter="url(#feather)"/>
@@ -1073,7 +1127,7 @@ def film_html(cut: dict, body: str, top: str, faces: str) -> str:
       for (const flow of flows.filter((f) => f.band === band)) {{
         const run = until - from, both = "#p-" + flow.id + ", #ph-" + flow.id;
         tl.fromTo(both, {{ opacity: 0 }}, {{ opacity: 1, duration: 0.3, ease: "power1.out", immediateRender: false }}, from);
-        tl.fromTo(both, {{ strokeDashoffset: flow.spacing * 0.6 }}, {{ strokeDashoffset: flow.spacing * 0.6 - flow.speed * run,
+        tl.fromTo(both, {{ strokeDashoffset: flow.start }}, {{ strokeDashoffset: flow.start - flow.speed * run,
           duration: run, ease: "none", immediateRender: false }}, from);
         if (fade) tl.to(both, {{ opacity: 0, duration: 0.4, ease: "power1.in" }}, until - 0.4);
       }}
@@ -1132,12 +1186,21 @@ def film_html(cut: dict, body: str, top: str, faces: str) -> str:
         to(all("#g1-revision .gk"), {{ stroke: "{TEXT3}", strokeWidth: 2, duration: 0.6, ease }}, s.t0);
         to(all("#ledger-graph .rg"), {{ strokeWidth: 2.5, duration: 0.6, ease }}, s.t0);
         to(all("#ledger-graph .hx polygon"), {{ strokeWidth: 2.5, duration: 0.6, ease }}, s.t0);
-        // Titles only: the names of the parts, their status words and the words that come from you stay; sentences, the
-        // ledger's words and the grey link words leave.
-        const quiet = (el) => el.classList.contains("ts") || el.classList.contains("tm") || el.closest("#ledger-graph") ||
-          (el.classList.contains("ll") && el.dataset.lit !== "{TEXT}") || (el.classList.contains("tg") && el.closest(".hd"));
+        // Titles only: the names of the parts, their status words, the words that come from you and the lines marked
+        // "keep" (the mind host is the ledger's only writer, with parameterized Cypher; the Overseer acts only with your
+        // permission) stay; other sentences, the ledger's words and the grey link words leave.
+        const quiet = (el) => !el.classList.contains("keep") && (el.classList.contains("ts") || el.classList.contains("tm") ||
+          el.closest("#ledger-graph") || (el.classList.contains("ll") && el.dataset.lit !== "{TEXT}") ||
+          (el.classList.contains("tg") && el.closest(".hd")));
         to(all("text").filter(quiet), {{ opacity: 0, duration: 0.6, ease }}, s.t0 + 0.3);
-        bands.forEach((b) => stream(b, s.t0 + 0.6, END, false));
+        // A knocked-out patch leaves with its words, so that no solid link is left with a gap ("not observed").
+        const patches = all(".lb").filter((g) => Array.from(g.querySelectorAll("text")).every(quiet))
+          .flatMap((g) => Array.from(g.querySelectorAll(".lp")));
+        to(patches.concat(all("#ledger-graph .kp")), {{ opacity: 0, duration: 0.6, ease }}, s.t0 + 0.3);
+        // What stays in a box moves to its middle, so no title sits pinned to the top of an empty frame.
+        to(all("[data-end-dy]"), {{ y: (i, el) => parseFloat(el.dataset.endDy), duration: 0.8, ease }}, s.t0 + 0.6);
+        // The streams run once more as the picture returns, then stop: the last {STILL} s are still.
+        bands.forEach((b) => stream(b, s.t0 + 0.6, END - {STILL}));
       }}
     }}
 
@@ -1167,16 +1230,18 @@ DESC = ("Four bands and a strip, drawn in Starchart, a visual notation for codin
         "built, not yet run; Codex and GitHub Copilot designed, next. Shared memory in Relate: the mind host, the "
         "ledger's only writer, with four MCP tools, writing with parameterized Cypher to relate serve over Bolt on "
         "127.0.0.1, Relate 1.0.1; the workspace ledger, a Relate store, with items given at the workspace and personal "
-        "levels today, at the task level built, not yet run, across harnesses designed; inside it two sessions of the "
+        "levels today, at the task level built, not yet run, across harnesses designed; inside it sessions of the "
         "recorded run: the Importer, whose file failed with 23 of 24 rows and which still holds the replaced revision, "
         "and the Fixer, whose file passed with 24 of 24 and which received revision 2; revision 2 supersedes the "
-        "replaced one, was proposed by the Proposer, supported by the failed check, derived from your sentence and "
-        "approved by your approval; your personal store, which the app writes and the mind host copies in; .mind/, "
-        "approved rules in Relate's Markdown format, in Git. The Overseer: notices a replaced rule and keeps a session "
-        "on your plan; finer permissions, budgets and hand-over, and an Overseer backed by a model designed, next. Read "
-        "it without the app: .rl stores in Git, a browser tab on Relate's WebAssembly build filled from exports, your "
-        "own agent on Relate's own MCP server, and one line in a terminal. Solid: works today. Dashed: built, not yet "
-        "run. Dashed and dim: designed, next. See docs/architecture.md.")
+        "replaced one, one hop in this run, was proposed by the Proposer, supported by the failed check, derived from "
+        "your sentence and approved by your approval; the Proposer received the replaced revision too and made no file, "
+        "so the query 01-stale-work.cypher returns both the Importer and the Proposer; your personal store, which the "
+        "app writes and the mind host copies in; .mind/, approved rules in Relate's Markdown format, in Git. The "
+        "Overseer: notices a replaced rule and keeps a session on your plan; finer permissions, budgets and hand-over, "
+        "and an Overseer backed by a model designed, next. Read it without the app, with Relate's own tools on the "
+        "stores in Git or their exports: .rl stores in Git, a browser tab on Relate's WebAssembly build filled from "
+        "exports, your own agent on Relate's own MCP server, and one line in a terminal. Solid: works today. Dashed: "
+        "built, not yet run. Dashed and dim: designed, next. See docs/architecture.md.")
 
 
 def index_html(cut: dict) -> str:
@@ -1243,7 +1308,7 @@ def main() -> None:
     FONTS["mono"] = Metrics(MONO)
 
     # The document's picture.
-    body = draw(film=False)
+    body = draw(film=False) + "\n" + overlay()
     verify()
     top = "\n".join(TOP)
     faces, _ = font_faces(used_chars(top + body, []), args.fonts, embed=True)
@@ -1262,17 +1327,18 @@ def main() -> None:
     # The film's drawing: the same layout without the title, which the captions replace; the title row stays still
     # above the camera. One drawing, two cuts.
     film_body = draw(film=True)
+    film_overlay = overlay()
     verify()
     film_top = "\n".join(TOP)
     for name, cut in CUTS.items():
         captions = captions_of(cut)
         verify_captions(captions)
         folder = os.path.join(INTRO, cut["dir"])
-        faces, files = font_faces(used_chars(film_top + film_body, captions), args.fonts, embed=False)
+        faces, files = font_faces(used_chars(film_top + film_body + film_overlay, captions), args.fonts, embed=False)
         os.makedirs(os.path.join(folder, "compositions"), exist_ok=True)
         os.makedirs(os.path.join(folder, "assets", "fonts"), exist_ok=True)
         with open(os.path.join(folder, "compositions", f'{cut["comp"]}.html'), "w", encoding="utf-8", newline="\n") as f:
-            f.write(film_html(cut, film_body, film_top, faces))
+            f.write(film_html(cut, film_body, film_overlay, film_top, faces))
         with open(os.path.join(folder, "index.html"), "w", encoding="utf-8", newline="\n") as f:
             f.write(index_html(cut))
         for font_name, data in files.items():
