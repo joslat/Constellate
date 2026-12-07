@@ -2,15 +2,23 @@ name: Desktop app on macOS
 
 # The desktop app is built and verified on Windows; this workflow is what is said about macOS resting on what ran
 # (docs/cross-platform/rules.md, rule 18). Two jobs:
-#   tests   builds the solution on GitHub's Apple-silicon Mac, runs the app's tests, and runs the smoke test from the
-#           build output, launched from the shell.
+#   tests   builds the solution on GitHub's Apple-silicon Mac, runs every test project (each with its own TRX, the console
+#           log, and blame for hangs and crashes), and runs the smoke test from the build output, launched from the shell.
 #   bundle  publishes self-contained for osx-arm64 and osx-x64, assembles Constellate.app (tools/macos/New-MacBundle.ps1)
 #           with the pinned macOS Relate binary fetched by tools/relate/Get-Relate.ps1, signs it (ad hoc, or with a
 #           Developer ID only when the secrets exist), runs the smoke test through `open -n` so the app gets a Finder
 #           launch's environment, and builds a DMG with a READ ME FIRST for Gatekeeper.
 # The smoke test (--smoke-test <folder>) opens the keyless replay of the recorded Claude Code run, saves a picture the
-# app renders itself (no Screen Recording permission), writes diagnostics.txt and result.txt, and exits 0 or 1.
+# app renders itself (no Screen Recording permission), writes diagnostics.txt, result.txt and run-log.jsonl, and exits 0 or 1.
 # No key and no model. Started by hand only: the repository is private and every run uses paid minutes.
+#
+# Every job keeps what it saw in one artifact (14 days), even when a step fails: env.txt (the machine, .NET, Relate, the
+# commit), the TRX and console log of each test project with blame's sequence files and dumps, exit-codes.txt, the smoke
+# folders, the app's run logs (~/Library/Logs/Constellate), macOS crash reports for the app or Relate, the unified log of
+# the last 20 minutes for those processes, and summary.md (tools/ci/Write-RunSummary.ps1), whose first line says GREEN or
+# NOT GREEN and why. The summary is also on the run's page. How to read a run: docs/cross-platform/diagnostics.md.
+#   gh run download <run id> --dir run-<run id>      every artifact of the run
+#   gh run view <run id> --log-failed                the log of each failed step
 #
 # Optional secrets, for a Developer ID signature and notarisation (otherwise the DMG is signed ad hoc):
 #   MACOS_CERT_P12_BASE64, MACOS_CERT_PASSWORD, ASC_KEY_ID, ASC_ISSUER_ID, ASC_KEY_P8
@@ -30,32 +38,61 @@ env:
 
 jobs:
   tests:
-    name: App tests and smoke test from source
+    name: Every test project and the smoke test from source
     runs-on: macos-15
-    timeout-minutes: 75
+    timeout-minutes: 150
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
       - uses: actions/setup-dotnet@67a3573c9a986a3f9c594539f4ab511d57bb3ce9 # v4.3.1
         with:
           global-json-file: global.json
+      - name: A folder for this job's evidence
+        shell: bash
+        run: |
+          EVIDENCE="$RUNNER_TEMP/evidence"
+          mkdir -p "$EVIDENCE/test-results" "$EVIDENCE/smoke-source" "$EVIDENCE/logs/constellate" "$EVIDENCE/logs/crash-reports"
+          echo "EVIDENCE=$EVIDENCE" >> "$GITHUB_ENV"
       - name: Acquire pinned Relate
         shell: pwsh
         run: ./tools/relate/Get-Relate.ps1 -ExportGitHubEnvironment
+      - name: Environment report
+        if: always()
+        shell: bash
+        run: bash tools/ci/write-env-report.sh "${CONSTELLATE_RELATE_BINARY:-}" > "$EVIDENCE/env.txt" 2>&1 || true; cat "$EVIDENCE/env.txt"
       - name: Build the solution
         shell: pwsh
         run: |
-          dotnet build Constellate.slnx -c Release
+          dotnet build Constellate.slnx -c Release 2>&1 | Tee-Object -FilePath "$env:EVIDENCE/build.log"
           if ($LASTEXITCODE -ne 0) { throw "dotnet build exited $LASTEXITCODE" }
-      - name: The app's own tests
-        shell: pwsh
+      - name: Every test project
+        shell: bash
         run: |
-          dotnet test tests/Constellate.App.Tests -c Release --no-build --logger "trx;LogFileName=app-tests.trx" --results-directory "$env:RUNNER_TEMP/test-results"
-          if ($LASTEXITCODE -ne 0) { throw "app tests exited $LASTEXITCODE" }
+          # Each project on its own, so one that fails, hangs or crashes leaves the others' results. Blame ends a test that
+          # is silent for 15 minutes and keeps a mini dump of a hang or a crash, and the sequence of tests that ran.
+          : > "$EVIDENCE/exit-codes.txt"
+          failed=0
+          for project in tests/*/*.csproj; do
+            name="$(basename "$project" .csproj)"
+            echo "::group::$name"
+            set +e
+            dotnet test "$project" -c Release --no-build \
+              --logger "trx;LogFileName=$name.trx" --logger "console;verbosity=normal" \
+              --blame-hang-timeout 15m --blame-hang-dump-type mini --blame-crash --blame-crash-dump-type mini \
+              --results-directory "$EVIDENCE/test-results" 2>&1 | tee "$EVIDENCE/test-results/$name.console.txt"
+            code=${PIPESTATUS[0]}
+            set -e
+            echo "::endgroup::"
+            echo "$name $code" >> "$EVIDENCE/exit-codes.txt"
+            if [ "$code" -ne 0 ]; then echo "::error title=$name::dotnet test exited $code (see summary.md)"; failed=1; fi
+          done
+          cat "$EVIDENCE/exit-codes.txt"
+          # Every project ran; the job fails here, after all of them, if any did not pass.
+          exit "$failed"
       - name: Smoke test from the build output
         if: always()
         shell: bash
         run: |
-          SMOKE="$RUNNER_TEMP/smoke-source"; mkdir -p "$SMOKE"
+          SMOKE="$EVIDENCE/smoke-source"
           set +e
           dotnet src/Constellate.App/bin/Release/net10.0/Constellate.App.dll --smoke-test "$SMOKE"
           EXIT=$?
@@ -63,14 +100,28 @@ jobs:
           echo "---- diagnostics ----"; cat "$SMOKE/diagnostics.txt" 2>/dev/null || true
           echo "---- result (exit $EXIT) ----"; cat "$SMOKE/result.txt" 2>/dev/null || echo "no result.txt"
           grep -q '^OK' "$SMOKE/result.txt"
-      - name: Keep the test results and the smoke output
+      - name: Collect the run logs, crash reports and the unified log
+        if: always()
+        shell: bash
+        run: bash tools/ci/collect-macos-logs.sh "$EVIDENCE/logs"
+      - name: Run summary
+        if: always()
+        shell: pwsh
+        run: |
+          $e = $env:EVIDENCE
+          $projects = @(Get-ChildItem -Path tests -Filter *.csproj -Recurse -Depth 1 | ForEach-Object BaseName)
+          ./tools/ci/Write-RunSummary.ps1 -Title 'macOS: every test project and the smoke test from source' `
+            -ResultsDirectory "$e/test-results" -SmokeDirectory "$e/smoke-source" -RunLogDirectory "$e/logs/constellate" `
+            -CrashReportDirectory "$e/logs/crash-reports" -ExpectedProject $projects -ExitCodes "$e/exit-codes.txt" `
+            -OutputPath "$e/summary.md"
+          Get-Content -LiteralPath "$e/summary.md" -Raw | Out-File -FilePath $env:GITHUB_STEP_SUMMARY -Append -Encoding utf8
+      - name: Keep everything this job saw
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: macos-app-tests
-          path: |
-            ${{ runner.temp }}/test-results
-            ${{ runner.temp }}/smoke-source
+          name: macos-tests-evidence
+          path: ${{ env.EVIDENCE }}
+          retention-days: 14
           if-no-files-found: warn
 
   bundle:
@@ -97,13 +148,27 @@ jobs:
         shell: bash
         run: |
           VERSION="0.1.${GITHUB_RUN_NUMBER}"
+          EVIDENCE="$PWD/out/evidence-$RID"
+          mkdir -p "$EVIDENCE/logs/constellate" "$EVIDENCE/logs/crash-reports"
           echo "VERSION=$VERSION" >> "$GITHUB_ENV"
           echo "APP=$PWD/out/$RID/$APP_NAME.app" >> "$GITHUB_ENV"
           echo "DMG=$PWD/out/$APP_NAME-$VERSION-$RID.dmg" >> "$GITHUB_ENV"
-          echo "SMOKE=$PWD/out/smoke-$RID" >> "$GITHUB_ENV"
+          echo "EVIDENCE=$EVIDENCE" >> "$GITHUB_ENV"
+          echo "SMOKE=$EVIDENCE/smoke-$RID" >> "$GITHUB_ENV"
       - name: Publish self-contained and assemble the bundle, with the pinned Relate
         shell: pwsh
-        run: ./tools/macos/New-MacBundle.ps1 -Runtime $env:RID -OutputDirectory out -Version $env:VERSION -FetchRelate
+        run: |
+          ./tools/macos/New-MacBundle.ps1 -Runtime $env:RID -OutputDirectory out -Version $env:VERSION -FetchRelate *>&1 |
+            Tee-Object -FilePath "$env:EVIDENCE/bundle.log"
+      - name: Environment report
+        if: always()
+        shell: bash
+        run: |
+          # The bundle may be missing when the publish step failed: every question here is answered or said unanswered.
+          RELATE="$(find "$APP/Contents/Resources/relate" -type f 2>/dev/null | head -1 || true)"
+          bash tools/ci/write-env-report.sh "$RELATE" > "$EVIDENCE/env.txt" 2>&1 || true
+          { echo; echo "== bundle"; ls -la "$APP/Contents/MacOS" 2>&1 | head -20 || true; codesign -dv --verbose=2 "$APP" 2>&1 || true; } >> "$EVIDENCE/env.txt"
+          cat "$EVIDENCE/env.txt"
       - name: Sign (Developer ID when the secrets exist, otherwise ad hoc)
         shell: bash
         run: |
@@ -129,7 +194,7 @@ jobs:
             if file -b "$f" | grep -q 'Mach-O'; then codesign "${OPTS[@]}" "$f"; fi
           done < <(find "$APP/Contents/MacOS" -type f ! -name "$EXECUTABLE" -print0)
           codesign "${OPTS[@]}" "$APP"
-          codesign --verify --strict --verbose=2 "$APP"
+          codesign --verify --strict --verbose=2 "$APP" 2>&1 | tee "$EVIDENCE/codesign-verify.txt"
       - name: Smoke test through open -n, as Finder launches it
         shell: bash
         run: |
@@ -148,13 +213,15 @@ jobs:
           done
           echo "---- diagnostics ----"; cat "$SMOKE/diagnostics.txt" 2>/dev/null || true
           if [ ! -f "$SMOKE/result.txt" ]; then
-            echo "::error::The app wrote no smoke result within ${SMOKE_SECONDS} s (a crash or a hang at startup)."
-            ls -t ~/Library/Logs/DiagnosticReports/ 2>/dev/null | head -5
-            for f in $(ls -t ~/Library/Logs/DiagnosticReports/*"$EXECUTABLE"* 2>/dev/null | head -1); do head -80 "$f"; done
+            echo "::error::The app wrote no smoke result within ${SMOKE_SECONDS} s (a crash or a hang at startup). The crash reports and the run log are in the artifact."
             exit 1
           fi
           echo "---- result ----"; cat "$SMOKE/result.txt"
           grep -q '^OK' "$SMOKE/result.txt"
+      - name: Collect the run logs, crash reports and the unified log
+        if: always()
+        shell: bash
+        run: bash tools/ci/collect-macos-logs.sh "$EVIDENCE/logs"
       - name: Build the DMG
         shell: bash
         run: |
@@ -175,6 +242,9 @@ jobs:
           This way was not tried with the Relate binary inside the app. If the window then says that Relate is
           unavailable, use the Terminal line above.
 
+          If something goes wrong, the app keeps a log of each run in ~/Library/Logs/Constellate (Console.app shows it),
+          and Settings > Diagnostics > "Copy a run summary" puts what a bug report needs on the clipboard.
+
           This build is for $( [ "$RID" = "osx-arm64" ] && echo "Apple silicon (M1 and later)" || echo "Intel Macs" ).
           EOF
           fi
@@ -191,12 +261,22 @@ jobs:
             --key-id "$ASC_KEY_ID" --issuer "$ASC_ISSUER_ID" --wait --timeout 30m
           xcrun stapler staple "$DMG"
           spctl -a -t open --context context:primary-signature -vv "$DMG"
-      - name: Keep the DMG and the smoke output
+      - name: Run summary
+        if: always()
+        shell: pwsh
+        run: |
+          $e = $env:EVIDENCE
+          ./tools/ci/Write-RunSummary.ps1 -Title "macOS: Constellate.app ($env:RID) through open -n" `
+            -SmokeDirectory $env:SMOKE -RunLogDirectory "$e/logs/constellate" -CrashReportDirectory "$e/logs/crash-reports" `
+            -OutputPath "$e/summary.md"
+          Get-Content -LiteralPath "$e/summary.md" -Raw | Out-File -FilePath $env:GITHUB_STEP_SUMMARY -Append -Encoding utf8
+      - name: Keep the DMG and everything this job saw
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: ${{ env.APP_NAME }}-${{ matrix.rid }}
           path: |
             out/*.dmg
-            out/smoke-${{ matrix.rid }}/**
+            out/evidence-${{ matrix.rid }}/**
+          retention-days: 14
           if-no-files-found: warn

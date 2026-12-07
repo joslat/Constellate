@@ -60,6 +60,26 @@ jobs:
         # Bound project-level resource overlap; tests retain their own concurrency coverage.
         # End an individual hung test without collecting memory dumps.
         run: dotnet test Constellate.slnx --configuration Release --no-build -m:1 --blame-hang-timeout 5m --blame-hang-dump-type none --logger "trx;LogFilePrefix=ci"
+      - name: Run summary
+        # The same summary as the macOS workflow (tools/ci/Write-RunSummary.ps1): GREEN or NOT GREEN and why on its first
+        # line, every failed test with its message and stack, what blame found, the skips and the 10 slowest tests.
+        if: always()
+        shell: pwsh
+        run: |
+          $results = @(Get-ChildItem -Path tests -Directory | ForEach-Object { Join-Path $_.FullName 'TestResults' } | Where-Object { Test-Path -LiteralPath $_ })
+          # Beside the test results in the workspace, so the artifact keeps the tests/ folders as they are.
+          ./tools/ci/Write-RunSummary.ps1 -Title 'CI on ${{ matrix.os }}' -ResultsDirectory $results -OutputPath summary.md
+          Get-Content -LiteralPath summary.md -Raw | Out-File -FilePath $env:GITHUB_STEP_SUMMARY -Append -Encoding utf8
+      - name: Keep the test results and the summary
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ci-evidence-${{ matrix.os }}
+          path: |
+            tests/*/TestResults/**
+            summary.md
+          retention-days: 14
+          if-no-files-found: warn
       - name: Report bounded native capture status
         if: always() && runner.os == 'Windows'
         shell: pwsh
