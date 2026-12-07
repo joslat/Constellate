@@ -3,6 +3,7 @@
 6 December 2026. This is the ambition behind Constellate, the design it follows, and an honest account of what
 works today. The README and the film take their framing from this page: they state the ambition once, then show
 only what works, each claim labelled as working today or as next.
+To see what works today step by step, from installing it to the Overseer at work: [Walk along with me](walkthrough/README.md).
 
 ## The ambition
 
