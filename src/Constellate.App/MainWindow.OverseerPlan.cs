@@ -154,7 +154,7 @@ public sealed partial class MainWindow
         var sentByItself = grant is null && RenderOverseerWorkspace(session, offerGrant: false);
         if (grant is not null)
         {
-            var left = Math.Max(0, grant.Cap - SentByOverseer(session.Id));
+            var left = grant.Cap - SentUnder(grant);
             Detail(KeepGoing + " · allowed · " + left + " of " + grant.Cap + " messages left", name: "OverseerPlanStanding");
             AddControl("Revoke permission", "OverseerPlanRevoke", () => RevokeOverseerPlan(session));
         }
@@ -229,14 +229,12 @@ public sealed partial class MainWindow
         }
         var (plan, reading) = CurrentPlan();
         if (reading) return;
-        // The message's place under this permission; the cap counts every message the Overseer sent this session by itself.
         var sent = SentUnder(grant);
-        var counted = SentByOverseer(session.Id);
         string? unavailable = null;
         var ended = plan is null ? "Keep going stopped: the recorded plan's text is not available."
             : plan.Open.Count == 0 ? "Keep going ended: every step in PLAN.md is ticked."
             : plan.WrittenOutside ? "Keep going stopped: the latest PLAN.md was written by a session Constellate did not start."
-            : counted >= grant.Cap ? "Keep going ended after " + counted + " messages. Nothing more is sent without your permission."
+            : sent >= grant.Cap ? "Keep going ended after " + sent + " messages. Nothing more is sent without your permission."
             : null;
         var draft = ended is null ? plan!.Draft(_controller.Scene, session.Id, grant.Permission, standing: true, sent + 1, out unavailable) : null;
         // The cap travels with each message: five keeps the shape of 6 December; another cap the owner chose says so.

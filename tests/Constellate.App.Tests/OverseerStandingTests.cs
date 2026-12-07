@@ -214,7 +214,8 @@ public sealed class OverseerStandingTests(ITestOutputHelper output)
     /// <summary>
     /// One cap per session (7 December): "Keep going" for a session, with "Messages per session" at two, sends two messages and
     /// ends at its cap. The workspace permission, given afterwards with the same cap, counts those two for that session from the
-    /// ledger's recorded messages: it does not give the session a fresh count, and sends it nothing more by itself.
+    /// ledger's recorded messages: it does not give the session a fresh count, and sends it nothing more by itself. (A "Keep going"
+    /// the owner gives again is the owner's own new word: OverseerPlanTests.)
     /// </summary>
     [AvaloniaFact]
     public async Task KeepGoingAndTheWorkspacePermissionCountTowardOneCapPerSession()

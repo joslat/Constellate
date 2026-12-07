@@ -89,10 +89,11 @@ constraint: the event's source is already unique.
   with no chat row leaves the chat where it is and says so; with the Inspector tab showing or the panel folded the chat does
   not move.
 - `OverseerStandingTests.KeepGoingAndTheWorkspacePermissionCountTowardOneCapPerSession` (7 December): one cap per session.
-  The messages the Overseer sent a session by itself, under its own "Keep going" and under the workspace permission, are
-  counted together from the session's recorded commands against "Messages per session"; a session whose "Keep going" ended
-  at its cap is not given a fresh count by the workspace permission. Each message's own ordinal stays the place under its
-  permission, as the ledger requires.
+  The workspace permission counts every message the Overseer sent a session by itself, under the session's own "Keep going"
+  and under the workspace permission, from the session's recorded commands, against "Messages per session"; a session whose
+  "Keep going" ended at its cap is not given a fresh count by the workspace permission. A "Keep going" the owner gives again
+  for one session stays the owner's own new word with its own count, as `OverseerPlanTests` has it. Each message's ordinal
+  stays its place under its own permission, as the ledger requires.
 
 ## Not in this change
 

@@ -197,9 +197,10 @@ public sealed partial class MainWindow
 
     /// <summary>
     /// One cap per session (7 December): the messages the Overseer sent to this session by itself, under its own "Keep going" and
-    /// under the workspace permission alike, as the ledger records them. Both count towards the same "Messages per session", so a
-    /// session whose "Keep going" ended at its cap is not given a fresh count by the workspace permission, nor the reverse. A
-    /// message the owner sent with Send is the owner's own and is not counted.
+    /// under the workspace permission alike, as the ledger records them. The workspace permission counts them all against its
+    /// "Messages per session", so a session whose "Keep going" ended at its cap is not given a fresh count by it. A message the
+    /// owner sent with Send is the owner's own and is not counted; and a "Keep going" the owner gives again for one session is the
+    /// owner's own new word, with its own count, as it was (MainWindow.OverseerPlan.cs).
     /// </summary>
     private int SentByOverseer(string session) =>
         _controller.Scene.SessionCommands.Values.Count(command => command.Session == session && command.OverseerPlan is { Standing: true });
