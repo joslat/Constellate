@@ -38,7 +38,6 @@ public sealed class PerformanceBenchmarks
         : OperatingSystem.IsWindows() ? @"D:\Constellate-scratch\fast-smooth" : Path.Combine(Path.GetTempPath(), "constellate-fast-smooth");
     private static string Walkthrough => Environment.GetEnvironmentVariable("CONSTELLATE_BENCH_WORKSPACE") is { Length: > 0 } path ? path
         : @"D:\Constellate\live\final-1";
-    private const string Task = "bench-task";
 
     private static void RequireSwitch() =>
         Assert.SkipUnless(Environment.GetEnvironmentVariable(Switch) == "1", "Set " + Switch + "=1 to run the performance benchmark.");
@@ -62,50 +61,30 @@ public sealed class PerformanceBenchmarks
         }
         results.Add("Window opened to first frame (replay, in process; run 1 includes JIT)", "checkpoint story", story);
 
+        // The walkthrough's ledger, from a copy of its store: a workspace's identity is its checkout's place on disk, so a copy of
+        // the checkout is not the same workspace and does not open as one. Its ledger opens as a borrowed live connection does.
         using var paths = new LiveWorkspaceTests.Paths(shortPath: true);
-        var checkout = Path.Combine(paths.Root, "walkthrough");
-        CopyFolder(Walkthrough, checkout);
-        var data = "walkthrough copy";
-        var logFolder = Path.Combine(Output, Label + "-runlog");
-        Directory.CreateDirectory(logFolder);
-        LiveWorkspaceSession? owner = null;
-        MainWindow? live = null;
+        var store = Path.Combine(paths.Root, "walkthrough-store");
+        CopyFolder(Path.Combine(Walkthrough, ".relate", "store"), store);
+        var workspace = File.ReadAllText(Path.Combine(Walkthrough, ".relate", "workspace.identity")).Trim();
+        const string data = "walkthrough ledger";
         var opens = new List<double>(); var firstFrames = new List<double>();
-        using (var log = new RunLogFile(logFolder, RunLogLevel.Info, RunLogScrubber.ForThisProcess(Platform.Current), DateTimeOffset.UtcNow, Environment.ProcessId))
-        using (RunLog.Install(log))
+        for (var run = 0; run < 3; run++)
         {
-            for (var run = 0; run < 4; run++)
-            {
-                if (live is not null) { live.Close(); Frame(); await live.ConnectionShutdown; }
-                if (owner is not null) await owner.DisposeAsync();
-                var started = Stopwatch.GetTimestamp();
-                owner = await LiveWorkspaceSession.OpenAsync(paths.Options with
-                    {
-                        WorkspacePath = checkout, Harness = HarnessId.ClaudeCode, ClaudeExecutablePath = paths.Options.DotnetPath
-                    }, action => Dispatcher.UIThread.Post(action), inputs => new ClaudeWorkflowTests.ControlledClaude(inputs), ct);
-                opens.Add(Since(started));
-                started = Stopwatch.GetTimestamp();
-                live = App.CreateLiveWindow(owner); live.Show(); Frame();
-                firstFrames.Add(Since(started));
-            }
-            results.Notes.Add("Run log of the openings: " + log.Path);
-            results.RunLog = log.ReadLines();
+            var connected = await ConnectedLedger.OpenAsync(store, workspace, ct);
+            opens.Add(connected.OpenMs);
+            var started = Stopwatch.GetTimestamp();
+            var window = App.CreateConnectedWindow(connected.Ledger); window.Show(); Frame();
+            firstFrames.Add(Since(started));
+            try { if (run == 2) await Measure(results, window, connected.Ledger.Controller, connected.Ledger, data, ct); }
+            finally { window.Close(); Frame(); await window.ConnectionShutdown; await connected.DisposeAsync(); }
         }
-        results.Add("Workspace opened (store, host, projection), off the UI thread", data, opens);
-        results.Add("Workspace window created to first frame", data, firstFrames);
-        try
-        {
-            await Measure(results, live!, owner!.Controller, owner.Ledger, data, ct);
-        }
-        finally
-        {
-            live!.Close(); Frame(); await live.ConnectionShutdown;
-            await owner!.DisposeAsync();
-        }
+        results.Add("Ledger opened (Relate, store, read, projection), off the UI thread", data, opens);
+        results.Add("Window created to first frame", data, firstFrames);
         results.Write();
     }
 
-    /// <summary>The same interactions on synthetic ledgers of 1,000, 5,000 and 20,000 events, to draw the curve.</summary>
+    /// <summary>Opening a live workspace, and the same interactions, on synthetic ledgers of 1,000, 5,000 and 20,000 events.</summary>
     [AvaloniaFact]
     public async Task SyntheticCurve()
     {
@@ -114,18 +93,53 @@ public sealed class PerformanceBenchmarks
         var results = new Results("synthetic");
         foreach (var size in new[] { 1000, 5000, 20000 })
         {
-            var ledger = await Synthetic.EnsureAsync("curve-" + size.ToString(CultureInfo.InvariantCulture), size, [], results, ct);
-            await using var connected = await ConnectedLedger.OpenAsync(ledger, ct);
-            var data = connected.Count.ToString("N0", CultureInfo.InvariantCulture) + " events";
-            results.Add("Ledger opened (Relate, store, read, projection), off the UI thread", data, [connected.OpenMs]);
-            var started = Stopwatch.GetTimestamp();
-            var window = App.CreateConnectedWindow(connected.Ledger); window.Show(); Frame();
-            results.Add("Window created to first frame", data, [Since(started)]);
-            try { await Measure(results, window, connected.Ledger.Controller, connected.Ledger, data, ct, playback: size <= 1000); }
-            finally { window.Close(); Frame(); await window.ConnectionShutdown; }
+            var checkout = await Synthetic.EnsureAsync("curve-" + size.ToString(CultureInfo.InvariantCulture), size, [], results, ct);
+            using var paths = new LiveWorkspaceTests.Paths(shortPath: true);
+            var (owner, window, data) = await OpenLiveAsync(results, paths, checkout, size.ToString("N0", CultureInfo.InvariantCulture) + "-event ledger", ct);
+            try { await Measure(results, window, owner.Controller, owner.Ledger, data, ct, playback: size <= 5000); }
+            finally { window.Close(); Frame(); await window.ConnectionShutdown; await owner.DisposeAsync(); }
         }
         results.Write();
     }
+
+    /// <summary>
+    /// Opens the workspace at <paramref name="checkout"/> three times as the desktop app does (Relate, the store, the shared mind,
+    /// the mind host, the ledger, then the window), keeping the run log's step times, and returns the last opening.
+    /// </summary>
+    private static async Task<(LiveWorkspaceSession Owner, MainWindow Window, string Data)> OpenLiveAsync(Results results,
+        LiveWorkspaceTests.Paths paths, string checkout, string data, CancellationToken ct)
+    {
+        var opens = new List<double>(); var firstFrames = new List<double>();
+        LiveWorkspaceSession? owner = null; MainWindow? window = null;
+        var folder = Path.Combine(Output, Label + "-runlog");
+        Directory.CreateDirectory(folder);
+        using (var log = new RunLogFile(folder, RunLogLevel.Info, RunLogScrubber.ForThisProcess(Platform.Current), DateTimeOffset.UtcNow, Environment.ProcessId))
+        using (RunLog.Install(log))
+        {
+            for (var run = 0; run < 3; run++)
+            {
+                if (window is not null) { window.Close(); Frame(); await window.ConnectionShutdown; }
+                if (owner is not null) await owner.DisposeAsync();
+                var started = Stopwatch.GetTimestamp();
+                owner = await LiveWorkspaceSession.OpenAsync(LiveOptions(paths, checkout), action => Dispatcher.UIThread.Post(action),
+                    inputs => new ClaudeWorkflowTests.ControlledClaude(inputs), ct);
+                opens.Add(Since(started));
+                started = Stopwatch.GetTimestamp();
+                window = App.CreateLiveWindow(owner); window.Show(); Frame();
+                firstFrames.Add(Since(started));
+            }
+            results.RunLog.AddRange(log.ReadLines().Where(line => line.Contains("\"ms\"", StringComparison.Ordinal)));
+        }
+        results.Notes.Add(data + ": " + owner!.Controller.Document.Events.Count.ToString("N0", CultureInfo.InvariantCulture) + " events when opened");
+        results.Add("Live workspace opened (Relate, store, shared mind, host, ledger), off the UI thread", data, opens);
+        results.Add("Live window created to first frame", data, firstFrames);
+        return (owner, window!, data);
+    }
+
+    private static LiveWorkspaceOptions LiveOptions(LiveWorkspaceTests.Paths paths, string checkout) => paths.Options with
+    {
+        WorkspacePath = checkout, Harness = HarnessId.ClaudeCode, ClaudeExecutablePath = paths.Options.DotnetPath
+    };
 
     /// <summary>The Conversation of one session with 50, 300 and 1,000 rows: first drawn, and one live event arriving.</summary>
     [AvaloniaFact]
@@ -135,10 +149,10 @@ public sealed class PerformanceBenchmarks
         var ct = TestContext.Current.CancellationToken;
         var results = new Results("conversation");
         int[] rows = [50, 300, 1000];
-        var ledger = await Synthetic.EnsureAsync("chat", 0, rows, results, ct);
-        await using var connected = await ConnectedLedger.OpenAsync(ledger, ct);
-        var window = App.CreateConnectedWindow(connected.Ledger); window.Show(); Frame();
-        var controller = connected.Ledger.Controller;
+        var checkout = await Synthetic.EnsureAsync("chat", 0, rows, results, ct);
+        using var paths = new LiveWorkspaceTests.Paths(shortPath: true);
+        var (owner, window, _) = await OpenLiveAsync(results, paths, checkout, "chat ledger", ct);
+        var controller = owner.Controller;
         try
         {
             foreach (var size in rows)
@@ -149,22 +163,24 @@ public sealed class PerformanceBenchmarks
                 for (var run = 0; run < 5; run++)
                 {
                     controller.Select(session, InspectorTab.Inspector); Quiet();
+                    // As "Open in Conversation" on its last reply: the chat of this session, at that row.
                     var started = Stopwatch.GetTimestamp();
-                    controller.SetTab(InspectorTab.Conversation); Frame();
+                    controller.OpenConversationAt(session, (SceneKind.TurnEnded, Synthetic.LastReply(size))); Frame();
                     first.Add(Since(started));
                     drawn = ChatRows(window);
                     Quiet();
-                    var (ui, total) = await LiveEvent(connected.Ledger, connected.Store, connected.Workspace, session, ct);
+                    var (ui, total) = await LiveEvent(owner.Ledger, owner.Ledger.Store, owner.Workspace, session, ct);
                     refresh.Add(ui); refreshTotal.Add(total);
                     Quiet();
                 }
-                var data = size.ToString("N0", CultureInfo.InvariantCulture) + " rows (" + drawn.ToString(CultureInfo.InvariantCulture) + " drawn)";
+                var data = size.ToString("N0", CultureInfo.InvariantCulture) + " rows";
+                results.Notes.Add(data + ": " + drawn.ToString(CultureInfo.InvariantCulture) + " rows drawn at the last run");
                 results.Add("Conversation opened on the session, first frame", data, first);
                 results.Add("Live event in the open Conversation: UI thread to frame", data, refresh);
                 results.Add("Live event in the open Conversation: store read and UI", data, refreshTotal);
             }
         }
-        finally { window.Close(); Frame(); await window.ConnectionShutdown; }
+        finally { window.Close(); Frame(); await window.ConnectionShutdown; await owner.DisposeAsync(); }
         results.Write();
     }
 
@@ -185,22 +201,31 @@ public sealed class PerformanceBenchmarks
             var started = Stopwatch.GetTimestamp(); Frame(); idle.Add(Since(started));
         }
         results.Add("Idle poll (nothing new): UI thread to frame", data, idle);
+        // The floor: a frame with nothing new (the headless platform rasterizes in software on this thread).
+        Show(window, controller, ReplayView.Workspace); Quiet();
+        var still = new List<double>();
+        for (var run = 0; run < 20; run++) { Thread.Sleep(16); var started = Stopwatch.GetTimestamp(); Frame(); still.Add(Since(started)); }
+        results.Add("Frame with nothing new (Workspace)", data, still);
 
         // Clicks on marks, as a person clicks: the Inspector follows.
         foreach (var view in new[] { ReplayView.Workspace, ReplayView.Timeline })
         {
-            controller.ReturnToLive(); controller.SetView(view); controller.SetTab(InspectorTab.Inspector); Quiet();
-            results.Add("Click on a mark to Inspector updated (" + view + ")", data, Clicks(window, controller, view, 16));
+            controller.ReturnToLive(); Show(window, controller, view); controller.SetTab(InspectorTab.Inspector); Quiet();
+            var (clicks, settle) = Clicks(window, controller, view, 16);
+            results.Add("Click on a mark to Inspector updated (" + view + ")", data, clicks);
+            results.Add("Frames while the selection settles (" + view + ")", data, settle);
         }
         // The same with the Conversation tab showing: the chat goes to the row.
         controller.SetView(ReplayView.Timeline); controller.SetTab(InspectorTab.Conversation); Quiet();
-        results.Add("Click on a mark to chat scroll started (Timeline, Conversation tab)", data, Clicks(window, controller, ReplayView.Timeline, 12));
+        var (chat, scroll) = Clicks(window, controller, ReplayView.Timeline, 12);
+        results.Add("Click on a mark to chat scroll started (Timeline, Conversation tab)", data, chat);
+        results.Add("Frames while the chat scrolls (Timeline, Conversation tab)", data, scroll);
         controller.SetTab(InspectorTab.Inspector); Quiet();
 
         // Scrubbing: one step of the clock.
         foreach (var view in new[] { ReplayView.Timeline, ReplayView.Workspace })
         {
-            controller.SetView(view); Quiet();
+            Show(window, controller, view); Quiet();
             var steps = new List<double>();
             var middle = Math.Max(0, events.Count / 2 - 12);
             var slider = Find<Slider>(window, "ReplayScrubber");
@@ -217,7 +242,7 @@ public sealed class PerformanceBenchmarks
         // Playing a replay: the frame of each step and the frames between steps.
         if (playback)
         {
-            controller.SetView(ReplayView.Workspace); Quiet();
+            Show(window, controller, ReplayView.Workspace); controller.Select(null, InspectorTab.Inspector); Quiet();
             Find<Button>(window, "ReplayPlayPause").RaiseEvent(new RoutedEventArgs(Button.ClickEvent)); Frame();
             var count = controller.Document.Events.Count;
             var duration = MainWindow.ReplayPlaybackDuration(count);
@@ -225,14 +250,22 @@ public sealed class PerformanceBenchmarks
             for (var step = 1; step <= Math.Min(count, 40); step++)
             {
                 var started = Stopwatch.GetTimestamp();
+                var before = controller.Scene.Seq;
                 window.AdvanceReplayPlayback(duration * ((step + 0.5) / count)); Frame();
+                if (controller.Scene.Seq <= before)
+                {
+                    results.Notes.Add(data + ": the replay stopped after " + (step - 1) + " steps; only those are timed.");
+                    break;
+                }
                 stepFrames.Add(Since(started));
                 for (var frame = 0; frame < 2; frame++)
                 {
                     started = Stopwatch.GetTimestamp(); Frame(); between.Add(Since(started));
                 }
             }
-            Find<Button>(window, "ReplayPlayPause").RaiseEvent(new RoutedEventArgs(Button.ClickEvent)); Frame();
+            if (Find<Button>(window, "ReplayPlayPause").IsEffectivelyEnabled)
+                Find<Button>(window, "ReplayPlayPause").RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+            Frame();
             results.Add("Replay playing: frame with a step (Workspace)", data, stepFrames);
             results.Add("Replay playing: frame between steps (Workspace)", data, between);
             controller.ReturnToLive(); Quiet();
@@ -242,7 +275,7 @@ public sealed class PerformanceBenchmarks
         var session = controller.Scene.Sessions.Values.OrderByDescending(item => item.Started).First(item => item.Harness == HarnessId.ClaudeCode).Id;
         foreach (var view in new[] { ReplayView.Workspace, ReplayView.Timeline, ReplayView.Memory })
         {
-            controller.SetView(view); Quiet();
+            Show(window, controller, view); Quiet();
             var ui = new List<double>(); var total = new List<double>();
             for (var run = 0; run < 6; run++)
             {
@@ -268,35 +301,63 @@ public sealed class PerformanceBenchmarks
         controller.SetView(ReplayView.Workspace); Quiet();
     }
 
-    /// <summary>Real pointer clicks on the marks the view draws, through hit testing, timed to the next frame.</summary>
-    private static List<double> Clicks(MainWindow window, ReplayController controller, ReplayView view, int count)
+    /// <summary>A view as a person sees it: the Workspace with its activity graph, not its task list.</summary>
+    private static void Show(MainWindow window, ReplayController controller, ReplayView view)
     {
-        var times = new List<double>();
+        controller.SetView(view); Frame();
+        if (view == ReplayView.Workspace && window.GetLogicalDescendants().OfType<Button>().FirstOrDefault(button => button.Name == "WorkspaceActivity") is
+            { IsEffectivelyVisible: true } activity) { Press(activity); Frame(); }
+    }
+
+    /// <summary>Real pointer clicks on the marks the view draws, through hit testing, timed to the next frame.</summary>
+    private static (List<double> Click, List<double> Settle) Clicks(MainWindow window, ReplayController controller, ReplayView view, int count)
+    {
+        var times = new List<double>(); var settle = new List<double>();
         var attempts = 0;
         while (times.Count < count && attempts++ < count * 4)
         {
-            var workspace = window.GetVisualDescendants().OfType<WorkspaceCanvas>().Single();
-            var timeline = window.GetVisualDescendants().OfType<TimelineCanvas>().Single();
-            Control canvas = view == ReplayView.Workspace ? workspace : timeline;
-            var ids = view == ReplayView.Workspace ? workspace.VisibleNodeIds : timeline.VisibleNodeIds;
-            var candidates = ids.Select(id => (Id: id, At: (Point?) (view == ReplayView.Workspace ? workspace.PositionOf(id) : timeline.PositionOf(id)) is { } local
-                    ? canvas.TranslatePoint(local, window) : null))
-                .Where(item => item.At is { } point && point.X > 0 && point.Y > 48 && point.X < window.Bounds.Width - 4 && point.Y < window.Bounds.Height - 4 &&
-                    item.Id != controller.Selection)
+            Control? canvas = view == ReplayView.Workspace
+                ? window.GetLogicalDescendants().Concat(window.GetVisualDescendants()).OfType<WorkspaceCanvas>().FirstOrDefault()
+                : window.GetLogicalDescendants().Concat(window.GetVisualDescendants()).OfType<TimelineCanvas>().FirstOrDefault();
+            Assert.NotNull(canvas);
+            var ids = canvas is WorkspaceCanvas marks ? marks.VisibleNodeIds : ((TimelineCanvas)canvas).VisibleNodeIds;
+            Point? Local(string id) => canvas is WorkspaceCanvas workspace ? workspace.PositionOf(id) : ((TimelineCanvas)canvas).PositionOf(id);
+            var candidates = ids.Select(id => (Id: id, Local: Local(id)))
+                .Where(item => item.Local is { } local && canvas.TranslatePoint(local, window) is { } point && point.X > 0 && point.Y > 48 &&
+                    point.X < window.Bounds.Width - 4 && point.Y < window.Bounds.Height - 4 && item.Id != controller.Selection)
                 .ToArray();
             if (candidates.Length == 0) break;
-            var (id, at) = candidates[attempts * 7 % candidates.Length];
-            var point = at!.Value;
-            window.MouseMove(point); Frame();
+            var at = candidates[attempts * 7 % candidates.Length].Local!.Value;
             var navigation = controller.NavigationVersion;
             var started = Stopwatch.GetTimestamp();
-            window.MouseDown(point, MouseButton.Left); window.MouseUp(point, MouseButton.Left); Frame();
+            PressAt(canvas, at); Frame();
             var elapsed = Since(started);
             // Only a click that selected something is a click on a mark.
-            if (controller.NavigationVersion != navigation) times.Add(elapsed);
+            if (controller.NavigationVersion == navigation) { Quiet(); continue; }
+            times.Add(elapsed);
+            // The frames that follow while the selection settles (its emphasis, a scroll), about a quarter of a second.
+            var until = Stopwatch.GetTimestamp() + Stopwatch.Frequency / 4;
+            while (Stopwatch.GetTimestamp() < until)
+            {
+                Thread.Sleep(16);
+                started = Stopwatch.GetTimestamp(); Frame(); settle.Add(Since(started));
+            }
             Quiet();
         }
-        return times;
+        return (times, settle);
+    }
+
+    /// <summary>A left click on <paramref name="target"/> at <paramref name="local"/>, raised on it as the input system does, without
+    /// the headless window's own extra frames, so that the frame after it is the one timed.</summary>
+    private static void PressAt(Control target, Point local)
+    {
+        var root = TopLevel.GetTopLevel(target)!;
+        var position = target.TranslatePoint(local, root)!.Value;
+        var pointer = new Pointer(Pointer.GetNextFreeId(), PointerType.Mouse, true);
+        target.RaiseEvent(new PointerPressedEventArgs(target, pointer, root, position, 0,
+            new PointerPointProperties(RawInputModifiers.LeftMouseButton, PointerUpdateKind.LeftButtonPressed), KeyModifiers.None));
+        target.RaiseEvent(new PointerReleasedEventArgs(target, pointer, root, position, 0,
+            new PointerPointProperties(RawInputModifiers.None, PointerUpdateKind.LeftButtonReleased), KeyModifiers.None, MouseButton.Left));
     }
 
     /// <summary>Records one line of an agent's words in <paramref name="session"/> through the store, then reads it as the live
@@ -352,7 +413,7 @@ public sealed class PerformanceBenchmarks
     {
         private readonly List<(string What, string Data, double[] Ms)> rows = [];
         internal List<string> Notes { get; } = [];
-        internal string[] RunLog { get; set; } = [];
+        internal List<string> RunLog { get; } = [];
 
         internal void Add(string what, string data, IReadOnlyList<double> ms) => rows.Add((what, data, ms.ToArray()));
 
@@ -362,7 +423,8 @@ public sealed class PerformanceBenchmarks
             var stem = Path.Combine(Output, Label + "-" + name);
             var json = rows.Select(row => new
             {
-                what = row.What, data = row.Data, median = Median(row.Ms), p95 = P95(row.Ms), runs = row.Ms.Length,
+                what = row.What, data = row.Data, median = row.Ms.Length == 0 ? (double?)null : Median(row.Ms),
+                p95 = row.Ms.Length == 0 ? (double?)null : P95(row.Ms), runs = row.Ms.Length,
                 ms = row.Ms.Select(value => Math.Round(value, 2)).ToArray()
             });
             File.WriteAllText(stem + ".json", JsonSerializer.Serialize(new
@@ -403,14 +465,14 @@ public sealed class PerformanceBenchmarks
         internal double OpenMs { get; private set; }
         internal int Count => Ledger.Controller.Document.Events.Count;
 
-        internal static async Task<ConnectedLedger> OpenAsync(Synthetic.Ledger ledger, CancellationToken ct)
+        internal static async Task<ConnectedLedger> OpenAsync(string directory, string workspace, CancellationToken ct)
         {
-            var connected = new ConnectedLedger { Workspace = ledger.Workspace };
+            var connected = new ConnectedLedger { Workspace = workspace };
             var started = Stopwatch.GetTimestamp();
-            connected.process = await RelateProcess.StartAsync(new(ReplayBinary.Resolve(null), ledger.Directory), ct);
-            connected.Store = await RelateMindStore.OpenAsync(connected.process.Driver, Synthetic.Options(ledger.Workspace), ct);
-            connected.Ledger = await LiveLedgerSession.ConnectAsync(connected.Store, new ComposerService(connected.Store, ledger.Workspace, HarnessId.ClaudeCode),
-                ledger.Workspace, action => Dispatcher.UIThread.Post(action), "Benchmark ledger · no harness attached", ct);
+            connected.process = await RelateProcess.StartAsync(new(ReplayBinary.Resolve(null), directory), ct);
+            connected.Store = await RelateMindStore.OpenAsync(connected.process.Driver, new(workspace), ct);
+            connected.Ledger = await LiveLedgerSession.ConnectAsync(connected.Store, new ComposerService(connected.Store, workspace, HarnessId.ClaudeCode),
+                workspace, action => Dispatcher.UIThread.Post(action), "Benchmark copy of a ledger · no harness attached", ct);
             connected.OpenMs = Since(started);
             return connected;
         }
@@ -424,35 +486,35 @@ public sealed class PerformanceBenchmarks
     }
 
     /// <summary>
-    /// Synthetic ledgers of Claude Code sessions, written event by event through the store's own write path (RecordAsync, and
-    /// ProposeRevisionAsync and ReadDecisionAsync for rules and their deliveries). Each session starts, reads a rule, then works
-    /// in turns: words while working, a tool call and its return, now and then a file, and a reply; then it ends.
+    /// Synthetic workspaces of Claude Code sessions: a Git checkout opened once as a live workspace, whose ledger is written event by
+    /// event through the store's own write path (RecordAsync, and ProposeRevisionAsync and ReadDecisionAsync for rules and their
+    /// deliveries). A task is created for every four sessions. Each session starts, reads a rule, then works in turns: words while
+    /// working, a tool call and its return, now and then a file, and a reply; then it ends.
     /// </summary>
     private static class Synthetic
     {
-        internal sealed record Ledger(string Directory, string Workspace);
         private static long last;
         /// <summary>Now, to the millisecond, and later than every time given before.</summary>
         internal static DateTimeOffset Now() =>
             DateTimeOffset.FromUnixTimeMilliseconds(last = Math.Max(last + 1, DateTimeOffset.UtcNow.ToUnixTimeMilliseconds()));
         internal static string ChatSession(int rows) => "bench-chat-" + rows.ToString(CultureInfo.InvariantCulture);
+        internal static string LastReply(int rows) => ChatSession(rows) + "-r" + (TurnsFor(rows) - 1).ToString(CultureInfo.InvariantCulture);
         private static readonly string[] Keys = ["import.checkpoint", "summary.format", "practice-unit-tests"];
 
-        internal static RelateStoreOptions Options(string workspace) => new(workspace,
-            Bootstrap: new("Benchmark ledger", [new(Task, "Synthetic work for the benchmark")], [new(HarnessId.ClaudeCode, "Claude Code")]));
-
-        internal static async Task<Ledger> EnsureAsync(string name, int events, int[] chatRows, Results results, CancellationToken ct)
+        /// <summary>The checkout of the named synthetic workspace, made and written on first use and reused after.</summary>
+        internal static async Task<string> EnsureAsync(string name, int events, int[] chatRows, Results results, CancellationToken ct)
         {
-            var directory = Path.Combine(Output, "ledgers", name);
-            var marker = Path.Combine(Output, "ledgers", name + ".complete");
-            var workspace = "bench-" + name;
-            if (File.Exists(marker)) return new(directory, workspace);
-            if (System.IO.Directory.Exists(directory)) System.IO.Directory.Delete(directory, true);
+            var checkout = Path.Combine(Output, "workspaces", name);
+            var marker = checkout + ".complete";
+            if (File.Exists(marker)) return checkout;
+            if (Directory.Exists(checkout)) Directory.Delete(checkout, true);
+            await SelectedWorkspaceTests.InitializeAsync(checkout);
             var started = Stopwatch.GetTimestamp();
-            await using (var process = await RelateProcess.StartAsync(new(ReplayBinary.Resolve(null), directory), ct))
-            await using (var store = await RelateMindStore.OpenAsync(process.Driver, Options(workspace), ct))
+            using var paths = new LiveWorkspaceTests.Paths(shortPath: true);
+            await using (var owner = await LiveWorkspaceSession.OpenAsync(LiveOptions(paths, checkout), _ => { },
+                inputs => new ClaudeWorkflowTests.ControlledClaude(inputs), ct))
             {
-                var writer = new Writer(store, workspace);
+                var writer = new Writer(owner.Ledger.Store, owner.Workspace);
                 if (chatRows.Length > 0)
                     foreach (var rows in chatRows) await writer.SessionAsync(ChatSession(rows), TurnsFor(rows), ct);
                 else
@@ -460,21 +522,31 @@ public sealed class PerformanceBenchmarks
                         await writer.SessionAsync("bench-s" + index.ToString(CultureInfo.InvariantCulture), 6 + index % 9, ct);
                 results.Notes.Add($"Generated {name}: {writer.Count} events through the store in {Since(started) / 1000:0.0} s");
             }
-            await File.WriteAllTextAsync(marker, workspace, ct);
-            return new(directory, workspace);
+            await File.WriteAllTextAsync(marker, name, ct);
+            return checkout;
         }
 
         /// <summary>A turn draws about 10/3 rows: words while working, a tool call, a reply, and a file every third turn.</summary>
         private static int TurnsFor(int rows) => Math.Max(1, (int)Math.Round(rows * 3 / 10.0));
 
-        private sealed class Writer(RelateMindStore store, string workspace)
+        private sealed class Writer(IMindStore store, string workspace)
         {
             private int sessions;
             internal int Count { get; private set; }
 
             internal async Task SessionAsync(string session, int turns, CancellationToken ct)
             {
-                await Record(session, SceneKind.SessionStarted, "start-" + session, new { role = "Coding", Task = new { id = Task } },
+                var task = "bench-task-" + (sessions / 4).ToString(CultureInfo.InvariantCulture);
+                if (sessions % 4 == 0)
+                {
+                    await store.RecordAsync(new SceneEvent(0, TaskCreationEvent.Identity(workspace, task), Now(), workspace, null, HarnessId.None,
+                        SceneKind.TaskCreated, Observed.Observed, JsonSerializer.SerializeToElement(new { Task = new { id = task,
+                            goal = "Part " + (sessions / 4 + 1).ToString(CultureInfo.InvariantCulture) + " of the benchmark's work: build it, test it, keep the rules." } })),
+                        new(workspace, null, HarnessId.None, TaskCreationEvent.Owner, Observed.Observed,
+                            EventCapabilities.TaskCreation | EventCapabilities.HostIdentity), ct);
+                    Count++;
+                }
+                await Record(session, SceneKind.SessionStarted, "start-" + session, new { role = "Coding", Task = new { id = task } },
                     EventCapabilities.Lifecycle, ct);
                 if (sessions++ == 0)
                     foreach (var key in Keys)
