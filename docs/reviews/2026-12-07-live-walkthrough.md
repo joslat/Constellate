@@ -34,6 +34,7 @@ session…" form, driven through UI Automation by the operating script `D:\Const
 | 4 | Replay of a live workspace runs 138 steps in under 5 s | A followable pace | Building (walk-fixes) |
 | 5 | Go to start and Play are disabled while following live; only moving the clock enters replay | Let them work from live | Building (walk-fixes) |
 | 6 | Every "Start session…" starts a new task, so an item kept "for this task" reaches only the session that proposed it | Let a session continue the open task | Next |
+| 7 | The opt-in real-Claude end-to-end variant (4 model turns): told "This is to be built with Relate." among its preference, practice and task-only item, the model proposed the other three (the task item correctly as a rule for the task) but not the project decision, reading it as context. In the recorded walk, worded "A rule for this project: …", it proposed all four | Say in the sessions' memory guidance that a decision about how the project is built (its language, a library, its database) is a rule to propose | Next, then the variant again |
 | - | The task's name is the brief's first words ("Four things to keep as shared memory…") | Start the brief with the task's name | Script |
 | - | The page requests a favicon the agents did not make (one 404) | None needed | - |
 
