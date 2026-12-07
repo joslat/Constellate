@@ -48,15 +48,18 @@ public sealed partial class MainWindow
             { _conversationInput, _conversationStatus, _conversationSend } }, Night.Panel, new Thickness(0,1,0,0));
     }
 
-    private void OpenConversation(SessionNode session)
+    /// <summary>Opens the session's conversation. With a row, such as the recorded turn the Inspector shows, that row is marked
+    /// and the conversation scrolls to it; without one it opens at the top.</summary>
+    private void OpenConversation(SessionNode session, (SceneKind Kind, string Id)? row = null)
     {
         _conversationSession = session.Id;
         _chooseConversation = false;
-        _conversationSelectedRow = null;
+        _conversationSelectedRow = row;
         RevealInspector();
         _controller.SetTab(InspectorTab.Conversation);
         _detailsScroll.Transitions = null;
         _detailsScroll.Offset = default;
+        if (row is not null) ScrollConversation();
         _tabs[InspectorTab.Conversation].Focus(NavigationMethod.Tab);
     }
 
