@@ -42,7 +42,7 @@ One JSON object per line, UTF-8, `\n` line ends:
 |---|---|---|
 | `app` | `start`, `start.platform`, `start.environment`, `start.screens` | app version and the Git commit the SDK stamped; run mode; OS description and version; OS and process architecture; .NET; the platform chosen, its PATH note and PATH length; git, claude, node and dotnet as found; the CONSTELLATE_* switches; each screen with its size and scaling |
 | `app` | `cancel-requested`, `shutdown-requested`, `exit`, `unhandled`, `stop` | why it is ending; every unhandled exception (AppDomain, `TaskScheduler.UnobservedTaskException`, Avalonia's dispatcher) with type, message and stack; the stop line with the exit code, the reason and how long it ran |
-| `relate` | `resolved`, `binary`, `start`, `ready`, `start-failed`, `exited`, `stopped` | where the binary came from and its path; its SHA-256 and whether it matches the pin, and the pinned version; the pid and port; how long until it answered; its exit code and the last 40 lines of its error output when it exits or fails |
+| `relate` | `resolved`, `binary`, `start`, `ready`, `start-failed`, `exited`, `stopped` | where the binary came from and its path; its SHA-256, whether it matches the pin (`matchesPin`) and the manifest's version for that pin (`pinned`; the binary's own `--version` is in the CI's `env.txt`); the pid and port; how long until it answered; its exit code and the last 40 lines of its error output when it exits or fails |
 | `store` | `opened`, `open-failed` | the ledger schema version found and written, how long it took |
 | `host` | `started`, `start-failed`, `stopping` | the mind host's port and how many sources it serves (never a token) |
 | `replay` | `opened`, `failed` | the recording's event count and moment |
@@ -61,10 +61,19 @@ authorization headers, or any environment value other than the `CONSTELLATE_*` s
 `CONSTELLATE_RELATE_BINARY`, `CONSTELLATE_DETAIL` and the others in `AppRunLog.Switches`; a CONSTELLATE_ token or
 connection is named as `set`) and PATH's length. Call sites pass none of these. Every string is also scrubbed on its way
 in (`RunLogScrubber`): values of environment variables whose names say key, token, secret, password, credential, auth or
-connection, and every password or token the process mints (Relate's, the mind host's), become `[redacted]`; the home
-folder becomes `~`; the user's name, and any other profile folder's name (`C:\Users\RUNNER~1`, `/home/x`), becomes
-`[user]`. A test drives a headless live run that approves a rule with a known sentence, sends chat words and a brief with
-a token-like value in the environment, and checks that the log holds what happened and none of those
+connection become `[redacted]`, and so does every password or token the process mints, registered as it is made: Relate's
+password, the mind host's session tokens, the app's secrets for each coding scope, its observer, the check recorder and
+the hand-over (`MintedSecret`), and the Copilot quota runtime's token. The home folder becomes `~`; the user's name, and
+any other profile folder's name (`C:\Users\RUNNER~1`, `/home/x`), becomes `[user]`.
+
+An exception's message and stack are written as the exception gives them, scrubbed as above. Constellate's own exception
+messages are built from fixed words, flag and stage names, a line number, and Relate's startup output (its password
+removed); none is built from a rule's words, chat text, a brief, a prompt or a file's contents. Exceptions thrown by .NET
+or a library (a file, a process, a socket) carry their own text, which can hold a full path outside the home folder, for
+example a workspace on `D:\work\shop`: only the home folder becomes `~`, so such a path is written as it is.
+
+A test drives a headless live run that approves a rule with a known sentence, sends chat words and a brief with a
+token-like value in the environment, and checks that the log holds what happened and none of those
 (`RunLogProcessTests.ALiveRunsLogHoldsWhatHappenedAndNeverTheWordsTheTokenTheUserOrTheHome`).
 
 ### Levels and the switch
@@ -78,13 +87,18 @@ Settings > Diagnostics:
   200 lines. This is what a bug report needs.
 
 The file is buffered and flushed on every warning or error, once a second while lines wait, and at exit, so a hang or a
-kill loses at most a second of info lines. It is a no-op until the app installs it: tests and libraries stay silent unless
-a test turns it on, and the mind host run on its own writes nothing.
+kill loses at most a second of info lines. A line the file cannot take (a full disk, a range another program locked, a
+volume that went away) is lost and nothing else: writing, flushing and closing the file never throw into the app, and
+the app's exit code is the one it would have had (`RunLogProcessTests.AFileAnotherHandleLockedLosesItsLinesAndNeitherWritingClosingNorTheExitCodeChanges`).
+It is a no-op until the app installs it: tests and libraries stay silent unless a test turns it on, and the mind host
+run on its own writes nothing. A test that starts the app as a process starts it through `AppChild`, with
+`CONSTELLATE_LOG=off`, so no test writes into or rotates the real log folder (`RunLogTests.TheAppStartedAsATestsChildLeavesTheRealLogFolderAsItWas`).
 
 ### How it is built
 
 `src/Shared/Diagnostics/` is linked as source into the app, the mind host and the store, as `src/Shared/Platform/` is.
-`RunLog` is the facade every caller uses; `RunLogFile` writes the file; `AppRunLog` (in the app) starts it in `Main`,
+`RunLog` is the facade every caller uses (`RunLog.cs` alone is linked into the Budget library, which only registers its
+token; `RunLog.Install.cs` installs a file); `RunLogFile` writes the file; `AppRunLog` (in the app) starts it in `Main`,
 writes the start lines, hooks the unhandled exceptions and the windows, and writes the stop line. Each assembly has its
 own copy of `RunLog`; the copies meet through one `AppContext` slot that holds only framework types, so a line the store
 writes lands in the file the app opened.
@@ -95,6 +109,7 @@ writes lands in the file the app opened.
 `run-log.jsonl` (copied when the result is decided and again after the stop line), and `diagnostics.txt` names the log's
 path. A failing result names the log's last warning or error, for example
 `FAIL the first screen did not appear within 100 s; the run log's last warning or error: relate/start-failed: Relate did not become ready. (System.ComponentModel.Win32Exception)`.
+When the log cannot be read, `result.txt` is written all the same and says `the run log could not be read (IOException)`.
 
 ## The CI evidence
 
@@ -110,9 +125,10 @@ path. A failing result names the log's last warning or error, for example
 | `exit-codes.txt` | `<project> <exit code>` for each `dotnet test` |
 | `test-results/<project>.trx` | Every test with its outcome, time, message and stack; skips with their reasons |
 | `test-results/<project>.console.txt` | The console output of that project's run |
-| `test-results/**/Sequence_*.xml`, `*.dmp` | Blame: the tests that ran, in order, and a mini dump when the test host hung (15 minutes silent) or crashed |
+| `test-results/**/Sequence_*.xml`, `*.dmp` | Blame: the tests that ran, in order, and a mini dump when the test host hung (15 minutes silent) or crashed. `--blame-crash` also keeps a dump of any .NET child process that crashes; with no incident, no failed test and exit code 0 those are a child's, listed to read |
 | `smoke-source/` | The smoke test from the build output: `result.txt`, `diagnostics.txt`, `mainwindow.png`, `run-log.jsonl` |
-| `logs/constellate/` | Every run log in `~/Library/Logs/Constellate` |
+| `logs/constellate/` | Every run log in `~/Library/Logs/Constellate` after the smoke test: the smoke run's own |
+| `logs/before-smoke/` | What was in `~/Library/Logs/Constellate` before the smoke test (`tools/ci/clear-macos-run-logs.sh` moves it here, so the folder then holds the smoke run's log alone). Tests start the app with `CONSTELLATE_LOG=off`, so this is normally empty |
 | `logs/crash-reports/` | macOS crash reports (`~/Library/Logs/DiagnosticReports`) naming Constellate or relate |
 | `logs/unified.log` | `log show --last 20m` for the app's and Relate's processes |
 
@@ -147,12 +163,16 @@ Then, by what the first line says:
   error is named in the result), `diagnostics.txt` (system, PATH, the Relate binary), `mainwindow.png`, and for a crash
   `logs/crash-reports/` and `logs/unified.log`.
 - **the app stopped with exit code N, or an unhandled exception**: the run log's `app/unhandled` and `app/stop` lines.
+  Only a smoke folder's `run-log.jsonl`, and a run log whose start line names a desktop or smoke run (mode `desktop`,
+  `live`, `replay` or `smoke-test`), can make a run NOT GREEN. Any other log (a headless verification, a test's child, a
+  log with no start line) is listed under "To read, even when green" with its stop and its warning and error counts.
 - **the environment**: `env.txt`.
 
 Not yet run on GitHub (7 December): the repository is private and its Actions minutes are used up. The summary script
 was checked on Windows on TRX files from local runs (passing projects, and a temporary project with a failed test, a
 skip, a hang and a crash caught by blame), on smoke folders and run logs, and the per-project loop was run under
-`bash -eo pipefail` on two projects, one of them missing.
+`bash -eo pipefail` on two projects, one of them missing. On a real run of the Budget tests with the workflow's blame
+flags, two child processes' crash dumps with every test passed and exit code 0 read GREEN, the dumps listed to read.
 
 ## What to attach to a bug report
 

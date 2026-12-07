@@ -8,11 +8,15 @@
       and the first lines of its stack; the skipped tests and why (the platform-specific skips are named, never hidden);
       the 10 slowest tests;
     - what blame found: an aborted run, a test host that crashed or hung, the tests that were running then (Sequence_*.xml),
-      and the dumps it kept;
+      and the dumps it kept. Dumps with no incident, no failed test and exit code 0 are child processes' (a test that makes a
+      child crash, or tolerates one): they are listed to read, never a reason;
     - the exit code each `dotnet test` returned, when the job wrote them down (exit-codes.txt: "<project> <code>");
     - each smoke folder: result.txt, the picture's file name, the lines of diagnostics.txt that say where it ran, and the
       run log it kept;
-    - the run logs (constellate-*.jsonl and run-log.jsonl): the start line's facts, the stop line, every warning and error;
+    - the run logs (constellate-*.jsonl and run-log.jsonl): the start line's facts, the stop line, every warning and error.
+      Only a smoke folder's run-log.jsonl, and a run log whose start line says it is a desktop or smoke run (mode desktop,
+      live, replay or smoke-test), can make a run NOT GREEN; any other log (a headless verification, a test's child) is listed
+      to read, never a reason;
     - macOS crash reports for the app or Relate.
   It runs with pwsh on Windows, macOS and Linux and never fails the job itself, unless -FailWhenNotGreen is given.
 
@@ -113,6 +117,21 @@ $skips = [Collections.Generic.List[object]]::new()
 $allTests = [Collections.Generic.List[object]]::new()
 $blame = [Collections.Generic.List[object]]::new()
 
+# The exit code each `dotnet test` returned, read first: a project's blame dumps are judged with it.
+$exitRows = [Collections.Generic.List[object]]::new()
+$exitByProject = @{}
+if ($ExitCodes) {
+    $inputs.Add("exit codes: $ExitCodes")
+    if (Test-Path -LiteralPath $ExitCodes) {
+        foreach ($line in Get-Content -LiteralPath $ExitCodes) {
+            if ($line -match '^\s*(\S+)\s+(-?\d+)\s*$') {
+                $exitRows.Add([pscustomobject]@{ Project = $Matches[1]; Code = [int]$Matches[2] })
+                $exitByProject[$Matches[1]] = [int]$Matches[2]
+            }
+        }
+    } else { $reasons.Add("the exit codes file was not written: $ExitCodes") }
+}
+
 $trxFiles = @(foreach ($folder in $ResultsDirectory) {
     if (Test-Path -LiteralPath $folder) { Get-ChildItem -LiteralPath $folder -Recurse -File -Filter '*.trx' }
     else { $attention.Add("results folder not found: $folder") }
@@ -184,11 +203,20 @@ foreach ($file in $trxFiles) {
             }
         } catch { $attention.Add("$sequence could not be read") }
     }
-    if ($incidents.Count -gt 0 -or $dumps.Count -gt 0 -or $running.Count -gt 0) {
+    # Blame with --blame-crash keeps a dump of any .NET child process that crashes, not only of the test host. With no incident
+    # in the run, no test still running, no failed test and exit code 0 (or, with no exit code recorded, a completed run), the
+    # dumps are a child's that a test made crash or tolerated: listed to read, never a reason.
+    $exitHere = if ($exitByProject.ContainsKey($project)) { $exitByProject[$project] } else { $null }
+    $childOnly = $dumps.Count -gt 0 -and $incidents.Count -eq 0 -and $running.Count -eq 0 -and ($counts.Failed + $counts.Other) -eq 0 -and
+        ($exitHere -eq 0 -or ($null -eq $exitHere -and $outcome -in 'Completed', 'Passed'))
+    if ($childOnly) {
+        $attention.Add("$project`: blame kept $($dumps.Count) dump$(if ($dumps.Count -ne 1) { 's' }) with no incident, no failed test and " +
+            "$(if ($null -ne $exitHere) { "exit code $exitHere" } else { "outcome $outcome" }): child processes the tests started, not the test host ($($dumps -join ', '))")
+    } elseif ($incidents.Count -gt 0 -or $dumps.Count -gt 0 -or $running.Count -gt 0) {
         $hang = @($incidents | Where-Object { $_.Text -match 'inactivity time|hang' }).Count -gt 0 -or @($dumps | Where-Object { $_ -match 'hangdump' }).Count -gt 0
         $crash = @($incidents | Where-Object { $_.Text -match 'crash|Catastrophic|FATAL ERROR|exited unexpectedly' }).Count -gt 0 -or @($dumps | Where-Object { $_ -match 'crashdump' }).Count -gt 0
         $kind = if ($hang) { 'hang' } elseif ($crash) { 'crash' } else { 'aborted' }
-        $blame.Add([pscustomobject]@{ Project = $project; Kind = $kind; Messages = @($incidents.Text); Running = @($running); Dumps = $dumps })
+        $blame.Add([pscustomobject]@{ Project = $project; Kind = $kind; Messages = @($incidents | ForEach-Object Text); Running = @($running); Dumps = $dumps })
         $reasons.Add("$project`: the test host $(if ($kind -eq 'hang') { 'hung' } elseif ($kind -eq 'crash') { 'crashed' } else { 'run was aborted' })" +
             $(if ($running.Count -gt 0) { " while running $($running -join ', ')" } else { '' }))
     }
@@ -202,21 +230,11 @@ foreach ($expected in $ExpectedProject) {
     if (-not ($projects | Where-Object { $_.Project -eq $expected })) { $reasons.Add("$expected left no TRX file (it did not build, did not start or was killed)") }
 }
 
-$exitRows = [Collections.Generic.List[object]]::new()
-if ($ExitCodes) {
-    $inputs.Add("exit codes: $ExitCodes")
-    if (Test-Path -LiteralPath $ExitCodes) {
-        foreach ($line in Get-Content -LiteralPath $ExitCodes) {
-            if ($line -match '^\s*(\S+)\s+(-?\d+)\s*$') {
-                $exitRows.Add([pscustomobject]@{ Project = $Matches[1]; Code = [int]$Matches[2] })
-                if ([int]$Matches[2] -ne 0) {
-                    $failedHere = @($failures | Where-Object { $_.Project -eq $Matches[1] }).Count
-                    $blamed = @($blame | Where-Object { $_.Project -eq $Matches[1] }).Count
-                    if ($failedHere -eq 0 -and $blamed -eq 0) { $reasons.Add("$($Matches[1]): dotnet test exited $($Matches[2]) with no failed test in its TRX (see its log)") }
-                }
-            }
-        }
-    } else { $reasons.Add("the exit codes file was not written: $ExitCodes") }
+foreach ($row in $exitRows | Where-Object { $_.Code -ne 0 }) {
+    $name = $row.Project
+    $failedHere = @($failures | Where-Object { $_.Project -eq $name }).Count
+    $blamed = @($blame | Where-Object { $_.Project -eq $name }).Count
+    if ($failedHere -eq 0 -and $blamed -eq 0) { $reasons.Add("$name`: dotnet test exited $($row.Code) with no failed test in its TRX (see its log)") }
 }
 
 $totalFailed = @($failures).Count
@@ -279,6 +297,30 @@ function Describe-Line($line) {
     return "$($line.t) $($line.lvl.ToUpperInvariant()) $($line.area)/$($line.evt): $($line.msg)$(if ($data) { " · $data" })$ms"
 }
 
+# The run modes (AppRunLog.ModeOf) that open a window: a log of one of these, or a smoke folder's, can make a run NOT GREEN.
+$judgedModes = @('desktop', 'live', 'replay', 'smoke-test')
+
+function Get-RunMode($log) {
+    if ($null -ne $log.Start -and $log.Start.data -and $log.Start.data.PSObject.Properties['mode']) { return [string]$log.Start.data.mode }
+    return $null
+}
+
+function Note-RunLog($log, [string] $label) {
+    # Not a desktop or smoke run (a headless verification, a test's child, a log with no start line): read, never a reason.
+    $notes = [Collections.Generic.List[string]]::new()
+    if ($log.Terminating.Count -gt 0) { $notes.Add("ended on an unhandled exception ($($log.Terminating[0].data.exception))") }
+    if ($null -eq $log.Stop) { $notes.Add('no stop line') }
+    elseif ($log.Stop.data -and $log.Stop.data.PSObject.Properties['exitCode'] -and $log.Stop.data.exitCode -notin 0, 130) {
+        $notes.Add("stopped with exit code $($log.Stop.data.exitCode) ($($log.Stop.data.reason))")
+    }
+    $warnings = @($log.Problems | Where-Object { $_.lvl -eq 'warn' }).Count
+    $errors = @($log.Problems | Where-Object { $_.lvl -eq 'error' }).Count
+    if ($warnings + $errors -gt 0) { $notes.Add("$warnings warning$(if ($warnings -ne 1) { 's' }), $errors error$(if ($errors -ne 1) { 's' })") }
+    if ($notes.Count -eq 0) { return }
+    $mode = Get-RunMode $log
+    $attention.Add("$label ($(if ($mode) { "mode $mode" } else { 'no start line' }), not a desktop or smoke run, so not judged): $($notes -join '; ')")
+}
+
 function Judge-RunLog($log, [string] $label) {
     if ($log.Terminating.Count -gt 0) { $reasons.Add("$label`: the app ended on an unhandled exception ($($log.Terminating[0].data.exception))") }
     if ($null -ne $log.Stop -and $log.Stop.data -and $log.Stop.data.PSObject.Properties['exitCode'] -and $log.Stop.data.exitCode -notin 0, 130) {
@@ -329,7 +371,9 @@ foreach ($folder in $RunLogDirectory) {
         $log = Read-RunLog $file
         $same = $smokeLogHashes[(Get-FileHash -LiteralPath $file.FullName -Algorithm SHA256).Hash]
         $log | Add-Member -NotePropertyName SameAs -NotePropertyValue $same
-        if (-not $same) { Judge-RunLog $log $file.Name }
+        $judged = (Get-RunMode $log) -in $judgedModes
+        $log | Add-Member -NotePropertyName Judged -NotePropertyValue $judged
+        if (-not $same) { if ($judged) { Judge-RunLog $log $file.Name } else { Note-RunLog $log $file.Name } }
         $runLogs.Add($log)
     }
 }
@@ -451,7 +495,7 @@ if ($runLogs.Count -gt 0) {
     [void]$md.AppendLine().AppendLine('## Run logs').AppendLine()
     foreach ($log in $runLogs) {
         if ($log.SameAs) { [void]$md.AppendLine("**$($log.File.Name)** · $($log.Lines.Count) lines · the same file as smoke $($log.SameAs)'s run-log.jsonl, above").AppendLine() }
-        else { Append-RunLog $log $log.File.Name }
+        else { Append-RunLog $log "$($log.File.Name)$(if (-not $log.Judged) { ' (not a desktop or smoke run: read, not judged)' })" }
     }
 }
 

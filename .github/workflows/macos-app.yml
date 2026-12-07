@@ -47,10 +47,13 @@ jobs:
         with:
           global-json-file: global.json
       - name: A folder for this job's evidence
+        # Even when checkout or setup failed: every later always() step writes into $EVIDENCE, never into /.
+        if: always()
         shell: bash
         run: |
           EVIDENCE="$RUNNER_TEMP/evidence"
-          mkdir -p "$EVIDENCE/test-results" "$EVIDENCE/smoke-source" "$EVIDENCE/logs/constellate" "$EVIDENCE/logs/crash-reports"
+          mkdir -p "$EVIDENCE/test-results" "$EVIDENCE/smoke-source" "$EVIDENCE/logs/constellate" "$EVIDENCE/logs/crash-reports" \
+            "$EVIDENCE/logs/before-smoke"
           echo "EVIDENCE=$EVIDENCE" >> "$GITHUB_ENV"
       - name: Acquire pinned Relate
         shell: pwsh
@@ -92,6 +95,9 @@ jobs:
         if: always()
         shell: bash
         run: |
+          # The log folder holds only this run's log: anything there before (a test's child should leave nothing) is kept
+          # apart in logs/before-smoke, read by the summary and never judged.
+          bash tools/ci/clear-macos-run-logs.sh "$EVIDENCE/logs/before-smoke"
           SMOKE="$EVIDENCE/smoke-source"
           set +e
           dotnet src/Constellate.App/bin/Release/net10.0/Constellate.App.dll --smoke-test "$SMOKE"
@@ -111,7 +117,7 @@ jobs:
           $e = $env:EVIDENCE
           $projects = @(Get-ChildItem -Path tests -Filter *.csproj -Recurse -Depth 1 | ForEach-Object BaseName)
           ./tools/ci/Write-RunSummary.ps1 -Title 'macOS: every test project and the smoke test from source' `
-            -ResultsDirectory "$e/test-results" -SmokeDirectory "$e/smoke-source" -RunLogDirectory "$e/logs/constellate" `
+            -ResultsDirectory "$e/test-results" -SmokeDirectory "$e/smoke-source" -RunLogDirectory "$e/logs/constellate", "$e/logs/before-smoke" `
             -CrashReportDirectory "$e/logs/crash-reports" -ExpectedProject $projects -ExitCodes "$e/exit-codes.txt" `
             -OutputPath "$e/summary.md"
           Get-Content -LiteralPath "$e/summary.md" -Raw | Out-File -FilePath $env:GITHUB_STEP_SUMMARY -Append -Encoding utf8
@@ -145,11 +151,13 @@ jobs:
         with:
           global-json-file: global.json
       - name: Version and paths
+        # Even when checkout or setup failed: every later always() step writes into $EVIDENCE, never into /.
+        if: always()
         shell: bash
         run: |
           VERSION="0.1.${GITHUB_RUN_NUMBER}"
           EVIDENCE="$PWD/out/evidence-$RID"
-          mkdir -p "$EVIDENCE/logs/constellate" "$EVIDENCE/logs/crash-reports"
+          mkdir -p "$EVIDENCE/logs/constellate" "$EVIDENCE/logs/crash-reports" "$EVIDENCE/logs/before-smoke"
           echo "VERSION=$VERSION" >> "$GITHUB_ENV"
           echo "APP=$PWD/out/$RID/$APP_NAME.app" >> "$GITHUB_ENV"
           echo "DMG=$PWD/out/$APP_NAME-$VERSION-$RID.dmg" >> "$GITHUB_ENV"
@@ -199,6 +207,7 @@ jobs:
         shell: bash
         run: |
           mkdir -p "$SMOKE"
+          bash tools/ci/clear-macos-run-logs.sh "$EVIDENCE/logs/before-smoke"
           if [ "$RID" = "osx-x64" ] && ! /usr/bin/arch -x86_64 /usr/bin/true 2>/dev/null; then
             echo "::notice::Rosetta is not available on this runner: the Intel bundle was built and signed but not opened."
             echo "NOT RUN Rosetta unavailable" > "$SMOKE/result.txt"
@@ -267,7 +276,7 @@ jobs:
         run: |
           $e = $env:EVIDENCE
           ./tools/ci/Write-RunSummary.ps1 -Title "macOS: Constellate.app ($env:RID) through open -n" `
-            -SmokeDirectory $env:SMOKE -RunLogDirectory "$e/logs/constellate" -CrashReportDirectory "$e/logs/crash-reports" `
+            -SmokeDirectory $env:SMOKE -RunLogDirectory "$e/logs/constellate", "$e/logs/before-smoke" -CrashReportDirectory "$e/logs/crash-reports" `
             -OutputPath "$e/summary.md"
           Get-Content -LiteralPath "$e/summary.md" -Raw | Out-File -FilePath $env:GITHUB_STEP_SUMMARY -Append -Encoding utf8
       - name: Keep the DMG and everything this job saw
