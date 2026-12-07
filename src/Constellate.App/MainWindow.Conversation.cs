@@ -48,18 +48,24 @@ public sealed partial class MainWindow
             { _conversationInput, _conversationStatus, _conversationSend } }, Night.Panel, new Thickness(0,1,0,0));
     }
 
-    /// <summary>Opens the session's conversation. With a row, such as the recorded turn the Inspector shows, that row is marked
-    /// and the conversation scrolls to it; without one it opens at the top.</summary>
-    private void OpenConversation(SessionNode session, (SceneKind Kind, string Id)? row = null)
+    /// <summary>
+    /// Opens the session's Conversation: at its top, or, given a row (the turn selected in the Timeline, the Workspace, Memory
+    /// or the Inspector), with that row marked selected and scrolled into view.
+    /// </summary>
+    private void OpenConversation(SessionNode session, (SceneKind Kind, string Id)? at = null)
     {
         _conversationSession = session.Id;
         _chooseConversation = false;
-        _conversationSelectedRow = row;
+        _conversationSelectedRow = null;
         RevealInspector();
-        _controller.SetTab(InspectorTab.Conversation);
         _detailsScroll.Transitions = null;
         _detailsScroll.Offset = default;
-        if (row is not null) ScrollConversation();
+        if (at is { } row) _controller.OpenConversationAt(session.Id, row);
+        else
+        {
+            _controller.SetTab(InspectorTab.Conversation);
+            _detailsScroll.Offset = default;
+        }
         _tabs[InspectorTab.Conversation].Focus(NavigationMethod.Tab);
     }
 
@@ -166,7 +172,7 @@ public sealed partial class MainWindow
         foreach (var line in ordered)
         {
             var row = line.Render();
-            if (line.Key == _conversationSelectedRow) EmphasizeConversationRow(row);
+            if (line.Key == _conversationSelectedRow) EmphasizeConversationRow(row, selected: line.Key.Id == _controller.Selection);
         }
         if (jump || followHistory && previousRow != _conversationSelectedRow) ScrollConversation();
         if (lines.Count == 0) Detail("No messages were recorded for this session at this time.");
@@ -208,14 +214,26 @@ public sealed partial class MainWindow
         return bubble;
     }
 
-    private static void EmphasizeConversationRow(Control row)
+    /// <summary>
+    /// The row the chat is at. When it is the selected item it carries the visual language's selection, the same 2-pixel
+    /// outline in the text colour with rounded corners that marks a selection on the Timeline and the Workspace; otherwise
+    /// (the latest row while the replay clock moves) it keeps the accent line.
+    /// </summary>
+    private static void EmphasizeConversationRow(Control row, bool selected)
     {
         row.Classes.Add("conversation-current");
-        if (row is Border bubble) bubble.BorderBrush = Night.Copilot;
+        if (selected) row.Classes.Add("conversation-selected");
+        var brush = selected ? Night.Text : Night.Copilot;
+        if (row is Border bubble)
+        {
+            bubble.BorderBrush = brush;
+            if (selected) { bubble.BorderThickness = new Thickness(2); bubble.CornerRadius = new CornerRadius(6); }
+        }
         else if (row is Button link)
         {
             link.Classes.Remove("quiet");
-            link.BorderBrush = Night.Copilot;
+            link.BorderBrush = brush;
+            if (selected) { link.BorderThickness = new Thickness(2); link.CornerRadius = new CornerRadius(6); }
         }
     }
 

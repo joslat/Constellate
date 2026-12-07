@@ -124,7 +124,7 @@ internal sealed partial record WorkPlan(ArtifactNode Version, DateTimeOffset? Ve
 
     /// <summary>
     /// The Overseer's draft for a session that stopped while steps are open: the open steps, the first open step's words, and
-    /// the practices and preferences this session received, each quoted only while the revision it received is the current,
+    /// the practices and preferences this session received and the items kept for its own task, each quoted only while the revision it received is the current,
     /// approved one and is not retracted for future delivery. Null when every step is ticked, or when the draft cannot be
     /// one follow-up; then <paramref name="unavailable"/> says why.
     /// </summary>
@@ -143,14 +143,15 @@ internal sealed partial record WorkPlan(ArtifactNode Version, DateTimeOffset? Ve
             unavailable = "No draft: step " + past.Number + " is open, and a follow-up names steps up to " + OverseerPlanFollowUp.MaxStep + " only.";
             return null;
         }
-        // From every rung (W5): the workspace's items, this task's own items and the personal items no local item overrides,
-        // each quoted only while it is what this session would be given now.
+        // From every rung (W5): the workspace's practices and preferences, every item kept for this task whatever its kind (a
+        // rule too, 7 December walkthrough) and the personal practices and preferences no local item overrides, each quoted
+        // only while it is what this session would be given now. The workspace's rules are not quoted.
         var task = scene.Sessions.GetValueOrDefault(session)?.Task;
         var received = scene.Deliveries.Where(delivery => delivery.Session == session)
             .Select(delivery => scene.RevisionOf(delivery.Revision))
             .OfType<RuleNode>()
-            .Where(rule => rule is { Kind: DecisionKind.Practice or DecisionKind.Preference, State: "approved" } &&
-                !string.IsNullOrWhiteSpace(rule.Text) && Current(scene, rule, task))
+            .Where(rule => rule.State == "approved" && !string.IsNullOrWhiteSpace(rule.Text) && Current(scene, rule, task) &&
+                (rule.Kind is DecisionKind.Practice or DecisionKind.Preference || rule.Scope == DecisionScope.Task))
             .DistinctBy(rule => rule.Id, StringComparer.Ordinal)
             .TakeLast(OverseerPlanFollowUp.MaxReceived)
             .Select(rule => new OverseerReceivedItem(rule.Key, rule.Id, rule.Kind, rule.Text!) { Scope = rule.Scope })

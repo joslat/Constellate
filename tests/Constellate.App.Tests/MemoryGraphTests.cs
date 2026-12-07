@@ -145,7 +145,7 @@ public sealed class MemoryGraphTests
             Assert.Null(controller.Selection);
 
             Click(Find<Button>(window, "ReplayPlayPause"));
-            window.AdvanceReplayPlayback(TimeSpan.FromSeconds(16.5 / document.Events.Count));
+            window.AdvanceReplayPlayback(WalkthroughFixesTests.Playback(document, 4.125));
             Assert.Equal(4, controller.Scene.Seq);
             Assert.True(Find<WorkspaceCanvas>(window, "WorkspaceCanvas").IsEnabled);
             Assert.False(Find<ScrollViewer>(window, "WorkspaceTaskBrowser").IsEnabled);

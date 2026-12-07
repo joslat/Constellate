@@ -85,6 +85,48 @@ public sealed class MemoryLadderContractTests
         Invalid(() => SceneEventValidation.ValidatePayload(observed with { Payload = JsonDocument.Parse(named).RootElement.Clone() }));
     }
 
+    /// <summary>
+    /// 7 December walkthrough: a rule kept for the session's own task is quoted as such ("For this task, rule: …"), and the
+    /// follow-up names rules beside practices. A workspace or a personal rule is still not a quotable item. A follow-up that
+    /// quotes no rule reads, and was recorded, exactly as before.
+    /// </summary>
+    [Fact]
+    public void TheOverseerQuotesARuleKeptForTheTaskAndNoOtherRule()
+    {
+        var command = Guid.Parse("7d1b6a2e-8c1f-4b9a-9a55-1f6e3c2b7d10");
+        var practice = new OverseerReceivedItem("testing.style", "r1", DecisionKind.Practice, "DRY, KISS and SRP.");
+        var taskRule = new OverseerReceivedItem("task-html", "r2", DecisionKind.Rule,
+            "For this task: one HTML page and plain JavaScript modules, with no build step.") { Scope = DecisionScope.Task };
+        var text = OverseerPlanFollowUp.Compose([2], "Write the page", [practice, taskRule]);
+        Assert.EndsWith("Next: step 2: Write the page.\nPractices and rules you received:\n- Practice: DRY, KISS and SRP.\n" +
+            "- For this task, rule: For this task: one HTML page and plain JavaScript modules, with no build step.", text, StringComparison.Ordinal);
+        Assert.True(SceneEventValidation.ValidatePayload(Sent(practice, taskRule)));
+        Assert.Equal([practice, taskRule], OverseerPlanFollowUp.FromPayload(JsonSerializer.SerializeToElement(Plan(practice, taskRule).ToPayload())).Received);
+
+        // Older recorded follow-ups: the same words as before, still valid.
+        Assert.EndsWith("Next: step 2: Write the page.\nPractices you received:\n- Practice: DRY, KISS and SRP.",
+            OverseerPlanFollowUp.Compose([2], "Write the page", [practice]), StringComparison.Ordinal);
+        Assert.True(SceneEventValidation.ValidatePayload(Sent(practice)));
+
+        // A rule of the workspace or of the personal memory is not quoted; nor are words other than the drafted ones.
+        Invalid(() => SceneEventValidation.ValidatePayload(Sent(practice, taskRule with { Scope = DecisionScope.Workspace })));
+        Invalid(() => SceneEventValidation.ValidatePayload(Sent(practice, taskRule with { Scope = DecisionScope.Personal })));
+        Invalid(() => SceneEventValidation.ValidatePayload(Sent(practice, taskRule with { Kind = "habit" })));
+        var plan = Plan(practice, taskRule);
+        Invalid(() => SceneEventValidation.ValidatePayload(Request(plan, OverseerPlanFollowUp.Compose([2], "Write the page", [practice]))));
+
+        OverseerPlanFollowUp Plan(params OverseerReceivedItem[] items) =>
+            new("plan-1", [2], "Write the page", items, Guid.Parse("5d1b6a2e-8c1f-4b9a-9a55-1f6e3c2b7d10"), false, 1);
+        SceneEvent Sent(params OverseerReceivedItem[] items) => Request(Plan(items), Plan(items).Prompt);
+        SceneEvent Request(OverseerPlanFollowUp drafted, string words) => new(0, SessionCommandEvent.RequestSource(command),
+            DateTimeOffset.Parse("2026-12-07T03:00:00Z"), "checkpoint-lab", null, HarnessId.None, SceneKind.SessionCommandRequested,
+            Observed.Observed, JsonSerializer.SerializeToElement(new
+            {
+                Task = new { id = "task-1" }, Session = new { id = "chat-1" },
+                Command = new { id = command.ToString("D"), action = "follow-up", text = words, OverseerPlan = drafted.ToPayload() }
+            }));
+    }
+
     [Fact]
     public async Task AStoreThatKeepsNoTaskItemsRefusesOneAndRunsUnchangedWithoutOne()
     {

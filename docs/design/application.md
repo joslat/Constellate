@@ -61,7 +61,7 @@ The scope bar shows the architecture as a compact diagram. Coding harnesses conn
 - **The frame is where the shared things are set.** One selection, one clock and one filter hold across every view. The breadcrumb, the time strip and the harness chips are their controls.
 - **Only you change the view.** A waiting agent raises a card in the attention lane and a dot on the rail. The application never switches view or scope by itself.
 - **Replay is read-only.** When the clock is not live, the composer and every act are disabled, and each says why.
-- Saved replay has start, play or pause, and end controls below the time slider in Workspace and Timeline. A full play advances the observed sequence in about four seconds using the existing clock-step motion. Direct navigation pauses playback. Less motion applies to playback too.
+- Saved replay has start, play or pause, and end controls below the time slider in Workspace and Timeline. A full play advances the observed sequence at 300 ms a step, and lasts at least 15 and at most 40 seconds whatever the run's length (7 December walkthrough: a run of 138 steps had gone by in under five seconds), using the existing clock-step motion. Direct navigation pauses playback. Less motion applies to playback too. In live work, Go to start and Play leave live following for the first recorded moment, as moving the clock does; Live returns.
 
 ### Other screens
 
