@@ -242,7 +242,7 @@ jobs:
           This way was not tried with the Relate binary inside the app. If the window then says that Relate is
           unavailable, use the Terminal line above.
 
-          If something goes wrong, the app keeps a log of each run in ~/Library/Logs/Constellate (Console.app shows it),
+          If something goes wrong, the app keeps a log of each run in ~/Library/Logs/Constellate,
           and Settings > Diagnostics > "Copy a run summary" puts what a bug report needs on the clipboard.
 
           This build is for $( [ "$RID" = "osx-arm64" ] && echo "Apple silicon (M1 and later)" || echo "Intel Macs" ).

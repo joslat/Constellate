@@ -38,7 +38,7 @@ internal interface IPlatform
     string ProfileFolder { get; }
 
     /// <summary>Where the run log is kept (docs/cross-platform/diagnostics.md): %LOCALAPPDATA%\Constellate\logs on Windows,
-    /// ~/Library/Logs/Constellate on macOS (Console.app lists it), $XDG_STATE_HOME/constellate/logs or
+    /// ~/Library/Logs/Constellate on macOS (the folder Console.app reads), $XDG_STATE_HOME/constellate/logs or
     /// ~/.local/state/constellate/logs on Linux.</summary>
     string LogFolder { get; }
 

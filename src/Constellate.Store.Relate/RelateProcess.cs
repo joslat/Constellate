@@ -150,10 +150,11 @@ public sealed class RelateProcess : IAsyncDisposable
             throw;
         }
         var matches = hash.Equals(expected, StringComparison.OrdinalIgnoreCase);
-        // Described once per binary and answer: the same binary is checked before every store it opens.
+        // Described once per binary in a run's log (a mismatch every time): the same binary is checked before every store it opens.
         var full = Path.GetFullPath(path);
-        if (Described.TryAdd(full + "|" + matches, true) || !matches)
-            RunLog.Write(matches ? RunLogLevel.Info : RunLogLevel.Error, "relate", "binary",
+        var level = matches ? RunLogLevel.Info : RunLogLevel.Error;
+        if (RunLog.IsEnabled(level) && (!matches || Described.TryAdd(full, true)))
+            RunLog.Write(level, "relate", "binary",
                 matches ? "The Relate binary matches the pinned release." : "The Relate binary does not match the pinned release checksum.", null,
                 ("path", full), ("platform", platform), ("sha256", hash.ToLowerInvariant()), ("matchesPin", matches ? "yes" : "no"),
                 ("version", matches && manifest.RootElement.TryGetProperty("version", out var version) ? version.GetString() : "not reported"));

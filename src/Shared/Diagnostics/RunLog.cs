@@ -49,8 +49,8 @@ internal static class RunLog
         var entries = new KeyValuePair<string, object?>[data.Length];
         for (var index = 0; index < data.Length; index++) entries[index] = KeyValuePair.Create(data[index].Key, data[index].Value);
         try { sink.Item2((int)level, area, evt, msg, entries, error); }
-        // The log never stops the app: a full disk or a closed file loses the line, nothing else.
-        catch (Exception failure) when (failure is IOException or ObjectDisposedException or UnauthorizedAccessException) { }
+        // The log never stops the app: a full disk, a closed file or a value it cannot encode loses the line, nothing else.
+        catch (Exception failure) when (failure is not OutOfMemoryException) { }
     }
 
     /// <summary>A value that is never written, whoever writes it: a password or token this process made. Short values are ignored.</summary>

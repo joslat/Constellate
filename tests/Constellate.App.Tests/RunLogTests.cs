@@ -377,6 +377,25 @@ public sealed class RunLogProcessTests(ITestOutputHelper output)
         Assert.Equal("unhandled exception", Lines(run).Last(line => line.GetProperty("evt").GetString() == "stop").GetProperty("data").GetProperty("reason").GetString());
     }
 
+    [Fact]
+    public void TheLogNeverThrowsIntoItsCallerAndALineAfterAFailureIsStillWritten()
+    {
+        using var folder = new RunLogTests.Folder();
+        using var run = AppRunLog.Start(new AppSettings(null, _ => null), "test", Real(folder.Root), _ => null);
+        // A lone surrogate, an object whose ToString throws, a disposed file: each is the caller's line lost at most.
+        RunLog.Info("test", "surrogate", "half a character: \uD800", ("value", "\uDC00 alone"));
+        RunLog.Info("test", "throwing", "a value that cannot be written", ("value", new Throwing()));
+        RunLog.Info("test", "after", "still written");
+        Assert.Contains(run.File.ReadLines(), line => line.Contains("\"evt\":\"after\"", StringComparison.Ordinal));
+        run.File.Dispose();
+        RunLog.Error("test", "disposed", "after the file closed", new InvalidOperationException("x"));
+    }
+
+    private sealed class Throwing
+    {
+        public override string ToString() => throw new InvalidOperationException("no text");
+    }
+
     [AvaloniaFact]
     public async Task TheSmokeTestKeepsTheRunLogBesideItsResultAndAFailureNamesTheLastProblem()
     {

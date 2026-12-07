@@ -12,7 +12,7 @@ artifact per job with a `summary.md` whose first line says GREEN or NOT GREEN an
 | System | Folder | How to open it |
 |---|---|---|
 | Windows | `%LOCALAPPDATA%\Constellate\logs` | Settings > Diagnostics > Open the log folder, or paste the path into Explorer |
-| macOS | `~/Library/Logs/Constellate` | Console.app lists it under Log Reports; or `open ~/Library/Logs/Constellate` |
+| macOS | `~/Library/Logs/Constellate` | `open ~/Library/Logs/Constellate`; Console.app shows `~/Library/Logs` under Log Reports (not yet seen on a Mac with these files) |
 | Linux | `$XDG_STATE_HOME/constellate/logs`, else `~/.local/state/constellate/logs` | Settings > Diagnostics > Open the log folder |
 
 The folder comes from the platform layer (`IPlatform.LogFolder`), never from a hard-coded path. One file per run,
@@ -149,8 +149,10 @@ Then, by what the first line says:
 - **the app stopped with exit code N, or an unhandled exception**: the run log's `app/unhandled` and `app/stop` lines.
 - **the environment**: `env.txt`.
 
-The workflows cannot be run from this machine's checkout while the repository is private and its Actions minutes are
-used up; the summary script was checked here on real TRX files (see the report of W20).
+Not yet run on GitHub (7 December): the repository is private and its Actions minutes are used up. The summary script
+was checked on Windows on TRX files from local runs (passing projects, and a temporary project with a failed test, a
+skip, a hang and a crash caught by blame), on smoke folders and run logs, and the per-project loop was run under
+`bash -eo pipefail` on two projects, one of them missing.
 
 ## What to attach to a bug report
 
