@@ -20,8 +20,13 @@ public sealed class BuildHistoryTests
     private const string Harness = "agents.loop.first-harness";
     private const string Order = "execution.02-order";
 
+    // A store path in this system's own form (C:\fixture\demo\... on Windows, /fixture/demo/... elsewhere): the screen names
+    // a store by its folder and file name, which a Windows-only literal does not have on Linux or macOS.
+    private static string FixtureStore(params string[] names) =>
+        Path.Combine([Path.GetPathRoot(AppContext.BaseDirectory)!, "fixture", "demo", .. names]);
+
     private static BuildHistory Fixture(long nodes = 40, long relationships = 60) => new(
-        @"C:\fixture\demo\constellate-build.rl", "1795fbcac88520db7bba7490ec9edf0269981a1d", "git", nodes, relationships,
+        FixtureStore("constellate-build.rl"), "1795fbcac88520db7bba7490ec9edf0269981a1d", "git", nodes, relationships,
         [
             new(Harness, "The harness the loop must work on first", "AGENTS.md", Harness + "#1", 1, "2026-11-16T02:02:07Z",
                 "Everything else waits until this works on one harness, GitHub Copilot.", "f7fff53", false, null),
@@ -524,7 +529,7 @@ public sealed class BuildHistoryTests
     private const string Toolchain = "AGENTS.md|## Toolchain";
 
     private static BuildHistory OutsideFixture() => new(
-        @"C:\fixture\demo\outside\relate.rl", "bd56080d070f730d76c90dc3d85ba3daef1478b1", "git", 6472, 8585,
+        FixtureStore("outside", "relate.rl"), "bd56080d070f730d76c90dc3d85ba3daef1478b1", "git", 6472, 8585,
         [
             new(Toolchain, "## Toolchain", "AGENTS.md", Toolchain + "#1", 1, "2026-01-10T09:00:00Z", "- MSRV: Rust 1.88", "1111111", false, null),
             new(Toolchain, "## Toolchain", "AGENTS.md", Toolchain + "#2", 2, "2026-11-24T09:00:00Z", "- MSRV: Rust 1.99, pinned 1.99.1 (ADR-0671)", "deb659e", true, Toolchain + "#1")
@@ -965,7 +970,7 @@ public sealed class BuildHistoryTests
     {
         private int loads;
         public int Loads => loads;
-        public string StorePath => load.History?.StorePath ?? @"C:\fixture\demo\constellate-build.rl";
+        public string StorePath => load.History?.StorePath ?? FixtureStore("constellate-build.rl");
         public Task<BuildHistoryLoad> LoadAsync(CancellationToken ct) { Interlocked.Increment(ref loads); return Task.FromResult(load); }
     }
 
