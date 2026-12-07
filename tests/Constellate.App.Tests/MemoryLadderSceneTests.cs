@@ -68,7 +68,7 @@ public sealed class MemoryLadderSceneTests
 
     /// <summary>
     /// 7 December walkthrough: "For this task: one HTML page and plain JavaScript modules, with no build step." was approved as
-    /// a rule for the task, delivered to the session, and missing from the Overseer's quote. Every item kept for the session's
+    /// a rule for the task; a session of that task would not have seen it quoted, as the quote took practices and preferences only. Every item kept for the session's
     /// own task is quoted, whatever its kind; a workspace rule is not; and the composed words pass the ledger's own check.
     /// </summary>
     [Fact]

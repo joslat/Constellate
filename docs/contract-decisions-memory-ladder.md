@@ -118,8 +118,9 @@ Revision`, `Task HAS_DECISION Decision`. Nothing migrates and no store is rewrit
 ## Amendment, 7 December 2026: a rule kept for the task is quoted
 
 Found in the live walkthrough of 7 December (workspace walk-1, real Claude Code): "For this task: one HTML page and plain
-JavaScript modules, with no build step." was approved as a rule for the task and delivered to the session, and the
-Overseer's plan follow-up left it out, because it quoted practices and preferences only. Now it quotes every item kept for
+JavaScript modules, with no build step." was approved as a rule for the task. The Overseer's plan follow-up would have left
+it out, because it quoted practices and preferences only (in walk-1 it never reached the sessions the Overseer followed,
+because each started a new task: the review's finding 6, fixed separately). Now it quotes every item kept for
 the session's own task, whatever its kind: "For this task, rule: …". Workspace rules and personal rules are still not
 quoted. When a quoted item is a rule, the list is headed "Practices and rules you received:"; otherwise the words are
 exactly as before, so every follow-up recorded earlier still validates and reads as it was sent.
