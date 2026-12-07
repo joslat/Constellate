@@ -6,10 +6,15 @@ name: Judge path
 # GitHub-hosted runners are free for a public repository.
 
 on:
-  push:
-    branches: [main]
-  pull_request:
+  # On demand only (the owner, 7 December): Actions minutes are limited while the repository is private, and macOS
+  # minutes count ten times. Start it from the Actions tab or with: gh workflow run <file> -f system=linux
   workflow_dispatch:
+    inputs:
+      system:
+        description: Which system to run on (macOS costs ten times the minutes)
+        type: choice
+        default: linux
+        options: [linux, windows, macos, all]
 
 permissions:
   contents: read
@@ -20,7 +25,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [windows-latest, ubuntu-24.04, macos-latest]
+        os: ${{ fromJSON('{"linux":["ubuntu-24.04"],"windows":["windows-latest"],"macos":["macos-latest"],"all":["windows-latest","ubuntu-24.04","macos-latest"]}')[inputs.system] }}
     runs-on: ${{ matrix.os }}
     timeout-minutes: 15
     steps:
@@ -74,8 +79,10 @@ jobs:
           # The same line as a terminal shows it.
           relate query -d demo/constellate-loop.rl --read-only --mode table --width 116 < demo/queries/01-stale-work.cypher
           # Setup and run, path 2.
-          relate query -d demo/constellate-loop.rl --read-only --markdown < demo/queries/01-stale-work.cypher | head -n 4 | cut -c1-120
-          relate query -d demo/outside/relate.rl --read-only --markdown < demo/outside-queries/01-most-rewritten-rules.cypher | head -n 5 | cut -c1-160
+          # As the README writes them, with no pipe into head: Relate reports a closed pipe as an error ("Broken pipe (os
+          # error 32)") and that failed this step on Linux.
+          relate query -d demo/constellate-loop.rl --read-only --markdown < demo/queries/01-stale-work.cypher
+          relate query -d demo/outside/relate.rl --read-only --markdown < demo/outside-queries/01-most-rewritten-rules.cypher
           # Reading must not rewrite a committed store.
           git diff --exit-code --stat -- demo
           echo "README lines: ok"
@@ -90,7 +97,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [windows-latest, ubuntu-24.04, macos-latest]
+        os: ${{ fromJSON('{"linux":["ubuntu-24.04"],"windows":["windows-latest"],"macos":["macos-latest"],"all":["windows-latest","ubuntu-24.04","macos-latest"]}')[inputs.system] }}
     runs-on: ${{ matrix.os }}
     timeout-minutes: 30
     env:

@@ -1,10 +1,15 @@
 name: CI
 
 on:
-  push:
-    branches: [main]
-  pull_request:
+  # On demand only (the owner, 7 December): Actions minutes are limited while the repository is private, and macOS
+  # minutes count ten times. Start it from the Actions tab or with: gh workflow run <file> -f system=linux
   workflow_dispatch:
+    inputs:
+      system:
+        description: Which system to run on (macOS costs ten times the minutes)
+        type: choice
+        default: linux
+        options: [linux, windows, macos, all]
 
 permissions:
   contents: read
@@ -15,9 +20,10 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # Every push runs the full suite on Linux, where it passes. All three systems run only when the workflow is
-        # started by hand: on GitHub's Windows and macOS machines part of the suite fails, for reasons not yet found.
-        os: ${{ fromJSON(github.event_name == 'workflow_dispatch' && '["windows-latest","macos-latest","ubuntu-latest"]' || '["ubuntu-latest"]') }}
+        # The system chosen when the run is started. On GitHub's Windows and macOS machines part of the suite fails (the
+        # last run with all three, 5 December: Windows runs as an administrator, which seven App tests do not expect; macOS
+        # failed five hooks and host tests), so Linux is the default.
+        os: ${{ fromJSON('{"linux":["ubuntu-latest"],"windows":["windows-latest"],"macos":["macos-latest"],"all":["ubuntu-latest","windows-latest","macos-latest"]}')[inputs.system] }}
     runs-on: ${{ matrix.os }}
     env:
       DOTNET_NOLOGO: "true"

@@ -339,3 +339,6 @@ $results | Format-Table -AutoSize -Wrap | Out-String -Width 220 | Write-Host
 Write-Host "Facts read from the stores: $(($f.Keys | ForEach-Object { "$_=$($f[$_])" }) -join '; ')"
 Write-Host "$($results.Count) checks, $($failed.Count) failed."
 if ($failed.Count -gt 0) { exit 1 }
+# The verdict is the checks above: a native command's exit code left over from them must not decide it (it failed the
+# Judge path on GitHub with 0 checks failed).
+exit 0
