@@ -164,6 +164,7 @@ internal sealed class RelateWriteFeed
             case SceneKind.TurnEnded when payload.TryGetProperty("Interaction", out var sentence) && Text(sentence, "author") == "you":
                 return Write("your sentence recorded", Text(sentence, "id"), SceneKind.TurnEnded, you);
             case SceneKind.TurnEnded: return Write(Of("turn ended"), sessionNode, sessionMark);
+            case SceneKind.InterimWordsObserved: return Write(Of("words while working recorded"), sessionNode, sessionMark);
             case SceneKind.ToolCalled: return Write(Of("tool call recorded"), sessionNode, sessionMark);
             case SceneKind.ToolReturned when payload.TryGetProperty("Packet", out var packet):
                 return Write(recipient + " received " + Revisions(payload, scene), Text(packet, "id"));

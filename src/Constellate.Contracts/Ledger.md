@@ -50,7 +50,7 @@ ordinary live bootstrap remain unchanged.
 | Packet | id | none |
 | Artifact | id | path, digest; optional observed commit for live versions |
 | Check | id | passed, faultRow, boundary, rowCount, missing, at, kind, observedDigest |
-| Interaction | id | author, text, at |
+| Interaction | id | author, text, at; `interim: true` on words an agent wrote while it worked (InterimWordsObserved, 7 December 2026) |
 | TaskContinuation | none (one per session, by its `session`) | session, instruction, requested, sequence: a session requested on a task that already existed, with the person's own instruction for it |
 
 Schema v1 constrains these identities. Decision.key is unique in its served store, not globally
@@ -83,6 +83,7 @@ ended time for chat-4. Operational metadata must not add invented properties to 
 | Session | RUN_ON | Harness | registered harness |
 | Session | WORKS_ON | Task | explicit task |
 | Task | HAS_CONTINUATION | TaskContinuation | a session requested on this task after its first, with its own instruction |
+| Session | SAID | Interaction | words the session's agent wrote during a turn, before the turn's result (`interim: true`) |
 | Session | PRODUCED | Artifact | exact file version |
 | Check | CHECKED_AGAINST | Artifact | one exact target |
 | Artifact | SUPERSEDES | Artifact | newer version to older |
@@ -136,6 +137,7 @@ node that exists. The event's kind selects the statement; the id is a parameter.
 | InputNeeded proposal | the LedgerProposal |
 | InputAnswered approval | the LedgerApproval |
 | TurnEnded words-only | the Interaction |
+| InterimWordsObserved | the Interaction |
 | RuleRetentionChanged | the Revision |
 
 Every other applied kind stays unlinked: a bootstrap SettingsChanged and a FileWritten of several
@@ -369,6 +371,7 @@ Check and Artifact properties remain nullable where observations are absent.
 | InputAnswered approval | Decision key reference, full user-stated approved Revision, Interaction | Candidate id reference; SUPERSEDES old Revision id, PROPOSED_BY Session id, SUPPORTED_BY Check id or bounded Check-id array | internal composer/replay: exact words and approved HEAD transition atomically |
 | InputAnswered composer delivery | Packet id reference, Revision id reference, basis = sent by you | none | internal composer/replay: separate packet delivery, no second approval |
 | TurnEnded words-only | Interaction | none | trusted composer/recorder: record words, never HEAD/approval/delivery |
+| InterimWordsObserved | Interaction whose id is the event's SourceId and whose author is not `you`; Interaction.at equals envelope At; envelope Session and a harness required | none | a recorder with Words for the session (today the owned Claude Code process observer), or explicit applied recorded replay: Interaction `{interim:true}` that the envelope Session SAID; never a rule's words, HEAD, approval, delivery or memory source |
 
 An owned workspace can explicitly record a file digest check against one
 recorded `Artifact` version. Its closed `Check` object contains `id`, `passed`,
@@ -685,6 +688,30 @@ private working ledger. Raw output, replies and credentials are excluded
 from these payloads. Explicitly applied recorded replay can restore the
 same history without interacting with a process. Authored and raw-only
 fixtures have no command authority.
+
+### Words written while working
+
+Added on 7 December 2026 under the owner's delegated authority (see
+[the decision record](../../docs/contract-decisions-interim-words.md)). Until then only a turn's final
+`result` text was recorded, as the reply (`TurnEnded` with `claude-reply:<turn>`). The words Claude Code
+writes between its tool calls during a turn were not, so the Conversation showed a turn as tool calls and
+one final message.
+
+`InterimWordsObserved` records one text block of one top-level assistant message of the active turn,
+exactly as written, with the reply's bounds (nonblank, at most 8,000 UTF-16 code units, no NUL). Its
+source and Interaction id are `claude-words:<turn>:<frame ordinal>:<block index>`, the turn as the
+32 lowercase hex digits of its input's UUID (the same UUID that names the turn's reply), made only by
+`InterimWordsEvent.Identity`. The author is `claude-code`; envelope At and Interaction.at are the time
+the frame arrived. The owned process records them only when it captures replies, only for the brief's
+turn or a follow-up whose input echo was recorded, and only after its native initialization. A block
+that is word for word the turn's `result` is the reply and is not recorded again. A sub-agent's words,
+blank blocks and words outside an active turn are not recorded. Recordings made before this change have
+none, and nothing is inferred for them.
+
+The store keeps each as `(:Session)-[:SAID]->(:Interaction {interim:true})` with the event's RECORDS
+link. It is never a rule's words: no revision derives from it, the shared mind does not export it, the
+memory index does not read it and the Timeline's words lane does not draw it. The Conversation shows the
+words in recorded order between the tool-call rows, captioned "Claude Code · while working".
 
 ## Working-store rule retention
 

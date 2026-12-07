@@ -12,6 +12,10 @@
   <SolidColorBrush x:Key="AmberBrush">#ffb600</SolidColorBrush>
   <SolidColorBrush x:Key="RedBrush">#ef443e</SolidColorBrush>
   <SolidColorBrush x:Key="GreenBrush">#12ba47</SolidColorBrush>
+  <SolidColorBrush x:Key="AgentBubbleBrush">#272131</SolidColorBrush>
+  <SolidColorBrush x:Key="AgentWorkingBubbleBrush">#1f1b2a</SolidColorBrush>
+  <SolidColorBrush x:Key="YouBubbleBrush">#2e4470</SolidColorBrush>
+  <SolidColorBrush x:Key="OverseerBubbleBrush">#33363f</SolidColorBrush>
   <StaticResource x:Key="ButtonBackgroundDisabled" ResourceKey="PanelBrush" />
   <StaticResource x:Key="TextControlBackgroundDisabled" ResourceKey="RaisedBrush" />
   <StaticResource x:Key="TextControlForegroundDisabled" ResourceKey="MutedBrush" />

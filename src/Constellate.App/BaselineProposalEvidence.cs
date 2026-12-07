@@ -11,7 +11,7 @@ internal static class BaselineProposalEvidence
     {
         if (records.Any(record => record.Event.Session == session &&
             (record.Event.Kind is SceneKind.ToolCalled or SceneKind.ToolReturned or SceneKind.InputNeeded or SceneKind.InputAnswered or SceneKind.FileWritten or
-                SceneKind.TurnStarted or SceneKind.TurnEnded or SceneKind.SessionEnded ||
+                SceneKind.TurnStarted or SceneKind.TurnEnded or SceneKind.InterimWordsObserved or SceneKind.SessionEnded ||
                 record.Event.Payload.TryGetProperty("Native", out var native) && Text(native, "kind") is "user.message" or "assistant.message")))
             throw new InvalidDataException("The original coding context has prior activity.");
     }

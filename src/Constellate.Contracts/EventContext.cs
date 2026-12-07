@@ -90,7 +90,7 @@ public sealed record EventContext(
             SceneKind.FileWritten => EventCapabilities.Files,
             SceneKind.CheckRecorded => EventCapabilities.Checks,
             SceneKind.InputNeeded => EventCapabilities.Proposals,
-            SceneKind.TurnEnded => EventCapabilities.Words,
+            SceneKind.TurnEnded or SceneKind.InterimWordsObserved => EventCapabilities.Words,
             SceneKind.ToolReturned when Is(observed, "tool", "read_decision") => EventCapabilities.ToolDelivery,
             SceneKind.ToolReturned when Is(observed, "tool", "recall") => EventCapabilities.HookDelivery,
             SceneKind.InputAnswered when observed.Payload.TryGetProperty("Interaction", out _) => EventCapabilities.Approval,

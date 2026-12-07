@@ -2,14 +2,23 @@ using Avalonia;
 using Avalonia.Animation;
 using Avalonia.Animation.Easings;
 using Avalonia.Automation;
+using Avalonia.Collections;
 using Avalonia.Controls;
+using Avalonia.Controls.Shapes;
 using Avalonia.Input;
 using Avalonia.Layout;
+using Avalonia.LogicalTree;
 using Avalonia.Media;
 using Avalonia.Threading;
 using Constellate.Contracts;
 
 namespace Constellate.App;
+
+/// <summary>
+/// Who wrote a line of the chat, which sets its side, its tint and its size: the agent on the left; you, and the Overseer that
+/// speaks on your behalf, on the right. What is not words (tool calls, files, checks, the resume marker) is a centred row between.
+/// </summary>
+internal enum ChatVoice { Agent, AgentWorking, You, Overseer }
 
 public sealed partial class MainWindow
 {
@@ -127,6 +136,7 @@ public sealed partial class MainWindow
         var userAuthor = ownsSession ? "You" : "Recorded author";
         var commands = scene.SessionCommands.Values.Where(command => command.Session == session.Id && command.Text is not null)
             .ToDictionary(command => command.Source, StringComparer.Ordinal);
+        var hue = HarnessPresentation.Brush(session.Harness);
         if (session.Task is { } task && scene.TaskBriefs.TryGetValue(task, out var brief))
             lines.Add((0, (SceneKind.TaskCreated, task), () => Bubble("Task brief", brief, "ConversationBrief")));
         // A session that continued the task was told its own instruction; the task's brief above stays as written.
@@ -139,7 +149,16 @@ public sealed partial class MainWindow
         foreach (var turn in turns)
         {
             var author = turn.Author == "claude-code" ? "Claude Code" : turn.Author == "you" ? userAuthor : turn.Author;
-            lines.Add((turn.Sequence, (SceneKind.TurnEnded, turn.InteractionId), () => Bubble(author, turn.Text, "ConversationReply")));
+            var voice = turn.Author == "you" ? ChatVoice.You : ChatVoice.Agent;
+            lines.Add((turn.Sequence, (SceneKind.TurnEnded, turn.InteractionId), () => Bubble(author, turn.Text, "ConversationReply", voice: voice, hue: hue)));
+        }
+        // What the agent wrote while it worked, between its tool calls, as recorded. A recording made before these words were
+        // recorded has none, and none is shown.
+        foreach (var said in scene.InterimWords.Where(words => words.Session == session.Id))
+        {
+            var author = (said.Author == "claude-code" ? "Claude Code" : said.Author) + " · while working";
+            lines.Add((said.Sequence, (SceneKind.InterimWordsObserved, said.Id),
+                () => Bubble(author, said.Text, "ConversationInterim", voice: ChatVoice.AgentWorking, hue: hue)));
         }
         foreach (var item in _controller.Document.ProjectedEvents.TakeWhile(item => item.Seq <= scene.Seq))
         {
@@ -154,15 +173,16 @@ public sealed partial class MainWindow
                 var caption = skipped ? "Request skipped before dispatch" : status is not null ? SessionCommandPresentation.Fact(status) :
                     echoed ? "Delivered · reply pending" : "Requested · delivery unconfirmed";
                 if (status is not null && !replyIds.Contains("claude-reply:" + command.Id.ToString("N"))) caption += " · reply text unavailable";
-                lines.Add((item.Seq, (SceneKind.SessionCommandRequested, command.Source), () => Bubble(author, command.Text!, "RecordedFollowUpText", caption)));
+                var voice = command.ByOverseer ? ChatVoice.Overseer : ChatVoice.You;
+                lines.Add((item.Seq, (SceneKind.SessionCommandRequested, command.Source), () => Bubble(author, command.Text!, "RecordedFollowUpText", caption, voice)));
             }
             if (item.Kind == SceneKind.CheckRecorded && item.Payload.TryGetProperty("Check", out var checkPayload) &&
                 checkPayload.TryGetProperty("id", out var checkId) && checkId.GetString() is { } key && scene.Checks.GetValueOrDefault(key) is { } check &&
                 scene.Artifacts.GetValueOrDefault(check.Artifact)?.Session == session.Id)
-                lines.Add((item.Seq, (SceneKind.CheckRecorded, check.Id), () => Link(ReplayLabels.Result(check), check.Id, SceneKind.CheckRecorded)));
+                lines.Add((item.Seq, (SceneKind.CheckRecorded, check.Id), () => SystemRow(Link(ReplayLabels.Result(check), check.Id, SceneKind.CheckRecorded))));
         }
         foreach (var file in scene.Artifacts.Values.Where(file => file.Session == session.Id))
-            lines.Add((file.ObservationSequence, (SceneKind.FileWritten, file.Id), () => Link(file.Path, file.Id, SceneKind.FileWritten)));
+            lines.Add((file.ObservationSequence, (SceneKind.FileWritten, file.Id), () => SystemRow(Link(file.Path, file.Id, SceneKind.FileWritten))));
         // Each recorded tool call folded to one line, in the order the calls were made, as far as this window knows its process runs.
         foreach (var call in _controller.ToolCalls.For(session.Id))
             lines.Add((call.CalledSequence, (SceneKind.ToolCalled, call.Id), () => ToolCallRow(call, ownsSession)));
@@ -184,7 +204,7 @@ public sealed partial class MainWindow
         var suggestion = OverseerGuidance.At(scene, session)?.Draft;
         if (!_controller.IsReplay && !BrowsingArchive && _workspace?.OwnedBriefControls(session).Activity.CanFollowUp == true && suggestion is not null)
         {
-            Bubble("Overseer · suggested reply", suggestion, "OverseerFollowUpPreview");
+            Bubble("Overseer · suggested reply", suggestion, "OverseerFollowUpPreview", voice: ChatVoice.Overseer);
             var draft = _followUpDrafts.GetValueOrDefault(session.Id);
             var use = ActionButton(string.IsNullOrWhiteSpace(draft) ? "Use suggestion" : "Replace draft with suggestion", () =>
             {
@@ -205,17 +225,70 @@ public sealed partial class MainWindow
     private static string ConversationLabel(SessionNode session) =>
         HarnessPresentation.Name(session.Harness) + " · " + (session.Name ?? "Session") + " · " + ReplayTime.Format(session.Started);
 
-    private Border Bubble(string author, string words, string name, string? status = null)
+    /// <summary>
+    /// One message of the chat. The agent's sit on the left, at most 85 % of the width, with a stripe of its harness's hue; yours and
+    /// the Overseer's on the right, the Overseer's tint with your paper white in dashes, since it speaks for you. What the agent wrote
+    /// while it worked is smaller and quieter. Body text keeps WCAG AA contrast on every tint. The returned border carries the
+    /// row's selection outline; its wrapper only places it.
+    /// </summary>
+    private Border Bubble(string author, string words, string name, string? status = null, ChatVoice voice = ChatVoice.You, IBrush? hue = null)
     {
-        var caption = Label(author, 12, Night.Secondary);
+        var working = voice == ChatVoice.AgentWorking;
+        var left = voice is ChatVoice.Agent or ChatVoice.AgentWorking;
+        var caption = Label(author, working ? 11 : 12, Night.Secondary);
         caption.TextWrapping = TextWrapping.Wrap;
-        var message = new StackPanel { Spacing = 4, Margin = new Thickness(9,6), Children = { caption } };
+        var message = new StackPanel { Spacing = working ? 2 : 4, Margin = working ? new Thickness(10,5,10,6) : new Thickness(11,7,11,8), Children = { caption } };
         Detail(words, name: name, parent: message);
-        if (status is not null) message.Children.Add(Label(status, 10, Night.Muted));
-        var bubble = Surface(message, Night.Raised, new Thickness(1));
-        bubble.BorderBrush = Brushes.Transparent;
-        _details.Children.Add(bubble);
+        var body = (TextBlock)message.Children[^1];
+        body.Foreground = working ? Night.Secondary : Night.Text;
+        if (working) { body.FontSize = 12; body.LineHeight = 17; }
+        if (status is not null) message.Children.Add(Label(status, 10, Night.Secondary));
+        var tint = new Border
+        {
+            Name = "ChatBubbleTint", Child = message, CornerRadius = left ? new CornerRadius(10,10,10,3) : new CornerRadius(10,10,3,10),
+            Background = voice switch
+            {
+                ChatVoice.Agent => Night.AgentBubble, ChatVoice.AgentWorking => Night.AgentWorkingBubble,
+                ChatVoice.Overseer => Night.OverseerBubble, _ => Night.YouBubble
+            }
+        };
+        if (left)
+        {
+            tint.BorderThickness = new Thickness(3,0,0,0);
+            tint.BorderBrush = hue ?? Night.Muted;
+            if (working) tint.BorderBrush = new SolidColorBrush(((ISolidColorBrush)tint.BorderBrush).Color, 0.55);
+        }
+        Control face = tint;
+        if (voice == ChatVoice.Overseer)
+            face = new Panel { Children = { tint, new Rectangle
+            {
+                Name = "OverseerDashes", Stroke = Night.Secondary, StrokeThickness = 1, StrokeDashArray = new AvaloniaList<double> { 3, 3 },
+                RadiusX = 9, RadiusY = 9, IsHitTestVisible = false
+            } } };
+        var bubble = new Border
+        {
+            Child = face, BorderThickness = new Thickness(1), BorderBrush = Brushes.Transparent, CornerRadius = new CornerRadius(12),
+            HorizontalAlignment = left ? HorizontalAlignment.Left : HorizontalAlignment.Right
+        };
+        bubble.Classes.Add(left ? "chat-agent" : "chat-you");
+        bubble.Classes.Add("chat-" + voice.ToString().ToLowerInvariant());
+        // Fifteen in a hundred of the width stays free on the far side, so the sides read at a glance. The row itself stays a plain
+        // border holding the message, as the chat's rows always were.
+        var place = new Grid { ColumnDefinitions = left ? new ColumnDefinitions("17*,3*") : new ColumnDefinitions("3*,17*") };
+        Grid.SetColumn(bubble, left ? 0 : 1);
+        place.Children.Add(bubble);
+        _details.Children.Add(new Border { Name = "ChatRow", Child = place });
         return bubble;
+    }
+
+    /// <summary>A row that is not words (a file, a check), centred between the bubbles and quieter than them.</summary>
+    private static Button SystemRow(Button row)
+    {
+        row.Classes.Add("chat-system");
+        row.HorizontalContentAlignment = HorizontalAlignment.Center;
+        row.Foreground = Night.Secondary;
+        if (row.Content is TextBlock text) { text.TextAlignment = TextAlignment.Center; text.FontSize = 12; }
+        return row;
     }
 
     /// <summary>
@@ -231,7 +304,8 @@ public sealed partial class MainWindow
         if (row is Border bubble)
         {
             bubble.BorderBrush = brush;
-            if (selected) { bubble.BorderThickness = new Thickness(2); bubble.CornerRadius = new CornerRadius(6); }
+            // A chat bubble keeps its own rounder corners under the outline.
+            if (selected) { bubble.BorderThickness = new Thickness(2); bubble.CornerRadius = new CornerRadius(Math.Max(6, bubble.CornerRadius.TopLeft)); }
         }
         else if (row is Button link)
         {
@@ -256,7 +330,8 @@ public sealed partial class MainWindow
     private void ApplyConversationScroll()
     {
         if (_windowClosed || _chooseConversation || _controller.Tab != InspectorTab.Conversation || !_detailsScroll.IsEffectivelyVisible) return;
-        var row = _details.Children.FirstOrDefault(control => control.Classes.Contains("conversation-current"));
+        // A bubble sits in the wrapper that places it on its side, so the marked row is looked for below the panel's own rows.
+        var row = _details.GetLogicalDescendants().OfType<Control>().FirstOrDefault(control => control.Classes.Contains("conversation-current"));
         if (row is null || !_windowOpened || _canvas.ReducedMotion)
         {
             _detailsScroll.Transitions = null;

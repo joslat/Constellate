@@ -983,6 +983,12 @@ internal static class Night
     public static IBrush Amber => Resource("AmberBrush");
     public static IBrush Red => Resource("RedBrush");
     public static IBrush Green => Resource("GreenBrush");
+    /// <summary>The chat's tints (7 December 2026): darkest for the agent, lightest for you, the Overseer between. Text, Secondary
+    /// and caption text keep WCAG AA on each; the three differ in lightness, so they also part in greyscale.</summary>
+    public static IBrush AgentBubble => Resource("AgentBubbleBrush");
+    public static IBrush AgentWorkingBubble => Resource("AgentWorkingBubbleBrush");
+    public static IBrush YouBubble => Resource("YouBubbleBrush");
+    public static IBrush OverseerBubble => Resource("OverseerBubbleBrush");
     public static readonly FontFamily Inter = new("avares://Avalonia.Fonts.Inter/Assets#Inter");
     public static readonly FontFamily Mono = new("avares://Constellate.App/Assets/Fonts#JetBrains Mono");
     private static IBrush Resource(string key) => Application.Current!.Resources.TryGetResource(key,
