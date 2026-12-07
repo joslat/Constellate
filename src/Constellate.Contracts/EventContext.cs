@@ -46,7 +46,8 @@ public sealed record EventContext(
     {
         if (!SceneEventValidation.ValidatePayload(observed)) return false;
         if (observed.Harness == HarnessId.None && !Capabilities.HasFlag(EventCapabilities.HostIdentity)) return false;
-        if (observed.Kind == SceneKind.TaskCreated)
+        // A session's own instruction on an existing task is the same human request as a new task's brief, under the same authority.
+        if (observed.Kind is SceneKind.TaskCreated or SceneKind.TaskContinued)
             return NormalizedHow == Observed.Observed && SourceOwner == TaskCreationEvent.Owner &&
                 Capabilities.HasFlag(EventCapabilities.TaskCreation | EventCapabilities.HostIdentity);
         if (observed.Kind is SceneKind.TaskFinished or SceneKind.SessionEndRequested or SceneKind.TaskArchiveChanged)

@@ -70,18 +70,39 @@ public sealed partial class LiveWorkspaceSession
         }
     }
 
-    internal OwnedBriefRequest CaptureBrief(string text, ClaudeBriefModel model, bool ruleReadOnly = false, bool keepChat = false)
+    /// <summary>
+    /// The open task a new session can continue, at the live end: its id and its brief. Null when there is none, or when
+    /// no session can start here.
+    /// </summary>
+    internal (string Id, string Brief)? OpenTask
     {
-        if (!CanStartBrief || !Enum.IsDefined(model) || (briefRoute is not null && model != ClaudeBriefModel.Sonnet))
+        get
+        {
+            lock (sync)
+                return SupportsBriefs && !closed && ledger?.Controller is { FollowingLive: true } current &&
+                    current.Scene.OpenTask is { } task ? (task, current.Scene.TaskBriefs[task]) : null;
+        }
+    }
+
+    /// <summary>
+    /// The owner's request for a new session: on a new task whose brief is <paramref name="text"/>, or, with
+    /// <paramref name="continueTask"/>, on the open task, with <paramref name="text"/> as this session's own instruction.
+    /// </summary>
+    internal OwnedBriefRequest CaptureBrief(string text, ClaudeBriefModel model, bool ruleReadOnly = false, bool keepChat = false,
+        string? continueTask = null)
+    {
+        if (!CanStartBrief || !Enum.IsDefined(model) || (briefRoute is not null && model != ClaudeBriefModel.Sonnet) ||
+            continueTask is not null && OpenTask?.Id != continueTask)
             throw new InvalidOperationException("Starting an owned Claude Code session is unavailable.");
-        return new(host!.WorkspaceTasks.Capture(text), model, ruleReadOnly, keepChat);
+        return new(continueTask is null ? host!.WorkspaceTasks.Capture(text) : host!.WorkspaceTasks.CaptureContinuation(continueTask, text),
+            model, ruleReadOnly, keepChat);
     }
 
     internal Task<OwnedBriefOutcome> StartBriefAsync(OwnedBriefRequest request, CancellationToken ct)
     {
         lock (sync)
         {
-            if (briefAttempts.TryGetValue(request.Task.TaskId, out var original)) return original;
+            if (briefAttempts.TryGetValue(request.Task.SessionId, out var original)) return original;
             if (!CanStartBrief) throw new InvalidOperationException("An owned task session cannot start at this position.");
             ct.ThrowIfCancellationRequested();
             briefStop?.Dispose();
@@ -97,7 +118,7 @@ public sealed partial class LiveWorkspaceSession
             endDispatched = false;
             resumingChat = null;
             var started = Task.Run(() => RunBriefAsync(request, null, 0, request.Task.Brief, interaction, stop.Token, ct), CancellationToken.None);
-            briefAttempts.Add(request.Task.TaskId, started);
+            briefAttempts.Add(request.Task.SessionId, started);
             return latestBrief = started;
         }
     }
@@ -117,7 +138,7 @@ public sealed partial class LiveWorkspaceSession
         // A continued chat gets a fresh credential on its own ledger session. No task is saved and no session is created.
         using var scope = request is not null
             ? await host!.OpenTaskSessionAsync(request.Task, token, ruleReadOnly: ruleReadOnly).ConfigureAwait(false)
-            : host!.ReopenTaskSession(task, ruleReadOnly);
+            : host!.ReopenTaskSession(task, resume!.Session, ruleReadOnly);
         if (resume is not null && scope.SessionId != resume.Session)
             throw new InvalidDataException("The kept chat does not belong to this ledger session.");
         lock (sync) activeBriefSession = scope.SessionId;

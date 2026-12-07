@@ -833,6 +833,13 @@ public sealed partial class MainWindow : Window
             FullDetail("Task id: " + task);
             Section("TASK BRIEF");
             Detail(brief, name: "OwnedSessionBrief");
+            // A session started on a task that already existed: the task's brief above, and the words this session was told.
+            if (_controller.Scene.TaskContinuations.GetValueOrDefault(session.Id) is { } continued && continued.Task == task)
+            {
+                Section("INSTRUCTION FOR THIS SESSION");
+                Detail(continued.Instruction, name: "OwnedSessionInstruction");
+                Detail("Continues this task. Recorded " + ReplayTime.Format(continued.At, seconds: true), name: "OwnedSessionContinues");
+            }
             Detail(ChatResumePresentation.ExitLine(session.Ended,
                 _controller.IsReplay || BrowsingArchive ? null : _workspace?.KeptChatLastExit(session)));
             RenderOwnedSessionCommands(session);

@@ -3,15 +3,23 @@ using Constellate.Contracts;
 
 namespace Constellate.Mind.Host;
 
-/// <summary>The original user request and its retained identity across receipt retries.</summary>
+/// <summary>
+/// The original user request and its retained identity across receipt retries: a new task with its brief, or a session that
+/// continues an existing task with the person's own instruction for it (the task's brief stays as it was).
+/// </summary>
 public sealed class WorkspaceTaskAttempt
 {
-    internal WorkspaceTaskAttempt(SceneEvent observed, string taskId, string brief)
-    { Event = observed; TaskId = taskId; Brief = brief; }
+    internal WorkspaceTaskAttempt(SceneEvent observed, string taskId, string brief, string sessionId, bool continues)
+    { Event = observed; TaskId = taskId; Brief = brief; SessionId = sessionId; Continues = continues; }
 
     internal SceneEvent Event { get; }
     public string TaskId { get; }
+    /// <summary>What the session is told, exactly as typed: the new task's brief, or this session's own instruction.</summary>
     public string Brief { get; }
+    /// <summary>The session the host starts for this request: the task's first session, or the one the continuation names.</summary>
+    public string SessionId { get; }
+    /// <summary>The request continues a task that already exists.</summary>
+    public bool Continues { get; }
 }
 
 public sealed class WorkspaceTaskLifecycleAttempt
@@ -60,7 +68,29 @@ public sealed class WorkspaceTaskService(IMindStore store, string workspace)
         var observed = new SceneEvent(0, TaskCreationEvent.Identity(workspace, task),
             DateTimeOffset.UtcNow, workspace, null, HarnessId.None, SceneKind.TaskCreated, Observed.Observed, payload);
         SceneEventValidation.ValidatePayload(observed);
-        return new(observed, task, brief);
+        // A task's first session has the task's own identity, as every owned session had before a task could be continued.
+        return new(observed, task, brief, "session:" + task["task:".Length..], continues: false);
+    }
+
+    /// <summary>
+    /// A new session on an owned task that already exists: the person's instruction for it, kept beside the task's brief. The
+    /// store admits it only for a task the owner created that has no recorded outcome and is not archived.
+    /// </summary>
+    public WorkspaceTaskAttempt CaptureContinuation(string task, string instruction)
+    {
+        SceneEventValidation.Identifier(task);
+        if (!task.StartsWith("task:", StringComparison.Ordinal))
+            throw new MindStoreException(MindStoreError.InvalidInput, "An owned task is required.");
+        if (string.IsNullOrWhiteSpace(instruction) || instruction.Length > ContractLimits.MaxTaskBriefLength)
+            throw new MindStoreException(MindStoreError.InvalidInput, "A nonblank instruction within the character limit is required.");
+        var session = "session:" + Guid.NewGuid().ToString("N");
+        var payload = JsonSerializer.SerializeToElement(new { Task = new { id = task }, Session = new { id = session }, instruction });
+        if (payload.GetProperty("instruction").GetString() != instruction)
+            throw new MindStoreException(MindStoreError.InvalidInput, "The instruction must contain valid Unicode text.");
+        var observed = new SceneEvent(0, TaskContinuationEvent.Identity(workspace, session),
+            DateTimeOffset.UtcNow, workspace, null, HarnessId.None, SceneKind.TaskContinued, Observed.Observed, payload);
+        SceneEventValidation.ValidatePayload(observed);
+        return new(observed, task, instruction, session, continues: true);
     }
 
     public WorkspaceTaskLifecycleAttempt CaptureFinish(string task, string outcome, IReadOnlyList<TaskEvidenceReference> evidence)

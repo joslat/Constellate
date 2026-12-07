@@ -21,7 +21,7 @@ public static partial class SceneEventValidation
         if (observed.Harness == HarnessId.None && (observed.Session is not null ||
             observed.Kind is not (SceneKind.TurnEnded or SceneKind.InputAnswered or SceneKind.RuleRetentionChanged or SceneKind.TaskCreated or
                 SceneKind.TaskFinished or SceneKind.SessionEndRequested or SceneKind.TaskArchiveChanged or SceneKind.SessionCommandRequested or
-                SceneKind.RuleRetractionChanged or SceneKind.PersonalItemOverlaid)))
+                SceneKind.RuleRetractionChanged or SceneKind.PersonalItemOverlaid or SceneKind.TaskContinued)))
             Invalid("No-harness observations are limited to sessionless human actions.");
     }
 
@@ -40,6 +40,17 @@ public static partial class SceneEventValidation
             Object(task, ["id", "goal"]);
             Identifier(task, "id");
             Text(task, "goal", ContractLimits.MaxTaskBriefLength);
+            return true;
+        }
+        if (observed.Kind == SceneKind.TaskContinued)
+        {
+            if (observed.Session is not null || observed.Harness != HarnessId.None || observed.At == default ||
+                observed.How != Observed.Observed || !observed.SourceId.StartsWith(TaskContinuationEvent.SourcePrefix, StringComparison.Ordinal))
+                Invalid("A task continuation requires an observed sessionless host action.");
+            Object(payload, ["Task", "Session", "instruction"]);
+            IdObject(payload.GetProperty("Task"));
+            IdObject(payload.GetProperty("Session"));
+            Text(payload, "instruction", ContractLimits.MaxTaskBriefLength);
             return true;
         }
         if (observed.Kind is SceneKind.TaskFinished or SceneKind.SessionEndRequested or SceneKind.TaskArchiveChanged)

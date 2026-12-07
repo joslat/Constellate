@@ -51,6 +51,7 @@ ordinary live bootstrap remain unchanged.
 | Artifact | id | path, digest; optional observed commit for live versions |
 | Check | id | passed, faultRow, boundary, rowCount, missing, at, kind, observedDigest |
 | Interaction | id | author, text, at |
+| TaskContinuation | none (one per session, by its `session`) | session, instruction, requested, sequence: a session requested on a task that already existed, with the person's own instruction for it |
 
 Schema v1 constrains these identities. Decision.key is unique in its served store, not globally
 across stores. The personal overlay is that reviewed extension (W5): a personal copy is held by a PersonalItem, not a Decision.
@@ -81,6 +82,7 @@ ended time for chat-4. Operational metadata must not add invented properties to 
 | Session | RECEIVED | Packet | basis, at |
 | Session | RUN_ON | Harness | registered harness |
 | Session | WORKS_ON | Task | explicit task |
+| Task | HAS_CONTINUATION | TaskContinuation | a session requested on this task after its first, with its own instruction |
 | Session | PRODUCED | Artifact | exact file version |
 | Check | CHECKED_AGAINST | Artifact | one exact target |
 | Artifact | SUPERSEDES | Artifact | newer version to older |
@@ -249,7 +251,7 @@ Revisions with a scope are never exported to `.mind/`.
 
 `HarnessId.None` is an explicit unreported harness, appended after the existing enum values.
 It is valid for recognized sessionless human composer words, file-candidate approval,
-rule retention, workspace task creation, completion, archive and restore, explicit
+rule retention, workspace task creation and continuation, completion, archive and restore, explicit
 session end requests, and owned session command requests. File-candidate approvals
 require Candidate and forbid PROPOSED_BY/SUPPORTED_BY assertions;
 the actual operational candidate/head/fresh-result checks remain the store's responsibility.
@@ -350,6 +352,7 @@ Check and Artifact properties remain nullable where observations are absent.
 |---|---|---|---|
 | SettingsChanged bootstrap | at least one recognized bootstrap object; Decision and Revision must appear together | Workspace, Task, Harness bootstrap objects; paired Decision and Revision | trusted replay only: hydrate workspace/task/harness/decision and initial HEAD |
 | TaskCreated | Task {id,goal} with the exact submitted brief | none | owned mind host and explicit applied recorded replay: Task and HAS_TASK |
+| TaskContinued | Task id reference, Session id reference, instruction with the exact submitted words | none | owned mind host and explicit applied recorded replay: TaskContinuation for the named session, held by the unfinished, unarchived owned Task (HAS_CONTINUATION); the task's goal is unchanged |
 | TaskFinished | Task id reference, outcome, Evidence [{kind,id}] | none | owned mind host or explicit applied recorded replay: task outcome and links to its recorded evidence |
 | SessionEndRequested | Task id reference, Session id reference, reason = user-request | none | owned mind host or explicit applied recorded replay: end request time on the owned session |
 | TaskArchiveChanged | Task id reference, archived boolean, previous archive action source or null | none | owned mind host or explicit applied recorded replay: retain the task and apply its new archive state |
@@ -485,6 +488,30 @@ edge. Retrying the same receipt preserves the original effect. `SessionStarted`
 links the session with `WORKS_ON` after the process has actually started.
 A task creation receipt confirms the request. Session start, model evidence,
 rule approval and task outcome each require their own observations.
+
+`TaskContinued` (7 December 2026; see [the decision record](../../docs/contract-decisions-continue-task.md))
+records the person's request for another session on an owned task that already
+exists. The closed payload is `Task: { id }`, `Session: { id }` and
+`instruction`, the exact words typed for that session, within the same 8,000
+UTF-16 limit; the task's `goal` is not replaced. The envelope, owner and
+capability are those of `TaskCreated`, with the reserved source
+`host:task-continued:` and a hash of the workspace and the session, so a retry
+returns the original receipt. The store requires a task created by the owner,
+with no recorded outcome and not archived; the session must be `session:` and a
+canonical UUID of its own, different from the task's identity, not yet started
+and not requested before. The effect is one `TaskContinuation {session,
+instruction, requested, sequence}` held by the Task (`HAS_CONTINUATION`). The
+host then starts that session; its `SessionStarted` names the same task and
+links `WORKS_ON` as for any session. A task's first session keeps the identity
+it always had, `session:` and the task's identity. An owned process may start
+only that first session or a session a continuation requested, and a session a
+continuation requested may start only on that task. The owned process's owner
+name is made from its session's identity (`workspace-task:` and that identity),
+which for a first session is what it always was; session commands are admitted
+for either kind of owned session. A session on the task is given the task's items
+by the one delivery statement. Like the brief, the instruction stays in the
+private working ledger and is not exported to `.mind/`. Replay restores it from
+an explicitly applied receipt and starts no process.
 The working ledger keeps the brief as private workspace data. The event does
 not export it to `.mind/` or publish it in the demo recording. An isolated
 recorded replay can recreate the task only from an explicitly applied receipt
@@ -598,7 +625,8 @@ An `interrupt` command carries `target`, the UUID of the active follow-up
 or null while the initial brief is still active. Idle processes cannot accept
 a new interrupt request. A late native reply can still be recorded for an
 action already dispatched during activity. The source is `host:session-command:<id>`.
-The session must be the original owned Claude Code session for the task.
+The session must be an owned Claude Code session of the task: its first, or
+one a recorded continuation requested (`TaskContinued`).
 The host can retry reading or committing the same request receipt. The
 app waits for confirmation before writing to the original process and
 admits one write attempt per command. It cannot dispatch from history or

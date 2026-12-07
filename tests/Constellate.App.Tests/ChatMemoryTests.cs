@@ -25,7 +25,8 @@ public sealed class ChatMemoryTests(ITestOutputHelper output)
     private const string Said = "I like DRY, KISS and SRP, with unit tests for each part and an integration test for the whole.";
 
     // The product's words, copied from its source. A wording change must fail a test here.
-    private const string MemoryPolicy = "When the person states a rule, a preference or a way of working, propose it with propose_revision " +
+    private const string MemoryPolicy = "When the person states a rule (a decision about how the project is built, such as its language, a library or its database, is a rule), " +
+        "a preference or a way of working, propose it with propose_revision " +
         "under a new key, with its kind (rule, preference or practice), the person's own words as the text and no evidence. " +
         "When the person says it is for this task only, also give scope task. " +
         "It is kept only when the person approves it in Constellate.";
@@ -304,6 +305,8 @@ public sealed class ChatMemoryTests(ITestOutputHelper output)
             var sessions = Controller.Scene.Sessions.Count;
             Click(Window, "StartOwnedSession");
             var form = Assert.Single(Window.OwnedWindows, dialog => dialog.Name == "OwnedSessionForm");
+            // Each session here is a new task, as every session from the form was before a task could be continued.
+            Find<RadioButton>(form, "OwnedSessionNewTask").IsChecked = true;
             Find<TextBox>(form, "OwnedSessionBriefInput").Text = brief;
             Assert.NotEqual(true, Find<CheckBox>(form, "OwnedSessionRuleReadOnly").IsChecked);
             Settle();

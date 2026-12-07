@@ -28,6 +28,10 @@ public sealed partial class RelateMindStore
                 await RequireWorkspace(tx);
                 await CreateTaskAsync(tx, p.GetProperty("Task"));
                 break;
+            case SceneKind.TaskContinued:
+                await RequireWorkspace(tx);
+                await ProjectTaskContinuationAsync(tx, e);
+                break;
             case SceneKind.TaskFinished:
             case SceneKind.SessionEndRequested:
             case SceneKind.TaskArchiveChanged:
@@ -44,7 +48,11 @@ public sealed partial class RelateMindStore
                 await Absent(tx, "MATCH (s:Session {id:$id}) RETURN s", e.Session!);
                 var harness = HarnessKey(e.Harness);
                 await Require(tx, "MATCH (h:Harness {id:$id}) RETURN h", harness);
-                if (p.TryGetProperty("Task", out var task)) await RequireActiveTask(tx, Text(task, "id"));
+                if (p.TryGetProperty("Task", out var task))
+                {
+                    await RequireActiveTask(tx, Text(task, "id"));
+                    await RequireRequestedSessionAsync(tx, e.Session!, Text(task, "id"), context);
+                }
                 await Run(tx, "MATCH (h:Harness {id:$harness}) CREATE (s:Session {id:$session,started:datetime($at)}) SET s.role=$role CREATE (s)-[:RUN_ON]->(h)",
                     new { common.session, common.at, harness, role = OptionalText(p, "role") });
                 if (p.TryGetProperty("Task", out task))

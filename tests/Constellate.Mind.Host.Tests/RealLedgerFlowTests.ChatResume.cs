@@ -36,16 +36,17 @@ public sealed partial class RealLedgerFlowTests
         }
         var before = await AllEventsAsync(store, ct);
 
-        // Only an owned task identity names a session to reopen.
-        Assert.Equal(MindStoreError.InvalidInput, Assert.Throws<MindStoreException>(() => host.ReopenTaskSession(TaskId)).Error);
-        Assert.Equal(MindStoreError.InvalidInput, Assert.Throws<MindStoreException>(() => host.ReopenTaskSession("task:not-an-owned-id")).Error);
+        // Only an owned task identity and an owned session identity name a session to reopen.
+        Assert.Equal(MindStoreError.InvalidInput, Assert.Throws<MindStoreException>(() => host.ReopenTaskSession(TaskId, session)).Error);
+        Assert.Equal(MindStoreError.InvalidInput, Assert.Throws<MindStoreException>(() => host.ReopenTaskSession("task:not-an-owned-id", session)).Error);
+        Assert.Equal(MindStoreError.InvalidInput, Assert.Throws<MindStoreException>(() => host.ReopenTaskSession(brief.TaskId, "session:not-an-owned-id")).Error);
 
-        using var again = host.ReopenTaskSession(brief.TaskId);
+        using var again = host.ReopenTaskSession(brief.TaskId, session);
         // The same ledger session and the same owner, with a new secret. Reopening wrote nothing.
         Assert.Equal((session, "workspace-task:" + brief.TaskId["task:".Length..]), (again.SessionId, again.GrantId));
         Assert.NotEqual(firstToken, again.Token);
         Assert.Equal(before.Select(item => item.Receipt), (await AllEventsAsync(store, ct)).Select(item => item.Receipt));
-        Assert.Equal(MindStoreError.Conflict, Assert.Throws<MindStoreException>(() => host.ReopenTaskSession(brief.TaskId)).Error);
+        Assert.Equal(MindStoreError.Conflict, Assert.Throws<MindStoreException>(() => host.ReopenTaskSession(brief.TaskId, session)).Error);
 
         using var client = new HttpClient { BaseAddress = host.Address };
         client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", firstToken);

@@ -126,7 +126,7 @@ public sealed class ReplayDocument
             return false;
         return _projectedSources?.Contains(item.SourceId) ??
             item.Kind is not (SceneKind.RuleRetentionChanged or SceneKind.TaskCreated or SceneKind.TaskFinished or SceneKind.SessionEndRequested or
-                SceneKind.TaskArchiveChanged);
+                SceneKind.TaskArchiveChanged or SceneKind.TaskContinued);
     }
 
     public string OriginLabel => Origin switch
@@ -211,6 +211,8 @@ public sealed record SessionNode(string Id, string? Role, HarnessId Harness, Dat
     public string? Name => Number is { } number ? Role + " " + number.ToString(System.Globalization.CultureInfo.InvariantCulture) : Role;
 }
 internal sealed record TaskCompletion(string Outcome, DateTimeOffset At, IReadOnlyList<TaskEvidenceReference> Evidence);
+/// <summary>A session started on a task that already exists: the task it continues and the person's own instruction for it.</summary>
+internal sealed record TaskContinuation(string Task, string Instruction, DateTimeOffset At, long Sequence);
 internal sealed record TaskArchiveState(bool Archived, string Source, DateTimeOffset At);
 public sealed record DeliveryNode(string Packet, string Session, string Revision, string Basis, DateTimeOffset At)
 {
@@ -257,8 +259,18 @@ public sealed class ReplayScene(string workspace)
     public string? Goal { get; private set; }
     internal Dictionary<string, string> TaskBriefs { get; } = new(StringComparer.Ordinal);
     internal Dictionary<string, TaskCompletion> TaskCompletions { get; } = new(StringComparer.Ordinal);
+    /// <summary>The sessions requested on a task that already existed, by session id, each with its own instruction.</summary>
+    internal Dictionary<string, TaskContinuation> TaskContinuations { get; } = new(StringComparer.Ordinal);
     internal Dictionary<string, TaskArchiveState> TaskArchives { get; } = new(StringComparer.Ordinal);
     internal bool IsArchivedTask(string? task) => task is not null && TaskArchives.GetValueOrDefault(task)?.Archived == true;
+
+    /// <summary>
+    /// The open task, which a new session continues unless the owner starts a new one: of the tasks the owner wrote, the one
+    /// whose session started last, while it has no recorded outcome and is not archived. Null when there is none. The
+    /// checkpoint demo's task is not one the owner wrote, so it is never offered.
+    /// </summary>
+    internal string? OpenTask => Sessions.Values.LastOrDefault(session => session.Task is { } task && TaskBriefs.ContainsKey(task) &&
+        !TaskCompletions.ContainsKey(task) && !IsArchivedTask(task))?.Task;
     internal Dictionary<string, DateTimeOffset> SessionEndRequests { get; } = new(StringComparer.Ordinal);
     internal Dictionary<Guid, SessionCommandRequest> SessionCommands { get; } = [];
     internal List<SessionCommandFact> SessionCommandFacts { get; } = [];
@@ -472,6 +484,10 @@ public sealed class ReplayScene(string workspace)
             case SceneKind.TaskCreated:
                 var created = p.GetProperty("Task");
                 TaskBriefs.Add(Required(created, "id"), Required(created, "goal"));
+                break;
+            case SceneKind.TaskContinued:
+                TaskContinuations.Add(Required(p.GetProperty("Session"), "id"),
+                    new(Required(p.GetProperty("Task"), "id"), Required(p, "instruction"), item.At, item.Seq));
                 break;
             case SceneKind.TaskFinished:
                 var finished = Required(p.GetProperty("Task"), "id");

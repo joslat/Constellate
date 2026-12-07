@@ -70,3 +70,8 @@ writer fixture and every test double compile unchanged. `RelateMindStore` implem
 - The person's own mind (W5), lessons as a fourth kind, and changing an item's kind after its key was created.
 - Whether a real Claude Code session proposes when the person states a practice. The tests use the controlled
   stand-in, which proposes only what a test tells it to.
+
+
+## Amendment, 7 December 2026
+
+The live walkthrough's real-Claude end-to-end check (docs/reviews/2026-12-07-live-walkthrough.md, finding 7) showed a plainly stated project decision, "This is to be built with Relate.", read as context and not proposed. The first sentence now says that a decision about how the project is built (its language, a library, its database) is a rule: "When the person states a rule (a decision about how the project is built, such as its language, a library or its database, is a rule), a preference or a way of working, propose it ...". The rest is unchanged, and only the person approves.

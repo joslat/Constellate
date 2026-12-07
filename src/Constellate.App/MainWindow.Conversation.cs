@@ -129,6 +129,10 @@ public sealed partial class MainWindow
             .ToDictionary(command => command.Source, StringComparer.Ordinal);
         if (session.Task is { } task && scene.TaskBriefs.TryGetValue(task, out var brief))
             lines.Add((0, (SceneKind.TaskCreated, task), () => Bubble("Task brief", brief, "ConversationBrief")));
+        // A session that continued the task was told its own instruction; the task's brief above stays as written.
+        if (scene.TaskContinuations.GetValueOrDefault(session.Id) is { } continued && continued.Task == session.Task)
+            lines.Add((continued.Sequence, (SceneKind.TaskContinued, session.Id),
+                () => Bubble(userAuthor + " · instruction for this session", continued.Instruction, "ConversationInstruction")));
         var turns = MemorySearchPresentation.Sources(_controller.Document, scene.Seq)
             .Where(turn => turn.Session == session.Id && turn.Kind == SceneKind.TurnEnded).ToArray();
         var replyIds = turns.Select(turn => turn.InteractionId).ToHashSet(StringComparer.Ordinal);

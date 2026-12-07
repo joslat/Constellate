@@ -484,6 +484,8 @@ public sealed class OverseerPermissionTests(ITestOutputHelper output)
                 stage = "start-session";
                 Click(window, "StartOwnedSession");
                 var form = Assert.Single(window.OwnedWindows, dialog => dialog.Name == "OwnedSessionForm");
+                // Each session here is a new task, as every session from the form was before a task could be continued.
+                Find<RadioButton>(form, "OwnedSessionNewTask").IsChecked = true;
                 Find<TextBox>(form, "OwnedSessionBriefInput").Text = Brief;
                 var reviewOnly = Find<CheckBox>(form, "OwnedSessionRuleReadOnly");
                 Assert.Equal("Review shared rules only", reviewOnly.Content);
