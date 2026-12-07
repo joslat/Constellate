@@ -206,3 +206,48 @@ pwsh tools/snapshot/New-LoopSnapshot.ps1
 
 This needs PowerShell 7 and the .NET SDK, and takes about 30 seconds. It fails if the proof row is not exactly the
 expected one. The file is committed, so rebuild it only when the recording changes.
+
+## The walkthrough's memory
+
+`demo/walkthrough.rl` (220 KB, 352 nodes, 187 relationships) is the ledger of the live walkthrough recorded on 7 December
+2026: real Claude Code, 3 sessions started from the desktop app in a fresh workspace, building "What can I cook?", a page that
+keeps its recipes in a Relate graph and queries them with Cypher on Relate's WebAssembly build. It is the workspace's own
+Relate store, cloned with `relate clone` after the run and checked for personal data (no names, no home folders, no keys).
+Two saved queries read it; their output below is what they return on this file.
+
+What is kept in shared memory, at each level, and who proposed it (the rule and the task item were approved in the app; the
+preference and the practice arrived from personal memory kept in an earlier workspace, so session 1 did not propose them again):
+
+```powershell
+Get-Content -Raw demo/queries/06-shared-memory-by-level.cypher | relate query -d demo/walkthrough.rl --read-only --markdown
+```
+
+```text
+| level       | kind         | item                                  | words                                                                                                         | proposedBy | approvedByYou |
+|-------------|--------------|---------------------------------------|---------------------------------------------------------------------------------------------------------------|------------|---------------|
+| "task"      | "rule"       | "task-html-plain-js-no-build"         | "For this task: one HTML page and plain JavaScript modules, with no build step."                              | "Coding"   | true          |
+| "workspace" | "rule"       | "rule-built-with-relate"              | "This project is built with Relate: the recipes and ingredients live in a Relate graph, queried with Cypher." | "Coding"   | true          |
+| "personal"  | "preference" | "pref-dry-kiss-srp"                   | "I like code that follows DRY, KISS and SRP."                                                                 | <null>     | <null>        |
+| "personal"  | "practice"   | "practice-unit-and-integration-tests" | "Every part gets a unit test, and the whole page gets an integration test."                                   | <null>     | <null>        |
+```
+
+The Overseer's follow-ups: each one was sent by itself, under the permission given once in Settings for this workspace:
+
+```powershell
+Get-Content -Raw demo/queries/07-the-overseers-follow-ups.cypher | relate query -d demo/walkthrough.rl --read-only --markdown
+```
+
+```text
+| session    | followUp | sent                                         | result           |
+|------------|----------|----------------------------------------------|------------------|
+| "Coding 2" | 71       | "by itself, under your workspace permission" | "turn-succeeded" |
+| "Coding 2" | 92       | "by itself, under your workspace permission" | "turn-succeeded" |
+| "Coding 2" | 112      | "by itself, under your workspace permission" | "turn-succeeded" |
+| "Coding 3" | 163      | "by itself, under your workspace permission" | "turn-succeeded" |
+| "Coding 3" | 188      | "by itself, under your workspace permission" | "turn-succeeded" |
+| "Coding 3" | 213      | "by itself, under your workspace permission" | "turn-succeeded" |
+| "Coding 3" | 229      | "by itself, under your workspace permission" | "turn-succeeded" |
+```
+
+`demo/queries/05-what-each-session-received-by-rung.cypher` also runs on it: every session's deliveries, with the rung
+each came from.
