@@ -162,8 +162,8 @@ public sealed class ComfortTests
             controller.Seek(5);
             AppSettingsTests.Settle();
             var play = Find<Button>(window, "ReplayPlayPause");
-            Assert.StartsWith(MainWindow.PlayLabel + " (Space)", ToolTip.GetTip(play) as string, StringComparison.Ordinal);
-            Assert.StartsWith(MainWindow.GoToStartLabel + " (Home)", ToolTip.GetTip(Find<Button>(window, "ReplayStart")) as string, StringComparison.Ordinal);
+            Assert.StartsWith(MainWindow.PlayLabel + " (Space in replay)", ToolTip.GetTip(play) as string, StringComparison.Ordinal);
+            Assert.StartsWith(MainWindow.GoToStartLabel + " (Home in replay)", ToolTip.GetTip(Find<Button>(window, "ReplayStart")) as string, StringComparison.Ordinal);
             Assert.StartsWith(MainWindow.GoToEndLabel + " (End)", ToolTip.GetTip(Find<Button>(window, "ReplayEnd")) as string, StringComparison.Ordinal);
             Assert.EndsWith("\nKey: End", ToolTip.GetTip(Find<Button>(window, "LiveButton")) as string, StringComparison.Ordinal);
 
@@ -177,7 +177,7 @@ public sealed class ComfortTests
             Find<Border>(window, "ResizeInspectorRail").Focus(NavigationMethod.Tab);
             Press(window, Key.Space, RawInputModifiers.None);
             Assert.Equal(MainWindow.PauseLabel, AutomationProperties.GetName(play));
-            Assert.StartsWith(MainWindow.PauseLabel + " (Space)", ToolTip.GetTip(play) as string, StringComparison.Ordinal);
+            Assert.StartsWith(MainWindow.PauseLabel + " (Space in replay)", ToolTip.GetTip(play) as string, StringComparison.Ordinal);
             Press(window, Key.Space, RawInputModifiers.None);
             Assert.Equal(MainWindow.PlayLabel, AutomationProperties.GetName(play));
 
@@ -190,6 +190,106 @@ public sealed class ComfortTests
             Press(window, Key.Home, RawInputModifiers.None);
             Press(window, Key.End, RawInputModifiers.None);
             Assert.Equal(5, controller.Scene.Seq);
+        }
+        finally { window.Close(); }
+    }
+
+    /// <summary>
+    /// Space and Home act in replay only. In a window that follows live work, with the focus on a control that takes no Space of
+    /// its own, a stray Space or Home changes nothing: the window stays live, at the same moment, and nothing plays. The buttons
+    /// say "in replay" and still lead into it. In replay the same keys play, pause and go to the start; End returns to live work.
+    /// </summary>
+    [AvaloniaFact]
+    public void SpaceAndHomeDoNothingWhileTheWindowFollowsLiveWork()
+    {
+        var controller = new ReplayController(ReplayTests.Story());
+        controller.Connect("controlled live workspace");
+        controller.SetView(ReplayView.Timeline);
+        var window = Open(controller);
+        try
+        {
+            Find<CheckBox>(window, "ReducedMotion").IsChecked = true;
+            AppSettingsTests.Settle();
+            var play = Find<Button>(window, "ReplayPlayPause");
+            var start = Find<Button>(window, "ReplayStart");
+            var live = controller.Scene.Seq;
+            Assert.True(controller.FollowingLive && play.IsEnabled && start.IsEnabled);
+            Assert.StartsWith(MainWindow.PlayLabel + " (Space in replay)\n", ToolTip.GetTip(play) as string, StringComparison.Ordinal);
+            Assert.StartsWith(MainWindow.GoToStartLabel + " (Home in replay)\n", ToolTip.GetTip(start) as string, StringComparison.Ordinal);
+
+            var grip = Find<Border>(window, "ResizeInspectorRail");
+            grip.Focus(NavigationMethod.Tab);
+            Assert.True(grip.IsFocused);
+            Press(window, Key.Space, RawInputModifiers.None);
+            Press(window, Key.Home, RawInputModifiers.None);
+            Press(window, Key.Space, RawInputModifiers.None);
+            Assert.True(controller.FollowingLive);
+            Assert.Equal(live, controller.Scene.Seq);
+            Assert.Equal(MainWindow.PlayLabel, AutomationProperties.GetName(play));
+            window.AdvanceReplayPlayback(MainWindow.LongestReplay);
+            Assert.True(controller.FollowingLive);
+            Assert.Equal(live, controller.Scene.Seq);
+
+            // In replay: Space plays and pauses, Home goes to the start, End returns to live work.
+            controller.Seek(5);
+            AppSettingsTests.Settle();
+            Assert.False(controller.FollowingLive);
+            grip.Focus(NavigationMethod.Tab);
+            Press(window, Key.Space, RawInputModifiers.None);
+            Assert.Equal(MainWindow.PauseLabel, AutomationProperties.GetName(play));
+            Press(window, Key.Space, RawInputModifiers.None);
+            Assert.Equal(MainWindow.PlayLabel, AutomationProperties.GetName(play));
+            Press(window, Key.Home, RawInputModifiers.None);
+            Assert.Equal(0, controller.Scene.Seq);
+            Press(window, Key.End, RawInputModifiers.None);
+            Assert.True(controller.FollowingLive);
+        }
+        finally { window.Close(); }
+    }
+
+    /// <summary>
+    /// Escape closes Settings wherever the focus is: after a click on the stage or in the Timeline, not only in the panel, with
+    /// the focus back on the gear. Only while they are open: closed, Escape keeps its other meanings, here leaving full screen.
+    /// </summary>
+    [AvaloniaFact]
+    public void EscapeClosesSettingsWhereverTheFocusIsAndKeepsItsOtherMeaningsWhenTheyAreClosed()
+    {
+        var controller = new ReplayController(ReplayTests.Story());
+        controller.Seek(controller.Document.LastSequence);
+        var window = Open(controller);
+        try
+        {
+            Find<CheckBox>(window, "ReducedMotion").IsChecked = true;
+            var panel = Find<SettingsPanel>(window, "SettingsPanel");
+            var gear = Find<Button>(window, "SettingsButton");
+            foreach (var (view, stage) in new[] { (ReplayView.Workspace, "WorkspaceCanvas"), (ReplayView.Timeline, "TimelineCanvas") })
+            {
+                controller.SetView(view);
+                AppSettingsTests.Settle();
+                AppSettingsTests.Click(gear);
+                Assert.True(panel.IsOpen && panel.IsKeyboardFocusWithin);
+                var away = Find<Control>(window, stage);
+                Assert.True(away.Focus(NavigationMethod.Pointer), stage + " did not take the focus.");
+                AppSettingsTests.Settle();
+                Assert.False(panel.IsKeyboardFocusWithin);
+                Press(window, Key.Escape, RawInputModifiers.None);
+                Assert.False(panel.IsOpen);
+                Assert.False(panel.IsVisible);
+                Assert.True(gear.IsFocused, "The focus is not back on the gear after Escape in " + stage + ".");
+            }
+
+            // Open over full screen, Escape closes Settings and leaves the window as it is; closed, Escape leaves full screen.
+            window.WindowState = WindowState.FullScreen;
+            AppSettingsTests.Settle();
+            AppSettingsTests.Click(gear);
+            Find<Control>(window, "TimelineCanvas").Focus(NavigationMethod.Pointer);
+            AppSettingsTests.Settle();
+            Press(window, Key.Escape, RawInputModifiers.None);
+            Assert.False(panel.IsOpen);
+            Assert.Equal(WindowState.FullScreen, window.WindowState);
+            Press(window, Key.Escape, RawInputModifiers.None);
+            Assert.Equal(WindowState.Normal, window.WindowState);
+            Assert.False(panel.IsOpen);
         }
         finally { window.Close(); }
     }

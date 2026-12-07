@@ -1,6 +1,7 @@
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input;
+using Avalonia.Interactivity;
 using Avalonia.Layout;
 using Avalonia.Media;
 
@@ -31,6 +32,8 @@ public sealed partial class MainWindow
         Grid.SetColumnSpan(_settingsPanel, 3);
         body.Children.Add(_settingsPanel);
         _settings.Changed += OnSettingChanged;
+        // Before any control under the focus has it: the panel lies over the rest, so Escape is the panel's while it is open.
+        AddHandler(KeyDownEvent, CloseSettingsOnEscape, RoutingStrategies.Tunnel);
     }
 
     private Button SettingsRailButton()
@@ -70,6 +73,18 @@ public sealed partial class MainWindow
         ShowSettings(!_settingsPanel.IsOpen);
         e.Handled = true;
         return true;
+    }
+
+    /// <summary>
+    /// Escape closes Settings wherever the focus is, on the stage, the Timeline or in the panel itself, with the focus back on
+    /// the gear. Only while the panel is open: with it closed, Escape keeps its other meanings (leaving full screen, closing a
+    /// card or a list).
+    /// </summary>
+    private void CloseSettingsOnEscape(object? sender, KeyEventArgs e)
+    {
+        if (e.Key != Key.Escape || e.KeyModifiers != KeyModifiers.None || !_settingsPanel.IsOpen) return;
+        ShowSettings(false);
+        e.Handled = true;
     }
 
     /// <summary>Saves a choice made in the toolbar, unless an environment variable fixes it or the window is applying the settings.</summary>

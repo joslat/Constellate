@@ -117,14 +117,18 @@ public sealed partial class MainWindow
         _controller.Seek(end ? _controller.Document.LastSequence : 0);
     }
 
-    /// <summary>The keys each control names in its tooltip (7 December): Space plays or pauses, Home goes to the start, End to
-    /// Latest or Live, or to the end of a recording.</summary>
+    /// <summary>The keys each control names in its tooltip (7 December): Space plays or pauses and Home goes to the start, in
+    /// replay only; End goes to Latest or Live, or to the end of a recording.</summary>
     internal const string PlayKey = "Space", StartKey = "Home", EndKey = "End";
 
+    /// <summary>How the tooltips of Play and Go to start name their keys: those keys act in replay only.</summary>
+    internal const string InReplay = " in replay";
+
     /// <summary>
-    /// Space, Home and End in the window, with no modifier and the focus outside a text box: Space plays or pauses where the
-    /// recording can play; Home goes to the start; End returns to Latest or Live in a connected window, or to the end of a
-    /// recording. True when the key was one of them and did something.
+    /// Space, Home and End in the window, with no modifier and the focus outside a text box: in replay, Space plays or pauses
+    /// and Home goes to the start; while the window follows live work they do nothing, so a stray key does not leave live work
+    /// (the buttons still do, as moving the clock does). End returns to Latest or Live in a connected window, or goes to the end
+    /// of a recording. True when the key was one of them and did something.
     /// </summary>
     private bool ReplayKey(KeyEventArgs e)
     {
@@ -132,8 +136,8 @@ public sealed partial class MainWindow
             FocusManager?.GetFocusedElement() is TextBox) return false;
         switch (e.Key)
         {
-            case Key.Space when CanPlayRecording: ToggleReplayPlayback(); break;
-            case Key.Home when CanPlayRecording && !AtReplayStart: GoToReplayEdge(end: false); break;
+            case Key.Space when CanPlayRecording && _controller.IsReplay: ToggleReplayPlayback(); break;
+            case Key.Home when CanPlayRecording && _controller.IsReplay && !AtReplayStart: GoToReplayEdge(end: false); break;
             // As the Latest or Live button does, and only when it can.
             case Key.End when _liveButton.IsVisible && _liveButton.IsEnabled: StopReplayPlayback(); ReturnToLatest(); break;
             default: return false;
@@ -220,13 +224,14 @@ public sealed partial class MainWindow
         var unavailable = ReplayUnavailableReason;
         var live = !_controller.IsReplay;
         var focused = new[] { _replayStart, _playPause, _replayEnd }.FirstOrDefault(button => button.IsFocused);
-        SetTransportButton(_replayStart, GoToStartLabel, unavailable ?? (AtReplayStart ? AtStartReason : null), live ? LeaveLiveStartHint : null, StartKey);
+        SetTransportButton(_replayStart, GoToStartLabel, unavailable ?? (AtReplayStart ? AtStartReason : null), live ? LeaveLiveStartHint : null,
+            StartKey + InReplay);
         // End returns to Latest or Live in a connected window; in a recording it goes to the end, and this button says so.
         SetTransportButton(_replayEnd, GoToEndLabel, unavailable ?? (live ? FollowingLiveReason : AtReplayEnd ? AtEndReason : null),
             key: _controller.IsConnected ? null : EndKey);
         var playing = _playingReplay is not null;
         _playPauseIcon.Data = playing ? PauseGlyph : PlayGlyph;
-        SetTransportButton(_playPause, playing ? PauseLabel : PlayLabel, unavailable, live ? LeaveLivePlayHint : null, PlayKey);
+        SetTransportButton(_playPause, playing ? PauseLabel : PlayLabel, unavailable, live ? LeaveLivePlayHint : null, PlayKey + InReplay);
         // A control that greys out under the keyboard hands focus to Play, or to the current view.
         if (focused is not null && !(focused.IsEnabled && _replayTransport.IsEnabled))
         {
