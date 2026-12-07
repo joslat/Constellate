@@ -196,8 +196,11 @@ public sealed partial class RealLedgerFlowTests
         f.Port.BeforeRecord = async (e, token) =>
         {
             if (e.Kind != SceneKind.ArtifactCommitObserved) return;
-            using var registration = token.Register(() => cancelled.TrySetResult());
-            entered.TrySetResult(); await release.Task.WaitAsync(token);
+            entered.TrySetResult();
+            // Signal from the unblocked append itself, not from a second token registration: Cancel() runs callbacks
+            // newest first and may resume this wait inline, so a disposed registration could be skipped before it runs.
+            try { await release.Task.WaitAsync(token); }
+            catch (OperationCanceledException) when (token.IsCancellationRequested) { cancelled.TrySetResult(); throw; }
         };
         Task<RecordedEvent>? finalReceipt = null;
         try
@@ -212,6 +215,8 @@ public sealed partial class RealLedgerFlowTests
             var ended = await finalReceipt.WaitAsync(ct);
             Assert.Equal(ProjectionDisposition.Applied, ended.Metadata.Projection);
             Assert.True(f.Service.Status.RecipientEnded); Assert.False(f.Service.Status.OwnerClosed);
+            await AwaitGit(() => !f.Service.GitObservationStatus.Watching, ct); // The stopped loop can record nothing later.
+            Assert.False(f.Service.GitObservationStatus.Unavailable);
             Assert.Equal(0, f.Service.GitObservationStatus.ConfirmedCount);
             Assert.Empty(await GitEvents(f.Store));
         }
