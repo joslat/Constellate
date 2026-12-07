@@ -112,7 +112,8 @@ internal sealed class RunLogFile : IDisposable
 
     internal void Flush() { lock (gate) FlushLocked(); }
 
-    /// <summary>The file's lines as written so far, flushed first. Empty when it was never created.</summary>
+    /// <summary>The file's lines as written so far, flushed first. Empty when it was never created. Throws an
+    /// <see cref="IOException"/> or <see cref="UnauthorizedAccessException"/> when the file cannot be read; callers catch it.</summary>
     internal string[] ReadLines()
     {
         lock (gate)
@@ -142,6 +143,7 @@ internal sealed class RunLogFile : IDisposable
         }
     }
 
+    /// <summary>Flushes and closes the file. Never throws: a line that cannot be written is lost and nothing else.</summary>
     public void Dispose()
     {
         Timer? timer;
@@ -150,7 +152,10 @@ internal sealed class RunLogFile : IDisposable
             if (disposed) return;
             disposed = true;
             FlushLocked();
-            stream?.Dispose();
+            // Closing writes what is still buffered, and that can fail as any write can (a full disk, a range another handle
+            // locked, a volume that went away). The lines are lost, the handle is closed all the same, and the app never sees it.
+            try { stream?.Dispose(); }
+            catch (Exception error) when (error is IOException or UnauthorizedAccessException or ObjectDisposedException) { failed = true; }
             stream = null;
             timer = flusher;
             flusher = null;

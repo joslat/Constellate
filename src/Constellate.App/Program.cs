@@ -11,9 +11,17 @@ public static class Program
         // A Mac app opened from Finder or the Dock gets launchd's PATH, not the shell's. Merge the user's tool folders
         // (and on macOS the login shell's PATH) before anything starts a child by name. Nothing to do on Windows.
         Platform.Current.PrepareEnvironment();
-        // The run log starts before anything that can fail, and its stop line is the last thing written (diagnostics.md).
-        var settings = AppSettings.OpenDefault();
-        using var log = AppRunLog.Start(settings, AppRunLog.ModeOf(args));
+        return RunLogged(args, AppSettings.OpenDefault());
+    }
+
+    /// <summary>
+    /// One run inside its run log: the log starts before anything that can fail, and its stop line is the last thing written
+    /// (docs/cross-platform/diagnostics.md). Nothing the log does changes the exit code: a file that cannot be written or closed
+    /// loses its lines. <paramref name="file"/> and <paramref name="environment"/> are for tests.
+    /// </summary>
+    internal static int RunLogged(string[] args, AppSettings settings, RunLogFile? file = null, Func<string, string?>? environment = null)
+    {
+        using var log = AppRunLog.Start(settings, AppRunLog.ModeOf(args), file, environment);
         SmokeTest? smoke = null;
         var exit = 1;
         try { return exit = Run(args, settings, found => smoke = found); }

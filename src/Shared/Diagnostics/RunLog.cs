@@ -6,13 +6,14 @@ internal enum RunLogLevel { Debug = 0, Info = 1, Warn = 2, Error = 3, Off = 4 }
 /// <summary>
 /// The run log (docs/cross-platform/diagnostics.md): one JSON line per event, written by the app, the mind host and the store
 /// into one file per run, so a run on any system can be read afterwards. It is a no-op until the app installs a
-/// <see cref="RunLogFile"/>: tests and libraries stay silent unless a test turns it on.
+/// <c>RunLogFile</c> (RunLog.Install.cs): tests and libraries stay silent unless a test turns it on.
 /// <para>Each assembly compiles its own copy of this file, as it does the platform layer. The copies meet through one AppContext
-/// slot that holds only framework types, so an event the store writes lands in the file the app opened.</para>
+/// slot that holds only framework types, so an event the store writes lands in the file the app opened. This file needs
+/// nothing else, so a library that only registers a secret (the Budget's Copilot quota reader) links it alone.</para>
 /// <para>Never pass a rule's or memory item's words, chat text, a brief, a prompt, file contents, a key, a token or an
 /// authorization header. Paths are fine: the file writes the home folder as <c>~</c> and never the user's name.</para>
 /// </summary>
-internal static class RunLog
+internal static partial class RunLog
 {
     /// <summary>The environment switch that overrides the level: debug, info, warn or off.</summary>
     internal const string LevelVariable = "CONSTELLATE_LOG";
@@ -22,9 +23,6 @@ internal static class RunLog
     // What the installed file offers every copy: is a level kept; write one event; never write this secret.
     private static Tuple<Func<int, bool>, Action<int, string, string, string, KeyValuePair<string, object?>[], Exception?>, Action<string>>? Sink =>
         AppContext.GetData(Slot) as Tuple<Func<int, bool>, Action<int, string, string, string, KeyValuePair<string, object?>[], Exception?>, Action<string>>;
-
-    /// <summary>The file this copy installed, when it is the app's copy; null elsewhere and when nothing is installed.</summary>
-    internal static RunLogFile? Current { get; private set; }
 
     internal static bool IsEnabled(RunLogLevel level) => level != RunLogLevel.Off && Sink is { } sink && sink.Item1((int)level);
 
@@ -75,35 +73,4 @@ internal static class RunLog
     /// <summary>The level in force: CONSTELLATE_LOG when it names one, else info while "Write a run log" is on, else off.</summary>
     internal static RunLogLevel ResolveLevel(string? variable, bool writeRunLog) =>
         ParseLevel(variable) ?? (writeRunLog ? RunLogLevel.Info : RunLogLevel.Off);
-
-    /// <summary>
-    /// Makes <paramref name="file"/> the run log of this process, for every assembly's copy, until the result is disposed; the
-    /// one installed before is then restored. The app does this once at startup; a test that reads the log does it around its run.
-    /// </summary>
-    internal static IDisposable Install(RunLogFile file)
-    {
-        ArgumentNullException.ThrowIfNull(file);
-        var previousSink = AppContext.GetData(Slot);
-        var previousFile = Current;
-        AppContext.SetData(Slot, Tuple.Create<Func<int, bool>, Action<int, string, string, string, KeyValuePair<string, object?>[], Exception?>, Action<string>>(
-            level => file.Keeps((RunLogLevel)level),
-            (level, area, evt, msg, data, error) => file.Write((RunLogLevel)level, area, evt, msg, data, error),
-            file.AddSecret));
-        Current = file;
-        EventHandler flush = (_, _) => file.Flush();
-        AppDomain.CurrentDomain.ProcessExit += flush;
-        return new Restore(() =>
-        {
-            AppDomain.CurrentDomain.ProcessExit -= flush;
-            AppContext.SetData(Slot, previousSink);
-            Current = previousFile;
-            file.Flush();
-        });
-    }
-
-    private sealed class Restore(Action restore) : IDisposable
-    {
-        private int disposed;
-        public void Dispose() { if (Interlocked.Exchange(ref disposed, 1) == 0) restore(); }
-    }
 }

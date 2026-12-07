@@ -1,6 +1,5 @@
 using System.Net.Http.Headers;
 using System.Net.Http.Json;
-using System.Security.Cryptography;
 using System.Text;
 using Constellate.Contracts;
 using Constellate.Mind.Host;
@@ -207,9 +206,9 @@ public sealed partial class LiveWorkspaceSession : IAsyncDisposable
             ct.ThrowIfCancellationRequested(); stage = LiveWorkspaceStage.Host; operation = LiveStoreOperation.NotReported;
             var scopes = Enum.GetValues<CodingRole>().ToDictionary(role => role, role => new LiveCodingScope(role,
                 "session:" + Guid.NewGuid().ToString("N"), "coding:" + Guid.NewGuid().ToString("N"),
-                Convert.ToHexString(RandomNumberGenerator.GetBytes(32)), options.Harness, session.TaskId));
+                MintedSecret.New(), options.Harness, session.TaskId));
             foreach (var scope in scopes.Values) session.codingSessions.Add(scope.Role, scope.Session);
-            var checkSecret = Convert.ToHexString(RandomNumberGenerator.GetBytes(32));
+            var checkSecret = MintedSecret.New();
             var checkRegistration = new SourceRegistration(checkSecret, "baseline-check:" + Guid.NewGuid().ToString("N"), null,
                 options.Harness, EventCapabilities.Checks);
             var registrations = scopes.Values.SelectMany(scope => scope.ObserverRegistration is { } observer

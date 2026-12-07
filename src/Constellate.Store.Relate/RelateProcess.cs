@@ -157,7 +157,8 @@ public sealed class RelateProcess : IAsyncDisposable
             RunLog.Write(level, "relate", "binary",
                 matches ? "The Relate binary matches the pinned release." : "The Relate binary does not match the pinned release checksum.", null,
                 ("path", full), ("platform", platform), ("sha256", hash.ToLowerInvariant()), ("matchesPin", matches ? "yes" : "no"),
-                ("version", matches && manifest.RootElement.TryGetProperty("version", out var version) ? version.GetString() : "not reported"));
+                // "pinned" is the manifest's version for this checksum, not the binary's own --version (env.txt runs that).
+                ("pinned", matches && manifest.RootElement.TryGetProperty("version", out var version) ? version.GetString() : "not reported"));
         if (!matches) throw new InvalidOperationException("Relate binary does not match the pinned release checksum.");
     }
 

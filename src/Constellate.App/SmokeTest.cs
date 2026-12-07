@@ -171,9 +171,17 @@ internal sealed class SmokeTest
     private int Finish(int exit, string result)
     {
         if (Interlocked.Exchange(ref finished, 1) != 0) return exit;
-        // A failure names what the run log saw last, before the smoke test's own line is added to it.
-        if (exit != 0 && Constellate.Shared.RunLog.Current is { } log && RunLogSummary.LastProblem(log.ReadLines()) is { } problem)
-            result += "; the run log's last warning or error: " + problem;
+        // A failure names what the run log saw last, before the smoke test's own line is added to it. A log that cannot be read
+        // is said so; result.txt is written either way.
+        if (exit != 0 && Constellate.Shared.RunLog.Current is { } log)
+        {
+            try
+            {
+                if (RunLogSummary.LastProblem(log.ReadLines()) is { } problem) result += "; the run log's last warning or error: " + problem;
+            }
+            catch (Exception error) when (error is not OutOfMemoryException)
+            { result += "; the run log could not be read (" + error.GetType().Name + ")"; }
+        }
         Constellate.Shared.RunLog.Write(exit == 0 ? RunLogLevel.Info : RunLogLevel.Error, "smoke", "result",
             exit == 0 ? "The smoke test passed." : "The smoke test failed.", null, ("result", FirstLine(result)), ("exitCode", exit));
         try
