@@ -204,6 +204,37 @@ public sealed class LiveLedgerTests
         Assert.True(controller.CanCompose);
     }
 
+    /// <summary>
+    /// U1: the reader tells a read with nothing new from a changed one itself, so a poll that finds nothing costs the window nothing.
+    /// Nothing new: the same document, no change raised. The shared mind alone changed: received. A lost feed: the same read restores it.
+    /// </summary>
+    [Fact]
+    public async Task AnUnchangedReadLeavesTheWindowAloneWhileAChangedMindOrALostFeedIsReceived()
+    {
+        var ct = TestContext.Current.CancellationToken;
+        var probe = new LifecycleProbe(SampleRecords()) { State = new(1, 3, [], [], []) };
+        await using var live = await ConnectProbe(probe);
+        var document = live.Controller.Document;
+        var changes = 0; live.Controller.Changed += (_, _) => changes++;
+        Assert.True(await live.RefreshAsync(ct));
+        Assert.True(await live.RefreshAsync(ct));
+        Assert.Same(document, live.Controller.Document);
+        Assert.Equal(0, changes);
+
+        probe.State = new(2, 3, [], [], []);
+        Assert.True(await live.RefreshAsync(ct));
+        Assert.NotSame(document, live.Controller.Document);
+        Assert.Equal(1, changes);
+
+        live.Controller.FeedUnavailable("Controlled interruption");
+        Assert.False(live.Controller.FeedAvailable);
+        Assert.True(await live.RefreshAsync(ct));
+        Assert.True(live.Controller.FeedAvailable);
+        Assert.Null(live.Controller.FeedError);
+        Assert.Equal(3, changes);
+        Assert.Equal(0, probe.Writes);
+    }
+
     [Fact]
     public async Task MetadataOnlyRefreshUpdatesExportWithoutChangingClockOrSelection()
     {

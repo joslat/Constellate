@@ -13,6 +13,7 @@ namespace Constellate.App;
 public sealed partial class MemoryView
 {
     private enum MemoryLayout { List, Graph, Mixed }
+    internal const string FindSelectionTip = "Brings the selected item into view. Select an item in the graph or in the records first.";
 
     private readonly Grid memoryGraphPanel = new() { Name = "MemoryGraphPanel", IsVisible = false, ColumnSpacing = 8 };
     private readonly Grid graphStage = new() { RowDefinitions = new RowDefinitions("Auto,*,Auto"), ClipToBounds = true };
@@ -88,6 +89,8 @@ public sealed partial class MemoryView
         zoomIn.Click += (_, _) => graphCanvas.Zoom(1.22);
         fit.Click += (_, _) => graphCanvas.Fit();
         locate.Click += (_, _) => graphCanvas.Locate(memoryLayout == MemoryLayout.Graph);
+        // Greyed until something is selected, it says so on hover (U1).
+        ToolTip.SetTip(locate, FindSelectionTip); ToolTip.SetShowOnDisabled(locate, true);
         AutomationProperties.SetName(buildCanvas, "Git history graph, read-only");
         foreach (var canvas in new[] { ledgerCanvas, buildCanvas })
         {

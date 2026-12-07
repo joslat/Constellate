@@ -21,6 +21,10 @@ public sealed partial class MainWindow
     internal const string BrowsingTasksReason = "Nothing to replay in the task list. Choose Activity to replay the recording.";
     /// <summary>Why Go to end is greyed while following live work.</summary>
     internal const string FollowingLiveReason = "Following live work: this is already the latest moment.";
+    /// <summary>Why Latest is greyed in a recording or a borrowed ledger already at its last recorded moment.</summary>
+    internal const string AtLatestReason = "Already at the latest recorded moment.";
+    /// <summary>Why the microphone beside Approve is greyed: this version has no dictation.</summary>
+    internal const string DictationUnavailable = "Not available in this version: type your sentence.";
     /// <summary>What Go to start and Play do from live work: they are the way into replay, as moving the clock is.</summary>
     internal const string LeaveLiveStartHint = "Leaves live work and shows the run from its first recorded moment. Live returns to it.";
     internal const string LeaveLivePlayHint = "Leaves live work and plays the run from its first recorded moment. Live returns to it.";

@@ -143,17 +143,18 @@ public sealed partial class MainWindow
         if (_controller.IsReplay) Detail("Read-only at this point in history.");
         _details.Children.Add(switchThread);
 
-        var lines = new List<(long Sequence, (SceneKind Kind, string Id) Key, Func<Control> Render)>();
+        // Each row with what it shows (its signature): a row whose signature is unchanged is kept from the last drawing.
+        var lines = new List<(long Sequence, (SceneKind Kind, string Id) Key, string? Signature, Func<Control> Render)>();
         var ownsSession = _workspace?.OwnsActiveConversation(session) == true;
         var userAuthor = ownsSession ? "You" : "Recorded author";
         var commands = scene.SessionCommands.Values.Where(command => command.Session == session.Id && command.Text is not null)
             .ToDictionary(command => command.Source, StringComparer.Ordinal);
         var hue = HarnessPresentation.Brush(session.Harness);
         if (session.Task is { } task && scene.TaskBriefs.TryGetValue(task, out var brief))
-            lines.Add((0, (SceneKind.TaskCreated, task), () => Bubble("Task brief", brief, "ConversationBrief")));
+            lines.Add((0, (SceneKind.TaskCreated, task), Signature("brief", brief), () => Bubble("Task brief", brief, "ConversationBrief")));
         // A session that continued the task was told its own instruction; the task's brief above stays as written.
         if (scene.TaskContinuations.GetValueOrDefault(session.Id) is { } continued && continued.Task == session.Task)
-            lines.Add((continued.Sequence, (SceneKind.TaskContinued, session.Id),
+            lines.Add((continued.Sequence, (SceneKind.TaskContinued, session.Id), Signature("instruction", userAuthor, continued.Instruction),
                 () => Bubble(userAuthor + " · instruction for this session", continued.Instruction, "ConversationInstruction")));
         var turns = MemorySearchPresentation.Sources(_controller.Document, scene.Seq)
             .Where(turn => turn.Session == session.Id && turn.Kind == SceneKind.TurnEnded).ToArray();
@@ -162,14 +163,15 @@ public sealed partial class MainWindow
         {
             var author = turn.Author == "claude-code" ? "Claude Code" : turn.Author == "you" ? userAuthor : turn.Author;
             var voice = turn.Author == "you" ? ChatVoice.You : ChatVoice.Agent;
-            lines.Add((turn.Sequence, (SceneKind.TurnEnded, turn.InteractionId), () => Bubble(author, turn.Text, "ConversationReply", voice: voice, hue: hue)));
+            lines.Add((turn.Sequence, (SceneKind.TurnEnded, turn.InteractionId), Signature("reply", author, voice.ToString(), session.Harness.ToString(), turn.Text),
+                () => Bubble(author, turn.Text, "ConversationReply", voice: voice, hue: hue)));
         }
         // What the agent wrote while it worked, between its tool calls, as recorded. A recording made before these words were
         // recorded has none, and none is shown.
         foreach (var said in scene.InterimWords.Where(words => words.Session == session.Id))
         {
             var author = (said.Author == "claude-code" ? "Claude Code" : said.Author) + " · while working";
-            lines.Add((said.Sequence, (SceneKind.InterimWordsObserved, said.Id),
+            lines.Add((said.Sequence, (SceneKind.InterimWordsObserved, said.Id), Signature("interim", author, session.Harness.ToString(), said.Text),
                 () => Bubble(author, said.Text, "ConversationInterim", voice: ChatVoice.AgentWorking, hue: hue)));
         }
         foreach (var item in _controller.Document.ProjectedEvents.TakeWhile(item => item.Seq <= scene.Seq))
@@ -191,34 +193,54 @@ public sealed partial class MainWindow
                     echoed ? "Delivered · reply pending" : "Requested · delivery unconfirmed";
                 if (status is not null && !replyIds.Contains("claude-reply:" + command.Id.ToString("N"))) caption += " · reply text unavailable";
                 var voice = command.ByOverseer ? ChatVoice.Overseer : ChatVoice.You;
-                lines.Add((item.Seq, (SceneKind.SessionCommandRequested, command.Source), () => Bubble(author, command.Text!, "RecordedFollowUpText", caption, voice)));
+                lines.Add((item.Seq, (SceneKind.SessionCommandRequested, command.Source), Signature("command", author, caption, voice.ToString(), command.Text!),
+                    () => Bubble(author, command.Text!, "RecordedFollowUpText", caption, voice)));
             }
             if (item.Kind == SceneKind.CheckRecorded && item.Payload.TryGetProperty("Check", out var checkPayload) &&
                 checkPayload.TryGetProperty("id", out var checkId) && checkId.GetString() is { } key && scene.Checks.GetValueOrDefault(key) is { } check &&
                 scene.Artifacts.GetValueOrDefault(check.Artifact)?.Session == session.Id)
-                lines.Add((item.Seq, (SceneKind.CheckRecorded, check.Id), () => SystemRow(Link(ReplayLabels.Result(check), check.Id, SceneKind.CheckRecorded))));
+                lines.Add((item.Seq, (SceneKind.CheckRecorded, check.Id), LinkSignature(ReplayLabels.Result(check), check.Id),
+                    () => SystemRow(Link(ReplayLabels.Result(check), check.Id, SceneKind.CheckRecorded))));
         }
         foreach (var file in scene.Artifacts.Values.Where(file => file.Session == session.Id))
-            lines.Add((file.ObservationSequence, (SceneKind.FileWritten, file.Id), () => SystemRow(Link(file.Path, file.Id, SceneKind.FileWritten))));
+            lines.Add((file.ObservationSequence, (SceneKind.FileWritten, file.Id), LinkSignature(file.Path, file.Id),
+                () => SystemRow(Link(file.Path, file.Id, SceneKind.FileWritten))));
         // Each recorded tool call folded to one line, in the order the calls were made, as far as this window knows its process runs.
         foreach (var call in _controller.ToolCalls.For(session.Id))
-            lines.Add((call.CalledSequence, (SceneKind.ToolCalled, call.Id), () => ToolCallRow(call, ownsSession)));
+            lines.Add((call.CalledSequence, (SceneKind.ToolCalled, call.Id), Signature("tool", call.State.ToString(), ToolCallPresentation.Line(call),
+                ToolCallPresentation.Tip(call), (ownsSession && !_controller.IsReplay).ToString()), () => ToolCallRow(call, ownsSession)));
         // Added last, so that it follows every row the ledger had recorded when Claude Code was started again.
         if (!_controller.IsReplay && _workspace is { } resumeOwner)
             foreach (var after in resumeOwner.ChatContinuations(session.Id))
-                lines.Add((after, (SceneKind.SessionContinued, "chat-continuation:" + after), ConversationResumeMarker));
+                lines.Add((after, (SceneKind.SessionContinued, "chat-continuation:" + after), Signature("resume"), ConversationResumeMarker));
         var ordered = lines.OrderBy(item => item.Sequence).ToArray();
         var previousRow = _conversationSelectedRow;
         if (followHistory) _conversationSelectedRow = ordered.Length > 0 ? ordered[^1].Key : null;
         var clicked = _controller.ConversationSelection;
+        var drawn = new Dictionary<(SceneKind Kind, string Id), ChatRowControls>();
         foreach (var line in ordered)
         {
-            var row = line.Render();
+            // An unchanged row is the same control as before, put back; with hundreds of rows, drawing every row again on each live
+            // event was most of a redraw (U1, docs/performance.md). A row that carried the selection is drawn again, as before.
+            if (line.Signature is null || !_chatRows.TryGetValue(line.Key, out var kept) || kept.Signature != line.Signature || kept.Emphasized ||
+                kept.Controls.Any(control => control.Parent is not null))
+            {
+                var first = _details.Children.Count;
+                var made = line.Render();
+                kept = new(line.Signature, _details.Children.Skip(first).ToArray(), made);
+            }
+            else foreach (var control in kept.Controls) _details.Children.Add(control);
             // The row a click went to stands for the clicked item (a file's call, a session's brief, a message's mark) and carries
             // its selection outline while that item stays selected (7 December).
-            if (line.Key == _conversationSelectedRow) EmphasizeConversationRow(row, selected: line.Key.Id == _controller.Selection ||
-                clicked?.Row == line.Key && clicked?.Item is { } item && item == _controller.Selection, outline: !_chatOutlineHeld);
+            if (line.Key == _conversationSelectedRow)
+            {
+                EmphasizeConversationRow(kept.Row, selected: line.Key.Id == _controller.Selection ||
+                    clicked?.Row == line.Key && clicked?.Item is { } item && item == _controller.Selection, outline: !_chatOutlineHeld);
+                kept.Emphasized = true;
+            }
+            if (line.Signature is not null) drawn[line.Key] = kept;
         }
+        _chatRows = drawn;
         RefreshChatGlow();
         if (jump || followHistory && previousRow != _conversationSelectedRow) ScrollConversation();
         // A refresh while the chat is on its way to a row (a live window's new events) draws the rows again and leaves the outline
@@ -247,6 +269,26 @@ public sealed partial class MainWindow
         RenderChatResume(session);
         RenderOwnedSessionCommands(session, includeLiveControls: true, showHistory: false);
     }
+
+    /// <summary>The chat's rows as last drawn, by row, with what each showed, to be kept while unchanged.</summary>
+    private Dictionary<(SceneKind Kind, string Id), ChatRowControls> _chatRows = [];
+
+    private sealed class ChatRowControls(string? signature, Control[] controls, Control row)
+    {
+        internal string? Signature { get; } = signature;
+        /// <summary>What the row put in the chat: its frame, and a note under it for an open call.</summary>
+        internal Control[] Controls { get; } = controls;
+        /// <summary>The control that carries the selection outline.</summary>
+        internal Control Row { get; } = row;
+        /// <summary>It carried the outline, the accent line or the glow: drawn again next time, never kept.</summary>
+        internal bool Emphasized { get; set; }
+    }
+
+    private static string Signature(params string[] parts) => string.Join('\u0001', parts);
+
+    /// <summary>A link row shows its words and its tooltip; in the archive it may also lead to the Timeline, so it is not kept there.</summary>
+    private string? LinkSignature(string text, string target) => BrowsingArchive ? null
+        : Signature("link", text, target, ReplayLabels.Tip(_controller.Scene, target, _fullDetails, PackagedRecording));
 
     private static string ConversationLabel(SessionNode session) =>
         HarnessPresentation.Name(session.Harness) + " · " + (session.Name ?? "Session") + " · " + ReplayTime.Format(session.Started);
