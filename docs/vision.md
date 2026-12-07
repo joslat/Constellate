@@ -65,6 +65,8 @@ The finished design is in [`docs/design/`](design/): the application, the screen
 Relate is used. The architecture diagram for the README and the film draws the whole design in the product's own
 visual language: **solid** for what is built and verified, **dashed** for what is designed and not yet built.
 That is the same rule the app uses for a rule's revisions, where a dashed mark is an assumption or a proposal.
+The picture, its status table with the proof for each part, and where the data lives are in
+[`architecture.md`](architecture.md).
 
 ## The timeline
 

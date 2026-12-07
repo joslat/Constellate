@@ -30,6 +30,12 @@ cut together without a seam.
   input box; the desktop app, a browser tab on Relate's WebAssembly build, and an agent on Relate's own MCP server
   read the graph. Built on 5 December after two reviewers said the video never shows how a delivery gets recorded.
   It is a diagram, not a recording, and says only what the README's "How it uses Relate" section says.
+- **The architecture, meant and today, 15 seconds** ([intro/arch-v2/](intro/arch-v2/)): built on 7 December from
+  the same layout as [`docs/architecture.md`](../../architecture.md)'s picture. The whole design appears dashed and
+  dim ("What Constellate is meant to be"); what works today then lights band by band (You, the One Harness, shared
+  memory in Relate, the Overseer), with particles running along the solid links in the direction of what flows; the
+  end holds the picture with its legend ("Lit: works today. Dashed: designed, next."). Rendered to the video kit as
+  `sources/built/constellate-architecture-v2.mp4`.
 What the review changed, and why:
 
 - The first version lit six amber marks, each tied to the passing check. The recorded run has two sessions that
