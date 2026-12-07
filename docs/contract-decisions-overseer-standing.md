@@ -83,8 +83,16 @@ constraint: the event's source is already unique.
   reopened window.
 - `AppSettingsTests` (app): the settings catalog and store (round trip, defaults, environment override, unknown keys
   ignored, no environment variable for the general permission) and the panel built from them.
-- `ClickSettingTests` (app, headless): "Click opens: Inspector · Chat" routing a click on a file, a check, a session, a reply
-  and an Overseer message to the Conversation at that row, and a rule revision or a delivery to the Inspector.
+- `ClickFollowsTabTests` (app, headless; 7 December, replacing `ClickSettingTests`): the "Click opens" choice is gone and the tab
+  you are on decides. With the Conversation tab showing and the panel open, a click on a file, a check, a delivery, a reply,
+  your message, an Overseer message, the session or a proposed rule revision takes the chat to the row where it begins; a rule
+  with no chat row leaves the chat where it is and says so; with the Inspector tab showing or the panel folded the chat does
+  not move.
+- `OverseerStandingTests.KeepGoingAndTheWorkspacePermissionCountTowardOneCapPerSession` (7 December): one cap per session.
+  The messages the Overseer sent a session by itself, under its own "Keep going" and under the workspace permission, are
+  counted together from the session's recorded commands against "Messages per session"; a session whose "Keep going" ended
+  at its cap is not given a fresh count by the workspace permission. Each message's own ordinal stays the place under its
+  permission, as the ledger requires.
 
 ## Not in this change
 
