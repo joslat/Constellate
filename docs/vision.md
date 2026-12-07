@@ -52,9 +52,9 @@ code. You can let it keep going on its own until the plan is done, and take that
 ### Platforms
 
 - **Windows:** the desktop app is built and verified on Windows today.
-- **macOS:** the desktop app has not been built for macOS yet, because there is no Mac here to build and test it
-  on. It comes as soon as there is one. The store queries and the replay check already pass on GitHub's macOS
-  runner.
+- **macOS:** the desktop app builds for macOS, for both Mac chips, and has not yet run on a Mac: there is no Mac
+  here. Its first run is on GitHub's Mac runner after the repository is public (task M2). The store queries and the
+  replay check already pass on GitHub's macOS runner.
 - **Linux:** the same queries and replay check pass on GitHub's Linux runner; the app's window has not been tried
   there.
 - **The browser:** the explorer runs Relate's WebAssembly build in the page, with nothing to install.
@@ -62,9 +62,11 @@ code. You can let it keep going on its own until the plan is done, and take that
 ## The design, and how much of it is built
 
 The finished design is in [`docs/design/`](design/): the application, the screens, Starchart (the visual language) and how
-Relate is used. The architecture diagram for the README and the film draws the whole design in the product's own
-visual language: **solid** for what is built and verified, **dashed** for what is designed and not yet built.
-That is the same rule the app uses for a rule's revisions, where a dashed mark is an assumption or a proposal.
+Relate is used. The architecture diagram for the README and the film draws the whole design in Starchart, the
+product's visual notation for coding agents, in three states: **solid** for what is built and verified, **dashed**
+for what is built and not yet run where it matters (on a Mac, with a live session, with a person's consent), and
+**dashed and dim** for what is designed and not yet built. That is the same rule the app uses for a rule's
+revisions, where a dashed mark is an assumption or a proposal.
 The picture, its status table with the proof for each part, and where the data lives are in
 [`architecture.md`](architecture.md).
 

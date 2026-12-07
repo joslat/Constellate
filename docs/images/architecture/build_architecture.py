@@ -10,9 +10,12 @@ Writes, from the coordinates and words below (nothing is generated from data):
   design dashed and dim, then lights what works today band by band (about 15 s, no sound).
 * docs/images/architecture/architecture.png  only with --chrome: a headless screenshot of the SVG.
 
+The drawing is in Starchart, a visual notation for coding agents (docs/design/agentic-workspace-visual-language.md).
 Status, as in docs/architecture.md: "ok" is built and verified (solid, full strength), "built" is built and not yet run
-where it matters (dashed, about 80 %), "next" is designed and not built (dashed and dim, 38 %). The script fails when a
-line of text does not fit its box or when text falls under the 4.5:1 contrast of WCAG AA on its background.
+where it matters (dashed, about 80 %), "next" is designed and not built (dashed and dim, 38 %). Dim never applies to
+words: dim text, the harness monograms among it, is drawn in TEXT3 at full opacity. The film keeps "built" parts dashed
+when their band lights, as its end caption says. The script fails when a line of text, or a caption of the film, does
+not fit its place, or when text falls under the 4.5:1 contrast of WCAG AA on its background.
 """
 from __future__ import annotations
 
@@ -44,6 +47,8 @@ TEXT, TEXT2, TEXT3 = "#f0efec", "#c3c2b7", "#9299ab"
 CC, CX, CP, OVERSEER = "#d95926", "#199e70", "#398ff1", "#a28bf5"
 DIM, HALF = 0.38, 0.8
 SANS, MONOF = "Constellate Inter", "Constellate Mono"
+# The visual language is Starchart (the owner's name for it, 7 December 2026).
+KICKER = "CONSTELLATE · THE ARCHITECTURE · 7 DECEMBER 2026 · DRAWN IN STARCHART, A VISUAL NOTATION FOR CODING AGENTS"
 
 
 # ---------------------------------------------------------------- measuring text
@@ -164,11 +169,19 @@ def hexagon(cx: float, cy: float, r: float) -> str:
     return " ".join(f"{px:.1f},{py:.1f}" for px, py in pts)
 
 
-def harness_mark(cx: float, cy: float, hue: str, monogram: str, status: str) -> str:
-    dash = '' if status == "ok" else ' stroke-dasharray="6 5"'
+def harness_mark(cx: float, cy: float, hue: str, monogram: str, status: str, film: bool = False) -> str:
+    """A harness's hexagon and monogram. Dim is the outline's (stroke-opacity), never the monogram's: a dim monogram is
+    TEXT3 at full opacity on the hexagon's opaque ground. In the film every monogram starts dim, so it is checked so too."""
+    dash = '' if status == "ok" else f' stroke-dasharray="6 5" stroke-opacity="{DIM}"'
+    fill = TEXT if status == "ok" else TEXT3
+    mono = Text(cx, cy + 5.5, monogram, 16, fill=fill, mono=True, anchor="middle", cls="mg")
+    CHECKS.append((f"monogram {monogram}", mono, cx - 20, cx + 20, GROUND))
+    if film and status == "ok":
+        CHECKS.append((f"monogram {monogram}, dim in the film's opening",
+                       Text(cx, cy + 5.5, monogram, 16, fill=TEXT3, mono=True, anchor="middle"), cx - 20, cx + 20, GROUND))
     return (f'<g class="hx {status}"><polygon points="{hexagon(cx, cy, 22)}" fill="{GROUND}" stroke="{hue}" stroke-width="3.5"'
             f' stroke-linejoin="round"{dash}/>'
-            f'<text x="{cx:g}" y="{cy + 5.5:g}" text-anchor="middle" font-family="&apos;{MONOF}&apos;, monospace" font-size="16" fill="{TEXT}"'
+            f'<text x="{cx:g}" y="{cy + 5.5:g}" text-anchor="middle" font-family="&apos;{MONOF}&apos;, monospace" font-size="16" fill="{fill}"'
             f' class="mg">{monogram}</text></g>')
 
 
@@ -229,8 +242,9 @@ def draw(film: bool) -> str:
     T = Text
 
     # ---- the title row: in the film the captions take the title's place
-    ELEMENTS.append(f'<g id="kicker">{T(40, 46, "CONSTELLATE · THE ARCHITECTURE · 7 DECEMBER 2026", 17, fill=TEXT3, mono=True, cls="tg", spacing=1.5).svg()}</g>')
-    CHECKS.append(("kicker", T(40, 46, "CONSTELLATE · THE ARCHITECTURE · 7 DECEMBER 2026", 17, fill=TEXT3, mono=True, spacing=1.5), 39, 1480, GROUND))
+    kicker = T(40, 46, KICKER, 17, fill=TEXT3, mono=True, cls="tg", spacing=1.5)
+    ELEMENTS.append(f'<g id="kicker">{kicker.svg()}</g>')
+    CHECKS.append(("kicker", kicker, 39, 1480, GROUND))
     if not film:
         title = T(40, 86, "What it is meant to be, and what works today", 32, 600, TEXT, cls="tt")
         ELEMENTS.append(f'<g id="title">{title.svg()}</g>')
@@ -282,10 +296,10 @@ def draw(film: bool) -> str:
 
     # ---- The One Harness
     heading("head-harness", "b-harness", 60, "The One Harness", "Constellate starts and watches your agents", 490)
-    marks = "".join(harness_mark(cx, 414, CC, "CC", "ok") for cx in (100, 152, 204))
+    marks = "".join(harness_mark(cx, 414, CC, "CC", "ok", film) for cx in (100, 152, 204))
     box("sessions", "ok", "b-harness", 64, 362, 470, 104, [
         T(244, 404, "Claude Code", 24, 600, TEXT, cls="tt"),
-        T(244, 430, "started, driven and ended by", cls="ts"),
+        T(244, 430, "started and driven by", cls="ts"),
         T(244, 452, "Constellate, with role, model, task", cls="ts"),
     ], marks=marks)
     box("recorder", "ok", "b-harness", 64, 478, 470, 86, [
@@ -299,7 +313,7 @@ def draw(film: bool) -> str:
         T(84, 672, "run on the file a session wrote; no model", cls="ts"),
     ])
     chip("resume", "built", "b-harness", 64, 698, 470, 34, "A chat continued after a restart", "built, not yet run")
-    marks = harness_mark(100, 789, CX, "CX", "next") + harness_mark(152, 789, CP, "CP", "next")
+    marks = harness_mark(100, 789, CX, "CX", "next", film) + harness_mark(152, 789, CP, "CP", "next", film)
     box("harnesses-next", "next", "b-harness", 64, 744, 470, 90, [
         T(194, 776, "Codex · GitHub Copilot", 22, 600, TEXT, cls="tt"),
         T(194, 800, "as live sessions in the loop:", cls="ts"),
@@ -310,7 +324,7 @@ def draw(film: bool) -> str:
     heading("head-memory", "b-memory", 730, "Shared memory in Relate", "Relate is the only database", 1160)
     box("mindhost", "ok", "b-memory", 726, 362, 478, 194, [
         T(750, 400, "Mind host", 28, 600, TEXT, cls="tt"),
-        T(750, 426, "the only writer, inside the app's process", cls="ts"),
+        T(750, 426, "the ledger's only writer, inside the app's process", cls="ts"),
         T(750, 460, "read_decision    list_decisions", 16, mono=True, cls="tm"),
         T(750, 484, "read_evidence    propose_revision", 16, mono=True, cls="tm"),
         T(750, 516, "four MCP tools; none of them approves", cls="ts"),
@@ -432,7 +446,7 @@ STYLE = f"""
   .fr.strong {{ stroke: {TEXT}; stroke-width: 3; }}
   .built > .fr {{ fill: {BUILT_FILL}; stroke-dasharray: 8 6; stroke-opacity: {HALF}; }}
   .next > .fr {{ fill: {PANEL}; stroke-dasharray: 8 6; stroke-opacity: {DIM}; }}
-  .hx.next, .ln.next {{ opacity: {DIM}; }}
+  .ln.next {{ opacity: {DIM}; }}
 """
 
 
@@ -446,6 +460,8 @@ def font_faces(chars: str, fonts_dir: str, embed: bool) -> tuple[str, dict[str, 
             ("jetbrains-mono-400.woff2", MONO, MONOF, 400)):
         options = subset.Options()
         options.flavor = "woff2"
+        # Keep the copyright (0) and the licence (13, 14) in each subset, as the SIL Open Font Licence 1.1 asks.
+        options.name_IDs = [0, 1, 2, 3, 4, 5, 6, 13, 14]
         # JetBrains Mono's ligatures would join "--" in a command line: literal text keeps its characters.
         options.layout_features = [] if family == MONOF else ["kern", "liga", "calt"]
         font = subset.load_font(path, options)
@@ -483,6 +499,23 @@ def verify() -> None:
         raise SystemExit("layout check failed:\n  " + "\n  ".join(problems))
 
 
+def verify_captions() -> None:
+    """Each caption of the film fits its 1440-pixel line, left of the legend; bold words in Inter 600, the rest in 400."""
+    import re
+    problems = []
+    for c in CAPTIONS:
+        width = 0.0
+        for bold, plain in re.findall(r"<b>(.*?)</b>|([^<]+)", c["text"]):
+            width += text_width(html.unescape(bold or plain), 34, 600 if bold else 400, False)
+        if width > 1440:
+            problems.append(f"{c['id']}: '{c['text']}' is {width:.0f} px, wider than 1440")
+        for fg in (TEXT, TEXT2):
+            if contrast(fg, GROUND) < 4.5:
+                problems.append(f"{c['id']}: {fg} on {GROUND} is {contrast(fg, GROUND):.2f}:1")
+    if problems:
+        raise SystemExit("caption check failed:\n  " + "\n  ".join(problems))
+
+
 def contrast_report() -> list[str]:
     pairs = sorted({(t.fill, bg) for _, t, _, _, bg in CHECKS})
     return [f"{fg} on {bg}: {contrast(fg, bg):.2f}:1" for fg, bg in pairs]
@@ -503,7 +536,7 @@ CAPTIONS = [
     {"id": f"cap-{i + 1}", "start": at, "duration": (BANDS[i + 1][1] if i + 1 < len(BANDS) else 12.0) - at, "text": words}
     for i, (_, at, words) in enumerate(BANDS)
 ] + [
-    {"id": "cap-5", "start": 12.0, "duration": 3.0, "text": "<b>Lit: works today.</b> Dashed: designed, next."},
+    {"id": "cap-5", "start": 12.0, "duration": 3.0, "text": "<b>Solid: works today.</b> Dashed: built, not yet run. Dim: designed, next."},
 ]
 LIGHT = 1.0      # seconds each band takes to light, ease in and out
 SPACING = 44     # pixels between particles
@@ -560,15 +593,20 @@ def film_html(body: str, faces: str) -> str:
     init(all(".ok > .fr, .ok > .fr.strong"), {{ fill: "{PANEL}", strokeDasharray: "8 6", strokeOpacity: DIM, stroke: "{TEXT2}" }});
     init(all(".built > .fr"), {{ fill: "{PANEL}", strokeOpacity: DIM }});
     init(all(".nd.ok text, .nd.built text, .hd text"), {{ fill: "{TEXT3}" }});
-    init(all(".hx.ok, .ln.ok, .lv.ok rect, .ov, .ring, .mark"), {{ opacity: DIM }});
+    init(all(".ln.ok, .lv.ok rect, .ov, .ring, .mark"), {{ opacity: DIM }});
+    // Dim never applies to words: a dim monogram or label is TEXT3 at full opacity (4.5:1 or more on its ground).
+    init(all(".hx.ok polygon"), {{ strokeOpacity: DIM }});
+    init(all(".hx.ok .mg"), {{ fill: "{TEXT3}" }});
+    for (const el of all(".lb text")) el.dataset.lit = el.getAttribute("fill");
+    init(all(".lb text"), {{ fill: "{TEXT3}" }});
     init(all(".hx.ok polygon, .ln.ok"), {{ strokeDasharray: "8 6" }});
     init(all(".ov polygon, .ring circle, .lv.ok rect"), {{ strokeDasharray: "6 5" }});
     tl.fromTo(all(".panel"), {{ opacity: 0.35 }}, {{ opacity: 1, duration: 0.9, ease: "power1.out", stagger: 0.12 }}, 0);
-    tl.fromTo(all(".nd, .hd, .lb, .ln, .hx"), {{ opacity: 0 }}, {{ opacity: (i, el) => el.classList.contains("ok") && el.classList.contains("ln") ? DIM
-      : el.classList.contains("lb") ? 0.55 : el.classList.contains("hx") || el.classList.contains("ln") ? DIM : 1,
+    tl.fromTo(all(".nd, .hd, .lb, .ln, .hx"), {{ opacity: 0 }}, {{ opacity: (i, el) => el.classList.contains("ln") ? DIM : 1,
       duration: 1.2, ease: "power1.out", stagger: {{ amount: 1.2, from: "start" }} }}, 0.25);
 
-    // 3 to 12 s: what works today lights, band by band.
+    // 3 to 12 s: what works today lights, band by band. What is built and not yet run takes its fill and its 80 %
+    // outline but stays dashed (the stylesheet's dash is never animated), as the end caption says.
     for (const [band, at] of lights) {{
       const inBand = (sel) => all(sel).filter((el) => el.closest("." + band) || el.classList.contains(band));
       to(inBand(".ok > .fr"), {{ fill: "{RAISED}", strokeDasharray: "8 0", strokeOpacity: 1, duration: LIGHT, ease }}, at);
@@ -576,10 +614,11 @@ def film_html(body: str, faces: str) -> str:
       to(inBand(".built > .fr"), {{ fill: "{BUILT_FILL}", strokeOpacity: HALF, duration: LIGHT, ease }}, at);
       to(inBand(".ok .tt, .hd .tt"), {{ fill: "{TEXT}", duration: LIGHT, ease }}, at);
       to(inBand(".ok .ts, .ok .tm, .built .tt"), {{ fill: "{TEXT2}", duration: LIGHT, ease }}, at);
-      to(inBand(".hx.ok, .ov, .ring, .mark, .lv.ok rect"), {{ opacity: 1, duration: LIGHT, ease }}, at);
+      to(inBand(".ov, .ring, .mark, .lv.ok rect"), {{ opacity: 1, duration: LIGHT, ease }}, at);
+      to(inBand(".hx.ok polygon"), {{ strokeOpacity: 1, duration: LIGHT, ease }}, at);
       to(inBand(".hx.ok polygon, .ov polygon, .ring circle, .lv.ok rect"), {{ strokeDasharray: "6 0", duration: LIGHT, ease }}, at);
       to(inBand(".ln.ok"), {{ opacity: 1, strokeDasharray: "8 0", duration: LIGHT, ease }}, at);
-      to(inBand(".lb"), {{ opacity: 1, duration: LIGHT, ease }}, at);
+      to(inBand(".lb text"), {{ fill: (i, el) => el.dataset.lit, duration: LIGHT, ease }}, at);
       to(inBand(".hx.ok .mg"), {{ fill: "{TEXT}", duration: LIGHT, ease }}, at);
       // Particles run along the solid links in their direction, from the moment the band is lit to the end.
       for (const flow of flows.filter((f) => f.band === band)) {{
@@ -602,6 +641,12 @@ def film_html(body: str, faces: str) -> str:
   </script>
 </template>
 """
+
+
+FONT_NOTICE = ("<!-- Fonts: subsets of Inter 4.001 (Copyright 2016 The Inter Project Authors, https://github.com/rsms/inter)"
+               " and JetBrains Mono 2.304 (Copyright 2020 The JetBrains Mono Project Authors,"
+               " https://github.com/JetBrains/JetBrainsMono), embedded below under the SIL Open Font License, Version 1.1"
+               " (https://openfontlicense.org). See THIRD-PARTY-NOTICES.md and docs/reuse.md. -->")
 
 
 INDEX = """<!doctype html>
@@ -672,11 +717,12 @@ def main() -> None:
            f'<title id="arch-title">Constellate: the architecture, what it is meant to be and what works today</title>\n'
            f'<desc id="arch-desc">Four bands. You: the desktop app, the composer where only you approve, your permission to '
            f'the Overseer. The One Harness: Claude Code sessions started by Constellate, the recorder, checks; Codex and '
-           f'Copilot designed. Shared memory in Relate: the mind host as the only writer, the workspace ledger, your '
+           f'Copilot designed. Shared memory in Relate: the mind host as the ledger\'s only writer, the workspace ledger, your '
            f'personal store, .mind/; read without the app from single-file stores. The Overseer: notices a replaced rule, '
            f'keeps a session on your plan; finer permissions, budgets and a model-backed Overseer designed. Solid: works '
-           f'today. Dashed: built, not yet run. Dashed and dim: designed, next. See docs/architecture.md.</desc>\n'
-           f'<style>\n  {faces}\n{STYLE}</style>\n{DEFS}\n'
+           f'today. Dashed: built, not yet run. Dashed and dim: designed, next. Drawn in Starchart, a visual notation for '
+           f'coding agents. See docs/architecture.md.</desc>\n'
+           f'{FONT_NOTICE}\n<style>\n  {faces}\n{STYLE}</style>\n{DEFS}\n'
            f'<rect width="1920" height="1080" fill="{GROUND}"/>\n{body}\n</svg>\n')
     out = os.path.join(HERE, "architecture.svg")
     with open(out, "w", encoding="utf-8", newline="\n") as f:
@@ -687,6 +733,7 @@ def main() -> None:
     # The film's drawing: the same layout without the title, which the captions replace.
     film_body = draw(film=True)
     verify()
+    verify_captions()
     faces, files = font_faces(used_chars(film_body), args.fonts, embed=False)
     os.makedirs(os.path.join(FILM, "compositions"), exist_ok=True)
     os.makedirs(os.path.join(FILM, "assets", "fonts"), exist_ok=True)

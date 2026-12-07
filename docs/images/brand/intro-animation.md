@@ -33,9 +33,10 @@ cut together without a seam.
 - **The architecture, meant and today, 15 seconds** ([intro/arch-v2/](intro/arch-v2/)): built on 7 December from
   the same layout as [`docs/architecture.md`](../../architecture.md)'s picture. The whole design appears dashed and
   dim ("What Constellate is meant to be"); what works today then lights band by band (You, the One Harness, shared
-  memory in Relate, the Overseer), with particles running along the solid links in the direction of what flows; the
-  end holds the picture with its legend ("Lit: works today. Dashed: designed, next."). Rendered to the video kit as
-  `sources/built/constellate-architecture-v2.mp4`.
+  memory in Relate, the Overseer), with particles running along the solid links in the direction of what flows, while
+  what is built and not yet run stays dashed as its band lights; the end holds the picture with its legend and the
+  three-state key ("Solid: works today. Dashed: built, not yet run. Dim: designed, next."). Drawn in Starchart, a
+  visual notation for coding agents. Rendered to the video kit as `sources/built/constellate-architecture-v2.mp4`.
 What the review changed, and why:
 
 - The first version lit six amber marks, each tied to the passing check. The recorded run has two sessions that
