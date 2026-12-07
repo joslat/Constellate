@@ -188,7 +188,10 @@ public sealed partial class MainWindow : Window
         KeyboardNavigation.SetTabNavigation(_handoverSheet, KeyboardNavigationMode.Cycle);
         _handoverSheet.KeyDown += CloseHandoverOnEscape;
 
-        var time = new Grid { ColumnDefinitions = new ColumnDefinitions("Auto,*,Auto"), Margin = new Thickness(16,4), ColumnSpacing = 16 };
+        var time = _clockRow = new Grid { Name = "ReplayClockRow", ColumnDefinitions = new ColumnDefinitions("Auto,*,Auto"), Margin = new Thickness(16,4), ColumnSpacing = 16 };
+        // The slider keeps a usable width beside the story buttons (7 December walkthrough: it was squeezed to about 80 pixels).
+        time.ColumnDefinitions[1].MinWidth = MinScrubberWidth;
+        time.LayoutUpdated += (_, _) => FitStoryMoments();
         _clock.Width = 92; time.Children.Add(_clock);
         _scrubber = new Slider { Name = "ReplayScrubber", Minimum = 0, Maximum = controller.Document.LastSequence,
             TickFrequency = 1, IsSnapToTickEnabled = true, VerticalAlignment = VerticalAlignment.Center };
@@ -203,7 +206,7 @@ public sealed partial class MainWindow : Window
             ["SliderPreContentMargin"] = new GridLength(2),
             ["SliderPostContentMargin"] = new GridLength(2)
         };
-        var moments = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 6, VerticalAlignment = VerticalAlignment.Center };
+        var moments = _momentsPanel = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 6, VerticalAlignment = VerticalAlignment.Center };
         var replayTransport = BuildReplayTransport(visible =>
         {
             time.Margin = new Thickness(16, visible ? 0 : 4);
@@ -226,10 +229,12 @@ public sealed partial class MainWindow : Window
                 controller.ShowMoment(moment);
             });
             var (label, help) = MomentLabel(moment);
-            button.Content = new TextBlock { Text = label, TextAlignment = TextAlignment.Center, FontSize = 11, TextWrapping = TextWrapping.NoWrap };
+            var text = new TextBlock { Text = label, TextAlignment = TextAlignment.Center, FontSize = 11, TextWrapping = TextWrapping.NoWrap };
+            button.Content = text;
             Avalonia.Automation.AutomationProperties.SetName(button, label);
-            ToolTip.SetTip(button, help);
+            ToolTip.SetTip(button, label + "\n" + help);
             button.Name = moment + "Moment"; moments.Children.Add(button);
+            _storyMoments.Add(new(button, text, label, label[..label.IndexOf(' ')]));
         }
         Grid.SetColumn(moments, 2); time.Children.Add(moments);
         var timeBorder = Surface(time, Night.Panel, new Thickness(0,1,0,0)); Grid.SetRow(timeBorder, 1); center.Children.Add(timeBorder);
@@ -482,6 +487,7 @@ public sealed partial class MainWindow : Window
             visible => _center.RowDefinitions[2].Height = new GridLength(visible ? 40 : 0));
         _control.Text = narrative.ControlSummary;
         _controlRow.IsVisible = CheckpointDemoApplies;
+        FitStoryMoments();
         _workspaceScroll.VerticalScrollBarVisibility = scene.Worktrees.Bands.Count > 0 ? ScrollBarVisibility.Auto : ScrollBarVisibility.Disabled;
         _canvas.InvalidateMeasure();
         _reviewHandover.IsVisible = _controller.View != ReplayView.Presence;

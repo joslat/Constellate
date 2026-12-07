@@ -209,6 +209,17 @@ public sealed class ReplayController
 
     public void SetTab(InspectorTab tab) { Tab = tab; Navigated(); }
 
+    /// <summary>
+    /// Opens a session's Conversation at one of its rows (a turn, a file, a check), as selecting that row in a view with the
+    /// Conversation open does: the row is marked selected and scrolled into view. The selection itself is unchanged.
+    /// </summary>
+    internal void OpenConversationAt(string session, (SceneKind Kind, string Id) row)
+    {
+        Tab = InspectorTab.Conversation;
+        ConversationSelection = (session, row, NavigationVersion + 1);
+        Navigated();
+    }
+
     internal void SetHarnessFilter(HarnessId? filter)
     {
         if (HarnessFilter == filter) return;

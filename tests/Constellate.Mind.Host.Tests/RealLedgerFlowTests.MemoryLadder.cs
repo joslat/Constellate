@@ -15,6 +15,8 @@ public sealed partial class RealLedgerFlowTests
     private const string PersonalWords = "Short answers, then the detail.";
     private const string TaskKey = "import.rows";
     private const string TaskWords = "For this import, write the checkpoint after every row.";
+    private const string TaskRuleKey = "task-html";
+    private const string TaskRuleWords = "For this task: one HTML page and plain JavaScript modules, with no build step.";
 
     /// <summary>
     /// W5 through the real host and store, over the sessions' own tool routes. A form session keeps a practice for its own task;
@@ -102,6 +104,7 @@ public sealed partial class RealLedgerFlowTests
     /// <summary>
     /// W5: the Overseer's plan follow-up quotes a personal preference and a practice kept for this task, each with its scope in
     /// the quote, and the store admits it only while the delivery statement still gives each to this session from that rung.
+    /// A rule kept for this task is quoted too (7 December walkthrough), and admitted on the same terms.
     /// </summary>
     [Fact]
     public async Task TheLedgerAdmitsAnOverseerPlanFollowUpThatQuotesPersonalAndTaskItemsWithTheirScope()
@@ -146,12 +149,16 @@ public sealed partial class RealLedgerFlowTests
             "instance:ladder-1", PersonalWords, DateTimeOffset.UtcNow.AddMinutes(-5)), ct);
         var proposed = await store.ProposeRevisionAsync(codingRef, TaskKey, TaskWords, [], DecisionKind.Practice, DecisionScope.Task, ct);
         var kept = await host.Composer.ApproveAsync(proposed.Id, "ladder-plan-task-words", TaskWords, DateTimeOffset.UtcNow, ct);
+        var pageRule = await store.ProposeRevisionAsync(codingRef, TaskRuleKey, TaskRuleWords, [], DecisionKind.Rule, DecisionScope.Task, ct);
+        var keptRule = await host.Composer.ApproveAsync(pageRule.Id, "ladder-plan-task-rule-words", TaskRuleWords, DateTimeOffset.UtcNow, ct);
         Assert.Equal(DecisionScope.Personal, Assert.Single((await store.ReadDecisionAsync(codingRef, PersonalKey, ct)).Includes).Scope);
         Assert.Equal(DecisionScope.Task, Assert.Single((await store.ReadDecisionAsync(codingRef, TaskKey, ct)).Includes).Scope);
+        Assert.Equal(DecisionScope.Task, Assert.Single((await store.ReadDecisionAsync(codingRef, TaskRuleKey, ct)).Includes).Scope);
         await store.ReadDecisionAsync(otherRef, PersonalKey, ct);
 
         var personal = new OverseerReceivedItem(PersonalKey, "instance:ladder-1", DecisionKind.Preference, PersonalWords) { Scope = DecisionScope.Personal };
         var task = new OverseerReceivedItem(TaskKey, kept.Id, DecisionKind.Practice, TaskWords) { Scope = DecisionScope.Task };
+        var taskRule = new OverseerReceivedItem(TaskRuleKey, keptRule.Id, DecisionKind.Rule, TaskRuleWords) { Scope = DecisionScope.Task };
 
         // The quote names each rung, and the store admits it.
         var admitted = await Send(coding, codingBrief, Draft(personal, task));
@@ -160,6 +167,14 @@ public sealed partial class RealLedgerFlowTests
             text, StringComparison.Ordinal);
         Assert.Equal(ProjectionDisposition.Applied, admitted.Metadata.Projection);
         await Finish(coding, admitted);
+
+        // A rule kept for this task, quoted with the practices; its recorded kind must be the one quoted.
+        var withRule = await Send(coding, codingBrief, Draft(task, taskRule));
+        Assert.EndsWith("\nPractices and rules you received:\n- For this task, practice: " + TaskWords + "\n- For this task, rule: " + TaskRuleWords,
+            withRule.Event.Payload.GetProperty("Command").GetProperty("text").GetString()!, StringComparison.Ordinal);
+        Assert.Equal(ProjectionDisposition.Applied, withRule.Metadata.Projection);
+        await Finish(coding, withRule);
+        await LadderRefuses(() => Send(coding, codingBrief, Draft(taskRule with { Kind = DecisionKind.Practice })), MindStoreError.Conflict);
 
         // The scope must be the one it was given from, and another task's session was never given the task item.
         await LadderRefuses(() => Send(coding, codingBrief, Draft(personal with { Scope = DecisionScope.Workspace })), MindStoreError.Conflict);

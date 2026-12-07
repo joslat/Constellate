@@ -114,3 +114,19 @@ Revision`, `Task HAS_DECISION Decision`. Nothing migrates and no store is rewrit
   words and the screen's account of which words replaced which can be wrong. Rare; not handled.
 - Whether a real Claude Code session proposes with scope task when the person says "for this task". The tests use the
   controlled stand-in.
+
+## Amendment, 7 December 2026: a rule kept for the task is quoted
+
+Found in the live walkthrough of 7 December (workspace walk-1, real Claude Code): "For this task: one HTML page and plain
+JavaScript modules, with no build step." was approved as a rule for the task and delivered to the session, and the
+Overseer's plan follow-up left it out, because it quoted practices and preferences only. Now it quotes every item kept for
+the session's own task, whatever its kind: "For this task, rule: …". Workspace rules and personal rules are still not
+quoted. When a quoted item is a rule, the list is headed "Practices and rules you received:"; otherwise the words are
+exactly as before, so every follow-up recorded earlier still validates and reads as it was sent.
+
+- `OverseerPlanFollowUp.Quote` names a rule as a rule (it used to fall through to "practice"); `Compose` picks the heading.
+- `SceneEventValidation` admits `kind: "rule"` in a `received` item only with `scope: "task"`; practices and preferences
+  from every rung as before. The event's words are still checked against `Compose`.
+- The store's admission (`RequireOverseerPlanAsync`) is unchanged: it already required the quoted revision to be what the
+  delivery statement gives this session now, from that rung, with that kind and those words, and received by the session.
+- The app's draft (`WorkPlan.Draft`) takes every approved item of the session's own task that is current.

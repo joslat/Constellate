@@ -49,7 +49,7 @@ public sealed partial class MainWindow
             : ConnectedFileReview ? "Checkpoint history · file review" : "Checkpoint history · generation unavailable";
         _liveButton.IsVisible = true;
         _liveButton.IsEnabled = _controller.IsConnected ? !latest : newer > 0;
-        _liveButton.Content = resumeLive ? "Live" : CanPlayRecording ? "Latest"
+        _liveButton.Content = resumeLive ? "Live" : _controller.IsReplay && CanPlayRecording ? "Latest"
             : latest ? savedRun ? "Latest recorded" : "Latest"
             : newer > 0 ? _fullDetails ? "Return to latest · " + newer + " newer" : "Return to latest"
             : "Latest recorded";

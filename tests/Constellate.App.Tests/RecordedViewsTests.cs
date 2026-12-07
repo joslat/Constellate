@@ -459,13 +459,13 @@ public sealed class RecordedViewsTests
             Assert.DoesNotContain("SummaryExport.cs@1", canvas.VisibleNodeIds);
             Click(window, play);
             Assert.Equal(MainWindow.ShowSummaryLabel, Find<Button>(window, "ShowConnections").Content);
-            window.AdvanceReplayPlayback(TimeSpan.FromSeconds(4.5 / controller.Document.Events.Count));
+            window.AdvanceReplayPlayback(WalkthroughFixesTests.Playback(controller.Document, 1.125));
             Settle();
             Assert.Equal(9, controller.Scene.Seq);
             Assert.Contains("SummaryExport.cs@1", canvas.VisibleNodeIds);
             Assert.InRange(canvas.MarkOpacity("SummaryExport.cs@1"), .15, .99);
             Assert.Equal(1, canvas.MarkOpacity("chat-2", "live"));
-            window.AdvanceReplayPlayback(TimeSpan.FromSeconds(8.5 / controller.Document.Events.Count));
+            window.AdvanceReplayPlayback(WalkthroughFixesTests.Playback(controller.Document, 2.125));
             Assert.InRange(canvas.MarkOpacity("SummaryExport.cs@1"), .15, .99);
             Capture(window, "workspace-play-mark-arrival.png");
             Find<CheckBox>(window, "ReducedMotion").IsChecked = true;
@@ -493,16 +493,16 @@ public sealed class RecordedViewsTests
             Assert.True(play.Focus(NavigationMethod.Tab));
             Press(play);
             Assert.Equal("Pause recording", Avalonia.Automation.AutomationProperties.GetName(play));
-            window.AdvanceReplayPlayback(TimeSpan.FromSeconds(4.5 / controller.Document.Events.Count));
+            window.AdvanceReplayPlayback(WalkthroughFixesTests.Playback(controller.Document, 1.125));
             Assert.Equal(13, controller.Scene.Seq);
             Assert.NotNull(canvas.Transitions);
             Assert.True(play.IsFocused);
 
             Press(play);
-            window.AdvanceReplayPlayback(TimeSpan.FromSeconds(4));
+            window.AdvanceReplayPlayback(MainWindow.LongestReplay);
             Assert.Equal(13, controller.Scene.Seq);
             Press(play);
-            window.AdvanceReplayPlayback(TimeSpan.FromSeconds(4));
+            window.AdvanceReplayPlayback(MainWindow.LongestReplay);
             Assert.Equal(controller.Document.LastSequence, controller.Scene.Seq);
             Assert.Equal("ctx-review-01", controller.Selection);
             Assert.Equal("Play recording", Avalonia.Automation.AutomationProperties.GetName(play));
@@ -524,16 +524,17 @@ public sealed class RecordedViewsTests
         {
             Settle();
             var transport = Find<Grid>(window, "ReplayTransport");
-            // Live work keeps the controls in place, greyed, rather than hiding them.
-            Assert.True(transport.IsVisible);
-            Assert.False(transport.IsEnabled || Find<Button>(window, "ReplayPlayPause").IsEnabled);
+            // Live work keeps the controls in place. Go to start and Play lead into replay; Go to end is greyed: live is the end.
+            Assert.True(transport.IsVisible && transport.IsEnabled);
+            Assert.True(Find<Button>(window, "ReplayPlayPause").IsEnabled && Find<Button>(window, "ReplayStart").IsEnabled);
+            Assert.False(Find<Button>(window, "ReplayEnd").IsEnabled);
 
             controller.ShowMoment(StoryMoment.Waiting);
             Assert.True(transport.IsVisible && transport.IsEnabled);
             Assert.False(controller.CanCompose);
             var play = Find<Button>(window, "ReplayPlayPause");
             PressPlay();
-            window.AdvanceReplayPlayback(TimeSpan.FromSeconds(4));
+            window.AdvanceReplayPlayback(MainWindow.LongestReplay);
             Assert.Equal(controller.Document.LastSequence, controller.Scene.Seq);
             Assert.True(controller.IsConnected && !controller.FollowingLive && !controller.CanCompose);
 
@@ -547,7 +548,7 @@ public sealed class RecordedViewsTests
                 Kind = SceneKind.UsageRead, Payload = System.Text.Json.JsonSerializer.SerializeToElement(new { notReported = true })
             };
             controller.Receive(ReplayDocument.FromAuthoredEvents(controller.Document.Events.Append(arriving)));
-            window.AdvanceReplayPlayback(TimeSpan.FromSeconds(4));
+            window.AdvanceReplayPlayback(MainWindow.LongestReplay);
             Assert.Equal(waiting, controller.Scene.Seq);
             Assert.Equal("Play recording", Avalonia.Automation.AutomationProperties.GetName(play));
 
@@ -555,7 +556,9 @@ public sealed class RecordedViewsTests
             Assert.Equal("Live", live.Content);
             Click(window, live);
             Assert.True(transport.IsVisible && transport.IsHitTestVisible);
-            Assert.False(transport.IsEnabled || play.IsEnabled);
+            Assert.True(transport.IsEnabled && play.IsEnabled);
+            Assert.False(Find<Button>(window, "ReplayEnd").IsEnabled);
+            Assert.Equal("Play recording", Avalonia.Automation.AutomationProperties.GetName(play));
             Assert.True(controller.FollowingLive);
 
             void PressPlay() => play.RaiseEvent(new Avalonia.Interactivity.RoutedEventArgs(Button.ClickEvent));
@@ -575,11 +578,11 @@ public sealed class RecordedViewsTests
             Settle();
             Press("ReplayPlayPause");
             Assert.Equal(0, controller.Scene.Seq);
-            window.AdvanceReplayPlayback(TimeSpan.FromSeconds(9 / (double)document.Events.Count));
+            window.AdvanceReplayPlayback(WalkthroughFixesTests.Playback(document, 2.25));
             Assert.Equal(document.Events[1].Seq, controller.Scene.Seq);
             controller.ShowMoment(StoryMoment.Waiting);
             var waiting = controller.Scene.Seq;
-            window.AdvanceReplayPlayback(TimeSpan.FromSeconds(4));
+            window.AdvanceReplayPlayback(MainWindow.LongestReplay);
             Assert.Equal(waiting, controller.Scene.Seq);
             Press("ReplayEnd");
             Assert.Equal(document.LastSequence, controller.Scene.Seq);
@@ -590,11 +593,12 @@ public sealed class RecordedViewsTests
             Press("ReplayPlayPause");
             controller.SetView(ReplayView.Memory);
             Assert.True(Find<Button>(window, "MemoryViewButton").IsFocused);
-            window.AdvanceReplayPlayback(TimeSpan.FromSeconds(4));
+            window.AdvanceReplayPlayback(MainWindow.LongestReplay);
             Assert.Equal(0, controller.Scene.Seq);
             controller.Connect("controlled workspace");
             controller.SetView(ReplayView.Workspace);
-            Assert.False(Find<Grid>(window, "ReplayTransport").IsEnabled);
+            Assert.False(Find<Button>(window, "ReplayEnd").IsEnabled);
+            Assert.True(Find<Button>(window, "ReplayStart").IsEnabled);
             Assert.True(controller.FollowingLive);
         }
         finally { window.Close(); }

@@ -200,7 +200,8 @@ public sealed partial class MainWindow
         Detail("A search result is not an approval or a delivery.");
         if (source.Kind == SceneKind.TurnEnded && source.Session is { } sessionId && _controller.Scene.Sessions.TryGetValue(sessionId, out var session))
         {
-            var conversation = ActionButton("Open in Conversation", () => OpenConversation(session));
+            // The chat opens at this turn, selected, wherever the turn was chosen: the Timeline, the Workspace, Memory or a link.
+            var conversation = ActionButton("Open in Conversation", () => OpenConversation(session, (SceneKind.TurnEnded, source.InteractionId)));
             conversation.Name = "OpenRecordedTurnConversation";
             _details.Children.Add(conversation);
         }
