@@ -212,6 +212,44 @@ public sealed class OverseerStandingTests(ITestOutputHelper output)
     }
 
     /// <summary>
+    /// One cap per session (7 December): "Keep going" for a session, with "Messages per session" at two, sends two messages and
+    /// ends at its cap. The workspace permission, given afterwards with the same cap, counts those two for that session from the
+    /// ledger's recorded messages: it does not give the session a fresh count, and sends it nothing more by itself.
+    /// </summary>
+    [AvaloniaFact]
+    public async Task KeepGoingAndTheWorkspacePermissionCountTowardOneCapPerSession()
+    {
+        var settings = new AppSettings(null, _ => null);
+        settings.Set(SettingsCatalog.OverseerMessagesPerSession, "2");
+        await using var work = await OverseerPlanTests.PlanWork.OpenAsync(output, control => control.Writes(1, ("PLAN.md", Plan(false, false, false))), settings);
+        var controller = work.Controller;
+        var session = await work.StartSessionAsync(Brief);
+        work.Inspect(session);
+        await work.UntilAsync(() => work.Named("OverseerPlanDraft") is not null, "the Overseer drafted a follow-up");
+
+        // Keep going for this session: two messages, then it ends at its cap.
+        work.Press("OverseerPlanKeepGoing");
+        await work.TurnAsync(2, "the second Keep going message's turn ended");
+        await work.UntilAsync(() => work.Named("OverseerPlanNotice") == "Keep going ended after 2 messages. Nothing more is sent without your permission.",
+            "Keep going ended at its cap");
+        Assert.Equal(new[] { (1, (string?)null), (2, null) }, Sent(controller).Select(command => (command.OverseerPlan!.Ordinal, command.OverseerPlan.Grant)));
+
+        // The workspace permission, with the same cap: the two already sent count for this session, so nothing more is sent.
+        work.Press("SettingsButton");
+        work.Press("SettingsOverseerGive");
+        await work.UntilAsync(() => controller.Scene.OverseerWorkspaceGrant is not null, "the permission was recorded");
+        Assert.Equal(2, controller.Scene.OverseerWorkspaceGrant!.Cap);
+        work.Press("CloseSettings");
+        work.Inspect(session);
+        await work.UntilAsync(() => work.Named("OverseerWorkspaceNotice") ==
+            "The Overseer sent 2 of 2 messages to this session. Nothing more is sent to it by itself.", "the one cap was reached");
+        Assert.Equal("Keeps this session going under your workspace permission · 2 of 2 messages sent", work.Named("OverseerPlanWorkspace"));
+        for (var pass = 0; pass < 3; pass++) await work.QuietAsync();
+        Assert.Equal(2, Sent(controller).Length);
+        Assert.Equal(2, work.Messages().Length - 1);
+    }
+
+    /// <summary>
     /// The narrowest word wins over "Keep going" too: the owner gives "Keep going" to a session, then the workspace permission,
     /// then revokes "Keep going". The revocation is recorded as the owner's stop for that session under the grant, so the
     /// workspace permission does not take the session over with no click; it stays in force for the others, and the owner keeps

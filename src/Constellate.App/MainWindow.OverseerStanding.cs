@@ -196,6 +196,15 @@ public sealed partial class MainWindow
         _controller.Scene.SessionCommands.Values.Count(command => command.Session == session && command.OverseerPlan?.Grant == grant);
 
     /// <summary>
+    /// One cap per session (7 December): the messages the Overseer sent to this session by itself, under its own "Keep going" and
+    /// under the workspace permission alike, as the ledger records them. Both count towards the same "Messages per session", so a
+    /// session whose "Keep going" ended at its cap is not given a fresh count by the workspace permission, nor the reverse. A
+    /// message the owner sent with Send is the owner's own and is not counted.
+    /// </summary>
+    private int SentByOverseer(string session) =>
+        _controller.Scene.SessionCommands.Values.Count(command => command.Session == session && command.OverseerPlan is { Standing: true });
+
+    /// <summary>
     /// Under the workspace grant, answers each new stop of a session Constellate started once, with no click: its draft is sent
     /// while steps are open and the cap allows. A failed or interrupted turn, the cap, every step ticked or a plan whose text is
     /// not available ends the run for that session, as "Keep going" ends; a plan written by a session Constellate did not start,
@@ -222,7 +231,9 @@ public sealed partial class MainWindow
             var (plan, reading) = CurrentPlan();
             if (reading) return;
             run.AnsweredStop = stop.Id;
+            // The message's place under this permission, and the session's count under the one cap.
             var sent = SentUnderGrant(session.Id, grant.Source);
+            var counted = SentByOverseer(session.Id);
             var cap = CapOf(grant);
             if (plan is null)
             {
@@ -241,9 +252,9 @@ public sealed partial class MainWindow
                 run.Notice = "The latest PLAN.md was written by a session Constellate did not start. The Overseer does not send it by itself; Send is yours.";
                 continue;
             }
-            if (sent >= cap)
+            if (counted >= cap)
             {
-                run.Ended = "The Overseer sent " + sent + " of " + cap + " messages to this session. Nothing more is sent to it by itself.";
+                run.Ended = "The Overseer sent " + counted + " of " + cap + " messages to this session. Nothing more is sent to it by itself.";
                 continue;
             }
             if (plan.Draft(scene, session.Id, run.Permission, standing: true, sent + 1, out var unavailable) is not { } draft)
@@ -324,7 +335,7 @@ public sealed partial class MainWindow
         }
         var run = _workspaceRuns.GetValueOrDefault((session.Id, grant.Source));
         if ((run?.Ended ?? run?.Notice) is { } notice) Detail(notice, name: "OverseerWorkspaceNotice");
-        Detail("Keeps this session going under your workspace permission · " + SentUnderGrant(session.Id, grant.Source) + " of " + CapOf(grant) +
+        Detail("Keeps this session going under your workspace permission · " + SentByOverseer(session.Id) + " of " + CapOf(grant) +
             " messages sent", name: "OverseerPlanWorkspace");
         AddControl("Stop for this session", "OverseerPlanStopSession",
             () => ChangeOverseerPermission(workspace => workspace.StopOverseerForSessionAsync(session.Id, _windowLifetime.Token)));
