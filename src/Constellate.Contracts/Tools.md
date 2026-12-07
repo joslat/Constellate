@@ -43,7 +43,7 @@ SessionRef comes from bound caller context; validate every referenced object wit
 | Tool | Arguments | Result | Side effects |
 |---|---|---|---|
 | read_decision | key: string | Packet(Id, Includes), containing the Revision the delivery statement gives this session for the key, with Kind and Scope (W5) | atomically issue Packet/INCLUDES/RECEIVED, basis tool returned, host issuance time |
-| list_decisions | task: string | one-line public decision list: Key, Basis, State, Summary, Truncated, Kind, Scope (W5) | none; no delivery |
+| list_decisions | task: string | public decision list without words: Key, Kind, Scope (W5), State, Basis, Revision (the head revision's id) (LN1) | none; no delivery |
 | read_evidence | check: string | Evidence(Check, Artifact), one exact version | none; no delivery |
 | propose_revision | key: string, text: string, evidence: EvidenceRef array, each identifying Check; optional kind: rule, preference or practice; optional scope: workspace or task (W5) | Revision with Id, state proposed, IsHead, Kind and Scope | candidate/proposer/evidence/expected-head record; only an initial assumption without a kind or a task scope installs HEAD |
 
@@ -54,16 +54,26 @@ Ledger.md. The helper namespace uses its separate lowerCamelCase compatibility p
 
 A known task sees all current workspace decision heads, the items kept for that task and the personal copies no local
 item overrides (W5). Do not infer a relevance relation.
-Summary is the literal first line, at most 160 characters, marked Truncated when needed; never
-a model summary. An unknown task fails instead of silently broadening scope.
+A list row carries no words: no text, no first line, no excerpt (LN1, below). An unknown task fails instead of
+silently broadening scope.
 
 The internal ListDecisionsAsync returns DecisionSummary(Key, Head, Summary, Truncated), with Head
-containing the full Revision. With taskId = null it
+containing the full Revision and Summary its literal first line, at most 160 characters, marked Truncated when needed;
+never a model summary. With taskId = null it
 lists heads of the bound workspace for profile/Memory without inventing a task or session; a
 non-null taskId must identify a known task. The external list_decisions tool still requires task
-and projects only the one-line public fields in the table. Do not serialize the internal full-head
-record blindly as that tool's result. The sessionless profile adapter can read exact approved
+and projects only the public fields in the table: never Summary, Truncated or the head's Text. Do not serialize the
+internal full-head record blindly as that tool's result. The sessionless profile adapter can read exact approved
 revision text through this same store port without creating a Packet/delivery or using Cypher.
+
+### list_decisions returns no words (LN1)
+
+Amended on 7 December 2026; see [LN1](../../docs/contract-decisions-list-no-words.md). A session receives an item's
+words only through `read_decision`, which records the Packet and the delivery. `list_decisions` names what the task's
+sessions are given, each row `{Key, Kind, Scope, State, Basis, Revision}`, where `Revision` is the head revision's id; it
+returns no text, records nothing and is drawn as no delivery. A session that lists and then reads receives the words
+from the read, and that read is its recorded delivery. Recordings made before LN1 keep their list results, with
+`Summary` and `Truncated`, as they were recorded.
 
 Evidence preserves absent observations as null/not reported. Never substitute a zero row count,
 false result or guessed commit. Unknown/inaccessible Check is unavailable. Multiple contradictory
@@ -220,7 +230,7 @@ receipt. This retains distinct observations without a cross-route exactly-once d
 The ten operations retain one workspace-bound port with no transport, Cypher or driver types.
 ListDecisionsAsync, ReadEvidenceAsync, FindRecipientsAsync and ReadEventsAsync are read-only.
 ListDecisionsAsync permits null taskId for trusted internal workspace-head listing and includes
-full head revisions; the external task-required summary tool projects the narrower shape above.
+full head revisions; the external task-required list tool projects the narrower shape above, without words (LN1).
 ReadEventsAsync returns EventPage(Items, NextAfterSeq); each item is RecordedEvent with current
 metadata. PageSize is explicit: default guidance 100, maximum 1,000, minimum 1. Read after the
 last canonical Seq, not by observation time.

@@ -786,7 +786,8 @@ ListDecisionsAsync exposes DecisionSummary(Key, Head, Summary, Truncated), with 
 the full current Revision and Summary containing its deterministic excerpt.
 A null taskId means an internal read of the bound workspace's heads; a non-null taskId must
 identify a known task and follows the v1 workspace-wide scope policy. The external list_decisions
-tool still requires its task and exposes the one-line projection. This allows profile/Memory
+tool still requires its task and exposes no words: key, kind, scope, state, basis and the head revision's id
+([LN1](../../docs/contract-decisions-list-no-words.md)). This allows profile/Memory
 to read literal rules without inventing a session, issuing a Packet or bypassing the store port.
 
 ## Shared-mind export
