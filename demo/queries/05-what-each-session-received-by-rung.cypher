@@ -8,10 +8,14 @@ OPTIONAL MATCH (d:Decision)-[:HEAD]->(:Revision)-[:SUPERSEDES*0..]->(r)
 OPTIONAL MATCH (copy:PersonalItem {key: r.personalKey})
 OPTIONAL MATCH (s)-[:WORKS_ON]->(t:Task)
 WITH DISTINCT s, t, r, d, copy
-RETURN coalesce(s.role, s.id) AS session,
+// Sessions are named as the app names them: a Coding session by its place among the Coding starts (Coding 1, 2, 3).
+OPTIONAL MATCH (earlier:Session) WHERE earlier.role = s.role AND earlier.started <= s.started
+WITH s, t, r, d, copy, count(DISTINCT earlier) AS n
+RETURN CASE WHEN s.role = 'Coding' THEN 'Coding ' + toString(n) ELSE coalesce(s.role, s.id) END AS session,
+       s.started AS started,
        t.goal AS task,
        coalesce(r.scope, 'workspace') AS rung,
        coalesce(d.kind, copy.kind, 'rule') AS kind,
        coalesce(d.key, copy.key) AS key,
        r.text AS words
-ORDER BY session, rung, key, words
+ORDER BY started, rung, key, words

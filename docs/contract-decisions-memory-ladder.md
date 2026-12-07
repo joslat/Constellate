@@ -105,7 +105,12 @@ Revision`, `Task HAS_DECISION Decision`. Nothing migrates and no store is rewrit
 - Personal copies in Memory's graph layout: the list shows them; the graph draws the workspace's own items as before.
 - The home store's own count of sessions given an item is recorded when a workspace brings its overlay up to date (on
   opening it live, keeping or removing an item), not live: the Personal scope says "as recorded there" with the time.
-- `list_decisions` with no task, the hooks' `recall` and `profile`, and the hand-over preview read the workspace's own
-  items only, as before; a session asking with its task is given the whole ladder.
+- `list_decisions` with no task and the hooks' `recall` and `profile` read the workspace's own items only, as before,
+  so sessions fed only by hooks (Copilot, Codex) are not yet given personal or task items. A session asking with its
+  task is given the whole ladder; so is the hand-over preview, which asks with the task (as HandoffService does).
+- The Overseer offers no read of a replaced task item: the store's grant is for workspace decisions. The stale notice
+  and the plan follow-up still name it.
+- Two workspaces may keep the same key as two personal items; if the newer is removed, the copy returns to the older
+  words and the screen's account of which words replaced which can be wrong. Rare; not handled.
 - Whether a real Claude Code session proposes with scope task when the person says "for this task". The tests use the
   controlled stand-in.
