@@ -199,12 +199,17 @@ public sealed class WindowChromeTests
         Assert.True(memoryLeft + memory.Bounds.Width <= harnessLeft);
         Assert.True(harnessLeft + harness.Bounds.Width <= modeLeft);
         Assert.True(modeLeft + mode.Bounds.Width <= surface.Bounds.Width);
-        foreach (var text in new[] { breadcrumb, mode })
-        {
-            var glyphs = new FormattedText(text.Text ?? "", CultureInfo.CurrentCulture, text.FlowDirection,
-                new Typeface(text.FontFamily, text.FontStyle, text.FontWeight, text.FontStretch), text.FontSize, text.Foreground ?? Brushes.White);
-            Assert.True(glyphs.Width <= text.Bounds.Width + 1, $"The current {text.Text} label must fit its scope slot at width {window.Width}.");
-        }
+        // The breadcrumb trims, so its whole text is measured apart. The mode label does not trim: its own layout is what is
+        // drawn, with the fallback font it chose for ◷ (on macOS a separately formatted text with a culture can fall back to
+        // another font, of another width, than the label draws with).
+        var glyphs = new FormattedText(breadcrumb.Text ?? "", CultureInfo.CurrentCulture, breadcrumb.FlowDirection,
+            new Typeface(breadcrumb.FontFamily, breadcrumb.FontStyle, breadcrumb.FontWeight, breadcrumb.FontStretch), breadcrumb.FontSize,
+            breadcrumb.Foreground ?? Brushes.White);
+        Assert.True(glyphs.Width <= breadcrumb.Bounds.Width + 1, $"The current {breadcrumb.Text} label must fit its scope slot at width {window.Width}.");
+        Assert.Equal(TextTrimming.None, mode.TextTrimming);
+        Assert.All(mode.TextLayout.TextLines, line => Assert.False(line.HasCollapsed || line.HasOverflowed));
+        Assert.True(mode.TextLayout.WidthIncludingTrailingWhitespace <= mode.Bounds.Width + 1,
+            $"The current {mode.Text} label must fit its scope slot at width {window.Width}.");
     }
 
     private static Border ScopeSurface(MainWindow window) => Assert.Single(Assert.IsType<Grid>(window.Content).Children.OfType<Border>(), border => Grid.GetRow(border) == 0);
