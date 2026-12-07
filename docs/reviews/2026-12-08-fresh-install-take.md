@@ -40,7 +40,7 @@ This is what ran, what worked, and what went wrong, with the evidence for each.
 | 6 | The Overseer's bubble said "sent on the **operator's** behalf" in the fresh install; earlier takes said "your" | Stills of both takes | To check in the code why the wording changed |
 | 7 | The "Start a session" form was logged at 3824x984 when it opened on the 5120-wide screen | Run log, 23:05:02 | To check: the form's first size on a very wide screen |
 | 8 | The right panel's default width: 440 instead of 360 moved three layout-sensitive tests (labels at 1440x900, mark positions, the replay transport at the minimum width) | Full App suite on `lane/wider-panel`: 984 passed, 3 failed | Not merged. Better: a wider default only on wide windows, and save a width only once the person drags it (the independent check's finding). In the take the panel was dragged wider by hand |
-| 9 | The app was closed at 23:06:47 UTC, before the second project and the closing shot | Run log: "The system or the app asked to quit", ended normally | The take is complete up to the second feature; the second project is to be recorded |
+| 9 | The app was closed at 23:06:47 UTC, before the second project and the closing shot | Run log: "The system or the app asked to quit", ended normally. The owner closed it: "it seemed that it was working strangely" (the locked chat of finding 2, and slow loading) | The take is complete up to the second feature; the second project is to be recorded |
 
 ## Privacy
 
