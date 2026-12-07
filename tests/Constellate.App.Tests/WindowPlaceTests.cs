@@ -151,16 +151,16 @@ public sealed class WindowPlaceTests
         var window = new MainWindow(controller, null, new AppSettings(null, _ => null));
         try
         {
-            window.ApplyWindowPlace(new WindowPlace(300, 200, 1300, 800, 1, Maximized: false) { PanelOpen = true, PanelWidth = 440, Tab = InspectorTab.Memory },
+            window.ApplyWindowPlace(new WindowPlace(300, 200, 1300, 800, 1, Maximized: false) { PanelOpen = true, PanelWidth = 480, Tab = InspectorTab.Memory },
                 [Left]);
             window.Show();
             AppSettingsTests.Settle();
             Assert.Equal((WindowStartupLocation.Manual, new PixelPoint(300, 200), 1300d, 800d),
                 (window.WindowStartupLocation, window.Position, window.Width, window.Height));
             Assert.Equal(InspectorTab.Memory, controller.Tab);
-            Assert.Equal(440, AppSettingsTests.Find<Border>(window, "InspectorRail").Width, 1);
+            Assert.Equal(480, AppSettingsTests.Find<Border>(window, "InspectorRail").Width, 1);
             var reported = window.CurrentWindowPlace();
-            Assert.Equal((true, 440d, InspectorTab.Memory), (reported.PanelOpen, reported.PanelWidth, reported.Tab));
+            Assert.Equal((true, 480d, InspectorTab.Memory), (reported.PanelOpen, reported.PanelWidth, reported.Tab));
             Assert.Equal((1300d, 800d, false), (reported.Width, reported.Height, reported.Maximized));
 
             // Folded by you, it reopens folded.
