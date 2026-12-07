@@ -8,30 +8,33 @@ The task is "What can I cook?": one web page where you tick the ingredients you 
 can make. Allow about an hour, most of it installing and waiting for Claude Code. In the run shown here, the three
 sessions took about eleven minutes, from 20:12 to 20:23 UTC.
 
-Every picture on this page but three is a still or a frame of one live run of the app, with real Claude Code, recorded from
-start to finish on 7 December 2026. The app was built from commit `3f78f18` of this repository (version 1.0.0); the
-first session ran `claude-sonnet-5-5`, as Claude Code reported at startup. In the pictures the workspace is called
-`take-8dec-b`. The numbers in a picture are named in the band under it, and the band says which moment of
-the run it shows; [`shots.md`](shots.md) lists every picture's source. In that run an operating script pressed the
-buttons and typed into the boxes, on the owner's standing instruction; every sentence it approved is the owner's.
-In normal use you type and press yourself. The run's ledger ships with this repository as
-[`demo/walkthrough.rl`](../../demo/walkthrough.rl), a Relate store you can query (part 11).
+Every picture on this page but three is a still or a frame of one live run of the app, with real Claude Code, recorded
+from start to finish on 7 December 2026. The app was built from commit `3f78f18` of this repository (version 1.0.0);
+the first session ran `claude-sonnet-5-5`, as Claude Code reported at startup. In the pictures the workspace is called
+`take-8dec-b`. The numbers in a picture are named in the band under it, and the band says which moment of the run it
+shows; [`shots.md`](shots.md) lists every picture's source. The icons of the legend (part 2) are cut from stills of
+that run and enlarged, pixel for pixel; nothing in them is redrawn or recoloured. In that run an operating script
+pressed the buttons and typed into the boxes, on the owner's standing instruction; every sentence it approved is the
+owner's. In normal use you type and press yourself. The run's ledger ships with this repository as
+[`demo/walkthrough.rl`](../../demo/walkthrough.rl), a Relate store you can query (part 13).
 
 **Contents**
 
 1. [What you get](#what-you-get)
 2. [Install and set up](#1-install-and-set-up)
-3. [Create a workspace](#2-create-a-workspace)
-4. [Start a session](#3-start-a-session)
-5. [The first implementation, and what to tell Claude](#4-the-first-implementation-and-what-to-tell-claude)
-6. [Approve: your sentence becomes the memory](#5-approve-your-sentence-becomes-the-memory)
-7. [The memory, in the list, mixed and graph views](#6-the-memory-in-the-list-mixed-and-graph-views)
-8. [Using it: the next session, and a new workspace](#7-using-it-the-next-session-and-a-new-workspace)
-9. [The Overseer takes over](#8-the-overseer-takes-over)
-10. [Clicking the picture, and replay](#9-clicking-the-picture-and-replay)
-11. [Starchart in one page](#10-starchart-in-one-page)
-12. [Relate under the hood](#11-relate-under-the-hood)
-13. [Where things are on disk, and the run log](#12-where-things-are-on-disk-and-the-run-log)
+3. [The legend: every mark, first](#2-the-legend-every-mark-first)
+4. [The views, briefly](#3-the-views-briefly)
+5. [Settings and configuration](#4-settings-and-configuration)
+6. [Create a workspace](#5-create-a-workspace)
+7. [Start a session](#6-start-a-session)
+8. [The first implementation, and what to tell Claude](#7-the-first-implementation-and-what-to-tell-claude)
+9. [Approve: your sentence becomes the memory](#8-approve-your-sentence-becomes-the-memory)
+10. [The memory, in the list, mixed and graph views](#9-the-memory-in-the-list-mixed-and-graph-views)
+11. [Using it: the next session, and a new workspace](#10-using-it-the-next-session-and-a-new-workspace)
+12. [The Overseer takes over](#11-the-overseer-takes-over)
+13. [Clicking the picture, and replay](#12-clicking-the-picture-and-replay)
+14. [Relate under the hood](#13-relate-under-the-hood)
+15. [Where things are on disk, and the run log](#14-where-things-are-on-disk-and-the-run-log)
 
 ## What you get
 
@@ -126,7 +129,279 @@ the tests there, assemble `Constellate.app` and a disk image, and open the app f
 after the repository is public. Until then the app has not run on a Mac; see
 [Cross-platform](../cross-platform/README.md).
 
-## 2. Create a workspace
+## 2. The legend: every mark, first
+
+Before the walk, the marks. Each one below is cut from a still of the run and enlarged two to five times, pixel for
+pixel; nothing is redrawn or recoloured. [`shots.md`](shots.md#the-legend) names the still each comes from. A mark
+the run never drew has its row too, and says so. Within each table the marks that matter most come first.
+
+### Starchart
+
+Starchart is the visual notation the app draws in. It was designed by Jose Luis Latorre Millas for Constellate, with
+help from Claude and other AI models in polishing its visual metaphors; its full description is
+[the visual language](../design/agentic-workspace-visual-language.md). Its rule is short: **matter says what, light
+says who**. A mark's shape says what kind of thing it is. Its colour says who caused it: a session in its harness's
+colour (Claude Code orange, GitHub Copilot blue, Codex green), you in white, the Overseer in violet when it speaks
+for you. Colour has few other meanings. Amber needs your eye: a proposal that waits, the Overseer's messages, work
+done under a rule that has since been replaced. Red is a failure. Dashed is not settled: a proposal, an agent's
+assumption, or something not reported. What cannot be observed is drawn dashed or said as "not reported"; no number
+is made up.
+
+### The left rail
+
+<table>
+<tr><th>Mark</th><th>Means</th></tr>
+<tr><td width="220"><img src="images/legend/rail-timeline.png" alt="Timeline in the left rail, shaded as the view you are on"></td><td><strong>Timeline</strong> (Ctrl+3). The sessions in time order: what each was given, and what it made. The shaded button is the view you are on</td></tr>
+<tr><td width="220"><img src="images/legend/rail-memory.png" alt="Memory in the left rail"></td><td><strong>Memory</strong> (Ctrl+4). What is kept, for the workspace, a task, a session or you</td></tr>
+<tr><td width="220"><img src="images/legend/rail-workspace.png" alt="Workspace in the left rail"></td><td><strong>Workspace</strong> (Ctrl+2). The current task, its sessions and what they recorded</td></tr>
+<tr><td width="220"><img src="images/legend/rail-presence.png" alt="Presence in the left rail"></td><td><strong>Presence</strong> (Ctrl+1). The harnesses and what their accounts report, and the workspace open in this window</td></tr>
+<tr><td width="220"><img src="images/legend/rail-settings.png" alt="Settings in the left rail"></td><td><strong>Settings</strong> (Ctrl+,). The Overseer's permission, the display and the run log (part 4)</td></tr>
+<tr><td width="220"><img src="images/legend/rail-collapse.png" alt="The chevron at the top of the left rail"></td><td>Folds the rail to its icons; the chevron the other way brings the names back</td></tr>
+</table>
+
+### The header
+
+<table>
+<tr><th>Mark</th><th>Means</th></tr>
+<tr><td width="420"><img src="images/legend/hdr-relate.png" alt="The arrow into the Relate mark, and Relate, Shared memory"></td><td><strong>Relate, shared memory.</strong> The store behind everything the app keeps. The arrow from <strong>Mind host</strong> is the path every write takes. Point at it to see the last writes Relate reported, newest first</td></tr>
+<tr><td width="420"><img src="images/legend/hdr-mindhost.png" alt="Mind host, with the app's mark"></td><td><strong>Mind host.</strong> The part of Constellate that serves the sessions their four tools and is the only writer of the ledger</td></tr>
+<tr><td width="420"><img src="images/legend/hdr-harnesses.png" alt="CX in green, CC in orange, CP in blue, joined to an arrow"></td><td><strong>CX, CC, CP</strong>: Codex, Claude Code and GitHub Copilot, each in its colour, joined to the mind host. A key to the harness colours: they are drawn the same whether a harness is at work or not, and do not light up or dim. Only Claude Code ran in this take</td></tr>
+<tr><td width="420"><img src="images/legend/hdr-live.png" alt="A white dot and Live"></td><td><strong>● Live.</strong> The window follows live work</td></tr>
+<tr><td width="420"><img src="images/legend/hdr-replay.png" alt="Replay, connected, with a clock sign"></td><td><strong>◷ Replay · connected.</strong> You are looking at a recorded moment, read-only, while the workspace stays connected. <strong>◷ Replay</strong> alone means no live connection</td></tr>
+<tr><td width="420"><img src="images/legend/hdr-usage.png" alt="CC, not reported, with a dashed meter"></td><td><strong>Usage.</strong> What the harness's account reports of its usage. <em>Not reported</em> and a dashed meter when nothing was read, as here. Select it for the details and a refresh. In replay the header names the harnesses that ran instead</td></tr>
+<tr><td width="420"><img src="images/legend/hdr-crumb.png" width="420" alt="The app's mark, then Constellate, take-8dec-b, Coding session"></td><td><strong>Where you are.</strong> The app's mark, then Constellate, the workspace, and what the view is on</td></tr>
+<tr><td width="420"><img src="images/legend/hdr-panel-collapse.png" alt="The chevron at the right of the side panel's tabs"></td><td>Folds the side panel away; the chevron the other way opens it again</td></tr>
+<tr><td width="420"><em>Not in the 7 December stills</em></td><td><strong>Harness: All</strong>, and a button for each harness: a filter that appears once more than one harness has worked in the workspace. Only Claude Code worked in this take</td></tr>
+</table>
+
+**A write, confirmed.** A dot runs along the arrow into the Relate mark in the colour of whoever caused the write
+(here Claude Code's orange; white for you, grey for neither), the mark rings once, and a line names the store and the
+write for about three seconds:
+
+![A dot on the arrow into Relate, and the line: Relate, workspace ledger, session Coding 2, tool call recorded](images/legend/hdr-write.png)
+
+### Under each view's title
+
+<table>
+<tr><th>Mark</th><th>Means</th></tr>
+<tr><td width="420"><img src="images/legend/bar-overseer.png" width="420" alt="Overseer, keeps sessions going in this workspace, given here, and Take back"></td><td>The Overseer's permission is in force in this workspace, given here. <strong>Take back</strong> ends it (part 4)</td></tr>
+<tr><td width="420"><img src="images/legend/bar-history.png" width="420" alt="History, earlier recorded moment, read-only"></td><td>You are at an earlier recorded moment. Nothing can be changed from here; <strong>Live</strong> returns</td></tr>
+<tr><td width="420"><img src="images/legend/bar-detail.png" width="420" alt="Essential, Full detail, and Less motion"></td><td><strong>Essential</strong> or <strong>Full detail</strong>, and <strong>Less motion</strong>: the display settings of part 4. A choice made here is saved too. Beside them, <strong>Review hand-over</strong> opens a preview of a hand-over note for continuing the task in a new session, which you can edit before anything starts; this walkthrough does not use it</td></tr>
+</table>
+
+### The Timeline: Starchart's marks
+
+Time runs left to right. Your words and the items have lanes at the top; each session has a lane below them. On a
+session's bar are what it was given and what it wrote; under the bar, the names of its files, its tool calls and what
+was recorded of the commands it was sent.
+
+<table>
+<tr><th>Mark</th><th>Means</th></tr>
+<tr><td width="420"><img src="images/legend/tl-session-bar.png" width="420" alt="An orange bar holding a triangle, rings and diamonds"></td><td><strong>A session</strong>, here Coding 2: its bar runs from its start to its recorded end, in its harness's colour. What it received, what it wrote and what it was sent are marks on the bar</td></tr>
+<tr><td width="420"><img src="images/legend/tl-session-open.png" width="420" alt="An orange dashed line ending at a vertical line"></td><td><strong>A session whose end is not reported</strong>: a dashed line, up to the clock, and <em>end not reported</em> under its name</td></tr>
+<tr><td width="420"><img src="images/legend/tl-delivery.png" alt="Delivery +3 above a white triangle, then rings and an amber diamond"></td><td><strong>▽ A delivery</strong>: the session was given a revision of an item. <em>Delivery +3</em> counts three more drawn beside it: four in all. Amber when that revision has since been replaced</td></tr>
+<tr><td width="420"><img src="images/legend/tl-sentence.png" alt="A white ring with a dot"></td><td><strong>◎ Your sentence</strong>, on the You lane: here, each of the two sentences you approved. White is yours</td></tr>
+<tr><td width="420"><img src="images/legend/tl-rule-bar.png" width="420" alt="A white bar: rule-built-with-relate, Approved by you, proposed by Coding 1"></td><td><strong>An item and its revision</strong>: its key, who approved it and who proposed it. The bar runs from the approval to now, or to the revision that replaced it. Dashed while its basis is an agent's assumption, grey once replaced</td></tr>
+<tr><td width="420"><img src="images/legend/tl-proposal.png" alt="Two amber dashed diamonds on an orange dashed line"></td><td><strong>◇ A proposal</strong>, dashed, amber: it waits on you. Two here, side by side</td></tr>
+<tr><td width="420"><img src="images/legend/tl-file.png" alt="A white ring on the lane, and PLAN.md under it"></td><td><strong>○ A file version</strong> the session wrote, named under the lane. <em>+5</em> after a name counts five more file marks nearby that had no room for their own name (other files too); point at it to list each one with its time</td></tr>
+<tr><td width="420"><em>Not in the 7 December stills</em></td><td><strong>□ A check</strong> on a file: a tick in green when it passed, a cross in red when it failed. No test result was recorded in this run: the sessions had no shell to run their tests</td></tr>
+<tr><td width="420"><img src="images/legend/tl-command.png" alt="An amber diamond on the lane"></td><td><strong>◆ A command sent to the session</strong>, amber, on its lane. In this run each one was the Overseer's follow-up; a follow-up of yours or an interrupt is drawn the same</td></tr>
+<tr><td width="420"><img src="images/legend/tl-facts.png" alt="Amber diamonds in a row, some overlapping"></td><td><strong>The same amber diamond, on a row under the lane</strong>: what was recorded of each command, such as <em>Claude acknowledged the follow-up</em> and <em>Claude reported a successful turn</em></td></tr>
+<tr><td width="420"><img src="images/legend/tl-task.png" alt="A white capsule"></td><td><strong>▭ A task request</strong>: the brief that started the task, on the You lane</td></tr>
+<tr><td width="420"><img src="images/legend/tl-words.png" width="420" alt="4 earlier, Step 10 is done, and every step in PLAN.md, above five grey dots"></td><td><strong>● Other captured words</strong>: what a session said, on its author's lane (<em>Author: claude-code</em>). The label shows the newest; <em>4 earlier</em> counts the rest</td></tr>
+<tr><td width="420"><img src="images/legend/tl-calls.png" alt="Three small orange bars, and a hollow white one at a vertical line"></td><td><strong>A tool call</strong>: a small bead under the bar, from the call to its return. Filled in the harness's colour once it returned; hollow while open, as the last one here, at the clock</td></tr>
+<tr><td width="420"><em>Not in the 7 December stills</em></td><td><strong>A dashed bead</strong>: a tool call whose return was not reported</td></tr>
+<tr><td width="420"><img src="images/legend/tl-burst.png" alt="An orange bracket over 12 calls"></td><td><strong>A burst</strong>: calls too close together to draw one by one, under one bracket with their count</td></tr>
+<tr><td width="420"><img src="images/legend/tl-clock.png" alt="A vertical line where two white bars and an orange dashed line end"></td><td><strong>The clock line</strong>: the moment the clock shows. At the latest moment, the bars of items still in force and the lines of sessions without a reported end reach it</td></tr>
+<tr><td width="420"><img src="images/legend/tl-selected.png" alt="An amber diamond inside a white rounded outline"></td><td><strong>Selected</strong>: a white outline; the side panel shows what it is. Here the Overseer's first follow-up</td></tr>
+<tr><td width="420"><img src="images/legend/tl-waiting.png" width="420" alt="Waiting on your explicit answer, task-html-plain-js-no-build"></td><td><strong>Waiting on your explicit answer</strong>, at the foot of the view, with the key of what waits. <strong>Inspect pending input</strong>, at the right, opens it</td></tr>
+<tr><td width="420"><em>Not in the 7 December stills</em></td><td><strong>▣ task finished, ◈ end requested, A task archived, R task restored</strong>: the Timeline's own key names these only once one has happened</td></tr>
+</table>
+
+The Timeline's own key runs under every Timeline, in the app's words: ▭ task request, ◆ session command, ▽ delivery,
+○ file observation, □ check, ◎ your sentence, ● other captured words, ◇ proposal (dashed), and the tool call, to its
+return: hollow while open, dashed when its return was not reported, a bracket for a burst, with its count.
+
+### The Workspace view
+
+<table>
+<tr><th>Mark</th><th>Means</th></tr>
+<tr><td width="420"><img src="images/legend/ws-modes.png" width="420" alt="Activity, Tasks and Archive"></td><td><strong>Activity</strong>: the sessions on a canvas. <strong>Tasks</strong>: the open tasks; once there is one, the view opens here. <strong>Archive</strong>: the tasks you archived</td></tr>
+<tr><td width="420"><em>Not in the 7 December stills</em></td><td><strong>A hexagon with CC</strong>: a session, in its harness's colour. Larger, inside a ring, while its end is not reported; the ring turns amber when the session waits on you. While a tool call is open, three arcs turn around it and the tool's name stands beside it</td></tr>
+<tr><td width="420"><em>Not in the 7 December stills</em></td><td><strong>The trail</strong>: a line down from the session to each file it wrote (○) and that file's check (□)</td></tr>
+</table>
+
+### The Memory graph
+
+Each kind of node is a circle with a letter. A larger node has more relationships. **Node legend** and **Relationship
+legend**, at the foot of the graph, name them in the app.
+
+<table>
+<tr><th>Mark</th><th>Means</th></tr>
+<tr><td width="420"><img src="images/legend/g-session.png" alt="An orange circle with S"></td><td><strong>S, a session</strong>, in its harness's colour</td></tr>
+<tr><td width="420"><img src="images/legend/g-revision.png" alt="A white circle with R"></td><td><strong>R, a revision</strong>: the words of an item at one moment. Amber when it was replaced or waits on you</td></tr>
+<tr><td width="420"><img src="images/legend/g-decision.png" alt="A white circle with D"></td><td><strong>D, a decision</strong>: an item, named by its key</td></tr>
+<tr><td width="420"><img src="images/legend/g-packet.png" alt="A green circle with P"></td><td><strong>P, a packet</strong>: what a tool returned to a session, one or more revisions</td></tr>
+<tr><td width="420"><img src="images/legend/g-words.png" alt="A grey circle with a quotation mark"></td><td><strong>“, recorded words</strong>: for example the sentence a revision was made from</td></tr>
+<tr><td width="420"><img src="images/legend/g-task.png" alt="A grey circle with T"></td><td><strong>T, a task</strong></td></tr>
+<tr><td width="420"><img src="images/legend/g-artifact.png" alt="A grey circle with A"></td><td><strong>A, a file version</strong> a session wrote</td></tr>
+<tr><td width="420"><img src="images/legend/g-harness.png" alt="An orange circle with CC"></td><td><strong>CC, the harness</strong> the sessions ran on</td></tr>
+<tr><td width="420"><img src="images/legend/g-workspace.png" alt="A grey circle with W"></td><td><strong>W, the workspace</strong></td></tr>
+<tr><td width="420"><em>Not in the 7 December stills</em></td><td><strong>✓ or ×, a check</strong>: green when it passed, red when it failed</td></tr>
+<tr><td width="420"><img src="images/legend/g-revision-sel.png" alt="R inside a white ring with a blue glow, and R1 · current"></td><td><strong>Selected</strong>: a white ring and a blue glow; its relationships turn blue, and its card opens</td></tr>
+<tr><td width="420"><img src="images/legend/g-edge.png" alt="A blue line labelled proposed by, ending in an arrow"></td><td><strong>A relationship</strong>: an arrow from source to target, with its name. Dashed for SUPERSEDES: a revision that replaced another</td></tr>
+</table>
+
+### The side panel
+
+<table>
+<tr><th>Mark</th><th>Means</th></tr>
+<tr><td width="420"><img src="images/legend/panel-tabs.png" width="420" alt="Inspector, Conversation and Memory tabs"></td><td><strong>Inspector</strong>: what the selection is, with its recorded facts. <strong>Conversation</strong>: the session's chat. <strong>Memory</strong>: the items linked to the selection, at the clock's moment</td></tr>
+<tr><td width="420"><img src="images/legend/panel-composer.png" width="420" alt="COMPOSER, RULE APPROVAL; Your sentence becomes the rule, word for word; Approve rule"></td><td><strong>The composer</strong>, at the Inspector's foot: your sentence becomes the item, word for word, and the button names what you approve. The round mark beside it is a microphone, greyed: this version takes typed sentences only</td></tr>
+<tr><td width="420"><img src="images/legend/chat-you.png" width="420" alt="A green bubble: Task brief, What can I cook?"></td><td><strong>Yours</strong>, on the right, green: here the task brief</td></tr>
+<tr><td width="420"><img src="images/legend/chat-agent.png" width="420" alt="A blue bubble with an orange stripe: Claude Code, I wrote the plan"></td><td><strong>The session's</strong>, on the left, with a stripe in its harness's colour</td></tr>
+<tr><td width="420"><img src="images/legend/chat-working.png" width="420" alt="A smaller bubble: Claude Code, while working"></td><td><strong>What it said while it worked</strong>: smaller and quieter</td></tr>
+<tr><td width="420"><img src="images/legend/chat-overseer.png" width="420" alt="A violet bubble with a dashed violet line: Overseer, sent on your behalf"></td><td><strong>The Overseer's</strong>, on your side, violet, with a dashed violet line, headed with the permission it sent under and its count. In this crop it is also selected: the white outline is the selection</td></tr>
+<tr><td width="420"><img src="images/legend/chat-call.png" width="420" alt="list_decisions, 20:12:15, returned 20:12:15"></td><td><strong>A tool call</strong>: its name, when it was called and when it returned</td></tr>
+</table>
+
+### The clock and replay
+
+<table>
+<tr><th>Mark</th><th>Means</th></tr>
+<tr><td width="240"><img src="images/legend/rp-transport.png" alt="Go to start, Play recording, and Go to end greyed"></td><td><strong>Go to start</strong>, <strong>Play recording</strong>, <strong>Go to end</strong>. While you follow live work, Go to end is greyed: you are at the latest moment already</td></tr>
+<tr><td width="240"><img src="images/legend/rp-transport-replay.png" alt="Go to start greyed, Play outlined, Go to end"></td><td>At the first recorded moment, Go to start is greyed</td></tr>
+<tr><td width="240"><img src="images/legend/rp-live.png" alt="Live"></td><td><strong>Live</strong>: back to live work. Key: End</td></tr>
+<tr><td width="240"><img src="images/legend/rp-latest.png" alt="Latest, greyed"></td><td><strong>Latest</strong>, greyed: already the latest moment</td></tr>
+<tr><td width="240"><img src="images/legend/rp-clock.png" alt="20:23:21 UTC"></td><td><strong>The clock</strong>: the moment every view shows, in UTC</td></tr>
+<tr><td width="240"><img src="images/legend/rp-scrubber.png" alt="The scrubber's knob at the left end of its line"></td><td><strong>The scrubber</strong>: drag it to any recorded moment; here at the first</td></tr>
+</table>
+
+## 3. The views, briefly
+
+Four views share one window. Each answers one question. One selection holds across them: select a mark anywhere, and
+the side panel shows it.
+
+![The window: the left rail, the header, the view in the middle, the side panel on the right, and the clock](images/v-window.png)
+
+### Presence: which harnesses can I use, and what do their accounts report?
+
+One card for each of the three harnesses' account readers, and the workspace open in this window. It claims nothing it
+cannot observe: its line says *current activity not reported*.
+
+*No picture of this step in the 7 December take: Presence was not opened in it.*
+
+### Workspace: who is doing what now, on which task?
+
+**Tasks** lists the open tasks, with their briefs; once there is one, the view opens here. **Activity** draws the
+sessions on a canvas: each one a hexagon on its trail, with the items above it and the files it wrote below (the
+legend's Workspace rows). **Archive** keeps the tasks you archived. **Start session…** is here and on the Timeline.
+
+![The Workspace view on its Tasks tab: Activity, Tasks, Archive, and the open task](images/v-workspace.png)
+
+### Timeline: how did each session go, and what did it have before it wrote?
+
+The lanes: you, the words of each author, each item, and each session. **Only replaced deliveries** keeps the
+deliveries of a revision that was later replaced: the sessions that worked from an older rule.
+
+![Starchart on the Timeline, with each kind of mark named](images/39-starchart-timeline.png)
+
+### Memory: what is kept, at which level, and who received it?
+
+Choose a scope, Workspace, Task, Session or Personal, and a layout, List, Graph or Mixed. Part 9 shows each.
+
+![The Memory view's two choices: Memory scope, and List, Graph or Mixed; and the graph's tools](images/v-memory.png)
+
+### The Inspector: what exactly is this, and where did it come from?
+
+Select anything and the Inspector shows its recorded facts. For a session: its brief, word for word, the commands you
+can send it, what it was given and what it made, and the model it reported. For a file: its recorded source, **Open**,
+and its **Behaviour check**, which Constellate works out from the ledger, for example *Rule issued before this file
+was written: passed*; it is not a test result. For an item: its words and its basis, and, where it draws a path back
+to your words, **FROM RELATE** with the Cypher behind it. What was not recorded says *not reported*. At its foot is
+the composer.
+
+![The Inspector on session Coding 1: its brief, its commands, Given and Produced, Running with, and the composer](images/v-inspector.png)
+
+### The Conversation: what was said, in order?
+
+The chat of one session: your words on the right, the session's on the left, the Overseer's on your side, in violet,
+and each tool call as one line. **Switch session…** shows another. At the foot of a session Constellate started,
+**Message this session** sends it a follow-up; it says *Ready* when the session can take one. The panel's third tab,
+**Memory**, lists the items linked to what you select; **Open Memory Navigator** opens the Memory view.
+
+![The foot of the Conversation tab: Claude Code's words, Message this session, Ready, Send](images/v-conversation.png)
+
+### The clock and replay: what did the workspace look like then?
+
+The clock and the scrubber sit under the views; **Go to start**, **Play recording** and **Go to end** under the
+Workspace and Timeline views. Drag the scrubber, or press Go to start and Play: the ledger plays back, read-only, and
+**Live** returns. In replay, Space plays or pauses, Home goes to the start and End returns to Live. Part 12 plays the
+run back.
+
+![The clock, the scrubber, Go to start, Play recording, Go to end, and Live](images/v-replay.png)
+
+## 4. Settings and configuration
+
+### Claude Code, installed and signed in
+
+Constellate starts Claude Code with your own sign-in and holds no key of its own. Part 1 checks it: `claude --version`
+answers with a version and `(Claude Code)`, and `claude`, then `/login`, signs you in once. The app does not check the
+sign-in for you.
+
+### The Settings panel
+
+Open it with ⚙ in the left rail, or Ctrl+, (⌘, on a Mac); Close or Escape closes it. **Find a setting** narrows the
+list. Your choices are saved on this machine, on Windows in `%LOCALAPPDATA%\Constellate\settings.json`; **Defaults**
+forgets them all. An environment variable wins over a saved choice, and the setting then says *set by* and its name. A
+permission in a workspace is not a saved choice: it is recorded in that workspace's ledger.
+
+| Section | Setting | Default | Applies | Environment variable |
+|---|---|---|---|---|
+| The Overseer | In this workspace: **Let the Overseer keep sessions going in this workspace** | not given | at once | none |
+| The Overseer | **For every workspace: let the Overseer keep sessions going** | off | when a workspace opens | none: only you, here |
+| The Overseer | **Messages per session**, 1 to 10 | 5 | for the next permission you give | `CONSTELLATE_OVERSEER_MESSAGES_PER_SESSION` |
+| Display | **Detail level**: Essential or Full detail | Essential | at once | `CONSTELLATE_DETAIL` |
+| Display | **Less motion** | off | at once | `CONSTELLATE_LESS_MOTION` |
+| Diagnostics | **Write a run log** | on | at once | `CONSTELLATE_LOG`: `debug`, `info`, `warn` or `off` |
+
+**The Overseer's permission.** It lets the Overseer send its drafted follow-ups by itself (part 11).
+
+- **In this workspace** says where it stands: *Not given here. The Overseer sends only when you press Send or Keep
+  going*; or *In force · given here · up to 5 messages per session · since* a time; or *Taken back here at* a time.
+  One press of **Let the Overseer keep sessions going in this workspace** gives it, and **Take back**, here or on the
+  line under the view's title, ends it. While one is in force, changing **Messages per session** offers **Give it
+  again with** the new cap.
+- **For every workspace** gives a permission to each workspace that opens with none of its own, recorded there as
+  *from your general settings*. You can take it back in that workspace alone; once taken back there, the general
+  setting is not applied there again.
+- **Messages per session** is the cap: the most messages the Overseer sends one session under a permission, each one
+  a turn of that session. A permission in force keeps the cap it was given with.
+- **Where it is recorded.** Each permission and each take-back is an event in the workspace's ledger, in Relate, not a
+  saved choice; part 13 asks that ledger for the Overseer's follow-ups. The run log has a line for each message the
+  Overseer sent and for why it stopped. Part 11 gives the permission, with the pictures of the panel before and after.
+
+**Display.** *Essential* keeps warnings, exact words and approval controls; *Full detail* adds identifiers, audit
+notes and the limits of what the record proves. Every event is kept either way. *Less motion* draws lines and marks
+without moving them, leaves out the pulses and the turning ring, and makes the chat jump to a row instead of scrolling.
+
+**Diagnostics.** The run log is one file per run, `constellate-<yyyyMMdd-HHmmss>-<pid>.jsonl`, one JSON line per
+event: startup, the Relate binary and whether it matches the pin, the store, the mind host, each window, each
+session's start and end, and each message the Overseer sent or why it stopped. The newest 20 runs are kept. It never
+holds an item's words, chat text, a brief, a prompt, a reply, file contents, a key, a token or a password; your user
+name is written as `[user]`. **Open the log folder** opens it; **Copy a run summary** puts the start lines and every
+warning and error of the last 200 lines on the clipboard, for a bug report. What each line holds:
+[Diagnostics](../cross-platform/diagnostics.md).
+
+| System | The log folder |
+|---|---|
+| Windows | `%LOCALAPPDATA%\Constellate\logs` |
+| macOS | `~/Library/Logs/Constellate` |
+| Linux | `$XDG_STATE_HOME/constellate/logs`, or `~/.local/state/constellate/logs` |
+
+![Settings, Display and Diagnostics: Detail level, Less motion, Write a run log, Open the log folder, Copy a run summary](images/v-settings.png)
+
+## 5. Create a workspace
 
 A workspace is a Git repository. Constellate keeps the workspace's ledger in a Relate store inside it, in
 `.relate/store`, which stays out of Git. The items you approve for the workspace are also written to `.mind/`, as
@@ -158,14 +433,13 @@ a new, empty Git workspace under `%LOCALAPPDATA%\Constellate\workspaces\` and pr
 
 *No picture of this step in the 7 December take: the recording shows the app's window only, not the launcher's.*
 
-The window opens on the workspace. On the left are the four views, Presence, Workspace, Timeline and Memory, and
-Settings. On the right is the side panel with three tabs: Inspector, Conversation and Memory. In the header,
-**Mind host → Relate** shows the path every write takes: the mind host writes, Relate stores. The app has started
-`relate serve` on the workspace's store, and it stops it when you close the window.
+The window opens on the workspace, with the views and the side panel of part 3. In the header, **Mind host →
+Relate** shows the path every write takes: the mind host writes, Relate stores. The app has started `relate serve` on
+the workspace's store, and it stops it when you close the window.
 
 ![The new workspace on the Timeline, before the first session](images/04-empty-workspace.png)
 
-## 3. Start a session
+## 6. Start a session
 
 **Start session…** is on the Workspace and Timeline views. It opens the form **Start a session**.
 
@@ -186,7 +460,7 @@ The picture is the form as it opened; the recording holds no frame of it filled 
 was ticked for the first session, and when that session's Claude Code exited, the Timeline said *Claude Code process
 exited. The chat is kept.* (the picture of the header with **Take back**).
 
-## 4. The first implementation, and what to tell Claude
+## 7. The first implementation, and what to tell Claude
 
 Type this brief, word for word, and press **Start Claude Code**:
 
@@ -246,11 +520,11 @@ When the session stops, `PLAN.md` is written and its proposals wait for you. A b
 **Two proposals, not four.** In the run, Coding 1 proposed only the project rule and the item for this task. The
 preference and the practice were already in the owner's personal memory, kept in an earlier workspace on 7 December,
 and this new workspace gave them to the session when it read them. It said so while it worked: *"The preference and
-practice are already saved and approved with your exact words, so I'll only propose the other two."* Part 7 shows
+practice are already saved and approved with your exact words, so I'll only propose the other two."* Part 10 shows
 its chat (the picture of session 1's chat). With an empty personal memory, the brief asks for all four to be proposed; approve each one
 as below.
 
-## 5. Approve: your sentence becomes the memory
+## 8. Approve: your sentence becomes the memory
 
 Nothing the session proposed is kept yet. Only you can keep it.
 
@@ -282,7 +556,7 @@ Do the same for the other proposal, the project rule. Its composer says **COMPOS
 **Approve rule**, and Relate's line reads *Relate · workspace ledger · revision 1 of rule-built-with-relate approved*.
 A proposal you do not want can stay pending: nothing is kept until you approve it.
 
-## 6. The memory, in the list, mixed and graph views
+## 9. The memory, in the list, mixed and graph views
 
 Open **Memory** in the left rail. At the top are two choices:
 
@@ -341,7 +615,7 @@ relationships and the selected one's details.
 
 ![Memory in the mixed layout: the graph beside its records, with the project rule's revision selected](images/19-memory-mixed.png)
 
-## 7. Using it: the next session, and a new workspace
+## 10. Using it: the next session, and a new workspace
 
 ### The next session, on the same task
 
@@ -359,7 +633,7 @@ The brief asks it to stop after step 2, so that you can watch the Overseer take 
 Session **Coding 2** lists what is kept, then reads each item it needs with `read_decision`. Each read is recorded as
 a delivery, a small triangle on its lane; several at once are counted on one, *Delivery +3* for four. In the run it
 was given four: the project rule, the item for this task, the preference and the practice. The ledger lists them
-(query 05 in part 11). Nobody repeated them.
+(query 05 in part 13). Nobody repeated them.
 
 ![Coding 2 at work: four deliveries in one burst, its first files, and its instruction in the Inspector](images/21-four-deliveries.png)
 
@@ -374,7 +648,7 @@ the owner's personal memory, read-only copies of items kept in an earlier worksp
 
 ![Coding 1's chat: the brief, its two read_decision calls, and its words: the preference and practice are already saved](images/22-personal-items-received.png)
 
-To see it in a workspace of your own once you have kept an item as personal (part 6): close the app, and start it on
+To see it in a workspace of your own once you have kept an item as personal (part 9): close the app, and start it on
 a new, empty workspace:
 
 ```powershell
@@ -387,7 +661,7 @@ written to `.mind/`. Select one: the Inspector says where it came from and to wh
 
 *No picture of this step in the 7 December take: no personal copy was selected in it.*
 
-## 8. The Overseer takes over
+## 11. The Overseer takes over
 
 Without the Overseer, when a session stops with steps open, you read its plan and type "go on with step 3, and
 remember the tests". The Overseer drafts that message for you, from a fixed template and with no model: the open
@@ -396,7 +670,7 @@ your permission.
 
 ### Give it permission once, for the workspace
 
-Open **Settings** (⚙ in the left rail, under the views, or Ctrl+,). Under **The Overseer**, in **In this
+Open **Settings** (⚙ in the left rail, under the views, or Ctrl+,; part 4 lists every setting). Under **The Overseer**, in **In this
 workspace**, press **Let the Overseer keep sessions going in this workspace**. The permission is recorded in the
 workspace's ledger, in Relate. In the run the operating script pressed it, on the owner's standing instruction.
 
@@ -511,7 +785,7 @@ Pancakes* and *Just one ingredient away: Omelette (missing: salt)*.
 >
 > ![From the earlier take: the proposed rule waits for the owner](images/42-earlier-take-pending-rule.png)
 
-## 9. Clicking the picture, and replay
+## 12. Clicking the picture, and replay
 
 Everything drawn can be clicked. A click shows the item in the side panel tab you are on:
 
@@ -535,36 +809,7 @@ live work the keys do nothing, so a stray key does not leave it.
 
 ![The run playing back from the ledger: Coding 2 arrives](images/38-replaying.png)
 
-## 10. Starchart in one page
-
-Starchart is the visual notation the app draws in. Its full description is in
-[the visual language](../design/agentic-workspace-visual-language.md). These are the marks that matter most.
-
-| Mark | Means |
-|---|---|
-| A hexagon with **CC** (Workspace view); a lane (Timeline) | A session, in its harness's colour: Claude Code orange, Copilot blue, Codex green |
-| A line from an item to a session; ▽ on its lane | A delivery: that session was given that revision |
-| ○ below a session | A file version it wrote |
-| □ with a tick or a cross | A check on that file: passed or failed |
-| ◎ a white ring with a dot | Your sentence. White is yours |
-| Dashed | Not settled: a proposal waiting on you (amber ◇), an assumption, or a fact not reported |
-| Three turning arcs and a tool's name (Workspace); a bead under the lane, hollow while open (Timeline) | A session at work, and the tool it is calling |
-| An amber diamond on a session's lane; a violet chat bubble on your side | A message the Overseer sent for you |
-| Amber diamonds just under that lane, beside it | What was recorded of that message: acknowledged, a successful turn |
-| Left to right | Time. Above a session is what it was given; below it, what it made |
-
-Colour has few meanings. Amber means it needs your eye: a proposal, or work done under a rule that has since been
-replaced. Red means failure. What cannot be observed is drawn dashed or said as "not reported"; no number is made up.
-No test result was recorded in this run (no □ on any lane): the sessions could not run their tests. The *Behaviour check*
-the Inspector shows for a file, as in the picture of the opened page, is different: Constellate works it out from the
-ledger, for example *Rule issued before this file was written: passed*.
-
-![The Timeline at the end of the run, with each kind of mark named](images/39-starchart-timeline.png)
-
-*No picture of this step in the 7 December take: the Workspace view's Activity tab, with its hexagons, was not
-opened in it.*
-
-## 11. Relate under the hood
+## 13. Relate under the hood
 
 **Where each level lives.**
 
@@ -642,7 +887,7 @@ how long it took.
 the recorded run, this repository's build history, and the agent instructions of three public repositories, each
 with the Cypher behind what you see.
 
-## 12. Where things are on disk, and the run log
+## 14. Where things are on disk, and the run log
 
 | Folder | What |
 |---|---|
@@ -654,12 +899,8 @@ with the Cypher behind what you see.
 | `%LOCALAPPDATA%\Constellate\settings.json` | Your settings, the Overseer's general switch and cap among them |
 | `%LOCALAPPDATA%\Constellate\logs` | The run log |
 
-**The run log.** One file per run, `constellate-<time>-<pid>.jsonl`, one JSON line per event: startup, the Relate
-binary and whether it matches the pin, when Relate answered, the store, the mind host, each window, each session's
-start and end, and each message the Overseer sent or why it stopped. The newest 20 runs are kept. It never holds an
-item's words, chat text, a brief, a prompt, a reply, file contents or a key. Open it from **Settings › Diagnostics ›
-Open the log folder**; **Copy a run summary** there is for a bug report. What each line holds:
-[Diagnostics](../cross-platform/diagnostics.md). The run in the pictures logged one line for each of the Overseer's
+**The run log.** One file per run, in the log folder, never with an item's words, chat text or a key: part 4 says
+what it holds and where it is on each system. The run in the pictures logged one line for each of the Overseer's
 seven messages and, for Coding 2 and Coding 3, one line when it stopped sending: *every step ticked*.
 
 To remove Constellate, delete the clone and the folders above. It installs nothing system-wide.
