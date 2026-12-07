@@ -257,7 +257,10 @@ public sealed class PerformanceBenchmarks
                 window.AdvanceReplayPlayback(duration * ((step + 0.5) / count)); Frame();
                 if (controller.Scene.Seq <= before)
                 {
-                    results.Notes.Add(data + ": the replay stopped after " + (step - 1) + " steps; only those are timed.");
+                    // Playback keeps to its clock (MainWindow.ReplayPlaybackDuration): when a step takes longer than its share of
+                    // that time, the window's own playback timer has already moved further on, and this step finds nothing to do.
+                    results.Notes.Add(data + ": after " + (step - 1) + " timed steps the playback clock had moved past this harness's " +
+                        "steps (a step took longer than the pace, so playback skips ahead); only those steps are timed.");
                     break;
                 }
                 stepFrames.Add(Since(started));
