@@ -398,11 +398,15 @@ public sealed class RunLogProcessTests(ITestOutputHelper output)
         // Another test's task may also be collected here: each probe is found by its own words.
         foreach (var line in events) output.WriteLine(line.GetRawText());
         JsonElement Probe(string words) => Assert.Single(events, line => line.GetRawText().Contains(words, StringComparison.Ordinal));
-        // The UI thread's job: on the desktop the dispatcher's event reports it; the headless test platform keeps a posted job's
-        // exception in its task, so there the task scheduler's event does. Either way it is written, with its type and words.
-        var ui = Probe("probe from the UI thread");
-        Assert.Contains(ui.GetProperty("data").GetProperty("source").GetString(), new[] { "Dispatcher.UnhandledException", "TaskScheduler.UnobservedTaskException" });
-        Assert.Contains("System.InvalidOperationException", ui.GetRawText(), StringComparison.Ordinal);
+        // The UI thread's job: the dispatcher's event reports it, and the headless test platform may also keep a posted job's
+        // exception in its task, which the task scheduler's event then reports (on this Windows machine, 7 December, both did).
+        // Each hook that saw it writes it once, with its type and words.
+        var ui = events.Where(line => line.GetRawText().Contains("probe from the UI thread", StringComparison.Ordinal)).ToArray();
+        Assert.InRange(ui.Length, 1, 2);
+        var sources = ui.Select(line => line.GetProperty("data").GetProperty("source").GetString()).ToArray();
+        Assert.Equal(sources.Length, sources.Distinct().Count());
+        Assert.All(sources, source => Assert.Contains(source, new[] { "Dispatcher.UnhandledException", "TaskScheduler.UnobservedTaskException" }));
+        Assert.All(ui, line => Assert.Contains("System.InvalidOperationException", line.GetRawText(), StringComparison.Ordinal));
         var task = Probe("probe from a task");
         Assert.Equal(("TaskScheduler.UnobservedTaskException", "System.AggregateException", "System.IO.InvalidDataException: probe from a task"),
             (task.GetProperty("data").GetProperty("source").GetString(), Exception(task).Type, task.GetProperty("data").GetProperty("inner").GetString()));

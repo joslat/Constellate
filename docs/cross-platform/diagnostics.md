@@ -190,7 +190,8 @@ flags, two child processes' crash dumps with every test passed and exit code 0 r
   7 December); .NET's `File.ReadAllText`, which does not share writing, fails until the app exits. Copy a run summary
   always works.
 - The UI thread's unhandled exceptions are hooked through Avalonia's dispatcher on the desktop; on the headless test
-  platform a posted job keeps its exception in its task, so the test sees it through the task scheduler's hook instead.
+  platform a posted job can also keep its exception in its task, so the task scheduler's hook may write it a second time
+  (seen on Windows on 7 December: one line from each hook).
 - A native crash (a signal, a stack overflow) can end the process before the stop line; the macOS crash report and the
   unified log are kept for that, and the summary says a log has no stop line.
 - Clicks, keys and what is on screen are not logged.
