@@ -12,7 +12,9 @@ namespace Constellate.App;
 public sealed partial class MainWindow
 {
     private const double CompactRailWidth = 52;
-    private const double InitialInspectorWidth = 360;
+    // The owner, 7 December: the right panel, where the chat is read, a little wider by default (it was 360). A saved
+    // width still wins, and the panel never takes more than the stage can spare (MaxInspectorWidth).
+    private const double InitialInspectorWidth = 440;
     private const double MinInspectorWidth = 304;
     private const double MinStageWidth = 576;
     private static readonly Geometry ChevronLeft = Geometry.Parse("M 11 1 L 8 1 L 2 7 L 8 13 L 11 13 L 5 7 Z");
