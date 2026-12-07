@@ -221,7 +221,9 @@ public sealed partial class MainWindow
         }
         RefreshChatGlow();
         if (jump || followHistory && previousRow != _conversationSelectedRow) ScrollConversation();
-        else { _chatGlowOnArrival = false; ShowChatOutline(); }
+        // A refresh while the chat is on its way to a row (a live window's new events) draws the rows again and leaves the outline
+        // and the glow to the end of that scroll, which shows them once; with no scroll to wait for, the outline shows now.
+        else if (!ChatMoving) { _chatGlowOnArrival = false; ShowChatOutline(); }
         if (lines.Count == 0) Detail("No messages were recorded for this session at this time.");
 
         var suggestion = OverseerGuidance.At(scene, session)?.Draft;
@@ -377,6 +379,7 @@ public sealed partial class MainWindow
 
     private void ScrollConversation()
     {
+        _chatScrollPending = true;
         _detailsScroll.LayoutUpdated -= ScrollConversationAfterLayout;
         _detailsScroll.LayoutUpdated += ScrollConversationAfterLayout;
     }
@@ -389,6 +392,7 @@ public sealed partial class MainWindow
 
     private void ApplyConversationScroll()
     {
+        _chatScrollPending = false;
         var glow = _chatGlowOnArrival;
         _chatGlowOnArrival = false;
         if (_windowClosed || _chooseConversation || _controller.Tab != InspectorTab.Conversation || !_detailsScroll.IsEffectivelyVisible)

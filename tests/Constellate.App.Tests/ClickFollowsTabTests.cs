@@ -434,6 +434,85 @@ public sealed class ClickFollowsTabTests
         finally { window.Close(); }
     }
 
+    /// <summary>
+    /// In a window that follows live work, new events arrive while the chat is on its way to a row, and the window draws the chat
+    /// again: before the scroll has started and half-way through it. The outline and the glow still wait for the end of the
+    /// scroll, and then show once: the outline, and the glow in your green. The window stays live throughout.
+    /// </summary>
+    [AvaloniaFact]
+    public async Task InALiveWindowTheOutlineWaitsForTheScrollWhileNewEventsArrive()
+    {
+        var records = Recording().ToList();
+        var controller = new ReplayController(ReplayDocument.Connected(Workspace, records.ToArray()));
+        controller.Connect("controlled live workspace");
+        controller.SetView(ReplayView.Timeline);
+        var window = new MainWindow(controller, null, new AppSettings(null, _ => null)) { Width = 1440, Height = 900 };
+        window.Show();
+        try
+        {
+            Settle();
+            Find<CheckBox>(window, "ReducedMotion").IsChecked = false;
+            controller.SetTab(InspectorTab.Conversation);
+            await QuietAsync(window);
+            Assert.True(controller.FollowingLive);
+            var now = TimeSpan.FromSeconds(10);
+            window.ChatClockForTests = () => now;
+            var scroll = Scroll(window);
+            scroll.Offset = default;
+            Settle();
+            var yours = controller.Scene.SessionCommands.Values.Single(command => command.OverseerPlan is null).Source;
+
+            // Events arrive before the scroll has started: the rows are drawn again, the clicked one without its outline.
+            controller.SelectVisual(Session, ReplaySelectionKind.LedgerItem, null, command: yours);
+            var drawn = Selected(window);
+            Arrive();
+            Assert.NotSame(drawn, Selected(window));
+            Assert.Equal(new Thickness(1), ((Border)Selected(window)).BorderThickness);
+            Settle();
+            Assert.True(window.ChatScrolling);
+            Assert.Equal(new Thickness(1), ((Border)Selected(window)).BorderThickness);
+            var duration = ChatScrollMotion.DurationFor(Destination(window, Selected(window)));
+            var start = now;
+
+            // And half-way: drawn again, and still no outline and no glow.
+            now = start + duration / 2;
+            window.AdvanceChatMotion();
+            drawn = Selected(window);
+            Arrive();
+            Settle();
+            Assert.NotSame(drawn, Selected(window));
+            Assert.True(window.ChatScrolling);
+            Assert.Equal(new Thickness(1), ((Border)Selected(window)).BorderThickness);
+            Assert.Equal(0, window.ChatGlowStrength);
+            Assert.Null(Selected(window).Effect);
+
+            // The end of the scroll: the outline, once, and then the glow in your green.
+            now = start + duration;
+            window.AdvanceChatMotion();
+            Assert.False(window.ChatScrolling);
+            Assert.Equal(Destination(window, Selected(window)), scroll.Offset.Y, 1);
+            Assert.Equal(new Thickness(2), ((Border)Selected(window)).BorderThickness);
+            now += TimeSpan.FromMilliseconds(500);
+            window.AdvanceChatMotion();
+            Assert.Equal(1, window.ChatGlowStrength, 3);
+            Assert.Equal(((ISolidColorBrush)Night.Green).Color, Assert.IsType<DropShadowEffect>(Selected(window).Effect).Color);
+            Assert.True(controller.FollowingLive);
+            Assert.Equal(records[^1].Event.Seq, controller.Scene.Seq);
+        }
+        finally { window.Close(); }
+
+        // One more recorded event reaches the live window: a usage reading, which draws no row in the chat.
+        void Arrive()
+        {
+            var seq = records.Count + 1;
+            var item = new SceneEvent(seq, "fixture:usage-" + seq, Start.AddSeconds(140 + seq), Workspace, Session, HarnessId.ClaudeCode,
+                SceneKind.UsageRead, Observed.Observed, JsonSerializer.SerializeToElement(new { notReported = true }));
+            records.Add(new(item, new("receipt-" + seq, Workspace, item.SourceId, seq),
+                new(ProjectionDisposition.Applied, ExportStatus.NotApplicable, false)));
+            controller.Receive(ReplayDocument.Connected(Workspace, records.ToArray()));
+        }
+    }
+
     /// <summary>Less motion: the chat jumps to the row with no scroll and no glow; the outline shows all the same.</summary>
     [AvaloniaFact]
     public void LessMotionJumpsToTheRowWithNoGlow()

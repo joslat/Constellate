@@ -26,6 +26,8 @@ public sealed partial class MainWindow
     private bool _chatTimerWired;
     private bool _chatGlowOnArrival;
     private bool _chatOutlineHeld;
+    /// <summary>A scroll to a row is asked for and waits for the chat's layout (MainWindow.Conversation.cs).</summary>
+    private bool _chatScrollPending;
     private Color? _chatGlowPending;
     private (TimeSpan Start, Color Color)? _chatGlow;
     private double? _chatOffsetSet;
@@ -37,6 +39,9 @@ public sealed partial class MainWindow
 
     /// <summary>True while the chat scrolls towards a row.</summary>
     internal bool ChatScrolling => _chatScroll.Running;
+
+    /// <summary>True from the moment a scroll to a row is asked for until it ends: the outline and the glow wait for it.</summary>
+    private bool ChatMoving => _chatScrollPending || _chatScroll.Running;
 
     /// <summary>The glow's strength on the reached row now, 0 to 1; 0 when there is none.</summary>
     internal double ChatGlowStrength => _chatGlow is { } glow ? ChatScrollMotion.Glow(ChatClock - glow.Start) : 0;
