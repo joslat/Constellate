@@ -1,6 +1,6 @@
 # Starchart: a visual notation for coding agents
 
-Starchart is the name of the agentic workspace visual language below (named 7 December 2026). It is how Constellate draws what each session was given, what it made with it, and where each rule came from. Designed by Jose Luis Latorre Millas for Constellate.
+Starchart is the name of the agentic workspace visual language below (named 7 December 2026). It is how Constellate draws what each session was given, what it made with it, and where each rule came from. Designed by Jose Luis Latorre Millas for Constellate, with help from Claude and other AI models in polishing its visual metaphors.
 
 ## One grammar, four views
 
