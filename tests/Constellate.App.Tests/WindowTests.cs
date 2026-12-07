@@ -578,6 +578,67 @@ public sealed class WindowTests
         finally { window.Close(); }
     }
 
+    /// <summary>
+    /// "Open in Conversation" on a recorded turn (a words mark or a memory search result) opens that session's conversation at
+    /// that turn: the turn is marked and scrolled into view, not left somewhere below the top of a long chat.
+    /// </summary>
+    [AvaloniaFact]
+    public void OpenInConversationOnARecordedTurnMarksThatTurnAndScrollsToIt()
+    {
+        var events = ReplayTests.Story().Events.ToList();
+        var at = events[^1].At;
+        var seq = events[^1].Seq;
+        // Thirty recorded replies of one session: its conversation is longer than the panel.
+        for (var index = 1; index <= 30; index++)
+        {
+            var when = at.AddSeconds(index);
+            events.Add(events[^1] with
+            {
+                Seq = ++seq, SourceId = "test:reply-" + index, Session = "chat-1", At = when, Kind = SceneKind.TurnEnded, How = Observed.Observed,
+                Payload = JsonSerializer.SerializeToElement(new { Interaction = new { id = "reply-" + index, author = "claude-code", text = "Reply number " + index + ".", at = when } })
+            });
+        }
+        var controller = new ReplayController(ReplayDocument.FromRecordedEvents(events.Select(item => new RecordedEvent(item,
+            new EventReceipt("receipt:" + item.SourceId, item.Workspace, item.SourceId, item.Seq),
+            new EventMetadata(ProjectionDisposition.Applied, ExportStatus.NotApplicable, false)))));
+        controller.Seek(controller.Document.LastSequence);
+        controller.SetView(ReplayView.Timeline);
+        var window = App.CreateWindow(controller);
+        window.Width = 1440; window.Height = 900;
+        window.Show();
+        try
+        {
+            Find<CheckBox>(window, "ReducedMotion").IsChecked = true;
+            Settle();
+            var scroll = Find<ScrollViewer>(window, "ContextDetailsScroll");
+            foreach (var (id, words) in new[] { ("reply-27", "Reply number 27."), ("reply-12", "Reply number 12."), ("reply-27", "Reply number 27.") })
+            {
+                // Selecting the words, as a click on their mark does, shows the turn with the action.
+                controller.SetTab(InspectorTab.Inspector);
+                controller.SelectWords(id);
+                Settle();
+                Assert.Contains("Recorded source turn", Labels(window));
+                Find<Button>(window, "OpenRecordedTurnConversation").RaiseEvent(new Avalonia.Interactivity.RoutedEventArgs(Button.ClickEvent));
+                Settle(); Settle();
+
+                Assert.Equal(InspectorTab.Conversation, controller.Tab);
+                var marked = Assert.Single(window.GetLogicalDescendants().OfType<Border>(), row => row.Classes.Contains("conversation-current"));
+                Assert.Contains(words, marked.GetLogicalDescendants().OfType<TextBlock>().Select(block => block.Text));
+                var top = marked.TranslatePoint(default, scroll)!.Value.Y;
+                Assert.True(scroll.Offset.Y > 0, "The conversation did not scroll to the turn.");
+                Assert.InRange(top, -1, scroll.Viewport.Height - marked.Bounds.Height + 1);
+            }
+            // Opening the session's conversation from the session itself still starts at the top, with no row marked.
+            controller.Select("chat-1", InspectorTab.Inspector);
+            Settle();
+            Find<Button>(window, "OpenConversationSession").RaiseEvent(new Avalonia.Interactivity.RoutedEventArgs(Button.ClickEvent));
+            Settle(); Settle();
+            Assert.DoesNotContain(window.GetLogicalDescendants().OfType<Control>(), row => row.Classes.Contains("conversation-current"));
+            Assert.Equal(0, scroll.Offset.Y);
+        }
+        finally { window.Close(); }
+    }
+
     private static void ShowConnections(Window window)
     {
         // The Workspace opens on the graph; the toggle then offers the summary cards.
