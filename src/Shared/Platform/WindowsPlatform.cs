@@ -75,14 +75,16 @@ internal sealed class WindowsPlatform(PlatformHost host) : IPlatform
 
     public bool IsPrivate(string path)
     {
-        var sid = WindowsIdentity.GetCurrent().User!;
+        using var identity = WindowsIdentity.GetCurrent();
+        var token = WindowsOwnership.Of(identity); var sid = token.User;
         var directory = Directory.Exists(path);
         FileSystemSecurity policy = directory ? new DirectoryInfo(path).GetAccessControl() : new FileInfo(path).GetAccessControl();
         // Read raw null/absent DACL semantics before an empty rule enumeration can hide unrestricted access.
         var raw = new RawSecurityDescriptor(policy.GetSecurityDescriptorBinaryForm(), 0);
         if (!raw.ControlFlags.HasFlag(ControlFlags.DiscretionaryAclPresent) || raw.DiscretionaryAcl is null) return false;
         if (directory && !policy.AreAccessRulesProtected) return false;
-        if (policy.GetOwner(typeof(SecurityIdentifier)) is not { } owner || owner.Value != sid.Value) return false;
+        // The user, or an elevated token's exact default owner (WindowsOwnership); never any other owner.
+        if (policy.GetOwner(typeof(SecurityIdentifier)) is not SecurityIdentifier owner || !WindowsOwnership.Accepts(owner, token)) return false;
         foreach (FileSystemAccessRule rule in policy.GetAccessRules(true, true, typeof(SecurityIdentifier)))
             if (rule.AccessControlType == AccessControlType.Allow && rule.IdentityReference.Value != sid.Value) return false;
         return true;
