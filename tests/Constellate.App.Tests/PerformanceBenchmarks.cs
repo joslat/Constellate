@@ -96,10 +96,12 @@ public sealed class PerformanceBenchmarks
             var checkout = await Synthetic.EnsureAsync("curve-" + size.ToString(CultureInfo.InvariantCulture), size, [], results, ct);
             using var paths = new LiveWorkspaceTests.Paths(shortPath: true);
             var (owner, window, data) = await OpenLiveAsync(results, paths, checkout, size.ToString("N0", CultureInfo.InvariantCulture) + "-event ledger", ct);
-            try { await Measure(results, window, owner.Controller, owner.Ledger, data, ct, playback: size <= 5000); }
+            // Past about 20,000 entries every read of the ledger takes Relate several seconds, and the reader reads once a second:
+            // that far end gets a light pass (fewer runs of each act), enough to draw the curve.
+            try { await Measure(results, window, owner.Controller, owner.Ledger, data, ct, playback: size <= 5000, light: size >= 20000); }
             finally { window.Close(); Frame(); await window.ConnectionShutdown; await owner.DisposeAsync(); }
+            results.Write();
         }
-        results.Write();
     }
 
     /// <summary>
@@ -185,8 +187,9 @@ public sealed class PerformanceBenchmarks
     }
 
     private static async Task Measure(Results results, MainWindow window, ReplayController controller, LiveLedgerSession ledger,
-        string data, CancellationToken ct, bool playback = true)
+        string data, CancellationToken ct, bool playback = true, bool light = false)
     {
+        int Runs(int full) => light ? Math.Max(2, full / 4) : full;
         window.Height = 900; window.Width = 1440; Quiet();
         var scene = controller.Scene;
         var events = controller.Document.Events;
@@ -195,7 +198,7 @@ public sealed class PerformanceBenchmarks
 
         // An idle poll: the reader finds nothing new (once a second while the window follows live work).
         var idle = new List<double>();
-        for (var run = 0; run < 10; run++)
+        for (var run = 0; run < Runs(10); run++)
         {
             Assert.True(await ledger.RefreshAsync(ct));
             var started = Stopwatch.GetTimestamp(); Frame(); idle.Add(Since(started));
@@ -211,13 +214,13 @@ public sealed class PerformanceBenchmarks
         foreach (var view in new[] { ReplayView.Workspace, ReplayView.Timeline })
         {
             controller.ReturnToLive(); Show(window, controller, view); controller.SetTab(InspectorTab.Inspector); Quiet();
-            var (clicks, settle) = Clicks(window, controller, view, 16);
+            var (clicks, settle) = Clicks(window, controller, view, Runs(16));
             results.Add("Click on a mark to Inspector updated (" + view + ")", data, clicks);
             results.Add("Frames while the selection settles (" + view + ")", data, settle);
         }
         // The same with the Conversation tab showing: the chat goes to the row.
         controller.SetView(ReplayView.Timeline); controller.SetTab(InspectorTab.Conversation); Quiet();
-        var (chat, scroll) = Clicks(window, controller, ReplayView.Timeline, 12);
+        var (chat, scroll) = Clicks(window, controller, ReplayView.Timeline, Runs(12));
         results.Add("Click on a mark to chat scroll started (Timeline, Conversation tab)", data, chat);
         results.Add("Frames while the chat scrolls (Timeline, Conversation tab)", data, scroll);
         controller.SetTab(InspectorTab.Inspector); Quiet();
@@ -229,7 +232,7 @@ public sealed class PerformanceBenchmarks
             var steps = new List<double>();
             var middle = Math.Max(0, events.Count / 2 - 12);
             var slider = Find<Slider>(window, "ReplayScrubber");
-            foreach (var item in events.Skip(middle).Take(24))
+            foreach (var item in events.Skip(middle).Take(Runs(24)))
             {
                 var started = Stopwatch.GetTimestamp();
                 slider.Value = item.Seq; Frame();
@@ -277,7 +280,7 @@ public sealed class PerformanceBenchmarks
         {
             Show(window, controller, view); Quiet();
             var ui = new List<double>(); var total = new List<double>();
-            for (var run = 0; run < 6; run++)
+            for (var run = 0; run < Runs(6); run++)
             {
                 var (frame, all) = await LiveEvent(ledger, ledger.Store, controller.Document.Workspace, session, ct);
                 ui.Add(frame); total.Add(all); Quiet();
@@ -288,7 +291,7 @@ public sealed class PerformanceBenchmarks
 
         // The Memory view: shown from the Workspace, then its list and its graph.
         var shown = new List<double>(); var list = new List<double>(); var graph = new List<double>();
-        for (var run = 0; run < 5; run++)
+        for (var run = 0; run < Runs(5); run++)
         {
             controller.SetView(ReplayView.Workspace); Quiet();
             var started = Stopwatch.GetTimestamp(); controller.SetView(ReplayView.Memory); Frame(); shown.Add(Since(started)); Quiet();
