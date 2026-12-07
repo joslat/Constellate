@@ -155,6 +155,16 @@
       "dayEnd": 11,
       "goal": "Advance the desktop app as it was first designed, without putting the submission at risk: each piece on a side branch, checked by an agent that did not write it, merged only when the full app tests pass.",
       "doneWhen": "Each task here names the original plan or design it comes from, and is either merged with its tests or waiting for the owner."
+    },
+    {
+      "no": 10,
+      "key": "walk",
+      "name": "Walk along with me: the guide and the tutorial video",
+      "days": "Tue 8 to Thu 10 Dec",
+      "dayStart": 8,
+      "dayEnd": 10,
+      "goal": "A person goes from nothing to Constellate working for them: install, set up Claude Code, a workspace, a first session, memories said once and approved, the memories in the list, mixed and graph views, a continuation and a new session using them, and the Overseer keeping the work going. A written guide with annotated screenshots, then a tutorial video with voice-over built from the same take; Relate named wherever it acts. The two-minute submission film and the tutorial share the footage.",
+      "doneWhen": "The guide and the video are linked from the README and the entry, and every step in them was done as shown."
     }
   ],
   "tasks": [
@@ -531,7 +541,19 @@
     { "id": "W22", "phase": 5, "order": 91, "title": "The walkthrough's memory, as a store you can query",
       "what": "The ledger of the recorded walkthrough, committed as a Relate store beside the others, with three saved queries: what each session received from each level of memory, the Overseer's messages and the permission they were sent under, and the path from a file back to the sentence you approved. The numbers check reads them back, so the README, the film and the store agree. Replaces V4 (the old loop store refresh).",
       "doneWhen": "A committed .rl store from the recorded take, its queries in the README, the numbers check green.",
-      "owner": "Claude", "lane": "App", "est": 1, "deps": ["W10"], "status": "todo", "needs": "", "needsWhat": "", "jury": ["relate", "working"], "stretch": "" }
+      "owner": "Claude", "lane": "App", "est": 1, "deps": ["W10"], "status": "todo", "needs": "", "needsWhat": "", "jury": ["relate", "working"], "stretch": "" },
+    { "id": "G0", "phase": 10, "order": 92, "title": "Starchart: name the visual language",
+      "what": "The owner, 7 December, liked Starchart. The visual language for coding agents is named Starchart (a visual notation for coding agents; the Night theme is its colours). Renamed in the docs, the guide, the film captions and the README; the design doc keeps its file name with the new title. The owner is credited as its designer in the doc.",
+      "doneWhen": "Starchart is the name used everywhere the visual language is named.",
+      "owner": "Claude", "lane": "Docs", "est": 1, "deps": [], "status": "todo", "needs": "", "needsWhat": "", "jury": ["creative"], "stretch": "" },
+    { "id": "G1", "phase": 10, "order": 93, "title": "The written guide: walk along with me",
+      "what": "docs/walkthrough/: install (fresh clone into an empty folder), set up and check Claude Code, the one command for the pinned Relate, start the app, create a workspace, a first session, the first implementation, exactly what to tell Claude so it proposes memories and how you approve them, the memories in the list, mixed and graph views, a continuation and a new session using them, the Overseer keeping the work going under your permission, and a short Starchart section (most important marks first). Annotated screenshots (callouts and arrows) from the recorded take; Relate named wherever it acts. The skeleton, the install part and Starchart start now; the screenshots come from the take.",
+      "doneWhen": "A person can follow it from nothing to the Overseer at work; every screenshot is from the take; linked from the README.",
+      "owner": "Claude", "lane": "Docs", "est": 1, "deps": ["W10", "I1", "G0"], "status": "todo", "needs": "", "needsWhat": "", "jury": ["working", "useful", "relate"], "stretch": "" },
+    { "id": "G2", "phase": 10, "order": 94, "title": "The tutorial video, with voice-over",
+      "what": "From the guide and the take: the footage, annotated screenshots with arrows explaining the interface, Starchart in a short segment, and a voice-over read from the guide (the owner's voice, or an AI voice labelled as such). The owner uploads it to YouTube; Claude prepares the file, title, description and chapters, and links it from the docs and the entry.",
+      "doneWhen": "The video plays from its link, logged out, and is linked from the README, the guide and the entry.",
+      "owner": "Both", "lane": "Docs", "est": 1, "deps": ["G1"], "status": "todo", "needs": "", "needsWhat": "", "jury": ["working", "useful", "creative"], "stretch": "" }
   ],
   "parked": [
     {
