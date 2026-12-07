@@ -59,3 +59,9 @@ clean install on another computer.
   records no delivery, yet the summaries it returned are each item's literal first line up to 160 characters, so short
   items come back whole. The model quoted the approved words exactly; the ledger recorded nothing received. Being fixed:
   an item whose words list_decisions returns whole is recorded as delivered, as read_decision is.
+- Finding 8, first attempt parked (branch lane/list-delivery): recording what list_decisions returns whole as delivered
+  broke the live checkpoint loop's canonical check (a fixer that lists, then reads a one-line rule) and made the drawn and
+  stored paths disagree, so it was not merged. Chosen instead: list_decisions returns no words (key, kind, scope, state),
+  so words reach a session only through read_decision, which records the delivery. Until then this is a known gap; in the
+  recorded walk the sessions read with read_decision.
+- Finding 7 (the memory guidance) merged into lane/continue-task and goes to main with it.
