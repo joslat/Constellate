@@ -1,3 +1,5 @@
+using System.Reflection;
+using System.Text;
 using System.Text.Json;
 using Avalonia.Controls;
 using Avalonia.Headless.XUnit;
@@ -20,6 +22,13 @@ public sealed class OverseerStandingTests(ITestOutputHelper output)
     private const string GiveWorkspace = "Let the Overseer keep sessions going in this workspace";
     private const string KeepGoing = "Keep going until every step is ticked";
     private const string Overseer = "OVERSEER · PLAN";
+    private const string Ticked = "Every step in PLAN.md is ticked. The Overseer stopped; nothing more is sent to this session by itself.";
+    private const string Unavailable = "The recorded plan's text is not available. The Overseer stopped; nothing more is sent to this session by itself.";
+    private const string WrittenOutside =
+        "The latest PLAN.md was written by a session Constellate did not start. The Overseer does not send it by itself; Send is yours.";
+    private const string StoppedHere = "You stopped the Overseer for this session. Your workspace permission still applies to the others.";
+    private const string OutsideSession = "outside-session";
+    private const string OutsidePlan = "outside-plan";
 
     private static string Plan(params bool[] ticked)
     {
@@ -37,18 +46,22 @@ public sealed class OverseerStandingTests(ITestOutputHelper output)
 
     /// <summary>
     /// Given once on the Overseer card, the permission is recorded in the ledger, the header says so, and each later stop with
-    /// steps open is answered with no click, until every step is ticked. Each message is captioned as sent under the workspace
-    /// permission, n of N. Take back, beside the header line, records the revocation and nothing more is sent.
+    /// steps open is answered with no click, until every step is ticked: that ends the run for the session. Each message is
+    /// captioned as sent under the workspace permission, n of N. After an owner's message the session adds a step and stops with
+    /// it open: nothing is sent by itself, and Send stays the owner's. Take back, beside the header line, records the revocation.
     /// </summary>
     [AvaloniaFact]
-    public async Task GivenOnceTheOverseerSendsWithNoClickUntilEveryStepIsTickedAndTakeBackEndsIt()
+    public async Task GivenOnceTheOverseerSendsWithNoClickUntilEveryStepIsTickedWhichEndsItsRunAndTakeBackEndsIt()
     {
+        const string Docs = "- [ ] Write the docs\n";
         await using var work = await OverseerPlanTests.PlanWork.OpenAsync(output, control =>
         {
             control.Writes(1, ("PLAN.md", Plan(false, false, false)));
             control.Writes(2, ("src/Importer.cs", "class Importer {}\n"), ("PLAN.md", Plan(true, false, false)));
             control.Writes(3, ("src/Exporter.cs", "class Exporter {}\n"), ("PLAN.md", Plan(true, true, false)));
             control.Writes(4, ("tests/RoundTripTests.cs", "class RoundTripTests {}\n"), ("PLAN.md", Plan(true, true, true)));
+            // The owner's own message, the fifth turn: the session adds a step and leaves it open.
+            control.Writes(5, ("PLAN.md", Plan(true, true, true) + Docs));
         });
         var controller = work.Controller;
         var session = await work.StartSessionAsync(Brief);
@@ -73,8 +86,7 @@ public sealed class OverseerStandingTests(ITestOutputHelper output)
 
         // Each stop with steps open is answered with no click: three messages, one permission for this session, under the grant.
         await work.TurnAsync(3, "the third message's turn ended");
-        await work.UntilAsync(() => work.Named("OverseerWorkspaceNotice") == "Every step in PLAN.md is ticked. Nothing was sent at this stop.",
-            "the plan was all ticked");
+        await work.UntilAsync(() => work.Named("OverseerWorkspaceNotice") == Ticked, "the plan was all ticked");
         var sent = Sent(controller);
         Assert.Equal(3, sent.Length);
         Assert.All(sent, command => Assert.Equal((grant.Source, true, 5), (command.OverseerPlan!.Grant, command.OverseerPlan.Standing, command.OverseerPlan.Cap)));
@@ -96,6 +108,22 @@ public sealed class OverseerStandingTests(ITestOutputHelper output)
         Assert.Equal(new[] { 1, 2, 3 }.Select(n => "Overseer · sent on your behalf · under your workspace permission · " + n + " of 5"),
             work.Bubbles("RecordedFollowUpText").Select(bubble => bubble[0]));
         OverseerPlanTests.Capture(work.Window, "overseer-standing-chat-under-workspace-permission-1440x900.png");
+
+        // Every step ticked ended the run: after the owner's message the session stops with a new step open, and nothing is
+        // sent by itself within the cap. The draft is offered for Send, which the owner presses once.
+        await work.SendAsync(session, "Add a step for the docs.");
+        var docs = "You stopped with step 4 open. " + Questions + " Next: step 4: Write the docs.\nPractices you received: none current.";
+        await work.UntilAsync(() => work.Named("OverseerPlanDraft") == docs, "the new open step was offered to the owner");
+        for (var pass = 0; pass < 3; pass++) await work.QuietAsync();
+        Assert.Equal(3, Sent(controller).Length);
+        Assert.Equal(Ticked, work.Named("OverseerWorkspaceNotice"));
+        Assert.Contains("Send", work.OverseerRows());
+        Assert.DoesNotContain(KeepGoing, work.OverseerRows());
+        work.Press("OverseerPlanSend");
+        var once = await work.TurnAsync(4, "the owner's Send turn ended");
+        Assert.Equal((docs, false, 1, (string?)null), (once.Text, once.OverseerPlan!.Standing, once.OverseerPlan.Ordinal, once.OverseerPlan.Grant));
+        for (var pass = 0; pass < 2; pass++) await work.QuietAsync();
+        Assert.Equal(4, Sent(controller).Length);
 
         // Take back, beside the header line: the revocation is recorded and the line goes.
         work.Inspect(session);
@@ -170,8 +198,7 @@ public sealed class OverseerStandingTests(ITestOutputHelper output)
         Assert.Equal("Keeps this session going under your workspace permission · 1 of 2 messages sent", work.Named("OverseerPlanWorkspace"));
         work.Press("OverseerPlanStopSession");
         await work.UntilAsync(() => controller.Scene.OverseerStopped(third.Id, grant.Source), "the stop was recorded");
-        Assert.Equal("You stopped the Overseer for this session. Your workspace permission still applies to the others.",
-            work.Named("OverseerWorkspaceStopped"));
+        Assert.Equal(StoppedHere, work.Named("OverseerWorkspaceStopped"));
         work.Release(2);
         await work.TurnAsync(4, "the held message's turn ended");
         await work.UntilAsync(() => work.Named("OverseerPlanDraft") == Draft(1, 2, 3), "the stop was offered to the owner");
@@ -185,27 +212,73 @@ public sealed class OverseerStandingTests(ITestOutputHelper output)
     }
 
     /// <summary>
-    /// A PLAN.md written by a session Constellate did not start: with the permission in force the Overseer sends nothing by
-    /// itself, to that session or to the one Constellate started. The owner keeps Send.
+    /// The narrowest word wins over "Keep going" too: the owner gives "Keep going" to a session, then the workspace permission,
+    /// then revokes "Keep going". The revocation is recorded as the owner's stop for that session under the grant, so the
+    /// workspace permission does not take the session over with no click; it stays in force for the others, and the owner keeps
+    /// Send and Keep going there.
+    /// </summary>
+    [AvaloniaFact]
+    public async Task RevokingKeepGoingUnderTheWorkspacePermissionStopsTheOverseerForThatSession()
+    {
+        await using var work = await OverseerPlanTests.PlanWork.OpenAsync(output, control =>
+        {
+            control.Writes(1, ("PLAN.md", Plan(false, false, false)));
+            control.Hold(2);
+        });
+        var controller = work.Controller;
+        var session = await work.StartSessionAsync(Brief);
+        work.Inspect(session);
+        await work.UntilAsync(() => work.Named("OverseerPlanDraft") is not null, "the Overseer drafted a follow-up");
+
+        // Keep going for this session; its first message is held by the session.
+        work.Press("OverseerPlanKeepGoing");
+        await work.UntilAsync(() => Sent(controller).Length == 1 && work.Messages().Length == 2, "the first message reached the session");
+
+        // The workspace permission, given in Settings while Keep going holds this session.
+        work.Press("SettingsButton");
+        work.Press("SettingsOverseerGive");
+        // Recorded, and the window is ready for the owner's next change to the permission.
+        await work.UntilAsync(() => controller.Scene.OverseerWorkspaceGrant is not null && Row(work).IsVisible &&
+            work.Window.GetLogicalDescendants().OfType<Button>().Single(button => button.Name == "OverseerStandingTakeBack").IsEnabled,
+            "the permission was recorded");
+        var grant = controller.Scene.OverseerWorkspaceGrant!;
+        work.Press("CloseSettings");
+        work.Inspect(session);
+        Assert.Equal(KeepGoing + " · allowed · 4 of 5 messages left", work.Named("OverseerPlanStanding"));
+        Assert.Null(work.Named("OverseerPlanWorkspace"));
+
+        // Revoked: the window holds the stop at once, and the ledger records it as the owner's stop for this session.
+        work.Press("OverseerPlanRevoke");
+        Assert.Null(work.Named("OverseerPlanStanding"));
+        Assert.Contains(StoppedHere, new[] { work.Named("OverseerWorkspaceNotice"), work.Named("OverseerWorkspaceStopped") });
+        await work.UntilAsync(() => controller.Scene.OverseerStopped(session.Id, grant.Source), "the stop was recorded");
+        Assert.Equal(StoppedHere, work.Named("OverseerWorkspaceStopped"));
+        Assert.Equal(new[] { (OverseerPermissionEvent.Workspace, true, (string?)null), (OverseerPermissionEvent.Session, false, session.Id) },
+            Permissions(controller).Select(fact => (fact.Level, fact.Granted, fact.Session)));
+
+        // The held turn ends with every step open: nothing is sent by itself, and the stop is offered to the owner.
+        work.Release(2);
+        await work.TurnAsync(1, "the held message's turn ended");
+        await work.UntilAsync(() => work.Named("OverseerPlanDraft") == Draft(1, 2, 3), "the stop was offered to the owner");
+        for (var pass = 0; pass < 3; pass++) await work.QuietAsync();
+        Assert.Single(Sent(controller));
+        Assert.Equal(grant.Source, controller.Scene.OverseerWorkspaceGrant?.Source);
+        Assert.Contains("Send", work.OverseerRows());
+        Assert.Contains(KeepGoing, work.OverseerRows());
+    }
+
+    /// <summary>
+    /// A PLAN.md written by a session Constellate did not start, whose text no reader here can read: with the permission in
+    /// force there is nothing to quote, so the run ends for the session Constellate started, and nothing is sent by itself to it
+    /// or to the outside session.
     /// </summary>
     [AvaloniaFact]
     public async Task APlanWrittenBySessionConstellateDidNotStartIsNeverSentByItself()
     {
         await using var work = await OverseerPlanTests.PlanWork.OpenAsync(output, control => control.Writes(1, ("PLAN.md", Plan(false, false))));
         var controller = work.Controller;
-        var ct = TestContext.Current.CancellationToken;
         var session = await work.StartSessionAsync(Brief);
-
-        // A session started outside Constellate, as a hook recorder reports one, writes the latest PLAN.md.
-        const string outside = "outside-session";
-        var store = work.Owner.Ledger.Store;
-        var started = await store.RecordAsync(Outside(work, SceneKind.SessionStarted, "outside:start", new { role = "Coding" }),
-            new(work.Owner.Workspace, outside, HarnessId.ClaudeCode, "outside-observer", Observed.Observed, EventCapabilities.Lifecycle), ct);
-        var written = await store.RecordAsync(Outside(work, SceneKind.FileWritten, "outside:plan",
-                new { Artifact = new { id = "outside-plan", path = OverseerPlanFollowUp.PlanPath, digest = "sha256:" + new string('d', 64) } }),
-            new(work.Owner.Workspace, outside, HarnessId.ClaudeCode, "outside-observer", Observed.Observed, EventCapabilities.Files), ct);
-        Assert.Equal((ProjectionDisposition.Applied, ProjectionDisposition.Applied), (started.Metadata.Projection, written.Metadata.Projection));
-        await work.UntilAsync(() => WorkPlan.Versions(controller.Scene)[^1].Session == outside, "the outside plan was recorded");
+        await RecordOutsidePlanAsync(work);
 
         work.Press("SettingsButton");
         work.Press("SettingsOverseerGive");
@@ -213,17 +286,69 @@ public sealed class OverseerStandingTests(ITestOutputHelper output)
         work.Press("CloseSettings");
         work.Inspect(session);
         await work.UntilAsync(() => work.Named("OverseerWorkspaceNotice") is not null, "the Overseer looked at the stop");
-        output.WriteLine("Notice: " + work.Named("OverseerWorkspaceNotice"));
-        Assert.Contains(work.Named("OverseerWorkspaceNotice"), new[]
-        {
-            "The recorded plan's text is not available. Nothing was sent at this stop.",
-            "The latest PLAN.md was written by a session Constellate did not start. The Overseer does not send it by itself; Send is yours."
-        });
+        Assert.Equal(Unavailable, work.Named("OverseerWorkspaceNotice"));
         for (var pass = 0; pass < 3; pass++) await work.QuietAsync();
         Assert.Empty(Sent(controller));
-        Assert.DoesNotContain(controller.Scene.SessionCommands.Values, command => command.Session == outside);
+        Assert.DoesNotContain(controller.Scene.SessionCommands.Values, command => command.Session == OutsideSession);
         Assert.Equal(new[] { Brief }, work.Messages());
     }
+
+    /// <summary>
+    /// The outside branch itself: the latest PLAN.md, written by a session Constellate did not start, can be read, so the
+    /// Overseer has a draft with a step open. With the permission in force it still sends nothing by itself and says why, and
+    /// Send stays the owner's. No reader in the app reads a file such a session wrote, so the test hands the window those bytes.
+    /// </summary>
+    [AvaloniaFact]
+    public async Task AReadablePlanWrittenBySessionConstellateDidNotStartGetsSendOnlyUnderTheWorkspacePermission()
+    {
+        await using var work = await OverseerPlanTests.PlanWork.OpenAsync(output, control => control.Writes(1, ("PLAN.md", Plan(false, false))));
+        var controller = work.Controller;
+        var session = await work.StartSessionAsync(Brief);
+        await RecordOutsidePlanAsync(work);
+
+        // The window tries the outside version and cannot read it; then it is handed what the outside session wrote.
+        work.Inspect(session);
+        await work.UntilAsync(() => PlanBytes(work.Window).ContainsKey(OutsidePlan) && work.Named("PlanUnavailable") is not null,
+            "the window tried the outside version");
+        Assert.Equal("The recorded plan's text: not reported.", work.Named("PlanUnavailable"));
+        PlanBytes(work.Window)[OutsidePlan] = Encoding.UTF8.GetBytes(Plan(true, false));
+
+        work.Press("SettingsButton");
+        work.Press("SettingsOverseerGive");
+        await work.UntilAsync(() => controller.Scene.OverseerWorkspaceGrant is not null, "the permission was recorded");
+        work.Press("CloseSettings");
+        work.Inspect(session);
+        await work.UntilAsync(() => work.Named("OverseerWorkspaceNotice") is not null, "the Overseer looked at the stop");
+        Assert.Equal(WrittenOutside, work.Named("OverseerWorkspaceNotice"));
+        Assert.Equal("The latest PLAN.md was written by a session Constellate did not start. Read its step before you send it.",
+            work.Named("OverseerPlanOutside"));
+        Assert.Equal(Draft(2), work.Named("OverseerPlanDraft"));
+        Assert.Contains("Send", work.OverseerRows());
+        Assert.DoesNotContain(KeepGoing, work.OverseerRows());
+        for (var pass = 0; pass < 3; pass++) await work.QuietAsync();
+        Assert.Empty(Sent(controller));
+        Assert.DoesNotContain(controller.Scene.SessionCommands.Values, command => command.Session == OutsideSession);
+        Assert.Equal(new[] { Brief }, work.Messages());
+        Assert.Equal(WrittenOutside, work.Named("OverseerWorkspaceNotice"));
+    }
+
+    /// <summary>A session started outside Constellate, as a hook recorder reports one, writes the latest PLAN.md.</summary>
+    private static async Task RecordOutsidePlanAsync(OverseerPlanTests.PlanWork work)
+    {
+        var ct = TestContext.Current.CancellationToken;
+        var store = work.Owner.Ledger.Store;
+        var started = await store.RecordAsync(Outside(work, SceneKind.SessionStarted, "outside:start", new { role = "Coding" }),
+            new(work.Owner.Workspace, OutsideSession, HarnessId.ClaudeCode, "outside-observer", Observed.Observed, EventCapabilities.Lifecycle), ct);
+        var written = await store.RecordAsync(Outside(work, SceneKind.FileWritten, "outside:plan",
+                new { Artifact = new { id = OutsidePlan, path = OverseerPlanFollowUp.PlanPath, digest = "sha256:" + new string('d', 64) } }),
+            new(work.Owner.Workspace, OutsideSession, HarnessId.ClaudeCode, "outside-observer", Observed.Observed, EventCapabilities.Files), ct);
+        Assert.Equal((ProjectionDisposition.Applied, ProjectionDisposition.Applied), (started.Metadata.Projection, written.Metadata.Projection));
+        await work.UntilAsync(() => WorkPlan.Versions(work.Controller.Scene)[^1].Session == OutsideSession, "the outside plan was recorded");
+    }
+
+    /// <summary>The window's recorded plan bytes, by version. The app has no reader for a file an outside session wrote.</summary>
+    private static Dictionary<string, byte[]?> PlanBytes(MainWindow window) => (Dictionary<string, byte[]?>)typeof(MainWindow)
+        .GetField("_planBytes", BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(window)!;
 
     /// <summary>
     /// "For every workspace": with the general setting on, opening a workspace with no permission of its own records one grant
@@ -283,6 +408,6 @@ public sealed class OverseerStandingTests(ITestOutputHelper output)
     private static OverseerPermissionFact[] Permissions(ReplayController controller) => controller.Scene.OverseerPermissions.ToArray();
 
     private static SceneEvent Outside(OverseerPlanTests.PlanWork work, SceneKind kind, string source, object payload) =>
-        new(0, source, DateTimeOffset.UtcNow, work.Owner.Workspace, "outside-session", HarnessId.ClaudeCode, kind, Observed.Observed,
+        new(0, source, DateTimeOffset.UtcNow, work.Owner.Workspace, OutsideSession, HarnessId.ClaudeCode, kind, Observed.Observed,
             JsonSerializer.SerializeToElement(payload));
 }

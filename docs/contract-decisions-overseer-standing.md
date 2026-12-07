@@ -23,15 +23,20 @@ on the ui so that it goes to the chat interface?"
    going until every step is ticked") still works that way.
 2. **Sent with no click.** While a workspace permission is in force and a session Constellate started stops with plan
    steps open, the Overseer sends its draft by itself, under the same stop rules as the per-session permission: a failed
-   or interrupted turn, the cap, every step ticked, the owner taking it back. The message names the grant and its cap
+   or interrupted turn, the cap, every step ticked, the owner taking it back. Each of these ends the run for that session,
+   as it ends "Keep going", and so does a recorded plan whose text cannot be read (nothing to quote); after an owner's
+   message the session gets Send only. The message names the grant and its cap
    (`OverseerPlan.grant`, `OverseerPlan.cap`) and is captioned "Overseer · sent on your behalf · under your workspace
    permission · n of N". The text is the same fixed template; the permission changes who presses Send, not what is sent.
 3. **A general default.** "For every workspace: let the Overseer keep sessions going" is a personal setting in
    `settings.json`, not a ledger fact. When a workspace opens with it on and the workspace has no permission fact of its
    own, the app records one grant with origin "from your general settings", once. It can be taken back in that workspace
-   alone, and then it is never applied there again.
+   alone, and then it is never applied there again. It is the owner's choice in the panel only: unlike the other settings
+   it has no environment variable, so a process environment can never record a grant "from your general settings".
 4. **The narrowest word wins.** "Stop for this session" records a session stop under the grant in force; that session
-   stays stopped while the grant lasts. A workspace revocation beats the general default.
+   stays stopped while the grant lasts. Revoking the per-session "Keep going" while a workspace grant is in force records
+   the same stop, by the owner's click, so the grant does not take that session over with no click. A workspace
+   revocation beats the general default.
 5. **The cap is the owner's.** "Messages per session", 1 to 10, default 5 (the cap of 6 December). A grant records the
    cap it was given with; a standing message carries its cap when it is not five; a message recorded before this change
    reads as before, with the cap of five.
@@ -70,11 +75,14 @@ constraint: the event's source is already unique.
   store): general once, revocation beats general, session stop, grant in force with its cap, one permission per session,
   the per-session permission with a chosen cap, and a forged owner staying raw-only.
 - `OverseerStandingTests` (app, headless, live workspace with the controlled Claude Code child): automatic sends with no
-  click and each stop rule (every step ticked, the cap, a failed turn, a session you stopped, Take back), no automatic send
-  when the latest plan was written by a session Constellate did not start, and the general default recorded once and not
-  again after a revocation, across a reopened window.
+  click and each stop rule (every step ticked, ending the run so that a later stop after an owner's message gets Send only;
+  the cap; a failed turn; a session you stopped; Take back), revoking "Keep going" under the workspace grant recorded as a
+  stop for that session, no automatic send when the latest plan was written by a session Constellate did not start
+  (unreadable, which ends the run, and readable, which keeps Send only; the test hands the window the outside bytes, since
+  no reader in the app reads them), and the general default recorded once and not again after a revocation, across a
+  reopened window.
 - `AppSettingsTests` (app): the settings catalog and store (round trip, defaults, environment override, unknown keys
-  ignored) and the panel built from them.
+  ignored, no environment variable for the general permission) and the panel built from them.
 - `ClickSettingTests` (app, headless): "Click opens: Inspector · Chat" routing a click on a file, a check, a session, a reply
   and an Overseer message to the Conversation at that row, and a rule revision or a delivery to the Inspector.
 
@@ -83,3 +91,10 @@ constraint: the event's source is already unique.
 - Permissions 2 to 7 of the design (ask for the checks, answer "shall I continue?", retry, start the next session, quiet
   hours, tell me). They are written down in the design with their caps and risks; none is built.
 - A cap in money. Messages are the cap that can be enforced today.
+
+## Limits
+
+- Why a run ended under the workspace grant is held in the window only: after a reopen, a run that ended because a
+  message was not confirmed or could not be sent, a turn failed, every step was ticked or the plan could not be read starts
+  afresh from the session's latest stop (the cap and a session stop are read from the ledger and hold), and no ledger write
+  is added for it.

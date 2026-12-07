@@ -13,7 +13,8 @@ namespace Constellate.App;
 /// workspace opens, it is recorded in the workspace's ledger. While it is in force, a line under the header says so with Take
 /// back beside it, and when a session Constellate started stops with plan steps open, the Overseer sends its draft by itself,
 /// under the same stop rules as "Keep going": a failed or interrupted turn, the cap, every step ticked, the owner taking it back.
-/// The owner's narrower word wins: "Stop for this session" keeps one session stopped. It asks; it approves nothing.
+/// The owner's narrower word wins: "Stop for this session", or revoking "Keep going" for a session, keeps one session stopped.
+/// It asks; it approves nothing.
 /// </summary>
 public sealed partial class MainWindow
 {
@@ -196,9 +197,10 @@ public sealed partial class MainWindow
 
     /// <summary>
     /// Under the workspace grant, answers each new stop of a session Constellate started once, with no click: its draft is sent
-    /// while steps are open and the cap allows. A failed or interrupted turn, or the cap, ends the run for that session; a plan
-    /// written by a session Constellate did not start, a ticked plan or no draft sends nothing at that stop. A session the owner
-    /// stopped, or one under a permission given in the window, is left to the owner's narrower word.
+    /// while steps are open and the cap allows. A failed or interrupted turn, the cap, every step ticked or a plan whose text is
+    /// not available ends the run for that session, as "Keep going" ends; a plan written by a session Constellate did not start,
+    /// no recorded plan or no draft sends nothing at that stop. A session the owner stopped, or one under a permission given in
+    /// the window, is left to the owner's narrower word.
     /// </summary>
     private void AdvanceOverseerWorkspace()
     {
@@ -222,8 +224,18 @@ public sealed partial class MainWindow
             run.AnsweredStop = stop.Id;
             var sent = SentUnderGrant(session.Id, grant.Source);
             var cap = CapOf(grant);
-            if (plan is null) { run.Notice = "The recorded plan's text is not available. Nothing was sent at this stop."; continue; }
-            if (plan.Open.Count == 0) { run.Notice = "Every step in PLAN.md is ticked. Nothing was sent at this stop."; continue; }
+            if (plan is null)
+            {
+                // No plan yet is not an end: a later turn may write one. A recorded plan that cannot be read leaves nothing to quote.
+                if (WorkPlan.Versions(scene).Count == 0) run.Notice = "No PLAN.md is recorded. Nothing was sent at this stop.";
+                else run.Ended = "The recorded plan's text is not available. The Overseer stopped; nothing more is sent to this session by itself.";
+                continue;
+            }
+            if (plan.Open.Count == 0)
+            {
+                run.Ended = "Every step in PLAN.md is ticked. The Overseer stopped; nothing more is sent to this session by itself.";
+                continue;
+            }
             if (plan.WrittenOutside)
             {
                 run.Notice = "The latest PLAN.md was written by a session Constellate did not start. The Overseer does not send it by itself; Send is yours.";
@@ -244,7 +256,8 @@ public sealed partial class MainWindow
             var source = grant.Source;
             Dispatcher.UIThread.Post(() =>
             {
-                if (_windowClosed || WorkspaceGrantInForce()?.Source != source || _controller.Scene.OverseerStopped(session.Id, source)) return;
+                if (_windowClosed || run.Ended is not null || WorkspaceGrantInForce()?.Source != source ||
+                    _controller.Scene.OverseerStopped(session.Id, source)) return;
                 var sending = _sessionCommandAction.IsCompleted && workspace.CanSendOverseerPlan(session)
                     ? SubmitOwnedCommand(workspace, session, draft.Prompt, retry: false, plan: draft, keepChatFocus: true) : null;
                 if (sending is null) { EndWorkspaceRun(run, "The Overseer stopped: the next message could not be sent."); return; }
@@ -258,6 +271,24 @@ public sealed partial class MainWindow
             return;
         }
     }
+
+    /// <summary>
+    /// The owner revokes "Keep going" for one session. The narrowest word wins: while a workspace grant is in force, the
+    /// revocation is also recorded as the owner's "Stop for this session" under it, so the grant does not take the session over
+    /// with no click. The window holds the stop at once, before the ledger confirms it.
+    /// </summary>
+    private void RevokeOverseerPlan(SessionNode session)
+    {
+        _overseerPlanGrant = null;
+        if (WorkspaceGrantInForce() is { } grant && !_controller.Scene.OverseerStopped(session.Id, grant.Source))
+        {
+            RunFor(session.Id, grant.Source).Ended = StoppedForSession;
+            ChangeOverseerPermission(workspace => workspace.StopOverseerForSessionAsync(session.Id, _windowLifetime.Token));
+        }
+        Refresh(this, EventArgs.Empty);
+    }
+
+    private const string StoppedForSession = "You stopped the Overseer for this session. Your workspace permission still applies to the others.";
 
     private void EndWorkspaceRun(WorkspaceRun run, string notice)
     {
@@ -288,7 +319,7 @@ public sealed partial class MainWindow
         if (_overseerPlanGrant?.Session == session.Id) return false;
         if (scene.OverseerStopped(session.Id, grant.Source))
         {
-            Detail("You stopped the Overseer for this session. Your workspace permission still applies to the others.", name: "OverseerWorkspaceStopped");
+            Detail(StoppedForSession, name: "OverseerWorkspaceStopped");
             return false;
         }
         var run = _workspaceRuns.GetValueOrDefault((session.Id, grant.Source));

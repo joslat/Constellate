@@ -156,11 +156,7 @@ public sealed partial class MainWindow
         {
             var left = grant.Cap - SentUnder(grant);
             Detail(KeepGoing + " · allowed · " + left + " of " + grant.Cap + " messages left", name: "OverseerPlanStanding");
-            AddControl("Revoke permission", "OverseerPlanRevoke", () =>
-            {
-                _overseerPlanGrant = null;
-                Refresh(this, EventArgs.Empty);
-            });
+            AddControl("Revoke permission", "OverseerPlanRevoke", () => RevokeOverseerPlan(session));
         }
         else if (draft is not null)
         {

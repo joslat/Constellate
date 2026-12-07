@@ -39,7 +39,9 @@ public sealed record OverseerPlanFollowUp(string Plan, IReadOnlyList<int> Open, 
     /// <summary>The most messages one standing permission can admit, whatever cap the owner chose.</summary>
     public const int MaxCap = 10;
 
-    /// <summary>The cap of a standing permission: the messages it admits to this session. 1 for a message given once.</summary>
+    /// <summary>The cap of a standing permission: the messages it admits to this session, 1 to 10. Only a standing message writes
+    /// it, and only when it is not <see cref="StandingCap"/> or the message names a <see cref="Grant"/>; a message without it,
+    /// one given once included, reads as <see cref="StandingCap"/>. A message given once is limited by its ordinal, always 1.</summary>
     public int Cap { get; init; } = StandingCap;
 
     /// <summary>The source of the recorded workspace grant this message was sent under, or null for a permission given in the

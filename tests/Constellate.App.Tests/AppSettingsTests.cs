@@ -29,7 +29,9 @@ public sealed class AppSettingsTests
             Assert.False(string.IsNullOrWhiteSpace(setting.Help));
             Assert.False(string.IsNullOrWhiteSpace(setting.Applies));
             Assert.Equal(setting.Default, setting.Normalize(setting.Default));
-            Assert.StartsWith("CONSTELLATE_", setting.EnvironmentVariable, StringComparison.Ordinal);
+            // The setting that grants the Overseer a permission is changed in the panel only; every other one has its variable.
+            if (setting.Key == SettingsCatalog.OverseerEveryWorkspace) Assert.Null(setting.EnvironmentVariable);
+            else Assert.StartsWith("CONSTELLATE_", setting.EnvironmentVariable, StringComparison.Ordinal);
         });
         var cap = SettingsCatalog.Get(SettingsCatalog.OverseerMessagesPerSession);
         Assert.Equal(("5", 1, 10), (cap.Default, cap.Min, cap.Max));
@@ -86,7 +88,8 @@ public sealed class AppSettingsTests
             """);
         var environment = new Dictionary<string, string>
         {
-            ["CONSTELLATE_OVERSEER_MESSAGES_PER_SESSION"] = "3", ["CONSTELLATE_CLICK_OPENS"] = "everywhere"
+            ["CONSTELLATE_OVERSEER_MESSAGES_PER_SESSION"] = "3", ["CONSTELLATE_CLICK_OPENS"] = "everywhere",
+            ["CONSTELLATE_OVERSEER_EVERY_WORKSPACE"] = "on"
         };
         var settings = new AppSettings(path, name => environment.GetValueOrDefault(name));
         // The variable wins and says so; a value the setting does not take is ignored, in the file or in the environment.
@@ -95,7 +98,9 @@ public sealed class AppSettingsTests
         Assert.Equal("conversation", settings.Value(SettingsCatalog.ClickOpens));
         Assert.Null(settings.OverriddenBy(SettingsCatalog.ClickOpens));
         Assert.Equal("off", settings.Value(SettingsCatalog.LessMotion));
+        // No variable gives the Overseer a permission "from your general settings": that choice is made in the panel only.
         Assert.Equal("off", settings.Value(SettingsCatalog.OverseerEveryWorkspace));
+        Assert.Null(settings.OverriddenBy(SettingsCatalog.OverseerEveryWorkspace));
         Assert.Equal(new[] { SettingsCatalog.ClickOpens, SettingsCatalog.OverseerMessagesPerSession }, settings.Saved.Keys.Order(StringComparer.Ordinal));
         // Saving drops what is unknown and keeps your choice under the variable for when it is gone.
         settings.Set(SettingsCatalog.LessMotion, "on");

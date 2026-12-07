@@ -24,10 +24,10 @@ marked.
 | Workspace | Settings → The Overseer → "In this workspace", or the Overseer card | Every session Constellate starts in this workspace, each with its own cap | Built (7 December, `lane/settings-standing`; reaches `main` after review) |
 | General | Settings → The Overseer → "For every workspace" | New workspaces you open, until you change it there | Built (7 December, `lane/settings-standing`; reaches `main` after review) |
 
-**Precedence:** the narrowest word wins. A session you stopped stays stopped under a workspace permission; a
-workspace where you took the permission back stays without it under the general one. The general setting is applied
-to a workspace once, when it opens, and recorded there as "from your general settings", so the ledger shows where it
-came from and you can take it back in that workspace alone.
+**Precedence:** the narrowest word wins. A session you stopped, or whose "Keep going" you revoked, stays stopped under a
+workspace permission; a workspace where you took the permission back stays without it under the general one. The general
+setting is applied to a workspace once, when it opens, and recorded there as "from your general settings", so the ledger
+shows where it came from and you can take it back in that workspace alone.
 
 ## Finer permissions: what each would let the Overseer do
 
@@ -65,5 +65,6 @@ per day) is the right unit for permission 5 and should come with it; until then,
 The settings panel follows the pattern learned from DemoBrain (read only, nothing copied): each setting is defined
 once, with its key, group, title, one line of help, kind and when it takes effect, and the panel, the saved file
 (`%LOCALAPPDATA%\Constellate\settings.json`) and the help text are all built from that one list, so they cannot
-disagree. An environment variable can override a saved choice, and the panel says so. Groups: The Overseer, Clicking
+disagree. An environment variable can override a saved choice, and the panel says so, except for the general Overseer
+permission: a setting that grants a permission is chosen in the panel only. Groups: The Overseer, Clicking
 the picture (open the Inspector or the Conversation), Display.

@@ -61,10 +61,12 @@ internal static class SettingsCatalog
 
     internal static IReadOnlyList<SettingDefinition> All { get; } =
     [
+        // A setting that grants a permission is the owner's choice in this panel only: no environment variable can set it, so a
+        // process environment never records a grant "from your general settings".
         new(OverseerEveryWorkspace, OverseerGroup, "For every workspace: let the Overseer keep sessions going",
             "When a workspace opens with no Overseer permission of its own, it is given one, recorded there as from your general " +
-            "settings; you can take it back in that workspace alone. Only you can change this.",
-            SettingKind.Toggle, "off", "CONSTELLATE_OVERSEER_EVERY_WORKSPACE", "When a workspace opens"),
+            "settings; you can take it back in that workspace alone. Only you can change this, here.",
+            SettingKind.Toggle, "off", null, "When a workspace opens"),
         new(OverseerMessagesPerSession, OverseerGroup, "Messages per session",
             "The most messages the Overseer sends to one session under a permission, each one a turn of that session. " +
             "A permission in force keeps the cap it was given with.",
