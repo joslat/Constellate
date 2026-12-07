@@ -365,3 +365,11 @@ with one item carrying two labels (kind and scope), no separate session-only mem
 chat and what it received and made), task memory as a scope, and verification by tests plus one Cypher query over
 the store at the end of the recorded run. Asked whether to start it as a third workflow beyond the two-workflow cap,
 the owner chose "Start it now".
+
+## 7 December 2026, evening: GitHub's main kept equal to main
+
+From 5 to 7 December every backup went to the `work` branch and GitHub's `main` stayed at 5 December (03:41), 263
+commits behind, following the rule "Commit locally and back up to the `work` branch. Do not push to `main`". When the
+owner learnt this on 7 December they wrote: "oh shit... then we have to merge them ASAP as a top priority!!!". The same
+evening GitHub's `main` was fast-forwarded to this `main` (3373713); the repository stays private until S0. From now on
+every backup goes to GitHub's `main`; `work` is kept until after the submission, then removed.

@@ -66,7 +66,8 @@ workspace ledger. The product's protected semantics stay as they are. See
 `docs/build-authority.md` for the user's words.
 
 On 5 December the user asked for the repository to stay private until just before submission.
-Commit locally and back up to the `work` branch. Do not push to `main`, and do not make the
+Commit locally and keep GitHub's `main` equal to this `main` (the owner, 7 December: "we have to merge them ASAP";
+the `work` branch was the backup from 5 to 7 December). Do not make the
 repository, a Pages site or any page that shows the idea public, before task S0 of the plan.
 
 On 5 December, after a review of the other entries, the user also set this order of work: the
