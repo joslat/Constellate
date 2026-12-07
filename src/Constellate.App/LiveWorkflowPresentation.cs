@@ -17,14 +17,12 @@ public sealed partial class LiveWorkspaceSession
         {
             lock (sync)
             {
-                var heads = ledger?.Controller.Document.LiveAtFence().Heads;
-                return baselineTask is null && heads is not null &&
-                    (heads.ContainsKey("import.checkpoint") || heads.ContainsKey("summary.format"));
+                if (baselineTask is not null || ledger?.Controller.Document is not { } document) return false;
+                var heads = Latest(document).Scene.Heads;
+                return heads.ContainsKey("import.checkpoint") || heads.ContainsKey("summary.format");
             }
         }
     }
-
-    private (ReplayDocument Document, bool Applies)? checkpointDemo;
 
     /// <summary>
     /// The checkpoint demo belongs to this workspace where it is configured or recorded: its run began in this window, the
@@ -40,12 +38,34 @@ public sealed partial class LiveWorkspaceSession
             lock (sync)
             {
                 if (baselineTask is not null || !SupportsBriefs || ledger?.Controller.Document is not { } document) return true;
-                if (checkpointDemo is { } known && ReferenceEquals(known.Document, document)) return known.Applies;
-                var applies = CheckpointDemo.Recorded(document.LiveAtFence());
-                checkpointDemo = (document, applies);
-                return applies;
+                var latest = Latest(document);
+                return latest.DemoRecorded ??= CheckpointDemo.Recorded(latest.Scene);
             }
         }
+    }
+
+    private sealed class LatestSnapshot(ReplayDocument document, ReplayScene scene)
+    {
+        internal ReplayDocument Document { get; } = document;
+        internal ReplayScene Scene { get; } = scene;
+        internal bool? DemoRecorded { get; set; }
+    }
+
+    private LatestSnapshot? latestSnapshot;
+
+    /// <summary>
+    /// The loaded snapshot through its latest event, projected once per snapshot (under <c>sync</c>). The window reads the two
+    /// facts above several times on each redraw, and a whole projection of the ledger on each read cost about as much as the rest
+    /// of the redraw on a ledger of a few thousand events (U1, docs/performance.md). On the window's thread, following live, the
+    /// scene on screen is that projection already.
+    /// </summary>
+    private LatestSnapshot Latest(ReplayDocument document)
+    {
+        if (latestSnapshot is { } known && ReferenceEquals(known.Document, document)) return known;
+        var controller = ledger!.Controller;
+        var scene = Avalonia.Threading.Dispatcher.UIThread.CheckAccess() && controller.IsConnected && controller.FollowingLive &&
+            ReferenceEquals(controller.Document, document) ? controller.Scene : document.LiveAtFence();
+        return latestSnapshot = new(document, scene);
     }
 
     // Presentation hints only. The fixed methods still reconcile fresh canonical evidence before doing work.
