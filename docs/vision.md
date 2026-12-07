@@ -61,7 +61,7 @@ code. You can let it keep going on its own until the plan is done, and take that
 
 ## The design, and how much of it is built
 
-The finished design is in [`docs/design/`](design/): the application, the screens, the visual language and how
+The finished design is in [`docs/design/`](design/): the application, the screens, Starchart (the visual language) and how
 Relate is used. The architecture diagram for the README and the film draws the whole design in the product's own
 visual language: **solid** for what is built and verified, **dashed** for what is designed and not yet built.
 That is the same rule the app uses for a rule's revisions, where a dashed mark is an assumption or a proposal.

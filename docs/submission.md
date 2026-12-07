@@ -101,7 +101,7 @@ the live take, is in the video kit (`script-v5-target.md`).
 
 The owner's own words for the opening and the close, to carry the story cut: "I am a dreamer. This time I dreamed a bit
 big, and almost didn't make it. I built a maker of makers: a harness that drives the coding harnesses and keeps them
-going to the end, with a visual language for coding agents at work that I hadn't seen before; a layer of shared memory
+going to the end, with Starchart, a visual language for coding agents at work that I hadn't seen before; a layer of shared memory
 on top, so it remembers what I like and how I want things, in a session and in that project; and my own Overseer, on a
 leash, to supervise what I am building and keep the agents working on it."
 
@@ -138,14 +138,14 @@ one architecture beat at most.
 
 Each question at the start is answered later by a green check that shows the feature working: continue (the Overseer), your practices (said once, received by every agent), where it is (the plan and the agents at work), the way you asked (the result and its tests), why (the path back to your sentence and the Cypher behind it). A question we cannot answer on screen is not asked. Each question stays under about three words a second on screen.
 
-Words to keep honest: no "first ever" (say "a visual language for coding agents at work"); no "ensures" (say
+Words to keep honest: no "first ever" (say "Starchart, a visual notation for coding agents at work"); no "ensures" (say
 "gives every agent what you taught it, and asks when it drifts"); the pains are common experience and carry no
 numbers we did not measure ("hours later", not "4 hours"); learning that improves the agent over time is next,
 not shown.
 ### The vision cut (planned, first priority from 6 December)
 
 The owner's order: the vision, what works today, the timeline, the architecture, then an accelerated walkthrough
-of key moments (accelerate, pause, message, continue) that shows the One Harness and its visual language, the
+of key moments (accelerate, pause, message, continue) that shows the One Harness and Starchart, its visual language, the
 shared memory at every level, and the Overseer that does the managing of the agents for you. Throughout, the
 header shows each write into Relate as it happens (W12), so Relate stays in view. The demo is the desktop app with
 real Claude Code; the browser page with your own Claude is parked (the owner: it dilutes the app). Every beat is
@@ -158,7 +158,7 @@ labelled as it happened; nothing planned is shown as working. Two minutes:
 | 0:18 | Today and next | The pillar table, built row by row, "today" solid and "next" dashed | "Here is where we stand today." | New |
 | 0:24 | Timeline | The build graph's dates on one line, 16 November to 6 December, each milestone a mark | "Three weeks, from the build graph's own dates." | New, from the build graph |
 | 0:30 | Architecture | The finished design; built parts solid and lit, designed parts dashed | "Solid: built and verified. Dashed: designed, next." | New (task W2) |
-| 0:38 | Walkthrough 1: one harness | A fresh workspace; sessions start; the visual language named once: hexagon a session, diamond a rule, line a delivery | "One window runs the agents. A hexagon is a session; a diamond, a rule; a line, a delivery." | Live take yes; naming caption new |
+| 0:38 | Walkthrough 1: one harness | A fresh workspace; sessions start; Starchart named once: hexagon a session, diamond a rule, line a delivery | "One window runs the agents. A hexagon is a session; a diamond, a rule; a line, a delivery." | Live take yes; naming caption new |
 | 0:50 | Walkthrough 2: memory from the chat | You say "I like DRY, KISS and SRP, with unit and integration tests" and "This is to be built with Relate"; the agent proposes; you approve; the next session receives them | "Say how you work. It is kept when you approve." | Needs W4 |
 | 1:04 | Walkthrough 3: the Overseer | Accelerated work; a session stops; pause on the Overseer's draft ("You stopped with steps 3 and 4 open. Are you done? DRY, KISS, SRP? Where are the tests?"); Send; the session continues | "It does the managing you would do. It asks; it does not approve." | Needs W3 |
 | 1:20 | Walkthrough 4: every level | The Memory view moves through session, task, workspace and you | "One memory, at every level." | Scopes yes; personal delivery needs W5 |
