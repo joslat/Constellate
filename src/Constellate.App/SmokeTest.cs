@@ -15,6 +15,7 @@ namespace Constellate.App;
 /// Claude Code run (demo/recordings/first-live-claude, as demo/replay.ps1 does), waits for the first screen, keeps a
 /// picture of the window that the app renders itself (no Screen Recording permission is needed on a Mac), writes
 /// diagnostics.txt and result.txt ("OK WxH" or "FAIL ..."), and exits with 0 or 1. No key, no model, no network.
+/// The run's log is kept beside them as run-log.jsonl, and a failure names the log's last warning or error.
 /// </summary>
 internal sealed class SmokeTest
 {
@@ -22,6 +23,7 @@ internal sealed class SmokeTest
     internal const string PictureFile = "mainwindow.png";
     internal const string ResultFile = "result.txt";
     internal const string DiagnosticsFile = "diagnostics.txt";
+    internal const string RunLogFile = "run-log.jsonl";
     private TimeSpan? firstSeen;
     private int finished;
 
@@ -74,7 +76,8 @@ internal sealed class SmokeTest
     internal void Start(Func<Window?> mainWindow, Action<int> shutdown)
     {
         Directory.CreateDirectory(Folder);
-        File.WriteAllText(Path.Combine(Folder, DiagnosticsFile), Diagnostics(Platform.Current, RelateBinary, AppContext.BaseDirectory));
+        File.WriteAllText(Path.Combine(Folder, DiagnosticsFile), Diagnostics(Platform.Current, RelateBinary, AppContext.BaseDirectory, RunLogPath()));
+        RunLog.Info("smoke", "start", "The smoke test is waiting for the first screen.", ("deadlineSeconds", Deadline.TotalSeconds));
         AppDomain.CurrentDomain.UnhandledException += (_, error) => Finish(1, "FAIL unhandled: " + error.ExceptionObject);
         var clock = Stopwatch.StartNew();
         var timer = new DispatcherTimer(TimeSpan.FromMilliseconds(250), DispatcherPriority.Background, (sender, _) =>
@@ -124,7 +127,7 @@ internal sealed class SmokeTest
     }
 
     /// <summary>What the machine looked like to the app: system, runtime, folders, PATH, the tools found and the Relate binary.</summary>
-    internal static string Diagnostics(IPlatform platform, string? requestedRelate, string baseDirectory)
+    internal static string Diagnostics(IPlatform platform, string? requestedRelate, string baseDirectory, string? runLog = null)
     {
         var text = new StringBuilder();
         void Line(string name, string? value) => text.Append(name.PadRight(15)).AppendLine(value ?? "(not reported)");
@@ -145,7 +148,21 @@ internal sealed class SmokeTest
         try { relate = ReplayBinary.Resolve(requestedRelate); }
         catch (Exception error) when (error is IOException or PlatformNotSupportedException or InvalidOperationException) { relate = "not found: " + error.Message; }
         Line("Relate", relate);
+        Line("Run log", runLog ?? "not written in this run (Write a run log is off, or CONSTELLATE_LOG=off); kept in " + platform.LogFolder);
         return text.ToString();
+    }
+
+    /// <summary>This run's log file, while the log is on.</summary>
+    private static string? RunLogPath() => Constellate.Shared.RunLog.Current is { Level: not RunLogLevel.Off } log ? log.Path : null;
+
+    /// <summary>Copies this run's log into the smoke folder as run-log.jsonl. Called when the result is decided and again at the
+    /// very end, so the copy holds the stop line too.</summary>
+    internal bool KeepRunLog()
+    {
+        if (Constellate.Shared.RunLog.Current is not { } log) return false;
+        try { Directory.CreateDirectory(Folder); }
+        catch (Exception error) when (error is IOException or UnauthorizedAccessException) { return false; }
+        return log.CopyTo(Path.Combine(Folder, RunLogFile));
     }
 
     /// <summary>Records a failure found before the desktop started, such as unusable arguments.</summary>
@@ -154,14 +171,22 @@ internal sealed class SmokeTest
     private int Finish(int exit, string result)
     {
         if (Interlocked.Exchange(ref finished, 1) != 0) return exit;
+        // A failure names what the run log saw last, before the smoke test's own line is added to it.
+        if (exit != 0 && Constellate.Shared.RunLog.Current is { } log && RunLogSummary.LastProblem(log.ReadLines()) is { } problem)
+            result += "; the run log's last warning or error: " + problem;
+        Constellate.Shared.RunLog.Write(exit == 0 ? RunLogLevel.Info : RunLogLevel.Error, "smoke", "result",
+            exit == 0 ? "The smoke test passed." : "The smoke test failed.", null, ("result", FirstLine(result)), ("exitCode", exit));
         try
         {
             Directory.CreateDirectory(Folder);
             File.WriteAllText(Path.Combine(Folder, ResultFile), result + Environment.NewLine);
         }
         catch (Exception error) when (error is IOException or UnauthorizedAccessException) { return 1; }
+        KeepRunLog();
         return exit;
     }
+
+    private static string FirstLine(string text) => text.Split('\n', 2)[0].TrimEnd('\r');
 
     private static string? OpeningStatus(Window? window) =>
         window?.GetLogicalDescendants().OfType<TextBlock>().FirstOrDefault(text => text.Name == "OpeningStatus")?.Text;

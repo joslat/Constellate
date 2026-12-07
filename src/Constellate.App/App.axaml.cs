@@ -47,6 +47,8 @@ public sealed partial class App : Application
     {
         if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
         {
+            // The run log follows the UI thread's exceptions, the windows and the lifetime's end (docs/cross-platform/diagnostics.md).
+            AppRunLog.Attach(desktop);
             desktop.MainWindow = opening is not null ? opening.CreateWindow(main => desktop.MainWindow = main) : preparedController is null
                 ? CreateUnavailableWindow(startupError ?? "The replay was not prepared.") : CreateWindow(preparedController);
             smoke?.Start(() => desktop.MainWindow, code => desktop.Shutdown(code));

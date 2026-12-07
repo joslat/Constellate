@@ -40,6 +40,7 @@ internal sealed class WindowsPlatform(PlatformHost host) : IPlatform
 
     public string AppDataFolder => host.AppDataFolder;
     public string ProfileFolder => host.ProfileFolder;
+    public string LogFolder => Path.Combine(host.AppDataFolder, "Constellate", "logs");
     public IReadOnlyList<string> ApplicationFolders(string baseDirectory) => [baseDirectory];
     public string NullDevice => "NUL";
     public StringComparison PathComparison => StringComparison.OrdinalIgnoreCase;

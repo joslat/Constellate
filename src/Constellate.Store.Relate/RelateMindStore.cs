@@ -31,9 +31,21 @@ public sealed partial class RelateMindStore : IMindStore, IAsyncDisposable
     {
         SceneEventValidation.Identifier(options.Workspace);
         var store = new RelateMindStore(driver, options);
-        await store.InitializeAsync(ct);
+        var started = System.Diagnostics.Stopwatch.GetTimestamp();
+        try { await store.InitializeAsync(ct); }
+        catch (Exception error) when (error is not OperationCanceledException || !ct.IsCancellationRequested)
+        {
+            RunLog.Error("store", "open-failed", "The ledger store did not open.", error, ("replay", options.Replay), ("ms", RunLog.Since(started)));
+            throw;
+        }
+        RunLog.Info("store", "opened", "The ledger store is open.", ("schemaVersion", store.schemaFound is { } found ? (object)found : "new"),
+            ("schemaNow", SchemaVersion), ("replay", options.Replay), ("sharedMind", options.SharedMind is not null), ("ms", RunLog.Since(started)));
         return store;
     }
+
+    /// <summary>The ledger schema version this store writes (src/Constellate.Contracts/schema.cypher).</summary>
+    internal const long SchemaVersion = 2;
+    private long? schemaFound;
 
     private async Task InitializeAsync(CancellationToken ct)
     {
@@ -42,6 +54,7 @@ public sealed partial class RelateMindStore : IMindStore, IAsyncDisposable
         var versions = await Rows(session, "MATCH (s:ConstellateSchema {id:'constellate-ledger'}) RETURN s.version AS version,s.workspace AS workspace");
         if (versions.Count > 1 || versions.Any(row => row["version"].As<long>() is not (1 or 2)))
             throw Error(MindStoreError.DataIntegrityError, "Unsupported ledger schema version; store was not modified.");
+        if (versions.Count == 1) schemaFound = versions[0]["version"].As<long>();
         var bindings = await Rows(session, "MATCH (e:SceneEvent) RETURN DISTINCT e.workspace AS workspace");
         if (versions.Concat(bindings).Any(row => row["workspace"] is not null && row["workspace"].As<string>() != options.Workspace))
             throw Error(MindStoreError.Forbidden, "This store is durably bound to a different workspace.");

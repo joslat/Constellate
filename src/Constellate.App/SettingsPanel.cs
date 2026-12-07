@@ -123,7 +123,9 @@ internal sealed class SettingsPanel : Border
             var shown = group.Where(setting => Matches(group.Key + " " + setting.Title + " " + setting.Help)).ToArray();
             var workspace = group.Key == SettingsCatalog.OverseerGroup && Matches("The Overseer In this workspace let the Overseer keep sessions going permission")
                 ? WorkspaceSection?.Invoke() : null;
-            if (shown.Length == 0 && workspace is null) continue;
+            var diagnostics = group.Key == SettingsCatalog.DiagnosticsGroup && Matches("Diagnostics run log Open the log folder Copy a run summary bug report")
+                ? DiagnosticsActions() : null;
+            if (shown.Length == 0 && workspace is null && diagnostics is null) continue;
             rows.Children.Add(new TextBlock
             {
                 Text = group.Key.ToUpperInvariant(), FontSize = 11, FontWeight = FontWeight.SemiBold, Foreground = Night.Muted,
@@ -131,11 +133,62 @@ internal sealed class SettingsPanel : Border
             });
             if (workspace is not null) rows.Children.Add(workspace);
             foreach (var setting in shown) rows.Children.Add(Row(setting));
+            if (diagnostics is not null) rows.Children.Add(diagnostics);
         }
         if (rows.Children.Count == 0)
             rows.Children.Add(new TextBlock { Name = "SettingsNoMatch", Text = "No setting matches. Clear the search to see them all.",
                 Foreground = Night.Secondary, TextWrapping = TextWrapping.Wrap });
     }
+
+    /// <summary>Under Diagnostics: where this run's log is, "Open the log folder" and "Copy a run summary" for a bug report.</summary>
+    private Control DiagnosticsActions()
+    {
+        var log = RunLog.Current;
+        var folder = log?.Folder ?? Platform.Current.LogFolder;
+        var note = new TextBlock
+        {
+            Name = "SettingsDiagnosticsNote", FontSize = 11, Foreground = Night.Secondary, TextWrapping = TextWrapping.Wrap,
+            Text = log is { Level: not RunLogLevel.Off } ? "This run's log: " + Path.GetFileName(log.Path) + " in " + folder + "."
+                : "No run log is written in this run. Logs of earlier runs are in " + folder + "."
+        };
+        var open = new Button { Name = "OpenLogFolder", Content = "Open the log folder", FontSize = 12 };
+        var copy = new Button { Name = "CopyRunSummary", Content = "Copy a run summary", FontSize = 12 };
+        AutomationProperties.SetHelpText(copy, "The start lines and the warnings and errors among the last 200 lines, as text, for a bug report.");
+        ToolTip.SetTip(copy, "The start lines and the warnings and errors among the last 200 lines, as text, for a bug report. Never a rule's words, chat text or your name.");
+        open.Click += async (_, _) =>
+        {
+            try
+            {
+                Directory.CreateDirectory(folder);
+                var launched = TopLevel.GetTopLevel(this)?.Launcher is { } launcher &&
+                    await Avalonia.Platform.Storage.LauncherExtensions.LaunchDirectoryInfoAsync(launcher, new DirectoryInfo(folder));
+                note.Text = launched ? "Opened " + folder + "." : "The folder could not be opened from here. It is " + folder + ".";
+            }
+            catch (Exception error) when (error is IOException or UnauthorizedAccessException or InvalidOperationException)
+            { note.Text = "The folder could not be opened: " + error.Message; }
+        };
+        copy.Click += async (_, _) =>
+        {
+            try
+            {
+                var summary = AppRunLog.Summary();
+                if (TopLevel.GetTopLevel(this)?.Clipboard is not { } clipboard) { note.Text = "No clipboard is available here."; return; }
+                await Avalonia.Input.Platform.ClipboardExtensions.SetTextAsync(clipboard, summary);
+                LastCopiedSummary = summary;
+                note.Text = "Copied a run summary of " + summary.Split('\n', StringSplitOptions.RemoveEmptyEntries).Length + " lines. Paste it into the bug report.";
+            }
+            catch (Exception error) when (error is IOException or UnauthorizedAccessException or InvalidOperationException)
+            { note.Text = "The summary could not be copied: " + error.Message; }
+        };
+        return new StackPanel
+        {
+            Name = "SettingsDiagnostics", Spacing = 6, Margin = new Thickness(0, 2, 0, 8),
+            Children = { new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8, Children = { open, copy } }, note }
+        };
+    }
+
+    /// <summary>The text "Copy a run summary" last put on the clipboard.</summary>
+    internal string? LastCopiedSummary { get; private set; }
 
     private Control Row(SettingDefinition setting)
     {

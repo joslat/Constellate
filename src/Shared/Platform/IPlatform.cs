@@ -37,6 +37,11 @@ internal interface IPlatform
     /// <summary>The user's profile folder: %USERPROFILE% or $HOME.</summary>
     string ProfileFolder { get; }
 
+    /// <summary>Where the run log is kept (docs/cross-platform/diagnostics.md): %LOCALAPPDATA%\Constellate\logs on Windows,
+    /// ~/Library/Logs/Constellate on macOS (Console.app lists it), $XDG_STATE_HOME/constellate/logs or
+    /// ~/.local/state/constellate/logs on Linux.</summary>
+    string LogFolder { get; }
+
     /// <summary>Where files shipped beside the app are looked for: the app's folder and, in a macOS bundle, Contents/Resources.</summary>
     IReadOnlyList<string> ApplicationFolders(string baseDirectory);
 
