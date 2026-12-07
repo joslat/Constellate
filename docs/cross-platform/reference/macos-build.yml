@@ -1,0 +1,217 @@
+# .github/workflows/macos-build.yml
+#
+# Builds an Avalonia app for macOS on GitHub's hosted Macs, wraps it in a .app
+# bundle, signs it (Developer ID if secrets exist, otherwise ad-hoc), launches it
+# on a real Mac as a smoke test (self-rendered screenshot + diagnostics), packs a
+# DMG, and notarizes it when App Store Connect secrets exist.
+#
+# Adjust the five TODO values in `env:` below. Nothing else is required.
+#
+# Optional secrets (Settings > Secrets and variables > Actions). Without them you
+# get an ad-hoc signed DMG that judges open via "Open Anyway" (see the DMG note).
+#   MACOS_CERT_P12_BASE64   base64 of your "Developer ID Application" .p12
+#   MACOS_CERT_PASSWORD     password of that .p12
+#   ASC_KEY_ID              App Store Connect API key id
+#   ASC_ISSUER_ID           App Store Connect issuer id
+#   ASC_KEY_P8              full text of the AuthKey_XXXX.p8 file
+
+name: macOS build
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main ]
+    tags: [ 'v*' ]
+
+permissions:
+  contents: write   # only needed for the release step on tags
+
+env:
+  APP_NAME: Constellate                                           # TODO .app / DMG name shown to users
+  BUNDLE_ID: ch.joslat.constellate                                # TODO reverse-DNS id, must be unique
+  PROJECT: src/Constellate.Desktop/Constellate.Desktop.csproj     # TODO path to the desktop .csproj
+  EXECUTABLE: Constellate.Desktop                                 # TODO the project's AssemblyName
+  ICON_PNG: assets/icon-1024.png                                  # TODO optional 1024x1024 PNG (skipped if missing)
+  DOTNET_VERSION: '10.0.x'
+  SMOKE_SECONDS: '90'
+
+jobs:
+  mac:
+    name: ${{ matrix.rid }}
+    runs-on: macos-15          # Apple Silicon (M1) runner; free on public repos
+    strategy:
+      fail-fast: false
+      matrix:
+        rid: [ osx-arm64, osx-x64 ]
+    env:
+      MACOS_CERT_P12_BASE64: ${{ secrets.MACOS_CERT_P12_BASE64 }}
+      MACOS_CERT_PASSWORD:   ${{ secrets.MACOS_CERT_PASSWORD }}
+      ASC_KEY_ID:            ${{ secrets.ASC_KEY_ID }}
+      ASC_ISSUER_ID:         ${{ secrets.ASC_ISSUER_ID }}
+      ASC_KEY_P8:            ${{ secrets.ASC_KEY_P8 }}
+      RID:                   ${{ matrix.rid }}
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: ${{ env.DOTNET_VERSION }}
+
+      - name: Version
+        run: |
+          if [[ "$GITHUB_REF" == refs/tags/v* ]]; then V="${GITHUB_REF#refs/tags/v}"; else V="0.1.${GITHUB_RUN_NUMBER}"; fi
+          echo "VERSION=$V" >> "$GITHUB_ENV"
+          echo "APP=$PWD/out/$APP_NAME.app" >> "$GITHUB_ENV"
+          echo "DMG=$PWD/out/$APP_NAME-$V-$RID.dmg" >> "$GITHUB_ENV"
+
+      - name: Publish (self-contained)
+        run: |
+          dotnet publish "$PROJECT" -c Release -r "$RID" --self-contained true \
+            -p:UseAppHost=true -p:PublishSingleFile=false \
+            -o out/publish
+
+      - name: Assemble .app bundle
+        run: |
+          mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
+          ditto out/publish "$APP/Contents/MacOS"
+          chmod +x "$APP/Contents/MacOS/$EXECUTABLE"
+
+          ICON_KEY=""
+          if [ -f "$ICON_PNG" ]; then
+            SET=out/AppIcon.iconset; mkdir -p "$SET"
+            for s in 16 32 128 256 512; do
+              sips -z $s $s "$ICON_PNG" --out "$SET/icon_${s}x${s}.png" >/dev/null
+              sips -z $((s*2)) $((s*2)) "$ICON_PNG" --out "$SET/icon_${s}x${s}@2x.png" >/dev/null
+            done
+            iconutil -c icns "$SET" -o "$APP/Contents/Resources/AppIcon.icns"
+            ICON_KEY="<key>CFBundleIconFile</key><string>AppIcon</string>"
+          fi
+
+          cat > "$APP/Contents/Info.plist" <<EOF
+          <?xml version="1.0" encoding="UTF-8"?>
+          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+          <plist version="1.0">
+          <dict>
+            <key>CFBundleName</key><string>${APP_NAME}</string>
+            <key>CFBundleDisplayName</key><string>${APP_NAME}</string>
+            <key>CFBundleIdentifier</key><string>${BUNDLE_ID}</string>
+            <key>CFBundleExecutable</key><string>${EXECUTABLE}</string>
+            <key>CFBundleVersion</key><string>${VERSION}</string>
+            <key>CFBundleShortVersionString</key><string>${VERSION}</string>
+            <key>CFBundlePackageType</key><string>APPL</string>
+            <key>CFBundleInfoDictionaryVersion</key><string>6.0</string>
+            <key>LSMinimumSystemVersion</key><string>12.0</string>
+            <key>LSApplicationCategoryType</key><string>public.app-category.developer-tools</string>
+            <key>NSPrincipalClass</key><string>NSApplication</string>
+            <key>NSHighResolutionCapable</key><true/>
+            ${ICON_KEY}
+          </dict>
+          </plist>
+          EOF
+          plutil -lint "$APP/Contents/Info.plist"
+
+          # Hardened-runtime entitlements the .NET runtime needs (JIT etc.)
+          cat > out/entitlements.plist <<EOF
+          <?xml version="1.0" encoding="UTF-8"?>
+          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+          <plist version="1.0">
+          <dict>
+            <key>com.apple.security.cs.allow-jit</key><true/>
+            <key>com.apple.security.cs.allow-unsigned-executable-memory</key><true/>
+            <key>com.apple.security.cs.disable-library-validation</key><true/>
+          </dict>
+          </plist>
+          EOF
+
+      - name: Code sign (Developer ID if available, else ad-hoc)
+        run: |
+          if [ -n "$MACOS_CERT_P12_BASE64" ]; then
+            KC="$RUNNER_TEMP/build.keychain-db"; KC_PW="$(uuidgen)"
+            security create-keychain -p "$KC_PW" "$KC"
+            security set-keychain-settings -lut 21600 "$KC"
+            security unlock-keychain -p "$KC_PW" "$KC"
+            echo "$MACOS_CERT_P12_BASE64" | base64 --decode > "$RUNNER_TEMP/cert.p12"
+            security import "$RUNNER_TEMP/cert.p12" -P "$MACOS_CERT_PASSWORD" -A -t cert -f pkcs12 -k "$KC"
+            security set-key-partition-list -S apple-tool:,apple:,codesign: -s -k "$KC_PW" "$KC"
+            security list-keychains -d user -s "$KC" $(security list-keychains -d user | tr -d '"')
+            IDENTITY="Developer ID Application"
+            OPTS=(--force --timestamp --options runtime --entitlements out/entitlements.plist -s "$IDENTITY")
+            echo "SIGN_IDENTITY=$IDENTITY" >> "$GITHUB_ENV"
+          else
+            echo "::warning::No Developer ID secrets - producing an ad-hoc signed app (users must use 'Open Anyway')."
+            OPTS=(--force -s -)
+          fi
+
+          # Sign every Mach-O inside first (dylibs + executables), then the bundle itself.
+          while IFS= read -r -d '' f; do
+            if file -b "$f" | grep -q 'Mach-O'; then codesign "${OPTS[@]}" "$f"; fi
+          done < <(find "$APP/Contents/MacOS" -type f ! -name "$EXECUTABLE" -print0)
+          codesign "${OPTS[@]}" "$APP"
+          codesign --verify --strict --verbose=2 "$APP"
+
+      - name: Smoke test on a real Mac (launched like Finder does)
+        if: matrix.rid == 'osx-arm64'
+        run: |
+          SMOKE="$PWD/out/smoke"; mkdir -p "$SMOKE"
+          # `open` goes through LaunchServices, so the app gets the same minimal
+          # environment (PATH etc.) it will get when a judge double-clicks it.
+          open -n "$APP" --args --smoke-test "$SMOKE"
+          for i in $(seq 1 "$SMOKE_SECONDS"); do
+            [ -f "$SMOKE/result.txt" ] && break
+            sleep 1
+          done
+          echo "---- diagnostics ----"; cat "$SMOKE/diagnostics.txt" 2>/dev/null || true
+          if [ ! -f "$SMOKE/result.txt" ]; then
+            echo "::error::App produced no smoke result within ${SMOKE_SECONDS}s (crash or hang at startup)."
+            echo "---- recent crash reports ----"
+            ls -t ~/Library/Logs/DiagnosticReports/ 2>/dev/null | head -5
+            for f in $(ls -t ~/Library/Logs/DiagnosticReports/*"$EXECUTABLE"* 2>/dev/null | head -1); do head -80 "$f"; done
+            exit 1
+          fi
+          cat "$SMOKE/result.txt"
+          grep -q '^OK' "$SMOKE/result.txt"
+
+      - name: Build DMG
+        run: |
+          STAGE=out/dmg; mkdir -p "$STAGE"
+          ditto "$APP" "$STAGE/$APP_NAME.app"
+          ln -s /Applications "$STAGE/Applications"
+          if [ -z "${SIGN_IDENTITY:-}" ]; then
+            cat > "$STAGE/READ ME FIRST.txt" <<EOF
+          $APP_NAME is not notarized by Apple yet, so macOS blocks the first launch.
+
+          Option A (no Terminal):
+            1. Drag $APP_NAME into Applications and double-click it. Click "Done" on the warning.
+            2. Open System Settings > Privacy & Security, scroll down, click "Open Anyway".
+            3. Confirm with your password. From then on it opens normally.
+
+          Option B (Terminal, one line):
+            xattr -dr com.apple.quarantine "/Applications/$APP_NAME.app" && open "/Applications/$APP_NAME.app"
+          EOF
+          fi
+          hdiutil create -volname "$APP_NAME" -srcfolder "$STAGE" -ov -format UDZO "$DMG"
+          if [ -n "${SIGN_IDENTITY:-}" ]; then codesign --timestamp -s "$SIGN_IDENTITY" "$DMG"; fi
+
+      - name: Notarize + staple
+        if: env.ASC_KEY_ID != '' && env.MACOS_CERT_P12_BASE64 != ''
+        run: |
+          printf '%s' "$ASC_KEY_P8" > "$RUNNER_TEMP/AuthKey.p8"
+          xcrun notarytool submit "$DMG" --key "$RUNNER_TEMP/AuthKey.p8" \
+            --key-id "$ASC_KEY_ID" --issuer "$ASC_ISSUER_ID" --wait --timeout 30m
+          xcrun stapler staple "$DMG"
+          spctl -a -t open --context context:primary-signature -vv "$DMG"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ env.APP_NAME }}-${{ matrix.rid }}
+          path: |
+            out/*.dmg
+            out/smoke/**
+          if-no-files-found: warn
+
+      - name: Attach to GitHub Release (tags only)
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: out/*.dmg
