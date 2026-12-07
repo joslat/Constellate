@@ -105,6 +105,54 @@ public sealed class FastSmoothTests
         finally { window.Close(); }
     }
 
+    /// <summary>
+    /// Frictions: a greyed control says why. Latest at the latest moment (a recording, and a live window following live work); the
+    /// microphone beside Approve, which this version does not have; Find selection in the Memory graph before anything is selected.
+    /// </summary>
+    [AvaloniaFact]
+    public void GreyedLatestMicrophoneAndFindSelectionSayWhy()
+    {
+        var controller = new ReplayController(ReplayTests.Story());
+        var window = App.CreateWindow(controller); window.Show(); Settle();
+        try
+        {
+            var latest = Find<Button>(window, "LiveButton");
+            Assert.True(ToolTip.GetShowOnDisabled(latest));
+            controller.Seek(5); Settle();
+            Assert.True(latest.IsEnabled);
+            Assert.Contains("newer recorded events", ToolTip.GetTip(latest) as string, StringComparison.Ordinal);
+            controller.Seek(controller.Document.LastSequence); Settle();
+            Assert.False(latest.IsEnabled);
+            Assert.Equal(MainWindow.AtLatestReason + "\nKey: End", ToolTip.GetTip(latest));
+
+            var microphone = Find<Button>(window, "DictationButton");
+            Assert.False(microphone.IsEnabled);
+            Assert.Equal("Dictation", AutomationProperties.GetName(microphone));
+            Assert.Equal(MainWindow.DictationUnavailable, AutomationProperties.GetHelpText(microphone));
+            Assert.True(ToolTip.GetShowOnDisabled(microphone));
+            Assert.Contains(MainWindow.DictationUnavailable, ToolTip.GetTip(microphone) as string, StringComparison.Ordinal);
+
+            controller.SetView(ReplayView.Memory); Settle();
+            Find<Button>(window, "MemoryLayoutGraph").RaiseEvent(new RoutedEventArgs(Button.ClickEvent)); Settle();
+            var locate = Find<Button>(window, "MemoryGraphLocate");
+            Assert.True(ToolTip.GetShowOnDisabled(locate));
+            Assert.Equal(MemoryView.FindSelectionTip, ToolTip.GetTip(locate));
+        }
+        finally { window.Close(); }
+
+        var connected = new ReplayController(ReplayTests.Story());
+        connected.Connect("Controlled live test · no harness attached");
+        var live = App.CreateWindow(connected); live.Show(); Settle();
+        try
+        {
+            var latest = Find<Button>(live, "LiveButton");
+            Assert.True(connected.FollowingLive);
+            Assert.False(latest.IsEnabled);
+            Assert.Equal(MainWindow.FollowingLiveReason + "\nKey: End", ToolTip.GetTip(latest));
+        }
+        finally { live.Close(); }
+    }
+
     private static RecordedEvent[] With(RecordedEvent[] recording, params SceneEvent[] more)
     {
         var records = recording.ToList();

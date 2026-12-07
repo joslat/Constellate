@@ -1,4 +1,5 @@
 using Avalonia;
+using Avalonia.Automation;
 using Avalonia.Controls;
 using Avalonia.Controls.Chrome;
 using Avalonia.Controls.Primitives;
@@ -230,6 +231,8 @@ public sealed partial class MainWindow : Window
         _liveButton.Name = "LiveButton"; moments.Children.Add(_liveButton);
         // Wide enough for "Latest", so the play strip does not move sideways when the text changes between Live and Latest.
         _liveButton.MinWidth = 88; _liveButton.HorizontalContentAlignment = HorizontalAlignment.Center;
+        // Greyed at the latest moment, it still says why on hover (U1).
+        ToolTip.SetShowOnDisabled(_liveButton, true);
         foreach (var moment in Enum.GetValues<StoryMoment>())
         {
             var button = ActionButton(moment.ToString(), () =>
@@ -284,6 +287,10 @@ public sealed partial class MainWindow : Window
         var composerFoot = new Grid { ColumnDefinitions = new ColumnDefinitions("*,Auto,Auto"), ColumnSpacing = 6 };
         composerFoot.Children.Add(_composerState);
         var mic = _dictation = new Button { Content = "◉", IsEnabled = false, Name = "DictationButton" }; Grid.SetColumn(mic, 1); composerFoot.Children.Add(mic);
+        // A greyed control says what it is and why (U1): there is no dictation in this version.
+        AutomationProperties.SetName(mic, "Dictation");
+        AutomationProperties.SetHelpText(mic, DictationUnavailable);
+        ToolTip.SetTip(mic, "Dictation\n" + DictationUnavailable); ToolTip.SetShowOnDisabled(mic, true);
         _send = new Button { Content = "Approve rule", IsEnabled = false, Name = "SendButton" }; Grid.SetColumn(_send, 2); composerFoot.Children.Add(_send);
         _send.Click += (_, _) => Send();
         composer.Children.Add(composerFoot);

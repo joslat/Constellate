@@ -53,7 +53,9 @@ public sealed partial class MainWindow
             : latest ? savedRun ? "Latest recorded" : "Latest"
             : newer > 0 ? _fullDetails ? "Return to latest · " + newer + " newer" : "Return to latest"
             : "Latest recorded";
-        ToolTip.SetTip(_liveButton, (resumeLive ? "Follow live work again (" + newer + " newer recorded events)."
+        // Greyed at the latest moment, it says why (U1).
+        ToolTip.SetTip(_liveButton, (!_liveButton.IsEnabled ? latest ? FollowingLiveReason : AtLatestReason
+            : resumeLive ? "Follow live work again (" + newer + " newer recorded events)."
             : "Jump to the latest loaded moment (" + newer + " newer recorded events); this starts no work and approves nothing.") + "\nKey: " + EndKey);
         var importer = scene.Rules.Values.Any(rule => rule.Key == "import.checkpoint");
         _ruleMeaning.IsVisible = importer && _controller.View != ReplayView.Presence;
