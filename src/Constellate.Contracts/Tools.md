@@ -68,12 +68,13 @@ revision text through this same store port without creating a Packet/delivery or
 
 ### list_decisions returns no words (LN1)
 
-Amended on 7 December 2026; see [LN1](../../docs/contract-decisions-list-no-words.md). A session receives an item's
-words only through `read_decision`, which records the Packet and the delivery. `list_decisions` names what the task's
+Amended on 7 December 2026; see [LN1](../../docs/contract-decisions-list-no-words.md). Of the agent tools, only`nread_decision` returns an item's words, and it records the Packet and the delivery. (The helper's `recall` returns
+approved words and records a `hook returned` delivery; the sessionless `profile` adapter, above, records none. Both
+are unchanged by LN1.) `list_decisions` names what the task's
 sessions are given, each row `{Key, Kind, Scope, State, Basis, Revision}`, where `Revision` is the head revision's id; it
 returns no text, records nothing and is drawn as no delivery. A session that lists and then reads receives the words
-from the read, and that read is its recorded delivery. Recordings made before LN1 keep their list results, with
-`Summary` and `Truncated`, as they were recorded.
+from the read, and that read is its recorded delivery. Recordings made before LN1 are history and are not rewritten; no
+recording shipped under `demo/` contains a list result.
 
 Evidence preserves absent observations as null/not reported. Never substitute a zero row count,
 false result or guessed commit. Unknown/inaccessible Check is unavailable. Multiple contradictory

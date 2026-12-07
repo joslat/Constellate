@@ -33,8 +33,10 @@ recorded a list row given whole as a delivery: a host `ToolReturned` with a
    task, personal), the head's state and basis, and `Revision`, the head revision's id. No `Summary`, no `Truncated`, no
    text, no excerpt. The id lets a session tell whether the head changed since it read it; it is an identifier, never
    words.
-2. **Words come only from `read_decision`.** That is the one tool that returns an item's words to a session, and it
-   records the Packet and the delivery (`tool returned`) before it returns. A session that only lists has received
+2. **Words come only from `read_decision`.** Of the agent tools, it is the one that returns an item's words to a session,
+   and it records the Packet and the delivery (`tool returned`) before it returns. The helper's `recall` (recorded as a
+   `hook returned` delivery) and the sessionless `profile` adapter (not recorded) are other routes, both unchanged here;
+   the unrecorded `profile` route is worth a later look under the same promise. A session that only lists has received
    nothing, and the screen draws nothing for it.
 3. **The tool says so.** Its description now reads that it returns no words and that a session calls `read_decision`
    for each item whose words it needs. The launch policy of an owned Claude Code session adds: "The list names each item
@@ -54,8 +56,8 @@ reads it.
   stored paths are as they were. `ClaudeCodingProtocol` reads only `Key` from a list.
 - `read_decision`, `read_evidence`, `propose_revision`, the helper's `profile` and `recall`, and the hand-over tools.
 - Only the host writes the ledger, with parameterized Cypher. No model is in the write path, and no tool approves.
-- Recordings made before LN1 (`demo/recordings/...`) are history. Their list results keep `Summary` and `Truncated` as
-  recorded, and replaying them still passes: no replay reads a list result's fields beyond `Key`.
+- Recordings made before LN1 (`demo/recordings/...`) are history and are not rewritten. None shipped under `demo/`
+  contains a list result, and no replay reads a list result's fields beyond `Key`.
 
 ## Files
 
