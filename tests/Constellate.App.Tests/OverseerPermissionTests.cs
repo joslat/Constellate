@@ -208,11 +208,25 @@ public sealed class OverseerPermissionTests(ITestOutputHelper output)
     }
 
     [AvaloniaFact]
-    public async Task AfterSendingTheInspectorAndConversationSayOverseerSentItOnTheOwnersBehalfAndStateOnlyRecordedFacts()
+    public async Task TheSuggestionIsAGhostUntilSentThenTheInspectorAndConversationSayOverseerSentItOnTheOwnersBehalf()
     {
         await using var review = await StaleReview.OpenAsync(output);
         var (window, controller, session) = (review.Window, review.Controller, review.Session);
         var scope = Assert.IsType<OverseerRuleRead>(review.Owner.SelectOverseerRuleRead(session));
+        var draft = Assert.IsType<OverseerGuidance>(OverseerGuidance.At(controller.Scene, session)).Draft;
+
+        // Before anything is sent, the Overseer's suggested reply is not a message: a ghost with no fill, its dashed line at
+        // reduced strength, and a caption that says it was not sent.
+        Click(window, "OverseerPrepareFollowUp");
+        RenderConversation(window, "overseer-suggested-reply-not-sent.png");
+        var (ghostWords, ghostTint, ghostLine) = Face(window, "OverseerFollowUpPreview");
+        Assert.Equal(new[] { "Overseer · suggested reply · not sent yet", draft }, ghostWords);
+        Assert.Equal(0, Assert.IsAssignableFrom<Avalonia.Media.ISolidColorBrush>(ghostTint.Background).Color.A);
+        Assert.InRange(ghostLine.Opacity, 0.3, 0.99);
+        await review.NothingWasSentAsync();
+        controller.Select(session.Id, InspectorTab.Inspector);
+        Settle();
+
         Click(OpenPermissionDialog(window), "ConfirmOverseerGrant");
         var command = await review.SentAsync();
         var issued = Assert.Single(controller.Scene.Deliveries, delivery => delivery.OverseerCommand == command.Id);
@@ -240,10 +254,18 @@ public sealed class OverseerPermissionTests(ITestOutputHelper output)
             TimelineProjection.Create(controller.Document, controller.Scene).Marks.Where(mark => mark.Kind == TimelineMarkKind.SessionCommand)
                 .Select(mark => mark.Label));
 
-        // Conversation, live: the message is attributed to the Overseer acting for the owner.
+        // Conversation, live: the message is attributed to the Overseer acting for the owner, in its filled violet tint with the
+        // dashed line at full strength. The suggestion is gone, since the session now holds the approved revision.
         Click(window, "OpenConversationSession");
+        RenderConversation(window, "overseer-sent-on-your-behalf.png");
         Assert.Equal(new[] { "Overseer · sent on your behalf", Lookup, "Claude reported a successful turn" }, Bubble(window, "RecordedFollowUpText"));
         Assert.Contains(new[] { "Claude Code", "Controlled reply 2." }, Bubbles(window, "ConversationReply"));
+        var (_, sentTint, sentLine) = Face(window, "RecordedFollowUpText");
+        Assert.Same(Night.OverseerBubble, sentTint.Background);
+        Assert.Equal(1, sentLine.Opacity);
+        Assert.NotEqual(ghostTint.Background, sentTint.Background);
+        Assert.True(ghostLine.Opacity < sentLine.Opacity);
+        Assert.DoesNotContain(window.GetLogicalDescendants().OfType<TextBlock>(), block => block.Name == "OverseerFollowUpPreview");
 
         // Conversation, read at a selected time: the window no longer speaks for the owner of the session.
         controller.Seek(controller.Scene.Seq);
@@ -657,6 +679,34 @@ public sealed class OverseerPermissionTests(ITestOutputHelper output)
     }
 
     private static string?[] Bubble(Window window, string name) => Assert.Single(Bubbles(window, name));
+
+    /// <summary>The one chat bubble whose words are in a text block of this name: its rows, its tint and its Overseer line.</summary>
+    private static (string?[] Rows, Border Tint, Avalonia.Controls.Shapes.Rectangle Line) Face(Window window, string name)
+    {
+        var words = Assert.Single(window.GetLogicalDescendants().OfType<TextBlock>(), block => block.Name == name);
+        var tint = words.GetLogicalAncestors().OfType<Border>().First(border => border.Name == "ChatBubbleTint");
+        var line = Assert.Single(Assert.IsAssignableFrom<Panel>(tint.Parent).Children.OfType<Avalonia.Controls.Shapes.Rectangle>(),
+            shape => shape.Name == "OverseerDashes");
+        return (Assert.IsAssignableFrom<Panel>(words.Parent).Children.Select(Caption).ToArray(), tint, line);
+    }
+
+    /// <summary>
+    /// When CONSTELLATE_CHAT_RENDER names a folder, the window at 1440 by 900 with the Conversation scrolled to its end, rendered
+    /// headless, for a person to look at. Otherwise nothing.
+    /// </summary>
+    private static void RenderConversation(Window window, string name)
+    {
+        if (Environment.GetEnvironmentVariable("CONSTELLATE_CHAT_RENDER") is not { Length: > 0 } directory) return;
+        window.Width = 1440; window.Height = 900;
+        Settle();
+        var scroll = Find<ScrollViewer>(window, "ContextDetailsScroll");
+        scroll.Offset = new Avalonia.Vector(0, scroll.ScrollBarMaximum.Y);
+        Settle();
+        using var frame = window.CaptureRenderedFrame();
+        Assert.NotNull(frame);
+        Directory.CreateDirectory(directory);
+        frame.Save(Path.Combine(directory, name), Avalonia.Media.Imaging.PngBitmapEncoderOptions.Default);
+    }
 
     private static string?[][] Bubbles(Window window, string name) => window.GetLogicalDescendants().OfType<TextBlock>()
         .Where(block => block.Name == name).Select(block => Assert.IsAssignableFrom<Panel>(block.Parent).Children.Select(Caption).ToArray()).ToArray();

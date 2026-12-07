@@ -704,9 +704,13 @@ source and Interaction id are `claude-words:<turn>:<frame ordinal>:<block index>
 `InterimWordsEvent.Identity`. The author is `claude-code`; envelope At and Interaction.at are the time
 the frame arrived. The owned process records them only when it captures replies, only for the brief's
 turn or a follow-up whose input echo was recorded, and only after its native initialization. A block
-that is word for word the turn's `result` is the reply and is not recorded again. A sub-agent's words,
-blank blocks and words outside an active turn are not recorded. Recordings made before this change have
-none, and nothing is inferred for them.
+that is word for word the turn's `result` is the reply and is not recorded again. Words held until the
+next frame are filed with their own frame's time, so when another writer records in that window they are
+marked "filed late" in the Relate line and no live motion is played for them; the record stays true, and
+the Timeline does not draw these words. A failed or error result records no reply, so its last text block
+is recorded as words written while working, and it may hold an error message the CLI wrote. A sub-agent's
+words, blank blocks and words outside an active turn are not recorded. Recordings made before this change
+have none, and nothing is inferred for them.
 
 The store keeps each as `(:Session)-[:SAID]->(:Interaction {interim:true})` with the event's RECORDS
 link. It is never a rule's words: no revision derives from it, the shared mind does not export it, the

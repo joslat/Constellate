@@ -28,7 +28,11 @@ turn has no reply text, and still says "reply text unavailable".
    with a tool call are recorded at once, before the call. A frame of words alone may be the turn's result, so it is held
    until the next frame of the turn shows it was not, or until the result: a block that equals the result word for word is
    the reply and is not recorded twice; any other is recorded before the reply. Words held when the process stops before
-   its turn's result are recorded after it stops, at the time their frame arrived. A sub-agent's words
+   its turn's result are recorded after it stops, at the time their frame arrived. Words held until the next frame are
+   filed with their own frame's time, so when another writer records in that window they are marked "filed late" in the
+   Relate line and no live motion is played for them; the record stays true, and the Timeline does not draw these words.
+   A failed or error result records no reply, so its last text block is recorded as words written while working, and it
+   may hold an error message the CLI wrote. A sub-agent's words
    (`parent_tool_use_id` set), blank blocks and words outside an active turn are not recorded. Nothing is summarised and no
    model is in the write path: the words are Claude Code's, as it wrote them.
 3. **The host admits it from the owned process only.** `WorkspaceTaskSession` takes it after the native initialization,
@@ -60,13 +64,18 @@ margin to the right? … our messages also slight different color and aligned to
 different color and aligned as ours … something that makes it obvious… I like to think visually"):
 
 - The agent's messages sit on the left, at most 85 % of the width, in their own tint with a stripe of the harness's hue.
-- Yours (the task brief, the instruction for a session, your follow-ups) sit on the right in a lighter tint.
-- The Overseer's sit on the right like yours, since it speaks on your behalf, in its own tint with your paper white in
-  dashes, and keep the caption "Overseer · sent on your behalf".
+  What it wrote while it worked is smaller, in a darker step of the same tint, at most 70 % of the width.
+- Yours (the task brief, the instruction for a session, your follow-ups) sit on the right in your own tint.
+- The Overseer's sit on the right like yours, since it speaks on your behalf, in its violet tint with a violet dashed
+  line and a violet caption, and keep the caption "Overseer · sent on your behalf".
+- The Overseer's suggested reply, which nobody has sent, is not drawn as a message: it is a ghost with no fill and the
+  dashed line at reduced strength, captioned "Overseer · suggested reply · not sent yet".
 - Tool calls, files, checks and the resume marker are compact, centred rows between the bubbles.
-- The tints are Night tokens (`AgentBubbleBrush`, `AgentWorkingBubbleBrush`, `YouBubbleBrush`, `OverseerBubbleBrush`).
-  Body text and captions keep WCAG AA (at least 4.5:1) on each, and the three differ in lightness, so the sides part in
-  greyscale too. The selection outline (two pixels in the text colour, rounded) and the current-row accent are unchanged.
+- The tints are the design preview's the owner approved (`docs/design/previews/overseer-and-chat.html`), as Night tokens:
+  `AgentBubbleBrush` #1d2b4a, `AgentWorkingBubbleBrush` #18233d, `YouBubbleBrush` #203a37, `OverseerBubbleBrush`
+  #2e2548 and `OverseerLineBrush` #a28bf5. Body text and captions keep WCAG AA (at least 4.5:1) on each; the ghost's
+  line, at six tenths, keeps 3:1 against the panel. The sides part by position and the Overseer by its line, not by
+  lightness. The selection outline (two pixels in the text colour, rounded) and the current-row accent are unchanged.
 
 ## Not in this change
 

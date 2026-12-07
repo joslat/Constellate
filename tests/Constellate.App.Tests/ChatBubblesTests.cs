@@ -183,16 +183,20 @@ public sealed class ChatBubblesTests
             Assert.Same(Night.OverseerBubble, Tint(overseer).Background);
             Assert.Same(HarnessPresentation.Brush(HarnessId.ClaudeCode), Tint(reply).BorderBrush);
             Assert.Equal(new Thickness(3, 0, 0, 0), Tint(reply).BorderThickness);
-            // The Overseer acts for you, so it carries your paper white, in dashes, and says so in its caption.
+            // The Overseer acts for you: its violet line, in dashes at full strength, and its caption in violet say so.
             var dashes = Assert.Single(overseer.GetLogicalDescendants().OfType<Rectangle>(), shape => shape.Name == "OverseerDashes");
             Assert.NotEmpty(dashes.StrokeDashArray!);
+            Assert.Same(Night.OverseerLine, dashes.Stroke);
+            Assert.Equal(1, dashes.Opacity);
             Assert.Empty(yours.GetLogicalDescendants().OfType<Rectangle>());
             Assert.Equal("Overseer · sent on the operator’s behalf", Captions(overseer)[0]);
             Assert.Equal("Recorded author", Captions(yours)[0]);
             Assert.Equal("Claude Code", Captions(reply)[0]);
-            // Body text in the text colour, captions and status in the secondary colour, which keep AA on every tint.
+            // Body text in the text colour; captions and status in the secondary colour, the Overseer's caption in its violet. Each
+            // keeps AA on its tint.
             Assert.Same(Night.Text, Body(reply, "ConversationReply").Foreground);
-            Assert.All(new[] { reply, yours, overseer }, bubble => Assert.Same(Night.Secondary, Caption(bubble).Foreground));
+            Assert.All(new[] { reply, yours }, bubble => Assert.Same(Night.Secondary, Caption(bubble).Foreground));
+            Assert.Same(Night.OverseerLine, Caption(overseer).Foreground);
         }
         finally { window.Close(); }
     }
@@ -221,6 +225,8 @@ public sealed class ChatBubblesTests
             }, rows);
             var working = BubbleOf(window, "ConversationInterim", Said[0]);
             Assert.Equal(HorizontalAlignment.Left, working.HorizontalAlignment);
+            var place = Assert.IsType<Grid>(working.Parent);
+            Assert.True(working.Bounds.Right <= place.Bounds.Width * 0.70 + 1, "Words written while working reach past 70 % of the width.");
             Assert.Same(Night.AgentWorkingBubble, Tint(working).Background);
             Assert.Equal("Claude Code · while working", Captions(working)[0]);
             var reply = BubbleOf(window, "ConversationReply", FirstReply);
@@ -302,17 +308,21 @@ public sealed class ChatBubblesTests
         finally { window.Close(); }
     }
 
-    /// <summary>Body text, captions and status keep WCAG AA (4.5:1) on each tint, and the agent's and your tints part in greyscale.</summary>
+    /// <summary>
+    /// The tints are the design preview's the owner approved (docs/design/previews/overseer-and-chat.html), the agent's working step
+    /// a darker one of its own. Body text, captions and status keep WCAG AA (4.5:1) on each tint, the Overseer's violet caption on
+    /// its tint and, for the unsent suggestion, on the bare panel.
+    /// </summary>
     [AvaloniaFact]
-    public void TheTintsKeepTextAtAAContrastAndTheSidesPartInGreyscale()
+    public void TheTintsAreTheApprovedPreviewsAndKeepTextAndCaptionsAtAAContrast()
     {
-        var tints = new[] { Night.AgentBubble, Night.AgentWorkingBubble, Night.YouBubble, Night.OverseerBubble };
-        foreach (var tint in tints)
+        Assert.Equal(new[] { "#ff1d2b4a", "#ff18233d", "#ff203a37", "#ff2e2548", "#ffa28bf5" },
+            new[] { Night.AgentBubble, Night.AgentWorkingBubble, Night.YouBubble, Night.OverseerBubble, Night.OverseerLine }.Select(Color));
+        foreach (var tint in new[] { Night.AgentBubble, Night.AgentWorkingBubble, Night.YouBubble, Night.OverseerBubble, Night.Panel })
             foreach (var text in new[] { Night.Text, Night.Secondary })
                 Assert.True(Contrast(text, tint) >= 4.5, $"{Color(text)} on {Color(tint)} is {Contrast(text, tint):0.00}:1.");
-        // Lightness alone tells the voices apart: the agent's darkest, the Overseer's between, yours lightest.
-        Assert.True(Luminance(Night.AgentBubble) < Luminance(Night.OverseerBubble) && Luminance(Night.OverseerBubble) < Luminance(Night.YouBubble));
-        Assert.True(Contrast(Night.YouBubble, Night.AgentBubble) >= 1.5);
+        foreach (var tint in new[] { Night.OverseerBubble, Night.Panel })
+            Assert.True(Contrast(Night.OverseerLine, tint) >= 4.5, $"The violet caption on {Color(tint)} is {Contrast(Night.OverseerLine, tint):0.00}:1.");
     }
 
     /// <summary>The Conversation tab of the recorded session, rendered headless at 1440 by 900, for a person to look at.</summary>

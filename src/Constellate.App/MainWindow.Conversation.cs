@@ -18,7 +18,7 @@ namespace Constellate.App;
 /// Who wrote a line of the chat, which sets its side, its tint and its size: the agent on the left; you, and the Overseer that
 /// speaks on your behalf, on the right. What is not words (tool calls, files, checks, the resume marker) is a centred row between.
 /// </summary>
-internal enum ChatVoice { Agent, AgentWorking, You, Overseer }
+internal enum ChatVoice { Agent, AgentWorking, You, Overseer, OverseerSuggestion }
 
 public sealed partial class MainWindow
 {
@@ -204,7 +204,8 @@ public sealed partial class MainWindow
         var suggestion = OverseerGuidance.At(scene, session)?.Draft;
         if (!_controller.IsReplay && !BrowsingArchive && _workspace?.OwnedBriefControls(session).Activity.CanFollowUp == true && suggestion is not null)
         {
-            Bubble("Overseer · suggested reply", suggestion, "OverseerFollowUpPreview", voice: ChatVoice.Overseer);
+            // Not a message: nothing was sent. It is drawn as a ghost, unfilled; only what was sent is drawn as a message.
+            Bubble("Overseer · suggested reply · not sent yet", suggestion, "OverseerFollowUpPreview", voice: ChatVoice.OverseerSuggestion);
             var draft = _followUpDrafts.GetValueOrDefault(session.Id);
             var use = ActionButton(string.IsNullOrWhiteSpace(draft) ? "Use suggestion" : "Replace draft with suggestion", () =>
             {
@@ -226,21 +227,25 @@ public sealed partial class MainWindow
         HarnessPresentation.Name(session.Harness) + " · " + (session.Name ?? "Session") + " · " + ReplayTime.Format(session.Started);
 
     /// <summary>
-    /// One message of the chat. The agent's sit on the left, at most 85 % of the width, with a stripe of its harness's hue; yours and
-    /// the Overseer's on the right, the Overseer's tint with your paper white in dashes, since it speaks for you. What the agent wrote
-    /// while it worked is smaller and quieter. Body text keeps WCAG AA contrast on every tint. The returned border carries the
-    /// row's selection outline; its wrapper only places it.
+    /// One message of the chat, in the tints of the design preview the owner approved. The agent's sit on the left, at most 85 % of
+    /// the width, with a stripe of its harness's hue; what it wrote while it worked is smaller and quieter, at most 70 %. Yours and
+    /// the Overseer's sit on the right; the Overseer's in its violet tint with a violet dashed line and a violet caption, since it
+    /// speaks for you. The Overseer's suggested reply, not sent, is a ghost: no fill, the dashed line at reduced strength. Body text
+    /// and captions keep WCAG AA contrast on every tint. The returned border carries the row's selection outline; its wrapper only
+    /// places it.
     /// </summary>
     private Border Bubble(string author, string words, string name, string? status = null, ChatVoice voice = ChatVoice.You, IBrush? hue = null)
     {
         var working = voice == ChatVoice.AgentWorking;
         var left = voice is ChatVoice.Agent or ChatVoice.AgentWorking;
-        var caption = Label(author, working ? 11 : 12, Night.Secondary);
+        var overseer = voice is ChatVoice.Overseer or ChatVoice.OverseerSuggestion;
+        var ghost = voice == ChatVoice.OverseerSuggestion;
+        var caption = Label(author, working ? 11 : 12, overseer ? Night.OverseerLine : Night.Secondary);
         caption.TextWrapping = TextWrapping.Wrap;
         var message = new StackPanel { Spacing = working ? 2 : 4, Margin = working ? new Thickness(10,5,10,6) : new Thickness(11,7,11,8), Children = { caption } };
         Detail(words, name: name, parent: message);
         var body = (TextBlock)message.Children[^1];
-        body.Foreground = working ? Night.Secondary : Night.Text;
+        body.Foreground = working || ghost ? Night.Secondary : Night.Text;
         if (working) { body.FontSize = 12; body.LineHeight = 17; }
         if (status is not null) message.Children.Add(Label(status, 10, Night.Secondary));
         var tint = new Border
@@ -249,7 +254,7 @@ public sealed partial class MainWindow
             Background = voice switch
             {
                 ChatVoice.Agent => Night.AgentBubble, ChatVoice.AgentWorking => Night.AgentWorkingBubble,
-                ChatVoice.Overseer => Night.OverseerBubble, _ => Night.YouBubble
+                ChatVoice.Overseer => Night.OverseerBubble, ChatVoice.OverseerSuggestion => Brushes.Transparent, _ => Night.YouBubble
             }
         };
         if (left)
@@ -259,11 +264,12 @@ public sealed partial class MainWindow
             if (working) tint.BorderBrush = new SolidColorBrush(((ISolidColorBrush)tint.BorderBrush).Color, 0.55);
         }
         Control face = tint;
-        if (voice == ChatVoice.Overseer)
+        // The ghost's line at six tenths keeps 3:1 against the panel, so the unsent reply is still seen as a shape.
+        if (overseer)
             face = new Panel { Children = { tint, new Rectangle
             {
-                Name = "OverseerDashes", Stroke = Night.Secondary, StrokeThickness = 1, StrokeDashArray = new AvaloniaList<double> { 3, 3 },
-                RadiusX = 9, RadiusY = 9, IsHitTestVisible = false
+                Name = "OverseerDashes", Stroke = Night.OverseerLine, StrokeThickness = 1, StrokeDashArray = new AvaloniaList<double> { 3, 3 },
+                Opacity = ghost ? 0.6 : 1, RadiusX = 9, RadiusY = 9, IsHitTestVisible = false
             } } };
         var bubble = new Border
         {
@@ -272,9 +278,12 @@ public sealed partial class MainWindow
         };
         bubble.Classes.Add(left ? "chat-agent" : "chat-you");
         bubble.Classes.Add("chat-" + voice.ToString().ToLowerInvariant());
-        // Fifteen in a hundred of the width stays free on the far side, so the sides read at a glance. The row itself stays a plain
-        // border holding the message, as the chat's rows always were.
-        var place = new Grid { ColumnDefinitions = left ? new ColumnDefinitions("17*,3*") : new ColumnDefinitions("3*,17*") };
+        // Fifteen in a hundred of the width stays free on the far side, so the sides read at a glance, and thirty beside what the
+        // agent wrote while it worked. The row itself stays a plain border holding the message, as the chat's rows always were.
+        var place = new Grid
+        {
+            ColumnDefinitions = working ? new ColumnDefinitions("7*,3*") : left ? new ColumnDefinitions("17*,3*") : new ColumnDefinitions("3*,17*")
+        };
         Grid.SetColumn(bubble, left ? 0 : 1);
         place.Children.Add(bubble);
         _details.Children.Add(new Border { Name = "ChatRow", Child = place });
