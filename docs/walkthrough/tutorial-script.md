@@ -13,6 +13,8 @@ Each line is marked with what it plays over:
   ([the shot list](shots.md)).
 - `[guide: install]` is the guide's own text on screen: the take recorded the app's window only, so there is no
   terminal footage.
+- `[legend: the Timeline]` is that table of the guide's legend (part 2) on screen, its rows appearing one at a time as
+  the line names them. `[v-window]` is the picture `images/v-window.png`.
 
 Nothing in the walkthrough is shown that the take did not record; the closing shot of the explorer is the public browser explorer. Every line below says what the pictures show: in the take, the first
 session proposed two items, because the preference and the practice were already in the owner's personal memory; the
@@ -48,18 +50,29 @@ operating script typed the owner's words and pressed the buttons, on the owner's
 - `[guide: install]` Then the launcher, pwsh demo slash live dot ps1, with dash Workspace and your folder. It checks the
   tools and Relate, builds the app, and starts it.
 
-## 3. A workspace and a session · 120 words · 48 s
+## 3. The legend and the views · 139 words · 56 s
+
+- `[legend: Starchart]` Constellate draws in Starchart, a notation made for it. Shape says what. Colour says who:
+  Claude Code orange, you white, the Overseer violet.
+- `[legend: the Timeline]` On the Timeline, time runs left to right, one lane for each session. A triangle is a
+  delivery: what the session was given. A ring is a file it wrote.
+- `[legend: the Timeline]` The white ring with a dot is your sentence. Dashed amber is a proposal that waits on you.
+  An amber diamond on a lane is the Overseer's message; the ones under it, what was recorded of it.
+- `[legend: the header]` In the header, every write runs from the mind host into Relate, and a line names it.
+- `[v-window]` Four views: Presence, Workspace, Timeline and Memory. On the right, the Inspector and the Conversation.
+- `[v-settings]` And Settings: the Overseer's permission, the display, the run log. Nothing is drawn that was not
+  observed.
+
+## 4. A workspace and a session · 93 words · 37 s
 
 - `[04]` A workspace is a Git repository. Ours has one note in it, on how a web page runs Relate.
 - `[04]` The app keeps the workspace's ledger in a Relate store inside it. It starts Relate when it opens, and stops it
   when it closes.
-- `[04]` On the left, four views: Presence, Workspace, Timeline and Memory. On the right, the Inspector and the
-  Conversation. In the header, the mind host, writing to Relate.
 - `[05]` Start session opens a form. Where the session goes, the model, and Keep this chat.
 - `[05]` Keep this chat lets Claude Code keep its own chat on this computer, so you can resume it after a restart. The
   form says that resuming has not yet been checked with a real session.
 
-## 4. The first implementation, and what to tell Claude · 204 words · 82 s
+## 5. The first implementation, and what to tell Claude · 204 words · 82 s
 
 - `[06]` Here is the brief, as the session received it. What can I cook? One page: tick the ingredients you have, and
   it lists the recipes you can make.
@@ -76,7 +89,7 @@ operating script typed the owner's words and pressed the buttons, on the owner's
 - `[22]` Because the preference and the practice were already in my personal memory, kept in an earlier workspace.
   This new workspace gave them to the session, and it said so: only the other two.
 
-## 5. Approve · 109 words · 44 s
+## 6. Approve · 109 words · 44 s
 
 - `[10]` Nothing is kept yet. Here is the item for this task: not approved, dashed, in amber, because it waits on you.
 - `[11]` At the foot of the Inspector, you type your sentence. Then Approve rule for this task. The button names what
@@ -87,7 +100,7 @@ operating script typed the owner's words and pressed the buttons, on the owner's
 - `[12]` Relate confirms the write. A pulse runs into the Relate mark, and a line names the store and what was written.
 - `[rec: say · press: Approve rule, 2x]` The same for the project rule.
 
-## 6. The memory views · 130 words · 52 s
+## 7. The memory views · 130 words · 52 s
 
 - `[13]` Memory. Choose a scope, and a layout.
 - `[13]` The workspace, as a list: the project rule and the item for this task, approved here. And from my personal
@@ -101,7 +114,7 @@ operating script typed the owner's words and pressed the buttons, on the owner's
   your words.
 - `[19]` Mixed: the graph beside its records, so you can read what you select.
 
-## 7. Using it · 98 words · 39 s
+## 8. Using it · 98 words · 39 s
 
 - `[20]` A second session. The form continues the open task, so this session gets what was kept for it.
 - `[21]` The instruction says: build it step by step, following the plan. Stop after step two.
@@ -111,7 +124,7 @@ operating script typed the owner's words and pressed the buttons, on the owner's
   says that too.
 - `[22]` And in a new workspace, your personal items arrive by themselves, as they did here.
 
-## 8. The Overseer takes over · 271 words · 108 s
+## 9. The Overseer takes over · 271 words · 108 s
 
 - `[24]` Session two will stop with steps left. Normally, you would type: go on, and where are the tests?
 - `[24]` Instead, in Settings, give the Overseer permission once, for this workspace.
@@ -133,7 +146,7 @@ operating script typed the owner's words and pressed the buttons, on the owner's
   Overseer keeps it going: four follow-ups.
 - `[34]` The new list: the recipes you are one ingredient short of.
 
-## 9. Clicking the picture, and replay · 73 words · 29 s
+## 10. Clicking the picture, and replay · 73 words · 29 s
 
 - `[36]` Every mark can be clicked. With the Conversation tab open, the chat goes to that moment. Here, the Overseer's
   message.
@@ -141,17 +154,6 @@ operating script typed the owner's words and pressed the buttons, on the owner's
   read-only.
 - `[38]` Play. Sessions arrive, items are approved, files are written, and Relate names each write as it replays.
   Space plays and pauses, Home goes to the start, End comes back to live.
-
-## 10. Starchart · 101 words · 40 s
-
-- `[39]` Starchart, in one breath. Time runs left to right. Above a session is what it was given. Below it, what it
-  made.
-- `[39]` A triangle on the lane is a delivery. A ring is a file. The white ring with a dot is your sentence. White is
-  yours.
-- `[39]` Dashed means not settled: waiting on you, or not reported. Amber means it needs your eye. The amber diamond on a lane is the Overseer's message; the ones just under it are what was recorded of it. Those diamonds
-  are the Overseer's messages.
-- `[39]` A square would be a check, with a tick or a cross. No test result was recorded here: the sessions could not run their tests,
-  and nothing is drawn that was not observed.
 
 ## 11. Relate under the hood · 108 words · 43 s
 
@@ -178,16 +180,16 @@ operating script typed the owner's words and pressed the buttons, on the owner's
 | 0. Opening | 43 | 17 s |
 | 1. What you get | 87 | 35 s |
 | 2. Install and set up | 123 | 49 s |
-| 3. A workspace and a session | 120 | 48 s |
-| 4. The first implementation | 204 | 82 s |
-| 5. Approve | 109 | 44 s |
-| 6. The memory views | 130 | 52 s |
-| 7. Using it | 98 | 39 s |
-| 8. The Overseer takes over | 271 | 108 s |
-| 9. Clicking and replay | 73 | 29 s |
-| 10. Starchart | 101 | 40 s |
+| 3. The legend and the views | 139 | 56 s |
+| 4. A workspace and a session | 93 | 37 s |
+| 5. The first implementation | 204 | 82 s |
+| 6. Approve | 109 | 44 s |
+| 7. The memory views | 130 | 52 s |
+| 8. Using it | 98 | 39 s |
+| 9. The Overseer takes over | 271 | 108 s |
+| 10. Clicking and replay | 73 | 29 s |
 | 11. Relate under the hood | 108 | 43 s |
 | 12. Close | 37 | 15 s |
-| **Total** | **1,504** | **about 10 min** |
+| **Total** | **1,515** | **about 10 min** |
 
 Pauses between sections, and footage held without words, add about a minute: the video runs about 11 minutes.
