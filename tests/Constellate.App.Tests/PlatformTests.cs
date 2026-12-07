@@ -122,6 +122,24 @@ public sealed class PlatformTests
         Assert.Null(mac.FindTool("../claude"));
     }
 
+    [Fact]
+    public void AnAppStartedFromATerminalUsesItsPathAndDoesNotAskTheLoginShell()
+    {
+        var fake = new FakeHost
+        {
+            Path = "/opt/homebrew/bin:/usr/bin:/bin",
+            Variables = { ["TERM"] = "xterm-256color" },
+            ShellOutput = ToolSearch.PathMarker + "/should/not/be/used
+",
+            Files = { "/opt/homebrew/bin/git", "/usr/bin/git" }
+        };
+        var mac = new MacPlatform(fake.Host);
+        mac.PrepareEnvironment();
+        Assert.Empty(fake.Runs);
+        Assert.Equal("/opt/homebrew/bin/git", mac.FindTool("git"));
+        Assert.Contains("login shell was not asked", mac.EnvironmentNote, StringComparison.Ordinal);
+    }
+
     [Theory]
     [InlineData(Architecture.Arm64, "osx-arm64")]
     [InlineData(Architecture.X64, "osx-x64")]

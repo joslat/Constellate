@@ -179,7 +179,11 @@ internal sealed class MacPlatform : UnixPlatform
 
     /// <summary>A Mac app opened from Finder or the Dock gets launchd's PATH (/usr/bin:/bin:/usr/sbin:/sbin), not the
     /// shell's. The login shell is asked once, with a short deadline, for the PATH the person sees in Terminal.</summary>
-    protected override IEnumerable<string> AdditionalPath() => ToolSearch.SplitPath(loginShell.Value.Path, PathRules.Unix);
+    protected override IEnumerable<string> AdditionalPath() => FromTerminal ? [] : ToolSearch.SplitPath(loginShell.Value.Path, PathRules.Unix);
+
+    /// <summary>Started from a terminal (TERM is set): its PATH is already the shell's, so the login shell is not asked,
+    /// which saves up to the deadline at every start and keeps an interactive shell off the terminal.</summary>
+    private bool FromTerminal => !string.IsNullOrEmpty(Host.ReadVariable("TERM"));
 
     /// <summary>The login shell that was asked, and the PATH it answered with (null when it gave none in time).</summary>
     internal (string Shell, string? Path) LoginShell => loginShell.Value;
@@ -196,6 +200,7 @@ internal sealed class MacPlatform : UnixPlatform
 
     protected override string DescribeEnvironment(int inherited, int fromShell, int knownFolders, int added)
     {
+        if (FromTerminal) return $"PATH: {inherited} inherited folders from the terminal that started the app (the login shell was not asked), {knownFolders} known tool folders that exist; {added} folders added.";
         var (shell, path) = loginShell.Value;
         var answer = path is null ? $"the login shell ({shell}) gave no PATH within {LoginShellTimeout.TotalSeconds:0} s"
             : $"{fromShell} folders from the login shell ({shell})";

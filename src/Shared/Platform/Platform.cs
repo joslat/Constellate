@@ -46,7 +46,9 @@ internal sealed class PlatformHost
     internal Func<string, bool> DirectoryExists { get; init; } = Directory.Exists;
     internal string ProfileFolder { get; init; } = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
     internal string AppDataFolder { get; init; } = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
-    internal Architecture Architecture { get; init; } = RuntimeInformation.OSArchitecture;
+    /// <summary>The architecture of this process, not of the machine: an Intel build running under Rosetta on Apple silicon
+    /// must pick the Intel Relate binary its bundle ships, and .NET reports the machine as Arm64 there.</summary>
+    internal Architecture Architecture { get; init; } = RuntimeInformation.ProcessArchitecture;
 
     /// <summary>Runs a program and returns its standard output, or null when it failed or did not finish in time.
     /// Null here means the platform's own runner, which starts the program as a stoppable tree.</summary>
