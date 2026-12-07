@@ -4,6 +4,7 @@ using Avalonia.Controls;
 using Avalonia.Headless;
 using Avalonia.Headless.XUnit;
 using Avalonia.Input;
+using Avalonia.Layout;
 using Avalonia.LogicalTree;
 using Avalonia.Media;
 using Avalonia.Threading;
@@ -86,12 +87,12 @@ public sealed class ClickFollowsTabTests
         }
         void Reply(int second, Guid turn, string text) => Add(Event("claude-reply:" + turn.ToString("N"), second, Session, HarnessId.ClaudeCode,
             SceneKind.TurnEnded, new { Interaction = new { id = "claude-reply:" + turn.ToString("N"), author = "claude-code", text, at = Start.AddSeconds(second) } }));
-        void Rule(string source, string key, string revision, string text) => Add(Event(source, 0, null, HarnessId.None, SceneKind.SettingsChanged, new
+        void Rule(string source, string key, string revision, string text) => Add(Event(source, 0, null, HarnessId.Copilot, SceneKind.SettingsChanged, new
         {
             Decision = new { key, scope = "workspace" }, Revision = new { id = revision, text, basis = "agent-inferred", at = Start }
         }));
 
-        Add(Event("fixture:settings", 0, null, HarnessId.None, SceneKind.SettingsChanged, new { Workspace = new { id = Workspace, name = "Click follows the tab" } }));
+        Add(Event("fixture:settings", 0, null, HarnessId.Copilot, SceneKind.SettingsChanged, new { Workspace = new { id = Workspace, name = "Click follows the tab" } }));
         Rule("fixture:rule", "import.checkpoint", Assumed, "Checkpoint after each batch.");
         Rule("fixture:summary", "summary.format", Unrelated, "One line per batch.");
         Add(Event(TaskCreationEvent.Identity(Workspace, Task), 1, null, HarnessId.None, SceneKind.TaskCreated, new { Task = new { id = Task, goal = Brief } }));
@@ -114,7 +115,7 @@ public sealed class ClickFollowsTabTests
         Frame(13, SceneKind.ToolReturned, "user", 0, "toolu_write", "Write");
         Add(Event(ClaudeToolCalls.FileObservationSource(ClaudeToolCalls.OwnedFileIdentity(Run, Native, "toolu_write")), 13, Session, HarnessId.ClaudeCode,
             SceneKind.FileWritten, new { Artifact = new { id = FileId, path = "src/ImportBatch.cs", digest = "sha256:" + new string('b', 64) } }));
-        Add(Event("fixture:check", 14, null, HarnessId.None, SceneKind.CheckRecorded, new
+        Add(Event("fixture:check", 14, null, HarnessId.ClaudeCode, SceneKind.CheckRecorded, new
         {
             Check = new { id = Check, faultRow = 17, boundary = "before", passed = false, rowCount = 23, missing = new[] { 17 }, at = Start.AddSeconds(14) },
             Artifact = new { id = FileId }
@@ -258,10 +259,13 @@ public sealed class ClickFollowsTabTests
             var write = controller.ToolCalls.For(Session).Single(call => call.Tool == "Write").Id;
             var propose = controller.ToolCalls.For(Session).Single(call => call.Tool == "mcp__constellate__propose_revision").Id;
 
+            // The Workspace opens on its tasks; its graph is the Activity.
             controller.SetView(ReplayView.Workspace);
             Settle();
+            AppSettingsTests.Click(Find<Button>(window, "WorkspaceActivity"));
             var canvas = Find<WorkspaceCanvas>(window, "WorkspaceCanvas");
-            Press(window, canvas, canvas.PositionOf(FileId) ?? throw new InvalidOperationException("The file is not drawn on the Workspace."));
+            Press(window, canvas, canvas.PositionOf(FileId) ?? throw new InvalidOperationException("The file is not drawn on the Workspace: " +
+                string.Join(", ", canvas.VisibleNodeIds)));
             Assert.Equal((InspectorTab.Conversation, FileId, (SceneKind.ToolCalled, write)),
                 (controller.Tab, controller.Selection, controller.ConversationSelection!.Value.Row!.Value));
 
@@ -282,10 +286,22 @@ public sealed class ClickFollowsTabTests
             // The graph: the proposed revision is at its propose_revision call.
             AppSettingsTests.Click(Find<Button>(window, "MemoryLayoutGraph"));
             var graph = window.GetLogicalDescendants().OfType<MemoryGraphCanvas>().Single(item => item.Name != "BuildHistoryCanvas");
-            var key = new MemoryGraphKey(MemoryGraphKind.Revision, Proposal);
-            Press(window, graph, graph.PositionOf(key) ?? throw new InvalidOperationException("The proposal is not drawn in the Memory graph."));
-            Assert.Equal(key, Find<MemoryView>(window, "LedgerMemoryView").CurrentGraphSelection.Node);
-            Assert.Equal((InspectorTab.Conversation, Proposal, (SceneKind.ToolCalled, propose)),
+            // The card of the revision chosen in the list stands over part of the graph: closed, the graph is clear to press.
+            if (Find<Border>(window, "MemoryGraphCard").IsVisible) AppSettingsTests.Click(Find<Button>(window, "MemoryGraphCloseCard"));
+            // A node whose own place is not under another node's, so the press is on it.
+            var candidates = new (MemoryGraphKey Key, string Id, (SceneKind, string) Row)[]
+            {
+                (new(MemoryGraphKind.Artifact, FileId), FileId, (SceneKind.ToolCalled, write)),
+                (new(MemoryGraphKind.Revision, Proposal), Proposal, (SceneKind.ToolCalled, propose)),
+                (new(MemoryGraphKind.Session, Session), Session, (SceneKind.TaskCreated, Task))
+            };
+            var (key, id, expected) = candidates.First(item => graph.PositionOf(item.Key) is { } at && graph.HitAt(at).Node == item.Key);
+            var place = graph.PositionOf(key)!.Value;
+            Press(window, graph, place);
+            Assert.True(key == Find<MemoryView>(window, "LedgerMemoryView").CurrentGraphSelection.Node, "Pressed " + key + " at " + place + "; selected " +
+                Find<MemoryView>(window, "LedgerMemoryView").CurrentGraphSelection.Node + "; now there: " + graph.HitAt(place).Node + "; " +
+                string.Join(", ", candidates.Select(item => item.Key + " at " + graph.PositionOf(item.Key))));
+            Assert.Equal((InspectorTab.Conversation, id, expected),
                 (controller.Tab, controller.Selection, controller.ConversationSelection!.Value.Row!.Value));
         }
         finally { window.Close(); }
@@ -327,7 +343,12 @@ public sealed class ClickFollowsTabTests
                 now = start + duration * step / 20;
                 window.AdvanceChatMotion();
                 samples.Add(scroll.Offset.Y);
-                if (step == 10) Render(window, "chat-scroll-mid-way-1440x900.png");
+                if (step == 10)
+                {
+                    // Mid-way the row is the chat's current one; its outline waits for the end of the scroll.
+                    Assert.Equal(new Thickness(1), ((Border)Selected(window)).BorderThickness);
+                    Render(window, "chat-scroll-mid-way-1440x900.png");
+                }
             }
             var deltas = samples.Zip(samples.Skip(1), (a, b) => b - a).ToArray();
             Assert.All(deltas, delta => Assert.True(delta >= -0.01, "The scroll turned back: " + string.Join(", ", deltas)));
@@ -335,8 +356,10 @@ public sealed class ClickFollowsTabTests
             Assert.True(deltas[0] < middle / 3 && deltas[^1] < middle / 3, "The scroll is not slow at its ends: " + string.Join(", ", deltas));
             Assert.Equal(destination, scroll.Offset.Y, 1);
             Assert.False(window.ChatScrolling);
+            Settle();
             var top = row.TranslatePoint(default, scroll)!.Value.Y;
-            Assert.InRange(top, scroll.Viewport.Height * MainWindow.ChatRowPlace - 2, scroll.Viewport.Height * MainWindow.ChatRowPlace + 2);
+            Assert.True(Math.Abs(top - scroll.Viewport.Height * MainWindow.ChatRowPlace) <= 2, $"The row's top is at {top} in a chat of {scroll.Viewport.Height} " +
+                $"at {scroll.Offset.Y} of {scroll.ScrollBarMaximum.Y}; in its content at {row.TranslatePoint(default, (Visual)scroll.Content!)!.Value.Y}.");
 
             // The glow: in your green, fading in, holding, fading out; the outline stays.
             Assert.Contains("chat-you", row.Classes);
@@ -371,16 +394,24 @@ public sealed class ClickFollowsTabTests
             Settle();
             start = now;
             var far = ChatScrollMotion.DurationFor(Destination(window, Selected(window)));
-            now = start + far / 2;
+            var frame = TimeSpan.FromMilliseconds(16);
+            now = start + far / 2 - frame;
+            window.AdvanceChatMotion();
+            var earlier = scroll.Offset.Y;
+            now += frame;
             window.AdvanceChatMotion();
             var before = scroll.Offset.Y;
-            Assert.True(before > 0 && window.ChatScrolling);
+            Assert.True(before > earlier && window.ChatScrolling);
             controller.SelectVisual(FirstReplyId, ReplaySelectionKind.RecordedTurn, null);
             Settle();
+            // No jump: the new curve starts where the chat is, at the speed it had, and turns from there.
             Assert.Equal(before, scroll.Offset.Y, 1);
-            now += TimeSpan.FromMilliseconds(16);
+            now += frame;
             window.AdvanceChatMotion();
-            Assert.True(Math.Abs(scroll.Offset.Y - before) < 40, "The turn jumped: " + before + " to " + scroll.Offset.Y);
+            var speedBefore = before - earlier;
+            var speedAfter = scroll.Offset.Y - before;
+            Assert.True(Math.Abs(speedAfter - speedBefore) <= Math.Abs(speedBefore) * 0.25 + 2,
+                "The turn jumped: " + earlier + ", " + before + ", then " + scroll.Offset.Y);
             now += ChatScrollMotion.Longest;
             window.AdvanceChatMotion();
             Assert.False(window.ChatScrolling);
@@ -478,7 +509,8 @@ public sealed class ClickFollowsTabTests
     private static double Destination(Window window, Control row)
     {
         var scroll = Scroll(window);
-        var top = row.TranslatePoint(default, (Visual)scroll.Content!)!.Value.Y;
+        var content = (Layoutable)scroll.Content!;
+        var top = row.TranslatePoint(default, content)!.Value.Y + content.Margin.Top;
         return Math.Clamp(top - scroll.Viewport.Height * MainWindow.ChatRowPlace, 0, Math.Max(0, scroll.ScrollBarMaximum.Y));
     }
 

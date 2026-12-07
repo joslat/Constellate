@@ -39,7 +39,9 @@ public sealed class ComfortTests
             Assert.Equal(Avalonia.Layout.HorizontalAlignment.Right, panel.HorizontalAlignment);
             Assert.Equal((1, 3), (Grid.GetColumn(panel), Grid.GetColumnSpan(panel)));
 
-            // Ctrl+, slides it in, with the focus in its search box.
+            // Ctrl+, slides it in, with the focus in its search box; on its way it passes through the places between.
+            var path = new List<double>();
+            panel.PropertyChanged += (_, change) => { if (change.Property == Visual.RenderTransformProperty) path.Add(X(panel)); };
             Press(window, Key.OemComma, RawInputModifiers.Control);
             Assert.True(panel.IsOpen && panel.IsVisible && panel.IsHitTestVisible);
             Assert.True(Find<TextBox>(window, "SettingsFilter").IsFocused);
@@ -47,42 +49,52 @@ public sealed class ComfortTests
             Assert.Equal((TimeSpan.FromMilliseconds(280), typeof(CubicEaseInOut)), (slide.Duration, slide.Easing.GetType()));
             var fade = Assert.Single(panel.Transitions!.OfType<DoubleTransition>());
             Assert.Equal((Visual.OpacityProperty, TimeSpan.FromMilliseconds(200), typeof(CubicEaseInOut)), (fade.Property, fade.Duration, fade.Easing.GetType()));
-            var halfWay = false;
-            for (var pass = 0; pass < 200 && (X(panel) > 0.01 || panel.Opacity < 0.999); pass++)
-            {
-                if (!halfWay && X(panel) > SettingsPanel.Hidden * 0.25 && X(panel) < SettingsPanel.Hidden * 0.75)
-                {
-                    halfWay = true;
-                    ClickFollowsTabTests.Render(window, "settings-half-way-in-1440x900.png");
-                }
-                await Task.Delay(5, TestContext.Current.CancellationToken);
-                AppSettingsTests.Settle();
-            }
-            Assert.True(halfWay, "The panel was never seen half-way in.");
-            Assert.Equal((0d, 1d), (X(panel), panel.Opacity));
+            await UntilAsync(() => X(panel) < 0.01 && panel.Opacity > 0.999);
+            Assert.Contains(path, x => x > 0.5 && x < SettingsPanel.Hidden - 0.5);
             ClickFollowsTabTests.Render(window, "settings-open-1440x900.png");
+            // Eased in and out: slow to start, half-way at half its time, slow to arrive.
+            Assert.True(slide.Easing.Ease(0.25) < 0.1 && slide.Easing.Ease(0.75) > 0.9);
+            Assert.Equal(0.5, slide.Easing.Ease(0.5), 3);
+            // The frame half-way through the slide, 140 ms in, drawn from the transitions' own easing: a headless frame can take as
+            // long as the whole slide on the window's clock, so this one moment is set, drawn and put back.
+            panel.Transitions = null;
+            panel.RenderTransform = Avalonia.Media.Transformation.TransformOperations.Parse("translateX(" +
+                (SettingsPanel.Hidden * (1 - slide.Easing.Ease(0.5))).ToString(System.Globalization.CultureInfo.InvariantCulture) + "px)");
+            panel.Opacity = fade.Easing.Ease(140d / 200);
+            AppSettingsTests.Settle();
+            ClickFollowsTabTests.Render(window, "settings-half-way-in-1440x900.png");
+            panel.RenderTransform = Avalonia.Media.Transformation.TransformOperations.Parse("translateX(0px)");
+            panel.Opacity = 1;
+            panel.Transitions = SettingsPanel.Motion();
+            AppSettingsTests.Settle();
 
-            // Escape slides it out; the focus goes back to the gear; out of reach while it goes, then gone.
-            Press(window, Key.Escape, RawInputModifiers.None);
+            // Escape slides it out the same way; the focus goes back to the gear; out of reach while it goes, and in the tree until
+            // its slide has had its time, then gone.
+            var pressed = System.Diagnostics.Stopwatch.StartNew();
+            TimeSpan? left = null;
+            panel.PropertyChanged += (_, change) =>
+            {
+                if (change.Property == Visual.IsVisibleProperty && change.NewValue is false) left ??= pressed.Elapsed;
+            };
+            window.KeyPress(Key.Escape, RawInputModifiers.None, PhysicalKey.None, null);
+            window.KeyRelease(Key.Escape, RawInputModifiers.None, PhysicalKey.None, null);
+            Avalonia.Threading.Dispatcher.UIThread.RunJobs();
             Assert.False(panel.IsOpen);
             Assert.False(panel.IsHitTestVisible);
             Assert.True(gear.IsFocused);
-            Assert.True(panel.IsVisible);
-            for (var pass = 0; pass < 200 && panel.IsVisible; pass++)
-            {
-                await Task.Delay(5, TestContext.Current.CancellationToken);
-                AppSettingsTests.Settle();
-            }
-            Assert.False(panel.IsVisible);
-            Assert.Equal((SettingsPanel.Hidden, 0d), (X(panel), panel.Opacity));
+            // Where it is going: off to the right, unseen.
+            Assert.Equal((SettingsPanel.Hidden, 0d), (panel.GetBaseValue(Visual.RenderTransformProperty).GetValueOrDefault()!.Value.M31,
+                panel.GetBaseValue(Visual.OpacityProperty).GetValueOrDefault()));
+            await UntilAsync(() => !panel.IsVisible);
+            Assert.True(left >= SettingsPanel.SlideDuration - TimeSpan.FromMilliseconds(20), "It left after " + left);
 
-            // Ctrl+, from a text box opens it, and again closes it.
+            // Ctrl+, from its own text box closes it, as it opens it.
             Press(window, Key.OemComma, RawInputModifiers.Control);
-            Assert.True(panel.IsOpen);
-            Assert.True(Find<TextBox>(window, "SettingsFilter").IsFocused);
+            Assert.True(panel.IsOpen && Find<TextBox>(window, "SettingsFilter").IsFocused);
             Press(window, Key.OemComma, RawInputModifiers.Control);
             Assert.False(panel.IsOpen);
             Assert.True(gear.IsFocused);
+            await UntilAsync(() => !panel.IsVisible);
 
             // Less motion: at once, both ways, with no transition.
             Find<CheckBox>(window, "ReducedMotion").IsChecked = true;
@@ -199,6 +211,16 @@ public sealed class ComfortTests
 
     /// <summary>How far right the panel stands now, in pixels.</summary>
     private static double X(SettingsPanel panel) => panel.RenderTransform?.Value.M31 ?? 0;
+
+    private static async Task UntilAsync(Func<bool> reached)
+    {
+        for (var pass = 0; pass < 200 && !reached(); pass++)
+        {
+            await Task.Delay(5, TestContext.Current.CancellationToken);
+            AppSettingsTests.Settle();
+        }
+        Assert.True(reached());
+    }
 
     private static async Task QuietAsync()
     {

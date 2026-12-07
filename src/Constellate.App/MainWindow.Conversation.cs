@@ -99,8 +99,9 @@ public sealed partial class MainWindow
             _conversationSession = target.Session;
             _conversationSelectedRow = target.Row;
             _chooseConversation = false;
-            // A row reached by a click glows when the chat gets there.
+            // A row reached by a click is outlined and glows when the chat gets there.
             _chatGlowOnArrival = true;
+            _chatOutlineHeld = _windowOpened && !_canvas.ReducedMotion;
         }
         var followHistory = _controller.IsReplay && _conversationClock is { } prior && prior != scene.Seq && !jump;
         _conversationClock = scene.Seq;
@@ -215,11 +216,11 @@ public sealed partial class MainWindow
             // The row a click went to stands for the clicked item (a file's call, a session's brief, a message's mark) and carries
             // its selection outline while that item stays selected (7 December).
             if (line.Key == _conversationSelectedRow) EmphasizeConversationRow(row, selected: line.Key.Id == _controller.Selection ||
-                clicked?.Row == line.Key && clicked?.Item is { } item && item == _controller.Selection);
+                clicked?.Row == line.Key && clicked?.Item is { } item && item == _controller.Selection, outline: !_chatOutlineHeld);
         }
         RefreshChatGlow();
         if (jump || followHistory && previousRow != _conversationSelectedRow) ScrollConversation();
-        else _chatGlowOnArrival = false;
+        else { _chatGlowOnArrival = false; ShowChatOutline(); }
         if (lines.Count == 0) Detail("No messages were recorded for this session at this time.");
 
         var suggestion = OverseerGuidance.At(scene, session)?.Draft;
@@ -350,24 +351,26 @@ public sealed partial class MainWindow
     /// <summary>
     /// The row the chat is at. When it is the selected item it carries the visual language's selection, the same 2-pixel
     /// outline in the text colour with rounded corners that marks a selection on the Timeline and the Workspace; otherwise
-    /// (the latest row while the replay clock moves) it keeps the accent line.
+    /// (the latest row while the replay clock moves) it keeps the accent line. While the chat scrolls to a clicked row, the outline
+    /// waits (<paramref name="outline"/> false) and appears when the scroll ends (7 December).
     /// </summary>
-    private static void EmphasizeConversationRow(Control row, bool selected)
+    private static void EmphasizeConversationRow(Control row, bool selected, bool outline = true)
     {
         row.Classes.Add("conversation-current");
         if (selected) row.Classes.Add("conversation-selected");
-        var brush = selected ? Night.Text : Night.Copilot;
+        var shown = selected && outline;
+        var brush = shown ? Night.Text : Night.Copilot;
         if (row is Border bubble)
         {
             bubble.BorderBrush = brush;
             // A chat bubble keeps its own rounder corners under the outline.
-            if (selected) { bubble.BorderThickness = new Thickness(2); bubble.CornerRadius = new CornerRadius(Math.Max(6, bubble.CornerRadius.TopLeft)); }
+            if (shown) { bubble.BorderThickness = new Thickness(2); bubble.CornerRadius = new CornerRadius(Math.Max(6, bubble.CornerRadius.TopLeft)); }
         }
         else if (row is Button link)
         {
             link.Classes.Remove("quiet");
             link.BorderBrush = brush;
-            if (selected) { link.BorderThickness = new Thickness(2); link.CornerRadius = new CornerRadius(6); }
+            if (shown) { link.BorderThickness = new Thickness(2); link.CornerRadius = new CornerRadius(6); }
         }
     }
 
@@ -387,7 +390,11 @@ public sealed partial class MainWindow
     {
         var glow = _chatGlowOnArrival;
         _chatGlowOnArrival = false;
-        if (_windowClosed || _chooseConversation || _controller.Tab != InspectorTab.Conversation || !_detailsScroll.IsEffectivelyVisible) return;
+        if (_windowClosed || _chooseConversation || _controller.Tab != InspectorTab.Conversation || !_detailsScroll.IsEffectivelyVisible)
+        {
+            ShowChatOutline();
+            return;
+        }
         // A bubble sits in the wrapper that places it on its side, so the marked row is looked for below the panel's own rows.
         var row = ChatRow();
         _detailsScroll.Transitions = null;
@@ -398,7 +405,7 @@ public sealed partial class MainWindow
             return;
         }
         // The row's top ends about a quarter of the way down the chat.
-        var top = row.TranslatePoint(default, _detailsRoot)?.Y ?? 0;
+        var top = (row.TranslatePoint(default, _detailsRoot)?.Y ?? 0) + _detailsRoot.Margin.Top;
         var destination = Math.Clamp(top - _detailsScroll.Viewport.Height * ChatRowPlace, 0, Math.Max(0, _detailsScroll.ScrollBarMaximum.Y));
         glow &= row.Classes.Contains("conversation-selected");
         if (!_windowOpened || _canvas.ReducedMotion)

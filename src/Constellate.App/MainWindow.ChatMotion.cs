@@ -10,8 +10,8 @@ namespace Constellate.App;
 /// <summary>
 /// The chat's motion when a click takes it to a row (7 December 2026): an eased scroll from wherever the chat is to the row,
 /// about 450 to 650 ms by distance (<see cref="ChatScrollMotion"/>), ending with the row's top a quarter of the way down; then
-/// a soft glow in the row's own author colour that fades in, holds and fades out (about 1.2 s), under the selection outline,
-/// which stays. A click during the scroll turns it towards the new row from where it is. Scrolling by hand stops it. With Less
+/// the row's selection outline appears, with a soft glow in the row's own author colour that fades in, holds and fades out
+/// (about 1.2 s); the outline stays while the item is selected. A click during the scroll turns it towards the new row from where it is. Scrolling by hand stops it. With Less
 /// motion the chat jumps there with no glow (MainWindow.Conversation.cs).
 /// </summary>
 public sealed partial class MainWindow
@@ -25,6 +25,7 @@ public sealed partial class MainWindow
     private readonly long _chatClockStart = Stopwatch.GetTimestamp();
     private bool _chatTimerWired;
     private bool _chatGlowOnArrival;
+    private bool _chatOutlineHeld;
     private Color? _chatGlowPending;
     private (TimeSpan Start, Color Color)? _chatGlow;
     private double? _chatOffsetSet;
@@ -52,7 +53,8 @@ public sealed partial class MainWindow
         var now = ChatClock;
         if (!_chatScroll.Running && Math.Abs(_detailsScroll.Offset.Y - destination) < 0.5)
         {
-            // Already there: nothing to scroll; the glow starts at once.
+            // Already there: nothing to scroll; the outline shows and the glow starts at once.
+            ShowChatOutline();
             if (glow is { } color) _chatGlow = (now, color);
             _chatGlowPending = null;
         }
@@ -78,6 +80,7 @@ public sealed partial class MainWindow
             {
                 _chatScroll.Stop();
                 _chatGlowPending = null;
+                ShowChatOutline();
             }
             else
             {
@@ -85,6 +88,7 @@ public sealed partial class MainWindow
                 var maximum = Math.Max(0, _detailsScroll.ScrollBarMaximum.Y);
                 _detailsScroll.Offset = new Vector(0, Math.Clamp(offset, 0, maximum));
                 _chatOffsetSet = _detailsScroll.Offset.Y;
+                if (done) ShowChatOutline();
                 if (done && _chatGlowPending is { } color)
                 {
                     _chatGlowPending = null;
@@ -119,7 +123,16 @@ public sealed partial class MainWindow
         _chatGlowPending = null;
         _chatOffsetSet = null;
         ClearChatGlow();
+        ShowChatOutline();
         _chatTimer.Stop();
+    }
+
+    /// <summary>The selection outline on the reached row, now that the chat is there (or will not move).</summary>
+    private void ShowChatOutline()
+    {
+        if (!_chatOutlineHeld) return;
+        _chatOutlineHeld = false;
+        if (ChatRow() is { } row && row.Classes.Contains("conversation-selected")) EmphasizeConversationRow(row, selected: true);
     }
 
     /// <summary>The row's own author colour: the harness's for the agent and for what is not words (its calls, files and checks),
