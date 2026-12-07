@@ -485,14 +485,15 @@ public sealed class WalkthroughEndToEndTests(ITestOutputHelper output)
             Assert.Contains("task", walk.LastReply(one), StringComparison.OrdinalIgnoreCase);
             await walk.EndAsync(one);
 
-            // Session 2, a new task, with the short brief: the workspace's items, not task 1's.
+            // Session 2 continues the open task (the form's default since the continue-task change), with the short brief:
+            // the workspace's items and the task's own item, which a later session of the same task now receives.
             var two = await walk.StartSessionAsync(Ask);
+            Assert.Equal(one.Task, two.Task);
             output.WriteLine("Session 2 tools: " + string.Join(", ", walk.Tools(two)));
             output.WriteLine("Session 2 was given: " + string.Join("; ", walk.GivenLines(two)));
             output.WriteLine("Session 2 answered: " + walk.LastReply(two));
             var givenTwo = walk.Controller.Scene.Deliveries.Where(delivery => delivery.Session == two.Id).Select(delivery => delivery.Revision).ToHashSet(StringComparer.Ordinal);
-            Assert.Subset(givenTwo, shared.Select(rule => walk.Controller.Scene.Heads[rule.Key]).ToHashSet(StringComparer.Ordinal));
-            Assert.DoesNotContain(walk.Controller.Scene.Heads[forTask.Key], givenTwo);
+            Assert.Subset(givenTwo, shared.Select(rule => walk.Controller.Scene.Heads[rule.Key]).Append(walk.Controller.Scene.Heads[forTask.Key]).ToHashSet(StringComparer.Ordinal));
             Assert.DoesNotContain(walk.Controller.Scene.Artifacts.Values, file => file.Session == two.Id);
             await walk.EndAsync(two);
             await walk.DisposeAsync();

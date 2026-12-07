@@ -102,7 +102,7 @@ public sealed partial class MainWindow
             _startBrief.Focus(NavigationMethod.Tab);
             return;
         }
-        _briefStatus = "Saving the brief and starting Claude Code…";
+        _briefStatus = request.Task.Continues ? "Saving this session's instruction and starting Claude Code…" : "Saving the brief and starting Claude Code…";
         _controller.SetView(ReplayView.Timeline);
         _views[ReplayView.Timeline].Focus(NavigationMethod.Tab);
         _awaitedBriefSession = (request.Task.SessionId, _controller.NavigationVersion);
@@ -122,7 +122,7 @@ public sealed partial class MainWindow
             {
                 null => "Session start or exit is unconfirmed. Check Timeline for recorded evidence.",
                 { CleanupConfirmed: false } => "Claude Code cleanup is unconfirmed.",
-                { StartRecorded: false } => "Brief saved. Session start is unconfirmed.",
+                { StartRecorded: false } => request.Task.Continues ? "Instruction saved. Session start is unconfirmed." : "Brief saved. Session start is unconfirmed.",
                 { SessionLeftOpen: true } => "Claude Code process exited. The chat is kept.",
                 { EndRecorded: true, ExitCode: { } exit } => $"Claude Code process exited with code {exit}.",
                 { EndRecorded: true } => "Claude Code process exited.",
