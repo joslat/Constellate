@@ -222,6 +222,17 @@ internal sealed class RelateWriteFeed
             case SceneKind.TaskArchiveChanged:
                 var archived = payload.TryGetProperty("archived", out var archive) && archive.ValueKind == JsonValueKind.True;
                 return Write("task " + (Reference(payload, "Task") ?? "(not reported)") + (archived ? " archived" : " restored"), by: you);
+            case SceneKind.OverseerPermissionChanged:
+                // Your standing permission for the Overseer (7 December): given, taken back, or stopped for one session.
+                var permissionLevel = Text(payload, "level");
+                var given = payload.TryGetProperty("granted", out var grantedFlag) && grantedFlag.ValueKind == JsonValueKind.True;
+                var stoppedFor = Reference(payload, "Session");
+                return permissionLevel == OverseerPermissionEvent.Session
+                    ? Write("the Overseer stopped for " + (stoppedFor is null ? "a session" : scene.Sessions.GetValueOrDefault(stoppedFor)?.Name ?? "a session") +
+                        " under your workspace permission", stoppedFor, SceneKind.SessionStarted, you)
+                    : Write(given ? "your workspace permission for the Overseer recorded" +
+                        (Text(payload, "origin") == OverseerPermissionEvent.General ? ", from your general settings" : "")
+                        : "your workspace permission for the Overseer taken back", by: you);
             case SceneKind.SessionCommandRequested: return Write("a message for " + sessionName + " recorded", sessionNode, SceneKind.SessionStarted, you);
             case SceneKind.SessionCommandObserved: return Write(Of("message outcome recorded"), sessionNode, sessionMark);
             case SceneKind.RuleRetractionChanged:

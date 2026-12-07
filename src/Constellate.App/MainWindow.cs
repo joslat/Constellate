@@ -64,21 +64,28 @@ public sealed partial class MainWindow : Window
     private bool _updating;
     public Task ConnectionShutdown { get; private set; } = Task.CompletedTask;
 
-    internal MainWindow(LiveWorkspaceSession workspace) : this(workspace.Controller, workspace.Ledger)
+    internal MainWindow(LiveWorkspaceSession workspace, AppSettings? settings = null) : this(workspace.Controller, workspace.Ledger, settings)
     {
         _workspace = workspace;
         _allowanceSource = workspace.Harness;
         workspace.OwnedBriefActivityChanged += OnOwnedBriefActivityChanged;
         // A call of a session this window owns is drawn open only while its own process runs.
         workspace.Controller.OwnedProcessRunning = workspace.OwnedProcessRunning;
+        // Only a live workspace has an Overseer permission to show and take back; a recording has no such control.
+        BuildOverseerStanding(_header);
         Refresh(this, EventArgs.Empty);
         _ = AnnounceHomeRegistrationAsync(workspace);
+        // Opening a live workspace applies the owner's general Overseer setting once, when the workspace has no permission of its own.
+        ApplyGeneralOverseerPermission();
     }
 
-    public MainWindow(ReplayController controller, LiveLedgerSession? live = null)
+    public MainWindow(ReplayController controller, LiveLedgerSession? live = null) : this(controller, live, null) { }
+
+    internal MainWindow(ReplayController controller, LiveLedgerSession? live, AppSettings? settings)
     {
         if (live is not null && !ReferenceEquals(live.Controller, controller)) throw new ArgumentException("The connection must own this controller.", nameof(live));
         _controller = controller;
+        _settings = settings ?? AppSettings.Current;
         _live = live;
         _canvas = new WorkspaceCanvas(controller, RevealInspector) { Name = "WorkspaceCanvas", FocusAdorner = null };
         _timeline = new TimelineView(controller, RevealInspector) { Name = "TimelineView", IsVisible = false };
@@ -149,6 +156,7 @@ public sealed partial class MainWindow : Window
         var header = new StackPanel { Margin = new Thickness(24,18,24,0), Spacing = 7 };
         header.Children.Add(_viewLabel);
         header.Children.Add(_heading); header.Children.Add(_ruleMeaning); header.Children.Add(_subtitle); header.Children.Add(_source); header.Children.Add(_historyState);
+        _header = header;
         var viewTools = new WrapPanel { Orientation = Orientation.Horizontal };
         _detailChoicesHost.Margin = new Thickness(0,0,8,0); _connections.Margin = new Thickness(0,0,8,0);
         viewTools.Children.Add(_detailChoicesHost);
@@ -185,6 +193,7 @@ public sealed partial class MainWindow : Window
         comparisonRow.Children.Add(_control); Grid.SetColumn(comparison, 1); comparisonRow.Children.Add(comparison); footer.Children.Add(comparisonRow);
         _footerNote.Name = "WorkspaceFooterNote"; footer.Children.Add(_footerNote);
         Grid.SetRow(footer, 2); stage.Children.Add(footer); center.Children.Add(stage); center.Children.Add(_handoverSheet);
+        BuildSettings(center);
         KeyboardNavigation.SetTabNavigation(_handoverSheet, KeyboardNavigationMode.Cycle);
         _handoverSheet.KeyDown += CloseHandoverOnEscape;
 
@@ -290,6 +299,8 @@ public sealed partial class MainWindow : Window
         Closed += (_, _) =>
         {
             controller.Changed -= Refresh;
+            _settings.Changed -= OnSettingChanged;
+            _settingsPanel.Detach();
             StopReplayPlayback();
             StopWriteLine();
             SettleSurfaces();
@@ -318,7 +329,8 @@ public sealed partial class MainWindow : Window
             {
                 choose(); e.Handled = true; return;
             }
-            if (_input.IsKeyboardFocusWithin || _conversationInput.IsKeyboardFocusWithin || _handoverSheet.IsKeyboardFocusWithin) return;
+            if (_input.IsKeyboardFocusWithin || _conversationInput.IsKeyboardFocusWithin || _handoverSheet.IsKeyboardFocusWithin ||
+                _settingsPanel.IsKeyboardFocusWithin) return;
             if (e.KeyModifiers.HasFlag(command))
             {
                 ReplayView? view = e.Key switch { Key.D1 => ReplayView.Presence, Key.D2 => ReplayView.Workspace, Key.D3 => ReplayView.Timeline, Key.D4 => ReplayView.Memory, _ => null };
@@ -415,6 +427,8 @@ public sealed partial class MainWindow : Window
         AdvanceOverseerGrant();
         _planRefresh++;
         AdvanceOverseerPlan();
+        AdvanceOverseerWorkspace();
+        RefreshOverseerStanding();
         var navigationFocus = NavigationActionFocus();
         var animateSurfaces = BeginSurfaceRefresh();
         var scene = _controller.Scene;

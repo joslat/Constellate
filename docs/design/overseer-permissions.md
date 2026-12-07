@@ -21,8 +21,8 @@ marked.
 | Level | Where you give it | What it covers | State |
 |---|---|---|---|
 | Session | The Overseer card of one session: "Keep going until every step is ticked" | That session, at most 5 messages | Built (6 December) |
-| Workspace | Settings → The Overseer → "In this workspace", or the Overseer card | Every session Constellate starts in this workspace, each with its own cap | Building (7 December) |
-| General | Settings → The Overseer → "For every workspace" | New workspaces you open, until you change it there | Building (7 December) |
+| Workspace | Settings → The Overseer → "In this workspace", or the Overseer card | Every session Constellate starts in this workspace, each with its own cap | Built (7 December, `lane/settings-standing`; reaches `main` after review) |
+| General | Settings → The Overseer → "For every workspace" | New workspaces you open, until you change it there | Built (7 December, `lane/settings-standing`; reaches `main` after review) |
 
 **Precedence:** the narrowest word wins. A session you stopped stays stopped under a workspace permission; a
 workspace where you took the permission back stays without it under the general one. The general setting is applied

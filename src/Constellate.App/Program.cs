@@ -59,6 +59,8 @@ public static class Program
     private static int StartDesktop(AppLaunchOptions launch, string[] args, TextWriter errors, CancellationToken ct, SmokeTest? smoke = null)
     {
         if (ct.IsCancellationRequested) return 130;
+        // The desktop app keeps your settings on this machine (7 December); anything else uses the defaults in memory.
+        AppSettings.Current = AppSettings.OpenDefault();
         launch = WithHome(launch);
         var chooseWorkspace = launch.Live is { WorkspacePath: null };
         using var workspaces = launch.Live is { Harness: Constellate.Contracts.HarnessId.ClaudeCode } route
