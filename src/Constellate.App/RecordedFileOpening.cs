@@ -9,8 +9,10 @@ internal enum FileOnDisk { Same, Changed, NotComparable, Missing, Link, LinkedFo
 
 /// <summary>
 /// Opening the result an agent built: the file version's recorded path, resolved inside this machine's workspace
-/// checkout, opened with the system's default program. Constellate itself runs nothing an agent wrote: only pages, images,
-/// PDFs and text are offered, because a program, a script or a shortcut would run when "opened". Each sentence says only
+/// checkout, opened with the system's default program. A page is served instead, from the checkout on this computer only
+/// (<see cref="WorkspacePageServer"/>), and the browser is opened at it: a browser refuses a page's module scripts from a
+/// file. Constellate itself runs nothing an agent wrote: only pages, images, PDFs and text are offered, because a program,
+/// a script or a shortcut would run when "opened", and the server only reads files and sends them. Each sentence says only
 /// what was checked, and where.
 /// </summary>
 internal static class RecordedFileOpening
@@ -23,7 +25,11 @@ internal static class RecordedFileOpening
     internal const string Opened = "Opened with the system's default program.";
     internal const string OpenFailed = "The system could not open the file.";
     internal const string OpenTip = "Opens the file at this path in this checkout with the system's default program, when it still has the recorded " +
-        "digest. Constellate itself runs nothing an agent wrote; a page opens in the browser, which runs the page's own scripts.";
+        "digest. A page is served from this checkout on this computer only and opens in your browser. Constellate itself runs nothing " +
+        "an agent wrote; the browser runs the page's own scripts.";
+    internal const string NotServed = "The page could not be served on this computer. Nothing was opened.";
+    internal const string AnywayTip = "Opens the file at this path in this checkout as it is now, with the system's default program.";
+    internal const string ServeAnywayTip = "Serves the page at this path in this checkout as it is now, on this computer only, and opens it in your browser.";
 
     internal static string Changed(string recordedPath) => "The file in this checkout at " + recordedPath + " differs from this recorded version.";
     internal static string NotFound(string recordedPath) => "Not found in this checkout at " + recordedPath + ".";
@@ -41,6 +47,24 @@ internal static class RecordedFileOpening
     };
 
     internal static bool IsDocument(string recordedPath) => Documents.Contains(Path.GetExtension(recordedPath.Replace('\\', '/')));
+
+    /// <summary>A page: served from the checkout and opened in the browser, so that it can load the files beside it.</summary>
+    internal static bool IsPage(string recordedPath) => Path.GetExtension(recordedPath.Replace('\\', '/')) is var kind &&
+        (kind.Equals(".html", StringComparison.OrdinalIgnoreCase) || kind.Equals(".htm", StringComparison.OrdinalIgnoreCase));
+
+    /// <summary>The sentence for a page that was served and opened in the browser: what was compared, and what was sent as it
+    /// is on disk.</summary>
+    internal static string Served(Uri address, string recordedPath, FileOnDisk disk) =>
+        "Served from this workspace on this computer only (" + address.AbsoluteUri + ") and opened in your browser. " + disk switch
+        {
+            FileOnDisk.Same => recordedPath + " matches its recorded version; the files it loads are served as they are on disk now.",
+            FileOnDisk.Changed => recordedPath + " differs from its recorded version, so it is served as it is on disk now, as are the files it loads.",
+            _ => "The recorded digest cannot be compared, so " + recordedPath + " is served as it is on disk now, as are the files it loads."
+        };
+    internal static string ServedNotOpened(Uri address) =>
+        "Served from this workspace on this computer only (" + address.AbsoluteUri + "), but the system could not open your browser.";
+    internal static string NotServable(string recordedPath) =>
+        "Not served: a folder or file on the way to " + recordedPath + " has a name Constellate does not serve (one that starts with a dot, or holds a character such as * ? : or |).";
 
     /// <summary>The recorded path inside the checkout, or null when it is not a plain relative path that stays inside it.</summary>
     internal static string? Locate(string checkout, string recordedPath)

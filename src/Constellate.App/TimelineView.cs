@@ -100,10 +100,11 @@ public sealed partial class TimelineCanvas(ReplayController controller, Func<Tim
     private readonly List<HitTarget> captions = [];
     private readonly List<(string Id, ToolCallState? State, Rect Bounds)> toolBeads = [];
     private readonly List<(IReadOnlyList<string> Calls, Rect Bounds, string Label)> toolBursts = [];
-    private readonly List<(string Id, Rect Bounds, int Earlier, string Text)> wordLabels = [];
+    private readonly List<(string Id, Rect Bounds, int Earlier, string Text, int Shown)> wordLabels = [];
     private Func<DateTimeOffset, double>? axis;
-    /// <summary>The words labels painted in the last frame: the words each one shows, where, and how many earlier words it counts.</summary>
-    internal IReadOnlyList<(string Id, Rect Bounds, int Earlier, string Text)> WordLabels => wordLabels;
+    /// <summary>The words labels painted in the last frame: the words each one shows, where, how many earlier words it counts,
+    /// and how many characters of its own words fit after the count (the rest is cut, with an ellipsis).</summary>
+    internal IReadOnlyList<(string Id, Rect Bounds, int Earlier, string Text, int Shown)> WordLabels => wordLabels;
     /// <summary>The tool-call beads painted in the last frame, with their state and where each was drawn.</summary>
     internal IReadOnlyList<(string Id, ToolCallState? State, Rect Bounds)> ToolBeads => toolBeads;
     /// <summary>The bursts painted in the last frame as one bracket each: the calls it holds, its span and its count.</summary>
@@ -358,13 +359,17 @@ public sealed partial class TimelineCanvas(ReplayController controller, Func<Tim
     }
 
     private const double WordsLabelMax = 300, WordsLabelMin = 60, WordsLabelGap = 12, WordsLabelReach = 8;
+    /// <summary>The characters of its own words a label that counts earlier words keeps readable, before an earlier label gets room.</summary>
+    private const int WordsReadable = 24;
 
-    private sealed class WordsLabel(TimelineMark newest, double from, double to, bool endsAtMark)
+    private sealed class WordsLabel(TimelineMark newest, double from, double to, bool endsAtMark, double reach)
     {
         internal TimelineMark Newest { get; } = newest;
         internal double From { get; set; } = from;
-        internal double To { get; } = to;
+        internal double To { get; set; } = to;
         internal bool EndsAtMark { get; } = endsAtMark;
+        /// <summary>How far right a label that starts at its mark may widen: the room it was placed in.</summary>
+        internal double Reach { get; } = reach;
         internal int Earlier { get; set; }
     }
 
@@ -373,8 +378,9 @@ public sealed partial class TimelineCanvas(ReplayController controller, Func<Tim
     /// each other). From the newest words back: a label shows the first line of its words; it ends over its mark where they fit
     /// there, or else takes the side of the mark with more room, and keeps clear of the newer label on its right. Words whose
     /// mark lies under a newer label, or that have no room left for a readable label, are not written over it: the newer label
-    /// beside them counts them ("2 earlier · ..."). Each mark stays at its recorded time; the words of a counted mark are read
-    /// on hover, the peek, or in the Inspector.
+    /// beside them counts them ("2 earlier · ..."). A newer label has room first: it widens for its count and keeps its first
+    /// words readable, and an earlier label beside it shortens, or joins the count when no readable room is left. Each mark
+    /// stays at its recorded time; the words of a counted mark are read on hover, the peek, or in the Inspector.
     /// </summary>
     private void WordsLabels(DrawingContext context, IReadOnlyList<(TimelineMark Mark, double X)> marks, double top, double right)
     {
@@ -397,7 +403,7 @@ public sealed partial class TimelineCanvas(ReplayController controller, Func<Tim
                 var endsAtMark = ending >= natural - 0.5 || ending >= starting;
                 var room = endsAtMark ? ending : starting;
                 if (room >= needed || placed.Count == 0 && room > 0)
-                    label = endsAtMark ? new(mark, endFrom, to, endsAtMark: true) : new(mark, startFrom, startTo, endsAtMark: false);
+                    label = endsAtMark ? new(mark, endFrom, to, endsAtMark: true, to) : new(mark, startFrom, startTo, endsAtMark: false, limit);
             }
             if (label is not null)
             {
@@ -408,23 +414,28 @@ public sealed partial class TimelineCanvas(ReplayController controller, Func<Tim
             if (placed.Count == 0) continue;
             var newer = placed[^1];
             newer.Earlier++;
-            // A label that ends over its mark widens to the left for its count, never narrower than it was, and not over the
-            // next earlier mark, which may still have room for a label of its own.
+            // A label widens for its count, never narrower than it was: one that ends over its mark to the left, one that starts
+            // at its mark to the right, within the room it was placed in. Its count and its first words stay readable; beyond
+            // that it does not widen over the next earlier mark, which may still have room for a label of its own.
+            var wanted = Natural(newer.Newest, newer.Earlier);
             if (newer.EndsAtMark)
             {
+                var readable = Math.Max(Left, newer.To - Readable(newer.Newest, newer.Earlier));
                 var floor = index + 1 < ordered.Length ? Math.Max(Left, ordered[index + 1].X + WordsLabelReach + WordsLabelGap) : Left;
-                newer.From = Math.Min(newer.From, Math.Max(floor, newer.To - Natural(newer.Newest, newer.Earlier)));
+                newer.From = Math.Min(newer.From, Math.Max(Math.Min(floor, readable), newer.To - wanted));
             }
+            else newer.To = Math.Max(newer.To, Math.Min(newer.Reach, newer.From + wanted));
             limit = newer.From - WordsLabelGap;
         }
         foreach (var label in placed)
         {
             var text = WordsText(label.Newest, label.Earlier);
-            var format = FormatText(text, Night.Secondary, 11, label.To - label.From, mono: false);
+            var width = label.To - label.From;
+            var format = FormatText(text, Night.Secondary, 11, width, mono: false);
             if (label.Earlier > 0) format.SetForegroundBrush(Night.Muted, 0, CountPrefix(label.Earlier).Length);
             var left = label.EndsAtMark ? label.To - format.Width : label.From;
             using (context.PushOpacity(AppearanceOf(label.Newest))) context.DrawText(format, new(left, top));
-            wordLabels.Add((label.Newest.Id, new Rect(left, top, format.Width, format.Height), label.Earlier, text));
+            wordLabels.Add((label.Newest.Id, new Rect(left, top, format.Width, format.Height), label.Earlier, text, Shown(label.Newest, label.Earlier, width)));
         }
     }
 
@@ -432,6 +443,27 @@ public sealed partial class TimelineCanvas(ReplayController controller, Func<Tim
     private static string WordsText(TimelineMark mark, int earlier) => (earlier > 0 ? CountPrefix(earlier) : "") + FirstLine(mark.Label);
     private static double Natural(TimelineMark mark, int earlier) =>
         Math.Ceiling(FormatText(WordsText(mark, earlier), Night.Secondary, 11, WordsLabelMax, mono: false).Width);
+    /// <summary>The width of the count and the first readable words, cut with an ellipsis when the words are longer.</summary>
+    private static double Readable(TimelineMark mark, int earlier)
+    {
+        var words = FirstLine(mark.Label);
+        return words.Length <= WordsReadable ? Natural(mark, earlier) : Measure((earlier > 0 ? CountPrefix(earlier) : "") + words[..WordsReadable] + "…");
+    }
+    /// <summary>How many characters of its words a label of this width shows after its count.</summary>
+    private static int Shown(TimelineMark mark, int earlier, double width)
+    {
+        var (prefix, words) = (earlier > 0 ? CountPrefix(earlier) : "", FirstLine(mark.Label));
+        if (Measure(prefix + words) <= width) return words.Length;
+        var (low, high) = (0, words.Length);
+        while (low < high)
+        {
+            var middle = (low + high + 1) / 2;
+            if (Measure(prefix + words[..middle] + "…") <= width) low = middle;
+            else high = middle - 1;
+        }
+        return low;
+    }
+    private static double Measure(string text) => Math.Ceiling(FormatText(text, Night.Secondary, 11, 10_000, mono: false).Width);
     private static string FirstLine(string text)
     {
         var end = text.IndexOfAny(['\r', '\n']);

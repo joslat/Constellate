@@ -90,7 +90,7 @@ internal static class StoreQueryPresentation
         var drawnFiles = drawn.ToDictionary(item => item.Holder.Id, item => item.Files.Select(file => file.Id).ToHashSet(StringComparer.Ordinal), StringComparer.Ordinal);
         var returned = rows.GroupBy(row => row.Session, StringComparer.Ordinal)
             .ToDictionary(group => group.Key, group => group.SelectMany(row => row.Produced).ToHashSet(StringComparer.Ordinal), StringComparer.Ordinal);
-        string Name(string session) => (scene.Sessions.GetValueOrDefault(session)?.Role ?? rows.FirstOrDefault(row => row.Session == session)?.Role) is { } role ? role + " (" + session + ")" : session;
+        string Name(string session) => (scene.Sessions.GetValueOrDefault(session)?.Name ?? rows.FirstOrDefault(row => row.Session == session)?.Role) is { } role ? role + " (" + session + ")" : session;
         var differences = new List<string>();
         var onlyStore = returned.Keys.Where(session => !drawnFiles.ContainsKey(session)).Order(StringComparer.Ordinal).ToArray();
         var onlyDrawn = drawnFiles.Keys.Where(session => !returned.ContainsKey(session)).Order(StringComparer.Ordinal).ToArray();

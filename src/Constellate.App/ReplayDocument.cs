@@ -186,7 +186,20 @@ public sealed record RuleNode(string Id, string Key, string? Text, string? Basis
     internal string Kind { get; init; } = DecisionKind.Rule;
 }
 public sealed record SessionNode(string Id, string? Role, HarnessId Harness, DateTimeOffset Started,
-    DateTimeOffset? Ended = null, string? Task = null);
+    DateTimeOffset? Ended = null, string? Task = null)
+{
+    /// <summary>The role a session started from the app's form records (Start session…).</summary>
+    internal const string Coding = "Coding";
+
+    /// <summary>For a session whose recorded role is Coding: the place of its recorded start among the workspace's Coding
+    /// sessions, from 1. Null for every other role. It is only that order, taken from the recorded starts, so it is the same
+    /// in every window, on every reopening and in replay.</summary>
+    internal int? Number { get; init; }
+
+    /// <summary>What the screen calls the session: its recorded role, with its number when it has one ("Coding 2"). The role
+    /// itself stays as recorded.</summary>
+    public string? Name => Number is { } number ? Role + " " + number.ToString(System.Globalization.CultureInfo.InvariantCulture) : Role;
+}
 internal sealed record TaskCompletion(string Outcome, DateTimeOffset At, IReadOnlyList<TaskEvidenceReference> Evidence);
 internal sealed record TaskArchiveState(bool Archived, string Source, DateTimeOffset At);
 public sealed record DeliveryNode(string Packet, string Session, string Revision, string Basis, DateTimeOffset At)
@@ -268,6 +281,7 @@ public sealed class ReplayScene(string workspace)
     private readonly Dictionary<string, IReadOnlyList<string>> predecessors = new(StringComparer.Ordinal);
     private readonly HashSet<string> pinnedRules = new(StringComparer.Ordinal);
     private readonly Dictionary<string, string> kinds = new(StringComparer.Ordinal);
+    private int codingStarts;
 
     public bool IsRulePinned(string revision) => pinnedRules.Contains(revision);
 
@@ -487,8 +501,11 @@ public sealed class ReplayScene(string workspace)
                 }
                 break;
             case SceneKind.SessionStarted when item.Session is not null:
-                Sessions[item.Session] = new SessionNode(item.Session, Optional(p, "role"), item.Harness, item.At,
-                    Task: p.TryGetProperty("Task", out var sessionTask) ? Required(sessionTask, "id") : null);
+                var startedRole = Optional(p, "role");
+                // Coding sessions are numbered in the order their starts were recorded; a session keeps its number.
+                var number = Sessions.GetValueOrDefault(item.Session)?.Number ?? (startedRole == SessionNode.Coding ? ++codingStarts : null);
+                Sessions[item.Session] = new SessionNode(item.Session, startedRole, item.Harness, item.At,
+                    Task: p.TryGetProperty("Task", out var sessionTask) ? Required(sessionTask, "id") : null) { Number = number };
                 break;
             case SceneKind.SessionEnded when item.Session is not null && Sessions.TryGetValue(item.Session, out var ended):
                 Sessions[item.Session] = ended with { Ended = item.At };
@@ -541,7 +558,7 @@ public sealed class ReplayScene(string workspace)
                 // The answered candidate is looked at first, then the rule's other session proposals, oldest first.
                 var worded = new[] { oldProposal }.Concat(Rules.Values.Where(rule => rule.Key == approved.Key).OrderBy(rule => rule.At).ThenBy(rule => rule.Id, StringComparer.Ordinal))
                     .FirstOrDefault(rule => rule is { Proposer: not null, WordsId: null } && rule.Text is not null && string.Equals(rule.Text, approved.Text, StringComparison.Ordinal));
-                var wordedBy = worded is null ? null : Sessions.GetValueOrDefault(worded.Proposer!)?.Role ?? "a session";
+                var wordedBy = worded is null ? null : Sessions.GetValueOrDefault(worded.Proposer!)?.Name ?? "a session";
                 if (wordedBy is not null) Words[words.Id] = words with { ProposedBy = wordedBy };
                 var previousHead = Heads.GetValueOrDefault(approved.Key);
                 if (!predecessors.TryGetValue(approved.Id, out var replaced))
