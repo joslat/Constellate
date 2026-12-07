@@ -26,7 +26,7 @@ public sealed class CopilotMindBridgeLaunch
     {
         try
         {
-            RealFile(DotnetPath, OperatingSystem.IsWindows() ? "dotnet.exe" : "dotnet");
+            RealFile(DotnetPath, Platform.Current.ExecutableName("dotnet"));
             RealFile(HostDllPath, "Constellate.Mind.Host.dll");
             if (Endpoint is null || !Endpoint.IsAbsoluteUri || Endpoint.Scheme != Uri.UriSchemeHttp ||
                 !IPAddress.TryParse(Endpoint.Host.Trim('[', ']'), out var address) || !IPAddress.IsLoopback(address) ||
@@ -145,7 +145,7 @@ public sealed partial class CopilotSdkEmptySessionLauncher
         var path = Path.Combine(stateDirectory!, MindBridgeProtocol.DescriptorName);
         var options = new FileStreamOptions { Mode = FileMode.CreateNew, Access = FileAccess.Write,
             Share = FileShare.None, Options = FileOptions.Asynchronous };
-        if (!OperatingSystem.IsWindows()) options.UnixCreateMode = UnixFileMode.UserRead | UnixFileMode.UserWrite;
+        Platform.Current.RestrictNewFile(options);
         await using var file = new FileStream(path, options);
         bridgeDescriptor = path; // Only our successful exclusive creation authorizes later deletion.
         var json = JsonSerializer.SerializeToUtf8Bytes(new { version = 1, endpoint = launch.Endpoint.AbsoluteUri,

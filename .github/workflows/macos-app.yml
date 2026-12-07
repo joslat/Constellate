@@ -1,9 +1,19 @@
 name: Desktop app on macOS
 
-# The desktop app is built and verified on Windows. This job builds it on GitHub's macOS runner, runs the app's
-# tests there, opens its window on the keyless replay and keeps a screenshot, so that what is said about macOS
-# rests on what ran. It is started by hand only: on a private repository every run uses paid minutes.
-# No key and no model: the replay plays the recorded run of 18 November.
+# The desktop app is built and verified on Windows; this workflow is what is said about macOS resting on what ran
+# (docs/cross-platform/rules.md, rule 18). Two jobs:
+#   tests   builds the solution on GitHub's Apple-silicon Mac, runs the app's tests, and runs the smoke test from the
+#           build output, launched from the shell.
+#   bundle  publishes self-contained for osx-arm64 and osx-x64, assembles Constellate.app (tools/macos/New-MacBundle.ps1)
+#           with the pinned macOS Relate binary fetched by tools/relate/Get-Relate.ps1, signs it (ad hoc, or with a
+#           Developer ID only when the secrets exist), runs the smoke test through `open -n` so the app gets a Finder
+#           launch's environment, and builds a DMG with a READ ME FIRST for Gatekeeper.
+# The smoke test (--smoke-test <folder>) opens the keyless replay of the recorded Claude Code run, saves a picture the
+# app renders itself (no Screen Recording permission), writes diagnostics.txt and result.txt, and exits 0 or 1.
+# No key and no model. Started by hand only: the repository is private and every run uses paid minutes.
+#
+# Optional secrets, for a Developer ID signature and notarisation (otherwise the DMG is signed ad hoc):
+#   MACOS_CERT_P12_BASE64, MACOS_CERT_PASSWORD, ASC_KEY_ID, ASC_ISSUER_ID, ASC_KEY_P8
 
 on:
   workflow_dispatch:
@@ -11,18 +21,18 @@ on:
 permissions:
   contents: read
 
+env:
+  DOTNET_NOLOGO: "true"
+  DOTNET_CLI_TELEMETRY_OPTOUT: "true"
+  APP_NAME: Constellate
+  EXECUTABLE: Constellate.App
+  SMOKE_SECONDS: "150"
+
 jobs:
-  app-on-macos:
-    name: Desktop app (${{ matrix.os }})
-    strategy:
-      fail-fast: false
-      matrix:
-        os: [macos-latest]
-    runs-on: ${{ matrix.os }}
+  tests:
+    name: App tests and smoke test from source
+    runs-on: macos-15
     timeout-minutes: 75
-    env:
-      DOTNET_NOLOGO: "true"
-      DOTNET_CLI_TELEMETRY_OPTOUT: "true"
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
       - uses: actions/setup-dotnet@67a3573c9a986a3f9c594539f4ab511d57bb3ce9 # v4.3.1
@@ -41,33 +51,152 @@ jobs:
         run: |
           dotnet test tests/Constellate.App.Tests -c Release --no-build --logger "trx;LogFileName=app-tests.trx" --results-directory "$env:RUNNER_TEMP/test-results"
           if ($LASTEXITCODE -ne 0) { throw "app tests exited $LASTEXITCODE" }
-      - name: Open the window on the replay and take a screenshot
+      - name: Smoke test from the build output
         if: always()
-        shell: pwsh
+        shell: bash
         run: |
-          $out = Join-Path $env:RUNNER_TEMP 'screens'; New-Item -ItemType Directory -Force $out | Out-Null
-          $log = Join-Path $out 'replay.log'
-          $replay = Start-Process pwsh -PassThru -RedirectStandardOutput $log -RedirectStandardError "$log.err" -ArgumentList @(
-            '-NoProfile', '-File', './demo/replay.ps1', '-Recording', './demo/recordings/first-live-claude/manifest.json', '-Moment', 'Passing')
-          # The script builds the app into its own folder first; wait for the window's process, then give it time to draw.
-          $until = (Get-Date).AddMinutes(12)
-          while ((Get-Date) -lt $until -and -not (Get-Process -Name 'Constellate.App' -ErrorAction SilentlyContinue)) { Start-Sleep -Seconds 5 }
-          $app = Get-Process -Name 'Constellate.App' -ErrorAction SilentlyContinue
-          Write-Output "app process: $([bool]$app)"
-          Start-Sleep -Seconds 40
-          & screencapture -x (Join-Path $out 'app-window.png')
-          Write-Output "screencapture exited $LASTEXITCODE"
-          if ($app) { $app | Stop-Process -Force }
-          if (-not $replay.HasExited) { $replay | Stop-Process -Force }
-          Get-Content $log -Tail 40 -ErrorAction SilentlyContinue
-          Get-Content "$log.err" -Tail 40 -ErrorAction SilentlyContinue
-          if (-not $app) { throw 'The app window did not start.' }
-      - name: Keep the test results and the screenshot
+          SMOKE="$RUNNER_TEMP/smoke-source"; mkdir -p "$SMOKE"
+          set +e
+          dotnet src/Constellate.App/bin/Release/net10.0/Constellate.App.dll --smoke-test "$SMOKE"
+          EXIT=$?
+          set -e
+          echo "---- diagnostics ----"; cat "$SMOKE/diagnostics.txt" 2>/dev/null || true
+          echo "---- result (exit $EXIT) ----"; cat "$SMOKE/result.txt" 2>/dev/null || echo "no result.txt"
+          grep -q '^OK' "$SMOKE/result.txt"
+      - name: Keep the test results and the smoke output
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: macos-app-${{ matrix.os }}
+          name: macos-app-tests
           path: |
             ${{ runner.temp }}/test-results
-            ${{ runner.temp }}/screens
+            ${{ runner.temp }}/smoke-source
+          if-no-files-found: warn
+
+  bundle:
+    name: Constellate.app (${{ matrix.rid }})
+    runs-on: macos-15
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        rid: [osx-arm64, osx-x64]
+    env:
+      RID: ${{ matrix.rid }}
+      MACOS_CERT_P12_BASE64: ${{ secrets.MACOS_CERT_P12_BASE64 }}
+      MACOS_CERT_PASSWORD: ${{ secrets.MACOS_CERT_PASSWORD }}
+      ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+      ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+      ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+      - uses: actions/setup-dotnet@67a3573c9a986a3f9c594539f4ab511d57bb3ce9 # v4.3.1
+        with:
+          global-json-file: global.json
+      - name: Version and paths
+        shell: bash
+        run: |
+          VERSION="0.1.${GITHUB_RUN_NUMBER}"
+          echo "VERSION=$VERSION" >> "$GITHUB_ENV"
+          echo "APP=$PWD/out/$RID/$APP_NAME.app" >> "$GITHUB_ENV"
+          echo "DMG=$PWD/out/$APP_NAME-$VERSION-$RID.dmg" >> "$GITHUB_ENV"
+          echo "SMOKE=$PWD/out/smoke-$RID" >> "$GITHUB_ENV"
+      - name: Publish self-contained and assemble the bundle, with the pinned Relate
+        shell: pwsh
+        run: ./tools/macos/New-MacBundle.ps1 -Runtime $env:RID -OutputDirectory out -Version $env:VERSION -FetchRelate
+      - name: Sign (Developer ID when the secrets exist, otherwise ad hoc)
+        shell: bash
+        run: |
+          if [ -n "$MACOS_CERT_P12_BASE64" ]; then
+            KC="$RUNNER_TEMP/build.keychain-db"; KC_PW="$(uuidgen)"
+            security create-keychain -p "$KC_PW" "$KC"
+            security set-keychain-settings -lut 21600 "$KC"
+            security unlock-keychain -p "$KC_PW" "$KC"
+            echo "$MACOS_CERT_P12_BASE64" | base64 --decode > "$RUNNER_TEMP/cert.p12"
+            security import "$RUNNER_TEMP/cert.p12" -P "$MACOS_CERT_PASSWORD" -A -t cert -f pkcs12 -k "$KC"
+            security set-key-partition-list -S apple-tool:,apple:,codesign: -s -k "$KC_PW" "$KC"
+            security list-keychains -d user -s "$KC" $(security list-keychains -d user | tr -d '"')
+            IDENTITY="Developer ID Application"
+            OPTS=(--force --timestamp --options runtime --entitlements tools/macos/Constellate.entitlements -s "$IDENTITY")
+            echo "SIGN_IDENTITY=$IDENTITY" >> "$GITHUB_ENV"
+          else
+            echo "::notice::No Developer ID secrets: the app is signed ad hoc; a first launch needs the steps in READ ME FIRST."
+            OPTS=(--force -s -)
+          fi
+          # Every Mach-O in Contents/MacOS first, then the bundle. Relate stays in Contents/Resources unsigned by us: the
+          # app checks it against the pinned upstream SHA-256, which a new signature would change.
+          while IFS= read -r -d '' f; do
+            if file -b "$f" | grep -q 'Mach-O'; then codesign "${OPTS[@]}" "$f"; fi
+          done < <(find "$APP/Contents/MacOS" -type f ! -name "$EXECUTABLE" -print0)
+          codesign "${OPTS[@]}" "$APP"
+          codesign --verify --strict --verbose=2 "$APP"
+      - name: Smoke test through open -n, as Finder launches it
+        shell: bash
+        run: |
+          mkdir -p "$SMOKE"
+          if [ "$RID" = "osx-x64" ] && ! /usr/bin/arch -x86_64 /usr/bin/true 2>/dev/null; then
+            echo "::notice::Rosetta is not available on this runner: the Intel bundle was built and signed but not opened."
+            echo "NOT RUN Rosetta unavailable" > "$SMOKE/result.txt"
+            exit 0
+          fi
+          # LaunchServices gives the app launchd's environment (PATH=/usr/bin:/bin:/usr/sbin:/sbin and no
+          # CONSTELLATE_RELATE_BINARY), the one a judge's double-click gives: Relate must come from the bundle.
+          open -n "$APP" --args --smoke-test "$SMOKE"
+          for i in $(seq 1 "$SMOKE_SECONDS"); do
+            [ -f "$SMOKE/result.txt" ] && break
+            sleep 1
+          done
+          echo "---- diagnostics ----"; cat "$SMOKE/diagnostics.txt" 2>/dev/null || true
+          if [ ! -f "$SMOKE/result.txt" ]; then
+            echo "::error::The app wrote no smoke result within ${SMOKE_SECONDS} s (a crash or a hang at startup)."
+            ls -t ~/Library/Logs/DiagnosticReports/ 2>/dev/null | head -5
+            for f in $(ls -t ~/Library/Logs/DiagnosticReports/*"$EXECUTABLE"* 2>/dev/null | head -1); do head -80 "$f"; done
+            exit 1
+          fi
+          echo "---- result ----"; cat "$SMOKE/result.txt"
+          grep -q '^OK' "$SMOKE/result.txt"
+      - name: Build the DMG
+        shell: bash
+        run: |
+          STAGE="out/dmg-$RID"; mkdir -p "$STAGE"
+          ditto "$APP" "$STAGE/$APP_NAME.app"
+          ln -s /Applications "$STAGE/Applications"
+          if [ -z "${SIGN_IDENTITY:-}" ] || [ -z "$ASC_KEY_ID" ]; then
+            cat > "$STAGE/READ ME FIRST.txt" <<EOF
+          $APP_NAME is not notarised by Apple, so macOS blocks its first launch.
+
+          The reliable way (Terminal, one line), after dragging $APP_NAME into Applications:
+            xattr -dr com.apple.quarantine "/Applications/$APP_NAME.app" && open "/Applications/$APP_NAME.app"
+
+          Without Terminal:
+            1. Drag $APP_NAME into Applications and double-click it. Click "Done" on the warning.
+            2. Open System Settings > Privacy & Security, scroll down and click "Open Anyway".
+            3. Confirm with your password.
+          This way was not tried with the Relate binary inside the app. If the window then says that Relate is
+          unavailable, use the Terminal line above.
+
+          This build is for $( [ "$RID" = "osx-arm64" ] && echo "Apple silicon (M1 and later)" || echo "Intel Macs" ).
+          EOF
+          fi
+          hdiutil create -volname "$APP_NAME" -srcfolder "$STAGE" -ov -format UDZO "$DMG"
+          if [ -n "${SIGN_IDENTITY:-}" ]; then codesign --timestamp -s "$SIGN_IDENTITY" "$DMG"; fi
+      - name: Notarise and staple (only with the secrets)
+        if: env.ASC_KEY_ID != '' && env.MACOS_CERT_P12_BASE64 != ''
+        shell: bash
+        run: |
+          # Open question (docs/cross-platform/README.md): notarisation requires every Mach-O, Relate included, to carry
+          # the Developer ID signature, and signing Relate changes the bytes the app checks against the pinned SHA-256.
+          printf '%s' "$ASC_KEY_P8" > "$RUNNER_TEMP/AuthKey.p8"
+          xcrun notarytool submit "$DMG" --key "$RUNNER_TEMP/AuthKey.p8" \
+            --key-id "$ASC_KEY_ID" --issuer "$ASC_ISSUER_ID" --wait --timeout 30m
+          xcrun stapler staple "$DMG"
+          spctl -a -t open --context context:primary-signature -vv "$DMG"
+      - name: Keep the DMG and the smoke output
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ env.APP_NAME }}-${{ matrix.rid }}
+          path: |
+            out/*.dmg
+            out/smoke-${{ matrix.rid }}/**
           if-no-files-found: warn

@@ -127,8 +127,7 @@ internal sealed record CopilotSdkSandbox(string Workspace, string State)
         var directory = Path.GetFullPath(Path.Combine(parent, "constellate-sdk-empty-" + Guid.NewGuid().ToString("N")));
         if (!directory.StartsWith(parent + Path.DirectorySeparatorChar, StringComparison.Ordinal) || Directory.Exists(directory))
             throw new IOException("A fresh private SDK directory is required.");
-        Directory.CreateDirectory(directory);
-        if (!OperatingSystem.IsWindows()) File.SetUnixFileMode(directory, UnixFileMode.UserRead | UnixFileMode.UserWrite | UnixFileMode.UserExecute);
+        Platform.Current.CreateOwnerDirectory(directory);
         var result = new CopilotSdkSandbox(Path.Combine(directory, "workspace"), Path.Combine(directory, "state"));
         Directory.CreateDirectory(result.Workspace); Directory.CreateDirectory(result.State);
         var template = Path.Combine(directory, "empty-template");
@@ -148,7 +147,7 @@ internal sealed record CopilotSdkSandbox(string Workspace, string State)
             throw new IOException("The owned Git directory was not initialized inside its workspace.");
         var reported = (await RunGitAsync(result.Workspace, environment, ["rev-parse", "--absolute-git-dir"], ct)).Trim();
         if (!Path.IsPathFullyQualified(reported) || !string.Equals(Path.GetFullPath(reported), gitDirectory,
-            OperatingSystem.IsWindows() ? StringComparison.OrdinalIgnoreCase : StringComparison.Ordinal))
+            Platform.Current.PathComparison))
             throw new IOException("Git did not report the exact owned workspace repository.");
         return result;
     }

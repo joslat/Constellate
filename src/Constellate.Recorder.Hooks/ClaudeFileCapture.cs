@@ -261,5 +261,5 @@ internal sealed class ClaudeFileCapture : IAsyncDisposable
         lock (sync) disposed = true;
     }
     private static bool SamePath(string a, string b) => string.Equals(a, b,
-        OperatingSystem.IsWindows() ? StringComparison.OrdinalIgnoreCase : StringComparison.Ordinal);
+        Platform.Current.PathComparison);
 }

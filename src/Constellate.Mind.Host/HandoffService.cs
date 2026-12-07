@@ -256,7 +256,7 @@ public sealed partial class HandoffService : IAsyncDisposable
             return saved;
         }, ct);
     }
-    private static StringComparer FilePathComparer => OperatingSystem.IsWindows() ? StringComparer.OrdinalIgnoreCase : StringComparer.Ordinal;
+    private static StringComparer FilePathComparer => Platform.Current.PathComparer;
     private static bool SameFilePath(string left, string right) => FilePathComparer.Equals(left, right);
     private string ValidateFileObservation(SceneEvent observed)
     {
@@ -282,7 +282,7 @@ public sealed partial class HandoffService : IAsyncDisposable
         if (path.Any(char.IsControl) || path.Contains('\\') || path.Contains(':') || Path.IsPathRooted(path) ||
             parts.Any(part => part is "" or "." or ".." ||
                 new[] { ".git", ".relate", ".mind", ".claude", ".codex", "AGENTS.md", "CLAUDE.md" }.Contains(part, StringComparer.OrdinalIgnoreCase) ||
-                OperatingSystem.IsWindows() && (part.EndsWith(' ') || part.EndsWith('.')))) throw Forbidden();
+                Platform.Current.TrimsTrailingDotsAndSpaces && (part.EndsWith(' ') || part.EndsWith('.')))) throw Forbidden();
         // This boundary checks grammar/confinement only. The recorder validates actual immutable bytes;
         // rereading a later working file here would misattribute newer user edits to the earlier call.
         var full = Path.GetFullPath(path, configuration.Checkout);

@@ -24,7 +24,7 @@ public sealed class HandoffGitStamp
     {
         original = snapshot; DirtyOverride = allowDirty; ObservedAt = DateTimeOffset.UtcNow;
         var common = Path.GetFullPath(snapshot.Location.CommonDirectory);
-        Repository = "repo:" + Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(OperatingSystem.IsWindows() ? common.ToUpperInvariant() : common))).ToLowerInvariant();
+        Repository = "repo:" + Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(Platform.Current.PathIdentity(common)))).ToLowerInvariant();
         Folder = Path.GetFileName(snapshot.Location.Checkout);
         Branch = snapshot.Location.Branch["refs/heads/".Length..];
     }

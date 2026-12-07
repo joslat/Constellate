@@ -148,7 +148,7 @@ internal sealed class CodingRecorder
     {
         MindBridgeProtocol.RequireRealDirectory(directory);
         var options = new FileStreamOptions { Mode = FileMode.CreateNew, Access = FileAccess.Write, Share = FileShare.None, Options = FileOptions.Asynchronous };
-        if (!OperatingSystem.IsWindows()) options.UnixCreateMode = UnixFileMode.UserRead | UnixFileMode.UserWrite;
+        Platform.Current.RestrictNewFile(options);
         await using var file = new FileStream(path, options); await file.WriteAsync(bytes); await file.FlushAsync(); file.Flush(true);
     }
     private void Pulse() { var previous = changed; changed = NewPulse(); previous.TrySetResult(); }

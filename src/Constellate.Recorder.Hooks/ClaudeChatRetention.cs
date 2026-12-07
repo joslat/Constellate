@@ -86,7 +86,7 @@ public static class ClaudeChatResumeRecords
         try
         {
             var options = new FileStreamOptions { Mode = FileMode.CreateNew, Access = FileAccess.Write, Share = FileShare.None };
-            if (!OperatingSystem.IsWindows()) options.UnixCreateMode = UnixFileMode.UserRead | UnixFileMode.UserWrite;
+            Platform.Current.RestrictNewFile(options);
             await using (var file = new FileStream(stage, options))
             {
                 await file.WriteAsync(JsonSerializer.SerializeToUtf8Bytes(record, Json), ct).ConfigureAwait(false);

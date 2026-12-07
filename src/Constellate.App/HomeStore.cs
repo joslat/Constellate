@@ -48,7 +48,7 @@ internal sealed class HomeStore
     internal const string SchemaId = "constellate-home";
     internal static readonly TimeSpan LeaseWait = TimeSpan.FromSeconds(20);
     private static readonly ConcurrentDictionary<string, SemaphoreSlim> Gates = new(
-        OperatingSystem.IsWindows() || OperatingSystem.IsMacOS() ? StringComparer.OrdinalIgnoreCase : StringComparer.Ordinal);
+        Platform.Current.VolumePathComparer);
 
     internal static readonly HomeStatement ReadSchema = new("read the schema version",
         "MATCH (s:ConstellateSchema {id:$schema}) RETURN s.version AS version");
@@ -101,7 +101,7 @@ internal sealed class HomeStore
     /// <summary>True when <paramref name="path"/> is <paramref name="folder"/> or lies under it.</summary>
     internal static bool IsWithin(string path, string folder)
     {
-        var comparison = OperatingSystem.IsWindows() || OperatingSystem.IsMacOS() ? StringComparison.OrdinalIgnoreCase : StringComparison.Ordinal;
+        var comparison = Platform.Current.VolumePathComparison;
         var inner = Path.GetFullPath(path).TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar);
         var outer = Path.GetFullPath(folder).TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar);
         return inner.Equals(outer, comparison) || inner.StartsWith(outer + Path.DirectorySeparatorChar, comparison);
@@ -217,8 +217,7 @@ internal sealed class HomeStore
             if (!Directory.Exists(Root))
             {
                 if (!create) return default;
-                if (OperatingSystem.IsWindows()) Directory.CreateDirectory(Root);
-                else Directory.CreateDirectory(Root, UnixFileMode.UserRead | UnixFileMode.UserWrite | UnixFileMode.UserExecute);
+                Platform.Current.CreateOwnerDirectory(Root);
                 LiveWorkspaceOptions.RequireRealDirectory(Root);
             }
             // A folder that holds nothing holds no store. Reading or removing must not start Relate in it, which would

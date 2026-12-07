@@ -1,8 +1,6 @@
 using System.Diagnostics;
 using System.Net;
 using System.Runtime.CompilerServices;
-using System.Security.AccessControl;
-using System.Security.Principal;
 using System.Text;
 using System.Text.Json;
 using System.Text.Json.Serialization;
@@ -291,7 +289,7 @@ public sealed class StandardCliLaunch
         var start = new ProcessStartInfo("git") { WorkingDirectory = WorkspaceDirectory, UseShellExecute = false, CreateNoWindow = true,
             RedirectStandardOutput = true, RedirectStandardError = true };
         OsEnvironment(start); start.Environment["GIT_CONFIG_NOSYSTEM"] = "1";
-        start.Environment["GIT_CONFIG_GLOBAL"] = OperatingSystem.IsWindows() ? "NUL" : "/dev/null";
+        start.Environment["GIT_CONFIG_GLOBAL"] = Platform.Current.NullDevice;
         foreach (var value in new[] { "--no-optional-locks", "-c", "core.fsmonitor=false", "init", "--quiet", "--template=" + empty }) start.ArgumentList.Add(value);
         using var child = Process.Start(start) ?? throw Invalid();
         var stdoutCharacters = 0; var stderrCharacters = 0;
@@ -391,21 +389,14 @@ public sealed class StandardCliLaunch
     internal static void CreatePrivate(string path)
     {
         RealPath(path); if (Path.Exists(path)) throw Invalid();
-        if (OperatingSystem.IsWindows())
-        {
-            var security = new DirectorySecurity(); security.SetAccessRuleProtection(true, false);
-            security.AddAccessRule(new FileSystemAccessRule(WindowsIdentity.GetCurrent().User!, FileSystemRights.FullControl,
-                InheritanceFlags.ContainerInherit | InheritanceFlags.ObjectInherit, PropagationFlags.None, AccessControlType.Allow));
-            new DirectoryInfo(path).Create(security);
-        }
-        else System.IO.Directory.CreateDirectory(path, UnixFileMode.UserRead | UnixFileMode.UserWrite | UnixFileMode.UserExecute);
+        Platform.Current.CreatePrivateDirectory(path);
         RealPath(path);
     }
 
     private static async Task WriteAsync(string path, string text, CancellationToken ct)
     {
         var options = new FileStreamOptions { Mode = FileMode.CreateNew, Access = FileAccess.Write, Share = FileShare.None };
-        if (!OperatingSystem.IsWindows()) options.UnixCreateMode = UnixFileMode.UserRead | UnixFileMode.UserWrite;
+        Platform.Current.RestrictNewFile(options);
         await using var file = new FileStream(path, options);
         await file.WriteAsync(Encoding.UTF8.GetBytes(text), ct); await file.FlushAsync(ct);
     }

@@ -105,7 +105,10 @@ public sealed partial class MainWindow : Window
         WindowStartupLocation = WindowStartupLocation.CenterScreen;
 
         var root = new Grid { RowDefinitions = new RowDefinitions("40,*") };
-        var scope = new Grid { ColumnDefinitions = new ColumnDefinitions("Auto,*,Auto,Auto"), Margin = new Thickness(12,0), ColumnSpacing = 20 };
+        // The title bar leaves the system's corner free: the caption buttons at the right on Windows and Linux, the
+        // traffic lights at the left on macOS (docs/cross-platform/rules.md, rule 11).
+        var safe = WindowPlatform.Current.TitleBarSafeArea;
+        var scope = new Grid { ColumnDefinitions = new ColumnDefinitions("Auto,*,Auto,Auto"), Margin = new Thickness(12 + safe.Left,0,12,0), ColumnSpacing = 20 };
         _appMark ??= LoadArtwork("Constellate.png");
         _titleBand ??= LoadArtwork("TitleBand.png");
         var artwork = new Image { Source = _titleBand, Width = 500, Stretch = Stretch.Fill,
@@ -130,9 +133,7 @@ public sealed partial class MainWindow : Window
             if (_showAllowance) RevealInspector();
             Refresh(this, EventArgs.Empty);
         };
-        // Reserve the three standard 45-DIP caption buttons, two 2-DIP gaps and frame clearance.
-        const double captionReservation = 3 * 45 + 2 * 2 + 4;
-        _mode.Margin = new Thickness(10,0,captionReservation,0); Grid.SetColumn(_mode, 3); scope.Children.Add(_mode);
+        _mode.Margin = new Thickness(10,0,safe.Right,0); Grid.SetColumn(_mode, 3); scope.Children.Add(_mode);
         var scopeSurface = Surface(scope, Night.Panel, new Thickness(0,0,0,1));
         WindowDecorationProperties.SetElementRole(scopeSurface, WindowDecorationsElementRole.TitleBar);
         WindowDecorationProperties.SetElementRole(_allowanceChip, WindowDecorationsElementRole.User);
@@ -299,19 +300,21 @@ public sealed partial class MainWindow : Window
                 e.Handled = true;
                 return;
             }
-            if (e.Key == Key.F12 && e.KeyModifiers == (KeyModifiers.Control | KeyModifiers.Shift) &&
+            // Ctrl on Windows and Linux, Cmd on macOS (rule 12).
+            var command = WindowPlatform.Current.CommandModifier;
+            if (e.Key == Key.F12 && e.KeyModifiers == (command | KeyModifiers.Shift) &&
                 Environment.GetEnvironmentVariable("CONSTELLATE_UI_DIAGNOSTICS") is "1" or "minimum")
             {
                 Avalonia.Threading.Dispatcher.UIThread.Post(() => Console.Error.WriteLine(System.Text.Json.JsonSerializer.Serialize(new
                 { ClientWidth = ClientSize.Width, ClientHeight = ClientSize.Height, RenderScaling })), Avalonia.Threading.DispatcherPriority.Background);
                 e.Handled = true; return;
             }
-            if (e.Key == Key.O && e.KeyModifiers == (KeyModifiers.Control | KeyModifiers.Shift) && WorkspaceChooser is { } choose)
+            if (e.Key == Key.O && e.KeyModifiers == (command | KeyModifiers.Shift) && WorkspaceChooser is { } choose)
             {
                 choose(); e.Handled = true; return;
             }
             if (_input.IsKeyboardFocusWithin || _conversationInput.IsKeyboardFocusWithin || _handoverSheet.IsKeyboardFocusWithin) return;
-            if (e.KeyModifiers.HasFlag(KeyModifiers.Control))
+            if (e.KeyModifiers.HasFlag(command))
             {
                 ReplayView? view = e.Key switch { Key.D1 => ReplayView.Presence, Key.D2 => ReplayView.Workspace, Key.D3 => ReplayView.Timeline, Key.D4 => ReplayView.Memory, _ => null };
                 if (view is not null) { controller.SetView(view.Value); e.Handled = true; return; }
@@ -320,7 +323,7 @@ public sealed partial class MainWindow : Window
             if (e.Key == Key.Right) controller.Step(1);
         };
         Refresh(this, EventArgs.Empty);
-        WindowsClientMinimum.Attach(this);
+        WindowPlatform.Current.Attach(this);
     }
 
     /// <summary>The three jump buttons name the loop's steps, in order, on one line each.</summary>

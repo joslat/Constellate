@@ -460,3 +460,16 @@ public repositories, read from bare clones with `git log`, `git ls-tree` and `gi
 | browser-use/browser-use: `AGENTS.md`, `CLAUDE.md`, same scope as goose | `f109c3840bbbc707277928d5ffc0b3d3626f261b` | MIT | As above. Its MIT copyright and permission notice is reproduced in full in `THIRD-PARTY-NOTICES.md`. |
 
 The attribution each licence asks for is in `THIRD-PARTY-NOTICES.md` at the root.
+
+## 7 December: the owner's two macOS files (M1)
+
+The owner left two files in `docs/cross-platform/` of the main checkout, written for the owner earlier by Claude:
+`MacSupport.cs` and `macos-build.yml`. They are the owner's own, carry no third-party licence, and are not
+committed (they stay untracked where the owner put them). Neither was pasted in; each idea below was written fresh
+for this code base and its design.
+
+| Owner's file | Taken | Where, and what changed |
+|---|---|---|
+| `MacSupport.cs`, `FixPathForGuiLaunch` | Asking the login shell (`$SHELL -ilc`) once for its PATH, then adding `/opt/homebrew/bin`, `/usr/local/bin`, `~/.local/bin`, `~/.npm-global/bin`, `~/.dotnet/tools` | `MacPlatform` in `src/Shared/Platform/UnixPlatform.cs`, behind the `PlatformHost` seam and tested on Windows. The shell's output is read with a real deadline (the original read to the end before its timeout could apply), the process's own PATH comes first (rule 5), relative entries are dropped, and the tree is stopped on timeout. |
+| `MacSupport.cs`, `RunSmokeTestIfRequested` | `--smoke-test <folder>`, a picture the app renders itself with `RenderTargetBitmap`, `diagnostics.txt`, `result.txt` with `OK` or `FAIL`, exit 0 or 1 | `src/Constellate.App/SmokeTest.cs`: it opens the keyless replay of `demo/recordings/first-live-claude`, waits for the first screen rather than a fixed time, fails a one-colour picture and an opening window that says the recording is unavailable, and names the Relate binary it found. |
+| `macos-build.yml` | Self-contained publish per chip, the `.app` and its `Info.plist`, ad hoc signing unless Developer ID secrets exist, the smoke test through `open -n`, a DMG with a READ ME FIRST, optional notarisation | Merged with the existing `.github/workflows/macos-app.yml` (two jobs), started by hand only. The bundle is built by `tools/macos/New-MacBundle.ps1` from `tools/macos/Info.plist`; Relate is fetched with `tools/relate/Get-Relate.ps1` into `Contents/Resources/relate` and is not re-signed, because the app checks its pinned SHA-256. No push or tag trigger and no release step. |

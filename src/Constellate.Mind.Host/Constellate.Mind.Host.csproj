@@ -5,6 +5,9 @@
   <ItemGroup>
     <Compile Include="../Shared/WindowsInheritanceCarrier.cs" Link="Shared/WindowsInheritanceCarrier.cs" />
     <Compile Include="../Shared/CliProcessCreation.cs" Link="Shared/CliProcessCreation.cs" />
+    <!-- The platform layer (docs/cross-platform/platform-layer.md), linked as source like the other shared files. -->
+    <Compile Include="../Shared/Platform/*.cs" LinkBase="Shared/Platform" />
+    <Using Include="Constellate.Shared" />
     <Compile Include="../Constellate.Store.Relate/CleanupFailures.cs" Link="Shared/CleanupFailures.cs" />
     <FrameworkReference Include="Microsoft.AspNetCore.App" />
     <PackageReference Include="ModelContextProtocol.AspNetCore" Version="2.4.0" />

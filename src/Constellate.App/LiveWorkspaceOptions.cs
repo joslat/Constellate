@@ -51,7 +51,7 @@ public sealed record LiveWorkspaceOptions(string DotnetPath, string? RelateBinar
         }
         else if (HandoverFileTools) throw new ArgumentException("Hand-over file tools require an explicit coding executable.");
         var binary = ReplayBinary.Resolve(RelateBinaryPath);
-        var dotnet = RealFile(DotnetPath, OperatingSystem.IsWindows() ? "dotnet.exe" : "dotnet");
+        var dotnet = RealFile(DotnetPath, Platform.Current.ExecutableName("dotnet"));
         var host = RealFile(typeof(MindHost).Assembly.Location, "Constellate.Mind.Host.dll");
         RealFile(binary);
         var root = Path.GetFullPath(RunRoot ?? Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Constellate", "live"));

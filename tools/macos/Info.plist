@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!-- Constellate.app's Info.plist. tools/macos/New-MacBundle.ps1 fills the two placeholders: the version, and the icon key
+     when an icon was built. The executable is the app project's AssemblyName. -->
+<plist version="1.0">
+<dict>
+  <key>CFBundleName</key><string>Constellate</string>
+  <key>CFBundleDisplayName</key><string>Constellate</string>
+  <key>CFBundleIdentifier</key><string>ch.joslat.constellate</string>
+  <key>CFBundleExecutable</key><string>Constellate.App</string>
+  <key>CFBundleVersion</key><string>__VERSION__</string>
+  <key>CFBundleShortVersionString</key><string>__VERSION__</string>
+  <key>CFBundlePackageType</key><string>APPL</string>
+  <key>CFBundleInfoDictionaryVersion</key><string>6.0</string>
+  <key>LSMinimumSystemVersion</key><string>14.0</string>
+  <key>LSApplicationCategoryType</key><string>public.app-category.developer-tools</string>
+  <key>NSPrincipalClass</key><string>NSApplication</string>
+  <key>NSHighResolutionCapable</key><true/>
+  <!--__ICON__-->
+</dict>
+</plist>
