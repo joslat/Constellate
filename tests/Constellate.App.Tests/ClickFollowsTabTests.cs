@@ -8,6 +8,7 @@ using Avalonia.Layout;
 using Avalonia.LogicalTree;
 using Avalonia.Media;
 using Avalonia.Threading;
+using Avalonia.VisualTree;
 using Constellate.Contracts;
 using Constellate.Recorder.Hooks;
 using Xunit;
@@ -295,7 +296,10 @@ public sealed class ClickFollowsTabTests
                 (new(MemoryGraphKind.Revision, Proposal), Proposal, (SceneKind.ToolCalled, propose)),
                 (new(MemoryGraphKind.Session, Session), Session, (SceneKind.TaskCreated, Task))
             };
-            var (key, id, expected) = candidates.First(item => graph.PositionOf(item.Key) is { } at && graph.HitAt(at).Node == item.Key);
+            // On the graph itself, not under one of the view's own panels, and not under another node.
+            bool Pressable(MemoryGraphKey node) => graph.PositionOf(node) is { } at && graph.HitAt(at).Node == node &&
+                window.InputHitTest(graph.TranslatePoint(at, window)!.Value) is Visual hit && (ReferenceEquals(hit, graph) || hit.FindAncestorOfType<MemoryGraphCanvas>() == graph);
+            var (key, id, expected) = candidates.First(item => Pressable(item.Key));
             var place = graph.PositionOf(key)!.Value;
             Press(window, graph, place);
             Assert.True(key == Find<MemoryView>(window, "LedgerMemoryView").CurrentGraphSelection.Node, "Pressed " + key + " at " + place + "; selected " +
@@ -308,7 +312,7 @@ public sealed class ClickFollowsTabTests
             controller.SetTab(InspectorTab.Inspector);
             Settle();
             if (Find<Border>(window, "MemoryGraphCard").IsVisible) AppSettingsTests.Click(Find<Button>(window, "MemoryGraphCloseCard"));
-            var other = candidates.First(item => item.Key != key && graph.PositionOf(item.Key) is { } at && graph.HitAt(at).Node == item.Key);
+            var other = candidates.First(item => item.Key != key && Pressable(item.Key));
             Press(window, graph, graph.PositionOf(other.Key)!.Value);
             Assert.Equal(other.Key, Find<MemoryView>(window, "LedgerMemoryView").CurrentGraphSelection.Node);
             Assert.Equal((InspectorTab.Inspector, id), (controller.Tab, controller.Selection));

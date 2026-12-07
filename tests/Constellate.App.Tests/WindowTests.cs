@@ -428,8 +428,11 @@ public sealed class WindowTests
             Assert.Equal("r2-17-before", controller.Selection);
             Assert.False(Find<Border>(window, "InspectorPanel").IsEffectivelyVisible);
             Assert.Equal((InspectorTab.Conversation, "ImportBatch.cs@2"), (controller.Tab, CurrentRow().Tag));
-            // Unfolded, the same click takes the chat to the check.
+            // Unfolded, the same click takes the chat to the check (the Timeline is narrower now, so its place is read again).
             Click("ToggleInspectorRail");
+            checkPoint = timeline.PositionOf("r2-17-before")!.Value;
+            timeline.BringIntoView(new Rect(checkPoint.X - 12, checkPoint.Y - 12, 24, 24));
+            Settle();
             SelectAt(timeline, checkPoint);
             Assert.True(Find<Border>(window, "InspectorPanel").IsEffectivelyVisible);
             Assert.Equal("r2-17-before", CurrentRow().Tag);
