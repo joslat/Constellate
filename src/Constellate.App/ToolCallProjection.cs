@@ -30,6 +30,8 @@ internal sealed record ToolCallNode(string Id, string Session, string? Tool, Dat
     internal long? ReturnedBlock { get; init; }
     /// <summary>The file named by the recorded file observation of this Write or Edit call.</summary>
     internal string? File { get; init; }
+    /// <summary>The sequence of that file observation: the file version this call wrote, as recorded.</summary>
+    internal long? FileSequence { get; init; }
     internal ToolCallState State { get; init; }
     /// <summary>
     /// No return frame, and nothing recorded at this position ends its turn, its session or its process. The record cannot say
@@ -83,12 +85,12 @@ internal sealed class ToolCallProjection
         var prefix = document.Events.TakeWhile(item => item.Seq <= scene.Seq).ToArray();
         // The native session each run reported, for the file observation of an owned session's call.
         var natives = new Dictionary<(string Session, string Run), string>();
-        var files = new Dictionary<string, string>(StringComparer.Ordinal);
+        var files = new Dictionary<string, (string Name, long Sequence)>(StringComparer.Ordinal);
         foreach (var item in prefix)
         {
             if (item.Kind == SceneKind.FileWritten && document.HasAppliedProjection(item) && item.Payload.TryGetProperty("Artifact", out var artifact) &&
                 artifact.ValueKind == JsonValueKind.Object && Text(artifact, "path") is { } path)
-                files[item.SourceId] = Path.GetFileName(path.Replace('\\', '/'));
+                files[item.SourceId] = (Path.GetFileName(path.Replace('\\', '/')), item.Seq);
             else if (item.Kind == SceneKind.HarnessObserved && Frame(item) is { } frame && Text(frame, "type") == "system" &&
                 Text(frame, "subtype") == "init" && Text(frame, "run") is { } run && Text(frame, "nativeSessionId") is { } native)
                 natives.TryAdd((item.Session!, run), native);
@@ -110,19 +112,19 @@ internal sealed class ToolCallProjection
                 {
                     var call = Text(frame, "toolCallId");
                     var tool = Text(frame, "toolName");
-                    string? file = null;
+                    (string Name, long Sequence)? file = null;
                     if (call is not null && tool is "Write" or "Edit")
                     {
                         var identities = natives.TryGetValue((session, run), out var native)
                             ? [ClaudeToolCalls.OwnedFileIdentity(run, native, call), ClaudeToolCalls.FixedFileIdentity(run, call)]
                             : new[] { ClaudeToolCalls.FixedFileIdentity(run, call) };
-                        file = identities.Select(identity => files.GetValueOrDefault(ClaudeToolCalls.FileObservationSource(identity)))
-                            .FirstOrDefault(name => name is not null);
+                        file = identities.Select(identity => files.TryGetValue(ClaudeToolCalls.FileObservationSource(identity), out var seen)
+                            ? seen : ((string, long)?)null).FirstOrDefault(seen => seen is not null);
                     }
                     if (call is not null) open[(session, run, call)] = calls.Count;
                     calls.Add(new(item.SourceId, session, tool, item.At, item.Seq, Text(frame, "frameDigest")!)
                     {
-                        Run = run, File = file, CallId = call, CalledOrdinal = Number(frame, "ordinal"), Block = Number(frame, "blockIndex"),
+                        Run = run, File = file?.Name, FileSequence = file?.Sequence, CallId = call, CalledOrdinal = Number(frame, "ordinal"), Block = Number(frame, "blockIndex"),
                         CalledBytes = Number(frame, "frameBytes")
                     });
                 }

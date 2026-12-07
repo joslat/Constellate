@@ -55,7 +55,8 @@ per day) is the right unit for permission 5 and should come with it; until then,
 
 - While a workspace permission is in force: a line under the header, "Overseer · keeps sessions going in this
   workspace · from your general settings · Take back", and each automatic message in the chat captioned "Overseer ·
-  sent on your behalf · under your workspace permission · 2 of 5".
+  sent on your behalf · under your workspace permission · 2 of 5 for this session", counting every message the
+  Overseer sent that session by itself up to this one, its own "Keep going" included.
 - In Settings, each switch says what it does, what it costs, and that only you can change it.
 - In the ledger, each grant and revocation is a recorded fact with its level, its origin, its cap and its time, so
   the closing query can list them beside the messages they allowed.

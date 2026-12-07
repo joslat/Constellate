@@ -43,12 +43,13 @@ public sealed partial class MainWindow
         };
         rail.Children.Add(_navigationToggle);
 
-        foreach (var (view, icon, label, purpose) in new[]
+        // The number keys are the window's own shortcuts for the views (MainWindow's key handler): 1 to 4 with the command key.
+        foreach (var (view, icon, label, purpose, key) in new[]
         {
-            (ReplayView.Presence, "▦", "Presence", "See harness availability and reported allowances."),
-            (ReplayView.Workspace, "⬡", "Workspace", "See the current task, sessions and recorded evidence."),
-            (ReplayView.Timeline, "☰", "Timeline", "Review work and evidence in time order."),
-            (ReplayView.Memory, "◇", "Memory", "Explore recorded rules by workspace, task and session.")
+            (ReplayView.Presence, "▦", "Presence", "See harness availability and reported allowances.", "1"),
+            (ReplayView.Workspace, "⬡", "Workspace", "See the current task, sessions and recorded evidence.", "2"),
+            (ReplayView.Timeline, "☰", "Timeline", "Review work and evidence in time order.", "3"),
+            (ReplayView.Memory, "◇", "Memory", "Explore recorded rules by workspace, task and session.", "4")
         })
         {
             var text = Label(label, 12);
@@ -65,7 +66,7 @@ public sealed partial class MainWindow
                 Content = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8, Children = { mark, text } }
             };
             button.Classes.Add("quiet");
-            SetRailHelp(button, label, purpose);
+            SetRailHelp(button, label, purpose, label + " (" + WindowPlatform.Current.KeyLabel(key) + ")");
             button.Click += (_, _) => _controller.SetView(view);
             _views[view] = button;
             rail.Children.Add(button);
@@ -213,10 +214,11 @@ public sealed partial class MainWindow
         button.HorizontalContentAlignment = HorizontalAlignment.Center;
     }
 
-    private static void SetRailHelp(Control control, string name, string purpose)
+    /// <param name="title">The tooltip's first line when it is not the name alone: the name with its shortcut.</param>
+    private static void SetRailHelp(Control control, string name, string purpose, string? title = null)
     {
         AutomationProperties.SetName(control, name);
         AutomationProperties.SetHelpText(control, purpose);
-        ToolTip.SetTip(control, name + "\n" + purpose);
+        ToolTip.SetTip(control, (title ?? name) + "\n" + purpose);
     }
 }

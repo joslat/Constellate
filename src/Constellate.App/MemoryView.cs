@@ -203,7 +203,7 @@ public sealed partial class MemoryView : Grid
                 HorizontalAlignment = HorizontalAlignment.Stretch, HorizontalContentAlignment = HorizontalAlignment.Stretch,
                 Padding = new Thickness(12), Background = selectedKey == decision.Key ? Night.Raised : Night.Panel,
                 BorderBrush = selectedKey == decision.Key ? Night.Text : Night.Line, BorderThickness = new Thickness(1) };
-            button.Click += (_, _) => controller.Select(decision.Head?.Id ?? decision.Revisions.Last().Id, InspectorTab.Inspector);
+            button.Click += (_, _) => controller.SelectVisual(decision.Head?.Id ?? decision.Revisions.Last().Id, ReplaySelectionKind.LedgerItem, null);
             content.Children.Add(button);
             if (decision.Key == focusedKey) replacement = button;
         }
@@ -296,7 +296,7 @@ public sealed partial class MemoryView : Grid
         var button = new Button { Content = Caption(label, audit, 11, Night.Text), Padding = new Thickness(0,1), MinHeight = 0,
             HorizontalAlignment = HorizontalAlignment.Stretch, HorizontalContentAlignment = HorizontalAlignment.Left };
         ToolTip.SetTip(button, "Select to inspect " + label + "; this is read-only navigation.");
-        button.Classes.Add("quiet"); button.Click += (_, _) => controller.Select(id, InspectorTab.Inspector); return button;
+        button.Classes.Add("quiet"); button.Click += (_, _) => controller.SelectVisual(id, ReplaySelectionKind.LedgerItem, null); return button;
     }
     private static Grid DecisionColumns() => new() { Width = 820, HorizontalAlignment = HorizontalAlignment.Left,
         ColumnDefinitions = new ColumnDefinitions("160,*,96,68,82,50"), ColumnSpacing = 10 };

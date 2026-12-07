@@ -68,7 +68,7 @@ public sealed class WalkthroughFixesTests
             Click(window, "OpenRecordedTurnConversation");
             AssertAt(replies[^2]);
 
-            // With motion the chat scrolls to the turn.
+            // With motion the chat scrolls to the turn; its outline appears when the scroll ends (7 December).
             Find<CheckBox>(window, "ReducedMotion").IsChecked = false;
             controller.SetView(ReplayView.Timeline);
             controller.SetTab(InspectorTab.Inspector);
@@ -76,7 +76,7 @@ public sealed class WalkthroughFixesTests
             Settle();
             Click(window, "OpenRecordedTurnConversation");
             var elapsed = System.Diagnostics.Stopwatch.StartNew();
-            while (elapsed.Elapsed < TimeSpan.FromSeconds(2) && !InView(Selected()))
+            while (elapsed.Elapsed < TimeSpan.FromSeconds(2) && (!InView(Selected()) || window.ChatScrolling))
             {
                 await Task.Delay(12, TestContext.Current.CancellationToken);
                 Settle();

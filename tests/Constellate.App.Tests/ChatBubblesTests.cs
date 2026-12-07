@@ -387,7 +387,8 @@ public sealed class ChatBubblesTests
                 var voice = bubble.Classes.Contains("chat-agentworking") ? "working" : bubble.Classes.Contains("chat-agent") ? "agent" : "you";
                 rows.Add(voice + ": " + Captions(bubble)[1]);
             }
-            else if (child is TextBlock { Name: "ConversationToolCall" } call) rows.Add("row: " + call.Text);
+            // A call's line sits in the frame that carries its outline when a click goes to it (7 December).
+            else if (child is Border { Name: "ConversationToolCallRow", Child: TextBlock { Name: "ConversationToolCall" } call }) rows.Add("row: " + call.Text);
             else if (child is Button { Content: TextBlock link } && child.Classes.Contains("chat-system")) rows.Add("row: " + link.Text);
         }
         return rows.ToArray();

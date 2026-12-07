@@ -1,11 +1,15 @@
 using System.Globalization;
 using Avalonia;
+using Avalonia.Animation;
+using Avalonia.Animation.Easings;
 using Avalonia.Automation;
 using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Layout;
 using Avalonia.LogicalTree;
 using Avalonia.Media;
+using Avalonia.Media.Transformation;
+using Avalonia.Threading;
 
 namespace Constellate.App;
 
@@ -13,10 +17,17 @@ namespace Constellate.App;
 /// The Settings panel (7 December 2026), built from <see cref="SettingsCatalog"/>: for each setting its title, one line of
 /// help, when it applies, its control, and "set by &lt;variable&gt;" when an environment variable fixes it here. A filter box
 /// narrows the list; Defaults forgets every saved choice. The window adds the section "In this workspace", whose permission is
-/// recorded in the workspace's ledger, not in the settings file.
+/// recorded in the workspace's ledger, not in the settings file. It slides in from the right over the right-hand panel and out
+/// the same way, as DemoBrain's settings drawer does (the pattern only; docs/reuse.md); with Less motion it comes and goes at once.
 /// </summary>
 internal sealed class SettingsPanel : Border
 {
+    /// <summary>The panel's width, and how it moves: across its own width and its margin, eased in and out.</summary>
+    internal const double PanelWidth = 430;
+    internal static readonly TimeSpan SlideDuration = TimeSpan.FromMilliseconds(280);
+    internal static readonly TimeSpan FadeDuration = TimeSpan.FromMilliseconds(200);
+    internal static double Hidden => PanelWidth + 8;
+
     private readonly AppSettings settings;
     private readonly TextBox filter = new() { Name = "SettingsFilter", PlaceholderText = "Find a setting" };
     private readonly StackPanel rows = new() { Name = "SettingsRows", Spacing = 4 };
@@ -27,7 +38,10 @@ internal sealed class SettingsPanel : Border
         this.settings = settings;
         Name = "SettingsPanel";
         IsVisible = false;
-        Width = 440;
+        IsHitTestVisible = false;
+        Opacity = 0;
+        RenderTransform = Slide(Hidden);
+        Width = PanelWidth;
         HorizontalAlignment = HorizontalAlignment.Right;
         Margin = new Thickness(8);
         Background = Night.Panel;
@@ -247,11 +261,38 @@ internal sealed class SettingsPanel : Border
         }
     }
 
-    /// <summary>Opens the panel with the search box focused, or closes it.</summary>
+    /// <summary>Open, or opening; false while it slides out.</summary>
+    internal bool IsOpen { get; private set; }
+
+    /// <summary>Less motion: the panel appears and goes at once.</summary>
+    internal bool ReducedMotion { get; set; }
+
+    private long shown;
+
+    /// <summary>The panel's slide and fade: translateX from its width to 0 over 0.28 s and opacity over 0.2 s, eased in and out.</summary>
+    internal static Transitions Motion() =>
+    [
+        new TransformOperationsTransition { Property = RenderTransformProperty, Duration = SlideDuration, Easing = new CubicEaseInOut() },
+        new DoubleTransition { Property = OpacityProperty, Duration = FadeDuration, Easing = new CubicEaseInOut() }
+    ];
+
+    private static ITransform Slide(double x) => TransformOperations.Parse("translateX(" + x.ToString("0.##", CultureInfo.InvariantCulture) + "px)");
+
+    /// <summary>Slides the panel in with the search box focused, or out. It stays in the tree while it slides out, out of reach of
+    /// the pointer, and leaves when the slide ends.</summary>
     internal void Show(bool open)
     {
+        if (open == IsOpen) return;
+        IsOpen = open;
+        var turn = ++shown;
         if (open) Rebuild();
-        IsVisible = open;
+        Transitions = ReducedMotion ? null : Motion();
+        IsHitTestVisible = open;
+        if (open) IsVisible = true;
+        RenderTransform = Slide(open ? 0 : Hidden);
+        Opacity = open ? 1 : 0;
         if (open) filter.Focus(NavigationMethod.Tab);
+        else if (ReducedMotion) IsVisible = false;
+        else DispatcherTimer.RunOnce(() => { if (shown == turn && !IsOpen) IsVisible = false; }, SlideDuration);
     }
 }

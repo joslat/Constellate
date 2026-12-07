@@ -60,6 +60,11 @@ internal static class WindowPlatform
     /// <summary>"Ctrl+Shift+O" or "Cmd+Shift+O".</summary>
     internal static string Shortcut(this IWindowPlatform platform, string keys) => platform.CommandKeyName + "+" + keys;
 
+    /// <summary>A command-key shortcut as a tooltip names it (7 December): "Ctrl+," on Windows and Linux, "⌘," on macOS, as the
+    /// system's own menus write it.</summary>
+    internal static string KeyLabel(this IWindowPlatform platform, string keys) =>
+        platform.CommandModifier == KeyModifiers.Meta ? "⌘" + keys : platform.CommandKeyName + "+" + keys;
+
     private sealed class Restore(Action restore) : IDisposable
     {
         private int disposed;

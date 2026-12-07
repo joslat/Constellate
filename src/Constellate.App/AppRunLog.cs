@@ -23,7 +23,7 @@ internal static class AppRunLog
     internal static readonly string[] Switches =
     [
         RunLog.LevelVariable, "CONSTELLATE_RELATE_BINARY", "CONSTELLATE_UI_DIAGNOSTICS", "CONSTELLATE_OVERSEER_MESSAGES_PER_SESSION",
-        "CONSTELLATE_LESS_MOTION", "CONSTELLATE_DETAIL", "CONSTELLATE_CLICK_OPENS"
+        "CONSTELLATE_LESS_MOTION", "CONSTELLATE_DETAIL"
     ];
 
     private static int processHooks;

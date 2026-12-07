@@ -27,7 +27,8 @@ on the ui so that it goes to the chat interface?"
    as it ends "Keep going", and so does a recorded plan whose text cannot be read (nothing to quote); after an owner's
    message the session gets Send only. The message names the grant and its cap
    (`OverseerPlan.grant`, `OverseerPlan.cap`) and is captioned "Overseer · sent on your behalf · under your workspace
-   permission · n of N". The text is the same fixed template; the permission changes who presses Send, not what is sent.
+   permission · n of N for this session", where n counts every message the Overseer sent that session by itself up to and
+   including this one, as the one cap per session counts them (the Inspector and the Timeline say the same). The text is the same fixed template; the permission changes who presses Send, not what is sent.
 3. **A general default.** "For every workspace: let the Overseer keep sessions going" is a personal setting in
    `settings.json`, not a ledger fact. When a workspace opens with it on and the workspace has no permission fact of its
    own, the app records one grant with origin "from your general settings", once. It can be taken back in that workspace
@@ -83,8 +84,18 @@ constraint: the event's source is already unique.
   reopened window.
 - `AppSettingsTests` (app): the settings catalog and store (round trip, defaults, environment override, unknown keys
   ignored, no environment variable for the general permission) and the panel built from them.
-- `ClickSettingTests` (app, headless): "Click opens: Inspector · Chat" routing a click on a file, a check, a session, a reply
-  and an Overseer message to the Conversation at that row, and a rule revision or a delivery to the Inspector.
+- `ClickFollowsTabTests` (app, headless; 7 December, replacing `ClickSettingTests`): the "Click opens" choice is gone and the tab
+  you are on decides. With the Conversation tab showing and the panel open, a click on a file, a check, a delivery, a reply,
+  your message, an Overseer message, the session or a proposed rule revision takes the chat to the row where it begins; a rule
+  with no chat row leaves the chat where it is and says so; with the Inspector tab showing or the panel folded the chat does
+  not move.
+- `OverseerStandingTests.KeepGoingAndTheWorkspacePermissionCountTowardOneCapPerSession` (7 December): one cap per session.
+  The workspace permission counts every message the Overseer sent a session by itself, under the session's own "Keep going"
+  and under the workspace permission, from the session's recorded commands, against "Messages per session"; a session whose
+  "Keep going" ended at its cap is not given a fresh count by the workspace permission. A "Keep going" the owner gives again
+  for one session stays the owner's own new word with its own count, as `OverseerPlanTests` has it. Each message's ordinal
+  stays its place under its own permission, as the ledger requires; the caption, the Inspector and the Timeline show the
+  session's count up to that message ("2 of 2 for this session" after one "Keep going" message), derived from the ledger.
 
 ## Not in this change
 

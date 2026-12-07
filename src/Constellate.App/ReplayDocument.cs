@@ -247,6 +247,8 @@ internal sealed record SessionCommandRequest(Guid Id, string Session, string Act
     /// <summary>The Overseer's drafted plan follow-up and the permission it was sent under (W3).</summary>
     internal OverseerPlanFollowUp? OverseerPlan { get; init; }
     internal bool ByOverseer => Overseer is not null || OverseerPlan is not null;
+    /// <summary>The ledger sequence of the recorded request.</summary>
+    internal long Sequence { get; init; }
 }
 internal sealed record SessionCommandFact(Guid Id, string Fact, string Source, DateTimeOffset At);
 /// <summary>
@@ -292,6 +294,15 @@ public sealed class ReplayScene(string workspace)
 
     /// <summary>The workspace permission in force: "Let the Overseer keep sessions going in this workspace". Null when none is.</summary>
     internal OverseerPermissionFact? OverseerWorkspaceGrant => LatestOverseerPermission is { Granted: true } grant ? grant : null;
+
+    /// <summary>
+    /// One cap per session (7 December): how many messages the Overseer sent this session by itself, under the session's own
+    /// "Keep going" and under the workspace permission alike, as the ledger records them; up to and including the request
+    /// recorded at <paramref name="through"/> when one is given. A message the owner sent with Send is the owner's own and is
+    /// not counted.
+    /// </summary>
+    internal int OverseerSentByItself(string session, long through = long.MaxValue) => SessionCommands.Values.Count(command =>
+        command.Session == session && command.OverseerPlan is { Standing: true } && command.Sequence <= through);
 
     /// <summary>The owner stopped the Overseer for this session under this grant: the narrowest word wins.</summary>
     internal bool OverseerStopped(string session, string grant) => OverseerPermissions.Any(fact =>
@@ -530,7 +541,8 @@ public sealed class ReplayScene(string workspace)
                     item.SourceId, item.At, request.TryGetProperty("revision", out var deliveredRule) ? deliveredRule.GetString() : null,
                     request.TryGetProperty("Overseer", out var grant) ? OverseerRuleRead.FromPayload(grant) : null)
                 {
-                    OverseerPlan = request.TryGetProperty("OverseerPlan", out var drafted) ? OverseerPlanFollowUp.FromPayload(drafted) : null
+                    OverseerPlan = request.TryGetProperty("OverseerPlan", out var drafted) ? OverseerPlanFollowUp.FromPayload(drafted) : null,
+                    Sequence = item.Seq
                 });
                 break;
             case SceneKind.SessionCommandObserved:
