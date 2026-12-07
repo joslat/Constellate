@@ -90,9 +90,11 @@ public sealed partial class MainWindow
         {
             ToolTip.SetTip(_heading, "This task at a glance: the rule, its result and the next step; Full detail adds the recorded identifiers.");
             ToolTip.SetTip(_breadcrumb, "The loaded record you are viewing; this does not switch workspace or grant any authority.");
+            // A workspace of the owner's own, where the checkpoint demo does not apply, goes by its folder's name (7 December).
+            var own = _workspace is { } local && !CheckpointDemoApplies ? local.ConfiguredWorkspaceName : null;
             _heading.Text = _controller.View == ReplayView.Memory ? "Shared rules and revision history"
-                : _controller.View == ReplayView.Timeline ? "Recorded work in time" : importer ? "Importer recovery" : "Recorded workspace";
-            _breadcrumb.Text = "Constellate  ›  " + (importer ? "Importer recovery" : "Recorded workspace");
+                : _controller.View == ReplayView.Timeline ? "Recorded work in time" : importer ? "Importer recovery" : own ?? "Recorded workspace";
+            _breadcrumb.Text = "Constellate  ›  " + (importer ? "Importer recovery" : own ?? "Recorded workspace");
         }
         else if (_controller.View != ReplayView.Presence)
         {

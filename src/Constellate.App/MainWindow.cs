@@ -424,7 +424,8 @@ public sealed partial class MainWindow : Window
         var currentContext = _workspace is not null && !_controller.IsReplay;
         var recording = _controller.Document.RecordingContext;
         var workspaceName = currentContext ? _workspace!.ConfiguredWorkspaceName : recording is not null ? recording.WorkspaceName : scene.WorkspaceName;
-        var task = currentContext ? _workspace!.TaskId : scene.Task;
+        // The configured checkpoint task is named only where the demo applies; a workspace of the owner's own has no such task.
+        var task = currentContext ? CheckpointDemoApplies ? _workspace!.TaskId : null : scene.Task;
         Title = "Constellate — " + workspaceName + " · " + _controller.Document.OriginLabel.ToLowerInvariant() + (_controller.IsReplay ? " replay" : " live");
         _mode.Text = !_controller.IsConnected ? "◷ Replay" : !_controller.FeedAvailable ? "○ Connection unavailable"
             : _controller.FollowingLive ? "● Live" : "◷ Replay · connected";
@@ -449,7 +450,7 @@ public sealed partial class MainWindow : Window
         // The connection notice and a feed error, as the source line carries them. The Git history header appends the same text.
         _sourceNoticesFull = (_controller.ConnectionNotice is { } notice ? " · " + notice : "") + (_controller.FeedError is { } error ? "\n" + error : "");
         _source.Text += _sourceNoticesFull;
-        if (currentContext) _source.Text += "\nCurrent configured context · workspace " + _workspace!.Workspace + " · task " + task;
+        if (currentContext) _source.Text += "\nCurrent configured context · workspace " + _workspace!.Workspace + (task is null ? "" : " · task " + task);
         var savedCheckpoint = _workspace?.CheckpointHistoryOnly == true;
         var essentialNotice = savedCheckpoint && _controller.ConnectionNotice is "Selected local repository · fresh coding run" or "Live private workspace"
             ? null : _controller.ConnectionNotice;

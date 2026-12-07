@@ -15,7 +15,9 @@ public sealed partial class TimelineCanvas
     private readonly Dictionary<ObservationId, ObservationGlyph> paintedObservations = [];
     private HashSet<ObservationId> observations = [];
     private readonly Dictionary<ObservationId, long> arrivals = [];
-    private readonly Dictionary<ObservationId, (ObservationGlyph Glyph, long At)> departures = [];
+    private readonly Dictionary<ObservationId, (ObservationGlyph Glyph, long At, string? Rows)> departures = [];
+    /// <summary>Where each lane's rows were in the last frame: its top, its marks' row and its checks' row.</summary>
+    private readonly Dictionary<string, string> laneRows = new(StringComparer.Ordinal);
     private (bool Visible, bool ReplacedOnly, HarnessId? Harness, bool Live) observationScope;
     private TimelineProjection? observationProjection;
     private ReplayScene? observationScene;
@@ -74,7 +76,8 @@ public sealed partial class TimelineCanvas
                 {
                     foreach (var key in departures.Keys.Where(key => next.Contains(key) ||
                         Stopwatch.GetElapsedTime(departures[key].At, now) >= ObservationDuration).ToArray()) departures.Remove(key);
-                    foreach (var key in departed) departures[key] = (paintedObservations[key], now);
+                    foreach (var key in departed)
+                        departures[key] = (paintedObservations[key], now, laneRows.GetValueOrDefault(key.Lane));
                     departureSize = paintedSize;
                 }
                 else departures.Clear();
@@ -117,12 +120,14 @@ public sealed partial class TimelineCanvas
 
     internal double AppearanceOf(TimelineMark mark) => AppearanceOf(ObservationKey(mark));
 
-    private void DrawDepartures(DrawingContext context, string lane)
+    /// <summary>A departed glyph fades where it was, while its lane's rows have not moved (a lane's rows follow what it holds).</summary>
+    private void DrawDepartures(DrawingContext context, string lane, string rows)
     {
+        laneRows[lane] = rows;
         if (departureSize != Bounds.Size) return;
-        foreach (var (glyph, at) in departures.Values)
+        foreach (var (glyph, at, painted) in departures.Values)
         {
-            if (glyph.Mark.Lane != lane) continue;
+            if (glyph.Mark.Lane != lane || painted != rows) continue;
             var remaining = 1 - Stopwatch.GetElapsedTime(at) / ObservationDuration;
             if (remaining <= 0) continue;
             using var fade = context.PushOpacity(.45 * remaining);

@@ -1,3 +1,5 @@
+using Constellate.Contracts;
+
 namespace Constellate.App;
 
 internal enum LiveWorkflowAction { None, Start, InspectBaseline, Propose, Fix, InspectFixed }
@@ -25,9 +27,11 @@ public sealed partial class LiveWorkspaceSession
     private (ReplayDocument Document, bool Applies)? checkpointDemo;
 
     /// <summary>
-    /// The checkpoint demo belongs to this workspace: its run began in this window, the ledger or the shared mind holds one of
-    /// its rules (import.checkpoint, summary.format), or the owner has written no task brief of their own here, so it can still
-    /// be started. A workspace with its own task briefs and no checkpoint history shows none of the demo's lines.
+    /// The checkpoint demo belongs to this workspace where it is configured or recorded: its run began in this window, the
+    /// workspace has no session form of its own (the checkpoint loop is the work it was opened for), or the ledger or the shared
+    /// mind holds one of its rules (import.checkpoint, summary.format). Elsewhere the workspace is the owner's own and shows
+    /// none of the demo's lines: not its task, its subtitle or its Control line. A fresh one still offers the demo on its first
+    /// screen, as a choice ("Checkpoint demo · Start checkpoint task"); starting it makes it this window's (7 December).
     /// </summary>
     internal bool CheckpointDemoApplies
     {
@@ -35,10 +39,9 @@ public sealed partial class LiveWorkspaceSession
         {
             lock (sync)
             {
-                if (baselineTask is not null || ledger?.Controller.Document is not { } document) return true;
+                if (baselineTask is not null || !SupportsBriefs || ledger?.Controller.Document is not { } document) return true;
                 if (checkpointDemo is { } known && ReferenceEquals(known.Document, document)) return known.Applies;
-                var scene = document.LiveAtFence();
-                var applies = scene.TaskBriefs.Count == 0 || CheckpointDemo.Recorded(scene);
+                var applies = CheckpointDemo.Recorded(document.LiveAtFence());
                 checkpointDemo = (document, applies);
                 return applies;
             }
@@ -96,4 +99,10 @@ internal static class CheckpointDemo
 {
     /// <summary>The record holds one of the demo's rules, at any time: the importer rule or the Control's summary-format rule.</summary>
     internal static bool Recorded(ReplayScene scene) => scene.Rules.Values.Any(rule => rule.Key is "import.checkpoint" or "summary.format");
+
+    /// <summary>
+    /// The workspace's own record holds work: any event but a copy of the owner's personal memory, which the app writes into
+    /// every workspace it opens (W5) and which is not activity here.
+    /// </summary>
+    internal static bool HasActivity(ReplayDocument document) => document.Events.Any(item => item.Kind != SceneKind.PersonalItemOverlaid);
 }
