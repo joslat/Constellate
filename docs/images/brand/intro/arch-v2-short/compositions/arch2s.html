@@ -1,0 +1,397 @@
+<template>
+  <style>
+    @font-face { font-family: 'Constellate Inter'; font-weight: 400; src: url('assets/fonts/inter-400.woff2') format('woff2'); }
+  @font-face { font-family: 'Constellate Inter'; font-weight: 600; src: url('assets/fonts/inter-600.woff2') format('woff2'); }
+  @font-face { font-family: 'Constellate Mono'; font-weight: 400; src: url('assets/fonts/jetbrains-mono-400.woff2') format('woff2'); }
+    #root { position: absolute; inset: 0; background: #0f1626; font-family: 'Constellate Inter', sans-serif; }
+    #arch2s-draw { position: absolute; inset: 0; overflow: hidden; }
+    #arch2s-cam { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; }
+    #arch2s-cam svg { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; }
+    #arch2s-top { position: absolute; left: 0; top: 0; width: 1920px; height: 80px; }
+    
+  .fr { fill: #1a2642; stroke: #c3c2b7; stroke-width: 2; }
+  .fr.strong { stroke: #f0efec; stroke-width: 3; }
+  .built > .fr { fill: #172038; stroke-dasharray: 8 6; stroke-opacity: 0.8; }
+  .next > .fr { fill: #141d33; stroke-dasharray: 8 6; stroke-opacity: 0.5; }
+  .ln.next { opacity: 0.5; }
+
+    .cap { position: absolute; left: 40px; top: 36px; width: 1002px; height: 44px; display: flex;
+      align-items: center; font-family: 'Constellate Inter', sans-serif; font-size: 34px; font-weight: 400; line-height: 1.2;
+      color: #c3c2b7; white-space: nowrap; }
+    .cap b { font-weight: 600; color: #f0efec; }
+  </style>
+  <div id="root" data-composition-id="arch2s" data-width="1920" data-height="1080">
+    <div id="arch2s-draw" class="clip" data-start="0" data-duration="11.6" data-track-index="1" data-layout-ignore>
+      <div id="arch2s-cam">
+        <svg id="arch2s-svg" viewBox="0 0 1920 1080" xmlns="http://www.w3.org/2000/svg">
+<defs>
+  <marker id="ah-text" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#f0efec"/></marker>
+  <marker id="ah-grey" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#c3c2b7"/></marker>
+  <marker id="ah-small" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#c3c2b7"/></marker>
+  <marker id="ah-cc" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#d95926"/></marker>
+  <marker id="ah-violet" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#a28bf5"/></marker>
+</defs>
+<defs><filter id="feather" x="-0.5" y="-0.5" width="2" height="2"><feGaussianBlur stdDeviation="24"/></filter></defs>
+<rect id="band-you" class="panel b-you" x="40" y="84" width="1840" height="128" rx="14" fill="#141d33" stroke="#27324d" stroke-width="1.5"/>
+<rect id="band-harness" class="panel b-harness" x="40" y="244" width="490" height="720" rx="14" fill="#141d33" stroke="#27324d" stroke-width="1.5"/>
+<rect id="band-memory" class="panel b-memory" x="640" y="244" width="650" height="720" rx="14" fill="#141d33" stroke="#27324d" stroke-width="1.5"/>
+<rect id="band-overseer" class="panel b-overseer" x="1400" y="244" width="480" height="720" rx="14" fill="#141d33" stroke="#27324d" stroke-width="1.5"/>
+<rect id="band-readers" class="panel b-readers" x="40" y="990" width="1840" height="80" rx="14" fill="#141d33" stroke="#27324d" stroke-width="1.5"/>
+<g id="you" class="hd ok b-you"><g class="ring op"><circle class="rg" cx="88" cy="128" r="16" fill="#0f1626" stroke="#f0efec" stroke-width="5"/><circle cx="88" cy="128" r="6.1" fill="#f0efec"/></g><text x="88" y="184" class="tt" font-family="'Constellate Inter', Inter, 'Segoe UI', sans-serif" font-size="30" fill="#f0efec" data-lit="#f0efec" font-weight="600" text-anchor="middle">You</text></g>
+<g id="app" class="nd ok b-you">
+<rect class="fr" x="140" y="92" width="550" height="112" rx="10"/>
+<text x="160" y="118" class="tt" font-family="'Constellate Inter', Inter, 'Segoe UI', sans-serif" font-size="22" fill="#f0efec" data-lit="#f0efec" font-weight="600">The desktop app</text>
+<text x="160" y="141" class="ts" font-family="'Constellate Inter', Inter, 'Segoe UI', sans-serif" font-size="17" fill="#c3c2b7" data-lit="#c3c2b7">Workspace, Timeline, Memory and Presence views,</text>
+<text x="160" y="163" class="ts" font-family="'Constellate Inter', Inter, 'Segoe UI', sans-serif" font-size="17" fill="#c3c2b7" data-lit="#c3c2b7">the Inspector and the Conversation; on Windows</text>
+</g>
+<g id="app-platforms" class="nd built b-you">
+<rect class="fr" x="156" y="172" width="518" height="24" rx="10"/>
+<text x="172" y="189.76" class="tt" font-family="'Constellate Inter', Inter, 'Segoe UI', sans-serif" font-size="16" fill="#c3c2b7" data-lit="#c3c2b7">Its window on macOS and Linux</text>
+<text x="660" y="189.76" class="tg" font-family="'Constellate Inter', Inter, 'Segoe UI', sans-serif" font-size="16" fill="#9299ab" data-lit="#9299ab" text-anchor="end">built, not yet run</text>
+</g>
+<g id="composer" class="nd ok b-you">
+<rect class="fr" x="726" y="92" width="478" height="112" rx="10"/>
+<text x="746" y="118" class="tt" font-family="'Constellate Inter', Inter, 'Segoe UI', sans-serif" font-size="22" fill="#f0efec" data-lit="#f0efec" font-weight="600">The composer: no agent approves</text>
+<text x="746" y="141" class="ts" font-family="'Constellate Inter', Inter, 'Segoe UI', sans-serif" font-size="17" fill="#c3c2b7" data-lit="#c3c2b7">your sentence becomes the rule, word for word;</text>
+<text x="746" y="163" class="ts" font-family="'Constellate Inter', Inter, 'Segoe UI', sans-serif" font-size="17" fill="#c3c2b7" data-lit="#c3c2b7">rules, preferences and practices said in the chat</text>
+<text x="746" y="185" class="ts" font-family="'Constellate Inter', Inter, 'Segoe UI', sans-serif" font-size="17" fill="#c3c2b7" data-lit="#c3c2b7">are kept only when you approve them</text>
+</g>
+<g id="permission" class="nd ok b-you">
+<rect class="fr" x="1386" y="92" width="478" height="112" rx="10"/>
+<text x="1406" y="118" class="tt" font-family="'Constellate Inter', Inter, 'Segoe UI', sans-serif" font-size="22" fill="#f0efec" data-lit="#f0efec" font-weight="600">Your permission to the Overseer</text>
+<text x="1406" y="141" class="ts" font-family="'Constellate Inter', Inter, 'Segoe UI', sans-serif" font-size="17" fill="#c3c2b7" data-lit="#c3c2b7">for one session: Keep going, after each stop</text>
+</g>
+<g id="send-cap" class="nd built b-you">
+<rect class="fr" x="1402" y="150" width="446" height="24" rx="10"/>
+<text x="1418" y="167.76" class="tt" font-family="'Constellate Inter', Inter, 'Segoe UI', sans-serif" font-size="16" fill="#c3c2b7" data-lit="#c3c2b7">Send once; a cap; taking it back</text>
+<text x="1834" y="167.76" class="tg" font-family="'Constellate Inter', Inter, 'Segoe UI', sans-serif" font-size="16" fill="#9299ab" data-lit="#9299ab" text-anchor="end">built, not yet run</text>
+</g>
+<g id="settings" class="nd built b-you">
+<rect class="fr" x="1402" y="178" width="446" height="24" rx="10"/>
+<text x="1418" y="195.76" class="tt" font-family="'Constellate Inter', Inter, 'Segoe UI', sans-serif" font-size="16" fill="#c3c2b7" data-lit="#c3c2b7">Settings: per workspace, or for all</text>
+<text x="1834" y="195.76" class="tg" font-family="'Constellate Inter', Inter, 'Segoe UI', sans-serif" font-size="16" fill="#9299ab" data-lit="#9299ab" text-anchor="end">built, not yet run</text>
+</g>
+<g id="head-harness" class="hd ok b-harness"><text x="60" y="282" class="tt" font-family="'Constellate Inter', Inter, 'Segoe UI', sans-serif" font-size="30" fill="#f0efec" data-lit="#f0efec" font-weight="600">The One Harness</text><text x="60" y="308" class="tg" font-family="'Constellate Inter', Inter, 'Segoe UI', sans-serif" font-size="17" fill="#9299ab" data-lit="#9299ab">Constellate starts and watches your agents</text></g>
+<g id="sessions" class="nd ok b-harness">
+<rect class="fr" x="64" y="320" width="450" height="88" rx="10"/>
+<g class="hx ok"><polygon points="116.0,364.0 106.0,381.3 86.0,381.3 76.0,364.0 86.0,346.7 106.0,346.7" fill="#0f1626" stroke="#d95926" stroke-width="3.5" stroke-linejoin="round"/><text x="96" y="369.44" class="mg" font-family="'Constellate Mono', 'JetBrains Mono', monospace" font-size="16" fill="#f0efec" data-lit="#f0efec" text-anchor="middle">CC</text></g><g class="hx ok"><polygon points="160.0,364.0 150.0,381.3 130.0,381.3 120.0,364.0 130.0,346.7 150.0,346.7" fill="#0f1626" stroke="#d95926" stroke-width="3.5" stroke-linejoin="round"/><text x="140" y="369.44" class="mg" font-family="'Constellate Mono', 'JetBrains Mono', monospace" font-size="16" fill="#f0efec" data-lit="#f0efec" text-anchor="middle">CC</text></g><g class="hx ok"><polygon points="204.0,364.0 194.0,381.3 174.0,381.3 164.0,364.0 174.0,346.7 194.0,346.7" fill="#0f1626" stroke="#d95926" stroke-width="3.5" stroke-linejoin="round"/><text x="184" y="369.44" class="mg" font-family="'Constellate Mono', 'JetBrains Mono', monospace" font-size="16" fill="#f0efec" data-lit="#f0efec" text-anchor="middle">CC</text></g>
+<text x="222" y="350" class="tt" font-family="'Constellate Inter', Inter, 'Segoe UI', sans-serif" font-size="24" fill="#f0efec" data-lit="#f0efec" font-weight="600">Claude Code</text>
+<text x="222" y="374" class="ts" font-family="'Constellate Inter', Inter, 'Segoe UI', sans-serif" font-size="17" fill="#c3c2b7" data-lit="#c3c2b7">started and driven by</text>
+<text x="222" y="396" class="ts" font-family="'Constellate Inter', Inter, 'Segoe UI', sans-serif" font-size="17" fill="#c3c2b7" data-lit="#c3c2b7">Constellate, with role, model, task</text>
+</g>
+<g id="recorder" class="nd ok b-harness">
+<rect class="fr" x="64" y="418" width="450" height="84" rx="10"/>
+<text x="84" y="445" class="tt" font-family="'Constellate Inter', Inter, 'Segoe UI', sans-serif" font-size="22" fill="#f0efec" data-lit="#f0efec" font-weight="600">The recorder</text>
+<text x="84" y="469" class="ts" font-family="'Constellate Inter', Inter, 'Segoe UI', sans-serif" font-size="17" fill="#c3c2b7" data-lit="#c3c2b7">Claude Code's hooks and its output stream:</text>
+<text x="84" y="491" class="ts" font-family="'Constellate Inter', Inter, 'Segoe UI', sans-serif" font-size="17" fill="#c3c2b7" data-lit="#c3c2b7">tool calls, files written, turns</text>
+</g>
+<g id="words" class="nd built b-harness">
+<rect class="fr" x="64" y="514" width="450" height="34" rx="10"/>
+<text x="80" y="537.12" class="tt" font-family="'Constellate Inter', Inter, 'Segoe UI', sans-serif" font-size="17" fill="#c3c2b7" data-lit="#c3c2b7">Its words while it works</text>
+<text x="500" y="536.76" class="tg" font-family="'Constellate Inter', Inter, 'Segoe UI', sans-serif" font-size="16" fill="#9299ab" data-lit="#9299ab" text-anchor="end">built, not yet run</text>
+</g>
+<g id="checks" class="nd ok b-harness">
+<rect class="fr" x="64" y="560" width="450" height="70" rx="10"/>
+<text x="84" y="588" class="tt" font-family="'Constellate Inter', Inter, 'Segoe UI', sans-serif" font-size="22" fill="#f0efec" data-lit="#f0efec" font-weight="600">Checks</text>
+<text x="84" y="614" class="ts" font-family="'Constellate Inter', Inter, 'Segoe UI', sans-serif" font-size="17" fill="#c3c2b7" data-lit="#c3c2b7">run on the file a session wrote; no model</text>
+</g>
+<g id="resume" class="nd built b-harness">
+<rect class="fr" x="64" y="642" width="450" height="34" rx="10"/>
+<text x="80" y="665.12" class="tt" font-family="'Constellate Inter', Inter, 'Segoe UI', sans-serif" font-size="17" fill="#c3c2b7" data-lit="#c3c2b7">A chat continued after a restart</text>
+<text x="500" y="664.76" class="tg" font-family="'Constellate Inter', Inter, 'Segoe UI', sans-serif" font-size="16" fill="#9299ab" data-lit="#9299ab" text-anchor="end">built, not yet run</text>
+</g>
+<g id="harnesses-next" class="nd next b-harness">
+<rect class="fr" x="64" y="690" width="450" height="92" rx="10"/>
+<g class="hx next"><polygon points="118.0,734.0 108.0,751.3 88.0,751.3 78.0,734.0 88.0,716.7 108.0,716.7" fill="#0f1626" stroke="#199e70" stroke-width="3.5" stroke-linejoin="round" stroke-dasharray="6 5" stroke-opacity="0.5"/><text x="98" y="739.44" class="mg" font-family="'Constellate Mono', 'JetBrains Mono', monospace" font-size="16" fill="#9299ab" data-lit="#9299ab" text-anchor="middle">CX</text></g><g class="hx next"><polygon points="166.0,734.0 156.0,751.3 136.0,751.3 126.0,734.0 136.0,716.7 156.0,716.7" fill="#0f1626" stroke="#398ff1" stroke-width="3.5" stroke-linejoin="round" stroke-dasharray="6 5" stroke-opacity="0.5"/><text x="146" y="739.44" class="mg" font-family="'Constellate Mono', 'JetBrains Mono', monospace" font-size="16" fill="#9299ab" data-lit="#9299ab" text-anchor="middle">CP</text></g>
+<text x="184" y="722" class="tt" font-family="'Constellate Inter', Inter, 'Segoe UI', sans-serif" font-size="22" fill="#9299ab" data-lit="#9299ab" font-weight="600">Codex · GitHub Copilot</text>
+<text x="184" y="746" class="ts" font-family="'Constellate Inter', Inter, 'Segoe UI', sans-serif" font-size="17" fill="#9299ab" data-lit="#9299ab">as live sessions in the loop,</text>
+<text x="184" y="768" class="ts" font-family="'Constellate Inter', Inter, 'Segoe UI', sans-serif" font-size="17" fill="#9299ab" data-lit="#9299ab">after the submission</text>
+<text x="496" y="722" class="tg" font-family="'Constellate Inter', Inter, 'Segoe UI', sans-serif" font-size="16" fill="#9299ab" data-lit="#9299ab" text-anchor="end">next</text>
+</g>
+<g id="head-memory" class="hd ok b-memory"><text x="660" y="282" class="tt" font-family="'Constellate Inter', Inter, 'Segoe UI', sans-serif" font-size="30" fill="#f0efec" data-lit="#f0efec" font-weight="600">Shared memory in Relate</text><text x="660" y="308" class="tg" font-family="'Constellate Inter', Inter, 'Segoe UI', sans-serif" font-size="17" fill="#9299ab" data-lit="#9299ab">Relate is the only database</text><image class="mark op" href="assets/relate-mark.png" x="1040" y="257" width="32" height="32"/></g>
+<g id="mindhost" class="nd ok b-memory">
+<rect class="fr" x="656" y="320" width="618" height="92" rx="10"/>
+<text x="676" y="350" class="tt" font-family="'Constellate Inter', Inter, 'Segoe UI', sans-serif" font-size="26" fill="#f0efec" data-lit="#f0efec" font-weight="600">Mind host</text>
+<text x="816.681" y="350" class="ts" font-family="'Constellate Inter', Inter, 'Segoe UI', sans-serif" font-size="17" fill="#c3c2b7" data-lit="#c3c2b7">the ledger's only writer, inside the app's process</text>
+<text x="676" y="376" class="tm" font-family="'Constellate Mono', 'JetBrains Mono', monospace" font-size="16" fill="#c3c2b7" data-lit="#c3c2b7">read_decision list_decisions read_evidence propose_revision</text>
+<text x="676" y="400" class="ts" font-family="'Constellate Inter', Inter, 'Segoe UI', sans-serif" font-size="17" fill="#c3c2b7" data-lit="#c3c2b7">four MCP tools, none of them approves; on this computer only</text>
+</g>
+<g id="ledger" class="nd ok b-memory">
+<rect class="fr strong" x="656" y="464" width="618" height="408" rx="10"/>
+<image class="mark op" href="assets/relate-mark.png" x="676" y="476" width="28" height="28"/><g class="lv ok"><rect x="744" y="513" width="107.2" height="26" rx="13" fill="#1a2642" stroke="#c3c2b7" stroke-width="1.5"/><text x="797.594" y="531.8" class="tt" font-family="'Constellate Inter', Inter, 'Segoe UI', sans-serif" font-size="16" fill="#f0efec" data-lit="#f0efec" text-anchor="middle">workspace</text></g><g class="lv built"><rect x="859.188" y="513" width="55.4" height="26" rx="13" fill="#172038" stroke="#c3c2b7" stroke-dasharray="6 5" stroke-opacity="0.8" stroke-width="1.5"/><text x="886.91" y="531.8" class="tt" font-family="'Constellate Inter', Inter, 'Segoe UI', sans-serif" font-size="16" fill="#c3c2b7" data-lit="#c3c2b7" text-anchor="middle">task</text></g><g class="lv ok"><rect x="922.633" y="513" width="89.5" height="26" rx="13" fill="#1a2642" stroke="#c3c2b7" stroke-width="1.5"/><text x="967.383" y="531.8" class="tt" font-family="'Constellate Inter', Inter, 'Segoe UI', sans-serif" font-size="16" fill="#f0efec" data-lit="#f0efec" text-anchor="middle">personal</text></g><g class="lv next"><rect x="1020.13" y="513" width="203.4" height="26" rx="13" fill="#141d33" stroke="#c3c2b7" stroke-dasharray="6 5" stroke-opacity="0.5" stroke-width="1.5"/><text x="1121.84" y="531.8" class="tt" font-family="'Constellate Inter', Inter, 'Segoe UI', sans-serif" font-size="16" fill="#9299ab" data-lit="#9299ab" text-anchor="middle">across harnesses · next</text></g><g id="ledger-graph" class="gr"><path id="trace" d="M 1090 580 V 834" fill="none" stroke="#f0efec" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" opacity="0"/><path class="ge op stale" d="M 880 590 V 613" fill="none" stroke="#c3c2b7" stroke-width="2" marker-end="url(#ah-small)"/><path class="ge op stale" d="M 880 657 V 637" fill="none" stroke="#c3c2b7" stroke-width="2" marker-end="url(#ah-small)"/><path class="ge op stale" d="M 880 683 V 704" fill="none" stroke="#c3c2b7" stroke-width="2" marker-end="url(#ah-small)"/><path class="ge op stale" d="M 880 724 V 764" fill="none" stroke="#c3c2b7" stroke-width="2" marker-end="url(#ah-small)"/><path class="ge op" d="M 1090 590 V 613" fill="none" stroke="#c3c2b7" stroke-width="2" marker-end="url(#ah-small)"/><path class="ge op" d="M 1090 657 V 637" fill="none" stroke="#c3c2b7" stroke-width="2" marker-end="url(#ah-small)"/><path class="ge op" d="M 1090 683 V 704" fill="none" stroke="#c3c2b7" stroke-width="2" marker-end="url(#ah-small)"/><path class="ge op" d="M 1090 724 V 764" fill="none" stroke="#c3c2b7" stroke-width="2" marker-end="url(#ah-small)"/><path class="ge op stale" d="M 1076 780 H 896" fill="none" stroke="#c3c2b7" stroke-width="2" marker-end="url(#ah-small)"/><path class="ge op stale" d="M 1056 775 L 1050 780 L 1056 785 M 1034 775 L 1028 780 L 1034 785 M 1012 775 L 1006 780 L 1012 785" fill="none" stroke="#c3c2b7" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path class="ge op" d="M 1083 773 L 890 590" fill="none" stroke="#c3c2b7" stroke-width="2" marker-end="url(#ah-small)"/><path class="ge op" d="M 1090 794 V 822" fill="none" stroke="#c3c2b7" stroke-width="2" marker-end="url(#ah-small)"/><path class="ge op" d="M 1209 780 H 1105" fill="none" stroke="#c3c2b7" stroke-width="2" marker-end="url(#ah-small)"/><path class="ge op" d="M 1083 787 L 976 834" fill="none" stroke="#c3c2b7" stroke-width="2" marker-end="url(#ah-small)"/><g id="g1-check" class="gs op stale"><rect class="gk" x="870" y="570" width="20" height="20" rx="3" fill="#0f1626" stroke="#c3c2b7" stroke-width="2"/><path d="M 875.5 575.5 L 884.5 584.5 M 884.5 575.5 L 875.5 584.5" fill="none" stroke="#d03b3b" stroke-width="3" stroke-linecap="round"/></g><g id="g1-artifact" class="gs op stale"><circle class="gk" cx="880" cy="625" r="10" fill="#0f1626" stroke="#c3c2b7" stroke-width="2"/></g><g id="g1-session" class="gs stale"><g class="hx ok"><polygon points="895.0,670.0 887.5,683.0 872.5,683.0 865.0,670.0 872.5,657.0 887.5,657.0" fill="#0f1626" stroke="#d95926" stroke-width="2.5" stroke-linejoin="round"/><text x="880" y="675.44" class="mg" font-family="'Constellate Mono', 'JetBrains Mono', monospace" font-size="16" fill="#f0efec" data-lit="#f0efec" text-anchor="middle">CC</text></g></g><g id="g1-packet" class="gs op stale"><rect class="gk" x="871" y="706" width="18" height="18" rx="3" fill="#0f1626" stroke="#c3c2b7" stroke-width="2"/></g><g id="g2-check" class="gs op"><rect class="gk" x="1080" y="570" width="20" height="20" rx="3" fill="#0f1626" stroke="#c3c2b7" stroke-width="2"/><path d="M 1085 580 L 1089 584.5 L 1096 575.5" fill="none" stroke="#0ca30c" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></g><g id="g2-artifact" class="gs op"><circle class="gk" cx="1090" cy="625" r="10" fill="#0f1626" stroke="#c3c2b7" stroke-width="2"/></g><g id="g2-session" class="gs"><g class="hx ok"><polygon points="1105.0,670.0 1097.5,683.0 1082.5,683.0 1075.0,670.0 1082.5,657.0 1097.5,657.0" fill="#0f1626" stroke="#d95926" stroke-width="2.5" stroke-linejoin="round"/><text x="1090" y="675.44" class="mg" font-family="'Constellate Mono', 'JetBrains Mono', monospace" font-size="16" fill="#f0efec" data-lit="#f0efec" text-anchor="middle">CC</text></g></g><g id="g2-packet" class="gs op"><rect class="gk" x="1081" y="706" width="18" height="18" rx="3" fill="#0f1626" stroke="#c3c2b7" stroke-width="2"/></g><g id="g1-revision" class="gs op stale"><polygon class="gk" points="880,766 894,780 880,794 866,780" fill="#0f1626" stroke="#9299ab" stroke-width="2"/></g><g id="g2-revision" class="gs op"><polygon class="gk" points="1090,766 1104,780 1090,794 1076,780" fill="#0f1626" stroke="#c3c2b7" stroke-width="2"/><circle cx="1090" cy="780" r="4" fill="#f0efec"/></g><g id="g-sentence" class="gs"><g class="ring op"><path class="rg" d="M 1085.3 841.9 L 1079.0 849.2 L 1090.5 844.3" fill="#0f1626" stroke="#f0efec" stroke-width="2.5" stroke-linejoin="round"/><circle class="rg" cx="1090" cy="834" r="10.5" fill="#0f1626" stroke="#f0efec" stroke-width="2.5"/><circle cx="1090" cy="834" r="3.8" fill="#f0efec"/></g></g><g id="g-proposer" class="gs"><g class="hx ok"><polygon points="975.0,834.0 967.5,847.0 952.5,847.0 945.0,834.0 952.5,821.0 967.5,821.0" fill="#0f1626" stroke="#d95926" stroke-width="2.5" stroke-linejoin="round"/><text x="960" y="839.44" class="mg" font-family="'Constellate Mono', 'JetBrains Mono', monospace" font-size="16" fill="#f0efec" data-lit="#f0efec" text-anchor="middle">CC</text></g></g><g id="g-approval" class="gs op"><rect class="gk" x="1210" y="770" width="20" height="20" rx="3" fill="#0f1626" stroke="#f0efec" stroke-width="2.5"/><circle cx="1220" cy="780" r="3.6" fill="#f0efec"/></g><rect class="kp" x="923" y="672" width="127" height="21" fill="#1a2642"/><text x="676" y="585" class="ts" font-family="'Constellate Inter', Inter, 'Segoe UI', sans-serif" font-size="16" fill="#9299ab" data-lit="#9299ab">Check</text><text x="676" y="630" class="ts" font-family="'Constellate Inter', Inter, 'Segoe UI', sans-serif" font-size="16" fill="#9299ab" data-lit="#9299ab">Artifact</text><text x="676" y="675" class="ts" font-family="'Constellate Inter', Inter, 'Segoe UI', sans-serif" font-size="16" fill="#9299ab" data-lit="#9299ab">Session</text><text x="676" y="720" class="ts" font-family="'Constellate Inter', Inter, 'Segoe UI', sans-serif" font-size="16" fill="#9299ab" data-lit="#9299ab">Packet</text><text x="676" y="785" class="ts" font-family="'Constellate Inter', Inter, 'Segoe UI', sans-serif" font-size="16" fill="#9299ab" data-lit="#9299ab">Revision</text><text x="866" y="607.5" class="tg" font-family="'Constellate Mono', 'JetBrains Mono', monospace" font-size="16" fill="#9299ab" data-lit="#9299ab" text-anchor="end">CHECKED_AGAINST</text><text x="866" y="652.5" class="tg" font-family="'Constellate Mono', 'JetBrains Mono', monospace" font-size="16" fill="#9299ab" data-lit="#9299ab" text-anchor="end">PRODUCED</text><text x="866" y="697.5" class="tg" font-family="'Constellate Mono', 'JetBrains Mono', monospace" font-size="16" fill="#9299ab" data-lit="#9299ab" text-anchor="end">RECEIVED</text><text x="866" y="752.5" class="tg" font-family="'Constellate Mono', 'JetBrains Mono', monospace" font-size="16" fill="#9299ab" data-lit="#9299ab" text-anchor="end">INCLUDES</text><text x="1104" y="607.5" class="tg" font-family="'Constellate Mono', 'JetBrains Mono', monospace" font-size="16" fill="#9299ab" data-lit="#9299ab">CHECKED_AGAINST</text><text x="1104" y="652.5" class="tg" font-family="'Constellate Mono', 'JetBrains Mono', monospace" font-size="16" fill="#9299ab" data-lit="#9299ab">PRODUCED</text><text x="1104" y="697.5" class="tg" font-family="'Constellate Mono', 'JetBrains Mono', monospace" font-size="16" fill="#9299ab" data-lit="#9299ab">RECEIVED</text><text x="1104" y="752.5" class="tg" font-family="'Constellate Mono', 'JetBrains Mono', monospace" font-size="16" fill="#9299ab" data-lit="#9299ab">INCLUDES</text><text x="904" y="770" class="tg" font-family="'Constellate Mono', 'JetBrains Mono', monospace" font-size="16" fill="#9299ab" data-lit="#9299ab">SUPERSEDES*1..</text><text x="1102" y="813" class="tg" font-family="'Constellate Mono', 'JetBrains Mono', monospace" font-size="16" fill="#9299ab" data-lit="#9299ab">DERIVED_FROM</text><text x="1206" y="770" class="tg" font-family="'Constellate Mono', 'JetBrains Mono', monospace" font-size="16" fill="#9299ab" data-lit="#9299ab" text-anchor="end">APPROVES</text><text x="1012" y="801" class="tg" font-family="'Constellate Mono', 'JetBrains Mono', monospace" font-size="16" fill="#9299ab" data-lit="#9299ab" text-anchor="end">PROPOSED_BY</text><text x="858" y="585" class="ts sw" font-family="'Constellate Inter', Inter, 'Segoe UI', sans-serif" font-size="16" fill="#c3c2b7" data-lit="#c3c2b7" text-anchor="end">23 of 24</text><text x="1112" y="585" class="ts" font-family="'Constellate Inter', Inter, 'Segoe UI', sans-serif" font-size="16" fill="#c3c2b7" data-lit="#c3c2b7">24 of 24</text><text x="858" y="630" class="ts" font-family="'Constellate Inter', Inter, 'Segoe UI', sans-serif" font-size="16" fill="#c3c2b7" data-lit="#c3c2b7" text-anchor="end">ImportBatch.cs</text><text x="1112" y="630" class="ts" font-family="'Constellate Inter', Inter, 'Segoe UI', sans-serif" font-size="16" fill="#c3c2b7" data-lit="#c3c2b7">ImportBatch.cs</text><text x="856" y="675" class="ts sw" font-family="'Constellate Inter', Inter, 'Segoe UI', sans-serif" font-size="16" fill="#c3c2b7" data-lit="#c3c2b7" text-anchor="end">Importer</text><text x="1114" y="675" class="ts" font-family="'Constellate Inter', Inter, 'Segoe UI', sans-serif" font-size="16" fill="#c3c2b7" data-lit="#c3c2b7">Fixer</text><text x="858" y="785" class="ts sw" font-family="'Constellate Inter', Inter, 'Segoe UI', sans-serif" font-size="16" fill="#9299ab" data-lit="#9299ab" text-anchor="end">replaced</text><text x="1110" y="839" class="ts" font-family="'Constellate Inter', Inter, 'Segoe UI', sans-serif" font-size="16" fill="#c3c2b7" data-lit="#c3c2b7">your sentence</text><text x="938" y="839" class="ts" font-family="'Constellate Inter', Inter, 'Segoe UI', sans-serif" font-size="16" fill="#c3c2b7" data-lit="#c3c2b7" text-anchor="end">Proposer</text><text x="676" y="558" class="ts sw" font-family="'Constellate Inter', Inter, 'Segoe UI', sans-serif" font-size="16" fill="#f0efec" data-lit="#f0efec">Who still holds a replaced rule</text><text x="1257" y="558" class="ts" font-family="'Constellate Inter', Inter, 'Segoe UI', sans-serif" font-size="16" fill="#f0efec" data-lit="#f0efec" text-anchor="end">Trace: back to your sentence</text><text x="986.5" y="687" class="tg" font-family="'Constellate Mono', 'JetBrains Mono', monospace" font-size="16" fill="#9299ab" data-lit="#9299ab" text-anchor="middle">SUPPORTED_BY</text></g>
+<text x="714" y="499" class="tt" font-family="'Constellate Inter', Inter, 'Segoe UI', sans-serif" font-size="24" fill="#f0efec" data-lit="#f0efec" font-weight="600">Relate: the workspace ledger</text>
+<text x="676" y="531" class="ts" font-family="'Constellate Inter', Inter, 'Segoe UI', sans-serif" font-size="16" fill="#c3c2b7" data-lit="#c3c2b7">given at</text>
+<text x="676" y="864" class="ts" font-family="'Constellate Inter', Inter, 'Segoe UI', sans-serif" font-size="16" fill="#9299ab" data-lit="#9299ab">Left, in one query: 01-stale-work.cypher; the app asks in three statements</text>
+</g>
+<g id="personal" class="nd ok b-memory">
+<rect class="fr" x="656" y="908" width="300" height="50" rx="10"/>
+<text x="676" y="930" class="tt" font-family="'Constellate Inter', Inter, 'Segoe UI', sans-serif" font-size="18" fill="#f0efec" data-lit="#f0efec" font-weight="600">Your personal store</text>
+<text x="676" y="950" class="ts" font-family="'Constellate Inter', Inter, 'Segoe UI', sans-serif" font-size="16" fill="#c3c2b7" data-lit="#c3c2b7">a Relate store; the app writes it</text>
+</g>
+<g id="mind" class="nd ok b-memory">
+<rect class="fr" x="972" y="908" width="302" height="50" rx="10"/>
+<text x="992" y="930" class="tt" font-family="'Constellate Mono', 'JetBrains Mono', monospace" font-size="18" fill="#f0efec" data-lit="#f0efec">.mind/</text>
+<text x="1066.8" y="930" class="tt" font-family="'Constellate Inter', Inter, 'Segoe UI', sans-serif" font-size="18" fill="#f0efec" data-lit="#f0efec" font-weight="600">approved rules</text>
+<text x="992" y="950" class="ts" font-family="'Constellate Inter', Inter, 'Segoe UI', sans-serif" font-size="16" fill="#c3c2b7" data-lit="#c3c2b7">Relate's Markdown format, in Git</text>
+</g>
+<g id="head-overseer" class="hd ok b-overseer"><text x="1420" y="282" class="tt" font-family="'Constellate Inter', Inter, 'Segoe UI', sans-serif" font-size="30" fill="#f0efec" data-lit="#f0efec" font-weight="600">The Overseer, on a leash</text><text x="1420" y="308" class="tg" font-family="'Constellate Inter', Inter, 'Segoe UI', sans-serif" font-size="17" fill="#9299ab" data-lit="#9299ab">in the app; rule-based, no model</text></g>
+<g id="overseer" class="nd ok b-overseer">
+<rect class="fr" x="1416" y="320" width="448" height="78" rx="10"/>
+<g class="ov op"><polygon points="1483.0,359.0 1470.5,380.7 1445.5,380.7 1433.0,359.0 1445.5,337.3 1470.5,337.3" fill="#0f1626" stroke="#a28bf5" stroke-width="3" stroke-linejoin="round"/><polygon points="1475.0,359.0 1466.5,373.7 1449.5,373.7 1441.0,359.0 1449.5,344.3 1466.5,344.3" fill="none" stroke="#a28bf5" stroke-width="2" stroke-linejoin="round"/></g>
+<text x="1500" y="353" class="tt" font-family="'Constellate Inter', Inter, 'Segoe UI', sans-serif" font-size="24" fill="#f0efec" data-lit="#f0efec" font-weight="600">Overseer</text>
+<text x="1500" y="379" class="ts" font-family="'Constellate Inter', Inter, 'Segoe UI', sans-serif" font-size="17" fill="#c3c2b7" data-lit="#c3c2b7">acts only with your permission</text>
+</g>
+<g id="stale" class="nd ok b-overseer">
+<rect class="fr" x="1416" y="410" width="448" height="84" rx="10"/>
+<text x="1436" y="438" class="tt" font-family="'Constellate Inter', Inter, 'Segoe UI', sans-serif" font-size="22" fill="#f0efec" data-lit="#f0efec" font-weight="600">Notices a replaced rule</text>
+<text x="1436" y="462" class="ts" font-family="'Constellate Inter', Inter, 'Segoe UI', sans-serif" font-size="17" fill="#c3c2b7" data-lit="#c3c2b7">says when a session holds a rule that an</text>
+<text x="1436" y="484" class="ts" font-family="'Constellate Inter', Inter, 'Segoe UI', sans-serif" font-size="17" fill="#c3c2b7" data-lit="#c3c2b7">approved one has since replaced</text>
+</g>
+<g id="plan" class="nd ok b-overseer">
+<rect class="fr" x="1416" y="506" width="448" height="106" rx="10"/>
+<text x="1436" y="534" class="tt" font-family="'Constellate Inter', Inter, 'Segoe UI', sans-serif" font-size="22" fill="#f0efec" data-lit="#f0efec" font-weight="600">Keeps a session on your plan</text>
+<text x="1436" y="558" class="ts" font-family="'Constellate Inter', Inter, 'Segoe UI', sans-serif" font-size="17" fill="#c3c2b7" data-lit="#c3c2b7">when it stops with steps open, drafts the</text>
+<text x="1436" y="580" class="ts" font-family="'Constellate Inter', Inter, 'Segoe UI', sans-serif" font-size="17" fill="#c3c2b7" data-lit="#c3c2b7">next step with your practices, and asks:</text>
+<text x="1436" y="602" class="ts" font-family="'Constellate Inter', Inter, 'Segoe UI', sans-serif" font-size="17" fill="#c3c2b7" data-lit="#c3c2b7">done? simple? where are the tests?</text>
+</g>
+<g id="finer" class="nd next b-overseer">
+<rect class="fr" x="1416" y="624" width="448" height="88" rx="10"/>
+<text x="1436" y="652" class="tt" font-family="'Constellate Inter', Inter, 'Segoe UI', sans-serif" font-size="22" fill="#9299ab" data-lit="#9299ab" font-weight="600">Finer permissions</text>
+<text x="1436" y="676" class="ts" font-family="'Constellate Inter', Inter, 'Segoe UI', sans-serif" font-size="17" fill="#9299ab" data-lit="#9299ab">ask for the checks, answer “go on?”,</text>
+<text x="1436" y="698" class="ts" font-family="'Constellate Inter', Inter, 'Segoe UI', sans-serif" font-size="17" fill="#9299ab" data-lit="#9299ab">retry once, start the next session, tell me</text>
+<text x="1846" y="652" class="tg" font-family="'Constellate Inter', Inter, 'Segoe UI', sans-serif" font-size="16" fill="#9299ab" data-lit="#9299ab" text-anchor="end">next</text>
+</g>
+<g id="budgets" class="nd next b-overseer">
+<rect class="fr" x="1416" y="724" width="448" height="34" rx="10"/>
+<text x="1432" y="747.12" class="tt" font-family="'Constellate Inter', Inter, 'Segoe UI', sans-serif" font-size="17" fill="#9299ab" data-lit="#9299ab">Budgets, and hand-over between harnesses</text>
+<text x="1850" y="746.76" class="tg" font-family="'Constellate Inter', Inter, 'Segoe UI', sans-serif" font-size="16" fill="#9299ab" data-lit="#9299ab" text-anchor="end">next</text>
+</g>
+<g id="model" class="nd next b-overseer">
+<rect class="fr" x="1416" y="768" width="448" height="34" rx="10"/>
+<text x="1432" y="791.12" class="tt" font-family="'Constellate Inter', Inter, 'Segoe UI', sans-serif" font-size="17" fill="#9299ab" data-lit="#9299ab">An Overseer backed by a model</text>
+<text x="1850" y="790.76" class="tg" font-family="'Constellate Inter', Inter, 'Segoe UI', sans-serif" font-size="16" fill="#9299ab" data-lit="#9299ab" text-anchor="end">next</text>
+</g>
+<g id="head-readers" class="hd ok b-readers"><image class="mark op" href="assets/relate-mark.png" x="60" y="1004" width="26" height="26"/><text x="96" y="1023" class="tt" font-family="'Constellate Inter', Inter, 'Segoe UI', sans-serif" font-size="20" fill="#f0efec" data-lit="#f0efec" font-weight="600">Read it without the app</text><text x="60" y="1052" class="tg" font-family="'Constellate Inter', Inter, 'Segoe UI', sans-serif" font-size="16" fill="#9299ab" data-lit="#9299ab">Relate's own tools on the stores in Git</text></g>
+<g id="rl" class="nd ok b-readers">
+<rect class="fr" x="400" y="1000" width="357" height="60" rx="10"/>
+<text x="416" y="1024" class="tt" font-family="'Constellate Inter', Inter, 'Segoe UI', sans-serif" font-size="18" fill="#f0efec" data-lit="#f0efec" font-weight="600">.rl stores, in Git</text>
+<text x="416" y="1048" class="ts" font-family="'Constellate Inter', Inter, 'Segoe UI', sans-serif" font-size="16" fill="#c3c2b7" data-lit="#c3c2b7">the run's ledger; Git history, derived</text>
+</g>
+<g id="browser" class="nd ok b-readers">
+<rect class="fr" x="769" y="1000" width="357" height="60" rx="10"/>
+<text x="785" y="1024" class="tt" font-family="'Constellate Inter', Inter, 'Segoe UI', sans-serif" font-size="18" fill="#f0efec" data-lit="#f0efec" font-weight="600">A browser tab</text>
+<text x="785" y="1048" class="ts" font-family="'Constellate Inter', Inter, 'Segoe UI', sans-serif" font-size="16" fill="#c3c2b7" data-lit="#c3c2b7">Relate's WebAssembly build, from exports</text>
+</g>
+<g id="agent" class="nd ok b-readers">
+<rect class="fr" x="1138" y="1000" width="357" height="60" rx="10"/>
+<text x="1154" y="1024" class="tt" font-family="'Constellate Inter', Inter, 'Segoe UI', sans-serif" font-size="18" fill="#f0efec" data-lit="#f0efec" font-weight="600">Your own agent</text>
+<text x="1154" y="1048" class="ts" font-family="'Constellate Inter', Inter, 'Segoe UI', sans-serif" font-size="16" fill="#c3c2b7" data-lit="#c3c2b7">Relate's own MCP server, read-only</text>
+</g>
+<g id="terminal" class="nd ok b-readers">
+<rect class="fr" x="1507" y="1000" width="357" height="60" rx="10"/>
+<text x="1523" y="1024" class="tt" font-family="'Constellate Inter', Inter, 'Segoe UI', sans-serif" font-size="18" fill="#f0efec" data-lit="#f0efec" font-weight="600">One line in a terminal</text>
+<text x="1523" y="1048" class="tm" font-family="'Constellate Mono', 'JetBrains Mono', monospace" font-size="16" fill="#c3c2b7" data-lit="#c3c2b7">relate query --read-only</text>
+</g>
+<path id="l-words" class="ln ok b-harness" d="M 460 204 V 320" fill="none" stroke="#f0efec" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#ah-text)"/>
+<g id="lb-words" class="lb ok b-harness"><text x="472" y="233" class="ll" font-family="'Constellate Inter', Inter, 'Segoe UI', sans-serif" font-size="17" fill="#f0efec" data-lit="#f0efec">your words</text></g>
+<path id="l-approval" class="ln ok b-memory" d="M 1150 204 V 320" fill="none" stroke="#f0efec" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#ah-text)"/>
+<g id="lb-approval" class="lb ok b-memory"><text x="1162" y="233" class="ll" font-family="'Constellate Inter', Inter, 'Segoe UI', sans-serif" font-size="17" fill="#f0efec" data-lit="#f0efec">your approval</text></g>
+<path id="l-permission" class="ln ok b-overseer" d="M 1820 204 V 320" fill="none" stroke="#f0efec" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#ah-text)"/>
+<g id="lb-permission" class="lb ok b-overseer"><text x="1808" y="233" class="ll" font-family="'Constellate Inter', Inter, 'Segoe UI', sans-serif" font-size="17" fill="#f0efec" data-lit="#f0efec" text-anchor="end">your permission</text></g>
+<path id="l-delivery" class="ln ok b-memory" d="M 656 336 H 514" fill="none" stroke="#c3c2b7" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#ah-grey)"/>
+<g id="lb-delivery" class="lb ok b-memory"><text x="585" y="300" class="ll" font-family="'Constellate Inter', Inter, 'Segoe UI', sans-serif" font-size="16" fill="#c3c2b7" data-lit="#c3c2b7" text-anchor="middle">rule words,</text><text x="585" y="318" class="ll" font-family="'Constellate Inter', Inter, 'Segoe UI', sans-serif" font-size="16" fill="#c3c2b7" data-lit="#c3c2b7" text-anchor="middle">as read</text></g>
+<path id="l-next-harness" class="ln next b-memory" d="M 538 336 V 736 H 514" fill="none" stroke="#c3c2b7" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#ah-grey)" stroke-dasharray="8 6"/>
+<path id="l-observed" class="ln ok b-memory" d="M 514 440 H 636 V 396 H 656" fill="none" stroke="#d95926" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#ah-cc)"/>
+<path id="l-checks" class="ln ok b-memory" d="M 514 595 H 636 V 440" fill="none" stroke="#d95926" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
+<g id="lb-observed" class="lb ok b-memory"><text x="588" y="360" class="ll" font-family="'Constellate Inter', Inter, 'Segoe UI', sans-serif" font-size="16" fill="#c3c2b7" data-lit="#c3c2b7" text-anchor="middle">tool calls,</text><text x="588" y="378" class="ll" font-family="'Constellate Inter', Inter, 'Segoe UI', sans-serif" font-size="16" fill="#c3c2b7" data-lit="#c3c2b7" text-anchor="middle">files, turns</text><text x="588" y="396" class="ll" font-family="'Constellate Inter', Inter, 'Segoe UI', sans-serif" font-size="16" fill="#c3c2b7" data-lit="#c3c2b7" text-anchor="middle">and checks:</text><text x="588" y="414" class="ll" font-family="'Constellate Inter', Inter, 'Segoe UI', sans-serif" font-size="16" fill="#c3c2b7" data-lit="#c3c2b7" text-anchor="middle">observed</text></g>
+<path id="l-writer" class="ln ok b-memory" d="M 700 412 V 464" fill="none" stroke="#c3c2b7" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#ah-grey)"/>
+<g id="lb-writer" class="lb ok b-memory"><text x="714" y="434" class="ll" font-family="'Constellate Inter', Inter, 'Segoe UI', sans-serif" font-size="18" fill="#c3c2b7" data-lit="#c3c2b7">one writer, parameterized Cypher</text><text x="714" y="455" class="ll" font-family="'Constellate Mono', 'JetBrains Mono', monospace" font-size="16" fill="#9299ab" data-lit="#9299ab">relate serve, Bolt on 127.0.0.1, Relate 1.0.1</text></g>
+<path id="l-personal" class="ln ok b-memory" d="M 760 908 V 872" fill="none" stroke="#c3c2b7" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#ah-grey)"/>
+<g id="lb-personal" class="lb ok b-memory"><text x="774" y="895" class="ll" font-family="'Constellate Inter', Inter, 'Segoe UI', sans-serif" font-size="18" fill="#c3c2b7" data-lit="#c3c2b7">copied in by the mind host</text></g>
+<path id="l-mind" class="ln ok b-memory" d="M 1160 872 V 908" fill="none" stroke="#c3c2b7" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#ah-grey)"/>
+<path id="l-reads" class="ln ok b-overseer" d="M 1274 560 H 1416" fill="none" stroke="#c3c2b7" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#ah-grey)"/>
+<g id="lb-reads" class="lb ok b-overseer"><text x="1345" y="532" class="ll" font-family="'Constellate Inter', Inter, 'Segoe UI', sans-serif" font-size="16" fill="#c3c2b7" data-lit="#c3c2b7" text-anchor="middle">reads the</text><text x="1345" y="550" class="ll" font-family="'Constellate Inter', Inter, 'Segoe UI', sans-serif" font-size="16" fill="#c3c2b7" data-lit="#c3c2b7" text-anchor="middle">ledger</text></g>
+<path id="l-follow" class="ln ok b-overseer" d="M 1864 590 H 1872 V 977 H 52 V 364 H 64" fill="none" stroke="#a28bf5" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#ah-violet)"/>
+<g id="lb-follow" class="lb ok b-overseer"><rect x="661" y="967" width="599" height="23" fill="#0f1626"/><text x="960" y="983" class="ll" font-family="'Constellate Inter', Inter, 'Segoe UI', sans-serif" font-size="16" fill="#c3c2b7" data-lit="#c3c2b7" text-anchor="middle">the Overseer's follow-ups: recorded, then sent to the session on your behalf</text></g>
+<g id="particles">
+<path id="ph-words" class="pt b-harness" d="M 460 204 V 320" fill="none" stroke="#0f1626" stroke-width="14" stroke-linecap="round" stroke-dasharray="0.1 110" opacity="0"/>
+<path id="p-words" class="pt b-harness" d="M 460 204 V 320" fill="none" stroke="#f0efec" stroke-width="10" stroke-linecap="round" stroke-dasharray="0.1 110" opacity="0"/>
+<path id="ph-approval" class="pt b-memory" d="M 1150 204 V 320" fill="none" stroke="#0f1626" stroke-width="14" stroke-linecap="round" stroke-dasharray="0.1 110" opacity="0"/>
+<path id="p-approval" class="pt b-memory" d="M 1150 204 V 320" fill="none" stroke="#f0efec" stroke-width="10" stroke-linecap="round" stroke-dasharray="0.1 110" opacity="0"/>
+<path id="ph-permission" class="pt b-overseer" d="M 1820 204 V 320" fill="none" stroke="#0f1626" stroke-width="14" stroke-linecap="round" stroke-dasharray="0.1 110" opacity="0"/>
+<path id="p-permission" class="pt b-overseer" d="M 1820 204 V 320" fill="none" stroke="#f0efec" stroke-width="10" stroke-linecap="round" stroke-dasharray="0.1 110" opacity="0"/>
+<path id="ph-delivery" class="pt b-memory" d="M 656 336 H 514" fill="none" stroke="#0f1626" stroke-width="14" stroke-linecap="round" stroke-dasharray="0.1 110" opacity="0"/>
+<path id="p-delivery" class="pt b-memory" d="M 656 336 H 514" fill="none" stroke="#f0efec" stroke-width="10" stroke-linecap="round" stroke-dasharray="0.1 110" opacity="0"/>
+<path id="ph-observed" class="pt b-memory" d="M 514 440 H 636 V 396 H 656" fill="none" stroke="#0f1626" stroke-width="14" stroke-linecap="round" stroke-dasharray="0.1 110" opacity="0"/>
+<path id="p-observed" class="pt b-memory" d="M 514 440 H 636 V 396 H 656" fill="none" stroke="#d95926" stroke-width="10" stroke-linecap="round" stroke-dasharray="0.1 110" opacity="0"/>
+<path id="ph-checks" class="pt b-memory" d="M 514 595 H 636 V 440" fill="none" stroke="#0f1626" stroke-width="14" stroke-linecap="round" stroke-dasharray="0.1 110" opacity="0"/>
+<path id="p-checks" class="pt b-memory" d="M 514 595 H 636 V 440" fill="none" stroke="#d95926" stroke-width="10" stroke-linecap="round" stroke-dasharray="0.1 110" opacity="0"/>
+<path id="ph-writer" class="pt b-memory" d="M 700 412 V 464" fill="none" stroke="#0f1626" stroke-width="14" stroke-linecap="round" stroke-dasharray="0.1 110" opacity="0"/>
+<path id="p-writer" class="pt b-memory" d="M 700 412 V 464" fill="none" stroke="#f0efec" stroke-width="10" stroke-linecap="round" stroke-dasharray="0.1 110" opacity="0"/>
+<path id="ph-personal" class="pt b-memory" d="M 760 908 V 872" fill="none" stroke="#0f1626" stroke-width="14" stroke-linecap="round" stroke-dasharray="0.1 110" opacity="0"/>
+<path id="p-personal" class="pt b-memory" d="M 760 908 V 872" fill="none" stroke="#f0efec" stroke-width="10" stroke-linecap="round" stroke-dasharray="0.1 110" opacity="0"/>
+<path id="ph-reads" class="pt b-overseer" d="M 1274 560 H 1416" fill="none" stroke="#0f1626" stroke-width="14" stroke-linecap="round" stroke-dasharray="0.1 110" opacity="0"/>
+<path id="p-reads" class="pt b-overseer" d="M 1274 560 H 1416" fill="none" stroke="#f0efec" stroke-width="10" stroke-linecap="round" stroke-dasharray="0.1 110" opacity="0"/>
+<path id="ph-follow" class="pt b-overseer" d="M 1864 590 H 1872 V 977 H 52 V 364 H 64" fill="none" stroke="#0f1626" stroke-width="14" stroke-linecap="round" stroke-dasharray="12 1400" opacity="0"/>
+<path id="p-follow" class="pt b-overseer" d="M 1864 590 H 1872 V 977 H 52 V 364 H 64" fill="none" stroke="#a28bf5" stroke-width="10" stroke-linecap="round" stroke-dasharray="12 1400" opacity="0"/>
+</g>
+<mask id="spot" maskUnits="userSpaceOnUse" x="-4000" y="-4000" width="12000" height="12000">
+  <rect x="-4000" y="-4000" width="12000" height="12000" fill="white"/>
+  <rect id="spot-hole" x="0" y="0" width="1920" height="1080" rx="18" fill="black" filter="url(#feather)"/>
+</mask>
+<rect id="spot-shade" x="-4000" y="-4000" width="12000" height="12000" fill="#0f1626" opacity="0" mask="url(#spot)"/>
+        </svg>
+      </div>
+      <svg id="arch2s-top" viewBox="0 0 1920 80" xmlns="http://www.w3.org/2000/svg">
+<defs>
+  <marker id="top-ah-text" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#f0efec"/></marker>
+  <marker id="top-ah-grey" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#c3c2b7"/></marker>
+  <marker id="top-ah-small" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#c3c2b7"/></marker>
+  <marker id="top-ah-cc" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#d95926"/></marker>
+  <marker id="top-ah-violet" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#a28bf5"/></marker>
+</defs>
+<rect width="1920" height="80" fill="#0f1626"/>
+<g id="kicker"><text x="40" y="30" class="tg" font-family="'Constellate Mono', 'JetBrains Mono', monospace" font-size="17" fill="#9299ab" data-lit="#9299ab" letter-spacing="1.5">CONSTELLATE · 7 DECEMBER 2026 · IN STARCHART, A VISUAL NOTATION FOR CODING AGENTS</text></g>
+<g id="key"><rect x="1046.23" y="5" width="44" height="22" rx="4" stroke="#c3c2b7" stroke-width="2" fill="#1a2642"/><text x="1098.23" y="22" class="tk" font-family="'Constellate Inter', Inter, 'Segoe UI', sans-serif" font-size="17" fill="#f0efec" data-lit="#f0efec">works today</text><rect x="1219.09" y="5" width="44" height="22" rx="4" stroke="#c3c2b7" stroke-width="2" fill="#172038" stroke-dasharray="7 5" stroke-opacity="0.8"/><text x="1271.09" y="22" class="tk" font-family="'Constellate Inter', Inter, 'Segoe UI', sans-serif" font-size="17" fill="#c3c2b7" data-lit="#c3c2b7">built, not yet run</text><rect x="1423.91" y="5" width="44" height="22" rx="4" stroke="#c3c2b7" stroke-width="2" fill="#141d33" stroke-dasharray="7 5" stroke-opacity="0.5"/><text x="1475.91" y="22" class="tk" font-family="'Constellate Inter', Inter, 'Segoe UI', sans-serif" font-size="17" fill="#9299ab" data-lit="#9299ab">designed, next</text><g class="ring"><path class="rg" d="M 1622.2 19.6 L 1617.7 24.9 L 1626.0 21.4" fill="#0f1626" stroke="#f0efec" stroke-width="2" stroke-linejoin="round"/><circle class="rg" cx="1625.59" cy="14" r="7.5" fill="#0f1626" stroke="#f0efec" stroke-width="2"/><circle cx="1625.59" cy="14" r="2.7" fill="#f0efec"/></g><text x="1646.59" y="22" class="tk" font-family="'Constellate Inter', Inter, 'Segoe UI', sans-serif" font-size="17" fill="#c3c2b7" data-lit="#c3c2b7">your words</text><g class="gs"><rect class="gk" x="1760.45" y="8" width="16" height="16" rx="3" fill="#0f1626" stroke="#f0efec" stroke-width="2.5"/><circle cx="1768.45" cy="16" r="2.9" fill="#f0efec"/></g><text x="1785.45" y="22" class="tk" font-family="'Constellate Inter', Inter, 'Segoe UI', sans-serif" font-size="17" fill="#c3c2b7" data-lit="#c3c2b7">an approval</text><g class="ring"><circle class="rg" cx="1117.31" cy="42" r="8.5" fill="#0f1626" stroke="#f0efec" stroke-width="3"/><circle cx="1117.31" cy="42" r="3.2" fill="#f0efec"/></g><text x="1136.31" y="48" class="tk" font-family="'Constellate Inter', Inter, 'Segoe UI', sans-serif" font-size="17" fill="#c3c2b7" data-lit="#c3c2b7">you</text><g class="hx ok"><polygon points="1215.6,42.0 1208.9,53.7 1195.4,53.7 1188.6,42.0 1195.4,30.3 1208.9,30.3" fill="#0f1626" stroke="#d95926" stroke-width="2.5" stroke-linejoin="round"/><text x="1202.11" y="47.44" class="mg" font-family="'Constellate Mono', 'JetBrains Mono', monospace" font-size="16" fill="#f0efec" data-lit="#f0efec" text-anchor="middle">CC</text></g><text x="1224.11" y="48" class="tk" font-family="'Constellate Inter', Inter, 'Segoe UI', sans-serif" font-size="17" fill="#c3c2b7" data-lit="#c3c2b7">Claude Code</text><g class="hx ok"><polygon points="1377.8,42.0 1371.0,53.7 1357.5,53.7 1350.8,42.0 1357.5,30.3 1371.0,30.3" fill="#0f1626" stroke="#199e70" stroke-width="2.5" stroke-linejoin="round"/><text x="1364.28" y="47.44" class="mg" font-family="'Constellate Mono', 'JetBrains Mono', monospace" font-size="16" fill="#f0efec" data-lit="#f0efec" text-anchor="middle">CX</text></g><text x="1386.28" y="48" class="tk" font-family="'Constellate Inter', Inter, 'Segoe UI', sans-serif" font-size="17" fill="#c3c2b7" data-lit="#c3c2b7">Codex</text><g class="hx ok"><polygon points="1488.0,42.0 1481.2,53.7 1467.7,53.7 1461.0,42.0 1467.7,30.3 1481.2,30.3" fill="#0f1626" stroke="#398ff1" stroke-width="2.5" stroke-linejoin="round"/><text x="1474.49" y="47.44" class="mg" font-family="'Constellate Mono', 'JetBrains Mono', monospace" font-size="16" fill="#f0efec" data-lit="#f0efec" text-anchor="middle">CP</text></g><text x="1496.49" y="48" class="tk" font-family="'Constellate Inter', Inter, 'Segoe UI', sans-serif" font-size="17" fill="#c3c2b7" data-lit="#c3c2b7">Copilot</text><g class="ov"><polygon points="1602.5,42.0 1596.0,53.3 1583.0,53.3 1576.5,42.0 1583.0,30.7 1596.0,30.7" fill="#0f1626" stroke="#a28bf5" stroke-width="3" stroke-linejoin="round"/><polygon points="1598.3,42.0 1593.9,49.7 1585.1,49.7 1580.7,42.0 1585.1,34.3 1593.9,34.3" fill="none" stroke="#a28bf5" stroke-width="2" stroke-linejoin="round"/></g><text x="1611.5" y="48" class="tk" font-family="'Constellate Inter', Inter, 'Segoe UI', sans-serif" font-size="17" fill="#c3c2b7" data-lit="#c3c2b7">the Overseer</text><image class="mark op" href="assets/relate-mark.png" x="1737.87" y="30" width="24" height="24"/><text x="1769.87" y="48" class="tk" font-family="'Constellate Inter', Inter, 'Segoe UI', sans-serif" font-size="17" fill="#c3c2b7" data-lit="#c3c2b7">a Relate store</text><path d="M 1081.96 68 H 1111.96" stroke="#f0efec" stroke-width="2.5" fill="none" stroke-linecap="round" marker-end="url(#top-ah-text)"/><text x="1125.96" y="74" class="tk" font-family="'Constellate Inter', Inter, 'Segoe UI', sans-serif" font-size="17" fill="#c3c2b7" data-lit="#c3c2b7">from you</text><path d="M 1220.32 68 H 1250.32" stroke="#d95926" stroke-width="2.5" fill="none" stroke-linecap="round" marker-end="url(#top-ah-cc)"/><text x="1264.32" y="74" class="tk" font-family="'Constellate Inter', Inter, 'Segoe UI', sans-serif" font-size="17" fill="#c3c2b7" data-lit="#c3c2b7">observed</text><path d="M 1362.08 68 H 1392.08" stroke="#c3c2b7" stroke-width="2.5" fill="none" stroke-linecap="round" marker-end="url(#top-ah-grey)"/><text x="1406.08" y="74" class="tk" font-family="'Constellate Inter', Inter, 'Segoe UI', sans-serif" font-size="17" fill="#c3c2b7" data-lit="#c3c2b7">rule words, reads, writes</text><path d="M 1626.7 68 H 1656.7" stroke="#a28bf5" stroke-width="2.5" fill="none" stroke-linecap="round" marker-end="url(#top-ah-violet)"/><text x="1670.7" y="74" class="tk" font-family="'Constellate Inter', Inter, 'Segoe UI', sans-serif" font-size="17" fill="#c3c2b7" data-lit="#c3c2b7">the Overseer's follow-ups</text></g>
+      </svg>
+    </div>
+    <div id="cap-0" class="clip cap" data-start="0" data-duration="2.4" data-track-index="3"><span class="s">What Constellate is meant to be</span></div>
+    <div id="cap-1" class="clip cap" data-start="2.5" data-duration="2.5" data-track-index="3"><span class="s"><b>Lit:</b> what works today.</span></div>
+    <div id="cap-2" class="clip cap" data-start="5.6" data-duration="2.6" data-track-index="3"><span class="s"><b>Who still holds</b> the replaced rule?</span></div>
+    <div id="cap-3" class="clip cap" data-start="8.4" data-duration="3.2" data-track-index="3"><span class="s"><b>A passing check</b> leads back to your sentence.</span></div>
+  </div>
+  <script>
+    // What Constellate is meant to be, then what works today. Built by docs/images/architecture/build_architecture.py
+    // from the same layout as docs/images/architecture/architecture.svg. No randomness: every frame is a function of time.
+    const tl = gsap.timeline({ paused: true });
+    const DIM = 0.5, HALF = 0.8, LIGHT = 1.0, CAM = 0.9, END = 11.6, SHADE = 0.62, SHADE_MOVING = 0.15;
+    const scenes = [{"kind": "all", "at": 2.4, "step": 0.3, "end": 5.2}, {"kind": "ledger", "t0": 5.0, "stale": 5.9, "trace": 8.4, "end": 11.6, "hole": [646, 454, 638, 428], "cam": {"s": 2.1963, "x": -1159.4, "y": -887.1}}];
+    const trace = {"length": 254.0, "stops": [["g2-check", 0], ["g2-artifact", 45], ["g2-session", 90], ["g2-packet", 135], ["g2-revision", 200], ["g-sentence", 254]]};
+    const flows = [{"id": "words", "band": "b-harness", "spacing": 110, "speed": 200}, {"id": "approval", "band": "b-memory", "spacing": 110, "speed": 200}, {"id": "permission", "band": "b-overseer", "spacing": 110, "speed": 200}, {"id": "delivery", "band": "b-memory", "spacing": 110, "speed": 200}, {"id": "observed", "band": "b-memory", "spacing": 110, "speed": 200}, {"id": "checks", "band": "b-memory", "spacing": 110, "speed": 200}, {"id": "writer", "band": "b-memory", "spacing": 110, "speed": 200}, {"id": "personal", "band": "b-memory", "spacing": 110, "speed": 200}, {"id": "reads", "band": "b-overseer", "spacing": 110, "speed": 200}, {"id": "follow", "band": "b-overseer", "spacing": 1400, "speed": 900}];
+    const bands = ["b-you", "b-harness", "b-memory", "b-overseer", "b-readers"];
+    const ease = "power2.inOut";
+    // Every part of a selector list is scoped to the drawing: the key above it never dims.
+    const all = (sel) => Array.from(document.querySelectorAll(sel.split(",").map((s) => "#arch2s-svg " + s.trim()).join(", ")));
+    const init = (targets, vars) => { if (targets.length) gsap.set(targets, vars); };
+    const to = (targets, vars, at) => { if (targets.length) tl.to(targets, vars, at); };
+    const notTrace = (els) => els.filter((el) => el.id !== "trace");
+
+    // The whole design, dashed and dim, with the key beside it from the first second. What works today starts in the
+    // look of what is designed: these are the starting styles; the timeline below changes them.
+    gsap.set("#arch2s-cam", { transformOrigin: "0 0", x: 0, y: 0, scale: 1 });
+    init(all(".ok > .fr"), { fill: "#141d33", strokeDasharray: "8 6", strokeOpacity: DIM, stroke: "#c3c2b7" });
+    init(all(".built > .fr"), { fill: "#141d33", strokeOpacity: DIM });
+    // Dim never applies to words: every word starts in the dim grey at full opacity (4.5:1 or more on its ground).
+    init(all("text"), { fill: "#9299ab" });
+    init(notTrace(all(".ln.ok, .op, .lv.ok rect")), { opacity: DIM });
+    init(all(".lv.built rect"), { fill: "#141d33", strokeOpacity: DIM });
+    init(all(".kp"), { fill: "#141d33" });
+    init(all(".hx.ok polygon"), { strokeOpacity: DIM });
+    init(all(".hx.ok polygon, .ln.ok"), { strokeDasharray: "8 6" });
+    init(all(".ov polygon, .ring .rg, .lv.ok rect, .gk, .ge"), { strokeDasharray: "5 4" });
+    init(all(".pt"), { opacity: 0 });
+    tl.fromTo("#key", { opacity: 0 }, { opacity: 1, duration: 0.5, ease: "power1.out" }, 0.2);
+    tl.fromTo(all(".panel"), { opacity: 0.35 }, { opacity: 1, duration: 0.9, ease: "power1.out", stagger: 0.12 }, 0);
+    tl.fromTo(all(".nd, .hd, .lb, .ln"), { opacity: 0 }, { opacity: (i, el) => el.classList.contains("ln") ? DIM : 1,
+      duration: 1.2, ease: "power1.out", stagger: { amount: 1.2, from: "start" } }, 0.25);
+
+    // What works today lights, band by band: a fill, a thicker frame that settles, and full-strength words. What is built
+    // and not yet run takes its fill and its 80 % outline but stays dashed (the stylesheet's dash is never animated).
+    function light(band, at) {
+      const inBand = (sel) => all(sel).filter((el) => el.closest("." + band) || el.classList.contains(band));
+      to(inBand(".ok > .fr"), { fill: "#1a2642", strokeDasharray: "8 0", strokeOpacity: 1, duration: LIGHT, ease }, at);
+      to(inBand(".ok > .fr.strong"), { stroke: "#f0efec", duration: LIGHT, ease }, at);
+      to(inBand(".ok > .fr"), { strokeWidth: (i, el) => el.classList.contains("strong") ? 6 : 4.5, duration: LIGHT * 0.5, ease: "power2.out" }, at);
+      to(inBand(".ok > .fr"), { strokeWidth: (i, el) => el.classList.contains("strong") ? 3 : 2, duration: LIGHT * 0.5, ease: "power2.in" }, at + LIGHT * 0.5);
+      to(inBand(".built > .fr"), { fill: "#172038", strokeOpacity: HALF, duration: LIGHT, ease }, at);
+      to(inBand(".lv.built rect"), { fill: "#172038", strokeOpacity: HALF, duration: LIGHT, ease }, at);
+      to(inBand(".kp"), { fill: "#1a2642", duration: LIGHT, ease }, at);
+      to(inBand("text"), { fill: (i, el) => el.dataset.lit, duration: LIGHT, ease }, at);
+      to(notTrace(inBand(".op, .lv.ok rect")), { opacity: 1, duration: LIGHT, ease }, at);
+      to(inBand(".hx.ok polygon"), { strokeOpacity: 1, duration: LIGHT, ease }, at);
+      to(inBand(".hx.ok polygon, .ov polygon, .ring .rg, .lv.ok rect, .gk, .ge"), { strokeDasharray: "5 0", duration: LIGHT, ease }, at);
+      to(inBand(".ln.ok"), { opacity: 1, strokeDasharray: "8 0", duration: LIGHT, ease }, at);
+    }
+    // Particles run along a band's solid links in their direction while the band is in view, then fade: a stream is an
+    // event, not a fixture (Starchart: streams fade within two seconds of the event). Each bead has a ring of the ground.
+    function stream(band, from, until, fade = true) {
+      for (const flow of flows.filter((f) => f.band === band)) {
+        const run = until - from, both = "#p-" + flow.id + ", #ph-" + flow.id;
+        tl.fromTo(both, { opacity: 0 }, { opacity: 1, duration: 0.3, ease: "power1.out", immediateRender: false }, from);
+        tl.fromTo(both, { strokeDashoffset: flow.spacing * 0.6 }, { strokeDashoffset: flow.spacing * 0.6 - flow.speed * run,
+          duration: run, ease: "none", immediateRender: false }, from);
+        if (fade) tl.to(both, { opacity: 0, duration: 0.4, ease: "power1.in" }, until - 0.4);
+      }
+    }
+    function camera(cam, at) {
+      tl.to("#arch2s-cam", { x: cam.x, y: cam.y, scale: cam.s, duration: CAM, ease }, at);
+    }
+    // The spotlight moves only while the shade is light, so its soft edge never sweeps across words at full shade.
+    function spotlight(hole, at, shade = SHADE) {
+      const [x, y, width, height] = hole;
+      tl.to("#spot-shade", { opacity: SHADE_MOVING, duration: 0.25, ease: "power1.out" }, at);
+      tl.to("#spot-hole", { attr: { x, y, width, height }, duration: CAM, ease }, at);
+      tl.to("#spot-shade", { opacity: shade, duration: 0.4, ease: "power1.inOut" }, at + CAM);
+    }
+    // Inside the ledger: who still holds the replaced rule, in amber (work done under a rule since replaced): its
+    // marks, its relationships and its words.
+    function stale(at) {
+      to(all("#ledger-graph .sw"), { fill: "#fab219", duration: 0.5, ease }, at);
+      to(all("#ledger-graph .stale.ge, #ledger-graph .stale .gk"), { stroke: "#fab219", strokeWidth: 3, duration: 0.5, ease }, at);
+    }
+    // Then the path from a passing check back to your sentence lights, as the app lights it.
+    function lightTrace(at) {
+      tl.set("#trace", { strokeDasharray: trace.length, strokeDashoffset: trace.length }, at - 0.01);
+      tl.to("#trace", { opacity: 0.9, duration: 0.3, ease: "power1.out" }, at);
+      tl.to("#trace", { strokeDashoffset: 0, duration: 1.8, ease: "none" }, at);
+      for (const [id, along] of trace.stops) {
+        const t = at + 1.8 * along / trace.length;
+        to(all("#" + id + " .gk, #" + id + " .rg"), { stroke: "#f0efec", strokeWidth: 3.5, duration: 0.25, ease: "power2.out" }, t);
+        to(all("#" + id + " .hx polygon"), { strokeWidth: 4, duration: 0.25, ease: "power2.out" }, t);
+      }
+    }
+
+    for (const s of scenes) {
+      if (s.kind === "band") {
+        for (const [t, cam] of s.cams) camera(cam, t);
+        spotlight(s.hole, s.t0);
+        light(s.band, s.at);
+        stream(s.band, s.at + LIGHT * 0.5, s.end);
+      } else if (s.kind === "all") {
+        bands.forEach((b, i) => light(b, s.at + i * s.step));
+        bands.forEach((b, i) => stream(b, s.at + i * s.step + LIGHT * 0.5, s.end));
+      } else if (s.kind === "ledger") {
+        camera(s.cam, s.t0);
+        spotlight(s.hole, s.t0);
+        stale(s.stale);
+        lightTrace(s.trace);
+      } else if (s.kind === "end") {
+        // Back to the whole picture with its titles only, so that it reads at a distance; the PNG keeps every word.
+        camera({ s: 1, x: 0, y: 0 }, s.t0);
+        tl.to("#spot-shade", { opacity: 0, duration: CAM, ease }, s.t0);
+        tl.to("#spot-hole", { attr: { x: 0, y: 0, width: 1920, height: 1080 }, duration: CAM, ease }, s.t0);
+        tl.to("#trace", { opacity: 0, duration: 0.6, ease: "power1.in" }, s.t0);
+        to(all("#ledger-graph .sw"), { fill: (i, el) => el.dataset.lit, duration: 0.6, ease }, s.t0);
+        to(all("#ledger-graph .stale.ge, #ledger-graph .gk").filter((el) => !el.closest("#g-approval") && !el.closest("#g1-revision")),
+          { stroke: "#c3c2b7", strokeWidth: 2, duration: 0.6, ease }, s.t0);
+        to(all("#g1-revision .gk"), { stroke: "#9299ab", strokeWidth: 2, duration: 0.6, ease }, s.t0);
+        to(all("#ledger-graph .rg"), { strokeWidth: 2.5, duration: 0.6, ease }, s.t0);
+        to(all("#ledger-graph .hx polygon"), { strokeWidth: 2.5, duration: 0.6, ease }, s.t0);
+        // Titles only: the names of the parts, their status words and the words that come from you stay; sentences, the
+        // ledger's words and the grey link words leave.
+        const quiet = (el) => el.classList.contains("ts") || el.classList.contains("tm") || el.closest("#ledger-graph") ||
+          (el.classList.contains("ll") && el.dataset.lit !== "#f0efec") || (el.classList.contains("tg") && el.closest(".hd"));
+        to(all("text").filter(quiet), { opacity: 0, duration: 0.6, ease }, s.t0 + 0.3);
+        bands.forEach((b) => stream(b, s.t0 + 0.6, END, false));
+      }
+    }
+
+    // Captions rise in and leave before the next one.
+    for (const cap of document.querySelectorAll("#arch2s-draw ~ .cap")) {
+      const start = parseFloat(cap.dataset.start), length = parseFloat(cap.dataset.duration);
+      tl.fromTo(cap.querySelector(".s"), { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 0.4, ease: "power2.out" }, start + 0.05);
+      if (start + length < END - 0.01) tl.to(cap.querySelector(".s"), { opacity: 0, duration: 0.25, ease: "power1.in" }, start + length - 0.3);
+    }
+    window.__timelines["arch2s"] = tl;
+  </script>
+</template>

@@ -30,16 +30,20 @@ cut together without a seam.
   input box; the desktop app, a browser tab on Relate's WebAssembly build, and an agent on Relate's own MCP server
   read the graph. Built on 5 December after two reviewers said the video never shows how a delivery gets recorded.
   It is a diagram, not a recording, and says only what the README's "How it uses Relate" section says.
-- **The architecture, meant and today, 24.5 seconds** ([intro/arch-v2/](intro/arch-v2/)): built on 7 December from
-  the same layout as [`docs/architecture.md`](../../architecture.md)'s picture, drawn in Starchart, a visual notation
-  for coding agents. The whole design appears dashed and dim ("What Constellate is meant to be"), with the key, which
-  names every mark, beside it from the first second. The camera then pushes in on each band in turn (You, the One
-  Harness, shared memory in Relate, the Overseer), the rest shaded, while what works today lights by its fill, a
-  thicker frame and full-strength words; what is built and not yet run stays dashed. Each link lights with the later of
-  the two parts it joins, and particles run along it only while its band is in view. Inside the ledger the path then
-  lights from a passing check back to your sentence. The end holds the whole picture, as in the document, with the
-  caption "Solid: works today. Dashed: not yet." Rendered to the video kit as
-  `sources/built/constellate-architecture-v2.mp4`.
+- **The architecture, meant and today, 29.5 seconds** ([intro/arch-v2/](intro/arch-v2/)), and its cut for the main
+  film, **11.6 seconds** ([intro/arch-v2-short/](intro/arch-v2-short/)): built on 7 December from the same layout as
+  [`docs/architecture.md`](../../architecture.md)'s picture, drawn in Starchart, a visual notation for coding agents.
+  The whole design appears dashed and dim ("What Constellate is meant to be"), with the key beside it from the first
+  second. In the standalone film the camera then pushes in on each band in turn (You, the One Harness, shared memory in
+  Relate, the Overseer), the rest shaded behind a feathered spotlight that lightens while it moves, while what works
+  today lights by its fill, a thicker frame and full-strength words; what is built and not yet run stays dashed. Each
+  link lights with the later of the two parts it joins, and particles, each set off by a ring of the ground colour, run
+  along it only while its band is in view. Inside the ledger the session that still holds a replaced rule lights in
+  amber ("Who still holds the replaced rule?"), then the path from a passing check back to your sentence. The strip of
+  ways to read the stores without the app has its own push-in. The end holds the whole picture with its titles only and
+  the caption "Solid: works today. Dashed: not yet." The short cut lights every band at once, then goes straight into
+  the ledger for the same two answers. Rendered to the video kit as `sources/built/constellate-architecture-v2.mp4` and
+  `sources/built/constellate-architecture-v2-short.mp4`.
 What the review changed, and why:
 
 - The first version lit six amber marks, each tied to the passing check. The recorded run has two sessions that

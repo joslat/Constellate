@@ -5,16 +5,18 @@ material that the repository redistributes, the licence of each, and the attribu
 
 ## Fonts in the architecture picture and its film
 
-`docs/images/architecture/architecture.svg` embeds, and `docs/images/brand/intro/arch-v2/assets/fonts/` holds,
-subsets of two typefaces, made by `docs/images/architecture/build_architecture.py` with only the characters the
-picture and the film's captions use. `architecture.png` and the rendered film are drawn with them.
+`docs/images/architecture/architecture.svg` embeds, and `docs/images/brand/intro/arch-v2/assets/fonts/` and
+`docs/images/brand/intro/arch-v2-short/assets/fonts/` hold, subsets of two typefaces, made by
+`docs/images/architecture/build_architecture.py` with only the characters the picture and the films' captions use.
+`architecture.png` and the two rendered films are drawn with them.
 
 | Files | Font | Copyright notice | Licence |
 | --- | --- | --- | --- |
 | `inter-400.woff2`, `inter-600.woff2`; embedded in `architecture.svg` | Inter 4.001, regular and semibold | Copyright 2016 The Inter Project Authors (https://github.com/rsms/inter) | SIL Open Font License, Version 1.1 |
 | `jetbrains-mono-400.woff2`; embedded in `architecture.svg` | JetBrains Mono 2.304, regular | Copyright 2020 The JetBrains Mono Project Authors (https://github.com/JetBrains/JetBrainsMono) | SIL Open Font License, Version 1.1 |
 
-The full licence text is beside the font files, in `docs/images/brand/intro/arch-v2/assets/fonts/OFL.txt`, and at
+The full licence text is beside the font files, in `docs/images/brand/intro/arch-v2/assets/fonts/OFL.txt` and
+`docs/images/brand/intro/arch-v2-short/assets/fonts/OFL.txt`, and at
 https://openfontlicense.org. The SVG carries a notice comment that names both fonts, their copyright and the licence.
 The desktop app's own copy of JetBrains Mono is `src/Constellate.App/Assets/Fonts/JetBrainsMono-Regular.ttf`, with its
 licence in `OFL.txt` beside it.
