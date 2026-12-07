@@ -36,9 +36,10 @@ public sealed class MindDispatcher(IMindStore store, string workspace, HandoffSe
                 if (caller.OwnedTask is { } ownedTask && task != ownedTask)
                     throw new MindStoreException(MindStoreError.Forbidden, "The request belongs to a different task.");
                 var decisions = await store.ListDecisionsAsync(task, ct);
+                // No words (LN1): the internal summary and the head's text stay in the host. Words reach a session only
+                // through read_decision, which records the delivery.
                 return decisions.Where(d => caller.ToolDecisionKey is null || d.Key == caller.ToolDecisionKey)
-                    .Select(d => new PublicDecision(d.Key, d.Head.Basis, d.Head.State, d.Summary, d.Truncated, DecisionKind.Read(d.Head.Kind),
-                        DecisionScope.Read(d.Head.Scope))).ToArray();
+                    .Select(PublicDecision.Of).ToArray();
             case "read_evidence":
                 WireInput.Object(arguments, "check");
                 return await store.ReadEvidenceAsync(WireInput.Text(arguments, "check"), ct);
@@ -115,5 +116,13 @@ public sealed class MindDispatcher(IMindStore store, string workspace, HandoffSe
     }
 }
 
-public sealed record PublicDecision(string Key, string Basis, string State, string Summary, bool Truncated, string Kind = DecisionKind.Rule,
-    string Scope = DecisionScope.Workspace);
+/// <summary>
+/// One row of list_decisions (LN1): what a decision is and where it stands, never its words. Key, kind, scope, the head's
+/// state and basis, and the head revision's id, so a session can tell whether the head changed since it read it. A session
+/// that wants the words calls read_decision, which records that it received them.
+/// </summary>
+public sealed record PublicDecision(string Key, string Kind, string Scope, string State, string Basis, string Revision)
+{
+    internal static PublicDecision Of(DecisionSummary decision) => new(decision.Key, DecisionKind.Read(decision.Head.Kind),
+        DecisionScope.Read(decision.Head.Scope), decision.Head.State, decision.Head.Basis, decision.Head.Id);
+}

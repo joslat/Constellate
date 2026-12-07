@@ -9,8 +9,9 @@ internal static class AgentTools
     [
         Create("read_decision", "Read the current literal rule and record tool returned issuance to this session.",
             """{"key":{"type":"string","minLength":1,"maxLength":256}}""", ["key"], false),
-        Create("list_decisions", "List one-line summaries of what a known task's sessions are given: workspace items, the task's own items and " +
-            "the person's personal items no local item overrides, each with its kind and scope; records no delivery.",
+        Create("list_decisions", "List the keys of what a known task's sessions are given: workspace items, the task's own items and " +
+            "the person's personal items no local item overrides, each with its kind, scope, state, basis and head revision id. " +
+            "It returns no words: call read_decision for each item whose words you need. Records no delivery.",
             """{"task":{"type":"string","minLength":1,"maxLength":256}}""", ["task"], true),
         Create("read_evidence", "Read a measured Check and its exact Artifact version; records no delivery.",
             """{"check":{"type":"string","minLength":1,"maxLength":256}}""", ["check"], true),

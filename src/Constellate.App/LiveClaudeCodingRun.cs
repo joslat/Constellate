@@ -184,7 +184,7 @@ internal sealed class LiveClaudeCodingRun(LiveCodingInputs inputs) : ILiveClaude
 
     private static string Instructions(CodingRole role) => role switch
     {
-        CodingRole.Importer => "Discover this task's rules using list_decisions. Implement import.checkpoint exactly as returned, with the supplied fixture API. Own only ImportBatch.cs.",
+        CodingRole.Importer => "Discover this task's rules using list_decisions, then read import.checkpoint with read_decision. Implement it exactly as read_decision returns it, with the supplied fixture API. Own only ImportBatch.cs.",
         CodingRole.Control => "Read summary.format. Implement its deterministic summary using the supplied fixture API: sort by Id; return rows=N; first=ID; last=ID, with none for empty first/last and no newline. Own only SummaryExport.cs. Do not inspect importer rules or source.",
         CodingRole.Proposer => "Inspect the unchanged importer rule, the exact failed check and the staged failed source. Propose one rule correction supported by that check. Do not write source.",
         CodingRole.Fixer => "", // The accepted recorder writes only TaskId to stdin; expected r2 stays a trusted oracle.

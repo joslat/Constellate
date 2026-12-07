@@ -25,7 +25,8 @@ public sealed class ClaudeBriefOptions(StandardCliOptions launch, string checkou
     internal string Policy => RuleReadOnly
         ? "Review only the workspace rules available from Constellate. Use the requested rule keys and report what you find."
         : "Work only in the selected checkout, using the offered tools. Before changing files, list workspace rules for task " +
-        JsonSerializer.Serialize(Launch.Key) + " and read any applicable rules. Keep protected configuration and ledger files untouched. " +
+        JsonSerializer.Serialize(Launch.Key) + " and read any applicable rules. The list names each item without its words: to know, " +
+        "follow or quote an item's words, read it with read_decision. Keep protected configuration and ledger files untouched. " +
         MemoryPolicy + " Finish with a concise report. Only the human can approve a rule.";
 
     /// <summary>What a session that may propose is told about what the person states in the chat (W4), and that an item meant for

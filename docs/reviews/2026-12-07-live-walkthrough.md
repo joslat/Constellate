@@ -65,3 +65,7 @@ clean install on another computer.
   so words reach a session only through read_decision, which records the delivery. Until then this is a known gap; in the
   recorded walk the sessions read with read_decision.
 - Finding 7 (the memory guidance) merged into lane/continue-task and goes to main with it.
+- Finding 8 built on lane/list-no-words ([LN1](../contract-decisions-list-no-words.md)): list_decisions returns key, kind,
+  scope, state, basis and the head revision's id, and no words; the tool and the launch policy say to read an item with
+  read_decision for its words. The controlled walkthrough now lists first (nothing received, nothing drawn), then reads.
+  The real-Claude variant is to be run again.
