@@ -38,7 +38,8 @@ if ($manifest.Build.ContainsKey('Profile') -or $notice.ContainsKey('Profile') -o
     if ($manifest.Build.Profile -isnot [string] -or $manifest.Build.Profile -cne 'replay-only' -or
         $notice.Profile -isnot [string] -or $notice.Profile -cne 'replay-only' -or
         $notice.DownloadedCopilotCli -isnot [string] -or $notice.DownloadedCopilotCli -cne 'omitted' -or
-        $notice.ReleaseReady -isnot [bool] -or $notice.ReleaseReady -or
+        $notice.ReleaseReady -isnot [bool] -or !$notice.ContainsKey('Unresolved') -or
+        $notice.ReleaseReady -ne (@($notice.Unresolved | Where-Object { $null -ne $_ }).Count -eq 0) -or
         @($notice.BundledComponents | Where-Object { $_.Id -ieq 'GitHub.Copilot.CLI' -or $_.IntroducedBy -like 'GitHub.Copilot.CLI/*' }).Count) {
         throw 'Replay-only notice inventory differs from its build profile.'
     }

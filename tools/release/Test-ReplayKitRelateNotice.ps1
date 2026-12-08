@@ -35,7 +35,9 @@ if ($source.SourceCommit -cne 'ef436ce10a54a43c8f84905bc45a8d053d99a0d8' -or
     $source.CargoLockSha256 -cne 'DD3C9A344D151CA2DFE2684D63C0B2C409418D02D614D790F2EED5C1A7C006EB' -or
     ($source.RuntimeIdentifiers -join ',') -cne 'win-x64,linux-x64,linux-arm64,osx-x64,osx-arm64' -or
     $source.CompleteBinaryInventory -ne $false -or $relate[0].NoticeReview -notlike 'Unresolved:*' -or
-    $inventory.ReleaseReady -ne $false -or $manifest.ReleaseReady -ne $false) {
+    $inventory.ReleaseReady -isnot [bool] -or !$inventory.ContainsKey('Unresolved') -or
+    $inventory.ReleaseReady -ne (@($inventory.Unresolved | Where-Object { $null -ne $_ }).Count -eq 0) -or
+    $manifest.ReleaseReady -ne $false) {
     throw 'Relate source evidence scope is missing or overstated.'
 }
 $expected = [ordered]@{

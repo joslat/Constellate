@@ -8,11 +8,13 @@
 
 # What the notice review still has open. dependency-notices.json lists it as Unresolved and says ReleaseReady only when
 # the list is empty. The items are the owner's to decide (docs/reviews/2026-12-08-release-notices.md); an item leaves
-# this list when it is decided. .github/workflows/release.yml reads it before it builds.
+# this list when it is decided. .github/workflows/release.yml reads it before it builds. Decided by the owner on
+# 8 December 2026: Relate and the other native files ship with their notices (item 1), and the managed Copilot SDK
+# ships with its MIT notice (item 2). Frozen release qualification (item 4) leaves the list in the commit that is
+# tagged for the first release. The Copilot CLI line concerns only a full kit, which carries the downloaded CLI; no
+# download does.
 function Get-ReplayKitOpenNotices([switch]$ReplayOnly) {
-    'Relate per-binary dependency confirmation and other bundled native dependencies require review before redistribution.'
-    if ($ReplayOnly) { 'Managed Copilot SDK notices and redistribution review remain in scope.' }
-    else { 'Copilot CLI terms are separate from the SDK package MIT metadata. See REUSE.md.' }
+    if (-not $ReplayOnly) { 'Copilot CLI terms are separate from the SDK package MIT metadata. See REUSE.md.' }
     'QuestPDF native components and their bundled assets require separate review.'
     'Frozen release qualification and redistribution review are pending.'
 }

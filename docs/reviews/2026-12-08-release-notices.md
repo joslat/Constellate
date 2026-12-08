@@ -10,6 +10,13 @@ Since `cd11083` the four downloads carry the same notices, written by one functi
 [release.yml](../../.github/workflows/release.yml) stops before it builds while an item is open, unless the run is
 started with `accept-open-notices=true`. The release notes then say that the review was open and list the items.
 
+## The owner's decisions
+
+On 8 December 2026 the owner agreed to the four recommendations below (their word: "agree"). Items 1 and 2 are closed:
+their sentences left `Get-ReplayKitOpenNotices`. Item 3 closes with the change that leaves QuestPDF out of the
+downloads. Item 4 stays open until the commit that is tagged for the first release; [Closing an item](#closing-an-item)
+gives the steps.
+
 ## How the evidence was gathered
 
 | What | How | Result |
@@ -81,6 +88,12 @@ Avalonia.Native draw the window. The runtime runs the app.
 **Recommendation: ship with the notices as they are and close the item.** Every Relate crate licence is permissive and
 its text ships; the native packages' own notice files ship unchanged. Record the superset as the accepted basis.
 
+**Decided by the owner on 8 December 2026: ship Relate and the other native files with their notices, as they are.**
+The source-derived superset of Relate's crate notices is the accepted basis while per-binary link maps are not
+available. The item's sentence left `Get-ReplayKitOpenNotices`. The `NoticeReview` of the Relate entry in
+`dependency-notices.json` still begins `Unresolved:`, because it states the evidence (no binary link map), which has not
+changed; the checks require that wording.
+
 ## 2. Managed Copilot SDK notices and redistribution review
 
 ### The files
@@ -121,6 +134,9 @@ for a Copilot source. Only a run shows whether the runtime loads the SDK on thos
 
 **Recommendation: ship it with its MIT notice and close the item,** taking the package's own MIT declaration as the
 licence of the assembly it contains.
+
+**Decided by the owner on 8 December 2026: ship `GitHub.Copilot.SDK.dll` with its MIT notice,** the package's own MIT
+declaration taken as the licence of the assembly it contains. The item's sentence left `Get-ReplayKitOpenNotices`.
 
 ## 3. QuestPDF native components and their bundled assets
 
@@ -189,6 +205,8 @@ licence and the only GPL-family files out of the downloads. If the full app test
 submission, ship it with its notices, which its licence allows for transitive use. Move to AgentEval 1.0.0-rc.3 after
 the submission.
 
+**Decided by the owner on 8 December 2026: leave QuestPDF out of the downloads.** The item closes with that change.
+
 ## 4. Frozen release qualification and redistribution review are pending
 
 ### The files
@@ -215,13 +233,45 @@ checked, from `cd11083`.
 **Recommendation: close it with the release run,** once items 1 to 3 are decided. If they are not decided before the
 submission, release with `accept-open-notices=true` so that the notes say so.
 
+**Decided by the owner on 8 December 2026: close it with the release run.** The item stays open until then. Its
+sentence is removed in the commit that is tagged for the first release, by the steps in
+[Closing an item](#closing-an-item).
+
 ## Closing an item
 
-Remove its sentence from `Get-ReplayKitOpenNotices` in `tools/release/ReplayKit.Notices.ps1`, in a commit that adds
-the owner's decision to this file. When the list is empty, every download says `ReleaseReady: true` and `release.yml`
-builds without the flag. The same commit must change three checks that still require `ReleaseReady` false in the
-inventory, so that they compare it with whether `Unresolved` is empty instead: `tools/release/Test-ReplayKit.ps1` (the
-replay-only branch), `Test-ReplayKitRelateNotice.ps1` and `Test-ReplayKitCliNotice.ps1`. The kit manifest's own`nReleaseReady` stays false.
+An item is closed by removing its sentence from `Get-ReplayKitOpenNotices` in `tools/release/ReplayKit.Notices.ps1`, in
+a commit that adds the owner's decision to this file. When the list is empty, every download says
+`ReleaseReady: true` and `release.yml` builds without `accept-open-notices`.
+
+The three checks that required `ReleaseReady` false in the inventory now compare it with whether `Unresolved` is empty:
+`tools/release/Test-ReplayKit.ps1` (the replay-only branch), `Test-ReplayKitRelateNotice.ps1` and
+`Test-ReplayKitCliNotice.ps1`. Each refuses an inventory without `Unresolved`, and each still requires the kit
+manifest's own `ReleaseReady` to be false: `Build-ReplayKit.ps1` writes false into every `kit.manifest.json`, a
+qualification kit, before and after the review closes. Closing item 4 needs only its sentence removed.
+
+Item 4 is closed in the commit that is tagged for the first release:
+
+1. With everything for the release on `main`, remove `'Frozen release qualification and redistribution review are
+   pending.'` from `Get-ReplayKitOpenNotices`, and add under item 4 "Decided by the owner on <date>: …" with the tag.
+   `Get-ReplayKitOpenNotices -ReplayOnly` then returns nothing. A full kit, which carries the downloaded Copilot CLI,
+   still lists the CLI line; no download is a full kit.
+2. Commit, and from that clean commit, on Windows:
+   - `pwsh -NoProfile -File tools/release/Test-ReplayKitHelpers.ps1` passes (it makes symbolic links: on Windows that
+     needs Developer Mode or an elevated shell; a Linux container with PowerShell runs it as it is);
+   - `pwsh -NoProfile -File tools/release/New-Bundle.ps1 -RuntimeIdentifier win-x64 -OutputDirectory <folder>` returns
+     `ReleaseReady : True` and no `OpenNotices`, and the download's `notices/dependency-notices.json` says
+     `"ReleaseReady": true` and `"Unresolved": []`;
+   - `pwsh -NoProfile -File tools/release/Test-Bundle.ps1 -Archive <folder>/Constellate-win-x64.zip -Directory <empty folder>`
+     returns `PASSED` (22 events, 24 rows, said by you, no window).
+3. Tag that commit and start the release run by hand, without `accept-open-notices`:
+   `git tag v0.1.0`, `git push origin v0.1.0`, `gh workflow run release.yml -f tag=v0.1.0`. The run stops before it
+   builds if `Get-ReplayKitOpenNotices -ReplayOnly` returns anything; each build job stops if its download says
+   `ReleaseReady` false; each download's recorded run is checked on its own system's runner; the release job attaches
+   nothing unless all four build jobs pass. On a runner without Rosetta the Intel macOS check says `NOT RUN`; record it
+   so. Pushing the tag and starting the run are the owner's: the repository stays private until task S0, and workflows
+   start only by hand.
+4. Record the run under item 4: its URL and the four check lines. If a job fails, that tag is not the release: fix on
+   `main` and tag the fixing commit, which keeps the removal.
 
 ## Also seen
 
