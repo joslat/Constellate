@@ -535,7 +535,8 @@ public sealed class WithAndWithoutLabTests(ITestOutputHelper output)
             "workspace holding only `RELATE-WASM.md`, with a fresh ledger and an empty personal memory. **With**: before the session started, " +
             "the workspace held the walkthrough's four items, each proposed by a controlled stand-in session (no model) and approved in the " +
             "composer in the owner's words. **Without**: the same stand-in session, which proposed nothing. In both arms the Overseer kept the " +
-            "session going under a workspace permission given once in Settings, up to 5 messages. The runs alternate, starting with a with run.");
+            "session going under a workspace permission given once in Settings, with the app's limit of the time: up to 5 messages a session until " +
+            "8 December, none after. The runs alternate, starting with a with run.");
         text.AppendLine();
         string Values(string name) => string.Join(", ", runs.Select(run => (string?)run[name]).OfType<string>().Distinct(StringComparer.Ordinal));
         if (runs.Count > 0)

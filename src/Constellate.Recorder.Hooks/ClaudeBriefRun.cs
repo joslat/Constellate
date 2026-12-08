@@ -36,8 +36,22 @@ public sealed class ClaudeBriefOptions(StandardCliOptions launch, string checkou
         ? "Review only the workspace rules available from Constellate. Use the requested rule keys and report what you find."
         : "Work only in the selected checkout, using the offered tools. Before changing files, list workspace rules for task " +
         JsonSerializer.Serialize(Launch.Key) + " and read any applicable rules. The list names each item without its words: to know, " +
-        "follow or quote an item's words, read it with read_decision. Keep protected configuration and ledger files untouched. " +
+        "follow or quote an item's words, read it with read_decision. " + PlanPolicy + " Keep protected configuration and ledger files untouched. " +
         (runsTests ? ClaudeTestCommands.Policy + " " : "") + MemoryPolicy + " Finish with a concise report. Only the human can approve a rule.";
+
+    /// <summary>
+    /// What a session that may change files is told about the plan (8 December, the final take): a step it finishes is ticked at
+    /// once, so that the Overseer, which reads the ticks, follows the work. Before each step it looks the shared items up again,
+    /// so that an item the person approved after it started reaches it as a delivery the ledger records (tool returned), and the
+    /// Overseer's next follow-up, which quotes only what the session received, quotes it (problem 6 of the final take: "Practices
+    /// you received: none current"). The Overseer's follow-up keeps its fixed words.
+    /// </summary>
+    internal const string PlanPolicy = "When PLAN.md lists steps as \"- [ ] step\" lines, tick each step (\"- [x]\") in PLAN.md " +
+        "as soon as you finish it, before you go on to the next. " + LookUpAgainPolicy;
+
+    /// <summary>The part of <see cref="PlanPolicy"/> that has a session look the shared items up again before each step.</summary>
+    internal const string LookUpAgainPolicy = "Before you start each step, look the rules up again: list them with list_decisions " +
+        "for the same task, then read with read_decision each item that applies, so that items approved since you started reach you.";
 
     /// <summary>
     /// A session that may change files and has its hooks may also run the project's tests (8 December, ClaudeTestCommands), once

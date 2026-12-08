@@ -431,13 +431,13 @@ Fixer, its delivery and R2 to the recorded sentence at 09:31. On the left, what 
 ### The Overseer's message
 
 The Overseer sends the follow-up you would have typed when a session stops with steps of its plan open, only with your
-permission and up to a cap. It never approves anything.
+permission, with no limit on messages; when a lot are needed it asks you. It never approves anything.
 
 | Where | How it is drawn |
 |---|---|
 | Timeline | ◆, amber, on the session's lane; on a row under the lane, an amber diamond for each thing recorded of it |
 | Conversation | On your side, violet, with a dashed violet line, headed **Overseer · sent on your behalf ·** the permission and its count |
-| Inspector | Under **SESSION COMMANDS**: *Overseer plan follow-up authorized · under your workspace permission, message 1 of 5 for this session* |
+| Inspector | Under **SESSION COMMANDS**: *Overseer plan follow-up authorized · under your workspace permission, message 1 for this session* (*message 1 of 5 for this session* before 8 December) |
 
 <table>
 <tr><th>Mark</th><th>Means</th></tr>

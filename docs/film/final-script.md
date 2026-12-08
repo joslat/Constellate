@@ -52,7 +52,7 @@ learns in the first seconds that a line means a relationship in Relate, and sees
 | 0:51 | **See them work** | Session 1 at work, sped up: working arcs, tool names, files drawn as they land on the Workspace canvas; on the Timeline, its deliveries (▽) land on its lane as it reads the rules | ✓ "See every agent at work." |
 | 0:55 | | A click on a mark; the Conversation scrolls to that moment and lights it | ✓ "Click the picture. Read only what matters." |
 | 0:59 | **The Overseer** (slowed) | A session stops with steps open. Time slows. The Overseer's message types itself, its real words from the take (the next step, your practices, where the unit and integration tests are) | ✓ "It asks what you would ask." |
-| 1:04 | | Settings: the permission given once, for this workspace, revocable; "sent on your behalf" on the message, its line drawing into Relate | ✓ "On a leash. Every message recorded in Relate." |
+| 1:04 | | Settings: the permission given once, for this workspace, no limit on messages (it asks you when follow-ups bring no tick, and after every ten), revocable; "sent on your behalf" on the message, its line drawing into Relate | ✓ "On a leash. Every message recorded in Relate." |
 | 1:07 | | The plan ticks to the end. (If the test-running change is fixed and merged before the take: the session runs `npm test` itself and reports the counts.) | ✓ "It keeps the ball rolling." |
 | 1:09 | **It runs** | Open: the page the agents built, served from the workspace, beside the app. Tick eggs, flour, milk: Pancakes | ✓ "Built your way. It runs." |
 | 1:12 | | Small, under the page | "A little Relate app, built by agents, for the Relate hackathon." |

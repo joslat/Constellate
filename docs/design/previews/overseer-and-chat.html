@@ -93,8 +93,8 @@
       <div class="label">The levels</div>
       <div class="ladder">
         <div class="rung"><b>General</b><span class="where">Settings → The Overseer → "For every workspace". Applied to a workspace once, when it opens, and recorded there as "from your general settings".</span><span class="pill building">building today</span></div>
-        <div class="rung"><b>Workspace</b><span class="where">Settings → "In this workspace", or the Overseer card. Every session Constellate starts here, each with its own cap.</span><span class="pill building">building today</span></div>
-        <div class="rung"><b>Session</b><span class="where">"Keep going until every step is ticked" on one session. At most 5 messages.</span><span class="pill built">built</span></div>
+        <div class="rung"><b>Workspace</b><span class="where">Settings → "In this workspace", or the Overseer card. Every session Constellate starts here, with no limit on messages; it asks you when three follow-ups in a row bring no new tick, and after every ten.</span><span class="pill building">building today</span></div>
+        <div class="rung"><b>Session</b><span class="where">"Keep going until every step is ticked" on one session. No limit on messages; it asks you after three follow-ups with no new tick.</span><span class="pill built">built</span></div>
       </div>
       <p class="wins">Narrowest word wins: a session you stopped stays stopped; a workspace where you took it back stays without it.</p>
       <div class="never">
@@ -110,7 +110,7 @@
     <div class="card">
       <div class="label">Finer permissions, one switch each</div>
       <div class="switches">
-        <div class="sw"><span class="toggle on"></span><div><div class="t">Keep going on the plan</div><div class="h">When a session stops with steps open: next step, your practices, KISS/DRY/SRP, tests. Cap: messages per session.</div></div><span class="pill building">today</span></div>
+        <div class="sw"><span class="toggle on"></span><div><div class="t">Keep going on the plan</div><div class="h">When a session stops with steps open: next step, your practices, KISS/DRY/SRP, tests. No limit on messages; asks you when follow-ups bring no tick.</div></div><span class="pill building">today</span></div>
         <div class="sw"><span class="toggle"></span><div><div class="t">Ask for the checks</div><div class="h">After the last tick: "run your tests and tell me what passed". Once per plan.</div></div><span class="pill next">next</span></div>
         <div class="sw"><span class="toggle"></span><div><div class="t">Answer "shall I continue?"</div><div class="h">Only for the plan's own next step; you see the question first.</div></div><span class="pill later">later</span></div>
         <div class="sw"><span class="toggle"></span><div><div class="t">Retry after a provider error</div><div class="h">Once per failure, never after a refusal.</div></div><span class="pill later">later</span></div>
@@ -134,7 +134,7 @@
         <div class="sys">read_decision · Read PLAN.md · 4 calls</div>
         <div class="sys">✎ src/graph.js · src/data.js</div>
         <div class="msg agent selected"><div class="who">Claude Code</div>Steps 1 and 2 are done: the graph module and the Cypher query, each with a unit test. I stopped before step 3.</div>
-        <div class="msg overseer"><div class="who">Overseer · sent on your behalf</div>You stopped with steps 3, 4 and 5 open. Is the code simple, without repetition, one job per part (KISS, DRY, SRP)? Where are the tests? Next: step 3.<div class="cap">under your workspace permission · 1 of 5</div></div>
+        <div class="msg overseer"><div class="who">Overseer · sent on your behalf</div>You stopped with steps 3, 4 and 5 open. Is the code simple, without repetition, one job per part (KISS, DRY, SRP)? Where are the tests? Next: step 3.<div class="cap">under your workspace permission · message 1 for this session</div></div>
         <div class="msg agent interim"><div class="who">Claude Code · while working</div>Now the UI modules, with a test for each.</div>
         <div class="sys ok">✓ every step in PLAN.md is ticked</div>
       </div>

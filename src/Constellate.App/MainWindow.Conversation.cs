@@ -55,7 +55,7 @@ public sealed partial class MainWindow
         };
         _conversationSend.Click += (_, _) => SendConversationMessage();
         return Surface(new StackPanel { Margin = new Thickness(16,10), Spacing = 8, Children =
-            { _conversationInput, _conversationStatus, _conversationSend } }, Night.Panel, new Thickness(0,1,0,0));
+            { BuildConversationAlert(), _conversationInput, _conversationStatus, _conversationSend } }, Night.Panel, new Thickness(0,1,0,0));
     }
 
     /// <summary>
@@ -208,10 +208,10 @@ public sealed partial class MainWindow
                 var ended = facts.FirstOrDefault(fact => fact.Fact == SessionCommandEvent.ProcessEnded);
                 var author = !command.ByOverseer ? userAuthor : echoed ?
                     yours ? "Overseer · sent on your behalf" : "Overseer · sent on the operator’s behalf" : "Overseer";
-                // Sent with no click under the owner's workspace permission (7 December): which one, and its place under the one
-                // cap per session, counting the messages the Overseer sent this session by itself up to this one.
+                // Sent with no click under the owner's workspace permission (7 December): which one, and its place among the
+                // messages the Overseer sent this session by itself up to this one; never a count out of a limit (8 December).
                 if (echoed && command.OverseerPlan is { Grant: not null })
-                    author += (yours ? " · under your workspace permission · " : " · under the workspace permission · ") +
+                    author += (yours ? " · under your workspace permission · message " : " · under the workspace permission · message ") +
                         SessionCommandPresentation.ForSession(command, scene);
                 var caption = skipped ? "Request skipped before dispatch" : status is not null ? SessionCommandPresentation.Fact(status) :
                     ended is not null ? (echoed ? "Delivered · " : "") + SessionCommandPresentation.NoReply(ended.Reason) :
@@ -509,6 +509,7 @@ public sealed partial class MainWindow
             _conversationStatus.Text = visible.Status;
         }
         RefreshConversationSend();
+        RefreshOverseerAlert();
     }
 
     private void RefreshConversationSend() => _conversationSend.IsEnabled = _conversationFoot?.IsVisible == true &&
@@ -520,6 +521,8 @@ public sealed partial class MainWindow
     {
         if (!_conversationSend.IsEnabled || _workspace is not { } owner || _conversationSession is not { } id ||
             !_controller.Scene.Sessions.TryGetValue(id, out var session) || _conversationInput.Text is not { } message) return;
+        // Your own message answers the Overseer's alert for this session, as Take over does (8 December).
+        if (_overseerAlerts.GetValueOrDefault(id) is { } alert) alert.Shown = false;
         switch (owner.ChatBox(session).Kind)
         {
             case ChatBoxKind.Running: SubmitOwnedCommand(owner, session, message, retry: false, keepChatFocus: true); break;

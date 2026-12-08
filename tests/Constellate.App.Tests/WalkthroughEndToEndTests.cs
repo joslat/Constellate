@@ -260,7 +260,8 @@ public sealed class WalkthroughEndToEndTests(ITestOutputHelper output)
 
             // Keep going: a follow-up after each stop, each recorded as sent on the owner's behalf, until every step is ticked.
             walk.Press("OverseerPlanKeepGoing");
-            Assert.Matches("^" + KeepGoing + " · allowed · [45] of 5 messages left$", walk.Named("OverseerPlanStanding"));
+            // No limit on messages (8 December): the count is what the ledger holds, and the first message may be recorded already.
+            Assert.Matches("^" + KeepGoing + " · allowed · (0 messages|1 message) sent$", walk.Named("OverseerPlanStanding"));
             await walk.UntilAsync(() => walk.Named("OverseerPlanNotice") == Done, "keep going ended");
             await walk.QuietAsync();
             var sent = walk.OverseerCommands(two);
@@ -624,6 +625,11 @@ public sealed class WalkthroughEndToEndTests(ITestOutputHelper output)
         internal void Writes(int turn, params (string Path, string Content)[] files) =>
             File.WriteAllText(Path.Combine(Folder, ControlledOwnedClaudeChild.WritesFile(turn)),
                 JsonSerializer.Serialize(files.Select(file => new { path = file.Path, content = file.Content })), new UTF8Encoding(false));
+
+        /// <summary>That turn's files are edited as Claude Code's Edit tool does it: one occurrence of the old words replaced.</summary>
+        internal void Edits(int turn, params (string Path, string Old, string New)[] edits) =>
+            File.WriteAllText(Path.Combine(Folder, ControlledOwnedClaudeChild.WritesFile(turn)),
+                JsonSerializer.Serialize(edits.Select(edit => new { path = edit.Path, old = edit.Old, @new = edit.New })), new UTF8Encoding(false));
     }
 
     /// <summary>One live workspace in one window, and what the owner does in it, as a person would: with the window's own controls.</summary>

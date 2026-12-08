@@ -3,6 +3,7 @@ using System.Net.Sockets;
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
+using Avalonia.Automation.Peers;
 using Avalonia.Controls;
 using Avalonia.Headless;
 using Avalonia.Headless.XUnit;
@@ -302,6 +303,106 @@ public sealed class PageServingTests(ITestOutputHelper output)
         await walk.UntilAsync(() => walk.Window.GetLogicalDescendants().OfType<TextBox>().Any(box => box.Name == "RecordedArtifactSource"), "the recorded source was shown again");
         Assert.False(Find<TextBlock>(walk.Window, "RecordedFileOpenNote").IsVisible);
         Assert.Single(opened);
+    }
+
+    /// <summary>
+    /// The final take of 8 December (FT1, problem 1): Session 1 wrote index.html with Write and then changed it with Edit; a later
+    /// session on the same task wrote other files only. A file version is listed under the session that wrote it, in its
+    /// Inspector (PRODUCED) and in its Conversation, each version a button that UI Automation names by its path, the newest last:
+    /// that is how the take's script finds the page. The later session lists no index.html, which is what the take's script met
+    /// with that session selected. Selected from either place, the edited version opens the page, served from this checkout;
+    /// the version before the edit is refused, since the file on disk is the edited one.
+    /// </summary>
+    [AvaloniaFact]
+    public async Task APageASessionWroteThenEditedIsListedUnderThatSessionAndOpensFromItsInspectorAndItsConversation()
+    {
+        var ct = TestContext.Current.CancellationToken;
+        using var paths = new LiveWorkspaceTests.Paths(shortPath: true);
+        var script = new WalkthroughEndToEndTests.Script(Path.Combine(paths.Root, ControlledOwnedClaudeChild.ControlFolder));
+        var choice = WorkspaceSelection.New(paths.Root, "page");
+        var options = paths.Options with
+        {
+            Harness = HarnessId.ClaudeCode, ClaudeExecutablePath = ControlledOwnedClaudeChild.Executable,
+            WorkspacePath = choice.Checkout, DesktopSelection = choice
+        };
+        await using var walk = await WalkthroughEndToEndTests.Walk.OpenAsync(output, options, script, controlled: true);
+        const string Tonight = "<!doctype html><title>What can I cook tonight?</title><script type=\"module\" src=\"src/app.js\"></script>";
+        script.SkipLookup(1);
+        script.Writes(1, ("index.html", Page), ("src/app.js", Module));
+        script.SkipLookup(2);
+        script.Edits(2, ("index.html", "What can I cook?", "What can I cook tonight?"));
+        var writer = await walk.StartSessionAsync("Write the page.");
+        await walk.SendAsync(writer, "Call it what can I cook tonight.");
+        Assert.Single(walk.Journal("edit"));
+        Assert.Equal(Tonight, await File.ReadAllTextAsync(Path.Combine(choice.Checkout, "index.html"), ct));
+        var versions = walk.Controller.Scene.Artifacts.Values.Where(file => file.Path == "index.html").ToArray();
+        Assert.Equal(2, versions.Length);
+        Assert.All(versions, file => Assert.Equal(writer.Id, file.Session));
+
+        // A later session on the same task writes another file and never touches the page.
+        await walk.EndAsync(writer);
+        script.Reset();
+        script.SkipLookup(1);
+        script.Writes(1, ("src/short.js", "export const short = [];\n"));
+        var later = await walk.StartSessionAsync("List the recipes one ingredient short.");
+        Assert.Equal(writer.Task, later.Task);
+        var opened = new List<string>();
+        walk.Window.OpenWithShell = opened.Add;
+
+        // Its Inspector and its chat list no index.html: what the take's script found with that session selected.
+        walk.Inspect(later);
+        Assert.Empty(Pages(walk.Window));
+        walk.Press("OpenConversationSession");
+        Assert.Empty(Pages(walk.Window));
+
+        // The writer's Inspector lists both versions, the newest last. The newest opens the page, served from this checkout.
+        walk.Inspect(writer);
+        Assert.Equal(versions.Select(file => file.Id), Pages(walk.Window).Select(button => button.Tag as string));
+        await OpenAsync(walk, Pages(walk.Window)[^1], versions[1]);
+        var address = Assert.Single(opened);
+        Assert.Equal($"http://127.0.0.1:{Assert.IsType<WorkspacePageServer>(walk.Window.PageServer).Endpoint.Port}/index.html", address);
+        Assert.Equal($"Served from this workspace on this computer only ({address}) and opened in your browser. index.html matches its " +
+            "recorded version; the files it loads are served as they are on disk now.", Find<TextBlock>(walk.Window, "RecordedFileOpenNote").Text);
+
+        // From the chats, as the take's script now does when the selection lists no page: Switch session…, the sessions newest
+        // first, the writer's chat, its last index.html row. The row selects the version in the Inspector, and it opens again.
+        walk.Inspect(later);
+        walk.Press("OpenConversationSession");
+        walk.Press("SwitchConversationSession");
+        var sessions = walk.Window.GetLogicalDescendants().OfType<Button>().Where(button => Name(button)?.StartsWith("Claude Code · ", StringComparison.Ordinal) == true).ToArray();
+        Assert.Equal(2, sessions.Length);
+        Assert.Contains(later.Name!, Name(sessions[0]) ?? "", StringComparison.Ordinal);
+        Press(walk, sessions[1]);
+        Assert.Equal(versions.Select(file => file.Id), Pages(walk.Window).Select(button => button.Tag as string));
+        await OpenAsync(walk, Pages(walk.Window)[^1], versions[1]);
+        Assert.Equal([address, address], opened);
+
+        // The version before the edit differs from the file on disk, and is not opened.
+        walk.Inspect(writer);
+        await OpenAsync(walk, Pages(walk.Window)[0], versions[0]);
+        Assert.Equal("The file in this checkout at index.html differs from this recorded version.", Find<TextBlock>(walk.Window, "RecordedFileOpenNote").Text);
+        Assert.Equal(2, opened.Count);
+
+        // The buttons UI Automation names "index.html", as the take's script finds them.
+        static Button[] Pages(Window window) => window.GetLogicalDescendants().OfType<Button>()
+            .Where(button => button.IsEffectivelyVisible && Name(button) == "index.html").ToArray();
+        static string? Name(Button button) => ControlAutomationPeer.CreatePeerForElement(button).GetName();
+        static void Press(WalkthroughEndToEndTests.Walk walk, Button button)
+        {
+            Assert.True(button.IsEffectivelyEnabled);
+            button.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+            walk.Settle();
+        }
+        async Task OpenAsync(WalkthroughEndToEndTests.Walk walk, Button version, ArtifactNode expected)
+        {
+            Press(walk, version);
+            Assert.Equal((InspectorTab.Inspector, (string?)expected.Id), (walk.Controller.Tab, walk.Controller.LedgerSelection));
+            await walk.UntilAsync(() => walk.Window.GetLogicalDescendants().OfType<TextBox>().Any(box => box.Name == "RecordedArtifactSource"),
+                "the recorded source was shown");
+            Find<Button>(walk.Window, "OpenRecordedFile").RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+            await walk.Window.FileOpenCompletion.WaitAsync(TimeSpan.FromSeconds(30), ct);
+            walk.Settle();
+        }
     }
 
     private static async Task<(int Status, string Head, byte[] Body)> RequestAsync(int port, string line, string? host = "", string extra = "")

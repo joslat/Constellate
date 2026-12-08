@@ -175,7 +175,18 @@ public sealed partial class ClaudeHandoffTests
             await File.WriteAllBytesAsync(Path.Combine(fixture.WitnessRoot, "root-commit-start"), [], ct);
             var entry = Path.Combine(fixture.WitnessRoot, "root-commit-entered");
             while (!File.Exists(entry)) await Task.Delay(10, ct);
-            using var cli = System.Diagnostics.Process.GetProcessById(int.Parse(await File.ReadAllTextAsync(entry, ct), System.Globalization.CultureInfo.InvariantCulture));
+            // The helper may still hold the file, or not have written the id yet: read until a whole id is there.
+            var pid = 0;
+            while (true)
+            {
+                try
+                {
+                    if (int.TryParse(await File.ReadAllTextAsync(entry, ct), System.Globalization.NumberStyles.Integer, System.Globalization.CultureInfo.InvariantCulture, out pid)) break;
+                }
+                catch (IOException) { }
+                await Task.Delay(10, ct);
+            }
+            using var cli = System.Diagnostics.Process.GetProcessById(pid);
             cancellation.Cancel();
             await Task.WhenAny(cli.WaitForExitAsync(ct), Task.Delay(TimeSpan.FromSeconds(2), ct));
             var stoppedInsideCommit = cli.HasExited;

@@ -62,8 +62,9 @@ public sealed class AppSettingsTests
             if (setting.Key == SettingsCatalog.OverseerEveryWorkspace) Assert.Null(setting.EnvironmentVariable);
             else Assert.StartsWith("CONSTELLATE_", setting.EnvironmentVariable, StringComparison.Ordinal);
         });
-        var cap = SettingsCatalog.Get(SettingsCatalog.OverseerMessagesPerSession);
-        Assert.Equal(("5", 1, 10), (cap.Default, cap.Min, cap.Max));
+        // No limit on the Overseer's messages (8 December): "Messages per session" is gone; the permission is the one choice.
+        Assert.Equal(new[] { SettingsCatalog.OverseerEveryWorkspace },
+            SettingsCatalog.All.Where(setting => setting.Group == SettingsCatalog.OverseerGroup).Select(setting => setting.Key));
         Assert.Equal("For every workspace: let the Overseer keep sessions going", SettingsCatalog.Get(SettingsCatalog.OverseerEveryWorkspace).Title);
         Assert.Equal("off", SettingsCatalog.Get(SettingsCatalog.OverseerEveryWorkspace).Default);
         var detail = SettingsCatalog.Get(SettingsCatalog.StartDetail);
@@ -108,33 +109,33 @@ public sealed class AppSettingsTests
         var path = Path.Combine(folder.Root, "nested", "settings.json");
         var settings = new AppSettings(path, _ => null);
         // Defaults: nothing saved, nothing written.
-        Assert.Equal(("off", 5, "essential"), (settings.Value(SettingsCatalog.OverseerEveryWorkspace),
-            settings.Number(SettingsCatalog.OverseerMessagesPerSession), settings.Value(SettingsCatalog.StartDetail)));
+        Assert.Equal(("off", 15, "essential"), (settings.Value(SettingsCatalog.OverseerEveryWorkspace),
+            settings.Number(SettingsCatalog.SessionIdleMinutes), settings.Value(SettingsCatalog.StartDetail)));
         Assert.False(File.Exists(path));
 
         var changed = new List<string?>();
         settings.Changed += changed.Add;
         settings.Set(SettingsCatalog.OverseerEveryWorkspace, "on");
-        settings.Set(SettingsCatalog.OverseerMessagesPerSession, "8");
+        settings.Set(SettingsCatalog.SessionIdleMinutes, "8");
         settings.Set(SettingsCatalog.StartDetail, "Full");
         settings.Set(SettingsCatalog.StartDetail, "full");
-        Assert.Equal(new[] { SettingsCatalog.OverseerEveryWorkspace, SettingsCatalog.OverseerMessagesPerSession, SettingsCatalog.StartDetail }, changed);
-        Assert.Throws<ArgumentException>(() => settings.Set(SettingsCatalog.OverseerMessagesPerSession, "11"));
+        Assert.Equal(new[] { SettingsCatalog.OverseerEveryWorkspace, SettingsCatalog.SessionIdleMinutes, SettingsCatalog.StartDetail }, changed);
+        Assert.Throws<ArgumentException>(() => settings.Set(SettingsCatalog.SessionIdleMinutes, "241"));
         Assert.Throws<ArgumentException>(() => settings.Set(SettingsCatalog.StartDetail, "timeline"));
 
         // Only your choices are in the file, in their saved form, and a new reader finds them.
         using (var saved = JsonDocument.Parse(File.ReadAllText(path)))
-            Assert.Equal(new[] { ("overseer.every-workspace", "on"), ("overseer.messages-per-session", "8"), ("display.detail", "full") },
+            Assert.Equal(new[] { ("overseer.every-workspace", "on"), ("sessions.idle-minutes", "8"), ("display.detail", "full") },
                 saved.RootElement.EnumerateObject().Select(property => (property.Name, property.Value.GetString()!)));
         var again = new AppSettings(path, _ => null);
         Assert.True(again.IsOn(SettingsCatalog.OverseerEveryWorkspace));
-        Assert.Equal(8, again.Number(SettingsCatalog.OverseerMessagesPerSession));
+        Assert.Equal(8, again.Number(SettingsCatalog.SessionIdleMinutes));
         Assert.Equal("full", again.Value(SettingsCatalog.StartDetail));
 
         again.Reset();
         Assert.Empty(again.Saved);
         Assert.Equal("{}", File.ReadAllText(path).Trim());
-        Assert.Equal(5, new AppSettings(path, _ => null).Number(SettingsCatalog.OverseerMessagesPerSession));
+        Assert.Equal(15, new AppSettings(path, _ => null).Number(SettingsCatalog.SessionIdleMinutes));
     }
 
     [Fact]
@@ -143,30 +144,31 @@ public sealed class AppSettingsTests
         using var folder = new Folder();
         var path = Path.Combine(folder.Root, "settings.json");
         File.WriteAllText(path, """
-            {"overseer.messages-per-session":"7","display.detail":"full","display.less-motion":"sideways",
+            {"sessions.idle-minutes":"7","overseer.messages-per-session":"7","display.detail":"full","display.less-motion":"sideways",
              "an.unknown.key":"on","click.opens":"conversation","overseer.every-workspace":true}
             """);
         var environment = new Dictionary<string, string>
         {
-            ["CONSTELLATE_OVERSEER_MESSAGES_PER_SESSION"] = "3", ["CONSTELLATE_DETAIL"] = "everywhere",
+            ["CONSTELLATE_SESSION_IDLE_MINUTES"] = "3", ["CONSTELLATE_DETAIL"] = "everywhere",
             ["CONSTELLATE_OVERSEER_EVERY_WORKSPACE"] = "on"
         };
         var settings = new AppSettings(path, name => environment.GetValueOrDefault(name));
         // The variable wins and says so; a value the setting does not take is ignored, in the file or in the environment.
-        Assert.Equal(3, settings.Number(SettingsCatalog.OverseerMessagesPerSession));
-        Assert.Equal("CONSTELLATE_OVERSEER_MESSAGES_PER_SESSION", settings.OverriddenBy(SettingsCatalog.OverseerMessagesPerSession));
+        Assert.Equal(3, settings.Number(SettingsCatalog.SessionIdleMinutes));
+        Assert.Equal("CONSTELLATE_SESSION_IDLE_MINUTES", settings.OverriddenBy(SettingsCatalog.SessionIdleMinutes));
         Assert.Equal("full", settings.Value(SettingsCatalog.StartDetail));
         Assert.Null(settings.OverriddenBy(SettingsCatalog.StartDetail));
         Assert.Equal("off", settings.Value(SettingsCatalog.LessMotion));
         // No variable gives the Overseer a permission "from your general settings": that choice is made in the panel only.
         Assert.Equal("off", settings.Value(SettingsCatalog.OverseerEveryWorkspace));
         Assert.Null(settings.OverriddenBy(SettingsCatalog.OverseerEveryWorkspace));
-        Assert.Equal(new[] { SettingsCatalog.StartDetail, SettingsCatalog.OverseerMessagesPerSession }, settings.Saved.Keys.Order(StringComparer.Ordinal));
-        // Saving drops what is unknown, the old "click.opens" included, and keeps your choice under the variable for when it is gone.
+        Assert.Equal(new[] { SettingsCatalog.StartDetail, SettingsCatalog.SessionIdleMinutes }, settings.Saved.Keys.Order(StringComparer.Ordinal));
+        // Saving drops what is unknown, the old "click.opens" and "overseer.messages-per-session" (8 December) included, and keeps
+        // your choice under the variable for when it is gone.
         settings.Set(SettingsCatalog.LessMotion, "on");
         using (var saved = JsonDocument.Parse(File.ReadAllText(path)))
-            Assert.DoesNotContain(saved.RootElement.EnumerateObject(), property => property.Name is "an.unknown.key" or "click.opens");
-        Assert.Equal(7, new AppSettings(path, _ => null).Number(SettingsCatalog.OverseerMessagesPerSession));
+            Assert.DoesNotContain(saved.RootElement.EnumerateObject(), property => property.Name is "an.unknown.key" or "click.opens" or "overseer.messages-per-session");
+        Assert.Equal(7, new AppSettings(path, _ => null).Number(SettingsCatalog.SessionIdleMinutes));
 
         // An unreadable file means the defaults.
         File.WriteAllText(path, "not json");
@@ -217,7 +219,8 @@ public sealed class AppSettingsTests
                 Find<TextBlock>(window, "SettingsOverseerWorkspaceState").Text);
             Assert.Equal("set by CONSTELLATE_LESS_MOTION", Find<TextBlock>(window, "SettingFixed:" + SettingsCatalog.LessMotion).Text);
             Assert.False(Find<ToggleSwitch>(window, "SettingToggle:" + SettingsCatalog.LessMotion).IsEnabled);
-            Assert.Equal("Messages per session", AutomationProperties.GetName(Find<NumericUpDown>(window, "SettingNumber:" + SettingsCatalog.OverseerMessagesPerSession)));
+            Assert.Equal("Stop an idle session after (minutes)", AutomationProperties.GetName(Find<NumericUpDown>(window, "SettingNumber:" + SettingsCatalog.SessionIdleMinutes)));
+            Assert.DoesNotContain("Messages per session", texts);
             OverseerPlanTests.Capture(window, "settings-panel-replay-1440x900.png");
 
             // A choice in the panel applies at once, and the toolbar shows it.
@@ -229,7 +232,7 @@ public sealed class AppSettingsTests
             Find<TextBox>(window, "SettingsFilter").Text = "detail";
             Settle();
             Assert.Contains(panel.GetLogicalDescendants().OfType<StackPanel>(), row => row.Name == "Setting:" + SettingsCatalog.StartDetail);
-            Assert.DoesNotContain(panel.GetLogicalDescendants().OfType<StackPanel>(), row => row.Name == "Setting:" + SettingsCatalog.OverseerMessagesPerSession);
+            Assert.DoesNotContain(panel.GetLogicalDescendants().OfType<StackPanel>(), row => row.Name == "Setting:" + SettingsCatalog.SessionIdleMinutes);
             Find<TextBox>(window, "SettingsFilter").Text = "zebra";
             Settle();
             Assert.Equal("No setting matches. Clear the search to see them all.", Find<TextBlock>(window, "SettingsNoMatch").Text);

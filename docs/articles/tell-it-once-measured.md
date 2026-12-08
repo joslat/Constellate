@@ -31,7 +31,8 @@ not, on the same task, with everything else the same?
   - a rule for this task only: "For this task: one HTML page and plain JavaScript modules, with no build step."
 - **Without:** the same, with nothing in memory.
 - **The same in both arms:** the Overseer kept each session going on its plan under a permission given once in
-  Settings, at most five messages a session, with the same follow-up text.
+  Settings, at most five messages a session (the app's limit then; it has none since 8 December), with the same
+  follow-up text.
 - **Ten runs**, alternating with and without, on 8 December 2026 from 06:03 to 06:14 UTC. Cost by Claude Code's
   own estimate: US$1.10 for all ten.
 - **Counted by fixed rules, never by a model,** from the files each session left and from the Relate ledger.

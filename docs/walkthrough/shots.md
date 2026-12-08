@@ -76,8 +76,8 @@ Times are the step log's for a still, and the recording's for a frame.
 | `20-continue-the-open-task.png` | frame 278.9 s, the form as it opened for session 2 | Continue; the note on what this session is given; Instruction for this session |
 | `21-four-deliveries.png` | still 279.8 s, build · session 2 at work (`002798`) | Delivery +3 (four, as the ledger lists); its first files; the two approved items; its instruction; Relate's line |
 | `22-personal-items-received.png` | still 119.7 s, memory · session 1 did not ask again (`001197`), the Conversation tab | the brief; read_decision twice; *"The preference and practice are already saved…"*; propose_revision twice; its report |
-| `24-settings.png` | still 221.9 s, grant · Settings open (`002219`); cropped above the saved-file path | in this workspace; the button; for every workspace; messages per session |
-| `25-permission-given.png` | still 230.0 s, grant · after the press (`002300`) | In force · given here · up to 5; Take back; what it does and never does |
+| `24-settings.png` | still 221.9 s, grant · Settings open (`002219`); cropped above the saved-file path | in this workspace; the button; for every workspace; messages per session (removed on 8 December) |
+| `25-permission-given.png` | still 230.0 s, grant · after the press (`002300`) | In force · given here · up to 5 (no limit since 8 December); Take back; what it does and never does |
 | `26-header-take-back.png` | still 237.1 s, grant · Settings closed (`002371`) | the Overseer line; Take back; *The chat is kept*; Settings |
 | `27-stopped-with-steps-open.png` | still 286.5 s, build · session 2 stopped (`002865`) | its report; Coding 2; PLAN.md with step 1 ticked; Relate's line, *turn ended* |
 | `28-sent-by-itself.png` | still 296.4 s, build · the Overseer sent by itself (`002964`) | authorized under your workspace permission, 1 of 5; the follow-up's words; acknowledged; the amber diamond; its recorded fact |

@@ -49,7 +49,7 @@ One JSON object per line, UTF-8, `\n` line ends:
 | `workspace` | `opening`, `opened`, `open-failed` | the folder's name only, the harness, the stage that failed, how long it took |
 | `window` | `opened`, `closed` | which window, its size, position, scaling and screen |
 | `session` | `started`, `ended`, `failed` | session and task ids, harness, model, exit code, outcome, turns, how long it ran |
-| `overseer` | `send`, `stop` | the session, message n of N, the stop's reason (cap reached, every step ticked, failed turn, you stopped it...) |
+| `overseer` | `send`, `stop` | the session, the message's number, the stop's reason (no progress, many follow-ups, every step ticked, failed turn, you stopped it...) |
 | `settings` | `changed`, `reset` | the setting's key and its new value |
 | `smoke` | `start`, `result` | the smoke test's result |
 | `log` | `cap-reached`, `stopped` | the file reached 10 MB (then only warnings and errors) or 20 MB (then nothing) |

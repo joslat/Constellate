@@ -22,7 +22,7 @@ internal static class AppRunLog
     /// switches. Any other CONSTELLATE_ variable (a token, a connection) is named as set, never with its value.</summary>
     internal static readonly string[] Switches =
     [
-        RunLog.LevelVariable, "CONSTELLATE_RELATE_BINARY", "CONSTELLATE_UI_DIAGNOSTICS", "CONSTELLATE_OVERSEER_MESSAGES_PER_SESSION",
+        RunLog.LevelVariable, "CONSTELLATE_RELATE_BINARY", "CONSTELLATE_UI_DIAGNOSTICS",
         "CONSTELLATE_SESSION_IDLE_MINUTES", "CONSTELLATE_SESSION_LONGEST_MINUTES", "CONSTELLATE_LESS_MOTION", "CONSTELLATE_DETAIL",
         "CONSTELLATE_MEMORY_LIST"
     ];

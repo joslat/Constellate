@@ -135,6 +135,8 @@ internal static class ControlledOwnedClaudeChild
     /// <summary>
     /// A JSON array of {"path", "content"} files the child writes in that turn, after its calls, as Claude Code's Write tool
     /// does: a tool_use frame, the PreToolUse hook the product configured, the write, the PostToolUse hook, a tool_result frame.
+    /// An entry {"path", "old", "new"} is made as Claude Code's Edit tool makes it instead: the one occurrence of "old" in the
+    /// file on disk is replaced with "new", with the same frames and hooks under the tool name Edit.
     /// </summary>
     internal static string WritesFile(int turn) => "writes-turn-" + turn;
 
@@ -261,16 +263,22 @@ internal static class ControlledOwnedClaudeChild
                     {
                         var call = "controlled-write-" + turn + "-" + ++index;
                         var path = write.GetProperty("path").GetString()!;
-                        var content = write.GetProperty("content").GetString()!;
-                        var tool = new { file_path = path, content };
-                        Emit(new { type = "assistant", session_id = native, message = new { content = new[] { new { type = "tool_use", id = call, name = "Write", input = tool } } } });
-                        await HookAsync(settings.RootElement, "PreToolUse", native, call, tool);
                         var full = Path.Combine(Environment.CurrentDirectory, path.Replace('/', Path.DirectorySeparatorChar));
+                        var edit = write.TryGetProperty("old", out var old);
+                        var name = edit ? "Edit" : "Write";
+                        object tool = edit
+                            ? new { file_path = path, old_string = old.GetString()!, new_string = write.GetProperty("new").GetString()! }
+                            : new { file_path = path, content = write.GetProperty("content").GetString()! };
+                        Emit(new { type = "assistant", session_id = native, message = new { content = new[] { new { type = "tool_use", id = call, name, input = tool } } } });
+                        await HookAsync(settings.RootElement, "PreToolUse", native, call, tool, name);
                         Directory.CreateDirectory(Path.GetDirectoryName(full)!);
+                        var content = edit
+                            ? (await File.ReadAllTextAsync(full)).Replace(old.GetString()!, write.GetProperty("new").GetString()!, StringComparison.Ordinal)
+                            : write.GetProperty("content").GetString()!;
                         await File.WriteAllTextAsync(full, content, new UTF8Encoding(false));
-                        await HookAsync(settings.RootElement, "PostToolUse", native, call, tool);
-                        Emit(new { type = "user", session_id = native, message = new { content = new[] { new { type = "tool_result", tool_use_id = call, content = "Written.", is_error = false } } } });
-                        Journal(new { entry = "write", turn, path });
+                        await HookAsync(settings.RootElement, "PostToolUse", native, call, tool, name);
+                        Emit(new { type = "user", session_id = native, message = new { content = new[] { new { type = "tool_result", tool_use_id = call, content = edit ? "Edited." : "Written.", is_error = false } } } });
+                        Journal(new { entry = edit ? "edit" : "write", turn, path });
                     }
                 }
                 if (key is not null && !File.Exists(Path.Combine(control, SkipLookupFile(turn))))
@@ -347,7 +355,7 @@ internal static class ControlledOwnedClaudeChild
     }
 
     /// <summary>Runs one file hook exactly as the product configured it for Claude Code, with Claude Code's hook input.</summary>
-    private static async Task HookAsync(JsonElement settings, string hook, string native, string call, object input)
+    private static async Task HookAsync(JsonElement settings, string hook, string native, string call, object input, string tool = "Write")
     {
         var handler = settings.GetProperty("hooks").GetProperty(hook)[0].GetProperty("hooks")[0];
         var start = new System.Diagnostics.ProcessStartInfo(handler.GetProperty("command").GetString()!)
@@ -358,7 +366,7 @@ internal static class ControlledOwnedClaudeChild
         using var child = System.Diagnostics.Process.Start(start)!;
         await child.StandardInput.BaseStream.WriteAsync(JsonSerializer.SerializeToUtf8Bytes(new
         {
-            hook_event_name = hook, session_id = native, tool_use_id = call, tool_name = "Write", cwd = Environment.CurrentDirectory,
+            hook_event_name = hook, session_id = native, tool_use_id = call, tool_name = tool, cwd = Environment.CurrentDirectory,
             tool_input = input
         }));
         child.StandardInput.Close();

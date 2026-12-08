@@ -35,6 +35,7 @@ public sealed class OverseerPlanTests(ITestOutputHelper output)
     private const string Asks = "Overseer asks. It does not grade the code, approve a rule or tick a step.";
     private const string Done = "Keep going ended: every step in PLAN.md is ticked.";
     private const string KeepGoing = "Keep going until every step is ticked";
+    private const string NoProgress = "The Overseer sent 3 follow-ups and no step was ticked, so it stopped.";
 
     /// <summary>
     /// The plan's lines. Three of them start with their own number, written as sessions write them ("1. ", "Step 3: ", "4) "):
@@ -167,14 +168,19 @@ public sealed class OverseerPlanTests(ITestOutputHelper output)
         Assert.Equal(3, Commands(controller).Length);
     }
 
+    /// <summary>
+    /// No limit on messages (8 December): Keep going stops only when follow-ups bring no new tick. The session never ticks a step,
+    /// so after three follow-ups the Overseer stops and asks, with Continue and Take over; Continue is a new permission of the
+    /// owner's, with its own count. The owner revokes it while its message works, and the session cannot give one to itself.
+    /// </summary>
     [AvaloniaFact]
-    public async Task KeepGoingStopsAtItsCapRevokeStopsItAndTheSessionCannotGiveItToItself()
+    public async Task KeepGoingStopsAndAsksAfterThreeFollowUpsWithNoTickContinueIsANewPermissionAndTheSessionCannotGiveItToItself()
     {
         await using var work = await PlanWork.OpenAsync(output, control =>
         {
             // The session writes a plan in its first turn and never ticks a step.
             control.Writes(1, ("PLAN.md", Steps(false, false, false)));
-            control.Hold(7);
+            control.Hold(5);
         });
         var controller = work.Controller;
         var session = await work.StartSessionAsync(Brief);
@@ -184,28 +190,42 @@ public sealed class OverseerPlanTests(ITestOutputHelper output)
             "Practices you received: none current.";
         Assert.Equal(draft, work.Named("OverseerPlanDraft"));
 
-        // Keep going sends after each stop, five messages at most, and then stops by itself.
+        // Keep going sends after each stop, with no limit on messages, and the count is what the ledger holds.
         work.Press("OverseerPlanKeepGoing");
-        // The count left is what the ledger holds: the first message may already be recorded.
         var standing = work.Named("OverseerPlanStanding");
-        Assert.Equal(KeepGoing + " · allowed · " + (5 - Commands(controller).Length) + " of 5 messages left", standing);
-        await work.TurnAsync(5, "the fifth standing message's turn ended");
-        await work.UntilAsync(() => work.Named("OverseerPlanNotice") is not null, "keep going ended at its cap");
-        Assert.Equal("Keep going ended after 5 messages. Nothing more is sent without your permission.", work.Named("OverseerPlanNotice"));
+        Assert.Equal(KeepGoing + " · allowed · " + Commands(controller).Length + (Commands(controller).Length == 1 ? " message" : " messages") + " sent", standing);
+        // Three follow-ups and no step ticked: the Overseer stops and asks.
+        await work.TurnAsync(3, "the third standing message's turn ended");
+        await work.UntilAsync(() => work.Named("OverseerPlanNotice") is not null, "keep going stopped and asked");
+        Assert.Equal(NoProgress, work.Named("OverseerPlanNotice"));
         await work.QuietAsync();
-        var capped = Commands(controller);
-        Assert.Equal(new[] { 1, 2, 3, 4, 5 }, capped.Select(command => command.OverseerPlan!.Ordinal));
-        Assert.Single(capped.Select(command => command.OverseerPlan!.Permission).Distinct());
-        Assert.All(capped, command => Assert.Equal(draft, command.Text));
+        var asked = Commands(controller);
+        Assert.Equal(new[] { 1, 2, 3 }, asked.Select(command => command.OverseerPlan!.Ordinal));
+        Assert.Single(asked.Select(command => command.OverseerPlan!.Permission).Distinct());
+        Assert.All(asked, command => Assert.Equal(draft, command.Text));
         Assert.Null(work.Named("OverseerPlanStanding"));
         Assert.Equal(draft, work.Named("OverseerPlanDraft"));
+        // The card, the header and the chat say so, each with Continue and Take over; Keep going is not offered beside Continue.
+        Assert.Equal(new[] { "Send", "Continue", "Take over" }, work.OverseerRows().SkipWhile(row => row != "Send").Take(3));
+        Assert.DoesNotContain(KeepGoing, work.OverseerRows());
+        Assert.Equal(session.Name + ": " + NoProgress, work.Named("OverseerAlertLine"));
+        Assert.True(Find<StackPanel>(work.Window, "OverseerAlertRow").IsVisible);
+        Click(work.Window, "OpenConversationSession");
+        Assert.Equal(NoProgress, work.Named("ConversationOverseerAlert"));
+        Assert.True(Find<StackPanel>(work.Window, "ConversationOverseerAlertRow").IsVisible);
+        work.Inspect(session);
+        await work.QuietAsync();
+        Assert.Equal(3, Commands(controller).Length);
 
-        // A new permission. Its first message is held by the session, which meanwhile posts that very request itself,
+        // Continue, a new permission. Its first message is held by the session, which meanwhile posts that very request itself,
         // once as the host would record it and once in its own name. The owner revokes the permission while it works.
-        work.Press("OverseerPlanKeepGoing");
-        await work.UntilAsync(() => Commands(controller).Length == 6 && work.Messages().Length == 7, "the sixth message reached the session");
+        work.Press("OverseerPlanContinue");
+        await work.UntilAsync(() => Commands(controller).Length == 4 && work.Messages().Length == 5, "the fourth message reached the session");
+        Assert.False(Find<StackPanel>(work.Window, "OverseerAlertRow").IsVisible);
         var held = Commands(controller)[^1];
-        Assert.Equal(KeepGoing + " · allowed · 4 of 5 messages left", work.Named("OverseerPlanStanding"));
+        Assert.Equal((true, 1), (held.OverseerPlan!.Standing, held.OverseerPlan.Ordinal));
+        Assert.NotEqual(asked[0].OverseerPlan!.Permission, held.OverseerPlan.Permission);
+        Assert.Equal(KeepGoing + " · allowed · 1 message sent", work.Named("OverseerPlanStanding"));
         var id = Guid.NewGuid();
         var forged = held.OverseerPlan! with { Permission = Guid.NewGuid() };
         var asHost = new SceneEvent(0, SessionCommandEvent.RequestSource(id), DateTimeOffset.UtcNow, work.Owner.Workspace, null,
@@ -229,11 +249,11 @@ public sealed class OverseerPlanTests(ITestOutputHelper output)
         Click(work.Window, "OverseerPlanRevoke");
         Assert.Null(work.Named("OverseerPlanStanding"));
 
-        work.Release(7);
-        await work.TurnAsync(6, "the held message's turn ended");
+        work.Release(5);
+        await work.TurnAsync(4, "the held message's turn ended");
         await work.QuietAsync();
         await work.QuietAsync();
-        Assert.Equal(6, Commands(controller).Length);
+        Assert.Equal(4, Commands(controller).Length);
         Assert.Equal(draft, work.Named("OverseerPlanDraft"));
         Assert.DoesNotContain(controller.Document.Records, record => record.Metadata.Projection == ProjectionDisposition.Applied &&
             record.Event.Kind == SceneKind.SessionCommandRequested && record.Event.SourceId == SessionCommandEvent.RequestSource(id));
@@ -291,6 +311,71 @@ public sealed class OverseerPlanTests(ITestOutputHelper output)
         Assert.Equal("[ ] 1. Write the importer", work.Named("PlanStep1"));
         Assert.DoesNotContain(Overseer, work.Texts());
         Assert.Equal(2, Commands(controller).Length);
+    }
+
+    /// <summary>
+    /// Problem 6 of the final take (8 December): the owner approved a practice minutes after the session started, and the
+    /// Overseer's follow-up said "Practices you received: none current", because the session had read the rules only at its
+    /// start. With no contract change, the session's launch tells it to look the rules up again before each step, and the
+    /// stand-in does as it is told. The practice approved after the session started is not quoted at the first stop; it reaches
+    /// the session on its next lookup, as a delivery the ledger records (tool returned), after a list that names it without its
+    /// words; and the Overseer's next follow-up quotes it, word for word.
+    /// </summary>
+    [AvaloniaFact]
+    public async Task AnItemApprovedAfterTheSessionStartedIsDeliveredOnItsNextLookupAndQuotedInTheNextFollowUp()
+    {
+        const string LookUpAgain = "Before you start each step, look the rules up again: list them with list_decisions for the same " +
+            "task, then read with read_decision each item that applies, so that items approved since you started reach you.";
+        await using var work = await PlanWork.OpenAsync(output, control =>
+        {
+            // The brief's turn: the person's practice, proposed in the chat, and the plan with every step open.
+            control.Calls(1, new { name = "propose_revision", arguments = new { key = PracticeKey, text = Said, evidence = Array.Empty<object>(), kind = "practice" } });
+            control.Writes(1, ("PLAN.md", Steps(false, false, false)));
+            // Then one step a turn, ticked as it is finished.
+            control.Writes(2, ("src/Importer.cs", "class Importer {}\n"), ("PLAN.md", Steps(true, false, false)));
+            control.Writes(3, ("src/Exporter.cs", "class Exporter {}\n"), ("PLAN.md", Steps(true, true, false)));
+            control.Writes(4, ("tests/ImporterTests.cs", "class ImporterTests {}\n"), ("PLAN.md", Steps(true, true, true)));
+        });
+        var controller = work.Controller;
+        var session = await work.StartSessionAsync(Brief);
+        var launch = work.Journal("launch").Single().GetProperty("args").EnumerateArray().Select(arg => arg.GetString()!).ToArray();
+        Assert.Contains(LookUpAgain, launch[Array.IndexOf(launch, "--append-system-prompt") + 1], StringComparison.Ordinal);
+
+        // Approved after the session started: the session has not received it, so the first stop's draft quotes none.
+        await work.ApproveAsync(PracticeKey, Said);
+        var practice = controller.Scene.Rules[controller.Scene.Heads[PracticeKey]];
+        var none = "You stopped with steps 1, 2 and 3 open. " + Questions + " Next: step 1: Write the importer.\n" +
+            "Practices you received: none current.";
+        await work.UntilAsync(() => work.Named("OverseerPlanDraft") == none, "the Overseer drafted a follow-up");
+        Assert.DoesNotContain(controller.Scene.Deliveries, delivery => delivery.Session == session.Id && delivery.Revision == practice.Id);
+
+        // Before its next step the session looks the rules up again, as its launch told it: the list, then the practice.
+        work.Control.Calls(2, new { name = "list_decisions", arguments = new { task = session.Task } },
+            new { name = "read_decision", arguments = new { key = PracticeKey } });
+        work.Press("OverseerPlanKeepGoing");
+        await work.TurnAsync(3, "the third follow-up's turn ended");
+        await work.UntilAsync(() => work.Named("OverseerPlanNotice") == Done, "keep going ended");
+
+        // The list named the practice without its words; read_decision returned them, and the ledger records that delivery.
+        var calls = work.Journal("call").Where(call => call.GetProperty("turn").GetInt32() == 2).ToArray();
+        Assert.Equal(new[] { "list_decisions", "read_decision" }, calls.Select(call => call.GetProperty("name").GetString()));
+        Assert.All(calls, call => Assert.False(call.GetProperty("error").GetBoolean()));
+        Assert.Contains(PracticeKey, calls[0].GetProperty("content").GetString()!, StringComparison.Ordinal);
+        Assert.DoesNotContain(Said, calls[0].GetProperty("content").GetString()!, StringComparison.Ordinal);
+        Assert.Contains(Said, calls[1].GetProperty("content").GetString()!, StringComparison.Ordinal);
+        var delivered = Assert.Single(controller.Scene.Deliveries, delivery => delivery.Session == session.Id && delivery.Revision == practice.Id);
+        Assert.Equal("tool returned", delivered.Basis);
+
+        // The first follow-up was sent before that lookup and quotes none; each one after it quotes the practice, word for word.
+        var commands = Commands(controller);
+        Assert.Equal(new[]
+        {
+            none,
+            "You stopped with steps 2 and 3 open. " + Questions + " Next: step 2: Write the exporter.\nPractices you received:\n- Practice: " + Said,
+            "You stopped with step 3 open. " + Questions + " Next: step 3: Add the unit tests.\nPractices you received:\n- Practice: " + Said
+        }, commands.Select(command => command.Text));
+        Assert.Equal(new[] { 0, 1, 1 }, commands.Select(command => command.OverseerPlan!.Received.Count));
+        Assert.All(commands.Skip(1), command => Assert.Equal(practice.Id, Assert.Single(command.OverseerPlan!.Received).Revision));
     }
 
     private static ArtifactNode[] Versions(ReplayController controller) => WorkPlan.Versions(controller.Scene).ToArray();

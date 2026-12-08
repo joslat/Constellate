@@ -21,7 +21,8 @@ public sealed class OverseerPermissionAttempt
 /// </summary>
 public sealed class OverseerPermissionService(IMindStore store, string workspace)
 {
-    /// <summary>"Let the Overseer keep sessions going in this workspace", with the owner's cap of messages per session.</summary>
+    /// <summary>"Let the Overseer keep sessions going in this workspace", with the follow-ups it carries for a session before the
+    /// Overseer stops and asks the owner (the contract's cap; there is no limit on messages since 8 December).</summary>
     public OverseerPermissionAttempt CaptureGrant(string origin, int cap, string? previous) => Capture(new
     {
         overseerPermissionProtocol = OverseerPermissionEvent.Protocol, level = OverseerPermissionEvent.Workspace, granted = true,
