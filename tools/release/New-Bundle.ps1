@@ -79,8 +79,9 @@ function Add-Stores([string]$Stores) {
     }
 }
 
-# Native debug symbols (libSkiaSharp.pdb alone is 84 MB) help nobody who downloads the app; Constellate's own stay.
-function Remove-NativeSymbols([string]$App) {
+# The libraries' debug symbols (libSkiaSharp.pdb alone is 84 MB) help nobody who downloads the app; Constellate's own
+# stay, so that a run log's stack trace names the line.
+function Remove-LibrarySymbols([string]$App) {
     Get-ChildItem -LiteralPath $App -Filter '*.pdb' -File -Recurse |
         Where-Object { $_.Name -notlike 'Constellate.*' -and $_.Name -ne 'CheckpointLab.pdb' } | Remove-Item -Force
 }
@@ -112,14 +113,14 @@ if (!$mac) {
             # The app at the top, as Constellate.exe: the apphost finds Constellate.App.dll beside it under any name.
             Copy-Item -Path (Join-Path $kit 'app/*') -Destination $stage -Recurse
             Rename-Item -LiteralPath (Join-Path $stage 'Constellate.App.exe') -NewName 'Constellate.exe'
-            Remove-NativeSymbols $stage
+            Remove-LibrarySymbols $stage
             foreach ($file in @('Start-Live.cmd', 'Start-Live.ps1')) {
                 Write-Text (Join-Path $stage $file) (Get-Content -LiteralPath (Join-Path $PSScriptRoot "bundle/$file") -Raw)
             }
             Write-Text (Join-Path $stage 'START-HERE.txt') (Get-Content -LiteralPath (Join-Path $PSScriptRoot 'bundle/START-HERE-windows.txt') -Raw)
         } else {
             Copy-Item -LiteralPath (Join-Path $kit 'app') -Destination (Join-Path $stage 'app') -Recurse
-            Remove-NativeSymbols (Join-Path $stage 'app')
+            Remove-LibrarySymbols (Join-Path $stage 'app')
             Add-Script (Join-Path $stage 'constellate')
             Write-Text (Join-Path $stage 'START-HERE.txt') (Get-Content -LiteralPath (Join-Path $PSScriptRoot 'bundle/START-HERE-linux.txt') -Raw)
         }
@@ -146,7 +147,7 @@ if (!$mac) {
     finally { if (Test-Path -LiteralPath $macBuild) { Remove-Item -LiteralPath $macBuild -Recurse -Force } }
     $app = Join-Path $stage 'Constellate.app'
     $resources = Join-Path $app 'Contents/Resources'
-    Remove-NativeSymbols (Join-Path $app 'Contents/MacOS')
+    Remove-LibrarySymbols (Join-Path $app 'Contents/MacOS')
     Add-Stores (Join-Path $resources 'stores')
     $relate = Join-Path $resources "relate/$($release.asset)"
     Add-Script (Join-Path $stage 'constellate')
