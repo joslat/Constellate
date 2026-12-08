@@ -125,7 +125,7 @@ Colour says who caused a thing, and has few other meanings.
 | Green | Codex (**CX**); also a packet in the graph, and a check that passed |
 | White | You: your words, what you approved, the path back to them |
 | Violet | The Overseer, when it speaks for you (in the chat) |
-| Amber | Needs your eye: a proposal that waits, a command sent to a session, work done under a rule that has since been replaced |
+| Amber | Needs your eye: a proposal that waits, work done under a rule that has since been replaced. On the Timeline, commands sent to a session, what was recorded of them, and an end you requested are amber too |
 | Red | A failure, and nothing else |
 | Grey | Neither you nor a session; a replaced revision on the Timeline |
 
@@ -180,8 +180,9 @@ still of their canvas is shown.
 ### The Timeline
 
 Time left to right, in UTC. The lanes: **You**, the words of each author, one lane for each item, one lane for each
-session. The Timeline's own key runs under it, in the app's words: ▭ task request, ◆ session command, ▽ delivery, ○ file
-observation, □ check, ◎ your sentence, ● other captured words, ◇ proposal (dashed), and the tool call, to its return.
+session. The Timeline's own key runs under it, in the app's words: ▭ task request, ▽ delivery, ○ file observation, □ check,
+◎ your sentence, ● other captured words, ◇ proposal (dashed); the tool call, ◆ session command, ▣, ◈, A and R join it
+once one is drawn.
 
 ![The Timeline after Coding 1 stopped: the task request on the You lane, Coding 1's dashed lane with four dashed amber diamonds, its tool calls under the lane, and the ring of PLAN.md](images/starchart/timeline-proposals.png)
 
@@ -263,8 +264,9 @@ blue on the left with a stripe in its harness's colour, the Overseer's violet on
 **Working arcs and the tool name.** While a tool call of a session this app runs is open (its return not yet recorded),
 three short arcs turn slowly around the hexagon, once every eight seconds, and the tool's name stands
 beside it in the harness's colour (with *+1* and so on when more calls are open). When the call's return is recorded, the
-name fades. The arcs turn only while the window follows a live ledger; in replay and in history they stand still, and a
-seek shows no name. *No picture of the arcs from a live run is shown yet: both live recordings were on the Timeline while
+name fades. The arcs turn only while the window follows a live ledger. Moved back in time while that session's Claude
+Code still runs, a call open at that moment is drawn with its arcs standing still and its name; in a recording no call
+can be known to be open, so no arcs are drawn. A seek never shows a name fading. *No picture of the arcs from a live run is shown yet: both live recordings were on the Timeline while
 the sessions worked.* At **Full detail**, a row of small ticks off the top of the session's stem counts its recorded calls:
 in its colour when returned, white while open, grey when the return was not reported.
 
@@ -283,7 +285,7 @@ A preference or a practice says what it is first: *Preference · approved by you
 
 | Where | How it is drawn |
 |---|---|
-| Workspace canvas | A diamond above the trail with its caption, *R1 an assumption* or *R2 said by you,* and a time, and its words under it. A pinned revision has two rings around its diamond |
+| Workspace canvas | A diamond above the trail with its caption, *R1 an assumption* or *R2 said by you,* and a time, and its words under it. A pinned revision has two rings around its diamond (the checkpoint demo's rule, the only one the canvas draws) |
 | Timeline | A lane named by the key; a bar from the approval to now, or to the revision that replaced it, labelled with the key, who approved it and who proposed it |
 | Memory graph | **D** for the item, **R** for each revision, **HEAD** from D to the current R |
 | Memory list | A card: its kind, its scope, ◇ and its key, who approved and proposed it, your words, how many sessions were given it |
@@ -537,6 +539,18 @@ One selection holds across every view: select a mark anywhere and the right pane
 | Usage | A dashed meter, *not reported* |
 | Anything else | The words *not reported* where the fact would be |
 
+### Other marks the app draws
+
+These are drawn by this version but were not in the live runs pictured here, so no picture is shown yet:
+
+| Mark | Where | What it says |
+|---|---|---|
+| Worktree bands | Workspace canvas | One band for each Git worktree, with its caption, holding the sessions that work in it |
+| The hand-over diamond | Workspace canvas, on the trail | A task handed from one harness to another at that moment |
+| Observed sub-agents | Workspace canvas, a tray headed **OBSERVED SUB-AGENTS** with small hexagons (**OBSERVER · NO CHILD STARTS** when none were seen) | Sub-agents a session started, as observed; nothing is drawn that was not observed |
+| The run bracket | Timeline, with its own line in the key | The observed span of a run: solid to the latest recorded stop, dashed where the stop was not reported |
+| Reset hearts | Presence, beside **Reported resets** | One heart for each reset the harness reports you hold; nothing is drawn when it reports no count |
+
 ## Motion
 
 Motion says something arrived; it never decorates. Every motion ends on the still frame: at its end, the picture is the
@@ -555,7 +569,7 @@ one a still view draws.
 What does not move: a waiting session. Its amber ring is still; nothing pulses while something waits on you.
 
 **Less motion** (under each view's title, and in Settings) changes this: lines and marks appear without moving; the
-pulses and the turning arcs are left out; the graph appears at once and its camera jumps; the chat jumps to a row
+pulses are left out and the working arcs stand still; the graph appears at once and its camera jumps; the chat jumps to a row
 without scrolling or a glow; Settings appear and go at once. Nothing is drawn differently at rest.
 
 ## Why it is drawn this way
@@ -617,8 +631,10 @@ The [visual language](../design/agentic-workspace-visual-language.md) describes 
 yet: the attention marks for a session that rests, stalls, pauses, fails or waits on another agent (the hourglass, the
 gate glyph, the tether, the deadlock loop); the orrery's mind at the centre of the canvas and its read and write streams;
 the ties between lanes when one session read what another wrote, and the striped band when two touched one file; the
-turn bars, context gauge and setting marks of an expanded lane; and the Presence grid and pinned tiles. What is drawn is
-what this guide lists.
+turn bars, context gauge and setting marks of an expanded lane; the Presence grid and pinned tiles; and the Overseer as its
+own mark, a double-outlined paper-white hexagon at the head of an attention lane with dashed white streams. The app shows
+the Overseer only as violet in the chat and as amber commands on the Timeline. The design's Timeline delivery is a small
+diamond; the app draws it as ▽. What is drawn is what this guide lists.
 
 ## Where the pictures come from
 

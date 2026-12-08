@@ -55,7 +55,7 @@ The window, as a tree. Each name opens its section.
       - [On your words](#on-your-words)
       - [On a task request](#on-a-task-request)
     - [The composer](#the-composer) and its Approve button
-    - [Conversation](#conversation): the chat, its message box, Keep going
+    - [Conversation](#conversation): the chat and its message box (Keep going is in the Inspector, on a session)
     - [The Memory tab](#the-memory-tab)
   - [The foot of the window](#the-foot-of-the-window)
     - [The clock and the scrubber](#the-clock-and-the-scrubber)
@@ -138,7 +138,7 @@ ledger live*.
 
 | Label | What it is | What you do | What it tells you |
 |---|---|---|---|
-| The app's mark, then **Constellate › workspace › …** | The breadcrumb | Read it | The workspace, then what the view is on: a task, *Tasks* or *Archive* in the Workspace view, *Known in this window* on Presence |
+| The app's mark, then **Constellate › workspace › …** | The breadcrumb | Read it | The workspace, then *Coding session* in a live workspace, a task, or *Tasks* / *Archive* in the Workspace view; on Presence, **Constellate › Known in this window**, with no workspace |
 
 ### Mind host and Relate
 
@@ -146,7 +146,7 @@ ledger live*.
 |---|---|---|---|
 | **CX**, **CC**, **CP** | Codex, Claude Code and GitHub Copilot, each a two-letter mark in its colour (green, orange, blue), joined by a line to the mind host | Point at one for its name | A key to the harness colours. They are drawn the same whether a harness works or not; they do not light up |
 | The app's mark and **Mind host** | The part of Constellate that serves the sessions their four tools and is the only writer of the ledger | Nothing | Every write goes through it |
-| The arrow into the Relate mark, **Relate**, *Shared memory* | The store behind everything the app keeps | Point at it, click it or press Enter on it | Opens **WRITES RELATE REPORTED · LAST 20 · NEWEST REPORT FIRST**: one row for each write, with a dot in the colour of who caused it, its time in UTC and its words |
+| The arrow into the Relate mark, **Relate**, *Shared memory* | The store behind everything the app keeps | Point at the header strip, click it or press Enter on it (anywhere on the strip, not only the Relate part) | Opens **WRITES RELATE REPORTED · LAST 20 · NEWEST REPORT FIRST**: one row for each write, with a dot in the colour of who caused it, its time in UTC and its words |
 | The write line, beside the mark | A line such as *Relate · workspace ledger · session Coding 1 · an observation kept without rule facts* | Read it; it goes after about three seconds | Which store was written (*workspace ledger*, *your personal store* or *shared mind*) and what. *· replayed* when the write is replayed, *· filed late* when it arrived after later ones |
 
 In the list of writes, a row can be selected: it selects that write's node on this view (*Select its node on this view.
@@ -323,7 +323,7 @@ names every mark on them.
 | *1 session · 0 recorded deliveries · UTC* | The count line | Read it | How many sessions and deliveries are drawn |
 | **Only replaced deliveries** | A filter | Tick it | Keeps only deliveries of a revision that was later replaced: who worked from an older rule |
 | **All deliveries** (**Harness deliveries** under a filter) | Clears the selection | Press it | The right panel lists **RECORDED DELIVERIES**, each with its time, session and kind |
-| The key, at the foot | The Timeline's own legend | Read it | ▭ task request, ◆ session command, ▽ delivery, ○ file observation, □ check, ◎ your sentence, ● other captured words, ◇ proposal (dashed), and the tool call with its states; ▣ task finished, ◈ end requested, A task archived and R task restored once one happened |
+| The key, at the foot | The Timeline's own legend | Read it | ▭ task request, ▽ delivery, ○ file observation, □ check, ◎ your sentence, ● other captured words, ◇ proposal (dashed); the tool call with its states once one is drawn; ◆ session command, ▣ task finished, ◈ end requested, A task archived and R task restored once one happened |
 | *Marks use recorded observation times. Missing ends stay open; recording gaps are not filled.* | The timing note | Read it | Nothing is drawn where nothing was recorded |
 
 With nothing recorded the Timeline says *No applied observations at this clock position.* With the focus on the lanes,
@@ -381,7 +381,7 @@ choice is saved (Settings, **Memory list shows**). **Show replaced** keeps repla
 | Label | Where | What it does |
 |---|---|---|
 | **Keep as a personal rule…** | Workspace scope, with an item you approved in your own words selected | Opens [Keep as a personal rule](#keep-as-a-personal-rule) |
-| **Pin rule** / **Remove pin** | Workspace scope, with a revision selected | Keeps that revision in the working store (on the Workspace canvas a pinned rule's diamond carries two rings) |
+| **Pin rule** / **Remove pin** | Workspace scope, with a revision selected | Keeps that revision in the working store (on the Workspace canvas, the checkpoint demo's rule, the only rule the canvas draws, carries two rings when pinned) |
 | **Give to session…** | The Inspector on an approved item | Opens [Give to session](#give-to-session) |
 | **Propose retraction…** | The Inspector on an approved item | Opens a form for your reason; a retraction goes to `.mind/` for review, and its later steps (**Review retraction…**, **Verify merged pull request…**) appear as it goes |
 | **Remove…** | Personal scope | Removes a personal rule from your home store, after you confirm |
@@ -510,7 +510,7 @@ Acknowledgement and model use are unreported.*
 
 #### On your words
 
-Your sentence, with *Recorded author: you* and its time; the words of a session show their author.
+Titled **Your sentence** (or **The approved sentence** when you approved a session's words as written), then *Author: you*, the words, and their time. Words a session said are titled **Recorded words** and show their author, for example *Author: claude-code*.
 
 #### On a task request
 
@@ -689,8 +689,8 @@ yet.*
 **Review hand-over** opens a sheet, **Hand over ·** the task: **FROM ·** the harness and its sessions, **TO · Claude
 Code**, the accounts of both, a suggestion, **GOES WITH IT** (the rules in scope, the repository, its Git state), and a
 note you can edit. **Hand over to Claude Code** starts the receiving session; **Refresh preview** and **Close**. Nothing
-starts without that press. In this version a hand-over goes from a GitHub Copilot session to Claude Code; from a Claude
-Code session the sheet says *No supported different-harness destination for this source.*, and *Codex · task
+starts without that press. In this version a hand-over goes from a GitHub Copilot workspace to Claude Code; in a Claude
+Code workspace the sheet says *No supported different-harness destination for this source.*, and *Codex · task
 destination unavailable*. *No picture of it from the live runs is shown yet.*
 
 ### Choose a workspace
