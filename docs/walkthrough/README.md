@@ -135,6 +135,10 @@ Before the walk, the marks. Each one below is cut from a still of the run and en
 pixel; nothing is redrawn or recoloured. [`shots.md`](shots.md#the-legend) names the still each comes from. A mark
 the run never drew has its row too, and says so. Within each table the marks that matter most come first.
 
+Two guides take this part and the next further. [Starchart](starchart.md) goes through every mark, its states and where
+it appears, says why it is drawn that way, and has a picture to read on your own. [The Constellate interface](interface.md)
+goes through every view, panel, control and state, starting from a map of the window.
+
 ### Starchart
 
 Starchart is the visual notation the app draws in. It was designed by Jose Luis Latorre Millas for Constellate, with
@@ -280,7 +284,7 @@ legend**, at the foot of the graph, name them in the app.
 ## 3. The views, briefly
 
 Four views share one window. Each answers one question. One selection holds across them: select a mark anywhere, and
-the side panel shows it.
+the side panel shows it. [The Constellate interface](interface.md) covers each view, and every control in it, in full.
 
 ![The window: the left rail, the header, the view in the middle, the side panel on the right, and the clock](images/v-window.png)
 
