@@ -23,6 +23,8 @@ Relate powers: [the three states](images/architecture/architecture-constellate.s
 [what works today, lit](images/architecture/architecture-constellate-today.svg), and
 [the whole design](images/architecture/architecture-constellate-vision.svg) (each with a PNG beside it).
 
+**At a glance**, for the film and the site: [where Constellate is going](images/architecture/architecture-constellate-3d-vision.png) and [what works today](images/architecture/architecture-constellate-3d-today.png), from a 12-second film made with HyperFrames ([`images/brand/intro/arch-v3/`](images/brand/intro/arch-v3/)): each part one glossy layer with its name and one line, Relate as the base that bridges them.
+
 How to read it. The picture is drawn in Starchart, a visual notation for coding agents: the product's own visual
 language ([`design/agentic-workspace-visual-language.md`](design/agentic-workspace-visual-language.md) and
 [`design/graph-visual-language.md`](design/graph-visual-language.md)). The key at the top right and the labels inside
