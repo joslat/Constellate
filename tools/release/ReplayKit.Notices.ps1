@@ -348,7 +348,7 @@ function Copy-CopilotSearchNotices([string]$Stage, [string]$CliVersion, [string]
 }
 
 # Writes notices/ under the stage and dependency-notices.json at -Inventory for the app published in the stage. Every
-# path the inventory records is relative to the stage. Writes nothing to the pipeline.
+# path the inventory records is relative to the stage, except PublishedNoticeFiles, which are relative to -App. Writes nothing to the pipeline.
 function Write-ReplayKitNotices {
     param(
         [Parameter(Mandatory)][string]$Checkout,

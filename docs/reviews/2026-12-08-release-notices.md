@@ -102,7 +102,7 @@ the build repository named in the package is the same source as the public one.
 
 ### What uses it
 
-Only `Constellate.Recorder.Ahp.dll` (the Copilot coding runs: `CopilotCodingRun`, `CopilotSdkMindBridge`,
+Only `Constellate.Recorder.Ahp.dll` (the Copilot coding runs: `CopilotCodingRun`, `CopilotMindBridgeLaunch` (in `CopilotSdkMindBridge.cs`),
 `SdkCodingRunRuntime`) and `Constellate.Budget.dll` (the Copilot allowance: `StrictCopilotQuotaReader`) reference it.
 The demo and the recorded run are Claude Code. With the DLL deleted, the recorded-run check still passed (above).
 
@@ -219,13 +219,15 @@ submission, release with `accept-open-notices=true` so that the notes say so.
 
 Remove its sentence from `Get-ReplayKitOpenNotices` in `tools/release/ReplayKit.Notices.ps1`, in a commit that adds
 the owner's decision to this file. When the list is empty, every download says `ReleaseReady: true` and `release.yml`
-builds without the flag.
+builds without the flag. The same commit must change three checks that still require `ReleaseReady` false in the
+inventory, so that they compare it with whether `Unresolved` is empty instead: `tools/release/Test-ReplayKit.ps1` (the
+replay-only branch), `Test-ReplayKitRelateNotice.ps1` and `Test-ReplayKitCliNotice.ps1`. The kit manifest's own`nReleaseReady` stays false.
 
 ## Also seen
 
 The Windows download's `dependency-notices.json` keeps the kit's paths (`app/…`, `relate/…`), although that download
 puts the app at its top. The Linux download keeps `app/` and matches. The macOS downloads record their own paths
-(`Constellate.app/Contents/MacOS/…`). Not changed here.
+(`Constellate.app/Contents/MacOS/…`), except `PublishedNoticeFiles`, which are relative to the app's folder in every download. Not changed here.
 
 `tools/relate/Get-Relate.ps1` runs `chmod` for a non-Windows binary even on Windows. A macOS layout build on Windows
 therefore fails unless the pinned `relate-darwin-*` binary is already in `tools/relate/bin`. Not changed here: for this
