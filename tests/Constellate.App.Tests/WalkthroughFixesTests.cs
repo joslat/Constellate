@@ -104,8 +104,8 @@ public sealed class WalkthroughFixesTests
             Assert.Equal(Coding, controller.ConversationSelection!.Value.Session);
             Assert.StartsWith("Claude Code", Find<TextBlock>(window, "ConversationSessionLabel").Text, StringComparison.Ordinal);
             var row = Selected();
-            Assert.Contains(document.LiveAtFence().Words[turn].Text, row.GetLogicalDescendants().OfType<TextBlock>()
-                .Where(text => text.Name == "ConversationReply").Select(text => text.Text));
+            Assert.Contains(document.LiveAtFence().Words[turn].Text, row.GetLogicalDescendants().OfType<Control>()
+                .Where(text => text.Name == "ConversationReply").Select(ChatMarkdown.GetWords));
             // The visual language's selection: two pixels in the text colour, rounded.
             Assert.Same(Night.Text, row.BorderBrush);
             Assert.Equal(new Thickness(2), row.BorderThickness);

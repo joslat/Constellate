@@ -356,6 +356,162 @@ public sealed class ClaudeBriefInteractionTests
         finally { root.Delete(recursive: true); }
     }
 
+    /// <summary>
+    /// Start session… while another session idles (8 December): its owner releases the process only while it waits for a message,
+    /// never in the middle of a turn; once released it takes no message, so nothing is written to a process being stopped. It is
+    /// stopped as at the idle limit, and its result says it was released, not that it reached a time limit: a message left without
+    /// a result is recorded as ended with its process for the reason "stopped".
+    /// </summary>
+    [Fact]
+    public async Task AnIdleProcessIsReleasedOnlyBetweenTurnsAndTakesNoMessageOnceReleased()
+    {
+        var root = Directory.CreateTempSubdirectory("constellate-interaction-release-");
+        using var deadline = new CancellationTokenSource(TimeSpan.FromSeconds(60));
+        var ct = deadline.Token;
+        try
+        {
+            var binding = StandardCliProtocolTests.Binding();
+            var dotnet = StandardCliRunTests.Dotnet();
+            var interaction = new ClaudeBriefSession();
+            // Before its run there is nothing to release.
+            Assert.False(interaction.CanRelease);
+            Assert.False(interaction.TryRelease());
+            var options = new StandardCliOptions(StandardCliHarness.ClaudeCode, dotnet, dotnet,
+                typeof(MindHost).Assembly.Location, Path.Combine(root.FullName, "owned-runs"), "task:controlled", binding)
+            {
+                Timeout = TimeSpan.FromMinutes(30),
+                ExecutablePrefix = [typeof(SyntheticCliProgram).Assembly.Location, "--synthetic-brief-interactive", root.FullName, "idle"]
+            };
+            var events = new List<SceneEvent>();
+            var followUp = Request(Guid.NewGuid(), FollowUp);
+            var sent = followUp.Event.Payload.GetProperty("Command").GetProperty("id").GetGuid();
+            var run = ClaudeBriefRun.ExecuteAsync(new(options, root.CreateSubdirectory("checkout").FullName, Initial, ClaudeBriefModel.Sonnet)
+                { Interaction = interaction, IdleLimit = TimeSpan.FromMinutes(10) }, RecordAsync, ct);
+            await UntilAsync(() => interaction.Activity.CanFollowUp, ct);
+            Assert.True(interaction.CanRelease);
+
+            // A turn under way: the process is not idle, and it is not released.
+            await interaction.DispatchAsync(followUp).WaitAsync(ct);
+            await UntilAsync(() => Facts(sent).Contains(SessionCommandEvent.InputEcho), ct);
+            Assert.False(interaction.CanRelease);
+            Assert.False(interaction.TryRelease());
+            Assert.False(interaction.Released);
+            await Task.Delay(200, ct);
+            Assert.False(run.IsCompleted);
+
+            // Its turn ends: now it waits for a message, and it is released.
+            await File.WriteAllTextAsync(Path.Combine(root.FullName, "finish-turn"), "", ct);
+            await UntilAsync(() => Facts(sent).Contains(SessionCommandEvent.TurnSucceeded) && interaction.Activity.CanFollowUp, ct);
+            Assert.True(interaction.TryRelease());
+            Assert.True(interaction.Released);
+            Assert.True(interaction.TryRelease());
+            Assert.False(interaction.Activity.CanFollowUp);
+            // A message that comes after the release is refused before anything is written; its owner hands it back as unsent.
+            var late = Request(Guid.NewGuid(), Recovery);
+            var unsent = late.Event.Payload.GetProperty("Command").GetProperty("id").GetGuid();
+            await Assert.ThrowsAsync<InvalidOperationException>(() => interaction.DispatchAsync(late));
+            interaction.Unsent(late);
+
+            var result = await run.WaitAsync(ct);
+            Assert.Equal(StandardCliOutcome.Cancelled, result.ProcessOutcome);
+            Assert.True(result.ReleasedWhileIdle);
+            Assert.False(result.TimeLimitReached);
+            Assert.False(result.IdleLimitReached);
+            Assert.Equal(0, result.ExitCode);
+            Assert.True(File.Exists(Path.Combine(root.FullName, "eof-observed")));
+            Assert.NotNull(result.ProcessExitAt);
+            // The unsent message was never given to the process: it has no echo, and it is concluded only as ended with its process.
+            Assert.Equal(new[] { (unsent, false) }, interaction.Unanswered.ToArray());
+            var recorded = await interaction.RecordProcessEndedAsync(result.ProcessExitAt!.Value, SessionCommandEvent.EndedStopped, ct);
+            Assert.Equal(new[] { new ClaudeUnansweredCommand(unsent, false, true) }, recorded);
+            Assert.Equal(new[] { SessionCommandEvent.ProcessEnded }, Facts(unsent));
+            lock (events)
+                Assert.Equal(SessionCommandEvent.EndedStopped, events.Single(item => item.Kind == SceneKind.SessionCommandObserved &&
+                    item.Payload.GetProperty("Command").GetProperty("id").GetGuid() == unsent).Payload.GetProperty("Ended").GetProperty("reason").GetString());
+            Assert.Equal(new[] { SessionCommandEvent.InputEcho, SessionCommandEvent.TurnSucceeded }, Facts(sent));
+            Assert.False(interaction.CanRelease);
+
+            string[] Facts(Guid id)
+            {
+                lock (events)
+                    return events.Where(item => item.Kind == SceneKind.SessionCommandObserved &&
+                            item.Payload.GetProperty("Command").GetProperty("id").GetGuid() == id)
+                        .Select(item => item.Payload.GetProperty("Command").GetProperty("fact").GetString()!).ToArray();
+            }
+
+            RecordedEvent Request(Guid id, string text)
+            {
+                var source = SessionCommandEvent.RequestSource(id);
+                return new(new(1, source, DateTimeOffset.UtcNow, binding.Workspace, null, HarnessId.None,
+                        SceneKind.SessionCommandRequested, Observed.Observed, JsonSerializer.SerializeToElement(new
+                        {
+                            Task = new { id = "task:controlled" }, Session = new { id = binding.Session },
+                            Command = new { id, action = SessionCommandEvent.FollowUp, text }
+                        })),
+                    new("request-receipt", binding.Workspace, source, 1), new(ProjectionDisposition.Applied, ExportStatus.NotApplicable, false));
+            }
+
+            Task<RecordedEvent> RecordAsync(SceneEvent item, CancellationToken token)
+            {
+                var projected = SceneEventValidation.ValidatePayload(item);
+                int seq;
+                lock (events) { events.Add(item); seq = events.Count; }
+                return Task.FromResult(new RecordedEvent(item with { Seq = seq }, new("receipt-" + seq, item.Workspace, item.SourceId, seq),
+                    new(projected ? ProjectionDisposition.Applied : ProjectionDisposition.RawOnly, ExportStatus.NotApplicable, false)));
+            }
+        }
+        finally { root.Delete(recursive: true); }
+    }
+
+    /// <summary>
+    /// The independent check of 8 December: a release that comes after the cap has stopped the process, while it is still exiting
+    /// and so still seen as waiting for a message, is not why it ended. The release holds (the new session waits for that exit),
+    /// and the result says the cap stopped it, so its chat says so, not "stopped so that another session could start".
+    /// </summary>
+    [Fact]
+    public async Task AReleaseAfterTheCapStoppedTheProcessDoesNotChangeWhyItEnded()
+    {
+        var root = Directory.CreateTempSubdirectory("constellate-interaction-release-cap-");
+        using var deadline = new CancellationTokenSource(TimeSpan.FromSeconds(60));
+        var ct = deadline.Token;
+        try
+        {
+            var binding = StandardCliProtocolTests.Binding();
+            var dotnet = StandardCliRunTests.Dotnet();
+            var interaction = new ClaudeBriefSession();
+            var options = new StandardCliOptions(StandardCliHarness.ClaudeCode, dotnet, dotnet,
+                typeof(MindHost).Assembly.Location, Path.Combine(root.FullName, "owned-runs"), "task:controlled", binding)
+            {
+                Timeout = TimeSpan.FromSeconds(8),
+                ExecutablePrefix = [typeof(SyntheticCliProgram).Assembly.Location, "--synthetic-brief-interactive", root.FullName, "idle-exit-held"]
+            };
+            var seq = 0;
+            var run = ClaudeBriefRun.ExecuteAsync(new(options, root.CreateSubdirectory("checkout").FullName, Initial, ClaudeBriefModel.Sonnet)
+                { Interaction = interaction, IdleLimit = TimeSpan.FromMinutes(10) }, (item, _) =>
+                {
+                    var next = Interlocked.Increment(ref seq);
+                    return Task.FromResult(new RecordedEvent(item with { Seq = next }, new("receipt-" + next, item.Workspace, item.SourceId, next),
+                        new(SceneEventValidation.ValidatePayload(item) ? ProjectionDisposition.Applied : ProjectionDisposition.RawOnly,
+                            ExportStatus.NotApplicable, false)));
+                }, ct);
+            await UntilAsync(() => interaction.Activity.CanFollowUp, ct);
+            // The cap stops it: its input is closed, and it has not exited yet.
+            await UntilAsync(() => File.Exists(Path.Combine(root.FullName, "eof-observed")), ct);
+            Assert.False(run.IsCompleted);
+            Assert.True(interaction.CanRelease);
+            Assert.True(interaction.TryRelease());
+            Assert.True(interaction.Released);
+            await File.WriteAllTextAsync(Path.Combine(root.FullName, "exit-now"), "", ct);
+
+            var result = await run.WaitAsync(ct);
+            Assert.Equal(StandardCliOutcome.Cancelled, result.ProcessOutcome);
+            Assert.True(result.TimeLimitReached);
+            Assert.False(result.IdleLimitReached);
+            Assert.False(result.ReleasedWhileIdle);
+        }
+        finally { root.Delete(recursive: true); }
+    }
+
     /// <summary>An idle limit needs the conversation it counts on; a cap above three minutes is for an interactive brief only.</summary>
     [Fact]
     public async Task AnIdleLimitNeedsAnInteractionAndALongCapNeedsAnInteractiveBrief()
@@ -402,6 +558,14 @@ public sealed class ClaudeBriefInteractionTests
             return 0;
         }
         Result(true);
+        if (mode == "idle-exit-held")
+        {
+            // It waits for a message until its input closes, then exits only when the test says so, or when it is killed.
+            while (await Console.In.ReadLineAsync() is not null) { }
+            await File.WriteAllTextAsync(Path.Combine(root, "eof-observed"), "");
+            await UntilAsync(() => File.Exists(Path.Combine(root, "exit-now")), CancellationToken.None);
+            return 0;
+        }
         var follow = await ReadAsync();
         if (!Matches(follow, FollowUp, NativeSession)) return 45;
         if (mode == "idle")

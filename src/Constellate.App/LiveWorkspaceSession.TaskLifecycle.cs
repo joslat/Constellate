@@ -61,7 +61,8 @@ public sealed partial class LiveWorkspaceSession
     internal bool CanEndBrief(SessionNode session)
     {
         lock (sync)
-            return !closed && !endDispatched && briefEnd?.IsCompleted != false && latestBrief?.IsCompleted == false && session.Id == activeBriefSession &&
+            return !closed && !endDispatched && briefEnd?.IsCompleted != false && latestBrief?.IsCompleted == false && releasedBrief is null &&
+                session.Id == activeBriefSession &&
                 session.Harness == HarnessId.ClaudeCode && session.Task is { } task && task == activeBriefTask &&
                 ledger?.Controller is { FollowingLive: true, FeedAvailable: true } current &&
                 current.Scene.Sessions.GetValueOrDefault(session.Id) is { Ended: null } original && original.Task == task;

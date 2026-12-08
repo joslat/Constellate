@@ -18,12 +18,13 @@ namespace Constellate.App;
 /// </summary>
 internal static class AppRunLog
 {
-    /// <summary>The CONSTELLATE_* switches whose values the log may hold. Any other CONSTELLATE_ variable (a token, a connection)
-    /// is named as set, never with its value.</summary>
+    /// <summary>The CONSTELLATE_* switches whose values the log may hold: each setting's variable, and the binary and diagnostics
+    /// switches. Any other CONSTELLATE_ variable (a token, a connection) is named as set, never with its value.</summary>
     internal static readonly string[] Switches =
     [
         RunLog.LevelVariable, "CONSTELLATE_RELATE_BINARY", "CONSTELLATE_UI_DIAGNOSTICS", "CONSTELLATE_OVERSEER_MESSAGES_PER_SESSION",
-        "CONSTELLATE_LESS_MOTION", "CONSTELLATE_DETAIL", "CONSTELLATE_MEMORY_LIST"
+        "CONSTELLATE_SESSION_IDLE_MINUTES", "CONSTELLATE_SESSION_LONGEST_MINUTES", "CONSTELLATE_LESS_MOTION", "CONSTELLATE_DETAIL",
+        "CONSTELLATE_MEMORY_LIST"
     ];
 
     private static int processHooks;

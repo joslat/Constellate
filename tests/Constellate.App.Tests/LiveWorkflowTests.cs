@@ -252,8 +252,18 @@ public sealed class LiveWorkflowTests
             owner.Controller.Seek(0); Settle();
             Assert.False(Find<Button>(window, "StartTaskButton").IsEnabled);
             Assert.DoesNotContain(Labels(window), label => label.Contains("Current configured context", StringComparison.Ordinal));
-            Assert.DoesNotContain("Checkpoint Lab", window.Title, StringComparison.Ordinal);
+            // In replay the window keeps the workspace's name, as live (the rehearsal of 8 December saw "live:…" there instead).
+            Assert.StartsWith("Constellate — " + owner.ConfiguredWorkspaceName + " · ", window.Title, StringComparison.Ordinal);
+            Assert.EndsWith(" replay", window.Title, StringComparison.Ordinal);
+            Assert.DoesNotContain(owner.Workspace, window.Title, StringComparison.Ordinal);
+            // So do the heading and the breadcrumb at Full detail (the independent check of 8 December saw "live:…" there).
+            Find<Avalonia.Controls.Primitives.ToggleButton>(window, "FullDetail").RaiseEvent(new Avalonia.Interactivity.RoutedEventArgs(Button.ClickEvent)); Settle();
+            Assert.Equal(owner.ConfiguredWorkspaceName, Find<TextBlock>(window, "ViewHeading").Text);
+            Assert.Equal("Constellate  ›  " + owner.ConfiguredWorkspaceName, Find<TextBlock>(window, "ScopeBreadcrumb").Text);
+            Find<Avalonia.Controls.Primitives.ToggleButton>(window, "EssentialDetail").RaiseEvent(new Avalonia.Interactivity.RoutedEventArgs(Button.ClickEvent)); Settle();
             owner.Controller.ReturnToLive(); Settle();
+            Assert.StartsWith("Constellate — " + owner.ConfiguredWorkspaceName + " · ", window.Title, StringComparison.Ordinal);
+            Assert.EndsWith(" live", window.Title, StringComparison.Ordinal);
             Assert.True(Find<Button>(window, "StartTaskButton").IsEnabled);
             Assert.Equal(canonical, owner.Controller.Document.Records.Select(item => SceneEventJson.Serialize(item.Event)));
             Assert.Empty(owner.Controller.Scene.Deliveries); Assert.Empty(owner.Controller.Scene.Rules);

@@ -16,7 +16,7 @@ internal static class ChatBoxPresentation
     internal const string ResumeAndSend = "Resume and send";
     internal const string StartAndSend = "Start session and send";
 
-    internal const string ResumeOffer = "Resume and send starts Claude Code again on this chat’s saved id and sends your message as the next turn.";
+    internal const string ResumeOffer = "Resume and send starts it again on this chat and sends your message.";
     internal const string Resuming = "Starting Claude Code with the saved chat. Your message is sent as the next turn when it is ready.";
     internal const string Ending = "Claude Code’s process for this session is ending. Your message stays in the box.";
     internal const string Starting = "Claude Code is starting. Your message can be sent once its first turn has ended.";
@@ -25,14 +25,42 @@ internal static class ChatBoxPresentation
     internal const string StartRefused = "No session was started: the message is not a valid instruction. It is still in the box.";
     internal const string StartNotStarted = "The new session did not start: Claude Code was not started. Your message is still in the box.";
     internal const string StartUnconfirmed = "Whether the new session started is not reported. Your message is still in the box.";
+    /// <summary>Words typed in the box of a session that never started, now in this box (8 December, U3's check, item d).</summary>
+    internal const string CarriedDraft = "The new session did not start. What you typed for it is in this box.";
 
     /// <summary>The line the Conversation shows for a session whose start the ledger does not hold yet (8 December, finding 11).</summary>
     internal static string Waiting(TimeSpan waited) =>
         "Starting Claude Code… " + ((int)Math.Max(0, waited.TotalSeconds)).ToString(System.Globalization.CultureInfo.InvariantCulture) + " s";
 
+    /// <summary>
+    /// Why the session's Claude Code is not running, in plain words (8 December, U3's check, items a and c): the idle limit, the
+    /// hard cap, a stop so that another session could start, another stop, or an exit, as this run of the app observed it, with
+    /// the limit it reached. A process this run did not see end is only said not to be running.
+    /// </summary>
+    internal static string Ended(OwnedProcessEnd? end) => end switch
+    {
+        { Kind: OwnedProcessEndKind.IdleLimit } => "Its Claude Code stopped after " + Span(end.Limit) + " with no new message.",
+        { Kind: OwnedProcessEndKind.LongestLimit } => "Its Claude Code stopped at its " + Span(end.Limit, adjective: true) + " limit.",
+        { Kind: OwnedProcessEndKind.StoppedForAnother } => "Its Claude Code was stopped so that another session could start.",
+        { Kind: OwnedProcessEndKind.Stopped } => "Constellate stopped its Claude Code.",
+        { Kind: OwnedProcessEndKind.Exited, ExitCode: int code } when code != 0 => "Its Claude Code exited with code " +
+            code.ToString(System.Globalization.CultureInfo.InvariantCulture) + ".",
+        { Kind: OwnedProcessEndKind.Exited } => "Its Claude Code exited.",
+        _ => "Its Claude Code is not running."
+    };
+
+    /// <summary>A limit in whole minutes, as said: "15 minutes", "1 minute", "2 hours"; as an adjective "2-hour", "90-minute".</summary>
+    internal static string Span(TimeSpan limit, bool adjective = false)
+    {
+        var minutes = (int)Math.Round(limit.TotalMinutes);
+        var (count, unit) = minutes >= 60 && minutes % 60 == 0 ? (minutes / 60, "hour") : (minutes, "minute");
+        var number = count.ToString(System.Globalization.CultureInfo.InvariantCulture);
+        return adjective ? number + "-" + unit : number + " " + unit + (count == 1 ? "" : "s");
+    }
+
     internal static string Why(ChatBoxWhy why) => why switch
     {
-        ChatBoxWhy.ProcessEnded => "Claude Code’s process for this session has ended.",
+        ChatBoxWhy.ProcessEnded => Ended(null),
         ChatBoxWhy.SessionEnded => "This session was ended.",
         ChatBoxWhy.ChatHeld => "This chat takes no further turn: a message sent to it has no recorded result.",
         ChatBoxWhy.ResumeRefused => "Claude Code did not resume this chat.",
@@ -46,18 +74,21 @@ internal static class ChatBoxPresentation
 
     /// <summary>What Start session and send does, with how the new session is launched.</summary>
     internal static string StartOffer(ChatLaunchSettings settings, bool configuredRoute) =>
-        "Start session and send starts a new Claude Code session on this task, with your message as its instruction (" +
+        "Start session and send starts a new session on this task with your message as its instruction (" +
         (configuredRoute ? "the configured Bitdeer model" : settings.Model == ClaudeBriefModel.Haiku ? "Haiku" : "Sonnet") +
         (settings.RuleReadOnly ? " · shared rules only" : " · may change files") + (settings.KeepChat ? " · chat kept" : "") +
         (settings.Known ? "" : " · the start form’s defaults") + ").";
+
+    /// <summary>Why the box's session has no process: why its process ended, when that was seen, or why else.</summary>
+    private static string Reason(ChatBoxState box) => box.Why == ChatBoxWhy.ProcessEnded ? Ended(box.Ended) : Why(box.Why);
 
     /// <summary>The line under the box for a session with no process, or whose process cannot take a message now.</summary>
     internal static string Status(ChatBoxState box, bool configuredRoute) => box.Kind switch
     {
         ChatBoxKind.Ending => Ending,
-        ChatBoxKind.Resume => Why(box.Why) + " " + (box.CanAct ? ResumeOffer : Why(box.Blocker)),
-        ChatBoxKind.StartInTask => Why(box.Why) + " " + (box.CanAct ? StartOffer(box.Settings!, configuredRoute) : Why(box.Blocker)),
-        ChatBoxKind.Unavailable => Why(box.Why) + " " + Why(box.Blocker),
+        ChatBoxKind.Resume => Reason(box) + " " + (box.CanAct ? ResumeOffer : Why(box.Blocker)),
+        ChatBoxKind.StartInTask => Reason(box) + " " + (box.CanAct ? StartOffer(box.Settings!, configuredRoute) : Why(box.Blocker)),
+        ChatBoxKind.Unavailable => Reason(box) + " " + Why(box.Blocker),
         _ => ""
     };
 }
@@ -134,6 +165,7 @@ public sealed partial class MainWindow
         }
         _chatBoxStatus = null;
         _chatStart = (request.Task.SessionId, session.Id, text);
+        _latestBriefRequest = request.Task.SessionId;
         RunLog.Info("chat", "start-and-send", "The message box started a session on the task of a session with no process.",
             ("from", session.Id), ("session", request.Task.SessionId), ("task", request.Task.TaskId));
         _briefStatus = "Saving this session's instruction and starting Claude Code…";
@@ -164,6 +196,23 @@ public sealed partial class MainWindow
         _chatStart = null;
         _chatBoxStatus = (start.From, notStarted ? ChatBoxPresentation.StartNotStarted : ChatBoxPresentation.StartUnconfirmed);
         if (_conversationSession == started) _conversationSession = start.From;
+    }
+
+    /// <summary>
+    /// Words typed in the box of a session that never started (8 December, U3's check, item d): they go to the box of the session the
+    /// Conversation shows now, after what that box already holds, or, when it shows none yet, to the next one it shows. Never lost.
+    /// </summary>
+    private void CarryDraft(string typed, bool say)
+    {
+        if (_conversationSession is { } shown && _controller.Scene.Sessions.ContainsKey(shown)) MergeDraft(shown, typed, say);
+        else _carriedDraft = _carriedDraft is null ? typed : _carriedDraft + "\n\n" + typed;
+    }
+
+    private void MergeDraft(string session, string typed, bool say)
+    {
+        var held = _followUpDrafts.GetValueOrDefault(session, "");
+        _followUpDrafts[session] = string.IsNullOrWhiteSpace(held) || held == typed ? typed : held + "\n\n" + typed;
+        if (say) _chatBoxStatus = (session, ChatBoxPresentation.CarriedDraft);
     }
 
     /// <summary>

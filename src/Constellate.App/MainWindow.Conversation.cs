@@ -119,6 +119,12 @@ public sealed partial class MainWindow
                 (live ? available.FirstOrDefault(item => item.Ended is null)?.Id : null) ??
                 (available.Length == 1 ? available[0].Id : null);
         }
+        // Words typed for a session that never started go to the box of the live session shown now (8 December, item d).
+        if (_carriedDraft is { } carried && !_controller.IsReplay && _conversationSession is { } chosen && scene.Sessions.ContainsKey(chosen))
+        {
+            _carriedDraft = null;
+            MergeDraft(chosen, carried, say: true);
+        }
         if (_chooseConversation || _conversationSession is null)
         {
             DetailTitle("Choose a session");
@@ -329,10 +335,8 @@ public sealed partial class MainWindow
         var caption = Label(author, working ? 11 : 12, overseer ? Night.OverseerLine : Night.Secondary);
         caption.TextWrapping = TextWrapping.Wrap;
         var message = new StackPanel { Spacing = working ? 2 : 4, Margin = working ? new Thickness(10,5,10,6) : new Thickness(11,7,11,8), Children = { caption } };
-        Detail(words, name: name, parent: message);
-        var body = (TextBlock)message.Children[^1];
-        body.Foreground = working || ghost ? Night.Secondary : Night.Text;
-        if (working) { body.FontSize = 12; body.LineHeight = 17; }
+        // The words, with the little Markdown a chat shows styled (8 December): the same for every author, and plain words as before.
+        message.Children.Add(ChatMarkdown.Render(words, name, working || ghost ? Night.Secondary : Night.Text, working ? 12 : null, working ? 17 : 20));
         if (status is not null) message.Children.Add(Label(status, 10, Night.Secondary));
         var tint = new Border
         {

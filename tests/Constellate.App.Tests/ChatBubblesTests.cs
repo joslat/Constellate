@@ -48,7 +48,7 @@ public sealed class ChatBubblesTests
     /// One recorded Claude Code session: the brief; the words it wrote while it worked, its tool calls and a file; its reply; your
     /// follow-up; an Overseer rule check sent on the owner's behalf. Without <paramref name="words"/>, as recorded before 7 December.
     /// </summary>
-    internal static RecordedEvent[] Recording(bool words = true)
+    internal static RecordedEvent[] Recording(bool words = true, string brief = Brief, string followUp = FollowUp, string firstReply = FirstReply)
     {
         var records = new List<RecordedEvent>();
         var ordinal = 0;
@@ -102,7 +102,7 @@ public sealed class ChatBubblesTests
         }
 
         Add(Event("fixture:settings", 0, null, HarnessId.Copilot, SceneKind.SettingsChanged, new { Workspace = new { id = Workspace, name = "Recipe finder" } }));
-        Add(Event(TaskCreationEvent.Identity(Workspace, Task), 1, null, HarnessId.None, SceneKind.TaskCreated, new { Task = new { id = Task, goal = Brief } }));
+        Add(Event(TaskCreationEvent.Identity(Workspace, Task), 1, null, HarnessId.None, SceneKind.TaskCreated, new { Task = new { id = Task, goal = brief } }));
         Add(Event("fixture:start", 2, Session, HarnessId.ClaudeCode, SceneKind.SessionStarted, new { role = "Coding", Task = new { id = Task } }));
         Frame(3, SceneKind.HarnessObserved, "system", subtype: "init");
         Words(5, BriefTurn, Said[0]);
@@ -116,10 +116,10 @@ public sealed class ChatBubblesTests
         {
             Artifact = new { id = "claude:" + file + ":sha256:" + new string('b', 64), path = "PLAN.md", digest = "sha256:" + new string('b', 64) }
         }));
-        Reply(20, BriefTurn, FirstReply);
+        Reply(20, BriefTurn, firstReply);
         Frame(20, SceneKind.HarnessObserved, "result", subtype: "success");
 
-        Command(60, FollowTurn, FollowUp);
+        Command(60, FollowTurn, followUp);
         Words(63, FollowTurn, Said[2]);
         Frame(64, SceneKind.ToolCalled, "assistant", 0, "toolu_graph", "Write");
         Frame(66, SceneKind.ToolReturned, "user", 0, "toolu_graph", "Write");
@@ -325,6 +325,57 @@ public sealed class ChatBubblesTests
             Assert.True(Contrast(Night.OverseerLine, tint) >= 4.5, $"The violet caption on {Color(tint)} is {Contrast(Night.OverseerLine, tint):0.00}:1.");
     }
 
+    /// <summary>
+    /// The rehearsal of 8 December: Claude's replies showed their **, backticks and "- " literally. Every bubble shows the same
+    /// little Markdown styled, whoever wrote it: yours, Claude's and the Overseer's go through one renderer, and each keeps its words
+    /// as recorded (Copy text copies those). A message with none of it is one plain text, as before.
+    /// </summary>
+    [AvaloniaFact]
+    public void MarkdownIsShownStyledInEveryBubbleAndEachKeepsItsWordsAsRecorded()
+    {
+        const string Reply = "**Is the plan done?** No. Steps 1 to 4 are ticked in `PLAN.md`.\n\nNext:\n- step 5, the search box\n- step 6, its test";
+        const string Yours = "Do **step 5** next:\n1. the search box\n2. its test";
+        const string Brief2 = "Build the recipe finder. Write the plan to `PLAN.md` first.";
+        var window = Open(Recording(brief: Brief2, followUp: Yours, firstReply: Reply), out _);
+        try
+        {
+            // Claude's reply: bold, code, a list.
+            var reply = Words(BubbleOf(window, "ConversationReply", Reply), "ConversationReply");
+            var first = Assert.IsType<TextBlock>(reply.Children[0]);
+            var runs = first.Inlines!.OfType<Avalonia.Controls.Documents.Run>().ToArray();
+            Assert.Equal(new[] { "Is the plan done?", " No. Steps 1 to 4 are ticked in ", "PLAN.md", "." }, runs.Select(run => run.Text));
+            Assert.Equal(FontWeight.SemiBold, runs[0].FontWeight);
+            Assert.Same(Night.Mono, runs[2].FontFamily);
+            Assert.Equal(new[] { "•", "•" }, reply.Children.OfType<Grid>().Select(Marker));
+            // Your message: bold and an ordered list, its numbers as written.
+            var yours = Words(BubbleOf(window, "RecordedFollowUpText", Yours), "RecordedFollowUpText");
+            Assert.Equal(FontWeight.SemiBold, Assert.IsType<TextBlock>(yours.Children[0]).Inlines!.OfType<Avalonia.Controls.Documents.Run>()
+                .Single(run => run.Text == "step 5").FontWeight);
+            Assert.Equal(new[] { "1.", "2." }, yours.Children.OfType<Grid>().Select(Marker));
+            // The brief: code in the code font.
+            var brief = Words(BubbleOf(window, "ConversationBrief", Brief2), "ConversationBrief");
+            Assert.Contains(Assert.IsType<TextBlock>(brief.Children[0]).Inlines!.OfType<Avalonia.Controls.Documents.Run>(),
+                run => run.Text == "PLAN.md" && ReferenceEquals(run.FontFamily, Night.Mono));
+            // The Overseer's message and the words written while working have none: each is one plain text, as before.
+            var overseer = Bubbles(window, "RecordedFollowUpText").Single(bubble => bubble != BubbleOf(window, "RecordedFollowUpText", Yours));
+            Assert.IsType<TextBlock>(overseer.GetLogicalDescendants().OfType<Control>().Single(control => control.Name == "RecordedFollowUpText"));
+            Assert.IsType<TextBlock>(BubbleOf(window, "ConversationInterim", Said[0]).GetLogicalDescendants().OfType<Control>()
+                .Single(control => control.Name == "ConversationInterim"));
+            // Every bubble, styled or not, holds its words as recorded.
+            foreach (var name in new[] { "ConversationBrief", "ConversationReply", "ConversationInterim", "RecordedFollowUpText" })
+                Assert.All(window.GetLogicalDescendants().OfType<Control>().Where(control => control.Name == name),
+                    control => Assert.False(string.IsNullOrEmpty(ChatMarkdown.GetWords(control))));
+            Assert.Equal(new[] { Reply, SecondReply, ThirdReply },
+                window.GetLogicalDescendants().OfType<Control>().Where(control => control.Name == "ConversationReply").Select(ChatMarkdown.GetWords));
+            Capture(window, "conversation-markdown.png");
+        }
+        finally { window.Close(); }
+
+        static StackPanel Words(Border bubble, string name) =>
+            Assert.IsType<StackPanel>(bubble.GetLogicalDescendants().OfType<Control>().Single(control => control.Name == name));
+        static string? Marker(Grid item) => item.Children.OfType<TextBlock>().Single(text => Grid.GetColumn(text) == 0).Text;
+    }
+
     /// <summary>The Conversation tab of the recorded session, rendered headless at 1440 by 900, for a person to look at.</summary>
     [AvaloniaFact]
     public void TheConversationIsRenderedForReview()
@@ -360,19 +411,26 @@ public sealed class ChatBubblesTests
         return window;
     }
 
-    /// <summary>The bubbles whose words are in a text block of this name.</summary>
-    private static Border[] Bubbles(Window window, string name) => window.GetLogicalDescendants().OfType<TextBlock>()
+    /// <summary>The bubbles whose words are in a control of this name: one text, or the blocks of styled words (8 December).</summary>
+    private static Border[] Bubbles(Window window, string name) => window.GetLogicalDescendants().OfType<Control>()
         .Where(block => block.Name == name).Select(block => block.GetLogicalAncestors().OfType<Border>()
             .First(border => border.Classes.Contains("chat-agent") || border.Classes.Contains("chat-you"))).ToArray();
 
-    private static Border BubbleOf(Window window, string name, string words) => window.GetLogicalDescendants().OfType<TextBlock>()
-        .Where(block => block.Name == name && block.Text == words).Select(block => block.GetLogicalAncestors().OfType<Border>()
+    private static Border BubbleOf(Window window, string name, string words) => window.GetLogicalDescendants().OfType<Control>()
+        .Where(block => block.Name == name && ChatMarkdown.GetWords(block) == words).Select(block => block.GetLogicalAncestors().OfType<Border>()
             .First(border => border.Classes.Contains("chat-agent") || border.Classes.Contains("chat-you"))).Single();
 
     private static Border Tint(Border bubble) => bubble.GetLogicalDescendants().OfType<Border>().Single(border => border.Name == "ChatBubbleTint");
     private static TextBlock Caption(Border bubble) => Tint(bubble).GetLogicalDescendants().OfType<TextBlock>().First();
-    private static TextBlock Body(Border bubble, string name) => bubble.GetLogicalDescendants().OfType<TextBlock>().Single(block => block.Name == name);
-    private static string?[] Captions(Border bubble) => Tint(bubble).GetLogicalDescendants().OfType<TextBlock>().Select(block => block.Text).ToArray();
+    /// <summary>The first text of the bubble's words: the words themselves, or their first block when they are styled.</summary>
+    private static TextBlock Body(Border bubble, string name)
+    {
+        var body = bubble.GetLogicalDescendants().OfType<Control>().Single(block => block.Name == name);
+        return body as TextBlock ?? body.GetLogicalDescendants().OfType<TextBlock>().First();
+    }
+    /// <summary>The bubble's rows: its caption, its words as recorded, its status.</summary>
+    private static string?[] Captions(Border bubble) => ((Panel)Tint(bubble).Child!).Children
+        .Select(row => ChatMarkdown.GetWords(row) ?? (row as TextBlock)?.Text).ToArray();
 
     /// <summary>The chat below its session label and switch, row by row: "agent: …", "working: …", "you: …" or "row: …".</summary>
     private static string[] Rows(Window window)

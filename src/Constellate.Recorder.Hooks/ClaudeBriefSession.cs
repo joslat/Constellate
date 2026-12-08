@@ -52,6 +52,9 @@ public sealed class ClaudeBriefSession
     // When this process last became idle (its last turn ended and no message is queued or under way), as a Stopwatch
     // timestamp; null while a turn runs, before the first turn ends and once the input is closed (8 December).
     private long? idleSince;
+    // How the run stops this process when its owner releases it while it is idle, and whether it was released (8 December).
+    private Action? release;
+    private bool released;
 
     public event Action? ActivityChanged;
 
@@ -99,9 +102,53 @@ public sealed class ClaudeBriefSession
         get
         {
             lock (gate) return new(
-                !closed && !resultUnconfirmed && queued is null && interrupt is null && turn is null && settled is not null,
-                !closed && queued is null && interrupt is null && turn is { NativeStarted: true, ResultSeen: false },
+                !closed && !released && !resultUnconfirmed && queued is null && interrupt is null && turn is null && settled is not null,
+                !closed && !released && queued is null && interrupt is null && turn is { NativeStarted: true, ResultSeen: false },
                 turn?.CommandId);
+        }
+    }
+
+    /// <summary>Its owner released this process while it was idle (<see cref="TryRelease"/>): it is ending and takes no message.</summary>
+    public bool Released
+    {
+        get { lock (gate) return released; }
+    }
+
+    /// <summary><see cref="TryRelease"/> would release this process now: its run has started and it waits for a message.</summary>
+    public bool CanRelease
+    {
+        get { lock (gate) return !released && release is not null && IdleLocked; }
+    }
+
+    /// <summary>
+    /// Ends this process while it waits for a message, as its idle limit would, so that its owner can start another (8 December).
+    /// Only an idle process is released: its last turn has ended and no message is queued, under way or being interrupted. From
+    /// then on it takes no message: a request given to it after this is refused, never written to its input, so nothing is ever
+    /// sent to a process that is being stopped. True when the process is ending by this release, now or earlier; false while a
+    /// turn runs, before its first turn ends, before its run started or after its input closed.
+    /// </summary>
+    public bool TryRelease()
+    {
+        Action stop;
+        lock (gate)
+        {
+            if (released) return true;
+            if (!IdleLocked || release is null) return false;
+            released = true;
+            stop = release;
+        }
+        stop();
+        ActivityChanged?.Invoke();
+        return true;
+    }
+
+    /// <summary>The run's way to stop this process, given once its run has a deadline to cancel.</summary>
+    internal void OnRelease(Action stop)
+    {
+        lock (gate)
+        {
+            if (release is not null) throw new InvalidOperationException("The interaction already has a release.");
+            release = stop;
         }
     }
 
@@ -177,7 +224,8 @@ public sealed class ClaudeBriefSession
         var dispatch = new Dispatch(id, followUp ? command.GetProperty("text").GetString() : null, target);
         lock (gate)
         {
-            if (closed || binding is null || original.Workspace != binding.Workspace ||
+            // A released process is ending: the request is refused here, before anything is written to its input.
+            if (closed || released || binding is null || original.Workspace != binding.Workspace ||
                 payload.GetProperty("Session").GetProperty("id").GetString() != binding.Session)
                 throw new InvalidOperationException("The request has no original live process.");
             if (command.TryGetProperty("Overseer", out var grant) &&

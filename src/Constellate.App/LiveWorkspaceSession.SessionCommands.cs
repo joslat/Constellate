@@ -109,7 +109,7 @@ public sealed partial class LiveWorkspaceSession
     }
 
     private bool CanTargetActiveBrief(SessionNode session) =>
-        !closed && !endDispatched && pendingEnd is null && briefEnd?.IsCompleted != false &&
+        !closed && !endDispatched && pendingEnd is null && briefEnd?.IsCompleted != false && releasedBrief is null &&
         activeBriefInteraction is not null && latestBrief?.IsCompleted == false &&
         activeBriefSession == session.Id && activeBriefTask == session.Task && session.Harness == HarnessId.ClaudeCode &&
         ledger?.Controller is { FollowingLive: true, FeedAvailable: true, View: not ReplayView.Presence } current &&

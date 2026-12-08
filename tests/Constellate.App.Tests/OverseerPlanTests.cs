@@ -506,8 +506,9 @@ public sealed class OverseerPlanTests(ITestOutputHelper output)
             }).ToArray();
         }
 
-        internal string?[][] Bubbles(string name) => Window.GetLogicalDescendants().OfType<TextBlock>().Where(block => block.Name == name)
-            .Select(block => Assert.IsAssignableFrom<Panel>(block.Parent).Children.Select(row => (row as TextBlock)?.Text).ToArray()).ToArray();
+        /// <summary>Each bubble whose words are in a control of this name: its rows, the words as recorded where they are styled (8 December).</summary>
+        internal string?[][] Bubbles(string name) => Window.GetLogicalDescendants().OfType<Control>().Where(block => block.Name == name)
+            .Select(block => Assert.IsAssignableFrom<Panel>(block.Parent).Children.Select(row => ChatMarkdown.GetWords(row) ?? (row as TextBlock)?.Text).ToArray()).ToArray();
 
         internal void Press(string name) => OverseerPlanTests.Click(Window, name);
 

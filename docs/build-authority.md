@@ -394,3 +394,40 @@ chat, Start session and send (a new session on the same task, with the message a
 names what it does, and the words stay in the box until a turn takes them. The contract wording this touches is
 [PE2](contract-decisions-chat-always.md). Built on `lane/chat-always`, from `integration/8dec`; it reaches `main` only after
 the full app tests pass and an agent that did not write it has checked it.
+
+## 8 December 2026: Start session… while another session idles
+
+On 8 December at 05:20 the lead agent ran the whole walkthrough as a fresh install on `main` (caf75c7), live with real Claude
+Code, and found (finding 1 of [that rehearsal](reviews/2026-12-08-rehearsal-merged-build.md); plan task U4): "A new session
+cannot start while the previous one idles. U3 made an owned Claude Code process end 15 minutes after its last turn instead of
+3 minutes. But the app runs one owned process at a time [...] So for up to 15 minutes after a turn ends, Start session… is
+greyed out, nothing says why, and there is no control to end the idle process. The walkthrough (a second session for a new
+feature) is blocked."
+
+Under the delegation of 16 November (autonomous build decisions, recorded), the lead agent decided on 8 December: **Start
+session… is enabled whenever no turn is running.** If an owned process is idle (its turn ended, it waits for a follow-up), the
+Start a session form says so in one line before you press ("Starting this ends Coding 1's idle Claude Code; its chat can be
+resumed later.", or, for a chat that was not kept, that its session ends and its task can be continued), and pressing Start
+Claude Code first ends that idle process the way the idle limit does, then starts the new one once the first one's exit has
+been seen and settled. While a turn is running, a message for it is being saved or waits to be confirmed, or a session is
+starting, Start session… stays disabled and the line beside it says why ("Coding 1 is working; you can start another session
+when its turn ends."). Never two owned processes at once, never a kept chat lost, never a process ended mid-turn.
+
+How it holds: the process is released only under the lock that admits a message to it, and only while it is idle
+(`ClaudeBriefSession.TryRelease`); once released it refuses every message before anything is written to its input, so the
+Overseer's send, or yours, is either sent before (and the start is refused, nothing stopped or saved) or refused before it is
+saved. A message the ledger already held for a released process would be recorded as ended with it (PE1) for the reason
+`stopped`, the existing reason for Constellate stopping a process; no contract changes and no decision record is needed. The
+run log's `session/ended` line adds `stoppedForAnother`, and `session/release` names the session released and the one starting.
+The chat of the released session says "Its Claude Code was stopped so that another session could start." Built on
+`lane/rehearsal-fixes`, from `main`; it reaches `main` only after the full app tests pass and an agent that did not write it has
+checked it.
+
+The independent check of the lane (8 December) found that the Start a session form opened with the last session's brief, ready
+to start it again, because the draft was let go only when that session's process ended. It is now let go once the session's
+start is in the ledger; a start that was refused or failed keeps it. Also from that check: a release that comes after the
+2-hour cap has stopped the process, while it is still exiting, is not counted as why it ended (the cap is); the line beside
+Start session… says what holds it in each state (a turn, a message or an end request waiting to be confirmed, an end under
+way, a chat resuming, and under the Overseer's Keep going or workspace permission what frees it); the Overseer's notice says
+the session's Claude Code was stopped so that another session could start, when your Start came first; and at Full detail the
+replay heading and breadcrumb use the workspace's name, as the title does.

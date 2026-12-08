@@ -257,8 +257,10 @@ public sealed partial class MainWindow
                 ? SubmitOwnedCommand(workspace, session, draft.Prompt, retry: false, plan: draft, keepChatFocus: true) : null;
             if (sent is null)
             {
-                LogOverseerStop(session.Id, "next message could not be sent", "keep going");
-                EndOverseerPlan(grant, "Keep going stopped: the next message could not be sent.");
+                // Your Start came first: the session's idle process was stopped for the new session (8 December, the independent check).
+                var released = workspace.StoppedForAnother(session.Id);
+                LogOverseerStop(session.Id, released ? StoppedForAnotherReason : "next message could not be sent", "keep going");
+                EndOverseerPlan(grant, "Keep going stopped: " + (released ? StoppedForAnotherWords : "the next message could not be sent."));
                 return;
             }
             // A message the ledger or the session did not take ends the permission. Nothing is sent again on a guess.
@@ -272,6 +274,10 @@ public sealed partial class MainWindow
             }, TaskScheduler.Default);
         });
     }
+
+    /// <summary>Why the Overseer did not send its next message when your Start session… stopped the session's idle process first.</summary>
+    private const string StoppedForAnotherWords = "this session’s Claude Code was stopped so that another session could start.";
+    private const string StoppedForAnotherReason = "stopped so that another session could start";
 
     private void EndOverseerPlan(OverseerPlanGrant grant, string notice)
     {

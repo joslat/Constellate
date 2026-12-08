@@ -361,6 +361,8 @@ permission in a workspace is not a saved choice: it is recorded in that workspac
 | The Overseer | In this workspace: **Let the Overseer keep sessions going in this workspace** | not given | at once | none |
 | The Overseer | **For every workspace: let the Overseer keep sessions going** | off | when a workspace opens | none: only you, here |
 | The Overseer | **Messages per session**, 1 to 10 | 5 | for the next permission you give | `CONSTELLATE_OVERSEER_MESSAGES_PER_SESSION` |
+| Sessions | **Stop an idle session after (minutes)**, 1 to 240 | 15 | for the next session that starts | `CONSTELLATE_SESSION_IDLE_MINUTES` |
+| Sessions | **Longest a session runs (minutes)**, 5 to 720 | 120 | for the next session that starts | `CONSTELLATE_SESSION_LONGEST_MINUTES` |
 | Display | **Detail level**: Essential or Full detail | Essential | at once | `CONSTELLATE_DETAIL` |
 | Display | **Less motion** | off | at once | `CONSTELLATE_LESS_MOTION` |
 | Display | **Memory list shows**: Rules or Records (the Memory view's Rules and Records button saves it too) | Rules | at once | `CONSTELLATE_MEMORY_LIST` |
@@ -381,6 +383,17 @@ permission in a workspace is not a saved choice: it is recorded in that workspac
 - **Where it is recorded.** Each permission and each take-back is an event in the workspace's ledger, in Relate, not a
   saved choice; part 13 asks that ledger for the Overseer's follow-ups. The run log has a line for each message the
   Overseer sent and for why it stopped. Part 11 gives the permission, with the pictures of the panel before and after.
+
+**Sessions.** A Claude Code process the app started is stopped once its last turn ended that many idle minutes ago with
+no new message, and at most the longest time after it started, however busy it is; a turn under way is never stopped by
+the idle limit. One such process runs at a time. While it waits for a message, **Start session…** can still be pressed: the
+form says *Starting this ends Coding 1's idle Claude Code*, and starting first ends it as the idle limit would. A kept chat
+can be resumed later; a chat that was not kept ends with its process, and its task can be continued. While a turn runs,
+**Start session…** waits, and the line beside it says why: a turn, a message or an end request waiting to be confirmed, an
+end under way, or a chat resuming. Under the Overseer's *Keep going* a new turn follows each one at once, so the line says
+that revoking it frees **Start session…**. The form opens empty once the last session has started; a brief whose session did
+not start stays in it. When a process has ended, its chat says why (the idle limit,
+the longest time, stopped for another session, stopped, or exited) and what its message box does next.
 
 **Display.** *Essential* keeps warnings, exact words and approval controls; *Full detail* adds identifiers, audit
 notes and the limits of what the record proves. Every event is kept either way. *Less motion* draws lines and marks
