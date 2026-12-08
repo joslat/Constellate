@@ -183,27 +183,41 @@ The sessions Constellate starts can read, write and edit files in the workspace 
 Since 8 December they can also run the project's tests, and only its tests, through Claude Code's Bash tool:
 
 - **Allowed:** exactly `npm test`, `node --test`, `dotnet test`, `pytest` or `python -m pytest`, alone or followed by
-  plain file or test names inside the project, such as `node --test test/sum.test.js`. A name is letters, digits and
-  `_ . / = -`; it may not start with `-` or `/` and may not contain `..`.
+  plain file or folder names inside the project, such as `node --test test/sum.test.js`. A name is letters, digits and
+  `_ . / -`; it may not start with `-` or `/` and may not contain `..`.
 - **Refused, without asking:** every other command; a test command joined to anything (`npm test && ls`,
   `npm test | tail`, `npm test > out.txt`); any option (`--import`, `--require`, `-e`,
   `--test-reporter-destination`, `pytest -q`, `dotnet test --filter`); quotes, variables, wildcards and paths
-  outside the project. A hook the app gives each session refuses all of these. Claude Code's own permission rules
-  refuse joined commands, options, `..` and the read-only commands it would otherwise let through (`ls`, `cat`,
-  `grep`, `git log`) a second time, so those stay refused even when the hook does not run.
+  outside the project. A hook the app gives each session refuses all of these. If that hook stops answering during
+  a session (it crashes, its file is gone, or it takes over 15 seconds), Claude Code's own rules still refuse any
+  option, `..`, a redirection to a file or `$(…)`, the readers and shells they name (`ls`, `cat`, `grep`, `git log`
+  and others) alone or joined to a test command, and any path into `.mind`, `.relate` or `.git`. They do not refuse
+  everything the hook does: a test command joined to another command Claude Code counts as read-only, or given a
+  path outside the project, then runs.
 - **If the guard cannot start:** before a session is offered Bash, the app runs its hook once on a command it must
   refuse and one it must admit. If the hook does not answer both as it must, the session starts without Bash, as
   before, and its chat says: *Running tests is off for this session: the test-command guard did not start.*
 
 The session reports the counts in its reply. The app records each call as a tool call named Bash, not its command or
-its output, so a test result is not drawn as a check. **Tests run with your rights.** A test is code, and the session
-may have written it: test code can read your files and use the network, and there is no sandbox on Windows. The
-rules limit the command, not what the tests do. The credentials the session holds are kept from it: Claude Code
-removes its mind-host token (and, on the Bitdeer route, `ANTHROPIC_AUTH_TOKEN`) from the environment of every
-program it starts, and the app gives the token to the Constellate bridge by name in the session's private launch
-folder instead. That folder is yours, so a test that goes looking for it can read it, as it can read your other
-files; the token works only while that session runs, and only for its four tools, none of which approves a rule. A
-session started with **Review shared rules only** gets no shell.
+its output, so a test result is not drawn as a check.
+
+**A test is code, and the session may have written it.** Test code can do whatever you can: read, change and delete
+your files inside the project and outside it, `.mind`, `.relate`, `.git` and `CLAUDE.md` included, which the
+session's own file tools may not touch; start other programs; use the network. There is no sandbox on Windows. The
+session also writes the files that decide what a test command runs (the `test` script in `package.json`, a
+`conftest.py` or `pytest.ini`, a project file), so `npm test` can run any command, and a test can stop the hook for
+the rest of the session. The rules limit the command line: a guard against mistakes, not a boundary for a session
+that means to get round them. What tests change is not recorded: only the session's own Write and Edit calls become
+file versions. The session's credentials are kept out of the tests' environment: the app puts neither the session's
+mind-host token nor the path of its private launch folder in Claude Code's environment, and gives both to the
+Constellate bridge by name in that folder's `mcp.json` instead; Claude Code removes the credentials it holds (on the
+Bitdeer route, `ANTHROPIC_AUTH_TOKEN`) from the environment of every program it starts. A test that goes looking can
+still find them: in that folder, whose path is on the command line of the Claude Code process that started it, and
+in that process's memory; it can also read Claude Code's own sign-in file. The token works only while that session
+runs, and only for its four tools, none of which approves a rule. Two more things the rules do not hide or stop: each
+refusal by the hook shows the session the path of its private launch folder, because Claude Code prints the hook's
+command line with it; and a test file a session leaves behind runs on the next `npm test`. A session started with
+**Review shared rules only** gets no shell.
 
 ## If something goes wrong
 
@@ -225,6 +239,7 @@ These are the problems seen while writing this page, or that the code shows.
 | `Startup arguments unavailable: Set a valid BITDEER_API_KEY in the launching process and check --claude-bitdeer-model.` | From the app: the key or the model name broke the rules above. `demo/live.ps1` checks the same rules first |
 | **Saved run; generation unavailable; history preserved.** in Inspector | The checkpoint demo runs once per workspace. The finished run stays readable. For a new run, start `pwsh demo/live.ps1` again without `-Workspace` |
 | A second window on the same workspace does not start | Each workspace has one writer. Close the first window |
+| *Running tests is off for this session: the test-command guard did not start.* beside **Start session…** or in the session's chat | Before it offers a session the shell for its tests, the app runs the hook that checks each command once, and it did not answer as it must within 15 seconds. The session was started without a shell: it still works with Read, Write and Edit and its four tools, but cannot run tests. Close the app and start it again, then start a new session. In the run log (`%LOCALAPPDATA%\Constellate\logs`), that session's `session/ended` line shows `testsOff` as true; the log does not say why the hook did not answer |
 
 ## Removing it
 

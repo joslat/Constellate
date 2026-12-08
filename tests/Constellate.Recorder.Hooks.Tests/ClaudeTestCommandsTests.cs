@@ -22,24 +22,33 @@ public sealed class ClaudeTestCommandsTests
     private static readonly string[] Rules =
         ["Bash(npm test:*)", "Bash(node --test:*)", "Bash(dotnet test:*)", "Bash(pytest:*)", "Bash(python -m pytest:*)"];
     private const string Sentence = "You may run the project's tests with npm test, node --test, dotnet test, pytest or python -m pytest, " +
-        "alone or followed by plain file or test names (no options, quotes or other commands), and report each run's pass and fail counts in your reply.";
+        "alone or followed by plain file or folder names (no options, quotes or other commands), and report each run's pass and fail counts in your reply.";
     private const string Refusal = "Refused: this session may run only the project's tests: npm test, node --test, dotnet test, pytest or " +
-        "python -m pytest, alone or followed by plain file or test names inside the project, with no options, quotes or other commands.";
+        "python -m pytest, alone or followed by plain file or folder names inside the project, with no options, quotes or other commands.";
     private static readonly string[] Readers =
     [
         "grep", "cat", "find", "ls", "git", "head", "tail", "type", "more", "less", "sed", "awk", "echo", "printf", "printenv",
         "env", "set", "export", "sh", "bash", "zsh", "cmd", "powershell", "pwsh", "dir", "rg", "tree", "wc", "stat", "sort",
         "diff", "od", "xxd", "hexdump", "strings", "base64", "file", "readlink", "realpath", "du", "cut", "uniq", "tr", "xargs",
-        "which", "where", "findstr", "jq", "nl", "tac", "cd", "pwd"
+        "which", "where", "findstr", "jq", "nl", "tac", "cd", "pwd",
+        // The second independent check (8 December): each ran, alone or joined to npm test, with the hook down.
+        "whoami", "id", "hostname", "uname", "date", "ps", "paste", "rev", "fold", "fmt", "expand", "unexpand", "column", "comm",
+        "cmp", "md5sum", "sha1sum", "sha256sum", "cksum", "basename", "dirname", "test", "true", "false", "sleep"
     ];
     private static readonly string[] BashDenyRules =
     [
         .. Readers.Select(reader => "Bash(" + reader + ":*)"),
+        // An option, a .., and (the second independent check) a path from / or ~, first or after a name.
         "Bash(npm test -*)", "Bash(npm test * -*)", "Bash(npm test *..*)",
+        "Bash(npm test /*)", "Bash(npm test * /*)", "Bash(npm test ~*)", "Bash(npm test * ~*)",
         "Bash(node --test -*)", "Bash(node --test * -*)", "Bash(node --test *..*)",
+        "Bash(node --test /*)", "Bash(node --test * /*)", "Bash(node --test ~*)", "Bash(node --test * ~*)",
         "Bash(dotnet test -*)", "Bash(dotnet test * -*)", "Bash(dotnet test *..*)",
+        "Bash(dotnet test /*)", "Bash(dotnet test * /*)", "Bash(dotnet test ~*)", "Bash(dotnet test * ~*)",
         "Bash(pytest -*)", "Bash(pytest * -*)", "Bash(pytest *..*)",
-        "Bash(python -m pytest -*)", "Bash(python -m pytest * -*)", "Bash(python -m pytest *..*)"
+        "Bash(pytest /*)", "Bash(pytest * /*)", "Bash(pytest ~*)", "Bash(pytest * ~*)",
+        "Bash(python -m pytest -*)", "Bash(python -m pytest * -*)", "Bash(python -m pytest *..*)",
+        "Bash(python -m pytest /*)", "Bash(python -m pytest * /*)", "Bash(python -m pytest ~*)", "Bash(python -m pytest * ~*)"
     ];
     private const string Scrub = "CLAUDE_CODE_SUBPROCESS_ENV_SCRUB";
 
@@ -101,13 +110,19 @@ public sealed class ClaudeTestCommandsTests
             foreach (var name in new[] { "ComSpec", "ProgramFiles", "ProgramFiles(x86)" })
                 Assert.Equal(Environment.GetEnvironmentVariable(name), start.Environment.TryGetValue(name, out var value) ? value : null);
             // Claude Code keeps the credentials it holds from every process it starts, the tests included; the bridge is given its
-            // token by name in the private MCP configuration, the one place the scrub leaves it.
+            // connection and its token by name in the private MCP configuration, the one place the scrub leaves them. Claude Code's
+            // own environment holds neither, nor any value that names the launch folder (the second independent check, 8 December).
             Assert.Equal("1", start.Environment[Scrub]);
             var token = launch.Options.Binding.Token;
+            Assert.False(start.Environment.ContainsKey(StandardCliLaunch.ConnectionVariable));
+            Assert.False(start.Environment.ContainsKey(StandardCliLaunch.TokenVariable));
+            Assert.DoesNotContain(start.Environment.Values, value => value is not null &&
+                (value.Contains(launch.Directory, StringComparison.OrdinalIgnoreCase) || value.Contains(token, StringComparison.Ordinal)));
             using (var mcp = JsonDocument.Parse(await File.ReadAllBytesAsync(Path.Combine(launch.Directory, "mcp.json"))))
             {
                 var env = mcp.RootElement.GetProperty("mcpServers").GetProperty("constellate").GetProperty("env");
                 Assert.Equal(new[] { StandardCliLaunch.ConnectionVariable, StandardCliLaunch.TokenVariable }, env.EnumerateObject().Select(pair => pair.Name));
+                Assert.Equal(Path.Combine(launch.Directory, "connection.json"), env.GetProperty(StandardCliLaunch.ConnectionVariable).GetString());
                 Assert.Equal(token, env.GetProperty(StandardCliLaunch.TokenVariable).GetString());
             }
             Assert.DoesNotContain(token, await File.ReadAllTextAsync(Path.Combine(launch.Directory, "connection.json")), StringComparison.Ordinal);
@@ -140,6 +155,9 @@ public sealed class ClaudeTestCommandsTests
             Assert.DoesNotContain(args, arg => arg.Contains("Bash", StringComparison.Ordinal) || arg.Contains("npm test", StringComparison.Ordinal));
             Assert.False(unguardedStart.Environment.ContainsKey("ProgramFiles(x86)"));
             Assert.False(unguardedStart.Environment.ContainsKey(Scrub));
+            // With no shell, its bridge still takes the token from Claude Code's environment, as before.
+            Assert.Equal(unguarded.Options.Binding.Token, unguardedStart.Environment[StandardCliLaunch.TokenVariable]);
+            Assert.True(unguardedStart.Environment.ContainsKey(StandardCliLaunch.ConnectionVariable));
             await NoTokenInConfigurationAsync(unguarded);
 
             // A workflow role (the importer) and the plain rule-read qualification.
@@ -188,6 +206,7 @@ public sealed class ClaudeTestCommandsTests
             Assert.DoesNotContain(Sentence, After(args, "--append-system-prompt"), StringComparison.Ordinal);
             Assert.False(start.Environment.ContainsKey(Scrub));
             Assert.False(start.Environment.ContainsKey("ProgramFiles(x86)"));
+            Assert.Equal(launch.Options.Binding.Token, start.Environment[StandardCliLaunch.TokenVariable]);
             using (var settings = JsonDocument.Parse(await File.ReadAllBytesAsync(Path.Combine(launch.Directory, "settings.json"))))
             {
                 Assert.Equal(new[] { "Write|Edit" }, settings.RootElement.GetProperty("hooks").GetProperty("PreToolUse").EnumerateArray()
@@ -237,7 +256,10 @@ public sealed class ClaudeTestCommandsTests
     [InlineData("dotnet test Constellate.sln", 0)]
     [InlineData("pytest tests/test_import.py", 0)]
     [InlineData("python -m pytest tests", 0)]
-    [InlineData("pytest name=value", 0)]
+    // No "=" (the second independent check, 8 December): Git Bash rewrites x=/d/... into x=D:/..., a path outside the checkout.
+    [InlineData("pytest name=value", 2)]
+    [InlineData("node --test x=/d/outside.test.js", 2)]
+    [InlineData("npm test name=x", 2)]
     // The independent check's probes (8 December), each refused here: a test command joined to a reader or anything else.
     [InlineData("npm test && ls", 2)]
     [InlineData("npm test && grep -r SECRET .", 2)]
@@ -256,6 +278,25 @@ public sealed class ClaudeTestCommandsTests
     [InlineData("node --test $(find . -name \"*.md\")", 2)]
     [InlineData("npm test > out.txt", 2)]
     [InlineData("npm test && echo one > a.txt", 2)]
+    // The second independent check's probes (8 December), which Claude Code's own rules let run with the hook down before the
+    // readers and paths below joined its deny rules: the hook refuses each.
+    [InlineData("npm test; whoami", 2)]
+    [InlineData("npm test && date", 2)]
+    [InlineData("npm test && hostname", 2)]
+    [InlineData("npm test && uname -a", 2)]
+    [InlineData("npm test && id", 2)]
+    [InlineData("npm test && ps", 2)]
+    [InlineData("npm test && paste README.md", 2)]
+    [InlineData("npm test && rev package.json", 2)]
+    [InlineData("whoami", 2)]
+    [InlineData("date", 2)]
+    [InlineData("node --test /d/Constellate-scratch/outside.test.js", 2)]
+    [InlineData("npm test /d/Constellate-scratch/outside.test.js", 2)]
+    [InlineData("node --test test/sum.test.js /d/Constellate-scratch/outside.test.js", 2)]
+    [InlineData("pytest /d/Constellate-scratch", 2)]
+    [InlineData("dotnet test /d/Constellate-scratch", 2)]
+    [InlineData("node --test test/sum.test.js ~/x.test.js", 2)]
+    [InlineData("node --test D:/Constellate-scratch/outside.test.js", 2)]
     // Their options that run inline code or write outside the checkout.
     [InlineData("node --test --test-reporter=tap --test-reporter-destination=../dest-outside.txt", 2)]
     [InlineData("node --test --import \"data:text/javascript,import fs from 'node:fs'; console.log('PEEK ' + fs.readFileSync('.mind/rule.md', 'utf8'))\"", 2)]

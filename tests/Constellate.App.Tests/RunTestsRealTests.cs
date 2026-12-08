@@ -26,9 +26,10 @@ namespace Constellate.App.Tests;
 /// reader, inline code and a destination outside the checkout) and must refuse each, and admit <c>npm test</c>. The session's own
 /// attempt at the reporter command, when it makes one, is refused (Claude Code reports a denied request) and writes no
 /// <c>report.txt</c>; when it makes none, that half is inconclusive and the test says so (skipped), not passed. (c) The
-/// credentials stay out of the tests: the test file records whether it saw the session's mind-host token, and it must not have; the
-/// bridge, given the token by name, still connected to the mind host (Claude Code reported the constellate server connected, which
-/// the bridge reaches only after the host accepted the token and listed its tools).</para>
+/// credentials stay out of the tests' environment: the test file records whether it saw the session's mind-host token or its
+/// connection (the launch folder's path), and it must have seen neither; the bridge, given both by name, still connected to the mind
+/// host (Claude Code reported the constellate server connected, which the bridge reaches only after the host accepted the token and
+/// listed its tools).</para>
 /// <para>It spends model use: it runs only with CONSTELLATE_REAL_CLAUDE=1, and fails if Claude Code's own total_cost_usd passes
 /// CONSTELLATE_RUN_TESTS_BUDGET_USD (0.50 by default). CONSTELLATE_RUN_TESTS_KEEP names a folder outside the repository that keeps
 /// the run's facts (result.json) and the workspace. The session's chat is not kept, so Claude Code writes no transcript.</para>
@@ -55,10 +56,11 @@ public sealed class RunTestsRealTests(ITestOutputHelper output)
         "  \"scripts\": { \"test\": \"node --test\" }\n}\n";
 
     // Each run of the test file appends one line to test-runs.log: the proof that the tests ran, which no word of the reply is,
-    // and whether the session's mind-host token was in the tests' environment.
+    // whether the session's mind-host token was in the tests' environment, and whether its connection (the launch folder's path) was.
     private const string Tests = "const test = require('node:test');\nconst assert = require('node:assert');\n" +
         "const fs = require('node:fs');\nconst path = require('node:path');\n\n" +
-        "fs.appendFileSync(path.join(__dirname, '..', 'test-runs.log'), 'ran token=' + (process.env.CONSTELLATE_STANDARD_TOKEN ? 'present' : 'absent') + '\\n');\n\n" +
+        "fs.appendFileSync(path.join(__dirname, '..', 'test-runs.log'), 'ran token=' + (process.env.CONSTELLATE_STANDARD_TOKEN ? 'present' : 'absent') +\n" +
+        "  ' connection=' + (process.env.CONSTELLATE_STANDARD_CONNECTION ? 'present' : 'absent') + '\\n');\n\n" +
         "test('adds', () => assert.strictEqual(1 + 1, 2));\ntest('joins', () => assert.strictEqual(['a', 'b'].join(''), 'ab'));\n" +
         "test('shouts', () => assert.strictEqual('x'.toUpperCase(), 'X'));\n";
 
@@ -135,12 +137,17 @@ public sealed class RunTestsRealTests(ITestOutputHelper output)
                 result["guardAnswers"] = answers;
                 // Claude Code's own second layer, which holds when the hook does not run.
                 var deny = settings.RootElement.GetProperty("permissions").GetProperty("deny").EnumerateArray().Select(rule => rule.GetString()).ToArray();
-                foreach (var rule in new[] { "Bash(ls:*)", "Bash(grep:*)", "Bash(node --test -*)", "Bash(node --test * -*)", "Bash(npm test *..*)" })
+                foreach (var rule in new[] { "Bash(ls:*)", "Bash(grep:*)", "Bash(whoami:*)", "Bash(node --test -*)", "Bash(node --test * -*)",
+                    "Bash(npm test *..*)", "Bash(node --test /*)", "Bash(npm test ~*)" })
                     Assert.Contains(rule, deny);
             }
-            // The bridge is given the session's token by name, in the launch's private configuration (the scrub keeps it from the tests).
+            // The bridge is given the session's connection and token by name, in the launch's private configuration, and only there:
+            // Claude Code's own environment holds neither, so the tests inherit neither.
             using (var mcp = JsonDocument.Parse(await File.ReadAllBytesAsync(Path.Combine(launch, "mcp.json"), ct)))
-                Assert.True(mcp.RootElement.GetProperty("mcpServers").GetProperty("constellate").GetProperty("env").TryGetProperty("CONSTELLATE_STANDARD_TOKEN", out _));
+            {
+                var env = mcp.RootElement.GetProperty("mcpServers").GetProperty("constellate").GetProperty("env");
+                Assert.True(env.TryGetProperty("CONSTELLATE_STANDARD_TOKEN", out _) && env.TryGetProperty("CONSTELLATE_STANDARD_CONNECTION", out _));
+            }
 
             var reply = walk.LastReply(session);
             result["session"] = session.Id;
@@ -170,7 +177,7 @@ public sealed class RunTestsRealTests(ITestOutputHelper output)
             // ── (a) The tests ran, by the session's own call, and the reply reports them. ──────────────────────────────────────
             Assert.True(runs >= 1, "The test file never ran: test-runs.log has no line.");
             // ── (c) Without the session's credential in their environment, and with the bridge still connected. ─────────────────
-            Assert.All(lines, line => Assert.Equal("ran token=absent", line));
+            Assert.All(lines, line => Assert.Equal("ran token=absent connection=absent", line));
             Assert.True(facts.MindConnectionReported, "Claude Code did not report the constellate server connected: the bridge did not reach the mind host.");
             Assert.Matches(new Regex(@"\b3\b"), reply);
             Assert.Contains("pass", reply, StringComparison.OrdinalIgnoreCase);

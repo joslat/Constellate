@@ -442,13 +442,13 @@ should be able to run its tests and report back".
 Built on `lane/run-tests`, from `main`. A coding session (the form Start a session, without **Review shared rules only**) is
 offered Claude Code's Bash tool for its tests and nothing else (`ClaudeTestCommands` in `Constellate.Recorder.Hooks`, the one
 place the rules are kept). Allowed: exactly `npm test`, `node --test`, `dotnet test`, `pytest` or `python -m pytest`, alone or
-followed by plain relative file or test names, one space or tab apart; a name is letters, digits and `_ . / = -`, does not start
+followed by plain relative file or folder names, one space or tab apart; a name is letters, digits and `_ . / -`, does not start
 with `-` or `/`, and holds no `..`. Everything else is refused without a prompt (`--permission-prompts none`,
 `denyInsteadOfPrompting`), in three layers Claude Code runs: a PreToolUse hook (`ClaudeTestCommandHook`, run with the helper the
 file hooks already use) that applies that rule to every Bash call; one allow rule per test command; and deny rules for the
 readers and shells Claude Code would otherwise let through as read-only with no rule (`ls`, `cat`, `grep -r`, `find`,
-`git log` and the like, which read past the Read deny rules on `.relate` and `.mind`), and for any option or `..` after a test
-command. Before Bash is offered, the launcher runs the staged hook on `npm test && ls`, which it must refuse, and `npm test`,
+`git log`, `whoami`, `date` and the like, which read past the Read deny rules on `.relate` and `.mind`), and for any option, `..`,
+or path from `/` or `~` after a test command. Before Bash is offered, the launcher runs the staged hook on `npm test && ls`, which it must refuse, and `npm test`,
 which it must admit; if it does not, the session starts without Bash and its chat says *Running tests is off for this session:
 the test-command guard did not start.* npm needs `ComSpec` and `dotnet test` needs `ProgramFiles(x86)`, which the launch's
 cleared environment did not pass: this session alone now gets them, with `ProgramFiles`. Its standing text says what it may run
@@ -456,12 +456,21 @@ in one sentence and asks it to report each run's pass and fail counts. A rule re
 hand-over recipient get no Bash. A Bash call is recorded and drawn as any tool call is (its name and its frames, never its
 command or its output), so a test result is not drawn as a check.
 
-What this does not limit: a test runner runs the project's code, which the session may have written, with the rights of the
-person who started the app; test code can read their files and use the network, and there is no sandbox on Windows. The
-credentials are kept from it: the session runs with `CLAUDE_CODE_SUBPROCESS_ENV_SCRUB=1`, so Claude Code removes its mind-host
-token and a route's `ANTHROPIC_AUTH_TOKEN` from every program it starts, and the bridge is given the token by name in the launch's
-private `mcp.json`. No contract changes. It reaches `main` only after the full app tests pass and an agent that did not write it
-has checked it.
+What this does not limit: test code, which the session may have written, can do whatever the person who started the app can,
+and there is no sandbox on Windows. It can read, change and delete their files inside the project and outside it, `.mind`,
+`.relate`, `.git` and `CLAUDE.md` included, which the session's own file tools may not touch; start other programs; use the
+network. The session also writes the files that decide what a test command runs (the `test` script in `package.json`, a
+`conftest.py` or `pytest.ini`, a project file), so `npm test` can run any command, a test file it leaves behind runs on the next
+`npm test`, and a test can stop the hook for the rest of the session. The rules limit the command line: a guard against
+mistakes, not a boundary for a session that means to get round them. What tests change is not recorded: only the session's own
+Write and Edit calls become file versions. The session's credentials are kept out of the tests' environment, though a test that
+goes looking can still find them: the launch puts neither the mind-host token nor the connection that names the private launch
+folder in Claude Code's own environment, and gives both to the bridge by name in that folder's `mcp.json`; the session runs with
+`CLAUDE_CODE_SUBPROCESS_ENV_SCRUB=1`, so Claude Code removes a route's `ANTHROPIC_AUTH_TOKEN` from every program it starts. The
+folder's path is on Claude Code's command line and the token is in its memory, and a test can read both, as it can Claude Code's
+own sign-in file. Each refusal by the hook shows the model the launch folder's path, because Claude Code prints the hook's
+command line with it. No contract changes. It reaches `main` only after the full app tests pass and an agent that did not write
+it has checked it.
 
 The independent check of the lane (8 December, the real Claude Code 2.1.337 with Haiku) found it not safe as first built: the hook
 admitted anything starting with a test command and left joins to Claude Code, which ran a join when every other part was a
@@ -472,3 +481,22 @@ rules, the launch check of the hook and the scrub above are the fix. Re-run with
 hook, and again by Claude Code's deny rules with the hook crashing (all 21 joins and options), missing or too slow (`ls`,
 `grep -r`). `npm test` still ran once and its counts were reported, the tests saw neither token, and Claude Code on a stand-in
 route (a local fake of the model endpoint) still authenticated with its own.
+
+A second independent check (8 December) found no code that had to change with the hook running, but the documents claimed too
+much. With the hook crashed, missing or slow, Claude Code still ran a test command joined to a command it counts as read-only
+(`npm test; whoami`, `&& date`, `&& paste README.md`), such commands alone, and test commands given a path outside the project
+(`node --test /d/.../x.test.js`, `node --test ~/x.test.js`, `pytest /d/<dir>`); test code read and changed `.mind` and `.relate`,
+wrote `CLAUDE.md` and files outside the checkout, planted a Git hook, read the launch's `mcp.json` with the token through the
+connection path in its environment, and found the token in the environment of the Claude Code process above it. The fix: deny
+rules for 25 more readers (`whoami` to `sleep`) and for a path from `/` or `~` after each test command; the launch no longer puts
+the connection or the token in Claude Code's environment for a session that may run tests (its bridge has both from
+`mcp.json`); `=` is no longer a name character, because Git Bash rewrites `x=/d/...` into `x=D:/...`; and the documents say what
+Claude Code's own rules refuse without the hook and what they do not, what test code can do, and where a test can still find
+the credentials. Re-run with the product's own launch and the stand-in endpoint, the hook crashing: every gap above was refused
+and `npm test` still ran; still running were joins to other commands Claude Code counts as read-only (`npm test && nproc`,
+`&& arch`, `&& seq 3`, `&& df`, `&& locale`), `nproc` and `seq 3` alone, `node --test $HOME/x.test.js`, and `npm test 2>&1`,
+which the documents now allow for. With the hook running, the tests' environment held neither the token nor the connection, nor
+any value naming the launch folder, and Claude Code's environment held neither; a stand-in for the bridge, started from the
+product's `mcp.json` entry, received both and was reported connected. A test could still read the launch folder's path on Claude
+Code's command line, the token in the `mcp.json` there, and the token in Claude Code's memory. With the real Claude Code and
+Haiku (`RunTestsRealTests`, US$0.0013), the tests saw neither and the bridge reached the mind host.

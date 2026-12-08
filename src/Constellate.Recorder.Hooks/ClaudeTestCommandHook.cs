@@ -9,9 +9,13 @@ namespace Constellate.Recorder.Hooks;
 /// joined commands, options and the commands Claude Code would let through as read-only included. Exit code 2 is Claude Code's
 /// "block this call"; anything it cannot read is refused the same way. It records nothing and reads nothing but its input.
 /// <para>Claude Code treats a hook that is missing, crashes or times out as a non-blocking error and runs the call anyway (observed
-/// with Claude Code 2.1.337, 8 December). So the launcher runs the staged hook before it offers Bash (<see cref="StartsAsync"/>),
-/// and the deny rules (<see cref="ClaudeTestCommands.DenyRules"/>) still refuse joined commands, options, <c>..</c> and the readers
-/// when it does not run during the session.</para>
+/// with Claude Code 2.1.337, 8 December). So the launcher runs the staged hook before it offers Bash (<see cref="StartsAsync"/>).
+/// If it stops answering during a session (it crashes, its file is gone, or it takes over <see cref="TimeoutSeconds"/> seconds),
+/// Claude Code's own rules (<see cref="ClaudeTestCommands.DenyRules"/>) still refuse any option, <c>..</c>, a redirection to a file
+/// or <c>$(…)</c>, the readers and shells they name alone or joined to a test command, and any path into <c>.mind</c>,
+/// <c>.relate</c> or <c>.git</c>. They do not refuse everything this hook does: a test command joined to another command Claude
+/// Code counts as read-only, or given a path outside the project, then runs (the second independent check and the fix's own
+/// probes, 8 December: <c>npm test &amp;&amp; nproc</c>, <c>node --test $HOME/x.test.js</c>).</para>
 /// </summary>
 internal static class ClaudeTestCommandHook
 {
@@ -39,7 +43,7 @@ internal static class ClaudeTestCommandHook
     /// <summary>What the session is told when a call is refused.</summary>
     internal static string Refusal { get; } = "Refused: this session may run only the project's tests: " +
         string.Join(", ", ClaudeTestCommands.Commands.Take(ClaudeTestCommands.Commands.Count - 1)) + " or " + ClaudeTestCommands.Commands[^1] +
-        ", alone or followed by plain file or test names inside the project, with no options, quotes or other commands.";
+        ", alone or followed by plain file or folder names inside the project, with no options, quotes or other commands.";
 
     /// <summary>
     /// Runs the staged hook as Claude Code will (the same executable, helper and verb, Claude Code's input on its standard input)

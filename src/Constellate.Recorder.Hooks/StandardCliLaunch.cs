@@ -166,8 +166,8 @@ public sealed class StandardCliLaunch
             if (brief.MayRunTests)
                 launch.testGuardStarted = await ClaudeTestCommandHook.StartsAsync(options.Dotnet, launch.FileCapture.HelperAssembly, OsEnvironment, ct);
         }
-        // The bridge's own connection, and, for a session that may run its tests, its token by name: Claude Code removes the token
-        // from every process it starts there (ClaudeTestCommands.ScrubVariable), the bridge included unless it is named here.
+        // The bridge's own connection, and, for a session that may run its tests, its token by name: that session's Claude Code has
+        // neither in its own environment (StartInfo), so no test inherits them, and the bridge has them only from here.
         var bridgeEnvironment = new Dictionary<string, string> { [ConnectionVariable] = Path.Combine(run, "connection.json") };
         if (launch.RunsTests) bridgeEnvironment[TokenVariable] = options.Binding.Token;
         var args = new[] { options.BridgeAssembly, coding is null && !selectedCheckout ? "bridge" : "bridge-owned", "--connection-env", ConnectionVariable };
@@ -309,7 +309,8 @@ public sealed class StandardCliLaunch
         }
         OsEnvironment(start);
         // What the test runners need, for the one session that may run them (ClaudeTestCommands.EnvironmentVariables), and Claude
-        // Code's switch that keeps the credentials below from every process it starts, the tests included (ScrubVariable).
+        // Code's switch that keeps the credentials it holds (a route's, below) from every process it starts, the tests included
+        // (ScrubVariable).
         if (RunsTests)
         {
             foreach (var name in ClaudeTestCommands.EnvironmentVariables)
@@ -317,8 +318,14 @@ public sealed class StandardCliLaunch
             start.Environment[ClaudeTestCommands.ScrubVariable] = "1";
         }
         options.BitdeerRoute?.Apply(start);
-        start.Environment[ConnectionVariable] = Path.Combine(Directory, "connection.json");
-        start.Environment[TokenVariable] = options.Binding.Token;
+        // A session that may run its tests gets neither its connection nor its token in Claude Code's own environment: its bridge is
+        // given both in the private MCP configuration, and a test then finds neither the launch folder's path in what it inherits nor
+        // the token in the environment of the Claude Code process that started it (the second independent check, 8 December).
+        if (!RunsTests)
+        {
+            start.Environment[ConnectionVariable] = Path.Combine(Directory, "connection.json");
+            start.Environment[TokenVariable] = options.Binding.Token;
+        }
         return start;
     }
 

@@ -81,13 +81,15 @@ for you. If you have no Claude account, the setup page has a second route, throu
 Each session the app starts runs Claude Code with the model you choose in its form (Sonnet or Haiku), at low effort,
 without your own Claude Code settings. It can read, write and edit files in the workspace, and use Constellate's four
 tools. Since 8 December it can also run the project's tests, and only its tests: exactly `npm test`, `node --test`,
-`dotnet test`, `pytest` or `python -m pytest`, alone or followed by plain file or test names inside the project, with
-no options, quotes or other commands joined to them; everything else is refused without asking. If the app cannot
-start the guard that checks this, the session gets no shell and its chat says so. It reports the counts in its reply.
-Tests run with your rights: test code can read your files and use the network, and there is no sandbox on Windows; the
-session's credentials are kept from it ([Set up on Windows](../setup-windows.md) says how). The sessions in the
-pictures ran on 7 December, before that: they had no shell, wrote tests they could not run, and said so in their
-reports.
+`dotnet test`, `pytest` or `python -m pytest`, alone or followed by plain file or folder names inside the project,
+with no options, quotes or other commands joined to them. A guard the app gives each session refuses everything else
+without asking; if it stops answering during a session, Claude Code's own rules still refuse much of it, not all
+([Set up on Windows](../setup-windows.md) says which). If the app cannot start the guard, the session gets no shell
+and its chat says so. It reports the counts in its reply.
+Tests run with your rights: test code, which the session may have written, can do whatever you can, and there is no
+sandbox on Windows. The session's credentials are kept out of the tests' environment, though a test that goes looking
+can still find them ([Set up on Windows](../setup-windows.md) says what that means). The sessions in the pictures ran
+on 7 December, before that: they had no shell, wrote tests they could not run, and said so in their reports.
 
 ### Get the code
 
@@ -761,7 +763,7 @@ In the run it sent three follow-ups to Coding 2, each turn succeeded, and it sto
 
 The sessions wrote unit tests and an integration test, but could not run them: on 7 December they had no shell. They
 said so. Coding 2 reported: *"I can't run anything in this session because Bash is disabled."* Since 8 December a
-session may run its tests, and only its tests (a test command alone or with plain file or test names, nothing joined
+session may run its tests, and only its tests (a test command alone or with plain file or folder names, nothing joined
 to it, no options), and reports the counts in its reply.
 
 **What it never does.** It never approves a rule. It never answers a permission prompt. It never writes to a session
