@@ -34,6 +34,8 @@ internal static partial class ControlledHandoffFileChild
         var rootScenario = root.TryGetProperty("RootHookScenario", out var rootMode) ? rootMode.GetString() : null;
         var rootOnly = root.TryGetProperty("RootHookReadOnly", out var rootReadOnly) && rootReadOnly.GetBoolean();
         if ((rootScenario is not null || rootOnly) && (!productionResultOnly || schemaOnly)) return 31;
+        var rootCommitGate = root.TryGetProperty("RootHookCommitGate", out var commitGate) && commitGate.GetBoolean();
+        if (rootCommitGate && rootScenario != "paired") return 31;
         using var input = new MemoryStream(); await Console.OpenStandardInput().CopyToAsync(input, ct);
         var wire = input.ToArray();
         if (root.TryGetProperty("SchemaTaskIdJson", out var jsonFlag) && jsonFlag.ValueKind is not (JsonValueKind.True or JsonValueKind.False)) return 31;
@@ -120,6 +122,7 @@ internal static partial class ControlledHandoffFileChild
             if (packet.IsError == true) return 34;
             EmitReturn(native, "rule", packet.Content);
             EmitSchemaProgress(root, native, 2);
+            if (rootCommitGate) { await HoldRootCommitAsync(settings.RootElement, rootInputs[1], evidence, ct); return 38; }
             foreach (var rootInput in rootInputs.Skip(1)) rootExits.Add(await ControlledRootHookScenario.InvokeAsync(settings.RootElement, checkout, rootInput, ct));
             if (rootInputs.Length != 0) await WriteNewAsync(Path.Combine(evidence, "root-helper-exits.json"), JsonSerializer.SerializeToUtf8Bytes(rootExits), ct);
             if (root.TryGetProperty("SchemaRejectedWriteA", out var rejectedWrite) && rejectedWrite.ValueKind == JsonValueKind.True)
@@ -190,6 +193,29 @@ internal static partial class ControlledHandoffFileChild
             }
         }
     }
+    // Authored stand-in for one root-hook helper held inside its two-file candidate commit. Like a helper, it runs inside
+    // the CLI process tree, so a tree stop during the hold interrupts the commit exactly where a real helper would stop.
+    private static async Task HoldRootCommitAsync(JsonElement settings, byte[] input, string evidence, CancellationToken ct)
+    {
+        var handler = settings.GetProperty("hooks").GetProperty("Stop")[0].GetProperty("hooks")[0];
+        var config = await ClaudeRootHookFiles.ConfigurationAsync(handler.GetProperty("args")[3].GetString()!, ct);
+        await WaitForFileAsync(Path.Combine(evidence, "root-commit-start"), ct);
+        await using (var gate = await ClaudeFileCaptureFiles.LockAsync(config.Directory, ct))
+        {
+            var previous = await ClaudeRootHookFiles.ReadAsync(config, ct);
+            var ordinal = previous.Count + 1; var prefix = ordinal.ToString("D8", System.Globalization.CultureInfo.InvariantCulture);
+            var row = new ClaudeRootHookCandidate(1, config.Run, ordinal, DateTimeOffset.UtcNow,
+                ClaudeFileCaptureFiles.Digest(previous[^1].Descriptor), ClaudeFileCaptureFiles.Digest(input), input.Length);
+            var candidates = Path.Combine(config.Directory, "candidates");
+            await ClaudeSubagentHookFiles.WriteNewAsync(Path.Combine(candidates, prefix + ".bytes"), input, ct);
+            await WriteNewAsync(Path.Combine(evidence, "root-commit-entered"), Encoding.ASCII.GetBytes(Environment.ProcessId.ToString(System.Globalization.CultureInfo.InvariantCulture)), ct);
+            await WaitForFileAsync(Path.Combine(evidence, "root-commit-release"), ct);
+            await ClaudeSubagentHookFiles.WriteNewAsync(Path.Combine(candidates, prefix + ".json"), JsonSerializer.SerializeToUtf8Bytes(row, ClaudeRootHookFiles.Json), ct);
+        }
+        await Task.Delay(Timeout.Infinite, ct); // Only the owner's tree stop ends this stand-in CLI.
+    }
+    private static async Task WaitForFileAsync(string path, CancellationToken ct)
+    { while (!File.Exists(path)) await Task.Delay(10, ct); }
     private static async Task WriteNewAsync(string path, byte[] bytes, CancellationToken ct)
     {
         await using var stream = new FileStream(path, FileMode.CreateNew, FileAccess.Write, FileShare.None);
