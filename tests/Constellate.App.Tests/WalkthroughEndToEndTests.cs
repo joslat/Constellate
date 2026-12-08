@@ -670,9 +670,10 @@ public sealed class WalkthroughEndToEndTests(ITestOutputHelper output)
         /// <summary>
         /// The owner starts a session from the window's form, with file tools, and its first turn finishes. The form's default
         /// place is kept (the open task when there is one, a new task otherwise) unless <paramref name="newTask"/> chooses a
-        /// new task. The default is checked on every start.
+        /// new task. The default is checked on every start. With <paramref name="firstTurn"/> false it returns once the session
+        /// is recorded, without waiting for its first turn (the W14 lab watches the turns itself, for up to 12 minutes).
         /// </summary>
-        internal async Task<SessionNode> StartSessionAsync(string brief, bool keepChat = false, bool newTask = false)
+        internal async Task<SessionNode> StartSessionAsync(string brief, bool keepChat = false, bool newTask = false, bool firstTurn = true)
         {
             Controller.SetView(ReplayView.Timeline);
             Settle();
@@ -699,9 +700,11 @@ public sealed class WalkthroughEndToEndTests(ITestOutputHelper output)
             Settle();
             Click(Find<Button>(form, "ConfirmOwnedSession"));
             SessionNode? Started() => Controller.Scene.Sessions.Values.SingleOrDefault(session => !earlier.Contains(session.Id));
-            await UntilAsync(() => Started() is { } session && Owner.OwnedBriefControls(session).Activity.CanFollowUp &&
-                Controller.Document.Records.Any(record => record.Event.Kind == SceneKind.TurnEnded && record.Event.Session == session.Id),
-                "the session's first turn finished");
+            if (firstTurn)
+                await UntilAsync(() => Started() is { } session && Owner.OwnedBriefControls(session).Activity.CanFollowUp &&
+                    Controller.Document.Records.Any(record => record.Event.Kind == SceneKind.TurnEnded && record.Event.Session == session.Id),
+                    "the session's first turn finished");
+            else await UntilAsync(() => Started() is not null, "the session started");
             var started = Started()!;
             if (open is not null && !newTask)
             {
