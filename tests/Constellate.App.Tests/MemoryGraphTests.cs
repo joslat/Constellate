@@ -360,8 +360,12 @@ public sealed class MemoryGraphTests
             Click(Find<Button>(memory, "MemoryGraphRelationships"));
             var received = mixed.Children.OfType<Button>().First(button => button.Tag is MemoryGraphSelection { Edge.Type: "RECEIVED" });
             Click(received);
+            // The List layout opens on the rules whatever the graph has selected (8 December); Records lists the selection's record.
             Click(Find<Button>(memory, "MemoryLayoutList"));
             Assert.False(canvas.IsEffectivelyVisible);
+            Assert.True(memory.IsWorkspaceList);
+            Assert.Equal("Records", Find<Button>(memory, "MemoryListContent").Content);
+            Click(Find<Button>(memory, "MemoryListContent"));
             Assert.False(memory.IsWorkspaceList);
             Assert.Equal("Rules", Find<Button>(memory, "MemoryListContent").Content);
             Assert.Contains(Find<StackPanel>(memory, "MemoryGraphDetails").GetLogicalDescendants().OfType<TextBlock>(), item => item.IsEffectivelyVisible &&
@@ -444,6 +448,83 @@ public sealed class MemoryGraphTests
                 item.Text == controller.Scene.Rules["checkpoint-r2"].Text);
         }
         finally { window.Close(); }
+    }
+
+    /// <summary>
+    /// The fresh-install walkthrough found the Memory list on its records (8 December), so its rule cards, where Keep as a personal
+    /// rule… is, were not there. It opens on the rules, also after a selection made in the graph, and saves nothing until you
+    /// choose; the Rules and Records button saves your choice, a window opened on the same settings opens on it, and a variable
+    /// that fixes the setting wins.
+    /// </summary>
+    [AvaloniaFact]
+    public void TheMemoryListOpensOnTheRulesUnlessYouChoseTheRecordsAndKeepsYourChoice()
+    {
+        using var folder = new RunLogTests.Folder();
+        var path = Path.Combine(folder.Root, "settings.json");
+        var settings = new AppSettings(path, _ => null);
+        Assert.Equal(SettingsCatalog.Rules, settings.Value(SettingsCatalog.MemoryList));
+        var (window, memory) = OpenMemory(settings);
+        try
+        {
+            Assert.True(memory.IsWorkspaceList);
+            Assert.Equal("Records", Find<Button>(memory, "MemoryListContent").Content);
+            Assert.True(Find<Button>(memory, "MemoryDecision0").IsEffectivelyVisible);
+            // A record selected in the graph does not turn the list to the records.
+            Click(Find<Button>(memory, "MemoryLayoutMixed"));
+            Click(Find<StackPanel>(memory, "MemoryGraphRecords").Children.OfType<Button>().First());
+            Assert.NotEqual(default(MemoryGraphSelection), memory.CurrentGraphSelection);
+            Click(Find<Button>(memory, "MemoryLayoutList"));
+            Assert.True(memory.IsWorkspaceList);
+            Assert.True(Find<Button>(memory, "MemoryDecision0").IsEffectivelyVisible);
+            Assert.False(File.Exists(path));
+
+            // Your choice is saved, in its saved form.
+            Click(Find<Button>(memory, "MemoryListContent"));
+            Assert.False(memory.IsWorkspaceList);
+            Assert.Equal("Rules", Find<Button>(memory, "MemoryListContent").Content);
+            Assert.Equal(SettingsCatalog.Records, settings.Value(SettingsCatalog.MemoryList));
+            using var saved = JsonDocument.Parse(File.ReadAllText(path));
+            Assert.Equal(SettingsCatalog.Records, saved.RootElement.GetProperty(SettingsCatalog.MemoryList).GetString());
+        }
+        finally { window.Close(); }
+
+        // A window opened on the same settings opens on your choice; the button takes it back to the rules, and that is saved.
+        var again = new AppSettings(path, _ => null);
+        (window, memory) = OpenMemory(again);
+        try
+        {
+            Assert.False(memory.IsWorkspaceList);
+            Assert.Equal("Rules", Find<Button>(memory, "MemoryListContent").Content);
+            Click(Find<Button>(memory, "MemoryListContent"));
+            Assert.True(memory.IsWorkspaceList);
+            Assert.Equal(SettingsCatalog.Rules, new AppSettings(path, _ => null).Value(SettingsCatalog.MemoryList));
+        }
+        finally { window.Close(); }
+
+        // CONSTELLATE_MEMORY_LIST fixes it: the list opens on it, and the button changes this window only.
+        var fixedHere = new AppSettings(path, name => name == "CONSTELLATE_MEMORY_LIST" ? "Records" : null);
+        (window, memory) = OpenMemory(fixedHere);
+        try
+        {
+            Assert.False(memory.IsWorkspaceList);
+            Click(Find<Button>(memory, "MemoryListContent"));
+            Assert.True(memory.IsWorkspaceList);
+            Assert.Equal(SettingsCatalog.Rules, new AppSettings(path, _ => null).Value(SettingsCatalog.MemoryList));
+        }
+        finally { window.Close(); }
+
+        static (Window Window, MemoryView Memory) OpenMemory(AppSettings settings)
+        {
+            var controller = new ReplayController(ReplayTests.Story());
+            controller.ShowMoment(StoryMoment.Passing);
+            controller.SetView(ReplayView.Memory);
+            var window = new MainWindow(controller, null, settings) { Width = 1440, Height = 900 };
+            window.Show();
+            Settle();
+            var memory = Find<MemoryView>(window, "LedgerMemoryView");
+            memory.ReducedMotion = true;
+            return (window, memory);
+        }
     }
 
     private static T Find<T>(Control control, string name) where T : Control =>

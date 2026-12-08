@@ -361,7 +361,7 @@ Check and Artifact properties remain nullable where observations are absent.
 | SessionEndRequested | Task id reference, Session id reference, reason = user-request | none | owned mind host or explicit applied recorded replay: end request time on the owned session |
 | TaskArchiveChanged | Task id reference, archived boolean, previous archive action source or null | none | owned mind host or explicit applied recorded replay: retain the task and apply its new archive state |
 | SessionCommandRequested | Task and Session id references, Command with id, action and text or target. A follow-up can reference its exact rule revision | none | owned mind host or explicit applied recorded replay: record the user's follow-up, rule delivery or interrupt request |
-| SessionCommandObserved | Command with id and fact, Native with session, ordinal and digest for native facts only | none | owned Claude process observer or explicit applied recorded replay: retain a skipped dispatch, correlated input, control reply or turn result |
+| SessionCommandObserved | Command with id and fact, Native with session, ordinal and digest for native facts only | none | owned Claude process observer or explicit applied recorded replay: retain a skipped dispatch, correlated input, control reply, turn result, or the end of its process before any of them |
 | SessionStarted | empty object | role: nonblank string or null; Task id reference; closed Native reference | trusted recorder/replay: Session at envelope At, RUN_ON, explicit WORKS_ON; absent/null role remains not reported |
 | SessionEnded | empty object | origin = owned-delete-ack | trusted recorder/replay: ended = envelope At; supplied origin identifies the observed deletion acknowledgement |
 | ToolReturned decision delivery | tool = read_decision, key, Packet id reference, Revision id reference, basis = tool returned | none | authorized delivery source/replay: Packet, INCLUDES, RECEIVED |
@@ -671,6 +671,7 @@ the `Command` object. The source is
 | `echo` | `input-echo` | The owned CLI reports a replayed user input with the follow-up's UUID and exact text. |
 | `control` | `control-accepted`, `control-rejected` | A control response with the original interrupt request UUID. |
 | `result` | `turn-succeeded`, `turn-failed` | The one result for the follow-up's bound turn. It must match the input echo's native session and follow its original frame ordinal. |
+| `end` | `process-ended` | The original owner observed the exit of the process the command was sent to, or saved for, and no concluding fact had been recorded for it (8 December). No `Native`; an optional closed `Ended: { reason }`: `time-limit`, `stopped` or `exited`. |
 
 The store associates observations with the same workspace, task, session
 and original request. Echo and result belong to follow-ups. Control belongs
@@ -690,6 +691,17 @@ The target result describes how the turn finished and supplies no evidence
 that the interrupt caused it. Missing acknowledgements or results stay
 unconfirmed. A request receipt supplies no evidence that stdin was written.
 None of these facts records process exit, rule approval or a new rule delivery.
+
+`process-ended` (8 December; see [the decision record](../../docs/contract-decisions-process-ended.md)) is the owner's
+observation that the process a command was sent to, or saved for, has ended, and that no result, control reply or skip was
+recorded for the command. It says nothing of how the turn went. Its envelope time is the exit the owner observed. It may
+say why, in one closed word, only what the owner itself saw: `time-limit` (Constellate stopped the process at the run's time
+limit), `stopped` (Constellate stopped it otherwise: End Session, or the app closing) or `exited` (the process exited by
+itself). It concludes the command as a result does: the store sets `processEnded` (and `processEndReason`) on the
+SessionCommand, admits the next follow-up or interrupt, and refuses any later fact for that command and any end for a
+command that already has its concluding fact. It carries no native frame, so the owner may record it from a scope whose
+process never reported its session, or after that process is gone, when a kept chat is resumed (the exit the private record
+holds, which came after the command was sent). Without an observed exit nothing is recorded, and the command stays open.
 
 Only the in-process `constellate-session-commands` owner with
 `TaskLifecycle` and `HostIdentity` can apply these payloads. The host binds

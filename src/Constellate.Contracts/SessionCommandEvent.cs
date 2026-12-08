@@ -124,6 +124,20 @@ public static class SessionCommandEvent
     public const string TurnSucceeded = "turn-succeeded";
     public const string TurnFailed = "turn-failed";
 
+    /// <summary>
+    /// The owned process this command was sent to, or saved for, ended, and no result for the command was recorded (8 December;
+    /// see docs/contract-decisions-process-ended.md). Observed by the process owner when it saw the process exit. It concludes
+    /// the command, as a result does, so that the chat can be continued in a new turn. It never says how the turn went.
+    /// </summary>
+    public const string ProcessEnded = "process-ended";
+
+    /// <summary>Why the process ended, when its owner observed it: Constellate stopped it at the run's time limit.</summary>
+    public const string EndedAtTimeLimit = "time-limit";
+    /// <summary>Constellate stopped the process for another reason: End Session, or the app closing.</summary>
+    public const string EndedStopped = "stopped";
+    /// <summary>The process exited by itself.</summary>
+    public const string EndedExited = "exited";
+
     public static string RequestSource(Guid commandId) => "host:session-command:" + commandId.ToString("D");
 
     public static string RulePacket(Guid commandId) => "session-command-packet:" + commandId.ToString("D");
@@ -135,6 +149,7 @@ public static class SessionCommandEvent
             ControlAccepted or ControlRejected => "control",
             DispatchSkipped => "dispatch",
             TurnSucceeded or TurnFailed => "result",
+            ProcessEnded => "end",
             _ => throw new ArgumentOutOfRangeException(nameof(fact))
         });
 }

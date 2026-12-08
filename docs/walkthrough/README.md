@@ -363,6 +363,7 @@ permission in a workspace is not a saved choice: it is recorded in that workspac
 | The Overseer | **Messages per session**, 1 to 10 | 5 | for the next permission you give | `CONSTELLATE_OVERSEER_MESSAGES_PER_SESSION` |
 | Display | **Detail level**: Essential or Full detail | Essential | at once | `CONSTELLATE_DETAIL` |
 | Display | **Less motion** | off | at once | `CONSTELLATE_LESS_MOTION` |
+| Display | **Memory list shows**: Rules or Records (the Memory view's Rules and Records button saves it too) | Rules | at once | `CONSTELLATE_MEMORY_LIST` |
 | Diagnostics | **Write a run log** | on | at once | `CONSTELLATE_LOG`: `debug`, `info`, `warn` or `off` |
 
 **The Overseer's permission.** It lets the Overseer send its drafted follow-ups by itself (part 11).

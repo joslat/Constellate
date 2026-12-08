@@ -45,6 +45,8 @@ public sealed class ClaudeBriefInteractionTests
             await stop.CancelAsync();
             var result = await original.WaitAsync(deadline.Token);
             Assert.Equal(StandardCliOutcome.Cancelled, result.ProcessOutcome);
+            // Stopped by its owner, not by the run's time limit.
+            Assert.False(result.TimeLimitReached);
             Assert.Equal(0, result.ExitCode);
             Assert.Null(result.ResultSucceeded);
             Assert.True(File.Exists(Path.Combine(root.FullName, "eof-observed")));
@@ -172,6 +174,100 @@ public sealed class ClaudeBriefInteractionTests
         finally { root.Delete(recursive: true); }
     }
 
+    /// <summary>
+    /// The run's time limit stops the process while a message it echoed has no result, and a request saved for it was never given
+    /// to it (8 December). Once the process has ended, each is recorded as ended with its process, at the exit the owner observed,
+    /// with the time limit as the reason; nothing is said of how the turn went, and nothing is recorded twice.
+    /// </summary>
+    [Fact]
+    public async Task MessagesLeftWithoutAResultWhenTheTimeLimitStopsTheProcessAreRecordedAsEndedWithIt()
+    {
+        var root = Directory.CreateTempSubdirectory("constellate-interaction-limit-");
+        using var deadline = new CancellationTokenSource(TimeSpan.FromSeconds(40));
+        var ct = deadline.Token;
+        try
+        {
+            var binding = StandardCliProtocolTests.Binding();
+            var dotnet = StandardCliRunTests.Dotnet();
+            var interaction = new ClaudeBriefSession();
+            var options = new StandardCliOptions(StandardCliHarness.ClaudeCode, dotnet, dotnet,
+                typeof(MindHost).Assembly.Location, Path.Combine(root.FullName, "owned-runs"), "task:controlled", binding)
+            {
+                Timeout = TimeSpan.FromSeconds(6),
+                ExecutablePrefix = [typeof(SyntheticCliProgram).Assembly.Location, "--synthetic-brief-interactive", root.FullName, "hang"]
+            };
+            var events = new List<SceneEvent>();
+            var followUp = Request(Guid.NewGuid(), FollowUp);
+            var sent = followUp.Event.Payload.GetProperty("Command").GetProperty("id").GetGuid();
+            var unsent = Request(Guid.NewGuid(), Recovery);
+            var saved = unsent.Event.Payload.GetProperty("Command").GetProperty("id").GetGuid();
+            var run = ClaudeBriefRun.ExecuteAsync(new(options, root.CreateSubdirectory("checkout").FullName, Initial, ClaudeBriefModel.Sonnet)
+                { Interaction = interaction }, RecordAsync, ct);
+            await UntilAsync(() => interaction.Activity.CanFollowUp, ct);
+            await interaction.DispatchAsync(followUp).WaitAsync(ct);
+            await UntilAsync(() => Facts(sent).Contains(SessionCommandEvent.InputEcho), ct);
+            // The turn is under way, so the next request is not given to the process; its save had already finished.
+            await Assert.ThrowsAsync<InvalidOperationException>(() => interaction.DispatchAsync(unsent));
+            interaction.Unsent(unsent);
+            Assert.Equal(new[] { (sent, false), (saved, false) }, interaction.Unanswered);
+            await Assert.ThrowsAsync<InvalidOperationException>(() => interaction.RecordProcessEndedAsync(DateTimeOffset.UtcNow, null, ct));
+
+            var result = await run.WaitAsync(ct);
+            Assert.Equal(StandardCliOutcome.Cancelled, result.ProcessOutcome);
+            Assert.True(result.TimeLimitReached);
+            var exited = Assert.IsType<DateTimeOffset>(result.ProcessExitAt);
+            var ended = await interaction.RecordProcessEndedAsync(exited, SessionCommandEvent.EndedAtTimeLimit, ct);
+            Assert.Equal(new[] { new ClaudeUnansweredCommand(sent, false, true), new ClaudeUnansweredCommand(saved, false, true) }, ended);
+            Assert.Empty(interaction.Unanswered);
+            Assert.Empty(await interaction.RecordProcessEndedAsync(exited, SessionCommandEvent.EndedAtTimeLimit, ct));
+
+            var recorded = events.Where(item => item.Kind == SceneKind.SessionCommandObserved &&
+                item.Payload.GetProperty("Command").GetProperty("fact").GetString() == SessionCommandEvent.ProcessEnded).ToArray();
+            Assert.Equal(new[] { sent, saved }, recorded.Select(item => item.Payload.GetProperty("Command").GetProperty("id").GetGuid()));
+            Assert.All(recorded, item =>
+            {
+                Assert.True(SceneEventValidation.ValidatePayload(item));
+                Assert.Equal(exited, item.At);
+                Assert.Equal(binding.Session, item.Session);
+                Assert.Equal(SessionCommandEvent.EndedAtTimeLimit, item.Payload.GetProperty("Ended").GetProperty("reason").GetString());
+                Assert.False(item.Payload.TryGetProperty("Native", out _));
+            });
+            // The echoed message keeps its echo and has no result: none was made up.
+            Assert.Equal(new[] { SessionCommandEvent.InputEcho, SessionCommandEvent.ProcessEnded }, Facts(sent));
+            Assert.Equal(new[] { SessionCommandEvent.ProcessEnded }, Facts(saved));
+
+            string[] Facts(Guid id)
+            {
+                lock (events)
+                    return events.Where(item => item.Kind == SceneKind.SessionCommandObserved &&
+                            item.Payload.GetProperty("Command").GetProperty("id").GetGuid() == id)
+                        .Select(item => item.Payload.GetProperty("Command").GetProperty("fact").GetString()!).ToArray();
+            }
+
+            RecordedEvent Request(Guid id, string text)
+            {
+                var source = SessionCommandEvent.RequestSource(id);
+                return new(new(1, source, DateTimeOffset.UtcNow, binding.Workspace, null, HarnessId.None,
+                        SceneKind.SessionCommandRequested, Observed.Observed, JsonSerializer.SerializeToElement(new
+                        {
+                            Task = new { id = "task:controlled" }, Session = new { id = binding.Session },
+                            Command = new { id, action = SessionCommandEvent.FollowUp, text }
+                        })),
+                    new("request-receipt", binding.Workspace, source, 1), new(ProjectionDisposition.Applied, ExportStatus.NotApplicable, false));
+            }
+
+            Task<RecordedEvent> RecordAsync(SceneEvent item, CancellationToken token)
+            {
+                var projected = SceneEventValidation.ValidatePayload(item);
+                int seq;
+                lock (events) { events.Add(item); seq = events.Count; }
+                return Task.FromResult(new RecordedEvent(item with { Seq = seq }, new("receipt-" + seq, item.Workspace, item.SourceId, seq),
+                    new(projected ? ProjectionDisposition.Applied : ProjectionDisposition.RawOnly, ExportStatus.NotApplicable, false)));
+            }
+        }
+        finally { root.Delete(recursive: true); }
+    }
+
     internal static async Task<int> RunChildAsync(string root, string mode, string[] args)
     {
         Console.InputEncoding = new UTF8Encoding(false);
@@ -192,6 +288,13 @@ public sealed class ClaudeBriefInteractionTests
         Result(true);
         var follow = await ReadAsync();
         if (!Matches(follow, FollowUp, NativeSession)) return 45;
+        if (mode == "hang")
+        {
+            // The turn never ends: the process waits until its input closes, as one stopped at its time limit does.
+            Start(follow, repeat: false);
+            while (await Console.In.ReadLineAsync() is not null) { }
+            return 0;
+        }
         Start(follow, repeat: mode != "skip");
         if (mode == "skip")
         {

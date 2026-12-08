@@ -250,7 +250,11 @@ internal sealed record SessionCommandRequest(Guid Id, string Session, string Act
     /// <summary>The ledger sequence of the recorded request.</summary>
     internal long Sequence { get; init; }
 }
-internal sealed record SessionCommandFact(Guid Id, string Fact, string Source, DateTimeOffset At);
+internal sealed record SessionCommandFact(Guid Id, string Fact, string Source, DateTimeOffset At)
+{
+    /// <summary>For <see cref="SessionCommandEvent.ProcessEnded"/>: what the owner saw of why the process ended, or null.</summary>
+    internal string? Reason { get; init; }
+}
 /// <summary>
 /// One recorded act of the owner on the Overseer's standing permission (7 December): a workspace grant with its origin and cap, a
 /// workspace revocation, or a stop for one session under the grant it names in <see cref="Previous"/>.
@@ -549,7 +553,8 @@ public sealed class ReplayScene(string workspace)
                 var command = p.GetProperty("Command");
                 var observedCommand = command.GetProperty("id").GetGuid();
                 var fact = Required(command, "fact");
-                SessionCommandFacts.Add(new(observedCommand, fact, item.SourceId, item.At));
+                SessionCommandFacts.Add(new(observedCommand, fact, item.SourceId, item.At)
+                    { Reason = p.TryGetProperty("Ended", out var endedBy) ? Optional(endedBy, "reason") : null });
                 if (fact == SessionCommandEvent.InputEcho &&
                     SessionCommands.GetValueOrDefault(observedCommand) is { Revision: { } sentRevision } sentCommand && sentCommand.Session == item.Session)
                     Deliveries.Add(new(SessionCommandEvent.RulePacket(observedCommand), sentCommand.Session, sentRevision, "sent by you", item.At)

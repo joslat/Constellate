@@ -20,11 +20,11 @@ internal sealed record OverseerGuidance(string Title, string Detail, string? Rev
         var facts = command is null ? [] : scene.SessionCommandFacts.Where(fact => fact.Id == command.Id).Select(fact => fact.Fact).ToArray();
         if (command?.Action == SessionCommandEvent.Interrupt)
             return !facts.Contains(SessionCommandEvent.ControlAccepted) && !facts.Contains(SessionCommandEvent.ControlRejected) &&
-                !facts.Contains(SessionCommandEvent.DispatchSkipped)
+                !facts.Contains(SessionCommandEvent.DispatchSkipped) && !facts.Contains(SessionCommandEvent.ProcessEnded)
                 ? new("Interrupt reply unconfirmed", "Review the original request and retained evidence in Session Commands.")
                 : null;
         if (command is not null && !facts.Contains(SessionCommandEvent.TurnSucceeded) && !facts.Contains(SessionCommandEvent.TurnFailed) &&
-            !facts.Contains(SessionCommandEvent.DispatchSkipped))
+            !facts.Contains(SessionCommandEvent.DispatchSkipped) && !facts.Contains(SessionCommandEvent.ProcessEnded))
             return !facts.Contains(SessionCommandEvent.InputEcho)
                 ? new("Follow-up acknowledgement unconfirmed", "Review the original request and retained evidence in Session Commands.")
                 : null;

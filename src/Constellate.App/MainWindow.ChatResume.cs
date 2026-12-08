@@ -34,8 +34,21 @@ internal static class ChatResumePresentation
     internal const string EndUnconfirmed = "The end of this session is not confirmed, so the ledger records none.";
     internal const string NotStarted = "Claude Code could not be started. The saved chat is unchanged.";
     internal const string HistoryKept = "The recorded conversation is kept.";
-    internal const string Blocked = "This chat cannot be continued here. A message sent to it has no recorded result, " +
-        "and the ledger takes no further turn after that.";
+    internal const string Blocked = "This chat cannot be continued here. A message sent to it has no recorded result, and the end " +
+        "of the Claude Code process it was sent to was not observed, so the ledger takes no further turn.";
+
+    /// <summary>The chat's last message has no reply because its process ended first (8 December). The chat goes on in a new turn.</summary>
+    internal static string LastUnanswered(string? reason) => "The last message sent to this chat has no reply: " +
+        SessionCommandPresentation.EndedBy(reason) + " before a reply was recorded. Resume session starts Claude Code again " +
+        "for this chat, and the message can be sent again there.";
+
+    /// <summary>
+    /// A message left without a result by a process whose exit was observed after it was sent, in an earlier run of the app or
+    /// before this change: Resume session records that its process ended first, then continues the chat.
+    /// </summary>
+    internal static string EndedEarlier(DateTimeOffset exited) => "A message sent to this chat has no reply: the Claude Code process " +
+        "it was sent to exited " + ReplayTime.Format(exited) + ", before a reply was recorded. Resume session records that and " +
+        "starts Claude Code again for this chat.";
     internal const string Incomplete = "Resume did not complete. Whether Claude Code started is not reported. " +
         "Resume session can be tried again.";
     internal const string KeptChatEnded = "End requested. The exit of this chat’s last Claude Code process was recorded.";
@@ -101,8 +114,11 @@ public sealed partial class MainWindow
             case ChatResumeState.Available:
                 Detail(ChatResumePresentation.Offer, name: "ChatResumeOffer");
                 Detail(ChatResumePresentation.LedgerNote, name: "ChatResumeLedgerNote");
-                if ((view.Detail ?? (_resumeStatus is { } status && status.Session == session.Id ? status.Message : null)) is { } note)
-                    Detail(note, name: "ChatResumeStatus");
+                // What the record says of the chat (a message its last process left without a reply, 8 December), then what this
+                // window saw of an earlier press of Resume session.
+                if (view.Detail is { } note) Detail(note, name: "ChatResumeStatus");
+                if (_resumeStatus is { } status && status.Session == session.Id && status.Message != view.Detail)
+                    Detail(status.Message, name: view.Detail is null ? "ChatResumeStatus" : "ChatResumeAttempt");
                 var available = workspace.CanResumeChat(session);
                 if (!available && workspace.OwnedBriefLiveStatus is not null) Detail(ChatResumePresentation.Busy, name: "ChatResumeBusy");
                 var resume = ActionButton(ChatResumePresentation.Resume, () => ResumeChat(workspace, session));

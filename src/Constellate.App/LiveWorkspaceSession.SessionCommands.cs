@@ -137,10 +137,21 @@ public sealed partial class LiveWorkspaceSession
         {
             // Receipt confirmation consumes the retry. A failed pipe write can never admit this request again.
             pendingSessionCommand = null;
-            if (closed || pendingEnd is not null || activeBriefInteraction != interaction)
-                throw new InvalidOperationException("The original session is closing.");
-            cancellation.Token.ThrowIfCancellationRequested();
-            original = CanContinueOverseer() ? interaction.DispatchAsync(receipt) : interaction.SkipOverseerAsync(receipt, cancellation.Token);
+            try
+            {
+                if (closed || pendingEnd is not null || activeBriefInteraction != interaction)
+                    throw new InvalidOperationException("The original session is closing.");
+                cancellation.Token.ThrowIfCancellationRequested();
+                original = CanContinueOverseer() ? interaction.DispatchAsync(receipt) : interaction.SkipOverseerAsync(receipt, cancellation.Token);
+            }
+            catch (Exception error) when (error is not OutOfMemoryException)
+            {
+                // The ledger holds the request, and its process was not given it: when the process ends, the request is one of
+                // the commands it left without a result (8 December), so the chat is not held by it.
+                try { interaction.Unsent(receipt); }
+                catch (Exception other) when (other is InvalidOperationException or InvalidDataException) { }
+                throw;
+            }
         }
         await original.ConfigureAwait(false);
         return attempt.Text is not null && attempt.Revision is null && attempt.Overseer is null && attempt.OverseerPlan is null;

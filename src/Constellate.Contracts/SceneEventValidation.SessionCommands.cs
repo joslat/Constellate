@@ -47,18 +47,31 @@ public static partial class SceneEventValidation
 
         if (observed.Session is null || observed.Harness != HarnessId.ClaudeCode)
             Invalid("A command observation requires its owned Claude Code session.");
-        Object(payload, ["Command"], ["Native"]);
+        // Each fact's own shape is checked below: a native fact has Native, a process end may have Ended, a skip has neither.
+        Object(payload, ["Command"], ["Native", "Ended"]);
         var identity = payload.GetProperty("Command");
         Object(identity, ["id", "fact"]);
         var commandId = CanonicalActionId(identity, "id");
         OneOf(identity, "fact", SessionCommandEvent.InputEcho, SessionCommandEvent.ControlAccepted,
-            SessionCommandEvent.ControlRejected, SessionCommandEvent.DispatchSkipped, SessionCommandEvent.TurnSucceeded, SessionCommandEvent.TurnFailed);
+            SessionCommandEvent.ControlRejected, SessionCommandEvent.DispatchSkipped, SessionCommandEvent.TurnSucceeded, SessionCommandEvent.TurnFailed,
+            SessionCommandEvent.ProcessEnded);
         var fact = identity.GetProperty("fact").GetString()!;
         if (observed.SourceId != SessionCommandEvent.ObservationSource(commandId, fact))
             Invalid("The command observation source must identify the command and fact.");
         if (fact == SessionCommandEvent.DispatchSkipped)
         {
             Object(payload, ["Command"]);
+            return true;
+        }
+        // The owner saw the process end with no result recorded for the command (8 December). It may say why, in a closed word.
+        if (fact == SessionCommandEvent.ProcessEnded)
+        {
+            Object(payload, ["Command"], ["Ended"]);
+            if (payload.TryGetProperty("Ended", out var ended))
+            {
+                Object(ended, ["reason"]);
+                OneOf(ended, "reason", SessionCommandEvent.EndedAtTimeLimit, SessionCommandEvent.EndedStopped, SessionCommandEvent.EndedExited);
+            }
             return true;
         }
         Object(payload, ["Command", "Native"]);
