@@ -155,6 +155,33 @@ they differ, the list above has today's labels. Skip its launch steps: the `Star
 names use a kit prepared on the machine where it was made and do not work on another PC. Start with
 `demo/live.ps1` instead.
 
+## Step 4: live, on your own project
+
+The checkpoint demo is a fixed story. To use Constellate on your own work, give the launcher a Git folder of yours:
+
+```powershell
+New-Item -ItemType Directory C:\src\my-project
+git -C C:\src\my-project init
+"# My project" | Set-Content C:\src\my-project\README.md
+git -C C:\src\my-project add README.md
+git -C C:\src\my-project commit -m "First commit"
+pwsh demo/live.ps1 -Workspace C:\src\my-project
+```
+
+The folder must be the top folder of a Git repository, in a plain local folder, not under OneDrive or a link. The
+workspaces verified below each had one commit. The launcher does the same checks and build as in step 3 and opens
+the app on that folder. Its ledger goes into
+`C:\src\my-project\.relate\` and the items you approve into `C:\src\my-project\.mind\`.
+
+In the app, **Start session…** on the Workspace or Timeline view opens the form **Start a session**: write the
+task brief, choose Sonnet or Haiku, and click **Start Claude Code**. Say in the chat how you like to work; the
+session proposes it as an item, and you approve it in the composer. [Walk along with me](walkthrough/README.md)
+goes through this from part 5 on: the session, what to tell Claude, approving, the memory at each level, the
+Overseer and Settings, replay, and a second project that receives your personal items.
+
+The sessions Constellate starts can read, write and edit files in the workspace and use Constellate's four tools.
+They have no shell, so they write tests but cannot run them.
+
 ## If something goes wrong
 
 These are the problems seen while writing this page, or that the code shows.
@@ -206,14 +233,23 @@ Claude Code 2.1.337 installed through npm:
   in the first row of the troubleshooting table.
 - Every `winget` id in the table was checked with `winget show` on that day. None was installed by this check.
 
-Not verified on that day:
+On 8 December 2026, from 05:20, on the same PC: a new clone from GitHub into `C:\src\Constellate`, then
+`pwsh tools/relate/Get-Relate.ps1`, a workspace made as in step 4 (one commit holding the walkthrough's
+`RELATE-WASM.md`) and `pwsh demo/live.ps1 -Workspace C:\src\what-can-i-cook`. The app opened in about a minute.
+Real Claude Code sessions, started from **Start session…**, built the page with their own tests, and a second
+workspace made the same way received the personal items kept in the first. A script pressed the app's buttons,
+typing the owner's words; the [review](reviews/2026-12-08-rehearsal-merged-build.md) lists what worked and the
+thirteen problems found.
+
+Not verified on 6 December:
 
 - Step 2 opens the app's window on the recording; it was not opened while this page was written, and its pictures
   are the README's. Step 3's window was opened once, later that day, as said below.
-- A model session started through `demo/live.ps1`. Later on the same day `pwsh demo/live.ps1 -VerifyStartup` ran
-  and exited 0, on a workspace it made itself and on one passed with `-Workspace`: the store and the mind host
-  started, the report said `ModelExecuted: false`, and nothing was left running. The app's window also opened in
-  live mode through the launcher, on its "Checkpoint demo" card; nothing was pressed in it.
+- A model session started through `demo/live.ps1`, verified on 8 December as above. On 6 December
+  `pwsh demo/live.ps1 -VerifyStartup` ran and exited 0, on a workspace it made itself and on one passed with
+  `-Workspace`: the store and the mind host started, the report said `ModelExecuted: false`, and nothing was left
+  running. The app's window also opened in live mode through the launcher, on its "Checkpoint demo" card; nothing
+  was pressed in it.
 - A clone inside OneDrive. The launcher's check was run through a junction, which Windows marks the same way.
 - The signed-in Claude Code route with a person at the keyboard. It ran end to end on 6 December through this
   launcher, with a script pressing the app's buttons ([log](reviews/2026-12-06-live-take.md)); see
