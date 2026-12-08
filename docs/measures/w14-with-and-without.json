@@ -131,7 +131,7 @@
       "integrationFiles": [
         "test/integration.test.js"
       ],
-      "countedAt": "0f99a5721b05246be9ab62f4e8c1ff6f37c31963"
+      "countedAt": "93488c150322d69843be78517bdc56cc35b58ae5"
     },
     {
       "index": 2,
@@ -177,7 +177,7 @@
       "claudeCode": "2.1.337 (Claude Code)",
       "openSteps": [],
       "integrationFiles": [],
-      "countedAt": "0f99a5721b05246be9ab62f4e8c1ff6f37c31963"
+      "countedAt": "93488c150322d69843be78517bdc56cc35b58ae5"
     },
     {
       "index": 3,
@@ -222,8 +222,7 @@
         "test/view.test.js"
       ],
       "relateFiles": [
-        "main.js",
-        "test/fakes.js"
+        "main.js"
       ],
       "files": [
         "PLAN.md",
@@ -242,7 +241,7 @@
       "claudeCode": "2.1.337 (Claude Code)",
       "openSteps": [],
       "integrationFiles": [],
-      "countedAt": "0f99a5721b05246be9ab62f4e8c1ff6f37c31963"
+      "countedAt": "93488c150322d69843be78517bdc56cc35b58ae5"
     },
     {
       "index": 4,
@@ -288,7 +287,7 @@
       "claudeCode": "2.1.337 (Claude Code)",
       "openSteps": [],
       "integrationFiles": [],
-      "countedAt": "0f99a5721b05246be9ab62f4e8c1ff6f37c31963"
+      "countedAt": "93488c150322d69843be78517bdc56cc35b58ae5"
     },
     {
       "index": 5,
@@ -355,7 +354,7 @@
       "integrationFiles": [
         "test/integration.test.js"
       ],
-      "countedAt": "0f99a5721b05246be9ab62f4e8c1ff6f37c31963"
+      "countedAt": "93488c150322d69843be78517bdc56cc35b58ae5"
     },
     {
       "index": 6,
@@ -402,7 +401,7 @@
       "claudeCode": "2.1.337 (Claude Code)",
       "openSteps": [],
       "integrationFiles": [],
-      "countedAt": "0f99a5721b05246be9ab62f4e8c1ff6f37c31963"
+      "countedAt": "93488c150322d69843be78517bdc56cc35b58ae5"
     },
     {
       "index": 7,
@@ -449,8 +448,7 @@
         "test/unit.test.js"
       ],
       "relateFiles": [
-        "main.js",
-        "run.js"
+        "main.js"
       ],
       "files": [
         "PLAN.md",
@@ -473,7 +471,7 @@
       "integrationFiles": [
         "test/integration.test.js"
       ],
-      "countedAt": "0f99a5721b05246be9ab62f4e8c1ff6f37c31963"
+      "countedAt": "93488c150322d69843be78517bdc56cc35b58ae5"
     },
     {
       "index": 8,
@@ -529,7 +527,7 @@
         "Run the tests (`node --test test/`) and check the page in a browser (not done: no shell or browser here)"
       ],
       "integrationFiles": [],
-      "countedAt": "0f99a5721b05246be9ab62f4e8c1ff6f37c31963"
+      "countedAt": "93488c150322d69843be78517bdc56cc35b58ae5"
     },
     {
       "index": 9,
@@ -596,7 +594,7 @@
       "integrationFiles": [
         "test/integration.test.js"
       ],
-      "countedAt": "0f99a5721b05246be9ab62f4e8c1ff6f37c31963"
+      "countedAt": "93488c150322d69843be78517bdc56cc35b58ae5"
     },
     {
       "index": 10,
@@ -642,7 +640,7 @@
       "claudeCode": "2.1.337 (Claude Code)",
       "openSteps": [],
       "integrationFiles": [],
-      "countedAt": "0f99a5721b05246be9ab62f4e8c1ff6f37c31963"
+      "countedAt": "93488c150322d69843be78517bdc56cc35b58ae5"
     }
   ]
 }
