@@ -55,7 +55,7 @@ public sealed partial class MainWindow
         };
         _conversationSend.Click += (_, _) => SendConversationMessage();
         return Surface(new StackPanel { Margin = new Thickness(16,10), Spacing = 8, Children =
-            { _conversationInput, _conversationStatus, _conversationSend } }, Night.Panel, new Thickness(0,1,0,0));
+            { BuildConversationAlert(), _conversationInput, _conversationStatus, _conversationSend } }, Night.Panel, new Thickness(0,1,0,0));
     }
 
     /// <summary>
@@ -509,6 +509,7 @@ public sealed partial class MainWindow
             _conversationStatus.Text = visible.Status;
         }
         RefreshConversationSend();
+        RefreshOverseerAlert();
     }
 
     private void RefreshConversationSend() => _conversationSend.IsEnabled = _conversationFoot?.IsVisible == true &&
@@ -520,6 +521,8 @@ public sealed partial class MainWindow
     {
         if (!_conversationSend.IsEnabled || _workspace is not { } owner || _conversationSession is not { } id ||
             !_controller.Scene.Sessions.TryGetValue(id, out var session) || _conversationInput.Text is not { } message) return;
+        // Your own message answers the Overseer's alert for this session, as Take over does (8 December).
+        if (_overseerAlerts.GetValueOrDefault(id) is { } alert) alert.Shown = false;
         switch (owner.ChatBox(session).Kind)
         {
             case ChatBoxKind.Running: SubmitOwnedCommand(owner, session, message, retry: false, keepChatFocus: true); break;

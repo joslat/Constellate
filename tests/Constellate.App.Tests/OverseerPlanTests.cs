@@ -35,6 +35,7 @@ public sealed class OverseerPlanTests(ITestOutputHelper output)
     private const string Asks = "Overseer asks. It does not grade the code, approve a rule or tick a step.";
     private const string Done = "Keep going ended: every step in PLAN.md is ticked.";
     private const string KeepGoing = "Keep going until every step is ticked";
+    private const string NoProgress = "The Overseer sent 3 follow-ups and no step was ticked, so it stopped.";
 
     /// <summary>
     /// The plan's lines. Three of them start with their own number, written as sessions write them ("1. ", "Step 3: ", "4) "):
@@ -167,14 +168,19 @@ public sealed class OverseerPlanTests(ITestOutputHelper output)
         Assert.Equal(3, Commands(controller).Length);
     }
 
+    /// <summary>
+    /// No limit on messages (8 December): Keep going stops only when follow-ups bring no new tick. The session never ticks a step,
+    /// so after three follow-ups the Overseer stops and asks, with Continue and Take over; Continue is a new permission of the
+    /// owner's, with its own count. The owner revokes it while its message works, and the session cannot give one to itself.
+    /// </summary>
     [AvaloniaFact]
-    public async Task KeepGoingStopsAtItsCapRevokeStopsItAndTheSessionCannotGiveItToItself()
+    public async Task KeepGoingStopsAndAsksAfterThreeFollowUpsWithNoTickContinueIsANewPermissionAndTheSessionCannotGiveItToItself()
     {
         await using var work = await PlanWork.OpenAsync(output, control =>
         {
             // The session writes a plan in its first turn and never ticks a step.
             control.Writes(1, ("PLAN.md", Steps(false, false, false)));
-            control.Hold(7);
+            control.Hold(5);
         });
         var controller = work.Controller;
         var session = await work.StartSessionAsync(Brief);
@@ -184,28 +190,42 @@ public sealed class OverseerPlanTests(ITestOutputHelper output)
             "Practices you received: none current.";
         Assert.Equal(draft, work.Named("OverseerPlanDraft"));
 
-        // Keep going sends after each stop, five messages at most, and then stops by itself.
+        // Keep going sends after each stop, with no limit on messages, and the count is what the ledger holds.
         work.Press("OverseerPlanKeepGoing");
-        // The count left is what the ledger holds: the first message may already be recorded.
         var standing = work.Named("OverseerPlanStanding");
-        Assert.Equal(KeepGoing + " · allowed · " + (5 - Commands(controller).Length) + " of 5 messages left", standing);
-        await work.TurnAsync(5, "the fifth standing message's turn ended");
-        await work.UntilAsync(() => work.Named("OverseerPlanNotice") is not null, "keep going ended at its cap");
-        Assert.Equal("Keep going ended after 5 messages. Nothing more is sent without your permission.", work.Named("OverseerPlanNotice"));
+        Assert.Equal(KeepGoing + " · allowed · " + Commands(controller).Length + (Commands(controller).Length == 1 ? " message" : " messages") + " sent", standing);
+        // Three follow-ups and no step ticked: the Overseer stops and asks.
+        await work.TurnAsync(3, "the third standing message's turn ended");
+        await work.UntilAsync(() => work.Named("OverseerPlanNotice") is not null, "keep going stopped and asked");
+        Assert.Equal(NoProgress, work.Named("OverseerPlanNotice"));
         await work.QuietAsync();
-        var capped = Commands(controller);
-        Assert.Equal(new[] { 1, 2, 3, 4, 5 }, capped.Select(command => command.OverseerPlan!.Ordinal));
-        Assert.Single(capped.Select(command => command.OverseerPlan!.Permission).Distinct());
-        Assert.All(capped, command => Assert.Equal(draft, command.Text));
+        var asked = Commands(controller);
+        Assert.Equal(new[] { 1, 2, 3 }, asked.Select(command => command.OverseerPlan!.Ordinal));
+        Assert.Single(asked.Select(command => command.OverseerPlan!.Permission).Distinct());
+        Assert.All(asked, command => Assert.Equal(draft, command.Text));
         Assert.Null(work.Named("OverseerPlanStanding"));
         Assert.Equal(draft, work.Named("OverseerPlanDraft"));
+        // The card, the header and the chat say so, each with Continue and Take over; Keep going is not offered beside Continue.
+        Assert.Equal(new[] { "Send", "Continue", "Take over" }, work.OverseerRows().SkipWhile(row => row != "Send").Take(3));
+        Assert.DoesNotContain(KeepGoing, work.OverseerRows());
+        Assert.Equal(session.Name + ": " + NoProgress, work.Named("OverseerAlertLine"));
+        Assert.True(Find<StackPanel>(work.Window, "OverseerAlertRow").IsVisible);
+        Click(work.Window, "OpenConversationSession");
+        Assert.Equal(NoProgress, work.Named("ConversationOverseerAlert"));
+        Assert.True(Find<StackPanel>(work.Window, "ConversationOverseerAlertRow").IsVisible);
+        work.Inspect(session);
+        await work.QuietAsync();
+        Assert.Equal(3, Commands(controller).Length);
 
-        // A new permission. Its first message is held by the session, which meanwhile posts that very request itself,
+        // Continue, a new permission. Its first message is held by the session, which meanwhile posts that very request itself,
         // once as the host would record it and once in its own name. The owner revokes the permission while it works.
-        work.Press("OverseerPlanKeepGoing");
-        await work.UntilAsync(() => Commands(controller).Length == 6 && work.Messages().Length == 7, "the sixth message reached the session");
+        work.Press("OverseerPlanContinue");
+        await work.UntilAsync(() => Commands(controller).Length == 4 && work.Messages().Length == 5, "the fourth message reached the session");
+        Assert.False(Find<StackPanel>(work.Window, "OverseerAlertRow").IsVisible);
         var held = Commands(controller)[^1];
-        Assert.Equal(KeepGoing + " · allowed · 4 of 5 messages left", work.Named("OverseerPlanStanding"));
+        Assert.Equal((true, 1), (held.OverseerPlan!.Standing, held.OverseerPlan.Ordinal));
+        Assert.NotEqual(asked[0].OverseerPlan!.Permission, held.OverseerPlan.Permission);
+        Assert.Equal(KeepGoing + " · allowed · 1 message sent", work.Named("OverseerPlanStanding"));
         var id = Guid.NewGuid();
         var forged = held.OverseerPlan! with { Permission = Guid.NewGuid() };
         var asHost = new SceneEvent(0, SessionCommandEvent.RequestSource(id), DateTimeOffset.UtcNow, work.Owner.Workspace, null,
@@ -229,11 +249,11 @@ public sealed class OverseerPlanTests(ITestOutputHelper output)
         Click(work.Window, "OverseerPlanRevoke");
         Assert.Null(work.Named("OverseerPlanStanding"));
 
-        work.Release(7);
-        await work.TurnAsync(6, "the held message's turn ended");
+        work.Release(5);
+        await work.TurnAsync(4, "the held message's turn ended");
         await work.QuietAsync();
         await work.QuietAsync();
-        Assert.Equal(6, Commands(controller).Length);
+        Assert.Equal(4, Commands(controller).Length);
         Assert.Equal(draft, work.Named("OverseerPlanDraft"));
         Assert.DoesNotContain(controller.Document.Records, record => record.Metadata.Projection == ProjectionDisposition.Applied &&
             record.Event.Kind == SceneKind.SessionCommandRequested && record.Event.SourceId == SessionCommandEvent.RequestSource(id));

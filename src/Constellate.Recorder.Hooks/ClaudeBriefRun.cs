@@ -36,8 +36,15 @@ public sealed class ClaudeBriefOptions(StandardCliOptions launch, string checkou
         ? "Review only the workspace rules available from Constellate. Use the requested rule keys and report what you find."
         : "Work only in the selected checkout, using the offered tools. Before changing files, list workspace rules for task " +
         JsonSerializer.Serialize(Launch.Key) + " and read any applicable rules. The list names each item without its words: to know, " +
-        "follow or quote an item's words, read it with read_decision. Keep protected configuration and ledger files untouched. " +
+        "follow or quote an item's words, read it with read_decision. " + PlanPolicy + " Keep protected configuration and ledger files untouched. " +
         (runsTests ? ClaudeTestCommands.Policy + " " : "") + MemoryPolicy + " Finish with a concise report. Only the human can approve a rule.";
+
+    /// <summary>
+    /// What a session that may change files is told about the plan (8 December, the final take): a step it finishes is ticked at
+    /// once, so that the Overseer, which reads the ticks, follows the work. The Overseer's follow-up keeps its fixed words.
+    /// </summary>
+    internal const string PlanPolicy = "When PLAN.md lists steps as \"- [ ] step\" lines, tick each step (\"- [x]\") in PLAN.md " +
+        "as soon as you finish it, before you go on to the next.";
 
     /// <summary>
     /// A session that may change files and has its hooks may also run the project's tests (8 December, ClaudeTestCommands), once

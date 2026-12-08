@@ -74,6 +74,7 @@ public sealed partial class MainWindow : Window
         workspace.Controller.OwnedProcessRunning = workspace.OwnedProcessRunning;
         // Only a live workspace has an Overseer permission to show and take back; a recording has no such control.
         BuildOverseerStanding(_header);
+        BuildOverseerAlert(_header);
         Refresh(this, EventArgs.Empty);
         _ = AnnounceHomeRegistrationAsync(workspace);
         // Opening a live workspace applies the owner's general Overseer setting once, when the workspace has no permission of its own.

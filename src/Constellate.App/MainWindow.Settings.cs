@@ -95,7 +95,7 @@ public sealed partial class MainWindow
     {
         if (_windowClosed) return;
         if (key is null or SettingsCatalog.StartDetail or SettingsCatalog.LessMotion or SettingsCatalog.MemoryList) ApplySettings();
-        if (key is null or SettingsCatalog.OverseerMessagesPerSession or SettingsCatalog.OverseerEveryWorkspace) RefreshOverseerStanding();
+        if (key is null or SettingsCatalog.OverseerEveryWorkspace) RefreshOverseerStanding();
     }
 
     /// <summary>The detail level, less motion and what the Memory list shows, as the settings say now.</summary>

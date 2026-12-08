@@ -260,7 +260,8 @@ public sealed class WalkthroughEndToEndTests(ITestOutputHelper output)
 
             // Keep going: a follow-up after each stop, each recorded as sent on the owner's behalf, until every step is ticked.
             walk.Press("OverseerPlanKeepGoing");
-            Assert.Matches("^" + KeepGoing + " · allowed · [45] of 5 messages left$", walk.Named("OverseerPlanStanding"));
+            // No limit on messages (8 December): the count is what the ledger holds, and the first message may be recorded already.
+            Assert.Matches("^" + KeepGoing + " · allowed · (0 messages|1 message) sent$", walk.Named("OverseerPlanStanding"));
             await walk.UntilAsync(() => walk.Named("OverseerPlanNotice") == Done, "keep going ended");
             await walk.QuietAsync();
             var sent = walk.OverseerCommands(two);

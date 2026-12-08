@@ -12,7 +12,9 @@ namespace Constellate.App;
 /// the workspace and general levels). Given in Settings or on the Overseer card, and by the general setting once when a
 /// workspace opens, it is recorded in the workspace's ledger. While it is in force, a line under the header says so with Take
 /// back beside it, and when a session Constellate started stops with plan steps open, the Overseer sends its draft by itself,
-/// under the same stop rules as "Keep going": a failed or interrupted turn, the cap, every step ticked, the owner taking it back.
+/// under the same stop rules as "Keep going": a failed or interrupted turn, every step ticked, the owner taking it back. There is
+/// no limit on messages (8 December); it stops and asks the owner, with Continue and Take over, when follow-ups bring no new tick
+/// or the grant's follow-ups for a session are used (MainWindow.OverseerAlert.cs).
 /// The owner's narrower word wins: "Stop for this session", or revoking "Keep going" for a session, keeps one session stopped.
 /// It asks; it approves nothing.
 /// </summary>
@@ -67,8 +69,9 @@ public sealed partial class MainWindow
         if (grant is not null)
         {
             _overseerStandingText.Text = "Overseer · keeps sessions going in this workspace · " + Origin(grant) + " ·";
-            ToolTip.SetTip(_overseerStandingRow, "Up to " + CapOf(grant) + " messages to each session Constellate starts here, sent when it stops " +
-                "with plan steps open. Recorded in this workspace's ledger at " + ReplayTime.Format(grant.At, seconds: true) + ". Only you can give or take it back.");
+            ToolTip.SetTip(_overseerStandingRow, "Follow-ups to each session Constellate starts here, sent when it stops with plan steps open, " +
+                "with no limit on messages. " + AsksYou + " Recorded in this workspace's ledger at " + ReplayTime.Format(grant.At, seconds: true) +
+                ". Only you can give or take it back.");
             _overseerStandingTakeBack.IsEnabled = _overseerPermissionAction.IsCompleted;
         }
         RenderSettingsWorkspace();
@@ -87,8 +90,7 @@ public sealed partial class MainWindow
     {
         // Rebuilt only when what it shows changed, so a refresh of the ledger keeps the keyboard focus where it is.
         var shown = string.Join('|', _workspace?.SupportsBriefs, _controller.IsReplay, BrowsingArchive, _controller.FeedAvailable,
-            _controller.Scene.LatestOverseerPermission?.Source, _settings.Number(SettingsCatalog.OverseerMessagesPerSession),
-            _overseerPermissionAction.IsCompleted, _overseerPermissionNotice);
+            _controller.Scene.LatestOverseerPermission?.Source, _overseerPermissionAction.IsCompleted, _overseerPermissionNotice);
         if (shown == _settingsWorkspaceShown) return;
         _settingsWorkspaceShown = shown;
         _settingsWorkspace.Children.Clear();
@@ -103,17 +105,14 @@ public sealed partial class MainWindow
         var scene = _controller.Scene;
         var latest = scene.LatestOverseerPermission;
         var grant = scene.OverseerWorkspaceGrant;
-        var cap = _settings.Number(SettingsCatalog.OverseerMessagesPerSession);
         _settingsWorkspace.Children.Add(Note(grant is not null
-            ? "In force · " + Origin(grant) + " · up to " + CapOf(grant) + " messages per session · since " + ReplayTime.Format(grant.At, seconds: true)
+            ? "In force · " + Origin(grant) + " · no limit on messages · since " + ReplayTime.Format(grant.At, seconds: true)
             : latest is not null ? "Taken back here at " + ReplayTime.Format(latest.At, seconds: true) + ". Your general setting is not applied here again."
             : "Not given here. The Overseer sends only when you press Send or Keep going.", "SettingsOverseerWorkspaceState"));
         var action = grant is null
-            ? ActionButton(WorkspacePermission, () => ChangeOverseerPermission(workspace => workspace.GiveOverseerPermissionAsync(cap, _windowLifetime.Token)))
-            : grant.Cap != cap
-                ? ActionButton("Give it again with " + cap + " messages per session", () =>
-                    ChangeOverseerPermission(workspace => workspace.GiveOverseerPermissionAsync(cap, _windowLifetime.Token)))
-                : null;
+            ? ActionButton(WorkspacePermission, () => ChangeOverseerPermission(workspace =>
+                workspace.GiveOverseerPermissionAsync(OverseerFollowUpsBeforeAsking, _windowLifetime.Token)))
+            : null;
         if (action is not null)
         {
             action.Name = "SettingsOverseerGive";
@@ -128,9 +127,9 @@ public sealed partial class MainWindow
             _settingsWorkspace.Children.Add(takeBack);
         }
         _settingsWorkspace.Children.Add(Note("When a session Constellate started stops with plan steps open, the Overseer sends its drafted " +
-            "follow-up by itself, up to the cap, and stops after a failed or interrupted turn or when every step is ticked. It never " +
-            "approves a rule, never answers a permission prompt and never writes to a session Constellate did not start. Recorded in this " +
-            "workspace's ledger; only you can change it.", null, Night.Secondary));
+            "follow-up by itself, with no limit on messages, and stops after a failed or interrupted turn or when every step is ticked. " +
+            AsksYou + " It never approves a rule, never answers a permission prompt and never writes to a session Constellate did not " +
+            "start. Recorded in this workspace's ledger; only you can change it.", null, Night.Secondary));
         if (_overseerPermissionNotice is { } notice) _settingsWorkspace.Children.Add(Note(notice, "SettingsOverseerNotice", Night.Amber));
 
         static TextBlock Note(string text, string? name, IBrush? brush = null) =>
@@ -180,7 +179,7 @@ public sealed partial class MainWindow
     {
         if (_workspace is not { SupportsBriefs: true } || !_settings.IsOn(SettingsCatalog.OverseerEveryWorkspace) ||
             _controller.Scene.LatestOverseerPermission is not null) return;
-        var cap = _settings.Number(SettingsCatalog.OverseerMessagesPerSession);
+        var cap = OverseerFollowUpsBeforeAsking;
         ChangeOverseerPermission(workspace => workspace.ApplyGeneralOverseerPermissionAsync(cap, _windowLifetime.Token));
     }
 
@@ -196,18 +195,20 @@ public sealed partial class MainWindow
         _controller.Scene.SessionCommands.Values.Count(command => command.Session == session && command.OverseerPlan?.Grant == grant);
 
     /// <summary>
-    /// One cap per session (7 December): the messages the Overseer sent to this session by itself, under its own "Keep going" and
-    /// under the workspace permission alike, as the ledger records them. The workspace permission counts them all against its
-    /// "Messages per session", so a session whose "Keep going" ended at its cap is not given a fresh count by it. A message the
-    /// owner sent with Send is the owner's own and is not counted; and a "Keep going" the owner gives again for one session is the
-    /// owner's own new word, with its own count, as it was (MainWindow.OverseerPlan.cs).
+    /// One count per session (7 December): the messages the Overseer sent to this session by itself, under its own "Keep going"
+    /// and under the workspace permission alike, as the ledger records them. The workspace permission counts them all against
+    /// the follow-ups its grant carries, after which it stops and asks the owner (8 December; before, it stopped at its cap), so
+    /// a session whose "Keep going" used them is not given a fresh count by it. A message the owner sent with Send is the owner's
+    /// own and is not counted; and a "Keep going" or a Continue the owner gives for one session is the owner's own new word, with
+    /// its own count (MainWindow.OverseerPlan.cs).
     /// </summary>
     private int SentByOverseer(string session) => _controller.Scene.OverseerSentByItself(session);
 
     /// <summary>
     /// Under the workspace grant, answers each new stop of a session Constellate started once, with no click: its draft is sent
-    /// while steps are open and the cap allows. A failed or interrupted turn, the cap, every step ticked or a plan whose text is
-    /// not available ends the run for that session, as "Keep going" ends; a plan written by a session Constellate did not start,
+    /// while steps are open. A failed or interrupted turn, every step ticked or a plan whose text is not available ends the run
+    /// for that session, as "Keep going" ends; follow-ups that bring no new tick, or the grant's follow-ups used, end it with an
+    /// alert that asks the owner to continue or take over (8 December); a plan written by a session Constellate did not start,
     /// no recorded plan or no draft sends nothing at that stop. A session the owner stopped, or one under a permission given in
     /// the window, is left to the owner's narrower word.
     /// </summary>
@@ -258,10 +259,12 @@ public sealed partial class MainWindow
                 run.Notice = "The latest PLAN.md was written by a session Constellate did not start. The Overseer does not send it by itself; Send is yours.";
                 continue;
             }
-            if (counted >= cap)
+            // No limit on messages (8 December): the Overseer stops and asks you when follow-ups bring no new tick, or when the
+            // follow-ups the grant carries for this session are used.
+            if (OverseerHold(session.Id, run.Permission, plan, counted, cap) is { } hold)
             {
-                run.Ended = "The Overseer sent " + counted + " of " + cap + " messages to this session. Nothing more is sent to it by itself.";
-                LogOverseerStop(session.Id, "cap reached", "workspace", counted, cap);
+                run.Ended = hold.Text;
+                RaiseOverseerAlert(session.Id, hold, "workspace", counted, cap);
                 continue;
             }
             if (plan.Draft(scene, session.Id, run.Permission, standing: true, sent + 1, out var unavailable) is not { } draft)
@@ -271,6 +274,8 @@ public sealed partial class MainWindow
             }
             draft = draft with { Cap = cap, Grant = grant.Source };
             run.Notice = null;
+            // Sending again under the grant answers what an earlier permission asked of you for this session.
+            _overseerAlerts.Remove(session.Id);
             var source = grant.Source;
             Dispatcher.UIThread.Post(() =>
             {
@@ -344,10 +349,10 @@ public sealed partial class MainWindow
         {
             if (offerGrant)
             {
-                var cap = _settings.Number(SettingsCatalog.OverseerMessagesPerSession);
-                AddControl(WorkspacePermission, "OverseerPlanGiveWorkspace",
-                    () => ChangeOverseerPermission(workspace => workspace.GiveOverseerPermissionAsync(cap, _windowLifetime.Token)));
-                Detail("For every session Constellate starts in this workspace, up to " + cap + " messages each, recorded in its ledger until you take it back.");
+                AddControl(WorkspacePermission, "OverseerPlanGiveWorkspace", () => ChangeOverseerPermission(workspace =>
+                    workspace.GiveOverseerPermissionAsync(OverseerFollowUpsBeforeAsking, _windowLifetime.Token)));
+                Detail("For every session Constellate starts in this workspace, with no limit on messages, recorded in its ledger until " +
+                    "you take it back.");
             }
             return false;
         }
@@ -359,8 +364,9 @@ public sealed partial class MainWindow
         }
         var run = _workspaceRuns.GetValueOrDefault((session.Id, grant.Source));
         if ((run?.Ended ?? run?.Notice) is { } notice) Detail(notice, name: "OverseerWorkspaceNotice");
-        Detail("Keeps this session going under your workspace permission · " + SentByOverseer(session.Id) + " of " + CapOf(grant) +
-            " messages sent", name: "OverseerPlanWorkspace");
+        var sent = SentByOverseer(session.Id);
+        Detail("Keeps this session going under your workspace permission · " + sent + (sent == 1 ? " message" : " messages") + " sent",
+            name: "OverseerPlanWorkspace");
         AddControl("Stop for this session", "OverseerPlanStopSession", () =>
         {
             LogOverseerStop(session.Id, "you stopped it for this session", "workspace");

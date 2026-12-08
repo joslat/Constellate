@@ -55,7 +55,6 @@ internal static class SettingsCatalog
     internal const string DiagnosticsGroup = "Diagnostics";
 
     internal const string OverseerEveryWorkspace = "overseer.every-workspace";
-    internal const string OverseerMessagesPerSession = "overseer.messages-per-session";
     internal const string SessionIdleMinutes = "sessions.idle-minutes";
     internal const string SessionLongestMinutes = "sessions.longest-minutes";
     internal const string StartDetail = "display.detail";
@@ -76,11 +75,8 @@ internal static class SettingsCatalog
             "When a workspace opens with no Overseer permission of its own, it is given one, recorded there as from your general " +
             "settings; you can take it back in that workspace alone. Only you can change this, here.",
             SettingKind.Toggle, "off", null, "When a workspace opens"),
-        new(OverseerMessagesPerSession, OverseerGroup, "Messages per session",
-            "The most messages the Overseer sends to one session under a permission, each one a turn of that session. " +
-            "A permission in force keeps the cap it was given with.",
-            SettingKind.Number, OverseerPermissionEvent.DefaultCap.ToString(CultureInfo.InvariantCulture), "CONSTELLATE_OVERSEER_MESSAGES_PER_SESSION",
-            "For the next permission you give", Min: OverseerPermissionEvent.MinCap, Max: OverseerPermissionEvent.MaxCap),
+        // "Messages per session" (1 to 10, default 5) was removed on 8 December: the Overseer has no limit on messages, and asks
+        // you when follow-ups bring no new tick (MainWindow.OverseerAlert.cs). A saved value for it is ignored, as any unknown key is.
         // An owned Claude Code process ends when it has waited this long for a message after its last turn, or at its hard cap
         // (8 December; before, it was stopped after three minutes however active it was). docs/build-authority.md says why.
         new(SessionIdleMinutes, SessionsGroup, "Stop an idle session after (minutes)",
