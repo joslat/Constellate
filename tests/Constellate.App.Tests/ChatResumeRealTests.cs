@@ -49,7 +49,15 @@ public sealed class ChatResumeRealTests(ITestOutputHelper output)
         var ct = TestContext.Current.CancellationToken;
         var cap = decimal.Parse(Environment.GetEnvironmentVariable("CONSTELLATE_CHAT_RESUME_BUDGET_USD") ?? "1.00", CultureInfo.InvariantCulture);
         var keep = Environment.GetEnvironmentVariable("CONSTELLATE_CHAT_RESUME_KEEP") is { Length: > 0 } kept ? Path.GetFullPath(kept) : null;
-        if (keep is not null) Directory.CreateDirectory(keep);
+        if (keep is not null)
+        {
+            var top = Path.GetFullPath((await RunAsync("git", AppContext.BaseDirectory, "rev-parse", "--show-toplevel")).Output.Trim())
+                .TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar) + Path.DirectorySeparatorChar;
+            Assert.False((keep.TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar) + Path.DirectorySeparatorChar)
+                .StartsWith(top, StringComparison.OrdinalIgnoreCase),
+                "CONSTELLATE_CHAT_RESUME_KEEP must be outside the repository: the kept copy holds Claude Code's own transcript.");
+            Directory.CreateDirectory(keep);
+        }
         var result = new JsonObject
         {
             ["started"] = Now(), ["commit"] = (await RunAsync("git", AppContext.BaseDirectory, "rev-parse", "HEAD")).Output.Trim(),

@@ -201,14 +201,14 @@ an explicit **Send**.
 
 ### Built on 6 December, on branch `lane/chat-resume`
 
-No real Claude Code session has resumed through this code. The tests use a controlled stand-in for the Claude Code
+Until 8 December, no real Claude Code session had resumed through this code (see the update below). The tests use a controlled stand-in for the Claude Code
 process. The real restart and the context check described above are still open. Until that run is done, the screen
 states nothing that only a real session could show: each sentence says what Constellate did or observed.
 
 **Update, 8 December.** A real Claude Code 2.1.337 session (Haiku) has resumed through this code, headless, in
 `ChatResumeRealTests` (opt-in, `CONSTELLATE_REAL_CLAUDE=1`): after the workspace was closed and opened again in the
 test process, **Resume session** continued the same native session on the same ledger session, and the chat answered
-with a codeword that only its earlier turn held; a control session on a new task could not. The opt-in's note now says
+with a codeword it had been told only in its earlier turn; a control session on a new task could not. The opt-in's note now says
 that, with its date, in place of the sentence below. See [the review](../reviews/2026-12-08-chat-resume-real.md).
 
 - **Opt-in.** The **Start a session** form has a second checkbox, off by default: "Keep this chat so it can be continued

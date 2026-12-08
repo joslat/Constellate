@@ -17,8 +17,8 @@ internal static class ChatResumePresentation
     internal const string OptIn = "Keep this chat so it can be continued after a restart";
     internal const string OptInNote = "This starts Claude Code without --no-session-persistence, so that it can keep this chat. " +
         "Constellate keeps a note of Claude Code’s session id in its private run folder, not in the repository, the ledger or .mind. " +
-        "Verified on 8 December 2026 with a real Claude Code session: after the workspace was closed and opened again, the kept " +
-        "chat answered with a codeword only its earlier turn held.";
+        "Verified on 8 December 2026 with a real Claude Code session (Claude Code 2.1.337, Haiku): after the workspace was closed and " +
+        "opened again, the kept chat answered with a codeword it had been told only in its earlier turn.";
     internal const string Section = "SAVED CHAT";
     internal const string Offer = "This chat was started so that Claude Code keeps its own context for it on this machine. " +
         "Constellate is running no Claude Code process for it now.";

@@ -107,8 +107,10 @@ then and nothing was spent.
 ## Words changed
 
 - The form's note (`ChatResumePresentation.OptInNote`) ended "Continuing a kept chat has not yet been verified with a
-  real Claude Code session." It now ends "Verified on 8 December 2026 with a real Claude Code session: after the
-  workspace was closed and opened again, the kept chat answered with a codeword only its earlier turn held."
+  real Claude Code session." It now ends "Verified on 8 December 2026 with a real Claude Code session (Claude Code
+  2.1.337, Haiku): after the workspace was closed and opened again, the kept chat answered with a codeword it had been
+  told only in its earlier turn." (An independent check asked for this wording: the task's brief, which the
+  Conversation shows, also holds the codeword, so "only its earlier turn held" was loose.)
   `ChatResumeTests` and `ChatResumeWordsTests` pin the new words.
 - The walkthrough guide, part 6, says the same with a link here, and that its picture of the form (7 December) shows the
   note's earlier sentence. The track brief (`docs/tracks/D-workbench-and-lifecycle.md`) has a dated update, and the

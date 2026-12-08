@@ -77,8 +77,8 @@ public sealed class ChatResumeWordsTests
         // ChatResumeRealTests showed it on 8 December 2026 (docs/reviews/2026-12-08-chat-resume-real.md).
         Assert.Equal("This starts Claude Code without --no-session-persistence, so that it can keep this chat. " +
             "Constellate keeps a note of Claude Code’s session id in its private run folder, not in the repository, the ledger or .mind. " +
-            "Verified on 8 December 2026 with a real Claude Code session: after the workspace was closed and opened again, the kept " +
-            "chat answered with a codeword only its earlier turn held.", ChatResumePresentation.OptInNote);
+            "Verified on 8 December 2026 with a real Claude Code session (Claude Code 2.1.337, Haiku): after the workspace was closed and " +
+            "opened again, the kept chat answered with a codeword it had been told only in its earlier turn.", ChatResumePresentation.OptInNote);
         // Of the chat in front of the owner, nothing a person reads says that its model recalls anything: only what Constellate did.
         Assert.Equal("Claude Code was started again for this chat and reported the saved session id.", ChatResumePresentation.Confirmed);
         Assert.Equal("Claude Code was started with this chat’s saved id and accepts messages. It has not yet reported which session it opened.",
