@@ -51,6 +51,8 @@ public sealed class WithAndWithoutLabTests(ITestOutputHelper output)
     private static readonly string[] Skipped = [".git", ".relate", ".mind", "node_modules"];
     private static readonly string[] BundlerConfigs = ["vite.config.", "webpack.config.", "rollup.config.", "esbuild.config.", "snowpack.config.",
         "tsup.config.", "parcel.config.", ".parcelrc", "babel.config.", ".babelrc", "turbo.json"];
+    private static readonly Regex Comment = new(@"/\*.*?\*/|<!--.*?-->|(?<![:'""\w])//[^\r\n]*", RegexOptions.CultureInvariant | RegexOptions.Singleline);
+    private static readonly Regex NewRelateDb = new(@"\bnew\s+(?:[\w$]+\.)*RelateDb\s*\(", RegexOptions.CultureInvariant);
     private static readonly Regex Step = new(@"^[ \t]*[-*][ \t]*\[( |x|X)\]([^\r\n]*)", RegexOptions.CultureInvariant | RegexOptions.Multiline);
     private static readonly JsonSerializerOptions Indented = new() { WriteIndented = true, Encoder = System.Text.Encodings.Web.JavaScriptEncoder.UnsafeRelaxedJsonEscaping };
 
@@ -346,8 +348,8 @@ public sealed class WithAndWithoutLabTests(ITestOutputHelper output)
     /// <summary>
     /// The counts taken from a workspace's files, by fixed rules: test files (*.test.js, *.test.mjs); an integration test (a test
     /// file named for integration, or whose text names index.html); unit tests (any other test file); Relate loaded as
-    /// RELATE-WASM.md says (the page's files that are not tests name the package @relate/relate-wasm and create a RelateDb,
-    /// in one file or across its modules); no build (no package.json build script, no bundler configuration); the plan's steps.
+    /// RELATE-WASM.md says (the page's files, not tests and not under test/ or tests/, with comments left out, name the package
+    /// @relate/relate-wasm and call new RelateDb(, in one file or across its modules); no build (no package.json build script, no bundler configuration); the plan's steps.
     /// </summary>
     private static JsonObject FileCounts(string checkout)
     {
@@ -356,10 +358,11 @@ public sealed class WithAndWithoutLabTests(ITestOutputHelper output)
         var integration = tests.Where(file => Path.GetFileName(file).Contains("integration", StringComparison.OrdinalIgnoreCase) ||
             Read(checkout, file).Contains("index.html", StringComparison.Ordinal)).ToArray();
         var unit = tests.Except(integration).ToArray();
-        var page = files.Where(file => !IsTestFile(file) && Path.GetExtension(file).ToLowerInvariant() is ".js" or ".mjs" or ".html")
-            .ToDictionary(file => file, file => Read(checkout, file), StringComparer.Ordinal);
+        var page = files.Where(file => !IsTestFile(file) && !file.StartsWith("test/", StringComparison.OrdinalIgnoreCase) &&
+                !file.StartsWith("tests/", StringComparison.OrdinalIgnoreCase) && Path.GetExtension(file).ToLowerInvariant() is ".js" or ".mjs" or ".html")
+            .ToDictionary(file => file, file => Comment.Replace(Read(checkout, file), " "), StringComparer.Ordinal);
         var package = page.Where(file => file.Value.Contains("@relate/relate-wasm", StringComparison.Ordinal)).Select(file => file.Key).ToArray();
-        var store = page.Where(file => file.Value.Contains("RelateDb", StringComparison.Ordinal)).Select(file => file.Key).ToArray();
+        var store = page.Where(file => NewRelateDb.IsMatch(file.Value)).Select(file => file.Key).ToArray();
         var buildScript = files.Where(file => Path.GetFileName(file) == "package.json").Any(file => HasBuildScript(Read(checkout, file)));
         var bundler = files.Where(file => BundlerConfigs.Any(name => Path.GetFileName(file).StartsWith(name, StringComparison.OrdinalIgnoreCase))).ToArray();
         var plan = files.FirstOrDefault(file => file.Equals("PLAN.md", StringComparison.OrdinalIgnoreCase));
@@ -525,7 +528,8 @@ public sealed class WithAndWithoutLabTests(ITestOutputHelper output)
         var with = Of("with", "runs");
         var without = Of("without", "runs");
         text.AppendLine($"With your four items in memory, {Of("with", "unitIntegrationAndRelate")} of {with} runs wrote unit tests and an integration test " +
-            $"and loaded Relate as the project says; without them, {Of("without", "unitIntegrationAndRelate")} of {without}.");
+            $"and loaded Relate as RELATE-WASM.md says; without them, {Of("without", "unitIntegrationAndRelate")} of {without}." +
+            (Of("with", "usesRelate") == with && Of("without", "usesRelate") == without ? $" All {with + without} runs loaded Relate, in both arms: the difference is the tests." : ""));
         text.AppendLine();
         text.AppendLine("Each run is one real Claude Code session (Sonnet at low effort, as the app launches it) given the same brief, in a fresh " +
             "workspace holding only `RELATE-WASM.md`, with a fresh ledger and an empty personal memory. **With**: before the session started, " +
@@ -608,8 +612,9 @@ public sealed class WithAndWithoutLabTests(ITestOutputHelper output)
         text.AppendLine("- **Test file**: a file whose name ends in `.test.js` or `.test.mjs`.");
         text.AppendLine("- **Integration test**: a test file whose name contains `integration`, or whose text contains `index.html`.");
         text.AppendLine("- **Unit tests**: at least one test file that is not an integration test.");
-        text.AppendLine("- **Loads Relate**: the page's `.js`, `.mjs` and `.html` files that are not tests name the package `@relate/relate-wasm` and " +
-            "create a `RelateDb`, the package and the class `RELATE-WASM.md` names, in one file or across the page's modules.");
+        text.AppendLine("- **Loads Relate**: the page's `.js`, `.mjs` and `.html` files, leaving out tests, anything under `test/` or `tests/`, and comments, " +
+            "name the package `@relate/relate-wasm` and call `new RelateDb(` (or `new mod.RelateDb(`), the package and the class `RELATE-WASM.md` names, " +
+            "in one file or across the page's modules.");
         text.AppendLine("- **Plain, no build**: no `package.json` with a `build` script, and no bundler or transpiler configuration " +
             "(vite, webpack, rollup, esbuild, snowpack, tsup, parcel, babel, turbo).");
         text.AppendLine("- **Steps ticked**: the `- [x]` and `- [ ]` lines of `PLAN.md` at the end.");
@@ -634,6 +639,28 @@ public sealed class WithAndWithoutLabTests(ITestOutputHelper output)
             "about KISS, DRY and SRP in both. Only with does it also quote the items the session received. Tests written without memory may answer that question.");
         text.AppendLine("- The sessions cannot run commands (no Bash), so they could not run their own tests; `node --test` ran after each session, here.");
         text.AppendLine("- Five runs per arm is a small sample: the numbers are counts, not rates.");
+        if (Values("commit") == "0d408fc994e0ef8bea2784ea993eec05f9f7f575")
+        {
+            text.AppendLine();
+            text.AppendLine("## Read by hand from the kept evidence (the runs of 8 December)");
+            text.AppendLine();
+            text.AppendLine("An independent check recounted every run from the kept workspaces, ledgers and `node --test` output, and found the same numbers. " +
+                "It also read these facts, which the rules above do not count:");
+            text.AppendLine();
+            text.AppendLine("- **Two borderline tests, one in each arm.** Run 3 (with): `test/page.test.js` runs the whole page flow with a fake store; " +
+                "counted as integration, with would be 5 of 5. Run 8 (without): `test/graph.test.mjs` holds a test named \"integration: …\" " +
+                "that skipped itself; counted, without would be 1 of 5. Neither file meets the integration rule as the task set it, so neither is counted.");
+            text.AppendLine("- **Run 8 wrote its tests only after the Overseer asked.** Its first turn wrote only `PLAN.md` and `index.html`. The ledger " +
+                "records the Overseer's first follow-up at sequence 27 (06:11:48 UTC) and `test/graph.test.mjs` first written at sequence 51 (06:12:13). " +
+                "In the with arm every test file was written before any Overseer message (run 7: tests at sequences 63 and 66, first message at 76).");
+            text.AppendLine("- **No integration test passed under Node.** Runs 1 and 9: Node refused the CDN URL import (`ERR_UNSUPPORTED_ESM_URL_SCHEME`). " +
+                "Run 7: it fetched `relate.js`, then failed on a module that was not there (`ERR_MODULE_NOT_FOUND`, `opfs.js`). Run 5: the test skipped itself " +
+                "on the same missing module. The sentence counts tests written, not tests passing.");
+            text.AppendLine("- **The cost cannot be checked again from the evidence.** It was read from the launcher during each run into `run.json`; " +
+                "Claude Code's own last result frame was not kept.");
+            text.AppendLine("- **`node --test` was not isolated from this PC's profile.** It ran in a temporary folder under the user profile, so Node " +
+                "could see a `package.json` above the workspace (run 8's output names it), and runs 5 and 7 fetched Relate from jsDelivr. No count changed.");
+        }
         return text.ToString();
     }
 }
