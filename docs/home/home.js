@@ -196,6 +196,7 @@
   function drawBridge(b, now) {
     const a = marks[b.a], c = marks[b.b];
     if (!a || !c) return;
+  if (Math.hypot(c.px - a.px, c.py - a.py) > 240) return;   // an end that wrapped round the screen: never a line across the page
     const t = now - b.start;
     const p = ease(Math.min(1, Math.max(0, t / TRAVEL_MS)));
     const fade = t <= TRAVEL_MS ? 1 : Math.max(0, 1 - (t - TRAVEL_MS) / FADE_MS);
@@ -262,6 +263,7 @@
     for (const m of marks) { m.x = wrap(m.x + m.vx * dt, 1); m.y = wrap(m.y + m.vy * dt, 1); }
     place(window.scrollY || 0);
     findEdges();
+    bridges = bridges.filter((b) => marks[b.a] && marks[b.b] && Math.hypot(marks[b.b].px - marks[b.a].px, marks[b.b].py - marks[b.a].py) <= 240);
     for (const b of bridges) {
       if (!b.arrived && clock - b.start >= TRAVEL_MS) {
         b.arrived = true;
@@ -367,7 +369,7 @@
       frame.src = `https://www.youtube-nocookie.com/embed/${id}?autoplay=1&rel=0`;
       frame.title = title;
       frame.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
-      frame.allowFullscreen = true;
+    
       frame.referrerPolicy = 'strict-origin-when-cross-origin';
       screen.replaceChildren(frame);
       frame.focus();
