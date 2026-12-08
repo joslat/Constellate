@@ -9,13 +9,12 @@
 # What the notice review still has open. dependency-notices.json lists it as Unresolved and says ReleaseReady only when
 # the list is empty. The items are the owner's to decide (docs/reviews/2026-12-08-release-notices.md); an item leaves
 # this list when it is decided. .github/workflows/release.yml reads it before it builds. Decided by the owner on
-# 8 December 2026: Relate and the other native files ship with their notices (item 1), and the managed Copilot SDK
-# ships with its MIT notice (item 2). Frozen release qualification (item 4) leaves the list in the commit that is
-# tagged for the first release. The Copilot CLI line concerns only a full kit, which carries the downloaded CLI; no
-# download does.
+# 8 December 2026: Relate and the other native files ship with their notices (item 1), the managed Copilot SDK ships
+# with its MIT notice (item 2), and QuestPDF stays out of the downloads (item 3, Assert-ReplayKitNoQuestPdf). Frozen
+# release qualification (item 4) leaves the list in the commit that is tagged for the first release. The Copilot CLI
+# line concerns only a full kit, which carries the downloaded CLI; no download does.
 function Get-ReplayKitOpenNotices([switch]$ReplayOnly) {
     if (-not $ReplayOnly) { 'Copilot CLI terms are separate from the SDK package MIT metadata. See REUSE.md.' }
-    'QuestPDF native components and their bundled assets require separate review.'
     'Frozen release qualification and redistribution review are pending.'
 }
 
@@ -130,8 +129,8 @@ function Get-ReplayKitNoticePins([string]$Checkout) {
     return $pins
 }
 
-# In the functions below, $App is the published app's folder relative to the stage: app in a kit. The QuestPDF Windows
-# profile and the Copilot CLI notices (Copy-ReplayKitCliNotice) record app/ paths and serve the kit layout only.
+# In the functions below, $App is the published app's folder relative to the stage: app in a kit. The Copilot CLI
+# notices (Copy-ReplayKitCliNotice) record app/ paths and serve the kit layout only.
 function Copy-PinnedNotice([string]$Stage, [hashtable]$Pin) {
     $file = Assert-ReplayKitRealPath (Join-Path $Stage $Pin.Path)
     if (-not (Test-ReplayKitInside $file $Stage)) { throw 'The notice destination is outside kit staging.' }
@@ -141,37 +140,16 @@ function Copy-PinnedNotice([string]$Stage, [hashtable]$Pin) {
     if ((Get-FileHash -LiteralPath $file).Hash -cne $Pin.Sha256) { throw "The copied license at $($Pin.Path) differs from its pin." }
     return [pscustomobject]@{Path=$Pin.Path; Bytes=[IO.FileInfo]::new($file).Length; Sha256=$Pin.Sha256}
 }
-function Copy-QuestPdfWindowsRuntimeNotices([string]$Stage, [string[]]$NativeAssets) {
-    $root = 'tools/release/notices/questpdf-2026.2.4/win-x64'
-    $profilePath = Get-ReplayKitFile $checkout "$root/runtime-notices.json"
-    if ((Get-FileHash -LiteralPath $profilePath).Hash -cne 'CA5E46C9D0D097ACC6B08AFBEDBB41D4E58363B99E8D646AAFA515ACDF1D40C4') {
-        throw 'The QuestPDF Windows runtime notice profile differs from the reviewed pin.'
-    }
-    $profile = Get-Content -LiteralPath $profilePath -Raw -Encoding UTF8 | ConvertFrom-Json -AsHashtable
-    $expected = @($profile.NativeAssets.Keys)
-    if ($NativeAssets.Count -ne $expected.Count -or (Compare-Object $expected $NativeAssets -CaseSensitive)) {
-        throw 'The QuestPDF Windows runtime asset list differs from the reviewed profile.'
-    }
-    foreach ($asset in $expected) {
-        $published = Get-ReplayKitFile $Stage ('app/' + [IO.Path]::GetFileName($asset))
-        if ((Get-FileHash -LiteralPath $published).Hash -cne $profile.NativeAssets[$asset]) {
-            throw "The QuestPDF Windows runtime asset $asset differs from its reviewed pin."
-        }
-    }
-    foreach ($component in $profile.Components) {
-        $prefix = "$($component.Id)/$($component.Version)"
-        $notices = @(foreach ($notice in $component.NoticeFiles.GetEnumerator()) {
-            $source = Get-ReplayKitFile $checkout "$root/$prefix/$($notice.Key)"
-            Copy-PinnedNotice $Stage @{
-                Source=$source; Path="notices/QuestPDF/2026.2.4/win-x64/$prefix/$($notice.Key)"; Sha256=$notice.Value
-            }
-        })
-        [pscustomobject]@{
-            Id=$component.Id; Version=$component.Version; IntroducedBy=$profile.Package; RuntimeIdentifier=$profile.RuntimeIdentifier
-            LicenseDeclaration=$component.LicenseDeclaration; Archive=$component.Archive; ArchiveSha256=$component.ArchiveSha256
-            ArchiveSigner=$profile.ArchiveSigner; RuntimeFiles=$component.RuntimeFiles; PreservedNoticeFiles=$notices
-            NoticeReview='Publisher archive notices preserved for the matched Windows DLLs. Redistribution review remains pending.'
-        }
+# QuestPDF stays out of every publish (decided by the owner on 8 December 2026, docs/reviews/2026-12-08-release-notices.md,
+# item 3). It comes with AgentEval through Constellate.Checks and nothing in Constellate uses it; Constellate.App,
+# Constellate.Checks and CheckpointLab exclude its assets. Its package notices and the Windows MinGW runtime notices are
+# therefore not written, and a publish that lists the package in its deps.json, or carries its assembly, a native
+# library of it or its Lato fonts (copied as content, outside deps.json), is refused before any package notice is copied.
+function Assert-ReplayKitNoQuestPdf($AppInventory, $Deps) {
+    $listed = @($Deps.libraries.Keys | Where-Object { $_ -imatch '^QuestPDF/' })
+    $files = @($AppInventory | Where-Object { $_.Path -imatch '^(?:LatoFont/|(?:lib)?QuestPdf|(?:lib)?qpdf\.)' })
+    if ($listed.Count -or $files.Count) {
+        throw "QuestPDF is left out of the downloads, but the publish carries $((@($listed) + @($files.Path) | Select-Object -First 3) -join ', ')."
     }
 }
 function Copy-CopilotSdkNotice([string]$Stage, [string]$Package, [Xml.XmlElement]$Metadata, [hashtable]$Pin, [string]$App = 'app') {
@@ -367,8 +345,8 @@ function Write-ReplayKitNotices {
         # The publish without the downloaded Copilot CLI (-p:CopilotSkipCliDownload=true), as every download is made.
         [switch]$ReplayOnly
     )
-    if ($App -cne 'app' -and (-not $ReplayOnly -or $RuntimeIdentifier -ceq 'win-x64')) {
-        throw 'The Copilot CLI and QuestPDF Windows notices bind app/ paths: only a replay-only macOS or Linux publish may sit elsewhere.'
+    if ($App -cne 'app' -and -not $ReplayOnly) {
+        throw 'The Copilot CLI notices bind app/ paths: only a replay-only publish may sit elsewhere.'
     }
     $noticePins = Get-ReplayKitNoticePins $Checkout
     $releases = Get-Content -LiteralPath (Join-Path $Checkout 'tools/relate/releases.json') -Raw -Encoding UTF8 | ConvertFrom-Json -AsHashtable
@@ -401,6 +379,7 @@ function Write-ReplayKitNotices {
     $deps = Get-Content -LiteralPath $dependencyFile -Raw -Encoding UTF8 | ConvertFrom-Json -AsHashtable
     $publishedTarget = $deps.targets[$deps.runtimeTarget.name]
     if ($ReplayOnly) { Assert-ReplayKitReplayOnlyPayload $appInventory $deps $RuntimeIdentifier }
+    Assert-ReplayKitNoQuestPdf $appInventory $deps
     $interAssembly = "$App/Avalonia.Fonts.Inter.dll"
     $interAssemblyHash = 'A78D1D0E81539DAE7A8BC73ADB6935A84AB3C351EC654A7ECE63261B9C05AC5F'
     if (-not $deps.libraries.ContainsKey('Avalonia.Fonts.Inter/12.1.6') -or
@@ -648,15 +627,12 @@ function Write-ReplayKitNotices {
     $searchNotices = @(if ($RuntimeIdentifier -cin @('win-x64','linux-x64','osx-arm64','osx-x64') -and $cliNotices.Count -eq 1) {
         Copy-CopilotSearchNotices $stage $cliNotices[0].Version $RuntimeIdentifier
     })
-    $questPdfRuntimeNotices = @(if ($RuntimeIdentifier -ceq 'win-x64' -and $publishedTarget.ContainsKey('QuestPDF/2026.2.4')) {
-        Copy-QuestPdfWindowsRuntimeNotices $stage @($publishedTarget['QuestPDF/2026.2.4'].native.Keys)
-    })
     $unresolved = @(Get-ReplayKitOpenNotices -ReplayOnly:$ReplayOnly)
     $noticeInventory = [ordered]@{
         ReleaseReady=($unresolved.Count -eq 0)
         SourceLicense='notices/Constellate.LICENSE applies to Constellate source only.'
         Dependencies=$dependencyInventory
-        BundledComponents=@($relateNotice, $agentMemoryNotice) + $fontNotices + $avaloniaNotices + $packageSourceNotices + $sdkNotices + $cliNotices + $searchNotices + $questPdfRuntimeNotices
+        BundledComponents=@($relateNotice, $agentMemoryNotice) + $fontNotices + $avaloniaNotices + $packageSourceNotices + $sdkNotices + $cliNotices + $searchNotices
         PublishedNoticeFiles=@($appInventory | Where-Object Path -match '(?i)licen[cs]e|notice|copying|copyright|(?:^|/)OFL(?:\.(?:txt|md))?$')
         Unresolved=$unresolved
     }

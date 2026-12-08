@@ -167,8 +167,8 @@ if (!$mac) {
     $startHere = $startHere -replace '(?m)^=+$', ('=' * $title.Length)   # the title's underline, as long as the title
     Write-Text (Join-Path $stage 'START-HERE.txt') $startHere
     # The notices beside the app, written as Build-ReplayKit.ps1 writes them for the Windows and Linux downloads, from this
-    # publish's Constellate.App.deps.json and the restored packages: QuestPDF's own licence and dependency licences come
-    # from its package; its Windows-only runtime notices (questpdf-*/win-x64) and the Copilot CLI's do not ship here.
+    # publish's Constellate.App.deps.json and the restored packages. The Copilot CLI's notices do not ship here, and QuestPDF
+    # is refused, as in every download.
     $noticeScratch = Join-Path $output ".notices-$RuntimeIdentifier"
     try {
         Write-ReplayKitNotices -Checkout $checkout -Stage $stage -App 'Constellate.app/Contents/MacOS' `

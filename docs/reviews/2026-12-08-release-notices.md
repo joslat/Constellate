@@ -12,10 +12,10 @@ started with `accept-open-notices=true`. The release notes then say that the rev
 
 ## The owner's decisions
 
-On 8 December 2026 the owner agreed to the four recommendations below (their word: "agree"). Items 1 and 2 are closed:
-their sentences left `Get-ReplayKitOpenNotices`. Item 3 closes with the change that leaves QuestPDF out of the
-downloads. Item 4 stays open until the commit that is tagged for the first release; [Closing an item](#closing-an-item)
-gives the steps.
+On 8 December 2026 the owner agreed to the four recommendations below (their word: "agree"). Items 1 to 3 are closed:
+their sentences left `Get-ReplayKitOpenNotices`, and QuestPDF left the downloads. Item 4 stays open until the commit
+that is tagged for the first release; [Closing an item](#closing-an-item) gives the steps. Every download's
+`dependency-notices.json` now lists that one item as Unresolved.
 
 ## How the evidence was gathered
 
@@ -164,7 +164,7 @@ PDFsharp and MigraDoc (MIT, pinned) come the same way, through `AgentEval.RedTea
   MIT"), libgrapheme (ISC), libjpeg-turbo (IJG and BSD-style), libpng (PNG Reference Library License version 2),
   libwebp (BSD-3-Clause), ninja-build (Apache-2.0), qpdf (Apache-2.0), skia (BSD-3-Clause), wuffs (MIT and Apache-2.0)
   and zlib. Its `readme.txt` asks to be told of any dependency missing from the list.
-- **The Windows MinGW runtime** ([profile](../../tools/release/notices/questpdf-2026.2.4/win-x64/runtime-notices.json),
+- **The Windows MinGW runtime** (profile `tools/release/notices/questpdf-2026.2.4/win-x64/runtime-notices.json`, removed with QuestPDF; in the history at `3fa1f33`,
   each DLL bound to a signed MSYS2 archive by SHA-256): gcc-libs 15.2.0-8,
   `GPL-3.0-or-later WITH GCC-exception-3.1 AND LGPL-2.1-or-later` (`COPYING3`, `COPYING.RUNTIME`, `COPYING.LIB`,
   `README`); libwinpthread, `MIT AND BSD-3-Clause-Clear`; zlib, `Zlib`. `COPYING.RUNTIME`, the GCC Runtime Library
@@ -205,7 +205,27 @@ licence and the only GPL-family files out of the downloads. If the full app test
 submission, ship it with its notices, which its licence allows for transitive use. Move to AgentEval 1.0.0-rc.3 after
 the submission.
 
-**Decided by the owner on 8 December 2026: leave QuestPDF out of the downloads.** The item closes with that change.
+**Decided by the owner on 8 December 2026: leave QuestPDF out of the downloads.** The item's sentence left
+`Get-ReplayKitOpenNotices` in the commit that did it:
+
+- `Constellate.App.csproj`, `Constellate.Checks.csproj` and `CheckpointLab.csproj` each reference `QuestPDF` 2026.2.4
+  with `ExcludeAssets="all"`. The app's reference keeps QuestPDF's assembly and native libraries out of its publish and
+  its `deps.json`. The other two keep QuestPDF's build targets out of those projects: the targets add `LatoFont/` as
+  content, which reached the app through the project references, outside `deps.json`. None sets `PrivateAssets="all"`:
+  that makes the SDK mark the reference `Publish="false"`, and then it no longer reuses CheckpointLab's build
+  `deps.json`, and `CheckpointLab.deps.json` was missing from the publish when tried.
+- `Write-ReplayKitNotices` refuses a publish that lists QuestPDF in its `deps.json` or carries a `QuestPDF*`, `qpdf*` or
+  `LatoFont/` file (`Assert-ReplayKitNoQuestPdf`), before any package notice is copied. The Windows MinGW runtime
+  notices and their profile left `tools/release/notices/questpdf-2026.2.4/`: no tool reads them now. They are in the
+  history, at `3fa1f33` for example, if QuestPDF ever ships again.
+- The macOS texts no longer give QuestPDF's macOS 15.0 as a minimum. The macOS START-HERE says macOS 14 or newer, and the
+  macOS kit's RUN.md says the same, as `tools/macos/Info.plist` declares (`LSMinimumSystemVersion` 14.0). Without
+  QuestPDF the highest deployment target among the shipped native libraries is 12.0 (`libcoreclr.dylib` 10.0.14 and
+  `libAvaloniaNative.dylib` 12.1.6; `libSkiaSharp.dylib` and `libHarfBuzzSharp.dylib` declare 10.13 for Intel and
+  11.0 for Apple silicon), read from their Mach-O load commands in the NuGet packages.
+- PDFsharp and MigraDoc stay, through `AgentEval.RedTeam`, MIT, with their pinned notice. AgentEval's assemblies that
+  reference QuestPDF (`AgentEval.Rendering.Pdf`, the two compliance renderers, `AgentEval.Evals.Agentic`) still ship and
+  would fail to load QuestPDF if something called those types; nothing in Constellate does.
 
 ## 4. Frozen release qualification and redistribution review are pending
 

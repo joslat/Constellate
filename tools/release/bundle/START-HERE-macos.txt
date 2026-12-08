@@ -4,7 +4,7 @@ Constellate for macOS, __CHIP__
 Constellate is a shared mind for coding agents, kept in a Relate store. This download holds the desktop app,
 Constellate.app, self-contained (no .NET to install for the recorded run), with the pinned Relate 1.0.1 binary
 inside it and a recorded run of four Claude Code sessions. It is for __CHIP__; the other download is for
-__OTHER__. It needs macOS 14 or newer; the PDF library inside declares macOS 15.0.
+__OTHER__. It needs macOS 14 or newer.
 
 
 The first open. The app is signed ad hoc and not notarised by Apple, so macOS blocks the first plain

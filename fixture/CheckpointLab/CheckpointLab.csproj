@@ -5,6 +5,9 @@
   <ItemGroup>
     <Compile Remove="Tests/**/*.cs" />
     <ProjectReference Include="../../src/Constellate.Checks/Constellate.Checks.csproj" />
+    <!-- QuestPDF comes with AgentEval through Constellate.Checks and is not used: its Lato font must not reach the app
+         through this project (docs/reviews/2026-12-08-release-notices.md, item 3). -->
+    <PackageReference Include="QuestPDF" Version="2026.2.4" ExcludeAssets="all" />
     <EmbeddedResource Include="versions/**/*.cs;SummaryExport.cs" />
     <None Include="versions/**/*.cs;SummaryExport.cs" CopyToOutputDirectory="PreserveNewest" TargetPath="Sources/%(Identity)" />
   </ItemGroup>

@@ -36,27 +36,17 @@ try {
     $noticesAst = [System.Management.Automation.Language.Parser]::ParseFile(
         (Join-Path $PSScriptRoot 'ReplayKit.Notices.ps1'), [ref]$parseTokens, [ref]$parseErrors)
     Check (!$parseErrors.Count) 'The shared notice writer must parse.'
-    $copyQuestPdfNotices = $noticesAst.Find({ param($node)
-        $node -is [System.Management.Automation.Language.FunctionDefinitionAst] -and
-        $node.Name -ceq 'Copy-QuestPdfWindowsRuntimeNotices'
-    }, $false)
-    . ([scriptblock]::Create($copyQuestPdfNotices.Extent.Text))
-    $questProfile = Get-Content -LiteralPath (Join-Path $checkout 'tools/release/notices/questpdf-2026.2.4/win-x64/runtime-notices.json') -Raw | ConvertFrom-Json -AsHashtable
-    $questAssets = @($questProfile.NativeAssets.Keys)
-    $questStage = Join-Path $root 'questpdf'
-    $questApp = Join-Path $questStage 'app'
-    [void][IO.Directory]::CreateDirectory($questApp)
-    foreach ($asset in $questAssets) {
-        [IO.File]::WriteAllText((Join-Path $questApp ([IO.Path]::GetFileName($asset))), 'unrelated runtime bytes')
-    }
-    foreach ($scenario in @(
-        @{ Assets=$questAssets[1..($questAssets.Count - 1)]; Message='runtime asset list differs' }
-        @{ Assets=$questAssets; Message='differs from its reviewed pin' }
-    )) {
-        $fault = $null
-        try { Copy-QuestPdfWindowsRuntimeNotices $questStage $scenario.Assets | Out-Null } catch { $fault = $_ }
-        Check ($null -ne $fault -and $fault.Exception.Message.Contains($scenario.Message)) 'QuestPDF notice binding must reject a changed runtime payload.'
-        Check (!(Test-Path -LiteralPath (Join-Path $questStage 'notices'))) 'QuestPDF runtime refusal must precede any notice copy.'
+    # QuestPDF stays out of every publish (item 3 of the notice review): the writer refuses it before any notice is copied.
+    . ([scriptblock]::Create($noticesAst.Find({ param($node)
+        $node -is [System.Management.Automation.Language.FunctionDefinitionAst] -and $node.Name -ceq 'Assert-ReplayKitNoQuestPdf'
+    }, $false).Extent.Text))
+    $cleanDeps = @{ libraries=@{ 'AgentEval.Core/1.0.0-rc.2'=@{type='package'}; 'PDFsharp/6.2.4'=@{type='package'} } }
+    $cleanFiles = @([pscustomobject]@{Path='Constellate.App.dll'}, [pscustomobject]@{Path='PdfSharp.dll'}, [pscustomobject]@{Path='Assets/Fonts/OFL.txt'})
+    Assert-ReplayKitNoQuestPdf $cleanFiles $cleanDeps
+    Check $true 'A publish without QuestPDF must pass, PDFsharp included.'
+    Refuses { Assert-ReplayKitNoQuestPdf $cleanFiles @{ libraries=@{ 'QuestPDF/2026.2.4'=@{type='package'} } } } 'A deps.json that lists QuestPDF must be refused.'
+    foreach ($path in @('QuestPDF.dll','QuestPdfSkia.dll','qpdf.dll','libQuestPdfSkia.dylib','libqpdf.so','LatoFont/OFL.txt','latofont/Lato-Regular.ttf')) {
+        Refuses { Assert-ReplayKitNoQuestPdf ($cleanFiles + [pscustomobject]@{Path=$path}) $cleanDeps } "A publish carrying $path must be refused."
     }
     $copyAgentMemoryNotice = $noticesAst.Find({ param($node)
         $node -is [System.Management.Automation.Language.FunctionDefinitionAst] -and
@@ -99,7 +89,7 @@ try {
             if ($RuntimeIdentifier.StartsWith('linux-')) {
                 Check ($guide.Contains('glibc 2.39') -and $guide.Contains('libicu74') -and $guide.Contains('libfontconfig.so.1')) 'Linux must document the reviewed loader and runtime prerequisites.'
             } else {
-                Check ($guide.Contains('macOS 15 or newer') -and $guide.Contains('CPU architecture')) 'macOS must document the deployment target and CPU match.'
+                Check ($guide.Contains('macOS 14 or newer') -and $guide.Contains('CPU architecture')) 'macOS must document the minimum system and CPU match.'
             }
         }
     }

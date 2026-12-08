@@ -147,7 +147,7 @@ try {
         "The Linux kit needs glibc 2.39 or newer and the .NET system libraries, including ICU. On Ubuntu 24.04, ICU is available as libicu74.$([Environment]::NewLine)" +
         "The Linux desktop also needs Fontconfig (libfontconfig.so.1, from the libfontconfig1 package on Ubuntu and Debian).$([Environment]::NewLine)"
     } elseif ($RuntimeIdentifier.StartsWith('osx-')) {
-        "Use macOS 15 or newer with the kit for your CPU architecture. The bundled QuestPDF libraries declare a macOS 15.0 deployment target.$([Environment]::NewLine)"
+        "Use macOS 14 or newer, the minimum the app bundle declares (tools/macos/Info.plist), with the kit for your CPU architecture.$([Environment]::NewLine)"
     } else { '' }
     $replayInstructions = if ($RuntimeIdentifier.StartsWith('win-')) {
         @'

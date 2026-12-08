@@ -22,6 +22,11 @@
     <PackageReference Include="Avalonia.Desktop" Version="12.1.6" />
     <PackageReference Include="Avalonia.Themes.Fluent" Version="12.1.6" />
     <PackageReference Include="Avalonia.Fonts.Inter" Version="12.1.6" />
+    <!-- QuestPDF reaches the app only through the AgentEval metapackage that Constellate.Checks references, and no
+         Constellate assembly uses it. The owner decided on 8 December 2026 that it stays out of the downloads
+         (docs/reviews/2026-12-08-release-notices.md, item 3): no assembly or native library of it is published.
+         Constellate.Checks and CheckpointLab exclude it the same way, so that its Lato font does not come with them. -->
+    <PackageReference Include="QuestPDF" Version="2026.2.4" ExcludeAssets="all" />
     <AvaloniaResource Include="Assets/**" />
     <AvaloniaResource Remove="Assets/Constellate.ico" />
     <Content Include="../../demo/checkpoint-story.events.jsonl" Link="Story/checkpoint-story.events.jsonl" CopyToOutputDirectory="PreserveNewest" />
