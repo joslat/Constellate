@@ -91,13 +91,20 @@ function Add-Script([string]$Destination) {
     if (!$IsWindows) { & chmod '+x' $Destination; if ($LASTEXITCODE -ne 0) { throw 'chmod failed on the run script.' } }
 }
 
+# Build paths stay out of the binaries: the compiler writes /_/ for the checkout in each assembly and symbol file.
+function Invoke-Build([scriptblock]$Build) {
+    $previous = $env:ContinuousIntegrationBuild
+    $env:ContinuousIntegrationBuild = 'true'
+    try { & $Build } finally { $env:ContinuousIntegrationBuild = $previous }
+}
+
 $runnable = $true
 if (!$mac) {
     $kitRoot = Join-Path $checkout '.relate/bundle-kits'
     $kitDirectory = Join-Path $kitRoot ([Guid]::NewGuid().ToString('N'))
     $kitArguments = @{ RuntimeIdentifier = $RuntimeIdentifier; OutputDirectory = $kitDirectory; ReplayOnly = $true }
     if ($AllowDirtySource) { $kitArguments.AllowDirtySource = $true }
-    $kitResult = & (Join-Path $PSScriptRoot 'Build-ReplayKit.ps1') @kitArguments
+    $kitResult = Invoke-Build { & (Join-Path $PSScriptRoot 'Build-ReplayKit.ps1') @kitArguments }
     $kit = ($kitResult | Out-String | ConvertFrom-Json).KitDirectory
     try {
         [void][IO.Directory]::CreateDirectory($stage)
@@ -132,7 +139,7 @@ if (!$mac) {
     # A pinned binary already in tools/relate/bin is copied after its SHA-256 check; otherwise Get-Relate.ps1 fetches it.
     if (!(Test-Path -LiteralPath (Join-Path $checkout "tools/relate/bin/$($release.asset)"))) { $macArguments.FetchRelate = $true }
     try {
-        & (Join-Path $checkout 'tools/macos/New-MacBundle.ps1') @macArguments | Out-Host
+        Invoke-Build { & (Join-Path $checkout 'tools/macos/New-MacBundle.ps1') @macArguments | Out-Host }
         [void][IO.Directory]::CreateDirectory($stage)
         Move-Item -LiteralPath (Join-Path $macBuild "$RuntimeIdentifier/Constellate.app") -Destination (Join-Path $stage 'Constellate.app')
     }
