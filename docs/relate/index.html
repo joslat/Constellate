@@ -149,7 +149,7 @@
           <text x="44" y="118">Check</text><text x="182" y="118">Artifact</text><text x="354" y="118">Session</text><text x="500" y="118">Packet</text><text x="660" y="118">Revision</text><text x="830" y="118">your words</text>
         </g>
         <g font-family="Inter, Segoe UI, sans-serif" font-size="12" fill="#9299ab" text-anchor="middle">
-          <text x="44" y="136">passed, 24 rows</text><text x="182" y="136">a file version</text><text x="354" y="136">who wrote it</text><text x="500" y="136">the delivery</text><text x="660" y="136">the rule's words</text><text x="830" y="136">as you typed them</text>
+          <text x="44" y="136">passed, 24 rows</text><text x="182" y="136">a file version</text><text x="354" y="136">who wrote it</text><text x="500" y="136">the delivery</text><text x="660" y="136">the rule's words</text><text x="830" y="136">the sentence you approved</text>
         </g>
       </svg></div>
       <figcaption>Drawn in Starchart's marks. Each line is a relationship in Relate, in Relate's colours; its arrow points the
@@ -174,7 +174,7 @@
   <section id="questions" class="wrap" aria-labelledby="questions-title">
     <h2 id="questions-title">Two questions, one query each</h2>
     <p class="lead-in">Asked of <code>demo/constellate-loop.rl</code>, the ledger of a live Claude Code run of 18 November:
-      a session worked from an assumption nobody had approved, its check found 23 of 24 rows, the owner approved one
+      a session worked from an assumption nobody had approved, supplied on purpose for this run, its check found 23 of 24 rows, the owner approved one
       sentence, and a fresh session's check passed with 24 of 24.</p>
     <div class="queries">
       <div class="card">
@@ -262,8 +262,8 @@ RETURN check.rowCount AS rows, artifact.path AS file,
       </table>
     </div>
     <p class="section-note">The last four are derived from Git by a tool and labelled so: they are separate demonstration
-      stores, not a workspace ledger, and every fact in them comes from Git. A live workspace's ledger is never
-      exported.</p>
+      stores, not a workspace ledger, and every fact in them comes from Git. The app never exports a workspace's ledger; <code>demo/walkthrough.rl</code> is the
+      walkthrough's ledger, cloned with <code>relate clone</code> after the run and checked for personal data.</p>
   </section>
 
   <section id="any" class="wrap" aria-labelledby="any-title">

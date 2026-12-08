@@ -86,8 +86,8 @@ policy are built with tests, but no budget or hand-over works from end to end ye
 with `relate clone`; Relate's WebAssembly build in a browser tab; Relate's own MCP server
 (`relate serve --mcp stdio --read-only`); and the command line (`relate query --read-only`). The committed stores are
 the recorded run's ledger, `demo/constellate-loop.rl`, and instruction history derived from Git
-(`demo/constellate-build.rl`, `demo/outside/*.rl`; labelled so, not a workspace ledger). A live workspace's ledger is
-never exported. The browser tab does not read the `.rl` files: Relate's WebAssembly build cannot open one, so the page
+(`demo/constellate-build.rl`, `demo/outside/*.rl`; labelled so, not a workspace ledger). The app never exports a workspace's ledger;
+`demo/walkthrough.rl` is the walkthrough's ledger, cloned with `relate clone` after the run and checked for personal data. The browser tab does not read the `.rl` files: Relate's WebAssembly build cannot open one, so the page
 fills an in-memory store from data exported from them and checks its counts against theirs.
 
 ## Why the ledger is a graph, and the two questions it answers
