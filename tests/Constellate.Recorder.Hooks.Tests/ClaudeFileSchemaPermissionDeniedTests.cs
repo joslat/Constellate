@@ -112,7 +112,7 @@ public sealed partial class ClaudeFileSchemaTests
     [InlineData("outside-pre-edit", true)]
     [InlineData("outside-malformed-write", true)]
     [InlineData("inbounds-invalid-write", true)]
-    [InlineData("inbounds-reparse", true)]
+    [SymbolicLinkInlineData("inbounds-reparse", true)]
     public async Task PermissionDeniedOutsidePreWriteObserverKeepsOnlyTheInsideCaptureScope(string scenario, bool failed)
     {
         using var deadline = new CancellationTokenSource(TimeSpan.FromMinutes(3)); var ct = deadline.Token;

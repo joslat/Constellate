@@ -198,6 +198,10 @@ public sealed partial class MainWindow
         RefreshReplayTransport();
     }
 
+    // Tests drive playback with AdvanceReplayPlayback. On a slow machine the real 60 ms timer, started by Play, could move
+    // the position first and race them (a GitHub macOS run saw step 10 where 9 was expected); tests hold it.
+    internal void HoldReplayTimerForTests() => _replayTimer.Stop();
+
     internal void AdvanceReplayPlayback(TimeSpan elapsed)
     {
         if (_playingReplay is not { } document) return;

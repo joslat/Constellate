@@ -86,8 +86,8 @@ public sealed class ClaudeFileHookIsolationTests(ITestOutputHelper output)
     }
 
     [Theory]
-    [InlineData("private-root")]
-    [InlineData("helper-assembly")]
+    [SymbolicLinkInlineData("private-root")]
+    [SymbolicLinkInlineData("helper-assembly")]
     public async Task ActualRedirectedPrivateRootOrHelperIsRejectedBeforeLaunch(string target)
     {
         using var deadline = new CancellationTokenSource(TimeSpan.FromMinutes(3)); var ct = deadline.Token;

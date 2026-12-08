@@ -181,7 +181,7 @@ public sealed partial class ClaudeFileSchemaTests
 
     [Theory]
     [InlineData("collision")]
-    [InlineData("reparse")]
+    [SymbolicLinkInlineData("reparse")]
     [InlineData("foreign-access")]
     public async Task PrivateCreateNewPublicationCannotOverwriteOrRepairForeignFilesystemState(string mutation)
     {
@@ -243,7 +243,7 @@ public sealed partial class ClaudeFileSchemaTests
         Assert.True(policy.GetProperty("Enabled").GetBoolean());
     }
 
-    [Fact]
+    [SymbolicLinkFact]
     public async Task PrivatePendingReadCannotAuthorizeMovingThroughASwappedDirectory()
     {
         var root = CliOutboxRecoveryTests.PrivateRun(); var outside = CliOutboxRecoveryTests.PrivateRun();

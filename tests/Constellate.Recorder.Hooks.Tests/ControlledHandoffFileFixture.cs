@@ -38,7 +38,10 @@ internal sealed class ControlledHandoffFileFixture : IAsyncDisposable
     internal string WitnessRoot => Path.Combine(Root, "witness");
     internal string Configuration => Path.Combine(Root, "fixture.json");
     internal Func<Task>? AfterSchemaCleanup { get; set; }
-    internal string ControlPipe => "constellate-file-red-" + Id;
+    // On Unix a pipe is a socket file, by default $TMPDIR/CoreFxPipe_<name>. The child is launched without TMPDIR, and macOS
+    // allows a socket path of 104 bytes (its temporary folder alone is 49 to 57), so the pipe there is one short absolute
+    // path that this process and its child both use.
+    internal string ControlPipe => OperatingSystem.IsWindows() ? "constellate-file-red-" + Id : "/tmp/cfr-" + Id[..Math.Min(Id.Length, 16)];
 
     private ControlledHandoffFileFixture(string root, RelateProcess process, RelateMindStore store, MindHost host, string token, bool asciiFixture = false)
     {

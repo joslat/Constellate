@@ -20,9 +20,10 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # The system chosen when the run is started. On GitHub's Windows and macOS machines part of the suite fails (the
-        # last run with all three, 5 December: Windows runs as an administrator, which seven App tests do not expect; macOS
-        # failed five hooks and host tests), so Linux is the default.
+        # The system chosen when the run is started; Linux is the default. The last run with all three (5 December) failed on
+        # Windows, which runs elevated, so new files are owned by BUILTIN\Administrators, and on macOS, whose temporary
+        # folder is under a link (/var -> /private/var). Those causes were fixed locally on 7 December (lane/ci-fixes), to be confirmed by one run on all three. Of six macOS
+        # App tests, the text width and the replay timing have fixes reasoned out locally; a label's pixels is not yet explained.
         os: ${{ fromJSON('{"linux":["ubuntu-latest"],"windows":["windows-latest"],"macos":["macos-latest"],"all":["ubuntu-latest","windows-latest","macos-latest"]}')[inputs.system] }}
     runs-on: ${{ matrix.os }}
     env:

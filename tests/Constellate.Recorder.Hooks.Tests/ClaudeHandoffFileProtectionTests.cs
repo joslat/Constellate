@@ -137,9 +137,9 @@ public sealed class ClaudeHandoffFileProtectionTests(ITestOutputHelper output)
     [InlineData("helper-deps")]
     [InlineData("snapshot")]
     [InlineData("permissions")]
-    [InlineData("helper-reparse")]
-    [InlineData("candidate-reparse")]
-    [InlineData("snapshot-reparse")]
+    [SymbolicLinkInlineData("helper-reparse")]
+    [SymbolicLinkInlineData("candidate-reparse")]
+    [SymbolicLinkInlineData("snapshot-reparse")]
     public async Task PrivateCaptureEditAcrossCanonicalWaitRefusesEverySendAndPreservesNewerState(string target)
     {
         using var deadline = new CancellationTokenSource(TimeSpan.FromMinutes(3)); var ct = deadline.Token;
