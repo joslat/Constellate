@@ -157,7 +157,9 @@ Then, by what the first line says:
 - **failed tests**: `summary.md` has each one's message and the first lines of its stack; the whole result is in
   `test-results/<project>.trx` and the run's output in `<project>.console.txt`.
 - **the test host hung or crashed**: `summary.md` names the tests that were running (from blame's `Sequence_*.xml`) and
-  the dumps kept (`dotnet-dump analyze <file>`).
+  the dumps kept (`dotnet-dump analyze <file>`). Only the run's own words count: until 8 December a skipped test whose
+  name held "hang" ("...ExitCodeChanges") was read as a hang, and CI run 48035230503 on Linux said the App tests' host
+  hung while every test had finished.
 - **left no TRX file**: the project did not build or was killed; see `build.log` and its `console.txt`.
 - **smoke FAIL or no result.txt**: read the smoke folder's `result.txt`, then its `run-log.jsonl` (the last warning or
   error is named in the result), `diagnostics.txt` (system, PATH, the Relate binary), `mainwindow.png`, and for a crash
@@ -173,6 +175,18 @@ was checked on Windows on TRX files from local runs (passing projects, and a tem
 skip, a hang and a crash caught by blame), on smoke folders and run logs, and the per-project loop was run under
 `bash -eo pipefail` on two projects, one of them missing. On a real run of the Budget tests with the workflow's blame
 flags, two child processes' crash dumps with every test passed and exit code 0 read GREEN, the dumps listed to read.
+
+### Linux without Actions minutes
+
+`tools/ci/Test-Linux.ps1` runs one test project (the App tests unless `-Project` names another) the way `ci.yml` does on
+ubuntu-latest, in Docker on this machine: the working tree as Git would commit it, in `mcr.microsoft.com/dotnet/sdk:10.0`
+(Ubuntu 24.04) with fontconfig and DejaVu, the pinned Relate from `Get-Relate.ps1`, a user that is not root, an init that
+reaps orphans, and CI's test flags. `-Filter` takes a `dotnet test` filter. It keeps the TRX files, the console log,
+`env.txt` and `summary.md` (this script's) in `-OutputDirectory`; its header says each step.
+
+```powershell
+./tools/ci/Test-Linux.ps1 -Filter 'FullyQualifiedName~TimelineRoomTests' -OutputDirectory D:\scratch\linux-timeline
+```
 
 ## What to attach to a bug report
 
