@@ -49,9 +49,10 @@ on a Mac, and its first run is on GitHub's Mac runner once the repository is pub
 headless replay check passed on GitHub's macOS and Linux runners on 5 December.
 
 **See it:** [the architecture](docs/architecture.md), designed and built, drawn in Starchart, a visual notation for coding
-agents ([what each mark means](docs/design/agentic-workspace-visual-language.md)); and
+agents ([what each mark means](docs/design/agentic-workspace-visual-language.md));
 [Walk along with me](docs/walkthrough/README.md), a guide from install to the Overseer at work, with every picture
-taken from a live run.
+taken from a live run; and its two reference guides, [the Constellate interface](docs/walkthrough/interface.md), every
+view, control and state, and [Starchart](docs/walkthrough/starchart.md), every mark and what it means.
 
 **What works today, in one sentence:** change a rule, and one Cypher query shows which sessions received only the
 old one, and what they made; a passing check traces back to the sentence you approved.
