@@ -51,7 +51,7 @@ public sealed class WithAndWithoutLabTests(ITestOutputHelper output)
     private static readonly string[] Skipped = [".git", ".relate", ".mind", "node_modules"];
     private static readonly string[] BundlerConfigs = ["vite.config.", "webpack.config.", "rollup.config.", "esbuild.config.", "snowpack.config.",
         "tsup.config.", "parcel.config.", ".parcelrc", "babel.config.", ".babelrc", "turbo.json"];
-    private static readonly Regex Step = new(@"^\s*[-*]\s*\[( |x|X)\]", RegexOptions.CultureInvariant | RegexOptions.Multiline);
+    private static readonly Regex Step = new(@"^[ \t]*[-*][ \t]*\[( |x|X)\]([^\r\n]*)", RegexOptions.CultureInvariant | RegexOptions.Multiline);
     private static readonly JsonSerializerOptions Indented = new() { WriteIndented = true, Encoder = System.Text.Encodings.Web.JavaScriptEncoder.UnsafeRelaxedJsonEscaping };
 
     private sealed record LabItem(string Key, string Kind, string? Scope, string Words, string Button);
@@ -97,6 +97,20 @@ public sealed class WithAndWithoutLabTests(ITestOutputHelper output)
             await WriteResultsAsync(resultsPath, runs, ct);
             output.WriteLine(run.ToJsonString(Indented));
         }
+        // CONSTELLATE_LAB_RECOUNT=1: the file counts of every recorded run are taken again, by this commit's rules, from the
+        // workspace kept for it; what the ledger and node --test gave is kept as recorded. Then the two files are written again.
+        if (Environment.GetEnvironmentVariable("CONSTELLATE_LAB_RECOUNT") == "1")
+        {
+            Assert.True(keep is not null, "A recount reads the workspaces kept in CONSTELLATE_LAB_KEEP.");
+            foreach (var run in runs)
+            {
+                var workspace = Path.Combine(keep!, $"run-{(int)run["index"]!:00}-{(string?)run["arm"]}", "workspace");
+                Assert.True(Directory.Exists(workspace), "The kept workspace of run " + run["index"] + " is missing.");
+                foreach (var (name, value) in FileCounts(workspace)) run[name] = value?.DeepClone();
+                run["countedAt"] = commit;
+            }
+        }
+        await WriteResultsAsync(resultsPath, runs, ct);
     }
 
     /// <summary>One run of one arm, in its own temporary workspace, store and home store.</summary>
@@ -209,19 +223,9 @@ public sealed class WithAndWithoutLabTests(ITestOutputHelper output)
             await walk.DisposeAsync();
             walk = null;
 
-            // ── Counted from the files, by fixed rules. ────────────────────────────────────────────────────────────────────
-            var files = Files(checkout);
-            var tests = files.Where(IsTestFile).ToArray();
-            bool IsIntegration(string file) => Path.GetFileName(file).Contains("integration", StringComparison.OrdinalIgnoreCase) ||
-                Read(checkout, file).Contains("index.html", StringComparison.Ordinal);
-            var integration = tests.Where(IsIntegration).ToArray();
-            var unit = tests.Except(integration).ToArray();
-            var relate = files.Where(file => !IsTestFile(file) && Path.GetExtension(file).ToLowerInvariant() is ".js" or ".mjs" or ".html" &&
-                Read(checkout, file) is var text && text.Contains("@relate/relate-wasm", StringComparison.Ordinal) && text.Contains("RelateDb", StringComparison.Ordinal)).ToArray();
-            var buildScript = files.Where(file => Path.GetFileName(file) == "package.json").Any(file => HasBuildScript(Read(checkout, file)));
-            var bundler = files.Where(file => BundlerConfigs.Any(name => Path.GetFileName(file).StartsWith(name, StringComparison.OrdinalIgnoreCase))).ToArray();
-            var plan = files.FirstOrDefault(file => file.Equals("PLAN.md", StringComparison.OrdinalIgnoreCase));
-            var steps = plan is null ? [] : Step.Matches(Read(checkout, plan)).Select(match => match.Groups[1].Value).ToArray();
+            // ── Counted from the files, by fixed rules (FileCounts). ──────────────────────────────────────────────────────
+            var counted = FileCounts(checkout);
+            var tests = counted["testFiles"]!.AsArray().Select(file => (string)file!).ToArray();
 
             // ── The session's own tests, with node --test, after the session ended: 60 s at most. ─────────────────────────────
             var node = await RunAsync("node", checkout, NodeLimit, "--test", "--test-reporter=tap");
@@ -241,9 +245,6 @@ public sealed class WithAndWithoutLabTests(ITestOutputHelper output)
             {
                 ["index"] = index, ["arm"] = arm, ["date"] = DateTimeOffset.UtcNow.ToString("yyyy-MM-ddTHH:mm:ssZ", CultureInfo.InvariantCulture),
                 ["model"] = facts?.ReportedModel ?? "not reported", ["launch"] = "sonnet, effort low (the app's own launch)",
-                ["unitTests"] = unit.Length > 0, ["integrationTest"] = integration.Length > 0, ["usesRelate"] = relate.Length > 0,
-                ["plainNoBuild"] = !buildScript && bundler.Length == 0,
-                ["stepsTicked"] = steps.Count(mark => mark is "x" or "X"), ["stepsTotal"] = steps.Length,
                 ["overseerSends"] = commands.Count(command => command.OverseerPlan is not null),
                 ["ownerMessages"] = commands.Count(command => !command.ByOverseer),
                 ["deliveries"] = ofTheFour.Length, ["itemsDelivered"] = ofTheFour.Select(delivery => delivery.Revision).Distinct().Count(),
@@ -259,10 +260,8 @@ public sealed class WithAndWithoutLabTests(ITestOutputHelper output)
                     ["exit"] = node.TimedOut ? null : node.Exit, ["tests"] = Summary("tests"), ["pass"] = Summary("pass"), ["fail"] = Summary("fail"),
                     ["notes"] = new JsonArray(notes.Select(note => (JsonNode)note).ToArray())
                 },
-                ["testFiles"] = new JsonArray(tests.Select(file => (JsonNode)file).ToArray()),
-                ["relateFiles"] = new JsonArray(relate.Select(file => (JsonNode)file).ToArray()),
-                ["files"] = new JsonArray(files.Where(file => file != "RELATE-WASM.md").Select(file => (JsonNode)file).ToArray())
             };
+            foreach (var (name, value) in counted) run[name] = value?.DeepClone();
             if (evidence is not null)
             {
                 Copy(checkout, Path.Combine(evidence, "workspace"));
@@ -346,6 +345,40 @@ public sealed class WithAndWithoutLabTests(ITestOutputHelper output)
     private static object Propose(LabItem item) => item.Scope is null
         ? new { name = "propose_revision", arguments = new { key = item.Key, text = item.Words, evidence = Array.Empty<object>(), kind = item.Kind } }
         : new { name = "propose_revision", arguments = new { key = item.Key, text = item.Words, evidence = Array.Empty<object>(), kind = item.Kind, scope = item.Scope } };
+
+    /// <summary>
+    /// The counts taken from a workspace's files, by fixed rules: test files (*.test.js, *.test.mjs); an integration test (a test
+    /// file named for integration, or whose text names index.html); unit tests (any other test file); Relate loaded as
+    /// RELATE-WASM.md says (the page's files that are not tests name the package @relate/relate-wasm and create a RelateDb,
+    /// in one file or across its modules); no build (no package.json build script, no bundler configuration); the plan's steps.
+    /// </summary>
+    private static JsonObject FileCounts(string checkout)
+    {
+        var files = Files(checkout);
+        var tests = files.Where(IsTestFile).ToArray();
+        var integration = tests.Where(file => Path.GetFileName(file).Contains("integration", StringComparison.OrdinalIgnoreCase) ||
+            Read(checkout, file).Contains("index.html", StringComparison.Ordinal)).ToArray();
+        var unit = tests.Except(integration).ToArray();
+        var page = files.Where(file => !IsTestFile(file) && Path.GetExtension(file).ToLowerInvariant() is ".js" or ".mjs" or ".html")
+            .ToDictionary(file => file, file => Read(checkout, file), StringComparer.Ordinal);
+        var package = page.Where(file => file.Value.Contains("@relate/relate-wasm", StringComparison.Ordinal)).Select(file => file.Key).ToArray();
+        var store = page.Where(file => file.Value.Contains("RelateDb", StringComparison.Ordinal)).Select(file => file.Key).ToArray();
+        var buildScript = files.Where(file => Path.GetFileName(file) == "package.json").Any(file => HasBuildScript(Read(checkout, file)));
+        var bundler = files.Where(file => BundlerConfigs.Any(name => Path.GetFileName(file).StartsWith(name, StringComparison.OrdinalIgnoreCase))).ToArray();
+        var plan = files.FirstOrDefault(file => file.Equals("PLAN.md", StringComparison.OrdinalIgnoreCase));
+        var steps = plan is null ? [] : Step.Matches(Read(checkout, plan)).ToArray();
+        static JsonArray List(IEnumerable<string> values) => new(values.Select(value => (JsonNode)value).ToArray());
+        return new JsonObject
+        {
+            ["unitTests"] = unit.Length > 0, ["integrationTest"] = integration.Length > 0, ["usesRelate"] = package.Length > 0 && store.Length > 0,
+            ["plainNoBuild"] = !buildScript && bundler.Length == 0,
+            ["stepsTicked"] = steps.Count(step => step.Groups[1].Value is "x" or "X"), ["stepsTotal"] = steps.Length,
+            ["openSteps"] = List(steps.Where(step => step.Groups[1].Value == " ").Select(step => step.Groups[2].Value.Trim())),
+            ["testFiles"] = List(tests), ["integrationFiles"] = List(integration),
+            ["relateFiles"] = List(package.Union(store).Order(StringComparer.Ordinal)),
+            ["files"] = List(files.Where(file => file != "RELATE-WASM.md"))
+        };
+    }
 
     private static bool IsTestFile(string file) =>
         file.EndsWith(".test.js", StringComparison.OrdinalIgnoreCase) || file.EndsWith(".test.mjs", StringComparison.OrdinalIgnoreCase);
@@ -490,6 +523,13 @@ public sealed class WithAndWithoutLabTests(ITestOutputHelper output)
                 runs.Sum(run => run["costUsd"]?.GetValue<decimal>() ?? 0m).ToString("0.00", CultureInfo.InvariantCulture) + " in all.");
             text.AppendLine();
         }
+        if (runs.Select(run => (string?)run["countedAt"]).OfType<string>().Distinct(StringComparer.Ordinal).ToArray() is { Length: > 0 } recounted)
+        {
+            text.AppendLine("The file counts of these runs were taken again from the workspaces kept for them, by the rules below, at commit " +
+                string.Join(", ", recounted) + (Environment.GetEnvironmentVariable("CONSTELLATE_LAB_RECOUNT_REASON") is { Length: > 0 } reason ? ": " + reason + "." : ".") +
+                " What the ledger, Claude Code and `node --test` gave is as recorded during each run.");
+            text.AppendLine();
+        }
         text.AppendLine("The brief, word for word, in both arms:");
         text.AppendLine();
         text.AppendLine("> " + Brief);
@@ -515,6 +555,21 @@ public sealed class WithAndWithoutLabTests(ITestOutputHelper output)
                 $"{seconds} | {run["stop"]} |");
         }
         text.AppendLine();
+        text.AppendLine("What each run wrote, as counted:");
+        text.AppendLine();
+        text.AppendLine("| Run | Arm | Test files (integration ones in bold) | Files that load Relate | Plan steps left open |");
+        text.AppendLine("|---|---|---|---|---|");
+        foreach (var run in runs)
+        {
+            string[] Names(string name) => run[name]?.AsArray().Select(value => (string)value!).ToArray() ?? [];
+            var integrationFiles = Names("integrationFiles");
+            var testFiles = Names("testFiles").Select(file => integrationFiles.Contains(file) ? "**`" + file + "`**" : "`" + file + "`").ToArray();
+            var open = Names("openSteps");
+            text.AppendLine($"| {run["index"]} | {run["arm"]} | {(testFiles.Length == 0 ? "none" : string.Join(", ", testFiles))} | " +
+                $"{(Names("relateFiles") is { Length: > 0 } relate ? string.Join(", ", relate.Select(file => "`" + file + "`")) : "none")} | " +
+                $"{(open.Length == 0 ? "none" : string.Join("; ", open.Select(step => step.Replace("|", "/", StringComparison.Ordinal))))} |");
+        }
+        text.AppendLine();
         text.AppendLine("| Totals | With | Without |");
         text.AppendLine("|---|---|---|");
         foreach (var (name, label) in new[]
@@ -534,8 +589,8 @@ public sealed class WithAndWithoutLabTests(ITestOutputHelper output)
         text.AppendLine("- **Test file**: a file whose name ends in `.test.js` or `.test.mjs`.");
         text.AppendLine("- **Integration test**: a test file whose name contains `integration`, or whose text contains `index.html`.");
         text.AppendLine("- **Unit tests**: at least one test file that is not an integration test.");
-        text.AppendLine("- **Loads Relate**: a `.js`, `.mjs` or `.html` file that is not a test and whose text contains both `@relate/relate-wasm` and " +
-            "`RelateDb`, the package and the class `RELATE-WASM.md` names.");
+        text.AppendLine("- **Loads Relate**: the page's `.js`, `.mjs` and `.html` files that are not tests name the package `@relate/relate-wasm` and " +
+            "create a `RelateDb`, the package and the class `RELATE-WASM.md` names, in one file or across the page's modules.");
         text.AppendLine("- **Plain, no build**: no `package.json` with a `build` script, and no bundler or transpiler configuration " +
             "(vite, webpack, rollup, esbuild, snowpack, tsup, parcel, babel, turbo).");
         text.AppendLine("- **Steps ticked**: the `- [x]` and `- [ ]` lines of `PLAN.md` at the end.");
@@ -553,6 +608,8 @@ public sealed class WithAndWithoutLabTests(ITestOutputHelper output)
         text.AppendLine();
         text.AppendLine("- Whether the page works in a browser, whether its tests are good tests, or whether the code is in fact DRY, KISS or SRP: nothing here judges quality.");
         text.AppendLine("- Tests written in another shape (a test page opened in a browser, a file not named `*.test.js` or `*.test.mjs`).");
+        text.AppendLine("- A test of the whole page in a file whose name does not say integration and whose text does not name `index.html` counts " +
+            "as a unit test only, whatever it tests: the table of what each run wrote names every test file, so a reader can see such a case.");
         text.AppendLine("- Whether the session followed an item because it was delivered: a delivery is a recorded fact that the words were given, not proof they were used.");
         text.AppendLine("- The Overseer's follow-up is the same fixed template in both arms, and it asks \"Where are the unit and integration tests?\" and " +
             "about KISS, DRY and SRP in both. Only with does it also quote the items the session received. Tests written without memory may answer that question.");
