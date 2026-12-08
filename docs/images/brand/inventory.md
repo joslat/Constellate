@@ -97,7 +97,7 @@ Generated on 5 December 2026 from the tracked files: 98 images. The files stay w
 | [timeline-live-reopened.png](../../../docs/images/walkthrough/timeline-live-reopened.png) | 1440×900 130 KB | not used |
 | [timeline-selected-source.png](../../../docs/images/walkthrough/timeline-selected-source.png) | 1100×760 169 KB | `docs/walkthrough.html` |
 | [workspace-picker.png](../../../docs/images/walkthrough/workspace-picker.png) | 500×340 15 KB | `docs/walkthrough.html` |
-| [workspace-recorded.png](../../../docs/images/walkthrough/workspace-recorded.png) | 1438×896 482 KB | `docs/index.html`, `docs/visual-status.html`, `docs/walkthrough.html`, `docs/what-is-constellate.html` |
+| [workspace-recorded.png](../../../docs/images/walkthrough/workspace-recorded.png) | 1438×896 482 KB | `docs/visual-status.html`, `docs/walkthrough.html`, `docs/what-is-constellate.html` |
 
 ## `docs/mockups/`
 
