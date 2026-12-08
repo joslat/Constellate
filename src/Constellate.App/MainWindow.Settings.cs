@@ -38,10 +38,7 @@ public sealed partial class MainWindow
 
     private Button SettingsRailButton()
     {
-        var text = Label("Settings", 12);
-        text.Measure(Size.Infinity);
-        _navigationWidth = Math.Max(_navigationWidth, text.DesiredSize.Width);
-        _navigationLabels.Add(text);
+        var text = NavigationLabel("Settings");
         var mark = Label("⚙", 22);
         mark.Width = 24;
         mark.TextAlignment = TextAlignment.Center;

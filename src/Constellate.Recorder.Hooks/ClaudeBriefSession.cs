@@ -74,6 +74,18 @@ public sealed class ClaudeBriefSession
 
     public bool Continued => continued;
 
+    private volatile bool testsOff;
+
+    /// <summary>
+    /// Set by the launch before the process starts: the session could have run its tests, but its test-command guard did not
+    /// answer as it must, so it was started without Bash. The chat says so while it runs.
+    /// </summary>
+    public bool TestsOff
+    {
+        get => testsOff;
+        internal set => testsOff = value;
+    }
+
     /// <summary>A launch attached this conversation to its process's binding: the launch was prepared and its process was about to start.</summary>
     public bool Attached
     {

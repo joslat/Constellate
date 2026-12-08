@@ -306,7 +306,7 @@ internal static class ControlledOwnedClaudeChild
                         if (waited > 6000) return 45;
                         foreach (var forged in Directory.EnumerateFiles(control, ForgedEventPattern).Order(StringComparer.Ordinal))
                         {
-                            Journal(new { entry = "forged", file = Path.GetFileName(forged), status = await PostEventAsync(await File.ReadAllTextAsync(forged)) });
+                            Journal(new { entry = "forged", file = Path.GetFileName(forged), status = await PostEventAsync(args, await File.ReadAllTextAsync(forged)) });
                             File.Move(forged, forged + ".posted");
                         }
                         await Task.Delay(20);
@@ -366,12 +366,19 @@ internal static class ControlledOwnedClaudeChild
         if (child.ExitCode != 0) throw new IOException("The file hook failed.");
     }
 
-    /// <summary>Posts one event to the host's event route with this session's own bearer credential.</summary>
-    private static async Task<int> PostEventAsync(string json)
+    /// <summary>
+    /// Posts one event to the host's event route with this session's own bearer credential, found where the launch put it: in its
+    /// bridge's entry of the MCP configuration (a session that may run its tests has it nowhere else), or in this process's
+    /// environment.
+    /// </summary>
+    private static async Task<int> PostEventAsync(string[] args, string json)
     {
-        using var connection = JsonDocument.Parse(await File.ReadAllTextAsync(Environment.GetEnvironmentVariable("CONSTELLATE_STANDARD_CONNECTION")!));
+        using var configuration = JsonDocument.Parse(await File.ReadAllTextAsync(args[Array.IndexOf(args, "--mcp-config") + 1]));
+        var bridge = configuration.RootElement.GetProperty("mcpServers").GetProperty("constellate").GetProperty("env");
+        string? Credential(string name) => bridge.TryGetProperty(name, out var value) ? value.GetString() : Environment.GetEnvironmentVariable(name);
+        using var connection = JsonDocument.Parse(await File.ReadAllTextAsync(Credential("CONSTELLATE_STANDARD_CONNECTION")!));
         using var client = new HttpClient(new SocketsHttpHandler { AllowAutoRedirect = false, UseProxy = false });
-        client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", Environment.GetEnvironmentVariable("CONSTELLATE_STANDARD_TOKEN"));
+        client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", Credential("CONSTELLATE_STANDARD_TOKEN"));
         using var content = new StringContent(json, Encoding.UTF8, "application/json");
         using var response = await client.PostAsync(new Uri(new Uri(connection.RootElement.GetProperty("endpoint").GetString()!), "/events"), content);
         return (int)response.StatusCode;

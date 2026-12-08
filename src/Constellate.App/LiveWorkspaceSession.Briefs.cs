@@ -419,7 +419,7 @@ public sealed partial class LiveWorkspaceSession
             ("outcome", facts.ProcessOutcome), ("exitCode", facts.ExitCode), ("turns", interaction.TurnsEnded),
             ("endRecorded", facts.EndRecorded), ("leftOpen", facts.SessionLeftOpen), ("cleanupConfirmed", facts.CleanupConfirmed),
             ("timeLimit", facts.IdleLimitReached ? "idle" : facts.TimeLimitReached ? "longest" : "none"),
-            ("stoppedForAnother", facts.ReleasedWhileIdle), ("ms", RunLog.Since(began)));
+            ("stoppedForAnother", facts.ReleasedWhileIdle), ("testsOff", facts.TestsOff), ("ms", RunLog.Since(began)));
         if (ObservedEnd(facts, limits) is { } observed) lock (sync) processEnds[session] = observed;
         await SettleUnansweredAsync(session, interaction, facts).ConfigureAwait(false);
         if (!facts.CleanupConfirmed) lock (sync) briefCleanupUnconfirmed = true;

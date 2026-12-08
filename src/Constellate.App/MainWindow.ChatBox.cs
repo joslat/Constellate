@@ -20,6 +20,8 @@ internal static class ChatBoxPresentation
     internal const string Resuming = "Starting Claude Code with the saved chat. Your message is sent as the next turn when it is ready.";
     internal const string Ending = "Claude Code’s process for this session is ending. Your message stays in the box.";
     internal const string Starting = "Claude Code is starting. Your message can be sent once its first turn has ended.";
+    /// <summary>A coding session started without Bash: its test-command guard did not answer as it must before the launch (8 December).</summary>
+    internal const string TestsOff = "Running tests is off for this session: the test-command guard did not start.";
     internal const string NotSent = "Your message was not sent; it is still in the box.";
     internal const string ResumeEndedFirst = "Claude Code’s process ended before it took your message.";
     internal const string StartRefused = "No session was started: the message is not a valid instruction. It is still in the box.";
@@ -275,11 +277,13 @@ public sealed partial class MainWindow
                 return null;
             case ChatBoxKind.Running:
                 var controls = owner.OwnedBriefControls(session);
-                return (ChatBoxPresentation.Send, _sessionCommandStatus is { } status && status.Session == session.Id ? status.Message :
+                // A session started without Bash says why, before what the box waits for.
+                var testsOff = owner.TestsOff(session) ? ChatBoxPresentation.TestsOff + " " : "";
+                return (ChatBoxPresentation.Send, testsOff + (_sessionCommandStatus is { } status && status.Session == session.Id ? status.Message :
                     _resumeSend is { } pending && pending.Session == session.Id ? ChatBoxPresentation.Resuming :
                     note.Length > 0 ? note.TrimEnd() :
                     controls.CanRetry ? "Confirm the original request to continue." :
-                    controls.Activity.CanFollowUp ? "Ready" : "Waiting for Claude");
+                    controls.Activity.CanFollowUp ? "Ready" : "Waiting for Claude"));
             default:
                 return (box.Kind switch
                 {

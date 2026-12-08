@@ -30,6 +30,13 @@ public sealed class SidebarLayoutTests
             var caption = Assert.Single(((StackPanel)memory.Content!).Children.OfType<TextBlock>(), child => child.Text == "Memory");
             var expanded = rail.Width;
             Assert.True(caption.IsVisible);
+            // The rail is as wide as its widest label as drawn in the window, on every system (8 December: it was measured in the
+            // system's default font, 115 wide on Windows, narrower than "Workspace" as drawn in Inter, and 123 on Linux).
+            var labels = window.GetLogicalDescendants().OfType<Button>().Where(button => button.Name is "PresenceViewButton" or
+                    "WorkspaceViewButton" or "TimelineViewButton" or "MemoryViewButton" or "SettingsButton")
+                .Select(button => ((StackPanel)button.Content!).Children.OfType<TextBlock>().Last()).ToArray();
+            Assert.Equal(5, labels.Length);
+            Assert.Equal(Math.Ceiling(labels.Max(label => label.TextLayout.WidthIncludingTrailingWhitespace)) + MainWindow.NavigationRailFrame, expanded, 3);
             Assert.NotNull(window.Icon);
             var header = Find<Border>(window, "SharedMemoryHeader");
             var headerCaption = Find<TextBlock>(window, "SharedMemoryCaption");
