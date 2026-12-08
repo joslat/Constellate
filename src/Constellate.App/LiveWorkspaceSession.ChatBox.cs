@@ -121,6 +121,15 @@ public sealed partial class LiveWorkspaceSession
         }
     }
 
+    /// <summary>
+    /// The session's process runs in this app and was started without Bash: it could have run its tests, but its test-command guard
+    /// did not answer as it must before the launch (8 December).
+    /// </summary>
+    internal bool TestsOff(SessionNode session)
+    {
+        lock (sync) return CanTargetActiveBrief(session) && activeBriefInteraction is { TestsOff: true };
+    }
+
     /// <summary>Why no owned process can start now, or None.</summary>
     private ChatBoxWhy StartBlocker(ReplayController current) =>
         briefCleanupUnconfirmed ? ChatBoxWhy.CleanupUnconfirmed

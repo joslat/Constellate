@@ -31,12 +31,19 @@ public sealed class ClaudeBriefOptions(StandardCliOptions launch, string checkou
 
     /// <summary>The longest hard cap an interactive run may have (<see cref="StandardCliOptions.Timeout"/>); other runs keep three minutes.</summary>
     public static TimeSpan LongestInteractiveRun { get; } = TimeSpan.FromHours(12);
-    internal string Policy => RuleReadOnly
+    /// <summary>The session's standing text; <paramref name="runsTests"/>: it is offered Bash for its tests (the launch's decision).</summary>
+    internal string PolicyFor(bool runsTests) => RuleReadOnly
         ? "Review only the workspace rules available from Constellate. Use the requested rule keys and report what you find."
         : "Work only in the selected checkout, using the offered tools. Before changing files, list workspace rules for task " +
         JsonSerializer.Serialize(Launch.Key) + " and read any applicable rules. The list names each item without its words: to know, " +
         "follow or quote an item's words, read it with read_decision. Keep protected configuration and ledger files untouched. " +
-        MemoryPolicy + " Finish with a concise report. Only the human can approve a rule.";
+        (runsTests ? ClaudeTestCommands.Policy + " " : "") + MemoryPolicy + " Finish with a concise report. Only the human can approve a rule.";
+
+    /// <summary>
+    /// A session that may change files and has its hooks may also run the project's tests (8 December, ClaudeTestCommands), once
+    /// the launcher has seen its test-command guard answer as it must (<see cref="StandardCliLaunch.RunsTests"/>).
+    /// </summary>
+    internal bool MayRunTests => !RuleReadOnly && FileCaptureAssembly is not null;
 
     /// <summary>What a session that may propose is told about what the person states in the chat (W4), and that an item meant for
     /// this task only is proposed with scope task (W5).</summary>
@@ -73,6 +80,11 @@ public sealed record ClaudeBriefResult(StandardCliOutcome ProcessOutcome, bool S
     public int? ToolDenialsReported { get; init; }
     public bool? WriteToolOffered { get; init; }
     public bool? MindConnectionReported { get; init; }
+    /// <summary>
+    /// The session could have run its tests, but its test-command guard did not answer as it must before the launch, so it was
+    /// started without Bash (<see cref="ClaudeBriefSession.TestsOff"/>).
+    /// </summary>
+    public bool TestsOff { get; init; }
     /// <summary>The process reported its native session and the owner's private resume record was written or already existed.</summary>
     public bool NativeSessionKept { get; init; }
     /// <summary>The process exited without a recorded session end, because the chat was kept and the owner did not end it.</summary>
@@ -127,6 +139,7 @@ public static class ClaudeBriefRun
         var launch = await StandardCliLaunch.PrepareBriefAsync(options, ct).ConfigureAwait(false);
         var binding = options.Launch.Binding;
         var interaction = options.Interaction;
+        if (interaction is not null) interaction.TestsOff = launch.TestsOff;
         interaction?.Attach(binding, sink);
         var run = Path.GetFileName(launch.Directory);
         using var runDeadline = CancellationTokenSource.CreateLinkedTokenSource(ct);
@@ -245,7 +258,7 @@ public static class ClaudeBriefRun
         {
             FileVersionsRecorded = captured?.Versions.Count ?? 0,
             FileCaptureUnconfirmed = captured is { CaptureUnavailable: true } or { UnconfirmedOperations: > 0 },
-            ToolDenialsReported = toolDenials, WriteToolOffered = writeOffered, MindConnectionReported = mindConnected,
+            ToolDenialsReported = toolDenials, WriteToolOffered = writeOffered, MindConnectionReported = mindConnected, TestsOff = launch.TestsOff,
             NativeSessionKept = retention is not null && nativeKept, SessionLeftOpen = leftOpen,
             ResumeConfirmed = resume is not null && nativeReported, ResumeRefused = refused, ResumeSessionMismatch = resumeMismatch,
             ResumeFrameRefused = refused && !resumeMismatch && frameRefused,

@@ -266,7 +266,7 @@ public sealed class ChatResumeRealTests(ITestOutputHelper output)
     /// The owner starts a session from the window's form, as <see cref="Walk.StartSessionAsync"/> does, choosing Haiku in the
     /// form's own model list, and its first turn finishes.
     /// </summary>
-    private static async Task<SessionNode> StartFromTheFormAsync(Walk walk, string brief, bool keepChat, bool newTask)
+    internal static async Task<SessionNode> StartFromTheFormAsync(Walk walk, string brief, bool keepChat, bool newTask)
     {
         walk.Controller.SetView(ReplayView.Timeline);
         walk.Settle();
@@ -300,7 +300,7 @@ public sealed class ChatResumeRealTests(ITestOutputHelper output)
     }
 
     /// <summary>The owner's latest owned Claude Code process, as the lab reads it: the product's own launcher facts.</summary>
-    private static Task<OwnedBriefOutcome>? LatestBrief(LiveWorkspaceSession owner) =>
+    internal static Task<OwnedBriefOutcome>? LatestBrief(LiveWorkspaceSession owner) =>
         typeof(LiveWorkspaceSession).GetField("latestBrief", BindingFlags.NonPublic | BindingFlags.Instance)?.GetValue(owner) as Task<OwnedBriefOutcome>;
 
     private static void Spend(List<decimal> spent, string which, ClaudeBriefResult facts)
