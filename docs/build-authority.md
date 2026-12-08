@@ -431,3 +431,28 @@ Start session… says what holds it in each state (a turn, a message or an end r
 way, a chat resuming, and under the Overseer's Keep going or workspace permission what frees it); the Overseer's notice says
 the session's Claude Code was stopped so that another session could start, when your Start came first; and at Full detail the
 replay heading and breadcrumb use the workspace's name, as the title does.
+
+## 8 December 2026: a session may run its tests
+
+The sessions the app started had Read, Write and Edit and no shell, so they wrote tests they could not run: in the W14
+measurement runs 7 and 8 left "run the tests" open for that reason, and the rehearsal of the merged build recorded it as
+finding 2, the owner's decision. On 8 December the owner decided, in their words: "of course a session should be able to run
+its tests and report back".
+
+Built on `lane/run-tests`, from `main`. A coding session (the form Start a session, without **Review shared rules only**) is
+offered Claude Code's Bash tool with one allow rule per test command and nothing else: `npm test`, `node --test`,
+`dotnet test`, `pytest` and `python -m pytest`, each a prefix (`ClaudeTestCommands` in `Constellate.Recorder.Hooks`, the one
+place the list is kept). Claude Code itself refuses, without a prompt (`--permission-prompts none`, `denyInsteadOfPrompting`),
+every command that needs a rule it does not match, and one of these joined to another (`&&`, `;`, `|`, `>`, `$(...)`), as
+observed with Claude Code 2.1.337 on 8 December. It also lets through, with no rule and in every permission mode, the commands
+it classes as read-only (`ls`, `cat`, `grep -r`, `find`, `git log`), and a recursive one read a file under `.relate` past the
+Read deny rules; with Grep and Glob not offered, a session would read the workspace that way, and `.mind`'s words with no
+recorded delivery. So the session also gets a PreToolUse hook (`ClaudeTestCommandHook`, run by Claude Code with the helper the
+file hooks already use) that refuses every Bash call not starting with a test command; a session without its hooks gets no
+Bash. npm needs `ComSpec` and `dotnet test` needs `ProgramFiles(x86)`, which the launch's cleared environment did not pass:
+this session alone now gets them, with `ProgramFiles`. The session's standing text says so in one sentence and asks it to
+report each run's pass and fail counts in its reply. A rule review session, the workflow's roles and a hand-over recipient get
+no Bash. A Bash call is recorded and drawn as any tool call is (its name and its frames, never its command or its output), so a
+test result is not drawn as a check. What this does not limit: a test runner runs the project's code, which the session may have
+written; the rules limit the command, not what the tests do. No contract changes. It reaches `main` only after the full app
+tests pass and an agent that did not write it has checked it.

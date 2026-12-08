@@ -6,6 +6,11 @@ internal static class Program
     {
         if (args.Length > 0 && args[0] == "claude-root-observation-hook") return await ClaudeRootObservationHook.MainAsync(args);
         if (args.Length > 0 && args[0] == "claude-file-hook") return await ClaudeFileHook.MainAsync(args);
+        if (args.Length > 0 && args[0] == ClaudeTestCommandHook.Verb)
+        {
+            using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(10));
+            return await ClaudeTestCommandHook.MainAsync(args, Console.OpenStandardInput(), Console.Error, timeout.Token);
+        }
         using var cancellation = new CancellationTokenSource(TimeSpan.FromSeconds(15));
         return await RunAsync(args, Console.OpenStandardInput(), Console.Error, cancellation.Token);
     }

@@ -25,6 +25,8 @@ public sealed partial class ClaudeHandoffTests
         Assert.Contains("bridge-owned", connection.RootElement.GetRawText());
         var editable = await StandardCliLaunch.PrepareRecipientAsync(fixture.Options(fileTools: true), default);
         Assert.Equal("Read,Write,Edit", editable.StartInfo().ArgumentList.SkipWhile(value => value != "--tools").Skip(1).First());
+        // A hand-over recipient gets no Bash, with or without file tools: only a coding session may run its tests (8 December).
+        Assert.DoesNotContain(args.Concat(editable.StartInfo().ArgumentList), arg => arg.Contains("Bash", StringComparison.Ordinal));
         var settings = await File.ReadAllTextAsync(Path.Combine(editable.Directory, "settings.json"));
         Assert.Contains("blockWritesOutsideWorkingDirectories", settings); Assert.Contains("./.git/**", settings); Assert.Contains("./.relate/**", settings);
         Assert.Equal(0, fixture.Starts); Assert.Equal(0, fixture.Ends);

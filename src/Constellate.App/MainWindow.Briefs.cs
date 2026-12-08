@@ -110,7 +110,8 @@ public sealed partial class MainWindow
             ItemsSource = workspace.UsesClaudeBitdeerRoute ? new[] { "Configured Bitdeer model" } : ["Sonnet", "Haiku"] };
         AutomationProperties.SetName(model, "Model");
         var ruleReview = new CheckBox { Name = "OwnedSessionRuleReadOnly", Content = "Review shared rules only" };
-        ToolTip.SetTip(ruleReview, "Claude can look up shared rules by key. File tools are disabled.");
+        // Without it, the session may also run the project's tests, and only them (8 December, ClaudeTestCommands).
+        ToolTip.SetTip(ruleReview, "Claude can look up shared rules by key. File tools and running tests are disabled.");
         // Off unless the owner asks: only then does Claude Code keep its own session for this chat.
         var keepChat = new CheckBox { Name = "OwnedSessionKeepChat", Content = ChatResumePresentation.OptIn, IsChecked = false };
         var keepChatNote = Label(ChatResumePresentation.OptInNote, 11, Night.Secondary);

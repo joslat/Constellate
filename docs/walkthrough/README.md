@@ -80,7 +80,10 @@ for you. If you have no Claude account, the setup page has a second route, throu
 
 Each session the app starts runs Claude Code with the model you choose in its form (Sonnet or Haiku), at low effort,
 without your own Claude Code settings. It can read, write and edit files in the workspace, and use Constellate's four
-tools. It has no shell, so it writes tests but cannot run them. The sessions in the pictures said so in their reports.
+tools. Since 8 December it can also run the project's tests, and only its tests (`npm test`, `node --test`,
+`dotnet test`, `pytest`, `python -m pytest`; Claude Code refuses any other command), and it reports the counts in its
+reply. The sessions in the pictures ran on 7 December, before that: they had no shell, wrote tests they could not run,
+and said so in their reports.
 
 ### Get the code
 
@@ -204,7 +207,7 @@ was recorded of the commands it was sent.
 <tr><td width="420"><img src="images/legend/tl-rule-bar.png" width="420" alt="A white bar: rule-built-with-relate, Approved by you, proposed by Coding 1"></td><td><strong>An item and its revision</strong>: its key, who approved it and who proposed it. The bar runs from the approval to now, or to the revision that replaced it. Dashed while its basis is an agent's assumption, grey once replaced</td></tr>
 <tr><td width="420"><img src="images/legend/tl-proposal.png" alt="Two amber dashed diamonds on an orange dashed line"></td><td><strong>◇ A proposal</strong>, dashed, amber: it waits on you. Two here, side by side</td></tr>
 <tr><td width="420"><img src="images/legend/tl-file.png" alt="A white ring on the lane, and PLAN.md under it"></td><td><strong>○ A file version</strong> the session wrote, named under the lane. <em>+5</em> after a name counts five more file marks nearby that had no room for their own name (other files too); point at it to list each one with its time</td></tr>
-<tr><td width="420"><em>Not in the 7 December stills</em></td><td><strong>□ A check</strong> on a file: a tick in green when it passed, a cross in red when it failed. No test result was recorded in this run: the sessions had no shell to run their tests</td></tr>
+<tr><td width="420"><em>Not in the 7 December stills</em></td><td><strong>□ A check</strong> on a file: a tick in green when it passed, a cross in red when it failed. No test result was recorded in this run: the sessions had no shell to run their tests. A session that runs its tests now (since 8 December) reports the counts in its reply; its Bash call is drawn as a tool call, and no check is drawn from it</td></tr>
 <tr><td width="420"><img src="images/legend/tl-command.png" alt="An amber diamond on the lane"></td><td><strong>◆ A command sent to the session</strong>, amber, on its lane. In this run each one was the Overseer's follow-up; a follow-up of yours or an interrupt is drawn the same</td></tr>
 <tr><td width="420"><img src="images/legend/tl-facts.png" alt="Amber diamonds in a row, some overlapping"></td><td><strong>The same amber diamond, on a row under the lane</strong>: what was recorded of each command, such as <em>Claude acknowledged the follow-up</em> and <em>Claude reported a successful turn</em></td></tr>
 <tr><td width="420"><img src="images/legend/tl-task.png" alt="A white capsule"></td><td><strong>▭ A task request</strong>: the brief that started the task, on the You lane</td></tr>
@@ -752,8 +755,9 @@ In the run it sent three follow-ups to Coding 2, each turn succeeded, and it sto
 
 ![Every step of PLAN.md ticked: three follow-ups on the lane, the files Coding 2 wrote, tests among them](images/30-every-step-ticked.png)
 
-The sessions wrote unit tests and an integration test, but could not run them: they have no shell. They said so.
-Coding 2 reported: *"I can't run anything in this session because Bash is disabled."*
+The sessions wrote unit tests and an integration test, but could not run them: on 7 December they had no shell. They
+said so. Coding 2 reported: *"I can't run anything in this session because Bash is disabled."* Since 8 December a
+session may run its tests, and only its tests, and reports the counts in its reply.
 
 **What it never does.** It never approves a rule. It never answers a permission prompt. It never writes to a session
 Constellate did not start. It does not grade the code or tick a step: it asks.

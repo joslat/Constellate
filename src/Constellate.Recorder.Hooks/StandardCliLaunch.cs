@@ -61,6 +61,8 @@ public sealed class StandardCliLaunch
     internal StandardCliOptions Options => options;
     internal ClaudeFileCapturePlan? FileCapture { get; private set; }
     internal ClaudeRootHookPlan? RootHooks { get; private set; }
+    /// <summary>A coding session (a brief that may change files) with its hooks: only it is offered Bash, for its tests (ClaudeTestCommands).</summary>
+    internal bool RunsTests => brief?.RunsTests == true && FileCapture is not null;
     internal string Stdin => recipient is not null
         ? taskIdJson ? JsonSerializer.Serialize(recipient.TaskId) : recipient.TaskId
         : brief?.Brief ?? (coding?.Role == ClaudeCodingRole.Fixer ? coding.TaskId : Prompt + "\n");
@@ -159,6 +161,9 @@ public sealed class StandardCliLaunch
             var node = System.Text.Json.Nodes.JsonNode.Parse(settings)!.AsObject();
             node["disableAllHooks"] = false;
             node["hooks"] = fileCapture.Hooks();
+            // A coding session may run its tests and nothing else: Claude Code's allow rules (StartInfo) and this guard on every
+            // Bash call, which refuses what Claude Code would let through as read-only (8 December, ClaudeTestCommands).
+            if (launch.RunsTests) node["hooks"]!["PreToolUse"]!.AsArray().Add(fileCapture.TestCommandHook());
             if (diagnosticHooksAssembly is not null)
             {
                 node["alwaysThinkingEnabled"] = false;
@@ -207,11 +212,18 @@ public sealed class StandardCliLaunch
                 RealPath(WorkspaceDirectory);
                 Add("--print", "--output-format", "stream-json", "--verbose", "--model", brief.Model == ClaudeBriefModel.Haiku ? "haiku" : "sonnet",
                     "--effort", "low", "--restricted", "--setting-sources", "", "--settings", Path.Combine(Directory, "settings.json"),
-                    "--strict-mcp-config", "--mcp-config", Configuration, "--tools", brief.RuleReadOnly ? "" : "Read,Write,Edit", "--allowedTools");
+                    "--strict-mcp-config", "--mcp-config", Configuration, "--tools", brief.RuleReadOnly ? "" : RunsTests ? "Read,Write,Edit,Bash" : "Read,Write,Edit",
+                    "--allowedTools");
                 // A session that does more than review rules may propose what the person states, and read evidence (W4).
                 // Nothing here approves: only the person approves, in the composer.
-                if (!brief.RuleReadOnly) Add("Read", "Write", "Edit", "mcp__constellate__list_decisions", "mcp__constellate__read_evidence",
-                    "mcp__constellate__propose_revision");
+                // With its hooks, it may run the project's tests and nothing else: Bash with the test commands' allow rules only,
+                // every other command refused by Claude Code without a prompt (8 December, ClaudeTestCommands).
+                if (!brief.RuleReadOnly)
+                {
+                    Add("Read", "Write", "Edit");
+                    if (RunsTests) Add([.. ClaudeTestCommands.AllowRules]);
+                    Add("mcp__constellate__list_decisions", "mcp__constellate__read_evidence", "mcp__constellate__propose_revision");
+                }
                 Add("mcp__constellate__read_decision");
                 if (brief.RuleReadOnly) Add("--disallowedTools", "mcp__constellate__propose_revision", "mcp__constellate__read_evidence");
                 Add("--permission-mode", "manual", "--permission-prompts", "none", "--disable-slash-commands", "--no-chrome");
@@ -272,6 +284,10 @@ public sealed class StandardCliLaunch
             Config("mcp_servers.constellate.tools.read_decision.approval_mode", "auto");
         }
         OsEnvironment(start);
+        // What the test runners need, for the one session that may run them (ClaudeTestCommands.EnvironmentVariables).
+        if (RunsTests)
+            foreach (var name in ClaudeTestCommands.EnvironmentVariables)
+                if (Environment.GetEnvironmentVariable(name) is { } value) start.Environment[name] = value;
         options.BitdeerRoute?.Apply(start);
         start.Environment[ConnectionVariable] = Path.Combine(Directory, "connection.json");
         start.Environment[TokenVariable] = options.Binding.Token;

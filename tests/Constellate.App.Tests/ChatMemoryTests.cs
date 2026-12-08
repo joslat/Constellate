@@ -42,9 +42,12 @@ public sealed class ChatMemoryTests(ITestOutputHelper output)
         var launch = memory.Launches().Single();
         Assert.Equal(new[]
         {
-            "Read", "Write", "Edit", "mcp__constellate__list_decisions", "mcp__constellate__read_evidence",
-            "mcp__constellate__propose_revision", "mcp__constellate__read_decision"
+            "Read", "Write", "Edit", "Bash(npm test:*)", "Bash(node --test:*)", "Bash(dotnet test:*)", "Bash(pytest:*)", "Bash(python -m pytest:*)",
+            "mcp__constellate__list_decisions", "mcp__constellate__read_evidence", "mcp__constellate__propose_revision", "mcp__constellate__read_decision"
         }, launch.SkipWhile(arg => arg != "--allowedTools").Skip(1).TakeWhile(arg => !arg.StartsWith("--", StringComparison.Ordinal)));
+        // Bash is offered for the project's tests only (8 December): never as a bare rule, which would allow every command.
+        Assert.Equal("Read,Write,Edit,Bash", launch[Array.IndexOf(launch, "--tools") + 1]);
+        Assert.DoesNotContain("Bash", launch);
         Assert.DoesNotContain("--disallowedTools", launch);
         Assert.Contains(MemoryPolicy + " Finish with a concise report. Only the human can approve a rule.",
             launch[Array.IndexOf(launch, "--append-system-prompt") + 1], StringComparison.Ordinal);

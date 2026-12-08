@@ -180,7 +180,14 @@ goes through this from part 5 on: the session, what to tell Claude, approving, t
 Overseer and Settings, replay, and a second project that receives your personal items.
 
 The sessions Constellate starts can read, write and edit files in the workspace and use Constellate's four tools.
-They have no shell, so they write tests but cannot run them.
+Since 8 December they can also run the project's tests, and only its tests: Claude Code's Bash tool is offered with
+`npm test`, `node --test`, `dotnet test`, `pytest` and `python -m pytest` allowed. Claude Code refuses, without asking,
+every other command and one of these joined to another (`npm test && ...`); a hook the app gives each session refuses
+the commands Claude Code would otherwise let through as read-only (`ls`, `cat`, `grep`, `git log`). The session
+reports the counts in its reply. The app records each call as a tool call named Bash, not its command or its output,
+so a test result is not drawn as a check. A test is code, and the session may have written it: the rules limit the
+command, not what the tests do, and they run with your rights. A session started with **Review shared rules only**
+gets no shell.
 
 ## If something goes wrong
 

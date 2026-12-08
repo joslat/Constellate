@@ -36,7 +36,10 @@ public sealed class ClaudeBriefOptions(StandardCliOptions launch, string checkou
         : "Work only in the selected checkout, using the offered tools. Before changing files, list workspace rules for task " +
         JsonSerializer.Serialize(Launch.Key) + " and read any applicable rules. The list names each item without its words: to know, " +
         "follow or quote an item's words, read it with read_decision. Keep protected configuration and ledger files untouched. " +
-        MemoryPolicy + " Finish with a concise report. Only the human can approve a rule.";
+        (RunsTests ? ClaudeTestCommands.Policy + " " : "") + MemoryPolicy + " Finish with a concise report. Only the human can approve a rule.";
+
+    /// <summary>A session that may change files and has its hooks may also run the project's tests (8 December, ClaudeTestCommands).</summary>
+    internal bool RunsTests => !RuleReadOnly && FileCaptureAssembly is not null;
 
     /// <summary>What a session that may propose is told about what the person states in the chat (W4), and that an item meant for
     /// this task only is proposed with scope task (W5).</summary>
