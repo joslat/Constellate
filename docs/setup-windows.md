@@ -12,6 +12,30 @@ timed. The live run itself needs a model and a few minutes of your attention.
 Paths 1 to 3 of [Setup and run](../README.md#setup-and-run) need none of this: the browser, the `relate` command
 line and your own agent.
 
+## Download and run
+
+From the [release page](https://github.com/joslat/Constellate/releases/latest), once the first release is
+published; until then, from source, with the steps from [What you need](#what-you-need) on. The download for
+Windows is `Constellate-win-x64.zip`: the app, self-contained, with the pinned Relate 1.0.1 binary and the recorded
+run. Nothing to build, and nothing to install for the recorded run.
+
+1. Extract the whole zip into a plain local folder, for example `C:\Constellate`, not into OneDrive or another
+   synced folder.
+2. Double-click `Constellate.exe`. The build is not signed, so the first time Windows SmartScreen says *Windows
+   protected your PC*: click **More info**, then **Run anyway**. The window opens on the recorded run at the moment
+   the fix passes, the same window as [step 2](#step-2-open-the-app-on-the-recorded-run). No account, key or
+   model. If it says that the store did not start, install the Visual C++ runtime from the table below.
+3. To go live, install Claude Code, Git and the .NET 10 SDK from the table below (PowerShell 7 is not needed), sign
+   in to Claude Code (`claude`, then `/login`), and double-click `Start-Live.cmd`. It finds the three tools, says
+   what is missing, and opens the app, which asks for the workspace: a Git folder of yours, or a new, empty one.
+   `Start-Live.cmd -DryRun` checks and prints the command without starting anything.
+
+`START-HERE.txt` in the zip says the same, with the check that runs without a window and a query on the stores it
+carries. The macOS and Linux downloads have their own `START-HERE.txt`. On 8 December 2026 a zip built by
+[`tools/release/New-Bundle.ps1`](../tools/release/New-Bundle.ps1) from a clean checkout was extracted into an empty
+folder on Windows 11, and its recorded-run check, live startup check and dry run passed there, without a window
+and without a model; the window was not opened from it.
+
 ## What you need
 
 | Tool | Install | Check | Expected output |

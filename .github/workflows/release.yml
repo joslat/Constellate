@@ -1,0 +1,150 @@
+name: Release
+
+# Builds the four downloads with tools/release/New-Bundle.ps1, checks each one's recorded run with
+# tools/release/Test-Bundle.ps1 on the runner that built it, and attaches them, with their SHA-256 sums, to the GitHub
+# release for the tag given (made if it does not exist).
+#   Constellate-win-x64.zip        windows-latest   Constellate.exe opens the recorded run; Start-Live.cmd goes live
+#   Constellate-linux-x64.tar.gz   ubuntu-24.04     ./constellate opens the recorded run; ./constellate --live goes live
+#   Constellate-osx-arm64.zip      macos-15         Constellate.app, signed ad hoc by New-Bundle.ps1
+#   Constellate-osx-x64.zip        macos-15         the same for Intel; its check needs Rosetta, else it says NOT RUN
+# Started by hand only, never on push: the repository is private until task S0, and every run uses paid minutes
+# (macOS minutes count ten times). Tag first, then start it:
+#   git tag v0.1.0 && git push origin v0.1.0
+#   gh workflow run release.yml -f tag=v0.1.0
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: The existing tag to build and release, for example v0.1.0
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ inputs.tag }}
+  cancel-in-progress: false
+
+env:
+  DOTNET_NOLOGO: "true"
+  DOTNET_CLI_TELEMETRY_OPTOUT: "true"
+
+jobs:
+  bundle:
+    name: ${{ matrix.archive }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - rid: win-x64
+            os: windows-latest
+            archive: Constellate-win-x64.zip
+          - rid: linux-x64
+            os: ubuntu-24.04
+            archive: Constellate-linux-x64.tar.gz
+          - rid: osx-arm64
+            os: macos-15
+            archive: Constellate-osx-arm64.zip
+          - rid: osx-x64
+            os: macos-15
+            archive: Constellate-osx-x64.zip
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 60
+    env:
+      TAG: ${{ inputs.tag }}
+      RID: ${{ matrix.rid }}
+      ARCHIVE: ${{ matrix.archive }}
+    steps:
+      - name: The tag is a plain name
+        shell: pwsh
+        run: |
+          if ($env:TAG -notmatch '^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$') { throw "Not a tag name this workflow accepts: $env:TAG" }
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          ref: refs/tags/${{ inputs.tag }}
+      - uses: actions/setup-dotnet@67a3573c9a986a3f9c594539f4ab511d57bb3ce9 # v4.3.1
+        with:
+          global-json-file: global.json
+      - name: Build the download
+        shell: pwsh
+        run: |
+          # The macOS bundle's version: the tag's numbers (v0.1.0 gives 0.1.0), else 0.1.<run number>.
+          $version = if ($env:TAG -match '^v?(\d+(\.\d+){0,2})$') { $Matches[1] } else { "0.1.$env:GITHUB_RUN_NUMBER" }
+          $out = Join-Path $env:RUNNER_TEMP 'bundles'
+          ./tools/release/New-Bundle.ps1 -RuntimeIdentifier $env:RID -OutputDirectory $out -Version $version | Format-List
+          "BUNDLES=$out" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+      - name: Check the recorded run in the download
+        shell: pwsh
+        run: |
+          # Unpacked into an empty folder and checked headless: no window, no model, no key.
+          $archive = Join-Path $env:BUNDLES $env:ARCHIVE
+          $result = ./tools/release/Test-Bundle.ps1 -Archive $archive -Directory (Join-Path $env:RUNNER_TEMP 'check')
+          $result
+          "$result (runner $env:ImageOS $env:ImageVersion)" | Out-File -FilePath "$archive.check.txt" -Encoding utf8
+          "- $result" | Out-File -FilePath $env:GITHUB_STEP_SUMMARY -Append -Encoding utf8
+          if ($result -like 'FAILED*') { exit 1 }
+      - name: Keep the download
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.archive }}
+          path: |
+            ${{ env.BUNDLES }}/${{ matrix.archive }}
+            ${{ env.BUNDLES }}/${{ matrix.archive }}.sha256
+            ${{ env.BUNDLES }}/${{ matrix.archive }}.check.txt
+          retention-days: 14
+          if-no-files-found: error
+
+  release:
+    name: Attach to the release
+    needs: bundle
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    env:
+      TAG: ${{ inputs.tag }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: bundles
+          merge-multiple: true
+      - name: Sums and notes
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd bundles
+          cat Constellate-*.sha256 > SHA256SUMS.txt
+          sha256sum -c SHA256SUMS.txt
+          {
+            echo "Download one file, extract it, and open the recorded run: no account, no key, no model, nothing to install."
+            echo "Each download holds START-HERE.txt. Live mode also needs Claude Code installed and signed in, Git and the .NET 10 SDK."
+            echo
+            echo "| System | File | The recorded run |"
+            echo "|---|---|---|"
+            echo "| Windows x64 | \`Constellate-win-x64.zip\` | Extract the whole zip into a plain local folder and double-click \`Constellate.exe\`. The build is not signed: SmartScreen asks once (More info, Run anyway). Live: \`Start-Live.cmd\` |"
+            echo "| macOS, Apple silicon | \`Constellate-osx-arm64.zip\` | Signed ad hoc, not notarised. In Terminal, in the extracted folder: \`xattr -dr com.apple.quarantine .\` then \`open Constellate.app\`. Live: \`./constellate --live\` |"
+            echo "| macOS, Intel | \`Constellate-osx-x64.zip\` | As for Apple silicon |"
+            echo "| Linux x64 | \`Constellate-linux-x64.tar.gz\` | \`tar -xzf Constellate-linux-x64.tar.gz && cd Constellate-linux-x64 && ./constellate\`. Needs glibc 2.39 or newer, ICU and Fontconfig. Live: \`./constellate --live\` |"
+            echo
+            echo "What ran on the runner that built each file (tools/release/Test-Bundle.ps1: the download unpacked into an empty folder, its recorded run verified headless):"
+            echo
+            for check in Constellate-*.check.txt; do echo "- $(cat "$check")"; done
+            echo
+            echo "This workflow does not open the app's window. SHA-256 of each file: SHA256SUMS.txt. Built from $TAG ($GITHUB_SHA)."
+          } > notes.md
+          cat notes.md
+      - name: Create or update the release
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd bundles
+          files=(Constellate-win-x64.zip Constellate-linux-x64.tar.gz Constellate-osx-arm64.zip Constellate-osx-x64.zip SHA256SUMS.txt)
+          if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            gh release upload "$TAG" "${files[@]}" --repo "$GITHUB_REPOSITORY" --clobber
+            gh release edit "$TAG" --repo "$GITHUB_REPOSITORY" --notes-file notes.md
+          else
+            gh release create "$TAG" "${files[@]}" --repo "$GITHUB_REPOSITORY" --verify-tag --title "Constellate $TAG" --notes-file notes.md
+          fi

@@ -61,17 +61,27 @@
     <h2 id="download-title">Download</h2>
     <div class="download">
       <div class="card">
-        <p><strong>Today, Constellate runs from source on Windows</strong>: five tools from <code>winget</code>, one
-          <code>git clone</code> and one command, <a href="#windows">below</a>. The launcher fetches the Relate binary this
-          repository pins, checks its SHA-256, builds the app and opens it.</p>
-        <p>Ready-made bundles come next, on the repository's release page. When the first release is published, this
-          section lists each bundle with the system it runs on, and how to start it.</p>
+        <p><strong>Download and run, with nothing to build</strong>: from the
+          <a href="https://github.com/joslat/Constellate/releases/latest">release page</a>, once the first release is
+          published. Each download is one file: the app, self-contained, with the Relate binary this repository pins and
+          the recorded run. Extract it and open the recorded run, with no account, key or model. Until then, run it from
+          source on Windows: five tools from <code>winget</code>, one <code>git clone</code> and one command,
+          <a href="#windows">below</a>.</p>
         <ul class="sys" aria-label="Systems">
           <li><strong>Windows 11, x64 <span class="tag now">today</span></strong>From source, with the steps below.
             Checked on 8 December 2026 from a fresh clone.</li>
-          <li class="next-up"><strong>Ready-made bundles <span class="tag">next</span></strong>Windows, macOS and Linux, on
-            the release page.</li>
+          <li class="next-up"><strong>Windows x64 download <span class="tag">once published</span></strong><code>Constellate-win-x64.zip</code>:
+            extract it into a plain local folder and double-click <code>Constellate.exe</code>. The build is not signed, so
+            SmartScreen asks once: <em>More info</em>, then <em>Run anyway</em>. Live: <code>Start-Live.cmd</code>.</li>
+          <li class="next-up"><strong>macOS and Linux downloads <span class="tag">once published</span></strong><code>Constellate-osx-arm64.zip</code>
+            (Apple silicon) or <code>Constellate-osx-x64.zip</code> (Intel): signed ad hoc, not notarised, so open it the
+            first time from Terminal in the extracted folder, <code>xattr -dr com.apple.quarantine .</code> then
+            <code>open Constellate.app</code>. <code>Constellate-linux-x64.tar.gz</code>: <code>./constellate</code>.
+            Live: <code>./constellate --live</code>.</li>
         </ul>
+        <p>Going live also needs Claude Code signed in, Git and the .NET 10 SDK. <code>START-HERE.txt</code> in each
+          download says how, and <a href="https://github.com/joslat/Constellate/blob/main/docs/setup-windows.md#download-and-run">Download
+          and run</a> in the Windows guide says the same.</p>
       </div>
     </div>
   </section>
@@ -195,8 +205,10 @@ pwsh tools/relate/Get-Relate.ps1</code></pre>
       <p>Constellate runs on Windows today. One platform layer already picks the Windows, macOS or Linux behaviour at
         startup, and the app is built for both Mac chips. On GitHub's macOS and Linux runners, the store queries and the
         app's headless replay check passed on 5 December 2026.</p>
-      <p>Next: the app's window on a Mac and on Linux, with the ready-made bundles. Until then, the explorer runs in any
-        browser, and the store queries of the second way in have also run on GitHub's macOS and Linux runners.</p>
+      <p>The release workflow builds the macOS and Linux downloads above and checks each one's recorded run, without a
+        window, on the system that built it. The app's window on a Mac and on Linux has not been seen yet. Until then, the
+        explorer runs in any browser, and the store queries of the second way in have also run on GitHub's macOS and
+        Linux runners.</p>
     </div>
   </section>
 
