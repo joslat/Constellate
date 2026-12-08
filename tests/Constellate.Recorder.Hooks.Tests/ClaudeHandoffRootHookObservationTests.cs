@@ -153,6 +153,49 @@ public sealed partial class ClaudeHandoffTests
     }
 
     [Fact]
+    public async Task RootHookObservationsCancellationLetsAnOpenHelperCommitFinishBeforeTheCliTreeStops()
+    {
+        // 8 Dec full run: cancellation stopped the CLI tree while a later helper had written 00000002.bytes but not
+        // 00000002.json; the strict post-sink proof then refused the held, already saved first row and the result was empty.
+        using var deadline = new CancellationTokenSource(TimeSpan.FromMinutes(3)); var ct = deadline.Token;
+        await using var fixture = await ControlledHandoffFileFixture.CreateAsync(ct, new ToolQuietOutput(), asciiFixture: true, productionResultOnly: true, rootHookObservations: true);
+        await RootScenarioAsync(fixture, "paired", false, ct, commitGate: true);
+        var entered = new TaskCompletionSource<SceneEvent>(TaskCreationOptions.RunContinuationsAsynchronously);
+        var release = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        async Task<RecordedEvent> Hold(SceneEvent value, CancellationToken _)
+        { entered.TrySetResult(value); await release.Task; return await fixture.ObserveRootHookAsync(value, CancellationToken.None); }
+        var options = RootOptions(fixture.Options((row, token) => fixture.Service.ObserveFileAsync(fixture.Attempt, row, token), observeFiles: false), Hold, false);
+        await using var run = await ClaudeHandoffRun.PrepareAsync(options, ct); await RequireRootHandlersAsync(run, false, ct);
+        using var cancellation = CancellationTokenSource.CreateLinkedTokenSource(ct);
+        var original = run.ExecuteAsync(cancellation.Token);
+        var commitRelease = Path.Combine(fixture.WitnessRoot, "root-commit-release");
+        try
+        {
+            var first = await entered.Task.WaitAsync(ct);
+            await File.WriteAllBytesAsync(Path.Combine(fixture.WitnessRoot, "root-commit-start"), [], ct);
+            var entry = Path.Combine(fixture.WitnessRoot, "root-commit-entered");
+            while (!File.Exists(entry)) await Task.Delay(10, ct);
+            using var cli = System.Diagnostics.Process.GetProcessById(int.Parse(await File.ReadAllTextAsync(entry, ct), System.Globalization.CultureInfo.InvariantCulture));
+            cancellation.Cancel();
+            await Task.WhenAny(cli.WaitForExitAsync(ct), Task.Delay(TimeSpan.FromSeconds(2), ct));
+            var stoppedInsideCommit = cli.HasExited;
+            await File.WriteAllBytesAsync(commitRelease, [], ct); await cli.WaitForExitAsync(ct);
+            release.TrySetResult(); var result = await original.WaitAsync(ct);
+            Assert.True(result.Process is { ChildClosed: true, PipesDrained: true }); Assert.True(result.EndRecorded); Assert.False(result.ReadsCorrelated);
+            var rows = Assert.IsAssignableFrom<IReadOnlyList<RecordedEvent>>(result.RootHookObservations); Assert.NotEmpty(rows);
+            Assert.False(stoppedInsideCommit, "the CLI tree stopped inside an open helper commit");
+            Assert.Equal(2, rows.Count); Assert.Equal(first.SourceId, rows[0].Event.SourceId);
+            Assert.All(rows, row => Assert.Equal(ProjectionDisposition.RawOnly, row.Metadata.Projection));
+        }
+        finally
+        {
+            release.TrySetResult();
+            if (!File.Exists(commitRelease)) await File.WriteAllBytesAsync(commitRelease, [], CancellationToken.None);
+            await run.DisposeAsync(); await original;
+        }
+    }
+
+    [Fact]
     public async Task RootHookObservationsLostReplyReopensTheExactOriginalHookJournalWithoutResend()
     {
         await using var fixture = new Fixture(); var root = Path.Combine(fixture.Root, "root-journal"); ClaudeSubagentHookFiles.CreateDirectory(root);
@@ -215,10 +258,11 @@ public sealed partial class ClaudeHandoffTests
             CaptureByteLimit = seed.CaptureByteLimit, ExecutablePrefix = seed.ExecutablePrefix
         };
     }
-    private static async Task RootScenarioAsync(ControlledHandoffFileFixture fixture, string scenario, bool files, CancellationToken ct)
+    private static async Task RootScenarioAsync(ControlledHandoffFileFixture fixture, string scenario, bool files, CancellationToken ct, bool commitGate = false)
     {
         var config = JsonNode.Parse(await File.ReadAllBytesAsync(fixture.Configuration, ct))!;
         config["RootHookScenario"] = scenario; config["RootHookReadOnly"] = !files;
+        if (commitGate) config["RootHookCommitGate"] = true;
         await File.WriteAllTextAsync(fixture.Configuration, config.ToJsonString(), ct);
     }
     private static async Task<JsonElement> RequireRootHandlersAsync(ClaudeHandoffRun run, bool files, CancellationToken ct)

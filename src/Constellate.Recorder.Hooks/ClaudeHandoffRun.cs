@@ -120,7 +120,7 @@ public sealed class ClaudeHandoffRun : IAsyncDisposable
             owner = new(launch, new CliFrameConsumer(protocol.AcceptAsync, () => protocol.Failed, () => protocol.Complete) { IncludeEmptyFrames = true }, persistRawOutput: options.PersistRawOutput);
             var scope = new ClaudeBridgeScope(launch.Directory, Path.GetFileName(launch.Directory), cliSettled.Task);
             bridge = RunOwned(() => options.ObserveBridge(scope, token));
-            process = await owner.ExecuteAsync(async startedToken =>
+            process = await ExecuteOwnerAsync(owner, rootHooks, async startedToken =>
             {
                 if (owner.ProcessId is null) throw Invalid();
                 var at = DateTimeOffset.UtcNow;
@@ -198,6 +198,27 @@ public sealed class ClaudeHandoffRun : IAsyncDisposable
             return new(correlated, process, bridgeFacts, startRecorded, endRecorded, correlated ? protocol.Observation : null)
             { Files = files?.Snapshot(), ToolObservations = protocol.ToolObservations, RootHookObservations = rootHooks?.Snapshot() };
         }
+    }
+
+    // Root-hook helpers run inside the CLI tree that a stop kills. On cancellation, close their admission first: a helper
+    // inside its two-file candidate commit holds the capture lock, so the commit is whole before the tree stop, and the
+    // strict proof of rows already admitted is not broken by a half-written later candidate.
+    private static async Task<StandardCliResult> ExecuteOwnerAsync(OwnedStandardCliRun owner, ClaudeRootHookCapture? rootHooks,
+        Func<CancellationToken, Task> recordObservedStart, CancellationToken token)
+    {
+        if (rootHooks is null) return await owner.ExecuteAsync(recordObservedStart, token).ConfigureAwait(false);
+        using var stop = new CancellationTokenSource();
+        var requested = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        using var registration = token.Register(() => requested.TrySetResult());
+        if (token.IsCancellationRequested) stop.Cancel(); // Never start a CLI after cancellation, as before.
+        var running = owner.ExecuteAsync(recordObservedStart, stop.Token);
+        if (await Task.WhenAny(running, requested.Task).ConfigureAwait(false) != running)
+        {
+            try { await rootHooks.CloseAdmissionAsync().ConfigureAwait(false); }
+            catch (Exception error) when (error is not OutOfMemoryException) { /* CompleteAsync joins this same original and reports it. */ }
+            stop.Cancel();
+        }
+        return await running.ConfigureAwait(false);
     }
 
     private async Task<IReadOnlyList<RecordedEvent>> ReadCanonicalAsync(CancellationToken ct)

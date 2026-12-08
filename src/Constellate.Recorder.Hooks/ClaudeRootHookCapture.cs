@@ -15,6 +15,7 @@ internal sealed class ClaudeRootHookCapture : IAsyncDisposable
     private readonly Dictionary<string, int> proofs = new(StringComparer.Ordinal);
     private readonly object sync = new();
     private readonly Task original;
+    private Task? admission;
     private Task<bool>? completion;
     private int stopping, unavailable;
     internal ClaudeRootHookCapture(ClaudeRootHookPlan plan, StandardCliBinding binding, Func<string?> nativeRoot,
@@ -71,11 +72,15 @@ internal sealed class ClaudeRootHookCapture : IAsyncDisposable
         await RequireProofAsync(count);
         return saved;
     }
+    /// <summary>Closes helper admission once. A helper inside its two-file candidate commit holds the capture lock,
+    /// so this returns only after that commit is whole; later helpers see the marker and write nothing.</summary>
+    internal Task CloseAdmissionAsync()
+    { lock (sync) return admission ??= Task.Run(plan.CloseAdmissionAsync); }
     internal Task<bool> CompleteAsync()
     { lock (sync) return completion ??= Task.Run(CompleteCoreAsync); }
     private async Task<bool> CompleteCoreAsync()
     {
-        try { await plan.CloseAdmissionAsync(); }
+        try { await CloseAdmissionAsync(); }
         catch (Exception error) when (error is not OutOfMemoryException and not StackOverflowException)
         { Interlocked.Exchange(ref unavailable, 1); }
         finally { Interlocked.Exchange(ref stopping, 1); }
