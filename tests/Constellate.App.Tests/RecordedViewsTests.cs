@@ -458,6 +458,7 @@ public sealed class RecordedViewsTests
             var play = Find<Button>(window, "ReplayPlayPause");
             Assert.DoesNotContain("SummaryExport.cs@1", canvas.VisibleNodeIds);
             Click(window, play);
+            window.HoldReplayTimerForTests();
             Assert.Equal(MainWindow.ShowSummaryLabel, Find<Button>(window, "ShowConnections").Content);
             window.AdvanceReplayPlayback(WalkthroughFixesTests.Playback(controller.Document, 1.125));
             Settle();
@@ -492,6 +493,7 @@ public sealed class RecordedViewsTests
             Assert.True(transport.IsEffectivelyVisible);
             Assert.True(play.Focus(NavigationMethod.Tab));
             Press(play);
+            window.HoldReplayTimerForTests();
             Assert.Equal("Pause recording", Avalonia.Automation.AutomationProperties.GetName(play));
             window.AdvanceReplayPlayback(WalkthroughFixesTests.Playback(controller.Document, 1.125));
             Assert.Equal(13, controller.Scene.Seq);
