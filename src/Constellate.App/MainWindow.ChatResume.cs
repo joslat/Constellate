@@ -19,7 +19,7 @@ internal static class ChatResumePresentation
         "Continuing a kept chat has not yet been verified with a real Claude Code session.";
     internal const string Section = "SAVED CHAT";
     internal const string Offer = "This chat was started so that Claude Code keeps its own context for it on this machine. " +
-        "Constellate is running no Claude Code process for it now.";
+        "Its Claude Code is not running now.";
     internal const string LedgerNote = "Resume session starts Claude Code again and asks it to continue that saved chat. " +
         "The messages in Conversation are the ledger’s record, not Claude Code’s saved context.";
     internal const string Resume = "Resume session";

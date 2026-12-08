@@ -252,8 +252,13 @@ public sealed class LiveWorkflowTests
             owner.Controller.Seek(0); Settle();
             Assert.False(Find<Button>(window, "StartTaskButton").IsEnabled);
             Assert.DoesNotContain(Labels(window), label => label.Contains("Current configured context", StringComparison.Ordinal));
-            Assert.DoesNotContain("Checkpoint Lab", window.Title, StringComparison.Ordinal);
+            // In replay the window keeps the workspace's name, as live (the rehearsal of 8 December saw "live:…" there instead).
+            Assert.StartsWith("Constellate — " + owner.ConfiguredWorkspaceName + " · ", window.Title, StringComparison.Ordinal);
+            Assert.EndsWith(" replay", window.Title, StringComparison.Ordinal);
+            Assert.DoesNotContain(owner.Workspace, window.Title, StringComparison.Ordinal);
             owner.Controller.ReturnToLive(); Settle();
+            Assert.StartsWith("Constellate — " + owner.ConfiguredWorkspaceName + " · ", window.Title, StringComparison.Ordinal);
+            Assert.EndsWith(" live", window.Title, StringComparison.Ordinal);
             Assert.True(Find<Button>(window, "StartTaskButton").IsEnabled);
             Assert.Equal(canonical, owner.Controller.Document.Records.Select(item => SceneEventJson.Serialize(item.Event)));
             Assert.Empty(owner.Controller.Scene.Deliveries); Assert.Empty(owner.Controller.Scene.Rules);

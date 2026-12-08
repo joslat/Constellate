@@ -177,6 +177,8 @@ public sealed partial class MainWindow : Window
         handover.HorizontalAlignment = HorizontalAlignment.Left; viewTools.Children.Add(handover); header.Children.Add(viewTools);
         _startBrief = ActionButton("Start session…", OpenBriefForm);
         _startBrief.Name = "StartOwnedSession"; _startBrief.Margin = new Thickness(8, 0, 0, 0); viewTools.Children.Add(_startBrief);
+        // While a turn runs it cannot be pressed, and its tip says why, as the line beside it does (8 December).
+        ToolTip.SetShowOnDisabled(_startBrief, true);
         _briefWorkbenchStatus = Label("", 11, Night.Secondary);
         _briefWorkbenchStatus.Name = "OwnedSessionStatus"; _briefWorkbenchStatus.TextWrapping = TextWrapping.Wrap;
         header.Children.Add(_briefWorkbenchStatus);
@@ -460,7 +462,10 @@ public sealed partial class MainWindow : Window
         var workspaceName = currentContext ? _workspace!.ConfiguredWorkspaceName : recording is not null ? recording.WorkspaceName : scene.WorkspaceName;
         // The configured checkpoint task is named only where the demo applies; a workspace of the owner's own has no such task.
         var task = currentContext ? CheckpointDemoApplies ? _workspace!.TaskId : null : scene.Task;
-        Title = "Constellate — " + workspaceName + " · " + _controller.Document.OriginLabel.ToLowerInvariant() + (_controller.IsReplay ? " replay" : " live");
+        // The window of a live workspace is titled with the workspace's name in replay too, as it is live (8 December): the
+        // recorded name of a connected ledger is its id ("live:…"), which names no workspace a person would know.
+        Title = "Constellate — " + (_workspace?.ConfiguredWorkspaceName ?? workspaceName) + " · " + _controller.Document.OriginLabel.ToLowerInvariant() +
+            (_controller.IsReplay ? " replay" : " live");
         _mode.Text = !_controller.IsConnected ? "◷ Replay" : !_controller.FeedAvailable ? "○ Connection unavailable"
             : _controller.FollowingLive ? "● Live" : "◷ Replay · connected";
         _liveButton.IsVisible = _controller.IsConnected;

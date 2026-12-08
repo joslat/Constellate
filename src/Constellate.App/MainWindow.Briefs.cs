@@ -10,18 +10,46 @@ using Constellate.Recorder.Hooks;
 
 namespace Constellate.App;
 
+/// <summary>
+/// The words of Start session… when another owned session runs (8 December, the rehearsal's finding 1): before you press, what
+/// starting does to an idle session, and why it cannot start while one is at work.
+/// </summary>
+internal static class BriefStartPresentation
+{
+    /// <summary>The Start a session form's line when the session that runs waits for a message: it is ended first.</summary>
+    internal static string EndsIdle(OwnedStart start) =>
+        "Starting this ends " + Owner(start.Session) + " idle Claude Code; " +
+        (start.KeptChat ? "its chat can be resumed later." : "its chat was not kept, so that session ends, and its task can be continued.");
+
+    /// <summary>Why Start session… cannot be pressed while the session that runs is at work, or while one starts.</summary>
+    internal static string Working(string? session) => session is null
+        ? "A Claude Code session is starting; you can start another when its first turn ends."
+        : session + " is working; you can start another session when its turn ends.";
+
+    /// <summary>A start refused at the last moment because the session that ran had begun a turn: nothing was started or stopped.</summary>
+    internal static string NotStartedBusy(string? session) => "Claude Code was not started: " + Working(session) + " Your brief is kept.";
+
+    private static string Owner(string? session) => session is null ? "the other session’s" : session + "’s";
+}
+
 public sealed partial class MainWindow
 {
     private readonly Button _startBrief;
     private readonly TextBlock _briefWorkbenchStatus;
     private string? _briefDraft;
     private string? _briefStatus;
+    // The session the last start was asked for: an earlier start that settles later changes neither the status nor the draft.
+    private string? _latestBriefRequest;
+    // Words typed in the box of a session that never started, kept for the box the Conversation shows next (8 December, item d).
+    private string? _carriedDraft;
+    // While the Start a session form is open: brings its line about the session that runs up to date.
+    private Action? _briefFormRefresh;
     private (string SessionId, long Navigation)? _awaitedBriefSession;
     private Task _briefAction = Task.CompletedTask;
 
     private async void OpenBriefForm()
     {
-        if (_workspace is not { CanStartBrief: true } workspace || _actionPending || _windowClosed) return;
+        if (_workspace is not { CanOfferBrief: true } workspace || _actionPending || _windowClosed) return;
         var input = new TextBox { Name = "OwnedSessionBriefInput", Text = _briefDraft, AcceptsReturn = true,
             TextWrapping = TextWrapping.Wrap, MinHeight = 120, MaxLength = ContractLimits.MaxTaskBriefLength,
             PlaceholderText = "Describe the work for this checkout" };
@@ -63,7 +91,23 @@ public sealed partial class MainWindow
         keepChatNote.TextWrapping = TextWrapping.Wrap;
         var status = Label("", 11, Night.Secondary);
         status.TextWrapping = TextWrapping.Wrap;
+        // Before you press (8 December): what starting does to the session that runs, or why it cannot start now.
+        var releaseNote = Label("", 11, Night.Amber);
+        releaseNote.Name = "OwnedSessionReleaseNote";
+        releaseNote.TextWrapping = TextWrapping.Wrap;
         var send = new Button { Name = "ConfirmOwnedSession", Content = "Start Claude Code", IsEnabled = !string.IsNullOrWhiteSpace(input.Text) };
+        void ShowRelease()
+        {
+            var start = workspace.BriefStart;
+            releaseNote.Text = start.State switch
+            {
+                OwnedStartState.EndsIdle => BriefStartPresentation.EndsIdle(start),
+                OwnedStartState.Working => BriefStartPresentation.Working(start.Session),
+                _ => ""
+            };
+            releaseNote.IsVisible = releaseNote.Text.Length > 0;
+            send.IsEnabled = !string.IsNullOrWhiteSpace(input.Text) && start.State != OwnedStartState.Working;
+        }
         var cancel = new Button { Name = "CancelOwnedSession", Content = "Cancel" };
         var toolbar = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8, Children = { send, cancel } };
         var label = Label(workspace.PresenceFacts.Checkout, 11, Night.Secondary);
@@ -72,18 +116,27 @@ public sealed partial class MainWindow
         {
             Label("Start a session", 22), Label("Claude Code · " + workspace.ConfiguredWorkspaceName, 14), label,
             Label("Where the session goes", 12), continueTask, newTask, placeNote,
-            Label("Model", 12), model, ruleReview, keepChat, keepChatNote, briefLabel, input, status, toolbar
+            Label("Model", 12), model, ruleReview, keepChat, keepChatNote, briefLabel, input, status, releaseNote, toolbar
         } };
         var dialog = new Window { Name = "OwnedSessionForm", Title = "Start a session", Width = 540, Height = 700,
             CanResize = false, WindowStartupLocation = WindowStartupLocation.CenterOwner, Content = new ScrollViewer { Content = pane } };
         OwnedBriefRequest? submitted = null;
-        input.TextChanged += (_, _) => { _briefDraft = input.Text; send.IsEnabled = !string.IsNullOrWhiteSpace(input.Text); };
+        input.TextChanged += (_, _) => { _briefDraft = input.Text; ShowRelease(); };
+        ShowRelease();
+        _briefFormRefresh = ShowRelease;
+        dialog.Closed += (_, _) => { if (_briefFormRefresh == ShowRelease) _briefFormRefresh = null; };
         dialog.Opened += (_, _) => input.Focus(NavigationMethod.Tab);
         dialog.KeyDown += (_, key) => { if (key.Key == Key.Escape) { key.Handled = true; dialog.Close(); } };
         cancel.Click += (_, _) => dialog.Close();
         send.Click += (_, _) =>
         {
-            if (_windowClosed || _actionPending || !workspace.CanStartBrief || string.IsNullOrWhiteSpace(input.Text)) return;
+            ShowRelease();
+            if (_windowClosed || _actionPending || string.IsNullOrWhiteSpace(input.Text)) return;
+            if (!workspace.CanOfferBrief)
+            {
+                if (workspace.BriefStart.State != OwnedStartState.Working) status.Text = "A session cannot start here now.";
+                return;
+            }
             var continuing = continueTask.IsChecked == true ? open?.Id : null;
             if (continueTask.IsChecked == true && (continuing is null || workspace.OpenTask?.Id != continuing))
             {
@@ -103,6 +156,7 @@ public sealed partial class MainWindow
             _startBrief.Focus(NavigationMethod.Tab);
             return;
         }
+        _latestBriefRequest = request.Task.SessionId;
         _briefStatus = request.Task.Continues ? "Saving this session's instruction and starting Claude Code…" : "Saving the brief and starting Claude Code…";
         // The Conversation follows the session being started: its brief at once, and what it waits for (8 December, finding 11).
         _conversationSession = request.Task.SessionId;
@@ -121,18 +175,31 @@ public sealed partial class MainWindow
     {
         ClaudeBriefResult? facts = null;
         var notStarted = false;
+        OwnedProcessBusyException? busy = null;
         try { facts = (await workspace.StartBriefAsync(request, _windowLifetime.Token).ConfigureAwait(false)).Facts; }
         catch (OwnedProcessNotStartedException) { notStarted = true; }
+        // The session that ran began a turn before this start: nothing was started, saved or stopped (8 December).
+        catch (OwnedProcessBusyException error) { busy = error; notStarted = true; }
         catch (Exception error) when (error is not OutOfMemoryException) { /* The retained history carries the observed start and exit. */ }
         if (!Volatile.Read(ref _windowClosed)) Dispatcher.UIThread.Post(() =>
         {
             if (_windowClosed) return;
+            var neverStarted = !_controller.Scene.Sessions.ContainsKey(request.Task.SessionId);
             if (chatFrom is not null) ChatStartSettled(request.Task.SessionId, notStarted);
             // A session that never started is not left chosen in the Conversation: it shows the newest live one again.
-            else if (_conversationSession == request.Task.SessionId && !_controller.Scene.Sessions.ContainsKey(request.Task.SessionId) &&
-                _controller.FollowingLive) _conversationSession = null;
+            else if (_conversationSession == request.Task.SessionId && neverStarted && _controller.FollowingLive) _conversationSession = null;
+            // Words typed in its box while it was starting go to the box the Conversation shows now (8 December, item d).
+            if (neverStarted && _followUpDrafts.Remove(request.Task.SessionId, out var typed) && !string.IsNullOrWhiteSpace(typed))
+                CarryDraft(typed, chatFrom is null);
+            // A start that settles after a later one was asked for leaves the later one's status and brief alone.
+            if (_latestBriefRequest is { } latest && latest != request.Task.SessionId)
+            {
+                Refresh(this, EventArgs.Empty);
+                return;
+            }
             _briefStatus = facts switch
             {
+                null when busy is not null => BriefStartPresentation.NotStartedBusy(busy.Session),
                 null when notStarted => "Claude Code was not started.",
                 null => "Session start or exit is unconfirmed. Check Timeline for recorded evidence.",
                 { CleanupConfirmed: false } => "Claude Code cleanup is unconfirmed.",
@@ -161,9 +228,17 @@ public sealed partial class MainWindow
     {
         _startBrief.IsVisible = _workspace?.SupportsBriefs == true && !BrowsingArchive &&
             _controller.View is ReplayView.Workspace or ReplayView.Timeline;
-        _startBrief.IsEnabled = !_actionPending && _workspace?.CanStartBrief == true;
-        _briefWorkbenchStatus.IsVisible = _startBrief.IsVisible && !_controller.IsReplay && _briefStatus is not null;
-        _briefWorkbenchStatus.Text = _workspace?.OwnedBriefLiveStatus ?? _briefStatus;
+        // Enabled whenever no turn runs (8 December): an idle session is ended first, and the form says so before you press.
+        var start = _workspace?.BriefStart;
+        _startBrief.IsEnabled = !_actionPending && start?.State is OwnedStartState.Ready or OwnedStartState.EndsIdle;
+        var live = _workspace?.OwnedBriefLiveStatus;
+        // While a turn runs, the line near the button says why it cannot be pressed.
+        var why = start is { State: OwnedStartState.Working } working && (working.Session is not null || live is null)
+            ? BriefStartPresentation.Working(working.Session) : null;
+        ToolTip.SetTip(_startBrief, why);
+        _briefWorkbenchStatus.IsVisible = _startBrief.IsVisible && !_controller.IsReplay && (why is not null || _briefStatus is not null);
+        _briefWorkbenchStatus.Text = why ?? live ?? _briefStatus;
+        _briefFormRefresh?.Invoke();
         if (_awaitedBriefSession is not { } awaited) return;
         if (awaited.Navigation != _controller.NavigationVersion || !_controller.FollowingLive ||
             _controller.HarnessFilter is { } harness && harness != HarnessId.ClaudeCode)

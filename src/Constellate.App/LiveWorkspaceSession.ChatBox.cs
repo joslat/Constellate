@@ -53,8 +53,9 @@ internal sealed record ChatLaunchSettings(ClaudeBriefModel Model, bool RuleReadO
 /// <param name="CanAct">Pressing the button does what it names now.</param>
 /// <param name="Why">Why the session has no process to take the message (for Resume and StartInTask), or why nothing can be
 /// done now (when <paramref name="CanAct"/> is false).</param>
+/// <param name="Ended">Why its process ended, when it ran in this run of the app and its end was observed (8 December).</param>
 internal sealed record ChatBoxState(ChatBoxKind Kind, bool CanAct, ChatBoxWhy Why = ChatBoxWhy.None, ChatBoxWhy Blocker = ChatBoxWhy.None,
-    ChatLaunchSettings? Settings = null);
+    ChatLaunchSettings? Settings = null, OwnedProcessEnd? Ended = null);
 
 /// <summary>A session the owner asked for whose start the ledger does not hold yet: what it will be told, and for how long it has waited.</summary>
 /// <param name="Words">The brief of a new task, or this session's own instruction on a task that exists, exactly as typed.</param>
@@ -106,16 +107,17 @@ public sealed partial class LiveWorkspaceSession
                 return new(ChatBoxKind.Ending, false, ChatBoxWhy.None, ChatBoxWhy.ProcessEnded);
             var blocker = StartBlocker(current);
             var resume = ChatResume(session);
+            var ended = processEnds.GetValueOrDefault(session.Id);
             if (resume is { State: ChatResumeState.Available })
                 return new(ChatBoxKind.Resume, blocker == ChatBoxWhy.None && CanResumeChat(session), ChatBoxWhy.ProcessEnded,
-                    blocker == ChatBoxWhy.None && !CanResumeChat(session) ? ChatBoxWhy.Busy : blocker);
+                    blocker == ChatBoxWhy.None && !CanResumeChat(session) ? ChatBoxWhy.Busy : blocker, Ended: ended);
             var why = current.Scene.SessionEndRequests.ContainsKey(session.Id) ? ChatBoxWhy.SessionEnded
                 : resume?.State == ChatResumeState.Blocked ? ChatBoxWhy.ChatHeld
                 : resume?.State == ChatResumeState.Refused ? ChatBoxWhy.ResumeRefused
                 : ChatBoxWhy.ProcessEnded;
-            if (current.Scene.TaskCompletions.ContainsKey(task)) return new(ChatBoxKind.Unavailable, false, why, ChatBoxWhy.TaskFinished);
-            if (current.Scene.IsArchivedTask(task)) return new(ChatBoxKind.Unavailable, false, why, ChatBoxWhy.TaskArchived);
-            return new(ChatBoxKind.StartInTask, blocker == ChatBoxWhy.None, why, blocker, LaunchSettings(session, current.Document.Records));
+            if (current.Scene.TaskCompletions.ContainsKey(task)) return new(ChatBoxKind.Unavailable, false, why, ChatBoxWhy.TaskFinished, Ended: ended);
+            if (current.Scene.IsArchivedTask(task)) return new(ChatBoxKind.Unavailable, false, why, ChatBoxWhy.TaskArchived, Ended: ended);
+            return new(ChatBoxKind.StartInTask, blocker == ChatBoxWhy.None, why, blocker, LaunchSettings(session, current.Document.Records), ended);
         }
     }
 

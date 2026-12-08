@@ -103,6 +103,12 @@ public sealed record ClaudeBriefResult(StandardCliOutcome ProcessOutcome, bool S
     public bool TimeLimitReached { get; init; }
     /// <summary>Of <see cref="TimeLimitReached"/>: the limit reached was the idle limit, counted from the end of the last turn.</summary>
     public bool IdleLimitReached { get; init; }
+    /// <summary>
+    /// Constellate stopped the process while it waited for a message, because its owner released it to start another session
+    /// (<see cref="ClaudeBriefSession.TryRelease"/>, 8 December). Not a time limit: a message left without a result is recorded as
+    /// ended with its process for the reason <c>stopped</c>.
+    /// </summary>
+    public bool ReleasedWhileIdle { get; init; }
 }
 
 /// <summary>Records one original Claude process and, when requested, its final replies.</summary>
@@ -127,8 +133,23 @@ public static class ClaudeBriefRun
         runDeadline.CancelAfter(options.Launch.Timeout);
         var runToken = runDeadline.Token;
         // The idle limit: the process is stopped as at the run's time limit once it has waited that long for a message after its
-        // last turn ended (8 December). A turn under way is never stopped by it.
-        var idleReached = false;
+        // last turn ended (8 December). A turn under way is never stopped by it. Its owner may also release it while it is idle,
+        // to start another session: it is stopped the same way. Whichever comes first is why it was stopped.
+        const int ByIdleLimit = 1, ByRelease = 2;
+        var stoppedBy = 0;
+        void StopIdle(int cause)
+        {
+            if (Interlocked.CompareExchange(ref stoppedBy, cause, 0) != 0) return;
+            // Off the caller's thread: an owner releases the process under its own lock, and the stop runs the run's own callbacks.
+            if (cause == ByRelease) _ = Task.Run(Stop);
+            else Stop();
+        }
+        void Stop()
+        {
+            try { runDeadline.Cancel(); }
+            catch (Exception error) when (error is not OutOfMemoryException) { }
+        }
+        interaction?.OnRelease(() => StopIdle(ByRelease));
         using var idleWatchStop = new CancellationTokenSource();
         using var observationDeadline = interaction is null ? null : new CancellationTokenSource(options.Launch.Timeout + TimeSpan.FromSeconds(8));
         var observationToken = observationDeadline?.Token ?? runToken;
@@ -167,12 +188,7 @@ public static class ClaudeBriefRun
         StandardCliResult process;
         // Started with the process's run, and stopped before its owner is disposed.
         var idleWatch = interaction is not null && options.IdleLimit is { } idleLimit
-            ? WatchIdleAsync(interaction, idleLimit, () =>
-            {
-                Volatile.Write(ref idleReached, true);
-                try { runDeadline.Cancel(); }
-                catch (Exception error) when (error is not OutOfMemoryException) { }
-            }, idleWatchStop.Token)
+            ? WatchIdleAsync(interaction, idleLimit, () => StopIdle(ByIdleLimit), idleWatchStop.Token)
             : Task.CompletedTask;
         try
         {
@@ -231,8 +247,10 @@ public static class ClaudeBriefRun
             ResumeConfirmed = resume is not null && nativeReported, ResumeRefused = refused, ResumeSessionMismatch = resumeMismatch,
             ResumeFrameRefused = refused && !resumeMismatch && frameRefused,
             MessageWritten = interaction?.MessageWritten == true, ProcessStarted = owner.ProcessId is not null,
-            TimeLimitReached = process.Outcome == StandardCliOutcome.Cancelled && runDeadline.IsCancellationRequested && !ct.IsCancellationRequested,
-            IdleLimitReached = Volatile.Read(ref idleReached) && process.Outcome == StandardCliOutcome.Cancelled && !ct.IsCancellationRequested,
+            TimeLimitReached = process.Outcome == StandardCliOutcome.Cancelled && runDeadline.IsCancellationRequested && !ct.IsCancellationRequested &&
+                Volatile.Read(ref stoppedBy) != ByRelease,
+            IdleLimitReached = Volatile.Read(ref stoppedBy) == ByIdleLimit && process.Outcome == StandardCliOutcome.Cancelled && !ct.IsCancellationRequested,
+            ReleasedWhileIdle = Volatile.Read(ref stoppedBy) == ByRelease && process.Outcome == StandardCliOutcome.Cancelled && !ct.IsCancellationRequested,
             ExitObservedAt = cleanupConfirmed && process.ExitCode is not null ? owner.ExitObservedAt : null,
             ProcessExitAt = process.ChildClosed && process.ExitCode is not null ? owner.ExitObservedAt : null
         };

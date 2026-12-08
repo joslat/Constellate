@@ -911,9 +911,9 @@ public sealed class WalkthroughEndToEndTests(ITestOutputHelper output)
             Assert.Equal(InspectorTab.Conversation, Controller.Tab);
             Assert.StartsWith("Claude Code · " + Controller.Scene.Sessions[session.Id].Name + " · ", Named("ConversationSessionLabel"));
             var marked = Assert.Single(Window.GetLogicalDescendants().OfType<Border>(), row => row.Classes.Contains("conversation-current"));
-            var replies = Window.GetLogicalDescendants().OfType<TextBlock>().Where(block => block.Name == "ConversationReply").ToArray();
-            var own = Assert.Single(marked.GetLogicalDescendants().OfType<TextBlock>(), block => block.Name == "ConversationReply");
-            Assert.Equal(turn.Text, own.Text);
+            var replies = Window.GetLogicalDescendants().OfType<Control>().Where(block => block.Name == "ConversationReply").ToArray();
+            var own = Assert.Single(marked.GetLogicalDescendants().OfType<Control>(), block => block.Name == "ConversationReply");
+            Assert.Equal(turn.Text, ChatMarkdown.GetWords(own));
             // The marked reply is this turn, not another with the same words in the same chat.
             var index = Array.IndexOf(replies, own);
             Assert.Equal(MemorySearchPresentation.Sources(Controller.Document, Controller.Scene.Seq)
@@ -986,8 +986,9 @@ public sealed class WalkthroughEndToEndTests(ITestOutputHelper output)
         internal string?[] InspectorTexts() => Find<ScrollViewer>(Window, "ContextDetailsScroll").GetLogicalDescendants().OfType<TextBlock>()
             .Select(block => block.Text).ToArray();
 
-        internal string?[][] Bubbles(string name) => Window.GetLogicalDescendants().OfType<TextBlock>().Where(block => block.Name == name)
-            .Select(block => Assert.IsAssignableFrom<Panel>(block.Parent).Children.Select(row => (row as TextBlock)?.Text).ToArray()).ToArray();
+        /// <summary>Each bubble whose words are in a control of this name: its rows, the words as recorded where they are styled (8 December).</summary>
+        internal string?[][] Bubbles(string name) => Window.GetLogicalDescendants().OfType<Control>().Where(block => block.Name == name)
+            .Select(block => Assert.IsAssignableFrom<Panel>(block.Parent).Children.Select(row => ChatMarkdown.GetWords(row) ?? (row as TextBlock)?.Text).ToArray()).ToArray();
 
         internal string[] Tools(SessionNode session) => Controller.ToolCalls.For(session.Id).Select(call => call.Tool ?? "not reported").ToArray();
 

@@ -18,6 +18,33 @@ namespace Constellate.App.Tests;
 /// </summary>
 public sealed class AppSettingsTests
 {
+    /// <summary>
+    /// The run log's start lines show the value of every setting's variable (U3's check, 8 December: the Sessions group was missing
+    /// there), and the walkthrough's Settings table names each setting with its variable.
+    /// </summary>
+    [Fact]
+    public void EverySettingsVariableIsAValueTheRunLogShowsAndTheWalkthroughNames()
+    {
+        var guide = File.ReadAllText(Path.Combine(RepositoryRoot(), "docs", "walkthrough", "README.md"));
+        foreach (var setting in SettingsCatalog.All)
+        {
+            if (setting.EnvironmentVariable is { } variable)
+            {
+                Assert.Contains(variable, AppRunLog.Switches);
+                Assert.Contains("`" + variable + "`", guide, StringComparison.Ordinal);
+            }
+            Assert.Contains("**" + setting.Title, guide, StringComparison.Ordinal);
+        }
+
+        static string RepositoryRoot()
+        {
+            for (var directory = new DirectoryInfo(AppContext.BaseDirectory); directory is not null; directory = directory.Parent)
+                if (File.Exists(Path.Combine(directory.FullName, "AGENTS.md")) && Directory.Exists(Path.Combine(directory.FullName, "docs", "walkthrough")))
+                    return directory.FullName;
+            throw new DirectoryNotFoundException("The repository root was not found above the test output.");
+        }
+    }
+
     [Fact]
     public void TheCatalogDefinesEachSettingOnceInItsFourGroups()
     {

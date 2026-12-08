@@ -11,6 +11,47 @@ internal sealed record OwnedBriefOutcome(string TaskId, string SessionId, Claude
 /// <summary>An owned launch that failed before any Claude Code process was started: that much is known, and is said (8 December).</summary>
 internal sealed class OwnedProcessNotStartedException(Exception inner) : InvalidOperationException("Claude Code was not started.", inner);
 
+/// <summary>A start refused because the owned process that runs is at work, not idle: nothing was started, saved or stopped.</summary>
+internal sealed class OwnedProcessBusyException(string? session) : InvalidOperationException("Another owned Claude Code process is at work.")
+{
+    /// <summary>The working session's name on screen ("Coding 1"), when it has one.</summary>
+    internal string? Session { get; } = session;
+}
+
+/// <summary>What Start session… does now (8 December, the rehearsal's finding 1).</summary>
+internal enum OwnedStartState
+{
+    /// <summary>No owned Claude Code process runs: a new session starts at once.</summary>
+    Ready,
+    /// <summary>An owned process waits for a message after its last turn: starting first ends it, as its idle limit would.</summary>
+    EndsIdle,
+    /// <summary>An owned process runs a turn, is starting, or has a message being saved or waiting to be confirmed.</summary>
+    Working,
+    /// <summary>No session can start here now: not at the live end, a session ending, or a cleanup that was not confirmed.</summary>
+    Unavailable
+}
+
+/// <param name="Session">The name on screen ("Coding 1") of the session whose process is idle or at work, when it has one.</param>
+/// <param name="KeptChat">That session's chat is kept, so it can be resumed once its process has ended.</param>
+internal sealed record OwnedStart(OwnedStartState State, string? Session = null, bool KeptChat = false);
+
+/// <summary>Why an owned process of this run of the app ended, as its owner saw it (8 December, U3's check, item a).</summary>
+internal enum OwnedProcessEndKind
+{
+    /// <summary>Stopped at its idle limit: it waited <see cref="OwnedProcessEnd.Limit"/> for a message after its last turn.</summary>
+    IdleLimit,
+    /// <summary>Stopped at its hard cap, <see cref="OwnedProcessEnd.Limit"/> after it started.</summary>
+    LongestLimit,
+    /// <summary>Stopped while idle, so that another session could start.</summary>
+    StoppedForAnother,
+    /// <summary>Stopped by Constellate otherwise: End Session, or the app closing.</summary>
+    Stopped,
+    /// <summary>It exited by itself, with <see cref="OwnedProcessEnd.ExitCode"/>.</summary>
+    Exited
+}
+
+internal sealed record OwnedProcessEnd(OwnedProcessEndKind Kind, TimeSpan Limit = default, int? ExitCode = null);
+
 public sealed partial class LiveWorkspaceSession
 {
     private readonly string? briefExecutable;
@@ -23,6 +64,10 @@ public sealed partial class LiveWorkspaceSession
     private CancellationTokenSource? briefStop;
     private ClaudeBriefSession? activeBriefInteraction;
     private bool activeBriefRuleReadOnly;
+    // The session whose idle process Start session… released, while that process ends and the new one waits to start.
+    private string? releasedBrief;
+    // Why each owned process of this run of the app ended, by session: the last one.
+    private readonly Dictionary<string, OwnedProcessEnd> processEnds = new(StringComparer.Ordinal);
     internal event Action? OwnedBriefActivityChanged;
 
     internal bool SupportsBriefs => briefExecutable is not null;
@@ -36,8 +81,11 @@ public sealed partial class LiveWorkspaceSession
         {
             lock (sync)
             {
-                if (latestBrief?.IsCompleted != false || activeBriefSession is null ||
-                    ledger?.Controller.Scene.Sessions.ContainsKey(activeBriefSession) != true) return null;
+                if (latestBrief?.IsCompleted != false) return null;
+                if (releasedBrief is { } released)
+                    return "Ending " + (ledger?.Controller.Scene.Sessions.GetValueOrDefault(released)?.Name ?? "the idle session") +
+                        "’s idle Claude Code, then starting the new session…";
+                if (activeBriefSession is null || ledger?.Controller.Scene.Sessions.ContainsKey(activeBriefSession) != true) return null;
                 var activity = activeBriefInteraction!.Activity;
                 return activity.CanFollowUp ? "Claude Code is ready for a follow-up."
                     : activity.CanInterrupt ? "Claude Code is working on the current turn."
@@ -63,6 +111,7 @@ public sealed partial class LiveWorkspaceSession
         }
     }
 
+    /// <summary>No owned process runs, and one can start here now.</summary>
     internal bool CanStartBrief
     {
         get
@@ -71,6 +120,45 @@ public sealed partial class LiveWorkspaceSession
                 briefEnd?.IsCompleted != false &&
                 ledger?.Controller is { FollowingLive: true, FeedAvailable: true };
         }
+    }
+
+    /// <summary>
+    /// What Start session… does now (8 December): it starts a session when no owned process runs, or when the one that runs waits
+    /// for a message, after ending that one as its idle limit would. Never while a turn runs, a message for it is being saved or
+    /// waits to be confirmed, or a session is starting: never two owned processes at once, and never one ended in the middle of a
+    /// turn.
+    /// </summary>
+    internal OwnedStart BriefStart
+    {
+        get
+        {
+            lock (sync)
+            {
+                if (CanStartBrief) return new(OwnedStartState.Ready);
+                if (!SupportsBriefs || closed || briefCleanupUnconfirmed || briefEnd?.IsCompleted == false || keptChatEnd?.IsCompleted == false ||
+                    latestBrief?.IsCompleted != false || ledger?.Controller is not { FollowingLive: true, FeedAvailable: true } current)
+                    return new(OwnedStartState.Unavailable);
+                if (releasedBrief is not null) return new(OwnedStartState.Working);
+                var session = activeBriefSession is { } id ? current.Scene.Sessions.GetValueOrDefault(id) : null;
+                var kept = session is not null && (keptChats.ContainsKey(session.Id) || ownedLaunches.GetValueOrDefault(session.Id)?.KeepChat == true);
+                return new(CanReleaseActiveBrief ? OwnedStartState.EndsIdle : OwnedStartState.Working, session?.Name, kept);
+            }
+        }
+    }
+
+    /// <summary>Start session… can be pressed: a session starts now, or after the idle process is ended.</summary>
+    internal bool CanOfferBrief => BriefStart.State is OwnedStartState.Ready or OwnedStartState.EndsIdle;
+
+    /// <summary>The owned process runs, waits for a message after its last turn, and nothing is under way for it.</summary>
+    private bool CanReleaseActiveBrief =>
+        !closed && latestBrief?.IsCompleted == false && releasedBrief is null && activeBriefSession is not null &&
+        activeBriefInteraction is { CanRelease: true } && !endDispatched && pendingEnd is null && briefEnd?.IsCompleted != false &&
+        pendingSessionCommand is null && originalSessionCommand?.IsCompleted != false;
+
+    /// <summary>Why the session's owned process of this run of the app ended, when it ran in this run and its end was observed.</summary>
+    internal OwnedProcessEnd? ProcessEnd(string session)
+    {
+        lock (sync) return processEnds.GetValueOrDefault(session);
     }
 
     /// <summary>
@@ -94,38 +182,86 @@ public sealed partial class LiveWorkspaceSession
     internal OwnedBriefRequest CaptureBrief(string text, ClaudeBriefModel model, bool ruleReadOnly = false, bool keepChat = false,
         string? continueTask = null)
     {
-        if (!CanStartBrief || !Enum.IsDefined(model) || (briefRoute is not null && model != ClaudeBriefModel.Sonnet) ||
+        if (!CanOfferBrief || !Enum.IsDefined(model) || (briefRoute is not null && model != ClaudeBriefModel.Sonnet) ||
             continueTask is not null && OpenTask?.Id != continueTask)
             throw new InvalidOperationException("Starting an owned Claude Code session is unavailable.");
         return new(continueTask is null ? host!.WorkspaceTasks.Capture(text) : host!.WorkspaceTasks.CaptureContinuation(continueTask, text),
             model, ruleReadOnly, keepChat);
     }
 
+    /// <summary>
+    /// Starts the owner's session. When the owned process that runs waits for a message, it is first ended as its idle limit would
+    /// end it (8 December): a kept chat stays kept and can be resumed, any other session ends with its process. The new process
+    /// starts only once that one's exit has been observed and settled, so two owned processes never run at once. A process at work
+    /// is never ended: the start is refused with <see cref="OwnedProcessBusyException"/>, and nothing is saved.
+    /// </summary>
     internal Task<OwnedBriefOutcome> StartBriefAsync(OwnedBriefRequest request, CancellationToken ct)
     {
         lock (sync)
         {
             if (briefAttempts.TryGetValue(request.Task.SessionId, out var original)) return original;
-            if (!CanStartBrief) throw new InvalidOperationException("An owned task session cannot start at this position.");
+            var start = BriefStart;
+            if (start.State == OwnedStartState.Working) throw new OwnedProcessBusyException(start.Session);
+            if (start.State != OwnedStartState.Ready && start.State != OwnedStartState.EndsIdle)
+                throw new InvalidOperationException("An owned task session cannot start at this position.");
             ct.ThrowIfCancellationRequested();
-            briefStop?.Dispose();
-            var stop = new CancellationTokenSource();
-            briefStop = stop;
-            activeBriefTask = request.Task.TaskId;
-            activeBriefRuleReadOnly = request.RuleReadOnly;
-            activeBriefSession = null;
+            Task<OwnedBriefOutcome>? previous = null;
+            if (start.State == OwnedStartState.EndsIdle)
+            {
+                // Under the same lock that admits a message to it: once released, the process takes none, so no message can reach
+                // a process that is being stopped, and a message already under way kept it from being released.
+                if (!activeBriefInteraction!.TryRelease()) throw new OwnedProcessBusyException(start.Session);
+                previous = latestBrief;
+                releasedBrief = activeBriefSession;
+                RunLog.Info("session", "release", "An idle Claude Code session is being stopped so that another can start.",
+                    ("session", activeBriefSession), ("for", request.Task.SessionId), ("keepChat", start.KeptChat));
+            }
             var interaction = new ClaudeBriefSession();
-            activeBriefInteraction = interaction;
-            pendingSessionCommand = null;
-            pendingEnd = null;
-            endDispatched = false;
-            resumingChat = null;
             ownedLaunches[request.Task.SessionId] = new(request.Model, request.RuleReadOnly, request.KeepChat, true);
             startingBrief = (request, System.Diagnostics.Stopwatch.GetTimestamp());
-            var started = Task.Run(() => RunBriefAsync(request, null, 0, request.Task.Brief, interaction, stop.Token, ct), CancellationToken.None);
+            Task<OwnedBriefOutcome> started;
+            if (previous is null)
+            {
+                var stop = BeginBriefLocked(request, interaction);
+                started = Task.Run(() => RunBriefAsync(request, null, 0, request.Task.Brief, interaction, stop, ct), CancellationToken.None);
+            }
+            else started = Task.Run(async () =>
+            {
+                // The released process's own run ends first: its exit, what it left without a result and its kept chat are settled.
+                try { await previous.ConfigureAwait(false); }
+                catch (Exception error) when (error is not OutOfMemoryException) { }
+                CancellationToken stop;
+                lock (sync)
+                {
+                    releasedBrief = null;
+                    if (closed || briefCleanupUnconfirmed || ct.IsCancellationRequested)
+                        throw new OwnedProcessNotStartedException(new InvalidOperationException(briefCleanupUnconfirmed
+                            ? "The ended process's cleanup was not confirmed." : "The app is closing."));
+                    stop = BeginBriefLocked(request, interaction);
+                }
+                OnOwnedBriefActivityChanged();
+                return await RunBriefAsync(request, null, 0, request.Task.Brief, interaction, stop, ct).ConfigureAwait(false);
+            }, CancellationToken.None);
             briefAttempts.Add(request.Task.SessionId, started);
             return latestBrief = started;
         }
+    }
+
+    /// <summary>The state of a new owned process, set as it starts; returns the token that End Session cancels.</summary>
+    private CancellationToken BeginBriefLocked(OwnedBriefRequest request, ClaudeBriefSession interaction)
+    {
+        briefStop?.Dispose();
+        var stop = new CancellationTokenSource();
+        briefStop = stop;
+        activeBriefTask = request.Task.TaskId;
+        activeBriefRuleReadOnly = request.RuleReadOnly;
+        activeBriefSession = null;
+        activeBriefInteraction = interaction;
+        pendingSessionCommand = null;
+        pendingEnd = null;
+        endDispatched = false;
+        resumingChat = null;
+        return stop.Token;
     }
 
     /// <summary>
@@ -228,7 +364,9 @@ public sealed partial class LiveWorkspaceSession
             "session", "ended", "A Claude Code session's process ended.", null, ("session", session), ("harness", HarnessId.ClaudeCode),
             ("outcome", facts.ProcessOutcome), ("exitCode", facts.ExitCode), ("turns", interaction.TurnsEnded),
             ("endRecorded", facts.EndRecorded), ("leftOpen", facts.SessionLeftOpen), ("cleanupConfirmed", facts.CleanupConfirmed),
-            ("timeLimit", facts.IdleLimitReached ? "idle" : facts.TimeLimitReached ? "longest" : "none"), ("ms", RunLog.Since(began)));
+            ("timeLimit", facts.IdleLimitReached ? "idle" : facts.TimeLimitReached ? "longest" : "none"),
+            ("stoppedForAnother", facts.ReleasedWhileIdle), ("ms", RunLog.Since(began)));
+        if (ObservedEnd(facts, limits) is { } observed) lock (sync) processEnds[session] = observed;
         await SettleUnansweredAsync(session, interaction, facts).ConfigureAwait(false);
         if (!facts.CleanupConfirmed) lock (sync) briefCleanupUnconfirmed = true;
         if (keepChat) await SettleKeptChatAsync(session, resume is not null, facts).ConfigureAwait(false);
@@ -296,11 +434,25 @@ public sealed partial class LiveWorkspaceSession
         }
     }
 
-    /// <summary>What the owner saw of why a process ended, in the ledger's closed words, or null when it saw nothing it can name.</summary>
+    /// <summary>
+    /// What the owner saw of why a process ended, in the ledger's closed words, or null when it saw nothing it can name. A process
+    /// released while idle so that another session could start was stopped by Constellate: <c>stopped</c>, not a time limit.
+    /// </summary>
     internal static string? EndReason(ClaudeBriefResult facts) =>
-        facts.TimeLimitReached ? SessionCommandEvent.EndedAtTimeLimit
+        facts.TimeLimitReached && !facts.ReleasedWhileIdle ? SessionCommandEvent.EndedAtTimeLimit
         : facts.ProcessOutcome == StandardCliOutcome.Cancelled ? SessionCommandEvent.EndedStopped
         : facts.ProcessOutcome is StandardCliOutcome.Completed or StandardCliOutcome.NativeFailure ? SessionCommandEvent.EndedExited
+        : null;
+
+    /// <summary>Why the process ended, for the chat to say (8 December), with the limit it reached; null when nothing was seen.</summary>
+    internal static OwnedProcessEnd? ObservedEnd(ClaudeBriefResult facts, (TimeSpan Idle, TimeSpan Cap) limits) =>
+        !facts.ProcessStarted ? null
+        : facts.ReleasedWhileIdle ? new(OwnedProcessEndKind.StoppedForAnother)
+        : facts.IdleLimitReached ? new(OwnedProcessEndKind.IdleLimit, limits.Idle)
+        : facts.TimeLimitReached ? new(OwnedProcessEndKind.LongestLimit, limits.Cap)
+        : facts.ProcessOutcome == StandardCliOutcome.Cancelled ? new(OwnedProcessEndKind.Stopped)
+        : facts.ProcessOutcome is StandardCliOutcome.Completed or StandardCliOutcome.NativeFailure
+            ? new(OwnedProcessEndKind.Exited, ExitCode: facts.ExitCode)
         : null;
 
     private static void LogUnanswered(string session, Guid command, bool overseer, string? reason, bool recorded, bool exitObserved) =>

@@ -20,7 +20,7 @@ namespace Constellate.App.Tests;
 /// the bridge, the launcher and the window are the product's own. The Claude Code process is
 /// <see cref="ControlledOwnedClaudeChild"/>: no model runs, and no real Claude Code session is kept or resumed.
 /// </summary>
-public sealed class ChatResumeTests(ITestOutputHelper output)
+public sealed partial class ChatResumeTests(ITestOutputHelper output)
 {
     private const string RuleKey = "rule";
     private const string Brief = "Review the shared rule named rule.";
@@ -40,7 +40,7 @@ public sealed class ChatResumeTests(ITestOutputHelper output)
         "Continuing a kept chat has not yet been verified with a real Claude Code session.";
     private const string Section = "SAVED CHAT";
     private const string Offer = "This chat was started so that Claude Code keeps its own context for it on this machine. " +
-        "Constellate is running no Claude Code process for it now.";
+        "Its Claude Code is not running now.";
     private const string LedgerNote = "Resume session starts Claude Code again and asks it to continue that saved chat. " +
         "The messages in Conversation are the ledger’s record, not Claude Code’s saved context.";
     private const string ResumeButton = "Resume session";
@@ -67,9 +67,9 @@ public sealed class ChatResumeTests(ITestOutputHelper output)
     // The message box at the foot of the Conversation (8 December, finding 10).
     private const string ResumeAndSendButton = "Resume and send";
     private const string StartAndSendButton = "Start session and send";
-    private const string EndedResumeStatus = "Claude Code’s process for this session has ended. Resume and send starts Claude Code again on " +
-        "this chat’s saved id and sends your message as the next turn.";
-    private const string StartOffer = "Start session and send starts a new Claude Code session on this task, with your message as its instruction";
+    // A process that ran in an earlier run of the app is only said not to be running; what the button does follows (8 December).
+    private const string EndedResumeStatus = "Its Claude Code is not running. Resume and send starts it again on this chat and sends your message.";
+    private const string StartOffer = "Start session and send starts a new session on this task with your message as its instruction";
     private const string KeptChatEnded = "End requested. The exit of this chat’s last Claude Code process was recorded.";
     private const string HistoryKept = "The recorded conversation is kept.";
     private const string Marker = "Claude Code was started again here to continue this chat. " +
@@ -136,7 +136,7 @@ public sealed class ChatResumeTests(ITestOutputHelper output)
             control => control.Name is "ResumeOwnedChat" or "ChatResumeOffer" or "ChatResumeStatus" or "ConversationClosed");
         Assert.DoesNotContain(chat.Window.GetLogicalDescendants().OfType<TextBlock>(), block => block.Text == Section);
         // The message box stays (8 December): with no kept chat, it starts a session on the task, launched as this one was.
-        Assert.Equal((true, StartAndSendButton, "Claude Code’s process for this session has ended. " + StartOffer + " (Sonnet · shared rules only)."),
+        Assert.Equal((true, StartAndSendButton, "Its Claude Code is not running. " + StartOffer + " (Sonnet · shared rules only)."),
             Box(chat.Window) is var box ? (box.Shown, box.Button, box.Status) : default);
         Assert.Single(chat.Launches());
     }
@@ -838,7 +838,7 @@ public sealed class ChatResumeTests(ITestOutputHelper output)
         // The box keeps the words and says why it cannot send them yet; never a second process while one is open.
         Find<TextBox>(chat.Window, "OwnedFollowUpInput").Text = SecondAfterRestart;
         Settle();
-        Assert.Equal((true, ResumeAndSendButton, false, "Claude Code’s process for this session has ended. Another Claude Code session is open " +
+        Assert.Equal((true, ResumeAndSendButton, false, "Its Claude Code is not running. Another Claude Code session is open " +
             "here. Your message stays in the box until it ends."), Box(chat.Window) is var box ? (box.Shown, box.Button, box.Enabled, box.Status) : default);
         Assert.Equal(3, chat.Launches().Length);
     }
@@ -1567,6 +1567,17 @@ public sealed class ChatResumeTests(ITestOutputHelper output)
         }
 
         internal string[] Messages() => Journal("message").Select(entry => entry.GetProperty("text").GetString()!).ToArray();
+
+        /// <summary>Every entry the controlled Claude Code processes wrote, in the order they wrote them: "launch", "message", "input-closed"…</summary>
+        internal string[] JournalOrder()
+        {
+            var path = Path.Combine(control, ControlledOwnedClaudeChild.JournalFile);
+            if (!File.Exists(path)) return [];
+            using var file = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite);
+            using var reader = new StreamReader(file, Encoding.UTF8);
+            return reader.ReadToEnd().Split('\n', StringSplitOptions.RemoveEmptyEntries)
+                .Select(line => { using var document = JsonDocument.Parse(line); return document.RootElement.GetProperty("entry").GetString()!; }).ToArray();
+        }
 
         internal string[][] Launches() => Journal("launch")
             .Select(entry => entry.GetProperty("args").EnumerateArray().Select(arg => arg.GetString()!).ToArray()).ToArray();

@@ -86,6 +86,58 @@ public sealed class ChatResumeWordsTests
         Assert.Equal("Context recall: not verified", ChatResumePresentation.Recall);
     }
 
+    /// <summary>
+    /// U3's check, items a and c (8 December): when a session's Claude Code has ended, its chat says why, as the owner saw it (the
+    /// idle limit and the cap with their own length, a stop so that another session could start, another stop, an exit), then what
+    /// its button does. A process this run of the app did not see end is only said not to be running.
+    /// </summary>
+    [Fact]
+    public void WhenItsProcessEndedTheChatSaysWhyInPlainWordsAndThenWhatTheButtonDoes()
+    {
+        var limits = (Idle: TimeSpan.FromMinutes(15), Cap: TimeSpan.FromMinutes(120));
+        var stopped = Ended(StandardCliOutcome.Cancelled, 0);
+        var cases = new (ClaudeBriefResult Facts, OwnedProcessEnd? End, string Words, string? Reason)[]
+        {
+            (stopped with { TimeLimitReached = true, IdleLimitReached = true }, new(OwnedProcessEndKind.IdleLimit, limits.Idle),
+                "Its Claude Code stopped after 15 minutes with no new message.", "time-limit"),
+            (stopped with { TimeLimitReached = true }, new(OwnedProcessEndKind.LongestLimit, limits.Cap),
+                "Its Claude Code stopped at its 2-hour limit.", "time-limit"),
+            (stopped with { ReleasedWhileIdle = true }, new(OwnedProcessEndKind.StoppedForAnother),
+                "Its Claude Code was stopped so that another session could start.", "stopped"),
+            (stopped, new(OwnedProcessEndKind.Stopped), "Constellate stopped its Claude Code.", "stopped"),
+            (Ended(StandardCliOutcome.Completed, 0), new(OwnedProcessEndKind.Exited, ExitCode: 0), "Its Claude Code exited.", "exited"),
+            (Ended(StandardCliOutcome.NativeFailure, 3), new(OwnedProcessEndKind.Exited, ExitCode: 3), "Its Claude Code exited with code 3.", "exited"),
+            (Ended(StandardCliOutcome.StartUnavailable, null) with { ProcessStarted = false }, null, "Its Claude Code is not running.", null)
+        };
+        foreach (var (facts, end, words, reason) in cases)
+        {
+            Assert.Equal(end, LiveWorkspaceSession.ObservedEnd(facts, limits));
+            Assert.Equal(words, ChatBoxPresentation.Ended(end));
+            // The ledger's closed words (PE1) are unchanged: a release is "stopped", never a time limit.
+            Assert.Equal(reason, LiveWorkspaceSession.EndReason(facts));
+        }
+        Assert.Equal(("1 minute", "90 minutes", "1-hour", "90-minute"), (ChatBoxPresentation.Span(TimeSpan.FromMinutes(1)),
+            ChatBoxPresentation.Span(TimeSpan.FromMinutes(90)), ChatBoxPresentation.Span(TimeSpan.FromMinutes(60), adjective: true),
+            ChatBoxPresentation.Span(TimeSpan.FromMinutes(90), adjective: true)));
+
+        // The line under the box: why, then what its button does now, in plain words.
+        var settings = new ChatLaunchSettings(ClaudeBriefModel.Sonnet, RuleReadOnly: false, KeepChat: false, Known: true);
+        Assert.Equal("Its Claude Code stopped after 15 minutes with no new message. Resume and send starts it again on this chat and sends your message.",
+            ChatBoxPresentation.Status(new(ChatBoxKind.Resume, true, ChatBoxWhy.ProcessEnded, Ended: new(OwnedProcessEndKind.IdleLimit, limits.Idle)), false));
+        Assert.Equal("Its Claude Code is not running. Start session and send starts a new session on this task with your message as its " +
+            "instruction (Sonnet · may change files).", ChatBoxPresentation.Status(new(ChatBoxKind.StartInTask, true, ChatBoxWhy.ProcessEnded,
+                Settings: settings), false));
+        Assert.Equal("This session was ended. Start session and send starts a new session on this task with your message as its " +
+            "instruction (Sonnet · may change files).", ChatBoxPresentation.Status(new(ChatBoxKind.StartInTask, true, ChatBoxWhy.SessionEnded,
+                Settings: settings, Ended: new(OwnedProcessEndKind.Stopped)), false));
+        Assert.Equal("This chat was started so that Claude Code keeps its own context for it on this machine. Its Claude Code is not running now.",
+            ChatResumePresentation.Offer);
+
+        static ClaudeBriefResult Ended(StandardCliOutcome outcome, int? exitCode) =>
+            new(outcome, StartRecorded: true, EndRecorded: false, exitCode, ReportedModel: null, ResultSucceeded: null, ClientCostUsd: null,
+                CleanupConfirmed: true) { ProcessStarted = true, ProcessExitAt = At };
+    }
+
     private static ClaudeBriefResult Refusal(StandardCliOutcome outcome, int? exitCode, bool cleanupConfirmed = true) =>
         new(outcome, StartRecorded: true, EndRecorded: cleanupConfirmed, exitCode, ReportedModel: null, ResultSucceeded: null,
             ClientCostUsd: null, cleanupConfirmed) { ResumeRefused = true, ProcessStarted = true };
