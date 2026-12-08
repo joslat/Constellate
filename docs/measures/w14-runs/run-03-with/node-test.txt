@@ -1,0 +1,64 @@
+TAP version 13
+# Subtest: test\\fakes.js
+ok 1 - test\\fakes.js
+  ---
+  duration_ms: 69.2534
+  type: 'test'
+  ...
+# Subtest: ingredients lists each once, sorted
+ok 2 - ingredients lists each once, sorted
+  ---
+  duration_ms: 1.3265
+  type: 'test'
+  ...
+# Subtest: makeable returns only fully covered recipes
+ok 3 - makeable returns only fully covered recipes
+  ---
+  duration_ms: 8.1169
+  type: 'test'
+  ...
+# Subtest: values are passed as parameters, not pasted into the query
+ok 4 - values are passed as parameters, not pasted into the query
+  ---
+  duration_ms: 0.7446
+  type: 'test'
+  ...
+# Subtest: errors from Relate are thrown
+ok 5 - errors from Relate are thrown
+  ---
+  duration_ms: 0.3924
+  type: 'test'
+  ...
+# Subtest: page flow: tick ingredients, see makeable recipes
+ok 6 - page flow: tick ingredients, see makeable recipes
+  ---
+  duration_ms: 1.7541
+  type: 'test'
+  ...
+# Subtest: ingredientsHtml makes a checkbox per name and escapes
+ok 7 - ingredientsHtml makes a checkbox per name and escapes
+  ---
+  duration_ms: 0.8006
+  type: 'test'
+  ...
+# Subtest: recipesHtml shows a hint when empty
+ok 8 - recipesHtml shows a hint when empty
+  ---
+  duration_ms: 0.1886
+  type: 'test'
+  ...
+# Subtest: recipesHtml lists recipes with ingredients
+ok 9 - recipesHtml lists recipes with ingredients
+  ---
+  duration_ms: 0.1311
+  type: 'test'
+  ...
+1..9
+# tests 9
+# suites 0
+# pass 9
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 136.6712

@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>What can I cook?</title>
+<style>
+  body { font-family: sans-serif; max-width: 48rem; margin: 2rem auto; padding: 0 1rem; }
+  #ingredients { display: flex; flex-wrap: wrap; gap: .5rem 1.25rem; }
+  li { margin: .4rem 0; }
+  small { color: #666; }
+</style>
+</head>
+<body>
+<h1>What can I cook?</h1>
+<p>Tick the ingredients you have.</p>
+<div id="ingredients">Loading…</div>
+<h2>You can make</h2>
+<ul id="results"></ul>
+
+<script type="module">
+  const RECIPES = [
+    { name: 'Omelette', uses: ['eggs', 'butter', 'salt'] },
+    { name: 'Scrambled eggs on toast', uses: ['eggs', 'bread', 'butter'] },
+    { name: 'Pancakes', uses: ['flour', 'eggs', 'milk', 'butter'] },
+    { name: 'Spaghetti al pomodoro', uses: ['pasta', 'tomato', 'garlic', 'olive oil', 'salt'] },
+    { name: 'Garlic bread', uses: ['bread', 'garlic', 'butter'] },
+    { name: 'Tomato salad', uses: ['tomato', 'olive oil', 'salt'] },
+    { name: 'Cheese toastie', uses: ['bread', 'cheese', 'butter'] },
+    { name: 'Rice and eggs', uses: ['rice', 'eggs', 'salt'] },
+    { name: 'Buttered pasta', uses: ['pasta', 'butter', 'salt'] },
+    { name: 'Cheesy pasta', uses: ['pasta', 'cheese', 'milk'] },
+  ];
+
+  const BASE = 'https://cdn.jsdelivr.net/npm/@relate/relate-wasm@1.5.0/';
+  const mod = await import(BASE + 'relate.js');
+  await mod.default({ module_or_path: BASE + 'relate_bg.wasm' });
+  const db = new mod.RelateDb();
+
+  function run(query, params) {
+    const envelope = JSON.parse(db.execute(query, params == null ? null : JSON.stringify(params)));
+    if (envelope.error) throw new Error(JSON.stringify(envelope.error));
+    return envelope.rows;
+  }
+
+  // Load the graph: (Recipe)-[:USES]->(Ingredient)
+  const rows = RECIPES.flatMap(r => r.uses.map(i => ({ recipe: r.name, ingredient: i })));
+  run(`UNWIND $rows AS r
+       MERGE (rec:Recipe {name: r.recipe})
+       MERGE (ing:Ingredient {name: r.ingredient})
+       MERGE (rec)-[:USES]->(ing)`, { rows });
+
+  const names = run('MATCH (i:Ingredient) RETURN i.name AS name ORDER BY name').map(r => r.name);
+  const box = document.getElementById('ingredients');
+  const out = document.getElementById('results');
+  box.textContent = '';
+  for (const n of names) {
+    const label = document.createElement('label');
+    const cb = document.createElement('input');
+    cb.type = 'checkbox';
+    cb.value = n;
+    cb.addEventListener('change', update);
+    label.append(cb, ' ' + n);
+    box.append(label);
+  }
+
+  function update() {
+    const have = [...box.querySelectorAll('input:checked')].map(c => c.value);
+    const found = run(
+      `MATCH (r:Recipe)-[:USES]->(i:Ingredient)
+       WITH r, collect(i.name) AS needed
+       WHERE ALL(n IN needed WHERE n IN $have)
+       RETURN r.name AS name, needed
+       ORDER BY name`, { have });
+    out.textContent = '';
+    if (!found.length) {
+      const li = document.createElement('li');
+      li.textContent = have.length ? 'Nothing yet. Try more ingredients.' : 'Tick something above.';
+      out.append(li);
+      return;
+    }
+    for (const r of found) {
+      const li = document.createElement('li');
+      li.append(r.name + ' ');
+      const s = document.createElement('small');
+      s.textContent = '(' + r.needed.join(', ') + ')';
+      li.append(s);
+      out.append(li);
+    }
+  }
+  update();
+</script>
+</body>
+</html>

@@ -1,0 +1,83 @@
+TAP version 13
+# Subtest: test\\fakedom.js
+ok 1 - test\\fakedom.js
+  ---
+  duration_ms: 65.1148
+  type: 'test'
+  ...
+# Subtest: page: ticking ingredients lists the recipes that can be made
+not ok 2 - page: ticking ingredients lists the recipes that can be made
+  ---
+  duration_ms: 0.8609
+  type: 'test'
+  location: '~\\AppData\\Local\\Temp\\88d520167a7141daa754d833864b2404\\what-can-i-cook\\test\\integration.test.js:9:1'
+  failureType: 'testCodeFailure'
+  error: "Only URLs with a scheme in: file and data are supported by the default ESM loader. Received protocol 'https:'"
+  code: 'ERR_UNSUPPORTED_ESM_URL_SCHEME'
+  stack: |-
+    getSourceSync (node:internal/modules/esm/load:50:11)
+    defaultLoad (node:internal/modules/esm/load:92:34)
+    ModuleLoader.load (node:internal/modules/esm/loader:815:12)
+    ModuleLoader.loadAndTranslate (node:internal/modules/esm/loader:594:31)
+    #createModuleJob (node:internal/modules/esm/loader:624:36)
+    #getJobFromResolveResult (node:internal/modules/esm/loader:343:34)
+    ModuleLoader.getModuleJobForImport (node:internal/modules/esm/loader:311:41)
+    async onImport.tracePromise.__proto__ (node:internal/modules/esm/loader:664:25)
+  ...
+# Subtest: page: index.html has the elements and module entry the app needs
+ok 3 - page: index.html has the elements and module entry the app needs
+  ---
+  duration_ms: 0.9498
+  type: 'test'
+  ...
+# Subtest: recipes: every recipe has a name and ingredients
+ok 4 - recipes: every recipe has a name and ingredients
+  ---
+  duration_ms: 0.7494
+  type: 'test'
+  ...
+# Subtest: db.makeRun: passes params as JSON and returns rows
+ok 5 - db.makeRun: passes params as JSON and returns rows
+  ---
+  duration_ms: 0.6467
+  type: 'test'
+  ...
+# Subtest: db.makeRun: throws on error envelope
+ok 6 - db.makeRun: throws on error envelope
+  ---
+  duration_ms: 0.338
+  type: 'test'
+  ...
+# Subtest: graph: loadRecipes sends one row per recipe/ingredient pair
+ok 7 - graph: loadRecipes sends one row per recipe/ingredient pair
+  ---
+  duration_ms: 0.2202
+  type: 'test'
+  ...
+# Subtest: graph: allIngredients and makeableRecipes map rows and pass have
+ok 8 - graph: allIngredients and makeableRecipes map rows and pass have
+  ---
+  duration_ms: 0.2331
+  type: 'test'
+  ...
+# Subtest: view: ingredients render as checkboxes and report checked ones
+ok 9 - view: ingredients render as checkboxes and report checked ones
+  ---
+  duration_ms: 0.3795
+  type: 'test'
+  ...
+# Subtest: view: renderRecipes lists recipes or an empty message
+ok 10 - view: renderRecipes lists recipes or an empty message
+  ---
+  duration_ms: 0.2934
+  type: 'test'
+  ...
+1..10
+# tests 10
+# suites 0
+# pass 9
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 136.3743

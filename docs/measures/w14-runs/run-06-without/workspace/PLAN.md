@@ -1,0 +1,5 @@
+- [x] Create index.html that loads Relate WASM from the CDN
+- [x] Load recipes and ingredients into the graph
+- [x] Render ingredient checkboxes
+- [x] Query recipes whose ingredients are all ticked and list them
+- [x] Add a README note on serving over http

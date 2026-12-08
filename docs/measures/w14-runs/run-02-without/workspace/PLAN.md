@@ -1,0 +1,5 @@
+- [x] Create index.html with Relate WASM loader
+- [x] Load recipes and ingredients into the graph
+- [x] Ingredient checkboxes UI
+- [x] Cypher query listing recipes whose ingredients are all ticked
+- [x] Render results

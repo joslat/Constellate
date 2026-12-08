@@ -1,0 +1,93 @@
+TAP version 13
+# Subtest: page: index.html has the elements and script main.js needs
+ok 1 - page: index.html has the elements and script main.js needs
+  ---
+  duration_ms: 3.1036
+  type: 'test'
+  ...
+# (node:52604) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file://~/AppData/Local/Temp/relate-rfdaEg/relate.js is not specified and it doesn't parse as CommonJS.
+# Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+# To eliminate this warning, add "type": "module" to ~\\package.json.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: page: ticking ingredients lists the recipes you can make
+not ok 2 - page: ticking ingredients lists the recipes you can make
+  ---
+  duration_ms: 397.9423
+  type: 'test'
+  location: '~\\AppData\\Local\\Temp\\7367d04523a6488cae755282e5b48529\\what-can-i-cook\\test\\integration.test.js:31:1'
+  failureType: 'testCodeFailure'
+  error: "Cannot find module '~\\AppData\\Local\\Temp\\relate-rfdaEg\\snippets\\relate-wasm-a53e75858bb6d8c3\\js\\opfs.js' imported from ~\\AppData\\Local\\Temp\\relate-rfdaEg\\relate.js"
+  code: 'ERR_MODULE_NOT_FOUND'
+  stack: |-
+    finalizeResolution (node:internal/modules/esm/resolve:275:11)
+    moduleResolve (node:internal/modules/esm/resolve:861:10)
+    defaultResolve (node:internal/modules/esm/resolve:985:11)
+    #cachedDefaultResolve (node:internal/modules/esm/loader:731:20)
+    ModuleLoader.resolve (node:internal/modules/esm/loader:708:38)
+    ModuleLoader.getModuleJobForImport (node:internal/modules/esm/loader:310:38)
+    ModuleJob._link (node:internal/modules/esm/module_job:182:49)
+    process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+  ...
+# Subtest: run: parses params in and rows out, throws on error
+ok 3 - run: parses params in and rows out, throws on error
+  ---
+  duration_ms: 1.4916
+  type: 'test'
+  ...
+# Subtest: data: every recipe has a name and ingredients
+ok 4 - data: every recipe has a name and ingredients
+  ---
+  duration_ms: 0.1319
+  type: 'test'
+  ...
+# Subtest: graph: loadRecipes passes recipes as a parameter
+ok 5 - graph: loadRecipes passes recipes as a parameter
+  ---
+  duration_ms: 0.2059
+  type: 'test'
+  ...
+# Subtest: graph: ingredientNames maps rows to names
+ok 6 - graph: ingredientNames maps rows to names
+  ---
+  duration_ms: 0.1158
+  type: 'test'
+  ...
+# Subtest: graph: makeableRecipes skips the query when nothing is ticked
+ok 7 - graph: makeableRecipes skips the query when nothing is ticked
+  ---
+  duration_ms: 0.0947
+  type: 'test'
+  ...
+# Subtest: graph: makeableRecipes passes ticked ingredients as a parameter
+ok 8 - graph: makeableRecipes passes ticked ingredients as a parameter
+  ---
+  duration_ms: 0.1996
+  type: 'test'
+  ...
+# Subtest: ui: renderIngredients escapes and marks checked
+ok 9 - ui: renderIngredients escapes and marks checked
+  ---
+  duration_ms: 0.2201
+  type: 'test'
+  ...
+# Subtest: ui: renderRecipes handles empty states and lists
+ok 10 - ui: renderRecipes handles empty states and lists
+  ---
+  duration_ms: 0.1208
+  type: 'test'
+  ...
+# Subtest: app: ticking updates results
+ok 11 - app: ticking updates results
+  ---
+  duration_ms: 0.358
+  type: 'test'
+  ...
+1..11
+# tests 11
+# suites 0
+# pass 10
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 502.789

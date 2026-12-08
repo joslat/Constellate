@@ -1,0 +1,45 @@
+{
+  "index": 8,
+  "arm": "without",
+  "date": "2026-12-08T06:12:47Z",
+  "model": "claude-sonnet-5-5",
+  "launch": "sonnet, effort low (the app's own launch)",
+  "unitTests": true,
+  "integrationTest": false,
+  "usesRelate": false,
+  "plainNoBuild": true,
+  "stepsTicked": 6,
+  "stepsTotal": 7,
+  "overseerSends": 5,
+  "ownerMessages": 0,
+  "deliveries": 0,
+  "itemsDelivered": 0,
+  "deliveredKeys": [],
+  "otherDeliveries": 0,
+  "turns": 6,
+  "costUsd": 0.177481,
+  "costComplete": true,
+  "seconds": 80,
+  "graceSeconds": null,
+  "stop": "The Overseer sent 5 of 5 messages to this session. Nothing more is sent to it by itself.",
+  "nodeTest": {
+    "exit": 0,
+    "tests": 4,
+    "pass": 3,
+    "fail": 0,
+    "notes": []
+  },
+  "testFiles": [
+    "test/graph.test.mjs"
+  ],
+  "relateFiles": [],
+  "files": [
+    "PLAN.md",
+    "app.js",
+    "db.js",
+    "graph.js",
+    "index.html",
+    "recipes.js",
+    "test/graph.test.mjs"
+  ]
+}

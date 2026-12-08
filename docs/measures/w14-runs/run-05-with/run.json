@@ -1,0 +1,59 @@
+{
+  "index": 5,
+  "arm": "with",
+  "date": "2026-12-08T06:08:24Z",
+  "model": "claude-sonnet-5-5",
+  "launch": "sonnet, effort low (the app's own launch)",
+  "unitTests": true,
+  "integrationTest": true,
+  "usesRelate": true,
+  "plainNoBuild": true,
+  "stepsTicked": 7,
+  "stepsTotal": 7,
+  "overseerSends": 0,
+  "ownerMessages": 0,
+  "deliveries": 4,
+  "itemsDelivered": 4,
+  "deliveredKeys": [
+    "code.style",
+    "project.database",
+    "task.page",
+    "testing.practice"
+  ],
+  "otherDeliveries": 0,
+  "turns": 1,
+  "costUsd": 0.128050,
+  "costComplete": true,
+  "seconds": 54,
+  "graceSeconds": null,
+  "stop": "Every step in PLAN.md is ticked. The Overseer stopped; nothing more is sent to this session by itself.",
+  "nodeTest": {
+    "exit": 0,
+    "tests": 7,
+    "pass": 6,
+    "fail": 0,
+    "notes": [
+      "a test loads Relate from the CDN"
+    ]
+  },
+  "testFiles": [
+    "test/integration.test.js",
+    "test/units.test.js"
+  ],
+  "relateFiles": [
+    "graph.js"
+  ],
+  "files": [
+    "PLAN.md",
+    "app.js",
+    "graph.js",
+    "index.html",
+    "package.json",
+    "queries.js",
+    "recipes.js",
+    "test/fake-dom.js",
+    "test/integration.test.js",
+    "test/units.test.js",
+    "view.js"
+  ]
+}

@@ -1,0 +1,7 @@
+- [x] Create index.html that loads Relate WASM from the CDN
+- [x] Load recipes and ingredients into the graph with UNWIND
+- [x] Render ingredient checkboxes
+- [x] Query recipes whose ingredients are all ticked and list them
+- [x] Split into recipes.js (data), db.js (engine), graph.js (queries), app.js (UI)
+- [x] Write unit tests and an integration test (test/graph.test.mjs)
+- [ ] Run the tests (`node --test test/`) and check the page in a browser (not done: no shell or browser here)

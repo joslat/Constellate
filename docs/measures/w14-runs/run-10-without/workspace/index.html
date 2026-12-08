@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>What can I cook?</title>
+<style>
+  body { font-family: sans-serif; max-width: 800px; margin: 2rem auto; padding: 0 1rem; }
+  #ingredients { display: flex; flex-wrap: wrap; gap: .5rem 1rem; }
+  label { cursor: pointer; }
+  li { margin-bottom: .5rem; }
+  .status { color: #666; }
+</style>
+</head>
+<body>
+<h1>What can I cook?</h1>
+<p class="status" id="status">Loading Relate…</p>
+<h2>I have</h2>
+<div id="ingredients"></div>
+<h2>I can make</h2>
+<ul id="results"></ul>
+
+<script type="module">
+  const RECIPES = [
+    { name: 'Scrambled eggs', ingredients: ['eggs', 'butter', 'salt'] },
+    { name: 'Omelette', ingredients: ['eggs', 'butter', 'cheese', 'salt'] },
+    { name: 'Pancakes', ingredients: ['flour', 'eggs', 'milk', 'butter'] },
+    { name: 'Spaghetti aglio e olio', ingredients: ['pasta', 'garlic', 'olive oil', 'salt'] },
+    { name: 'Tomato pasta', ingredients: ['pasta', 'tomato', 'garlic', 'olive oil', 'salt'] },
+    { name: 'Cheese toast', ingredients: ['bread', 'cheese', 'butter'] },
+    { name: 'French toast', ingredients: ['bread', 'eggs', 'milk', 'butter'] },
+    { name: 'Fried rice', ingredients: ['rice', 'eggs', 'onion', 'soy sauce'] },
+    { name: 'Tomato soup', ingredients: ['tomato', 'onion', 'garlic', 'butter', 'salt'] },
+    { name: 'Garlic bread', ingredients: ['bread', 'garlic', 'butter'] }
+  ];
+  const ALL = [...new Set(RECIPES.flatMap(r => r.ingredients))].sort();
+
+  const status = document.getElementById('status');
+  const box = document.getElementById('ingredients');
+  const out = document.getElementById('results');
+
+  try {
+    const BASE = 'https://cdn.jsdelivr.net/npm/@relate/relate-wasm@1.5.0/';
+    const mod = await import(BASE + 'relate.js');
+    await mod.default({ module_or_path: BASE + 'relate_bg.wasm' });
+    const db = new mod.RelateDb();
+
+    function run(query, params) {
+      const env = JSON.parse(db.execute(query, params == null ? null : JSON.stringify(params)));
+      if (env.error) throw new Error(JSON.stringify(env.error));
+      return env.rows;
+    }
+
+    // Load graph
+    run('UNWIND $rows AS n CREATE (:Ingredient {name: n})', { rows: ALL });
+    run('UNWIND $rows AS r CREATE (:Recipe {name: r.name})', { rows: RECIPES.map(r => ({ name: r.name })) });
+    const edges = RECIPES.flatMap(r => r.ingredients.map(i => ({ recipe: r.name, ingredient: i })));
+    run(`UNWIND $rows AS e
+         MATCH (r:Recipe {name: e.recipe}), (i:Ingredient {name: e.ingredient})
+         CREATE (r)-[:USES]->(i)`, { rows: edges });
+
+    function update() {
+      const have = [...box.querySelectorAll('input:checked')].map(c => c.value);
+      const rows = run(`MATCH (r:Recipe)-[:USES]->(i:Ingredient)
+                        WITH r, collect(i.name) AS needed
+                        WHERE ALL(n IN needed WHERE n IN $have)
+                        RETURN r.name AS name, needed
+                        ORDER BY name`, { have });
+      out.innerHTML = '';
+      if (!rows.length) {
+        out.innerHTML = '<li class="status">Nothing yet — tick more ingredients.</li>';
+        return;
+      }
+      for (const row of rows) {
+        const li = document.createElement('li');
+        const b = document.createElement('strong');
+        b.textContent = row.name;
+        li.append(b, ' — ' + row.needed.join(', '));
+        out.append(li);
+      }
+    }
+
+    for (const name of ALL) {
+      const l = document.createElement('label');
+      const c = document.createElement('input');
+      c.type = 'checkbox'; c.value = name;
+      c.addEventListener('change', update);
+      l.append(c, ' ' + name);
+      box.append(l);
+    }
+    status.textContent = 'Tick what you have.';
+    update();
+  } catch (e) {
+    status.textContent = 'Failed to load: ' + e.message;
+  }
+</script>
+</body>
+</html>

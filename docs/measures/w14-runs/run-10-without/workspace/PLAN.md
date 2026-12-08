@@ -1,0 +1,5 @@
+- [x] Define recipe data (recipes and their ingredients)
+- [x] Build index.html with ingredient checkboxes
+- [x] Load Relate WASM and load the data as a graph
+- [x] Query recipes whose ingredients are all ticked
+- [x] Render the matching recipes

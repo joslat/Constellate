@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>What can I cook?</title>
+<style>
+  body { font-family: sans-serif; max-width: 800px; margin: 2rem auto; padding: 0 1rem; }
+  #ings label { display: inline-block; width: 11rem; }
+  li small { color: #666; }
+</style>
+</head>
+<body>
+<h1>What can I cook?</h1>
+<p id="status">Loading Relate…</p>
+<h2>Ingredients I have</h2>
+<div id="ings"></div>
+<h2>Recipes I can make</h2>
+<ul id="out"></ul>
+
+<script type="module">
+const RECIPES = {
+  'Omelette': ['eggs', 'butter', 'salt'],
+  'Scrambled eggs on toast': ['eggs', 'bread', 'butter', 'salt'],
+  'Pancakes': ['flour', 'eggs', 'milk', 'butter'],
+  'Spaghetti pomodoro': ['pasta', 'tomato', 'garlic', 'olive oil', 'salt'],
+  'Garlic bread': ['bread', 'garlic', 'butter'],
+  'Tomato salad': ['tomato', 'olive oil', 'salt'],
+  'Cheese toastie': ['bread', 'cheese', 'butter'],
+  'Fried rice': ['rice', 'eggs', 'onion', 'soy sauce'],
+  'Mac and cheese': ['pasta', 'cheese', 'milk', 'butter'],
+  'Onion soup': ['onion', 'butter', 'bread', 'cheese', 'salt'],
+};
+
+const BASE = 'https://cdn.jsdelivr.net/npm/@relate/relate-wasm@1.5.0/';
+const status = document.getElementById('status');
+try {
+  const mod = await import(BASE + 'relate.js');
+  await mod.default({ module_or_path: BASE + 'relate_bg.wasm' });
+  const db = new mod.RelateDb();
+  const run = (q, p) => {
+    const env = JSON.parse(db.execute(q, p == null ? null : JSON.stringify(p)));
+    if (env.error) throw new Error(JSON.stringify(env.error));
+    return env.rows;
+  };
+
+  const rows = [];
+  for (const [recipe, ings] of Object.entries(RECIPES))
+    for (const ing of ings) rows.push({ recipe, ing });
+  run(`UNWIND $rows AS r
+       MERGE (rc:Recipe {name: r.recipe})
+       MERGE (i:Ingredient {name: r.ing})
+       CREATE (rc)-[:USES]->(i)`, { rows });
+
+  const all = run('MATCH (i:Ingredient) RETURN i.name AS name ORDER BY name').map(r => r.name);
+  const box = document.getElementById('ings');
+  for (const name of all) {
+    const l = document.createElement('label');
+    l.innerHTML = '<input type="checkbox"> ';
+    l.firstChild.value = name;
+    l.append(name);
+    box.append(l);
+  }
+
+  function update() {
+    const have = [...box.querySelectorAll('input:checked')].map(c => c.value);
+    const out = document.getElementById('out');
+    out.innerHTML = '';
+    const found = run(
+      `MATCH (r:Recipe)-[:USES]->(i:Ingredient)
+       WITH r, collect(i.name) AS needs
+       WHERE ALL(n IN needs WHERE n IN $have)
+       RETURN r.name AS name, needs ORDER BY name`, { have });
+    if (!found.length) out.innerHTML = '<li>Nothing yet — tick more ingredients.</li>';
+    for (const f of found) {
+      const li = document.createElement('li');
+      li.textContent = f.name + ' ';
+      const s = document.createElement('small');
+      s.textContent = '(' + f.needs.join(', ') + ')';
+      li.append(s);
+      out.append(li);
+    }
+  }
+  box.addEventListener('change', update);
+  update();
+  status.textContent = 'Tick what you have in the kitchen.';
+} catch (e) {
+  status.textContent = 'Failed to load: ' + e.message;
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,7 @@
+- [x] Recipe data module (data.js)
+- [x] Graph module: load recipes into Relate, list ingredients, query cookable recipes (graph.js)
+- [x] UI module: render checkboxes and recipe list (ui.js)
+- [x] Page and wiring: index.html + main.js + app.js loading Relate from the CDN
+- [x] Unit tests for each module (test/unit.test.js, written, not yet run)
+- [x] Integration test of the whole page flow (test/integration.test.js, written, not yet run)
+- [x] How to run: serve with `python -m http.server`, test with `npm test`
