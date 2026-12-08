@@ -155,6 +155,8 @@ if (!$mac) {
         else { 'Intel Macs', 'Apple silicon (Constellate-osx-arm64.zip)' }
     $startHere = (Get-Content -LiteralPath (Join-Path $PSScriptRoot 'bundle/START-HERE-macos.txt') -Raw).
         Replace('__CHIP__', $chip).Replace('__OTHER__', $other).Replace('__RELATE__', $release.asset)
+    $title = ($startHere -split "`r?`n")[0]
+    $startHere = $startHere -replace '(?m)^=+$', ('=' * $title.Length)   # the title's underline, as long as the title
     Write-Text (Join-Path $stage 'START-HERE.txt') $startHere
     # The notices beside the app: the licences pinned in this repository. The Windows and Linux downloads also carry
     # dependency-notices.json, the per-package inventory that Build-ReplayKit.ps1 writes on those systems.
