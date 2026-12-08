@@ -45,7 +45,7 @@ questions, lifting at "So I built…", quiet under the measured number.
 | 0:56 | | A click on a mark; the Conversation scrolls to that moment and lights it | ✓ "Click the picture. Read only what matters." |
 | 1:00 | **The Overseer** (slowed) | Session 2 stops with steps open. Time slows. The Overseer's message types itself, its real words from the take (it quotes the next step, your practices, and asks where the unit and integration tests are) | ✓ "It asks what you would ask." |
 | 1:05 | | Settings: the permission given once, for this workspace, at most five messages, revocable; "sent on your behalf" on the message | ✓ "On a leash. Only with your permission." |
-| 1:08 | | The session runs `npm test` itself and reports the counts; the plan ticks to the end | ✓ "It keeps the ball rolling." |
+| 1:08 | | The session runs `npm test` itself and reports the counts (only if the test-running change, held back on 8 December after its check found ways round it, is fixed and merged before the take; otherwise the tests it wrote, listed under the session); the plan ticks to the end | ✓ "It keeps the ball rolling." |
 | 1:12 | **It runs** | Open: the page the agents built, served from the workspace, beside the app. Tick eggs, flour, milk: Pancakes | ✓ "Built your way. It runs." |
 | 1:15 | | Small, under the page | "A little Relate app, built by agents, for the Relate hackathon." |
 | 1:18 | **Nothing repeated** | Session 3: "also list the recipes I'm one ingredient short of." Four delivery lines draw to it from memory; the new list appears | ✓ "Next feature. Nothing repeated." |
