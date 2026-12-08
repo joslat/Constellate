@@ -128,3 +128,8 @@ and if a lot are needed we can raise an alert with the user". The window changed
 - Not changed: the ledger still bounds one permission to ten messages (`SceneEventValidation`: `ordinal` 1 to `cap`, `cap`
   1 to 10) and takes one permission per session under a workspace grant. Sending without any stop at all would need that
   bound lifted in the contract; until then the Overseer asks the owner after every ten.
+- The window's caption for a message the Overseer sent is now "message n for this session", with no "of N". The
+  contract's own text (`src/Constellate.Contracts/Ledger.md`, about line 781) still says "· n of N" until the owner amends it.
+- Every coding session's launch now also says to look the rules up again before each step (`LookUpAgainPolicy`), so
+  items approved after it started reach it as deliveries (tool returned) and the Overseer's next follow-up quotes them
+  (problem 6 of the final-take review).

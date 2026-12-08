@@ -8,7 +8,7 @@ marked.
 
 1. **Only you give or take back a permission.** No agent has a tool that grants one, and the Overseer cannot grant
    itself anything. Every grant and every revocation is recorded in the workspace's ledger, with where it came from.
-2. **A permission is narrow, capped and visible.** It names what may be done, how often, and for which sessions. While
+2. **A permission is narrow, bounded and visible.** It names what may be done, how often, and for which sessions. While
    one is in force, the screen says so, with the way to take it back next to it.
 3. **Some things are never delegated.** The Overseer never approves a rule or a practice (your sentence becomes the
    rule, word for word, and only you approve it), never answers a tool's permission prompt, never pushes, publishes,
@@ -43,13 +43,13 @@ where marked. The first one is what exists today; the rest are the order in whic
 | 4 | Retry after a failure | After a failed turn (a provider error, not a refusal), sends the same message once more | 1 per failure | A loop on a broken provider; capped at one | Later |
 | 5 | Start the next session | When a session ends with plan steps open and cannot go on (its context is full, or it ended), starts a new session on the same task with the plan | Sessions per workspace per day | Spend; this is the most powerful one | Later, with a spend cap in money, not only in messages |
 | 6 | Quiet hours | Acts only in a time window you set (for example overnight) | — | — | Later; a condition on 1 to 5, not an act |
-| 7 | Tell me | Notifies you when it acts, when a cap is reached, or when it stops | — | — | Later; on by default when it comes |
+| 7 | Tell me | Notifies you when it acts, when it stops to ask you, or when it stops | — | — | Later; on by default when it comes |
 
 **Never, at any level:** approve or withdraw a rule, a practice or a preference; answer a harness's tool-permission
 prompt; push, publish or delete; raise its own cap; act on a session Constellate did not start; act on words a model
 wrote as if they were yours.
 
-**Caps in money, not only in messages.** Messages are the cap we can enforce today. A spend cap (US$ per workspace
+**Caps in money, not only in messages.** Today the Overseer has no limit on messages: it stops and asks you when three follow-ups in a row bring no new tick, and after every ten (8 December). A spend cap (US$ per workspace
 per day) is the right unit for permission 5 and should come with it; until then, permission 5 is not built.
 
 ## What is shown on screen
