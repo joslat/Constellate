@@ -12,8 +12,8 @@ Writes, from the coordinates and words below (nothing is generated from data):
   8 December 2026; docs/images/brand/relate/SOURCE.md) and Relate's smiling mark (relate-face.svg, whole and
   unmodified) on each part Relate powers and on no other part: the workspace ledger, your personal store, .mind/, the
   .rl stores, Relate's MCP server, its WebAssembly build and its command line. The key names the mark once. In three
-  states: architecture-relate.svg (the three states of the document), architecture-relate-design.svg (the whole
-  design, every part a calm outline) and architecture-relate-today.svg (what works today lit, the rest "next").
+  states: architecture-constellate.svg (the three states of the document), architecture-constellate-vision.svg (the whole
+  design, every part a calm outline) and architecture-constellate-today.svg (what works today lit, the rest "next").
 * docs/images/brand/intro/arch-v2/            the standalone film (about 33 s, no sound): the whole design dashed and
   dim, then the camera pushes in on each band as what works today lights, then inside the ledger why it is a graph,
   who still holds a replaced rule (the Importer and the Proposer) and the path from a passing check back to your
@@ -1558,7 +1558,7 @@ def main() -> None:
     parser.add_argument("--fonts", default="D:/Constellate/video/fonts", help="folder with inter-latin-400/600-normal.woff2")
     parser.add_argument("--chrome", help="a Chrome or Chromium binary, to render each picture's PNG headlessly")
     parser.add_argument("--relate", action="store_true",
-                        help="also write the Relate pictures: architecture-relate.svg, -design.svg and -today.svg")
+                        help="also write the Relate pictures: architecture-constellate.svg, -design.svg and -today.svg")
     args = parser.parse_args()
     FONTS["sans400"] = Metrics(os.path.join(args.fonts, "inter-latin-400-normal.woff2"))
     FONTS["sans600"] = Metrics(os.path.join(args.fonts, "inter-latin-600-normal.woff2"))
@@ -1568,8 +1568,8 @@ def main() -> None:
     out, statuses = write_picture("architecture.svg", "three", False, args.fonts)
     pictures = [out]
     if args.relate:
-        for name, state in (("architecture-relate.svg", "three"), ("architecture-relate-design.svg", "design"),
-                            ("architecture-relate-today.svg", "today")):
+        for name, state in (("architecture-constellate.svg", "three"), ("architecture-constellate-vision.svg", "design"),
+                            ("architecture-constellate-today.svg", "today")):
             pictures.append(write_picture(name, state, True, args.fonts)[0])
 
     # The film's drawing: the same layout without the title, which the captions replace; the title row stays still

@@ -15,7 +15,7 @@ Where it is used: on getconstellate.dev, on each part of Constellate that Relate
 workspace ledger (the shared mind), your personal store (your private mind), `.mind/` in Relate's Markdown format, the
 committed `.rl` stores, Relate's MCP server, Relate's WebAssembly build and its command line. Pages: `docs/architecture/`,
 `docs/relate/`. Since 8 December also in the architecture pictures for the film and the site
-(`docs/images/architecture/architecture-relate*.svg` and `.png`, written by `build_architecture.py --relate`): on the
+(`docs/images/architecture/architecture-constellate*.svg` and `.png`, written by `build_architecture.py --relate`): on the
 same seven parts and once in the picture's key, embedded whole and unmodified as an image through one SVG `<symbol>`,
 with a clear space of 4 px that the script checks.
 

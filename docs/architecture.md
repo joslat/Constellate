@@ -19,9 +19,9 @@ design, and its honesty rules, are in [`vision.md`](vision.md).
 [![The architecture of Constellate in four bands: You, The One Harness, Shared memory in Relate, and The Overseer on a leash, with a strip of four ways to read the committed stores without the app. Inside the ledger, sessions of the recorded run: the Importer, which still holds a replaced rule and whose file failed with 23 of 24 rows; the Proposer, which received the same replaced rule and made no file; and the Fixer, whose file passed with 24 of 24, with the path from its check back to your sentence. Revision 2 supersedes the replaced one in one hop, was proposed by the Proposer, supported by the failed check and approved by your approval. Solid parts work today; dashed parts are built and tested, with their live run next; dashed and dim parts come next.](images/architecture/architecture.png)](images/architecture/architecture.svg)
 
 For the film and the site the same picture is drawn in Relate's own colours, with Relate's smiling mark on each part
-Relate powers: [the three states](images/architecture/architecture-relate.svg),
-[what works today, lit](images/architecture/architecture-relate-today.svg), and
-[the whole design](images/architecture/architecture-relate-design.svg) (each with a PNG beside it).
+Relate powers: [the three states](images/architecture/architecture-constellate.svg),
+[what works today, lit](images/architecture/architecture-constellate-today.svg), and
+[the whole design](images/architecture/architecture-constellate-vision.svg) (each with a PNG beside it).
 
 How to read it. The picture is drawn in Starchart, a visual notation for coding agents: the product's own visual
 language ([`design/agentic-workspace-visual-language.md`](design/agentic-workspace-visual-language.md) and
@@ -352,9 +352,9 @@ film and the site: the same layout with the Shared-memory band and the strip of 
 source in [`SOURCE.md`](images/brand/relate/SOURCE.md)) on each part Relate powers and on no other part: the workspace
 ledger (the shared mind), your personal store (your private mind), `.mind/`, the `.rl` stores, Relate's WebAssembly
 build, Relate's MCP server and its command line; the key names the mark once, and the links into and out of a Relate
-store are Relate's light blue. It writes them in three states: `architecture-relate.svg` (the three states of this
-document), `architecture-relate-today.svg` (what works today lit, every other part a dashed outline marked "next") and
-`architecture-relate-design.svg` (the whole design, every part a calm outline, nothing claimed). With `--chrome` it also
+store are Relate's light blue. It writes them in three states: `architecture-constellate.svg` (the three states of this
+document), `architecture-constellate-today.svg` (what works today lit, every other part a dashed outline marked "next") and
+`architecture-constellate-vision.svg` (the whole design, every part a calm outline, nothing claimed). With `--chrome` it also
 writes a PNG beside each picture, rendered by headless Chrome. It fails if a line of text leaves its box, overlaps another line, is smaller than 16 px, or falls below
 4.5:1 contrast on its background; if a drawn line runs through a word (except a link under its own knocked-out words,
 which the films draw above the particles too); if a dim outline falls below 3:1 against what it is drawn on; and if a

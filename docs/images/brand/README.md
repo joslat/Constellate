@@ -61,5 +61,5 @@ Since 8 December, at the owner's request, the site also shows Relate's smiling m
 smile, as relatedb.ai draws it: [`relate/relate-face.svg`](relate/relate-face.svg), with its source in
 [`relate/SOURCE.md`](relate/SOURCE.md). It goes only on the parts Relate powers (the workspace ledger, your personal
 store, `.mind/`, the `.rl` stores, Relate's MCP server, its WebAssembly build and its command line), whole and
-unmodified; the architecture pictures for the film and the site (`../architecture/architecture-relate*.svg`) carry it the
+unmodified; the architecture pictures for the film and the site (`../architecture/architecture-constellate*.svg`) carry it the
 same way.
