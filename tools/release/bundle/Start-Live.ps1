@@ -4,7 +4,8 @@
 # their real paths: the app takes no tool by name for a live session. The app then asks for the workspace folder.
 #   Start-Live.cmd                                   your signed-in Claude Code
 #   Start-Live.cmd -ClaudeExecutable C:\path\to\claude.exe
-param([string]$ClaudeExecutable)
+#   Start-Live.cmd -DryRun                           check, print the command, start nothing
+param([string]$ClaudeExecutable, [switch]$DryRun)
 $ErrorActionPreference = 'Stop'
 $here = Split-Path -Parent $MyInvocation.MyCommand.Path
 $app = Join-Path $here 'Constellate.exe'
@@ -86,6 +87,11 @@ if ([IO.Path]::GetExtension($claude) -ine '.exe') { Stop-Live "The app needs the
 Write-Host "  Claude Code  $claude  (sign in first: claude, then /login; not checked here)"
 
 Write-Host ''
+if ($DryRun) {
+    Write-Host 'Dry run: nothing was started. A real launch runs:'
+    Write-Host ("& '{0}' --live --dotnet '{1}' --harness claude-code --claude-executable '{2}'" -f $app, $dotnet, $claude)
+    exit 0
+}
 Write-Host 'Starting Constellate. Choose a workspace: a Git folder of yours, or a new, empty one. Close the window to stop.'
 $ErrorActionPreference = 'Continue'
 # Piped, so that this window waits and shows what the app says if it cannot start.
