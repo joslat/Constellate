@@ -1,0 +1,403 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Starchart · Constellate</title>
+<meta name="description" content="Starchart, a visual language for coding agents at work: how Constellate draws what each session was given, what it made with it, and where each rule came from. Its grammar and its marks, drawn large.">
+<meta name="color-scheme" content="dark light">
+<meta name="theme-color" content="#0f1626" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#f4f6fa" media="(prefers-color-scheme: light)">
+<meta property="og:title" content="Starchart: a visual language for coding agents at work">
+<meta property="og:description" content="Matter says what, light says who. Every mark Constellate draws, and what it means.">
+<meta property="og:type" content="website">
+<link rel="icon" type="image/svg+xml" href="../images/brand/logo/constellate-mark-small.svg">
+<link rel="stylesheet" href="../home/home.css">
+<link rel="stylesheet" href="../assets/site.css">
+<script defer src="../home/home.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the content</a>
+<div class="sky-ground" aria-hidden="true"></div>
+<canvas id="sky" aria-hidden="true"></canvas>
+
+<div class="page">
+<header class="wrap top">
+  <a class="brand" href="../"><img src="../images/brand/logo/constellate-mark-medium.svg" width="30" height="30" alt="">Constellate</a>
+  <nav aria-label="Site">
+    <ul>
+      <li><a href="../get-started/">Get started</a></li>
+      <li><a href="../#videos">Videos</a></li>
+      <li><a href="../starchart/" aria-current="page">Starchart</a></li>
+      <li><a href="../architecture/">Architecture</a></li>
+      <li><a href="../relate/">Relate</a></li>
+      <li><a href="../#guides">Guides</a></li>
+      <li><a href="../explore/?repo=relate">Explorer</a></li>
+      <li><a href="https://github.com/joslat/Constellate">GitHub</a></li>
+    </ul>
+  </nav>
+  <button class="sky-toggle" id="sky-toggle" type="button" aria-pressed="false" hidden>
+    <svg viewBox="0 0 12 12" aria-hidden="true"><polygon points="11,6 8.5,10.33 3.5,10.33 1,6 3.5,1.67 8.5,1.67" fill="none" stroke="currentColor" stroke-width="1.4"/></svg>
+    <span class="label">Pause the sky</span>
+  </button>
+</header>
+
+<main id="main">
+  <div class="wrap page-head">
+    <p class="eyebrow">The visual language of Constellate</p>
+    <h1>Starchart</h1>
+    <p class="tagline">A visual language for coding agents at work.</p>
+    <p class="lede">Starchart is how Constellate draws what each session was given, what it made with it, and where each
+      rule came from. Its rule is short: <strong>matter says what, light says who</strong>. Each view answers one
+      question, and the answer is a glance, not a reading.</p>
+    <p class="credit">Designed by Jose Luis Latorre Millas for Constellate, with help from Claude and other AI models in
+      polishing its visual metaphors.</p>
+    <ul class="jump" aria-label="On this page">
+      <li><a href="#grammar">The grammar</a></li>
+      <li><a href="#marks">The marks</a></li>
+      <li><a href="#read">Read a picture</a></li>
+      <li><a href="#move">See it move</a></li>
+      <li><a href="#next">Next, in the design</a></li>
+    </ul>
+  </div>
+
+  <section id="grammar" class="wrap" aria-labelledby="grammar-title">
+    <h2 id="grammar-title">The grammar</h2>
+    <p class="lead-in">Four rules, the same in every view: the Workspace canvas, the Timeline, the Memory graph and the
+      chat. The marks on this page are drawn large in the app's own colours, on its Night chart ground.</p>
+    <ul class="grammar">
+      <li class="card">
+        <div class="tile"><svg viewBox="0 0 232 84" aria-hidden="true" focusable="false">
+          <polygon points="50,42 42,55.9 26,55.9 18,42 26,28.1 42,28.1" fill="#0f1626" stroke="#d95926" stroke-width="3" stroke-linejoin="round"/>
+          <polygon points="92,26 108,42 92,58 76,42" fill="#0f1626" stroke="#f0efec" stroke-width="3" stroke-linejoin="round"/><circle cx="92" cy="42" r="3.6" fill="#c3c2b7"/>
+          <circle cx="146" cy="42" r="12" fill="none" stroke="#c3c2b7" stroke-width="3"/>
+          <rect x="185" y="29" width="26" height="26" rx="4" fill="none" stroke="#12ba47" stroke-width="3"/><path d="M191.5 42.5 L196.5 47.5 L205 37.5" fill="none" stroke="#f0efec" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg></div>
+        <h3>Shape says what</h3>
+        <p>A kind of thing keeps its shape in every view: a hexagon is a session, a diamond an item, a ring a file, a
+          square a check.</p>
+      </li>
+      <li class="card">
+        <div class="tile"><svg viewBox="0 0 232 84" aria-hidden="true" focusable="false">
+          <polygon points="50,42 42,55.9 26,55.9 18,42 26,28.1 42,28.1" fill="#0f1626" stroke="#d95926" stroke-width="3" stroke-linejoin="round"/>
+          <circle cx="88" cy="42" r="12" fill="none" stroke="#f0efec" stroke-width="3"/><circle cx="88" cy="42" r="4.2" fill="#f0efec"/>
+          <rect x="114" y="28" width="52" height="28" rx="7" fill="#2e2548" stroke="#a28bf5" stroke-width="2" stroke-dasharray="4 3"/>
+          <polygon points="200,26 216,42 200,58 184,42" fill="none" stroke="#ffb600" stroke-width="3" stroke-dasharray="5 4" stroke-linejoin="round"/>
+        </svg></div>
+        <h3>Light says who</h3>
+        <p>Colour says who caused a thing: orange for Claude Code, white for you, violet for the Overseer when it speaks
+          for you. Amber needs your eye; red is a failure, and nothing else.</p>
+      </li>
+      <li class="card">
+        <div class="tile"><svg viewBox="0 0 232 84" aria-hidden="true" focusable="false">
+          <polygon points="62,22 82,42 62,62 42,42" fill="none" stroke="#f0efec" stroke-width="3" stroke-dasharray="6 5" stroke-linejoin="round"/>
+          <path d="M100 42 H128" stroke="#9299ab" stroke-width="2" stroke-linecap="round"/><path d="M124 37 L130 42 L124 47" fill="none" stroke="#9299ab" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          <polygon points="170,22 190,42 170,62 150,42" fill="#0f1626" stroke="#f0efec" stroke-width="3" stroke-linejoin="round"/><circle cx="170" cy="42" r="4.5" fill="#c3c2b7"/>
+        </svg></div>
+        <h3>A dashed line is not settled</h3>
+        <p>A proposal, an agent's assumption, a session whose end is not reported: dashed. Solid means recorded and
+          settled, like the rule you approved in your own words.</p>
+      </li>
+      <li class="card">
+        <div class="tile"><svg viewBox="0 0 232 84" aria-hidden="true" focusable="false">
+          <path d="M10 42 H214" stroke="#27324d" stroke-width="2"/><path d="M208 37 L216 42 L208 47" fill="none" stroke="#9299ab" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          <polygon points="80,4 89,13 80,22 71,13" fill="#0f1626" stroke="#f0efec" stroke-width="2.5" stroke-linejoin="round"/><circle cx="80" cy="13" r="2.4" fill="#c3c2b7"/>
+          <path d="M80 22 V31" stroke="#9299ab" stroke-width="1.5"/>
+          <polygon points="91,42 85.5,51.5 74.5,51.5 69,42 74.5,32.5 85.5,32.5" fill="#0f1626" stroke="#d95926" stroke-width="2.5" stroke-linejoin="round"/>
+          <path d="M80 51.5 V65" stroke="#9299ab" stroke-width="1.5"/><circle cx="80" cy="72" r="6.5" fill="none" stroke="#c3c2b7" stroke-width="2.5"/>
+          <polygon points="161,42 155.5,51.5 144.5,51.5 139,42 144.5,32.5 155.5,32.5" fill="#0f1626" stroke="#d95926" stroke-width="2.5" stroke-linejoin="round"/>
+          <path d="M150 51.5 V65" stroke="#9299ab" stroke-width="1.5"/><circle cx="150" cy="72" r="6.5" fill="none" stroke="#c3c2b7" stroke-width="2.5"/>
+          <text x="214" y="64" text-anchor="end" font-family="JetBrains Mono, Consolas, monospace" font-size="11" fill="#9299ab">time</text>
+        </svg></div>
+        <h3>Place says when</h3>
+        <p>Time runs left to right. Above a session is what it was given; below it is what it made. Arrows in the graph
+          point from source to target.</p>
+      </li>
+    </ul>
+    <ul class="hues" aria-label="The colours">
+      <li><span class="sw" style="background:#d95926"></span>Claude Code, driven live today</li>
+      <li><span class="sw" style="background:#398ff1"></span>GitHub Copilot, next</li>
+      <li><span class="sw" style="background:#199e70"></span>Codex, next</li>
+      <li><span class="sw" style="background:#f0efec"></span>You</li>
+      <li><span class="sw" style="background:#a28bf5"></span>The Overseer, for you</li>
+      <li><span class="sw" style="background:#ffb600"></span>Needs your eye</li>
+      <li><span class="sw" style="background:#ef443e"></span>A failure</li>
+      <li><span class="sw" style="background:#9299ab"></span>Neither you nor a session</li>
+    </ul>
+    <p class="section-note">A harness keeps its colour and its monogram in every view (CC, CP, CX), so colour is never the
+      only sign. Copilot's blue and Codex's green are kept for them.</p>
+  </section>
+
+  <section id="marks" class="wrap" aria-labelledby="marks-title">
+    <h2 id="marks-title">The marks</h2>
+    <p class="lead-in">Each mark, drawn large from the app's geometry and colours, with what it means. Under most of
+      them, the same mark as the app drew it in the live run of 7 December 2026, cut from a still, pixel for pixel.</p>
+    <ul class="marks">
+      <li class="card">
+        <div class="tile"><svg viewBox="0 0 112 112" aria-hidden="true" focusable="false">
+          <circle cx="56" cy="56" r="36" fill="none" stroke="#d95926" stroke-width="1.5" opacity=".7"/>
+          <g class="spin"><path d="M56 12 A44 44 0 0 1 89.71 27.72 M94.11 78 A44 44 0 0 1 63.64 99.33 M17.89 78 A44 44 0 0 1 14.65 40.95" fill="none" stroke="#d95926" stroke-width="3" stroke-linecap="round"/></g>
+          <polygon points="82,56 69,78.5 43,78.5 30,56 43,33.5 69,33.5" fill="#0f1626" stroke="#d95926" stroke-width="3" stroke-linejoin="round"/>
+          <text x="56" y="61.5" text-anchor="middle" font-family="JetBrains Mono, Consolas, monospace" font-weight="700" font-size="15" fill="#f0efec">CC</text>
+        </svg></div>
+        <h3>Session</h3>
+        <p>A hexagon with its harness's monogram, in its colour: CC, orange, for Claude Code. Live, it stands inside a
+          ring; while a tool call is open, three arcs turn around it, once every eight seconds, with the tool's name beside it.</p>
+        <p class="seen">On the Timeline: <img src="../walkthrough/images/legend/tl-session-bar.png" width="216" height="23" alt="An orange bar holding a triangle, rings and diamonds"></p>
+      </li>
+      <li class="card">
+        <div class="tile"><svg viewBox="0 0 112 112" aria-hidden="true" focusable="false">
+          <polygon points="56,30 82,56 56,82 30,56" fill="#0f1626" stroke="#f0efec" stroke-width="3.5" stroke-linejoin="round"/>
+          <circle cx="56" cy="56" r="5.5" fill="#c3c2b7"/>
+        </svg></div>
+        <h3>Item, said by you</h3>
+        <p>An item is a rule, a preference or a practice, named by its key. Its words at one moment are a revision.
+          Solid, with a dot at its centre, when the words are yours.</p>
+        <p class="seen">On the Timeline, its bar: <img src="../walkthrough/images/legend/tl-rule-bar.png" width="200" height="14" alt="A white bar: rule-built-with-relate, Approved by you, proposed by Coding 1"></p>
+      </li>
+      <li class="card">
+        <div class="tile"><svg viewBox="0 0 112 112" aria-hidden="true" focusable="false">
+          <polygon points="56,30 82,56 56,82 30,56" fill="none" stroke="#f0efec" stroke-width="3" stroke-dasharray="6 5" stroke-linejoin="round"/>
+        </svg></div>
+        <h3>An assumption</h3>
+        <p>A revision an agent inferred and nobody stated: dashed, because it is not settled.</p>
+      </li>
+      <li class="card">
+        <div class="tile"><svg viewBox="0 0 112 112" aria-hidden="true" focusable="false">
+          <polygon points="56,30 82,56 56,82 30,56" fill="none" stroke="#ffb600" stroke-width="3" stroke-dasharray="6 5" stroke-linejoin="round"/>
+        </svg></div>
+        <h3>Proposal</h3>
+        <p>A revision a session proposed, waiting on you: dashed and amber. Nothing is kept until you approve it, in your
+          own words. No agent approves anything.</p>
+        <p class="seen">On the Timeline: <img src="../walkthrough/images/legend/tl-proposal.png" width="40" height="32" alt="Two amber dashed diamonds on an orange dashed line"></p>
+      </li>
+      <li class="card">
+        <div class="tile"><svg viewBox="0 0 112 112" aria-hidden="true" focusable="false">
+          <polygon points="40,36 60,56 40,76 20,56" fill="none" stroke="#9299ab" stroke-width="3" stroke-dasharray="5 4" stroke-linejoin="round"/>
+          <text x="70" y="61.5" font-family="Inter, Segoe UI, sans-serif" font-size="16" fill="#9299ab">R1</text>
+          <path d="M68 56 H93" stroke="#9299ab" stroke-width="1.6"/>
+        </svg></div>
+        <h3>Replaced revision</h3>
+        <p>When you approve a new revision, the earlier one turns grey, struck through. It is replaced, never deleted.</p>
+      </li>
+      <li class="card">
+        <div class="tile wide"><svg viewBox="0 0 220 112" aria-hidden="true" focusable="false">
+          <polygon points="36,14 50,28 36,42 22,28" fill="#0f1626" stroke="#f0efec" stroke-width="3" stroke-linejoin="round"/><circle cx="36" cy="28" r="3.4" fill="#c3c2b7"/>
+          <path d="M36 42 V50 L164 72" fill="none" stroke="#8a97b8" stroke-width="1.6"/>
+          <text x="98" y="52" font-family="JetBrains Mono, Consolas, monospace" font-size="11" fill="#c3c2b7" transform="rotate(9.7 98 52)">Delivery</text>
+          <polygon points="192,82 184,95.9 168,95.9 160,82 168,68.1 184,68.1" fill="#0f1626" stroke="#d95926" stroke-width="3" stroke-linejoin="round"/>
+          <text x="176" y="86.5" text-anchor="middle" font-family="JetBrains Mono, Consolas, monospace" font-weight="700" font-size="11" fill="#f0efec">CC</text>
+        </svg></div>
+        <h3>Delivery</h3>
+        <p>The record that a session was given a revision before it went on: a line from the item to the session, a ▽ on
+          its lane. It says the words were given; it does not claim the model used them.</p>
+        <p class="seen">On the Timeline: <img src="../walkthrough/images/legend/tl-delivery.png" width="86" height="40" alt="Delivery +3 above a white triangle"></p>
+      </li>
+      <li class="card">
+        <div class="tile wide"><svg viewBox="0 0 220 112" aria-hidden="true" focusable="false">
+          <polygon points="36,10 48,22 36,34 24,22" fill="none" stroke="#9299ab" stroke-width="2.5" stroke-dasharray="4 3.5" stroke-linejoin="round"/>
+          <path d="M36 34 L104 58" fill="none" stroke="#ffb600" stroke-width="2" stroke-dasharray="5 4"/>
+          <rect x="138" y="30" width="72" height="22" rx="11" fill="none" stroke="#ffb600" stroke-width="1.6"/>
+          <text x="174" y="45.5" text-anchor="middle" font-family="Inter, Segoe UI, sans-serif" font-size="12" fill="#f0efec">received R1</text>
+          <polygon points="135,60 127.5,73 112.5,73 105,60 112.5,47 127.5,47" fill="#0f1626" stroke="#d95926" stroke-width="3" stroke-linejoin="round"/>
+          <text x="120" y="64.2" text-anchor="middle" font-family="JetBrains Mono, Consolas, monospace" font-weight="700" font-size="10.5" fill="#f0efec">CC</text>
+          <path d="M120 73 V88" stroke="#ffb600" stroke-width="1.6"/><circle cx="120" cy="96" r="7.5" fill="none" stroke="#ffb600" stroke-width="2.5"/>
+        </svg></div>
+        <h3>Stale work</h3>
+        <p>Work done under a revision that has since been replaced: amber, with <em>received R1</em> above the session. It
+          is not marked wrong; it is marked for your eye. One Cypher query on Relate finds it.</p>
+      </li>
+      <li class="card">
+        <div class="tile"><svg viewBox="0 0 112 112" aria-hidden="true" focusable="false">
+          <path d="M30 18 V48" stroke="#9299ab" stroke-width="2"/>
+          <circle cx="30" cy="62" r="13" fill="none" stroke="#c3c2b7" stroke-width="3"/>
+          <text x="50" y="66.5" font-family="JetBrains Mono, Consolas, monospace" font-size="12" fill="#c3c2b7">PLAN.md</text>
+        </svg></div>
+        <h3>File</h3>
+        <p>A version of a file a session wrote: a ring below its session, with the file's name beside it.</p>
+        <p class="seen">On the Timeline: <img src="../walkthrough/images/legend/tl-file.png" width="38" height="31" alt="A white ring on the lane, and PLAN.md under it"></p>
+      </li>
+      <li class="card">
+        <div class="tile"><svg viewBox="0 0 112 112" aria-hidden="true" focusable="false">
+          <rect x="14" y="41" width="32" height="32" rx="5" fill="none" stroke="#12ba47" stroke-width="3.5"/>
+          <path d="M22 57.5 L28 63.5 L38.5 51" fill="none" stroke="#f0efec" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+          <rect x="66" y="41" width="32" height="32" rx="5" fill="none" stroke="#ef443e" stroke-width="3.5"/>
+          <path d="M75 50 L89 64 M89 50 L75 64" fill="none" stroke="#f0efec" stroke-width="3.5" stroke-linecap="round"/>
+        </svg></div>
+        <h3>Check</h3>
+        <p>A recorded test result, tied to the file version it ran against: green with ✓ when it passed, red with × when
+          it failed.</p>
+      </li>
+      <li class="card">
+        <div class="tile"><svg viewBox="0 0 112 112" aria-hidden="true" focusable="false">
+          <circle cx="56" cy="56" r="20" fill="none" stroke="#f0efec" stroke-width="3.5"/><circle cx="56" cy="56" r="6.5" fill="#f0efec"/>
+        </svg></div>
+        <h3>Your sentence</h3>
+        <p>The words you typed in the composer, kept as typed: a white ring with a dot. The item's words are yours, not
+          the session's, and every path ends here.</p>
+        <p class="seen">On the Timeline: <img src="../walkthrough/images/legend/tl-sentence.png" width="30" height="30" alt="A white ring with a dot"></p>
+      </li>
+      <li class="card">
+        <div class="tile wide"><svg viewBox="0 0 220 112" aria-hidden="true" focusable="false">
+          <path d="M22 50 H198" stroke="#f0efec" stroke-width="2.5"/>
+          <rect x="10" y="38" width="24" height="24" rx="4" fill="#0f1626" stroke="#12ba47" stroke-width="3"/><path d="M15.5 50.5 L20 55 L28 45.5" fill="none" stroke="#f0efec" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+          <circle cx="60" cy="50" r="10" fill="#0f1626" stroke="#f0efec" stroke-width="3"/>
+          <polygon points="113,50 106.5,61.3 93.5,61.3 87,50 93.5,38.7 106.5,38.7" fill="#0f1626" stroke="#f0efec" stroke-width="3" stroke-linejoin="round"/>
+          <text x="100" y="54" text-anchor="middle" font-family="JetBrains Mono, Consolas, monospace" font-weight="700" font-size="10" fill="#f0efec">CC</text>
+          <polygon points="148,37 161,50 148,63 135,50" fill="#0f1626" stroke="#f0efec" stroke-width="3" stroke-linejoin="round"/><circle cx="148" cy="50" r="3.5" fill="#f0efec"/>
+          <circle cx="198" cy="50" r="11" fill="#0f1626" stroke="#f0efec" stroke-width="3"/><circle cx="198" cy="50" r="4" fill="#f0efec"/>
+          <g font-family="JetBrains Mono, Consolas, monospace" font-size="10" fill="#c3c2b7" text-anchor="middle">
+            <text x="22" y="86">check</text><text x="60" y="86">file</text><text x="100" y="86">session</text><text x="148" y="86">rule</text><text x="198" y="86">you</text>
+          </g>
+        </svg></div>
+        <h3>The path back to your words</h3>
+        <p>Select a check, and a white line runs from it through the file, the session, the delivery and the item to your
+          sentence; every mark on the path turns white. The Inspector shows the Cypher behind it, from Relate.</p>
+      </li>
+      <li class="card">
+        <div class="tile wide"><svg viewBox="0 0 220 112" aria-hidden="true" focusable="false">
+          <rect x="12" y="14" width="150" height="46" rx="9" fill="#2e2548" stroke="#a28bf5" stroke-width="1.6" stroke-dasharray="4 3"/>
+          <text x="24" y="33" font-family="Inter, Segoe UI, sans-serif" font-size="11.5" fill="#a28bf5">Overseer · sent on</text>
+          <text x="24" y="49" font-family="Inter, Segoe UI, sans-serif" font-size="11.5" fill="#a28bf5">your behalf · 1 of 5</text>
+          <path d="M12 90 H208" stroke="#d95926" stroke-width="5" stroke-linecap="round"/>
+          <polygon points="176,78 188,90 176,102 164,90" fill="#0f1626" stroke="#ffb600" stroke-width="3" stroke-linejoin="round"/>
+        </svg></div>
+        <h3>The Overseer's message</h3>
+        <p>The follow-up you would have typed, sent only with your permission and up to a cap: violet on your side of the
+          chat, <em>sent on your behalf</em>; on the session's lane, an amber ◆ for each command sent.</p>
+        <p class="seen">In the chat: <img src="../walkthrough/images/legend/chat-overseer.png" width="139" height="30" alt="A violet bubble with a dashed violet line"></p>
+      </li>
+      <li class="card">
+        <div class="tile"><svg viewBox="0 0 112 112" aria-hidden="true" focusable="false">
+          <rect x="26" y="44" width="60" height="24" rx="12" fill="none" stroke="#f0efec" stroke-width="3.5"/>
+        </svg></div>
+        <h3>Task</h3>
+        <p>▭ on your lane: the brief that started a task. In the graph, <strong>T</strong>, joined to the sessions that
+          work on it.</p>
+        <p class="seen">On the Timeline: <img src="../walkthrough/images/legend/tl-task.png" width="35" height="30" alt="A white capsule"></p>
+      </li>
+      <li class="card">
+        <div class="tile"><svg viewBox="0 0 112 112" aria-hidden="true" focusable="false">
+          <path d="M10 66 H102" stroke="#27324d" stroke-width="2"/>
+          <g fill="#9299ab"><circle cx="22" cy="66" r="5"/><circle cx="42" cy="66" r="5"/><circle cx="58" cy="66" r="5"/><circle cx="80" cy="66" r="5"/></g>
+          <text x="80" y="48" text-anchor="middle" font-family="Inter, Segoe UI, sans-serif" font-size="12" fill="#c3c2b7">Step 10 is done</text>
+        </svg></div>
+        <h3>Words a session said</h3>
+        <p>● grey dots on the author's lane: what a session said at the end of a turn. In the chat, what it said while it
+          worked is smaller and quieter.</p>
+        <p class="seen">On the Timeline: <img src="../walkthrough/images/legend/tl-words.png" width="155" height="22" alt="4 earlier, Step 10 is done, above grey dots"></p>
+      </li>
+      <li class="card">
+        <div class="tile"><svg viewBox="0 0 112 112" aria-hidden="true" focusable="false">
+          <path d="M10 36 H102" stroke="#d95926" stroke-width="6" stroke-linecap="round"/>
+          <rect x="18" y="50" width="16" height="9" rx="2" fill="#d95926"/>
+          <rect x="40" y="62" width="14" height="9" rx="2" fill="#d95926"/>
+          <rect x="60" y="74" width="12" height="9" rx="2" fill="#d95926"/>
+          <rect x="78" y="86" width="14" height="9" rx="2" fill="none" stroke="#f0efec" stroke-width="2"/>
+        </svg></div>
+        <h3>Tool calls</h3>
+        <p>A bead under the session's bar for each call, by its name only, never its arguments: filled once returned,
+          hollow while open, dashed when its return was not reported.</p>
+        <p class="seen">On the Timeline: <img src="../walkthrough/images/legend/tl-calls.png" width="31" height="30" alt="Three small orange bars, and a hollow white one"></p>
+      </li>
+      <li class="card">
+        <div class="tile"><svg viewBox="0 0 112 112" aria-hidden="true" focusable="false">
+          <path d="M10 52 H84" stroke="#d95926" stroke-width="3" stroke-dasharray="7 5"/>
+          <path d="M92 24 V80" stroke="#7380a2" stroke-width="3"/>
+          <text x="10" y="76" font-family="Inter, Segoe UI, sans-serif" font-size="11" fill="#9299ab">end not reported</text>
+        </svg></div>
+        <h3>Not reported</h3>
+        <p>What was not observed is drawn dashed or said as <em>not reported</em>, and no number is made up. A session
+          whose end is not reported runs dashed up to the clock.</p>
+        <p class="seen">On the Timeline: <img src="../walkthrough/images/legend/tl-session-open.png" width="112" height="19" alt="An orange dashed line ending at a vertical line"></p>
+      </li>
+      <li class="card span2">
+        <div class="tile shot"><img src="../walkthrough/images/legend/hdr-write.png" width="988" height="64" alt="A dot on the arrow into the Relate mark, and the line: Relate, workspace ledger, session Coding 2, tool call recorded"></div>
+        <h3>A write, confirmed by Relate</h3>
+        <p>In the app's header, each write Relate confirms: a dot runs along the arrow into Relate's mark in the colour
+          of who caused it, the mark rings once, and a line names the store and the write. Shown here as the app drew it
+          on 7 December.</p>
+      </li>
+    </ul>
+    <p class="section-note">Also drawn by the app, and not in the live runs pictured here: worktree bands, the hand-over
+      diamond, observed sub-agents, the run bracket and reset hearts. Every mark, where it appears and its states:
+      <a href="https://github.com/joslat/Constellate/blob/main/docs/walkthrough/starchart.md">the full Starchart guide</a>.</p>
+    <p class="section-note">The sky behind this page is drawn in Starchart's shapes. It is decoration, not data: it shows
+      no recorded run.</p>
+  </section>
+
+  <section id="read" class="wrap" aria-labelledby="read-title">
+    <h2 id="read-title">Read a picture</h2>
+    <p class="lead-in">The Timeline at the end of a live run with real Claude Code, without callouts. Read it first; the
+      answers follow.</p>
+    <figure class="picture">
+      <img src="../walkthrough/images/starchart/read-a-picture.png" width="1600" height="494" loading="lazy" decoding="async"
+        alt="The Timeline at the end of the 7 December run: the You lane, the words of claude-code, two item lanes, and three session lanes, Coding 1, Coding 2 and Coding 3">
+      <figcaption>The walkthrough's live run of 7 December 2026, at 20:23:21 UTC, its last moment: the Timeline's lanes.
+        A still of the app, cropped.</figcaption>
+    </figure>
+    <ol class="qa">
+      <li><strong>How many sessions, on which harness?</strong> Three lanes, Coding 1, Coding 2 and Coding 3, each orange
+        and named <em>Claude Code</em>.</li>
+      <li><strong>Which one is still open?</strong> Coding 1: its line is dashed up to the clock and it reads <em>end not
+        reported</em>. Its chat was kept, so the ledger keeps it open.</li>
+      <li><strong>What did you approve, and is it still in force?</strong> The two white bars,
+        <code>rule-built-with-relate</code> and <code>task-html-plain-js-no-build</code>, each <em>Approved by you ·
+        proposed by Coding 1</em>. They start at your two ◎ sentences and run to the clock: nothing replaced them.</li>
+      <li><strong>What was each session given before it wrote?</strong> The ▽ at the start of each bar, before its first
+        ○. Coding 1: <em>Delivery +1</em>, two deliveries, the preference and the practice from your personal memory.
+        Coding 2 and Coding 3: <em>Delivery +3</em>, four each.</li>
+      <li><strong>Was anyone working from an old rule?</strong> No: no ▽ is amber.</li>
+      <li><strong>Who kept the sessions going?</strong> The amber diamonds on the bars of Coding 2 and Coding 3: the
+        follow-ups the Overseer sent, under the permission given once in Settings.</li>
+      <li><strong>What did they make?</strong> The names under the lanes: <code>PLAN.md</code>, <code>relate.js</code>,
+        <code>query.js</code>, <code>data.test.js</code>, <code>ui.test.js</code> and more.</li>
+      <li><strong>Did a check pass or fail?</strong> Neither: there is no □. No test result was recorded in this run.</li>
+      <li><strong>What did the sessions say?</strong> The grey dots on <em>Author: claude-code</em>, the newest labelled:
+        <em>Step 10 is done, and every step in PLAN.md …</em></li>
+    </ol>
+  </section>
+
+  <section id="move" class="wrap" aria-labelledby="move-title">
+    <h2 id="move-title">See it move</h2>
+    <div class="card">
+      <p>Motion in Starchart says something arrived; it never decorates. A mark fades in with a halo, a line is drawn
+        from its start to its end, a write to Relate runs a dot into Relate's mark. Every motion ends on the still frame,
+        and <strong>Less motion</strong> in the app keeps everything still.</p>
+      <p class="go-row"><a class="go" href="../explore/#loop">Replay the recorded run in your browser</a>
+        <a class="go" href="https://github.com/joslat/Constellate/blob/main/docs/walkthrough/README.md">Walk along with me, with every picture from a live run</a></p>
+    </div>
+  </section>
+
+  <section id="next" class="wrap" aria-labelledby="next-title">
+    <h2 id="next-title">Next, in the design</h2>
+    <p class="lead-in">The <a href="https://github.com/joslat/Constellate/blob/main/docs/design/agentic-workspace-visual-language.md">visual
+      language's full design</a> goes further than the app draws today. Next:</p>
+    <ul class="drawn-too">
+      <li>Attention marks for a session that rests, stalls, pauses, fails or waits on another agent: the hourglass, the
+        gate, the tether.</li>
+      <li>The orrery: the mind at the centre of the canvas, with its read and write streams.</li>
+      <li>Ties between lanes when one session read what another wrote, and a striped band when two touched one file.</li>
+      <li>An expanded lane: its turns, its context gauge and its settings.</li>
+      <li>The Overseer as its own mark, a double-outlined hexagon at the head of an attention lane.</li>
+    </ul>
+    <p class="section-note">The guides: <a href="https://github.com/joslat/Constellate/blob/main/docs/walkthrough/starchart.md">Starchart, every
+      mark and where it is drawn</a> · <a href="https://github.com/joslat/Constellate/blob/main/docs/walkthrough/interface.md">the
+      Constellate interface</a> · <a href="https://github.com/joslat/Constellate/blob/main/docs/design/agentic-workspace-visual-language.md">the
+      visual language's design</a>.</p>
+  </section>
+</main>
+
+<footer class="wrap">
+  <a class="brand" href="../"><img src="../images/brand/logo/constellate-mark-medium.svg" width="26" height="26" alt="">Constellate</a>
+  <p>Constellate by Jose Luis Latorre Millas. Starchart designed by him, with help from Claude and other AI models in
+    polishing its visual metaphors.</p>
+  <p>Licensed under the <a href="https://github.com/joslat/Constellate/blob/main/LICENSE">Apache License 2.0</a>. An
+    entry for the <a href="https://relate.devpost.com/">Relate by Neo4j hackathon 2026</a>. Relate and its mark belong to
+    Neo4j; here they name the database Constellate is built on, and the mark is shown unmodified.</p>
+  <p>This page sets no cookies, loads no third-party script and counts no visits. The sky behind it is decoration in
+    Starchart's shapes; it pauses with the button at the top and stays still when your system asks for less motion.</p>
+</footer>
+</div>
+</body>
+</html>

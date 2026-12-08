@@ -274,7 +274,8 @@ foreach ($claim in $claims) {
 }
 
 # --- Links ---------------------------------------------------------------------------------------
-$documents = 'README.md', 'docs/submission.md', 'docs/index.html', 'docs/explore/index.html', 'demo/README.md', 'demo/agent/README.md', 'demo/outside/README.md', 'tools/buildgraph/README.md', 'docs/setup-windows.md'
+$documents = 'README.md', 'docs/submission.md', 'docs/index.html', 'docs/explore/index.html', 'demo/README.md', 'demo/agent/README.md', 'demo/outside/README.md', 'tools/buildgraph/README.md', 'docs/setup-windows.md',
+    'docs/get-started/index.html', 'docs/starchart/index.html', 'docs/architecture/index.html', 'docs/relate/index.html'
 $external = [Collections.Generic.SortedSet[string]]::new()
 foreach ($document in $documents) {
     $full = Join-Path $root $document

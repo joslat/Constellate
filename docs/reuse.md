@@ -488,3 +488,10 @@ subset keeps the font's copyright and licence name records.
 | JetBrains Mono 2.304, regular; Copyright 2020 The JetBrains Mono Project Authors ([JetBrains/JetBrainsMono](https://github.com/JetBrains/JetBrainsMono)) | This repository's `src/Constellate.App/Assets/Fonts/JetBrainsMono-Regular.ttf` (disclosed above, with its `OFL.txt`) | OFL 1.1 | The same subsetting, with its ligatures left out so that a command line keeps its characters: embedded in `architecture.svg`; written as `docs/images/brand/intro/arch-v2/assets/fonts/jetbrains-mono-400.woff2` and the same in `arch-v2-short/assets/fonts/` |
 
 The notice for both is in `THIRD-PARTY-NOTICES.md` at the root.
+
+## 8 December: Relate's smiling mark and Relate's colours on getconstellate.dev
+
+| What | Source | Licence or status | Where it is used, and what changed |
+|---|---|---|---|
+| `docs/images/brand/relate/relate-face.svg`, Relate's coloured arch with eyes, a smile and two sparkles | <https://relatedb.ai/>, taken on 8 December 2026 at the owner's request into the video kit (`D:\Constellate\video\brand\relate\`) | Neo4j's mark; nominative use to say what Constellate is built on, as the contest rules (section 8) allow: "only to identify the Product", not modified | Copied byte for byte (SHA-256 `3a3f4381…5be107`); shown whole through `<img>`, with clear space, on each part Relate powers on the site's Architecture and Built on Relate pages, never inside or touching the Constellate logo. [`images/brand/relate/SOURCE.md`](images/brand/relate/SOURCE.md) |
+| Relate's colours: `#8FE3E8`, `#8FCB62`, `#002B43`, and `#0A6190`, `#145439` in the light scheme | The stylesheet of relatedb.ai on the same day (the kit's `base.css`, its `--brand` and `--success` in each theme, and its favicon's navy) | Colour values; no file taken | Written into `docs/assets/site.css` as Relate's tokens, used only on what Relate powers, always beside Relate's mark or name |
