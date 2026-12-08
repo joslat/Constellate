@@ -46,22 +46,23 @@ public sealed partial class RelateMindStore
             throw Error(MindStoreError.Conflict, "The session is ending, ended, or archived.");
         if ((overseer is not null || plan is not null) && state["finished"] is not null)
             throw Error(MindStoreError.Conflict, "The task has a recorded outcome.");
+        // A command whose process ended with no result recorded for it is concluded (8 December): it holds back no new turn.
         if ((await Rows(tx, """
             MATCH (:Session {id:$session})-[:HAS_COMMAND]->(c:SessionCommand {action:'interrupt'})
-            WHERE c.control IS NULL AND c.dispatchSkipped IS NULL
+            WHERE c.control IS NULL AND c.dispatchSkipped IS NULL AND c.processEnded IS NULL
             RETURN c.id AS id
             """, new { session })).Count != 0)
             throw Error(MindStoreError.Conflict, "The previous interrupt has no recorded reply or confirmed skip.");
 
         var followUps = await Rows(tx, """
             MATCH (:Session {id:$session})-[:HAS_COMMAND]->(c:SessionCommand {action:'follow-up'})
-            RETURN c.id AS id,c.result AS result,c.dispatchSkipped AS skipped
+            RETURN c.id AS id,c.result AS result,c.dispatchSkipped AS skipped,c.processEnded AS ended
             """, new { session });
-        if (action == SessionCommandEvent.FollowUp && followUps.Any(row => row["result"] is null && row["skipped"] is null))
+        if (action == SessionCommandEvent.FollowUp && followUps.Any(row => row["result"] is null && row["skipped"] is null && row["ended"] is null))
             throw Error(MindStoreError.Conflict, "A follow-up still has no recorded result.");
         if (action == SessionCommandEvent.Interrupt && (target is null
             ? followUps.Count != 0
-            : !followUps.Any(row => row["id"].As<string>() == target && row["result"] is null && row["skipped"] is null)))
+            : !followUps.Any(row => row["id"].As<string>() == target && row["result"] is null && row["skipped"] is null && row["ended"] is null)))
             throw Error(MindStoreError.Conflict, "The interrupt target is outside the active turn history.");
         if (revision is not null)
         {
@@ -97,12 +98,28 @@ public sealed partial class RelateMindStore
             MATCH (s:Session {id:$session})-[:HAS_COMMAND]->(c:SessionCommand {id:$id})
             RETURN c.action AS action,c.target AS target,c.echoOrdinal AS echoOrdinal,c.control AS control,
                    c.dispatchSkipped AS dispatchSkipped,s.commandNativeSession AS nativeSession,c.revision AS revision,
-                   c.overseerKey AS overseerKey,c.result AS result,c.overseerPacket AS overseerPacket
+                   c.overseerKey AS overseerKey,c.result AS result,c.overseerPacket AS overseerPacket,c.processEnded AS processEnded
             """, new { session, id });
         if (matches.Count != 1)
             throw Error(MindStoreError.NotFound, "The command does not belong to this owned session.");
         var commandState = matches.Single();
         var action = commandState["action"].As<string>();
+        // Once its process has ended, a command takes no further fact: no process is left to report one.
+        if (commandState["processEnded"] is not null)
+            throw Error(MindStoreError.Conflict, "The command's process ended with no result recorded; it takes no further fact.");
+        if (fact == SessionCommandEvent.ProcessEnded)
+        {
+            // Only a command with no concluding fact: a follow-up with no result and no skip, an interrupt with no reply and no skip.
+            var open = commandState["dispatchSkipped"] is null && (action == SessionCommandEvent.FollowUp
+                ? commandState["result"] is null : commandState["control"] is null);
+            if (!open) throw Error(MindStoreError.Conflict, "The command already has its concluding fact.");
+            var reason = item.Payload.TryGetProperty("Ended", out var ended) ? Text(ended, "reason") : null;
+            await Run(tx, """
+                MATCH (:Session {id:$session})-[:HAS_COMMAND]->(c:SessionCommand {id:$id})
+                SET c.processEnded=true,c.processEndReason=$reason
+                """, new { session, id, reason });
+            return;
+        }
         if (fact == SessionCommandEvent.DispatchSkipped)
         {
             var skippedOverseer = action == SessionCommandEvent.FollowUp && commandState["overseerKey"] is not null &&

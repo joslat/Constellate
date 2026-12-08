@@ -97,11 +97,11 @@ public sealed partial class MainWindow
     private void OnSettingChanged(string? key)
     {
         if (_windowClosed) return;
-        if (key is null or SettingsCatalog.StartDetail or SettingsCatalog.LessMotion) ApplySettings();
+        if (key is null or SettingsCatalog.StartDetail or SettingsCatalog.LessMotion or SettingsCatalog.MemoryList) ApplySettings();
         if (key is null or SettingsCatalog.OverseerMessagesPerSession or SettingsCatalog.OverseerEveryWorkspace) RefreshOverseerStanding();
     }
 
-    /// <summary>The detail level and less motion, as the settings say now.</summary>
+    /// <summary>The detail level, less motion and what the Memory list shows, as the settings say now.</summary>
     private void ApplySettings()
     {
         _applyingSettings = true;
@@ -111,6 +111,7 @@ public sealed partial class MainWindow
             if (full != _fullDetails) SetDetailLevel(full);
             var less = _settings.IsOn(SettingsCatalog.LessMotion);
             if ((_reducedMotion.IsChecked == true) != less) _reducedMotion.IsChecked = less;
+            _memory.ListShowsRecords = _settings.Value(SettingsCatalog.MemoryList) == SettingsCatalog.Records;
         }
         finally { _applyingSettings = false; }
     }

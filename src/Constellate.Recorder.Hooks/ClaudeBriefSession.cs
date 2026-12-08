@@ -7,6 +7,10 @@ namespace Constellate.Recorder.Hooks;
 
 public readonly record struct ClaudeBriefActivity(bool CanFollowUp, bool CanInterrupt, Guid? ActiveFollowUp);
 
+/// <summary>A command of this process that had no concluding fact when the process ended: whether the Overseer sent it, and
+/// whether the ledger took the observation that the process ended first.</summary>
+public readonly record struct ClaudeUnansweredCommand(Guid Command, bool Overseer, bool Recorded);
+
 /// <summary>One stream-JSON conversation attached to one original process and its confirmed receipts.</summary>
 public sealed class ClaudeBriefSession
 {
@@ -28,6 +32,10 @@ public sealed class ClaudeBriefSession
     private readonly TaskCompletionSource initialized = new(TaskCreationOptions.RunContinuationsAsynchronously);
     private readonly Channel<Dispatch> commands = Channel.CreateUnbounded<Dispatch>(new() { SingleReader = true });
     private readonly HashSet<Guid> admitted = [];
+    // Every command this process was given, or saved for it and never given, in order, and those whose concluding fact
+    // (a result, a control reply, a skip) the ledger took. Kept to say what was left without one when the process ended.
+    private readonly List<(Guid Id, bool Overseer)> requested = [];
+    private readonly HashSet<Guid> concluded = [];
     private StandardCliBinding? binding;
     private ClaudeEventSink? sink;
     private string? nativeSession;
@@ -153,6 +161,7 @@ public sealed class ClaudeBriefSession
                 : !IsTarget(turn, target) && !IsTarget(settled, target)))
                 throw new InvalidOperationException("The command is unavailable at the current turn.");
             admitted.Add(id);
+            requested.Add((id, IsOverseer(command)));
             queued = dispatch;
             if (!commands.Writer.TryWrite(dispatch)) throw new InvalidOperationException("The original input has closed.");
         }
@@ -173,9 +182,76 @@ public sealed class ClaudeBriefSession
                 !command.TryGetProperty("Overseer", out var scope) || ruleReadInitialization is null ||
                 scope.GetProperty("initialization").GetString() != ruleReadInitialization || !admitted.Add(id))
                 throw new InvalidOperationException("The original unspent Overseer dispatch is unavailable.");
+            requested.Add((id, true));
         }
         return RecordAsync(id, SessionCommandEvent.DispatchSkipped, null, DateTimeOffset.UtcNow, ct);
     }
+
+    /// <summary>
+    /// A request the ledger holds for this process that was never given to it: its save finished as the process ended, or its
+    /// dispatch was refused. When the process ends it is one of the commands left without a result.
+    /// </summary>
+    public void Unsent(RecordedEvent receipt)
+    {
+        var original = ConfirmedCommand(receipt);
+        var command = original.Payload.GetProperty("Command");
+        var id = command.GetProperty("id").GetGuid();
+        lock (gate)
+        {
+            if (binding is null || original.Workspace != binding.Workspace ||
+                original.Payload.GetProperty("Session").GetProperty("id").GetString() != binding.Session)
+                throw new InvalidOperationException("The request does not belong to this process.");
+            if (!requested.Any(item => item.Id == id)) requested.Add((id, IsOverseer(command)));
+        }
+    }
+
+    /// <summary>The commands of this process that have no concluding fact in the ledger, as far as this process knows.</summary>
+    public IReadOnlyList<(Guid Command, bool Overseer)> Unanswered
+    {
+        get { lock (gate) return requested.Where(item => !concluded.Contains(item.Id)).ToArray(); }
+    }
+
+    /// <summary>
+    /// Once the process has ended, records for each command left without a concluding fact that the process ended first, at
+    /// <paramref name="at"/>, the time its exit was observed, with what the owner saw of why. A command the ledger refuses
+    /// it for is returned as not recorded. The outcome of the turn is never stated: only that its process ended.
+    /// </summary>
+    public async Task<IReadOnlyList<ClaudeUnansweredCommand>> RecordProcessEndedAsync(DateTimeOffset at, string? reason, CancellationToken ct)
+    {
+        (Guid Id, bool Overseer)[] open;
+        lock (gate)
+        {
+            if (!closed || binding is null) throw new InvalidOperationException("The process has not ended.");
+            open = requested.Where(item => !concluded.Contains(item.Id)).ToArray();
+        }
+        var outcomes = new List<ClaudeUnansweredCommand>();
+        foreach (var (id, overseer) in open)
+        {
+            var recorded = false;
+            try
+            {
+                await sink!(ProcessEndedObservation(binding!.Workspace, binding.Session, id, at, reason), ct).ConfigureAwait(false);
+                lock (gate) concluded.Add(id);
+                recorded = true;
+            }
+            catch (Exception error) when (error is not OutOfMemoryException) { }
+            outcomes.Add(new(id, overseer, recorded));
+        }
+        return outcomes;
+    }
+
+    /// <summary>The owner's observation that the process <paramref name="command"/> was sent to ended with no result recorded for it.</summary>
+    public static SceneEvent ProcessEndedObservation(string workspace, string session, Guid command, DateTimeOffset at, string? reason)
+    {
+        var identity = new { id = command, fact = SessionCommandEvent.ProcessEnded };
+        var payload = reason is null ? JsonSerializer.SerializeToElement(new { Command = identity })
+            : JsonSerializer.SerializeToElement(new { Command = identity, Ended = new { reason } });
+        return new(0, SessionCommandEvent.ObservationSource(command, SessionCommandEvent.ProcessEnded), at, workspace, session,
+            HarnessId.ClaudeCode, SceneKind.SessionCommandObserved, Observed.Observed, payload);
+    }
+
+    private static bool IsOverseer(JsonElement command) =>
+        command.TryGetProperty("Overseer", out _) || command.TryGetProperty("OverseerPlan", out _);
 
     private static SceneEvent ConfirmedCommand(RecordedEvent receipt)
     {
@@ -398,13 +474,16 @@ public sealed class ClaudeBriefSession
         ActivityChanged?.Invoke();
     }
 
-    private Task<RecordedEvent> RecordAsync(Guid id, string fact, object? native, DateTimeOffset at, CancellationToken ct)
+    private async Task<RecordedEvent> RecordAsync(Guid id, string fact, object? native, DateTimeOffset at, CancellationToken ct)
     {
         var command = new { id, fact };
         var payload = native is null ? JsonSerializer.SerializeToElement(new { Command = command }) :
             JsonSerializer.SerializeToElement(new { Command = command, Native = native });
-        return sink!(new(0, SessionCommandEvent.ObservationSource(id, fact), at, binding!.Workspace, binding.Session,
-            HarnessId.ClaudeCode, SceneKind.SessionCommandObserved, Observed.Observed, payload), ct);
+        var saved = await sink!(new(0, SessionCommandEvent.ObservationSource(id, fact), at, binding!.Workspace, binding.Session,
+            HarnessId.ClaudeCode, SceneKind.SessionCommandObserved, Observed.Observed, payload), ct).ConfigureAwait(false);
+        // A result, a control reply or a skip concludes its command; an echo does not.
+        if (fact != SessionCommandEvent.InputEcho) lock (gate) concluded.Add(id);
+        return saved;
     }
 
     private static bool IsTarget(Turn? candidate, Guid? target) => candidate is { NativeStarted: true } && candidate.CommandId == target;

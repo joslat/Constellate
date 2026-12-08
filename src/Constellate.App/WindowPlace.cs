@@ -74,6 +74,23 @@ internal sealed record WindowPlace(int X, int Y, double Width, double Height, do
         return (width, height, new PixelPoint(x, y));
     }
 
+    /// <summary>The room a form leaves on each side of its owner's screen, in device-independent pixels; its frame fits in it.</summary>
+    internal const double DialogMargin = 40;
+
+    /// <summary>
+    /// The size a form opens at (8 December): the size it asks for, made no larger than the working area of the screen it opens
+    /// on, less <see cref="DialogMargin"/> on each side, in device-independent pixels at that screen's scaling. It never grows.
+    /// Without a screen, or for a size left to the content, the size it asks for.
+    /// </summary>
+    internal static Size DialogSize(Size wanted, ScreenArea? screen)
+    {
+        if (screen is not { Scaling: > 0 } on || double.IsNaN(wanted.Width) || double.IsNaN(wanted.Height)) return wanted;
+        var width = on.WorkingArea.Width / on.Scaling - 2 * DialogMargin;
+        var height = on.WorkingArea.Height / on.Scaling - 2 * DialogMargin;
+        return new(Math.Max(Math.Min(wanted.Width, width), Math.Min(wanted.Width, 200)),
+            Math.Max(Math.Min(wanted.Height, height), Math.Min(wanted.Height, 200)));
+    }
+
     private static int Pixels(double dips, double scaling) => (int)Math.Round(dips * scaling);
 
     private static double Overlap(PixelRect a, PixelRect b)

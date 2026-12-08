@@ -51,6 +51,21 @@ public sealed partial class MainWindow
         if (saved.Tab is { } tab && tab != _controller.Tab) _controller.SetTab(tab);
     }
 
+    /// <summary>
+    /// A form of this window opens whole on this window's screen, centred on this window (8 December): the size it asks for,
+    /// made no larger than that screen's working area (<see cref="WindowPlace.DialogSize"/>). Avalonia then centres it on this
+    /// window and keeps it on that screen.
+    /// </summary>
+    internal void FitDialog(Window dialog)
+    {
+        var screen = Screens.ScreenFromWindow(this) ?? Screens.Primary;
+        var size = WindowPlace.DialogSize(new Size(dialog.Width, dialog.Height),
+            screen is null ? null : new ScreenArea(screen.Bounds, screen.WorkingArea, screen.Scaling, screen.IsPrimary));
+        dialog.Width = size.Width;
+        dialog.Height = size.Height;
+        dialog.WindowStartupLocation = WindowStartupLocation.CenterOwner;
+    }
+
     /// <summary>What closing saves: the last normal bounds while maximized or full screen, which reopen maximized.</summary>
     internal WindowPlace CurrentWindowPlace()
     {

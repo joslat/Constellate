@@ -146,7 +146,11 @@ public sealed partial class MainWindow
         // Each row with what it shows (its signature): a row whose signature is unchanged is kept from the last drawing.
         var lines = new List<(long Sequence, (SceneKind Kind, string Id) Key, string? Signature, Func<Control> Render)>();
         var ownsSession = _workspace?.OwnsActiveConversation(session) == true;
-        var userAuthor = ownsSession ? "You" : "Recorded author";
+        // The person's own app (8 December): a window on a live workspace of this machine speaks of the messages sent there as
+        // yours, and of the Overseer's as sent on your behalf, whether or not the session's process still runs and at any
+        // selected time. Only a window without a workspace, a recording, speaks of a recorded author and an operator.
+        var yours = _workspace is not null;
+        var userAuthor = yours ? "You" : "Recorded author";
         var commands = scene.SessionCommands.Values.Where(command => command.Session == session.Id && command.Text is not null)
             .ToDictionary(command => command.Source, StringComparer.Ordinal);
         var hue = HarnessPresentation.Brush(session.Harness);
@@ -182,14 +186,17 @@ public sealed partial class MainWindow
                 var status = facts.LastOrDefault(fact => fact.Fact is SessionCommandEvent.TurnSucceeded or SessionCommandEvent.TurnFailed)?.Fact;
                 var echoed = facts.Any(fact => fact.Fact == SessionCommandEvent.InputEcho);
                 var skipped = facts.Any(fact => fact.Fact == SessionCommandEvent.DispatchSkipped);
+                // Its process ended with no result recorded for it (8 December): said plainly, with what was seen of why.
+                var ended = facts.FirstOrDefault(fact => fact.Fact == SessionCommandEvent.ProcessEnded);
                 var author = !command.ByOverseer ? userAuthor : echoed ?
-                    ownsSession ? "Overseer · sent on your behalf" : "Overseer · sent on the operator’s behalf" : "Overseer";
+                    yours ? "Overseer · sent on your behalf" : "Overseer · sent on the operator’s behalf" : "Overseer";
                 // Sent with no click under the owner's workspace permission (7 December): which one, and its place under the one
                 // cap per session, counting the messages the Overseer sent this session by itself up to this one.
                 if (echoed && command.OverseerPlan is { Grant: not null })
-                    author += (ownsSession ? " · under your workspace permission · " : " · under the workspace permission · ") +
+                    author += (yours ? " · under your workspace permission · " : " · under the workspace permission · ") +
                         SessionCommandPresentation.ForSession(command, scene);
                 var caption = skipped ? "Request skipped before dispatch" : status is not null ? SessionCommandPresentation.Fact(status) :
+                    ended is not null ? (echoed ? "Delivered · " : "") + SessionCommandPresentation.NoReply(ended.Reason) :
                     echoed ? "Delivered · reply pending" : "Requested · delivery unconfirmed";
                 if (status is not null && !replyIds.Contains("claude-reply:" + command.Id.ToString("N"))) caption += " · reply text unavailable";
                 var voice = command.ByOverseer ? ChatVoice.Overseer : ChatVoice.You;

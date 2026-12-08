@@ -48,7 +48,9 @@ public sealed class WorkspaceTaskSession : IDisposable
             _ => true
         })) throw new MindStoreException(MindStoreError.Forbidden, "This is outside the task session observation scope.");
         var command = observation.Kind == SceneKind.SessionCommandObserved;
-        if (command && !(Volatile.Read(ref confirmedInitialization)?.Precedes(observation) ?? false))
+        // That a process ended is the owner's own observation of its exit, with no native frame (8 December). It may come from a
+        // process that never reported its session, or from the owner after that process is gone, when a kept chat is resumed.
+        if (command && !IsProcessEnded(observation) && !(Volatile.Read(ref confirmedInitialization)?.Precedes(observation) ?? false))
             throw new MindStoreException(MindStoreError.Forbidden, "The command requires the original observed native session.");
         var context = command
             ? new EventContext(Workspace, SessionId, HarnessId.ClaudeCode, SessionCommandEvent.Owner, Observed.Observed,
@@ -77,6 +79,11 @@ public sealed class WorkspaceTaskSession : IDisposable
             Volatile.Write(ref confirmedInitialization, initialized);
         return saved;
     }
+
+    private static bool IsProcessEnded(SceneEvent observation) =>
+        observation.Payload.TryGetProperty("Command", out var command) && command.TryGetProperty("fact", out var fact) &&
+        fact.ValueKind == JsonValueKind.String && fact.GetString() == SessionCommandEvent.ProcessEnded &&
+        !observation.Payload.TryGetProperty("Native", out _);
 
     private static bool IsCapturedFile(SceneEvent observation)
     {

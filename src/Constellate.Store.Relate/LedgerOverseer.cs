@@ -102,7 +102,7 @@ public sealed partial class RelateMindStore
             WHERE c.sequence IS NOT NULL
             RETURN c.id AS id,c.overseerKey AS key,c.overseerRevision AS revision,c.echoOrdinal AS echo,c.overseerPacket AS packet,
                    c.result AS result,c.dispatchSkipped AS skipped,s.ended AS ended,s.endRequested AS ending,t.finished AS finished,
-                   c.sequence AS sequence
+                   c.sequence AS sequence,c.processEnded AS processEnded
             ORDER BY sequence DESC LIMIT 1
             """, new { session });
         if (rows.Count == 0) return default;
@@ -118,7 +118,7 @@ public sealed partial class RelateMindStore
             return (null, awaiting, id);
         }
         if (command["packet"] is not null || command["result"] is not null || command["skipped"] is not null ||
-            command["ended"] is not null || command["ending"] is not null ||
+            command["processEnded"] is not null || command["ended"] is not null || command["ending"] is not null ||
             command["finished"] is not null || command["key"].As<string>() != key || command["revision"].As<string>() != revision)
             throw Error(MindStoreError.Forbidden, "This Overseer turn permits one read of the approved revision.");
         return (id, command["echo"] is null, id);

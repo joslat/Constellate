@@ -140,7 +140,7 @@ internal sealed class ToolCallProjection
             }
             else if (item.Kind == SceneKind.SessionCommandObserved && document.HasAppliedProjection(item) &&
                 item.Payload.TryGetProperty("Command", out var command) &&
-                Text(command, "fact") is SessionCommandEvent.TurnSucceeded or SessionCommandEvent.TurnFailed)
+                Text(command, "fact") is SessionCommandEvent.TurnSucceeded or SessionCommandEvent.TurnFailed or SessionCommandEvent.ProcessEnded)
                 turnEnded[session] = item.Seq;
             else if (item.Kind == SceneKind.TurnEnded && document.HasAppliedProjection(item)) turnEnded[session] = item.Seq;
         }

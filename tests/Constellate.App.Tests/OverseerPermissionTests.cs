@@ -267,10 +267,11 @@ public sealed class OverseerPermissionTests(ITestOutputHelper output)
         Assert.True(ghostLine.Opacity < sentLine.Opacity);
         Assert.DoesNotContain(window.GetLogicalDescendants().OfType<TextBlock>(), block => block.Name == "OverseerFollowUpPreview");
 
-        // Conversation, read at a selected time: the window no longer speaks for the owner of the session.
+        // Conversation, read at a selected time: still your own workspace, so still sent on your behalf (8 December). Only a
+        // recording, a window without a workspace, speaks of an operator.
         controller.Seek(controller.Scene.Seq);
         Settle();
-        Assert.Equal(new[] { "Overseer · sent on the operator’s behalf", Lookup, "Claude reported a successful turn" }, Bubble(window, "RecordedFollowUpText"));
+        Assert.Equal(new[] { "Overseer · sent on your behalf", Lookup, "Claude reported a successful turn" }, Bubble(window, "RecordedFollowUpText"));
     }
 
     [AvaloniaFact]

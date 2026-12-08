@@ -110,6 +110,57 @@ public sealed class SessionCommandContractTests
         Assert.NotEqual(Observation(SessionCommandEvent.ControlAccepted).SourceId, skip.SourceId);
     }
 
+    /// <summary>
+    /// The owner saw the command's process end with no result recorded (8 December): a stage of its own, no native frame, and at
+    /// most one closed word for why. Only the session-command owner may record it.
+    /// </summary>
+    [Theory]
+    [InlineData(null)]
+    [InlineData(SessionCommandEvent.EndedAtTimeLimit)]
+    [InlineData(SessionCommandEvent.EndedStopped)]
+    [InlineData(SessionCommandEvent.EndedExited)]
+    public void AProcessEndIsTheOwnersObservationWithItsOwnStageAndNoNativeFrame(string? reason)
+    {
+        var ended = ProcessEnded(reason);
+        Assert.True(SceneEventValidation.ValidatePayload(ended));
+        Assert.True(Authority(ended).CanProject(ended));
+        Assert.False((Authority(ended) with { SourceOwner = "recorder", Capabilities = EventCapabilities.All }).CanProject(ended));
+        Assert.Equal("host:session-command-observed:" + Command.ToString("D") + ":end", ended.SourceId);
+        Assert.DoesNotContain(ended.SourceId, new[] { SessionCommandEvent.DispatchSkipped, SessionCommandEvent.TurnSucceeded,
+            SessionCommandEvent.InputEcho, SessionCommandEvent.ControlAccepted }.Select(fact => SessionCommandEvent.ObservationSource(Command, fact)));
+        var roundTrip = SceneEventJson.Deserialize(SceneEventJson.Serialize(ended));
+        Assert.Equal(reason, roundTrip.Payload.TryGetProperty("Ended", out var why) ? why.GetProperty("reason").GetString() : null);
+    }
+
+    [Fact]
+    public void AProcessEndCarriesNoNativeFrameNoOtherWordAndNoMadeUpReason()
+    {
+        // A native frame is not evidence of an end: the end is the owner's own observation.
+        Assert.Throws<MindStoreException>(() => SceneEventValidation.ValidatePayload(Observation(SessionCommandEvent.ProcessEnded)));
+        Assert.Throws<MindStoreException>(() => SceneEventValidation.ValidatePayload(ProcessEnded("the model gave up")));
+        Assert.Throws<MindStoreException>(() => SceneEventValidation.ValidatePayload(ProcessEnded(null) with
+        {
+            Payload = JsonSerializer.SerializeToElement(new
+            {
+                Command = new { id = Command, fact = SessionCommandEvent.ProcessEnded }, Ended = new { reason = SessionCommandEvent.EndedExited, code = 1 }
+            })
+        }));
+        Assert.Throws<MindStoreException>(() => SceneEventValidation.ValidatePayload(ProcessEnded(null) with
+        {
+            Payload = JsonSerializer.SerializeToElement(new { Command = new { id = Command, fact = SessionCommandEvent.ProcessEnded }, Outcome = "failed" })
+        }));
+        Assert.Throws<MindStoreException>(() => SceneEventValidation.ValidatePayload(ProcessEnded(null) with
+        {
+            SourceId = SessionCommandEvent.ObservationSource(Command, SessionCommandEvent.TurnFailed)
+        }));
+    }
+
+    private static SceneEvent ProcessEnded(string? reason) =>
+        new(0, SessionCommandEvent.ObservationSource(Command, SessionCommandEvent.ProcessEnded), DateTimeOffset.UtcNow, "workspace", "session",
+            HarnessId.ClaudeCode, SceneKind.SessionCommandObserved, Observed.Observed, reason is null
+                ? JsonSerializer.SerializeToElement(new { Command = new { id = Command, fact = SessionCommandEvent.ProcessEnded } })
+                : JsonSerializer.SerializeToElement(new { Command = new { id = Command, fact = SessionCommandEvent.ProcessEnded }, Ended = new { reason } }));
+
     [Fact]
     public void AnOverseerPlanFollowUpCarriesOnlyItsDraftedWordsAndAPermissionWithinItsCap()
     {

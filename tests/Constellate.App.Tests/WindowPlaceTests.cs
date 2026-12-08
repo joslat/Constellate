@@ -22,6 +22,34 @@ public sealed class WindowPlaceTests
     private static readonly ScreenArea Left = new(new PixelRect(0, 0, 1920, 1080), new PixelRect(0, 0, 1920, 1040), 1, true);
     private static readonly ScreenArea Right = new(new PixelRect(1920, 0, 2560, 1440), new PixelRect(1920, 0, 2560, 1400), 1.5, false);
 
+    /// <summary>
+    /// A form opens at the size it asks for wherever that fits, and smaller, never larger, on a screen whose working area is
+    /// smaller (8 December, finding 7: the Start a session form asks for 540 by 700). The size is in device-independent pixels
+    /// at the screen's scaling, with room for the form's frame on each side.
+    /// </summary>
+    [Fact]
+    public void AFormKeepsItsSizeWhereItFitsAndIsMadeSmallerOnlyOnASmallerScreen()
+    {
+        var form = new Size(540, 700);
+        // The fresh-install screen: 5120 by 1440 at 100 %, and the 2560 by 1440 screen at 175 % beside it.
+        Assert.Equal(form, WindowPlace.DialogSize(form, new(new PixelRect(0, 0, 5120, 1440), new PixelRect(0, 0, 5120, 1392), 1, true)));
+        Assert.Equal(form, WindowPlace.DialogSize(form, Left));
+        Assert.Equal(form, WindowPlace.DialogSize(form, Right));
+        var wide = new ScreenArea(new PixelRect(5120, 0, 2560, 1440), new PixelRect(5120, 0, 2560, 1392), 1.75, false);
+        Assert.Equal(form, WindowPlace.DialogSize(form, wide));
+        // A 1366 by 768 laptop at 100 % and a 1920 by 1080 one at 150 %: the form is shorter, as wide as it asks.
+        Assert.Equal(new Size(540, 728 - 2 * WindowPlace.DialogMargin),
+            WindowPlace.DialogSize(form, new(new PixelRect(0, 0, 1366, 768), new PixelRect(0, 0, 1366, 728), 1, true)));
+        Assert.Equal(new Size(540, 1032 / 1.5 - 2 * WindowPlace.DialogMargin),
+            WindowPlace.DialogSize(form, new(new PixelRect(0, 0, 1920, 1080), new PixelRect(0, 0, 1920, 1032), 1.5, true)));
+        // No screen, or a size left to the content: the form as it asks.
+        Assert.Equal(form, WindowPlace.DialogSize(form, null));
+        var content = new Size(double.NaN, double.NaN);
+        Assert.True(double.IsNaN(WindowPlace.DialogSize(content, Left).Width));
+        // A tiny working area still leaves a usable form.
+        Assert.Equal(new Size(200, 200), WindowPlace.DialogSize(form, new(new PixelRect(0, 0, 240, 240), new PixelRect(0, 0, 240, 240), 1, true)));
+    }
+
     [Fact]
     public void ThePlaceIsSavedInTheSettingsFileAndReadBackAndDefaultsKeepIt()
     {

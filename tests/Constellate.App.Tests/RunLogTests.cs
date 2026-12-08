@@ -730,6 +730,129 @@ public sealed class RunLogProcessTests(ITestOutputHelper output)
             .FirstOrDefault() ?? "no binary line";
     }
 
+    /// <summary>
+    /// The fresh-install walkthrough's run log said nothing when a chat locked (8 December, finding 4). A message whose process
+    /// ends before its result is now a warning, with the session, the message's identity, who sent it and the reason, never its
+    /// words; and a kept chat that cannot be continued is one too.
+    /// </summary>
+    [AvaloniaFact]
+    public async Task AMessageLeftWithoutAResultAndAHeldChatAreWarningsWithTheSessionAndTheReasonNeverTheWords()
+    {
+        const string Brief = "Brief words: a plan first, cedar-orbit.";
+        const string Words = "Unanswered words, amber-lighthouse: look it up with this exact input: {\"key\":\"nothing.here\"}";
+        const string Late = "Late words, slate-harbour.";
+        using var folder = new RunLogTests.Folder();
+        using var paths = new LiveWorkspaceTests.Paths(shortPath: true);
+        WalkthroughEndToEndTests.Walk? walk = null;
+        RunLogFile file;
+        string session;
+        Guid message;
+        try
+        {
+            var settings = new AppSettings(null, _ => null);
+            using (var run = AppRunLog.Start(settings, "live", Real(folder.Root), _ => null))
+            {
+                file = run.File;
+                AppRunLog.HookDesktop();
+                var script = new WalkthroughEndToEndTests.Script(Path.Combine(paths.Root, ControlledOwnedClaudeChild.ControlFolder));
+                var first = WorkspaceSelection.New(paths.Root, "runlog-unanswered");
+                var options = paths.Options with
+                {
+                    Harness = HarnessId.ClaudeCode, ClaudeExecutablePath = ControlledOwnedClaudeChild.Executable,
+                    HomeRoot = Path.Combine(paths.Root, "profile", ".constellate", "home"), WorkspacePath = first.Checkout, DesktopSelection = first
+                };
+                walk = await WalkthroughEndToEndTests.Walk.OpenAsync(output, options, script, controlled: true);
+                script.Reset();
+                var started = await walk.StartSessionAsync(Brief, keepChat: true);
+                session = started.Id;
+                File.WriteAllText(Path.Combine(script.Folder, ControlledOwnedClaudeChild.ToolFramesFile), "");
+                File.WriteAllText(Path.Combine(script.Folder, ControlledOwnedClaudeChild.HoldToolFile(2)), "");
+                walk.Inspect(started);
+                walk.Click("OpenConversationSession");
+                WalkthroughEndToEndTests.Walk.Find<TextBox>(walk.Window, "OwnedFollowUpInput").Text = Words;
+                walk.Settle();
+                walk.Click("SendOwnedFollowUp");
+                await walk.UntilAsync(() => walk.Controller.Scene.SessionCommandFacts.Any(fact => fact.Fact == SessionCommandEvent.InputEcho),
+                    "the message was echoed");
+                message = Assert.Single(walk.Controller.Scene.SessionCommands.Values).Id;
+                // The process exits in the middle of the turn.
+                File.WriteAllText(Path.Combine(script.Folder, ControlledOwnedClaudeChild.ExitToolFile(2)), "");
+                await walk.UntilAsync(() => walk.Controller.Scene.SessionCommandFacts.Any(fact => fact.Fact == SessionCommandEvent.ProcessEnded) &&
+                    walk.Owner.ChatResume(walk.Controller.Scene.Sessions[session])?.State == ChatResumeState.Available, "the message's end was recorded");
+
+                // A request saved after that exit holds the chat; the log says so once, however often the window asks.
+                var host = (Constellate.Mind.Host.MindHost)typeof(LiveWorkspaceSession)
+                    .GetField("host", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)!.GetValue(walk.Owner)!;
+                await host.WorkspaceTasks.SaveSessionCommandAsync(host.WorkspaceTasks.CaptureFollowUp(started.Task!, session, Late), Ct);
+                await walk.UntilAsync(() => walk.Controller.Scene.SessionCommands.Count == 2, "the late request was recorded");
+                for (var ask = 0; ask < 3; ask++)
+                    Assert.Equal(ChatResumeState.Blocked, walk.Owner.ChatResume(walk.Controller.Scene.Sessions[session])?.State);
+                await walk.DisposeAsync();
+                walk = null;
+                run.Stop(0, "ended normally");
+            }
+            var text = File.ReadAllText(file.Path);
+            output.WriteLine(text);
+            var lines = text.Split('\n', StringSplitOptions.RemoveEmptyEntries).Select(line => JsonDocument.Parse(line).RootElement).ToArray();
+            var unanswered = Assert.Single(lines, line => line.GetProperty("evt").GetString() == "message-unanswered");
+            Assert.Equal(("warn", "session"), (unanswered.GetProperty("lvl").GetString(), unanswered.GetProperty("area").GetString()));
+            var data = unanswered.GetProperty("data");
+            Assert.Equal((session, message.ToString("D"), "you", SessionCommandEvent.EndedExited, true, true),
+                (data.GetProperty("session").GetString(), data.GetProperty("command").GetString(), data.GetProperty("from").GetString(),
+                 data.GetProperty("reason").GetString(), data.GetProperty("exitObserved").GetBoolean(), data.GetProperty("outcomeRecorded").GetBoolean()));
+            var held = Assert.Single(lines, line => line.GetProperty("evt").GetString() == "chat-blocked");
+            Assert.Equal("warn", held.GetProperty("lvl").GetString());
+            Assert.Equal((session, "the end of the process it was sent to was not observed"),
+                (held.GetProperty("data").GetProperty("session").GetString(), held.GetProperty("data").GetProperty("reason").GetString()));
+            foreach (var never in new[] { "amber-lighthouse", "cedar-orbit", "slate-harbour", "nothing.here" })
+                Assert.DoesNotContain(never, text, StringComparison.Ordinal);
+        }
+        finally { if (walk is not null) await walk.DisposeAsync(); }
+    }
+
+    /// <summary>
+    /// The fresh-install run log logged every window at 3824x984, at a cascade position (8 December, finding 7): Avalonia raises
+    /// the opened event as Show begins, before it applies the window's size and place. The line is now written once they are
+    /// applied, so a form shown over its window is logged at its own size, centred on that window.
+    /// </summary>
+    [AvaloniaFact]
+    public async Task AWindowIsLoggedAtTheSizeAndPlaceItOpensWithAndTheSessionFormOpensCentredOnItsWindow()
+    {
+        using var folder = new RunLogTests.Folder();
+        var settings = new AppSettings(null, _ => null);
+        using var run = AppRunLog.Start(settings, "test", Real(folder.Root), _ => null);
+        AppRunLog.HookDesktop();
+        var window = new MainWindow(new ReplayController(ReplayTests.Story()), null, settings)
+        {
+            Width = 1440, Height = 900, WindowStartupLocation = WindowStartupLocation.Manual, Position = new Avalonia.PixelPoint(300, 120)
+        };
+        window.Show();
+        try
+        {
+            AppSettingsTests.Settle();
+            var form = new Window { Name = "OwnedSessionForm", Width = 540, Height = 700, CanResize = false };
+            window.FitDialog(form);
+            Assert.Equal(WindowStartupLocation.CenterOwner, form.WindowStartupLocation);
+            var shown = form.ShowDialog(window);
+            AppSettingsTests.Settle();
+            var frame = window.FrameSize ?? window.ClientSize;
+            var formFrame = form.FrameSize ?? form.ClientSize;
+            Assert.Equal(new Avalonia.Size(540, 700), form.ClientSize);
+            var centre = (X: window.Position.X + (int)((frame.Width - formFrame.Width) / 2), Y: window.Position.Y + (int)((frame.Height - formFrame.Height) / 2));
+            Assert.InRange(form.Position.X, centre.X - 1, centre.X + 1);
+            Assert.InRange(form.Position.Y, centre.Y - 1, centre.Y + 1);
+            var opened = Lines(run).Where(line => line.GetProperty("area").GetString() == "window" && line.GetProperty("evt").GetString() == "opened")
+                .ToDictionary(line => line.GetProperty("data").GetProperty("window").GetString()!, line => line.GetProperty("data"));
+            Assert.Equal("1440x900", opened["MainWindow"].GetProperty("size").GetString());
+            Assert.Equal("300,120", opened["MainWindow"].GetProperty("position").GetString());
+            Assert.Equal("540x700", opened["OwnedSessionForm"].GetProperty("size").GetString());
+            Assert.Equal(form.Position.X + "," + form.Position.Y, opened["OwnedSessionForm"].GetProperty("position").GetString());
+            form.Close();
+            await shown;
+        }
+        finally { window.Close(); AppSettingsTests.Settle(); }
+    }
+
     /// <summary>A run log in this test's folder that scrubs as the app's does: this machine's home, user and environment.</summary>
     private static RunLogFile Real(string folder) =>
         new(folder, RunLogLevel.Info, RunLogScrubber.ForThisProcess(Platform.Current), DateTimeOffset.UtcNow, Environment.ProcessId);

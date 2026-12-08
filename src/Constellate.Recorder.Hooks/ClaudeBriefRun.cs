@@ -86,6 +86,8 @@ public sealed record ClaudeBriefResult(StandardCliOutcome ProcessOutcome, bool S
     /// bridge have settled.
     /// </summary>
     public DateTimeOffset? ProcessExitAt { get; init; }
+    /// <summary>Constellate stopped the process because the run reached its time limit (<see cref="StandardCliOptions.Timeout"/>).</summary>
+    public bool TimeLimitReached { get; init; }
 }
 
 /// <summary>Records one original Claude process and, when requested, its final replies.</summary>
@@ -199,6 +201,7 @@ public static class ClaudeBriefRun
             ResumeConfirmed = resume is not null && nativeReported, ResumeRefused = refused, ResumeSessionMismatch = resumeMismatch,
             ResumeFrameRefused = refused && !resumeMismatch && frameRefused,
             MessageWritten = interaction?.MessageWritten == true, ProcessStarted = owner.ProcessId is not null,
+            TimeLimitReached = process.Outcome == StandardCliOutcome.Cancelled && runDeadline.IsCancellationRequested && !ct.IsCancellationRequested,
             ExitObservedAt = cleanupConfirmed && process.ExitCode is not null ? owner.ExitObservedAt : null,
             ProcessExitAt = process.ChildClosed && process.ExitCode is not null ? owner.ExitObservedAt : null
         };

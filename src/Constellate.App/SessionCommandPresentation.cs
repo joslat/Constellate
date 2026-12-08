@@ -33,6 +33,25 @@ internal static class SessionCommandPresentation
         SessionCommandEvent.DispatchSkipped => "The turn ended before the interrupt was sent",
         SessionCommandEvent.TurnSucceeded => "Claude reported a successful turn",
         SessionCommandEvent.TurnFailed => "Claude reported a failed turn",
+        SessionCommandEvent.ProcessEnded => "Claude Code’s process ended before a result was recorded",
         _ => throw new ArgumentOutOfRangeException(nameof(fact))
+    };
+
+    /// <summary>One recorded fact in words; the end of a process says what the owner saw of why, when it saw it.</summary>
+    internal static string Fact(SessionCommandFact fact, bool ruleDelivery = false, bool overseer = false) =>
+        fact.Fact == SessionCommandEvent.ProcessEnded && fact.Reason is not null
+            ? EndedBy(fact.Reason) + " before a result was recorded"
+            : Fact(fact.Fact, ruleDelivery, overseer);
+
+    /// <summary>Why a message has no reply, as the owner saw its process end (8 December): what the chat's caption says.</summary>
+    internal static string NoReply(string? reason) => "No reply recorded · " + EndedBy(reason);
+
+    /// <summary>The end of the process in plain words, from the ledger's closed reason; without one, only that it ended.</summary>
+    internal static string EndedBy(string? reason) => reason switch
+    {
+        SessionCommandEvent.EndedAtTimeLimit => "Constellate stopped Claude Code at its time limit",
+        SessionCommandEvent.EndedStopped => "Constellate stopped Claude Code",
+        SessionCommandEvent.EndedExited => "Claude Code’s process exited",
+        _ => "Claude Code’s process ended"
     };
 }
