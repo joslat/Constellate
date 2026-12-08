@@ -12,8 +12,6 @@ namespace Constellate.App;
 public sealed partial class MainWindow
 {
     private const double CompactRailWidth = 52;
-    /// <summary>What the expanded navigation rail adds to its widest label: the icon lane, gap, button padding, frame and room for the focus outline.</summary>
-    internal const double NavigationRailFrame = 57;
     private const double InitialInspectorWidth = 360;
     private const double MinInspectorWidth = 304;
     private const double MinStageWidth = 576;
@@ -79,6 +77,9 @@ public sealed partial class MainWindow
         body.Children.Add(_navigationRail);
         RefreshNavigationRail(false);
     }
+
+    /// <summary>What the expanded navigation rail adds to its widest label: the icon lane, gap, button padding, frame and room for the focus outline.</summary>
+    internal const double NavigationRailFrame = 57;
 
     /// <summary>
     /// A navigation label, measured in the font it is drawn in. It is measured before it joins the window, where it would take the
