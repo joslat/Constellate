@@ -404,7 +404,7 @@ variable; here is what each section is for.
 
 | Section | Controls | The question it answers |
 |---|---|---|
-| **The Overseer** | **In this workspace**: its state (*Not given here. The Overseer sends only when you press Send or Keep going*; *In force · given here · up to 5 messages per session · since* a time; *Taken back here at* a time), **Let the Overseer keep sessions going in this workspace**, **Take back**, **Give it again with N messages per session**. **For every workspace: let the Overseer keep sessions going**, a switch. **Messages per session**, 1 to 10 | May the Overseer send my follow-ups by itself, where, and how many? |
+| **The Overseer** | **In this workspace**: its state (*Not given here. The Overseer sends only when you press Send or Keep going*; *In force · given here · no limit on messages · since* a time; *Taken back here at* a time), **Let the Overseer keep sessions going in this workspace**, **Take back**. **For every workspace: let the Overseer keep sessions going**, a switch. There is no limit on messages (8 December; before, **Messages per session**, 1 to 10): the Overseer stops and asks you when three follow-ups in a row bring no new tick | May the Overseer send my follow-ups by itself, and where? |
 | **Sessions** | **Stop an idle session after (minutes)**, **Longest a session runs (minutes)** | How long may a Claude Code process the app started stay up? |
 | **Display** | **Detail level**, **Less motion**, **Memory list shows** | How much do I want to see, and how much should move? |
 | **Diagnostics** | **Write a run log**, *This run's log:* and its folder, **Open the log folder**, **Copy a run summary** | What happened in this run, for a bug report? |
@@ -554,7 +554,7 @@ with none yet it says **Choose a session** and *Sessions appear here when they s
 | **Task brief**, **You · instruction for this session** | Right, green | Yours |
 | **Claude Code** | Left, blue, with a stripe in the harness's colour | What the session said at the end of a turn |
 | **Claude Code · while working** | Left, smaller and quieter | What it said while it worked |
-| **Overseer · sent on your behalf ·** the permission and its count, for example *under your workspace permission · 1 of 5 for this session* | Right, violet, with a dashed violet line | A follow-up the Overseer sent, with what was recorded of it (*Delivered · reply pending*, *Requested · delivery unconfirmed*) |
+| **Overseer · sent on your behalf ·** the permission and its count, for example *under your workspace permission · 1 of 10 for this session* (1 of 5 before 8 December) | Right, violet, with a dashed violet line | A follow-up the Overseer sent, with what was recorded of it (*Delivered · reply pending*, *Requested · delivery unconfirmed*) |
 | **Overseer · suggested reply · not sent yet** | Violet | A draft only. **Use suggestion** (or **Replace draft with suggestion**) puts it in the box; **Review Overseer permissions in Inspector** |
 | A tool call: its name (for example *list_decisions*), when it was called and when it returned | One line | A call and its return; never its arguments or output |
 | A check | One line | A recorded check |

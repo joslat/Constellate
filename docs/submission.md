@@ -374,8 +374,8 @@ only with my permission. With Constellate, you tell it once.
   measurement says so.
 - **The Overseer, on a leash.** When a session stops with steps of its plan still open, the
   Overseer sends the next step, quotes your practices and asks where the tests are. You give it
-  permission once, in Settings, for a workspace or a session: at most five messages a session,
-  revocable, each recorded as sent on your behalf. In the live walkthrough of 7 December it sent
+  permission once, in Settings, for a workspace or a session: no limit on messages (it stops and asks
+  you when three follow-ups in a row bring no new tick), revocable, each recorded as sent on your behalf. In the live walkthrough of 7 December it sent
   seven follow-ups by itself.
 - **The ledger underneath.** Change a rule, and one Cypher query shows every session that
   received only the old one, with the files it wrote and their checks. Select a passing check,

@@ -20,8 +20,8 @@ marked.
 
 | Level | Where you give it | What it covers | State |
 |---|---|---|---|
-| Session | The Overseer card of one session: "Keep going until every step is ticked" | That session, at most 5 messages | Built (6 December) |
-| Workspace | Settings → The Overseer → "In this workspace", or the Overseer card | Every session Constellate starts in this workspace, each with its own cap | Built (7 December, `lane/settings-standing`; reaches `main` after review) |
+| Session | The Overseer card of one session: "Keep going until every step is ticked" | That session, with no limit on messages; it asks you after three follow-ups with no new tick (8 December; before, at most 5) | Built (6 December) |
+| Workspace | Settings → The Overseer → "In this workspace", or the Overseer card | Every session Constellate starts in this workspace, with no limit on messages | Built (7 December, `lane/settings-standing`; reaches `main` after review) |
 | General | Settings → The Overseer → "For every workspace" | New workspaces you open, until you change it there | Built (7 December, `lane/settings-standing`; reaches `main` after review) |
 
 **Precedence:** the narrowest word wins. A session you stopped, or whose "Keep going" you revoked, stays stopped under a
@@ -36,7 +36,7 @@ where marked. The first one is what exists today; the rest are the order in whic
 
 | # | Permission | What the Overseer does with it | Cap | Risk if wrong | Recommendation |
 |---|---|---|---|---|---|
-| 1 | Keep going on the plan | When a session stops with plan steps open, sends its draft: the next step, your practices quoted, KISS/DRY/SRP and the tests asked about | Messages per session (default 5) | Wasted turns; bounded by the cap | Built for a session; workspace and general levels now |
+| 1 | Keep going on the plan | When a session stops with plan steps open, sends its draft: the next step, your practices quoted, KISS/DRY/SRP and the tests asked about | No limit on messages (8 December; before, 5 per session by default): it stops and asks you after three follow-ups with no new tick, and after every ten | Wasted turns; bounded by the alert when follow-ups bring no tick | Built for a session; workspace and general levels now |
 | 2 | Ask for the checks | After the last tick, asks the session to run its tests and report what passed | 1 per plan | One extra turn | Next: cheap, and closes "written but not verified" |
 | 3 | Answer "shall I continue?" | When a session ends its turn with a yes/no question about continuing the plan, answers "yes, continue with step N" | Counts against 1 | A wrong yes; only for questions about the plan's own next step | Later, with the question shown to you first |
 | 4 | Retry after a failure | After a failed turn (a provider error, not a refusal), sends the same message once more | 1 per failure | A loop on a broken provider; capped at one | Later |
@@ -55,7 +55,7 @@ per day) is the right unit for permission 5 and should come with it; until then,
 
 - While a workspace permission is in force: a line under the header, "Overseer · keeps sessions going in this
   workspace · from your general settings · Take back", and each automatic message in the chat captioned "Overseer ·
-  sent on your behalf · under your workspace permission · 2 of 5 for this session", counting every message the
+  sent on your behalf · under your workspace permission · 2 of 10 for this session" (before 8 December, "2 of 5"), counting every message the
   Overseer sent that session by itself up to this one, its own "Keep going" included.
 - In Settings, each switch says what it does, what it costs, and that only you can change it.
 - In the ledger, each grant and revocation is a recorded fact with its level, its origin, its cap and its time, so

@@ -437,7 +437,7 @@ permission and up to a cap. It never approves anything.
 |---|---|
 | Timeline | ◆, amber, on the session's lane; on a row under the lane, an amber diamond for each thing recorded of it |
 | Conversation | On your side, violet, with a dashed violet line, headed **Overseer · sent on your behalf ·** the permission and its count |
-| Inspector | Under **SESSION COMMANDS**: *Overseer plan follow-up authorized · under your workspace permission, message 1 of 5 for this session* |
+| Inspector | Under **SESSION COMMANDS**: *Overseer plan follow-up authorized · under your workspace permission, message 1 of 10 for this session* (1 of 5 before 8 December) |
 
 <table>
 <tr><th>Mark</th><th>Means</th></tr>

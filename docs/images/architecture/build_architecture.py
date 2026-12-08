@@ -744,11 +744,12 @@ def draw(film: bool) -> str:
         T(746, 185, "are kept only when you approve them", cls="ts"),
     ])
     # Given once in Settings for the workspace (the take of 7 December), or Keep going for one session; the cap of five
-    # stopped Keep going on 8 December. Send once, Take back and the switch for every workspace: built, live run next.
+    # stopped Keep going on 8 December and was removed the same day: no limit on messages, an alert when follow-ups bring
+    # no tick. Send once, Take back and the switch for every workspace: built, live run next.
     box("permission", "ok", "b-you", 1386, 92, 478, 112, [
         T(1406, 118, "Your permission to the Overseer", 22, 600, TEXT, cls="tt"),
         T(1406, 141, "once in Settings for this workspace, or Keep", cls="ts"),
-        T(1406, 163, "going for one session; five messages by default", cls="ts"),
+        T(1406, 163, "going for one session; no limit on messages", cls="ts"),
     ], end_bottom=172)
     chip("send-back", "built", "b-you", 1402, 172, 446, 24, "Send once; Take back; every workspace", "live run next", size=16)
 
@@ -1419,7 +1420,7 @@ def desc() -> str:
             "inside the ledger name every mark. "
             f"You: the desktop app on Windows; {s('its window on macOS and Linux', first)}; the composer, where no agent "
             "approves and your sentence becomes the rule; your permission to the Overseer, given once in Settings for "
-            "this workspace or with Keep going for one session, five messages a session by default; "
+            "this workspace or with Keep going for one session, with no limit on messages; "
             f"{s('Send once, Take back and the permission for every workspace', built)}. "
             "The One Harness: Claude Code sessions started and driven by Constellate, the recorder, its words while it "
             "works, the checks on the file a session wrote, and a chat continued after a restart; "

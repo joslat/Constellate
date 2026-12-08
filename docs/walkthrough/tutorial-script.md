@@ -128,7 +128,7 @@ operating script typed the owner's words and pressed the buttons, on the owner's
 
 - `[24]` Session two will stop with steps left. Normally, you would type: go on, and where are the tests?
 - `[24]` Instead, in Settings, give the Overseer permission once, for this workspace.
-- `[25]` It is in force, capped at five messages per session, and recorded in the workspace's ledger, in Relate.
+- `[25]` It is in force, with no limit on messages, and recorded in the workspace's ledger, in Relate. If follow-ups bring no new tick, the Overseer stops and asks you.
 - `[26]` The view says so, with Take back beside it.
 - `[rec: build · session 2 at work, 4x]` Session two builds step one, then step two, ticks them, and stops.
 - `[27]` The Overseer reads the plan. Its draft comes from a fixed template, with no model.
