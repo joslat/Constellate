@@ -422,3 +422,12 @@ run log's `session/ended` line adds `stoppedForAnother`, and `session/release` n
 The chat of the released session says "Its Claude Code was stopped so that another session could start." Built on
 `lane/rehearsal-fixes`, from `main`; it reaches `main` only after the full app tests pass and an agent that did not write it has
 checked it.
+
+The independent check of the lane (8 December) found that the Start a session form opened with the last session's brief, ready
+to start it again, because the draft was let go only when that session's process ended. It is now let go once the session's
+start is in the ledger; a start that was refused or failed keeps it. Also from that check: a release that comes after the
+2-hour cap has stopped the process, while it is still exiting, is not counted as why it ended (the cap is); the line beside
+Start session… says what holds it in each state (a turn, a message or an end request waiting to be confirmed, an end under
+way, a chat resuming, and under the Overseer's Keep going or workspace permission what frees it); the Overseer's notice says
+the session's Claude Code was stopped so that another session could start, when your Start came first; and at Full detail the
+replay heading and breadcrumb use the workspace's name, as the title does.

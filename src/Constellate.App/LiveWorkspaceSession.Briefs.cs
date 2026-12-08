@@ -12,10 +12,12 @@ internal sealed record OwnedBriefOutcome(string TaskId, string SessionId, Claude
 internal sealed class OwnedProcessNotStartedException(Exception inner) : InvalidOperationException("Claude Code was not started.", inner);
 
 /// <summary>A start refused because the owned process that runs is at work, not idle: nothing was started, saved or stopped.</summary>
-internal sealed class OwnedProcessBusyException(string? session) : InvalidOperationException("Another owned Claude Code process is at work.")
+internal sealed class OwnedProcessBusyException(OwnedStart start) : InvalidOperationException("Another owned Claude Code process is at work.")
 {
+    /// <summary>What held the start back, as Start session… says it.</summary>
+    internal OwnedStart Start { get; } = start;
     /// <summary>The working session's name on screen ("Coding 1"), when it has one.</summary>
-    internal string? Session { get; } = session;
+    internal string? Session => Start.Session;
 }
 
 /// <summary>What Start session… does now (8 December, the rehearsal's finding 1).</summary>
@@ -31,9 +33,33 @@ internal enum OwnedStartState
     Unavailable
 }
 
+/// <summary>
+/// What a <see cref="OwnedStartState.Working"/> process is doing that keeps Start session… waiting (8 December, the independent
+/// check: the line said "is working" also when no turn ran).
+/// </summary>
+internal enum OwnedStartWait
+{
+    None,
+    /// <summary>A new session is starting: its ledger session is not open yet, or the idle one released for it has not exited.</summary>
+    Starting,
+    /// <summary>A turn runs, or a message for it is being saved or sent.</summary>
+    Turn,
+    /// <summary>A message for it was not confirmed and waits to be confirmed in its chat; no turn runs.</summary>
+    Retry,
+    /// <summary>Its end request was not confirmed and waits to be confirmed; no turn runs.</summary>
+    EndUnconfirmed,
+    /// <summary>Its end was sent, or its process is exiting.</summary>
+    Ending,
+    /// <summary>Its kept chat is resuming: Claude Code has not yet taken it up.</summary>
+    Resuming
+}
+
 /// <param name="Session">The name on screen ("Coding 1") of the session whose process is idle or at work, when it has one.</param>
 /// <param name="KeptChat">That session's chat is kept, so it can be resumed once its process has ended.</param>
-internal sealed record OwnedStart(OwnedStartState State, string? Session = null, bool KeptChat = false);
+/// <param name="SessionId">That session's id, when it has one.</param>
+/// <param name="Wait">For <see cref="OwnedStartState.Working"/>: what it is doing.</param>
+internal sealed record OwnedStart(OwnedStartState State, string? Session = null, bool KeptChat = false, string? SessionId = null,
+    OwnedStartWait Wait = OwnedStartWait.None);
 
 /// <summary>Why an owned process of this run of the app ended, as its owner saw it (8 December, U3's check, item a).</summary>
 internal enum OwnedProcessEndKind
@@ -138,12 +164,39 @@ public sealed partial class LiveWorkspaceSession
                 if (!SupportsBriefs || closed || briefCleanupUnconfirmed || briefEnd?.IsCompleted == false || keptChatEnd?.IsCompleted == false ||
                     latestBrief?.IsCompleted != false || ledger?.Controller is not { FollowingLive: true, FeedAvailable: true } current)
                     return new(OwnedStartState.Unavailable);
-                if (releasedBrief is not null) return new(OwnedStartState.Working);
+                if (releasedBrief is not null) return new(OwnedStartState.Working, Wait: OwnedStartWait.Starting);
                 var session = activeBriefSession is { } id ? current.Scene.Sessions.GetValueOrDefault(id) : null;
                 var kept = session is not null && (keptChats.ContainsKey(session.Id) || ownedLaunches.GetValueOrDefault(session.Id)?.KeepChat == true);
-                return new(CanReleaseActiveBrief ? OwnedStartState.EndsIdle : OwnedStartState.Working, session?.Name, kept);
+                return CanReleaseActiveBrief
+                    ? new(OwnedStartState.EndsIdle, session?.Name, kept, session?.Id)
+                    : new(OwnedStartState.Working, session?.Name, kept, session?.Id, WaitLocked(session));
             }
         }
+    }
+
+    /// <summary>What the owned process that runs is doing, when it cannot be ended for a new session now.</summary>
+    private OwnedStartWait WaitLocked(SessionNode? session)
+    {
+        var interaction = activeBriefInteraction;
+        if (session is null || interaction is null) return OwnedStartWait.Starting;
+        if (endDispatched || interaction.Closed || interaction.Released) return OwnedStartWait.Ending;
+        if (pendingEnd is not null) return OwnedStartWait.EndUnconfirmed;
+        // A message being saved or sent is the start of a turn; one whose save was not confirmed waits for the owner.
+        if (originalSessionCommand?.IsCompleted == false) return OwnedStartWait.Turn;
+        if (pendingSessionCommand is not null) return OwnedStartWait.Retry;
+        if (resumingChat == session.Id && !interaction.InputAcknowledged) return OwnedStartWait.Resuming;
+        return OwnedStartWait.Turn;
+    }
+
+    /// <summary>
+    /// This session's process was released so that another session could start: it is ending so, or it ended so and no process
+    /// runs for it since (8 December, the independent check: the Overseer's notice says so instead of "could not be sent").
+    /// </summary>
+    internal bool StoppedForAnother(string session)
+    {
+        lock (sync)
+            return releasedBrief == session || processEnds.GetValueOrDefault(session)?.Kind == OwnedProcessEndKind.StoppedForAnother &&
+                !(activeBriefSession == session && latestBrief?.IsCompleted == false);
     }
 
     /// <summary>Start session… can be pressed: a session starts now, or after the idle process is ended.</summary>
@@ -201,7 +254,7 @@ public sealed partial class LiveWorkspaceSession
         {
             if (briefAttempts.TryGetValue(request.Task.SessionId, out var original)) return original;
             var start = BriefStart;
-            if (start.State == OwnedStartState.Working) throw new OwnedProcessBusyException(start.Session);
+            if (start.State == OwnedStartState.Working) throw new OwnedProcessBusyException(start);
             if (start.State != OwnedStartState.Ready && start.State != OwnedStartState.EndsIdle)
                 throw new InvalidOperationException("An owned task session cannot start at this position.");
             ct.ThrowIfCancellationRequested();
@@ -210,7 +263,8 @@ public sealed partial class LiveWorkspaceSession
             {
                 // Under the same lock that admits a message to it: once released, the process takes none, so no message can reach
                 // a process that is being stopped, and a message already under way kept it from being released.
-                if (!activeBriefInteraction!.TryRelease()) throw new OwnedProcessBusyException(start.Session);
+                if (!activeBriefInteraction!.TryRelease())
+                    throw new OwnedProcessBusyException(start with { State = OwnedStartState.Working, Wait = OwnedStartWait.Turn });
                 previous = latestBrief;
                 releasedBrief = activeBriefSession;
                 RunLog.Info("session", "release", "An idle Claude Code session is being stopped so that another can start.",

@@ -463,6 +463,55 @@ public sealed class ClaudeBriefInteractionTests
         finally { root.Delete(recursive: true); }
     }
 
+    /// <summary>
+    /// The independent check of 8 December: a release that comes after the cap has stopped the process, while it is still exiting
+    /// and so still seen as waiting for a message, is not why it ended. The release holds (the new session waits for that exit),
+    /// and the result says the cap stopped it, so its chat says so, not "stopped so that another session could start".
+    /// </summary>
+    [Fact]
+    public async Task AReleaseAfterTheCapStoppedTheProcessDoesNotChangeWhyItEnded()
+    {
+        var root = Directory.CreateTempSubdirectory("constellate-interaction-release-cap-");
+        using var deadline = new CancellationTokenSource(TimeSpan.FromSeconds(60));
+        var ct = deadline.Token;
+        try
+        {
+            var binding = StandardCliProtocolTests.Binding();
+            var dotnet = StandardCliRunTests.Dotnet();
+            var interaction = new ClaudeBriefSession();
+            var options = new StandardCliOptions(StandardCliHarness.ClaudeCode, dotnet, dotnet,
+                typeof(MindHost).Assembly.Location, Path.Combine(root.FullName, "owned-runs"), "task:controlled", binding)
+            {
+                Timeout = TimeSpan.FromSeconds(8),
+                ExecutablePrefix = [typeof(SyntheticCliProgram).Assembly.Location, "--synthetic-brief-interactive", root.FullName, "idle-exit-held"]
+            };
+            var seq = 0;
+            var run = ClaudeBriefRun.ExecuteAsync(new(options, root.CreateSubdirectory("checkout").FullName, Initial, ClaudeBriefModel.Sonnet)
+                { Interaction = interaction, IdleLimit = TimeSpan.FromMinutes(10) }, (item, _) =>
+                {
+                    var next = Interlocked.Increment(ref seq);
+                    return Task.FromResult(new RecordedEvent(item with { Seq = next }, new("receipt-" + next, item.Workspace, item.SourceId, next),
+                        new(SceneEventValidation.ValidatePayload(item) ? ProjectionDisposition.Applied : ProjectionDisposition.RawOnly,
+                            ExportStatus.NotApplicable, false)));
+                }, ct);
+            await UntilAsync(() => interaction.Activity.CanFollowUp, ct);
+            // The cap stops it: its input is closed, and it has not exited yet.
+            await UntilAsync(() => File.Exists(Path.Combine(root.FullName, "eof-observed")), ct);
+            Assert.False(run.IsCompleted);
+            Assert.True(interaction.CanRelease);
+            Assert.True(interaction.TryRelease());
+            Assert.True(interaction.Released);
+            await File.WriteAllTextAsync(Path.Combine(root.FullName, "exit-now"), "", ct);
+
+            var result = await run.WaitAsync(ct);
+            Assert.Equal(StandardCliOutcome.Cancelled, result.ProcessOutcome);
+            Assert.True(result.TimeLimitReached);
+            Assert.False(result.IdleLimitReached);
+            Assert.False(result.ReleasedWhileIdle);
+        }
+        finally { root.Delete(recursive: true); }
+    }
+
     /// <summary>An idle limit needs the conversation it counts on; a cap above three minutes is for an interactive brief only.</summary>
     [Fact]
     public async Task AnIdleLimitNeedsAnInteractionAndALongCapNeedsAnInteractiveBrief()
@@ -509,6 +558,14 @@ public sealed class ClaudeBriefInteractionTests
             return 0;
         }
         Result(true);
+        if (mode == "idle-exit-held")
+        {
+            // It waits for a message until its input closes, then exits only when the test says so, or when it is killed.
+            while (await Console.In.ReadLineAsync() is not null) { }
+            await File.WriteAllTextAsync(Path.Combine(root, "eof-observed"), "");
+            await UntilAsync(() => File.Exists(Path.Combine(root, "exit-now")), CancellationToken.None);
+            return 0;
+        }
         var follow = await ReadAsync();
         if (!Matches(follow, FollowUp, NativeSession)) return 45;
         if (mode == "idle")

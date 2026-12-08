@@ -256,6 +256,11 @@ public sealed class LiveWorkflowTests
             Assert.StartsWith("Constellate — " + owner.ConfiguredWorkspaceName + " · ", window.Title, StringComparison.Ordinal);
             Assert.EndsWith(" replay", window.Title, StringComparison.Ordinal);
             Assert.DoesNotContain(owner.Workspace, window.Title, StringComparison.Ordinal);
+            // So do the heading and the breadcrumb at Full detail (the independent check of 8 December saw "live:…" there).
+            Find<Avalonia.Controls.Primitives.ToggleButton>(window, "FullDetail").RaiseEvent(new Avalonia.Interactivity.RoutedEventArgs(Button.ClickEvent)); Settle();
+            Assert.Equal(owner.ConfiguredWorkspaceName, Find<TextBlock>(window, "ViewHeading").Text);
+            Assert.Equal("Constellate  ›  " + owner.ConfiguredWorkspaceName, Find<TextBlock>(window, "ScopeBreadcrumb").Text);
+            Find<Avalonia.Controls.Primitives.ToggleButton>(window, "EssentialDetail").RaiseEvent(new Avalonia.Interactivity.RoutedEventArgs(Button.ClickEvent)); Settle();
             owner.Controller.ReturnToLive(); Settle();
             Assert.StartsWith("Constellate — " + owner.ConfiguredWorkspaceName + " · ", window.Title, StringComparison.Ordinal);
             Assert.EndsWith(" live", window.Title, StringComparison.Ordinal);

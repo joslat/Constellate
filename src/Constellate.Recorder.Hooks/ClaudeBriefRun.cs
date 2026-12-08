@@ -134,9 +134,12 @@ public static class ClaudeBriefRun
         var runToken = runDeadline.Token;
         // The idle limit: the process is stopped as at the run's time limit once it has waited that long for a message after its
         // last turn ended (8 December). A turn under way is never stopped by it. Its owner may also release it while it is idle,
-        // to start another session: it is stopped the same way. Whichever comes first is why it was stopped.
-        const int ByIdleLimit = 1, ByRelease = 2;
+        // to start another session: it is stopped the same way. Whichever comes first is why it was stopped. The run's own
+        // deadline, its cap or its owner's stop, counts too: a release that comes once the cap has stopped the process, while it is
+        // still exiting, waits for that exit like any other but is not why it ended (8 December, the independent check).
+        const int ByIdleLimit = 1, ByRelease = 2, ByDeadline = 3;
         var stoppedBy = 0;
+        using var deadlineCause = runToken.Register(() => Interlocked.CompareExchange(ref stoppedBy, ByDeadline, 0));
         void StopIdle(int cause)
         {
             if (Interlocked.CompareExchange(ref stoppedBy, cause, 0) != 0) return;

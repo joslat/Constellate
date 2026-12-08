@@ -459,12 +459,13 @@ public sealed partial class MainWindow : Window
         var narrative = ReplayNarrative.For(scene, PackagedRecording, _controller.HarnessFilter);
         var currentContext = _workspace is not null && !_controller.IsReplay;
         var recording = _controller.Document.RecordingContext;
-        var workspaceName = currentContext ? _workspace!.ConfiguredWorkspaceName : recording is not null ? recording.WorkspaceName : scene.WorkspaceName;
+        // A live workspace goes by its configured name in replay too (8 December): its ledger's recorded name is its id ("live:…").
+        var workspaceName = _workspace?.ConfiguredWorkspaceName ?? (recording is not null ? recording.WorkspaceName : scene.WorkspaceName);
         // The configured checkpoint task is named only where the demo applies; a workspace of the owner's own has no such task.
         var task = currentContext ? CheckpointDemoApplies ? _workspace!.TaskId : null : scene.Task;
         // The window of a live workspace is titled with the workspace's name in replay too, as it is live (8 December): the
         // recorded name of a connected ledger is its id ("live:…"), which names no workspace a person would know.
-        Title = "Constellate — " + (_workspace?.ConfiguredWorkspaceName ?? workspaceName) + " · " + _controller.Document.OriginLabel.ToLowerInvariant() +
+        Title = "Constellate — " + workspaceName + " · " + _controller.Document.OriginLabel.ToLowerInvariant() +
             (_controller.IsReplay ? " replay" : " live");
         _mode.Text = !_controller.IsConnected ? "◷ Replay" : !_controller.FeedAvailable ? "○ Connection unavailable"
             : _controller.FollowingLive ? "● Live" : "◷ Replay · connected";

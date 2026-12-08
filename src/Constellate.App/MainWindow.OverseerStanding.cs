@@ -280,8 +280,10 @@ public sealed partial class MainWindow
                     ? SubmitOwnedCommand(workspace, session, draft.Prompt, retry: false, plan: draft, keepChatFocus: true) : null;
                 if (sending is null)
                 {
-                    LogOverseerStop(session.Id, "next message could not be sent", "workspace");
-                    EndWorkspaceRun(run, "The Overseer stopped: the next message could not be sent.");
+                    // Your Start came first: the session's idle process was stopped for the new session (8 December).
+                    var released = workspace.StoppedForAnother(session.Id);
+                    LogOverseerStop(session.Id, released ? StoppedForAnotherReason : "next message could not be sent", "workspace");
+                    EndWorkspaceRun(run, "The Overseer stopped: " + (released ? StoppedForAnotherWords : "the next message could not be sent."));
                     return;
                 }
                 // A message the ledger or the session did not take ends the run for this session. Nothing is sent again on a guess.

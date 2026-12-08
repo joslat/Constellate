@@ -389,7 +389,10 @@ no new message, and at most the longest time after it started, however busy it i
 the idle limit. One such process runs at a time. While it waits for a message, **Start session…** can still be pressed: the
 form says *Starting this ends Coding 1's idle Claude Code*, and starting first ends it as the idle limit would. A kept chat
 can be resumed later; a chat that was not kept ends with its process, and its task can be continued. While a turn runs,
-**Start session…** waits, and the line beside it says why. When a process has ended, its chat says why (the idle limit,
+**Start session…** waits, and the line beside it says why: a turn, a message or an end request waiting to be confirmed, an
+end under way, or a chat resuming. Under the Overseer's *Keep going* a new turn follows each one at once, so the line says
+that revoking it frees **Start session…**. The form opens empty once the last session has started; a brief whose session did
+not start stays in it. When a process has ended, its chat says why (the idle limit,
 the longest time, stopped for another session, stopped, or exited) and what its message box does next.
 
 **Display.** *Essential* keeps warnings, exact words and approval controls; *Full detail* adds identifiers, audit

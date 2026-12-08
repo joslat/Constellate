@@ -26,7 +26,7 @@ public sealed partial class ChatResumeTests
         await using var chat = await Chat.OpenAsync(output);
         await chat.StartSessionAsync(keepChat: true);
         var first = chat.Session;
-        Assert.Equal(new OwnedStart(OwnedStartState.EndsIdle, "Coding 1", KeptChat: true), chat.Owner.BriefStart);
+        Assert.Equal(new OwnedStart(OwnedStartState.EndsIdle, "Coding 1", KeptChat: true, first.Id), chat.Owner.BriefStart);
 
         // The form says, before you press, what starting does. Cancelling it stops nothing.
         Click(chat.Window, "StartOwnedSession");
@@ -100,7 +100,7 @@ public sealed partial class ChatResumeTests
             "the turn was under way");
 
         const string Working = "Coding 1 is working; you can start another session when its turn ends.";
-        Assert.Equal(new OwnedStart(OwnedStartState.Working, "Coding 1", KeptChat: true), chat.Owner.BriefStart);
+        Assert.Equal(new OwnedStart(OwnedStartState.Working, "Coding 1", KeptChat: true, first.Id, OwnedStartWait.Turn), chat.Owner.BriefStart);
         var start = Find<Button>(chat.Window, "StartOwnedSession");
         Assert.True(start.IsEffectivelyVisible);
         Assert.False(start.IsEffectivelyEnabled);
@@ -199,6 +199,144 @@ public sealed partial class ChatResumeTests
             SetField(owner, "latestBrief", running);
             Settle();
         }
+    }
+
+    /// <summary>
+    /// The independent check of 8 December: with Start session… offered while a session idles, the form opened with that session's
+    /// brief, ready to start it again. The brief is let go once its session's start is in the ledger; a start refused because the
+    /// session that ran began a turn first, and a start that failed, keep it, and the next start that does begin lets it go.
+    /// </summary>
+    [AvaloniaFact]
+    public async Task TheFormOpensEmptyWhileTheLastSessionIdlesAndABriefThatDidNotStartIsKept()
+    {
+        await using var chat = await Chat.OpenAsync(output);
+        await chat.StartSessionAsync(keepChat: true);
+        var first = chat.Session;
+        var owner = chat.Owner;
+        Assert.Equal(OwnedStartState.EndsIdle, owner.BriefStart.State);
+
+        var form = OpenForm(chat);
+        Assert.True(string.IsNullOrEmpty(Find<TextBox>(form, "OwnedSessionBriefInput").Text));
+        Assert.False(Find<Button>(form, "ConfirmOwnedSession").IsEffectivelyEnabled);
+        // The owner writes the next brief and closes the form for now: the words are kept.
+        Find<TextBox>(form, "OwnedSessionBriefInput").Text = SecondBrief;
+        Settle();
+        Click(form, "CancelOwnedSession");
+        form = OpenForm(chat);
+        Assert.Equal(SecondBrief, Find<TextBox>(form, "OwnedSessionBriefInput").Text);
+        Click(form, "CancelOwnedSession");
+
+        // Start Claude Code was pressed while it idled, and your message began a turn before the start: it is refused, the brief kept.
+        var refused = owner.CaptureBrief(SecondBrief, ClaudeBriefModel.Sonnet, ruleReadOnly: true);
+        chat.Control(ControlledOwnedClaudeChild.HoldFile(2));
+        Click(chat.Window, "OpenConversationSession");
+        Find<TextBox>(chat.Window, "OwnedFollowUpInput").Text = FirstFollowUp;
+        Settle();
+        Click(chat.Window, "SendOwnedFollowUp");
+        await chat.UntilAsync(() => chat.Controller.Scene.SessionCommandFacts.Any(fact => fact.Fact == SessionCommandEvent.InputEcho),
+            "the turn was under way");
+        Begin(chat, refused);
+        await chat.UntilAsync(() => GetField(chat.Window, "_briefStatus") is string said && said.StartsWith("Claude Code was not started", StringComparison.Ordinal),
+            "the refused start was said");
+        Assert.Equal("Claude Code was not started: Coding 1 is working; you can start another session when its turn ends. Your brief is kept.",
+            GetField(chat.Window, "_briefStatus"));
+        Assert.Single(chat.Launches());
+        Assert.Single(chat.Controller.Scene.Sessions);
+        chat.Control(ControlledOwnedClaudeChild.ReleaseFile(2));
+        await chat.UntilAsync(() => owner.BriefStart.State == OwnedStartState.EndsIdle, "the turn ended");
+        form = OpenForm(chat);
+        Assert.Equal(SecondBrief, Find<TextBox>(form, "OwnedSessionBriefInput").Text);
+        Click(form, "CancelOwnedSession");
+
+        // A start whose launch failed keeps it too.
+        var failed = owner.CaptureBrief(SecondBrief, ClaudeBriefModel.Sonnet, ruleReadOnly: true);
+        var launch = new TaskCompletionSource<OwnedBriefOutcome>(TaskCreationOptions.RunContinuationsAsynchronously);
+        ((Dictionary<string, Task<OwnedBriefOutcome>>)GetField(owner, "briefAttempts")!)[failed.Task.SessionId] = launch.Task;
+        Begin(chat, failed);
+        launch.SetException(new OwnedProcessNotStartedException(new IOException("not launched")));
+        await chat.UntilAsync(() => (string?)GetField(chat.Window, "_briefStatus") == "Claude Code was not started.", "the failed start was said");
+        form = OpenForm(chat);
+        Assert.Equal(SecondBrief, Find<TextBox>(form, "OwnedSessionBriefInput").Text);
+
+        // Started for real: once the new session is in the ledger, the form opens empty again while it idles.
+        Find<RadioButton>(form, "OwnedSessionNewTask").IsChecked = true;
+        Find<CheckBox>(form, "OwnedSessionRuleReadOnly").IsChecked = true;
+        Settle();
+        Click(form, "ConfirmOwnedSession");
+        await chat.UntilAsync(() => chat.Controller.Scene.Sessions.Count == 2 && owner.BriefStart is { State: OwnedStartState.EndsIdle, Session: "Coding 2" },
+            "the second session idles");
+        Assert.Equal(new[] { Brief, FirstFollowUp, SecondBrief }, chat.Messages());
+        Assert.NotEqual(first.Id, chat.Session.Id);
+        form = OpenForm(chat);
+        Assert.True(string.IsNullOrEmpty(Find<TextBox>(form, "OwnedSessionBriefInput").Text));
+        Click(form, "CancelOwnedSession");
+    }
+
+    /// <summary>
+    /// The independent check of 8 December: the line beside Start session… said "is working" also when no turn ran. It now says what
+    /// holds the start: a message that was not confirmed, an end request that was not confirmed, an end under way, a chat resuming.
+    /// </summary>
+    [AvaloniaFact]
+    public async Task TheLineBesideStartSessionSaysWhatHoldsItWhenNoTurnRuns()
+    {
+        await using var chat = await Chat.OpenAsync(output);
+        await chat.StartSessionAsync(keepChat: true);
+        var first = chat.Session;
+        var owner = chat.Owner;
+        Assert.Equal(OwnedStartState.EndsIdle, owner.BriefStart.State);
+
+        // The app's own state in each case, set here and put back: what the window shows for it is under test.
+        Holds("pendingSessionCommand", Host(owner).WorkspaceTasks.CaptureFollowUp(first.Task!, first.Id, FirstFollowUp), OwnedStartWait.Retry,
+            "Coding 1 has a message that was not confirmed: confirm it in its chat, or end that session, before you start another.");
+        Holds("pendingEnd", Host(owner).WorkspaceTasks.CaptureEndRequest(first.Task!, first.Id), OwnedStartWait.EndUnconfirmed,
+            "Coding 1’s end request was not confirmed: confirm it in its Inspector before you start another session.");
+        Holds("endDispatched", true, OwnedStartWait.Ending, "Coding 1 is ending; you can start another session once its Claude Code has exited.");
+        var running = GetField(owner, "activeBriefInteraction");
+        SetField(owner, "activeBriefInteraction", ClaudeBriefSession.Continue("native-not-acknowledged"));
+        try
+        {
+            Holds("resumingChat", first.Id, OwnedStartWait.Resuming,
+                "Coding 1’s chat is resuming; you can start another session once Claude Code is ready for it.");
+        }
+        finally { SetField(owner, "activeBriefInteraction", running); }
+        Redraw(chat);
+        Assert.Equal(OwnedStartState.EndsIdle, owner.BriefStart.State);
+        Assert.True(Find<Button>(chat.Window, "StartOwnedSession").IsEffectivelyEnabled);
+
+        void Holds(string field, object value, OwnedStartWait wait, string line)
+        {
+            var before = GetField(owner, field);
+            SetField(owner, field, value);
+            try
+            {
+                Redraw(chat);
+                Assert.Equal(new OwnedStart(OwnedStartState.Working, "Coding 1", KeptChat: true, first.Id, wait), owner.BriefStart);
+                var start = Find<Button>(chat.Window, "StartOwnedSession");
+                Assert.False(start.IsEffectivelyEnabled);
+                Assert.Equal(line, Find<TextBlock>(chat.Window, "OwnedSessionStatus").Text);
+                Assert.Equal(line, ToolTip.GetTip(start));
+            }
+            finally { SetField(owner, field, before); }
+        }
+    }
+
+    private static Window OpenForm(Chat chat)
+    {
+        Click(chat.Window, "StartOwnedSession");
+        return Assert.Single(chat.Window.OwnedWindows, dialog => dialog.Name == "OwnedSessionForm");
+    }
+
+    /// <summary>As the form does once Start Claude Code is pressed, for a request taken while the session idled.</summary>
+    private static void Begin(Chat chat, OwnedBriefRequest request)
+    {
+        typeof(MainWindow).GetMethod("BeginBrief", BindingFlags.Instance | BindingFlags.NonPublic)!.Invoke(chat.Window, [chat.Owner, request]);
+        Settle();
+    }
+
+    private static void Redraw(Chat chat)
+    {
+        typeof(MainWindow).GetMethod("Refresh", BindingFlags.Instance | BindingFlags.NonPublic)!.Invoke(chat.Window, [chat.Window, EventArgs.Empty]);
+        Settle();
     }
 
     private static object? GetField(object owner, string name) =>

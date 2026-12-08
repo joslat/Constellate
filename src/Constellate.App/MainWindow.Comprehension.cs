@@ -100,8 +100,11 @@ public sealed partial class MainWindow
         }
         else if (_controller.View != ReplayView.Presence)
         {
-            _heading.Text = scene.Task ?? scene.WorkspaceName;
-            _breadcrumb.Text = "Constellate  ›  " + scene.WorkspaceName + (scene.Task is null ? "" : "  ›  " + scene.Task);
+            // A live workspace goes by its configured name, in replay too: the recorded name of its ledger is its id ("live:…"),
+            // which names no workspace a person would know (8 December, as Essential and the window title already do).
+            var workspaceName = _workspace?.ConfiguredWorkspaceName ?? scene.WorkspaceName;
+            _heading.Text = scene.Task ?? workspaceName;
+            _breadcrumb.Text = "Constellate  ›  " + workspaceName + (scene.Task is null ? "" : "  ›  " + scene.Task);
         }
         _source.Text = _fullDetails ? _sourceFull : _sourceEssential;
         // Essential keeps one caveat line under the header. The Control line's caveat, a recording's history state and the
