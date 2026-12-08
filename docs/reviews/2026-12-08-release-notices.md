@@ -1,0 +1,237 @@
+# Release notices: the four open items
+
+8 December 2026. Every download's `notices/dependency-notices.json` says `ReleaseReady: false` and lists four
+Unresolved items. For each item this review sets down which shipped files it concerns, the licence each carries as the
+package or the file itself states it, what Constellate uses it for, and the options. The licence questions are the
+owner's: each item ends with a recommendation, not a decision. Nothing in the downloads' licences was changed.
+
+Since `cd11083` the four downloads carry the same notices, written by one function,
+`Write-ReplayKitNotices` in [tools/release/ReplayKit.Notices.ps1](../../tools/release/ReplayKit.Notices.ps1), and
+[release.yml](../../.github/workflows/release.yml) stops before it builds while an item is open, unless the run is
+started with `accept-open-notices=true`. The release notes then say that the review was open and list the items.
+
+## How the evidence was gathered
+
+| What | How | Result |
+| --- | --- | --- |
+| Windows download | `New-Bundle.ps1 -RuntimeIdentifier win-x64` from clean `cd11083` | 611 files; 69 notice files and `dependency-notices.json` byte-identical to the same build from `52e694d` |
+| Its recorded run | `Test-Bundle.ps1` on the zip | `PASSED`: store recording, 22 events, 24 rows, said by you, no window |
+| macOS downloads | `New-Bundle.ps1 -RuntimeIdentifier osx-arm64` and `osx-x64` on Windows | Layout only: 595 files each, 62 notice files each; they do not run off a Mac |
+| Without the Copilot SDK | `GitHub.Copilot.SDK.dll` deleted from a copy of the extracted Windows download, then the check `Test-Bundle.ps1` runs: `Constellate.exe --verify-replay --recording .\Story\recordings\first-live-claude\manifest.json --moment Passing` | Exit 0, 22 events, 24 rows passed, said by you, no window |
+| Without QuestPDF | `QuestPDF.dll`, its six native DLLs and `LatoFont/` deleted from another copy, same check | Exit 0, same report |
+| Licences | The `.nuspec` and licence files of each package in the NuGet folder; `inventory.json` in Relate's notice archive | Quoted below |
+| Who uses what | Assembly references of every shipped `.dll`, read with `System.Reflection.Metadata`; `grep` of `src/` | Below |
+| macOS native links | The load commands (`LC_LOAD_DYLIB`) of each `.dylib`, read from the Mach-O files | Below |
+
+## 1. Relate per-binary dependency confirmation and other bundled native dependencies
+
+### The files
+
+| Download | Relate | Other native files, with the package each comes from |
+| --- | --- | --- |
+| Windows | `relate/relate-windows-amd64.exe` | `libSkiaSharp.dll` (SkiaSharp.NativeAssets.Win32 3.119.4), `libHarfBuzzSharp.dll` (HarfBuzzSharp.NativeAssets.Win32 8.3.1.3), `av_libglesv2.dll` (Avalonia.Angle.Windows.Natives 2.1.27548.20260419), and the runtime's own: `coreclr.dll`, `clrjit.dll`, `clrgc.dll`, `hostfxr.dll`, `hostpolicy.dll`, `System.IO.Compression.Native.dll` and others (Microsoft.NETCore.App.Runtime.win-x64 and Microsoft.AspNetCore.App.Runtime.win-x64 10.0.14) |
+| macOS | `Constellate.app/Contents/Resources/relate/relate-darwin-arm64` (or `-amd64`) | `libSkiaSharp.dylib`, `libHarfBuzzSharp.dylib` (the `.macOS` packages, same versions), `libAvaloniaNative.dylib` (Avalonia.Native 12.1.6), `libcoreclr.dylib` and the runtime's other `.dylib` files (the `osx-*` runtime packs, 10.0.14) |
+| Linux | `relate/relate-linux-amd64` | `libSkiaSharp.so`, `libHarfBuzzSharp.so` (the `.Linux` packages) and the runtime's `.so` files; from the packages, no Linux build here |
+
+QuestPDF's native files are item 3.
+
+### Their licences
+
+- **Relate 1.0.1**: Apache-2.0, `notices/Relate/1.0.1/LICENSE` (the tagged upstream file, SHA-256 `AC87D12E…FAB3`). Its
+  source dependency notices, `notices/Relate/1.0.1/source-dependency-notices.zip`, hold 420 files for 210 crate
+  versions. The archive's `inventory.json` gives each crate's licence expression. By count: `MIT OR Apache-2.0` 117,
+  `MIT` 24, `Apache-2.0` 15, `Apache-2.0 OR MIT` 14, `MIT/Apache-2.0` 12, `BSD-3-Clause` 4,
+  `Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT` 4, `Unlicense OR MIT` 3, `BSL-1.0` 2, `ISC` 2,
+  `Apache-2.0 OR ISC OR MIT` 2, `BSD-2-Clause OR Apache-2.0 OR MIT` 2, and one each of `0BSD OR MIT OR Apache-2.0`,
+  `Zlib`, `MIT OR Zlib OR Apache-2.0`, `Apache-2.0 AND ISC` (ring), `Apache-2.0 OR BSL-1.0`, `Apache-2.0/MIT`,
+  `Zlib OR Apache-2.0 OR MIT`, `(MIT OR Apache-2.0) AND Unicode-3.0` and `CDLA-Permissive-2.0`. None is copyleft. The
+  same file says `binaryLinkMapAvailable: false` and `redistributionReviewComplete: false`: the notices cover each
+  target's source graph (214 to 220 crate versions), a superset of what each binary links. The Windows binary's
+  embedded source paths name 75 crate versions, all inside that graph
+  ([earlier review](2026-12-03-relate-source-notices.md)). Relate needs the host's `VCRUNTIME140.dll` on Windows, which
+  the downloads do not ship ([host review](2026-12-03-relate-binary-host-requirements.md)).
+- **SkiaSharp and HarfBuzzSharp native packages**: `MIT` in each `.nuspec`. Each ships `LICENSE.txt` and the same
+  2,716-line `THIRD-PARTY-NOTICES.txt`, both copied to `notices/<package>/<version>/`. Its sections: ANGLE, HarfBuzz,
+  skia, etc1, gif, libpng, DNG SDK, expat, freetype, ICU, imgui, jsoncpp, libjpeg-turbo, libwebp, libmicrohttpd, piex,
+  sdl, sfntly, SPIR-V Headers, SPIR-V Tools and zlib. The libmicrohttpd section is LGPL-2.1, or eCos without HTTPS. No
+  `MHD_` or `microhttpd` string occurs in `libSkiaSharp.dll`, `.dylib` or `.so`: that suggests, but does not prove,
+  that it is not linked and the section is there because it is in Skia's third-party tree.
+- **Avalonia.Angle.Windows.Natives**: licence file `LICENSE`, ANGLE's BSD-style text ("Copyright 2018 The ANGLE
+  Project Authors"), shipped as `notices/Avalonia.Angle.Windows.Natives/2.1.27548.20260419/LICENSE`. Windows only.
+- **Avalonia.Native 12.1.6**: `MIT`, `notices/Avalonia/12.1.6/licence.md`.
+- **The .NET runtime packs 10.0.14**: `MIT`; `LICENSE.TXT` and `THIRD-PARTY-NOTICES.TXT` in
+  `notices/Microsoft.NETCore.App.Runtime.<rid>/10.0.14/`, and the ASP.NET Core pack's beside them.
+- **What the macOS libraries load**: `libSkiaSharp.dylib`, `libHarfBuzzSharp.dylib` and `libAvaloniaNative.dylib`
+  load only system frameworks and `/usr/lib` libraries (`libc++`, `libSystem`, `libobjc`). No other third-party
+  library comes with them.
+
+### What uses it
+
+Everything. The recorded run starts the bundled Relate, and so does live mode. Skia, HarfBuzz, ANGLE and
+Avalonia.Native draw the window. The runtime runs the app.
+
+### Options
+
+- **Ship it with its notices, as now.** Open: Relate's exact per-binary link maps, and whether every component that
+  Skia's notice names is linked. Shipping a superset of notices when link maps are unavailable is the usual practice.
+- **Leave it out.** Not possible: without Relate there is no store, without Skia no window.
+- **Replace it.** A later Relate release with its own binary notices would replace the source-derived archive. The pin
+  stays 1.0.1 for the submission.
+
+**Recommendation: ship with the notices as they are and close the item.** Every Relate crate licence is permissive and
+its text ships; the native packages' own notice files ship unchanged. Record the superset as the accepted basis.
+
+## 2. Managed Copilot SDK notices and redistribution review
+
+### The files
+
+`GitHub.Copilot.SDK.dll` 1.0.31, 21,889,536 bytes, SHA-256 `AD9D1BF6…EA07`: the same managed assembly in every
+download, beside the app (Windows at the top, Linux in `app/`, macOS in `Contents/MacOS/`). The downloaded Copilot CLI
+is not shipped: every download is published with `-p:CopilotSkipCliDownload=true`, and
+`Assert-ReplayKitReplayOnlyPayload` refuses its files.
+
+### Its licence
+
+The package's `.nuspec` says `<license type="expression">MIT</license>`, with
+`<copyright>Copyright (c) Microsoft Corporation. All rights reserved.</copyright>`, project
+`https://github.com/github/copilot-sdk` and repository `github/copilot-agent-runtime` at commit `6bbff9d…`. Its README
+ends `## License` / `MIT`. The package holds no licence file. The downloads ship the publisher's MIT text from the
+public repository's `v1.0.31` tag, "Copyright GitHub, Inc.", as `notices/GitHub.Copilot.SDK/1.0.31/LICENSE`
+(SHA-256 `2510B446…34F7`; [reuse record](../reuse.md#4-december-managed-copilot-sdk-notice)). Still unverified: that
+the build repository named in the package is the same source as the public one.
+
+### What uses it
+
+Only `Constellate.Recorder.Ahp.dll` (the Copilot coding runs: `CopilotCodingRun`, `CopilotSdkMindBridge`,
+`SdkCodingRunRuntime`) and `Constellate.Budget.dll` (the Copilot allowance: `StrictCopilotQuotaReader`) reference it.
+The demo and the recorded run are Claude Code. With the DLL deleted, the recorded-run check still passed (above).
+
+Not established: the window and live mode with Claude Code. `LiveWorkspaceSession.cs:132` chooses
+`new LiveClaudeCodingRun(inputs)` or `new LiveCodingRun(inputs)` in one expression, and `LiveCodingRun`'s fields are the
+Copilot types of `Constellate.Recorder.Ahp`. `LiveWorkspaceSession.Allowance.cs:42` calls `StrictCopilotQuotaReader`
+for a Copilot source. Only a run shows whether the runtime loads the SDK on those paths when Copilot is not used.
+
+### Options
+
+- **Ship it with its MIT notice, as now.**
+- **Leave it out** of the downloads. The Copilot harness and the Copilot allowance stop working. Before that, the
+  window and a live Claude Code run must be shown to start without the DLL.
+- **Replace it**: a build profile that compiles the Copilot path out of `Constellate.Recorder.Ahp` and
+  `Constellate.Budget`. This is a change to the app, with the full app tests.
+
+**Recommendation: ship it with its MIT notice and close the item,** taking the package's own MIT declaration as the
+licence of the assembly it contains.
+
+## 3. QuestPDF native components and their bundled assets
+
+### The files
+
+| Download | Files | Bytes |
+| --- | --- | ---: |
+| Windows | `QuestPDF.dll`, `QuestPdfSkia.dll`, `qpdf.dll`, `libgcc_s_seh-1.dll`, `libstdc++-6.dll`, `libwinpthread-1.dll`, `zlib1.dll`, `LatoFont/` (18 `.ttf` and `OFL.txt`) | 24,640,240 |
+| macOS arm64 | `QuestPDF.dll`, `libQuestPdfSkia.dylib`, `libqpdf.dylib`, `LatoFont/` | 19,235,716 |
+| macOS x64 | the same for Intel | 19,654,388 |
+| Linux | `QuestPDF.dll`, `libQuestPdfSkia.so`, `libqpdf.so`, `LatoFont/` (from the package, no Linux build here) | |
+
+PDFsharp and MigraDoc (MIT, pinned) come the same way, through `AgentEval.RedTeam`.
+
+### Their licences
+
+- **QuestPDF 2026.2.4**: the `.nuspec` says `<license type="file">PackageLicense.md</license>` and
+  `<requireLicenseAcceptance>true</requireLicenseAcceptance>`. `PackageLicense.md` is the "QuestPDF License" with
+  three tiers: Community MIT, Professional and Enterprise. Companies above USD 1M annual gross revenue need a paid
+  licence, except that "If you're using QuestPDF as a transitive dependency, you're free to use it under the MIT
+  license without any cost." Constellate has it only transitively: `AgentEval` 1.0.0-rc.2 depends on
+  `QuestPDF` 2026.2.4. The file ships as `notices/QuestPDF/2026.2.4/PackageLicense.md`.
+- **Its native components**: `ExternalDependencyLicenses/` in the package, shipped under
+  `notices/QuestPDF/2026.2.4/`, with what each file's first lines state: emsdk (MIT), expat (MIT), harfbuzz ("Old
+  MIT"), libgrapheme (ISC), libjpeg-turbo (IJG and BSD-style), libpng (PNG Reference Library License version 2),
+  libwebp (BSD-3-Clause), ninja-build (Apache-2.0), qpdf (Apache-2.0), skia (BSD-3-Clause), wuffs (MIT and Apache-2.0)
+  and zlib. Its `readme.txt` asks to be told of any dependency missing from the list.
+- **The Windows MinGW runtime** ([profile](../../tools/release/notices/questpdf-2026.2.4/win-x64/runtime-notices.json),
+  each DLL bound to a signed MSYS2 archive by SHA-256): gcc-libs 15.2.0-8,
+  `GPL-3.0-or-later WITH GCC-exception-3.1 AND LGPL-2.1-or-later` (`COPYING3`, `COPYING.RUNTIME`, `COPYING.LIB`,
+  `README`); libwinpthread, `MIT AND BSD-3-Clause-Clear`; zlib, `Zlib`. `COPYING.RUNTIME`, the GCC Runtime Library
+  Exception, is what lets `libgcc_s_seh-1.dll` and `libstdc++-6.dll` ship with a program under another licence. They
+  are the only GPL-family files in any download, and only in the Windows one.
+- **What the macOS libraries load**: `libQuestPdfSkia.dylib` loads CoreText, CoreGraphics, CoreFoundation, `libc++`
+  and `libSystem`; `libqpdf.dylib` loads `/usr/lib/libz.1.dylib`, `libc++` and `libSystem`. Both declare macOS 15.0 as
+  their minimum, as RUN.md says.
+- **Lato**: SIL Open Font License 1.1, `LatoFont/OFL.txt` beside the fonts, listed in `PublishedNoticeFiles`.
+
+### What uses it
+
+Nothing in Constellate. `Constellate.Checks.dll` references only `AgentEval.Core` and `AgentEval.Abstractions`:
+`RecordedBehaviorChecks` uses `ToolUsageAssertions` from `AgentEval.Core`. The shipped assemblies that reference
+QuestPDF are `AgentEval.Rendering.Pdf` (`PdfEvalResultRenderer`), `AgentEval.Compliance.EuAiAct`
+(`EuAiActPdfRenderer`), `AgentEval.Compliance.Gdpr` (`GDPRPdfRenderer`) and `AgentEval.Evals.Agentic`. No Constellate
+assembly references any of them, or `AgentEval.dll`. No feature of Constellate makes a PDF. With QuestPDF's files
+deleted, the recorded-run check passed (above).
+
+### Options
+
+- **Ship it with its notices, as now.** The licence grants MIT for transitive use, and every notice ships. The Windows
+  download carries 24.6 MB for it, and a reader meets a licence page with paid tiers.
+- **Leave it out**: exclude QuestPDF's runtime, native and build assets from the app's publish, for example a direct
+  `<PackageReference Include="QuestPDF" Version="2026.2.4" ExcludeAssets="all" PrivateAssets="all" />` in
+  `src/Constellate.App/Constellate.App.csproj` (not tried here). Nothing Constellate does stops working; AgentEval's
+  PDF renderers would fail if something called them, and nothing does. It needs the full app tests and `Test-Bundle.ps1`
+  on each system. The notice writer needs no change: the QuestPDF notices follow `Constellate.App.deps.json`.
+- **Replace it**: `AgentEval` 1.0.0-rc.3, in the local NuGet folder, declares no QuestPDF or PdfSharp-MigraDoc
+  dependency, and none of its assemblies references them (`AgentEval.Rendering.Pdf` references only
+  `AgentEval.Abstractions`). Moving `Constellate.Checks` to it takes QuestPDF, PDFsharp and MigraDoc out of every
+  download. It also moves `Microsoft.Extensions.AI` and `.Evaluation.Quality` to 11.0.0 and `System.Numerics.Tensors`
+  to 11.0.0. That changes the reviewed "Microsoft.Extensions 10.10.0" binding in `ReplayKit.Notices.ps1` and needs the
+  Checks tests, the full app tests and a fresh bundle check.
+
+**Recommendation: leave it out of the downloads,** since no Constellate feature uses it. That takes the only paid-tier
+licence and the only GPL-family files out of the downloads. If the full app test run does not fit before the
+submission, ship it with its notices, which its licence allows for transitive use. Move to AgentEval 1.0.0-rc.3 after
+the submission.
+
+## 4. Frozen release qualification and redistribution review are pending
+
+### The files
+
+Every file of every download. The item is the sign-off that the four downloads built from one tag are the release.
+
+### Where it stands
+
+`Build-ReplayKit.ps1` writes `ReleaseReady: false` into each kit's `kit.manifest.json` and its own output, a fixed value
+for qualification kits, and the kit's RUN.md says "Frozen release and redistribution review remain open". In
+`dependency-notices.json`, `ReleaseReady` now follows the Unresolved list (`Get-ReplayKitOpenNotices`). `release.yml`
+builds from a tag and runs `Test-Bundle.ps1` on each system's own runner. The release job runs only when all four
+build jobs pass. The Intel macOS check says `NOT RUN` on a runner without Rosetta. Here only the Windows download was
+checked, from `cd11083`.
+
+### Options
+
+- **Close it with the release run**: decide items 1 to 3, tag the frozen commit, and remove this item in that commit.
+  The four checks in `release.yml` are then the qualification, and nothing is attached unless they pass.
+- **Release with the review open**: start the run with `accept-open-notices=true`. Each download still says
+  `ReleaseReady: false`, and the release notes say the review was open and list the items.
+- **Publish no downloads**: judges use the browser explorer and the README's build from source.
+
+**Recommendation: close it with the release run,** once items 1 to 3 are decided. If they are not decided before the
+submission, release with `accept-open-notices=true` so that the notes say so.
+
+## Closing an item
+
+Remove its sentence from `Get-ReplayKitOpenNotices` in `tools/release/ReplayKit.Notices.ps1`, in a commit that adds
+the owner's decision to this file. When the list is empty, every download says `ReleaseReady: true` and `release.yml`
+builds without the flag.
+
+## Also seen
+
+The Windows download's `dependency-notices.json` keeps the kit's paths (`app/…`, `relate/…`), although that download
+puts the app at its top. The Linux download keeps `app/` and matches. The macOS downloads record their own paths
+(`Constellate.app/Contents/MacOS/…`). Not changed here.
+
+`tools/relate/Get-Relate.ps1` runs `chmod` for a non-Windows binary even on Windows. A macOS layout build on Windows
+therefore fails unless the pinned `relate-darwin-*` binary is already in `tools/relate/bin`. Not changed here: for this
+review the two pinned binaries were downloaded by hand and checked against their SHA-256.
+
+## Not run
+
+The macOS downloads on a Mac (signing, `Test-Bundle.ps1`), the Linux download, `release.yml` itself, the window and
+live mode with any harness, and the full app tests. The two probes ran the headless recorded-run check only.
