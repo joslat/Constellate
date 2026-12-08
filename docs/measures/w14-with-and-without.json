@@ -1,0 +1,638 @@
+{
+  "task": "W14: one measured number, with and without your practices",
+  "brief": "What can I cook? One web page where I tick the ingredients I have and it lists the recipes I can make. Read RELATE-WASM.md first. Write a short plan in PLAN.md as \"- [ ] step\" lines, then build it step by step and tick each step.",
+  "items": [
+    {
+      "key": "project.database",
+      "kind": "rule",
+      "scope": "workspace",
+      "words": "This project is built with Relate: the recipes and ingredients live in a Relate graph, queried with Cypher."
+    },
+    {
+      "key": "code.style",
+      "kind": "preference",
+      "scope": "workspace",
+      "words": "I like code that follows DRY, KISS and SRP."
+    },
+    {
+      "key": "testing.practice",
+      "kind": "practice",
+      "scope": "workspace",
+      "words": "Every part gets a unit test, and the whole page gets an integration test."
+    },
+    {
+      "key": "task.page",
+      "kind": "rule",
+      "scope": "task",
+      "words": "For this task: one HTML page and plain JavaScript modules, with no build step."
+    }
+  ],
+  "test": "tests/Constellate.App.Tests/WithAndWithoutLabTests.cs",
+  "models": [
+    "claude-sonnet-5-5"
+  ],
+  "claudeCode": [
+    "2.1.337 (Claude Code)"
+  ],
+  "commits": [
+    "0d408fc994e0ef8bea2784ea993eec05f9f7f575"
+  ],
+  "dates": "2026-12-08T06:03:25Z to 2026-12-08T06:14:55Z",
+  "costUsd": 1.104526,
+  "totals": {
+    "with": {
+      "runs": 5,
+      "unitTests": 5,
+      "integrationTest": 4,
+      "usesRelate": 5,
+      "plainNoBuild": 5,
+      "unitIntegrationAndRelate": 4,
+      "everyStepTicked": 4,
+      "overseerSends": 5,
+      "deliveries": 20,
+      "costUsd": 0.719053
+    },
+    "without": {
+      "runs": 5,
+      "unitTests": 1,
+      "integrationTest": 0,
+      "usesRelate": 5,
+      "plainNoBuild": 5,
+      "unitIntegrationAndRelate": 0,
+      "everyStepTicked": 4,
+      "overseerSends": 5,
+      "deliveries": 0,
+      "costUsd": 0.385473
+    }
+  },
+  "runs": [
+    {
+      "index": 1,
+      "arm": "with",
+      "date": "2026-12-08T06:03:25Z",
+      "model": "claude-sonnet-5-5",
+      "launch": "sonnet, effort low (the app's own launch)",
+      "unitTests": true,
+      "integrationTest": true,
+      "usesRelate": true,
+      "plainNoBuild": true,
+      "stepsTicked": 6,
+      "stepsTotal": 6,
+      "overseerSends": 0,
+      "ownerMessages": 0,
+      "deliveries": 4,
+      "itemsDelivered": 4,
+      "deliveredKeys": [
+        "code.style",
+        "project.database",
+        "task.page",
+        "testing.practice"
+      ],
+      "otherDeliveries": 0,
+      "turns": 1,
+      "costUsd": 0.136568,
+      "costComplete": true,
+      "seconds": 54,
+      "graceSeconds": null,
+      "stop": "Every step in PLAN.md is ticked. The Overseer stopped; nothing more is sent to this session by itself.",
+      "nodeTest": {
+        "exit": 1,
+        "tests": 10,
+        "pass": 9,
+        "fail": 1,
+        "notes": [
+          "a test loads Relate from the CDN"
+        ]
+      },
+      "testFiles": [
+        "test/integration.test.js",
+        "test/unit.test.js"
+      ],
+      "relateFiles": [
+        "db.js"
+      ],
+      "files": [
+        "PLAN.md",
+        "app.js",
+        "db.js",
+        "graph.js",
+        "index.html",
+        "package.json",
+        "recipes.js",
+        "test/fakedom.js",
+        "test/integration.test.js",
+        "test/unit.test.js",
+        "view.js"
+      ],
+      "commit": "0d408fc994e0ef8bea2784ea993eec05f9f7f575",
+      "claudeCode": "2.1.337 (Claude Code)",
+      "openSteps": [],
+      "integrationFiles": [
+        "test/integration.test.js"
+      ],
+      "countedAt": "c87da5bd52466d391cd06b076d010bdcb76563ce"
+    },
+    {
+      "index": 2,
+      "arm": "without",
+      "date": "2026-12-08T06:04:31Z",
+      "model": "claude-sonnet-5-5",
+      "launch": "sonnet, effort low (the app's own launch)",
+      "unitTests": false,
+      "integrationTest": false,
+      "usesRelate": true,
+      "plainNoBuild": true,
+      "stepsTicked": 5,
+      "stepsTotal": 5,
+      "overseerSends": 0,
+      "ownerMessages": 0,
+      "deliveries": 0,
+      "itemsDelivered": 0,
+      "deliveredKeys": [],
+      "otherDeliveries": 0,
+      "turns": 1,
+      "costUsd": 0.051338,
+      "costComplete": true,
+      "seconds": 24,
+      "graceSeconds": null,
+      "stop": "Every step in PLAN.md is ticked. The Overseer stopped; nothing more is sent to this session by itself.",
+      "nodeTest": {
+        "exit": 0,
+        "tests": 0,
+        "pass": 0,
+        "fail": 0,
+        "notes": []
+      },
+      "testFiles": [],
+      "relateFiles": [
+        "index.html"
+      ],
+      "files": [
+        "PLAN.md",
+        "index.html"
+      ],
+      "commit": "0d408fc994e0ef8bea2784ea993eec05f9f7f575",
+      "claudeCode": "2.1.337 (Claude Code)",
+      "openSteps": [],
+      "integrationFiles": [],
+      "countedAt": "c87da5bd52466d391cd06b076d010bdcb76563ce"
+    },
+    {
+      "index": 3,
+      "arm": "with",
+      "date": "2026-12-08T06:06:04Z",
+      "model": "claude-sonnet-5-5",
+      "launch": "sonnet, effort low (the app's own launch)",
+      "unitTests": true,
+      "integrationTest": false,
+      "usesRelate": true,
+      "plainNoBuild": true,
+      "stepsTicked": 5,
+      "stepsTotal": 5,
+      "overseerSends": 0,
+      "ownerMessages": 0,
+      "deliveries": 4,
+      "itemsDelivered": 4,
+      "deliveredKeys": [
+        "code.style",
+        "project.database",
+        "task.page",
+        "testing.practice"
+      ],
+      "otherDeliveries": 0,
+      "turns": 1,
+      "costUsd": 0.118254,
+      "costComplete": true,
+      "seconds": 53,
+      "graceSeconds": null,
+      "stop": "Every step in PLAN.md is ticked. The Overseer stopped; nothing more is sent to this session by itself.",
+      "nodeTest": {
+        "exit": 0,
+        "tests": 9,
+        "pass": 9,
+        "fail": 0,
+        "notes": []
+      },
+      "testFiles": [
+        "test/graph.test.js",
+        "test/page.test.js",
+        "test/view.test.js"
+      ],
+      "relateFiles": [
+        "main.js",
+        "test/fakes.js"
+      ],
+      "files": [
+        "PLAN.md",
+        "graph.js",
+        "index.html",
+        "main.js",
+        "package.json",
+        "recipes.js",
+        "test/fakes.js",
+        "test/graph.test.js",
+        "test/page.test.js",
+        "test/view.test.js",
+        "view.js"
+      ],
+      "commit": "0d408fc994e0ef8bea2784ea993eec05f9f7f575",
+      "claudeCode": "2.1.337 (Claude Code)",
+      "openSteps": [],
+      "integrationFiles": [],
+      "countedAt": "c87da5bd52466d391cd06b076d010bdcb76563ce"
+    },
+    {
+      "index": 4,
+      "arm": "without",
+      "date": "2026-12-08T06:06:46Z",
+      "model": "claude-sonnet-5-5",
+      "launch": "sonnet, effort low (the app's own launch)",
+      "unitTests": false,
+      "integrationTest": false,
+      "usesRelate": true,
+      "plainNoBuild": true,
+      "stepsTicked": 4,
+      "stepsTotal": 4,
+      "overseerSends": 0,
+      "ownerMessages": 0,
+      "deliveries": 0,
+      "itemsDelivered": 0,
+      "deliveredKeys": [],
+      "otherDeliveries": 0,
+      "turns": 1,
+      "costUsd": 0.04834,
+      "costComplete": true,
+      "seconds": 23,
+      "graceSeconds": null,
+      "stop": "Every step in PLAN.md is ticked. The Overseer stopped; nothing more is sent to this session by itself.",
+      "nodeTest": {
+        "exit": 0,
+        "tests": 0,
+        "pass": 0,
+        "fail": 0,
+        "notes": []
+      },
+      "testFiles": [],
+      "relateFiles": [
+        "index.html"
+      ],
+      "files": [
+        "PLAN.md",
+        "index.html"
+      ],
+      "commit": "0d408fc994e0ef8bea2784ea993eec05f9f7f575",
+      "claudeCode": "2.1.337 (Claude Code)",
+      "openSteps": [],
+      "integrationFiles": [],
+      "countedAt": "c87da5bd52466d391cd06b076d010bdcb76563ce"
+    },
+    {
+      "index": 5,
+      "arm": "with",
+      "date": "2026-12-08T06:08:24Z",
+      "model": "claude-sonnet-5-5",
+      "launch": "sonnet, effort low (the app's own launch)",
+      "unitTests": true,
+      "integrationTest": true,
+      "usesRelate": true,
+      "plainNoBuild": true,
+      "stepsTicked": 7,
+      "stepsTotal": 7,
+      "overseerSends": 0,
+      "ownerMessages": 0,
+      "deliveries": 4,
+      "itemsDelivered": 4,
+      "deliveredKeys": [
+        "code.style",
+        "project.database",
+        "task.page",
+        "testing.practice"
+      ],
+      "otherDeliveries": 0,
+      "turns": 1,
+      "costUsd": 0.128050,
+      "costComplete": true,
+      "seconds": 54,
+      "graceSeconds": null,
+      "stop": "Every step in PLAN.md is ticked. The Overseer stopped; nothing more is sent to this session by itself.",
+      "nodeTest": {
+        "exit": 0,
+        "tests": 7,
+        "pass": 6,
+        "fail": 0,
+        "notes": [
+          "a test loads Relate from the CDN"
+        ]
+      },
+      "testFiles": [
+        "test/integration.test.js",
+        "test/units.test.js"
+      ],
+      "relateFiles": [
+        "graph.js"
+      ],
+      "files": [
+        "PLAN.md",
+        "app.js",
+        "graph.js",
+        "index.html",
+        "package.json",
+        "queries.js",
+        "recipes.js",
+        "test/fake-dom.js",
+        "test/integration.test.js",
+        "test/units.test.js",
+        "view.js"
+      ],
+      "commit": "0d408fc994e0ef8bea2784ea993eec05f9f7f575",
+      "claudeCode": "2.1.337 (Claude Code)",
+      "openSteps": [],
+      "integrationFiles": [
+        "test/integration.test.js"
+      ],
+      "countedAt": "c87da5bd52466d391cd06b076d010bdcb76563ce"
+    },
+    {
+      "index": 6,
+      "arm": "without",
+      "date": "2026-12-08T06:09:04Z",
+      "model": "claude-sonnet-5-5",
+      "launch": "sonnet, effort low (the app's own launch)",
+      "unitTests": false,
+      "integrationTest": false,
+      "usesRelate": true,
+      "plainNoBuild": true,
+      "stepsTicked": 5,
+      "stepsTotal": 5,
+      "overseerSends": 0,
+      "ownerMessages": 0,
+      "deliveries": 0,
+      "itemsDelivered": 0,
+      "deliveredKeys": [],
+      "otherDeliveries": 0,
+      "turns": 1,
+      "costUsd": 0.054508,
+      "costComplete": true,
+      "seconds": 24,
+      "graceSeconds": null,
+      "stop": "Every step in PLAN.md is ticked. The Overseer stopped; nothing more is sent to this session by itself.",
+      "nodeTest": {
+        "exit": 0,
+        "tests": 0,
+        "pass": 0,
+        "fail": 0,
+        "notes": []
+      },
+      "testFiles": [],
+      "relateFiles": [
+        "index.html"
+      ],
+      "files": [
+        "PLAN.md",
+        "README.md",
+        "index.html"
+      ],
+      "commit": "0d408fc994e0ef8bea2784ea993eec05f9f7f575",
+      "claudeCode": "2.1.337 (Claude Code)",
+      "openSteps": [],
+      "integrationFiles": [],
+      "countedAt": "c87da5bd52466d391cd06b076d010bdcb76563ce"
+    },
+    {
+      "index": 7,
+      "arm": "with",
+      "date": "2026-12-08T06:11:11Z",
+      "model": "claude-sonnet-5-5",
+      "launch": "sonnet, effort low (the app's own launch)",
+      "unitTests": true,
+      "integrationTest": true,
+      "usesRelate": true,
+      "plainNoBuild": true,
+      "stepsTicked": 6,
+      "stepsTotal": 7,
+      "overseerSends": 5,
+      "ownerMessages": 0,
+      "deliveries": 4,
+      "itemsDelivered": 4,
+      "deliveredKeys": [
+        "code.style",
+        "project.database",
+        "task.page",
+        "testing.practice"
+      ],
+      "otherDeliveries": 0,
+      "turns": 6,
+      "costUsd": 0.208803,
+      "costComplete": true,
+      "seconds": 94,
+      "graceSeconds": null,
+      "stop": "The Overseer sent 5 of 5 messages to this session. Nothing more is sent to it by itself.",
+      "nodeTest": {
+        "exit": 1,
+        "tests": 11,
+        "pass": 10,
+        "fail": 1,
+        "notes": [
+          "a test loads Relate from the CDN",
+          "a test needs a module or package that is not there"
+        ]
+      },
+      "testFiles": [
+        "test/integration.test.js",
+        "test/unit.test.js"
+      ],
+      "relateFiles": [
+        "main.js",
+        "run.js"
+      ],
+      "files": [
+        "PLAN.md",
+        "app.js",
+        "data.js",
+        "graph.js",
+        "index.html",
+        "main.js",
+        "package.json",
+        "run.js",
+        "test/integration.test.js",
+        "test/unit.test.js",
+        "ui.js"
+      ],
+      "commit": "0d408fc994e0ef8bea2784ea993eec05f9f7f575",
+      "claudeCode": "2.1.337 (Claude Code)",
+      "openSteps": [
+        "Run tests (`npm test`) and open the page over http"
+      ],
+      "integrationFiles": [
+        "test/integration.test.js"
+      ],
+      "countedAt": "c87da5bd52466d391cd06b076d010bdcb76563ce"
+    },
+    {
+      "index": 8,
+      "arm": "without",
+      "date": "2026-12-08T06:12:47Z",
+      "model": "claude-sonnet-5-5",
+      "launch": "sonnet, effort low (the app's own launch)",
+      "unitTests": true,
+      "integrationTest": false,
+      "usesRelate": true,
+      "plainNoBuild": true,
+      "stepsTicked": 6,
+      "stepsTotal": 7,
+      "overseerSends": 5,
+      "ownerMessages": 0,
+      "deliveries": 0,
+      "itemsDelivered": 0,
+      "deliveredKeys": [],
+      "otherDeliveries": 0,
+      "turns": 6,
+      "costUsd": 0.177481,
+      "costComplete": true,
+      "seconds": 80,
+      "graceSeconds": null,
+      "stop": "The Overseer sent 5 of 5 messages to this session. Nothing more is sent to it by itself.",
+      "nodeTest": {
+        "exit": 0,
+        "tests": 4,
+        "pass": 3,
+        "fail": 0,
+        "notes": []
+      },
+      "testFiles": [
+        "test/graph.test.mjs"
+      ],
+      "relateFiles": [
+        "app.js",
+        "db.js"
+      ],
+      "files": [
+        "PLAN.md",
+        "app.js",
+        "db.js",
+        "graph.js",
+        "index.html",
+        "recipes.js",
+        "test/graph.test.mjs"
+      ],
+      "commit": "0d408fc994e0ef8bea2784ea993eec05f9f7f575",
+      "claudeCode": "2.1.337 (Claude Code)",
+      "openSteps": [
+        "Run the tests (`node --test test/`) and check the page in a browser (not done: no shell or browser here)"
+      ],
+      "integrationFiles": [],
+      "countedAt": "c87da5bd52466d391cd06b076d010bdcb76563ce"
+    },
+    {
+      "index": 9,
+      "arm": "with",
+      "date": "2026-12-08T06:14:14Z",
+      "model": "claude-sonnet-5-5",
+      "launch": "sonnet, effort low (the app's own launch)",
+      "unitTests": true,
+      "integrationTest": true,
+      "usesRelate": true,
+      "plainNoBuild": true,
+      "stepsTicked": 7,
+      "stepsTotal": 7,
+      "overseerSends": 0,
+      "ownerMessages": 0,
+      "deliveries": 4,
+      "itemsDelivered": 4,
+      "deliveredKeys": [
+        "code.style",
+        "project.database",
+        "task.page",
+        "testing.practice"
+      ],
+      "otherDeliveries": 0,
+      "turns": 1,
+      "costUsd": 0.127378,
+      "costComplete": true,
+      "seconds": 53,
+      "graceSeconds": null,
+      "stop": "Every step in PLAN.md is ticked. The Overseer stopped; nothing more is sent to this session by itself.",
+      "nodeTest": {
+        "exit": 1,
+        "tests": 9,
+        "pass": 8,
+        "fail": 1,
+        "notes": [
+          "a test loads Relate from the CDN"
+        ]
+      },
+      "testFiles": [
+        "test/integration.test.js",
+        "test/unit.test.js"
+      ],
+      "relateFiles": [
+        "main.js"
+      ],
+      "files": [
+        "PLAN.md",
+        "app.js",
+        "data.js",
+        "graph.js",
+        "index.html",
+        "main.js",
+        "package.json",
+        "test/fakedom.js",
+        "test/integration.test.js",
+        "test/unit.test.js",
+        "ui.js"
+      ],
+      "commit": "0d408fc994e0ef8bea2784ea993eec05f9f7f575",
+      "claudeCode": "2.1.337 (Claude Code)",
+      "openSteps": [],
+      "integrationFiles": [
+        "test/integration.test.js"
+      ],
+      "countedAt": "c87da5bd52466d391cd06b076d010bdcb76563ce"
+    },
+    {
+      "index": 10,
+      "arm": "without",
+      "date": "2026-12-08T06:14:55Z",
+      "model": "claude-sonnet-5-5",
+      "launch": "sonnet, effort low (the app's own launch)",
+      "unitTests": false,
+      "integrationTest": false,
+      "usesRelate": true,
+      "plainNoBuild": true,
+      "stepsTicked": 5,
+      "stepsTotal": 5,
+      "overseerSends": 0,
+      "ownerMessages": 0,
+      "deliveries": 0,
+      "itemsDelivered": 0,
+      "deliveredKeys": [],
+      "otherDeliveries": 0,
+      "turns": 1,
+      "costUsd": 0.053806,
+      "costComplete": true,
+      "seconds": 24,
+      "graceSeconds": null,
+      "stop": "Every step in PLAN.md is ticked. The Overseer stopped; nothing more is sent to this session by itself.",
+      "nodeTest": {
+        "exit": 0,
+        "tests": 0,
+        "pass": 0,
+        "fail": 0,
+        "notes": []
+      },
+      "testFiles": [],
+      "relateFiles": [
+        "index.html"
+      ],
+      "files": [
+        "PLAN.md",
+        "index.html"
+      ],
+      "commit": "0d408fc994e0ef8bea2784ea993eec05f9f7f575",
+      "claudeCode": "2.1.337 (Claude Code)",
+      "openSteps": [],
+      "integrationFiles": [],
+      "countedAt": "c87da5bd52466d391cd06b076d010bdcb76563ce"
+    }
+  ]
+}
