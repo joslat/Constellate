@@ -244,6 +244,7 @@ public sealed partial class ChatResumeTests
         Assert.Single(chat.Controller.Scene.Sessions);
         chat.Control(ControlledOwnedClaudeChild.ReleaseFile(2));
         await chat.UntilAsync(() => owner.BriefStart.State == OwnedStartState.EndsIdle, "the turn ended");
+        await UntilStartEnabledAsync(chat);
         form = OpenForm(chat);
         Assert.Equal(SecondBrief, Find<TextBox>(form, "OwnedSessionBriefInput").Text);
         Click(form, "CancelOwnedSession");
@@ -265,6 +266,7 @@ public sealed partial class ChatResumeTests
         Click(form, "ConfirmOwnedSession");
         await chat.UntilAsync(() => chat.Controller.Scene.Sessions.Count == 2 && owner.BriefStart is { State: OwnedStartState.EndsIdle, Session: "Coding 2" },
             "the second session idles");
+        await UntilStartEnabledAsync(chat);
         Assert.Equal(new[] { Brief, FirstFollowUp, SecondBrief }, chat.Messages());
         Assert.NotEqual(first.Id, chat.Session.Id);
         form = OpenForm(chat);
@@ -325,6 +327,13 @@ public sealed partial class ChatResumeTests
         Click(chat.Window, "StartOwnedSession");
         return Assert.Single(chat.Window.OwnedWindows, dialog => dialog.Name == "OwnedSessionForm");
     }
+
+    /// <summary>
+    /// The session's state changes on a background thread; the button follows on the window's next refresh, on the UI thread. Wait
+    /// for the button itself, so that a click never lands before that refresh (the independent check of 8 December saw it once).
+    /// </summary>
+    private static Task UntilStartEnabledAsync(Chat chat) =>
+        chat.UntilAsync(() => Find<Button>(chat.Window, "StartOwnedSession").IsEffectivelyEnabled, "Start session… is enabled");
 
     /// <summary>As the form does once Start Claude Code is pressed, for a request taken while the session idled.</summary>
     private static void Begin(Chat chat, OwnedBriefRequest request)
