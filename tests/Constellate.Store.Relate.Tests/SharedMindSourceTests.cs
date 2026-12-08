@@ -252,7 +252,7 @@ public sealed class SharedMindSourceTests
             }
         }
 
-        public ValueTask DisposeAsync()
+        public async ValueTask DisposeAsync()
         {
             var target = Path.GetFullPath(Root);
             if (!string.Equals(Path.GetDirectoryName(target), physicalTemp, OperatingSystem.IsWindows() ? StringComparison.OrdinalIgnoreCase : StringComparison.Ordinal) ||
@@ -271,9 +271,16 @@ public sealed class SharedMindSourceTests
                         else if ((attributes & FileAttributes.ReadOnly) != 0) File.SetAttributes(entry, attributes & ~FileAttributes.ReadOnly);
                     }
                 }
-                Directory.Delete(target, recursive: true);
+                // On Windows a child process (git or relate) that has just ended can hold a handle in the repository for a
+                // moment under load; the full runs of 8 December failed here twice while every assertion had passed. Retry the
+                // delete briefly; any other failure, and a handle still held after two seconds, still fails the test.
+                for (var attempt = 1; ; attempt++)
+                {
+                    try { Directory.Delete(target, recursive: true); break; }
+                    catch (IOException) when (OperatingSystem.IsWindows() && attempt < 20) { await Task.Delay(100); }
+                    catch (UnauthorizedAccessException) when (OperatingSystem.IsWindows() && attempt < 20) { await Task.Delay(100); }
+                }
             }
-            return ValueTask.CompletedTask;
         }
 
         private static string PhysicalTemporaryRoot()
