@@ -690,15 +690,17 @@ targeting the initial brief can show that recorded result when available.
 The target result describes how the turn finished and supplies no evidence
 that the interrupt caused it. Missing acknowledgements or results stay
 unconfirmed. A request receipt supplies no evidence that stdin was written.
-None of these facts records process exit, rule approval or a new rule delivery.
+Apart from `process-ended`, none of these facts records process exit; none
+records rule approval or a new rule delivery.
 
 `process-ended` (8 December; see [the decision record](../../docs/contract-decisions-process-ended.md)) is the owner's
 observation that the process a command was sent to, or saved for, has ended, and that no result, control reply or skip was
 recorded for the command. It says nothing of how the turn went. Its envelope time is the exit the owner observed. It may
-say why, in one closed word, only what the owner itself saw: `time-limit` (Constellate stopped the process at the run's time
-limit), `stopped` (Constellate stopped it otherwise: End Session, or the app closing) or `exited` (the process exited by
-itself). It concludes the command as a result does: the store sets `processEnded` (and `processEndReason`) on the
-SessionCommand, admits the next follow-up or interrupt, and refuses any later fact for that command and any end for a
+say why, in one closed word, only what the owner itself saw: `time-limit` (Constellate stopped the process at one of the run's
+time limits: its idle limit, counted from the end of its last turn, or its hard cap from its start; see
+[PE2](../../docs/contract-decisions-chat-always.md)), `stopped` (Constellate stopped it otherwise: End Session, or the app
+closing) or `exited` (the process exited by itself). It concludes the command as a result does: the store sets
+`processEnded` (and `processEndReason`) on the SessionCommand, admits the next follow-up or interrupt, and refuses any later fact for that command and any end for a
 command that already has its concluding fact. It carries no native frame, so the owner may record it from a scope whose
 process never reported its session, or after that process is gone, when a kept chat is resumed (the exit the private record
 holds, which came after the command was sent). Without an observed exit nothing is recorded, and the command stays open.

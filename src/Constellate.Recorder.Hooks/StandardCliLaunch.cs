@@ -102,7 +102,9 @@ public sealed class StandardCliLaunch
     {
         ArgumentNullException.ThrowIfNull(options); ArgumentNullException.ThrowIfNull(options.Binding);
         if (taskIdJson && recipient is null) throw Invalid();
-        if (!Enum.IsDefined(options.Harness) || options.Timeout < TimeSpan.FromMilliseconds(100) || options.Timeout > TimeSpan.FromMinutes(3) ||
+        if (!Enum.IsDefined(options.Harness) || options.Timeout < TimeSpan.FromMilliseconds(100) ||
+            // An interactive brief (a chat) runs until its idle limit or its hard cap, which may be hours (8 December); every other run, three minutes.
+            options.Timeout > (brief?.Interaction is not null ? ClaudeBriefOptions.LongestInteractiveRun : TimeSpan.FromMinutes(3)) ||
             options.CaptureByteLimit is < 1024 or > 4_194_304) throw Invalid();
         if (options.BitdeerRoute is not null && options.Harness != StandardCliHarness.ClaudeCode) throw Invalid();
         foreach (var file in new[] { options.Executable, options.Dotnet, options.BridgeAssembly })

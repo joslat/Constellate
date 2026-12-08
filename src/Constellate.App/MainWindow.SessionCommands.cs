@@ -136,6 +136,7 @@ public sealed partial class MainWindow
         else if (overseer is not null)
             RunLog.Info("overseer", "send", "The Overseer sent a rule's words to the session.", ("session", session.Id), ("n", 1), ("of", 1));
         if (!keepChatFocus) _views[_controller.View].Focus(NavigationMethod.Tab);
+        if (_chatBoxStatus?.Session == session.Id) _chatBoxStatus = null;
         _sessionCommandStatus = (session.Id, "Confirming the original request…");
         _sessionCommandAction = PresentOwnedCommandAsync(workspace, session, command, submitted);
         Refresh(this, EventArgs.Empty);

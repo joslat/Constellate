@@ -131,7 +131,10 @@ public static class SessionCommandEvent
     /// </summary>
     public const string ProcessEnded = "process-ended";
 
-    /// <summary>Why the process ended, when its owner observed it: Constellate stopped it at the run's time limit.</summary>
+    /// <summary>
+    /// Why the process ended, when its owner observed it: Constellate stopped it at one of the run's time limits, its idle limit
+    /// (counted from the end of its last turn) or its hard cap (from its start). See docs/contract-decisions-chat-always.md (PE2).
+    /// </summary>
     public const string EndedAtTimeLimit = "time-limit";
     /// <summary>Constellate stopped the process for another reason: End Session, or the app closing.</summary>
     public const string EndedStopped = "stopped";

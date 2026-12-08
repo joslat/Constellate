@@ -106,10 +106,17 @@ public sealed partial class MainWindow
         var followHistory = _controller.IsReplay && _conversationClock is { } prior && prior != scene.Seq && !jump;
         _conversationClock = scene.Seq;
         var available = scene.Sessions.Values.OrderByDescending(item => item.Started).ToArray();
+        // A live window's session whose start the ledger does not hold yet (8 December, finding 11).
+        var starting = !_controller.IsReplay && !BrowsingArchive ? _workspace?.Starting : null;
         if (_conversationSession is null && !_chooseConversation)
         {
+            // With none chosen, a live window shows the newest live session rather than a list (8 December, finding 11): the one
+            // whose process runs, the one starting, else the newest with no recorded end.
+            var live = _workspace is not null && !_controller.IsReplay && !BrowsingArchive;
             _conversationSession = available.FirstOrDefault(item => item.Id == _controller.LedgerSelection)?.Id ??
                 available.FirstOrDefault(item => _workspace?.OwnsActiveConversation(item) == true)?.Id ??
+                starting?.Session ??
+                (live ? available.FirstOrDefault(item => item.Ended is null)?.Id : null) ??
                 (available.Length == 1 ? available[0].Id : null);
         }
         if (_chooseConversation || _conversationSession is null)
@@ -128,7 +135,12 @@ public sealed partial class MainWindow
             _tabs[InspectorTab.Conversation].Focus(NavigationMethod.Tab);
         });
         switchThread.Name = "SwitchConversationSession";
-        if (!scene.Sessions.TryGetValue(_conversationSession, out var session))
+        if (!scene.Sessions.TryGetValue(_conversationSession, out var session) && starting is not null && starting.Session == _conversationSession)
+        {
+            RenderStartingConversation(starting, switchThread);
+            return;
+        }
+        if (session is null)
         {
             Detail("This session has not appeared at the selected time.");
             _details.Children.Add(switchThread);
@@ -472,20 +484,25 @@ public sealed partial class MainWindow
         MoveChatTo(destination, glow ? ChatGlowColor(row) : null);
     }
 
+    /// <summary>
+    /// The message box at the foot of the Conversation, for the session shown in a live window (8 December, finding 10): while its
+    /// Claude Code process runs, the message goes to it; when that process has ended, the box stays, says so, and its button names
+    /// the one thing it does (Resume and send, or Start session and send). The words stay in the box until a turn takes them.
+    /// </summary>
     private void RefreshConversationComposer()
     {
         var scene = _controller.Scene;
         var session = _conversationSession is { } id ? scene.Sessions.GetValueOrDefault(id) : null;
-        _conversationFoot.IsVisible = _controller.Tab == InspectorTab.Conversation && !_chooseConversation && !_controller.IsReplay &&
-            !BrowsingArchive && session is not null && _workspace?.OwnsActiveConversation(session) == true;
-        if (_conversationFoot.IsVisible && session is not null)
+        var shown = _controller.Tab == InspectorTab.Conversation && !_chooseConversation && !_controller.IsReplay && !BrowsingArchive;
+        var starting = shown && session is null && _workspace?.Starting is { } pending && pending.Session == _conversationSession ? pending : null;
+        var face = shown ? ChatBoxFace(session, starting) : null;
+        _conversationFoot.IsVisible = face is not null;
+        if (face is { } visible && _conversationSession is { } key)
         {
-            var draft = _followUpDrafts.GetValueOrDefault(session.Id, "");
+            var draft = _followUpDrafts.GetValueOrDefault(key, "");
             if (_conversationInput.Text != draft) _conversationInput.Text = draft;
-            var controls = _workspace!.OwnedBriefControls(session);
-            _conversationStatus.Text = _sessionCommandStatus is { } status && status.Session == session.Id ? status.Message :
-                controls.CanRetry ? "Confirm the original request to continue." :
-                controls.Activity.CanFollowUp ? "Ready" : "Waiting for Claude";
+            _conversationSend.Content = visible.Button;
+            _conversationStatus.Text = visible.Status;
         }
         RefreshConversationSend();
     }
@@ -493,12 +510,17 @@ public sealed partial class MainWindow
     private void RefreshConversationSend() => _conversationSend.IsEnabled = _conversationFoot?.IsVisible == true &&
         !_windowClosed && _sessionCommandAction.IsCompleted && !string.IsNullOrWhiteSpace(_conversationInput.Text) &&
         _conversationSession is { } id && _controller.Scene.Sessions.TryGetValue(id, out var session) &&
-        _workspace?.OwnedBriefControls(session).Activity.CanFollowUp == true;
+        _workspace is { } owner && ChatBoxCanSend(owner, session);
 
     private void SendConversationMessage()
     {
-        if (_conversationSend.IsEnabled && _workspace is { } owner && _conversationSession is { } id &&
-            _controller.Scene.Sessions.TryGetValue(id, out var session) && _conversationInput.Text is { } message)
-            SubmitOwnedCommand(owner, session, message, retry: false, keepChatFocus: true);
+        if (!_conversationSend.IsEnabled || _workspace is not { } owner || _conversationSession is not { } id ||
+            !_controller.Scene.Sessions.TryGetValue(id, out var session) || _conversationInput.Text is not { } message) return;
+        switch (owner.ChatBox(session).Kind)
+        {
+            case ChatBoxKind.Running: SubmitOwnedCommand(owner, session, message, retry: false, keepChatFocus: true); break;
+            case ChatBoxKind.Resume: ResumeAndSend(owner, session, message); break;
+            case ChatBoxKind.StartInTask: StartFromChat(owner, session, message); break;
+        }
     }
 }

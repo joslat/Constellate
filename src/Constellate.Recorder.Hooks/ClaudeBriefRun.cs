@@ -22,6 +22,15 @@ public sealed class ClaudeBriefOptions(StandardCliOptions launch, string checkou
     /// <summary>The owner's opt-in to keep Claude Code's own session, and the native session to continue when there is one.</summary>
     [System.Text.Json.Serialization.JsonIgnore]
     public ClaudeChatRetention? Retention { get; init; }
+    /// <summary>
+    /// With an <see cref="Interaction"/>: how long the process may wait for a message after its last turn ended before Constellate
+    /// stops it, as it stops it at the run's time limit (<see cref="StandardCliOptions.Timeout"/>, then its hard cap). Null: none
+    /// but the cap (8 December).
+    /// </summary>
+    public TimeSpan? IdleLimit { get; init; }
+
+    /// <summary>The longest hard cap an interactive run may have (<see cref="StandardCliOptions.Timeout"/>); other runs keep three minutes.</summary>
+    public static TimeSpan LongestInteractiveRun { get; } = TimeSpan.FromHours(12);
     internal string Policy => RuleReadOnly
         ? "Review only the workspace rules available from Constellate. Use the requested rule keys and report what you find."
         : "Work only in the selected checkout, using the offered tools. Before changing files, list workspace rules for task " +
@@ -46,7 +55,8 @@ public sealed class ClaudeBriefOptions(StandardCliOptions launch, string checkou
             string.IsNullOrWhiteSpace(Brief) || Brief.Length > ContractLimits.MaxTaskBriefLength ||
             Path.GetExtension(Launch.Executable).ToLowerInvariant() is ".cmd" or ".bat" or ".ps1" ||
             Retention?.ResumeNativeSession is { } native && (Interaction is not { Continued: true } || !ClaudeChatRetention.IsNativeSessionId(native)) ||
-            Retention is { FramesBefore: < 0 } or { ResumeNativeSession: null, FramesBefore: not 0 })
+            Retention is { FramesBefore: < 0 } or { ResumeNativeSession: null, FramesBefore: not 0 } ||
+            IdleLimit is { } idle && (Interaction is null || idle < TimeSpan.FromMilliseconds(100) || idle > LongestInteractiveRun))
             throw new InvalidDataException("The Claude task launch is invalid.");
         _ = new UTF8Encoding(false, true).GetByteCount(Brief);
         StandardCliLaunch.RealPath(Checkout);
@@ -86,8 +96,13 @@ public sealed record ClaudeBriefResult(StandardCliOutcome ProcessOutcome, bool S
     /// bridge have settled.
     /// </summary>
     public DateTimeOffset? ProcessExitAt { get; init; }
-    /// <summary>Constellate stopped the process because the run reached its time limit (<see cref="StandardCliOptions.Timeout"/>).</summary>
+    /// <summary>
+    /// Constellate stopped the process because the run reached a time limit: its hard cap (<see cref="StandardCliOptions.Timeout"/>)
+    /// or its idle limit (<see cref="ClaudeBriefOptions.IdleLimit"/>).
+    /// </summary>
     public bool TimeLimitReached { get; init; }
+    /// <summary>Of <see cref="TimeLimitReached"/>: the limit reached was the idle limit, counted from the end of the last turn.</summary>
+    public bool IdleLimitReached { get; init; }
 }
 
 /// <summary>Records one original Claude process and, when requested, its final replies.</summary>
@@ -111,6 +126,10 @@ public static class ClaudeBriefRun
         using var runDeadline = CancellationTokenSource.CreateLinkedTokenSource(ct);
         runDeadline.CancelAfter(options.Launch.Timeout);
         var runToken = runDeadline.Token;
+        // The idle limit: the process is stopped as at the run's time limit once it has waited that long for a message after its
+        // last turn ended (8 December). A turn under way is never stopped by it.
+        var idleReached = false;
+        using var idleWatchStop = new CancellationTokenSource();
         using var observationDeadline = interaction is null ? null : new CancellationTokenSource(options.Launch.Timeout + TimeSpan.FromSeconds(8));
         var observationToken = observationDeadline?.Token ?? runToken;
         await using var files = launch.FileCapture is { } plan ? new ClaudeFileCapture(binding, plan, sink, runToken, proofToken: runToken) : null;
@@ -146,6 +165,15 @@ public static class ClaudeBriefRun
             ? null : (writer, token) => interaction.WriteAsync(writer, options.Brief, token));
         var ownerClosed = false;
         StandardCliResult process;
+        // Started with the process's run, and stopped before its owner is disposed.
+        var idleWatch = interaction is not null && options.IdleLimit is { } idleLimit
+            ? WatchIdleAsync(interaction, idleLimit, () =>
+            {
+                Volatile.Write(ref idleReached, true);
+                try { runDeadline.Cancel(); }
+                catch (Exception error) when (error is not OutOfMemoryException) { }
+            }, idleWatchStop.Token)
+            : Task.CompletedTask;
         try
         {
             process = await owner.ExecuteAsync(async token =>
@@ -165,6 +193,8 @@ public static class ClaudeBriefRun
         {
             startRecorded.TrySetResult(false);
             interaction?.Close();
+            await idleWatchStop.CancelAsync().ConfigureAwait(false);
+            await idleWatch.ConfigureAwait(false);
             try { await owner.DisposeAsync().ConfigureAwait(false); settled.TrySetResult(); ownerClosed = true; }
             catch { settled.TrySetException(new IOException("The Claude task owner did not confirm closure.")); }
         }
@@ -202,9 +232,33 @@ public static class ClaudeBriefRun
             ResumeFrameRefused = refused && !resumeMismatch && frameRefused,
             MessageWritten = interaction?.MessageWritten == true, ProcessStarted = owner.ProcessId is not null,
             TimeLimitReached = process.Outcome == StandardCliOutcome.Cancelled && runDeadline.IsCancellationRequested && !ct.IsCancellationRequested,
+            IdleLimitReached = Volatile.Read(ref idleReached) && process.Outcome == StandardCliOutcome.Cancelled && !ct.IsCancellationRequested,
             ExitObservedAt = cleanupConfirmed && process.ExitCode is not null ? owner.ExitObservedAt : null,
             ProcessExitAt = process.ChildClosed && process.ExitCode is not null ? owner.ExitObservedAt : null
         };
+
+        static async Task WatchIdleAsync(ClaudeBriefSession conversation, TimeSpan limit, Action reached, CancellationToken stop)
+        {
+            using var changed = new SemaphoreSlim(0);
+            void Wake()
+            {
+                try { changed.Release(); }
+                catch (ObjectDisposedException) { }
+            }
+            conversation.ActivityChanged += Wake;
+            try
+            {
+                while (true)
+                {
+                    // Not idle: wait for the next change. Idle: wait for what is left of the limit, or the next change.
+                    TimeSpan? left = conversation.IdleFor is { } idle ? limit - idle : null;
+                    if (left <= TimeSpan.Zero) { reached(); return; }
+                    await changed.WaitAsync(left ?? System.Threading.Timeout.InfiniteTimeSpan, stop).ConfigureAwait(false);
+                }
+            }
+            catch (OperationCanceledException) when (stop.IsCancellationRequested) { }
+            finally { conversation.ActivityChanged -= Wake; }
+        }
 
         SceneEvent Lifecycle(SceneKind kind, DateTimeOffset at, object payload) => new(0, "task-run:" + binding.Session + ":" + kind,
             at, binding.Workspace, binding.Session, HarnessId.ClaudeCode, kind, Observed.Observed, JsonSerializer.SerializeToElement(payload));

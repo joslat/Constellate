@@ -8,6 +8,9 @@ internal sealed record OwnedBriefRequest(WorkspaceTaskAttempt Task, ClaudeBriefM
     bool KeepChat = false);
 internal sealed record OwnedBriefOutcome(string TaskId, string SessionId, ClaudeBriefResult Facts);
 
+/// <summary>An owned launch that failed before any Claude Code process was started: that much is known, and is said (8 December).</summary>
+internal sealed class OwnedProcessNotStartedException(Exception inner) : InvalidOperationException("Claude Code was not started.", inner);
+
 public sealed partial class LiveWorkspaceSession
 {
     private readonly string? briefExecutable;
@@ -117,6 +120,8 @@ public sealed partial class LiveWorkspaceSession
             pendingEnd = null;
             endDispatched = false;
             resumingChat = null;
+            ownedLaunches[request.Task.SessionId] = new(request.Model, request.RuleReadOnly, request.KeepChat, true);
+            startingBrief = (request, System.Diagnostics.Stopwatch.GetTimestamp());
             var started = Task.Run(() => RunBriefAsync(request, null, 0, request.Task.Brief, interaction, stop.Token, ct), CancellationToken.None);
             briefAttempts.Add(request.Task.SessionId, started);
             return latestBrief = started;
@@ -124,10 +129,14 @@ public sealed partial class LiveWorkspaceSession
     }
 
     /// <summary>
-    /// The longest one owned Claude Code process runs: Constellate stops it then, whatever it is doing. A message it was given
-    /// and had not answered is recorded as ended with its process (8 December).
+    /// The limits of one owned Claude Code process, from the Sessions settings (8 December; before, every process was stopped
+    /// three minutes after it started, however active it was): it is stopped once it has waited <c>Idle</c> for a message after
+    /// its last turn ended, and <c>Cap</c> after it started, whatever it is doing. Either is its time limit: a message it was
+    /// given and had not answered is recorded as ended with its process, for the reason <c>time-limit</c>.
     /// </summary>
-    internal static readonly TimeSpan OwnedProcessTimeLimit = TimeSpan.FromMinutes(3);
+    internal static (TimeSpan Idle, TimeSpan Cap) OwnedProcessLimits(AppSettings settings) =>
+        (TimeSpan.FromMinutes(settings.Number(SettingsCatalog.SessionIdleMinutes)),
+            TimeSpan.FromMinutes(settings.Number(SettingsCatalog.SessionLongestMinutes)));
 
     /// <summary>
     /// One owned process: a first one for a saved task request, or one that continues a kept chat on its ledger session. A
@@ -139,37 +148,46 @@ public sealed partial class LiveWorkspaceSession
     {
         using var cancellation = CancellationTokenSource.CreateLinkedTokenSource(ct, stop, baselineLifetime.Token);
         var token = cancellation.Token;
-        var selection = await WorkspaceSelection.OpenAsync(storage.Checkout, token).ConfigureAwait(false);
-        if (!await storage.MatchesAsync(selection, token).ConfigureAwait(false))
-            throw new InvalidDataException("The selected workspace identity changed before launch.");
         var task = request?.Task.TaskId ?? resume!.Task;
         var ruleReadOnly = request?.RuleReadOnly ?? resume!.RuleReadOnly;
         var model = request?.Model ?? (resume!.Model == "haiku" ? ClaudeBriefModel.Haiku : ClaudeBriefModel.Sonnet);
-        // A continued chat gets a fresh credential on its own ledger session. No task is saved and no session is created.
-        using var scope = request is not null
-            ? await host!.OpenTaskSessionAsync(request.Task, token, ruleReadOnly: ruleReadOnly).ConfigureAwait(false)
-            : host!.ReopenTaskSession(task, resume!.Session, ruleReadOnly);
-        if (resume is not null && scope.SessionId != resume.Session)
-            throw new InvalidDataException("The kept chat does not belong to this ledger session.");
-        if (endedEarlier is { Count: > 0 } && resume?.LastExitAt is { } lastExit)
-            foreach (var command in endedEarlier)
-            {
-                await scope.RecordAsync(ClaudeBriefSession.ProcessEndedObservation(Workspace, scope.SessionId, command, lastExit, null), token)
-                    .ConfigureAwait(false);
-                RunLog.Info("session", "message-ended-earlier", "A message left without a result by the chat's last process was recorded as ended with it.",
-                    ("session", scope.SessionId), ("command", command));
-            }
+        WorkspaceTaskSession? opened = null;
+        try
+        {
+            var selection = await WorkspaceSelection.OpenAsync(storage.Checkout, token).ConfigureAwait(false);
+            if (!await storage.MatchesAsync(selection, token).ConfigureAwait(false))
+                throw new InvalidDataException("The selected workspace identity changed before launch.");
+            // A continued chat gets a fresh credential on its own ledger session. No task is saved and no session is created.
+            opened = request is not null
+                ? await host!.OpenTaskSessionAsync(request.Task, token, ruleReadOnly: ruleReadOnly).ConfigureAwait(false)
+                : host!.ReopenTaskSession(task, resume!.Session, ruleReadOnly);
+            if (resume is not null && opened.SessionId != resume.Session)
+                throw new InvalidDataException("The kept chat does not belong to this ledger session.");
+            if (endedEarlier is { Count: > 0 } && resume?.LastExitAt is { } lastExit)
+                await RecordEndedEarlierAsync(opened, endedEarlier, lastExit, token).ConfigureAwait(false);
+        }
+        catch (Exception error) when (error is not OutOfMemoryException)
+        {
+            opened?.Dispose();
+            // Nothing was launched: Claude Code was not started, and the window says so (8 December).
+            if (error is OperationCanceledException && token.IsCancellationRequested) throw;
+            RunLog.Warn("session", "not-started", "Claude Code was not started.", ("session", request?.Task.SessionId ?? resume!.Session),
+                ("continued", resume is not null), ("error", error.GetType().Name));
+            throw new OwnedProcessNotStartedException(error);
+        }
+        using var scope = opened!;
         lock (sync) activeBriefSession = scope.SessionId;
         var binding = new StandardCliBinding(new Uri(host.Address, "mcp"), Workspace, scope.SessionId, scope.GrantId, scope.Token);
+        var limits = OwnedProcessLimits(AppSettings.Current);
         var launch = new StandardCliOptions(StandardCliHarness.ClaudeCode, briefExecutable!, dotnetPath, typeof(MindHost).Assembly.Location,
             Path.Combine(RunDirectory, "owned-briefs"), task, binding)
-        { BitdeerRoute = briefRoute, Timeout = OwnedProcessTimeLimit };
+        { BitdeerRoute = briefRoute, Timeout = limits.Cap };
         var keepChat = resume is not null || request!.KeepChat;
         var session = scope.SessionId;
         var options = new ClaudeBriefOptions(launch, storage.Checkout, brief, model)
         {
             FileCaptureAssembly = ruleReadOnly ? null : typeof(ClaudeBriefRun).Assembly.Location,
-            Interaction = interaction, RuleReadOnly = ruleReadOnly, CaptureReplies = true,
+            Interaction = interaction, RuleReadOnly = ruleReadOnly, CaptureReplies = true, IdleLimit = limits.Idle,
             Retention = !keepChat ? null : new ClaudeChatRetention
             {
                 ResumeNativeSession = resume?.NativeSession, FramesBefore = framesBefore,
@@ -183,11 +201,18 @@ public sealed partial class LiveWorkspaceSession
         var began = System.Diagnostics.Stopwatch.GetTimestamp();
         RunLog.Info("session", "started", resume is null ? "A Claude Code session is starting." : "A kept chat is continuing.",
             ("session", session), ("task", task), ("harness", HarnessId.ClaudeCode), ("model", model), ("ruleReadOnly", ruleReadOnly),
-            ("keepChat", keepChat), ("continued", resume is not null));
+            ("keepChat", keepChat), ("continued", resume is not null), ("idleMinutes", limits.Idle.TotalMinutes),
+            ("longestMinutes", limits.Cap.TotalMinutes));
         ClaudeBriefResult facts;
         try { facts = await ClaudeBriefRun.ExecuteAsync(options, scope.RecordAsync, token).ConfigureAwait(false); }
         catch (Exception error) when (error is not OutOfMemoryException)
         {
+            // A launch refused before its conversation was attached never started a process.
+            if (!interaction.Attached && error is not OperationCanceledException)
+            {
+                RunLog.Warn("session", "not-started", "Claude Code was not started.", ("session", session), ("error", error.GetType().Name));
+                throw new OwnedProcessNotStartedException(error);
+            }
             if (error is OperationCanceledException && token.IsCancellationRequested)
                 RunLog.Info("session", "ended", "The session was stopped before its process reported an end.", ("session", session),
                     ("harness", HarnessId.ClaudeCode), ("turns", interaction.TurnsEnded), ("ms", RunLog.Since(began)));
@@ -203,12 +228,44 @@ public sealed partial class LiveWorkspaceSession
             "session", "ended", "A Claude Code session's process ended.", null, ("session", session), ("harness", HarnessId.ClaudeCode),
             ("outcome", facts.ProcessOutcome), ("exitCode", facts.ExitCode), ("turns", interaction.TurnsEnded),
             ("endRecorded", facts.EndRecorded), ("leftOpen", facts.SessionLeftOpen), ("cleanupConfirmed", facts.CleanupConfirmed),
-            ("ms", RunLog.Since(began)));
+            ("timeLimit", facts.IdleLimitReached ? "idle" : facts.TimeLimitReached ? "longest" : "none"), ("ms", RunLog.Since(began)));
         await SettleUnansweredAsync(session, interaction, facts).ConfigureAwait(false);
         if (!facts.CleanupConfirmed) lock (sync) briefCleanupUnconfirmed = true;
         if (keepChat) await SettleKeptChatAsync(session, resume is not null, facts).ConfigureAwait(false);
         return new(task, session, facts);
     }
+
+    /// <summary>
+    /// Records, at the exit the private record holds, that the chat's last process ended before these messages had a result. A
+    /// message already concluded is done, not a failure (8 December): one this app recorded as ended with its process in the moment
+    /// before the window's scene took it, or one whose concluding fact the store already holds (the same fact with what was seen
+    /// then, or a late result), which the store refuses as a conflict.
+    /// </summary>
+    private async Task RecordEndedEarlierAsync(WorkspaceTaskSession scope, IReadOnlyList<Guid> commands, DateTimeOffset exited, CancellationToken ct)
+    {
+        foreach (var command in commands)
+        {
+            lock (sync) if (processEndedCommands.Contains(command)) continue;
+            try
+            {
+                await scope.RecordAsync(ClaudeBriefSession.ProcessEndedObservation(Workspace, scope.SessionId, command, exited, null), ct)
+                    .ConfigureAwait(false);
+            }
+            catch (MindStoreException error) when (error.Error == MindStoreError.Conflict)
+            {
+                lock (sync) processEndedCommands.Add(command);
+                RunLog.Info("session", "message-ended-earlier", "A message left without a result by the chat's last process was already concluded.",
+                    ("session", scope.SessionId), ("command", command), ("recorded", false));
+                continue;
+            }
+            lock (sync) processEndedCommands.Add(command);
+            RunLog.Info("session", "message-ended-earlier", "A message left without a result by the chat's last process was recorded as ended with it.",
+                ("session", scope.SessionId), ("command", command), ("recorded", true));
+        }
+    }
+
+    /// <summary>The commands this app recorded as ended with their process, or found already concluded, in this run.</summary>
+    private readonly HashSet<Guid> processEndedCommands = [];
 
     /// <summary>
     /// The messages the ended process left without a result, yours or the Overseer's: each is recorded as ended with its process,
@@ -233,7 +290,10 @@ public sealed partial class LiveWorkspaceSession
         }
         using var limit = new CancellationTokenSource(TimeSpan.FromSeconds(30));
         foreach (var item in await interaction.RecordProcessEndedAsync(exited, reason, limit.Token).ConfigureAwait(false))
+        {
+            if (item.Recorded) lock (sync) processEndedCommands.Add(item.Command);
             LogUnanswered(session, item.Command, item.Overseer, reason, item.Recorded, exitObserved: true);
+        }
     }
 
     /// <summary>What the owner saw of why a process ended, in the ledger's closed words, or null when it saw nothing it can name.</summary>

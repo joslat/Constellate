@@ -238,6 +238,8 @@ public sealed partial class LiveWorkspaceSession
             endDispatched = false;
             resumingChat = session.Id;
             confirmedChat = null;
+            startingBrief = null;
+            ownedLaunches[session.Id] = new(record.Model == "haiku" ? ClaudeBriefModel.Haiku : ClaudeBriefModel.Sonnet, record.RuleReadOnly, true, true);
             resumeOutcomes.Remove(session.Id);
             chatContinuations.Add((session.Id, ledger.Controller.Scene.Seq));
             var framesBefore = HighestFrameOrdinal(ledger.Controller.Document.Records, session.Id);
