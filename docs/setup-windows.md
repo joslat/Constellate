@@ -291,6 +291,6 @@ Not verified on 6 December:
 - A clone inside OneDrive. The launcher's check was run through a junction, which Windows marks the same way.
 - The signed-in Claude Code route with a person at the keyboard. It ran end to end on 6 December through this
   launcher, with a script pressing the app's buttons ([log](reviews/2026-12-06-live-take.md)); see
-  [What works and what does not](../README.md#what-works-and-what-does-not).
+  [What works today, and what comes next](../README.md#what-works-today-and-what-comes-next).
 - A truly clean PC: the tools were already installed, and the .NET packages already downloaded.
 - The app's window on macOS and Linux.
