@@ -32,8 +32,10 @@ foreach ($rid in $Runtime) {
     foreach ($old in @($publish, $app)) { if (Test-Path -LiteralPath $old) { Remove-Item -LiteralPath $old -Recurse -Force } }
 
     # The Copilot CLI stays out: the macOS path is the replay and Claude Code, as demo/replay.ps1 builds it.
+    # One build node, as Build-ReplayKit.ps1 publishes: two variants of a referenced project (with and without the RID)
+    # otherwise write the same obj/ file at the same time (CS2012, seen on Windows on 8 December).
     & dotnet publish $project -c Release -r $rid --self-contained true -p:UseAppHost=true -p:PublishSingleFile=false `
-        -p:CopilotSkipCliDownload=true -p:CopilotCliBinaryPath= -o $publish
+        -p:CopilotSkipCliDownload=true -p:CopilotCliBinaryPath= -m:1 -o $publish
     if ($LASTEXITCODE -ne 0) { throw "dotnet publish -r $rid exited with code $LASTEXITCODE." }
     if (-not (Test-Path -LiteralPath (Join-Path $publish $executable) -PathType Leaf)) { throw "The publish output has no $executable executable." }
 

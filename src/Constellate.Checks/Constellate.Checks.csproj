@@ -4,5 +4,8 @@
   </ItemGroup>
   <ItemGroup>
     <PackageReference Include="AgentEval" Version="1.0.0-rc.2" />
+    <!-- AgentEval brings QuestPDF, which nothing here uses: no assembly, native library or Lato font of it is taken,
+         so that none reaches the app through this project (docs/reviews/2026-12-08-release-notices.md, item 3). -->
+    <PackageReference Include="QuestPDF" Version="2026.2.4" ExcludeAssets="all" />
   </ItemGroup>
 </Project>

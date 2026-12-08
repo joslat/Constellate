@@ -11,7 +11,8 @@ public static class Program
         // A Mac app opened from Finder or the Dock gets launchd's PATH, not the shell's. Merge the user's tool folders
         // (and on macOS the login shell's PATH) before anything starts a child by name. Nothing to do on Windows.
         Platform.Current.PrepareEnvironment();
-        return RunLogged(args, AppSettings.OpenDefault());
+        // A double-click gives no arguments: the recorded run shipped beside the app opens, with a bundle's stores.
+        return RunLogged(DefaultLaunch.For(args, AppContext.BaseDirectory), AppSettings.OpenDefault());
     }
 
     /// <summary>

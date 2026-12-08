@@ -267,9 +267,19 @@ four DLLs.
 | zlib 1.3.1-1 | `zlib1.dll` | `LICENSE` |
 
 The kit inventory records the versions, archive hashes, signing key and
-DLL hashes. The [Windows profile](../tools/release/notices/questpdf-2026.2.4/win-x64/runtime-notices.json)
+DLL hashes. The Windows profile (`tools/release/notices/questpdf-2026.2.4/win-x64/runtime-notices.json`)
 ties each notice to its archive and published component. The complete
 native dependency and redistribution reviews remain open.
+
+### 8 December QuestPDF left out of the downloads
+
+The owner decided on 8 December 2026 that QuestPDF stays out of the downloads
+([release notices, item 3](reviews/2026-12-08-release-notices.md#3-questpdf-native-components-and-their-bundled-assets)).
+No download carries QuestPDF, its native libraries, the MinGW runtime DLLs or
+the Lato fonts since then, so none of the notices in the two sections above is
+copied. The six MSYS2 publisher files and the Windows profile left
+`tools/release/notices/questpdf-2026.2.4/`, which no tool reads any more; they
+are in the history, for example at commit `3fa1f33`.
 
 ## 3 December Windows x64 Copilot search notices
 

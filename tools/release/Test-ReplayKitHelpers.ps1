@@ -33,29 +33,22 @@ try {
     $builderAst = [System.Management.Automation.Language.Parser]::ParseFile(
         (Join-Path $PSScriptRoot 'Build-ReplayKit.ps1'), [ref]$parseTokens, [ref]$parseErrors)
     Check (!$parseErrors.Count) 'The replay kit builder must parse.'
-    $copyQuestPdfNotices = $builderAst.Find({ param($node)
-        $node -is [System.Management.Automation.Language.FunctionDefinitionAst] -and
-        $node.Name -ceq 'Copy-QuestPdfWindowsRuntimeNotices'
-    }, $false)
-    . ([scriptblock]::Create($copyQuestPdfNotices.Extent.Text))
-    $questProfile = Get-Content -LiteralPath (Join-Path $checkout 'tools/release/notices/questpdf-2026.2.4/win-x64/runtime-notices.json') -Raw | ConvertFrom-Json -AsHashtable
-    $questAssets = @($questProfile.NativeAssets.Keys)
-    $questStage = Join-Path $root 'questpdf'
-    $questApp = Join-Path $questStage 'app'
-    [void][IO.Directory]::CreateDirectory($questApp)
-    foreach ($asset in $questAssets) {
-        [IO.File]::WriteAllText((Join-Path $questApp ([IO.Path]::GetFileName($asset))), 'unrelated runtime bytes')
+    $noticesAst = [System.Management.Automation.Language.Parser]::ParseFile(
+        (Join-Path $PSScriptRoot 'ReplayKit.Notices.ps1'), [ref]$parseTokens, [ref]$parseErrors)
+    Check (!$parseErrors.Count) 'The shared notice writer must parse.'
+    # QuestPDF stays out of every publish (item 3 of the notice review): the writer refuses it before any notice is copied.
+    . ([scriptblock]::Create($noticesAst.Find({ param($node)
+        $node -is [System.Management.Automation.Language.FunctionDefinitionAst] -and $node.Name -ceq 'Assert-ReplayKitNoQuestPdf'
+    }, $false).Extent.Text))
+    $cleanDeps = @{ libraries=@{ 'AgentEval.Core/1.0.0-rc.2'=@{type='package'}; 'PDFsharp/6.2.4'=@{type='package'} } }
+    $cleanFiles = @([pscustomobject]@{Path='Constellate.App.dll'}, [pscustomobject]@{Path='PdfSharp.dll'}, [pscustomobject]@{Path='Assets/Fonts/OFL.txt'})
+    Assert-ReplayKitNoQuestPdf $cleanFiles $cleanDeps
+    Check $true 'A publish without QuestPDF must pass, PDFsharp included.'
+    Refuses { Assert-ReplayKitNoQuestPdf $cleanFiles @{ libraries=@{ 'QuestPDF/2026.2.4'=@{type='package'} } } } 'A deps.json that lists QuestPDF must be refused.'
+    foreach ($path in @('QuestPDF.dll','QuestPdfSkia.dll','qpdf.dll','libQuestPdfSkia.dylib','libqpdf.so','LatoFont/OFL.txt','latofont/Lato-Regular.ttf')) {
+        Refuses { Assert-ReplayKitNoQuestPdf ($cleanFiles + [pscustomobject]@{Path=$path}) $cleanDeps } "A publish carrying $path must be refused."
     }
-    foreach ($scenario in @(
-        @{ Assets=$questAssets[1..($questAssets.Count - 1)]; Message='runtime asset list differs' }
-        @{ Assets=$questAssets; Message='differs from its reviewed pin' }
-    )) {
-        $fault = $null
-        try { Copy-QuestPdfWindowsRuntimeNotices $questStage $scenario.Assets | Out-Null } catch { $fault = $_ }
-        Check ($null -ne $fault -and $fault.Exception.Message.Contains($scenario.Message)) 'QuestPDF notice binding must reject a changed runtime payload.'
-        Check (!(Test-Path -LiteralPath (Join-Path $questStage 'notices'))) 'QuestPDF runtime refusal must precede any notice copy.'
-    }
-    $copyAgentMemoryNotice = $builderAst.Find({ param($node)
+    $copyAgentMemoryNotice = $noticesAst.Find({ param($node)
         $node -is [System.Management.Automation.Language.FunctionDefinitionAst] -and
         $node.Name -ceq 'Copy-AgentMemoryNotice'
     }, $false)
@@ -96,7 +89,7 @@ try {
             if ($RuntimeIdentifier.StartsWith('linux-')) {
                 Check ($guide.Contains('glibc 2.39') -and $guide.Contains('libicu74') -and $guide.Contains('libfontconfig.so.1')) 'Linux must document the reviewed loader and runtime prerequisites.'
             } else {
-                Check ($guide.Contains('macOS 15 or newer') -and $guide.Contains('CPU architecture')) 'macOS must document the deployment target and CPU match.'
+                Check ($guide.Contains('macOS 14 or newer') -and $guide.Contains('CPU architecture')) 'macOS must document the minimum system and CPU match.'
             }
         }
     }
@@ -118,6 +111,21 @@ try {
     foreach ($path in @('RUNTIMES/win-x64/native/package.json','helpers/CoPilot.exe','support/runtime.node','support/tgrep.exe','nested/copilot-cli/package.json')) {
         Refuses { Assert-ReplayKitReplayOnlyPayload ($replayFiles + @{Path=$path}) $sdkDeps 'win-x64' } "Replay-only must refuse the present CLI path: $path"
     }
+    # The macOS downloads' publish is checked the same way (New-Bundle.ps1), with the macOS CLI library refused.
+    $macTarget = '.NETCoreApp,Version=v10.0/osx-arm64'
+    $macDeps = @{ runtimeTarget=@{name=$macTarget}; libraries=$sdkDeps.libraries; targets=@{$macTarget=$sdkDeps.targets[$sdkTarget]} }
+    Assert-ReplayKitReplayOnlyPayload @($managedSdk, @{Path='Constellate.App'}) $macDeps 'osx-arm64'
+    Check $true 'Replay-only must accept a macOS publish with the pinned managed SDK and no downloaded CLI.'
+    Refuses { Assert-ReplayKitReplayOnlyPayload @($managedSdk, @{Path='libcopilot_runtime.dylib'}) $macDeps 'osx-arm64' } 'Replay-only must refuse the macOS CLI library.'
+    Refuses { Assert-ReplayKitReplayOnlyPayload $replayFiles $sdkDeps 'linux-arm64' } 'Replay-only must refuse a system no download is built for.'
+
+    # The notice review's open items: sentences, and a download (replay-only, no Copilot CLI) never inherits the CLI's.
+    . ([scriptblock]::Create($noticesAst.Find({ param($node)
+        $node -is [System.Management.Automation.Language.FunctionDefinitionAst] -and $node.Name -ceq 'Get-ReplayKitOpenNotices'
+    }, $false).Extent.Text))
+    $openReplay = @(Get-ReplayKitOpenNotices -ReplayOnly)
+    Check (@($openReplay + @(Get-ReplayKitOpenNotices) | Where-Object { $_ -cnotmatch '^[A-Z].+\.$' }).Count -eq 0) 'Open notice items must be sentences.'
+    Check (!($openReplay -match 'Copilot CLI')) 'A replay-only publish must not list the Copilot CLI terms.'
 
     # Conventional third-party notices are actual notice candidates, including in nested packages.
     $thirdPartyRoot=Join-Path $root 'third-party-notices'

@@ -2210,7 +2210,7 @@ archives byte for byte. All three detached signatures verified with the
 MSYS2 keyring at `09dd3f6477316d883839ce86288ee7fcd8a0d24b`. The
 published signer fingerprint is
 `5F944B027F7FE2091985AA2EFA11531AA0AA7F57`.
-[MSYS2 keyring](https://www.msys2.org/dev/keyring/) · [Exact archive and file pins](../../tools/release/notices/questpdf-2026.2.4/win-x64/runtime-notices.json)
+[MSYS2 keyring](https://www.msys2.org/dev/keyring/) · Exact archive and file pins: `tools/release/notices/questpdf-2026.2.4/win-x64/runtime-notices.json`, removed with QuestPDF on 8 December 2026 (in the history at `3fa1f33`)
 
 Clean source `d85814c` built both Windows profiles with the six exact
 archive notices and their own bundle records. The fourteen previously

@@ -25,7 +25,10 @@ $sdkAssets=$deps.targets[$targetName]['GitHub.Copilot.SDK/1.0.31'].runtime
 $sdkPath=Get-ReplayKitFile $kit 'app/GitHub.Copilot.SDK.dll'
 if (-not $sdkMatch -or $sdkMatch.RuntimeTarget -cne $targetName -or $sdkMatch.Path -cne 'app/GitHub.Copilot.SDK.dll' -or -not $sdkAssets.ContainsKey($sdkMatch.CachedAsset) -or
     $sdkMatch.Sha256 -cne (Get-FileHash -LiteralPath $sdkPath).Hash -or $sdkMatch.Bytes -ne [IO.FileInfo]::new($sdkPath).Length) {throw 'Published SDK evidence must match the actual RID asset and assembly.'}
-if($inventory.ReleaseReady -ne $false -or $manifest.ReleaseReady -ne $false -or -not $cli[0].NoticeReview.StartsWith('Unresolved:')) {throw 'Root notice presence must not claim full clearance.'}
+# The inventory says ReleaseReady exactly when the notice review has nothing open; the kit manifest never does.
+$openNotices=@($inventory.Unresolved|Where-Object {$null -ne $_})
+if($inventory.ReleaseReady -isnot [bool] -or !$inventory.ContainsKey('Unresolved') -or $inventory.ReleaseReady -ne ($openNotices.Count -eq 0) -or
+    $manifest.ReleaseReady -ne $false -or -not $cli[0].NoticeReview.StartsWith('Unresolved:')) {throw 'Root notice presence must not claim full clearance.'}
 
 $searchComponentCount = 0
 $searchNoticeCount = 0
