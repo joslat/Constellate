@@ -335,8 +335,8 @@
 
     { "id": "W1", "phase": 5, "order": 41, "title": "Vision, today and timeline, in the README and the film",
       "what": "docs/vision.md holds the ambition (the One Harness, shared memory at every level, the Overseer on a leash), what works today and the dated timeline. The README opens with it, and the film's script follows it: vision, today, timeline, architecture, then the walkthrough. The timeline is drawn from the build graph, so its dates are real. macOS: it comes when there is a Mac to build and test on.",
-      "doneWhen": "The README's first screen states the ambition and links what works today; the film's script has the five parts; every claim is labelled today or next.",
-      "owner": "Claude", "lane": "README", "est": 4, "deps": [], "status": "todo", "needs": "", "needsWhat": "", "jury": ["docs", "creativity"], "stretch": "" },
+      "doneWhen": "The README's first screen states the ambition and links what works today; the film's script has the five parts; every claim is labelled today or next. 9 December: done. The README opens with the vision table (the aim, what works today, next) above the dated measure; the film script (docs/film/final-script.md) goes vision, today, Starchart, the walkthrough, Relate builds the bridges; the timeline is folded into the dated today beat to fit two minutes; the guard lines (Claude Code today, Copilot and Codex next; macOS when there is a Mac) hold in the README, the film and the Devpost text.",
+      "owner": "Claude", "lane": "README", "est": 4, "deps": [], "status": "done", "needs": "", "needsWhat": "", "jury": ["docs", "creativity"], "stretch": "" },
     { "id": "W2", "phase": 5, "order": 42, "title": "The architecture, designed and built",
       "what": "One diagram of the finished design in the product's own visual language: solid for what is built and verified, dashed for what is designed and not yet built, as the app draws a revision.",
       "doneWhen": "The diagram is in the README and the film, and every solid part names its evidence.",

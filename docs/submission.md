@@ -476,6 +476,14 @@ https://joslat.github.io/Constellate/explore/#loop . Video: added by the owner.
 - A workflow that opens the app on macOS and Linux runners and keeps a screenshot is written
   and can first run after S0.
 - The live walkthrough was recorded on 7 December and rehearsed again as a fresh install on
-  8 December; the film take on the wide screen, on the build that ships, is still to be made.
+  8 December. The film's take was made on 8 December on the wide screen (W10); its fixes reached
+  `main` on 9 December after a full run alone (4,382 passed, 0 failed), and a short pickup take on
+  that build adds the click to the chat, the Overseer's message and Open.
+- Downloads: the release workflow (`.github/workflows/release.yml`, started by hand) builds the
+  Windows, Linux and both Mac downloads with the pinned Relate and the recorded run. Run it after
+  S0, then add the release link to "Try it" and "Links" above. Only downloads built by that
+  workflow are published.
+- After S0b, replace the `joslat.github.io/Constellate` addresses above with
+  `https://getconstellate.dev`, and check the old address still reaches the site.
 - The desktop app drives Claude Code live today; Copilot and Codex are next. Keep that wording in
   the form.
