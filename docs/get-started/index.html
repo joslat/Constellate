@@ -205,8 +205,8 @@ pwsh tools/relate/Get-Relate.ps1</code></pre>
       <p>Constellate runs on Windows today. One platform layer already picks the Windows, macOS or Linux behaviour at
         startup, and the app is built for both Mac chips. On GitHub's macOS and Linux runners, the store queries and the
         app's headless replay check passed on 5 December 2026.</p>
-      <p>The release workflow builds the macOS and Linux downloads above and checks each one's recorded run, without a
-        window, on the system that built it. The app's window on a Mac and on Linux has not been seen yet. Until then, the
+      <p>The release workflow is set to build the macOS and Linux downloads above and to check each one's recorded run,
+        without a window, on the system that built it (the Intel Mac download only where the runner has Rosetta). It has not run yet. The app's window on a Mac and on Linux has not been seen yet. Until then, the
         explorer runs in any browser, and the store queries of the second way in have also run on GitHub's macOS and
         Linux runners.</p>
     </div>

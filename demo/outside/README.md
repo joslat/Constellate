@@ -696,18 +696,18 @@ repository root, with PowerShell 7:
 
 ```powershell
 ./tools/relate/Get-Relate.ps1
-git -c core.hooksPath=NUL clone --bare https://github.com/relatedb/relate.git D:/Constellate-scratch/outside/relate
-pwsh -NoProfile -File tools/buildgraph/Build-OutsideGraph.ps1 -Repository D:/Constellate-scratch/outside/relate `
+git -c core.hooksPath=NUL clone --bare https://github.com/relatedb/relate.git <scratch>/outside/relate
+pwsh -NoProfile -File tools/buildgraph/Build-OutsideGraph.ps1 -Repository <scratch>/outside/relate `
   -Name relate -Url https://github.com/relatedb/relate -Licence Apache-2.0 `
   -Ref bd56080d070f730d76c90dc3d85ba3daef1478b1 -Destination .relate/check-relate.rl
 
-git -c core.hooksPath=NUL clone --bare https://github.com/block/goose.git D:/Constellate-scratch/outside/goose
-pwsh -NoProfile -File tools/buildgraph/Build-OutsideGraph.ps1 -Repository D:/Constellate-scratch/outside/goose `
+git -c core.hooksPath=NUL clone --bare https://github.com/block/goose.git <scratch>/outside/goose
+pwsh -NoProfile -File tools/buildgraph/Build-OutsideGraph.ps1 -Repository <scratch>/outside/goose `
   -Name goose -Url https://github.com/block/goose -Licence Apache-2.0 `
   -Ref fa09753f35bfbfc42686c79b2f7e59268ceb9e56 -Since 2025-09-01 -Destination .relate/check-goose.rl
 
-git -c core.hooksPath=NUL clone --bare https://github.com/browser-use/browser-use.git D:/Constellate-scratch/outside/browser-use
-pwsh -NoProfile -File tools/buildgraph/Build-OutsideGraph.ps1 -Repository D:/Constellate-scratch/outside/browser-use `
+git -c core.hooksPath=NUL clone --bare https://github.com/browser-use/browser-use.git <scratch>/outside/browser-use
+pwsh -NoProfile -File tools/buildgraph/Build-OutsideGraph.ps1 -Repository <scratch>/outside/browser-use `
   -Name browser-use -Url https://github.com/browser-use/browser-use -Licence MIT `
   -Ref f109c3840bbbc707277928d5ffc0b3d3626f261b -Since 2025-09-01 -Destination .relate/check-browser-use.rl
 ```

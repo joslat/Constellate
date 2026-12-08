@@ -17,7 +17,7 @@ line and your own agent.
 From the [release page](https://github.com/joslat/Constellate/releases/latest), once the first release is
 published; until then, from source, with the steps from [What you need](#what-you-need) on. The download for
 Windows is `Constellate-win-x64.zip`: the app, self-contained, with the pinned Relate 1.0.1 binary and the recorded
-run. Nothing to build, and nothing to install for the recorded run.
+run. Nothing to build; for the recorded run, only the Microsoft Visual C++ runtime, if Windows lacks it (`winget install --id Microsoft.VCRedist.2015+.x64 -e`).
 
 1. Extract the whole zip into a plain local folder, for example `C:\Constellate`, not into OneDrive or another
    synced folder.

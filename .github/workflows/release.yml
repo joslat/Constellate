@@ -119,12 +119,12 @@ jobs:
           cat Constellate-*.sha256 > SHA256SUMS.txt
           sha256sum -c SHA256SUMS.txt
           {
-            echo "Download one file, extract it, and open the recorded run: no account, no key, no model, nothing to install."
+            echo "Download one file, extract it, and open the recorded run: no account, no key, no model, nothing to build."
             echo "Each download holds START-HERE.txt. Live mode also needs Claude Code installed and signed in, Git and the .NET 10 SDK."
             echo
             echo "| System | File | The recorded run |"
             echo "|---|---|---|"
-            echo "| Windows x64 | \`Constellate-win-x64.zip\` | Extract the whole zip into a plain local folder and double-click \`Constellate.exe\`. The build is not signed: SmartScreen asks once (More info, Run anyway). Live: \`Start-Live.cmd\` |"
+            echo "| Windows x64 | \`Constellate-win-x64.zip\` | Extract the whole zip into a plain local folder and double-click \`Constellate.exe\`. The build is not signed: SmartScreen asks once (More info, Run anyway). If the window says the store did not start, install the Visual C++ runtime: \`winget install --id Microsoft.VCRedist.2015+.x64 -e\`. Live: \`Start-Live.cmd\` |"
             echo "| macOS, Apple silicon | \`Constellate-osx-arm64.zip\` | Signed ad hoc, not notarised. In Terminal, in the extracted folder: \`xattr -dr com.apple.quarantine .\` then \`open Constellate.app\`. Live: \`./constellate --live\` |"
             echo "| macOS, Intel | \`Constellate-osx-x64.zip\` | As for Apple silicon |"
             echo "| Linux x64 | \`Constellate-linux-x64.tar.gz\` | \`tar -xzf Constellate-linux-x64.tar.gz && cd Constellate-linux-x64 && ./constellate\`. Needs glibc 2.39 or newer, ICU and Fontconfig. Live: \`./constellate --live\` |"

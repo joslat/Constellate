@@ -6,7 +6,11 @@ self-contained (no .NET to install for the recorded run), the pinned Relate 1.0.
 four Claude Code sessions.
 
 First, extract the whole zip into a plain local folder, for example C:\Constellate. Not into OneDrive or another
-synced folder: Windows marks those as links, and the app will not run live from under a link.
+synced folder: Windows marks those as links, and the app will not run live from under a link. Extracted to
+C:\Constellate, the app is C:\Constellate\Constellate-win-x64\Constellate.exe.
+
+If the window says the store did not start, Windows lacks the Microsoft Visual C++ runtime that Relate uses:
+winget install --id Microsoft.VCRedist.2015+.x64 -e
 
 
 1. The recorded run. No account, no key, no model.
