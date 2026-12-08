@@ -133,8 +133,9 @@ internal static class ChatMarkdown
         panel.Classes.Add("chat-markdown");
         panel.SetValue(WordsProperty, words);
         AutomationProperties.SetName(panel, Shown(blocks));
-        foreach (var (block, index) in blocks.Select((block, index) => (block, index)))
+        for (var index = 0; index < blocks.Count; index++)
         {
+            var block = blocks[index];
             Control shown = block switch
             {
                 ChatParagraph paragraph => Text(paragraph.Lines, foreground, fontSize, lineHeight),

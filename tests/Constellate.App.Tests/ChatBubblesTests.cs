@@ -423,9 +423,11 @@ public sealed class ChatBubblesTests
     private static Border Tint(Border bubble) => bubble.GetLogicalDescendants().OfType<Border>().Single(border => border.Name == "ChatBubbleTint");
     private static TextBlock Caption(Border bubble) => Tint(bubble).GetLogicalDescendants().OfType<TextBlock>().First();
     /// <summary>The first text of the bubble's words: the words themselves, or their first block when they are styled.</summary>
-    private static TextBlock Body(Border bubble, string name) =>
-        bubble.GetLogicalDescendants().OfType<Control>().Single(block => block.Name == name) is var body && body is TextBlock text ? text
-            : body.GetLogicalDescendants().OfType<TextBlock>().First();
+    private static TextBlock Body(Border bubble, string name)
+    {
+        var body = bubble.GetLogicalDescendants().OfType<Control>().Single(block => block.Name == name);
+        return body as TextBlock ?? body.GetLogicalDescendants().OfType<TextBlock>().First();
+    }
     /// <summary>The bubble's rows: its caption, its words as recorded, its status.</summary>
     private static string?[] Captions(Border bubble) => ((Panel)Tint(bubble).Child!).Children
         .Select(row => ChatMarkdown.GetWords(row) ?? (row as TextBlock)?.Text).ToArray();

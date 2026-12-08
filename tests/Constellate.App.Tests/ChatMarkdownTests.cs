@@ -124,7 +124,7 @@ public sealed class ChatMarkdownTests
             var item = Assert.IsType<Grid>(row);
             Assert.Contains("chat-list-item", item.Classes);
             Assert.Equal(2, item.ColumnDefinitions.Count);
-            var marker = item.Children.OfType<TextBlock>().Single(text => Grid.GetColumn(text) == 0);
+            var marker = item.Children.OfType<TextBlock>().Single(child => Grid.GetColumn(child) == 0);
             var text = item.Children.OfType<TextBlock>().Single(child => Grid.GetColumn(child) == 1);
             Assert.Equal("•", marker.Text);
             Assert.Equal(words, string.Concat(text.Inlines!.OfType<Run>().Select(run => run.Text)));
