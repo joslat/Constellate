@@ -344,33 +344,54 @@ app runs on Windows with one harness.
 
 **Name.** Constellate
 
-**Tagline.** Git blame for the instructions you give your coding agents.
+**Tagline.** The One Harness for your coding agents: one memory they all share, and an Overseer on a
+leash, all kept in Relate.
 
-**Inspiration.** Coding agents forget, and worse, they work from assumptions nobody approved.
-When a check fails, nobody can say which instruction is behind the code. When you change a
-rule, nobody can say who received only the old one, or what they made. Those are questions about
-relationships:
-who received which words, what they made, and what checked it.
+**Inspiration.** I am a dreamer. This time I dreamed a bit big, and almost didn't make it. Every
+day I told my coding agents the same things: continue. Apply the practices I like, again. Tell me
+where you are. Work the way I asked. Show me why you decided that. They forget, and they work from
+assumptions nobody approved. So I built a maker of makers: a harness that drives the coding
+harnesses, remembers what I like and how I want things, and keeps the agents working to the end,
+only with my permission. With Constellate, you tell it once.
 
-**What it does.** Constellate keeps a ledger in a Relate store. Each time a session is given
-a rule, the graph records which session, which revision of the rule, when and how. An agent
-can propose a rule; it becomes a rule only when you approve it, and the sentence is kept word
-for word. Change a rule, and one Cypher query shows every session that still holds the old
-one, with the files it wrote and their checks. Select a passing check, and a path runs back to
-the sentence you approved, in five hops. A desktop app draws this as it happens. A browser page
-replays a recorded run step by step, with nothing to install and no key, and shows the Cypher
-behind every picture.
+**What it does.** A desktop app, three pillars, each with what works today and what comes next.
+- **The One Harness.** It starts your coding agents and watches them work. Today it drives Claude
+  Code: sessions with their roles and models, the rules they receive over MCP, every file they
+  write and the checks on it. Each session's tool calls are drawn as it works, in Starchart, a
+  visual notation for coding agents at work that I hadn't seen before. Click a mark and the chat
+  scrolls to that moment; rewind, and the workspace replays from the ledger. Copilot and Codex
+  are next.
+- **Shared memory, at every level.** Say a rule, a preference or a practice in the chat. The
+  session proposes it, and it becomes memory only when you approve it; your words are kept as
+  typed. Every later session receives it: for one task, for the workspace, or for you, in your
+  own Relate store, which reaches sessions in every workspace. The Memory view shows what is kept
+  at each level and who received it, as a list or as the graph.
+- **The Overseer, on a leash.** When a session stops with steps of its plan still open, the
+  Overseer sends the next step, quotes your practices and asks where the tests are. You give it
+  permission once, in Settings, for a workspace or a session: at most five messages a session,
+  revocable, each recorded as sent on your behalf. In the live walkthrough of 7 December it sent
+  seven follow-ups by itself.
+- **The ledger underneath.** Change a rule, and one Cypher query shows every session that
+  received only the old one, with the files it wrote and their checks. Select a passing check,
+  and a path runs back to the sentence you approved, in five hops; the app shows that Cypher and
+  runs it on Relate on a click.
+
+In the walkthrough, Constellate's agents built a small Relate app live: "What can I cook?", its
+recipes in a Relate graph, queried with Cypher in the browser.
 
 **How we used Relate.** Relate is the only database.
-- A directory store held open by `relate serve`, reached over Bolt from .NET with the Neo4j
-  driver. The host is the only writer and writes fixed Cypher with parameters.
+- Each workspace's ledger is a directory store held open by `relate serve`, reached over Bolt
+  from .NET with the Neo4j driver. The mind host is the only writer and writes fixed Cypher with
+  parameters; no model sits in the write path.
+- Your personal memory is a second Relate store in your home folder, read into every workspace.
 - Approved rules exported as a Markdown store, so a rule travels with `git clone`.
-- Five single-file `.rl` stores made with `relate clone` and committed to the repository: the
-  recorded loop (49 nodes, 66 relationships), the build of the repository itself, read from
-  Git (2,953 nodes, 11,787 relationships), and the instruction history of three public
-  repositories, Relate's own among them.
+- Six single-file `.rl` stores made with `relate clone` and committed to the repository: the
+  recorded loop (49 nodes, 66 relationships), the live walkthrough's memory, the build of the
+  repository itself, read from Git (2,953 nodes, 11,787 relationships), and the instruction
+  history of three public repositories, Relate's own among them.
 - Relate's own MCP server, so a judge's agent can query the store with no code of ours.
-- Relate's WebAssembly build, so the explorer runs Cypher in the browser.
+- Relate's WebAssembly build, so the explorer runs Cypher in the browser, and so do the pages
+  Constellate's agents build.
 
 **Constellate on Constellate.** Coding agents built this entry in three weeks under rules
 that changed. We read our own Git history into the same shape and asked the product's
@@ -401,8 +422,10 @@ files held when files last changed, nothing more.
 https://joslat.github.io/Constellate/explore/?repo=relate . Watch the recorded run replay:
 https://joslat.github.io/Constellate/explore/#loop . Query a shipped store with one `relate`
 line. Point your own agent at it. Run the recorded replay in the desktop app with no key. On
-Windows, `pwsh demo/live.ps1` starts the app live with your own Claude Code. The README gives
-each step, and `docs/setup-windows.md` starts from a clean PC.
+Windows, `pwsh demo/live.ps1 -Workspace <your Git folder>` starts the app live on your own
+project with your own Claude Code. The README gives each step, `docs/setup-windows.md` starts
+from a clean PC, and Walk along with me (`docs/walkthrough/README.md`) goes from install to the
+Overseer at work, with every picture taken from a live run.
 
 **Challenges.** When the build began, on Relate 1.0.1, Relate had no .NET package, so the app
 talks Bolt to a `relate serve` child process with the Neo4j driver; Relate's own .NET client
@@ -410,12 +433,15 @@ arrived later in November and the app has not moved to it. Relate 1.0.1 rewrote 
 it without `--read-only`, which we learned when a check caught it; 1.5.0 no longer does. Recording what a coding agent was given, without claiming what it did with it, set
 the wording of every label on screen.
 
-**What we are proud of.** The path from a passing check to the exact sentence a person approved.
-A store a judge can open with one command. Checks on Windows, Linux and macOS. An entry that
-says what it does not know.
+**What we are proud of.** Telling it once: a practice said in one chat, approved, and received
+by every later session, in this workspace and the next. The Overseer keeping the work going, on a
+leash. The path from a passing check to the exact sentence a person approved. A store a judge can
+open with one command. An entry that says what it does not know.
 
-**What is next.** Attach the build's own sessions, so the graph records deliveries and not
-only what was in the tree. Question-shaped tools for agents on top of Relate's MCP server.
+**What is next.** Copilot and Codex driven live, beside Claude Code. The app's first run on a Mac,
+as soon as there is a Mac to build and test on. Lessons as a kind of memory, and memory across
+harnesses. The Overseer making good use of your subscriptions, with finer permissions.
+Question-shaped tools for agents on top of Relate's MCP server.
 
 **Built with.** Relate by Neo4j (1.0.1 for the app and the stores, 1.5.0 in the browser), Cypher, the Neo4j driver for .NET, .NET 10, C#,
 Avalonia, the MCP SDK for C#, PowerShell, `@relate/relate-wasm`.
@@ -424,8 +450,8 @@ Avalonia, the MCP SDK for C#, PowerShell, `@relate/relate-wasm`.
 MCP), directory, Markdown and single-file stores, `relate clone`, unique constraints, vector
 search, the WebAssembly build. Third-party: AgentMemory 2.3.1 and AgentEval 1.0.0-rc.2 (the
 author's earlier packages, used as published), Avalonia, Skia. AI tools: Claude, Codex and
-GitHub Copilot designed and wrote the entry, and are also the harnesses it observes. Details:
-`docs/reuse.md`.
+GitHub Copilot designed and wrote the entry; Claude Code is also the harness the app drives live.
+Details: `docs/reuse.md`.
 
 **Links.** Repository: https://github.com/joslat/Constellate . Explorer:
 https://joslat.github.io/Constellate/explore/?repo=relate . The recorded run, replayed:
@@ -442,5 +468,7 @@ https://joslat.github.io/Constellate/explore/#loop . Video: added by the owner.
   in WebKit (Safari's engine) and in Firefox, on Windows; a real Mac and a phone were not tried.
 - A workflow that opens the app on macOS and Linux runners and keeps a screenshot is written
   and can first run after S0.
-- The live take for the video is still to be recorded; until then the film uses the recorded
-  run and says so.
+- The live walkthrough was recorded on 7 December and rehearsed again as a fresh install on
+  8 December; the film take on the wide screen, on the build that ships, is still to be made.
+- The desktop app drives Claude Code live today; Copilot and Codex are next. Keep that wording in
+  the form.
