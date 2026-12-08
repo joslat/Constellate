@@ -24,8 +24,14 @@ project's build store and the three outside stores), the recorded loop's store w
 and the notices. No key, token, transcript or machine path goes in: everything comes from the checkout's tracked files,
 the publish and the pinned Relate release.
 
-Writes <archive> and <archive>.sha256 into -OutputDirectory, beside the folder the archive holds, and returns a summary.
-tools/release/Test-Bundle.ps1 runs a download's recorded-run check.
+The notices are the same on every system, written by tools/release/ReplayKit.Notices.ps1 (Build-ReplayKit.ps1 writes
+them for Windows and Linux, this script for macOS): notices/<Package>/<version>/ with each shipped package's licence and
+notice files, the .NET runtime's LICENSE.TXT and THIRD-PARTY-NOTICES.TXT among them, the reviewed notices kept in
+tools/release/notices, and notices/dependency-notices.json, whose ReleaseReady stays false while its Unresolved list
+holds an open item of the notice review.
+
+Writes <archive> and <archive>.sha256 into -OutputDirectory, beside the folder the archive holds, and returns a summary
+with ReleaseReady and OpenNotices from that file. tools/release/Test-Bundle.ps1 runs a download's recorded-run check.
 
 .EXAMPLE
 pwsh tools/release/New-Bundle.ps1 -RuntimeIdentifier win-x64 -OutputDirectory D:\bundles
@@ -40,6 +46,8 @@ param(
     [switch]$AllowDirtySource
 )
 $ErrorActionPreference = 'Stop'
+. (Join-Path $PSScriptRoot 'ReplayKit.Common.ps1')
+. (Join-Path $PSScriptRoot 'ReplayKit.Notices.ps1')
 $checkout = [IO.Path]::GetFullPath((Join-Path $PSScriptRoot '../..'))
 $output = [IO.Path]::GetFullPath($OutputDirectory)
 if ((Test-Path -LiteralPath $output) -and !(Test-Path -LiteralPath $output -PathType Container)) { throw "$output is a file." }
@@ -158,16 +166,17 @@ if (!$mac) {
     $title = ($startHere -split "`r?`n")[0]
     $startHere = $startHere -replace '(?m)^=+$', ('=' * $title.Length)   # the title's underline, as long as the title
     Write-Text (Join-Path $stage 'START-HERE.txt') $startHere
-    # The notices beside the app: the licences pinned in this repository. The Windows and Linux downloads also carry
-    # dependency-notices.json, the per-package inventory that Build-ReplayKit.ps1 writes on those systems.
-    $notices = Join-Path $stage 'notices'
-    Copy-Tracked 'LICENSE' (Join-Path $notices 'Constellate.LICENSE')
-    Copy-Tracked 'docs/reuse.md' (Join-Path $notices 'REUSE.md')
-    Copy-Tracked 'THIRD-PARTY-NOTICES.md' (Join-Path $notices 'THIRD-PARTY-NOTICES.md')
-    foreach ($pinned in Get-ChildItem -LiteralPath (Join-Path $PSScriptRoot 'notices') -Directory |
-        Where-Object Name -notmatch '^(copilot-cli|questpdf)-') {   # a CLI not shipped; Windows-only native notices
-        Copy-Item -LiteralPath $pinned.FullName -Destination (Join-Path $notices $pinned.Name) -Recurse
+    # The notices beside the app, written as Build-ReplayKit.ps1 writes them for the Windows and Linux downloads, from this
+    # publish's Constellate.App.deps.json and the restored packages: QuestPDF's own licence and dependency licences come
+    # from its package; its Windows-only runtime notices (questpdf-*/win-x64) and the Copilot CLI's do not ship here.
+    $noticeScratch = Join-Path $output ".notices-$RuntimeIdentifier"
+    try {
+        Write-ReplayKitNotices -Checkout $checkout -Stage $stage -App 'Constellate.app/Contents/MacOS' `
+            -Relate "Constellate.app/Contents/Resources/relate/$($release.asset)" -RuntimeIdentifier $RuntimeIdentifier `
+            -Inventory 'notices/dependency-notices.json' -Scratch $noticeScratch -ReplayOnly
     }
+    finally { if (Test-Path -LiteralPath $noticeScratch) { Remove-Item -LiteralPath $noticeScratch -Recurse -Force } }
+    Copy-Tracked 'THIRD-PARTY-NOTICES.md' (Join-Path $stage 'notices/THIRD-PARTY-NOTICES.md')
     if ($onMac) {
         # Every Mach-O in Contents/MacOS, then the bundle, ad hoc, as macos-app.yml signs it. Relate stays in Resources
         # unsigned by us: the app checks it against the pinned upstream SHA-256, which a new signature would change.
@@ -207,6 +216,7 @@ $hash = (Get-FileHash -LiteralPath $archive -Algorithm SHA256).Hash.ToLowerInvar
 # The format sha256sum -c and shasum -a 256 -c read.
 [IO.File]::WriteAllText("$archive.sha256", "$hash  $([IO.Path]::GetFileName($archive))`n", $utf8)
 $files = @(Get-ChildItem -LiteralPath $stage -File -Recurse)
+$noticeReview = Get-Content -LiteralPath (Join-Path $stage 'notices/dependency-notices.json') -Raw | ConvertFrom-Json
 [pscustomobject]@{
     Archive = $archive
     Bytes = (Get-Item -LiteralPath $archive).Length
@@ -216,4 +226,7 @@ $files = @(Get-ChildItem -LiteralPath $stage -File -Recurse)
     UnpackedBytes = ($files | Measure-Object -Property Length -Sum).Sum
     RuntimeIdentifier = $RuntimeIdentifier
     Runnable = $runnable
+    # The notice review, as the download's notices/dependency-notices.json states it; release.yml stops on false.
+    ReleaseReady = $noticeReview.ReleaseReady -eq $true
+    OpenNotices = @($noticeReview.Unresolved)
 }

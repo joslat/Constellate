@@ -11,6 +11,10 @@ name: Release
 # (macOS minutes count ten times). Tag first, then start it:
 #   git tag v0.1.0 && git push origin v0.1.0
 #   gh workflow run release.yml -f tag=v0.1.0
+# Each download's notices/dependency-notices.json says ReleaseReady false while the notice review has an open item
+# (tools/release/ReplayKit.Notices.ps1, docs/reviews/2026-12-08-release-notices.md). The build stops then, before it
+# spends anything on a build, unless the person starting the run accepts the open review; the release notes then say so:
+#   gh workflow run release.yml -f tag=v0.1.0 -f accept-open-notices=true
 
 on:
   workflow_dispatch:
@@ -19,6 +23,11 @@ on:
         description: The existing tag to build and release, for example v0.1.0
         required: true
         type: string
+      accept-open-notices:
+        description: Release although the notice review is open (ReleaseReady false); the release notes will say so
+        required: false
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -69,11 +78,27 @@ jobs:
           global-json-file: global.json
       - name: Build the download
         shell: pwsh
+        env:
+          ACCEPT_OPEN_NOTICES: ${{ inputs.accept-open-notices }}
         run: |
+          # The notice review, before anything is built: the open items the download's dependency-notices.json will list.
+          . ./tools/release/ReplayKit.Notices.ps1
+          $open = @(Get-ReplayKitOpenNotices -ReplayOnly)
+          $accepted = $env:ACCEPT_OPEN_NOTICES -eq 'true'
+          if ($open.Count -and !$accepted) {
+            $open | ForEach-Object { "::error::Notice review open: $_" }
+            throw 'The notice review is open (ReleaseReady false). Start the run with accept-open-notices=true to release anyway.'
+          }
           # The macOS bundle's version: the tag's numbers (v0.1.0 gives 0.1.0), else 0.1.<run number>.
           $version = if ($env:TAG -match '^v?(\d+(\.\d+){0,2})$') { $Matches[1] } else { "0.1.$env:GITHUB_RUN_NUMBER" }
           $out = Join-Path $env:RUNNER_TEMP 'bundles'
-          ./tools/release/New-Bundle.ps1 -RuntimeIdentifier $env:RID -OutputDirectory $out -Version $version | Format-List
+          $bundle = ./tools/release/New-Bundle.ps1 -RuntimeIdentifier $env:RID -OutputDirectory $out -Version $version
+          $bundle | Format-List
+          # The same, as the download itself states it.
+          if (!$bundle.ReleaseReady -and !$accepted) { throw "$env:ARCHIVE says ReleaseReady false in notices/dependency-notices.json." }
+          if (!$bundle.ReleaseReady) { $bundle.OpenNotices | ForEach-Object { "::warning::Released with the notice review open: $_" } }
+          # For the release notes: what was open, one item a line (empty when ReleaseReady).
+          $bundle.OpenNotices | Out-File -FilePath (Join-Path $out "$env:ARCHIVE.notices.txt") -Encoding utf8
           "BUNDLES=$out" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
       - name: Check the recorded run in the download
         shell: pwsh
@@ -93,6 +118,7 @@ jobs:
             ${{ env.BUNDLES }}/${{ matrix.archive }}
             ${{ env.BUNDLES }}/${{ matrix.archive }}.sha256
             ${{ env.BUNDLES }}/${{ matrix.archive }}.check.txt
+            ${{ env.BUNDLES }}/${{ matrix.archive }}.notices.txt
           retention-days: 14
           if-no-files-found: error
 
@@ -118,6 +144,9 @@ jobs:
           cd bundles
           cat Constellate-*.sha256 > SHA256SUMS.txt
           sha256sum -c SHA256SUMS.txt
+          # What the notice review had open when the files were built (each build step wrote its download's list; empty
+          # when ReleaseReady). Anything here means the run was started with accept-open-notices=true.
+          open=$( (cat Constellate-*.notices.txt 2>/dev/null || true) | tr -d '\r' | sed '/^$/d' | sort -u )
           {
             echo "Download one file, extract it, and open the recorded run: no account, no key, no model, nothing to build."
             echo "Each download holds START-HERE.txt. Live mode also needs Claude Code installed and signed in, Git and the .NET 10 SDK."
@@ -129,6 +158,12 @@ jobs:
             echo "| macOS, Intel | \`Constellate-osx-x64.zip\` | As for Apple silicon |"
             echo "| Linux x64 | \`Constellate-linux-x64.tar.gz\` | \`tar -xzf Constellate-linux-x64.tar.gz && cd Constellate-linux-x64 && ./constellate\`. Needs glibc 2.39 or newer, ICU and Fontconfig. Live: \`./constellate --live\` |"
             echo
+            if [ -n "$open" ]; then
+              echo "**The licence notice review was open when these files were built.** Each download's \`notices/dependency-notices.json\` says \`ReleaseReady: false\`, and the run was started with \`accept-open-notices\` to release them anyway. Open items:"
+              echo
+              printf '%s\n' "$open" | sed 's/^/- /'
+              echo
+            fi
             echo "What ran on the runner that built each file (tools/release/Test-Bundle.ps1: the download unpacked into an empty folder, its recorded run verified headless):"
             echo
             for check in Constellate-*.check.txt; do echo "- $(cat "$check")"; done

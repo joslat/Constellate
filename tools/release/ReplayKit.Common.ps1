@@ -123,7 +123,8 @@ function Get-VerifiedWindowsWalkthroughManifest([string]$Kit, [string]$Revision,
 }
 
 function Assert-ReplayKitReplayOnlyPayload([object[]]$AppInventory, [hashtable]$Dependencies, [string]$RuntimeIdentifier) {
-    if ($RuntimeIdentifier -cnotin @('win-x64','linux-x64')) { throw 'Replay-only kits currently support Windows x64 and Linux x64.' }
+    # Kits are built for Windows x64 and Linux x64; New-Bundle.ps1 checks the macOS downloads' publish the same way.
+    if ($RuntimeIdentifier -cnotin @('win-x64','linux-x64','osx-arm64','osx-x64')) { throw 'Replay-only payloads are checked for Windows x64, Linux x64 and macOS.' }
     $sdkKey = 'GitHub.Copilot.SDK/1.0.31'
     $target = '.NETCoreApp,Version=v10.0/' + $RuntimeIdentifier
     if ($Dependencies.runtimeTarget.name -cne $target -or -not $Dependencies.targets[$target]) {
