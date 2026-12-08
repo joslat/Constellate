@@ -38,12 +38,18 @@ Ambitious, and honest about what works today. The full account, with the timelin
 
 | Pillar | The aim | Works today | Next |
 |---|---|---|---|
-| **The One Harness** | One harness that brings the coding-agent harnesses together: it starts your agents, gives each the rules that hold, records what each made and watches over all of them | Drives Claude Code: sessions with their roles and models, rules over MCP, what each made and the checks on it. Each session's tool calls are drawn as it works, the header shows each write Relate confirms, and a file a session made opens from the app. Ran live on 6 December | Copilot and Codex live, after the submission |
-| **Shared memory, at every level** | What you teach one agent, every agent receives: rules, preferences, how you like to work, lessons; for the session, the task, the workspace and you | Rules, preferences and practices said in the chat: the session proposes, you approve, your words are kept as typed, and every later session receives them. Session, task and workspace in one Relate ledger, seen at four scopes; approved rules travel with the repository as Markdown | Your personal practices given to sessions in every workspace |
-| **The Overseer, on a leash** | Watches every session and does the managing you would do: notices stale rules, keeps the work moving on your plan, makes good use of your subscriptions. It acts only with your permission | Keeps a session on your plan: when it stops with steps open, the Overseer drafts the next step with your practices and its questions; you send it once, or let it keep going until every step is ticked, at most five messages, revocable. Says when a session holds a rule that has since changed | Usage and hand-over live |
+| **The One Harness** | One harness that brings the coding-agent harnesses together: it starts your agents, gives each the rules that hold, records what each made and watches over all of them | Drives Claude Code: sessions with their roles and models, rules over MCP, what each made and the checks on it. Each session's tool calls are drawn as it works, the header names each write Relate confirms, and the page a session built is served and opened from the app. Seen live on 7 December | Copilot and Codex live, after the submission |
+| **Shared memory, at every level** | What you teach one agent, every agent receives: rules, preferences, how you like to work, lessons; for the session, the task, the workspace and you | Rules, preferences and practices said in the chat: the session proposes, you approve, your words are kept as typed, and every later session receives them. Items for the workspace or for one task live in one Relate ledger; your personal preferences and practices, kept in your own Relate store, reach sessions in every workspace, marked personal. The Memory view shows them for the workspace, a task, a session and you, as a list or a graph. Seen live on 7 December; that run's memory is [a store you can query](demo/README.md#the-walkthroughs-memory). Approved rules travel with the repository as Markdown | A chat continued after a restart, in a live run (built). Lessons. Memory across harnesses |
+| **The Overseer, on a leash** | Watches every session and does the managing you would do: notices stale rules, keeps the work moving on your plan, makes good use of your subscriptions. It acts only with your permission | Keeps sessions on your plan: when one stops with steps open, the Overseer sends the next step with your practices and its questions (KISS, DRY, SRP, the tests). You give it permission once, in Settings, for a workspace (or for one session), at most five messages a session, revocable; every message is recorded as sent on your behalf. Seen live on 7 December: seven follow-ups, sent by itself. Says when a session holds a rule that has since changed | Usage and hand-over live; finer permissions |
 
-Windows today. macOS comes as soon as there is a Mac to build and test it on; the store queries and the replay
-check already pass on GitHub's macOS runner.
+Windows today. The app is built for macOS on both Mac chips, cross-compiled on Windows; its window has not yet opened
+on a Mac, and its first run is on GitHub's Mac runner once the repository is public. The store queries and the app's
+headless replay check passed on GitHub's macOS and Linux runners on 5 December.
+
+**See it:** [the architecture](docs/architecture.md), designed and built, drawn in Starchart, a visual notation for coding
+agents ([what each mark means](docs/design/agentic-workspace-visual-language.md)); and
+[Walk along with me](docs/walkthrough/README.md), a guide from install to the Overseer at work, with every picture
+taken from a live run.
 
 **What works today, in one sentence:** change a rule, and one Cypher query shows which sessions received only the
 old one, and what they made; a passing check traces back to the sentence you approved.
@@ -71,10 +77,10 @@ the app's recorded run, step by step, from the times the ledger holds.
 
 | Criterion | Where to look first | Time |
 |---|---|---|
-| Relate and connected context | [First result in 30 seconds](#first-result-in-30-seconds), then [How it uses Relate](#how-it-uses-relate): the storage modes, the graph model and the two path queries | 2 min |
+| Relate and connected context | [First result in 30 seconds](#first-result-in-30-seconds), then [How it uses Relate](#how-it-uses-relate): the storage modes, the graph model and the two path queries. The live walkthrough's memory, as [a store you can query](demo/README.md#the-walkthroughs-memory) | 2 min |
 | Functionality and completeness | The recording above is the real app replaying a real run; [the same run replays in your browser](https://joslat.github.io/Constellate/explore/#loop). [What works and what does not](#what-works-and-what-does-not) says what is verified, and where | 2 min |
 | Usefulness | [Use case](#use-case), then [What it found](#what-it-found) in three public repositories and in its own build | 2 min |
-| Documentation and reproducibility | [Setup and run](#setup-and-run): the browser, one line, your own agent, the desktop replay. Provider, model and key are there and in [`.env.example`](.env.example) | 1 min |
+| Documentation and reproducibility | [Setup and run](#setup-and-run): the browser, one line, your own agent, the desktop replay. Provider, model and key are there and in [`.env.example`](.env.example). Step by step with pictures: [Walk along with me](docs/walkthrough/README.md) | 1 min |
 | Creativity | The product's question, asked of [Relate's own repository](https://joslat.github.io/Constellate/explore/?repo=relate) and of [the three weeks in which coding agents built this entry](https://joslat.github.io/Constellate/explore/) | 1 min |
 
 Every count on this page that comes from a store is read back from it by
@@ -343,7 +349,7 @@ The launcher checks what live mode needs, builds the app, makes a new empty Git 
 it. [`docs/setup-windows.md`](docs/setup-windows.md) has every step from a clean Windows 11 PC to a passing check,
 the spending limits and the commands the launcher runs. On 6 December 2026 the launcher's checks, its dry run and
 its startup check (`-VerifyStartup`: the store and the mind host start, no model runs) passed, and the app's window
-opened in live mode through it. Later that day the whole loop ran through it, with four Claude Code sessions, to a passing check ([log](docs/reviews/2026-12-06-live-take.md)); a script pressed the app's buttons. Paths 1, 2 and 4 use no model, and path 3 uses
+opened in live mode through it. Later that day the whole loop ran through it, with four Claude Code sessions, to a passing check ([log](docs/reviews/2026-12-06-live-take.md)); a script pressed the app's buttons. On 7 December the walkthrough in [Walk along with me](docs/walkthrough/README.md) ran through it live: three Claude Code sessions, your practices said once, and the Overseer keeping the sessions going under a workspace permission ([its memory](demo/README.md#the-walkthroughs-memory)). Paths 1, 2 and 4 use no model, and path 3 uses
 your own agent's. Which route ran when is under [What works and what does not](#what-works-and-what-does-not).
 ## What it found
 
