@@ -56,3 +56,8 @@ used by no page; the inventory marks them.
 The Relate name, logo and mascot belong to Neo4j. The contest rules allow them only to identify the product, and say
 they may not be modified; the Neo4j brand guidelines ask for clear space and the approved artwork. The file here is the
 official mark as published, and it is used whole. Do not redraw it, recolour it, crop it or generate a version of it.
+
+Since 8 December, at the owner's request, the site also shows Relate's smiling mark, the coloured arch with eyes and a
+smile, as relatedb.ai draws it: [`relate/relate-face.svg`](relate/relate-face.svg), with its source in
+[`relate/SOURCE.md`](relate/SOURCE.md). It goes only on the parts Relate powers (the workspace ledger, your personal
+store, `.mind/`, the `.rl` stores, Relate's MCP server and its WebAssembly build), whole and unmodified.

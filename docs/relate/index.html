@@ -1,0 +1,297 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Built on Relate · Constellate</title>
+<meta name="description" content="Relate is the only database Constellate uses: the workspace ledger, your personal memory, the rules in Git and every snapshot are Relate stores. Every way it is used, the graph model, the Cypher, and the stores you can query.">
+<meta name="color-scheme" content="dark light">
+<meta name="theme-color" content="#0f1626" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#f4f6fa" media="(prefers-color-scheme: light)">
+<meta property="og:title" content="Constellate, built on Relate">
+<meta property="og:description" content="The knowledge and memory pillars: a shared mind for every workspace, a private mind for you.">
+<meta property="og:type" content="website">
+<link rel="icon" type="image/svg+xml" href="../images/brand/logo/constellate-mark-small.svg">
+<link rel="stylesheet" href="../home/home.css">
+<link rel="stylesheet" href="../assets/site.css">
+<script defer src="../home/home.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the content</a>
+<div class="sky-ground" aria-hidden="true"></div>
+<canvas id="sky" aria-hidden="true"></canvas>
+
+<div class="page">
+<header class="wrap top">
+  <a class="brand" href="../"><img src="../images/brand/logo/constellate-mark-medium.svg" width="30" height="30" alt="">Constellate</a>
+  <nav aria-label="Site">
+    <ul>
+      <li><a href="../get-started/">Get started</a></li>
+      <li><a href="../#videos">Videos</a></li>
+      <li><a href="../starchart/">Starchart</a></li>
+      <li><a href="../architecture/">Architecture</a></li>
+      <li><a href="../relate/" aria-current="page">Relate</a></li>
+      <li><a href="../#guides">Guides</a></li>
+      <li><a href="../explore/?repo=relate">Explorer</a></li>
+      <li><a href="https://github.com/joslat/Constellate">GitHub</a></li>
+    </ul>
+  </nav>
+  <button class="sky-toggle" id="sky-toggle" type="button" aria-pressed="false" hidden>
+    <svg viewBox="0 0 12 12" aria-hidden="true"><polygon points="11,6 8.5,10.33 3.5,10.33 1,6 3.5,1.67 8.5,1.67" fill="none" stroke="currentColor" stroke-width="1.4"/></svg>
+    <span class="label">Pause the sky</span>
+  </button>
+</header>
+
+<main id="main">
+  <div class="wrap page-head">
+    <div class="relate-hero">
+      <img class="face" src="../images/brand/relate/relate-face.svg" width="128" height="97" alt="Relate">
+      <div>
+        <p class="eyebrow">Built on Relate by Neo4j</p>
+        <h1>Relate is the only database</h1>
+      </div>
+    </div>
+    <p class="lede">The ledger of each workspace, your personal memory, the rules you approve and every snapshot are
+      Relate stores. Relate is the knowledge and memory pillar under the One Harness: a <strong>shared mind</strong> for
+      every workspace and a <strong>private mind</strong> for you. Who was told what, what each session made, and the
+      sentence each rule came from are paths in its graph, not application code.</p>
+    <ul class="jump" aria-label="On this page">
+      <li><a href="#uses">Every way it is used</a></li>
+      <li><a href="#model">The graph model</a></li>
+      <li><a href="#questions">Two questions, one query each</a></li>
+      <li><a href="#levels">Memory at every level</a></li>
+      <li><a href="#stores">The stores you can query</a></li>
+      <li><a href="#any">Any repository's agent rules</a></li>
+    </ul>
+  </div>
+
+  <section id="uses" class="wrap" aria-labelledby="uses-title">
+    <h2 id="uses-title">Every way it is used</h2>
+    <ul class="uses-list">
+      <li>
+        <img class="rmark" src="../images/brand/relate/relate-face.svg" width="36" height="27" alt="Relate">
+        <h3>The live ledger: the shared mind</h3>
+        <p>One Relate directory store for each workspace, in <code>.relate/</code>, held open by <code>relate serve</code>
+          and reached over Bolt on 127.0.0.1 with the Neo4j driver for .NET. It holds every session, delivery, revision,
+          file, check, proposal and approval, and the Overseer's permissions and messages.</p>
+        <p class="how">One writer, the mind host, with fixed Cypher and parameters; no model in the write path. Relate 1.0.1,
+          pinned with its SHA-256.</p>
+      </li>
+      <li>
+        <img class="rmark" src="../images/brand/relate/relate-face.svg" width="36" height="27" alt="Relate">
+        <h3>Your personal store: your private mind</h3>
+        <p>A second Relate directory store in your profile, outside every repository, written by the app. The preferences
+          and practices you keep as personal reach every workspace you open, as read-only copies marked personal.</p>
+      </li>
+      <li>
+        <img class="rmark" src="../images/brand/relate/relate-face.svg" width="36" height="27" alt="Relate">
+        <h3><code>.mind/</code>, in Relate's Markdown format</h3>
+        <p>The approved rules of a workspace, one file for each item and each revision, your sentence as the revision's
+          text. They travel with <code>git clone</code> and are reviewed in a pull request.</p>
+      </li>
+      <li>
+        <img class="rmark" src="../images/brand/relate/relate-face.svg" width="36" height="27" alt="Relate">
+        <h3>Snapshots: single <code>.rl</code> files</h3>
+        <p>Made with <code>relate clone</code> and committed: stores anyone can open and query without the app, with
+          <code>relate query --read-only</code>. <a href="#stores">The six stores</a>.</p>
+      </li>
+      <li>
+        <img class="rmark" src="../images/brand/relate/relate-face.svg" width="36" height="27" alt="Relate">
+        <h3>Relate's MCP server</h3>
+        <p>Your own agent on a store, read-only, with no code of ours in between:
+          <code>relate serve --database "$PWD/demo/constellate-loop.rl" --mcp stdio --read-only</code>.</p>
+        <p class="how"><a href="https://github.com/joslat/Constellate/tree/main/demo/agent">The agent kit</a>, with a real
+          transcript.</p>
+      </li>
+      <li>
+        <img class="rmark" src="../images/brand/relate/relate-face.svg" width="36" height="27" alt="Relate">
+        <h3>Relate's WebAssembly build</h3>
+        <p>The explorer runs Cypher in your browser tab, with no server. The page the walkthrough's agents built,
+          "What can I cook?", keeps its recipes in a Relate graph on the same build and finds them with a Cypher query.</p>
+        <p class="how"><a href="../explore/?repo=relate">Open the explorer</a></p>
+      </li>
+      <li>
+        <img class="rmark" src="../images/brand/relate/relate-face.svg" width="36" height="27" alt="Relate">
+        <h3>In the app</h3>
+        <p>The header names each write Relate confirms, as it happens. The Inspector's <strong>From Relate</strong> section
+          shows the Cypher behind a drawn path, with <strong>Run on the store</strong>.</p>
+      </li>
+    </ul>
+  </section>
+
+  <section id="model" class="wrap" aria-labelledby="model-title">
+    <h2 id="model-title">The graph model</h2>
+    <p class="lead-in">The core of the ledger, from the schema in
+      <a href="https://github.com/joslat/Constellate/blob/main/src/Constellate.Contracts/Ledger.md"><code>Ledger.md</code></a>.
+      The way back from a passing check to your sentence is five hops:</p>
+    <figure class="path-figure">
+      <div class="tile"><svg viewBox="0 0 900 150" role="img" aria-labelledby="path-svg-title">
+        <title id="path-svg-title">Check, CHECKED_AGAINST, Artifact; Session, PRODUCED, Artifact; Session, RECEIVED, Packet; Packet, INCLUDES, Revision; Revision, DERIVED_FROM, your words</title>
+        <defs><marker id="rah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 z" fill="#8fe3e8"/></marker></defs>
+        <g stroke-width="2.5" fill="none" marker-end="url(#rah)">
+          <path d="M66 62 H150" stroke="#8fe3e8"/>
+          <path d="M318 62 H214" stroke="#8fcb62"/>
+          <path d="M386 62 H474" stroke="#8fe3e8"/>
+          <path d="M530 62 H630" stroke="#8fcb62"/>
+          <path d="M690 62 H794" stroke="#8fe3e8"/>
+        </g>
+        <rect x="26" y="44" width="36" height="36" rx="6" fill="#0f1626" stroke="#12ba47" stroke-width="3"/><path d="M35 62.5 L41.5 69 L53 55.5" fill="none" stroke="#f0efec" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+        <circle cx="182" cy="62" r="18" fill="#0f1626" stroke="#c3c2b7" stroke-width="3"/>
+        <polygon points="378,62 366,82.8 342,82.8 330,62 342,41.2 366,41.2" fill="#0f1626" stroke="#d95926" stroke-width="3" stroke-linejoin="round"/>
+        <text x="354" y="67" text-anchor="middle" font-family="JetBrains Mono, Consolas, monospace" font-weight="700" font-size="14" fill="#f0efec">CC</text>
+        <polygon points="482,46 518,46 500,78" fill="#0f1626" stroke="#f0efec" stroke-width="3" stroke-linejoin="round"/>
+        <polygon points="660,38 684,62 660,86 636,62" fill="#0f1626" stroke="#f0efec" stroke-width="3" stroke-linejoin="round"/><circle cx="660" cy="62" r="4.5" fill="#c3c2b7"/>
+        <circle cx="830" cy="62" r="20" fill="#0f1626" stroke="#f0efec" stroke-width="3"/><circle cx="830" cy="62" r="7" fill="#f0efec"/>
+        <g font-family="JetBrains Mono, Consolas, monospace" font-size="12" fill="#8fe3e8" text-anchor="middle">
+          <text x="108" y="30">CHECKED_AGAINST</text><text x="266" y="30" fill="#8fcb62">PRODUCED</text><text x="430" y="30">RECEIVED</text><text x="580" y="30" fill="#8fcb62">INCLUDES</text><text x="742" y="30">DERIVED_FROM</text>
+        </g>
+        <g font-family="Inter, Segoe UI, sans-serif" font-size="14" fill="#c3c2b7" text-anchor="middle">
+          <text x="44" y="118">Check</text><text x="182" y="118">Artifact</text><text x="354" y="118">Session</text><text x="500" y="118">Packet</text><text x="660" y="118">Revision</text><text x="830" y="118">your words</text>
+        </g>
+        <g font-family="Inter, Segoe UI, sans-serif" font-size="12" fill="#9299ab" text-anchor="middle">
+          <text x="44" y="136">passed, 24 rows</text><text x="182" y="136">a file version</text><text x="354" y="136">who wrote it</text><text x="500" y="136">the delivery</text><text x="660" y="136">the rule's words</text><text x="830" y="136">the sentence you approved</text>
+        </g>
+      </svg></div>
+      <figcaption>Drawn in Starchart's marks. Each line is a relationship in Relate, in Relate's colours; its arrow points the
+        way the relationship is stored.</figcaption>
+    </figure>
+    <pre class="code"><code>(Workspace)-[:HAS_TASK]-&gt;(Task)
+(Workspace)-[:HAS_DECISION]-&gt;(Decision {key})
+(Decision)-[:HEAD]-&gt;(Revision {id, text, basis, state, at})
+(Revision)-[:SUPERSEDES]-&gt;(Revision)
+(Revision)-[:DERIVED_FROM]-&gt;(Interaction {id, author, text, at})     <span class="c">the approved sentence</span>
+(Revision)-[:PROPOSED_BY]-&gt;(Session)
+(Revision)-[:SUPPORTED_BY]-&gt;(Check)                                  <span class="c">the evidence</span>
+(Packet {id})-[:INCLUDES]-&gt;(Revision)
+(Session {id, role})-[:RECEIVED {basis, at}]-&gt;(Packet)               <span class="c">the delivery</span>
+(Session)-[:RUN_ON]-&gt;(Harness)
+(Session)-[:WORKS_ON]-&gt;(Task)
+(Session)-[:PRODUCED]-&gt;(Artifact {id, path, digest})
+(Check {id, passed, rowCount, missing})-[:CHECKED_AGAINST]-&gt;(Artifact)
+(LedgerApproval)-[:APPROVES]-&gt;(Revision)                             <span class="c">what you approved</span></code></pre>
+  </section>
+
+  <section id="questions" class="wrap" aria-labelledby="questions-title">
+    <h2 id="questions-title">Two questions, one query each</h2>
+    <p class="lead-in">Asked of <code>demo/constellate-loop.rl</code>, the ledger of a live Claude Code run of 18 November:
+      a session worked from an assumption nobody had approved, supplied on purpose for this run, its check found 23 of 24 rows, the owner approved one
+      sentence, and a fresh session's check passed with 24 of 24.</p>
+    <div class="queries">
+      <div class="card">
+        <h3>Who still holds a replaced rule, and what did they make?</h3>
+        <p>A session holds a replaced rule when it received that revision and no newer one. The path over
+          <code>SUPERSEDES</code> has any length.</p>
+        <pre class="code"><code>MATCH (:Decision {key: 'import.checkpoint'})-[:HEAD]-&gt;(current:Revision)-[:SUPERSEDES*1..]-&gt;(replaced:Revision)
+MATCH (holder:Session)-[:RECEIVED]-&gt;(:Packet)-[:INCLUDES]-&gt;(replaced)
+WHERE NOT EXISTS { (holder)-[:RECEIVED]-&gt;(:Packet)-[:INCLUDES]-&gt;(current) }
+OPTIONAL MATCH (holder)-[:PRODUCED]-&gt;(artifact:Artifact)
+OPTIONAL MATCH (check:Check)-[:CHECKED_AGAINST]-&gt;(artifact)
+RETURN holder.role AS session, replaced.text AS replacedRule,
+       artifact.path AS produced, check.passed AS checkPassed,
+       check.rowCount AS rows, check.missing AS missingRows
+ORDER BY session</code></pre>
+        <span class="answer-label">It answers</span>
+        <p>The Importer, whose <code>ImportBatch.cs</code> failed with 23 rows, row 17 missing; and the Proposer, which
+          received the same replaced rule and wrote no file.</p>
+        <pre class="code"><code>relate query -d demo/constellate-loop.rl --read-only --markdown &lt; demo/queries/01-stale-work.cypher</code></pre>
+        <p class="go-row"><a class="go" href="../explore/#loop">Run it in your browser</a></p>
+      </div>
+      <div class="card">
+        <h3>From a passing check back to your sentence</h3>
+        <p>Five hops: check, file, session, delivery, rule, sentence.</p>
+        <pre class="code"><code>MATCH (check:Check {passed: true})-[:CHECKED_AGAINST]-&gt;(artifact:Artifact)
+MATCH (session:Session)-[:PRODUCED]-&gt;(artifact)
+MATCH (session)-[:RECEIVED]-&gt;(packet:Packet)-[:INCLUDES]-&gt;(revision:Revision)
+MATCH (revision)-[:DERIVED_FROM]-&gt;(words:Interaction)
+RETURN check.rowCount AS rows, artifact.path AS file,
+       session.role AS session, packet.id AS packet,
+       revision.basis AS basis, words.author AS saidBy,
+       words.text AS words</code></pre>
+        <span class="answer-label">It answers</span>
+        <p>24 rows, <code>ImportBatch.cs</code>, written by the Fixer, which received the revision made from your words,
+          said by <code>you</code>: "The importer must save each row and its checkpoint together."</p>
+        <pre class="code"><code>relate query -d demo/constellate-loop.rl --read-only --markdown &lt; demo/queries/02-path-to-your-words.cypher</code></pre>
+        <p class="go-row"><a class="go" href="../explore/#loop">Run it in your browser</a></p>
+      </div>
+    </div>
+    <p class="section-note">In PowerShell 7, pipe the file in:
+      <code>Get-Content -Raw demo/queries/01-stale-work.cypher | relate query -d demo/constellate-loop.rl --read-only --markdown</code>.
+      Keep <code>--read-only</code>: it opens the store without changing it. Every query, with its output:
+      <a href="https://github.com/joslat/Constellate/blob/main/demo/README.md">demo/README.md</a>.</p>
+  </section>
+
+  <section id="levels" class="wrap" aria-labelledby="levels-title">
+    <h2 id="levels-title">Memory at every level, as a store you can query</h2>
+    <p class="lead-in"><code>demo/walkthrough.rl</code> is the ledger of the live walkthrough of 7 December 2026: real Claude
+      Code, three sessions started from the app, building "What can I cook?". It is the workspace's own Relate store,
+      cloned after the run and checked for personal data. Ask it what is kept at each level:</p>
+    <pre class="code"><code>Get-Content -Raw demo/queries/06-shared-memory-by-level.cypher | relate query -d demo/walkthrough.rl --read-only --markdown</code></pre>
+    <div class="table-wrap">
+      <table class="data">
+        <thead><tr><th scope="col">level</th><th scope="col">kind</th><th scope="col">item</th><th scope="col">words</th><th scope="col">proposedBy</th><th scope="col">approvedByYou</th></tr></thead>
+        <tbody>
+          <tr><td>task</td><td>rule</td><td><code>task-html-plain-js-no-build</code></td><td>For this task: one HTML page and plain JavaScript modules, with no build step.</td><td>Coding</td><td>true</td></tr>
+          <tr><td>workspace</td><td>rule</td><td><code>rule-built-with-relate</code></td><td>This project is built with Relate: the recipes and ingredients live in a Relate graph, queried with Cypher.</td><td>Coding</td><td>true</td></tr>
+          <tr><td>personal</td><td>preference</td><td><code>pref-dry-kiss-srp</code></td><td>I like code that follows DRY, KISS and SRP.</td><td>&lt;null&gt;</td><td>&lt;null&gt;</td></tr>
+          <tr><td>personal</td><td>practice</td><td><code>practice-unit-and-integration-tests</code></td><td>Every part gets a unit test, and the whole page gets an integration test.</td><td>&lt;null&gt;</td><td>&lt;null&gt;</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="section-note">The preference and the practice came from the owner's personal memory, kept in an earlier
+      workspace, so the first session did not propose them again. Query 07 lists the Overseer's follow-ups on the same
+      store, each sent by itself under the permission given once in Settings; query 05, what each session received and
+      from which level. Their outputs: <a href="https://github.com/joslat/Constellate/blob/main/demo/README.md#the-walkthroughs-memory">the
+      walkthrough's memory</a>.</p>
+  </section>
+
+  <section id="stores" class="wrap" aria-labelledby="stores-title">
+    <h2 id="stores-title">The stores you can query</h2>
+    <p class="lead-in">Six single-file Relate stores are committed in the repository. Open any of them with
+      <code>relate query -d &lt;store&gt; --read-only</code>.</p>
+    <div class="table-wrap">
+      <table class="data">
+        <thead><tr><th scope="col">Store</th><th scope="col">What it holds</th></tr></thead>
+        <tbody>
+          <tr><td><code>demo/constellate-loop.rl</code></td><td>The ledger of the recorded live run of 18 November: four Claude Code sessions, a rule replaced, a check that fails, then passes</td></tr>
+          <tr><td><code>demo/walkthrough.rl</code></td><td>The ledger of the live walkthrough of 7 December: three sessions, four items said once, the Overseer's follow-ups</td></tr>
+          <tr><td><code>demo/constellate-build.rl</code></td><td>This repository's own build, derived from Git: its agent rules, the commits made under them, the files they touched</td></tr>
+          <tr><td><code>demo/outside/relate.rl</code></td><td>The instruction history of Relate's own repository, derived from Git</td></tr>
+          <tr><td><code>demo/outside/goose.rl</code></td><td>The instruction history of block/goose, derived from Git</td></tr>
+          <tr><td><code>demo/outside/browser-use.rl</code></td><td>The instruction history of browser-use, derived from Git</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="section-note">The last four are derived from Git by a tool and labelled so: they are separate demonstration
+      stores, not a workspace ledger, and every fact in them comes from Git. The app never exports a workspace's ledger; <code>demo/walkthrough.rl</code> is the
+      walkthrough's ledger, cloned with <code>relate clone</code> after the run and checked for personal data.</p>
+  </section>
+
+  <section id="any" class="wrap" aria-labelledby="any-title">
+    <h2 id="any-title">Any repository's agent rules</h2>
+    <div class="card">
+      <p>The same graph reads the agent instructions that public repositories keep in Git, <code>AGENTS.md</code>,
+        <code>CLAUDE.md</code> and the like: what is still as it was when a rule said something else, and where a file's
+        rule comes from. Ask it of Relate's own repository, in your browser.</p>
+      <p class="go-row" style="display:flex;flex-wrap:wrap;gap:6px 18px"><a class="go" href="../explore/?repo=relate">Relate's own repository, in the explorer</a>
+        <a class="go" href="https://github.com/joslat/Constellate/blob/main/demo/outside/README.md">How the outside stores are made</a></p>
+    </div>
+    <p class="section-note">Relate, its name and its marks belong to Neo4j; Constellate is an independent entry for the
+      Relate by Neo4j hackathon 2026. Relate's mark is shown here whole and unmodified, to say what Constellate is built
+      on (<a href="https://github.com/joslat/Constellate/blob/main/docs/images/brand/relate/SOURCE.md">where it comes
+      from</a>). <a href="https://github.com/relatedb/relate">Relate on GitHub</a>.</p>
+  </section>
+</main>
+
+<footer class="wrap">
+  <a class="brand" href="../"><img src="../images/brand/logo/constellate-mark-medium.svg" width="26" height="26" alt="">Constellate</a>
+  <p>Constellate by Jose Luis Latorre Millas. Starchart designed by him, with help from Claude and other AI models in
+    polishing its visual metaphors.</p>
+  <p>Licensed under the <a href="https://github.com/joslat/Constellate/blob/main/LICENSE">Apache License 2.0</a>. An
+    entry for the <a href="https://relate.devpost.com/">Relate by Neo4j hackathon 2026</a>. Relate and its mark belong to
+    Neo4j; here they name the database Constellate is built on, and the mark is shown unmodified.</p>
+  <p>This page sets no cookies, loads no third-party script and counts no visits. The sky behind it is decoration in
+    Starchart's shapes; it pauses with the button at the top and stays still when your system asks for less motion.</p>
+</footer>
+</div>
+</body>
+</html>
