@@ -32,7 +32,7 @@ learns in the first seconds that a line means a relationship in Relate, and sees
 
 | Time | Beat | Picture | Words |
 |---|---|---|---|
-| 0:00 | **Hook: it all comes together** | Deep space, slow drift. Starchart's marks float in 3D at different depths: hexagons (sessions), diamonds (rules), small squares (files), a dashed diamond (a proposal). One by one, glowing lines in Relate's light blue and green reach between them; each connection pulls the marks closer | VO: "I am a dreamer." |
+| 0:00 | **Intro sting: it all comes together** (6 s; the sting kit's `intro/SPEC.md`) | Deep space, slow drift. Starchart's marks float in 3D at different depths: hexagons (sessions), diamonds (rules), rings (files), a square with a tick (a check), your words, a dashed diamond (a proposal). One by one, glowing lines in Relate's light blue and green reach between them; each connection pulls the marks closer | VO: "I am a dreamer." |
 | 0:03 | | The connected marks turn and settle into the Constellate mark, the constellation; the lines stay lit | VO: "This time I dreamed a bit big." |
 | 0:06 | **Today** (red crosses) | Fast cuts, two seconds each, a red ✗ stacking at the right: a terminal that stopped, the clock jumping hours | "When did you last tell your agent to **continue**?" ✗ |
 | 0:08 | | The same practices pasted into a new chat, again | "…to apply **the practices you like**? Again?" ✗ |
@@ -61,9 +61,9 @@ learns in the first seconds that a line means a relationship in Relate, and sees
 | 1:25 | | Pull back: the whole workspace as one graph, every line lit at once in Relate's colours, Relate's smiling mark at its centre | "Every answer, one Cypher query. **Relate builds the bridges.**" |
 | 1:29 | | The `.rl` stores in the repository, one line each; one opens in Relate's own tools | "Every run, a Relate store you can query." |
 | 1:31 | **Without and with** | Two columns: the five questions with their red crosses on the left; the same five with green checks on the right, each check a cut-in of the moment it was shown | "Without Constellate." · "With Constellate." |
-| 1:40 | **Close** | The marks drift back together into the Constellate mark, the Relate lines lit, as in the opening | VO: "Tell it once." |
-| 1:43 | | The name, the address big, Relate's mark beside "Built on Relate" | **Constellate. Relate builds the bridges.** · **getconstellate.dev** |
-| 1:49 | | The call | "Go try it. Start saving your time." |
+| 1:40 | **Outro sting: Relate builds the bridges** (8 s; the sting kit's `outro/SPEC.md`) | The mark opens back into Starchart's marks and Relate's lines; the camera pulls back: ours is one constellation among many, all joined by Relate's lines; one pulse runs every bridge to the centre | VO: "Tell it once." |
+| 1:45 | | The lockup builds: the mark, the name, the line in Relate's blue, Relate's smiling mark beside "Built on Relate", the address big; your words pulse once on the resolving chord | **Constellate** · "Relate builds the bridges." · **getconstellate.dev** |
+| 1:48 | | The end card holds; the call appears under the address | "Go try it. Start saving your time." |
 | 1:54 | | Small, last | "Claude Code today. Copilot and Codex next." |
 | 2:00 | End | | |
 
@@ -91,7 +91,7 @@ middle of the film works today, in a live take.
 
 | Beat | Source | State |
 |---|---|---|
-| Opening and close (3D marks coming together into the mark, the Relate lines) | A HyperFrames composition with three.js in the video kit (`D:\Constellate\video`), the marks drawn from Starchart's own shapes (`docs/design/agentic-workspace-visual-language.md`, the app's legend) and the mark from `docs/images/brand` | New |
+| Intro and outro stings | The sting kit in `D:\RelateHackathon\constellate-video\stings\`: a spec, storyboard keyframes and a sound cue sheet for each, the marks as SVG, the logo and its geometry, Relate's marks and colours, fonts, palette, and earlier renders for reference | Kit ready; to build |
 | Where we're going, and what works today | The architecture's own film ([`docs/images/brand/intro/arch-v2/`](../images/brand/intro/arch-v2/): the whole design dashed and dim, then what works today lighting), cut to 10 seconds, with the Shared-memory band recoloured in Relate's light blue and green and Relate's smiling mark (`D:\Constellate\video\brand\relate\relate-face.svg`, from relatedb.ai, with its colours in `README.txt` there) on each part it powers. The film's "today" must match `docs/architecture.md`'s status table on the day of the cut | Film exists; the Relate colouring is new |
 | Title, STARCHART word, legend, without and with, the call | HyperFrames cards, the brand's colours | New |
 | Today (five questions) | Short screen fragments made for the film: a stopped terminal, a pasted prompt, scrolling text, a diff, a long chat | New |
