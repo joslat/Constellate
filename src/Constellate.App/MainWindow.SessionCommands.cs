@@ -28,7 +28,7 @@ public sealed partial class MainWindow
             if (command.Text is { } text) Detail(text, name: "RecordedFollowUpText");
             var facts = scene.SessionCommandFacts.Where(fact => fact.Id == command.Id).ToArray();
             if (facts.Length == 0) Detail("Acknowledgement unconfirmed.");
-            foreach (var fact in facts) Detail(SessionCommandPresentation.Fact(fact.Fact, command.Revision is not null,
+            foreach (var fact in facts) Detail(SessionCommandPresentation.Fact(fact, command.Revision is not null,
                 command.ByOverseer), name: "RecordedSessionCommandFact");
             if (command.Revision is { } revision)
             {
@@ -48,7 +48,7 @@ public sealed partial class MainWindow
             if (command.OverseerPlan is { } drafted && _controller.Scene.Artifacts.ContainsKey(drafted.Plan))
                 Link("Plan version the follow-up was drafted from", drafted.Plan, SceneKind.FileWritten);
             if (command.Text is not null && facts.Any(fact => fact.Fact == SessionCommandEvent.InputEcho) &&
-                !facts.Any(fact => fact.Fact is SessionCommandEvent.TurnSucceeded or SessionCommandEvent.TurnFailed))
+                !facts.Any(fact => fact.Fact is SessionCommandEvent.TurnSucceeded or SessionCommandEvent.TurnFailed or SessionCommandEvent.ProcessEnded))
                 Detail("Turn result unconfirmed.");
             if (command.Target is { } target && scene.SessionCommandFacts.LastOrDefault(fact => fact.Id == target &&
                 fact.Fact is SessionCommandEvent.TurnSucceeded or SessionCommandEvent.TurnFailed) is { } result)

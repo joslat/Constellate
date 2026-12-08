@@ -45,6 +45,8 @@ public sealed partial class LiveWorkspaceSession
     private readonly List<(string Session, long After)> chatContinuations = [];
     private string? resumingChat;
     private string? confirmedChat;
+    // Kept chats whose being held back the run log has said, once in this run of the app.
+    private readonly HashSet<string> blockedChatsLogged = new(StringComparer.Ordinal);
     private (string Session, WorkspaceTaskLifecycleAttempt Attempt)? pendingKeptEnd;
     private Task? keptChatEnd;
 
@@ -76,9 +78,29 @@ public sealed partial class LiveWorkspaceSession
                 return null;
             // Refused in an earlier run of the app, with no session end in the ledger. It is not offered again.
             if (record.ResumeRefused) return new(ChatResumeState.Refused, ChatResumePresentation.RefusedEarlier, true);
-            return new(HasUnsettledCommand(current.Scene, session.Id) ? ChatResumeState.Blocked : ChatResumeState.Available, outcome?.Detail);
+            var unsettled = UnsettledCommands(current.Scene, session.Id);
+            if (unsettled.Count == 0)
+                return new(ChatResumeState.Available, outcome?.Detail ?? LastUnanswered(current.Scene, session.Id));
+            // A message left without a result by a process whose exit the private record holds, after it was sent (8 December):
+            // Resume session first records that the process ended before a result was recorded, then continues the chat.
+            if (EndedEarlier(record, unsettled) is { } exited)
+                return new(ChatResumeState.Available, outcome?.Detail ?? ChatResumePresentation.EndedEarlier(exited));
+            if (blockedChatsLogged.Add(session.Id))
+                RunLog.Warn("session", "chat-blocked", "A kept chat cannot be continued: a message sent to it has no recorded result.",
+                    ("session", session.Id), ("reason", "the end of the process it was sent to was not observed"));
+            return new(ChatResumeState.Blocked);
         }
     }
+
+    /// <summary>The exit the private record holds when every command left without a result was sent before it, else null.</summary>
+    private static DateTimeOffset? EndedEarlier(ClaudeChatResumeRecord record, IReadOnlyList<SessionCommandRequest> unsettled) =>
+        record.LastExitAt is { } exited && unsettled.All(command => command.At <= exited) ? exited : null;
+
+    /// <summary>What the Inspector says when the chat's last message has no reply because its process ended first.</summary>
+    private static string? LastUnanswered(ReplayScene scene, string session) =>
+        scene.SessionCommands.Values.Where(command => command.Session == session).MaxBy(command => command.Sequence) is { } last &&
+        scene.SessionCommandFacts.LastOrDefault(fact => fact.Id == last.Id && fact.Fact == SessionCommandEvent.ProcessEnded) is { } ended
+            ? ChatResumePresentation.LastUnanswered(ended.Reason) : null;
 
     internal bool CanResumeChat(SessionNode session)
     {
@@ -197,6 +219,9 @@ public sealed partial class LiveWorkspaceSession
             if (!CanResumeChat(session)) throw new InvalidOperationException("This chat cannot be resumed at this position.");
             ct.ThrowIfCancellationRequested();
             var record = keptChats[session.Id];
+            // The commands the chat's last process left without a result. Resume is offered with them only when that process's
+            // exit came after each was sent, and it records that before it starts Claude Code again.
+            var endedEarlier = UnsettledCommands(ledger!.Controller.Scene, session.Id).Select(command => command.Id).ToArray();
             // A session that continued a task was told its own instruction, not the task's brief.
             var brief = ledger!.Controller.Scene.TaskContinuations.GetValueOrDefault(session.Id)?.Instruction ??
                 ledger.Controller.Scene.TaskBriefs[record.Task];
@@ -218,7 +243,7 @@ public sealed partial class LiveWorkspaceSession
             var framesBefore = HighestFrameOrdinal(ledger.Controller.Document.Records, session.Id);
             var started = Task.Run(async () =>
             {
-                try { return await RunBriefAsync(null, record, framesBefore, brief, interaction, stop.Token, ct).ConfigureAwait(false); }
+                try { return await RunBriefAsync(null, record, framesBefore, brief, interaction, stop.Token, ct, endedEarlier).ConfigureAwait(false); }
                 catch
                 {
                     // No process reported anything here, so the thread marks no continuation.
@@ -297,12 +322,14 @@ public sealed partial class LiveWorkspaceSession
         lock (sync) if (keptChats.ContainsKey(session)) keptChats[session] = held;
     }
 
-    private static bool HasUnsettledCommand(ReplayScene scene, string session) =>
-        scene.SessionCommands.Values.Where(command => command.Session == session).Any(command =>
+    /// <summary>The session's commands with no concluding fact: a result, a control reply, a skip, or the end of their process.</summary>
+    private static IReadOnlyList<SessionCommandRequest> UnsettledCommands(ReplayScene scene, string session) =>
+        scene.SessionCommands.Values.Where(command => command.Session == session).Where(command =>
         {
             var facts = scene.SessionCommandFacts.Where(fact => fact.Id == command.Id).Select(fact => fact.Fact).ToArray();
-            return command.Action == SessionCommandEvent.FollowUp
-                ? !facts.Any(fact => fact is SessionCommandEvent.TurnSucceeded or SessionCommandEvent.TurnFailed or SessionCommandEvent.DispatchSkipped)
-                : !facts.Any(fact => fact is SessionCommandEvent.ControlAccepted or SessionCommandEvent.ControlRejected or SessionCommandEvent.DispatchSkipped);
-        });
+            return !facts.Any(fact => fact is SessionCommandEvent.DispatchSkipped or SessionCommandEvent.ProcessEnded) &&
+                (command.Action == SessionCommandEvent.FollowUp
+                    ? !facts.Any(fact => fact is SessionCommandEvent.TurnSucceeded or SessionCommandEvent.TurnFailed)
+                    : !facts.Any(fact => fact is SessionCommandEvent.ControlAccepted or SessionCommandEvent.ControlRejected));
+        }).ToArray();
 }

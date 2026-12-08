@@ -123,9 +123,19 @@ public sealed partial class LiveWorkspaceSession
         }
     }
 
-    /// <summary>One owned process: a first one for a saved task request, or one that continues a kept chat on its ledger session.</summary>
+    /// <summary>
+    /// The longest one owned Claude Code process runs: Constellate stops it then, whatever it is doing. A message it was given
+    /// and had not answered is recorded as ended with its process (8 December).
+    /// </summary>
+    internal static readonly TimeSpan OwnedProcessTimeLimit = TimeSpan.FromMinutes(3);
+
+    /// <summary>
+    /// One owned process: a first one for a saved task request, or one that continues a kept chat on its ledger session. A
+    /// continuing process first records, for <paramref name="endedEarlier"/>, that the chat's last process ended before their
+    /// results were recorded, at the exit the private record holds.
+    /// </summary>
     private async Task<OwnedBriefOutcome> RunBriefAsync(OwnedBriefRequest? request, ClaudeChatResumeRecord? resume, long framesBefore,
-        string brief, ClaudeBriefSession interaction, CancellationToken stop, CancellationToken ct)
+        string brief, ClaudeBriefSession interaction, CancellationToken stop, CancellationToken ct, IReadOnlyList<Guid>? endedEarlier = null)
     {
         using var cancellation = CancellationTokenSource.CreateLinkedTokenSource(ct, stop, baselineLifetime.Token);
         var token = cancellation.Token;
@@ -141,11 +151,19 @@ public sealed partial class LiveWorkspaceSession
             : host!.ReopenTaskSession(task, resume!.Session, ruleReadOnly);
         if (resume is not null && scope.SessionId != resume.Session)
             throw new InvalidDataException("The kept chat does not belong to this ledger session.");
+        if (endedEarlier is { Count: > 0 } && resume?.LastExitAt is { } lastExit)
+            foreach (var command in endedEarlier)
+            {
+                await scope.RecordAsync(ClaudeBriefSession.ProcessEndedObservation(Workspace, scope.SessionId, command, lastExit, null), token)
+                    .ConfigureAwait(false);
+                RunLog.Info("session", "message-ended-earlier", "A message left without a result by the chat's last process was recorded as ended with it.",
+                    ("session", scope.SessionId), ("command", command));
+            }
         lock (sync) activeBriefSession = scope.SessionId;
         var binding = new StandardCliBinding(new Uri(host.Address, "mcp"), Workspace, scope.SessionId, scope.GrantId, scope.Token);
         var launch = new StandardCliOptions(StandardCliHarness.ClaudeCode, briefExecutable!, dotnetPath, typeof(MindHost).Assembly.Location,
             Path.Combine(RunDirectory, "owned-briefs"), task, binding)
-        { BitdeerRoute = briefRoute, Timeout = TimeSpan.FromMinutes(3) };
+        { BitdeerRoute = briefRoute, Timeout = OwnedProcessTimeLimit };
         var keepChat = resume is not null || request!.KeepChat;
         var session = scope.SessionId;
         var options = new ClaudeBriefOptions(launch, storage.Checkout, brief, model)
@@ -175,6 +193,9 @@ public sealed partial class LiveWorkspaceSession
                     ("harness", HarnessId.ClaudeCode), ("turns", interaction.TurnsEnded), ("ms", RunLog.Since(began)));
             else RunLog.Error("session", "failed", "The session's process failed.", error, ("session", session),
                 ("harness", HarnessId.ClaudeCode), ("turns", interaction.TurnsEnded), ("ms", RunLog.Since(began)));
+            // No exit was observed here, so nothing is recorded for a message left without a result. The log says so.
+            foreach (var (command, overseer) in interaction.Unanswered)
+                LogUnanswered(session, command, overseer, null, recorded: false, exitObserved: false);
             throw;
         }
         finally { interaction.ActivityChanged -= OnOwnedBriefActivityChanged; }
@@ -183,10 +204,49 @@ public sealed partial class LiveWorkspaceSession
             ("outcome", facts.ProcessOutcome), ("exitCode", facts.ExitCode), ("turns", interaction.TurnsEnded),
             ("endRecorded", facts.EndRecorded), ("leftOpen", facts.SessionLeftOpen), ("cleanupConfirmed", facts.CleanupConfirmed),
             ("ms", RunLog.Since(began)));
+        await SettleUnansweredAsync(session, interaction, facts).ConfigureAwait(false);
         if (!facts.CleanupConfirmed) lock (sync) briefCleanupUnconfirmed = true;
         if (keepChat) await SettleKeptChatAsync(session, resume is not null, facts).ConfigureAwait(false);
         return new(task, session, facts);
     }
+
+    /// <summary>
+    /// The messages the ended process left without a result, yours or the Overseer's: each is recorded as ended with its process,
+    /// at the exit the owner observed and with what it saw of why, so that the chat can go on in a new turn (8 December). Without
+    /// an observed exit nothing is recorded: the process may still be running. Each is a warning in the run log, with the session
+    /// and the reason, never the words.
+    /// </summary>
+    private async Task SettleUnansweredAsync(string session, ClaudeBriefSession interaction, ClaudeBriefResult facts)
+    {
+        Task? saving;
+        lock (sync) saving = originalSessionCommand;
+        // A request whose save was under way as the process ended is one of them once its save has settled.
+        if (saving is { IsCompleted: false })
+            try { await saving.WaitAsync(TimeSpan.FromSeconds(30)).ConfigureAwait(false); }
+            catch (Exception error) when (error is not OutOfMemoryException) { }
+        var reason = EndReason(facts);
+        if (facts.ProcessExitAt is not { } exited || !interaction.Closed)
+        {
+            foreach (var (command, overseer) in interaction.Unanswered)
+                LogUnanswered(session, command, overseer, reason, recorded: false, exitObserved: false);
+            return;
+        }
+        using var limit = new CancellationTokenSource(TimeSpan.FromSeconds(30));
+        foreach (var item in await interaction.RecordProcessEndedAsync(exited, reason, limit.Token).ConfigureAwait(false))
+            LogUnanswered(session, item.Command, item.Overseer, reason, item.Recorded, exitObserved: true);
+    }
+
+    /// <summary>What the owner saw of why a process ended, in the ledger's closed words, or null when it saw nothing it can name.</summary>
+    internal static string? EndReason(ClaudeBriefResult facts) =>
+        facts.TimeLimitReached ? SessionCommandEvent.EndedAtTimeLimit
+        : facts.ProcessOutcome == StandardCliOutcome.Cancelled ? SessionCommandEvent.EndedStopped
+        : facts.ProcessOutcome is StandardCliOutcome.Completed or StandardCliOutcome.NativeFailure ? SessionCommandEvent.EndedExited
+        : null;
+
+    private static void LogUnanswered(string session, Guid command, bool overseer, string? reason, bool recorded, bool exitObserved) =>
+        RunLog.Warn("session", "message-unanswered", "A message sent to a session ended with no recorded result.", ("session", session),
+            ("command", command), ("from", overseer ? "overseer" : "you"), ("reason", reason ?? "not reported"),
+            ("exitObserved", exitObserved), ("outcomeRecorded", recorded));
 
     private void OnOwnedBriefActivityChanged() => OwnedBriefActivityChanged?.Invoke();
 }

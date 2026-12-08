@@ -57,10 +57,13 @@ internal static class SettingsCatalog
     internal const string OverseerMessagesPerSession = "overseer.messages-per-session";
     internal const string StartDetail = "display.detail";
     internal const string LessMotion = "display.less-motion";
+    internal const string MemoryList = "display.memory-list";
     internal const string WriteRunLog = "diagnostics.run-log";
 
     internal const string Essential = "essential";
     internal const string Full = "full";
+    internal const string Rules = "rules";
+    internal const string Records = "records";
 
     internal static IReadOnlyList<SettingDefinition> All { get; } =
     [
@@ -84,6 +87,13 @@ internal static class SettingsCatalog
             "Lines and marks appear without moving; the pulses and the turning ring are left out. The chat jumps to a row without " +
             "scrolling or a glow, and Settings appear and go at once.",
             SettingKind.Toggle, "off", "CONSTELLATE_LESS_MOTION", "At once"),
+        // A fresh install opens the Memory list on the rules, where Keep as a personal rule… is (8 December); the Rules and
+        // Records button in the Memory view saves your choice here.
+        new(MemoryList, DisplayGroup, "Memory list shows",
+            "The rules, each with its kind and scope and Keep as a personal rule…, or the graph's records. The Rules and Records " +
+            "button of the Memory view changes it too.",
+            SettingKind.Choice, Rules, "CONSTELLATE_MEMORY_LIST", "At once", [Rules, Records],
+            Label: value => value == Records ? "Records" : "Rules"),
         // CONSTELLATE_LOG names a level (debug, info, warn or off); any of them fixes this setting, off as off, the others as on.
         new(WriteRunLog, DiagnosticsGroup, "Write a run log",
             "One file per run on this machine: startup, Relate, the store, the mind host, the window, sessions and errors, with " +

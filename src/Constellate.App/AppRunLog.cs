@@ -23,7 +23,7 @@ internal static class AppRunLog
     internal static readonly string[] Switches =
     [
         RunLog.LevelVariable, "CONSTELLATE_RELATE_BINARY", "CONSTELLATE_UI_DIAGNOSTICS", "CONSTELLATE_OVERSEER_MESSAGES_PER_SESSION",
-        "CONSTELLATE_LESS_MOTION", "CONSTELLATE_DETAIL"
+        "CONSTELLATE_LESS_MOTION", "CONSTELLATE_DETAIL", "CONSTELLATE_MEMORY_LIST"
     ];
 
     private static int processHooks;
@@ -167,7 +167,11 @@ internal static class AppRunLog
     {
         if (Interlocked.Exchange(ref desktopHooks, 1) != 0) return;
         Dispatcher.UIThread.UnhandledException += (_, e) => Unhandled("Dispatcher.UnhandledException", e.Exception, false);
-        Window.WindowOpenedEvent.AddClassHandler<Window>((window, _) => WindowOpened(window), RoutingStrategies.Direct | RoutingStrategies.Bubble);
+        // Avalonia raises this event as Show begins, before it gives the window its size and its place: at that moment a window on
+        // Windows still has the system's default for a new window (three quarters of the screen, at a cascade position), which is
+        // what the log once said of every window (8 December). The line is written once Show has applied them.
+        Window.WindowOpenedEvent.AddClassHandler<Window>((window, _) => Dispatcher.UIThread.Post(() => WindowOpened(window)),
+            RoutingStrategies.Direct | RoutingStrategies.Bubble);
         Window.WindowClosedEvent.AddClassHandler<Window>((window, _) =>
             RunLog.Info("window", "closed", "A window closed.", ("window", WindowName(window)),
                 ("size", Size(window.ClientSize.Width, window.ClientSize.Height))), RoutingStrategies.Direct | RoutingStrategies.Bubble);

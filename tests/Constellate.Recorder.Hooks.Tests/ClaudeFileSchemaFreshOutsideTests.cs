@@ -37,7 +37,7 @@ public sealed partial class ClaudeFileSchemaTests
     [Theory]
     [InlineData("file")]
     [InlineData("directory")]
-    [InlineData("reparse")]
+    [SymbolicLinkInlineData("reparse")]
     public void FreshOutsidePreconditionRefusesExistingEntriesWithoutDeletingOrAdoptingThem(string kind)
     {
         var root = FreshOutsideRoot(); ClaudeSubagentHookFiles.CreateDirectory(root);
@@ -49,7 +49,7 @@ public sealed partial class ClaudeFileSchemaTests
     [Theory]
     [InlineData("file")]
     [InlineData("directory")]
-    [InlineData("reparse")]
+    [SymbolicLinkInlineData("reparse")]
     public async Task FreshOutsideTargetCreatedAfterReleaseRefusesBeforeTheOriginalNativeStart(string kind)
     {
         using var deadline = new CancellationTokenSource(TimeSpan.FromMinutes(3)); var ct = deadline.Token;

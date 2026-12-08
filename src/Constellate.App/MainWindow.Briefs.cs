@@ -95,6 +95,7 @@ public sealed partial class MainWindow
             catch (MindStoreException) { status.Text = continuing is null ? "Enter a valid task brief." : "Enter a valid instruction."; return; }
             dialog.Close();
         };
+        FitDialog(dialog);
         await dialog.ShowDialog(this);
         if (_windowClosed) return;
         if (submitted is not { } request)

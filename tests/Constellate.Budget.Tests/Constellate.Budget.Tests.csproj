@@ -13,6 +13,8 @@
       <PrivateAssets>all</PrivateAssets>
     </PackageReference>
     <ProjectReference Include="../../src/Constellate.Budget/Constellate.Budget.csproj" />
+    <!-- Private state under the temporary folder by its physical path (macOS links /var and /tmp). -->
+    <Compile Include="../Shared/PhysicalTemporaryFolder.cs" Link="Shared/PhysicalTemporaryFolder.cs" />
   </ItemGroup>
   <Target Name="CopyUsageControlFixture" AfterTargets="Build">
     <ItemGroup>

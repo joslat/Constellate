@@ -133,6 +133,16 @@ public sealed class OverseerStandingTests(ITestOutputHelper output)
         Assert.False(Row(work).IsVisible);
         Assert.Null(controller.Scene.OverseerWorkspaceGrant);
         Assert.Equal(new[] { true, false }, Permissions(controller).Select(fact => fact.Granted));
+
+        // Read after the session's process has ended, as in the fresh-install take (8 December): the chat still speaks of your own
+        // workspace. Before, it said "sent on the operator’s behalf · under the workspace permission" once no process ran.
+        await work.EndAsync(session);
+        controller.Select(session.Id, InspectorTab.Inspector);
+        work.Calm();
+        work.Press("OpenConversationSession");
+        Assert.Equal(new[] { 1, 2, 3 }.Select(n => "Overseer · sent on your behalf · under your workspace permission · " + n + " of 5 for this session")
+                .Concat(["You", "Overseer · sent on your behalf"]),
+            work.Bubbles("RecordedFollowUpText").Select(bubble => bubble[0]));
     }
 
     /// <summary>

@@ -51,8 +51,11 @@ internal static class ClaudeSubagentHookFiles
                 {
                     var raw = new RawSecurityDescriptor(acl.GetSecurityDescriptorBinaryForm(), 0);
                     using var identity = WindowsIdentity.GetCurrent(); var owner = identity.User ?? throw ClaudeSubagentHook.Invalid();
+                    // The owner is the user, or an elevated token's exact default owner (WindowsOwnership); the access rules
+                    // below still admit only the user.
                     if ((raw.ControlFlags & ControlFlags.DiscretionaryAclPresent) == 0 || raw.DiscretionaryAcl is null ||
-                        acl.GetOwner(typeof(SecurityIdentifier)) is not SecurityIdentifier actual || actual != owner ||
+                        acl.GetOwner(typeof(SecurityIdentifier)) is not SecurityIdentifier actual ||
+                        !WindowsOwnership.Accepts(actual, WindowsOwnership.Of(identity)) ||
                         directory && !acl.AreAccessRulesProtected) throw ClaudeSubagentHook.Invalid();
                     var ownerAccess = false;
                     foreach (FileSystemAccessRule rule in acl.GetAccessRules(true, true, typeof(SecurityIdentifier)))

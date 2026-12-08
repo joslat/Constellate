@@ -288,6 +288,41 @@ public sealed class PlatformTests
     }
 
     [Fact]
+    public void WindowsOwnerIsTheUserOrExactlyAnElevatedTokensAdministratorsDefaultOwner()
+    {
+        Assert.SkipUnless(OperatingSystem.IsWindows(), "Security identifiers and token owners are Windows'.");
+        var user = new System.Security.Principal.SecurityIdentifier("S-1-5-21-1000-2000-3000-1001");
+        var otherUser = new System.Security.Principal.SecurityIdentifier("S-1-5-21-1000-2000-3000-1002");
+        var administrators = new System.Security.Principal.SecurityIdentifier("S-1-5-32-544");
+        var system = new System.Security.Principal.SecurityIdentifier("S-1-5-18");
+        var users = new System.Security.Principal.SecurityIdentifier("S-1-5-32-545");
+
+        // An ordinary token: a new file's owner is the user, and only the user is accepted.
+        var ordinary = new WindowsOwnership.Token(user, user, Elevated: false);
+        Assert.True(WindowsOwnership.Accepts(user, ordinary));
+        foreach (var other in new[] { administrators, system, users, otherUser }) Assert.False(WindowsOwnership.Accepts(other, ordinary));
+        // Not elevated, so BUILTIN\Administrators is refused even if it were named the default owner.
+        Assert.False(WindowsOwnership.Accepts(administrators, ordinary with { DefaultOwner = administrators }));
+
+        // An elevated token (GitHub's Windows runner): a new file's owner is BUILTIN\Administrators, its default owner.
+        var elevated = new WindowsOwnership.Token(user, administrators, Elevated: true);
+        Assert.True(WindowsOwnership.Accepts(user, elevated));
+        Assert.True(WindowsOwnership.Accepts(administrators, elevated));
+        foreach (var other in new[] { system, users, otherUser }) Assert.False(WindowsOwnership.Accepts(other, elevated));
+        // Elevated with the user as default owner (the "object creator" policy): only the user.
+        Assert.False(WindowsOwnership.Accepts(administrators, elevated with { DefaultOwner = user }));
+        // Elevated with any default owner other than BUILTIN\Administrators: that owner is still refused.
+        Assert.False(WindowsOwnership.Accepts(users, elevated with { DefaultOwner = users }));
+        Assert.False(WindowsOwnership.Accepts(administrators, elevated with { DefaultOwner = null }));
+
+        // This process's own token, whichever it is: what it writes in a private folder is accepted, and the facts agree.
+        using var identity = System.Security.Principal.WindowsIdentity.GetCurrent();
+        var current = WindowsOwnership.Of(identity);
+        Assert.Equal(identity.User, current.User);
+        if (!current.Elevated) Assert.False(WindowsOwnership.Accepts(administrators, current));
+    }
+
+    [Fact]
     public void UnixPrivateFoldersAreMode700()
     {
         Assert.SkipWhen(OperatingSystem.IsWindows(), "Mode bits are Unix's; Windows' access lists are tested above.");

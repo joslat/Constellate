@@ -46,8 +46,32 @@ public sealed partial class MemoryView
     private bool graphSelectionInitialized;
     private bool syncGraphSelection;
     private bool listShowsRecords;
+    // The ledger's selection when the rule list was last shown: leaving the list carries a selection made in it to the graph,
+    // and keeps the graph's own selection when none was made there (8 December).
+    private string? selectionAtRuleList;
+
+    private bool LeavingRuleListWithNewSelection => ShowsRuleList && controller.LedgerSelection != selectionAtRuleList;
 
     private bool ShowsRuleList => memoryLayout == MemoryLayout.List && !listShowsRecords && !IsBuildScope;
+
+    /// <summary>Raised when you choose what the List layout shows with its Rules and Records button: true for the records.</summary>
+    internal event Action<bool>? ListContentChosen;
+
+    /// <summary>
+    /// What the List layout shows: the rule browser (false, the default since 8 December) or the graph's records. Set from your
+    /// saved choice; the List layout shows it whatever was last selected in the graph.
+    /// </summary>
+    internal bool ListShowsRecords
+    {
+        get => listShowsRecords;
+        set
+        {
+            if (value == listShowsRecords) return;
+            syncGraphSelection = LeavingRuleListWithNewSelection;
+            listShowsRecords = value;
+            ApplyMemoryLayout();
+        }
+    }
     internal bool IsWorkspaceList => IsWorkspaceScope && ShowsRuleList;
     internal MemoryGraphSelection CurrentGraphSelection => graphSelection;
     internal MemoryGraph CurrentGraph => memoryGraph;
@@ -66,9 +90,10 @@ public sealed partial class MemoryView
         listContent.Click += (_, _) =>
         {
             if (memoryLayout != MemoryLayout.List) return;
-            syncGraphSelection = ShowsRuleList;
+            syncGraphSelection = LeavingRuleListWithNewSelection;
             listShowsRecords = !listShowsRecords;
             ApplyMemoryLayout();
+            ListContentChosen?.Invoke(listShowsRecords);
         };
         bar.Children.Add(listContent);
         UpdateMemoryLayoutButtons();
@@ -240,8 +265,9 @@ public sealed partial class MemoryView
     private void ShowMemoryLayout(MemoryLayout layout)
     {
         if (layout == memoryLayout) return;
-        syncGraphSelection = ShowsRuleList;
-        if (layout == MemoryLayout.List && graphSelection != default && !IsBuildScope) listShowsRecords = true;
+        syncGraphSelection = LeavingRuleListWithNewSelection;
+        // The List layout opens on what you chose, the rules unless you chose the records (8 December): a selection made in the
+        // graph no longer turns it to the records, which left a fresh install's list without its rule cards.
         graphCanvas.CancelGesture();
         memoryLayout = layout;
         ApplyMemoryLayout();
@@ -269,6 +295,7 @@ public sealed partial class MemoryView
         Grid.SetColumn(recordDetailScroll, list ? 1 : 0); Grid.SetRow(recordDetailScroll, list ? 1 : 3);
         Refresh();
         if (!ShowsRuleList) { RenderGraphRows(); RenderGraphDetail(); }
+        else selectionAtRuleList = controller.LedgerSelection;
     }
 
     private void UpdateMemoryLayoutButtons()
@@ -295,7 +322,8 @@ public sealed partial class MemoryView
         if (homeGraph != personalLegends) FillGraphLegends(false);
         if (!changed && !syncGraphSelection)
         {
-            if (homeGraph) graphEmpty.Text = PersonalGraphEmptyText();
+            // The Personal scope says what its home store answered, or why there is none, whatever else is unchanged.
+            if (memoryScope == MemoryScope.Personal) graphEmpty.Text = PersonalGraphEmptyText();
             return;
         }
         if (changed)

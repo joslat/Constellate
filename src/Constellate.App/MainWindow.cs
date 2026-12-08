@@ -98,6 +98,7 @@ public sealed partial class MainWindow : Window
         _memory.TaskTimelineOpened += () => _views[ReplayView.Timeline].Focus(NavigationMethod.Tab);
         _memory.BuildScopeChanged += () => RefreshComprehension();
         _memory.PersonalReadRequested += BeginPersonalRead;
+        _memory.ListContentChosen += records => SaveSetting(SettingsCatalog.MemoryList, records ? SettingsCatalog.Records : SettingsCatalog.Rules);
         _memory.KeepPersonalRequested += OpenKeepPersonal;
         _memory.RemovePersonalRequested += OpenRemovePersonal;
         Width = 1440;

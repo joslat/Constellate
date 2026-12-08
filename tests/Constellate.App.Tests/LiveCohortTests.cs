@@ -7,6 +7,7 @@ using System.Security.Principal;
 using System.Text;
 using System.Text.Json;
 using Constellate.Contracts;
+using Constellate.Shared;
 using Microsoft.Win32.SafeHandles;
 using Xunit;
 
@@ -269,9 +270,10 @@ public sealed class LiveCohortTests(ITestOutputHelper diagnostics)
         // Verify the raw null ACL itself; production rejects absent and null DACLs.
         Assert.True(raw.ControlFlags.HasFlag(ControlFlags.DiscretionaryAclProtected));
         Assert.Null(raw.DiscretionaryAcl); // Empty non-null ACLs do not establish this unrestricted shape.
-        var owner = policy.GetOwner(typeof(SecurityIdentifier));
-        Assert.NotNull(owner);
-        Assert.Equal(WindowsIdentity.GetCurrent().User!.Value, owner.Value);
+        // The owner is one the classifier accepts (the user, or an elevated token's default owner), so only the null DACL
+        // can be what rejects it.
+        var owner = Assert.IsType<SecurityIdentifier>(policy.GetOwner(typeof(SecurityIdentifier)));
+        Assert.True(WindowsOwnership.AcceptsForCurrentProcess(owner), "owner " + owner.Value + " is not this process's");
     }
     [Theory]
     [InlineData(false)]

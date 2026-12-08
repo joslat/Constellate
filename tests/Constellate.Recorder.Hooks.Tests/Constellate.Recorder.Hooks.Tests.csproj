@@ -12,6 +12,8 @@
       <PrivateAssets>all</PrivateAssets>
     </PackageReference>
     <ProjectReference Include="../../src/Constellate.Recorder.Hooks/Constellate.Recorder.Hooks.csproj" />
+    <!-- Private state under the temporary folder by its physical path (macOS links /var and /tmp). -->
+    <Compile Include="../Shared/PhysicalTemporaryFolder.cs" Link="Shared/PhysicalTemporaryFolder.cs" />
     <ProjectReference Include="../../src/Constellate.Mind.Host/Constellate.Mind.Host.csproj" />
     <ProjectReference Include="../../src/Constellate.Store.Relate/Constellate.Store.Relate.csproj" />
     <PackageDownload Include="AgentMemory.McpHost" Version="[2.3.1]" />
