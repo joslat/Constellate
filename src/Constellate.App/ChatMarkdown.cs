@@ -40,7 +40,8 @@ internal static class ChatMarkdown
 
     internal static string? GetWords(Control control) => control.GetValue(WordsProperty);
 
-    private static readonly IBrush CodeBrush = new SolidColorBrush(Color.FromArgb(0x48, 0x00, 0x00, 0x00));
+    // Immutable: it is made wherever this class is first used, a test thread included, and belongs to no thread.
+    private static readonly IBrush CodeBrush = new Avalonia.Media.Immutable.ImmutableSolidColorBrush(Color.FromArgb(0x48, 0x00, 0x00, 0x00));
     private const int MaxLevel = 4;
 
     /// <summary>The message's blocks, in order.</summary>
@@ -83,7 +84,7 @@ internal static class ChatMarkdown
                 // A line indented under the item, and not an item or a fence itself, goes on with it.
                 while (i < lines.Length && !string.IsNullOrWhiteSpace(lines[i]) && Item(lines[i]) is null && Fence(lines[i]) is null &&
                     Indent(lines[i]) >= item.Indent + 2)
-                    itemLines.Add(lines[i].TrimStart(' '));
+                    itemLines.Add(lines[i++].TrimStart(' '));
                 blocks.Add(new ChatListItem(item.Marker, item.Ordered, Math.Min(item.Indent / 2, MaxLevel), itemLines.Select(Inline).ToArray(), blank));
                 blank = false;
                 continue;
