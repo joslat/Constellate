@@ -43,7 +43,8 @@ owner's. In normal use you type and press yourself. The run's ledger ships with 
 - **Shared memory at every level, in Relate.** What you approve is kept in Relate: for the workspace, for one task,
   or for you across workspaces. Later sessions receive it, and the ledger records who received what.
 - **The Overseer, on a leash.** When a session stops with steps of its plan open, the Overseer sends the follow-up
-  you would have typed. Only with your permission, up to a cap, and you can take it back.
+  you would have typed. Only with your permission, with no limit on messages (it asks you when a lot are needed), and
+  you can take it back.
 - **Starchart**, a visual notation for coding agents. It draws what each session was given, what it made, and the
   way back from a result to the sentence you approved.
 
@@ -390,8 +391,8 @@ permission in a workspace is not a saved choice: it is recorded in that workspac
   *from your general settings*. You can take it back in that workspace alone; once taken back there, the general
   setting is not applied there again.
 - **No limit on messages** (8 December; before, **Messages per session**, 1 to 10, default 5). The Overseer stops
-  sending to a session and asks you when three follow-ups in a row bring no new tick in PLAN.md, and after every 10
-  follow-ups, the most the ledger records under one permission: **Continue** gives that session a new permission,
+  sending to a session and asks you when a lot are needed: when three follow-ups in a row bring no new tick in PLAN.md,
+  and after every 10 follow-ups. **Continue** gives that session a new permission,
   **Take over** leaves the next message to you.
 - **Where it is recorded.** Each permission and each take-back is an event in the workspace's ledger, in Relate, not a
   saved choice; part 13 asks that ledger for the Overseer's follow-ups. The run log has a line for each message the
@@ -725,7 +726,7 @@ Two more ways to give it:
 at most 5 messages a session). When three follow-ups in a row bring no new tick, it stops sending to that session and
 says so in its Conversation and under the header: *The Overseer sent 3 follow-ups and no step was ticked, so it
 stopped.*, with **Continue** (your click: a new permission for that session) and **Take over** (the chat opens at its
-message box). It asks the same way after every 10 follow-ups, the most the ledger records under one permission.
+message box). It asks the same way after every 10 follow-ups, so you know when a lot are needed.
 
 ### When the session stops
 
@@ -745,13 +746,14 @@ The Overseer drafts its follow-up from the plan. In the run, this is what it sen
 
 Under your workspace permission it sends this by itself. Nobody presses anything. The Inspector records it under
 **SESSION COMMANDS**: *Overseer plan follow-up authorized · under your workspace permission, message 1 of 5 for this
-session*, then *Claude acknowledged the follow-up*.
+session* (in the take of 7 December; since 8 December, *message 1 for this session*), then *Claude acknowledged the
+follow-up*.
 
 ![Sent by itself, under your workspace permission: the follow-up in the Inspector, and its amber diamond on Coding 2's lane](images/28-sent-by-itself.png)
 
 In the Conversation tab, the message stands on your side of the chat, in the Overseer's violet, headed **Overseer ·
-sent on your behalf · under your workspace permission · 1 of 5 for this session** (in the take of 7 December; 1 of 10 since
-8 December). On the Timeline it is an amber
+sent on your behalf · under your workspace permission · 1 of 5 for this session** (in the take of 7 December; *message 1
+for this session* since 8 December). On the Timeline it is an amber
 diamond on the session's lane. In the run, Claude Code answered: *"Not done. I stopped after step 2 because you told
 me to, so steps 3, 4 and 5 are still open. The unit tests and the integration test don't exist yet."* Then it went on
 with step 3.
@@ -762,7 +764,8 @@ After each stop it sends the next draft, until one of these:
 
 - every step in `PLAN.md` is ticked,
 - a turn fails or is interrupted,
-- the cap is reached,
+- three follow-ups in a row bring no new tick, or ten follow-ups were sent: then it stops and asks you, with
+  **Continue** or **Take over**,
 - you press **Take back** (for the workspace) or **Stop for this session** (for one session).
 
 In the run it sent three follow-ups to Coding 2, each turn succeeded, and it stopped by itself when every step of

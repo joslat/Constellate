@@ -13,8 +13,9 @@ marked.
 3. **Some things are never delegated.** The Overseer never approves a rule or a practice (your sentence becomes the
    rule, word for word, and only you approve it), never answers a tool's permission prompt, never pushes, publishes,
    deletes or spends money beyond the cap you set, and never writes to a session Constellate did not start.
-4. **It stops by itself.** A failed or interrupted turn, the cap, the plan's last tick or your revocation ends a run of
-   automatic messages, and the screen says which one did.
+4. **It stops by itself.** A failed or interrupted turn, the plan's last tick or your revocation ends a run of
+   automatic messages, and the screen says which one did. When a lot are needed (three follow-ups in a row with no new
+   tick, or ten follow-ups), it stops and asks you, with Continue or Take over (8 December; before, a cap ended the run).
 
 ## Where a permission is given: three levels
 
@@ -55,7 +56,7 @@ per day) is the right unit for permission 5 and should come with it; until then,
 
 - While a workspace permission is in force: a line under the header, "Overseer · keeps sessions going in this
   workspace · from your general settings · Take back", and each automatic message in the chat captioned "Overseer ·
-  sent on your behalf · under your workspace permission · 2 of 10 for this session" (before 8 December, "2 of 5"), counting every message the
+  sent on your behalf · under your workspace permission · message 2 for this session" (before 8 December, "2 of 5"), counting every message the
   Overseer sent that session by itself up to this one, its own "Keep going" included.
 - In Settings, each switch says what it does, what it costs, and that only you can change it.
 - In the ledger, each grant and revocation is a recorded fact with its level, its origin, its cap and its time, so

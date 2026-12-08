@@ -34,7 +34,10 @@ agent that did not write it has checked it.
 4. **Two buttons.** "Send" sends this draft once. "Keep going until every step is ticked" is a standing permission for
    this session: after each later stop, the next draft is sent, until every step is ticked, five messages were sent, a
    turn failed or was interrupted, or the owner presses "Revoke permission". The window shows how many of the five are
-   left, and why it ended. Each stop is answered at most once. After a failed or interrupted turn (Claude reported a
+   left, and why it ended. (Amended 8 December: there is no limit on messages, and "five" no longer ends a run; the
+   Overseer stops and asks the owner, with Continue or Take over, when three follow-ups in a row bring no new tick and
+   after every ten. See the amendment in [contract-decisions-overseer-standing.md](contract-decisions-overseer-standing.md#amended-8-december-no-limit-on-messages-an-alert-instead).)
+   Each stop is answered at most once. After a failed or interrupted turn (Claude reported a
    failed turn, which covers its budget and turn caps, or the owner asked to interrupt it) the Overseer does not
    continue on its own: the Inspector says the turn failed and what was recorded about why, and offers only Send. When
    the latest plan was written by a session Constellate did not start, only Send is offered.
