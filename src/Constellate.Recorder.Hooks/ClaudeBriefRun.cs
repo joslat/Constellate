@@ -130,14 +130,6 @@ public static class ClaudeBriefRun
         // last turn ended (8 December). A turn under way is never stopped by it.
         var idleReached = false;
         using var idleWatchStop = new CancellationTokenSource();
-        var idleWatch = interaction is not null && options.IdleLimit is { } idleLimit
-            ? WatchIdleAsync(interaction, idleLimit, () =>
-            {
-                Volatile.Write(ref idleReached, true);
-                try { runDeadline.Cancel(); }
-                catch (Exception error) when (error is not OutOfMemoryException) { }
-            }, idleWatchStop.Token)
-            : Task.CompletedTask;
         using var observationDeadline = interaction is null ? null : new CancellationTokenSource(options.Launch.Timeout + TimeSpan.FromSeconds(8));
         var observationToken = observationDeadline?.Token ?? runToken;
         await using var files = launch.FileCapture is { } plan ? new ClaudeFileCapture(binding, plan, sink, runToken, proofToken: runToken) : null;
@@ -173,6 +165,15 @@ public static class ClaudeBriefRun
             ? null : (writer, token) => interaction.WriteAsync(writer, options.Brief, token));
         var ownerClosed = false;
         StandardCliResult process;
+        // Started with the process's run, and stopped before its owner is disposed.
+        var idleWatch = interaction is not null && options.IdleLimit is { } idleLimit
+            ? WatchIdleAsync(interaction, idleLimit, () =>
+            {
+                Volatile.Write(ref idleReached, true);
+                try { runDeadline.Cancel(); }
+                catch (Exception error) when (error is not OutOfMemoryException) { }
+            }, idleWatchStop.Token)
+            : Task.CompletedTask;
         try
         {
             process = await owner.ExecuteAsync(async token =>
@@ -249,9 +250,10 @@ public static class ClaudeBriefRun
             {
                 while (true)
                 {
-                    var left = conversation.IdleFor is { } idle ? limit - idle : System.Threading.Timeout.InfiniteTimeSpan;
-                    if (left != System.Threading.Timeout.InfiniteTimeSpan && left <= TimeSpan.Zero) { reached(); return; }
-                    await changed.WaitAsync(left, stop).ConfigureAwait(false);
+                    // Not idle: wait for the next change. Idle: wait for what is left of the limit, or the next change.
+                    TimeSpan? left = conversation.IdleFor is { } idle ? limit - idle : null;
+                    if (left <= TimeSpan.Zero) { reached(); return; }
+                    await changed.WaitAsync(left ?? System.Threading.Timeout.InfiniteTimeSpan, stop).ConfigureAwait(false);
                 }
             }
             catch (OperationCanceledException) when (stop.IsCancellationRequested) { }
