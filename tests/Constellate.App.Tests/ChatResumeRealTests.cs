@@ -175,7 +175,16 @@ public sealed class ChatResumeRealTests(ITestOutputHelper output)
             Assert.Equal(2, frames.Length);
             Assert.All(frames, process => Assert.Equal(new[] { native }, process["nativeSessionIds"]!.AsArray().Select(id => (string)id!)));
             Assert.NotEmpty(live.Owner.ChatContinuations(session.Id));
-            Assert.Equal(Question, Assert.Single(scene.SessionCommands.Values, command => command.Session == session.Id).Text);
+            var asked = Assert.Single(scene.SessionCommands.Values, command => command.Session == session.Id);
+            Assert.Equal(Question, asked.Text);
+            // A follow-up's result frame is recorded on its command, as the turn's outcome, not as a CLI frame: the native
+            // session it reported, its ordinal in the session and its digest.
+            var outcome = Assert.Single(records, record => record.Event.Kind == SceneKind.SessionCommandObserved &&
+                record.Event.Payload.GetProperty("Command").GetProperty("id").GetGuid() == asked.Id &&
+                record.Event.Payload.GetProperty("Command").GetProperty("fact").GetString() == SessionCommandEvent.TurnSucceeded);
+            var resultFrame = outcome.Event.Payload.GetProperty("Native");
+            result["continuedResultFrame"] = JsonNode.Parse(resultFrame.GetRawText());
+            Assert.Equal(native, resultFrame.GetProperty("session").GetString());
             // The continued process was given no words by a tool: it called neither read_decision nor read_evidence.
             Assert.DoesNotContain(continuedTools, tool => WordTools.Contains(tool));
 
@@ -203,9 +212,9 @@ public sealed class ChatResumeRealTests(ITestOutputHelper output)
             }
             else result["control"] = $"not run: US${spent.Sum()} spent, and one more process as dear would pass US${cap}";
 
-            // No file of the workspace holds the codeword (Git's own folder and the ledger's store left out), and no rule or
-            // proposal in the ledger does.
-            var holding = FilesHolding(checkout, store!, Codeword);
+            // No file of the workspace holds the codeword (Git's own folder and the app's ignored local store, .relate/, left
+            // out: the ledger keeps the brief, as the owner typed it), and no rule or proposal in the ledger does.
+            var holding = FilesHolding(checkout, Codeword);
             result["workspaceFilesHoldingCodeword"] = new JsonArray(holding.Select(file => (JsonNode)file).ToArray());
             Assert.Empty(holding);
             Assert.DoesNotContain(live.Controller.Scene.Rules.Values, rule => rule.Text?.Contains(Codeword, StringComparison.Ordinal) == true);
@@ -336,15 +345,15 @@ public sealed class ChatResumeRealTests(ITestOutputHelper output)
         return record.RootElement.Clone();
     }
 
-    /// <summary>The workspace's files that hold the words, relative, leaving out Git's own folder and the ledger's store.</summary>
-    private static string[] FilesHolding(string checkout, string store, string words)
-    {
-        var skipped = new[] { Path.GetFullPath(Path.Combine(checkout, ".git")), Path.GetFullPath(store) };
-        return Directory.EnumerateFiles(checkout, "*", SearchOption.AllDirectories)
-            .Where(file => !skipped.Any(folder => Path.GetFullPath(file).StartsWith(folder + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase)))
-            .Where(file => File.ReadAllText(file).Contains(words, StringComparison.Ordinal))
-            .Select(file => Path.GetRelativePath(checkout, file).Replace('\\', '/')).Order(StringComparer.Ordinal).ToArray();
-    }
+    /// <summary>
+    /// The workspace's files that hold the words, relative, leaving out Git's own folder and the app's ignored local store, as
+    /// <see cref="ChatResumeTests"/> counts a repository's files.
+    /// </summary>
+    private static string[] FilesHolding(string checkout, string words) => Directory.EnumerateFiles(checkout, "*", SearchOption.AllDirectories)
+        .Select(file => Path.GetRelativePath(checkout, file).Replace('\\', '/'))
+        .Where(file => !file.StartsWith(".git/", StringComparison.Ordinal) && !file.StartsWith(".relate/", StringComparison.Ordinal))
+        .Where(file => File.ReadAllText(Path.Combine(checkout, file)).Contains(words, StringComparison.Ordinal))
+        .Order(StringComparer.Ordinal).ToArray();
 
     /// <summary>Claude Code's own transcript of a native session in its storage on this machine, or null.</summary>
     private static string? TranscriptOf(string native)
