@@ -12,7 +12,13 @@ namespace Constellate.App;
 public sealed partial class MainWindow
 {
     private const double CompactRailWidth = 52;
+    // The owner, 7 December: the right panel, where the chat is read, a little wider by default. 440 takes 80 px from the
+    // views, which a small window cannot spare (the build graph at 1440 by 900 lost legible labels), so a window at least
+    // 1800 wide opens it at 440 and a smaller one at 360, as before. A width you drag, or one saved, wins; the panel never
+    // takes more than the stage can spare (MaxInspectorWidth).
     private const double InitialInspectorWidth = 360;
+    private const double WideInspectorWidth = 440;
+    private const double WideWindowWidth = 1800;
     private const double MinInspectorWidth = 304;
     private const double MinStageWidth = 576;
     private static readonly Geometry ChevronLeft = Geometry.Parse("M 11 1 L 8 1 L 2 7 L 8 13 L 11 13 L 5 7 Z");
@@ -24,7 +30,7 @@ public sealed partial class MainWindow
     private readonly Border _inspectorResizeGrip = new() { Name = "ResizeInspectorRail", Focusable = true };
     private readonly List<TextBlock> _navigationLabels = [];
     private double _navigationWidth;
-    private double _preferredInspectorWidth = InitialInspectorWidth;
+    private double? _chosenInspectorWidth;
     private bool _navigationCollapsed;
     private bool? _inspectorPreference;
     private bool _contextWantsInspector;
@@ -175,16 +181,20 @@ public sealed partial class MainWindow
 
     private void ResizeInspector(double width)
     {
-        _preferredInspectorWidth = Math.Clamp(width, MinInspectorWidth, MaxInspectorWidth());
+        _chosenInspectorWidth = Math.Clamp(width, MinInspectorWidth, MaxInspectorWidth());
         ApplyInspectorWidth(false, settle: true);
     }
+
+    /// <summary>The width you chose (dragged or saved), or the default for this window's width.</summary>
+    private double PreferredInspectorWidth => _chosenInspectorWidth ??
+        ((ClientSize.Width > 0 ? ClientSize.Width : Width) >= WideWindowWidth ? WideInspectorWidth : InitialInspectorWidth);
 
     private double MaxInspectorWidth() => Math.Max(MinInspectorWidth,
         (ClientSize.Width > 0 ? ClientSize.Width : Width) - (_navigationCollapsed ? CompactRailWidth : _navigationWidth) - MinStageWidth - 8);
 
     private void ApplyInspectorWidth(bool animate, bool settle = false)
     {
-        var width = InspectorExpanded ? Math.Clamp(_preferredInspectorWidth, MinInspectorWidth, MaxInspectorWidth()) : CompactRailWidth;
+        var width = InspectorExpanded ? Math.Clamp(PreferredInspectorWidth, MinInspectorWidth, MaxInspectorWidth()) : CompactRailWidth;
         if (settle || _inspectorRail.GetBaseValue(WidthProperty).GetValueOrDefault() != width)
             ApplyRailWidth(_inspectorRail, width, animate);
     }
