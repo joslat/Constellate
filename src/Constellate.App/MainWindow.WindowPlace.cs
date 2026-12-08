@@ -45,7 +45,7 @@ public sealed partial class MainWindow
             if (placement.Maximized) WindowState = WindowState.Maximized;
         }
         if (saved is null) return;
-        if (saved.PanelWidth is { } width) _preferredInspectorWidth = Math.Max(MinInspectorWidth, width);
+        if (saved.PanelWidth is { } width) _chosenInspectorWidth = Math.Max(MinInspectorWidth, width);
         if (saved.PanelOpen is { } open) _inspectorPreference = open;
         RefreshInspectorRail(_contextWantsInspector, animate: false);
         if (saved.Tab is { } tab && tab != _controller.Tab) _controller.SetTab(tab);
@@ -61,7 +61,7 @@ public sealed partial class MainWindow
         return new WindowPlace(position.X, position.Y, size.Width, size.Height, screen?.Scaling ?? DesktopScaling,
             WindowState is WindowState.Maximized or WindowState.FullScreen)
         {
-            Screen = screen?.Bounds, PanelOpen = _inspectorPreference, PanelWidth = _preferredInspectorWidth, Tab = _controller.Tab
+            Screen = screen?.Bounds, PanelOpen = _inspectorPreference, PanelWidth = _chosenInspectorWidth, Tab = _controller.Tab
         };
     }
 

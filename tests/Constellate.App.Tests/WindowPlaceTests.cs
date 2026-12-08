@@ -169,4 +169,34 @@ public sealed class WindowPlaceTests
         }
         finally { window.Close(); }
     }
+
+    /// <summary>
+    /// The panel's own width, when you have not chosen one: 440 on a window at least 1800 wide, where the chat is read, and
+    /// 360 on a smaller one, which cannot spare the 80 px (the build graph at 1440 by 900 lost legible labels at 440). A width
+    /// you drag is yours: it is kept and saved; the default is not saved, so the next window chooses again by its own width.
+    /// </summary>
+    [AvaloniaTheory]
+    [InlineData(1900d, 1000d, 440d)]
+    [InlineData(1440d, 900d, 360d)]
+    public void ThePanelOpensWiderOnAWideWindowAndAsBeforeOnASmallOneUntilYouChooseAWidth(double width, double height, double expected)
+    {
+        var controller = new ReplayController(ReplayTests.Story());
+        var window = new MainWindow(controller, null, new AppSettings(null, _ => null));
+        try
+        {
+            window.ApplyWindowPlace(new WindowPlace(0, 0, width, height, 1, Maximized: false) { PanelOpen = true }, [Left]);
+            window.Show();
+            AppSettingsTests.Settle();
+            Assert.Equal(width, window.Width, 1);
+            Assert.Equal(expected, AppSettingsTests.Find<Border>(window, "InspectorRail").Width, 1);
+            Assert.Null(window.CurrentWindowPlace().PanelWidth);
+
+            typeof(MainWindow).GetMethod("ResizeInspector", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)!
+                .Invoke(window, [400d]);
+            AppSettingsTests.Settle();
+            Assert.Equal(400, AppSettingsTests.Find<Border>(window, "InspectorRail").Width, 1);
+            Assert.Equal(400d, window.CurrentWindowPlace().PanelWidth);
+        }
+        finally { window.Close(); }
+    }
 }
