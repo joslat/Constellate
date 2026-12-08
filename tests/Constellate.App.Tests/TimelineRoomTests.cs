@@ -96,8 +96,10 @@ public sealed class TimelineRoomTests
     }
 
     /// <summary>
-    /// Every mark of the recorded checkpoint story keeps the x it had on main (6e1e7b1) at 1586x993: room is vertical only. The
-    /// golden was taken from main's own frame, the clock at the last sequence, Essential detail.
+    /// Every mark of the recorded checkpoint story keeps the x it had on main (6e1e7b1): room is vertical only. The golden was
+    /// taken from main's own frame at 1586x993, where the canvas was 1055 wide, the clock at the last sequence, Essential detail.
+    /// The window is sized so that the canvas has that width again: what the rails beside it take is not the Timeline's to keep
+    /// (8 December: on Linux the navigation rail was measured in another font, the canvas was 1047 wide and every x moved).
     /// </summary>
     [AvaloniaFact]
     public async Task TheRecordedCheckpointMarksKeepMainsPositions()
@@ -114,7 +116,10 @@ public sealed class TimelineRoomTests
             window.Show();
             Settle(); Settle();
             var timeline = window.GetLogicalDescendants().OfType<TimelineCanvas>().Single();
-            Assert.Equal(golden.GetProperty("CanvasWidth").GetDouble(), timeline.Bounds.Width);
+            var canvasWidth = golden.GetProperty("CanvasWidth").GetDouble();
+            window.Width += canvasWidth - timeline.Bounds.Width;
+            Settle(); Settle();
+            Assert.Equal(canvasWidth, timeline.Bounds.Width);
             var expected = golden.GetProperty("Marks").EnumerateArray()
                 .Select(mark => $"{mark.GetProperty("Lane").GetString()} {mark.GetProperty("Kind").GetString()} {mark.GetProperty("Id").GetString()} " +
                     mark.GetProperty("X").GetDouble().ToString("0.000", System.Globalization.CultureInfo.InvariantCulture))

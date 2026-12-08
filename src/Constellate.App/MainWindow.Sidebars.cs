@@ -12,6 +12,8 @@ namespace Constellate.App;
 public sealed partial class MainWindow
 {
     private const double CompactRailWidth = 52;
+    /// <summary>What the expanded navigation rail adds to its widest label: the icon lane, gap, button padding, frame and room for the focus outline.</summary>
+    internal const double NavigationRailFrame = 57;
     private const double InitialInspectorWidth = 360;
     private const double MinInspectorWidth = 304;
     private const double MinStageWidth = 576;
@@ -52,10 +54,7 @@ public sealed partial class MainWindow
             (ReplayView.Memory, "◇", "Memory", "Explore recorded rules by workspace, task and session.", "4")
         })
         {
-            var text = Label(label, 12);
-            text.Measure(Size.Infinity);
-            _navigationWidth = Math.Max(_navigationWidth, text.DesiredSize.Width);
-            _navigationLabels.Add(text);
+            var text = NavigationLabel(label);
             var mark = Label(icon, 22);
             mark.Width = 24;
             mark.TextAlignment = TextAlignment.Center;
@@ -72,14 +71,28 @@ public sealed partial class MainWindow
             rail.Children.Add(button);
         }
         rail.Children.Add(SettingsRailButton());
-        // Include the icon lane, gap, button padding, frame and space for the focus outline.
-        _navigationWidth = Math.Ceiling(_navigationWidth) + 57;
+        _navigationWidth = Math.Ceiling(_navigationWidth) + NavigationRailFrame;
         _navigationRail.Background = Night.Panel;
         _navigationRail.BorderBrush = Night.Line;
         _navigationRail.BorderThickness = new Thickness(0,0,1,0);
         _navigationRail.Child = rail;
         body.Children.Add(_navigationRail);
         RefreshNavigationRail(false);
+    }
+
+    /// <summary>
+    /// A navigation label, measured in the font it is drawn in. It is measured before it joins the window, where it would take the
+    /// system's default font instead of the window's Inter (8 December): Segoe UI made the rail 115 wide on Windows, narrower than
+    /// its "Workspace" as drawn, and DejaVu Sans made it 123 on Linux, so the Timeline beside it had another width on each system.
+    /// </summary>
+    private TextBlock NavigationLabel(string label)
+    {
+        var text = Label(label, 12);
+        text.FontFamily = Night.Inter;
+        text.Measure(Size.Infinity);
+        _navigationWidth = Math.Max(_navigationWidth, text.DesiredSize.Width);
+        _navigationLabels.Add(text);
+        return text;
     }
 
     private void BuildInspectorRail(Grid body, Grid content)
