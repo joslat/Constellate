@@ -257,6 +257,27 @@ submission, release with `accept-open-notices=true` so that the notes say so.
 sentence is removed in the commit that is tagged for the first release, by the steps in
 [Closing an item](#closing-an-item).
 
+## After the decisions: what was run
+
+8 December 2026, on Windows, from clean `5ad6a6d` (QuestPDF left out, items 1 to 3 closed). "Before" is a Windows
+download built earlier that day for this review, with the 611 files of the first table.
+
+| What | How | Result |
+| --- | --- | --- |
+| Windows download | `New-Bundle.ps1 -RuntimeIdentifier win-x64` | 565 files, 611 before. Gone: `QuestPDF.dll`, `QuestPdfSkia.dll`, `qpdf.dll`, `libgcc_s_seh-1.dll`, `libstdc++-6.dll`, `libwinpthread-1.dll`, `zlib1.dll`, `LatoFont/` (18 fonts and `OFL.txt`), and 20 notice files: QuestPDF's `PackageLicense.md`, the 13 files of its `ExternalDependencyLicenses/` and the six MinGW runtime notices. Nothing else in the file list differs. `Constellate.App.deps.json` does not name QuestPDF. `dependency-notices.json`: 51 dependency rows (QuestPDF's gone), no MinGW components, `ReleaseReady: false`, one Unresolved item (item 4) |
+| Its recorded run | `Test-Bundle.ps1` on the zip, into an empty folder | `PASSED Constellate-win-x64.zip: the store recording, 22 events, the check passed with 24 rows, the path ends at the sentence said by you, no window. Exit 0.` |
+| Apple silicon download | `New-Bundle.ps1 -RuntimeIdentifier osx-arm64` on Windows: layout only, it does not run | 559 files, 595 before; 48 notice files; no `QuestPDF.dll`, `libQuestPdfSkia.dylib`, `libqpdf.dylib` or `LatoFont/`; START-HERE says macOS 14 or newer; one Unresolved item |
+| Replay-only kit | `Build-ReplayKit.ps1 -RuntimeIdentifier win-x64 -ReplayOnly`, then `Test-ReplayKit.ps1`, `Test-ReplayKitRelateNotice.ps1` and `Test-ReplayKitFailures.ps1` with it | 538 payload files. Both replays passed (authored: 21 events; store recording: 22 events; 24 rows each, no window); Relate notice: 5 passed; failures: 21 checks passed |
+| The three changed checks | The kit's `dependency-notices.json` rewritten five ways (its manifest entry rebound), then `Test-ReplayKitRelateNotice.ps1` and `Test-ReplayKit.ps1` on each; the kit restored afterwards | Both pass `ReleaseReady` false with one open item and true with none; both refuse true with one open item, false with none, and true without `Unresolved` |
+| Helper checks | `Test-ReplayKitHelpers.ps1` and `Test-ReplayKitQualification.ps1` in a Linux container (`mcr.microsoft.com/dotnet/sdk:10.0`, the tree from `git archive`) | 161 passed, 0 failed (156 at `3fa1f33`: four QuestPDF runtime checks gone, nine QuestPDF refusal checks added); 18 passed. On Windows both stop at their first symbolic link, which this account may not make |
+| Build | `dotnet build Constellate.slnx -c Release --no-incremental` | 0 warnings, 0 errors |
+| Tests | `dotnet test` for `Constellate.Checks.Tests` and `CheckpointLab.Tests` | 31 passed; 72 passed |
+
+Not run after the decisions: the full app tests (they run alone, afterwards), the window and live mode, the Linux
+download, the macOS downloads on a Mac, `release.yml`, and `Test-ReplayKitCliNotice.ps1`, which needs a full kit with
+the downloaded Copilot CLI. `Test-ReplayKitFailures.ps1` in the Linux container stops at "Publish failed with original
+exit 42" at both `3fa1f33` and `5ad6a6d`; it passes on Windows. Not investigated.
+
 ## Closing an item
 
 An item is closed by removing its sentence from `Get-ReplayKitOpenNotices` in `tools/release/ReplayKit.Notices.ps1`, in
