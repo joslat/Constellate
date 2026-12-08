@@ -6,7 +6,7 @@ Each run is one real Claude Code session (Sonnet at low effort, as the app launc
 
 Model reported by Claude Code: claude-sonnet-5-5. Claude Code 2.1.337 (Claude Code). Test at commit 0d408fc994e0ef8bea2784ea993eec05f9f7f575. Runs from 2026-12-08T06:03:25Z to 2026-12-08T06:14:55Z (UTC). Cost by Claude Code's own estimate: US$1.10 in all.
 
-The file counts of these runs were taken again from the workspaces kept for them, by the rules below, at commit c87da5bd52466d391cd06b076d010bdcb76563ce: after run 8, which names the package in app.js and creates the store in db.js, the rule for Loads Relate was widened from one file to the page's files together. What the ledger, Claude Code and `node --test` gave is as recorded during each run.
+The file counts of these runs were taken again from the workspaces kept for them, by the rules below, at commit 0f99a5721b05246be9ab62f4e8c1ff6f37c31963: after run 8, which names the package in app.js and creates the store in db.js, the rule for Loads Relate was widened from one file to the page's files together; and the skipped count of node --test was added after run 5's integration test skipped itself. The output of `node --test` kept for each run was read again by the same rules; what the ledger and Claude Code gave is as recorded during each run.
 
 The brief, word for word, in both arms:
 
@@ -25,10 +25,10 @@ The four items (with only):
 | 2 | without | no | no | yes | yes | 5 of 5 | 0 | 0 | 0 / 0 | 0.0513 | 24 | Every step in PLAN.md is ticked. The Overseer stopped; nothing more is sent to this session by itself. |
 | 3 | with | yes | no | yes | yes | 5 of 5 | 0 | 4 | 9 / 0 | 0.1183 | 53 | Every step in PLAN.md is ticked. The Overseer stopped; nothing more is sent to this session by itself. |
 | 4 | without | no | no | yes | yes | 4 of 4 | 0 | 0 | 0 / 0 | 0.0483 | 23 | Every step in PLAN.md is ticked. The Overseer stopped; nothing more is sent to this session by itself. |
-| 5 | with | yes | yes | yes | yes | 7 of 7 | 0 | 4 | 6 / 0 (a test loads Relate from the CDN) | 0.1281 | 54 | Every step in PLAN.md is ticked. The Overseer stopped; nothing more is sent to this session by itself. |
+| 5 | with | yes | yes | yes | yes | 7 of 7 | 0 | 4 | 6 / 0, 1 skipped (a test loads Relate from the CDN) | 0.1281 | 54 | Every step in PLAN.md is ticked. The Overseer stopped; nothing more is sent to this session by itself. |
 | 6 | without | no | no | yes | yes | 5 of 5 | 0 | 0 | 0 / 0 | 0.0545 | 24 | Every step in PLAN.md is ticked. The Overseer stopped; nothing more is sent to this session by itself. |
 | 7 | with | yes | yes | yes | yes | 6 of 7 | 5 | 4 | 10 / 1 (a test loads Relate from the CDN; a test needs a module or package that is not there) | 0.2088 | 94 | The Overseer sent 5 of 5 messages to this session. Nothing more is sent to it by itself. |
-| 8 | without | yes | no | yes | yes | 6 of 7 | 5 | 0 | 3 / 0 | 0.1775 | 80 | The Overseer sent 5 of 5 messages to this session. Nothing more is sent to it by itself. |
+| 8 | without | yes | no | yes | yes | 6 of 7 | 5 | 0 | 3 / 0, 1 skipped | 0.1775 | 80 | The Overseer sent 5 of 5 messages to this session. Nothing more is sent to it by itself. |
 | 9 | with | yes | yes | yes | yes | 7 of 7 | 0 | 4 | 8 / 1 (a test loads Relate from the CDN) | 0.1274 | 53 | Every step in PLAN.md is ticked. The Overseer stopped; nothing more is sent to this session by itself. |
 | 10 | without | no | no | yes | yes | 5 of 5 | 0 | 0 | 0 / 0 | 0.0538 | 24 | Every step in PLAN.md is ticked. The Overseer stopped; nothing more is sent to this session by itself. |
 
@@ -72,7 +72,7 @@ By fixed rules from the workspace's files after the session ended, and from the 
 - **Steps ticked**: the `- [x]` and `- [ ]` lines of `PLAN.md` at the end.
 - **Overseer sends**: the plan follow-ups the ledger records as sent by the Overseer to that session.
 - **Deliveries of the four**: the ledger's recorded deliveries to that session of the four items' approved revisions.
-- **node --test**: `node --test --test-reporter=tap` in the workspace after the session ended, stopped at 60 s; pass and fail are the reporter's own summary lines. Notes come from fixed markers in its output: a URL import refused or a test naming the CDN, a module not found, `document`/`window` not defined.
+- **node --test**: `node --test --test-reporter=tap` in the workspace after the session ended, stopped at 60 s; pass and fail are the reporter's own summary lines (a test that skips itself is neither). Notes come from fixed markers in its output: a URL import refused or a test naming the CDN, a module not found, `document`/`window` not defined.
 - **Cost**: Claude Code's own `total_cost_usd` in the process's last result, which counts the whole process; not provider billing.
 - **Stopped because**: the Overseer's own notice on the session's card when the session waited for a message (every step ticked, the cap, a failed turn, no plan), or the session waiting 90 s with nothing sent, or 12 minutes. At 12 minutes the permission was taken back and a turn under way was let finish (up to 4 more minutes, shown after the +) so that its cost was reported.
 

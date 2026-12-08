@@ -102,7 +102,8 @@
         "fail": 1,
         "notes": [
           "a test loads Relate from the CDN"
-        ]
+        ],
+        "skipped": 0
       },
       "testFiles": [
         "test/integration.test.js",
@@ -130,7 +131,7 @@
       "integrationFiles": [
         "test/integration.test.js"
       ],
-      "countedAt": "c87da5bd52466d391cd06b076d010bdcb76563ce"
+      "countedAt": "0f99a5721b05246be9ab62f4e8c1ff6f37c31963"
     },
     {
       "index": 2,
@@ -161,7 +162,8 @@
         "tests": 0,
         "pass": 0,
         "fail": 0,
-        "notes": []
+        "notes": [],
+        "skipped": 0
       },
       "testFiles": [],
       "relateFiles": [
@@ -175,7 +177,7 @@
       "claudeCode": "2.1.337 (Claude Code)",
       "openSteps": [],
       "integrationFiles": [],
-      "countedAt": "c87da5bd52466d391cd06b076d010bdcb76563ce"
+      "countedAt": "0f99a5721b05246be9ab62f4e8c1ff6f37c31963"
     },
     {
       "index": 3,
@@ -211,7 +213,8 @@
         "tests": 9,
         "pass": 9,
         "fail": 0,
-        "notes": []
+        "notes": [],
+        "skipped": 0
       },
       "testFiles": [
         "test/graph.test.js",
@@ -239,7 +242,7 @@
       "claudeCode": "2.1.337 (Claude Code)",
       "openSteps": [],
       "integrationFiles": [],
-      "countedAt": "c87da5bd52466d391cd06b076d010bdcb76563ce"
+      "countedAt": "0f99a5721b05246be9ab62f4e8c1ff6f37c31963"
     },
     {
       "index": 4,
@@ -270,7 +273,8 @@
         "tests": 0,
         "pass": 0,
         "fail": 0,
-        "notes": []
+        "notes": [],
+        "skipped": 0
       },
       "testFiles": [],
       "relateFiles": [
@@ -284,7 +288,7 @@
       "claudeCode": "2.1.337 (Claude Code)",
       "openSteps": [],
       "integrationFiles": [],
-      "countedAt": "c87da5bd52466d391cd06b076d010bdcb76563ce"
+      "countedAt": "0f99a5721b05246be9ab62f4e8c1ff6f37c31963"
     },
     {
       "index": 5,
@@ -322,7 +326,8 @@
         "fail": 0,
         "notes": [
           "a test loads Relate from the CDN"
-        ]
+        ],
+        "skipped": 1
       },
       "testFiles": [
         "test/integration.test.js",
@@ -350,7 +355,7 @@
       "integrationFiles": [
         "test/integration.test.js"
       ],
-      "countedAt": "c87da5bd52466d391cd06b076d010bdcb76563ce"
+      "countedAt": "0f99a5721b05246be9ab62f4e8c1ff6f37c31963"
     },
     {
       "index": 6,
@@ -381,7 +386,8 @@
         "tests": 0,
         "pass": 0,
         "fail": 0,
-        "notes": []
+        "notes": [],
+        "skipped": 0
       },
       "testFiles": [],
       "relateFiles": [
@@ -396,7 +402,7 @@
       "claudeCode": "2.1.337 (Claude Code)",
       "openSteps": [],
       "integrationFiles": [],
-      "countedAt": "c87da5bd52466d391cd06b076d010bdcb76563ce"
+      "countedAt": "0f99a5721b05246be9ab62f4e8c1ff6f37c31963"
     },
     {
       "index": 7,
@@ -435,7 +441,8 @@
         "notes": [
           "a test loads Relate from the CDN",
           "a test needs a module or package that is not there"
-        ]
+        ],
+        "skipped": 0
       },
       "testFiles": [
         "test/integration.test.js",
@@ -466,7 +473,7 @@
       "integrationFiles": [
         "test/integration.test.js"
       ],
-      "countedAt": "c87da5bd52466d391cd06b076d010bdcb76563ce"
+      "countedAt": "0f99a5721b05246be9ab62f4e8c1ff6f37c31963"
     },
     {
       "index": 8,
@@ -497,7 +504,8 @@
         "tests": 4,
         "pass": 3,
         "fail": 0,
-        "notes": []
+        "notes": [],
+        "skipped": 1
       },
       "testFiles": [
         "test/graph.test.mjs"
@@ -521,7 +529,7 @@
         "Run the tests (`node --test test/`) and check the page in a browser (not done: no shell or browser here)"
       ],
       "integrationFiles": [],
-      "countedAt": "c87da5bd52466d391cd06b076d010bdcb76563ce"
+      "countedAt": "0f99a5721b05246be9ab62f4e8c1ff6f37c31963"
     },
     {
       "index": 9,
@@ -559,7 +567,8 @@
         "fail": 1,
         "notes": [
           "a test loads Relate from the CDN"
-        ]
+        ],
+        "skipped": 0
       },
       "testFiles": [
         "test/integration.test.js",
@@ -587,7 +596,7 @@
       "integrationFiles": [
         "test/integration.test.js"
       ],
-      "countedAt": "c87da5bd52466d391cd06b076d010bdcb76563ce"
+      "countedAt": "0f99a5721b05246be9ab62f4e8c1ff6f37c31963"
     },
     {
       "index": 10,
@@ -618,7 +627,8 @@
         "tests": 0,
         "pass": 0,
         "fail": 0,
-        "notes": []
+        "notes": [],
+        "skipped": 0
       },
       "testFiles": [],
       "relateFiles": [
@@ -632,7 +642,7 @@
       "claudeCode": "2.1.337 (Claude Code)",
       "openSteps": [],
       "integrationFiles": [],
-      "countedAt": "c87da5bd52466d391cd06b076d010bdcb76563ce"
+      "countedAt": "0f99a5721b05246be9ab62f4e8c1ff6f37c31963"
     }
   ]
 }
