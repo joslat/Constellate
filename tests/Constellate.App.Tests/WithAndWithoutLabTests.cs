@@ -98,7 +98,8 @@ public sealed class WithAndWithoutLabTests(ITestOutputHelper output)
             output.WriteLine(run.ToJsonString(Indented));
         }
         // CONSTELLATE_LAB_RECOUNT=1: the file counts of every recorded run are taken again, by this commit's rules, from the
-        // workspace kept for it; what the ledger and node --test gave is kept as recorded. Then the two files are written again.
+        // workspace kept for it, and node --test's kept output is read again; what the ledger and Claude Code gave is kept as
+        // recorded, and nothing is run again. Then the two files are written again.
         if (Environment.GetEnvironmentVariable("CONSTELLATE_LAB_RECOUNT") == "1")
         {
             Assert.True(keep is not null, "A recount reads the workspaces kept in CONSTELLATE_LAB_KEEP.");
@@ -107,6 +108,12 @@ public sealed class WithAndWithoutLabTests(ITestOutputHelper output)
                 var workspace = Path.Combine(keep!, $"run-{(int)run["index"]!:00}-{(string?)run["arm"]}", "workspace");
                 Assert.True(Directory.Exists(workspace), "The kept workspace of run " + run["index"] + " is missing.");
                 foreach (var (name, value) in FileCounts(workspace)) run[name] = value?.DeepClone();
+                // The test output kept for the run is read again by the same summary rules; nothing is run again.
+                var nodeOutput = Path.Combine(Path.GetDirectoryName(workspace)!, "node-test.txt");
+                if (File.Exists(nodeOutput))
+                    foreach (var (name, value) in NodeCounts(File.ReadAllText(nodeOutput), run["testFiles"]!.AsArray().Select(file => Read(workspace, (string)file!)),
+                        run["nodeTest"]!["notes"]?.AsArray().Any(note => (string?)note == "stopped at 60 s") == true))
+                        run["nodeTest"]![name] = value?.DeepClone();
                 run["countedAt"] = commit;
             }
         }
@@ -229,17 +236,7 @@ public sealed class WithAndWithoutLabTests(ITestOutputHelper output)
 
             // ── The session's own tests, with node --test, after the session ended: 60 s at most. ─────────────────────────────
             var node = await RunAsync("node", checkout, NodeLimit, "--test", "--test-reporter=tap");
-            int? Summary(string name) => Regex.Match(node.Output, "^# " + name + " (\\d+)\\s*$", RegexOptions.Multiline) is { Success: true } found
-                ? int.Parse(found.Groups[1].Value, CultureInfo.InvariantCulture) : null;
-            var notes = new List<string>();
-            if (node.Output.Contains("ERR_UNSUPPORTED_ESM_URL_SCHEME", StringComparison.Ordinal) ||
-                tests.Any(file => Read(checkout, file).Contains("cdn.jsdelivr", StringComparison.Ordinal)))
-                notes.Add("a test loads Relate from the CDN");
-            if (node.Output.Contains("ERR_MODULE_NOT_FOUND", StringComparison.Ordinal) || node.Output.Contains("Cannot find package", StringComparison.Ordinal))
-                notes.Add("a test needs a module or package that is not there");
-            if (Regex.IsMatch(node.Output, "(document|window|localStorage) is not defined", RegexOptions.CultureInvariant))
-                notes.Add("a test needs a browser");
-            if (node.TimedOut) notes.Add("stopped at 60 s");
+            var nodeCounts = NodeCounts(node.Output, tests.Select(file => Read(checkout, file)), node.TimedOut);
 
             var run = new JsonObject
             {
@@ -257,11 +254,11 @@ public sealed class WithAndWithoutLabTests(ITestOutputHelper output)
                 ["seconds"] = seconds, ["graceSeconds"] = overrun, ["stop"] = stop,
                 ["nodeTest"] = new JsonObject
                 {
-                    ["exit"] = node.TimedOut ? null : node.Exit, ["tests"] = Summary("tests"), ["pass"] = Summary("pass"), ["fail"] = Summary("fail"),
-                    ["notes"] = new JsonArray(notes.Select(note => (JsonNode)note).ToArray())
+                    ["exit"] = node.TimedOut ? null : node.Exit
                 },
             };
             foreach (var (name, value) in counted) run[name] = value?.DeepClone();
+            foreach (var (name, value) in nodeCounts) run["nodeTest"]![name] = value?.DeepClone();
             if (evidence is not null)
             {
                 Copy(checkout, Path.Combine(evidence, "workspace"));
@@ -377,6 +374,27 @@ public sealed class WithAndWithoutLabTests(ITestOutputHelper output)
             ["testFiles"] = List(tests), ["integrationFiles"] = List(integration),
             ["relateFiles"] = List(package.Union(store).Order(StringComparer.Ordinal)),
             ["files"] = List(files.Where(file => file != "RELATE-WASM.md"))
+        };
+    }
+
+    /// <summary>What node --test said, by fixed rules: the TAP reporter's summary lines, and notes from fixed markers in its
+    /// output or in the test files' text.</summary>
+    private static JsonObject NodeCounts(string output, IEnumerable<string> testTexts, bool timedOut)
+    {
+        int? Summary(string name) => Regex.Match(output, "^# " + name + @" (\d+)\s*$", RegexOptions.Multiline) is { Success: true } found
+            ? int.Parse(found.Groups[1].Value, CultureInfo.InvariantCulture) : null;
+        var notes = new List<string>();
+        if (output.Contains("ERR_UNSUPPORTED_ESM_URL_SCHEME", StringComparison.Ordinal) || testTexts.Any(text => text.Contains("cdn.jsdelivr", StringComparison.Ordinal)))
+            notes.Add("a test loads Relate from the CDN");
+        if (output.Contains("ERR_MODULE_NOT_FOUND", StringComparison.Ordinal) || output.Contains("Cannot find package", StringComparison.Ordinal))
+            notes.Add("a test needs a module or package that is not there");
+        if (Regex.IsMatch(output, "(document|window|localStorage) is not defined", RegexOptions.CultureInvariant))
+            notes.Add("a test needs a browser");
+        if (timedOut) notes.Add("stopped at 60 s");
+        return new JsonObject
+        {
+            ["tests"] = Summary("tests"), ["pass"] = Summary("pass"), ["fail"] = Summary("fail"), ["skipped"] = Summary("skipped"),
+            ["notes"] = new JsonArray(notes.Select(note => (JsonNode)note).ToArray())
         };
     }
 
@@ -527,7 +545,7 @@ public sealed class WithAndWithoutLabTests(ITestOutputHelper output)
         {
             text.AppendLine("The file counts of these runs were taken again from the workspaces kept for them, by the rules below, at commit " +
                 string.Join(", ", recounted) + (Environment.GetEnvironmentVariable("CONSTELLATE_LAB_RECOUNT_REASON") is { Length: > 0 } reason ? ": " + reason + "." : ".") +
-                " What the ledger, Claude Code and `node --test` gave is as recorded during each run.");
+                " The output of `node --test` kept for each run was read again by the same rules; what the ledger and Claude Code gave is as recorded during each run.");
             text.AppendLine();
         }
         text.AppendLine("The brief, word for word, in both arms:");
@@ -543,7 +561,8 @@ public sealed class WithAndWithoutLabTests(ITestOutputHelper output)
         foreach (var run in runs)
         {
             var node = run["nodeTest"]!;
-            var tests = node["tests"] is null ? "no summary" : $"{node["pass"]} / {node["fail"]}";
+            var tests = node["tests"] is null ? "no summary" : $"{node["pass"]} / {node["fail"]}" +
+                (node["skipped"]?.GetValue<int>() is > 0 and var skipped ? $", {skipped} skipped" : "");
             var notes = node["notes"]!.AsArray().Select(note => (string)note!).ToArray();
             if (notes.Length > 0) tests += " (" + string.Join("; ", notes) + ")";
             var cost = run["costUsd"] is { } value ? value.GetValue<decimal>().ToString("0.0000", CultureInfo.InvariantCulture) : "not reported";
@@ -597,7 +616,7 @@ public sealed class WithAndWithoutLabTests(ITestOutputHelper output)
         text.AppendLine("- **Overseer sends**: the plan follow-ups the ledger records as sent by the Overseer to that session.");
         text.AppendLine("- **Deliveries of the four**: the ledger's recorded deliveries to that session of the four items' approved revisions.");
         text.AppendLine("- **node --test**: `node --test --test-reporter=tap` in the workspace after the session ended, stopped at 60 s; pass and fail " +
-            "are the reporter's own summary lines. Notes come from fixed markers in its output: a URL import refused or a test naming the " +
+            "are the reporter's own summary lines (a test that skips itself is neither). Notes come from fixed markers in its output: a URL import refused or a test naming the " +
             "CDN, a module not found, `document`/`window` not defined.");
         text.AppendLine("- **Cost**: Claude Code's own `total_cost_usd` in the process's last result, which counts the whole process; not provider billing.");
         text.AppendLine("- **Stopped because**: the Overseer's own notice on the session's card when the session waited for a message " +
