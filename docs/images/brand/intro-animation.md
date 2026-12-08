@@ -36,7 +36,7 @@ cut together without a seam.
   The whole design appears dashed and dim ("What Constellate is meant to be"), with the key beside it from the first
   second. In the standalone film the camera then pushes in on each band in turn (You, the One Harness, shared memory in
   Relate, the Overseer), the rest shaded behind a feathered spotlight that lightens while it moves, while what works
-  today lights by its fill, a thicker frame and full-strength words; what is built and not yet run stays dashed. Each
+  today lights by its fill, a thicker frame and full-strength words; what is built, with its live run next, stays dashed. Each
   link lights with the later of the two parts it joins, and particles, each set off by a ring of the ground colour, run
   along it only while its band is in view; words knocked out of a link are drawn above the particles. The camera then
   pushes into the ledger under the caption "Markdown keeps the words. The graph keeps who got them."; the two sessions
@@ -44,10 +44,12 @@ cut together without a seam.
   rule?"), then the path from a passing check back to your sentence. The strip of ways to read the stores without the
   app has its own push-in. The end holds the whole picture with its titles, each moved to the middle of its box, the
   mind host's "the ledger's only writer", the Overseer's "acts only with your permission" and the link words "one
-  writer, parameterized Cypher", and the caption "Solid: works today. Dashed: not yet."; its last 1.5 seconds are
+  writer, parameterized Cypher", and the caption "Solid: works today. Dashed: next."; its last 1.5 seconds are
   still. The short cut lights every band at once, then goes straight into the ledger for the same caption and the same
   two answers. Rendered to the video kit as `sources/built/constellate-architecture-v2.mp4` and
-  `sources/built/constellate-architecture-v2-short.mp4`.
+  `sources/built/constellate-architecture-v2-short.mp4` on 7 December; those renders show the statuses of that day and
+  the caption "Dashed: not yet." The compositions were brought up to date on 8 December (the parts seen working since
+  lit, sub-agents and worktrees added, the caption said positively) and are to be rendered again for the film.
 
 What the review changed, and why:
 
