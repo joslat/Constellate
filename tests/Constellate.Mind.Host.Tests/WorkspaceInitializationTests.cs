@@ -899,7 +899,7 @@ public sealed class WorkspaceInitializationTests
             }
             return (process.ExitCode, await output, await error);
         }
-        public ValueTask DisposeAsync()
+        public async ValueTask DisposeAsync()
         {
             var root = Path.GetFullPath(Root);
             var comparison = OperatingSystem.IsWindows() ? StringComparison.OrdinalIgnoreCase : StringComparison.Ordinal;
@@ -914,8 +914,16 @@ public sealed class WorkspaceInitializationTests
                 var attributes = File.GetAttributes(file);
                 if ((attributes & FileAttributes.ReadOnly) != 0) File.SetAttributes(file, attributes & ~FileAttributes.ReadOnly);
             }
-            Directory.Delete(root, recursive: true);
-            return ValueTask.CompletedTask;
+            // On Windows a child process (git, or a watcher's git) that has just ended can hold a handle in the checkout for a
+            // moment under load: RealLedgerFlowTests.GitWatcherLostOrRawAcknowledgement… failed here, in its cleanup only, in the
+            // full runs of 7 and 8 December. Retry briefly, as the store's source fixture does; a handle still held after two
+            // seconds, and any other failure, still fail the test.
+            for (var attempt = 1; ; attempt++)
+            {
+                try { Directory.Delete(root, recursive: true); break; }
+                catch (IOException) when (OperatingSystem.IsWindows() && attempt < 20) { await Task.Delay(100); }
+                catch (UnauthorizedAccessException) when (OperatingSystem.IsWindows() && attempt < 20) { await Task.Delay(100); }
+            }
         }
     }
 }
