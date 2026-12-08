@@ -143,6 +143,9 @@ public sealed class UsabilityRoundTwoTests
         window.Show(); Settle();
         try
         {
+            // Panels appear and go at once, so whether the Inspector is open is read below from a settled window (8 December: on a
+            // fast machine it was read while still fading out after Show connections, so it counted as open and was never opened).
+            Find<CheckBox>(window, "ReducedMotion").IsChecked = true; Settle();
             Click(window, "ShowConnections");
             var story = Find<ScrollViewer>(window, "WorkspaceStory");
             Assert.Contains(Text(story), row => row.IsEffectivelyVisible &&
