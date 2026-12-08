@@ -451,8 +451,10 @@ the workspace's store, and it stops it when you close the window.
 - **Keep this chat so it can be continued after a restart.** This is the session's own memory. Claude Code keeps its
   chat on this computer, and Constellate keeps Claude Code's session id in its private run folder (not in the
   repository, the ledger or `.mind/`). Later, **Resume session** under **SAVED CHAT** in the Inspector starts Claude
-  Code again on that chat. The form says plainly that continuing a kept chat has not yet been verified with a real
-  Claude Code session.
+  Code again on that chat. Verified on 8 December 2026 with a real Claude Code session (Haiku): after the workspace was
+  closed and opened again, **Resume session** continued the same chat, and it answered with a codeword that only its
+  earlier turn held ([the check](../reviews/2026-12-08-chat-resume-real.md)). The form's note says so; the picture
+  below, taken on 7 December, shows the note's earlier last sentence, which said this was not yet verified.
 - **Task brief.** What the session is to do.
 
 ![The form Start a session, as it opened for the first session](images/05-start-a-session.png)

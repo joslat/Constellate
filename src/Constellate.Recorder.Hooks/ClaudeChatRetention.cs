@@ -10,8 +10,9 @@ namespace Constellate.Recorder.Hooks;
 /// Without retention the launcher passes <c>--no-session-persistence</c>, as it always has. With retention it leaves that
 /// flag out, so Claude Code keeps the chat in its own storage; a continuation adds <c>--resume</c> and the saved native id.
 /// Source for both flags: docs/tracks/D-workbench-and-lifecycle.md (<c>claude --help</c> on 2.1.336 listed resume by session
-/// id and stated that <c>--no-session-persistence</c> disables it) and docs/design/application.md. No real Claude Code
-/// process has confirmed them from this code.
+/// id and stated that <c>--no-session-persistence</c> disables it) and docs/design/application.md. On 8 December 2026 a
+/// real Claude Code 2.1.337 launched from this code without the first flag kept its chat, and a later process launched with
+/// <c>--resume</c> and the saved id continued that chat (docs/reviews/2026-12-08-chat-resume-real.md).
 /// </summary>
 public sealed class ClaudeChatRetention
 {
