@@ -249,6 +249,7 @@ public sealed partial class MainWindow
             };
             if (facts?.FileCaptureUnconfirmed == true) _briefStatus += " File evidence is incomplete.";
             if (facts?.ToolDenialsReported is > 0) _briefStatus += " Claude Code reported denied tool requests.";
+            if (facts?.TestsOff == true) _briefStatus += " " + ChatBoxPresentation.TestsOff;
             // Only the draft given to this session: words typed in the form since then are the owner's next brief.
             if (facts?.StartRecorded == true && _briefDraftFor == request.Task.SessionId) (_briefDraft, _briefDraftFor) = (null, null);
             Refresh(this, EventArgs.Empty);

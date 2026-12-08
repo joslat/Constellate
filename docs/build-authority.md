@@ -435,24 +435,40 @@ replay heading and breadcrumb use the workspace's name, as the title does.
 ## 8 December 2026: a session may run its tests
 
 The sessions the app started had Read, Write and Edit and no shell, so they wrote tests they could not run: in the W14
-measurement runs 7 and 8 left "run the tests" open for that reason, and the rehearsal of the merged build recorded it as
-finding 2, the owner's decision. On 8 December the owner decided, in their words: "of course a session should be able to run
-its tests and report back".
+measurement runs 7 and 8 left "run the tests" open (run 8's note says there was no shell), and the rehearsal of the merged
+build recorded it as finding 2, the owner's decision. On 8 December the owner decided, in their words: "of course a session
+should be able to run its tests and report back".
 
 Built on `lane/run-tests`, from `main`. A coding session (the form Start a session, without **Review shared rules only**) is
-offered Claude Code's Bash tool with one allow rule per test command and nothing else: `npm test`, `node --test`,
-`dotnet test`, `pytest` and `python -m pytest`, each a prefix (`ClaudeTestCommands` in `Constellate.Recorder.Hooks`, the one
-place the list is kept). Claude Code itself refuses, without a prompt (`--permission-prompts none`, `denyInsteadOfPrompting`),
-every command that needs a rule it does not match, and one of these joined to another (`&&`, `;`, `|`, `>`, `$(...)`), as
-observed with Claude Code 2.1.337 on 8 December. It also lets through, with no rule and in every permission mode, the commands
-it classes as read-only (`ls`, `cat`, `grep -r`, `find`, `git log`), and a recursive one read a file under `.relate` past the
-Read deny rules; with Grep and Glob not offered, a session would read the workspace that way, and `.mind`'s words with no
-recorded delivery. So the session also gets a PreToolUse hook (`ClaudeTestCommandHook`, run by Claude Code with the helper the
-file hooks already use) that refuses every Bash call not starting with a test command; a session without its hooks gets no
-Bash. npm needs `ComSpec` and `dotnet test` needs `ProgramFiles(x86)`, which the launch's cleared environment did not pass:
-this session alone now gets them, with `ProgramFiles`. The session's standing text says so in one sentence and asks it to
-report each run's pass and fail counts in its reply. A rule review session, the workflow's roles and a hand-over recipient get
-no Bash. A Bash call is recorded and drawn as any tool call is (its name and its frames, never its command or its output), so a
-test result is not drawn as a check. What this does not limit: a test runner runs the project's code, which the session may have
-written; the rules limit the command, not what the tests do. No contract changes. It reaches `main` only after the full app
-tests pass and an agent that did not write it has checked it.
+offered Claude Code's Bash tool for its tests and nothing else (`ClaudeTestCommands` in `Constellate.Recorder.Hooks`, the one
+place the rules are kept). Allowed: exactly `npm test`, `node --test`, `dotnet test`, `pytest` or `python -m pytest`, alone or
+followed by plain relative file or test names, one space or tab apart; a name is letters, digits and `_ . / = -`, does not start
+with `-` or `/`, and holds no `..`. Everything else is refused without a prompt (`--permission-prompts none`,
+`denyInsteadOfPrompting`), in three layers Claude Code runs: a PreToolUse hook (`ClaudeTestCommandHook`, run with the helper the
+file hooks already use) that applies that rule to every Bash call; one allow rule per test command; and deny rules for the
+readers and shells Claude Code would otherwise let through as read-only with no rule (`ls`, `cat`, `grep -r`, `find`,
+`git log` and the like, which read past the Read deny rules on `.relate` and `.mind`), and for any option or `..` after a test
+command. Before Bash is offered, the launcher runs the staged hook on `npm test && ls`, which it must refuse, and `npm test`,
+which it must admit; if it does not, the session starts without Bash and its chat says *Running tests is off for this session:
+the test-command guard did not start.* npm needs `ComSpec` and `dotnet test` needs `ProgramFiles(x86)`, which the launch's
+cleared environment did not pass: this session alone now gets them, with `ProgramFiles`. Its standing text says what it may run
+in one sentence and asks it to report each run's pass and fail counts. A rule review session, the workflow's roles and a
+hand-over recipient get no Bash. A Bash call is recorded and drawn as any tool call is (its name and its frames, never its
+command or its output), so a test result is not drawn as a check.
+
+What this does not limit: a test runner runs the project's code, which the session may have written, with the rights of the
+person who started the app; test code can read their files and use the network, and there is no sandbox on Windows. The
+credentials are kept from it: the session runs with `CLAUDE_CODE_SUBPROCESS_ENV_SCRUB=1`, so Claude Code removes its mind-host
+token and a route's `ANTHROPIC_AUTH_TOKEN` from every program it starts, and the bridge is given the token by name in the launch's
+private `mcp.json`. No contract changes. It reaches `main` only after the full app tests pass and an agent that did not write it
+has checked it.
+
+The independent check of the lane (8 December, the real Claude Code 2.1.337 with Haiku) found it not safe as first built: the hook
+admitted anything starting with a test command and left joins to Claude Code, which ran a join when every other part was a
+read-only command (`npm test && ls`, `npm test | grep -r SECRET .` read `.mind` and `.relate`); an option ran inline code and
+wrote outside the checkout (`node --test --import "data:..."`, `--test-reporter-destination=../x`); a hook that was missing,
+crashed or timed out let read-only commands run; and the token reached the tests' environment. The exact admission rule, the deny
+rules, the launch check of the hook and the scrub above are the fix. Re-run with the same probes, every one was refused: by the
+hook, and again by Claude Code's deny rules with the hook crashing (all 21 joins and options), missing or too slow (`ls`,
+`grep -r`). `npm test` still ran once and its counts were reported, the tests saw neither token, and Claude Code on a stand-in
+route (a local fake of the model endpoint) still authenticated with its own.

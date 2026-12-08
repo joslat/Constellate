@@ -61,8 +61,15 @@ public sealed class StandardCliLaunch
     internal StandardCliOptions Options => options;
     internal ClaudeFileCapturePlan? FileCapture { get; private set; }
     internal ClaudeRootHookPlan? RootHooks { get; private set; }
-    /// <summary>A coding session (a brief that may change files) with its hooks: only it is offered Bash, for its tests (ClaudeTestCommands).</summary>
-    internal bool RunsTests => brief?.RunsTests == true && FileCapture is not null;
+    // The staged test-command guard refused and admitted as it must before the launch (ClaudeTestCommandHook.StartsAsync).
+    private bool testGuardStarted;
+    /// <summary>
+    /// A coding session (a brief that may change files) with its hooks, whose test-command guard answered as it must: only it is
+    /// offered Bash, for its tests (ClaudeTestCommands).
+    /// </summary>
+    internal bool RunsTests => brief?.MayRunTests == true && FileCapture is not null && testGuardStarted;
+    /// <summary>A coding session that could have run its tests, started without Bash because its guard did not answer as it must.</summary>
+    internal bool TestsOff => brief?.MayRunTests == true && !RunsTests;
     internal string Stdin => recipient is not null
         ? taskIdJson ? JsonSerializer.Serialize(recipient.TaskId) : recipient.TaskId
         : brief?.Brief ?? (coding?.Role == ClaudeCodingRole.Fixer ? coding.TaskId : Prompt + "\n");
@@ -129,9 +136,6 @@ public sealed class StandardCliLaunch
             version = 1, endpoint = endpoint.AbsoluteUri, grantId = options.Binding.Grant, workspace = options.Binding.Workspace,
             session = options.Binding.Session, tokenVariable = TokenVariable
         }), ct);
-        var args = new[] { options.BridgeAssembly, coding is null && !selectedCheckout ? "bridge" : "bridge-owned", "--connection-env", ConnectionVariable };
-        await WriteAsync(launch.Configuration, JsonSerializer.Serialize(new { mcpServers = new { constellate = new
-        { command = options.Dotnet, args, env = new Dictionary<string, string> { [ConnectionVariable] = Path.Combine(run, "connection.json") } } } }), ct);
         var settings = selectedCheckout ? JsonSerializer.Serialize(new
         {
             disableAllHooks = true, enabledPlugins = new Dictionary<string, bool>(), autoMemoryEnabled = false,
@@ -155,15 +159,34 @@ public sealed class StandardCliLaunch
                 : await ClaudeFileCapturePlan.PrepareDiagnosticAsync(launch, recipient, diagnosticHooksAssembly, ct);
         }
         else if (brief?.FileCaptureAssembly is not null)
+        {
             launch.FileCapture = await ClaudeFileCapturePlan.PrepareAsync(launch, brief, ct);
+            // Bash is offered only once the staged guard has refused and admitted as it must: Claude Code runs a call anyway when
+            // its hook is missing, crashes or times out (8 December). Otherwise the session starts with its file tools only.
+            if (brief.MayRunTests)
+                launch.testGuardStarted = await ClaudeTestCommandHook.StartsAsync(options.Dotnet, launch.FileCapture.HelperAssembly, OsEnvironment, ct);
+        }
+        // The bridge's own connection, and, for a session that may run its tests, its token by name: Claude Code removes the token
+        // from every process it starts there (ClaudeTestCommands.ScrubVariable), the bridge included unless it is named here.
+        var bridgeEnvironment = new Dictionary<string, string> { [ConnectionVariable] = Path.Combine(run, "connection.json") };
+        if (launch.RunsTests) bridgeEnvironment[TokenVariable] = options.Binding.Token;
+        var args = new[] { options.BridgeAssembly, coding is null && !selectedCheckout ? "bridge" : "bridge-owned", "--connection-env", ConnectionVariable };
+        await WriteAsync(launch.Configuration, JsonSerializer.Serialize(new { mcpServers = new { constellate = new
+        { command = options.Dotnet, args, env = bridgeEnvironment } } }), ct);
         if (launch.FileCapture is { } fileCapture)
         {
             var node = System.Text.Json.Nodes.JsonNode.Parse(settings)!.AsObject();
             node["disableAllHooks"] = false;
             node["hooks"] = fileCapture.Hooks();
-            // A coding session may run its tests and nothing else: Claude Code's allow rules (StartInfo) and this guard on every
-            // Bash call, which refuses what Claude Code would let through as read-only (8 December, ClaudeTestCommands).
-            if (launch.RunsTests) node["hooks"]!["PreToolUse"]!.AsArray().Add(fileCapture.TestCommandHook());
+            // A coding session may run its tests and nothing else: this guard on every Bash call, Claude Code's allow rules
+            // (StartInfo) and its deny rules for the readers, shells and options it would otherwise let through (8 December,
+            // ClaudeTestCommands).
+            if (launch.RunsTests)
+            {
+                node["hooks"]!["PreToolUse"]!.AsArray().Add(fileCapture.TestCommandHook());
+                var deny = node["permissions"]!["deny"]!.AsArray();
+                foreach (var rule in ClaudeTestCommands.DenyRules) deny.Add(rule);
+            }
             if (diagnosticHooksAssembly is not null)
             {
                 node["alwaysThinkingEnabled"] = false;
@@ -216,8 +239,9 @@ public sealed class StandardCliLaunch
                     "--allowedTools");
                 // A session that does more than review rules may propose what the person states, and read evidence (W4).
                 // Nothing here approves: only the person approves, in the composer.
-                // With its hooks, it may run the project's tests and nothing else: Bash with the test commands' allow rules only,
-                // every other command refused by Claude Code without a prompt (8 December, ClaudeTestCommands).
+                // With its hooks and its guard checked, it may run the project's tests and nothing else: Bash with the test
+                // commands' allow rules only, the guard and the deny rules in its settings refusing the rest without a prompt
+                // (8 December, ClaudeTestCommands).
                 if (!brief.RuleReadOnly)
                 {
                     Add("Read", "Write", "Edit");
@@ -231,7 +255,7 @@ public sealed class StandardCliLaunch
                 Add(ClaudeChatRetention.Arguments(brief.Retention));
                 if (options.BitdeerRoute?.ClientLimitsEnabled == true) Add("--max-budget-usd", "0.25", "--max-turns", "8");
                 if (brief.Interaction is not null) Add("--input-format", "stream-json", "--replay-user-messages");
-                Add("--append-system-prompt", brief.Policy);
+                Add("--append-system-prompt", brief.PolicyFor(RunsTests));
             }
             else if (recipient is not null)
             {
@@ -284,10 +308,14 @@ public sealed class StandardCliLaunch
             Config("mcp_servers.constellate.tools.read_decision.approval_mode", "auto");
         }
         OsEnvironment(start);
-        // What the test runners need, for the one session that may run them (ClaudeTestCommands.EnvironmentVariables).
+        // What the test runners need, for the one session that may run them (ClaudeTestCommands.EnvironmentVariables), and Claude
+        // Code's switch that keeps the credentials below from every process it starts, the tests included (ScrubVariable).
         if (RunsTests)
+        {
             foreach (var name in ClaudeTestCommands.EnvironmentVariables)
                 if (Environment.GetEnvironmentVariable(name) is { } value) start.Environment[name] = value;
+            start.Environment[ClaudeTestCommands.ScrubVariable] = "1";
+        }
         options.BitdeerRoute?.Apply(start);
         start.Environment[ConnectionVariable] = Path.Combine(Directory, "connection.json");
         start.Environment[TokenVariable] = options.Binding.Token;

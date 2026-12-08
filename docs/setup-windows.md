@@ -180,14 +180,30 @@ goes through this from part 5 on: the session, what to tell Claude, approving, t
 Overseer and Settings, replay, and a second project that receives your personal items.
 
 The sessions Constellate starts can read, write and edit files in the workspace and use Constellate's four tools.
-Since 8 December they can also run the project's tests, and only its tests: Claude Code's Bash tool is offered with
-`npm test`, `node --test`, `dotnet test`, `pytest` and `python -m pytest` allowed. Claude Code refuses, without asking,
-every other command and one of these joined to another (`npm test && ...`); a hook the app gives each session refuses
-the commands Claude Code would otherwise let through as read-only (`ls`, `cat`, `grep`, `git log`). The session
-reports the counts in its reply. The app records each call as a tool call named Bash, not its command or its output,
-so a test result is not drawn as a check. A test is code, and the session may have written it: the rules limit the
-command, not what the tests do, and they run with your rights. A session started with **Review shared rules only**
-gets no shell.
+Since 8 December they can also run the project's tests, and only its tests, through Claude Code's Bash tool:
+
+- **Allowed:** exactly `npm test`, `node --test`, `dotnet test`, `pytest` or `python -m pytest`, alone or followed by
+  plain file or test names inside the project, such as `node --test test/sum.test.js`. A name is letters, digits and
+  `_ . / = -`; it may not start with `-` or `/` and may not contain `..`.
+- **Refused, without asking:** every other command; a test command joined to anything (`npm test && ls`,
+  `npm test | tail`, `npm test > out.txt`); any option (`--import`, `--require`, `-e`,
+  `--test-reporter-destination`, `pytest -q`, `dotnet test --filter`); quotes, variables, wildcards and paths
+  outside the project. A hook the app gives each session refuses all of these. Claude Code's own permission rules
+  refuse joined commands, options, `..` and the read-only commands it would otherwise let through (`ls`, `cat`,
+  `grep`, `git log`) a second time, so those stay refused even when the hook does not run.
+- **If the guard cannot start:** before a session is offered Bash, the app runs its hook once on a command it must
+  refuse and one it must admit. If the hook does not answer both as it must, the session starts without Bash, as
+  before, and its chat says: *Running tests is off for this session: the test-command guard did not start.*
+
+The session reports the counts in its reply. The app records each call as a tool call named Bash, not its command or
+its output, so a test result is not drawn as a check. **Tests run with your rights.** A test is code, and the session
+may have written it: test code can read your files and use the network, and there is no sandbox on Windows. The
+rules limit the command, not what the tests do. The credentials the session holds are kept from it: Claude Code
+removes its mind-host token (and, on the Bitdeer route, `ANTHROPIC_AUTH_TOKEN`) from the environment of every
+program it starts, and the app gives the token to the Constellate bridge by name in the session's private launch
+folder instead. That folder is yours, so a test that goes looking for it can read it, as it can read your other
+files; the token works only while that session runs, and only for its four tools, none of which approves a rule. A
+session started with **Review shared rules only** gets no shell.
 
 ## If something goes wrong
 

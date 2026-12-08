@@ -75,12 +75,14 @@ internal sealed class ClaudeFileCapturePlan
             PostToolUse = new[] { new { matcher = "Write|Edit", hooks = new[] { Handler("post") } } }
         })!;
     }
+    /// <summary>The staged helper the hooks run.</summary>
+    internal string HelperAssembly => Path.Combine(Configuration.HelperDirectory, "Constellate.Recorder.Hooks.dll");
     /// <summary>A coding session's guard on its Bash calls (<see cref="ClaudeTestCommandHook"/>), run with the same staged helper.</summary>
     internal JsonNode TestCommandHook() => JsonSerializer.SerializeToNode(new
     {
         matcher = "Bash",
         hooks = new[] { new { type = "command", command = dotnet,
-            args = new[] { Path.Combine(Configuration.HelperDirectory, "Constellate.Recorder.Hooks.dll"), ClaudeTestCommandHook.Verb }, timeout = 15 } }
+            args = new[] { HelperAssembly, ClaudeTestCommandHook.Verb }, timeout = ClaudeTestCommandHook.TimeoutSeconds } }
     })!;
     internal async Task SealAsync(CancellationToken ct)
     {
