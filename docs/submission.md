@@ -133,7 +133,7 @@ one architecture beat at most.
 | 1:18 | One memory, every level | Memory: the workspace (three kinds, who received them) and you (your preference, kept as personal) | ✓ "One memory, at every level." |
 | 1:24 | Relate underneath | The query behind the path runs in the app: the Cypher, the rows | ✓ "Every answer is one Cypher query on Relate." |
 | 1:30 | Real data | Relate's own repository: the graph finds, with no phrase given, that AGENTS.md names a file deleted 156 commits ago | "It even found a stale rule in Relate's own repository." |
-| 1:39 | Without and with | Two columns: the five crosses against five checks, and the measured number | "Without: …  With: …" plus the number from the measurement (task W14) |
+| 1:39 | Without and with | Two columns: the five crosses against five checks, and the measured number | "Without: …  With: …" plus the measured number: "With your four items in memory, 4 of 5 runs wrote unit and integration tests. Without them, 0 of 5." (W14, 8 December; five runs a side) |
 | 1:49 | Close | The line draws back to your sentence; the motto; the address | "Tell it once. Constellate. Built on Relate." |
 
 Each question at the start is answered later by a green check that shows the feature working: continue (the Overseer), your practices (said once, received by every agent), where it is (the plan and the agents at work), the way you asked (the result and its tests), why (the path back to your sentence and the Cypher behind it). A question we cannot answer on screen is not asked. Each question stays under about three words a second on screen.
@@ -365,7 +365,10 @@ only with my permission. With Constellate, you tell it once.
   session proposes it, and it becomes memory only when you approve it; your words are kept as
   typed. Every later session receives it: for one task, for the workspace, or for you, in your
   own Relate store, which reaches sessions in every workspace. The Memory view shows what is kept
-  at each level and who received it, as a list or as the graph.
+  at each level and who received it, as a list or as the graph. Measured on 8 December: with your
+  four items in memory, 4 of 5 runs wrote unit tests and an integration test; without them, 0 of 5.
+  All 10 runs loaded Relate: the difference is the tests. Five runs a side is small, and the
+  measurement says so.
 - **The Overseer, on a leash.** When a session stops with steps of its plan still open, the
   Overseer sends the next step, quotes your practices and asks where the tests are. You give it
   permission once, in Settings, for a workspace or a session: at most five messages a session,
