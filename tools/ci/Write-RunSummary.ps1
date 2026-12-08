@@ -186,7 +186,14 @@ foreach ($file in $trxFiles) {
     $runInfos = @(foreach ($info in Select-Local $run 'ResultSummary/RunInfos/RunInfo') {
         [pscustomobject]@{ Outcome = $info.GetAttribute('outcome'); Text = (Get-Text $info 'Text') }
     })
-    $incidents = @($runInfos | Where-Object { $_.Text -match 'aborted|crash|inactivity time|hang|Catastrophic|FATAL ERROR|exited unexpectedly' })
+    # xUnit also echoes each skipped or failed test as a run line ("[xUnit.net 00:12:32.07]     <name> [SKIP]"). Those results are
+    # counted above from the test results; a test's name is never an incident. On 8 December a skipped test named
+    # "...NeitherWritingClosingNorTheExitCodeChanges" was read as a hang, because "Changes" holds "hang", and CI on Linux was
+    # reported hung while every test had finished. Only the run's own words count, and "hang" only as a word.
+    $testEcho = '^\[xUnit\.net [^\]]*\]\s+.+ \[(SKIP|FAIL|PASS)\]\s*$'
+    $incidents = @($runInfos | Where-Object {
+        $_.Text -notmatch $testEcho -and $_.Text -match 'aborted|crash|inactivity time|\bhang|Catastrophic|FATAL ERROR|exited unexpectedly'
+    })
     $attachments = @(foreach ($a in Select-Local $run 'ResultSummary/CollectorDataEntries/Collector/UriAttachments/UriAttachment/A') {
         ($a.GetAttribute('href') -split '[\\/]')[-1]
     })
@@ -213,7 +220,7 @@ foreach ($file in $trxFiles) {
         $attention.Add("$project`: blame kept $($dumps.Count) dump$(if ($dumps.Count -ne 1) { 's' }) with no incident, no failed test and " +
             "$(if ($null -ne $exitHere) { "exit code $exitHere" } else { "outcome $outcome" }): child processes the tests started, not the test host ($($dumps -join ', '))")
     } elseif ($incidents.Count -gt 0 -or $dumps.Count -gt 0 -or $running.Count -gt 0) {
-        $hang = @($incidents | Where-Object { $_.Text -match 'inactivity time|hang' }).Count -gt 0 -or @($dumps | Where-Object { $_ -match 'hangdump' }).Count -gt 0
+        $hang = @($incidents | Where-Object { $_.Text -match 'inactivity time|\bhang' }).Count -gt 0 -or @($dumps | Where-Object { $_ -match 'hangdump' }).Count -gt 0
         $crash = @($incidents | Where-Object { $_.Text -match 'crash|Catastrophic|FATAL ERROR|exited unexpectedly' }).Count -gt 0 -or @($dumps | Where-Object { $_ -match 'crashdump' }).Count -gt 0
         $kind = if ($hang) { 'hang' } elseif ($crash) { 'crash' } else { 'aborted' }
         $blame.Add([pscustomobject]@{ Project = $project; Kind = $kind; Messages = @($incidents | ForEach-Object Text); Running = @($running); Dumps = $dumps })

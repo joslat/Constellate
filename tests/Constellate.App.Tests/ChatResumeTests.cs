@@ -736,6 +736,10 @@ public sealed partial class ChatResumeTests(ITestOutputHelper output)
                 SessionCommandEvent.EndedStopped), ct), ct).GetAwaiter().GetResult();
         Click(chat.Window, "ResumeOwnedChat");
         await chat.UntilAsync(() => chat.Owner.ChatResume(chat.Session)?.State == ChatResumeState.Ready, "the continued process accepted input");
+        // Resume's own attempt to record the end came before its process started, so one read of the ledger now holds every fact
+        // of it. The window takes them at its next read, which can come after the process is ready: on Linux it did (8 December).
+        Assert.True(await chat.Owner.RefreshAsync(ct));
+        Settle();
         var ended = Assert.Single(chat.Controller.Scene.SessionCommandFacts, fact => fact.Id == early.Id);
         Assert.Equal((SessionCommandEvent.ProcessEnded, exited, SessionCommandEvent.EndedStopped), (ended.Fact, ended.At, ended.Reason));
         await chat.SendAsync(AfterRestart);
@@ -1008,6 +1012,10 @@ public sealed partial class ChatResumeTests(ITestOutputHelper output)
         Click(chat.Window, "SendOwnedFollowUp");
         await chat.UntilAsync(() => chat.Owner.ChatResume(session)?.State == ChatResumeState.Refused && chat.Session.Ended is not null,
             "the other session was refused and the exit was recorded");
+        // The refusal shows once the process's run has returned, after it recorded the message's end; the window may have read the
+        // ledger last between the session's end and the message's (8 December, on Windows). One read now holds both.
+        Assert.True(await chat.Owner.RefreshAsync(TestContext.Current.CancellationToken));
+        Settle();
 
         // The owner's message was requested, and its process ended before a result was recorded: that is all the ledger says
         // about it (8 December). No reply was taken from the other session, and no echo either.
@@ -1672,6 +1680,13 @@ public sealed partial class ChatResumeTests(ITestOutputHelper output)
             {
                 try { await Owner.DisposeAsync(); }
                 catch (IOException) when (UnconfirmedCleanupExpected) { ReleaseLease(); }
+                catch (IOException)
+                {
+                    // This replaces any failure of the test itself, as it did on Linux on 8 December: the journal says what the
+                    // controlled processes were given, and so whether the test stopped before its end.
+                    Dump();
+                    throw;
+                }
                 finally { paths.Dispose(); }
             }
         }
