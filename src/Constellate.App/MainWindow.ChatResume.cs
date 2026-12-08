@@ -8,15 +8,17 @@ namespace Constellate.App;
 
 /// <summary>
 /// The exact words for a kept Claude Code chat. They separate two things: what the ledger recorded, which the thread shows,
-/// and what Claude Code saved for itself, which it does not. Nothing here says that a model recalls anything, and nothing
-/// states as fact what only a real Claude Code session could show: each sentence is what Constellate did or observed.
+/// and what Claude Code saved for itself, which it does not. Nothing here says that this chat's model recalls anything: each
+/// sentence is what Constellate did or observed. The opt-in's note says what one real Claude Code session showed, with its date
+/// (docs/reviews/2026-12-08-chat-resume-real.md).
 /// </summary>
 internal static class ChatResumePresentation
 {
     internal const string OptIn = "Keep this chat so it can be continued after a restart";
     internal const string OptInNote = "This starts Claude Code without --no-session-persistence, so that it can keep this chat. " +
         "Constellate keeps a note of Claude Code’s session id in its private run folder, not in the repository, the ledger or .mind. " +
-        "Continuing a kept chat has not yet been verified with a real Claude Code session.";
+        "Verified on 8 December 2026 with a real Claude Code session (Claude Code 2.1.337, Haiku): after the workspace was closed and " +
+        "opened again, the kept chat answered with a codeword it had been told only in its earlier turn.";
     internal const string Section = "SAVED CHAT";
     internal const string Offer = "This chat was started so that Claude Code keeps its own context for it on this machine. " +
         "Constellate is running no Claude Code process for it now.";
