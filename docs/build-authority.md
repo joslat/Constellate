@@ -398,10 +398,11 @@ the full app tests pass and an agent that did not write it has checked it.
 ## 8 December 2026: Start session… while another session idles
 
 On 8 December at 05:20 the lead agent ran the whole walkthrough as a fresh install on `main` (caf75c7), live with real Claude
-Code, and found (finding 1 of that rehearsal): "A new session cannot start while the previous one idles. U3 made an owned
-Claude Code process end 15 minutes after its last turn instead of 3 minutes. But the app runs one owned process at a time [...]
-So for up to 15 minutes after a turn ends, Start session… is greyed out, nothing says why, and there is no control to end the
-idle process. The walkthrough (a second session for a new feature) is blocked."
+Code, and found (finding 1 of [that rehearsal](reviews/2026-12-08-rehearsal-merged-build.md); plan task U4): "A new session
+cannot start while the previous one idles. U3 made an owned Claude Code process end 15 minutes after its last turn instead of
+3 minutes. But the app runs one owned process at a time [...] So for up to 15 minutes after a turn ends, Start session… is
+greyed out, nothing says why, and there is no control to end the idle process. The walkthrough (a second session for a new
+feature) is blocked."
 
 Under the delegation of 16 November (autonomous build decisions, recorded), the lead agent decided on 8 December: **Start
 session… is enabled whenever no turn is running.** If an owned process is idle (its turn ended, it waits for a follow-up), the
