@@ -441,6 +441,9 @@ public sealed partial class MainWindow : Window
         ObserveRelateWrites();
         RestoreLedgerHeader();
         RefreshReplayTransport();
+        // The owner's own message first: a held Resume and send, and the words of a session the box started (8 December).
+        AdvanceResumeSend();
+        AdvanceChatStart();
         AdvanceOverseerGrant();
         _planRefresh++;
         AdvanceOverseerPlan();

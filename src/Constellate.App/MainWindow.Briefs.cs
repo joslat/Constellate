@@ -104,6 +104,10 @@ public sealed partial class MainWindow
             return;
         }
         _briefStatus = request.Task.Continues ? "Saving this session's instruction and starting Claude Code…" : "Saving the brief and starting Claude Code…";
+        // The Conversation follows the session being started: its brief at once, and what it waits for (8 December, finding 11).
+        _conversationSession = request.Task.SessionId;
+        _chooseConversation = false;
+        _conversationSelectedRow = null;
         _controller.SetView(ReplayView.Timeline);
         _views[ReplayView.Timeline].Focus(NavigationMethod.Tab);
         _awaitedBriefSession = (request.Task.SessionId, _controller.NavigationVersion);
@@ -111,16 +115,25 @@ public sealed partial class MainWindow
         Refresh(this, EventArgs.Empty);
     }
 
-    private async Task PresentBriefAsync(LiveWorkspaceSession workspace, OwnedBriefRequest request)
+    /// <param name="chatFrom">The session whose message box started this one, when it did: its words go back to that box if the
+    /// session never starts.</param>
+    private async Task PresentBriefAsync(LiveWorkspaceSession workspace, OwnedBriefRequest request, string? chatFrom = null)
     {
         ClaudeBriefResult? facts = null;
+        var notStarted = false;
         try { facts = (await workspace.StartBriefAsync(request, _windowLifetime.Token).ConfigureAwait(false)).Facts; }
+        catch (OwnedProcessNotStartedException) { notStarted = true; }
         catch (Exception error) when (error is not OutOfMemoryException) { /* The retained history carries the observed start and exit. */ }
         if (!Volatile.Read(ref _windowClosed)) Dispatcher.UIThread.Post(() =>
         {
             if (_windowClosed) return;
+            if (chatFrom is not null) ChatStartSettled(request.Task.SessionId, notStarted);
+            // A session that never started is not left chosen in the Conversation: it shows the newest live one again.
+            else if (_conversationSession == request.Task.SessionId && !_controller.Scene.Sessions.ContainsKey(request.Task.SessionId) &&
+                _controller.FollowingLive) _conversationSession = null;
             _briefStatus = facts switch
             {
+                null when notStarted => "Claude Code was not started.",
                 null => "Session start or exit is unconfirmed. Check Timeline for recorded evidence.",
                 { CleanupConfirmed: false } => "Claude Code cleanup is unconfirmed.",
                 { StartRecorded: false } => request.Task.Continues ? "Instruction saved. Session start is unconfirmed." : "Brief saved. Session start is unconfirmed.",
@@ -162,7 +175,10 @@ public sealed partial class MainWindow
             if (_windowClosed || awaited.Navigation != _controller.NavigationVersion || !_controller.FollowingLive) return;
             if (!_briefAction.IsCompleted) _briefStatus = "Claude Code started. Follow its session in Timeline.";
             RevealInspector();
-            _controller.Select(session.Id, InspectorTab.Inspector);
+            // With the Conversation showing, it stays, on the new session (the tab you are on decides, 7 December); otherwise the
+            // Inspector opens on it, as before.
+            _controller.Select(session.Id, _controller.Tab == InspectorTab.Conversation && _conversationSession == session.Id
+                ? InspectorTab.Conversation : InspectorTab.Inspector);
         });
     }
 

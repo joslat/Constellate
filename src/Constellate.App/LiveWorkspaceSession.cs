@@ -388,6 +388,8 @@ public sealed partial class LiveWorkspaceSession : IAsyncDisposable
         if (latestBrief is not null)
             try { await latestBrief.ConfigureAwait(false); }
             catch (OperationCanceledException) { }
+            // A launch refused before any process started left nothing to clean up (8 December).
+            catch (OwnedProcessNotStartedException) { }
             catch (Exception error) when (error is not OutOfMemoryException) { failed = true; }
         if (originalSessionCommand is not null)
             try { await originalSessionCommand.ConfigureAwait(false); }

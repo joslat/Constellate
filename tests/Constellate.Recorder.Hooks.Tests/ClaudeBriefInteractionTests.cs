@@ -215,6 +215,8 @@ public sealed class ClaudeBriefInteractionTests
             var result = await run.WaitAsync(ct);
             Assert.Equal(StandardCliOutcome.Cancelled, result.ProcessOutcome);
             Assert.True(result.TimeLimitReached);
+            // No idle limit was set: the hard cap stopped it.
+            Assert.False(result.IdleLimitReached);
             var exited = Assert.IsType<DateTimeOffset>(result.ProcessExitAt);
             var ended = await interaction.RecordProcessEndedAsync(exited, SessionCommandEvent.EndedAtTimeLimit, ct);
             Assert.Equal(new[] { new ClaudeUnansweredCommand(sent, false, true), new ClaudeUnansweredCommand(saved, false, true) }, ended);
@@ -268,6 +270,120 @@ public sealed class ClaudeBriefInteractionTests
         finally { root.Delete(recursive: true); }
     }
 
+    /// <summary>
+    /// The idle limit (8 December): a process is stopped once it has waited that long for a message after its last turn ended, as
+    /// at its time limit; a turn under way longer than the limit is not stopped, and the wait is counted again from that turn's end.
+    /// </summary>
+    [Fact]
+    public async Task TheIdleLimitStopsAProcessOnlyAfterItsLastTurnEndedAndNeverInTheMiddleOfATurn()
+    {
+        var root = Directory.CreateTempSubdirectory("constellate-interaction-idle-");
+        using var deadline = new CancellationTokenSource(TimeSpan.FromSeconds(60));
+        var ct = deadline.Token;
+        var idleLimit = TimeSpan.FromSeconds(1.5);
+        try
+        {
+            var binding = StandardCliProtocolTests.Binding();
+            var dotnet = StandardCliRunTests.Dotnet();
+            var interaction = new ClaudeBriefSession();
+            Assert.Null(interaction.IdleFor);
+            var options = new StandardCliOptions(StandardCliHarness.ClaudeCode, dotnet, dotnet,
+                typeof(MindHost).Assembly.Location, Path.Combine(root.FullName, "owned-runs"), "task:controlled", binding)
+            {
+                // A cap longer than three minutes is admitted for an interactive brief only.
+                Timeout = TimeSpan.FromMinutes(30),
+                ExecutablePrefix = [typeof(SyntheticCliProgram).Assembly.Location, "--synthetic-brief-interactive", root.FullName, "idle"]
+            };
+            var events = new List<(SceneEvent Item, long At)>();
+            var followUp = Request(Guid.NewGuid(), FollowUp);
+            var sent = followUp.Event.Payload.GetProperty("Command").GetProperty("id").GetGuid();
+            var run = ClaudeBriefRun.ExecuteAsync(new(options, root.CreateSubdirectory("checkout").FullName, Initial, ClaudeBriefModel.Sonnet)
+                { Interaction = interaction, IdleLimit = idleLimit }, RecordAsync, ct);
+            await UntilAsync(() => interaction.Activity.CanFollowUp, ct);
+            Assert.NotNull(interaction.IdleFor);
+            await interaction.DispatchAsync(followUp).WaitAsync(ct);
+            await UntilAsync(() => Facts().Contains(SessionCommandEvent.InputEcho), ct);
+            // The turn runs longer than the idle limit: the process is not idle, and it is not stopped.
+            Assert.Null(interaction.IdleFor);
+            await Task.Delay(idleLimit * 2, ct);
+            Assert.False(run.IsCompleted);
+            await File.WriteAllTextAsync(Path.Combine(root.FullName, "finish-turn"), "", ct);
+            await UntilAsync(() => Facts().Contains(SessionCommandEvent.TurnSucceeded), ct);
+            var turnEnded = System.Diagnostics.Stopwatch.GetTimestamp();
+
+            var result = await run.WaitAsync(ct);
+            var waited = System.Diagnostics.Stopwatch.GetElapsedTime(turnEnded);
+            Assert.Equal(StandardCliOutcome.Cancelled, result.ProcessOutcome);
+            Assert.True(result.TimeLimitReached);
+            Assert.True(result.IdleLimitReached);
+            Assert.True(waited >= idleLimit - TimeSpan.FromMilliseconds(200), "Stopped " + waited + " after the last turn ended.");
+            Assert.Equal(0, result.ExitCode);
+            Assert.True(File.Exists(Path.Combine(root.FullName, "eof-observed")));
+            // Nothing was left without a result, so nothing is recorded as ended with the process.
+            Assert.Equal(new[] { SessionCommandEvent.InputEcho, SessionCommandEvent.TurnSucceeded }, Facts());
+            Assert.Empty(interaction.Unanswered);
+            Assert.Null(interaction.IdleFor);
+
+            string[] Facts()
+            {
+                lock (events)
+                    return events.Where(item => item.Item.Kind == SceneKind.SessionCommandObserved &&
+                            item.Item.Payload.GetProperty("Command").GetProperty("id").GetGuid() == sent)
+                        .Select(item => item.Item.Payload.GetProperty("Command").GetProperty("fact").GetString()!).ToArray();
+            }
+
+            RecordedEvent Request(Guid id, string text)
+            {
+                var source = SessionCommandEvent.RequestSource(id);
+                return new(new(1, source, DateTimeOffset.UtcNow, binding.Workspace, null, HarnessId.None,
+                        SceneKind.SessionCommandRequested, Observed.Observed, JsonSerializer.SerializeToElement(new
+                        {
+                            Task = new { id = "task:controlled" }, Session = new { id = binding.Session },
+                            Command = new { id, action = SessionCommandEvent.FollowUp, text }
+                        })),
+                    new("request-receipt", binding.Workspace, source, 1), new(ProjectionDisposition.Applied, ExportStatus.NotApplicable, false));
+            }
+
+            Task<RecordedEvent> RecordAsync(SceneEvent item, CancellationToken token)
+            {
+                var projected = SceneEventValidation.ValidatePayload(item);
+                int seq;
+                lock (events) { events.Add((item, System.Diagnostics.Stopwatch.GetTimestamp())); seq = events.Count; }
+                return Task.FromResult(new RecordedEvent(item with { Seq = seq }, new("receipt-" + seq, item.Workspace, item.SourceId, seq),
+                    new(projected ? ProjectionDisposition.Applied : ProjectionDisposition.RawOnly, ExportStatus.NotApplicable, false)));
+            }
+        }
+        finally { root.Delete(recursive: true); }
+    }
+
+    /// <summary>An idle limit needs the conversation it counts on; a cap above three minutes is for an interactive brief only.</summary>
+    [Fact]
+    public async Task AnIdleLimitNeedsAnInteractionAndALongCapNeedsAnInteractiveBrief()
+    {
+        var root = Directory.CreateTempSubdirectory("constellate-interaction-limits-");
+        try
+        {
+            var dotnet = StandardCliRunTests.Dotnet();
+            var checkout = root.CreateSubdirectory("checkout").FullName;
+            StandardCliOptions Launch(TimeSpan timeout) => new(StandardCliHarness.ClaudeCode, dotnet, dotnet,
+                typeof(MindHost).Assembly.Location, Path.Combine(root.FullName, "owned-runs"), "task:controlled", StandardCliProtocolTests.Binding())
+            { Timeout = timeout };
+            Assert.Throws<InvalidDataException>(() => new ClaudeBriefOptions(Launch(TimeSpan.FromMinutes(2)), checkout, Initial, ClaudeBriefModel.Sonnet)
+                { IdleLimit = TimeSpan.FromMinutes(15) }.Validate());
+            Assert.Throws<InvalidDataException>(() => new ClaudeBriefOptions(Launch(TimeSpan.FromMinutes(2)), checkout, Initial, ClaudeBriefModel.Sonnet)
+                { Interaction = new ClaudeBriefSession(), IdleLimit = ClaudeBriefOptions.LongestInteractiveRun + TimeSpan.FromMinutes(1) }.Validate());
+            await Assert.ThrowsAsync<InvalidDataException>(() => StandardCliLaunch.PrepareBriefAsync(
+                new ClaudeBriefOptions(Launch(TimeSpan.FromMinutes(120)), checkout, Initial, ClaudeBriefModel.Sonnet), CancellationToken.None));
+            await Assert.ThrowsAsync<InvalidDataException>(() => StandardCliLaunch.PrepareBriefAsync(
+                new ClaudeBriefOptions(Launch(ClaudeBriefOptions.LongestInteractiveRun + TimeSpan.FromMinutes(1)), checkout, Initial, ClaudeBriefModel.Sonnet)
+                { Interaction = new ClaudeBriefSession() }, CancellationToken.None));
+            var launch = await StandardCliLaunch.PrepareBriefAsync(new ClaudeBriefOptions(Launch(TimeSpan.FromMinutes(120)), checkout, Initial,
+                ClaudeBriefModel.Sonnet) { Interaction = new ClaudeBriefSession(), IdleLimit = TimeSpan.FromMinutes(15) }, CancellationToken.None);
+            Assert.Equal(TimeSpan.FromMinutes(120), launch.Options.Timeout);
+        }
+        finally { root.Delete(recursive: true); }
+    }
+
     internal static async Task<int> RunChildAsync(string root, string mode, string[] args)
     {
         Console.InputEncoding = new UTF8Encoding(false);
@@ -288,6 +404,16 @@ public sealed class ClaudeBriefInteractionTests
         Result(true);
         var follow = await ReadAsync();
         if (!Matches(follow, FollowUp, NativeSession)) return 45;
+        if (mode == "idle")
+        {
+            // The turn ends when the test says so; then the process waits for a message until its input closes.
+            Start(follow, repeat: false);
+            await UntilAsync(() => File.Exists(Path.Combine(root, "finish-turn")), CancellationToken.None);
+            Result(true);
+            while (await Console.In.ReadLineAsync() is not null) { }
+            await File.WriteAllTextAsync(Path.Combine(root, "eof-observed"), "");
+            return 0;
+        }
         if (mode == "hang")
         {
             // The turn never ends: the process waits until its input closes, as one stopped at its time limit does.

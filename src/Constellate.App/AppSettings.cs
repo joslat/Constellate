@@ -50,11 +50,14 @@ internal sealed record SettingDefinition(string Key, string Group, string Title,
 internal static class SettingsCatalog
 {
     internal const string OverseerGroup = "The Overseer";
+    internal const string SessionsGroup = "Sessions";
     internal const string DisplayGroup = "Display";
     internal const string DiagnosticsGroup = "Diagnostics";
 
     internal const string OverseerEveryWorkspace = "overseer.every-workspace";
     internal const string OverseerMessagesPerSession = "overseer.messages-per-session";
+    internal const string SessionIdleMinutes = "sessions.idle-minutes";
+    internal const string SessionLongestMinutes = "sessions.longest-minutes";
     internal const string StartDetail = "display.detail";
     internal const string LessMotion = "display.less-motion";
     internal const string MemoryList = "display.memory-list";
@@ -78,6 +81,15 @@ internal static class SettingsCatalog
             "A permission in force keeps the cap it was given with.",
             SettingKind.Number, OverseerPermissionEvent.DefaultCap.ToString(CultureInfo.InvariantCulture), "CONSTELLATE_OVERSEER_MESSAGES_PER_SESSION",
             "For the next permission you give", Min: OverseerPermissionEvent.MinCap, Max: OverseerPermissionEvent.MaxCap),
+        // An owned Claude Code process ends when it has waited this long for a message after its last turn, or at its hard cap
+        // (8 December; before, it was stopped after three minutes however active it was). docs/build-authority.md says why.
+        new(SessionIdleMinutes, SessionsGroup, "Stop an idle session after (minutes)",
+            "A Claude Code process Constellate started is stopped when its last turn ended this many minutes ago and no new " +
+            "message came. A kept chat can be resumed, and the message box starts a new session on the task otherwise.",
+            SettingKind.Number, "15", "CONSTELLATE_SESSION_IDLE_MINUTES", "For the next session that starts", Min: 1, Max: 240),
+        new(SessionLongestMinutes, SessionsGroup, "Longest a session runs (minutes)",
+            "A Claude Code process Constellate started is stopped this many minutes after it started, however active it is.",
+            SettingKind.Number, "120", "CONSTELLATE_SESSION_LONGEST_MINUTES", "For the next session that starts", Min: 5, Max: 720),
         new(StartDetail, DisplayGroup, "Detail level",
             "Essential keeps warnings, exact words and approval controls; Full detail adds identifiers, audit notes and the limits " +
             "of what the record proves. Every event is kept either way.",

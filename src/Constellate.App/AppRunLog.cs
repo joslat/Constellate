@@ -188,7 +188,9 @@ internal static class AppRunLog
 
     internal static void WindowOpened(Window window)
     {
-        if (!RunLog.IsEnabled(RunLogLevel.Info)) return;
+        // The line is posted, so the window may have closed before it is written: a closed window has no platform window to ask
+        // its size, place or screen of, and nothing is written for it (8 December).
+        if (!RunLog.IsEnabled(RunLogLevel.Info) || window.PlatformImpl is null) return;
         var screens = window.Screens;
         if (Interlocked.Exchange(ref screensWritten, 1) == 0 && screens is not null)
         {

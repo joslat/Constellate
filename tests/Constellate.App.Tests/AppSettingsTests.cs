@@ -19,11 +19,11 @@ namespace Constellate.App.Tests;
 public sealed class AppSettingsTests
 {
     [Fact]
-    public void TheCatalogDefinesEachSettingOnceInItsThreeGroups()
+    public void TheCatalogDefinesEachSettingOnceInItsFourGroups()
     {
         Assert.Equal(SettingsCatalog.All.Count, SettingsCatalog.All.Select(setting => setting.Key).Distinct().Count());
-        // What a click opens is no longer a setting (7 December): the tab you are on decides.
-        Assert.Equal(new[] { "The Overseer", "Display", "Diagnostics" }, SettingsCatalog.All.Select(setting => setting.Group).Distinct());
+        // What a click opens is no longer a setting (7 December): the tab you are on decides. Sessions came on 8 December.
+        Assert.Equal(new[] { "The Overseer", "Sessions", "Display", "Diagnostics" }, SettingsCatalog.All.Select(setting => setting.Group).Distinct());
         Assert.DoesNotContain(SettingsCatalog.All, setting => setting.Key == "click.opens" || setting.EnvironmentVariable == "CONSTELLATE_CLICK_OPENS");
         Assert.All(SettingsCatalog.All, setting =>
         {
@@ -41,6 +41,37 @@ public sealed class AppSettingsTests
         Assert.Equal("off", SettingsCatalog.Get(SettingsCatalog.OverseerEveryWorkspace).Default);
         var detail = SettingsCatalog.Get(SettingsCatalog.StartDetail);
         Assert.Equal(("essential", "Full detail"), (detail.Default, detail.Show("full")));
+        // An owned session's limits (8 December): 15 minutes after its last turn with no new message, at most two hours in all.
+        var idle = SettingsCatalog.Get(SettingsCatalog.SessionIdleMinutes);
+        var longest = SettingsCatalog.Get(SettingsCatalog.SessionLongestMinutes);
+        Assert.Equal(("Sessions", SettingKind.Number, "15", 1, 240, "CONSTELLATE_SESSION_IDLE_MINUTES"),
+            (idle.Group, idle.Kind, idle.Default, idle.Min, idle.Max, idle.EnvironmentVariable));
+        Assert.Equal(("Sessions", SettingKind.Number, "120", 5, 720, "CONSTELLATE_SESSION_LONGEST_MINUTES"),
+            (longest.Group, longest.Kind, longest.Default, longest.Min, longest.Max, longest.EnvironmentVariable));
+        Assert.Equal(("Stop an idle session after (minutes)", "Longest a session runs (minutes)"), (idle.Title, longest.Title));
+    }
+
+    /// <summary>
+    /// The limits an owned Claude Code process is launched with come from the Sessions settings (8 December; before, three minutes
+    /// from its start): the defaults, a saved choice, and a variable that overrides it. A value out of range is not taken.
+    /// </summary>
+    [Fact]
+    public void AnOwnedProcessIsLaunchedWithTheSessionsLimits()
+    {
+        Assert.Equal((TimeSpan.FromMinutes(15), TimeSpan.FromHours(2)), LiveWorkspaceSession.OwnedProcessLimits(new AppSettings(null, _ => null)));
+        var saved = new AppSettings(null, _ => null);
+        saved.Set(SettingsCatalog.SessionIdleMinutes, "45");
+        saved.Set(SettingsCatalog.SessionLongestMinutes, "300");
+        Assert.Equal((TimeSpan.FromMinutes(45), TimeSpan.FromMinutes(300)), LiveWorkspaceSession.OwnedProcessLimits(saved));
+        var fixedHere = new AppSettings(null, name => name switch
+        {
+            "CONSTELLATE_SESSION_IDLE_MINUTES" => "30", "CONSTELLATE_SESSION_LONGEST_MINUTES" => "721", _ => null
+        });
+        Assert.Equal((TimeSpan.FromMinutes(30), TimeSpan.FromHours(2)), LiveWorkspaceSession.OwnedProcessLimits(fixedHere));
+        Assert.Equal("CONSTELLATE_SESSION_IDLE_MINUTES", fixedHere.OverriddenBy(SettingsCatalog.SessionIdleMinutes));
+        Assert.Null(fixedHere.OverriddenBy(SettingsCatalog.SessionLongestMinutes));
+        Assert.Throws<ArgumentException>(() => saved.Set(SettingsCatalog.SessionIdleMinutes, "0"));
+        Assert.True(Constellate.Recorder.Hooks.ClaudeBriefOptions.LongestInteractiveRun >= TimeSpan.FromMinutes(SettingsCatalog.Get(SettingsCatalog.SessionLongestMinutes).Max));
     }
 
     [Fact]
@@ -153,7 +184,7 @@ public sealed class AppSettingsTests
                 Assert.Contains(setting.Title, texts);
                 Assert.Contains(setting.Help, texts);
             }
-            Assert.Equal(new[] { "THE OVERSEER", "DISPLAY" }, texts.Where(text => text is "THE OVERSEER" or "CLICKING THE PICTURE" or "DISPLAY"));
+            Assert.Equal(new[] { "THE OVERSEER", "SESSIONS", "DISPLAY" }, texts.Where(text => text is "THE OVERSEER" or "SESSIONS" or "CLICKING THE PICTURE" or "DISPLAY"));
             // A replay window has no workspace to give a permission in, and says so.
             Assert.Equal("Open a workspace where you start Claude Code sessions to give the Overseer a permission there.",
                 Find<TextBlock>(window, "SettingsOverseerWorkspaceState").Text);

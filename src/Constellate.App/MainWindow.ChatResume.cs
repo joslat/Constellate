@@ -46,11 +46,15 @@ internal static class ChatResumePresentation
     /// A message left without a result by a process whose exit was observed after it was sent, in an earlier run of the app or
     /// before this change: Resume session records that its process ended first, then continues the chat.
     /// </summary>
-    internal static string EndedEarlier(DateTimeOffset exited) => "A message sent to this chat has no reply: the Claude Code process " +
-        "it was sent to exited " + ReplayTime.Format(exited) + ", before a reply was recorded. Resume session records that and " +
-        "starts Claude Code again for this chat.";
+    /// <remarks>It does not say the message was delivered: it may have been saved as its process ended and never given to it, so
+    /// it says "sent to, or saved for", as the contract does (8 December).</remarks>
+    internal static string EndedEarlier(DateTimeOffset exited) => "A message for this chat has no reply: the Claude Code process " +
+        "it was sent to, or saved for, exited " + ReplayTime.Format(exited) + ", before a reply was recorded. Resume session records " +
+        "that and starts Claude Code again for this chat.";
     internal const string Incomplete = "Resume did not complete. Whether Claude Code started is not reported. " +
         "Resume session can be tried again.";
+    /// <summary>A resume that failed before any process was launched: it is known that Claude Code did not start (8 December).</summary>
+    internal const string IncompleteNotStarted = "Resume did not complete. Claude Code was not started. Resume session can be tried again.";
     internal const string KeptChatEnded = "End requested. The exit of this chat’s last Claude Code process was recorded.";
     internal const string KeptChatEndUnconfirmed = "The end was not fully recorded. Use End Session again to confirm it.";
     internal const string Marker = "Claude Code was started again here to continue this chat. " +
@@ -233,14 +237,16 @@ public sealed partial class MainWindow
 
     private async Task PresentResumeAsync(string session, Task<OwnedBriefOutcome> resumed)
     {
-        var started = true;
+        string? failed = null;
         try { await resumed.ConfigureAwait(false); }
-        catch (Exception error) when (error is not OutOfMemoryException) { started = false; }
+        catch (OwnedProcessNotStartedException) { failed = ChatResumePresentation.IncompleteNotStarted; }
+        catch (Exception error) when (error is not OutOfMemoryException) { failed = ChatResumePresentation.Incomplete; }
         if (!Volatile.Read(ref _windowClosed)) Dispatcher.UIThread.Post(() =>
         {
             if (_windowClosed) return;
             // What a process reported is read from the workspace. This line covers a resume that ended with no such report.
-            if (!started) _resumeStatus = (session, ChatResumePresentation.Incomplete);
+            if (failed is not null) _resumeStatus = (session, failed);
+            ResumeSendSettled(session, failed);
             Refresh(this, EventArgs.Empty);
         });
     }

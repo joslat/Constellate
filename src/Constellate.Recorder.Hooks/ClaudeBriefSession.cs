@@ -49,6 +49,9 @@ public sealed class ClaudeBriefSession
     private bool continued;
     private volatile bool messageWritten;
     private int turnsEnded;
+    // When this process last became idle (its last turn ended and no message is queued or under way), as a Stopwatch
+    // timestamp; null while a turn runs, before the first turn ends and once the input is closed (8 December).
+    private long? idleSince;
 
     public event Action? ActivityChanged;
 
@@ -67,6 +70,12 @@ public sealed class ClaudeBriefSession
     }
 
     public bool Continued => continued;
+
+    /// <summary>A launch attached this conversation to its process's binding: the launch was prepared and its process was about to start.</summary>
+    public bool Attached
+    {
+        get { lock (gate) return binding is not null; }
+    }
 
     /// <summary>Claude Code acknowledged the input channel of this process.</summary>
     public bool InputAcknowledged => initialized.Task.IsCompletedSuccessfully;
@@ -94,6 +103,25 @@ public sealed class ClaudeBriefSession
                 !closed && queued is null && interrupt is null && turn is { NativeStarted: true, ResultSeen: false },
                 turn?.CommandId);
         }
+    }
+
+    /// <summary>
+    /// How long this process has waited for a message since its last turn ended, or null while a turn is under way, a message is
+    /// queued, no turn has ended yet, or its input is closed. A continued chat waits from the moment Claude Code acknowledged its
+    /// input. The owner's idle limit is counted from here (8 December).
+    /// </summary>
+    public TimeSpan? IdleFor
+    {
+        get { lock (gate) return IdleLocked && idleSince is { } since ? System.Diagnostics.Stopwatch.GetElapsedTime(since) : null; }
+    }
+
+    private bool IdleLocked => !closed && turn is null && queued is null && interrupt is null && settled is not null;
+
+    /// <summary>Notes when the process became idle, then tells the owner that its activity changed.</summary>
+    private void Changed()
+    {
+        lock (gate) idleSince = IdleLocked ? idleSince ?? System.Diagnostics.Stopwatch.GetTimestamp() : null;
+        ActivityChanged?.Invoke();
     }
 
     internal bool HasActiveTurn
@@ -165,7 +193,7 @@ public sealed class ClaudeBriefSession
             queued = dispatch;
             if (!commands.Writer.TryWrite(dispatch)) throw new InvalidOperationException("The original input has closed.");
         }
-        ActivityChanged?.Invoke();
+        Changed();
         return dispatch.Completion.Task;
     }
 
@@ -300,7 +328,7 @@ public sealed class ClaudeBriefSession
             finally
             {
                 lock (gate) queued = null;
-                ActivityChanged?.Invoke();
+                Changed();
             }
             dispatch.Completion.TrySetResult();
         }
@@ -358,7 +386,7 @@ public sealed class ClaudeBriefSession
             ruleReadInitialization ??= ruleReadSource;
             if (turn is not null) turn.NativeStarted = true;
         }
-        ActivityChanged?.Invoke();
+        Changed();
     }
 
     internal async Task ObserveControlAsync(JsonElement response, ReadOnlyMemory<byte> bytes, long ordinal, DateTimeOffset at, CancellationToken ct)
@@ -380,7 +408,7 @@ public sealed class ClaudeBriefSession
             var before = new Turn(null, Guid.Empty, "");
             before.ResultRecorded.TrySetResult();
             lock (gate) settled = before;
-            ActivityChanged?.Invoke();
+            Changed();
             return;
         }
         string session;
@@ -395,7 +423,7 @@ public sealed class ClaudeBriefSession
         await RecordAsync(id, accepted ? SessionCommandEvent.ControlAccepted : SessionCommandEvent.ControlRejected,
             Frame(session, ordinal, bytes), at, ct).ConfigureAwait(false);
         lock (gate) interrupt = null;
-        ActivityChanged?.Invoke();
+        Changed();
     }
 
     internal async Task ObserveEchoAsync(JsonElement item, ReadOnlyMemory<byte> bytes, long ordinal, DateTimeOffset at, CancellationToken ct)
@@ -416,7 +444,7 @@ public sealed class ClaudeBriefSession
         if (active.CommandId is { } id)
             await RecordAsync(id, SessionCommandEvent.InputEcho, Frame(session, ordinal, bytes), at, ct).ConfigureAwait(false);
         lock (gate) { active.EchoRecorded = true; active.NativeStarted = true; }
-        ActivityChanged?.Invoke();
+        Changed();
     }
 
     internal bool BeginResult(string session)
@@ -430,7 +458,7 @@ public sealed class ClaudeBriefSession
             turnsEnded++;
             first = active.CommandId is null || !active.EchoRecorded;
         }
-        ActivityChanged?.Invoke();
+        Changed();
         return first;
     }
 
@@ -460,7 +488,7 @@ public sealed class ClaudeBriefSession
             }
             else active.ResultRecorded.TrySetResult();
         }
-        ActivityChanged?.Invoke();
+        Changed();
     }
 
     internal void Close()
@@ -471,7 +499,7 @@ public sealed class ClaudeBriefSession
             commands.Writer.TryComplete();
             queued?.Completion.TrySetCanceled();
         }
-        ActivityChanged?.Invoke();
+        Changed();
     }
 
     private async Task<RecordedEvent> RecordAsync(Guid id, string fact, object? native, DateTimeOffset at, CancellationToken ct)

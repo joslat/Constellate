@@ -705,6 +705,11 @@ public sealed class RunLogProcessTests(ITestOutputHelper output)
                 line.GetProperty("area").GetString() == "workspace").GetProperty("data").GetProperty("folder").GetString());
             var ended = lines.Last(line => line.GetProperty("area").GetString() == "session" && line.GetProperty("evt").GetString() == "ended");
             Assert.Equal(2, ended.GetProperty("data").GetProperty("turns").GetInt32());
+            // The session's limits (8 December): the Sessions settings' defaults; the owner ended it, so neither limit was reached.
+            var started = lines.First(line => line.GetProperty("area").GetString() == "session" && line.GetProperty("evt").GetString() == "started");
+            Assert.Equal((15d, 120d), (started.GetProperty("data").GetProperty("idleMinutes").GetDouble(),
+                started.GetProperty("data").GetProperty("longestMinutes").GetDouble()));
+            Assert.Equal("none", ended.GetProperty("data").GetProperty("timeLimit").GetString());
             Assert.Equal(2, lines.First(line => line.GetProperty("area").GetString() == "store").GetProperty("data").GetProperty("schemaNow").GetInt32());
             // The token's variable is named as set, never with its value.
             Assert.Equal("set", lines.First(line => line.GetProperty("evt").GetString() == "start.environment").GetProperty("data").GetProperty(Token).GetString());
@@ -851,6 +856,28 @@ public sealed class RunLogProcessTests(ITestOutputHelper output)
             await shown;
         }
         finally { window.Close(); AppSettingsTests.Settle(); }
+    }
+
+    /// <summary>
+    /// The opened-window line is posted, so the window may have closed before it is written (8 December, from the first-run check):
+    /// a closed window has no platform window left to ask its size, place or screen of. Nothing is written for it, and nothing throws.
+    /// </summary>
+    [AvaloniaFact]
+    public void AWindowClosedBeforeItsOpenedLineIsWrittenWritesNoLineAndThrowsNothing()
+    {
+        using var folder = new RunLogTests.Folder();
+        using var run = AppRunLog.Start(new AppSettings(null, _ => null), "test", Real(folder.Root), _ => null);
+        var window = new Window { Name = "ClosedFirst", Width = 320, Height = 200 };
+        window.Show();
+        AppRunLog.WindowOpened(window);
+        window.Close();
+        AppSettingsTests.Settle();
+        Assert.Null(window.PlatformImpl);
+        AppRunLog.WindowOpened(window);
+        var opened = Lines(run).Where(line => line.GetProperty("area").GetString() == "window" && line.GetProperty("evt").GetString() == "opened" &&
+            line.GetProperty("data").GetProperty("window").GetString() == "ClosedFirst").ToArray();
+        // The one line is the one written while the window was open.
+        Assert.Single(opened);
     }
 
     /// <summary>A run log in this test's folder that scrubs as the app's does: this machine's home, user and environment.</summary>

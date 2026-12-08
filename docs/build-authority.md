@@ -373,3 +373,24 @@ commits behind, following the rule "Commit locally and back up to the `work` bra
 owner learnt this on 7 December they wrote: "oh shit... then we have to merge them ASAP as a top priority!!!". The same
 evening GitHub's `main` was fast-forwarded to this `main` (3373713); the repository stays private until S0. From now on
 every backup goes to GitHub's `main`; `work` is kept until after the submission, then removed.
+
+## 8 December 2026: an idle limit for an owned session, and a message box that stays
+
+During the fresh-install walkthrough the owner said: "The chat loaded late and at the start it was not loading, and after
+there was no chat section where I or you could talk to it." The owner closed the app because "it seemed that it was working
+strangely" (findings 9 to 11 of [the take's review](reviews/2026-12-08-fresh-install-take.md)). The first-run fixes
+(`lane/first-run`) found why the chat had no place left to talk: every Claude Code process the app starts was stopped three
+minutes after it started, however active it was (`OwnedProcessTimeLimit` in `LiveWorkspaceSession.Briefs.cs`), so the chat's
+process was gone.
+
+Under the delegation of 16 November (autonomous build decisions, recorded), the lead agent decided on 8 December: an owned
+process ends 15 minutes after its last turn ended with no new message, with a hard cap of 2 hours from its start. Both are
+settings in a "Sessions" group of the Settings panel, with `CONSTELLATE_SESSION_IDLE_MINUTES` (1 to 240) and
+`CONSTELLATE_SESSION_LONGEST_MINUTES` (5 to 720) like the others, and apply to the next session that starts. Either limit is
+the process's time limit: the run log and the `process-ended` fact (PE1) name the reason `time-limit`, as before; the run
+log's `session/ended` line adds which one (`timeLimit`: `idle` or `longest`). A turn under way is never stopped by the idle
+limit. The Conversation keeps its message box for the session shown after the process has ended: Resume and send for a kept
+chat, Start session and send (a new session on the same task, with the message as its instruction) otherwise; the button
+names what it does, and the words stay in the box until a turn takes them. The contract wording this touches is
+[PE2](contract-decisions-chat-always.md). Built on `lane/chat-always`, from `integration/8dec`; it reaches `main` only after
+the full app tests pass and an agent that did not write it has checked it.
