@@ -670,6 +670,8 @@ public sealed class ChatResumeTests(ITestOutputHelper output)
         SetField(owner, "latestBrief", launch.Task);
         try
         {
+            // Where Start a session leaves the window: the Timeline; the owner looks at the Conversation.
+            chat.Controller.SetView(ReplayView.Timeline);
             chat.Controller.SetTab(InspectorTab.Conversation);
             Settle();
             Assert.DoesNotContain(chat.Window.GetLogicalDescendants().OfType<TextBlock>(), block => block.Text == "Choose a session");
