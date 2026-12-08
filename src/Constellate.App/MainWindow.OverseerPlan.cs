@@ -189,7 +189,7 @@ public sealed partial class MainWindow
                     Refresh(this, EventArgs.Empty);
                 });
                 Detail("Send sends this message once. Keep going sends the next draft after each stop, with no limit on messages, " +
-                    "until every step is ticked, a turn fails or is interrupted, or you revoke it. " + AsksYou);
+                    "until every step is ticked, a turn fails or is interrupted, or you revoke it. " + AsksYou(OverseerFollowUpsBeforeAsking));
                 if (WorkspaceGrantInForce() is null) RenderOverseerWorkspace(session, offerGrant: true);
             }
             else Detail("Send sends this message once.");
@@ -261,7 +261,7 @@ public sealed partial class MainWindow
             return;
         }
         var draft = ended is null ? plan!.Draft(_controller.Scene, session.Id, grant.Permission, standing: true, sent + 1, out unavailable) : null;
-        // The cap travels with each message: five keeps the shape of 6 December; another cap the owner chose says so.
+        // The cap travels with each message: the follow-ups this permission carries before the Overseer asks you (8 December).
         if (draft is not null) draft = draft with { Cap = grant.Cap };
         if (ended is not null || draft is null)
         {

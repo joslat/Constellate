@@ -313,6 +313,71 @@ public sealed class OverseerPlanTests(ITestOutputHelper output)
         Assert.Equal(2, Commands(controller).Length);
     }
 
+    /// <summary>
+    /// Problem 6 of the final take (8 December): the owner approved a practice minutes after the session started, and the
+    /// Overseer's follow-up said "Practices you received: none current", because the session had read the rules only at its
+    /// start. With no contract change, the session's launch tells it to look the rules up again before each step, and the
+    /// stand-in does as it is told. The practice approved after the session started is not quoted at the first stop; it reaches
+    /// the session on its next lookup, as a delivery the ledger records (tool returned), after a list that names it without its
+    /// words; and the Overseer's next follow-up quotes it, word for word.
+    /// </summary>
+    [AvaloniaFact]
+    public async Task AnItemApprovedAfterTheSessionStartedIsDeliveredOnItsNextLookupAndQuotedInTheNextFollowUp()
+    {
+        const string LookUpAgain = "Before you start each step, look the rules up again: list them with list_decisions for the same " +
+            "task, then read with read_decision each item that applies, so that items approved since you started reach you.";
+        await using var work = await PlanWork.OpenAsync(output, control =>
+        {
+            // The brief's turn: the person's practice, proposed in the chat, and the plan with every step open.
+            control.Calls(1, new { name = "propose_revision", arguments = new { key = PracticeKey, text = Said, evidence = Array.Empty<object>(), kind = "practice" } });
+            control.Writes(1, ("PLAN.md", Steps(false, false, false)));
+            // Then one step a turn, ticked as it is finished.
+            control.Writes(2, ("src/Importer.cs", "class Importer {}\n"), ("PLAN.md", Steps(true, false, false)));
+            control.Writes(3, ("src/Exporter.cs", "class Exporter {}\n"), ("PLAN.md", Steps(true, true, false)));
+            control.Writes(4, ("tests/ImporterTests.cs", "class ImporterTests {}\n"), ("PLAN.md", Steps(true, true, true)));
+        });
+        var controller = work.Controller;
+        var session = await work.StartSessionAsync(Brief);
+        var launch = work.Journal("launch").Single().GetProperty("args").EnumerateArray().Select(arg => arg.GetString()!).ToArray();
+        Assert.Contains(LookUpAgain, launch[Array.IndexOf(launch, "--append-system-prompt") + 1], StringComparison.Ordinal);
+
+        // Approved after the session started: the session has not received it, so the first stop's draft quotes none.
+        await work.ApproveAsync(PracticeKey, Said);
+        var practice = controller.Scene.Rules[controller.Scene.Heads[PracticeKey]];
+        var none = "You stopped with steps 1, 2 and 3 open. " + Questions + " Next: step 1: Write the importer.\n" +
+            "Practices you received: none current.";
+        await work.UntilAsync(() => work.Named("OverseerPlanDraft") == none, "the Overseer drafted a follow-up");
+        Assert.DoesNotContain(controller.Scene.Deliveries, delivery => delivery.Session == session.Id && delivery.Revision == practice.Id);
+
+        // Before its next step the session looks the rules up again, as its launch told it: the list, then the practice.
+        work.Control.Calls(2, new { name = "list_decisions", arguments = new { task = session.Task } },
+            new { name = "read_decision", arguments = new { key = PracticeKey } });
+        work.Press("OverseerPlanKeepGoing");
+        await work.TurnAsync(3, "the third follow-up's turn ended");
+        await work.UntilAsync(() => work.Named("OverseerPlanNotice") == Done, "keep going ended");
+
+        // The list named the practice without its words; read_decision returned them, and the ledger records that delivery.
+        var calls = work.Journal("call").Where(call => call.GetProperty("turn").GetInt32() == 2).ToArray();
+        Assert.Equal(new[] { "list_decisions", "read_decision" }, calls.Select(call => call.GetProperty("name").GetString()));
+        Assert.All(calls, call => Assert.False(call.GetProperty("error").GetBoolean()));
+        Assert.Contains(PracticeKey, calls[0].GetProperty("content").GetString()!, StringComparison.Ordinal);
+        Assert.DoesNotContain(Said, calls[0].GetProperty("content").GetString()!, StringComparison.Ordinal);
+        Assert.Contains(Said, calls[1].GetProperty("content").GetString()!, StringComparison.Ordinal);
+        var delivered = Assert.Single(controller.Scene.Deliveries, delivery => delivery.Session == session.Id && delivery.Revision == practice.Id);
+        Assert.Equal("tool returned", delivered.Basis);
+
+        // The first follow-up was sent before that lookup and quotes none; each one after it quotes the practice, word for word.
+        var commands = Commands(controller);
+        Assert.Equal(new[]
+        {
+            none,
+            "You stopped with steps 2 and 3 open. " + Questions + " Next: step 2: Write the exporter.\nPractices you received:\n- Practice: " + Said,
+            "You stopped with step 3 open. " + Questions + " Next: step 3: Add the unit tests.\nPractices you received:\n- Practice: " + Said
+        }, commands.Select(command => command.Text));
+        Assert.Equal(new[] { 0, 1, 1 }, commands.Select(command => command.OverseerPlan!.Received.Count));
+        Assert.All(commands.Skip(1), command => Assert.Equal(practice.Id, Assert.Single(command.OverseerPlan!.Received).Revision));
+    }
+
     private static ArtifactNode[] Versions(ReplayController controller) => WorkPlan.Versions(controller.Scene).ToArray();
 
     private static string At(ReplayController controller, ArtifactNode version) => ReplayTime.Format(

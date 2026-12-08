@@ -48,7 +48,7 @@ public sealed class OverseerStandingTests(ITestOutputHelper output)
     /// <summary>
     /// Given once on the Overseer card, the permission is recorded in the ledger, the header says so, and each later stop with
     /// steps open is answered with no click, until every step is ticked: that ends the run for the session. Each message is
-    /// captioned as sent under the workspace permission, n of N. After an owner's message the session adds a step and stops with
+    /// captioned as sent under the workspace permission, message n for this session. After an owner's message the session adds a step and stops with
     /// it open: nothing is sent by itself, and Send stays the owner's. Take back, beside the header line, records the revocation.
     /// </summary>
     [AvaloniaFact]
@@ -98,16 +98,16 @@ public sealed class OverseerStandingTests(ITestOutputHelper output)
         Assert.Equal(new[] { Brief }.Concat(sent.Select(command => command.Text!)), work.Messages());
         Assert.Equal("Keeps this session going under your workspace permission · 3 messages sent", work.Named("OverseerPlanWorkspace"));
         Assert.DoesNotContain(KeepGoing, work.OverseerRows());
-        Assert.Contains("Overseer plan follow-up authorized · under your workspace permission, message 2 of 10 for this session · " +
+        Assert.Contains("Overseer plan follow-up authorized · under your workspace permission, message 2 for this session · " +
             ReplayTime.Format(sent[1].At, seconds: true), work.Texts());
         await work.QuietAsync();
         Assert.Equal(3, Sent(controller).Length);
 
-        // In the chat each one says who sent it, under which permission, and its place under the cap.
+        // In the chat each one says who sent it, under which permission, and its place among the session's messages.
         controller.Select(session.Id, InspectorTab.Inspector);
         work.Calm();
         work.Press("OpenConversationSession");
-        Assert.Equal(new[] { 1, 2, 3 }.Select(n => "Overseer · sent on your behalf · under your workspace permission · " + n + " of 10 for this session"),
+        Assert.Equal(new[] { 1, 2, 3 }.Select(n => "Overseer · sent on your behalf · under your workspace permission · message " + n + " for this session"),
             work.Bubbles("RecordedFollowUpText").Select(bubble => bubble[0]));
         OverseerPlanTests.Capture(work.Window, "overseer-standing-chat-under-workspace-permission-1440x900.png");
 
@@ -142,7 +142,7 @@ public sealed class OverseerStandingTests(ITestOutputHelper output)
         controller.Select(session.Id, InspectorTab.Inspector);
         work.Calm();
         work.Press("OpenConversationSession");
-        Assert.Equal(new[] { 1, 2, 3 }.Select(n => "Overseer · sent on your behalf · under your workspace permission · " + n + " of 10 for this session")
+        Assert.Equal(new[] { 1, 2, 3 }.Select(n => "Overseer · sent on your behalf · under your workspace permission · message " + n + " for this session")
                 .Concat(["You", "Overseer · sent on your behalf"]),
             work.Bubbles("RecordedFollowUpText").Select(bubble => bubble[0]));
     }
@@ -262,7 +262,7 @@ public sealed class OverseerStandingTests(ITestOutputHelper output)
     /// <summary>
     /// The caption tells the session's truth under one count per session (7 December): "Keep going", carrying one follow-up here,
     /// sends one message and asks; the workspace permission, given afterwards carrying two, sends the session one more, its
-    /// second of two, and then asks. The chat captions that message "2 of 2 for this session", and the Inspector and the Timeline
+    /// second, and then asks. The chat captions that message "message 2 for this session", and the Inspector and the Timeline
     /// say the same; the ledger keeps its ordinal under the grant, 1, as recorded.
     /// </summary>
     [AvaloniaFact]
@@ -303,18 +303,18 @@ public sealed class OverseerStandingTests(ITestOutputHelper output)
         // The Inspector and the Timeline: the session's count.
         work.Inspect(session);
         var texts = work.Texts();
-        Assert.Contains("Overseer plan follow-up authorized · keep going, message 1 of 1 · " + ReplayTime.Format(sent[0].At, seconds: true), texts);
-        Assert.Contains("Overseer plan follow-up authorized · under your workspace permission, message 2 of 2 for this session · " +
+        Assert.Contains("Overseer plan follow-up authorized · keep going, message 1 · " + ReplayTime.Format(sent[0].At, seconds: true), texts);
+        Assert.Contains("Overseer plan follow-up authorized · under your workspace permission, message 2 for this session · " +
             ReplayTime.Format(sent[1].At, seconds: true), texts);
-        Assert.Equal("Overseer plan follow-up authorized · under your workspace permission, message 2 of 2 for this session",
+        Assert.Equal("Overseer plan follow-up authorized · under your workspace permission, message 2 for this session",
             TimelineProjection.Create(controller.Document, controller.Scene).Marks
                 .Single(mark => mark.ObservationSource == sent[1].Source && !mark.IsCommandFact).Label);
 
-        // The chat: "2 of 2 for this session", not "1 of 2".
+        // The chat: "message 2 for this session", not "message 1": the session's count, never a count out of a limit.
         controller.Select(session.Id, InspectorTab.Inspector);
         work.Calm();
         work.Press("OpenConversationSession");
-        Assert.Equal(new[] { "Overseer · sent on your behalf", "Overseer · sent on your behalf · under your workspace permission · 2 of 2 for this session" },
+        Assert.Equal(new[] { "Overseer · sent on your behalf", "Overseer · sent on your behalf · under your workspace permission · message 2 for this session" },
             work.Bubbles("RecordedFollowUpText").Select(bubble => bubble[0]));
     }
 
@@ -543,6 +543,47 @@ public sealed class OverseerStandingTests(ITestOutputHelper output)
         Assert.Null(work.Controller.Scene.OverseerWorkspaceGrant);
         Assert.False(Row(work).IsVisible);
         Assert.Equal(OverseerPermissionStatus.Unchanged, await work.Owner.ApplyGeneralOverseerPermissionAsync(4, ct));
+    }
+
+    /// <summary>
+    /// A grant recorded before 8 December carries five follow-ups, and keeps them: the header and Settings say it asks after
+    /// every five, not the window's ten. Settings offers Give it again, the owner's own act, which records today's permission in
+    /// its place (its previous is the old grant); then nothing more is offered, and every text says ten.
+    /// </summary>
+    [AvaloniaFact]
+    public async Task AGrantRecordedWithFiveSaysFiveAndGiveItAgainRecordsTodaysPermissionInItsPlace()
+    {
+        await using var work = await OverseerPlanTests.PlanWork.OpenAsync(output, _ => { });
+        var controller = work.Controller;
+        var ct = TestContext.Current.CancellationToken;
+        Assert.Equal(OverseerPlanFollowUp.MaxCap, work.Window.OverseerFollowUpsBeforeAsking);
+
+        // As a build before 8 December recorded it: given here with five.
+        Assert.Equal(OverseerPermissionStatus.Saved, await work.Owner.GiveOverseerPermissionAsync(OverseerPermissionEvent.DefaultCap, ct));
+        await work.UntilAsync(() => controller.Scene.OverseerWorkspaceGrant is not null && Row(work).IsVisible, "the old grant was shown");
+        var old = controller.Scene.OverseerWorkspaceGrant!;
+        Assert.Equal(5, old.Cap);
+        const string AsksAtFive = "It stops and asks you, with Continue or Take over, when 3 follow-ups in a row bring no new tick in PLAN.md, " +
+            "and after every 5 follow-ups.";
+        Assert.Contains(AsksAtFive, Assert.IsType<string>(ToolTip.GetTip(Row(work))), StringComparison.Ordinal);
+
+        work.Press("SettingsButton");
+        Assert.Equal("This permission was given to ask you after every 5 follow-ups. Give it again to be asked after every 10.",
+            work.Named("SettingsOverseerOlder"));
+        Assert.Contains(work.Texts(), text => text?.Contains(AsksAtFive, StringComparison.Ordinal) == true);
+        Assert.DoesNotContain(work.Texts(), text => text?.Contains("after every 10 follow-ups.", StringComparison.Ordinal) == true);
+        Assert.Equal("Give it again", ButtonText(work, "SettingsOverseerGiveAgain"));
+
+        work.Press("SettingsOverseerGiveAgain");
+        await work.UntilAsync(() => controller.Scene.OverseerWorkspaceGrant is { } now && now.Source != old.Source &&
+            work.Named("SettingsOverseerOlder") is null, "the permission was given again");
+        var renewed = controller.Scene.OverseerWorkspaceGrant!;
+        Assert.Equal((OverseerPermissionEvent.Here, (int?)OverseerPlanFollowUp.MaxCap, (string?)old.Source), (renewed.Origin, renewed.Cap, renewed.Previous));
+        Assert.Equal(new[] { (true, (int?)5), (true, (int?)10) }, Permissions(controller).Select(fact => (fact.Granted, fact.Cap)));
+        Assert.DoesNotContain(work.Window.GetLogicalDescendants().OfType<Button>(), button => button.Name == "SettingsOverseerGiveAgain");
+        Assert.Contains(work.Texts(), text => text?.Contains("after every 10 follow-ups.", StringComparison.Ordinal) == true);
+        Assert.DoesNotContain(work.Texts(), text => text?.Contains(AsksAtFive, StringComparison.Ordinal) == true);
+        Assert.Contains("and after every 10 follow-ups.", Assert.IsType<string>(ToolTip.GetTip(Row(work))), StringComparison.Ordinal);
     }
 
     private static StackPanel Row(OverseerPlanTests.PlanWork work) =>

@@ -70,7 +70,7 @@ public sealed partial class MainWindow
         {
             _overseerStandingText.Text = "Overseer · keeps sessions going in this workspace · " + Origin(grant) + " ·";
             ToolTip.SetTip(_overseerStandingRow, "Follow-ups to each session Constellate starts here, sent when it stops with plan steps open, " +
-                "with no limit on messages. " + AsksYou + " Recorded in this workspace's ledger at " + ReplayTime.Format(grant.At, seconds: true) +
+                "with no limit on messages. " + AsksYou(CapOf(grant)) + " Recorded in this workspace's ledger at " + ReplayTime.Format(grant.At, seconds: true) +
                 ". Only you can give or take it back.");
             _overseerStandingTakeBack.IsEnabled = _overseerPermissionAction.IsCompleted;
         }
@@ -90,7 +90,8 @@ public sealed partial class MainWindow
     {
         // Rebuilt only when what it shows changed, so a refresh of the ledger keeps the keyboard focus where it is.
         var shown = string.Join('|', _workspace?.SupportsBriefs, _controller.IsReplay, BrowsingArchive, _controller.FeedAvailable,
-            _controller.Scene.LatestOverseerPermission?.Source, _overseerPermissionAction.IsCompleted, _overseerPermissionNotice);
+            _controller.Scene.LatestOverseerPermission?.Source, _overseerPermissionAction.IsCompleted, _overseerPermissionNotice,
+            OverseerFollowUpsBeforeAsking);
         if (shown == _settingsWorkspaceShown) return;
         _settingsWorkspaceShown = shown;
         _settingsWorkspace.Children.Clear();
@@ -119,6 +120,18 @@ public sealed partial class MainWindow
             action.IsEnabled = _overseerPermissionAction.IsCompleted;
             _settingsWorkspace.Children.Add(action);
         }
+        // A grant recorded before 8 December keeps what it was given with: it asks you after every five follow-ups. Giving it
+        // again records today's permission in its place, as your own act; the old one stands until you do.
+        if (grant is not null && CapOf(grant) < OverseerFollowUpsBeforeAsking)
+        {
+            _settingsWorkspace.Children.Add(Note("This permission was given to ask you after every " + CapOf(grant) +
+                " follow-ups. Give it again to be asked after every " + OverseerFollowUpsBeforeAsking + ".", "SettingsOverseerOlder", Night.Secondary));
+            var again = ActionButton("Give it again", () => ChangeOverseerPermission(workspace =>
+                workspace.GiveOverseerPermissionAsync(OverseerFollowUpsBeforeAsking, _windowLifetime.Token)));
+            again.Name = "SettingsOverseerGiveAgain";
+            again.IsEnabled = _overseerPermissionAction.IsCompleted;
+            _settingsWorkspace.Children.Add(again);
+        }
         if (grant is not null)
         {
             var takeBack = ActionButton("Take back", () => ChangeOverseerPermission(workspace => workspace.TakeBackOverseerPermissionAsync(_windowLifetime.Token)));
@@ -128,7 +141,7 @@ public sealed partial class MainWindow
         }
         _settingsWorkspace.Children.Add(Note("When a session Constellate started stops with plan steps open, the Overseer sends its drafted " +
             "follow-up by itself, with no limit on messages, and stops after a failed or interrupted turn or when every step is ticked. " +
-            AsksYou + " It never approves a rule, never answers a permission prompt and never writes to a session Constellate did not " +
+            AsksYou(grant is not null ? CapOf(grant) : OverseerFollowUpsBeforeAsking) + " It never approves a rule, never answers a permission prompt and never writes to a session Constellate did not " +
             "start. Recorded in this workspace's ledger; only you can change it.", null, Night.Secondary));
         if (_overseerPermissionNotice is { } notice) _settingsWorkspace.Children.Add(Note(notice, "SettingsOverseerNotice", Night.Amber));
 

@@ -24,9 +24,12 @@ public sealed partial class MainWindow
     internal const string NoProgress = "no progress";
     internal const string ManyFollowUps = "many follow-ups";
 
-    /// <summary>What every Overseer permission does when it asks, in the window's words.</summary>
-    private static readonly string AsksYou = "It stops and asks you, with Continue or Take over, when " + NoProgressFollowUps +
-        " follow-ups in a row bring no new tick in PLAN.md, and after every " + OverseerPlanFollowUp.MaxCap + " follow-ups.";
+    /// <summary>
+    /// What an Overseer permission does when it asks, in the window's words, for the follow-ups it carries before it asks: a
+    /// grant shown says its own (one recorded before 8 December carries five), a permission not yet given the window's.
+    /// </summary>
+    private static string AsksYou(int followUps) => "It stops and asks you, with Continue or Take over, when " + NoProgressFollowUps +
+        " follow-ups in a row bring no new tick in PLAN.md, and after every " + followUps + " follow-ups.";
 
     /// <summary>
     /// The follow-ups a new permission carries before the Overseer asks the owner to continue: the most the ledger records under

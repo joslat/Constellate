@@ -487,7 +487,7 @@ public sealed class ClaudeTestCommandsTests
 
     /// <param name="hookCommand">The program the hooks run in place of dotnet, when not dotnet.</param>
     /// <param name="frames">Frames a synthetic Claude Code prints, when the brief is run rather than only prepared.</param>
-    private static ClaudeBriefOptions Options(DirectoryInfo root, string name, bool ruleReadOnly, bool hooks, string? hookCommand = null, string? frames = null)
+    internal static ClaudeBriefOptions Options(DirectoryInfo root, string name, bool ruleReadOnly, bool hooks, string? hookCommand = null, string? frames = null)
     {
         var dotnet = StandardCliRunTests.Dotnet();
         var launch = new StandardCliOptions(StandardCliHarness.ClaudeCode, dotnet, hookCommand ?? dotnet, typeof(MindHost).Assembly.Location,
@@ -504,7 +504,7 @@ public sealed class ClaudeTestCommandsTests
         };
     }
 
-    private static string After(string[] args, string name) => args[Array.IndexOf(args, name) + 1];
+    internal static string After(string[] args, string name) => args[Array.IndexOf(args, name) + 1];
 
     private static string[] Allowed(string[] args) =>
         args.SkipWhile(arg => arg != "--allowedTools").Skip(1).TakeWhile(arg => !arg.StartsWith("--", StringComparison.Ordinal)).ToArray();
