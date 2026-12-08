@@ -128,6 +128,7 @@ what an entry does with the product. It sits under the Constellate lockup, small
 | Video, opening | The mark draws itself, then the name | "Built with" slides in, then the official logo fades in, unmodified and still |
 | Explorer page | Small mark beside the page title | Plain words: "runs Cypher on Relate's WebAssembly build" |
 | getconstellate.dev, inner pages | Medium mark in the header and the footer | Relate's smiling mark (`relate/relate-face.svg`, 8 December) on each part Relate powers in the Architecture page's picture, and beside each way it is used on the Built on Relate page; never in the header beside the Constellate mark |
+| Architecture pictures for the film and the site (`architecture/architecture-relate*.svg`, 8 December) | None | Relate's smiling mark on each of the seven parts Relate powers (the workspace ledger, your personal store, `.mind/`, the `.rl` stores, its WebAssembly build, its MCP server, its command line) and once in the key; the shared-memory band and the strip of Relate's own doors in Relate's colours; never on the mind host, a harness, the Overseer or the app |
 
 One open choice: the app's icon today (`current/app-icon.png`, a hexagon with three satellites) is a different symbol
 from the README logo, and the owner likes it. Keeping it means two symbols for one product; using the medium mark

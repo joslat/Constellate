@@ -1,11 +1,19 @@
 """Builds the architecture picture of Constellate and its two film cuts from one hand-placed layout.
 
     python docs/images/architecture/build_architecture.py [--fonts D:/Constellate/video/fonts] [--chrome <chrome.exe>]
+                                                          [--relate]
 
 Writes, from the coordinates and words below (nothing is generated from data):
 
 * docs/images/architecture/architecture.svg  1920 by 1080, with subsets of Inter and JetBrains Mono (SIL Open Font
   Licence 1.1) and the Relate mark embedded, so it reads the same in a browser, on GitHub and in a video editor.
+* with --relate, beside it, the same layout for the film and the site with the Shared-memory band and the strip of
+  Relate's own doors in Relate's colours (light blue #8FE3E8 and green #8FCB62 on navy #002B43, from relatedb.ai on
+  8 December 2026; docs/images/brand/relate/SOURCE.md) and Relate's smiling mark (relate-face.svg, whole and
+  unmodified) on each part Relate powers and on no other part: the workspace ledger, your personal store, .mind/, the
+  .rl stores, Relate's MCP server, its WebAssembly build and its command line. The key names the mark once. In three
+  states: architecture-relate.svg (the three states of the document), architecture-relate-design.svg (the whole
+  design, every part a calm outline) and architecture-relate-today.svg (what works today lit, the rest "next").
 * docs/images/brand/intro/arch-v2/            the standalone film (about 33 s, no sound): the whole design dashed and
   dim, then the camera pushes in on each band as what works today lights, then inside the ledger why it is a graph,
   who still holds a replaced rule (the Importer and the Proposer) and the path from a passing check back to your
@@ -13,17 +21,20 @@ Writes, from the coordinates and words below (nothing is generated from data):
 * docs/images/brand/intro/arch-v2-short/      the cut for the main film (about 15 s): the design dim, every band
   lights at once, then the ledger: why it is a graph, who still holds a replaced rule, and the path back to your
   sentence.
-* docs/images/architecture/architecture.png  only with --chrome: a headless screenshot of the SVG.
+* docs/images/architecture/architecture.png  only with --chrome: a headless screenshot of the SVG (and of each
+  Relate picture, with --relate).
 
 The drawing is in Starchart, a visual notation for coding agents (docs/design/agentic-workspace-visual-language.md and
 docs/design/graph-visual-language.md); its key, at the top right, and the labels inside the ledger name every mark the
-picture uses. Status, as in docs/architecture.md: "ok" is built and verified (solid, full strength), "built" is built and
-not yet run where it matters (dashed, about 80 %, tagged "built, not yet run"), "next" is designed and not built (dashed
-and dim, 50 %, tagged "next"). Dim never applies to words: dim text, the harness monograms among it, is drawn in TEXT3
+picture uses. Status, as in docs/architecture.md: "ok" works today: built, tested and seen working (solid, full
+strength); "built" is built and tested, and seeing it where it matters is next (dashed, about 80 %, tagged with what
+comes next, "live run next" or "first run next"); "next" is designed and comes next (dashed and dim, 50 %, tagged
+"next"). Dim never applies to words: dim text, the harness monograms among it, is drawn in TEXT3
 at full opacity. In the film each link lights with the later of the two bands it joins, so nothing solid runs into a
 part still drawn as designed; "built" parts stay dashed when their band lights. The script fails when a line of text,
 or a caption of the film, does not fit its place, when two lines of text overlap, when a drawn line runs through a word,
-when text falls under the 4.5:1 contrast of WCAG AA on its background, or when a dim outline falls under 3:1.
+when text falls under the 4.5:1 contrast of WCAG AA on its background, when a dim outline falls under 3:1, or (in the
+Relate pictures) when a word or a line comes within the clear space of Relate's mark.
 """
 from __future__ import annotations
 
@@ -47,6 +58,8 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.abspath(os.path.join(HERE, "..", "..", ".."))
 INTRO = os.path.join(REPO, "docs", "images", "brand", "intro")
 MARK = os.path.join(REPO, "src", "Constellate.App", "Assets", "RelateMark.png")
+FACE = os.path.join(REPO, "docs", "images", "brand", "relate", "relate-face.svg")   # Relate's smiling mark, 639 by 483
+FACE_RATIO = 639 / 483
 MONO = os.path.join(REPO, "src", "Constellate.App", "Assets", "Fonts", "JetBrainsMono-Regular.ttf")
 
 # The Night chart tokens (src/Constellate.App/NightChart.axaml) and the harness hues (HarnessPresentation.cs).
@@ -59,10 +72,42 @@ AMBER = "#fab219"   # work done under a rule that has since been replaced (agent
 # Dim outlines at 50 %: TEXT2 over the panel reaches 3.2:1, the 3:1 that WCAG 1.4.11 asks of graphics that carry meaning.
 DIM, HALF = 0.5, 0.8
 SANS, MONOF = "Constellate Inter", "Constellate Mono"
+# Relate's own colours (relatedb.ai, 8 December 2026; docs/images/brand/relate/SOURCE.md), used only in the Relate
+# pictures and only on what Relate powers, always with Relate's mark or name beside them. A Relate part's fill is the
+# light blue at 5 % over the navy, as the site draws it at 9 %: at 5 % the grey TEXT3 keeps 4.5:1 on it.
+R_BLUE, R_GREEN, R_NAVY = "#8FE3E8", "#8FCB62", "#002B43"
+R_PART = "#07344b"      # blend(R_BLUE, R_NAVY, 0.05)
+R_CHIP = "#17485d"      # blend(R_BLUE, R_NAVY, 0.16): a level given today, inside the ledger
 # The visual language is Starchart (the owner's name for it, 7 December 2026).
-KICKER = "CONSTELLATE · 7 DECEMBER 2026 · IN STARCHART, A VISUAL NOTATION FOR CODING AGENTS"
-TITLE = "What it is meant to be, and what works today"
+KICKER = "CONSTELLATE · 8 DECEMBER 2026 · IN STARCHART, A VISUAL NOTATION FOR CODING AGENTS"
+KICKER_RELATE = "CONSTELLATE · 8 DECEMBER 2026 · BUILT ON RELATE BY NEO4J"
+TITLES = {"three": "What it is meant to be, and what works today", "today": "What works today",
+          "design": "Where Constellate is going"}
 TOP_H = 80   # the title row; the film keeps it still above the camera
+
+# What the picture draws: the document's three states ("three"), or, for the Relate pictures, "today" (what works
+# today lit, every other part a dashed outline tagged "next") and "design" (the whole design, every part an outline,
+# no tags). relate: Relate's colours and its smiling mark.
+VARIANT = {"state": "three", "relate": False}
+RELATE_BANDS = {"b-memory", "b-readers"}
+RELATE_PARTS = {"ledger", "personal", "mind", "rl", "browser", "agent", "terminal"}
+
+
+def shown(status: str) -> str:
+    """The status a part is drawn with in the current state."""
+    if VARIANT["state"] == "design":
+        return "next"
+    if VARIANT["state"] == "today" and status == "built":
+        return "next"
+    return status
+
+
+def shown_tag(status: str, tag: str | None) -> str | None:
+    if VARIANT["state"] == "design":
+        return None
+    if VARIANT["state"] == "today" and status == "built":
+        return "next"
+    return tag
 
 
 # ---------------------------------------------------------------- measuring text
@@ -132,6 +177,12 @@ class Text:
     cls: str = "ts"
     spacing: float = 0
     end_dy: float = 0   # in the film's end card, how far the words move down to sit in the middle of their box
+    lit: bool = False   # keeps its colour in the design state: the band titles, the title row and the key
+
+    def __post_init__(self) -> None:
+        # The whole design claims nothing: every word but the titles and the key is the calm grey, at full opacity.
+        if VARIANT["state"] == "design" and not self.lit:
+            self.fill = TEXT3
 
     def bounds(self) -> tuple[float, float]:
         w = text_width(self.s, self.size, self.weight, self.mono, self.spacing)
@@ -170,6 +221,32 @@ SEGMENTS: list[tuple[str, tuple[float, float, float, float], frozenset]] = []   
 PARTICLES: list[dict] = []                               # solid links that carry particles in the film
 STATUS_ROWS: list[tuple[str, str, str]] = []             # (id, status, band) for the film and the self-check
 KEY_ROWS: list[tuple[float, float]] = []                 # (baseline, left) of each row of the key
+FACES: list[tuple[str, tuple[float, float, float, float]]] = []   # (where, (x, y, w, h)) of each Relate mark drawn
+FACE_CLEAR = 4                                           # the clear space kept around Relate's mark, in pixels
+
+
+def part_fill(band: str, status: str) -> str:
+    """A part's fill for its (already shown) status; in the Relate pictures, Relate's bands are navy."""
+    if VARIANT["relate"] and band in RELATE_BANDS:
+        return R_NAVY if status == "next" else R_PART
+    return {"ok": RAISED, "built": BUILT_FILL, "next": PANEL}[status]
+
+
+def band_fill(band: str) -> str:
+    return R_NAVY if VARIANT["relate"] and band in RELATE_BANDS else PANEL
+
+
+def face_mark(where: str, x: float, y: float, h: float) -> str:
+    """Relate's smiling mark, whole and unmodified: the file itself, drawn through one symbol, at height h."""
+    w = h * FACE_RATIO
+    FACES.append((where, (x, y, w, h)))
+    return f'<use class="rmark" href="#rface" x="{x:g}" y="{y:g}" width="{w:.1f}" height="{h:g}"/>'
+
+
+def face_symbol() -> str:
+    data = base64.b64encode(open(FACE, "rb").read()).decode()
+    return (f'<defs><symbol id="rface" viewBox="0 0 639 483"><image href="data:image/svg+xml;base64,{data}"'
+            f' width="639" height="483"/></symbol></defs>')
 
 
 def stays_at_end(t: Text) -> bool:
@@ -183,13 +260,17 @@ def box(id_: str, status: str, band: str, x: float, y: float, w: float, h: float
         marks: str = "", strong: bool = False, pad: float = 18, background: str | None = None, tag: str | None = None,
         tag_y: float | None = None, end_center: bool = True, end_bottom: float | None = None) -> None:
     """A component: a rounded box, its marks and its words. Every line must fit inside the box. A tag, right-aligned on
-    the first line, says the status in words: "built, not yet run" or "next". On the film's end card the lines that stay
+    the first line, says the status in words: what comes next for a built part ("live run next") or "next". On the film's end card the lines that stay
     move down together to the middle of the box (or of its part above `end_bottom`, where chips sit), so that no box
-    shows a title pinned to its top over an empty frame."""
-    fill = {"ok": RAISED, "built": BUILT_FILL, "next": PANEL}[status]
+    shows a title pinned to its top over an empty frame. In the Relate pictures a part Relate powers carries "rp"
+    (Relate's light blue frame), and any other part in Relate's bands "rb"."""
+    tag = shown_tag(status, tag)
+    status = shown(status)
+    fill = part_fill(band, status)
     background = background or fill
     frame_cls = "fr strong" if strong else "fr"
-    parts = [f'<g id="{id_}" class="nd {status} {band}">',
+    relate = (" rp" if id_ in RELATE_PARTS else " rb" if band in RELATE_BANDS else "") if VARIANT["relate"] else ""
+    parts = [f'<g id="{id_}" class="nd {status} {band}{relate}">',
              f'<rect class="{frame_cls}" x="{x:g}" y="{y:g}" width="{w:g}" height="{h:g}" rx="10"/>']
     if marks:
         parts.append(marks)
@@ -233,9 +314,11 @@ def harness_mark(cx: float, cy: float, hue: str, monogram: str, status: str, fil
                  where: str = "monogram", width: float = 3.5, size: float = 16) -> str:
     """A harness's hexagon and monogram. Dim is the outline's (stroke-opacity), never the monogram's: a dim monogram is
     TEXT3 at full opacity on the hexagon's opaque ground. In the film every monogram starts dim, so it is checked so too."""
+    if where != "key":
+        status = shown(status)
     dash = '' if status == "ok" else f' stroke-dasharray="6 5" stroke-opacity="{DIM}"'
     fill = TEXT if status == "ok" else TEXT3
-    mono = Text(cx, cy + size * 0.34, monogram, size, fill=fill, mono=True, anchor="middle", cls="mg")
+    mono = Text(cx, cy + size * 0.34, monogram, size, fill=fill, mono=True, anchor="middle", cls="mg", lit=where == "key")
     CHECKS.append((f"{where} {monogram}", mono, cx - r, cx + r, GROUND))
     if film and status == "ok":
         CHECKS.append((f"{where} {monogram}, dim in the film's opening",
@@ -311,11 +394,19 @@ def segments_of(where: str, d: str, exempt: frozenset = frozenset()) -> None:
         SEGMENTS.append((where, (a[0], a[1], b[0], b[1]), exempt))
 
 
+RELATE_LINKS = {"l-writer", "l-personal", "l-mind", "l-reads"}   # the links into and out of a Relate store
+MARKERS = {TEXT: "ah-text", TEXT2: "ah-grey", CC: "ah-cc", OVERSEER: "ah-violet", R_BLUE: "ah-relate"}
+
+
 def link(id_: str, status: str, band: str, d: str, colour: str, particles: bool = True, width: float = 2.5,
          arrow: bool = True, spacing: float | None = None, bead: float | None = None, speed: float | None = None,
          exempt: frozenset = frozenset(), start: float | None = None) -> None:
-    """A link, drawn in the direction of what flows. In the film it lights with `band`: the later of its two ends."""
-    marker = {TEXT: "ah-text", TEXT2: "ah-grey", CC: "ah-cc", OVERSEER: "ah-violet"}[colour]
+    """A link, drawn in the direction of what flows. In the film it lights with `band`: the later of its two ends. In
+    the Relate pictures a link into or out of a Relate store is Relate's light blue."""
+    status = shown(status)
+    if VARIANT["relate"] and id_ in RELATE_LINKS:
+        colour = R_BLUE
+    marker = MARKERS[colour]
     dash = '' if status == "ok" else ' stroke-dasharray="8 6"'
     head = f' marker-end="url(#{marker})"' if arrow else ''
     ELEMENTS.append(f'<path id="{id_}" class="ln {status} {band}" d="{d}" fill="none" stroke="{colour}" stroke-width="{width:g}"'
@@ -348,6 +439,13 @@ def label(id_: str, band: str, texts: list[Text], background: str = GROUND, stat
 
 
 def band(id_: str, x: float, y: float, w: float, h: float, cls: str) -> None:
+    if VARIANT["relate"] and cls in RELATE_BANDS:
+        # Relate's band, as the site draws it: navy, a light blue frame and a green stripe on its left.
+        ELEMENTS.append(f'<rect id="{id_}" class="panel {cls}" x="{x:g}" y="{y:g}" width="{w:g}" height="{h:g}" rx="14"'
+                        f' fill="{R_NAVY}" stroke="{R_BLUE}" stroke-width="1.5"/>'
+                        f'<rect class="stripe" x="{x + 1.5:g}" y="{y + 14:g}" width="4" height="{h - 28:g}" rx="2"'
+                        f' fill="{R_GREEN}"/>')
+        return
     ELEMENTS.append(f'<rect id="{id_}" class="panel {cls}" x="{x:g}" y="{y:g}" width="{w:g}" height="{h:g}" rx="14"'
                     f' fill="{PANEL}" stroke="{LINE}" stroke-width="1.5"/>')
 
@@ -355,13 +453,13 @@ def band(id_: str, x: float, y: float, w: float, h: float, cls: str) -> None:
 HEAD_Y = 282   # a band's title; its line under it at HEAD_Y + 26
 
 
-def heading(id_: str, cls: str, x: float, title: str, sub: str, right: float, mark: str = "") -> Text:
+def heading(id_: str, cls: str, x: float, title: str, sub: str, right: float, mark: str = "", fill: str = TEXT) -> Text:
     """A band's title, at 30 px, above every box title, and the line under it."""
-    t1 = Text(x, HEAD_Y, title, 30, 600, TEXT, cls="tt")
+    t1 = Text(x, HEAD_Y, title, 30, 600, fill, cls="tt", lit=True)
     t2 = Text(x, HEAD_Y + 26, sub, 17, fill=TEXT3, cls="tg")
     ELEMENTS.append(f'<g id="{id_}" class="hd ok {cls}">{t1.svg()}{t2.svg()}{mark}</g>')
     for t in (t1, t2):
-        CHECKS.append((id_, t, x - 1, right, PANEL))
+        CHECKS.append((id_, t, x - 1, right, band_fill(cls)))
     return t1
 
 
@@ -387,14 +485,31 @@ def key(film: bool) -> None:
         return lambda x, y: harness_mark(x + 14, y - 6, hue, mono, "ok", film=False, r=13.5, where="key", width=2.5)
 
     def arrow(colour: str):
-        marker = {TEXT: "ah-text", TEXT2: "ah-grey", CC: "ah-cc", OVERSEER: "ah-violet"}[colour]
+        marker = MARKERS[colour]
         return lambda x, y: (f'<path d="M {x:g} {y - 6:g} H {x + 30:g}" stroke="{colour}" stroke-width="2.5" fill="none"'
                              f' stroke-linecap="round" marker-end="url(#{marker})"/>')
 
+    relate = VARIANT["relate"]
+    states = {"three": [("works today", sw, state("ok"), TEXT),
+                        ("built; live run next", sw, state("built"), TEXT2),
+                        ("next", sw, state("next"), TEXT3)],
+              "today": [("works today", sw, state("ok"), TEXT),
+                        ("next", sw, state("next"), TEXT3)],
+              "design": [("every part of the design", sw, state("next"), TEXT2)]}[VARIANT["state"]]
+    face_h = 18
+    store = (("a part Relate powers", face_h * FACE_RATIO, lambda x, y: face_mark("key", x, y - 16, face_h), TEXT2)
+             if relate else ("a Relate store", 24, lambda x, y: relate_mark(x, y - 18, 24, film), TEXT2))
+    links = ([("from you", 36, arrow(TEXT), TEXT2),
+              ("observed", 36, arrow(CC), TEXT2),
+              ("rule words", 36, arrow(TEXT2), TEXT2),
+              ("into and out of Relate", 36, arrow(R_BLUE), TEXT2),
+              ("the Overseer's follow-ups", 36, arrow(OVERSEER), TEXT2)] if relate else
+             [("from you", 36, arrow(TEXT), TEXT2),
+              ("observed", 36, arrow(CC), TEXT2),
+              ("rule words, reads, writes", 36, arrow(TEXT2), TEXT2),
+              ("the Overseer's follow-ups", 36, arrow(OVERSEER), TEXT2)])
     rows: list[tuple[float, list]] = [
-        (22, [("works today", sw, state("ok"), TEXT),
-              ("built, not yet run", sw, state("built"), TEXT2),
-              ("designed, next", sw, state("next"), TEXT3),
+        (22, states + [
               ("your words", 22, lambda x, y: words_mark(x + 9, y - 8, 7.5, cls="ring", width=2), TEXT2),
               ("an approval", 18, lambda x, y: approval_mark(x + 9, y - 6, 8, cls="gs"), TEXT2)]),
         (48, [("you", 22, lambda x, y: you_mark(x + 11, y - 6, 8.5, cls="ring", width=3), TEXT2),
@@ -402,11 +517,8 @@ def key(film: bool) -> None:
               ("Codex", 28, hexm(CX, "CX"), TEXT2),
               ("Copilot", 28, hexm(CP, "CP"), TEXT2),
               ("the Overseer", 28, lambda x, y: overseer_mark(x + 14, y - 6, 13, cls="ov"), TEXT2),
-              ("a Relate store", 24, lambda x, y: relate_mark(x, y - 18, 24, film), TEXT2)]),
-        (74, [("from you", 36, arrow(TEXT), TEXT2),
-              ("observed", 36, arrow(CC), TEXT2),
-              ("rule words, reads, writes", 36, arrow(TEXT2), TEXT2),
-              ("the Overseer's follow-ups", 36, arrow(OVERSEER), TEXT2)])]
+              store]),
+        (74, links)]
 
     def row_width(items) -> float:
         return sum(w + 8 + text_width(words, 17, 400, False) for words, w, _, _ in items) + 22 * (len(items) - 1)
@@ -419,7 +531,7 @@ def key(film: bool) -> None:
         x = x0
         for words, w, draw_icon, fill in items:
             parts.append(draw_icon(x, y))
-            t = T(x + w + 8, y, words, 17, fill=fill, cls="tk")
+            t = T(x + w + 8, y, words, 17, fill=fill, cls="tk", lit=True)
             parts.append(t.svg())
             CHECKS.append(("key", t, x0 - 1, 1881, GROUND))
             x = t.bounds()[1] + 22
@@ -436,12 +548,13 @@ def key_left(lo: float, hi: float) -> float:
 def top_row(film: bool) -> None:
     """The kicker, the title (not in the film, whose captions take its place) and the key."""
     TOP.clear()
-    kicker = Text(40, 30, KICKER, 17, fill=TEXT3, mono=True, cls="tg", spacing=1.5)
+    kicker = Text(40, 30, KICKER_RELATE if VARIANT["relate"] else KICKER, 17, fill=TEXT3, mono=True, cls="tg",
+                  spacing=1.5, lit=True)
     TOP.append(f'<g id="kicker">{kicker.svg()}</g>')
     key(film)
     CHECKS.append(("kicker", kicker, 39, key_left(*kicker.vbounds()) - 40, GROUND))
     if not film:
-        title = Text(40, 66, TITLE, 30, 600, TEXT, cls="tt")
+        title = Text(40, 66, TITLES[VARIANT["state"]], 30, 600, TEXT, cls="tt", lit=True)
         TOP.append(f'<g id="title">{title.svg()}</g>')
         CHECKS.append(("title", title, 39, key_left(*title.vbounds()) - 40, GROUND))
 
@@ -562,26 +675,36 @@ def ledger_graph(film: bool) -> str:
     note(GRAPH_LEFT + 1, GY[0] - 22, "Who still holds a replaced rule", fill=TEXT, cls="ts sw")
     note(GRAPH_RIGHT, GY[0] - 22, "Trace: back to your sentence", "end", fill=TEXT)
 
+    ground = part_fill("b-memory", shown("ok"))   # the ledger box's own fill
     for t in knock:
         left, right = t.bounds()
         top, bottom = t.vbounds()
         out.append(f'<rect class="kp" x="{left - 6:.0f}" y="{top - 3:.0f}" width="{right - left + 12:.0f}"'
-                   f' height="{bottom - top + 6:.0f}" fill="{RAISED}"/>')
+                   f' height="{bottom - top + 6:.0f}" fill="{ground}"/>')
     for t in texts + knock:
         out.append(t.svg())
-        CHECKS.append(("ledger graph", t, GRAPH_LEFT, GRAPH_RIGHT, RAISED))
+        CHECKS.append(("ledger graph", t, GRAPH_LEFT, GRAPH_RIGHT, ground))
     return f'<g id="ledger-graph" class="gr">{"".join(out)}</g>'
 
 
 def level_chip(x: float, y: float, words: str, status: str) -> tuple[str, float]:
-    """A level at which memory is given: solid when seen, dashed when built and not yet run, dashed and dim when next."""
+    """A level at which memory is given: solid when it works today, dashed when built with its live run next, dashed
+    and dim when next. In the Relate pictures a level given today is drawn in Relate's light blue, inside its ledger."""
+    status = shown(status)
     w = text_width(words, 16, 400, False) + 24
-    style = {"ok": f'fill="{RAISED}" stroke="{TEXT2}"',
-             "built": f'fill="{BUILT_FILL}" stroke="{TEXT2}" stroke-dasharray="6 5" stroke-opacity="{HALF}"',
-             "next": f'fill="{PANEL}" stroke="{TEXT2}" stroke-dasharray="6 5" stroke-opacity="{DIM}"'}[status]
+    if VARIANT["relate"]:
+        fills = {"ok": R_CHIP, "built": R_PART, "next": R_NAVY}
+        style = {"ok": f'fill="{R_CHIP}" stroke="{R_BLUE}"',
+                 "built": f'fill="{R_PART}" stroke="{TEXT2}" stroke-dasharray="6 5" stroke-opacity="{HALF}"',
+                 "next": f'fill="{R_NAVY}" stroke="{TEXT2}" stroke-dasharray="6 5" stroke-opacity="{DIM}"'}[status]
+    else:
+        fills = {"ok": RAISED, "built": BUILT_FILL, "next": PANEL}
+        style = {"ok": f'fill="{RAISED}" stroke="{TEXT2}"',
+                 "built": f'fill="{BUILT_FILL}" stroke="{TEXT2}" stroke-dasharray="6 5" stroke-opacity="{HALF}"',
+                 "next": f'fill="{PANEL}" stroke="{TEXT2}" stroke-dasharray="6 5" stroke-opacity="{DIM}"'}[status]
     fill = {"ok": TEXT, "built": TEXT2, "next": TEXT3}[status]
     t = Text(x + w / 2, y + 18.8, words, 16, fill=fill, anchor="middle", cls="tt")
-    CHECKS.append(("ledger-levels", t, x + 6, x + w - 6, {"ok": RAISED, "built": BUILT_FILL, "next": PANEL}[status]))
+    CHECKS.append(("ledger-levels", t, x + 6, x + w - 6, fills[status]))
     return (f'<g class="lv {status}"><rect x="{x:g}" y="{y:g}" width="{w:.1f}" height="26" rx="13" {style}'
             f' stroke-width="1.5"/>{t.svg()}</g>'), x + w
 
@@ -590,7 +713,11 @@ def draw(film: bool) -> str:
     global FILM_BUILD
     FILM_BUILD = film
     ELEMENTS.clear(); OVERLAY.clear(); CHECKS.clear(); PARTICLES.clear(); STATUS_ROWS.clear(); SEGMENTS.clear()
+    FACES.clear()
     T = Text
+    relate = VARIANT["relate"]
+    if relate and film:
+        raise SystemExit("the films are drawn from the document's picture, not from the Relate pictures")
     top_row(film)
 
     # ---- the bands
@@ -601,7 +728,7 @@ def draw(film: bool) -> str:
     band("band-readers", 40, 990, 1840, 80, "b-readers")
 
     # ---- You
-    t_you = T(88, 184, "You", 30, 600, TEXT, anchor="middle", cls="tt")
+    t_you = T(88, 184, "You", 30, 600, TEXT, anchor="middle", cls="tt", lit=True)
     ELEMENTS.append(f'<g id="you" class="hd ok b-you">{you_mark(88, 128, 16)}{t_you.svg()}</g>')
     CHECKS.append(("you", t_you, 50, 134, PANEL))
     box("app", "ok", "b-you", 140, 92, 550, 112, [
@@ -609,19 +736,21 @@ def draw(film: bool) -> str:
         T(160, 141, "Workspace, Timeline, Memory and Presence views,", cls="ts"),
         T(160, 163, "the Inspector and the Conversation; on Windows", cls="ts"),
     ], end_bottom=172)
-    chip("app-platforms", "built", "b-you", 156, 172, 518, 24, "Its window on macOS and Linux", "built, not yet run", size=16)
+    chip("app-platforms", "built", "b-you", 156, 172, 518, 24, "Its window on macOS and Linux", "first run next", size=16)
     box("composer", "ok", "b-you", 726, 92, 478, 112, [
         T(746, 118, "The composer: no agent approves", 22, 600, TEXT, cls="tt"),
         T(746, 141, "your sentence becomes the rule, word for word;", cls="ts"),
         T(746, 163, "rules, preferences and practices said in the chat", cls="ts"),
         T(746, 185, "are kept only when you approve them", cls="ts"),
     ])
+    # Given once in Settings for the workspace (the take of 7 December), or Keep going for one session; the cap of five
+    # stopped Keep going on 8 December. Send once, Take back and the switch for every workspace: built, live run next.
     box("permission", "ok", "b-you", 1386, 92, 478, 112, [
         T(1406, 118, "Your permission to the Overseer", 22, 600, TEXT, cls="tt"),
-        T(1406, 141, "for one session: Keep going, after each stop", cls="ts"),
-    ], end_bottom=150)
-    chip("send-cap", "built", "b-you", 1402, 150, 446, 24, "Send once; a cap; taking it back", "built, not yet run", size=16)
-    chip("settings", "built", "b-you", 1402, 178, 446, 24, "Settings: per workspace, or for all", "built, not yet run", size=16)
+        T(1406, 141, "once in Settings for this workspace, or Keep", cls="ts"),
+        T(1406, 163, "going for one session; five messages by default", cls="ts"),
+    ], end_bottom=172)
+    chip("send-back", "built", "b-you", 1402, 172, 446, 24, "Send once; Take back; every workspace", "live run next", size=16)
 
     # ---- The One Harness
     heading("head-harness", "b-harness", 60, "The One Harness", "Constellate starts and watches your agents", 510)
@@ -636,23 +765,26 @@ def draw(film: bool) -> str:
         T(84, 469, "Claude Code's hooks and its output stream:", cls="ts"),
         T(84, 491, "tool calls, files written, turns", cls="ts"),
     ])
-    chip("words", "built", "b-harness", 64, 514, 450, 34, "Its words while it works", "built, not yet run")
+    chip("words", "ok", "b-harness", 64, 514, 450, 34, "Its words while it works")
     box("checks", "ok", "b-harness", 64, 560, 450, 70, [
         T(84, 588, "Checks", 22, 600, TEXT, cls="tt"),
         T(84, 614, "run on the file a session wrote; no model", cls="ts"),
     ])
-    chip("resume", "built", "b-harness", 64, 642, 450, 34, "A chat continued after a restart", "built, not yet run")
+    chip("resume", "ok", "b-harness", 64, 642, 450, 34, "A chat continued after a restart")
     marks = harness_mark(98, 734, CX, "CX", "next", film, r=20) + harness_mark(146, 734, CP, "CP", "next", film, r=20)
     box("harnesses-next", "next", "b-harness", 64, 690, 450, 92, [
         T(184, 722, "Codex · GitHub Copilot", 22, 600, TEXT, cls="tt"),
         T(184, 746, "as live sessions in the loop,", cls="ts"),
         T(184, 768, "after the submission", cls="ts"),
     ], marks=marks, tag="next")
+    chip("subagents", "built", "b-harness", 64, 794, 450, 34, "Sub-agents and worktrees on the canvas", "live run next",
+         size=16)
 
     # ---- Shared memory in Relate
+    # In the Relate pictures the band is Relate's own colours; the mark goes on the parts Relate powers, not the title.
     title = heading("head-memory", "b-memory", 660, "Shared memory in Relate", "Relate is the only database", 1272,
-                    mark=relate_mark(1040, 257, 32, film))
-    if title.bounds()[1] + 12 > 1040:
+                    mark="" if relate else relate_mark(1040, 257, 32, film), fill=R_BLUE if relate else TEXT)
+    if not relate and title.bounds()[1] + 12 > 1040:
         raise SystemExit("the Relate mark runs into the memory band's title")
     t_host = T(676, 350, "Mind host", 26, 600, TEXT, cls="tt")
     box("mindhost", "ok", "b-memory", 656, 320, 618, 92, [
@@ -662,27 +794,39 @@ def draw(film: bool) -> str:
         T(676, 400, "four MCP tools, none of them approves; on this computer only", cls="ts"),
     ])
     chips, x = [], 744.0
-    for words, status in (("workspace", "ok"), ("task", "built"), ("personal", "ok"), ("across harnesses · next", "next")):
+    # The task level: Coding 2 and Coding 3 received the item for this task in the take of 7 December (query 05 on
+    # demo/walkthrough.rl).
+    for words, status in (("workspace", "ok"), ("task", "ok"), ("personal", "ok"), ("across harnesses · next", "next")):
         svg, right = level_chip(x, 513, words, status)
         chips.append(svg)
         x = right + 8
     if x - 8 > GRAPH_RIGHT:
         raise SystemExit("the ledger's level chips leave the box")
+    # Relate's smiling mark goes left of the words of each part Relate powers, as the site draws it (images 22 to 24
+    # px high, with their clear space); the words move right to make room, and some say it more briefly.
+    if relate:
+        ledger_title = T(716, 499, "The workspace ledger: the shared mind", 24, 600, TEXT, cls="tt")
+        ledger_mark = face_mark("ledger", 676, 478, 24)
+    else:
+        ledger_title = T(714, 499, "Relate: the workspace ledger", 24, 600, TEXT, cls="tt")
+        ledger_mark = relate_mark(676, 476, 28, film)
     box("ledger", "ok", "b-memory", 656, 464, 618, 408, [
-        T(714, 499, "Relate: the workspace ledger", 24, 600, TEXT, cls="tt"),
+        ledger_title,
         T(676, 531, "given at", 16, fill=TEXT2, cls="ts"),
         T(676, 864, "Left: 01-stale-work.cypher returns both, the Importer and the Proposer", 16, fill=TEXT3, cls="ts"),
-    ], marks=relate_mark(676, 476, 28, film) + "".join(chips) + ledger_graph(film), strong=True, end_center=False)
+    ], marks=ledger_mark + "".join(chips) + ledger_graph(film), strong=True, end_center=False)
+    px = 712 if relate else 676
     box("personal", "ok", "b-memory", 656, 908, 300, 50, [
-        T(676, 930, "Your personal store", 18, 600, TEXT, cls="tt"),
-        T(676, 950, "a Relate store; the app writes it", 16, cls="ts"),
-    ])
-    t_mind = T(992, 930, ".mind/", 18, mono=True, fill=TEXT, cls="tt")
+        T(px, 930, "Your personal store", 18, 600, TEXT, cls="tt"),
+        T(px, 950, "your private mind, in Relate" if relate else "a Relate store; the app writes it", 16, cls="ts"),
+    ], marks=face_mark("personal", 674, 912, 22) if relate else "")
+    mx = 1028 if relate else 992
+    t_mind = T(mx, 930, ".mind/", 18, mono=True, fill=TEXT, cls="tt")
     box("mind", "ok", "b-memory", 972, 908, 302, 50, [
         t_mind,
         T(t_mind.bounds()[1] + 10, 930, "approved rules", 18, 600, TEXT, cls="tt"),
-        T(992, 950, "Relate's Markdown format, in Git", 16, cls="ts"),
-    ])
+        T(mx, 950, "Relate's Markdown, in Git" if relate else "Relate's Markdown format, in Git", 16, cls="ts"),
+    ], marks=face_mark(".mind/", 990, 912, 22) if relate else "")
 
     # ---- The Overseer, on a leash
     heading("head-overseer", "b-overseer", 1420, "The Overseer, on a leash", "in the app; rule-based, no model", 1860)
@@ -710,26 +854,28 @@ def draw(film: bool) -> str:
     chip("model", "next", "b-overseer", 1416, 768, 448, 34, "An Overseer backed by a model", "next")
 
     # ---- read without the app: four of Relate's own doors onto the stores committed in Git
-    t_read = T(96, 1023, "Read it without the app", 20, 600, TEXT, cls="tt")
+    t_read = T(60 if relate else 96, 1023, "Read it without the app", 20, 600, TEXT, cls="tt", lit=True)
     t_read2 = T(60, 1052, "Relate's own tools: stores in Git or exports", 16, fill=TEXT3, cls="tg")
     # On the end card the strip's title and its mark move to the middle of the strip, level with the boxes' titles.
     t_read.end_dy = 1030 - (t_read.y - 0.73 * t_read.size + t_read.y) / 2
-    read_mark = relate_mark(60, 1004, 26, film)
+    read_mark = "" if relate else relate_mark(60, 1004, 26, film)
     if film:
         read_mark = read_mark.replace("<image ", f'<image data-end-dy="{t_read.end_dy:.1f}" ', 1)
     ELEMENTS.append(f'<g id="head-readers" class="hd ok b-readers">{read_mark}{t_read.svg()}{t_read2.svg()}</g>')
-    CHECKS.append(("head-readers", t_read, 95, 384, PANEL))
-    CHECKS.append(("head-readers", t_read2, 59, 384, PANEL))
+    CHECKS.append(("head-readers", t_read, 59 if relate else 95, 384, band_fill("b-readers")))
+    CHECKS.append(("head-readers", t_read2, 59, 384, band_fill("b-readers")))
     for i, (id_, title_, sub, mono) in enumerate((
             ("rl", ".rl stores, in Git", "the run's ledger; Git history, derived", False),
-            ("browser", "A browser tab", "Relate's WebAssembly build, from exports", False),
+            ("browser", "A browser tab", "WebAssembly build, from exports" if relate else
+             "Relate's WebAssembly build, from exports", False),
             ("agent", "Your own agent", "Relate's own MCP server, read-only", False),
             ("terminal", "One line in a terminal", "relate query --read-only", True))):
         x = 400 + i * 369
+        tx = x + 16 + (22 * FACE_RATIO + 9 if relate else 0)
         box(id_, "ok", "b-readers", x, 1000, 357, 60, [
-            T(x + 16, 1024, title_, 18, 600, TEXT, cls="tt"),
-            T(x + 16, 1048, sub, 16, mono=mono, cls="tm" if mono else "ts"),
-        ], pad=16)
+            T(tx, 1024, title_, 18, 600, TEXT, cls="tt"),
+            T(tx, 1048, sub, 16, mono=mono, cls="tm" if mono else "ts"),
+        ], pad=16, marks=face_mark(title_, x + 16, 1007, 22) if relate else "")
 
     # ---- the links, each in the direction of what flows; each lights with the later of the two bands it joins
     link("l-words", "ok", "b-harness", "M 460 204 V 320", TEXT)
@@ -749,9 +895,10 @@ def draw(film: bool) -> str:
     link("l-writer", "ok", "b-memory", "M 700 412 V 464", TEXT2)
     label("lb-writer", "b-memory", [T(714, 434, "one writer, parameterized Cypher", 18, cls="ll keep"),
                                     T(714, 455, "relate serve, Bolt on 127.0.0.1, Relate 1.0.1", 16, fill=TEXT3, mono=True,
-                                      cls="ll")], background=PANEL)
+                                      cls="ll")], background=band_fill("b-memory"))
     link("l-personal", "ok", "b-memory", "M 760 908 V 872", TEXT2)
-    label("lb-personal", "b-memory", [T(774, 895, "copied in by the mind host", 18, cls="ll")], background=PANEL)
+    label("lb-personal", "b-memory", [T(774, 895, "copied in by the mind host", 18, cls="ll")],
+          background=band_fill("b-memory"))
     link("l-mind", "ok", "b-memory", "M 1160 872 V 908", TEXT2, particles=False)
     link("l-reads", "ok", "b-overseer", "M 1274 560 H 1416", TEXT2)
     label("lb-reads", "b-overseer", [T(1345, 532, "reads the", 16, cls="ll", anchor="middle"),
@@ -774,6 +921,7 @@ DEFS = f"""<defs>
   <marker id="ah-small" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="{TEXT2}"/></marker>
   <marker id="ah-cc" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="{CC}"/></marker>
   <marker id="ah-violet" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="{OVERSEER}"/></marker>
+  <marker id="ah-relate" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="{R_BLUE}"/></marker>
 </defs>"""
 
 STYLE = f"""
@@ -782,6 +930,21 @@ STYLE = f"""
   .built > .fr {{ fill: {BUILT_FILL}; stroke-dasharray: 8 6; stroke-opacity: {HALF}; }}
   .next > .fr {{ fill: {PANEL}; stroke-dasharray: 8 6; stroke-opacity: {DIM}; }}
   .ln.next {{ opacity: {DIM}; }}
+"""
+
+# The Relate pictures: Relate's parts framed in its light blue, every part in its band on navy.
+STYLE_RELATE = f"""
+  .rb > .fr {{ fill: {R_PART}; }}
+  .rp > .fr {{ fill: {R_PART}; stroke: {R_BLUE}; }}
+  .rp > .fr.strong {{ stroke: {R_BLUE}; stroke-width: 3; }}
+  .rb.next > .fr, .rp.next > .fr {{ fill: {R_NAVY}; }}
+"""
+
+# The whole design: every mark of the drawing an outline at half strength, as the film's opening draws it; the key and
+# Relate's mark stay whole.
+STYLE_DESIGN = f"""
+  #drawing .op {{ opacity: {DIM}; }}
+  #drawing .gk, #drawing .ge, #drawing .ring .rg, #drawing .ov polygon {{ stroke-dasharray: 5 4; }}
 """
 
 
@@ -867,10 +1030,26 @@ def verify() -> None:
             if _crosses(seg, (x0 + 1, y0 + 1, x1 - 1, y1 - 1)):
                 problems.append(f"line through words: {where} through '{t.s}'")
     # A dim outline still carries meaning: at least 3:1 against what it is drawn on (WCAG 1.4.11).
-    for ground in (PANEL, GROUND):
-        ratio = contrast(blend(TEXT2, ground, DIM), ground)
+    outlines = [(TEXT2, PANEL), (TEXT2, GROUND)]
+    if VARIANT["relate"]:
+        outlines += [(TEXT2, R_NAVY), (R_BLUE, R_NAVY)]
+        for name, value, alpha in (("R_PART", R_PART, 0.05), ("R_CHIP", R_CHIP, 0.16)):
+            if blend(R_BLUE, R_NAVY, alpha) != value.lower():
+                problems.append(f"{name} {value} is not Relate's light blue at {alpha:.0%} over its navy")
+    for stroke, ground in outlines:
+        ratio = contrast(blend(stroke, ground, DIM), ground)
         if ratio < 3.0:
-            problems.append(f"a dim outline on {ground} is {ratio:.2f}:1")
+            problems.append(f"a dim outline {stroke} on {ground} is {ratio:.2f}:1")
+    # Relate's mark keeps its clear space: no word and no drawn line comes within FACE_CLEAR of it.
+    for where, (fx, fy, fw, fh) in FACES:
+        clear = (fx - FACE_CLEAR, fy - FACE_CLEAR, fx + fw + FACE_CLEAR, fy + fh + FACE_CLEAR)
+        for wt, t in placed:
+            x0, x1 = t.bounds(); y0, y1 = t.vbounds()
+            if x0 < clear[2] and clear[0] < x1 and y0 < clear[3] and clear[1] < y1:
+                problems.append(f"Relate's mark on {where}: '{t.s}' is inside its clear space")
+        for wl, seg, _ in SEGMENTS:
+            if _crosses(seg, clear):
+                problems.append(f"Relate's mark on {where}: the line {wl} runs through its clear space")
     if problems:
         raise SystemExit("layout check failed:\n  " + "\n  ".join(problems))
 
@@ -906,7 +1085,8 @@ def verify_captions(captions: list[dict]) -> None:
 def contrast_report() -> list[str]:
     pairs = sorted({(t.fill, bg) for _, t, _, _, bg in CHECKS})
     rows = [f"{fg} on {bg}: {contrast(fg, bg):.2f}:1" for fg, bg in pairs]
-    rows += [f"dim outline {blend(TEXT2, g, DIM)} on {g}: {contrast(blend(TEXT2, g, DIM), g):.2f}:1" for g in (PANEL, GROUND)]
+    outlines = [(TEXT2, PANEL), (TEXT2, GROUND)] + ([(TEXT2, R_NAVY), (R_BLUE, R_NAVY)] if VARIANT["relate"] else [])
+    rows += [f"dim outline {blend(s, g, DIM)} on {g}: {contrast(blend(s, g, DIM), g):.2f}:1" for s, g in outlines]
     return rows
 
 
@@ -958,7 +1138,7 @@ CUTS = {
             {"kind": "band", "band": "b-you", "t0": 2.6, "at": 2.9, "end": 6.2, "hole": YOU_HOLE,
              "cams": [(2.6, (40, 84, 1180, 128)), (4.5, (700, 84, 1180, 128))]},
             {"kind": "band", "band": "b-harness", "t0": 6.2, "at": 6.8, "end": 9.0, "hole": HARNESS_HOLE,
-             "cams": [(6.2, (30, 234, 620, 560))]},
+             "cams": [(6.2, (30, 234, 620, 604))]},
             {"kind": "band", "band": "b-memory", "t0": 9.0, "at": 9.6, "end": 12.6, "hole": MEMORY_HOLE,
              "cams": [(9.0, MEMORY_HOLE)]},
             {"kind": "band", "band": "b-overseer", "t0": 12.6, "at": 13.2, "end": 15.9, "hole": OVERSEER_HOLE,
@@ -978,7 +1158,7 @@ CUTS = {
             (20.2, 2.8, "<b>Who still holds</b> the replaced rule?"),
             (23.0, 3.0, "<b>A passing check</b> leads back to your sentence."),
             (26.5, 3.2, "<b>Without the app:</b> Relate in a browser tab."),
-            (30.3, 2.9, "<b>Solid:</b> works today. <b>Dashed:</b> not yet."),
+            (30.3, 2.9, "<b>Solid:</b> works today. <b>Dashed:</b> next."),
         ],
     },
     "short": {
@@ -1104,8 +1284,8 @@ def film_html(cut: dict, body: str, over: str, top: str, faces: str) -> str:
     tl.fromTo(all(".nd, .hd, .lb, .ln"), {{ opacity: 0 }}, {{ opacity: (i, el) => el.classList.contains("ln") ? DIM : 1,
       duration: 1.2, ease: "power1.out", stagger: {{ amount: 1.2, from: "start" }} }}, 0.25);
 
-    // What works today lights, band by band: a fill, a thicker frame that settles, and full-strength words. What is built
-    // and not yet run takes its fill and its 80 % outline but stays dashed (the stylesheet's dash is never animated).
+    // What works today lights, band by band: a fill, a thicker frame that settles, and full-strength words. What is built,
+    // with its live run next, takes its fill and its 80 % outline but stays dashed (the stylesheet's dash is never animated).
     function light(band, at) {{
       const inBand = (sel) => all(sel).filter((el) => el.closest("." + band) || el.classList.contains(band));
       to(inBand(".ok > .fr"), {{ fill: "{RAISED}", strokeDasharray: "8 0", strokeOpacity: 1, duration: LIGHT, ease }}, at);
@@ -1221,27 +1401,53 @@ FONT_NOTICE = ("<!-- Fonts: subsets of Inter 4.001 (Copyright 2016 The Inter Pro
                " https://github.com/JetBrains/JetBrainsMono), embedded below under the SIL Open Font License, Version 1.1"
                " (https://openfontlicense.org). See THIRD-PARTY-NOTICES.md and docs/reuse.md. -->")
 
-DESC = ("Four bands and a strip, drawn in Starchart, a visual notation for coding agents; the key at the top right and "
-        "the labels inside the ledger name every mark. You: the desktop app on Windows, its window on macOS and Linux "
-        "built, not yet run; the composer, where no agent approves and your sentence becomes the rule; your permission "
-        "to the Overseer for one session, Keep going, with Send once, its cap and taking it back, and the Settings for a "
-        "workspace or for all built, not yet run. The One Harness: Claude Code sessions started and driven by "
-        "Constellate, the recorder and the checks; its words while it works and a chat continued after a restart "
-        "built, not yet run; Codex and GitHub Copilot designed, next. Shared memory in Relate: the mind host, the "
-        "ledger's only writer, with four MCP tools, writing with parameterized Cypher to relate serve over Bolt on "
-        "127.0.0.1, Relate 1.0.1; the workspace ledger, a Relate store, with items given at the workspace and personal "
-        "levels today, at the task level built, not yet run, across harnesses designed; inside it sessions of the "
-        "recorded run: the Importer, whose file failed with 23 of 24 rows and which still holds the replaced revision, "
-        "and the Fixer, whose file passed with 24 of 24 and which received revision 2; revision 2 supersedes the "
-        "replaced one, one hop in this run, was proposed by the Proposer, supported by the failed check, derived from "
-        "your sentence and approved by your approval; the Proposer received the replaced revision too and made no file, "
-        "so the query 01-stale-work.cypher returns both the Importer and the Proposer; your personal store, which the "
-        "app writes and the mind host copies in; .mind/, approved rules in Relate's Markdown format, in Git. The "
-        "Overseer: notices a replaced rule and keeps a session on your plan; finer permissions, budgets and hand-over, "
-        "and an Overseer backed by a model designed, next. Read it without the app, with Relate's own tools on the "
-        "stores in Git or their exports: .rl stores in Git, a browser tab on Relate's WebAssembly build filled from "
-        "exports, your own agent on Relate's own MCP server, and one line in a terminal. Solid: works today. Dashed: "
-        "built, not yet run. Dashed and dim: designed, next. See docs/architecture.md.")
+def desc() -> str:
+    """The picture's description, for screen readers, in the current state: what each part is and its status."""
+    state, relate = VARIANT["state"], VARIANT["relate"]
+    built = {"three": "built and tested, its live run next", "today": "next", "design": ""}[state]
+    first = {"three": "built and tested, its first run next", "today": "next", "design": ""}[state]
+    nxt = "" if state == "design" else "next"
+
+    def s(words: str, status: str) -> str:
+        return f"{words}, {status}" if status else words
+
+    opening = {"three": "What Constellate is meant to be, and what works today: four bands and a strip",
+               "today": "What works today, lit, and every other part a dashed outline marked next: four bands and a strip",
+               "design": "Where Constellate is going, the whole design with every part a calm outline: four bands and a "
+                         "strip"}[state]
+    text = (f"{opening}, drawn in Starchart, a visual notation for coding agents; the key at the top right and the labels "
+            "inside the ledger name every mark. "
+            f"You: the desktop app on Windows; {s('its window on macOS and Linux', first)}; the composer, where no agent "
+            "approves and your sentence becomes the rule; your permission to the Overseer, given once in Settings for "
+            "this workspace or with Keep going for one session, five messages a session by default; "
+            f"{s('Send once, Take back and the permission for every workspace', built)}. "
+            "The One Harness: Claude Code sessions started and driven by Constellate, the recorder, its words while it "
+            "works, the checks on the file a session wrote, and a chat continued after a restart; "
+            f"{s('sub-agents and worktrees drawn on the canvas', built)}; {s('Codex and GitHub Copilot as live sessions', nxt)}. "
+            "Shared memory in Relate: the mind host, the ledger's only writer, with four MCP tools, writing with "
+            "parameterized Cypher to relate serve over Bolt on 127.0.0.1, Relate 1.0.1; the workspace ledger, a Relate "
+            "store, with items given at the workspace, task and personal levels, "
+            f"{s('and across harnesses', nxt)}; inside it sessions of the recorded run: the Importer, whose file failed "
+            "with 23 of 24 rows and which still holds the replaced revision, and the Fixer, whose file passed with 24 of "
+            "24 and which received revision 2; revision 2 supersedes the replaced one, one hop in this run, was proposed "
+            "by the Proposer, supported by the failed check, derived from your sentence and approved by your approval; "
+            "the Proposer received the replaced revision too and made no file, so the query 01-stale-work.cypher returns "
+            "both the Importer and the Proposer; your personal store, which the app writes and the mind host copies in; "
+            ".mind/, approved rules in Relate's Markdown format, in Git. "
+            "The Overseer: notices a replaced rule and keeps a session on your plan; "
+            f"{s('finer permissions, budgets and hand-over, and an Overseer backed by a model', nxt)}. "
+            "Read it without the app, with Relate's own tools on the stores in Git or their exports: .rl stores in Git, "
+            "a browser tab on Relate's WebAssembly build filled from exports, your own agent on Relate's own MCP server, "
+            "and one line in a terminal. ")
+    if relate:
+        text += ("Drawn for the film and the site in Relate's own colours, light blue and green on navy, with Relate's "
+                 "smiling mark on each part Relate powers: the workspace ledger, the shared mind; your personal store, "
+                 "your private mind; .mind/ in Relate's Markdown format; the .rl stores; Relate's WebAssembly build; "
+                 "Relate's MCP server; and its command line. ")
+    text += {"three": "Solid: works today. Dashed: built and tested, its live run next. Dashed and dim: next. ",
+             "today": "Solid: works today. Dashed: next. ",
+             "design": ""}[state]
+    return text + "See docs/architecture.md."
 
 
 def index_html(cut: dict) -> str:
@@ -1298,31 +1504,73 @@ def package_json(name: str) -> str:
 """
 
 
+PICTURE_TITLES = {"three": "Constellate: the architecture, what it is meant to be and what works today",
+                  "today": "Constellate: the architecture, what works today",
+                  "design": "Constellate: the architecture, where it is going"}
+
+
+def write_picture(name: str, state: str, relate: bool, fonts_dir: str) -> tuple[str, list[tuple[str, str, str]]]:
+    """Draws, checks and writes one picture; returns its path and its parts with their shown status."""
+    VARIANT["state"], VARIANT["relate"] = state, relate
+    try:
+        body = draw(film=False) + "\n" + overlay()
+        verify()
+        top = "\n".join(TOP)
+        faces, _ = font_faces(used_chars(top + body, []), fonts_dir, embed=True)
+        style = STYLE + (STYLE_RELATE if relate else "") + (STYLE_DESIGN if state == "design" else "")
+        drawing = f'<g id="drawing">\n{body}\n</g>' if state == "design" else body
+        title = PICTURE_TITLES[state] + (", built on Relate" if relate else "")
+        svg = (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1920 1080" width="1920" height="1080" role="img"'
+               f' aria-labelledby="arch-title arch-desc">\n'
+               f'<title id="arch-title">{html.escape(title, quote=False)}</title>\n'
+               f'<desc id="arch-desc">{html.escape(desc(), quote=False)}</desc>\n'
+               f'{FONT_NOTICE}\n'
+               + ("<!-- Relate's smiling mark (docs/images/brand/relate/relate-face.svg, from relatedb.ai, 8 December 2026;"
+                  " see SOURCE.md there) is embedded whole and unmodified, once, as an image. Relate, its name and its"
+                  " marks belong to Neo4j. -->\n" if relate else "")
+               + f'<style>\n  {faces}\n{style}</style>\n{DEFS}\n' + (face_symbol() + "\n" if relate else "")
+               + f'<rect width="1920" height="1080" fill="{GROUND}"/>\n{top}\n{drawing}\n</svg>\n')
+        out = os.path.join(HERE, name)
+        with open(out, "w", encoding="utf-8", newline="\n") as f:
+            f.write(svg)
+        print(f"wrote {out} ({len(svg) // 1024} KB)")
+        if relate:
+            print("  Relate's mark on:", ", ".join(where for where, _ in FACES))
+        for row in contrast_report():
+            print("  contrast", row)
+        return out, list(STATUS_ROWS)
+    finally:
+        VARIANT["state"], VARIANT["relate"] = "three", False
+
+
+def render_png(chrome: str, svg_path: str) -> None:
+    png = svg_path[:-4] + ".png"
+    with tempfile.TemporaryDirectory() as profile:
+        subprocess.run([chrome, "--headless=new", "--disable-gpu", "--hide-scrollbars", f"--user-data-dir={profile}",
+                        "--no-first-run", "--window-size=1920,1080", "--force-device-scale-factor=1",
+                        f"--screenshot={png}", "file:///" + svg_path.replace("\\", "/")], check=True,
+                       stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=120)
+    print(f"wrote {png}")
+
+
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--fonts", default="D:/Constellate/video/fonts", help="folder with inter-latin-400/600-normal.woff2")
-    parser.add_argument("--chrome", help="a Chrome or Chromium binary, to render architecture.png headlessly")
+    parser.add_argument("--chrome", help="a Chrome or Chromium binary, to render each picture's PNG headlessly")
+    parser.add_argument("--relate", action="store_true",
+                        help="also write the Relate pictures: architecture-relate.svg, -design.svg and -today.svg")
     args = parser.parse_args()
     FONTS["sans400"] = Metrics(os.path.join(args.fonts, "inter-latin-400-normal.woff2"))
     FONTS["sans600"] = Metrics(os.path.join(args.fonts, "inter-latin-600-normal.woff2"))
     FONTS["mono"] = Metrics(MONO)
 
     # The document's picture.
-    body = draw(film=False) + "\n" + overlay()
-    verify()
-    top = "\n".join(TOP)
-    faces, _ = font_faces(used_chars(top + body, []), args.fonts, embed=True)
-    svg = (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1920 1080" width="1920" height="1080" role="img"'
-           f' aria-labelledby="arch-title arch-desc">\n'
-           f'<title id="arch-title">Constellate: the architecture, what it is meant to be and what works today</title>\n'
-           f'<desc id="arch-desc">{html.escape(DESC, quote=False)}</desc>\n'
-           f'{FONT_NOTICE}\n<style>\n  {faces}\n{STYLE}</style>\n{DEFS}\n'
-           f'<rect width="1920" height="1080" fill="{GROUND}"/>\n{top}\n{body}\n</svg>\n')
-    out = os.path.join(HERE, "architecture.svg")
-    with open(out, "w", encoding="utf-8", newline="\n") as f:
-        f.write(svg)
-    print(f"wrote {out} ({len(svg) // 1024} KB)")
-    statuses = list(STATUS_ROWS)
+    out, statuses = write_picture("architecture.svg", "three", False, args.fonts)
+    pictures = [out]
+    if args.relate:
+        for name, state in (("architecture-relate.svg", "three"), ("architecture-relate-design.svg", "design"),
+                            ("architecture-relate-today.svg", "today")):
+            pictures.append(write_picture(name, state, True, args.fonts)[0])
 
     # The film's drawing: the same layout without the title, which the captions replace; the title row stays still
     # above the camera. One drawing, two cuts.
@@ -1355,8 +1603,6 @@ def main() -> None:
                 f.write(text)
         print(f"wrote {folder} ({name}, {cut['duration']:g} s)")
 
-    for row in contrast_report():
-        print("contrast", row)
     print("caption room", f"{caption_room():.0f} px;", "key rows", [(y, round(x)) for y, x in KEY_ROWS])
     print("components and links:", ", ".join(f"{i}={s}" for i, s, _ in statuses))
     for name, cut in CUTS.items():
@@ -1366,13 +1612,8 @@ def main() -> None:
                 print("camera", name, s.get("band", s["kind"]), t, focus(*rect))
 
     if args.chrome:
-        png = os.path.join(HERE, "architecture.png")
-        with tempfile.TemporaryDirectory() as profile:
-            subprocess.run([args.chrome, "--headless=new", "--disable-gpu", "--hide-scrollbars", f"--user-data-dir={profile}",
-                            "--no-first-run", "--window-size=1920,1080", "--force-device-scale-factor=1",
-                            f"--screenshot={png}", "file:///" + out.replace("\\", "/")], check=True,
-                           stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=120)
-        print(f"wrote {png}")
+        for svg_path in pictures:
+            render_png(args.chrome, svg_path)
 
 
 if __name__ == "__main__":

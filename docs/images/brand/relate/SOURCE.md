@@ -13,8 +13,11 @@ space, and never inside or touching the Constellate logo
 
 Where it is used: on getconstellate.dev, on each part of Constellate that Relate powers and on nothing else: the
 workspace ledger (the shared mind), your personal store (your private mind), `.mind/` in Relate's Markdown format, the
-committed `.rl` stores, Relate's MCP server and Relate's WebAssembly build. Pages: `docs/architecture/`,
-`docs/relate/`.
+committed `.rl` stores, Relate's MCP server, Relate's WebAssembly build and its command line. Pages: `docs/architecture/`,
+`docs/relate/`. Since 8 December also in the architecture pictures for the film and the site
+(`docs/images/architecture/architecture-relate*.svg` and `.png`, written by `build_architecture.py --relate`): on the
+same seven parts and once in the picture's key, embedded whole and unmodified as an image through one SVG `<symbol>`,
+with a clear space of 4 px that the script checks.
 
 Relate's colours, from the stylesheet of relatedb.ai on the same day (the kit's `base.css`):
 

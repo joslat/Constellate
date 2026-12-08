@@ -91,8 +91,9 @@
               <p>Your sentence becomes the rule, word for word. A rule, preference or practice said in the chat is kept
                 once you approve it.</p></li>
             <li class="part lit"><h4>Your permission to the Overseer</h4>
-              <p>Given once in Settings for a workspace, or for one session: up to five messages a session by default, with
-                <em>Take back</em> beside it.</p></li>
+              <p>Given once in Settings for this workspace, or for one session with <em>Keep going</em>: five messages a session by default, then it stops.</p></li>
+            <li class="part next"><h4>Send once, Take back <span class="tag">next</span></h4>
+              <p>And the permission for every workspace: built and tested, seen in a live run next.</p></li>
             <li class="part next"><h4>The app on macOS and Linux <span class="tag">next</span></h4>
               <p>Built for both Mac chips; its window there is next.</p></li>
             <li class="part next"><h4>Dictation <span class="tag">next</span></h4>
@@ -224,16 +225,18 @@
         </section>
       </div>
       <figcaption>Drawn in Starchart's terms: solid and lit is what works today, dashed is next. Relate's mark sits on each
-        part Relate powers, and Relate's colours mark the relationships it records. The detailed picture of 7 December,
-        with the ledger's own graph and a proof for every part, is in
-        <a href="https://github.com/joslat/Constellate/blob/main/docs/architecture.md">the architecture document</a>.</figcaption>
+        part Relate powers, and Relate's colours mark the relationships it records. The detailed picture, drawn again
+        on 8 December, with the ledger's own graph and a proof for every part, is in
+        <a href="https://github.com/joslat/Constellate/blob/main/docs/architecture.md">the architecture document</a>; the
+        same picture in Relate's colours: <a href="../images/architecture/architecture-relate-today.svg">what works
+        today</a>, <a href="../images/architecture/architecture-relate-design.svg">the whole design</a>.</figcaption>
     </figure>
   </section>
 
   <section class="wrap" aria-labelledby="today-title">
     <h2 id="today-title">And this works today</h2>
     <p class="lead-in">Every lit part above has been seen working, most of it with real Claude Code in the live
-      walkthrough of 7 December 2026. Where to see each one:</p>
+      walkthrough of 7 December 2026 and the runs of 8 December. Where to see each one:</p>
     <div class="proofs">
       <div class="card">
         <h3>You</h3>
@@ -241,8 +244,10 @@
           <li>The app and its views: <a href="https://github.com/joslat/Constellate/blob/main/docs/walkthrough/README.md#3-the-views-briefly">Walk along with me, part 3</a></li>
           <li>Your sentence becomes the rule: <a href="https://github.com/joslat/Constellate/blob/main/docs/walkthrough/README.md#8-approve-your-sentence-becomes-the-memory">part 8</a></li>
           <li>Permission given once in Settings: <a href="https://github.com/joslat/Constellate/blob/main/docs/walkthrough/README.md#give-it-permission-once-for-the-workspace">part 11</a></li>
+          <li>The cap of five reached, then it stops: <a href="https://github.com/joslat/Constellate/blob/main/docs/reviews/2026-12-08-rehearsal-merged-build.md">8 December</a></li>
         </ul>
-        <p class="next-line">Next: the app's window on a Mac and on Linux; dictation.</p>
+        <p class="next-line">Next: Send once, Take back and the permission for every workspace, in a live run; the app's
+          window on a Mac and on Linux; dictation.</p>
       </div>
       <div class="card">
         <h3>The One Harness</h3>
@@ -259,9 +264,11 @@
         <h3>Shared memory, in Relate</h3>
         <ul>
           <li>What is kept at each level, as a Relate store: <a href="https://github.com/joslat/Constellate/blob/main/demo/README.md#the-walkthroughs-memory">query 06 on <code>walkthrough.rl</code></a></li>
-          <li>Every later session receives it: <a href="https://github.com/joslat/Constellate/blob/main/docs/walkthrough/README.md#the-next-session-on-the-same-task">part 10</a></li>
+          <li>Every later session receives it, the task's item too: <a href="https://github.com/joslat/Constellate/blob/main/docs/walkthrough/README.md#the-next-session-on-the-same-task">part 10</a></li>
           <li>Your private mind in a new workspace: <a href="https://github.com/joslat/Constellate/blob/main/docs/walkthrough/README.md#your-personal-items-in-a-new-workspace">part 10</a></li>
           <li>One writer, four tools: <a href="https://github.com/joslat/Constellate/blob/main/docs/walkthrough/README.md#13-relate-under-the-hood">part 13</a></li>
+          <li>Tell it once, measured: with your four items in memory, 4 of 5 sessions wrote unit tests and an
+            integration test; without them, 0 of 5: <a href="https://github.com/joslat/Constellate/blob/main/docs/articles/tell-it-once-measured.md">the article</a></li>
         </ul>
         <p class="next-line">Next: lessons; memory across harnesses.</p>
       </div>
