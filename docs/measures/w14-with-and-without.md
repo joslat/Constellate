@@ -83,7 +83,7 @@ By fixed rules from the workspace's files after the session ended, and from the 
 - A test of the whole page in a file whose name does not say integration and whose text does not name `index.html` counts as a unit test only, whatever it tests: the table of what each run wrote names every test file, so a reader can see such a case.
 - Whether the session followed an item because it was delivered: a delivery is a recorded fact that the words were given, not proof they were used.
 - The Overseer's follow-up is the same fixed template in both arms, and it asks "Where are the unit and integration tests?" and about KISS, DRY and SRP in both. Only with does it also quote the items the session received. Tests written without memory may answer that question.
-- The sessions cannot run commands (no Bash), so they could not run their own tests; `node --test` ran after each session, here.
+- In these runs, before the change of 8 December that lets a session run its tests, the sessions could not run commands (no Bash), so they could not run their own tests; `node --test` ran after each session, here.
 - Five runs per arm is a small sample: the numbers are counts, not rates.
 
 ## Read by hand from the kept evidence (the runs of 8 December)

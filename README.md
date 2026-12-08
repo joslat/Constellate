@@ -31,31 +31,9 @@ you **where it is**? To work **the way you asked**? To show you **why** it decid
 **With Constellate, you tell it once.** Every agent receives it, the Overseer keeps them on it, only with your
 permission, and Relate shows who received what. What works today, and what comes next, is in the table below.
 
-## What Constellate is meant to be, and where it stands today
-
-Ambitious, and honest about what works today. The full account, with the timeline, is in
-[`docs/vision.md`](docs/vision.md).
-
-| Pillar | The aim | Works today | Next |
-|---|---|---|---|
-| **The One Harness** | One harness that brings the coding-agent harnesses together: it starts your agents, gives each the rules that hold, records what each made and watches over all of them | Drives Claude Code: sessions with their roles and models, rules over MCP, what each made and the checks on it. Each session's tool calls are drawn as it works, the header names each write Relate confirms, and the page a session built is served and opened from the app. A session may run its tests (`npm test`, `node --test`, `dotnet test`, `pytest`) and reports the counts. Seen live on 7 and 8 December | Copilot and Codex live, after the submission |
-| **Shared memory, at every level** | What you teach one agent, every agent receives: rules, preferences, how you like to work, lessons; for the session, the task, the workspace and you | Rules, preferences and practices said in the chat: the session proposes, you approve, your words are kept as typed, and every later session receives them. Items for the workspace or for one task live in one Relate ledger; your personal preferences and practices, kept in your own Relate store, reach sessions in every workspace, marked personal. The Memory view shows them for the workspace, a task, a session and you, as a list or a graph. Seen live on 7 December; that run's memory is [a store you can query](demo/README.md#the-walkthroughs-memory). Approved rules travel with the repository as Markdown. A kept chat continued with the real Claude Code after the workspace was closed and opened again, on 8 December | Lessons. Memory across harnesses |
-| **The Overseer, on a leash** | Watches every session and does the managing you would do: notices stale rules, keeps the work moving on your plan, makes good use of your subscriptions. It acts only with your permission | Keeps sessions on your plan: when one stops with steps open, the Overseer sends the next step with your practices and its questions (KISS, DRY, SRP, the tests). You give it permission once, in Settings, for a workspace (or with Keep going for one session), five messages a session by default, revocable; every message is recorded as sent on your behalf. Seen live on 7 December: seven follow-ups, sent by itself; on 8 December it kept a session going through its plan while the session ran its own tests. Says when a session holds a rule that has since changed | Usage and hand-over live; finer permissions |
-
-**Measured, on 8 December:** with your four items in memory, 4 of 5 runs wrote unit tests and an integration test and loaded Relate as `RELATE-WASM.md` says; without them, 0 of 5. All 10 runs loaded Relate, in both arms: the difference is the tests. Five runs a side is small; [the article](docs/articles/tell-it-once-measured.md), [the full table and its limits](docs/measures/w14-with-and-without.md), and [what each session left](docs/measures/w14-runs/).
-
-Windows today. The app is built for macOS on both Mac chips, cross-compiled on Windows; its window has not yet opened
-on a Mac, and its first run is on GitHub's Mac runner once the repository is public. The store queries and the app's
-headless replay check passed on GitHub's macOS and Linux runners on 5 December.
-
-**See it:** [the architecture at a glance](docs/images/architecture/architecture-constellate-3d-today.png) and [in full](docs/architecture.md), designed and built, drawn in Starchart, a visual notation for coding
-agents ([what each mark means](docs/design/agentic-workspace-visual-language.md));
-[Walk along with me](docs/walkthrough/README.md), a guide from install to the Overseer at work, with every picture
-taken from a live run; and its two reference guides, [the Constellate interface](docs/walkthrough/interface.md), every
-view, control and state, and [Starchart](docs/walkthrough/starchart.md), every mark and what it means.
-
-**What works today, in one sentence:** change a rule, and one Cypher query shows which sessions received only the
-old one, and what they made; a passing check traces back to the sentence you approved.
+**One moment:** you run three Claude Code sessions on one repository and change a rule. Which sessions still work
+from the old one, and what did they write? One Cypher query answers, and a passing check traces back to the
+sentence you approved. [Try it in 30 seconds](#first-result-in-30-seconds).
 
 Two views of one idea. The **desktop app** keeps a ledger while agents work: which session was given which rule,
 and what it made (the recording below). The **browser explorer** asks the same question of plain Git
@@ -73,6 +51,29 @@ the app's recorded run, step by step, from the times the ledger holds.
   <a href="docs/images/app/replay-path.png">the path</a>,
   <a href="docs/images/app/replay-first-screen.png">the whole window</a>.
 </sub></p>
+
+## What Constellate is meant to be, and where it stands today
+
+Ambitious, and honest about what works today. The full account, with the timeline, is in
+[`docs/vision.md`](docs/vision.md).
+
+| Pillar | The aim | Works today | Next |
+|---|---|---|---|
+| **The One Harness** | One harness that brings the coding-agent harnesses together: it starts your agents, gives each the rules that hold, records what each made and watches over all of them | Drives Claude Code: sessions with their roles and models, rules over MCP, what each made and the checks on it. Each session's tool calls are drawn as it works, the header names each write Relate confirms, and the page a session built is served and opened from the app. A session may run its tests (`npm test`, `node --test`, `dotnet test`, `pytest`) and reports the counts. Seen live on 7 and 8 December | Copilot and Codex live, after the submission |
+| **Shared memory, at every level** | What you teach one agent, every agent receives: rules, preferences, how you like to work, lessons; for the session, the task, the workspace and you | Rules, preferences and practices said in the chat: the session proposes, you approve, your words are kept as typed, and every later session receives them. Items for the workspace or for one task live in one Relate ledger; your personal preferences and practices, kept in your own Relate store, reach sessions in every workspace, marked personal. The Memory view shows them for the workspace, a task, a session and you, as a list or a graph. Seen live on 7 December; that run's memory is [a store you can query](demo/README.md#the-walkthroughs-memory). Approved rules travel with the repository as Markdown. A kept chat continued with the real Claude Code after the workspace was closed and opened again, on 8 December | Lessons. Memory across harnesses |
+| **The Overseer, on a leash** | Watches every session and does the managing you would do: notices stale rules, keeps the work moving on your plan, makes good use of your subscriptions. It acts only with your permission | Keeps sessions on your plan: when one stops with steps open, the Overseer sends the next step with your practices and its questions (KISS, DRY, SRP, the tests). You give it permission once, in Settings, for a workspace (or with Keep going for one session), five messages a session by default, revocable; every message is recorded as sent on your behalf. Seen live on 7 December (a script operated the app, on the owner's instruction): seven follow-ups, sent by itself; on 8 December it kept a session going through its plan while the session ran its own tests. Says when a session holds a rule that has since changed | Usage and hand-over live; finer permissions |
+
+**Measured, on 8 December:** with your four items in memory, 4 of 5 runs wrote unit tests and an integration test and loaded Relate as `RELATE-WASM.md` says; without them, 0 of 5. All 10 runs loaded Relate, in both arms: the difference is the tests. These count tests written: run under Node afterwards, their unit tests passed and no integration test did, because Node will not import Relate's browser build from its web address. Five runs a side is small; [the article](docs/articles/tell-it-once-measured.md), [the full table and its limits](docs/measures/w14-with-and-without.md), and [what each session left](docs/measures/w14-runs/).
+
+Windows today. The app is built for macOS on both Mac chips, cross-compiled on Windows; its window has not yet opened
+on a Mac, and its first run is on GitHub's Mac runner once the repository is public. The store queries and the app's
+headless replay check passed on GitHub's macOS and Linux runners on 5 December.
+
+**See it:** [the architecture at a glance](docs/images/architecture/architecture-constellate-3d-today.png) and [in full](docs/architecture.md), designed and built, drawn in Starchart, a visual notation for coding
+agents ([what each mark means](docs/design/agentic-workspace-visual-language.md));
+[Walk along with me](docs/walkthrough/README.md), a guide from install to the Overseer at work, with every picture
+taken from a live run; and its two reference guides, [the Constellate interface](docs/walkthrough/interface.md), every
+view, control and state, and [Starchart](docs/walkthrough/starchart.md), every mark and what it means.
 
 ---
 
@@ -145,7 +146,7 @@ Constellate keeps that record, the ledger, as a graph in a Relate store:
 | What | How |
 |---|---|
 | **Every delivery is recorded.** | Each time a session is given a rule, the graph keeps which session, which revision of the rule, when and how. |
-| **An agent may propose; only you permit.** | A proposed revision waits with its evidence. It becomes the rule's approved words only when you approve it in the app's input box, and the sentence is kept word for word. Agents have no tool that approves. |
+| **An agent may propose; only you permit.** | A proposed revision waits with its evidence. It becomes the rule's approved words only when you approve it (in the app, in the composer), and the sentence is kept word for word. In the public recording an agent proposed the sentence and the owner approved it as written, from the command line; the store keeps it as the rule's words, said by you, and the proposal itself in its event log. Agents have no tool that approves. |
 | **Stale work is one query.** | Change a rule, and you see every session that received only a replaced revision, with the files it wrote and their checks. |
 | **Every result has a way back.** | Select a passing check. A path runs to the file, the session, the delivery, the rule and the sentence it came from. |
 
@@ -220,8 +221,8 @@ flowchart LR
 Not in the picture: each entry of the event log (`SceneEvent`) points with `RECORDS` at the one node it recorded.
 
 **Who still holds a replaced rule, and what did they make?** A session "holds" a replaced rule when it received
-that revision and no newer one; nothing more is claimed. The path over `SUPERSEDES` has any length: a session
-that received the rule three revisions ago is found the same way.
+that revision and no newer one; nothing more is claimed. The pattern follows `SUPERSEDES` at any length; in the
+recorded run each rule has two revisions, so every chain it finds is one hop.
 
 ```cypher
 MATCH (:Decision {key: 'import.checkpoint'})-[:HEAD]->(current:Revision)-[:SUPERSEDES*1..]->(replaced:Revision)
@@ -296,7 +297,7 @@ Without Relate installed, this repository fetches the pinned 1.0.1 binary and ch
 PowerShell 7 (`pwsh`), on any system:
 
 ```bash
-alias relate="$(pwsh tools/relate/Get-Relate.ps1 | tail -1)"                              # bash, zsh
+RELATE="$(pwsh tools/relate/Get-Relate.ps1 | tail -1 | tr -d '\r')"; relate() { "$RELATE" "$@"; }   # bash, zsh, Git Bash
 ```
 
 ```powershell
@@ -352,7 +353,7 @@ The launcher checks what live mode needs, builds the app, makes a new empty Git 
 it. [`docs/setup-windows.md`](docs/setup-windows.md) has every step from a clean Windows 11 PC to a passing check,
 the spending limits and the commands the launcher runs. On 6 December 2026 the launcher's checks, its dry run and
 its startup check (`-VerifyStartup`: the store and the mind host start, no model runs) passed, and the app's window
-opened in live mode through it. Later that day the whole loop ran through it, with four Claude Code sessions, to a passing check ([log](docs/reviews/2026-12-06-live-take.md)); a script pressed the app's buttons. On 7 December the walkthrough in [Walk along with me](docs/walkthrough/README.md) ran through it live: three Claude Code sessions, your practices said once, and the Overseer keeping the sessions going under a workspace permission ([its memory](demo/README.md#the-walkthroughs-memory)). Paths 1, 2 and 4 use no model, and path 3 uses
+opened in live mode through it. Later that day the whole loop ran through it, with four Claude Code sessions, to a passing check ([log](docs/reviews/2026-12-06-live-take.md)); a script pressed the app's buttons. On 7 December the walkthrough in [Walk along with me](docs/walkthrough/README.md) ran through it live: three Claude Code sessions, your practices said once, and the Overseer keeping the sessions going under a workspace permission ([its memory](demo/README.md#the-walkthroughs-memory)); as on 6 December, a script pressed the buttons and typed the owner's words, on the owner's instruction. Paths 1, 2 and 4 use no model, and path 3 uses
 your own agent's. Which route ran when is under [What works today, and what comes next](#what-works-today-and-what-comes-next).
 ## What it found
 
@@ -421,7 +422,7 @@ parent (the stores call that link `MADE_UNDER`), not to anything an agent receiv
 | `.relate/store/` in the repository you work on | The live ledger, a Relate directory store | No |
 | `.mind/` in the repository you work on | Approved rules and their sentences, as a Relate Markdown store. This checkout holds none | Yes, there |
 | `demo/constellate-loop.rl` | The single-file Relate store of the recorded run | Yes |
-| `demo/queries/` | The four Cypher files for that store | Yes |
+| `demo/queries/` | Seven Cypher files: 01 to 05 for that store, 05 to 07 for the walkthrough's | Yes |
 | `demo/constellate-build.rl` | The single-file store of this repository's build, read from Git | Yes |
 | `demo/build-queries/` | The Cypher files for the build store | Yes |
 | `demo/outside/*.rl` | Three single-file stores: the instruction history of relatedb/relate, block/goose and browser-use | Yes |
@@ -439,8 +440,8 @@ parent (the stores call that link `MADE_UNDER`), not to anything an agent receiv
 | Stores and queries | Every committed store and every query on this page, on Relate 1.0.1 and 1.5.0, on Windows. The three loop queries and the keyless replay check on GitHub's Linux and macOS runners, 5 December ([Judge path](https://github.com/joslat/Constellate/actions/workflows/judge-path.yml)) | The bash lines on a real Mac: the workflow step that runs them first runs when this repository is public |
 | The explorer | Headless Chrome; its first-visit checks in WebKit 27.2 and Firefox 159 on Windows ([the check](docs/explore/test/check-other-browsers.mjs)); fits a 390 px screen | A real Mac or phone |
 | The desktop app | Windows x64: the replay, live mode's startup and window, the Memory view's *Git history* scope. Its 1,039 tests pass (8 December) | Its window on macOS or Linux; Copilot and Codex as harnesses |
-| The Overseer | Rule-based, no model: says when a session was delivered a revision that an approved one has since replaced ([on the public recording](docs/images/app/overseer-guidance.png)). Nine headless tests cover its one-time, permission-gated rule check | A person giving that permission in a live run. The model-backed overseer of the design is not built |
-| Tests | On 8 December, every project passed in one full run on this Windows PC (the app's 1,039 tests among them), and the app's tests passed on Linux in Docker (`tools/ci/Test-Linux.ps1`). The whole suite passed on GitHub's Linux runner on 5 December ([run](https://github.com/joslat/Constellate/actions/runs/47468992018), the `ubuntu-latest` job; the last time `CI` ran before the repository went private). On this Windows PC that day: 3,918 tests in ten projects; nine projects passed, and the hooks project, rerun with the pinned Relate binary set, had 19 failures of 910. Those 19 create symbolic links, which Windows permits only with a privilege this account does not have; they are left failing on purpose, not skipped. The desktop app's own tests, 851 on 6 December, all pass, with the store's 367, the mind host's 484 and the contracts' 465 | One Windows run of the whole solution with the binary set (about 50 minutes), and one with the symbolic-link privilege. GitHub's Windows and macOS runners: part of the suite fails there, for reasons not yet found ([baseline](docs/reviews/2026-12-05-baseline.md)) |
+| The Overseer | Rule-based, no model, two jobs. Plan follow-ups: when a session stops with plan steps open, it sends the next step with your practices, under the permission you give once in Settings; live on 7 and 8 December, the permission given by the operating script on the owner's instruction ([query 07](demo/README.md#the-walkthroughs-memory)). The stale-rule check: says when a session was delivered a revision that an approved one has since replaced ([on the public recording](docs/images/app/overseer-guidance.png)); nine headless tests cover its one-time, permission-gated send | Either permission given by a person on film; the stale-rule send in a live run; the model-backed Overseer of the design |
+| Tests | 8 December, the whole solution on this Windows PC, each project run alone: 4,372 passed, 0 failed, 28 skipped. By project: the app 1,039, hooks 1,047, the session recorder 591, the mind host 491, contracts 486, the store 374, budget 248, memory 59, checks 31, mind 6. The 19 skipped hooks tests create symbolic links, which this Windows account may not do; the app's 9 are marked skipped. The app's tests also passed on Linux in Docker (`tools/ci/Test-Linux.ps1`). The whole suite last ran on GitHub's Linux runner on 5 December, and passed ([run](https://github.com/joslat/Constellate/actions/runs/47468992018)) | The symbolic-link tests on Windows. GitHub's Windows and macOS runners: fixes for their known failures are merged, and they run again once the repository is public ([baseline](docs/reviews/2026-12-05-baseline.md)) |
 | Size | Built for a task or a week of work: the app limits its stores to about 20,000 entries, its own choice and not a limit of Relate. The build store has 14,740 | Larger histories: two outside repositories hold only commits since 1 September 2025 for that reason |
 
 The full account, with dates and what each check covered: [`docs/status.md`](docs/status.md).
@@ -452,7 +453,8 @@ File-level detail is in [`docs/reuse.md`](docs/reuse.md), and third-party notice
 - **Relate capabilities:** the command line, Bolt (`relate serve`), WebAssembly (`@relate/relate-wasm` 1.5.0, loaded
   from a pinned CDN address when a visitor runs Cypher in the explorer), MCP (`relate serve --mcp`), Cypher with
   variable-length and quantified path patterns, a directory store, the Markdown store format, single-file stores
-  made with `relate clone`, unique constraints, and vector search for optional local search on the live ledger.
+  made with `relate clone`, unique constraints, and a vector index for optional local memory search on the live ledger
+  ([`RelateMemoryIndex.cs`](src/Constellate.Memory/RelateMemoryIndex.cs); used only when a local embedding model is set, and in none of the committed stores).
 - **Earlier work:** AgentMemory.Neo4j and AgentMemory.Core 2.3.1 supply the memory library. AgentMemory.McpHost was
   exercised unchanged as a hook helper. AgentEval 1.0.0-rc.2 supplies published behavior assertions. Read-only
   reference projects informed patterns; no reference file was copied. The one file copied byte for byte is

@@ -1,8 +1,8 @@
 # What works and what does not, in detail
 
-The README has the short table. This page keeps the full account, as it stood on 6 December 2026.
+The README has the short table. This page keeps the full account, as it stood on 6 December 2026, with the test runs of 8 December.
 
-- **Works.** The loop has run live on Windows twice, each time with four Claude Code sessions: 23 of 24 rows before the
+- **Works.** The loop has run live on Windows three times, each time with four Claude Code sessions: 23 of 24 rows before the
   approved rule, 24 of 24 after, an unchanged control, and a path from the passing check to the exact sentence.
   - **18 November, Claude Sonnet, without the app's window.** An agent proposed the sentence and the owner approved
     it as written. This run is the public recording, the shipped store and the keyless replay
@@ -42,10 +42,10 @@ The README has the short table. This page keeps the full account, as it stood on
 - **Tests.** 3,918 tests on 5 December; a full run takes about 50 minutes on Windows. That day's full run, made
   without the pinned binary set, had 135 failures; with it set, the hooks project went to 19, all in the group that
   exercises symbolic links, and the full solution was not run again
-  ([baseline](docs/reviews/2026-12-05-baseline.md)). The desktop app's own tests, 781 on 6 December, all passed in the last full run; one earlier run that night had
+  ([baseline](docs/reviews/2026-12-05-baseline.md)). On 8 December the whole solution passed, each project run alone: 4,372 passed, 0 failed, 28 skipped (19 symbolic-link tests in hooks, 9 in the app), the desktop app's 1,039 among them. The app's tests, 781 on 6 December, all passed in that day's last full run; one earlier run that night had
   one failure, a temporary-folder cleanup race that passed when rerun. Point them at the pinned binary
   first: `$env:CONSTELLATE_RELATE_BINARY = pwsh tools/relate/Get-Relate.ps1 | Select-Object -Last 1`, then
-  `dotnet test Constellate.slnx -c Release`. The full-suite workflow (`CI`) is set to run on GitHub's Linux machine for every push; its Linux job last ran, and passed, on 5 December, before the repository went private. On GitHub's Windows and macOS machines part of the suite fails, for reasons not
+  `dotnet test Constellate.slnx -c Release`. The full-suite workflow (`CI`) runs only when started by hand, since 7 December, to save Actions minutes; its Linux job last ran, and passed, on 5 December, before the repository went private. On GitHub's Windows and macOS machines part of the suite fails, for reasons not
   yet found, so those two run only when the workflow is started by hand. `Judge path` is the workflow that checks
   what this page promises, on all three systems.
 - **Size.** Built for a task or a week of work. The app limits its own stores to about 20,000 entries; that is this
