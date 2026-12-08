@@ -8,9 +8,10 @@
      bin/ or obj/), with Git's line endings and executable bits, through a temporary index that leaves the real one alone.
      It is unpacked on the container's own file system (Linux semantics, not a Windows mount) and committed there once, so
      the copy is a Git checkout, as CI's is.
-  2. Uses mcr.microsoft.com/dotnet/sdk:10.0 (Ubuntu 24.04, as ubuntu-latest; an SDK of global.json's feature band; git and
-     pwsh included) and installs what ubuntu-latest has and the tests need: fontconfig and fonts-dejavu-core, whose DejaVu
-     Sans is Linux's default sans-serif there.
+  2. Uses mcr.microsoft.com/dotnet/sdk:10.0 (Ubuntu 24.04, as ubuntu-latest; an SDK of global.json's feature band; pwsh
+     included) and installs what ubuntu-latest has and the tests need: fontconfig and fonts-dejavu-core, whose DejaVu Sans is
+     Linux's default sans-serif there, and Git from the git-core PPA, as the runner has it (Ubuntu's own Git 2.43 has no
+     --no-lazy-fetch, which the product's Git reads pass).
   3. Acquires the pinned Relate with tools/relate/Get-Relate.ps1 (its SHA256 checked), as CI does, and sets
      CONSTELLATE_RELATE_BINARY.
   4. Runs the build and the tests as a user that is not root (runner, uid 1001), as GitHub's runner does: root ignores file
@@ -81,7 +82,10 @@ $container = @'
 set -euo pipefail
 export DEBIAN_FRONTEND=noninteractive
 apt-get update -qq >/dev/null
-apt-get install -y -qq --no-install-recommends fontconfig fonts-dejavu-core >/dev/null
+apt-get install -y -qq --no-install-recommends fontconfig fonts-dejavu-core software-properties-common gnupg >/dev/null
+# Git from the git-core PPA, as ubuntu-latest has it: Ubuntu's own 2.43 has no --no-lazy-fetch, which the product's Git reads pass.
+add-apt-repository -y ppa:git-core/ppa >/dev/null
+apt-get install -y -qq --no-install-recommends git >/dev/null
 id runner >/dev/null 2>&1 || useradd -m -u 1001 runner
 mkdir -p /work /results /cache/nuget /cache/relate
 tar -xf /in/source.tar -C /work
@@ -104,6 +108,7 @@ git init -q && git add -A && git -c user.name=snapshot -c user.email=snapshot@ex
   echo "system: $(uname -srm); $(. /etc/os-release && echo "$PRETTY_NAME")"
   echo "user: $(id)"
   echo "dotnet: $(dotnet --version); runtimes: $(dotnet --list-runtimes | tr '\n' ';')"
+  echo "git: $(git --version)"
   echo "sans-serif: $(fc-match sans-serif)"
   echo "monospace: $(fc-match monospace)"
   echo "source: working tree of $HEAD_COMMIT"

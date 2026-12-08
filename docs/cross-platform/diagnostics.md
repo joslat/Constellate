@@ -180,7 +180,7 @@ flags, two child processes' crash dumps with every test passed and exit code 0 r
 
 `tools/ci/Test-Linux.ps1` runs one test project (the App tests unless `-Project` names another) the way `ci.yml` does on
 ubuntu-latest, in Docker on this machine: the working tree as Git would commit it, in `mcr.microsoft.com/dotnet/sdk:10.0`
-(Ubuntu 24.04) with fontconfig and DejaVu, the pinned Relate from `Get-Relate.ps1`, a user that is not root, an init that
+(Ubuntu 24.04) with fontconfig, DejaVu and Git from the git-core PPA (as the runner has it), the pinned Relate from `Get-Relate.ps1`, a user that is not root, an init that
 reaps orphans, and CI's test flags. `-Filter` takes a `dotnet test` filter. It keeps the TRX files, the console log,
 `env.txt` and `summary.md` (this script's) in `-OutputDirectory`; its header says each step.
 
