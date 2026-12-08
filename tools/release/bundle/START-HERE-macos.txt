@@ -1,0 +1,63 @@
+Constellate for macOS, __CHIP__
+==============================================
+
+Constellate is a shared mind for coding agents, kept in a Relate store. This download holds the desktop app,
+Constellate.app, self-contained (no .NET to install for the recorded run), with the pinned Relate 1.0.1 binary
+inside it and a recorded run of four Claude Code sessions. It is for __CHIP__; the other download is for
+__OTHER__. It needs macOS 14 or newer; the PDF library inside declares macOS 15.0.
+
+
+The first open. The app is signed ad hoc and not notarised by Apple, so macOS blocks the first plain
+double-click. The reliable way, in Terminal, in this folder:
+
+    xattr -dr com.apple.quarantine .
+    open Constellate.app
+
+Without Terminal: on macOS 14, right-click (or Control-click) Constellate.app, choose Open, then Open in the
+dialog. On macOS 15 and later, double-click it, click Done on the warning, then in System Settings > Privacy &
+Security click "Open Anyway" and confirm. This way was not tried with the Relate binary inside the app; if the
+window then says that Relate is unavailable, use the Terminal lines above.
+
+
+1. The recorded run. No account, no key, no model.
+
+   Double-click Constellate.app (or ./constellate in Terminal, in this folder).
+
+   The window opens on the recorded run at the moment the fix passes: four Claude Code sessions, the rule
+   import.checkpoint, the importer that failed with 23 rows and the fix that passed with 24. The button
+   "Passed · 24 rows · Trace this result to the recorded sentence" lights the path from the check back to the
+   sentence a person approved. A replay is read-only: nothing you click approves anything. In Memory, the scope
+   "Git history" opens the stores inside the app, read-only.
+
+   To check the recorded run without a window, in Terminal, in this folder:
+
+    ./constellate --verify
+
+   It prints a JSON report: 22 recorded events, the check passed with 24 rows, the approved sentence, and last
+   "UiInitialized": false.
+
+
+2. Live, with your own Claude Code.
+
+   Live mode also needs Claude Code installed and signed in (run claude, then /login), Git, and the .NET 10 SDK,
+   because the app starts Claude Code sessions in a Git workspace, builds the code they write, and starts its
+   tool server with dotnet. In Terminal, in this folder:
+
+    ./constellate --live
+
+   It finds the three tools, says what is missing, and opens Constellate, which asks for the workspace: a Git
+   folder of yours, or a new, empty one. The sessions run on the account Claude Code is signed in with.
+
+
+What is here
+   Constellate.app     the app; Contents/Resources holds Relate 1.0.1 for macOS as released upstream (its
+                       SHA-256 is checked when the app starts it) and the stores derived from Git
+   constellate         the run script
+   notices/            the licences: Constellate (Apache-2.0), Relate, the libraries inside, the outside data
+
+Ask a store yourself, in Terminal, in this folder:
+    R=Constellate.app/Contents/Resources
+    $R/relate/__RELATE__ query -d $R/stores/constellate-loop.rl --read-only --markdown < $R/stores/queries/01-stale-work.cypher
+
+Run logs, for a bug report: ~/Library/Logs/Constellate
+Source, guides and issues: https://github.com/joslat/Constellate

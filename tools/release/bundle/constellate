@@ -1,0 +1,38 @@
+#!/bin/sh
+# Constellate, downloaded: the run script for Linux and macOS (tools/release/New-Bundle.ps1). See START-HERE.txt.
+#   ./constellate            opens the recorded run: no account, no key, no model
+#   ./constellate --verify   checks the recorded run without a window and prints the report
+#   ./constellate --live     opens a live workspace on a folder you choose, with your signed-in Claude Code
+# Any other arguments go to the app as they are.
+set -eu
+here=$(CDPATH='' cd -- "$(dirname -- "$0")" && pwd -P)
+if [ -d "$here/Constellate.app" ]; then base="$here/Constellate.app/Contents/MacOS"; else base="$here/app"; fi
+app="$base/Constellate.App"
+if [ ! -x "$app" ]; then
+  echo "constellate: $app is missing or not executable. Extract the whole download and start again." >&2
+  exit 1
+fi
+
+# The app takes no tool by name for a live session: each is passed as its real path, links resolved.
+real() {
+  found=$(command -v "$1" 2>/dev/null) || return 1
+  if command -v realpath >/dev/null 2>&1; then realpath "$found"; else readlink -f "$found"; fi
+}
+missing() { echo "constellate: $1" >&2; exit 1; }
+
+case "${1:-}" in
+  --verify)
+    exec "$app" --verify-replay --recording "$base/Story/recordings/first-live-claude/manifest.json" --moment Passing ;;
+  --live)
+    shift
+    real git >/dev/null || missing "Live mode needs Git. Install it with your package manager, then start again."
+    dotnet=$(real dotnet) || missing "Live mode needs the .NET 10 SDK (the dotnet command): the app builds the code the sessions write and starts its tool server with dotnet. See https://dot.net/download."
+    dotnet --list-sdks 2>/dev/null | grep -q '^10\.' || missing "Live mode needs the .NET 10 SDK; $dotnet lists none. See https://dot.net/download."
+    claude=$(real claude) || { [ -x "$HOME/.local/bin/claude" ] && claude=$(real "$HOME/.local/bin/claude"); } ||
+      missing "Claude Code (the claude command) was not found. Install it, run claude once and sign in with /login, then start again."
+    echo "Starting Constellate with $claude (sign in first: claude, then /login; not checked here)."
+    echo "Choose a workspace: a Git folder of yours, or a new, empty one. Close the window to stop."
+    exec "$app" --live --dotnet "$dotnet" --harness claude-code --claude-executable "$claude" "$@" ;;
+  *)
+    exec "$app" "$@" ;;
+esac
