@@ -43,6 +43,13 @@
     toggle.setAttribute('aria-pressed', String(paused));
     const label = $('.label', toggle);
     if (label) label.textContent = paused ? 'Play' : 'Pause';
+    // The icon says what a press does: a triangle while paused (press to play), two bars while it moves.
+    const icon = $('svg path', toggle);
+    if (icon) {
+      icon.setAttribute('d', paused ? 'M3.2 1.8 L10.4 6 L3.2 10.2 Z' : 'M3.5 2v8M8.5 2v8');
+      icon.setAttribute('fill', paused ? 'currentColor' : 'none');
+      icon.setAttribute('stroke', paused ? 'none' : 'currentColor');
+    }
     toggle.setAttribute('aria-label', paused ? 'Play the sky' : 'Pause the sky');
   }
 
