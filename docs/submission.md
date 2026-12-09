@@ -128,7 +128,7 @@ Details: `docs/reuse.md`.
 
 **Links.** Repository: https://github.com/joslat/Constellate . Explorer:
 https://joslat.github.io/Constellate/explore/?repo=relate . The recorded run, replayed:
-https://joslat.github.io/Constellate/explore/#loop . Video: added by the owner.
+https://joslat.github.io/Constellate/explore/#loop . The film: https://youtu.be/N8Gh-6vIb40 . Walk along with me: https://youtu.be/VALbFQPISd4 (11 minutes) and https://youtu.be/WHOOaZE6PFk (20 minutes).
 
 ## Open before submitting
 

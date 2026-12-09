@@ -22,7 +22,7 @@
 
 <table align="center">
 <tr>
-<td align="center" width="25%"><a href="https://joslat.github.io/Constellate/#film"><img src="docs/images/readme/film.jpg" width="170" alt="The film's first seconds: Starchart's marks gathered into the Constellate logo"><br><b>Watch the film</b></a><br><sub>Two minutes</sub></td>
+<td align="center" width="25%"><a href="https://youtu.be/N8Gh-6vIb40"><img src="docs/images/readme/film.jpg" width="170" alt="The film's first seconds: Starchart's marks gathered into the Constellate logo"><br><b>Watch the film</b></a><br><sub>Two minutes</sub></td>
 <td align="center" width="25%"><a href="https://joslat.github.io/Constellate/explore/?repo=relate"><img src="docs/images/readme/explorer.jpg" width="170" alt="The browser explorer on Relate's own repository"><br><b>Try it in your browser</b></a><br><sub>On Relate's own repository, nothing to install. Or <a href="https://joslat.github.io/Constellate/explore/#loop">replay the run</a></sub></td>
 <td align="center" width="25%"><a href="docs/setup-windows.md"><img src="docs/images/readme/install.jpg" width="170" alt="A terminal on a clean Windows PC: Claude Code signed in, then git clone of Constellate"><br><b>Install and set up</b></a><br><sub>A clean Windows PC to a passing check. Or <a href="docs/setup-with-your-agent.md">leave it to your agent</a></sub></td>
 <td align="center" width="25%"><a href="docs/walkthrough/README.md"><img src="docs/images/readme/walk.jpg" width="170" alt="The Timeline of a live run with real Claude Code"><br><b>Walk along with me</b></a><br><sub>From install to the Overseer at work</sub></td>
@@ -35,7 +35,7 @@
 </tr>
 </table>
 
-<p align="center"><sub>The video link is added with the submission. All of it as a site:
+<p align="center"><sub>On YouTube: <a href="https://youtu.be/N8Gh-6vIb40">the film</a> (2 min), <a href="https://youtu.be/VALbFQPISd4">the fast track</a> (11 min) and <a href="https://youtu.be/WHOOaZE6PFk">the full walkthrough</a> (20 min). All of it as a site:
   <a href="https://joslat.github.io/Constellate/">joslat.github.io/Constellate</a></sub></p>
 
 When did you last tell your coding agent to **continue**? To apply **the practices you like**, again? To tell

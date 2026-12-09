@@ -11,6 +11,8 @@ run unless they say otherwise ([shots.md](shots.md) gives each source), and its 
 [`demo/walkthrough.rl`](../../demo/walkthrough.rl), a Relate store you can query (part 13). A script pressed the
 buttons and typed into the boxes for me, so every sentence it approved is mine. When you do it, you type and press.
 
+Rather watch it first? The same run is on video: [the fast track](https://youtu.be/VALbFQPISd4), 11 minutes, or [every step at its real pace](https://youtu.be/WHOOaZE6PFk), 20 minutes.
+
 ![The Timeline at the end of my run: one lane for each of three Claude Code sessions, the items I approved above them and the files they wrote below](images/01-overview.png)
 
 ```mermaid
