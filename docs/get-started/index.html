@@ -16,9 +16,9 @@
 <meta property="og:image:height" content="720">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" type="image/svg+xml" href="../images/brand/logo/constellate-mark-small.svg">
-<link rel="stylesheet" href="../assets/site.css?v=20261209b">
+<link rel="stylesheet" href="../assets/site.css?v=20261209c">
 <script>document.documentElement.classList.add('js');</script>
-<script defer src="../assets/site.js?v=20261209b"></script>
+<script defer src="../assets/site.js?v=20261209c"></script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to the content</a>
@@ -268,13 +268,23 @@ pwsh <span class="nw">tools/relate/Get-Relate.ps1</span></code></pre>
 
   <section id="video" class="wrap" aria-labelledby="video-title">
     <h2 id="video-title">The install, on video</h2>
-    <p class="lead-in">From a clean Windows PC to the app: the first chapter of the full walkthrough, on YouTube.</p>
-    <a class="video-link" href="https://youtu.be/WHOOaZE6PFk?t=11">
-      <img src="../images/site/install-poster.jpg" width="1280" height="720" loading="lazy" decoding="async"
-        alt="A terminal on a clean Windows PC: claude --version, then git clone of Constellate">
-      <span class="ring" aria-hidden="true"><svg viewBox="0 0 26 26"><path d="M5 2 L23 13 L5 24 Z" fill="#f0efec"/></svg></span>
-      <span class="cap">Install and first steps<small>The full walkthrough on YouTube, from 0:11</small></span>
-    </a>
+    <p class="lead-in">From a clean Windows PC to the app: the first chapter of the full walkthrough. It plays here, from
+      the install; nothing loads from YouTube until you press play.</p>
+    <div class="video install" data-youtube="WHOOaZE6PFk" data-start="11" data-title="Install and first steps" data-length="the full walkthrough, from 0:11">
+      <div class="screen">
+        <a class="poster-btn" href="https://youtu.be/WHOOaZE6PFk?t=11" aria-label="Install and first steps: the full walkthrough on YouTube, from 0:11">
+          <img src="../images/site/install-poster.jpg" width="1280" height="720" loading="lazy" decoding="async"
+            alt="A terminal on a clean Windows PC: claude --version, then git clone of Constellate">
+          <span class="playc"><svg viewBox="0 0 26 26" aria-hidden="true"><path d="M5 2 L23 13 L5 24 Z" fill="#f0efec"/></svg></span>
+          <span class="here" aria-hidden="true">Play here</span>
+          <span class="shade"><span class="vt">Install and first steps</span><span class="dur">from 0:11</span></span>
+        </a>
+      </div>
+      <div class="vacts">
+        <button class="btn primary play-here" type="button" hidden><svg viewBox="0 0 26 26" aria-hidden="true"><path d="M5 2 L23 13 L5 24 Z" fill="currentColor"/></svg>Play here</button>
+        <a class="btn yt" href="https://youtu.be/WHOOaZE6PFk?t=11">Watch on YouTube</a>
+      </div>
+    </div>
   </section>
 </main>
 

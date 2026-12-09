@@ -454,13 +454,13 @@
   for (const v of $$('.video[data-youtube]')) {
     const id = youtubeId(v.dataset.youtube), poster = $('.poster-btn', v), here = $('.play-here', v);
     if (!id || !poster) continue;
-    const title = v.dataset.title || 'The video', length = v.dataset.length;
+    const title = v.dataset.title || 'The video', length = v.dataset.length, start = parseInt(v.dataset.start || '0', 10) || 0;
     if ('disabled' in poster) poster.disabled = false;
     poster.setAttribute('aria-label', `Play ${title.toLowerCase()} here${length ? `, ${length}` : ''}; loads YouTube`);
     const play = () => {
       if (!poster.isConnected) return;
       const f = document.createElement('iframe');
-      f.src = `https://www.youtube-nocookie.com/embed/${id}?autoplay=1&rel=0`;
+      f.src = `https://www.youtube-nocookie.com/embed/${id}?autoplay=1&rel=0${start > 0 ? `&start=${start}` : ''}`;
       f.title = title;
       f.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
       f.allowFullscreen = true;

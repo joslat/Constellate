@@ -255,23 +255,64 @@ table.data code { white-space: nowrap; }
 /* What you should see after a step: a real still of the app */
 .steps .picture { margin: 14px 0 4px; max-width: 760px; }
 .steps .picture.narrow { max-width: 600px; }
-/* The install video's poster, linking to the home page where the videos live */
-.video-link {
-  position: relative; display: block; max-width: 640px; overflow: hidden; border-radius: 14px; border: 1px solid var(--line);
-  background: #0b1322; text-decoration: none; color: var(--text); box-shadow: 0 30px 80px rgba(0, 0, 0, .4);
+/* Videos: a poster that is a link to YouTube, which site.js turns into a player on the page (home and Get started). */
+.video { margin: 0; }
+.poster-btn {
+  position: relative; display: block; width: 100%; aspect-ratio: 16 / 9; padding: 0; margin: 0; overflow: hidden;
+  border-radius: 16px; border: 1px solid rgba(255, 255, 255, .08); background: #0b1322; color: var(--text);
+  box-shadow: 0 40px 120px rgba(0, 0, 0, .45); font: inherit; text-align: left; cursor: pointer;
 }
-.video-link img { display: block; width: 100%; height: auto; filter: brightness(.82); transition: filter .3s ease; }
-.video-link .ring {
-  position: absolute; left: 50%; top: 44%; width: 64px; height: 64px; margin: -32px 0 0 -32px; border-radius: 50%; display: grid; place-items: center;
-  background: rgba(11, 19, 34, .55); border: 1.5px solid rgba(240, 239, 236, .8);
+.poster-btn:disabled { cursor: default; }
+a.poster-btn { text-decoration: none; }
+.poster-btn img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; filter: brightness(.9); transition: transform .4s ease, filter .4s ease; }
+.poster-btn:not(:disabled):hover img, .poster-btn:not(:disabled):focus-visible img { transform: scale(1.02); filter: brightness(1); }
+.here {
+  position: absolute; left: 50%; top: calc(46% + 62px); transform: translateX(-50%); white-space: nowrap; padding: 7px 14px; border-radius: 999px;
+  background: rgba(8, 12, 24, .72); border: 1px solid rgba(255, 255, 255, .16); font-weight: 600; font-size: .92rem; color: var(--text);
 }
-.video-link .ring svg { width: 20px; height: 20px; margin-left: 3px; }
-.video-link .cap {
-  position: absolute; left: 0; right: 0; bottom: 0; padding: 40px 18px 14px; font-weight: 650;
-  background: linear-gradient(180deg, transparent, rgba(8, 12, 24, .9));
+/* Positioned, so the poster's deep shadow (the poster is positioned too) does not paint over the buttons. */
+.vacts { position: relative; z-index: 1; display: flex; flex-wrap: wrap; gap: 10px 12px; justify-content: center; margin-top: 18px; }
+.vacts .btn { font: inherit; font-weight: 600; cursor: pointer; }
+.vacts .btn[hidden] { display: none; }
+.vacts .btn.primary { background: #f0efec; color: #0f1626; border-color: #f0efec; }
+.vacts .btn.primary:hover, .vacts .btn.primary:focus-visible { background: #ffffff; border-color: #ffffff; }
+.vacts .btn svg { width: 14px; height: 14px; }
+.vacts .btn.yt::after { content: " \2197"; }
+.shade {
+  position: absolute; left: 0; right: 0; bottom: 0; height: 40%; display: flex; align-items: flex-end; justify-content: space-between; gap: 12px;
+  padding: 0 22px 18px; background: linear-gradient(180deg, transparent, rgba(8, 12, 24, .85));
 }
-.video-link .cap small { display: block; font-weight: 400; color: var(--text-2); font-size: .88rem; }
-.video-link:hover img, .video-link:focus-visible img { filter: brightness(1); }
+.vt { font-size: 20px; font-weight: 650; line-height: 1.2; }
+.dur { font: 600 .8rem/1 var(--mono); padding: 6px 9px; border-radius: 6px; background: rgba(8, 12, 24, .8); border: 1px solid rgba(255, 255, 255, .14); }
+.playc {
+  position: absolute; left: 50%; top: 46%; width: 84px; height: 84px; margin: -42px 0 0 -42px; border-radius: 50%; display: grid; place-items: center;
+  background: rgba(11, 19, 34, .55); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); box-shadow: inset 0 0 0 1.5px #f0efec;
+  transition: transform .4s ease, box-shadow .4s ease;
+}
+.playc svg { width: 26px; height: 26px; margin-left: 4px; }
+.poster-btn:not(:disabled):hover .playc, .poster-btn:not(:disabled):focus-visible .playc { transform: scale(1.08); box-shadow: inset 0 0 0 1.5px #f0efec, 0 0 24px rgba(143, 227, 232, .35); }
+.poster-btn:disabled .playc { background: rgba(11, 19, 34, .4); box-shadow: none; border: 1.5px dashed rgba(240, 239, 236, .6); }
+.poster-btn:disabled .playc svg { opacity: .5; }
+.soon {
+  position: absolute; left: 50%; top: calc(46% + 50px); transform: translateX(-50%); white-space: nowrap; padding: 6px 11px; border-radius: 999px;
+  background: rgba(8, 12, 24, .78); font: 600 .74rem/1 var(--mono); letter-spacing: .06em; color: var(--text-2);
+}
+.poster-btn:not(:disabled) .soon { display: none; }
+.screen iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+/* The frame keeps its own 16:9 shape: when the player replaces the poster, it must not collapse to no height. */
+.screen { position: relative; aspect-ratio: 16 / 9; border-radius: 16px; overflow: hidden; background: #0b1322; }
+/* The install video on Get started: one card, at the text's width. */
+.video.install { max-width: 760px; }
+.video.install .vacts { justify-content: flex-start; }
+@media (max-width: 759px), (max-height: 520px) {
+  .playc { width: 56px; height: 56px; margin: -28px 0 0 -28px; }
+  .playc svg { width: 18px; height: 18px; }
+  .soon { top: calc(46% + 34px); }
+  .here { display: none; }
+  .vacts { margin-top: 12px; }
+  .vacts .btn { min-height: 44px; padding: 8px 16px; font-size: .95rem; }
+  .shade { height: 55%; background: linear-gradient(180deg, transparent, rgba(8, 12, 24, .94) 70%); padding: 0 16px 14px; }
+}
 
 /* Starchart: the grammar and the marks */
 .grammar { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr)); }
