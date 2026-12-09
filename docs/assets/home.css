@@ -336,3 +336,17 @@ svg.marks { position: absolute; inset: 0; width: 100%; height: 100%; overflow: v
 .ov-leash svg { flex: none; width: 30px; height: 30px; margin-top: 1px; }
 .ov-leash b { color: var(--text); }
 @media (max-width: 899px) { .ov { grid-template-columns: minmax(0, 1fr); gap: 28px; } }
+
+/* Memory: the graph first and large, the four levels, then the other views. */
+.mem-graph { margin: 30px 0 0; }
+.mem-graph img { display: block; width: 100%; height: auto; border-radius: 14px; border: 1px solid rgba(255, 255, 255, .08); box-shadow: 0 30px 90px rgba(0, 0, 0, .45); }
+.mem-graph figcaption, .mem-views figcaption { margin-top: 10px; font-size: .9rem; color: var(--text-3); }
+.mem-levels { list-style: none; padding: 0; margin: 28px 0 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
+.mem-levels li { padding: 14px 16px; border-radius: 12px; border: 1px solid var(--line); background: rgba(17, 26, 46, .6); color: var(--text-2); font-size: .95rem; line-height: 1.45; }
+.mem-levels b { display: block; color: var(--text); font-size: 1.05rem; margin-bottom: 4px; }
+.mem-views { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; margin: 24px 0 18px; }
+.mem-views figure { margin: 0; }
+.mem-views img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; object-position: top left; border-radius: 10px; border: 1px solid rgba(255, 255, 255, .08); }
+.mem-views b { color: var(--text); }
+@media (max-width: 899px) { .mem-levels { grid-template-columns: repeat(2, minmax(0, 1fr)); } .mem-views { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 480px) { .mem-levels { grid-template-columns: minmax(0, 1fr); } }

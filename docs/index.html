@@ -16,8 +16,8 @@
 <meta property="og:image:height" content="720">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" type="image/svg+xml" href="images/brand/logo/constellate-mark-small.svg">
-<link rel="stylesheet" href="assets/site.css?v=20261209e">
-<link rel="stylesheet" href="assets/home.css?v=20261209e">
+<link rel="stylesheet" href="assets/site.css?v=20261209f">
+<link rel="stylesheet" href="assets/home.css?v=20261209f">
 <script>
   // js: the script runs. motion: the system welcomes motion. seen: the entrance already played in this session.
   (function () {
@@ -27,7 +27,7 @@
     addEventListener('load', function () { setTimeout(function () { if (!window.constellateSite) d.classList.remove('motion'); }, 200); });
   })();
 </script>
-<script defer src="assets/site.js?v=20261209e"></script>
+<script defer src="assets/site.js?v=20261209f"></script>
 </head>
 <body class="home">
 <a class="skip" href="#main">Skip to the content</a>
@@ -255,6 +255,42 @@
       </div>
     </div>
   </section>
+  <section id="memory" aria-labelledby="memory-title">
+    <div class="wrap">
+      <div class="hhead rise">
+        <svg class="hmark" viewBox="-17 -17 34 34" aria-hidden="true"><circle class="hb" r="16" fill="url(#h-white)"/><circle class="o" pathLength="1" r="11" stroke="#ffffff"/><circle r="4" fill="#ffffff"/></svg>
+        <h2 id="memory-title">Memory, at every level</h2>
+      </div>
+      <p class="lead rise">Each item is a sentence you approved, kept word for word, at the level you choose. Relate holds
+        all of it as one graph, and the graph is where you see it.</p>
+      <figure class="mem-graph rise">
+        <a href="images/app/memory-graph.png"><img src="images/site/memory-view-graph.jpg" width="1400" height="876" loading="lazy" decoding="async"
+          alt="The Memory view as a graph: the workspace, its rules and their revisions, the delivery each session received, the sessions Importer, Control, Proposer and Fixer, the files they wrote, and the check that passed with 24 rows, its card open beside it"></a>
+        <figcaption>Memory as the graph, on the recorded run: the rules and their revisions, which session received which,
+          what each made, and the passing check with its card open.</figcaption>
+      </figure>
+      <ul class="mem-levels">
+        <li class="rise"><b>Session</b>This chat: what one session was given, packet by packet, and what it made.</li>
+        <li class="rise"><b>Task</b>This task only: a rule kept for the task at hand.</li>
+        <li class="rise"><b>Workspace</b>This project: every session here receives it, shared with the repository in <code>.mind/</code>.</li>
+        <li class="rise"><b>Personal</b>All your projects: your home store, outside every workspace; each one gets a read-only copy.</li>
+      </ul>
+      <div class="mem-views">
+        <figure class="rise"><a href="walkthrough/images/13-memory-workspace-list.png"><img src="images/site/memory-view-list.jpg" width="960" height="540" loading="lazy" decoding="async"
+          alt="Memory as a list at the Workspace scope: the project rule and the rule for this task, approved here, then two items from your personal memory, a practice and a preference, as read-only copies"></a>
+          <figcaption><b>List.</b> Each item with its level and your words.</figcaption></figure>
+        <figure class="rise"><a href="walkthrough/images/19-memory-mixed.png"><img src="images/site/memory-view-mixed.jpg" width="960" height="540" loading="lazy" decoding="async"
+          alt="Memory as mixed: the graph on the left and its records as a list on the right, with the selected revision's card"></a>
+          <figcaption><b>Mixed.</b> The graph beside its records.</figcaption></figure>
+        <figure class="rise"><a href="walkthrough/images/15-memory-personal.png"><img src="images/site/memory-view-personal.jpg" width="960" height="540" loading="lazy" decoding="async"
+          alt="Memory at the Personal scope: the home store, its two personal rules, and the workspaces it has seen"></a>
+          <figcaption><b>Personal.</b> Your home store: your rules, and the workspaces it has seen.</figcaption></figure>
+      </div>
+      <p class="go-row rise"><a class="go" href="https://github.com/joslat/Constellate/blob/main/docs/walkthrough/README.md#9-the-memory-in-the-list-mixed-and-graph-views">Walk along with me, part 9</a>
+        <a class="go" href="relate/">How it is kept in Relate</a></p>
+    </div>
+  </section>
+
   <section id="overseer" aria-labelledby="overseer-title">
     <div class="wrap">
       <div class="hhead rise">
