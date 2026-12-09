@@ -4,101 +4,29 @@ Starchart is our visual language for coding agents at work: how Constellate draw
 made with it, and where each rule came from. Designed by Jose Luis Latorre Millas for Constellate, with help from Claude
 and other AI models in polishing its visual metaphors. Its full design is
 [the visual language](../design/agentic-workspace-visual-language.md); this guide is what the app draws of it today,
-mark by mark, and where each mark appears. The window around the marks has a guide of its own,
-[the Constellate interface](interface.md); the walkthrough's [legend](README.md#2-the-legend-every-mark-first) has an
-enlarged icon for most marks.
+mark by mark.
 
-The rule this guide holds to is the app's: **draw only what was observed**. What was not observed is drawn dashed or
-said as *not reported*; no number is made up.
+Its rule is short: **matter says what, light says who**. A mark's shape says what kind of thing it is; its colour says
+who caused it. And it draws only what was observed: what was not is dashed, or says *not reported*. No number is made
+up.
 
-**Pictures.** Every picture is a real still or frame of the app. Three kinds are used, and each picture says which: the
-live run of 8 December 2026 (real Claude Code, workspace `what-can-i-cook`), the walkthrough's live run of 7 December
-(workspace `take-8dec-b`), and the app on 5 December replaying the recorded live Claude Code run of 18 November (the
-checkpoint story, [its provenance](../../demo/recordings/first-live-claude/README.md)); that last is an earlier build,
-whose header and rail differ a little from today's. The icons in the tables are the walkthrough's, cut from stills of the
-7 December run and enlarged pixel for pixel. [The list at the end](#where-the-pictures-come-from) gives every source.
+![The Timeline at the end of the 7 December run, with nine numbered callouts: a session, a delivery, a task request, your sentences, file versions, the Overseer's message, a burst of tool calls, what was recorded of a command, and an item approved by you](images/39-starchart-timeline.png)
 
-## The map
+*The Timeline at the end of the walkthrough's live run of 7 December, each kind of mark numbered. Every picture in this
+guide is a real still of the app; each caption says which run, and [the list at the end](#where-the-pictures-come-from)
+gives every source.*
 
-Where Starchart is drawn, then every mark, as a tree. Each name opens its section.
+[The grammar](#the-grammar) · [Where it is drawn](#where-it-is-drawn) · [The marks](#the-marks) · [Motion](#motion) ·
+[Read a picture](#read-a-picture)
 
-- [The grammar](#the-grammar)
-  - [Shape says what](#shape-says-what)
-  - [Light says who](#light-says-who)
-  - [A dashed line is not settled](#a-dashed-line-is-not-settled)
-  - [Place says when and which way](#place-says-when-and-which-way)
-- [Where it is drawn](#where-it-is-drawn)
-  - [The header](#the-header)
-  - [The Workspace canvas](#the-workspace-canvas)
-  - [The Timeline](#the-timeline)
-  - [The Memory graph](#the-memory-graph)
-  - [The chat and the lists](#the-chat-and-the-lists)
-- [The marks](#the-marks)
-  - [Session](#session): the hexagon, its ring, its working arcs and tool name
-  - [Item and revision](#item-and-revision): the diamond, and its basis (said by you, an assumption, observed)
-  - [Proposal](#proposal): dashed, amber
-  - [Replaced revision](#replaced-revision)
-  - [Delivery](#delivery): tool returned, hook returned, sent by you
-  - [Stale work](#stale-work)
-  - [File](#file)
-  - [Check](#check)
-  - [Your sentence](#your-sentence)
-  - [The path back to your words](#the-path-back-to-your-words)
-  - [The Overseer's message](#the-overseers-message)
-  - [Commands and what was recorded of them](#commands-and-what-was-recorded-of-them)
-  - [Task](#task)
-  - [Words a session said](#words-a-session-said)
-  - [Tool calls](#tool-calls)
-  - [Personal items](#personal-items)
-  - [Task and session scope](#task-and-session-scope)
-  - [Selection](#selection)
-  - [Not reported](#not-reported)
-- [Motion](#motion), and what Less motion changes
-- [Why it is drawn this way](#why-it-is-drawn-this-way)
-- [Read a picture](#read-a-picture)
-- [In the design, not drawn yet](#in-the-design-not-drawn-yet)
-- [Where the pictures come from](#where-the-pictures-come-from)
-
-```mermaid
-mindmap
-  root((Starchart))
-    Grammar
-      Shape says what
-      Light says who
-      Dashed is not settled
-      Place says when
-    Where
-      Header
-      Workspace canvas
-      Timeline
-      Memory graph
-      Chat and lists
-    Marks
-      Session
-      Item and revision
-      Proposal
-      Delivery
-      Stale work
-      File
-      Check
-      Your sentence
-      Path to your words
-      Overseer
-      Task
-      Tool calls
-      Personal items
-    Motion
-    Why
-    Read a picture
-```
+The window around the marks has its own guide, [the Constellate interface](interface.md).
+[Walk along with me](README.md#2-the-legend-every-mark-first) opens with the marks you meet first.
 
 ## The grammar
 
-Its rule is short: **matter says what, light says who**.
-
 ### Shape says what
 
-A kind of thing keeps its shape in every view.
+A kind of thing keeps its shape in each view, whoever made it.
 
 | Kind | Workspace canvas | Timeline | Memory graph |
 |---|---|---|---|
@@ -116,7 +44,8 @@ A kind of thing keeps its shape in every view.
 
 ### Light says who
 
-Colour says who caused a thing, and has few other meanings.
+Colour says who caused a thing, and has few other meanings. It never changes with what it is on: Claude Code is orange
+on a hexagon, a lane, a node and a write.
 
 | Colour | Means |
 |---|---|
@@ -129,8 +58,9 @@ Colour says who caused a thing, and has few other meanings.
 | Red | A failure, and nothing else |
 | Grey | Neither you nor a session; a replaced revision on the Timeline |
 
-A harness keeps its colour in every view, and also has its monogram, so colour is never the only sign. Claude Code is
-the harness the app drives live today; GitHub Copilot and Codex are next, and their colours are kept for them.
+Amber and red are not harness colours, so neither can be mistaken for one. A harness also has its monogram, so colour
+is never the only sign. Claude Code is the harness the app drives live today; GitHub Copilot and Codex are next, and
+their colours are kept for them.
 
 ### A dashed line is not settled
 
@@ -138,13 +68,31 @@ Dashed means not settled: a proposal, an agent's assumption, a session whose end
 return was not reported, a usage reading that is not reported, the SUPERSEDES arrow of a revision that replaced another.
 Solid means recorded and settled.
 
+A calm screen must not be read as good news it does not hold. So a delivery is drawn as given, not as read; an agent's
+assumption is dashed; a missing end stays dashed, not closed.
+
 ### Place says when and which way
 
-- **Time runs left to right.** On the Timeline to scale; on the Workspace canvas the trail gives the order of sessions,
-  not to scale.
-- **Above a session is what it was given; below it is what it made.** The canvas says so under it: *Above: what a session
-  was given. Below: what it made.* On the Timeline the items and your words have lanes above the sessions.
-- **Arrows point from source to target** in the graph.
+Time runs left to right: to scale on the Timeline, and in the order of sessions, not to scale, on the Workspace canvas.
+Above a session is what it was given and below it is what it made, so cause reads top to bottom; the canvas says so
+under it, *Above: what a session was given. Below: what it made.* On the Timeline the items and your words have lanes
+above the sessions. In the graph, arrows point from source to target.
+
+Your words are white, and they end every path: the path from a result runs back to the sentence you typed.
+
+### Why it is drawn this way
+
+Each view answers one question, and Starchart is drawn so that the answer is a glance, not a reading.
+
+| The question | Where the answer is |
+|---|---|
+| Who is at work now, and on what? | A hexagon with turning arcs and a tool's name |
+| What was this session given before it wrote? | Above it on the canvas; on its lane, the ▽ before the ○ |
+| Does anything wait on me? | Amber: a dashed diamond, an amber ring, the banner |
+| Who worked from a rule that has since changed, and what did they make? | Amber lines, **received R1**, amber files; **Only replaced deliveries** |
+| Where did this result come from? | Select it: the white path back to your sentence |
+| Who did this? | Its colour: the harness's, white for you, violet for the Overseer |
+| How sure is the record? | Solid is recorded; dashed is not settled; *not reported* where nothing was observed |
 
 ## Where it is drawn
 
@@ -153,6 +101,7 @@ Solid means recorded and settled.
 <table>
 <tr><th>Mark</th><th>Means</th></tr>
 <tr><td width="320"><img src="images/legend/hdr-harnesses.png" alt="CX in green, CC in orange, CP in blue, joined to an arrow"></td><td>The three harnesses in their colours, joined to the mind host. A key to the colours: they do not light up or dim</td></tr>
+<tr><td width="320"><img src="images/legend/hdr-mindhost.png" alt="Mind host, with the app's mark"></td><td><strong>Mind host</strong>: the part of Constellate that serves the sessions their four tools and is the only writer of the ledger</td></tr>
 <tr><td width="320"><img src="images/legend/hdr-relate.png" alt="The arrow into the Relate mark"></td><td>Mind host → Relate: the path every write takes</td></tr>
 <tr><td width="320"><img src="images/legend/hdr-write.png" width="320" alt="A dot on the arrow into Relate, and the write line"></td><td><strong>A write, confirmed.</strong> A dot runs along the arrow in the colour of who caused the write (the harness's colour, white for you, grey for neither), the Relate mark rings once, and a line names the store and the write for about three seconds</td></tr>
 <tr><td width="320"><img src="images/legend/hdr-usage.png" alt="CC, not reported, with a dashed meter"></td><td>The usage meter, dashed when nothing was read</td></tr>
@@ -166,29 +115,33 @@ made below. This picture is from the recorded checkpoint story, replayed: three 
 
 ![The Workspace canvas at the moment a proposal waits: R1, an assumption, dashed; R2, a recorded proposal, dashed amber with a line to Proposer; Proposer large in an amber ring; Importer and Control small; ImportBatch.cs and SummaryExport.cs below; a failed check under ImportBatch.cs](images/starchart/workspace-proposal-waits.png)
 
-*A proposal waits: R1 is the rule the sessions were given, an assumption, so its diamond is dashed. R2 is a proposal,
+*A proposal waits. R1, the rule the sessions were given, is an assumption, so its diamond is dashed. R2 is a proposal,
 dashed and amber (selected, so it is boxed), with an amber dashed line, **proposes**, to the session that proposed it.
-That session's end is not reported, so it is large and ringed, and the ring is amber because something of it waits on you.
-The two sessions that ended are small. Below: the files they wrote, and the importer's check, × Failed · 23 rows. The app
+That session's end is not reported, so it is large and ringed, and the ring is amber because something of it waits on
+you. The two sessions that ended are small. Below are their files and the importer's check, × Failed · 23 rows. The app
 on 5 December replaying the run of 18 November, at 08:16:14 UTC.*
 
-In a workspace of your own, this version draws the sessions, their files and their checks on the canvas, and draws the
-items and deliveries on the Timeline and in the Memory graph; the item diamond above the trail, with its delivery lines,
-is drawn for the checkpoint demo's rule. The runs of 7 and 8 December opened the Workspace view on its task list, so no
-still of their canvas is shown.
+In a workspace of your own, this version draws the sessions, their files and their checks on the canvas; items and
+deliveries go on the Timeline and in the Memory graph. The item diamond above the trail, with its delivery lines, is
+drawn for the checkpoint demo's rule.
 
 ### The Timeline
 
 Time left to right, in UTC. The lanes: **You**, the words of each author, one lane for each item, one lane for each
-session. The Timeline's own key runs under it, in the app's words: ▭ task request, ▽ delivery, ○ file observation, □ check,
-◎ your sentence, ● other captured words, ◇ proposal (dashed); the tool call, ◆ session command, ▣, ◈, A and R join it
-once one is drawn.
+session. The Timeline's own key runs under it, in the app's words: ▭ task request, ▽ delivery, ○ file observation, □
+check, ◎ your sentence, ● other captured words, ◇ proposal (dashed); the tool call, ◆ session command, ▣, ◈, A and R
+join it once one is drawn.
 
 ![The Timeline after Coding 1 stopped: the task request on the You lane, Coding 1's dashed lane with four dashed amber diamonds, its tool calls under the lane, and the ring of PLAN.md](images/starchart/timeline-proposals.png)
 
-*Coding 1 has stopped with four proposals: ▭ on the You lane is the brief; Coding 1's line is dashed up to the clock, its
-end not reported; the four dashed amber diamonds are its proposals; the orange beads under the line are its tool calls;
-the ring is `PLAN.md`. 8 December, 10:49:00 UTC.*
+*Coding 1 has stopped with four proposals: ▭ on the You lane is the brief; Coding 1's line is dashed up to the clock,
+its end not reported; the four dashed amber diamonds are its proposals; the orange beads under the line are its tool
+calls; the ring is `PLAN.md`. 8 December, 10:49:00 UTC.*
+
+<table>
+<tr><th>Mark</th><th>Means</th></tr>
+<tr><td width="200"><img src="images/legend/tl-clock.png" width="70" alt="A vertical line where two white bars and an orange dashed line end"></td><td><strong>The clock line</strong>: the moment the clock shows. At the latest moment, the bars of items still in force and the lines of sessions without a reported end reach it</td></tr>
+</table>
 
 ### The Memory graph
 
@@ -200,22 +153,27 @@ relationships. **Node legend** and **Relationship legend**, at its foot, name th
 *The memory after the four approvals of 8 December: **W** the workspace, its four items **D** and the task **T**; each
 item's head revision **R1 · current**; the recorded words **“** they were made from; **S** Coding 1, in Claude Code's
 orange, with its harness **CC** and the file **A** `PLAN.md` it produced. The selected revision has a white ring and a
-blue glow, and its relationships are blue; its card is open on the right. Frame at 188 s of the 8 December recording.*
+blue glow, its relationships are blue, and its card is open on the right. Frame at 188 s of the 8 December recording.*
 
-| Node | Means | Colour |
-|---|---|---|
-| **W** | The workspace | Grey |
-| **T** | A task | Grey |
-| **D** | A decision: an item, named by its key | White |
-| **R** | A revision: an item's words at one moment | White; amber when replaced or waiting on you |
-| **P** | A packet: what a tool returned to a session, one or more revisions | Green |
-| **S** | A session | Its harness's colour |
-| **CC**, **CP**, **CX** | The harness | Its colour |
-| **A** | A file version | Grey |
-| **✓**, **×** | A check | Green when passed, red when failed |
-| **“** | Recorded words, for example the sentence a revision was made from | Grey |
+| | Node | Means | Colour |
+|---|---|---|---|
+| <img src="images/legend/g-workspace.png" width="38" alt="A grey circle with W"> | **W** | The workspace | Grey |
+| <img src="images/legend/g-task.png" width="38" alt="A grey circle with T"> | **T** | A task | Grey |
+| <img src="images/legend/g-decision.png" width="38" alt="A white circle with D"> | **D** | A decision: an item, named by its key | White |
+| <img src="images/legend/g-revision.png" width="38" alt="A white circle with R"> | **R** | A revision: an item's words at one moment | White; amber when replaced or waiting on you |
+| <img src="images/legend/g-packet.png" width="38" alt="A green circle with P"> | **P** | A packet: what a tool returned to a session, one or more revisions | Green |
+| <img src="images/legend/g-session.png" width="38" alt="An orange circle with S"> | **S** | A session | Its harness's colour |
+| <img src="images/legend/g-harness.png" width="38" alt="An orange circle with CC"> | **CC**, **CP**, **CX** | The harness | Its colour |
+| <img src="images/legend/g-artifact.png" width="38" alt="A grey circle with A"> | **A** | A file version | Grey |
+| | **✓**, **×** | A check | Green when passed, red when failed |
+| <img src="images/legend/g-words.png" width="38" alt="A grey circle with a quotation mark"> | **“** | Recorded words, for example the sentence a revision was made from | Grey |
 
-| Relationship | Means, in the app's words |
+<img src="images/legend/g-edge.png" alt="A blue line labelled proposed by, ending in an arrow">
+
+A relationship is an arrow from source to target, labelled in plain words (*has task*, *proposed by*, *derived from*).
+Their names and meanings, in the app's words:
+
+| Relationship | Means |
 |---|---|
 | `HAS_TASK` | The task is recorded in this workspace |
 | `HAS_DECISION` | The decision belongs to this workspace |
@@ -232,16 +190,23 @@ blue glow, and its relationships are blue; its card is open on the right. Frame 
 | `COMPLETION_EVIDENCE` | The user selected this evidence when finishing the task |
 | `DERIVED_FROM` | The revision is linked to these exact recorded words |
 
-On the graph the relationships are labelled in plain words (*has task*, *proposed by*, *derived from*). At the Personal
-scope the graph is your home store: **Personal rule** (a sentence you chose to keep, stored word for word), **Promoted
-revision** (the rule key, revision and words it came from), and **Workspace** (one this home has seen), joined by
-`HAS_INSTANCE` and `FROM_WORKSPACE`.
+At the Personal scope the graph is your home store: **Personal rule** (a sentence you chose to keep, stored word for
+word), **Promoted revision** (the rule key, revision and words it came from), and **Workspace** (one this home has
+seen), joined by `HAS_INSTANCE` and `FROM_WORKSPACE`.
 
 ### The chat and the lists
 
-The Conversation tab and the Memory lists use the same colours and glyphs: your bubbles green on the right, the session's
-blue on the left with a stripe in its harness's colour, the Overseer's violet on your side with a dashed violet line; a
-◇ before each item's key in the Memory list. [The interface guide](interface.md#conversation) describes them.
+The Conversation tab and the Memory lists use the same colours and glyphs; a ◇ stands before each item's key in the
+Memory list. [The interface guide](interface.md#conversation) describes the chat.
+
+<table>
+<tr><th>Mark</th><th>Means</th></tr>
+<tr><td width="420"><img src="images/legend/chat-you.png" width="420" alt="A green bubble: Task brief, What can I cook?"></td><td>Yours, on the right, green: here the task brief</td></tr>
+<tr><td width="420"><img src="images/legend/chat-agent.png" width="420" alt="A blue bubble with an orange stripe: Claude Code, I wrote the plan"></td><td>The session's, on the left, blue, with a stripe in its harness's colour</td></tr>
+<tr><td width="420"><img src="images/legend/chat-working.png" width="420" alt="A smaller bubble: Claude Code, while working"></td><td>What it said while it worked: smaller and quieter</td></tr>
+<tr><td width="420"><img src="images/legend/chat-overseer.png" width="420" alt="A violet bubble with a dashed violet line: Overseer, sent on your behalf, under your workspace permission, 1 of 5 for this session"></td><td>The Overseer's, on your side, violet, with a dashed violet line (see <a href="#the-overseers-message">its section</a>)</td></tr>
+<tr><td width="420"><img src="images/legend/chat-call.png" width="420" alt="list_decisions, 20:12:15, returned 20:12:15"></td><td>A tool call: its name, when it was called and when it returned</td></tr>
+</table>
 
 ## The marks
 
@@ -249,7 +214,7 @@ blue on the left with a stripe in its harness's colour, the Overseer's violet on
 
 | Where | How it is drawn | States |
 |---|---|---|
-| Workspace canvas | A hexagon with its monogram, in its harness's colour; under it its role (*Coding 1*), its harness and *Started* a time | **Live** (its end not reported): large, inside a ring in its colour. **Waiting on you**: the ring turns amber. **Ended**: small and hollow. **At work**: three arcs turn around it and the open tool's name stands beside it (see below). A session that started observed sub-agents has a second, thin outline |
+| Workspace canvas | A hexagon with its monogram, in its harness's colour; under it its role (*Coding 1*), its harness and *Started* a time | **Live** (its end not reported): large, inside a ring in its colour. **Waiting on you**: the ring turns amber. **Ended**: small and hollow. **At work**: three arcs turn around it and the open tool's name stands beside it. A session that started observed sub-agents has a second, thin outline |
 | Timeline | A lane: its role, its harness. A bar in its colour from its start to its recorded end, holding what it was given, wrote and was sent | A dashed line up to the clock while its end is not reported, and *end not reported* under its name |
 | Memory graph | **S**, in its harness's colour | Larger with more relationships |
 | Header | **CC** among the harness marks | Always drawn |
@@ -258,22 +223,18 @@ blue on the left with a stripe in its harness's colour, the Overseer's violet on
 <tr><th>Mark</th><th>Means</th></tr>
 <tr><td width="420"><img src="images/legend/tl-session-bar.png" width="420" alt="An orange bar holding a triangle, rings and diamonds"></td><td>A session's bar on the Timeline, here Coding 2</td></tr>
 <tr><td width="420"><img src="images/legend/tl-session-open.png" width="420" alt="An orange dashed line ending at a vertical line"></td><td>A session whose end is not reported: dashed, up to the clock. A session whose chat is kept stays open in the ledger, so it reads <em>end not reported</em></td></tr>
-<tr><td width="420"><img src="images/legend/g-session.png" alt="An orange circle with S"></td><td><strong>S</strong> in the graph</td></tr>
 </table>
 
-**Working arcs and the tool name.** While a tool call of a session this app runs is open (its return not yet recorded),
-three short arcs turn slowly around the hexagon, once every eight seconds, and the tool's name stands
-beside it in the harness's colour (with *+1* and so on when more calls are open). When the call's return is recorded, the
-name fades. The arcs turn only while the window follows a live ledger. Moved back in time while that session's Claude
-Code still runs, a call open at that moment is drawn with its arcs standing still and its name; in a recording no call
-can be known to be open, so no arcs are drawn. A seek never shows a name fading. *No picture of the arcs from a live run is shown yet: both live recordings were on the Timeline while
-the sessions worked.* At **Full detail**, a row of small ticks off the top of the session's stem counts its recorded calls:
-in its colour when returned, white while open, grey when the return was not reported.
+While a tool call of a session this app runs is open, three short arcs turn slowly around its hexagon, once every eight
+seconds, and the tool's name stands beside it in the harness's colour (*+1* and so on when more calls are open); the
+name fades when the call's return is recorded. The arcs turn only while the window follows a live ledger. At **Full
+detail**, a row of small ticks off the top of the session's stem counts its recorded calls: in its colour when returned,
+white while open, grey when the return was not reported.
 
 ### Item and revision
 
-An item is a rule, a preference or a practice, named by its key (for example `rule-built-with-relate`). A revision is its
-words at one moment, with a basis.
+An item is a rule, a preference or a practice, named by its key (for example `rule-built-with-relate`). A revision is
+its words at one moment, with a basis.
 
 | Basis | Said in the app | How it is drawn |
 |---|---|---|
@@ -293,7 +254,6 @@ A preference or a practice says what it is first: *Preference · approved by you
 <table>
 <tr><th>Mark</th><th>Means</th></tr>
 <tr><td width="420"><img src="images/legend/tl-rule-bar.png" width="420" alt="A white bar: rule-built-with-relate, Approved by you, proposed by Coding 1"></td><td>An item's bar on the Timeline: approved by you, proposed by Coding 1, in force up to the clock</td></tr>
-<tr><td width="420"><img src="images/legend/g-decision.png" alt="A white circle with D"> <img src="images/legend/g-revision.png" alt="A white circle with R"></td><td><strong>D</strong> and <strong>R</strong> in the graph</td></tr>
 </table>
 
 ### Proposal
@@ -354,7 +314,6 @@ and the Inspector says so (*Each delivery records host-side issuance, not acknow
 <table>
 <tr><th>Mark</th><th>Means</th></tr>
 <tr><td width="420"><img src="images/legend/tl-delivery.png" alt="Delivery +3 above a white triangle"></td><td>Four deliveries at once on a session's lane</td></tr>
-<tr><td width="420"><img src="images/legend/g-packet.png" alt="A green circle with P"></td><td><strong>P</strong> in the graph</td></tr>
 </table>
 
 ### Stale work
@@ -382,7 +341,6 @@ A version of a file a session wrote.
 <table>
 <tr><th>Mark</th><th>Means</th></tr>
 <tr><td width="420"><img src="images/legend/tl-file.png" alt="A white ring on the lane, and PLAN.md under it"></td><td>A file version on the Timeline</td></tr>
-<tr><td width="420"><img src="images/legend/g-artifact.png" alt="A grey circle with A"></td><td><strong>A</strong> in the graph</td></tr>
 </table>
 
 ### Check
@@ -412,7 +370,6 @@ The words you typed in the composer, kept as typed. The item's words are yours, 
 <table>
 <tr><th>Mark</th><th>Means</th></tr>
 <tr><td width="420"><img src="images/legend/tl-sentence.png" alt="A white ring with a dot"></td><td>Your sentence on the You lane</td></tr>
-<tr><td width="420"><img src="images/legend/g-words.png" alt="A grey circle with a quotation mark"></td><td>Recorded words in the graph</td></tr>
 </table>
 
 ### The path back to your words
@@ -430,26 +387,26 @@ Fixer, its delivery and R2 to the recorded sentence at 09:31. On the left, what 
 
 ### The Overseer's message
 
-The Overseer sends the follow-up you would have typed when a session stops with steps of its plan open, only with your
-permission, with no limit on messages; when a lot are needed it asks you. It never approves anything.
+When a session stops with steps of its plan open, the Overseer can send the follow-up you would have typed, under the
+permission you give it ([how it behaves](README.md#when-the-session-stops)). It never approves anything.
 
 | Where | How it is drawn |
 |---|---|
 | Timeline | ◆, amber, on the session's lane; on a row under the lane, an amber diamond for each thing recorded of it |
 | Conversation | On your side, violet, with a dashed violet line, headed **Overseer · sent on your behalf ·** the permission and its count |
-| Inspector | Under **SESSION COMMANDS**: *Overseer plan follow-up authorized · under your workspace permission, message 1 for this session* (*message 1 of 5 for this session* before 8 December) |
+| Inspector | Under **SESSION COMMANDS**: *Overseer plan follow-up authorized · under your workspace permission, message 1 for this session* |
 
 <table>
 <tr><th>Mark</th><th>Means</th></tr>
 <tr><td width="420"><img src="images/legend/tl-command.png" alt="An amber diamond on the lane"></td><td>A follow-up sent to the session</td></tr>
-<tr><td width="420"><img src="images/legend/chat-overseer.png" width="420" alt="A violet bubble with a dashed violet line"></td><td>The Overseer's message in the chat (here also selected)</td></tr>
+<tr><td width="420"><img src="images/legend/chat-overseer.png" width="420" alt="A violet bubble with a dashed violet line: Overseer, sent on your behalf, under your workspace permission, 1 of 5 for this session"></td><td>The Overseer's message in the chat (here also selected). This crop is from 7 December, when the count read <em>1 of 5</em>; since 8 December there is no limit and it reads <em>message 1 for this session</em>, as in <a href="../images/app/overseer-follow-up-9dec.png">the message of 9 December</a></td></tr>
 </table>
 
 ### Commands and what was recorded of them
 
-◆ amber marks any command sent to a session: the Overseer's follow-up, a follow-up of yours, an interrupt. ◈ marks an end
-you requested. The row of amber diamonds under the lane is what was recorded of each, such as *Claude acknowledged the
-follow-up* and *Claude reported a successful turn*.
+◆ amber marks any command sent to a session: the Overseer's follow-up, a follow-up of yours, an interrupt. ◈ marks an
+end you requested. The row of amber diamonds under the lane is what was recorded of each, such as *Claude acknowledged
+the follow-up* and *Claude reported a successful turn*.
 
 <table>
 <tr><th>Mark</th><th>Means</th></tr>
@@ -466,7 +423,6 @@ follow-up* and *Claude reported a successful turn*.
 <table>
 <tr><th>Mark</th><th>Means</th></tr>
 <tr><td width="420"><img src="images/legend/tl-task.png" alt="A white capsule"></td><td>A task request</td></tr>
-<tr><td width="420"><img src="images/legend/g-task.png" alt="A grey circle with T"></td><td><strong>T</strong> in the graph</td></tr>
 </table>
 
 ### Words a session said
@@ -520,7 +476,7 @@ what one session received, packet by packet, and what it made. They are lists an
 | Memory list | The card outlined |
 | Conversation | The row outlined, with a short glow in its author's colour |
 
-One selection holds across every view: select a mark anywhere and the right panel shows it.
+One selection holds across every view: select a mark anywhere and the side panel shows it.
 
 <table>
 <tr><th>Mark</th><th>Means</th></tr>
@@ -538,18 +494,6 @@ One selection holds across every view: select a mark anywhere and the right pane
 | A write that arrived after later ones | Filed at its own time; the write line in the header ends *· filed late* |
 | Usage | A dashed meter, *not reported* |
 | Anything else | The words *not reported* where the fact would be |
-
-### Other marks the app draws
-
-These are drawn by this version but were not in the live runs pictured here, so no picture is shown yet:
-
-| Mark | Where | What it says |
-|---|---|---|
-| Worktree bands | Workspace canvas | One band for each Git worktree, with its caption, holding the sessions that work in it |
-| The hand-over diamond | Workspace canvas, on the trail | A task handed from one harness to another at that moment |
-| Observed sub-agents | Workspace canvas, a tray headed **OBSERVED SUB-AGENTS** with small hexagons (**OBSERVER · NO CHILD STARTS** when none were seen) | Sub-agents a session started, as observed; nothing is drawn that was not observed |
-| The run bracket | Timeline, with its own line in the key | The observed span of a run: solid to the latest recorded stop, dashed where the stop was not reported |
-| Reset hearts | Presence, beside **Reported resets** | One heart for each reset the harness reports you hold; nothing is drawn when it reports no count |
 
 ## Motion
 
@@ -569,37 +513,12 @@ one a still view draws.
 What does not move: a waiting session. Its amber ring is still; nothing pulses while something waits on you.
 
 **Less motion** (under each view's title, and in Settings) changes this: lines and marks appear without moving; the
-pulses are left out and the working arcs stand still; the graph appears at once and its camera jumps; the chat jumps to a row
-without scrolling or a glow; Settings appear and go at once. Nothing is drawn differently at rest.
-
-## Why it is drawn this way
-
-Each view answers one question, and Starchart is drawn so that the answer is a glance, not a reading.
-
-| The question | Where the answer is |
-|---|---|
-| Who is at work now, and on what? | A hexagon with turning arcs and a tool's name |
-| What was this session given before it wrote? | Above it on the canvas; on its lane, the ▽ before the ○ |
-| Does anything wait on me? | Amber: a dashed diamond, an amber ring, the banner |
-| Who worked from a rule that has since changed, and what did they make? | Amber lines, **received R1**, amber files; **Only replaced deliveries** |
-| Where did this result come from? | Select it: the white path back to your sentence |
-| Who did this? | Its colour: the harness's, white for you, violet for the Overseer |
-| How sure is the record? | Solid is recorded; dashed is not settled; *not reported* where nothing was observed |
-
-The choices behind it:
-
-- **Matter says what, light says who.** A shape never changes with who made it, so a diamond is an item in every view;
-  a colour never changes with what it is on, so Claude Code is orange on a hexagon, a lane, a node and a write.
-- **Amber is kept for your eye, red for failure.** Neither is a harness colour, so neither can be mistaken for one.
-- **Above is given, below is made.** The order of cause, read top to bottom.
-- **Your words are white, and they are the end of every path.** What you approve is the source; the path from a result
-  ends at the sentence you typed.
-- **Draw only what was observed.** A calm screen must not be read as good news it does not hold: a delivery is drawn as
-  given, not as read; an agent's assumption is dashed; a missing end is dashed, not closed.
+pulses are left out and the working arcs stand still; the graph appears at once and its camera jumps; the chat jumps to a
+row without scrolling or a glow; Settings appear and go at once. Nothing is drawn differently at rest.
 
 ## Read a picture
 
-The Timeline at the end of the 7 December run, without callouts. Read it first; the answers follow.
+The same Timeline as at the top, without callouts. Read it first; the answers follow.
 
 ![The Timeline at the end of the 7 December run: the You lane, the words of claude-code, two item lanes, and three session lanes, Coding 1, Coding 2 and Coding 3](images/starchart/read-a-picture.png)
 
@@ -625,28 +544,48 @@ The Timeline at the end of the 7 December run, without callouts. Read it first; 
 9. **What did the sessions say?** The grey dots on *Author: claude-code*, the newest labelled: *Step 10 is done, and every
    step in PLAN.md …*.
 
-## In the design, not drawn yet
+## Not pictured, or not drawn yet
 
-The [visual language](../design/agentic-workspace-visual-language.md) describes more than this version draws. Not drawn
-yet: the attention marks for a session that rests, stalls, pauses, fails or waits on another agent (the hourglass, the
-gate glyph, the tether, the deadlock loop); the orrery's mind at the centre of the canvas and its read and write streams;
-the ties between lanes when one session read what another wrote, and the striped band when two touched one file; the
-turn bars, context gauge and setting marks of an expanded lane; the Presence grid and pinned tiles; and the Overseer as its
-own mark, a double-outlined paper-white hexagon at the head of an attention lane with dashed white streams. The app shows
-the Overseer only as violet in the chat and as amber commands on the Timeline. The design's Timeline delivery is a small
-diamond; the app draws it as ▽. What is drawn is what this guide lists.
+This version draws a few marks that no run pictured here shows, and [the visual
+language](../design/agentic-workspace-visual-language.md) designs more than this version draws. What is drawn is what
+this guide lists.
+
+| Mark | Where | Status |
+|---|---|---|
+| Working arcs and the tool's name | Workspace canvas | Drawn; not pictured: both live recordings were on the Timeline while the sessions worked |
+| Worktree bands: one for each Git worktree, with its caption, holding the sessions that work in it | Workspace canvas | Drawn; not pictured |
+| The hand-over diamond: a task handed from one harness to another at that moment | Workspace canvas, on the trail | Drawn; not pictured |
+| Observed sub-agents: a tray headed **OBSERVED SUB-AGENTS** with small hexagons (**OBSERVER · NO CHILD STARTS** when none were seen); nothing is drawn that was not observed | Workspace canvas | Drawn; not pictured |
+| The run bracket: the observed span of a run, solid to the latest recorded stop, dashed where the stop was not reported | Timeline, with its own line in the key | Drawn; not pictured |
+| Reset hearts: one for each reset the harness reports you hold; nothing when it reports no count | Presence, beside **Reported resets** | Drawn; not pictured |
+| Attention marks for a session that rests, stalls, pauses, fails or waits on another agent: the hourglass, the gate glyph, the tether, the deadlock loop | | Designed, not drawn |
+| The orrery's mind at the centre of the canvas, and its read and write streams | Workspace canvas | Designed, not drawn |
+| Ties between lanes when one session read what another wrote; a striped band when two touched one file | Timeline | Designed, not drawn |
+| Turn bars, context gauge and setting marks of an expanded lane | Timeline | Designed, not drawn |
+| The Presence grid and pinned tiles | Presence | Designed, not drawn |
+| The Overseer as its own mark: a double-outlined paper-white hexagon at the head of an attention lane, with dashed white streams | | Designed, not drawn. The app shows the Overseer only as violet in the chat and as amber commands on the Timeline |
+| A delivery as a small diamond | Timeline | Designed so; the app draws it as ▽ |
 
 ## Where the pictures come from
 
+Every picture is a real still or frame of the app. The checkpoint story's pictures come from an earlier build, whose
+header and rail differ a little from today's.
+
+<details>
+<summary>Each picture's source</summary>
+
 | Picture | Source |
 |---|---|
-| `images/starchart/workspace-proposal-waits.png` | [`docs/images/app/replay-waiting.png`](../images/app/replay-waiting.png), the app on 5 December 2026 replaying the run of 18 November; the canvas cropped (1080 × 655 from 135, 235) |
+| `images/39-starchart-timeline.png` | The walkthrough's still at 1191.9 s of its live run of 7 December 2026 (workspace `take-8dec-b`), with its callouts; [shots.md](shots.md) gives its source |
+| `images/starchart/workspace-proposal-waits.png` | [`docs/images/app/replay-waiting.png`](../images/app/replay-waiting.png), the app on 5 December 2026 replaying the recorded live Claude Code run of 18 November (the checkpoint story, [its provenance](../../demo/recordings/first-live-claude/README.md)); the canvas cropped (1080 × 655 from 135, 235) |
 | `images/starchart/workspace-rule-replaced.png` | [`docs/images/app/replay-impact.png`](../images/app/replay-impact.png), the same; the same crop |
 | `images/starchart/workspace-path.png` | [`docs/images/app/replay-path.png`](../images/app/replay-path.png), the same; cropped below its title (1108 × 590 from 0, 230) |
-| `images/starchart/timeline-proposals.png` | Frame at 64 s of `D:\Constellate\video\sources\live\i1\session.mp4`, the live run of 8 December 2026 (2560 × 1440); the lanes cropped (1888 × 232 from 176, 376), not scaled |
+| `images/starchart/timeline-proposals.png` | Frame at 64 s of `D:\Constellate\video\sources\live\i1\session.mp4`, the live run of 8 December 2026 with real Claude Code, workspace `what-can-i-cook` (2560 × 1440); the lanes cropped (1888 × 232 from 176, 376), not scaled |
 | `images/starchart/memory-graph.png` | Frame at 188 s of the same recording; the graph cropped (1872 × 924 from 184, 406) and scaled to 1600 wide |
 | `images/starchart/read-a-picture.png` | Still `011919` of the 7 December take, `D:\Constellate\video\sources\live\take-8dec-b\shots\011919-finale-open-memory.png` (2546 × 1385); the lanes cropped (2040 × 630 from 125, 325) and scaled to 1600 wide |
-| `images/legend/*.png` | The walkthrough's legend icons; [shots.md](shots.md#the-legend) gives each source |
+| `images/legend/*.png` | The walkthrough's legend icons, cut from stills of the 7 December run and enlarged pixel for pixel; [shots.md](shots.md#the-legend) gives each source |
 
 Frames were taken with `ffmpeg -ss <seconds> -i session.mp4 -frames:v 1` and scaled with Lanczos. None shows a user
 name, a path under a user folder, or a browser profile.
+
+</details>
