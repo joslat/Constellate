@@ -15,7 +15,6 @@
 # line concerns only a full kit, which carries the downloaded CLI; no download does.
 function Get-ReplayKitOpenNotices([switch]$ReplayOnly) {
     if (-not $ReplayOnly) { 'Copilot CLI terms are separate from the SDK package MIT metadata. See REUSE.md.' }
-    'Frozen release qualification and redistribution review are pending.'
 }
 
 # The reviewed notices kept in this repository, each checked against its SHA-256 before anything is built or copied.

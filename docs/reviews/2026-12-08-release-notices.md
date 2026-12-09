@@ -292,6 +292,8 @@ qualification kit, before and after the review closes. Closing item 4 needs only
 
 Rehearsed on 9 December 2026, before S0, from a throwaway commit that removed only item 4's sentence (never pushed): `New-Bundle.ps1 -RuntimeIdentifier win-x64` returned `ReleaseReady : True` with no `OpenNotices` (565 files, 90.4 MB), the download's `dependency-notices.json` said `"ReleaseReady": true` with `Unresolved` empty, `Test-Bundle.ps1` said `PASSED` (22 events, 24 rows, said by you, no window), and `Test-ReplayKitHelpers.ps1` passed in a Linux container (`mcr.microsoft.com/dotnet/sdk:10.0`, no network: 161 passed, 0 failed). `tools/submission/Go-Public.ps1 -Go -Step release` closes the item, repeats the Windows check, then tags.
 
+Decided by the owner on 8 December 2026 ("agree" to the recommendation: close it with the release run), and closed in the commit tagged `v0.1.0` on 9 December 2026, after the Windows download's check passed again from that commit.
+
 Item 4 is closed in the commit that is tagged for the first release:
 
 1. With everything for the release on `main`, remove `'Frozen release qualification and redistribution review are
