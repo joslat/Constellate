@@ -29,7 +29,7 @@ internal static class StoreQueryPresentation
         [
             new("Step 1 · the rule's current revision", LedgerStatements.StaleHead),
             new("Step 2 · every SUPERSEDES pair", LedgerStatements.StaleSupersedes),
-            new("Step 3 · sessions given a replaced revision and not the current one, what they made, and its checks", LedgerStatements.StaleHolders)
+            new("Step 3 · sessions given a replaced revision and none newer, what they made, and its checks", LedgerStatements.StaleHolders)
         ]
         : [new("The path from the check to the words", LedgerStatements.Trace)];
 
@@ -44,7 +44,7 @@ internal static class StoreQueryPresentation
         [
             "Step 1: $workspace = " + Quoted(workspace) + ", $key = " + Quoted(target),
             "Step 2: no parameters",
-            "Step 3: $head = the id step 1 returned; $ancestors = every revision the head replaces, found over step 2's pairs"
+            "Step 3: $ancestors = every revision the head (the id step 1 returned) replaces, found over step 2's pairs"
         ]
         : ["$check = " + Quoted(target)];
 
@@ -78,7 +78,10 @@ internal static class StoreQueryPresentation
     internal static IReadOnlyList<(SessionNode Holder, IReadOnlyList<ArtifactNode> Files)> DrawnStale(ReplayScene scene, string key)
     {
         var previous = scene.Heads.TryGetValue(key, out var current) ? scene.Ancestors(current) : null;
-        var earlier = scene.Deliveries.Where(delivery => previous?.Contains(delivery.Revision) == true)
+        // As the store's step 3: a replaced revision counts for a session only when it received no revision newer than it.
+        var received = scene.Deliveries.ToLookup(delivery => delivery.Session, StringComparer.Ordinal);
+        var earlier = scene.Deliveries.Where(delivery => previous?.Contains(delivery.Revision) == true &&
+                !received[delivery.Session].Any(other => scene.Ancestors(other.Revision).Contains(delivery.Revision)))
             .ToLookup(delivery => delivery.Session, StringComparer.Ordinal);
         return scene.StaleHolders(key).Select(holder => (holder, (IReadOnlyList<ArtifactNode>)scene.Artifacts.Values
             .Where(file => file.Session == holder.Id && earlier[holder.Id].Any(delivery => delivery.CanAssociate(file))).ToArray())).ToArray();

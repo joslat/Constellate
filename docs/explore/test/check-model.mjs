@@ -3,7 +3,8 @@
 //   node docs/explore/test/check-model.mjs [path-to-relate-binary]
 //
 // The binary defaults to $CONSTELLATE_RELATE_BINARY, then tools/relate/bin/relate-<os>-<arch>. Every
-// store is opened with --read-only. relate 1.0.1 on Windows can hang at exit after a correct result,
+// committed store is opened with --read-only; the one small graph built here is made in :memory:.
+// relate 1.0.1 on Windows can hang at exit after a correct result,
 // so each run has a time limit and is judged by its output. Exits 1 on any mismatch.
 import { spawnSync } from 'node:child_process';
 import { readFileSync, existsSync } from 'node:fs';
@@ -27,7 +28,8 @@ const queries = read('docs/explore/data/queries.json');
 
 function query(store, text, params = {}) {
   const extra = Object.entries(params).flatMap(([k, v]) => ['--param', `${k}=${v}`]);
-  const r = spawnSync(relate, ['query', '-d', store, '--read-only', '--json', '--max-rows', '0', ...extra], { cwd: root, input: text, encoding: 'utf8', timeout: 60000 });
+  const access = store === ':memory:' ? [] : ['--read-only'];
+  const r = spawnSync(relate, ['query', '-d', store, ...access, '--json', '--max-rows', '0', ...extra], { cwd: root, input: text, encoding: 'utf8', timeout: 60000 });
   const results = (r.stdout || '').split(/\r?\n/).filter((l) => l.startsWith('{')).map((l) => JSON.parse(l));
   const failed = results.find((x) => x.error);
   if (failed) throw new Error(`relate: ${JSON.stringify(failed.error)}`);
@@ -208,6 +210,40 @@ check('replay steps: sessions, checks, holders of the replaced rule, white path'
   ['proposal', 'approval', 'pass'].map((id) => brief(atStep(id))),
   [[['Importer', 'Control', 'Proposer'], ['23:false'], [], false], [['Importer', 'Control', 'Proposer'], ['23:false'], l1.map((r) => r.session).sort((a, b) => loop.sessions.findIndex((s) => s.props.role === a) - loop.sessions.findIndex((s) => s.props.role === b)), false],
     [loop.sessions.map((s) => s.props.role), ['23:false', '24:true'], l1.map((r) => r.session).sort((a, b) => loop.sessions.findIndex((s) => s.props.role === a) - loop.sessions.findIndex((s) => s.props.role === b)), true]]);
+
+// ---- Query 01 on three revisions of one rule ------------------------------------------------------
+// Revision 3 is current and SUPERSEDES 2, which SUPERSEDES 1. A session that received 1 and then 2 holds 2 only; one
+// that received only 1 holds 1; one that received 3 holds nothing. The same small graph is built in Relate's memory
+// and run through the committed query 01, and given to the page's model as a data file of the loop's shape.
+{
+  const at = (s) => `2026-01-01T00:00:${s}Z`;
+  const revs = [['r1', 'v1', 'superseded', at('01')], ['r2', 'v2', 'superseded', at('03')], ['r3', 'v3', 'approved', at('05')]];
+  const holders = [['s1', 'Moved past v1', at('00.1'), [['r1', at('02')], ['r2', at('04')]]], ['s2', 'Only v1', at('00.2'), [['r1', at('02')]]],
+    ['s3', 'Has v3', at('00.3'), [['r1', at('02')], ['r3', at('06')]]]];
+  const nodes = [['d', ['Decision'], { key: 'import.checkpoint' }]];
+  const rels = [['h', 'HEAD', 'd', 'r3', {}], ['x3', 'SUPERSEDES', 'r3', 'r2', {}], ['x2', 'SUPERSEDES', 'r2', 'r1', {}]];
+  for (const [id, text, state, when] of revs) nodes.push([id, ['Revision'], { id, text, state, basis: 'user-stated', at: when }]);
+  const create = ["CREATE (d:Decision {key: 'import.checkpoint'})", ...revs.map(([id, text]) => `(${id}:Revision {id: '${id}', text: '${text}'})`),
+    '(d)-[:HEAD]->(r3)', '(r3)-[:SUPERSEDES]->(r2)', '(r2)-[:SUPERSEDES]->(r1)'];
+  for (const [id, role, started, got] of holders) {
+    nodes.push([id, ['Session'], { id, role, started }]);
+    create.push(`(${id}:Session {id: '${id}', role: '${role}'})`);
+    got.forEach(([revision, when], k) => {
+      const packet = `${id}p${k}`;
+      nodes.push([packet, ['Packet'], { id: packet }]);
+      rels.push([`${packet}r`, 'RECEIVED', id, packet, { at: when }], [`${packet}i`, 'INCLUDES', packet, revision, {}]);
+      create.push(`(${id})-[:RECEIVED]->(:Packet {id: '${packet}'})-[:INCLUDES]->(${revision})`);
+    });
+  }
+  const [, q01] = query(':memory:', `${create.join(',\n')};\n${fileText('demo/queries/01-stale-work.cypher')}`);
+  const relateRows = q01.map((r) => [r.session, r.replacedRule]).sort();
+  check('query 01 on three revisions: Relate lists the session that received 1 and 2 once, for 2', relateRows, [['Moved past v1', 'v2'], ['Only v1', 'v1']]);
+  const fx = decodeLoop({ nodes: { rows: nodes }, relationships: { rows: rels } });
+  const pageRows = (list) => list.map((x) => [x.session.props.role, x.replaced.props.text]).sort();
+  check('query 01 on three revisions: the page\'s holders of a replaced rule', pageRows(fx.stale), relateRows);
+  const fxTl = loopTimeline(fx);
+  check('query 01 on three revisions: the page\'s holders at the end of the replay', pageRows(loopAt(fx, fxTl, fxTl.last).stale), relateRows);
+}
 
 // ---- Outside repositories ------------------------------------------------------------------------
 // Each outside dataset beside the page against its own store: the questions of demo/outside-queries, answered

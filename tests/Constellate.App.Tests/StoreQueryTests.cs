@@ -72,6 +72,52 @@ public sealed class StoreQueryTests
         Assert.False(otherWords.Agrees); Assert.StartsWith("Differs from the path drawn:", otherWords.Text, StringComparison.Ordinal);
     }
 
+    /// <summary>
+    /// Three revisions of one rule, the third current. The first session received revision 1, wrote a file, was sent
+    /// revision 2 by you, and wrote another; the second received only revision 1. The store lists the first session once,
+    /// for revision 2, with the file written after revision 2 arrived, and the drawing counts the same files.
+    /// </summary>
+    [Fact]
+    public void DrawnFilesOfAHolderComeFromTheNewestReplacedRevisionItReceived()
+    {
+        var at = DateTimeOffset.Parse("2026-11-16T10:00:00Z", System.Globalization.CultureInfo.InvariantCulture);
+        SceneEvent Event(long seq, SceneKind kind, string? session, object payload) => new(seq, "live:" + seq, at,
+            "checkpoint-lab", session, HarnessId.Copilot, kind, Observed.Observed, System.Text.Json.JsonSerializer.SerializeToElement(payload));
+        object Approval(string revision, string text, string? candidate) => candidate is null
+            ? new { Decision = new { key = Rule }, Revision = new { id = revision, text, basis = "user-stated", state = "approved", at },
+                Interaction = new { id = "words-" + revision, author = "you", text, at } }
+            : new { Decision = new { key = Rule }, Candidate = new { id = candidate }, Revision = new { id = revision, text, basis = "user-stated", state = "approved", at },
+                Interaction = new { id = "words-" + revision, author = "you", text, at } };
+        SceneEvent[] events =
+        [
+            Event(1, SceneKind.SettingsChanged, null, new { Workspace = new { id = "checkpoint-lab", name = "Checkpoint Lab" },
+                Task = new { id = "resume-import", goal = "Recover every input row" }, Harness = new { id = "copilot", name = "GitHub Copilot" } }),
+            Event(2, SceneKind.SessionStarted, "moved-past", new { role = "Importer", Task = new { id = "resume-import" } }),
+            Event(3, SceneKind.SessionStarted, "only-first", new { role = "Proposer", Task = new { id = "resume-import" } }),
+            Event(4, SceneKind.InputNeeded, "moved-past", new { Decision = new { key = Rule },
+                Revision = new { id = "r1", text = "Assumed.", basis = "agent-inferred", state = "proposed", at }, PROPOSED_BY = "moved-past", SUPPORTED_BY = Array.Empty<string>() }),
+            Event(5, SceneKind.ToolReturned, "moved-past", new { tool = "read_decision", key = Rule, Packet = new { id = "p1" }, Revision = new { id = "r1" }, basis = "tool returned" }),
+            Event(6, SceneKind.ToolReturned, "only-first", new { tool = "read_decision", key = Rule, Packet = new { id = "p2" }, Revision = new { id = "r1" }, basis = "tool returned" }),
+            Event(7, SceneKind.FileWritten, "moved-past", new { Artifact = new { id = "under-r1", path = "ImportBatch.cs", digest = "digest-1" } }),
+            Event(8, SceneKind.InputAnswered, null, Approval("r2", "Second.", "r1")),
+            Event(9, SceneKind.FileWritten, "moved-past", new { Artifact = new { id = "under-r2", path = "ImportBatch.cs", digest = "digest-2" } }),
+            Event(10, SceneKind.InputAnswered, null, Approval("r3", "Third.", null))
+        ];
+        var scene = ReplayDocument.FromRecordedEvents(events.Select(item => new RecordedEvent(item,
+            new EventReceipt("receipt-" + item.Seq, item.Workspace, item.SourceId, item.Seq),
+            new EventMetadata(ProjectionDisposition.Applied, ExportStatus.NotApplicable, false)))).At(10);
+        // Revision 2 sent by you between the two files, acknowledged at sequence 8, as a session command's echo records it.
+        scene.Deliveries.Add(new DeliveryNode("sent-r2", "moved-past", "r2", "sent by you", at) { AcknowledgedSequence = 8 });
+        Assert.Equal("r3", scene.Heads[Rule]);
+
+        var drawn = StoreQueryPresentation.DrawnStale(scene, Rule);
+        Assert.Equal(["moved-past: under-r2", "only-first: "],
+            drawn.Select(item => item.Holder.Id + ": " + string.Join(",", item.Files.Select(file => file.Id))).Order(StringComparer.Ordinal));
+        // The rows the store's step 3 returns for this history: one per holder, for the newest replaced revision it received.
+        StaleHolder[] rows = [new("moved-past", "Importer", "r2", "sent-r2", ["under-r2"], []), new("only-first", "Proposer", "r1", "p2", [], [])];
+        Assert.Equal((true, "Agrees with the list drawn above: the same 2 sessions and 1 file."), StoreQueryPresentation.CompareStale(scene, Rule, rows));
+    }
+
     [AvaloniaFact]
     public async Task InspectorShowsTheStatementsTheStoreRunsAndTheRowsItReturned()
     {
@@ -262,7 +308,7 @@ public sealed class StoreQueryTests
             while (frontier.TryDequeue(out var newer))
                 foreach (var pair in pairs.Where(pair => pair.Newer == newer))
                     if (ancestors.Add(pair.Older)) frontier.Enqueue(pair.Older);
-            return (await QueryAsync(statements[2], new { ancestors = ancestors.ToArray(), head })).Select(row => StoreQueryPresentation.Row(new StaleHolder(
+            return (await QueryAsync(statements[2], new { ancestors = ancestors.ToArray() })).Select(row => StoreQueryPresentation.Row(new StaleHolder(
                 row["session"].As<string>(), row["role"].As<string?>(), row["holds"].As<string>(), row["packet"].As<string>(),
                 row["produced"].As<List<string>>().Order(StringComparer.Ordinal).ToArray(), row["checks"].As<List<bool>>().Order().ToArray()))).ToArray();
         }

@@ -130,7 +130,7 @@ asks it in one path query:
 ```cypher
 MATCH (:Decision {key: 'import.checkpoint'})-[:HEAD]->(current:Revision)-[:SUPERSEDES*1..]->(replaced:Revision)
 MATCH (holder:Session)-[:RECEIVED]->(:Packet)-[:INCLUDES]->(replaced)
-WHERE NOT EXISTS { (holder)-[:RECEIVED]->(:Packet)-[:INCLUDES]->(current) }
+WHERE NOT EXISTS { (holder)-[:RECEIVED]->(:Packet)-[:INCLUDES]->(newer:Revision) WHERE (newer)-[:SUPERSEDES*1..]->(replaced) }
 OPTIONAL MATCH (holder)-[:PRODUCED]->(artifact:Artifact)
 OPTIONAL MATCH (check:Check)-[:CHECKED_AGAINST]->(artifact)
 RETURN holder.role AS session,

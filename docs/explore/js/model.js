@@ -356,13 +356,22 @@ export function decodeLoop(raw) {
     s.produced = outs(s, 'PRODUCED');
     for (const a of s.produced) { a.session = s; a.checks = ins(a, 'CHECKED_AGAINST'); }
   }
-  // Holders of a replaced revision who received nothing newer: the shape of demo/queries/01-stale-work.cypher.
+  // The revisions newer than one: every revision that SUPERSEDES it over one or more steps, the head among them, as
+  // (newer)-[:SUPERSEDES*1..]->(v) finds them.
+  const newer = (v) => {
+    const found = new Set(), todo = [v];
+    while (todo.length) for (const n of ins(todo.pop(), 'SUPERSEDES')) if (!found.has(n)) { found.add(n); todo.push(n); }
+    return found;
+  };
+  // Holders of a replaced revision who received nothing newer: the shape of demo/queries/01-stale-work.cypher. A session
+  // that received two replaced revisions is listed once, for the newer of the two.
   const stale = [];
   for (const d of decisions) {
     for (const old of d.revisions.filter((v) => v !== d.head)) {
+      const later = [...newer(old)];
       for (const s of sessions) {
         const got = (v) => s.received.some((x) => x.revisions.includes(v));
-        if (got(old) && !got(d.head)) stale.push({ session: s, decision: d, replaced: old });
+        if (got(old) && !later.some(got)) stale.push({ session: s, decision: d, replaced: old });
       }
     }
   }
@@ -379,7 +388,7 @@ export function decodeLoop(raw) {
       }
     }
   }
-  return { meta: raw.meta, nodes, rels, all, of, outs, ins, sessions, decisions, stale, paths };
+  return { meta: raw.meta, nodes, rels, all, of, outs, ins, newer, sessions, decisions, stale, paths };
 }
 
 /**
@@ -558,15 +567,15 @@ export function loopAt(loop, tl, index) {
     revisions.set(v, upTo[upTo.length - 1] ?? list[list.length - 1] ?? null);
   }
   const deliveries = items.filter((x) => x.kind === 'delivery');
-  // Holders of a replaced revision by then: sessions that had received it and had received no revision of the same
-  // rule that was approved by then. At the last moment this is the stale set of query 01.
+  // Holders of a replaced revision by then: sessions that had received it and, by then, no revision newer than it (one
+  // that SUPERSEDES it over one or more steps). At the last moment this is the stale set of query 01.
   const stale = [];
   for (const d of loop.decisions) {
-    const current = d.revisions.filter((v) => revisions.get(v)?.state === 'approved');
     for (const old of d.revisions.filter((v) => revisions.get(v)?.state === 'superseded')) {
+      const later = [...loop.newer(old)];
       for (const s of loop.sessions) {
         const got = (v) => deliveries.some((x) => x.session === s && x.revision === v);
-        if (got(old) && !current.some(got)) stale.push({ session: s, decision: d, replaced: old });
+        if (got(old) && !later.some(got)) stale.push({ session: s, decision: d, replaced: old });
       }
     }
   }

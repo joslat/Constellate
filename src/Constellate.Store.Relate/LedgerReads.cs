@@ -140,7 +140,7 @@ public sealed partial class RelateMindStore
         }
         Visit(head);
         if (ancestors.Count == 0) return [];
-        var rows = await Rows(tx, LedgerStatements.StaleHolders, new { ancestors = ancestors.ToArray(), head });
+        var rows = await Rows(tx, LedgerStatements.StaleHolders, new { ancestors = ancestors.ToArray() });
         return rows.Select(row => new StaleHolder(row["session"].As<string>(), row["role"].As<string?>(), row["holds"].As<string>(), row["packet"].As<string>(), row["produced"].As<List<string>>().Order(StringComparer.Ordinal).ToArray(), row["checks"].As<List<bool>>().Order().ToArray())).ToArray();
     }
 

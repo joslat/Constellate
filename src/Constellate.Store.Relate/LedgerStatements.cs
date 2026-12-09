@@ -62,11 +62,12 @@ public static class LedgerStatements
     /// <summary>Every replacement pair. No parameters.</summary>
     public const string StaleSupersedes = "MATCH (newer:Revision)-[:SUPERSEDES]->(older:Revision) RETURN newer.id AS newer,older.id AS older";
 
-    /// <summary>Sessions that received a replaced revision and not the head, with what they made and how it was checked.
-    /// Parameters: <c>$ancestors</c>, <c>$head</c>.</summary>
+    /// <summary>Sessions that received a replaced revision and no newer revision of it, with what they made and how it was
+    /// checked. A newer revision is any that SUPERSEDES it over one or more steps, the head among them, so a session that
+    /// received two replaced revisions is listed once, for the newer of the two. Parameter: <c>$ancestors</c>.</summary>
     public const string StaleHolders = """
         MATCH (s:Session)-[:RECEIVED]->(p:Packet)-[:INCLUDES]->(old:Revision)
-        WHERE old.id IN $ancestors AND NOT EXISTS { (s)-[:RECEIVED]->(:Packet)-[:INCLUDES]->(:Revision {id:$head}) }
+        WHERE old.id IN $ancestors AND NOT EXISTS { (s)-[:RECEIVED]->(:Packet)-[:INCLUDES]->(newer:Revision) WHERE (newer)-[:SUPERSEDES*1..]->(old) }
         OPTIONAL MATCH (s)-[:PRODUCED]->(a:Artifact)
         WHERE p.acknowledgedSequence IS NULL OR a.observedSequence > p.acknowledgedSequence
         OPTIONAL MATCH (c:Check)-[:CHECKED_AGAINST]->(a)
