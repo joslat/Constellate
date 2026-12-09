@@ -1,0 +1,27 @@
+cff-version: 1.2.0
+message: "If you use Constellate in your work, please cite it as below."
+type: software
+title: "Constellate: the One Harness for your coding agents"
+abstract: >-
+  Constellate is a desktop app that runs your coding agents (Claude Code today) and gives every session the
+  rules and practices you approved, in your own words. Relate, the embedded graph database by Neo4j, keeps the
+  shared memory and a ledger of which session received which revision of which rule. Starchart, a visual
+  language for coding agents, draws who was given what and what they made with it; the Overseer keeps your
+  sessions going on your plan, with your permission.
+authors:
+  - family-names: "Latorre Millas"
+    given-names: "Jose Luis"
+version: "0.1.1"
+date-released: "2026-12-09"
+license: Apache-2.0
+repository-code: "https://github.com/joslat/Constellate"
+url: "https://getconstellate.dev"
+keywords:
+  - coding agents
+  - agent memory
+  - graph database
+  - Relate
+  - Neo4j
+  - visual language
+  - provenance
+  - Claude Code
