@@ -1,9 +1,8 @@
 # Walk along with me: the shot list
 
 One entry for each picture in [the guide](README.md), in the guide's order: where the picture comes from, what is
-drawn on it, and its file in `images/`. The icons of the legend, in `images/legend/`, have [a list of their own](#the-legend). Every picture but three is a real still or frame of the live take (the two pictures of the page in a browser were taken outside the app's window, and one picture is from the earlier take that evening, each labelled); nothing is drawn that
-the take did not record. A step the take has no picture of keeps its place in the guide with the note *No picture of
-this step in the 7 December take*, listed at the end.
+drawn on it, and its file in `images/`. The icons of the legend, in `images/legend/`, have [a list of their own](#the-legend). Every picture but five is a real still or frame of the live take (the two pictures of the page in a browser were taken outside the app's window, one picture is from the earlier take that evening, and two are from later runs, on 8 and 9 December, each labelled); nothing is drawn that
+the take did not record. The steps the take has no picture of are listed at the end.
 
 ## The take
 
@@ -51,9 +50,9 @@ Times are the step log's for a still, and the recording's for a frame.
 | File | Source | What the callouts name |
 |---|---|---|
 | `01-overview.png` | still 1191.9 s, finale (`011919`), the Timeline at the end; cropped, 1600 wide | Coding 3's lane; an item you approved; your sentences; files written; the Overseer's follow-ups; deliveries; Relate in the header |
+| `39-starchart-timeline.png` | still 1191.9 s (`011919`), the lanes at full size | each kind of mark: session, delivery, task request, your sentence, file, Overseer message and its facts, burst, item |
 | `v-window.png` | still 387.5 s, build · by hand (`003875`), the whole window; 1440 wide | the rail; the header; the view's title; the Overseer's permission; the view; the Timeline's key; the side panel; its foot; the clock and replay |
 | `v-workspace.png` | still 211.4 s, memory · after the Workspace view (`002114`), the top of the view; 1600 wide | Activity; Tasks; Archive; the open task |
-| `39-starchart-timeline.png` | still 1191.9 s (`011919`), the lanes at full size | each kind of mark: session, delivery, task request, your sentence, file, Overseer message and its facts, burst, item |
 | `v-memory.png` | still 159.2 s, memory · Graph (`001592`), the view's controls; 2× | memory scope; layout; the graph's tools |
 | `v-inspector.png` | still 44.1 s, say · session 1 at work (`000441`), the Inspector | what is selected; Open in Conversation; its brief; session commands; Given and Produced; Running with; recorded turns; the composer |
 | `v-conversation.png` | still 387.5 s, build · by hand (`003875`), the foot of the Conversation tab | Claude Code's words; Message this session; Ready; Send |
@@ -61,6 +60,7 @@ Times are the step log's for a still, and the recording's for a frame.
 | `v-settings.png` | still 221.9 s, grant · Settings open (`002219`), Display and Diagnostics; cut above the line that names the log's folder | Detail level; Less motion; Write a run log; Open the log folder and Copy a run summary |
 | `04-empty-workspace.png` | still 16.5 s, say (`000165`), before Start session…; top half | the views; the side panel's tabs; Mind host → Relate; Start session… |
 | `05-start-a-session.png` | frame 46.3 s, the form as it opened for session 1 | where the session goes; model; review shared rules only; keep this chat; task brief |
+| `interface/start-a-session.png` | not the take: frame at 40 s of the live run recorded on 8 December 2026, beside 05; [the interface guide](interface.md#where-the-pictures-come-from) gives its source | none: the form filled in, with Keep this chat ticked and its note |
 | `06-the-brief.png` | still 44.1 s, say · session 1 at work (`000441`), the Inspector | the four things to keep in the brief, and the plan |
 | `07-session-at-work.png` | still 44.1 s (`000441`) | Coding 1; its lane; a tool call; your task request; Relate's line in the header |
 | `09-proposals-waiting.png` | still 58.4 s, say · session 1 stopped (`000584`) | the banner; Inspect pending input; its reply; PLAN.md; the proposals; the plan; Overseer: human review pending |
@@ -82,6 +82,7 @@ Times are the step log's for a still, and the recording's for a frame.
 | `27-stopped-with-steps-open.png` | still 286.5 s, build · session 2 stopped (`002865`) | its report; Coding 2; PLAN.md with step 1 ticked; Relate's line, *turn ended* |
 | `28-sent-by-itself.png` | still 296.4 s, build · the Overseer sent by itself (`002964`) | authorized under your workspace permission, 1 of 5; the follow-up's words; acknowledged; the amber diamond; its recorded fact |
 | `29-overseer-in-the-chat.png` | still 387.5 s, build · by hand, the Overseer's mark clicked (`003875`), the chat | the Overseer's heading; the items quoted; Claude Code's answer; its earlier report |
+| `../../images/app/overseer-follow-up-9dec.png` | not the take: the Conversation tab on 9 December 2026, on the build that ships, beside 29 | none: the Overseer's message, *message 1 for this session*, between the session's test reports |
 | `30-every-step-ticked.png` | still 341.1 s, build · every step ticked (`003411`) | its last report; the three follow-ups; their recorded facts; the files |
 | `31-open.png` | still 452.4 s, after Open (`004524`, the Note before Go to start) | index.html selected; Open; served from this computer only; the behaviour check |
 | `32-the-page.png` | `page-session2-2.png`, the served page after session 2 | the 13 ingredients; four ticked; Pancakes |
@@ -94,8 +95,8 @@ Times are the step log's for a still, and the recording's for a frame.
 
 ## The legend
 
-Each icon of part 2: the still it is cut from, the rectangle (left, top, width × height, in the still's own pixels,
-2546 × 1385) and how many times it is enlarged. In the guide's order.
+Each legend icon, in part 2 of the guide or in [Starchart](starchart.md): the still it is cut from, the rectangle (left, top, width × height, in the still's own pixels,
+2546 × 1385) and how many times it is enlarged, in the order they were cut.
 
 | File | Source | Rectangle | Enlarged |
 |---|---|---|---|
@@ -165,15 +166,10 @@ Each icon of part 2: the still it is cut from, the rectangle (left, top, width �
 |---|---|
 | 02, Relate fetched | A terminal; the take recorded the app's window only. The run log records the same Relate 1.0.1 and SHA-256 |
 | 03, the launcher | A terminal, as above |
-| The form with the brief typed in | The form shows in the recording only as it opens. Picture 06 shows the brief as the session received it |
+| The form with the brief typed in | The form shows in the recording only as it opens. Picture 06 shows the brief as the session received it; the guide shows the form filled in from a run on 8 December |
 | 08, the Workspace view's hexagons | The take opened the Workspace view on its Tasks tab |
 | 14, Keep as a personal rule… pressed | Not pressed in the take: the preference and practice were already personal. The button shows in 13 |
 | 23, the Inspector on a personal copy | No personal copy was selected in the take |
 | 35, a click with the Inspector tab open | Not done in the take; 10 and 31 show the Inspector on a selection |
 | Part 3, the Presence view | Presence was not opened in the take |
-| Part 2, the Workspace view's hexagon and trail | The Activity tab was not opened in the take |
-| Part 2, a check □ (Timeline) and ✓ or × (graph) | No test result was recorded: the sessions had no shell to run their tests |
-| Part 2, a dashed tool-call bead | No still of the take shows one |
-| Part 2, the Harness filter | It appears once more than one harness has worked in a workspace; only Claude Code worked in the take |
-| Part 2, ▣ task finished, ◈ end requested, A task archived, R task restored | None of these happened in the take |
-| 41, query 05 in a terminal | A terminal; the guide gives the text of queries 06 and 07 on `demo/walkthrough.rl` instead |
+| 41, query 05 in a terminal | A terminal; the guide gives the text of query 06 on `demo/walkthrough.rl` instead, and links the output of 07 |
