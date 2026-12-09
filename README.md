@@ -308,6 +308,14 @@ once the first release is published: self-contained, with the pinned Relate bina
 yet been opened on a Mac. Until then, path 4 builds the app from source. On a Mac or Linux, see
 [what runs there today](docs/setup-windows.md#on-a-mac-or-linux).
 
+**Or let your agent set it up.** The repository carries a setup skill for Claude Code, GitHub Copilot and Codex:
+[`constellate-setup`](.agents/skills/constellate-setup/SKILL.md), the same file in `.claude/skills` and
+`.github/skills`. It checks what you have, installs what is missing once you say yes, and runs the way in you choose.
+It asks before anything opens a window or uses a model, and never touches a key or a sign-in. In a clone, type
+`/constellate-setup` in Claude Code or Copilot, `$constellate-setup` in Codex, or just ask it to set up Constellate.
+Without a clone, paste this into any of them: *Clone https://github.com/joslat/Constellate.git into a folder I choose,
+then follow .agents/skills/constellate-setup/SKILL.md.*
+
 **1. In your browser.** Open [the explorer](https://joslat.github.io/Constellate/explore/?repo=relate), served from
 [`docs/`](docs) by GitHub Pages. Choose a repository, click a finding, and read the Cypher behind what you see.
 The second view, [the recorded loop](https://joslat.github.io/Constellate/explore/#loop), replays the app's

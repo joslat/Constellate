@@ -7,6 +7,10 @@ few minutes, depending on your connection; the live run needs a model and a few 
 Paths 1 to 3 of [Setup and run](../README.md#setup-and-run), the browser, the `relate` command line and your own
 agent, need none of this. On a Mac or Linux: [what runs there today](#on-a-mac-or-linux).
 
+Rather have your agent do it? In the clone, ask Claude Code, GitHub Copilot or Codex to set up Constellate. The
+repository's [setup skill](../.agents/skills/constellate-setup/SKILL.md) follows this page, and asks before it installs,
+opens or runs anything.
+
 ```mermaid
 flowchart LR
   subgraph download["From the download"]

@@ -19,6 +19,9 @@ each command, say in one line what it does. After it, say what came back.
   switches or write scripts of your own to replace them.
 - **Change no tracked file.** The commands write only the Relate binary, build output and `.relate/` in the clone, and
   the user's workspaces. If `git status` shows a tracked file changed, stop and say so.
+- **A check that could not run is "not checked", never "missing".** If your harness's sandbox or permissions refuse a
+  check, do not look for another way round it. Report it as not checked, say what stopped it, and give the user the
+  command to run or to allow.
 - **On a failure, read the message first.** Find it in the table *If something goes wrong* in
   `docs/setup-windows.md`, tell the user what it means, and only then try the fix it gives.
 - **Be honest about systems.** The app's window has opened on Windows only, and live mode has run on Windows only. On
@@ -29,7 +32,9 @@ each command, say in one line what it does. After it, say what came back.
 ## 1. Find out where you are
 
 - Inside a clone? The root holds `demo/live.ps1` and `tools/relate/releases.json`. If not, offer to clone in step 3.
-- The system and chip: Windows x64, macOS (Apple silicon or Intel), or Linux x64.
+- The system and chip: `$env:PROCESSOR_ARCHITECTURE` on Windows (`AMD64`), `uname -sm` on macOS and Linux. Relate is
+  pinned for Windows x64, macOS (Apple silicon and Intel) and Linux (x64 and arm64). Windows on Arm has no pinned
+  binary: offer way 1 there.
 - Under OneDrive or another synced folder? The app refuses to run from one. On many Windows PCs `Documents` is in
   OneDrive. Suggest a plain folder such as `C:\src`.
 
@@ -56,7 +61,7 @@ Run each check and compare. Report a table: tool, found, needed, OK or missing.
 | PowerShell 7 | `pwsh --version` | `PowerShell 7.4` or later | `winget install --id Microsoft.PowerShell -e` |
 | Git | `git --version` | any `git version 2.` | `winget install --id Git.Git -e` |
 | .NET SDK | `dotnet --version`, run in the clone | `10.0.4` and two digits | `winget install --id Microsoft.DotNet.SDK.10 -e` |
-| Visual C++ v14 x64 runtime | none; the store fails to start without it | | `winget install --id Microsoft.VCRedist.2015+.x64 -e` |
+| Visual C++ v14 x64 runtime, Windows only | `(Get-ItemProperty 'HKLM:\SOFTWARE\Microsoft\VisualStudio\14.0\VC\Runtimes\x64' -ErrorAction SilentlyContinue).Version` | a version starting `v14.` | `winget install --id Microsoft.VCRedist.2015+.x64 -e` |
 | Claude Code, way 5 only | `claude --version` | a version and `(Claude Code)` | `winget install --id Anthropic.ClaudeCode -e` |
 
 - Ways 2 and 3 need only PowerShell 7 (or Relate itself). Way 4 needs the first four. Way 5 needs all five, even if the

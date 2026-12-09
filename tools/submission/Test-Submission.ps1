@@ -286,8 +286,8 @@ foreach ($copy in '.claude/skills/constellate-setup/SKILL.md', '.github/skills/c
     $full = Join-Path $root $copy
     Add-Result 'skills' "$copy is the same as $skill" ((Test-Path -LiteralPath $full) -and (Get-Content -LiteralPath $full -Raw) -ceq $skillText) ''
 }
-$named = @([regex]::Matches($skillText, '`((?:demo|docs|tools)/[^`\s<>]+\.(?:md|ps1|json|rl|cypher))`') | ForEach-Object { $_.Groups[1].Value } | Sort-Object -Unique)
-$absent = @($named | Where-Object { $_ -notmatch '^\.relate/' -and -not (Test-Path -LiteralPath (Join-Path $root $_)) })
+$named = @([regex]::Matches($skillText, '(?<![\w./-])((?:demo|docs|tools)/[\w./-]+?\.(?:md|ps1|json|rl|cypher))(?![\w-])') | ForEach-Object { $_.Groups[1].Value } | Sort-Object -Unique)
+$absent = @($named | Where-Object { -not (Test-Path -LiteralPath (Join-Path $root $_)) })
 Add-Result 'skills' "$skill`: the $($named.Count) files it names exist" ($absent.Count -eq 0) ($absent -join ', ')
 
 # --- Links ---------------------------------------------------------------------------------------
