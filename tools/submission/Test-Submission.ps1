@@ -107,7 +107,9 @@ $f.staleFiles = $totals.filesInTree
 $f.staleCode = $totals.codeAndTestFiles
 $areas = (Invoke-Store $build (Get-QueryFile 'demo/build-queries/01-work-under-a-replaced-rule.cypher'))[0]
 $f.staleRecorder = ($areas | Where-Object { $_.area -match 'Constellate\.Recorder\.Ahp' } | Measure-Object -Property files -Sum).Sum
-Add-Result 'build store' 'the Copilot recorder and its tests are the largest group of stale code' ($f.staleRecorder -ge (($areas | Where-Object { $_.area -notmatch 'Constellate\.Recorder\.Ahp' } | Measure-Object -Property files -Maximum).Maximum)) "$($f.staleRecorder) files"
+$f.staleRecorderSrc = [int](($areas | Where-Object { $_.area -eq 'src/Constellate.Recorder.Ahp' }).files)
+$f.staleRecorderTests = [int](($areas | Where-Object { $_.area -eq 'tests/Constellate.Recorder.Ahp.Tests' }).files)
+Add-Result 'build store' 'the Copilot route''s recorder is the largest area of stale code' ($f.staleRecorderSrc -gt (($areas | Where-Object { $_.area -ne 'src/Constellate.Recorder.Ahp' } | Measure-Object -Property files -Maximum).Maximum)) "$($f.staleRecorderSrc) files, $($f.staleRecorderTests) in its tests"
 $days = (Invoke-Store $build (Get-QueryFile 'demo/build-queries/04-commits-that-touched-no-code.cypher'))[0]
 $f.docsOnly = ($days | Measure-Object -Property docsOnly -Sum).Sum
 $share = (Invoke-Store $build (Get-QueryFile 'demo/build-queries/05-share-under-a-rule.cypher'))[0]
@@ -231,7 +233,7 @@ $claims = @(
     @('README.md', "That is $($N.buildNodes) nodes and $($N.buildRels) relationships"),
     @('README.md', "$($N.staleFiles) files were changed only while the brief still said Copilot"),
     @('README.md', "$($N.staleCode) of them are code and test files"),
-    @('README.md', "the largest group, $($N.staleRecorder), is the Copilot recorder and its tests"),
+    @('README.md', "The largest area is the recorder for the Copilot route (VS Code's agent host), $($N.staleRecorderSrc) files, with $($N.staleRecorderTests) more in its tests"),
     @('README.md', "$($N.docsOnly) of the $($N.buildCommit) commits changed only documentation"),
     @('README.md', "Of the $($N.leanUnder) commits made while it stood, $($N.leanUnderPct)% changed only documentation; of the $($N.leanBefore) before it, $($N.leanBeforePct)%"),
     @('README.md', "The build store has $($N.buildEntries)"),
