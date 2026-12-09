@@ -16,13 +16,17 @@ checked by its SHA-256, and the dependency notices. It builds only for the syste
 app moves to the top of the Windows download as Constellate.exe, so that a double-click opens it; on Linux it stays in
 app/ beside the run script. macOS reuses tools/macos/New-MacBundle.ps1, adds what follows inside Constellate.app, and on a
 Mac signs the bundle ad hoc, as .github/workflows/macos-app.yml does. Off a Mac the macOS download is assembled for a
-layout check only: no executable bits, no signature; it does not run.
+layout check only: no executable bits and no signature of the bundle (the .NET SDK's apphosts and the upstream Relate
+binary carry their own ad hoc signatures); it does not run. On Windows, tools/relate/Get-Relate.ps1 fetches the macOS
+Relate binary without setting its executable bit, which a Windows zip cannot keep.
 
 With no arguments the app opens the recorded run shipped beside it at the moment the fix passes (DefaultLaunch in the
 app). Each download also carries the stores derived from Git that the app's "Git history" scope reads (stores/: this
-project's build store and the three outside stores), the recorded loop's store with the README's queries, START-HERE.txt
-and the notices. No key, token, transcript or machine path goes in: everything comes from the checkout's tracked files,
-the publish and the pinned Relate release.
+project's build store and the three outside stores), the recorded loop's store and the live walkthrough's, the Cypher
+files of demo/queries, demo/build-queries and demo/outside-queries, START-HERE.txt and the notices. No key, token or
+transcript goes in: everything comes from the checkout's tracked files, the publish and the pinned Relate release. One
+machine path does: Constellate.App.dll's debug entry names the folder it was built in, on a release the runner's work
+folder (the other assemblies name /_/; Avalonia's XAML step, which rewrites this one, is the likely cause).
 
 The notices are the same on every system, written by tools/release/ReplayKit.Notices.ps1 (Build-ReplayKit.ps1 writes
 them for Windows and Linux, this script for macOS): notices/<Package>/<version>/ with each shipped package's licence and
@@ -78,9 +82,11 @@ function Add-Stores([string]$Stores) {
     Copy-Tracked 'demo/constellate-build.rl' (Join-Path $Stores 'constellate-build.rl')
     foreach ($outside in @('relate', 'goose', 'browser-use')) { Copy-Tracked "demo/outside/$outside.rl" (Join-Path $Stores "outside/$outside.rl") }
     Copy-Tracked 'demo/outside/README.md' (Join-Path $Stores 'outside/README.md')
-    # The recorded loop's store and the queries the README runs, for the bundled Relate's command line.
+    # The recorded loop's store, the live walkthrough's (queries 05 to 07) and the queries the README runs, for the bundled
+    # Relate's command line.
     Copy-Tracked 'demo/constellate-loop.rl' (Join-Path $Stores 'constellate-loop.rl')
-    foreach ($folder in @('queries', 'outside-queries')) {
+    Copy-Tracked 'demo/walkthrough.rl' (Join-Path $Stores 'walkthrough.rl')
+    foreach ($folder in @('queries', 'outside-queries', 'build-queries')) {
         foreach ($query in Get-ChildItem -LiteralPath (Join-Path $checkout "demo/$folder") -Filter '*.cypher' -File) {
             Copy-Tracked "demo/$folder/$($query.Name)" (Join-Path $Stores "$folder/$($query.Name)")
         }
@@ -194,7 +200,7 @@ if (!$mac) {
         if ($LASTEXITCODE -ne 0) { throw 'codesign --verify failed on Constellate.app.' }
     } else {
         $runnable = $false
-        Write-Warning "$name was assembled off a Mac for a layout check: no executable bits, no signature. It does not run; build it on a Mac."
+        Write-Warning "$name was assembled off a Mac for a layout check: no executable bits, no signature of the bundle. It does not run; build it on a Mac."
     }
 }
 

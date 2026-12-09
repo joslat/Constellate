@@ -1,4 +1,29 @@
-# Native replay-kit qualification
+# Release tooling
+
+## The downloads
+
+`New-Bundle.ps1` builds the file a person downloads from the release page: the app, self-contained, with
+the pinned Relate binary, the recorded run, the stores and their queries, `START-HERE.txt` (from
+`bundle/`) and the notices. `Test-Bundle.ps1` unpacks one into an empty folder and checks its recorded
+run without a window, a model or a key. `.github/workflows/release.yml`, started by hand once the
+repository is public, runs both on GitHub's runners and attaches what passed to the release.
+
+| Download | Built on | Opens with | Live |
+|---|---|---|---|
+| `Constellate-win-x64.zip` | Windows | `Constellate.exe` | `Start-Live.cmd` |
+| `Constellate-osx-arm64.zip`, `Constellate-osx-x64.zip` | a Mac (signed ad hoc there) | `Constellate.app` | `./constellate --live` |
+| `Constellate-linux-x64.tar.gz` | Linux | `./constellate` | `./constellate --live` |
+
+```powershell
+pwsh tools/release/New-Bundle.ps1 -RuntimeIdentifier win-x64 -OutputDirectory D:\bundles
+pwsh tools/release/Test-Bundle.ps1 -Archive D:\bundles\Constellate-win-x64.zip -Directory D:\bundle-check
+```
+
+Windows and Linux downloads are built on their own system from a clean checkout. A macOS download
+assembled on Windows is for a layout check only: the zip keeps no executable bits and the bundle is not
+signed, so it does not run. Test-Bundle says `NOT RUN` for a download of another system.
+
+## Native replay-kit qualification
 
 This tooling qualifies an internal replay kit on the OS/architecture where it runs. It does not
 cross-publish, launch a GUI or model, accept another platform, or declare final release readiness.
@@ -71,7 +96,7 @@ dotnet restore tests/Constellate.Recorder.Hooks.Tests/Constellate.Recorder.Hooks
 Retain `agentmemory.mcphost/2.3.1/agentmemory.mcphost.2.3.1.nupkg` in that
 folder. Its SHA-256 is `0304BF8014AB99D59C35009F324484601D242C5539B3E1DCE2772C409C2666F6`.
 
-## Smaller internal replay kit
+### Smaller internal replay kit
 
 Build this profile on native Windows x64 or Linux x64. `-ReplayOnly` skips
 the downloaded Copilot CLI at publish time and retains the pinned managed

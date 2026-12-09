@@ -2,7 +2,8 @@ name: Release
 
 # Builds the four downloads with tools/release/New-Bundle.ps1, checks each one's recorded run with
 # tools/release/Test-Bundle.ps1 on the runner that built it, and attaches them, with their SHA-256 sums, to the GitHub
-# release for the tag given (made if it does not exist).
+# release for the tag given (made if it does not exist). A download whose build or check fails is left out, the others
+# are attached, and the release notes name the one missing; the run still ends as failed.
 #   Constellate-win-x64.zip        windows-latest   Constellate.exe opens the recorded run; Start-Live.cmd goes live
 #   Constellate-linux-x64.tar.gz   ubuntu-24.04     ./constellate opens the recorded run; ./constellate --live goes live
 #   Constellate-osx-arm64.zip      macos-15         Constellate.app, signed ad hoc by New-Bundle.ps1
@@ -125,6 +126,9 @@ jobs:
   release:
     name: Attach to the release
     needs: bundle
+    # Also when one download failed: the ones that passed are attached, and the notes name the one missing. One untried
+    # leg (the Macs have not built a download yet) then does not hold back the others.
+    if: ${{ !cancelled() }}
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     permissions:
@@ -141,23 +145,45 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          # Only the downloads whose build and check passed were kept (a failed step skips "Keep the download"). The others
+          # are named in the notes, and the run shows why; running the workflow again for the same tag adds them.
+          mkdir -p bundles
           cd bundles
-          cat Constellate-*.sha256 > SHA256SUMS.txt
+          present=(); missing=()
+          for file in Constellate-win-x64.zip Constellate-osx-arm64.zip Constellate-osx-x64.zip Constellate-linux-x64.tar.gz; do
+            if [ -f "$file" ] && [ -f "$file.sha256" ]; then present+=("$file"); else missing+=("$file"); fi
+          done
+          if [ ${#present[@]} -eq 0 ]; then echo "::error::No download passed its build and check: nothing to release."; exit 1; fi
+          for file in "${present[@]}"; do cat "$file.sha256"; done > SHA256SUMS.txt
           sha256sum -c SHA256SUMS.txt
+          printf '%s\n' "${present[@]}" SHA256SUMS.txt > files.txt
+          # The commit the tag names, which the downloads were built from (this job's GITHUB_SHA is the workflow's ref).
+          commit=$(gh api "repos/$GITHUB_REPOSITORY/commits/$TAG" --jq .sha 2>/dev/null || true)
+          if ! [[ "$commit" =~ ^[0-9a-f]{40}$ ]]; then commit="commit not reported"; fi
           # What the notice review had open when the files were built (each build step wrote its download's list; empty
           # when ReleaseReady). Anything here means the run was started with accept-open-notices=true.
           open=$( (cat Constellate-*.notices.txt 2>/dev/null || true) | tr -d '\r' | sed '/^$/d' | sort -u )
+          row() {
+            case "$1" in
+              Constellate-win-x64.zip) echo "| Windows x64 | \`Constellate-win-x64.zip\` | Extract the whole zip into a plain local folder and double-click \`Constellate.exe\` in \`Constellate-win-x64\`. The build is not signed: SmartScreen asks once (More info, Run anyway). If the window says the store did not start, install the Visual C++ runtime: \`winget install --id Microsoft.VCRedist.2015+.x64 -e\`. Live: \`Start-Live.cmd\` |" ;;
+              Constellate-osx-arm64.zip) echo "| macOS 14 or newer, Apple silicon | \`Constellate-osx-arm64.zip\` | Signed ad hoc, not notarised. In Terminal, in the extracted folder \`Constellate-osx-arm64\`: \`xattr -dr com.apple.quarantine .\` then \`open Constellate.app\`. Live: \`./constellate --live\` |" ;;
+              Constellate-osx-x64.zip) echo "| macOS 14 or newer, Intel | \`Constellate-osx-x64.zip\` | Signed ad hoc, not notarised. In Terminal, in the extracted folder \`Constellate-osx-x64\`: \`xattr -dr com.apple.quarantine .\` then \`open Constellate.app\`. Live: \`./constellate --live\` |" ;;
+              Constellate-linux-x64.tar.gz) echo "| Linux x64 | \`Constellate-linux-x64.tar.gz\` | \`tar -xzf Constellate-linux-x64.tar.gz && cd Constellate-linux-x64 && ./constellate\`. Needs glibc 2.39 or newer, ICU and Fontconfig. Live: \`./constellate --live\` |" ;;
+            esac
+          }
           {
             echo "Download one file, extract it, and open the recorded run: no account, no key, no model, nothing to build."
             echo "Each download holds START-HERE.txt. Live mode also needs Claude Code installed and signed in, Git and the .NET 10 SDK."
             echo
             echo "| System | File | The recorded run |"
             echo "|---|---|---|"
-            echo "| Windows x64 | \`Constellate-win-x64.zip\` | Extract the whole zip into a plain local folder and double-click \`Constellate.exe\`. The build is not signed: SmartScreen asks once (More info, Run anyway). If the window says the store did not start, install the Visual C++ runtime: \`winget install --id Microsoft.VCRedist.2015+.x64 -e\`. Live: \`Start-Live.cmd\` |"
-            echo "| macOS, Apple silicon | \`Constellate-osx-arm64.zip\` | Signed ad hoc, not notarised. In Terminal, in the extracted folder: \`xattr -dr com.apple.quarantine .\` then \`open Constellate.app\`. Live: \`./constellate --live\` |"
-            echo "| macOS, Intel | \`Constellate-osx-x64.zip\` | As for Apple silicon |"
-            echo "| Linux x64 | \`Constellate-linux-x64.tar.gz\` | \`tar -xzf Constellate-linux-x64.tar.gz && cd Constellate-linux-x64 && ./constellate\`. Needs glibc 2.39 or newer, ICU and Fontconfig. Live: \`./constellate --live\` |"
+            for file in "${present[@]}"; do row "$file"; done
             echo
+            if [ ${#missing[@]} -gt 0 ]; then
+              list=$(printf '`%s`, ' "${missing[@]}")
+              echo "**Not attached:** ${list%, }: the build or the check did not pass on the runner ([the run]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID)). Running this workflow again for $TAG adds what passes then."
+              echo
+            fi
             if [ -n "$open" ]; then
               echo "**The licence notice review was open when these files were built.** Each download's \`notices/dependency-notices.json\` says \`ReleaseReady: false\`, and the run was started with \`accept-open-notices\` to release them anyway. Open items:"
               echo
@@ -168,7 +194,7 @@ jobs:
             echo
             for check in Constellate-*.check.txt; do echo "- $(cat "$check")"; done
             echo
-            echo "This workflow does not open the app's window. SHA-256 of each file: SHA256SUMS.txt. Built from $TAG ($GITHUB_SHA)."
+            echo "This workflow does not open the app's window. SHA-256 of each file: SHA256SUMS.txt. Built from $TAG ($commit)."
           } > notes.md
           cat notes.md
       - name: Create or update the release
@@ -176,7 +202,7 @@ jobs:
         run: |
           set -euo pipefail
           cd bundles
-          files=(Constellate-win-x64.zip Constellate-linux-x64.tar.gz Constellate-osx-arm64.zip Constellate-osx-x64.zip SHA256SUMS.txt)
+          mapfile -t files < files.txt
           if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
             gh release upload "$TAG" "${files[@]}" --repo "$GITHUB_REPOSITORY" --clobber
             gh release edit "$TAG" --repo "$GITHUB_REPOSITORY" --notes-file notes.md
