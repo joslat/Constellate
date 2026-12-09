@@ -5,8 +5,8 @@
 
 **Branch: `main`.**
 
-**Current plan (adopted late on 4 December 2026):** [direction.md](direction.md) says what
-changed and why, and [submission-plan.json](submission-plan.json) lists the phases and tasks in
+**Current plan (adopted late on 4 December 2026):** direction.md (`strategy/direction.md`, in the private strategy folder) says what
+changed and why, and submission-plan.json (`strategy/submission-plan.json`, in the private strategy folder) lists the phases and tasks in
 the order they are built. They supersede the "Next on the submission path" section below.
 
 For history, [TAKEOVER.md](TAKEOVER.md) is the earlier handover: development state,
@@ -30,7 +30,7 @@ and Relate run. The handover gives the estimates through judge replay, video and
 Other useful entry points:
 
 - [Visual progress tracker](progress.html) — accepted tasks, delivery phases and dated gates.
-- [Submission worklist and estimates](submission-status-2026-12-04.html#tasks) — the open tasks, completion evidence and demo priority.
+- Submission worklist and estimates (`strategy/submission-status-2026-12-04.html`, in the private strategy folder) — the open tasks, completion evidence and demo priority.
 - [Current Windows walkthrough kit](tracks/H-release-candidate.md#windows-walkthrough-kit-with-the-clarified-row-labels) — the replay and Bitdeer checkpoint shortcuts use `e662b83`, with the clearer missing-row label. The signed-in Claude shortcut uses `d8d45a0`, with the retained file preview.
 - [Matched Linux qualification](tracks/H-release-candidate.md#native-linux-qualification-for-the-clarified-row-labels) — the same source passed both replays, the direct Relate proof and the 41 affected App cases on Ubuntu.
 - [Use your Claude account](walkthrough.html#claude-account) — `Start-Constellate-Claude.cmd` opens the owned Sonnet or Haiku route. `Start-Constellate-Live.cmd` opens the Bitdeer checkpoint.

@@ -41,8 +41,8 @@ The user then stated the goal:
 
 > challenging the plan and also what we are trying to build - the main goal is to win the hackathon and make a shocking entry that wows the neo4j jury
 
-The agent proposed the replan recorded in [direction.md](direction.md) and
-[submission-plan.json](submission-plan.json). The user answered:
+The agent proposed the replan recorded in direction.md (`strategy/direction.md`, in the private strategy folder) and
+submission-plan.json (`strategy/submission-plan.json`, in the private strategy folder). The user answered:
 
 > do it!
 > 1. yes, replan adopted and cuts adopted - do not delete them just "not now" ok? do you agree?
@@ -69,7 +69,7 @@ and then:
 The agent published the repository with its full history on 5 December 2026. Under this
 delegation it also decides the items the plan had marked for the owner where waiting would
 stall the work: the build graph's labels and the reading of rule 4 (task G1), and which
-findings lead (task Q2). Each such decision is recorded in `docs/direction.md` or the plan and
+findings lead (task Q2). Each such decision is recorded in `strategy/direction.md` or the plan and
 stays open to the owner's correction. Recording the live take, approving the video, submitting
 on Devpost and re-reading the Devpost rules remain the owner's.
 
@@ -85,7 +85,7 @@ and then:
 
 The agent's publication advice had not weighed that risk. The repository was set to private on
 5 December 2026. It becomes public again shortly before submission (task S0 in
-[submission-plan.json](submission-plan.json)). Until then nothing is pushed to `main` and nothing
+submission-plan.json (`strategy/submission-plan.json`, in the private strategy folder)). Until then nothing is pushed to `main` and nothing
 that shows the idea is made public. Unpublishing the GitHub Pages site was left to the user: the
 agent's command for it was declined and then blocked. The same day the user wrote:
 

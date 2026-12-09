@@ -1,6 +1,6 @@
 <#
 .SYNOPSIS
-  Task S0b of docs/submission-plan.json: move the docs site's links from the GitHub Pages address to
+  Task S0b of the submission plan (strategy/submission-plan.json, private): move the docs site's links from the GitHub Pages address to
   getconstellate.dev, once the owner's Cloudflare records are in.
 
 .DESCRIPTION

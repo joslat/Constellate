@@ -1,9 +1,9 @@
 {
   "schemaVersion": 2,
-  "sourceFingerprint": "cba1909a63a74da76c7a8bc30ea813ac4640682d9076e1b1235e542e5059857a",
-  "updatedAt": "2026-12-09T10:07:43.2069649+00:00",
+  "sourceFingerprint": "4a6522686e6b871375dcbfbfbea18b8ce6ea0f012447042b20694e9445879862",
+  "updatedAt": "2026-12-09T12:14:36.5519573+00:00",
   "timezone": "Europe/Zurich",
-  "headline": "The live plan is docs/submission-plan.json. 8 December: the chat you can always talk to is merged; next the fresh-install take",
+  "headline": "The live plan is the submission plan (private). 8 December: the chat you can always talk to is merged; next the fresh-install take",
   "summary": "Work resumed on 5 December and runs daily. On main since then: the One Harness with real Claude Code sessions started from the app; memory said once in the chat and approved by you, at task, workspace and personal level; the Overseer following your plan with a standing permission you give in Settings; Settings, a run log on every system, the chat by author, a Timeline with room, a click that shows the item where you are looking, and a speed pass in review. The live walkthrough ran end to end with real Claude Code on 7 December; its fresh take on the shipped build is next, then the written guide and the tutorial video. On 7 December CI and Judge path were made on-demand to save Actions minutes, and their faults (a stale progress stamp, a leaked exit code, a closed pipe) were fixed. Repository private until Wednesday 9 December; submission Thursday 10 December.",
   "goal": {
     "status": "active",
@@ -151,8 +151,8 @@
   ],
   "next": [
     {
-      "title": "H8 · Follow the live plan in docs/submission-plan.json",
-      "reason": "On 4 December 2026 the owner adopted a judge-first replan. This tracker is kept as the record of the work up to that day; the phases and tasks of the final week are in docs/submission-plan.json and the reasons in docs/direction.md.",
+      "title": "H8 · Follow the live plan in the submission plan (private)",
+      "reason": "On 4 December 2026 the owner adopted a judge-first replan. This tracker is kept as the record of the work up to that day; the phases and tasks of the final week are in the submission plan (private) and the reasons in the direction note (private).",
       "task": "H8"
     }
   ],
@@ -390,7 +390,7 @@
           "id": "B7",
           "title": "Full portable initialization and stable-reopen acceptance",
           "status": "deferred",
-          "detail": "Not now (parked 4 December 2026): see docs/submission-plan.json. Clean 49ed5c3 passed all 3,902 Linux tests and both relocated replays. SDK-free archive replay passed independently on 078f0ce. The 4 December recheck refused both Windows link types on C: and D:. The 19 Windows link cases and hosted incident disposition remain open. Native macOS verification is parked by the user.",
+          "detail": "Not now (parked 4 December 2026): see the submission plan (private). Clean 49ed5c3 passed all 3,902 Linux tests and both relocated replays. SDK-free archive replay passed independently on 078f0ce. The 4 December recheck refused both Windows link types on C: and D:. The 19 Windows link cases and hosted incident disposition remain open. Native macOS verification is parked by the user.",
           "phase": "release",
           "evidence": [
             "reviews/2026-12-04-playback-and-selected-source.md#restore-a-committed-baseline-on-a-private-copy",
@@ -608,7 +608,7 @@
           "id": "C7",
           "title": "Copilot turns, tools, stops and exact file capture",
           "status": "deferred",
-          "detail": "Not now (parked 4 December 2026): see docs/submission-plan.json. One actual fixed-route qualification ended terminal exit 2: four prepared contexts, one acknowledged Importer send, matched quota error HTTP 402, no model MCP calls or file callbacks. Original execution/drain and owned closure settled; exact process scopes are empty. The execution remains Unconfirmed and no source was captured. Preserve all attempts; no retry, fallback or new candidate. The user selected Claude Code for the first live story on 17 November. Retain this Copilot-specific requirement in the later attachment phase; its quota rejection does not block C14/C15. On25November the user explicitly allows a separate selected BYOK joint test without Copilot credits. That route is not yet configured/verified; original quota failure remains preserved.",
+          "detail": "Not now (parked 4 December 2026): see the submission plan (private). One actual fixed-route qualification ended terminal exit 2: four prepared contexts, one acknowledged Importer send, matched quota error HTTP 402, no model MCP calls or file callbacks. Original execution/drain and owned closure settled; exact process scopes are empty. The execution remains Unconfirmed and no source was captured. Preserve all attempts; no retry, fallback or new candidate. The user selected Claude Code for the first live story on 17 November. Retain this Copilot-specific requirement in the later attachment phase; its quota rejection does not block C14/C15. On25November the user explicitly allows a separate selected BYOK joint test without Copilot credits. That route is not yet configured/verified; original quota failure remains preserved.",
           "phase": "collaboration",
           "evidence": [
             "reviews/2026-11-16-source-generation-probe.md",
@@ -649,7 +649,7 @@
           "id": "C9",
           "title": "Production hook floor",
           "status": "deferred",
-          "detail": "Not now (parked 4 December 2026): see docs/submission-plan.json. Owned-file06/07/08, native tools/root hooks, App recording and all four Git stages retain their acceptance. b3f2212 verifies the additional bundled Claude 2.1.334 identity and repaired Importer startup. Recorder.Hooks passed 886 of 905 fresh Windows cases, with 19 link-fixture failures. The same suite passed all 905 on native Linux. Whole C9 remains open.",
+          "detail": "Not now (parked 4 December 2026): see the submission plan (private). Owned-file06/07/08, native tools/root hooks, App recording and all four Git stages retain their acceptance. b3f2212 verifies the additional bundled Claude 2.1.334 identity and repaired Importer startup. Recorder.Hooks passed 886 of 905 fresh Windows cases, with 19 link-fixture failures. The same suite passed all 905 on native Linux. Whole C9 remains open.",
           "phase": "live",
           "evidence": [
             "reviews/2026-12-03-freeze-operator-preflight.md",
@@ -712,7 +712,7 @@
           "id": "C12",
           "title": "Complete broader Codex and Copilot attachment",
           "status": "deferred",
-          "detail": "Not now (parked 4 December 2026): see docs/submission-plan.json. C20 supplies the minimum ordered second-harness tools-level outcome. Broader lifecycle/file adapters and Copilot capture remain open; retain C7quota402 and C9support obligations. Neither is a prerequisite for C20.",
+          "detail": "Not now (parked 4 December 2026): see the submission plan (private). C20 supplies the minimum ordered second-harness tools-level outcome. Broader lifecycle/file adapters and Copilot capture remain open; retain C7quota402 and C9support obligations. Neither is a prerequisite for C20.",
           "phase": "collaboration",
           "evidence": [],
           "dependsOn": [
@@ -984,7 +984,7 @@
           "id": "D9",
           "title": "Native UI / UX / design acceptance: 85/100 gate",
           "status": "deferred",
-          "detail": "Not now (parked 4 December 2026): see docs/submission-plan.json. The e662b83 participant viewer reverified 121 files and 140 original j11 events and prepared a blank task sheet. A new clean hand-over workspace passed detached startup with four real Copilot roles linked to one task and no model turns. The live source work, human Start and Send, shared pull request activation, the five-task repeat and physical number-row input remain open.",
+          "detail": "Not now (parked 4 December 2026): see the submission plan (private). The e662b83 participant viewer reverified 121 files and 140 original j11 events and prepared a blank task sheet. A new clean hand-over workspace passed detached startup with four real Copilot roles linked to one task and no model turns. The live source work, human Start and Send, shared pull request activation, the five-task repeat and physical number-row input remain open.",
           "phase": "release",
           "evidence": [
             "reviews/2026-12-03-d9-interaction-rating.md#clean-copilot-source-task-for-live-hand-over",
@@ -1230,7 +1230,7 @@
           "id": "D21",
           "title": "Let the Overseer help under an explicit policy",
           "status": "deferred",
-          "detail": "Not now (parked 4 December 2026): see docs/submission-plan.json. A rule-review-only Claude session can accept one explicit permission for an exact replacement rule. Real Claude Code and Relate retained the acknowledgement, linked issuance and native result. The walkthrough now gives a sequence for human approval and consent in one separate workspace. That continuous live run remains open.",
+          "detail": "Not now (parked 4 December 2026): see the submission plan (private). A rule-review-only Claude session can accept one explicit permission for an exact replacement rule. Real Claude Code and Relate retained the acknowledgement, linked issuance and native result. The walkthrough now gives a sequence for human approval and consent in one separate workspace. That continuous live run remains open.",
           "phase": "workspace-lifecycle",
           "evidence": [
             "tracks/D-workbench-and-lifecycle.md",
@@ -1299,7 +1299,7 @@
           "id": "D25",
           "title": "Continue a reopened owned Claude session",
           "status": "deferred",
-          "detail": "Not now (parked 4 December 2026): see docs/submission-plan.json. Next owned-session lifecycle feature after freeze. Closing the app leaves a saved session eligible to resume. End Session ends the thread and keeps its history available. Open Conversation, choose Resume session and reply after Claude confirms the selected session. Verify exact context recovery with a real Windows restart. Today reopen restores recorded history for review.",
+          "detail": "Not now (parked 4 December 2026): see the submission plan (private). Next owned-session lifecycle feature after freeze. Closing the app leaves a saved session eligible to resume. End Session ends the thread and keeps its history available. Open Conversation, choose Resume session and reply after Claude confirms the selected session. Verify exact context recovery with a real Windows restart. Today reopen restores recorded history for review.",
           "phase": "workspace-lifecycle",
           "evidence": [
             "tracks/D-workbench-and-lifecycle.md#continue-a-reopened-session"
@@ -1501,7 +1501,7 @@
           "id": "F7",
           "title": "Optional Codex reset action",
           "status": "deferred",
-          "detail": "Not now (parked 4 December 2026): see docs/submission-plan.json. First cut if a gate requires it; never spend a reset automatically.",
+          "detail": "Not now (parked 4 December 2026): see the submission plan (private). First cut if a gate requires it; never spend a reset automatically.",
           "phase": "collaboration",
           "evidence": [],
           "dependsOn": [
@@ -1515,7 +1515,7 @@
           "id": "F8",
           "title": "Compare the gauge with supported Copilot account output",
           "status": "deferred",
-          "detail": "Not now (parked 4 December 2026): see docs/submission-plan.json. Required same-account/observation-window independent display comparison. Actual App acquisition is verified, but native account match and independent displayed agreement remain unproved. Connector lacks billing routes; existing CLI GETs return404 without proving cause. Native Constellate joint testing is now authorized; independent account-display agreement has not been performed. This Copilot-specific comparison no longer blocks the first Claude Code story; no gauge-match claim is made until this evidence exists.",
+          "detail": "Not now (parked 4 December 2026): see the submission plan (private). Required same-account/observation-window independent display comparison. Actual App acquisition is verified, but native account match and independent displayed agreement remain unproved. Connector lacks billing routes; existing CLI GETs return404 without proving cause. Native Constellate joint testing is now authorized; independent account-display agreement has not been performed. This Copilot-specific comparison no longer blocks the first Claude Code story; no gauge-match claim is made until this evidence exists.",
           "phase": "collaboration",
           "evidence": [
             "reviews/2026-11-16-observed-allowance.md"
@@ -1695,7 +1695,7 @@
           "id": "H5",
           "title": "Self-contained Windows / macOS / Linux builds",
           "status": "deferred",
-          "detail": "Not now (parked 4 December 2026): see docs/submission-plan.json. Clean 88e715f preserved notices on all 52 Windows compact and 51 Linux full dependency rows. Both replays reproduced the same Relate proof. Six signed archives bind 13 graphics and PDF binaries, two symbol files and the Lato font assets. Windows DLL loading and prepared Ubuntu dependency resolution passed. Whole-kit redistribution review, Windows confinement and frozen packages remain open. Native macOS is parked.",
+          "detail": "Not now (parked 4 December 2026): see the submission plan (private). Clean 88e715f preserved notices on all 52 Windows compact and 51 Linux full dependency rows. Both replays reproduced the same Relate proof. Six signed archives bind 13 graphics and PDF binaries, two symbol files and the Lato font assets. Windows DLL loading and prepared Ubuntu dependency resolution passed. Whole-kit redistribution review, Windows confinement and frozen packages remain open. Native macOS is parked.",
           "phase": "release",
           "evidence": [
             "tracks/H-release-candidate.md#graphics-and-font-evidence-on-the-current-packages",
@@ -1759,7 +1759,7 @@
           "id": "H6",
           "title": "Fresh-user or clean-machine replay run",
           "status": "deferred",
-          "detail": "Not now (parked 4 December 2026): see docs/submission-plan.json. The 9fea4a6 Windows replay ZIP ships the corrected judge guide. Both extracted terminal routes and the native shortcut passed. At both Windows sizes, the packaged UI selected the earlier 23-row failure, played the proposal forward, and opened the exact approval from the 24-row result. Final artifacts, fresh-person acceptance and native Git repeatability remain open.",
+          "detail": "Not now (parked 4 December 2026): see the submission plan (private). The 9fea4a6 Windows replay ZIP ships the corrected judge guide. Both extracted terminal routes and the native shortcut passed. At both Windows sizes, the packaged UI selected the earlier 23-row failure, played the proposal forward, and opened the exact approval from the 24-row result. Final artifacts, fresh-person acceptance and native Git repeatability remain open.",
           "phase": "release",
           "evidence": [
             "tracks/H-release-candidate.md#windows-replay-zip-with-the-corrected-judge-guide",
@@ -1839,7 +1839,7 @@
           "id": "H10",
           "title": "Fresh complete recording from the frozen build",
           "status": "deferred",
-          "detail": "Not now (parked 4 December 2026): see docs/submission-plan.json. The default e662b83 Windows engineering option verified 696 files, model-free startup and reopen, original j11 readback, both keyless replays and the matching direct Relate proof. The fresh human-approved recording follows D9 and freeze selection.",
+          "detail": "Not now (parked 4 December 2026): see the submission plan (private). The default e662b83 Windows engineering option verified 696 files, model-free startup and reopen, original j11 readback, both keyless replays and the matching direct Relate proof. The fresh human-approved recording follows D9 and freeze selection.",
           "phase": "release",
           "evidence": [
             "tracks/H-release-candidate.md#windows-notice-kit-launch-preflight",
@@ -8232,7 +8232,7 @@
         "href": "acceptance/ui-ux-gate.md"
       }
     ],
-    "title": "Superseded on 4 December: see docs/submission-plan.json",
+    "title": "Superseded on 4 December: see the submission plan (private)",
     "steps": [
       {
         "title": "Close current App wiring",
@@ -8395,7 +8395,7 @@
           "evidence": [
             {
               "label": "Priority table and estimates",
-              "href": "submission-status-2026-12-04.html#tasks"
+              "href": "https://github.com/joslat/Constellate#what-works-today-and-what-comes-next"
             }
           ]
         }

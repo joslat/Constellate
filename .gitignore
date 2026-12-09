@@ -19,3 +19,6 @@ artifacts/
 .worktrees/
 .DS_Store
 Thumbs.db
+
+# Private strategy: plans, jury rounds, the film's planning, next-entry ideas (its own private repository)
+/strategy/

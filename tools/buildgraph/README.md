@@ -292,7 +292,7 @@ subjects, their named paths, the outputs of queries 10 to 12 and the rows of que
   chosen by reading the history. Text outside them is not in the store.
 - **Only three brief files are modelled as rules.** `AGENTS.md`, `docs/execution-rules.md` and
   `docs/build-authority.md`. The 4 December paragraph of `AGENTS.md` tells agents to follow
-  `docs/submission-plan.json` and `docs/direction.md`; neither is modelled, and neither are
+  the submission plan and the direction note (both in the private strategy folder now); neither is modelled, and neither are
   `CLAUDE.md` or the track briefs in `docs/tracks`.
 - **A revision is a change of text at an anchor, not a change of meaning.** A paragraph anchor
   takes the whole paragraph, so words written into or against it make a new revision even when

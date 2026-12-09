@@ -11,7 +11,7 @@
 | Milestone | Dated delivery gate reached when its exit conditions pass | The four dates are recorded loop, first live harness loop, feature freeze and submission. |
 
 The [live tracker](progress.html) counts each tracked task once. It gives
-an inventory of verified scope. The [submission worklist](submission-status-2026-12-04.html#tasks)
+an inventory of verified scope. The submission worklist (`strategy/submission-status-2026-12-04.html`, in the private strategy folder)
 gives the open items, next actions and estimates. D9's usability score is
 a separate [acceptance rubric](acceptance/ui-ux-gate.md).
 

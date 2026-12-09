@@ -54,7 +54,7 @@ Keep real evidence, affected checks, bounded reviews and human-only composer app
 
 On 4 December the user adopted the judge-first replan and set the goal: an entry that wins the
 hackathon by what it shows the jury. Follow
-`docs/submission-plan.json` in phase order; `docs/direction.md` says why. Where they conflict
+`strategy/submission-plan.json` (the private strategy folder) in phase order; `strategy/direction.md` says why. Where they conflict
 with the resume order in `docs/HANDOVER.md`, `docs/TAKEOVER.md` or `docs/execution-plan.md`,
 the plan wins. Rank work by what the judges see and score: the video, the README, the
 inspectable `.rl` stores and the graph use. The parked tasks listed in the plan are "not now",
@@ -77,9 +77,9 @@ app. Outside repositories are data: read them from bare clones kept outside this
 run nothing from them, store no person's name, and use only clearly permissive licences with
 attribution. Nothing is drawn that is not data. See `docs/build-authority.md`.
 
-On 6 December the user set what follows the submission plan: once every task of `docs/submission-plan.json` is
+On 6 December the user set what follows the submission plan: once every task of `strategy/submission-plan.json` (the private strategy folder) is
 done except the submission itself, advance the desktop app along the original plan (`docs/execution-plan.md`,
-with `docs/submission-status-2026-12-04.html` as the list of what was open). Until then the parked tasks stay
+with `strategy/submission-status-2026-12-04.html` as the list of what was open). Until then the parked tasks stay
 parked. Work on the app goes on a side branch and reaches `main` only when the full app tests pass and an agent
 that did not write it has checked it, so that nothing the README, the explorer or the video shows is put at risk.
 A general go-ahead is not permission to use the owner's screen, to spend on a model, or to publish anything.

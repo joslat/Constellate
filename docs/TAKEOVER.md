@@ -641,7 +641,7 @@ All original contexts and Relate closed, and neither route ran a model.
 
 ### Next work estimates
 
-[4 December status and all open tasks](submission-status-2026-12-04.html)
+4 December status and all open tasks (`strategy/submission-status-2026-12-04.html`, in the private strategy folder)
 shows the last 24 hours, task scopes, demo priorities and suggested order.
 
 These are working estimates for a successful pass. Runner access, notice

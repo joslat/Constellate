@@ -1,6 +1,6 @@
 <#
 .SYNOPSIS
-Renumbers the tasks of docs/submission-plan.json in the order they should be done, and can write the row files
+Renumbers the tasks of strategy/submission-plan.json (the private strategy folder) in the order they should be done, and can write the row files
 that the tracker board reads.
 
 .DESCRIPTION
@@ -14,7 +14,7 @@ status.json needs -Now, the one-line account of where the work stands.
 #>
 [CmdletBinding()]
 param(
-    [string]$Plan = (Join-Path $PSScriptRoot '../../docs/submission-plan.json'),
+    [string]$Plan = (Join-Path $PSScriptRoot '../../strategy/submission-plan.json'),
     [string]$RowsTo,
     [string]$Now
 )

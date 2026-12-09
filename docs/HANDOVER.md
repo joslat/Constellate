@@ -4,8 +4,8 @@
 
 
 **Superseded for the final week.** Late on 4 December the owner adopted a judge-first replan.
-Follow [submission-plan.json](submission-plan.json) in phase order and read
-[direction.md](direction.md) for the reasons. The resume order and open-task table below are
+Follow submission-plan.json (`strategy/submission-plan.json`, in the private strategy folder) in phase order and read
+direction.md (`strategy/direction.md`, in the private strategy folder) for the reasons. The resume order and open-task table below are
 kept as the record of the pause; their gates (D9, H10, H6, H5, B7) are parked as "not now".
 
 **4 December 2026. Work paused at the owner's request because credits are low.**
@@ -99,7 +99,7 @@ and verified viewer recovery are indexed in the [recovery report](reviews/2026-1
 
 ## All open tasks
 
-The [visual worklist](submission-status-2026-12-04.html#tasks) gives estimates
+The visual worklist (`strategy/submission-status-2026-12-04.html`, in the private strategy folder) gives estimates
 and demo importance. Task states below describe readiness at pause.
 
 | Priority | Tasks | State and next proof |

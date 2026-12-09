@@ -1,6 +1,6 @@
 <#
 .SYNOPSIS
-  Task S0 of docs/submission-plan.json as one script: make the repository public, switch Pages on, start the
+  Task S0 of the submission plan (strategy/submission-plan.json, private) as one script: make the repository public, switch Pages on, start the
   hand-started workflows, release the downloads and check the result as a stranger.
 
 .DESCRIPTION
