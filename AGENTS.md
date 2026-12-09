@@ -6,6 +6,10 @@ hackathon. The submission is on Thursday 10 December 2026.
 
 This file is the standing brief for every coding agent that works in this repository. `CLAUDE.md` imports it.
 
+**Here to install, set up or try Constellate, not to change it?** Follow the `constellate-setup` skill:
+`.agents/skills/constellate-setup/SKILL.md`, the same file in `.claude/skills/` and `.github/skills/`. The rest of this
+file is for agents that build Constellate.
+
 ## Read first, in this order
 
 | # | File | What you take from it |

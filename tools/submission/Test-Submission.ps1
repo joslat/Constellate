@@ -277,6 +277,19 @@ foreach ($claim in $claims) {
     Add-Result 'numbers' "$path states: $($claim[1])" ($texts[$path].Contains($claim[1])) ''
 }
 
+# --- The setup skill -----------------------------------------------------------------------------
+# One skill, in the folder each harness reads: Codex .agents, Claude Code .claude, Copilot .github. The copies must match,
+# and every file of this repository that the skill names must exist.
+$skill = '.agents/skills/constellate-setup/SKILL.md'
+$skillText = Get-Content -LiteralPath (Join-Path $root $skill) -Raw
+foreach ($copy in '.claude/skills/constellate-setup/SKILL.md', '.github/skills/constellate-setup/SKILL.md') {
+    $full = Join-Path $root $copy
+    Add-Result 'skills' "$copy is the same as $skill" ((Test-Path -LiteralPath $full) -and (Get-Content -LiteralPath $full -Raw) -ceq $skillText) ''
+}
+$named = @([regex]::Matches($skillText, '`((?:demo|docs|tools)/[^`\s<>]+\.(?:md|ps1|json|rl|cypher))`') | ForEach-Object { $_.Groups[1].Value } | Sort-Object -Unique)
+$absent = @($named | Where-Object { $_ -notmatch '^\.relate/' -and -not (Test-Path -LiteralPath (Join-Path $root $_)) })
+Add-Result 'skills' "$skill`: the $($named.Count) files it names exist" ($absent.Count -eq 0) ($absent -join ', ')
+
 # --- Links ---------------------------------------------------------------------------------------
 $documents = 'README.md', 'docs/submission.md', 'docs/index.html', 'docs/explore/index.html', 'demo/README.md', 'demo/agent/README.md', 'demo/outside/README.md', 'tools/buildgraph/README.md', 'docs/setup-windows.md',
     'docs/get-started/index.html', 'docs/starchart/index.html', 'docs/architecture/index.html', 'docs/relate/index.html'
