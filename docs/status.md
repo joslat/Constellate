@@ -20,7 +20,7 @@ approved them; who proposed them is in the proposal, kept in its event log.
 
 | | The app's window | Headless replay check | Store queries | Full test suite |
 |---|---|---|---|---|
-| Windows | Verified, live and replay | Verified | Verified, on Relate 1.0.1 and 1.5.0 | Passed on this PC, 9 December; GitHub's runner next |
+| Windows | Verified, live and replay | Verified | Verified, on Relate 1.0.1 and 1.5.0 | Passed on this PC, 9 December; on GitHub, 9 December: 4,098 passed, 0 failed, then the step's 45-minute limit stopped it before the store's 375 tests |
 | macOS | Opened on GitHub's runner, 9 December: the recorded run, from source, and the bundle for both chips through `open -n` ([picture](images/app/window-macos-2026-12-09.png)); not live | Passed on GitHub, 5 and 7 December | Passed on GitHub, 5 December; the README's bash lines, 7 December | On GitHub, 9 December: the app's live-workspace tests fail on macOS (26 failed before the step's 45-minute limit; live mode is Windows-only) |
 | Linux | Opened on GitHub's runner, 9 December: the recorded run, from source ([picture](images/app/window-linux-2026-12-09.png)); not live | Passed on GitHub, 5 and 7 December | Passed on GitHub, 5 December; the README's bash lines printed their rows, then stopped on "Broken pipe" (7 December) | On GitHub, 9 December: 4,512 passed, 1 failed (a test that used /usr/bin/true, a link on Ubuntu 26.04; fixed since) |
 
