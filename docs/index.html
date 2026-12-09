@@ -5,309 +5,377 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Constellate: the One Harness for your coding agents</title>
 <meta name="description" content="Tell it once. Constellate runs your coding agents, gives them one memory they all share, and keeps them going with an Overseer on a leash. Built on Relate by Neo4j.">
-<meta name="color-scheme" content="dark light">
-<meta name="theme-color" content="#0f1626" media="(prefers-color-scheme: dark)">
-<meta name="theme-color" content="#f4f6fa" media="(prefers-color-scheme: light)">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#0f1626">
 <meta property="og:title" content="Constellate: the One Harness for your coding agents">
 <meta property="og:description" content="Tell it once. Every agent receives it, the Overseer keeps them on it, only with your permission, and Relate shows who received what.">
 <meta property="og:type" content="website">
+<meta property="og:image" content="images/site/film-poster.jpg">
 <link rel="icon" type="image/svg+xml" href="images/brand/logo/constellate-mark-small.svg">
-<link rel="stylesheet" href="home/home.css">
-<script defer src="home/home.js"></script>
+<link rel="stylesheet" href="assets/site.css">
+<link rel="stylesheet" href="assets/home.css">
+<script>
+  // js: the script runs. motion: the system welcomes motion. seen: the entrance already played in this session.
+  (function () {
+    var d = document.documentElement; d.classList.add('js');
+    if (window.matchMedia && matchMedia('(prefers-reduced-motion: no-preference)').matches) d.classList.add('motion');
+    try { if (sessionStorage.getItem('constellate-seen')) d.classList.add('seen'); sessionStorage.setItem('constellate-seen', '1'); } catch (e) {}
+    addEventListener('load', function () { setTimeout(function () { if (!window.constellateSite) d.classList.remove('motion'); }, 200); });
+  })();
+</script>
+<script defer src="assets/site.js"></script>
 </head>
-<body>
+<body class="home">
 <a class="skip" href="#main">Skip to the content</a>
-<div class="sky-ground" aria-hidden="true"></div>
-<canvas id="sky" aria-hidden="true"></canvas>
+<canvas id="dust" aria-hidden="true"></canvas>
+<div class="discs" aria-hidden="true"><i style="--c:#3987e5;--o:.16;left:8%;top:30%;width:90px;height:90px" data-f=".05"></i><i style="--c:#8fe3e8;--o:.12;left:86%;top:22%;width:70px;height:70px" data-f=".08"></i><i style="--c:#c3c2b7;--o:.1;left:72%;top:74%;width:64px;height:64px" data-f=".03"></i><i style="--c:#8fcb62;--o:.12;left:18%;top:82%;width:76px;height:76px" data-f=".1"></i></div>
+
+<!-- The logo, without its tile: drawn once here, used in the hero on a phone and in the end card. -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <radialGradient id="lg-w"><stop offset="0" stop-color="#ffffff" stop-opacity=".42"/><stop offset="1" stop-color="#ffffff" stop-opacity="0"/></radialGradient>
+    <radialGradient id="lg-s"><stop offset="0" stop-color="#3987e5" stop-opacity=".38"/><stop offset="1" stop-color="#3987e5" stop-opacity="0"/></radialGradient>
+    <radialGradient id="h-blue"><stop offset="0" stop-color="#3987e5" stop-opacity=".9"/><stop offset="1" stop-color="#3987e5" stop-opacity="0"/></radialGradient>
+    <radialGradient id="h-amber"><stop offset="0" stop-color="#ffb600" stop-opacity=".8"/><stop offset="1" stop-color="#ffb600" stop-opacity="0"/></radialGradient>
+    <radialGradient id="h-white"><stop offset="0" stop-color="#ffffff" stop-opacity=".8"/><stop offset="1" stop-color="#ffffff" stop-opacity="0"/></radialGradient>
+    <radialGradient id="h-grey"><stop offset="0" stop-color="#c3c2b7" stop-opacity=".7"/><stop offset="1" stop-color="#c3c2b7" stop-opacity="0"/></radialGradient>
+    <radialGradient id="h-green"><stop offset="0" stop-color="#0ca30c" stop-opacity=".9"/><stop offset="1" stop-color="#0ca30c" stop-opacity="0"/></radialGradient>
+    <radialGradient id="h-glint"><stop offset="0" stop-color="#ffffff" stop-opacity="1"/><stop offset=".25" stop-color="#8fe3e8" stop-opacity=".7"/><stop offset="1" stop-color="#8fe3e8" stop-opacity="0"/></radialGradient>
+    <symbol id="logo-c" viewBox="20 40 420 420">
+      <circle cx="116" cy="256" r="92" fill="url(#lg-s)"/>
+      <circle cx="358.3" cy="137.8" r="78" fill="url(#lg-w)"/>
+      <path d="M358.3 374.2 L195.6 388.4 L116 256 L195.6 123.6 L358.3 137.8" fill="none" stroke="#f0efec" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+      <rect x="335.3" y="351.2" width="46" height="46" rx="10" fill="#0f1626" stroke="#0ca30c" stroke-width="8"/>
+      <path d="M347.8 374.7 L355.3 382.7 L369.3 365.7" fill="none" stroke="#0ca30c" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+      <circle cx="195.6" cy="388.4" r="22" fill="#0f1626" stroke="#c3c2b7" stroke-width="8"/>
+      <polygon points="162,256 139,295.8 93,295.8 70,256 93,216.2 139,216.2" fill="#14284a" stroke="#3987e5" stroke-width="9" stroke-linejoin="round"/>
+      <polygon points="195.6,87.6 231.6,123.6 195.6,159.6 159.6,123.6" fill="#0f1626" stroke="#f0efec" stroke-width="9" stroke-linejoin="round"/>
+      <circle cx="195.6" cy="123.6" r="8" fill="#f0efec"/>
+      <circle cx="358.3" cy="137.8" r="24" fill="#0f1626" stroke="#ffffff" stroke-width="9"/>
+      <circle cx="358.3" cy="137.8" r="8" fill="#ffffff"/>
+    </symbol>
+  </defs>
+</svg>
 
 <div class="page">
-<header class="wrap top">
-  <a class="brand" href="./"><img src="images/brand/logo/constellate-mark-medium.svg" width="30" height="30" alt="">Constellate</a>
-  <nav aria-label="Site">
+<header class="top">
+  <a class="brand" href="./"><svg viewBox="3 6 50 50" aria-hidden="true"><path d="M44.8 46.8 L24.5 48.5 L14.5 32 L24.5 15.5 L44.8 17.2" fill="none" stroke="#f0efec" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/><rect x="39.6" y="41.6" width="10.4" height="10.4" rx="2.6" fill="#0f1626" stroke="#0ca30c" stroke-width="2.4"/><path d="M42.4 46.9 L44.2 48.8 L47.3 44.9" fill="none" stroke="#0ca30c" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="24.5" cy="48.5" r="4.4" fill="#0f1626" stroke="#c3c2b7" stroke-width="2.4"/><polygon points="23,32 18.75,39.36 10.25,39.36 6,32 10.25,24.64 18.75,24.64" fill="#14284a" stroke="#3987e5" stroke-width="2.6" stroke-linejoin="round"/><polygon points="24.5,9.1 30.9,15.5 24.5,21.9 18.1,15.5" fill="#0f1626" stroke="#f0efec" stroke-width="2.4" stroke-linejoin="round"/><circle cx="24.5" cy="15.5" r="1.7" fill="#f0efec"/><circle cx="44.8" cy="17.2" r="4.8" fill="#0f1626" stroke="#ffffff" stroke-width="2.6"/><circle cx="44.8" cy="17.2" r="1.8" fill="#ffffff"/></svg>Constellate</a>
+  <button class="menu-btn" type="button" aria-expanded="false" aria-controls="site-nav">Menu</button>
+  <nav id="site-nav" aria-label="Site">
     <ul>
       <li><a href="get-started/">Get started</a></li>
-      <li><a href="#videos">Videos</a></li>
       <li><a href="starchart/">Starchart</a></li>
       <li><a href="architecture/">Architecture</a></li>
       <li><a href="relate/">Relate</a></li>
-      <li><a href="#guides">Guides</a></li>
       <li><a href="explore/?repo=relate">Explorer</a></li>
       <li><a href="https://github.com/joslat/Constellate">GitHub</a></li>
     </ul>
+    <button class="sky-toggle" id="sky-toggle" type="button" aria-pressed="false" hidden><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3.5 2v8M8.5 2v8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg><span class="label">Pause</span></button>
   </nav>
-  <button class="sky-toggle" id="sky-toggle" type="button" aria-pressed="false" hidden>
-    <svg viewBox="0 0 12 12" aria-hidden="true"><polygon points="11,6 8.5,10.33 3.5,10.33 1,6 3.5,1.67 8.5,1.67" fill="none" stroke="currentColor" stroke-width="1.4"/></svg>
-    <span class="label">Pause the sky</span>
-  </button>
 </header>
 
 <main id="main">
-  <div class="wrap hero">
-    <div class="hero-text">
-      <p class="eyebrow">For Claude Code, today</p>
-      <h1>Constellate</h1>
-      <p class="tagline">The One Harness for your coding agents.</p>
-      <p class="lede"><strong>Tell it once.</strong> Every agent receives it, the Overseer keeps them on it, only with
-        your permission, and Relate shows who received what. One place that runs your agents, one memory they all
-        share, and an Overseer, on a leash, that does the managing for you.</p>
-      <div class="actions">
-        <a class="btn primary" href="get-started/">Get started <small>install and first run</small></a>
-        <a class="btn" href="explore/?repo=relate">Try it in your browser <small>nothing to install, no key</small></a>
-        <a class="btn" href="https://github.com/joslat/Constellate/blob/main/docs/walkthrough/README.md">Walk along with me <small>install to the Overseer at work</small></a>
+  <!-- The hero: the film's first seconds. Six marks scattered round the title, joined by Relate's lines. The marks are
+       the menu (the links below sit on them). As you scroll, they gather into the logo and the path turns white. -->
+  <section class="hero" aria-labelledby="hero-title">
+    <div class="hero-sky" id="hero-sky">
+      <div class="bokeh" aria-hidden="true">
+        <i data-d="6" style="--x:6%;--y:14%;--s:70px;--c:#c3c2b7;--o:.3"></i>
+        <i data-d="6" style="--x:33%;--y:46%;--s:56px;--c:#3987e5;--o:.34"></i>
+        <i data-d="6" style="--x:58%;--y:12%;--s:60px;--c:#8fe3e8;--o:.25"></i>
+        <i data-d="6" style="--x:93%;--y:16%;--s:84px;--c:#8fcb62;--o:.3"></i>
+        <i data-d="6" style="--x:10%;--y:72%;--s:80px;--c:#3987e5;--o:.42"></i>
+        <i data-d="6" style="--x:55%;--y:90%;--s:66px;--c:#c3c2b7;--o:.28"></i>
+        <i data-d="14" style="--x:-2%;--y:44%;--s:150px;--c:#3987e5;--o:.2"></i>
+        <i data-d="14" style="--x:101%;--y:82%;--s:140px;--c:#8fcb62;--o:.18"></i>
       </div>
-      <p class="today">
-        <span><svg class="hex" viewBox="0 0 14 14" aria-hidden="true"><polygon points="13,7 10,12.2 4,12.2 1,7 4,1.8 10,1.8" fill="var(--sky-cc)"/></svg>Claude Code today</span>
-        <span><svg class="hex" viewBox="0 0 14 14" aria-hidden="true"><polygon points="13,7 10,12.2 4,12.2 1,7 4,1.8 10,1.8" fill="none" stroke="currentColor" stroke-width="1.3" stroke-dasharray="2 1.6"/></svg>Copilot and Codex next</span>
-        <span>Windows today</span>
-      </p>
-      <p class="built"><img src="images/brand/relate/relate-face.svg" width="27" height="22" alt="">Built on <a href="https://github.com/relatedb/relate">Relate by Neo4j</a></p>
-    </div>
-    <div class="hero-mark"><img src="images/brand/logo/constellate-mark.svg" width="300" height="300" alt=""></div>
-  </div>
-
-  <section id="story" class="wrap" aria-labelledby="story-title">
-    <h2 id="story-title">Tell it once</h2>
-    <div class="story">
-      <figure class="voice">
-        <blockquote><p>I am a dreamer. This time I dreamed a bit big. So I built a maker of makers.</p></blockquote>
-        <figcaption>Jose Luis Latorre Millas, who made Constellate</figcaption>
-      </figure>
-      <div>
-        <p class="pairs-head" aria-hidden="true"><span>Every day, again</span><span>With Constellate</span></p>
-        <ul class="pairs">
-          <li class="card">
-            <p class="q"><span class="mark-no" aria-hidden="true">&#x2717;</span><span><span class="sr-only">Every day: </span>When did you last tell your coding agent to <strong>continue</strong>?</span></p>
-            <p class="a"><span class="mark-yes" aria-hidden="true">&#x2713;</span><span><span class="sr-only">With Constellate: </span>When a session stops with steps of its plan open, the Overseer sends the next one, with your permission, given once.</span></p>
-          </li>
-          <li class="card">
-            <p class="q"><span class="mark-no" aria-hidden="true">&#x2717;</span><span><span class="sr-only">Every day: </span>To apply <strong>the practices you like</strong>, again?</span></p>
-            <p class="a"><span class="mark-yes" aria-hidden="true">&#x2713;</span><span><span class="sr-only">With Constellate: </span>Say them once in the chat and approve them in your own words. Every later session receives them, in every workspace if you keep them as personal.</span></p>
-          </li>
-          <li class="card">
-            <p class="q"><span class="mark-no" aria-hidden="true">&#x2717;</span><span><span class="sr-only">Every day: </span>To tell you <strong>where it is</strong>?</span></p>
-            <p class="a"><span class="mark-yes" aria-hidden="true">&#x2713;</span><span><span class="sr-only">With Constellate: </span>Its plan, each step ticked as it lands, and its tool calls drawn as it works.</span></p>
-          </li>
-          <li class="card">
-            <p class="q"><span class="mark-no" aria-hidden="true">&#x2717;</span><span><span class="sr-only">Every day: </span>To work <strong>the way you asked</strong>?</span></p>
-            <p class="a"><span class="mark-yes" aria-hidden="true">&#x2713;</span><span><span class="sr-only">With Constellate: </span>Your practices reach every session, and the Overseer asks where the tests are.</span></p>
-          </li>
-          <li class="card">
-            <p class="q"><span class="mark-no" aria-hidden="true">&#x2717;</span><span><span class="sr-only">Every day: </span>To show you <strong>why</strong> it decided that?</span></p>
-            <p class="a"><span class="mark-yes" aria-hidden="true">&#x2713;</span><span><span class="sr-only">With Constellate: </span>Select an item: the Inspector lists every session that received it, with the Cypher behind it, run on Relate. Where a test result is recorded, a passing check leads back to the sentence you approved.</span></p>
-          </li>
+      <svg class="marks" id="marks" viewBox="0 0 1920 1080" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+        <circle class="glow" id="glow-s" cx="288" cy="259" r="90" fill="url(#h-blue)" opacity="0"/>
+        <circle class="glow" id="glow-w" cx="1709" cy="562" r="80" fill="url(#h-white)" opacity="0"/>
+        <g id="lines">
+          <line class="lg" data-a="session" data-b="file" pathLength="1" stroke="#8fe3e8" style="--i:0" x1="288" y1="259" x2="518" y2="864"/>
+          <line class="ln" data-a="session" data-b="file" pathLength="1" stroke="#8fe3e8" style="--i:0" x1="288" y1="259" x2="518" y2="864"/>
+          <line class="lg" data-a="file" data-b="check" pathLength="1" stroke="#8fcb62" style="--i:1" x1="518" y1="864" x2="1344" y2="886"/>
+          <line class="ln" data-a="file" data-b="check" pathLength="1" stroke="#8fcb62" style="--i:1" x1="518" y1="864" x2="1344" y2="886"/>
+          <line class="lg" data-a="rule" data-b="words" pathLength="1" stroke="#8fe3e8" style="--i:2" x1="1517" y1="205" x2="1709" y2="562"/>
+          <line class="ln" data-a="rule" data-b="words" pathLength="1" stroke="#8fe3e8" style="--i:2" x1="1517" y1="205" x2="1709" y2="562"/>
+          <line class="lg" data-a="session" data-b="rule" pathLength="1" stroke="#8fcb62" style="--i:3" x1="288" y1="259" x2="1517" y2="205"/>
+          <line class="ln" data-a="session" data-b="rule" pathLength="1" stroke="#8fcb62" style="--i:3" x1="288" y1="259" x2="1517" y2="205"/>
+          <line class="lg" data-a="proposal" data-b="rule" pathLength="1" stroke="#8fe3e8" style="--i:4" x1="806" y1="97" x2="1517" y2="205"/>
+          <line class="ln" data-a="proposal" data-b="rule" pathLength="1" stroke="#8fe3e8" style="--i:4" x1="806" y1="97" x2="1517" y2="205"/>
+        </g>
+        <g class="glint" id="glint"><circle r="16" fill="url(#h-glint)"/><circle r="3" fill="#ffffff"/></g>
+        <!-- A session, in the logo's blue -->
+        <g class="mk-g" data-mark="session" transform="translate(288 259)">
+          <circle class="halo" r="86" fill="url(#h-blue)"/>
+          <circle class="burst" r="56" fill="url(#h-blue)" style="--i:0"/>
+          <g class="arr" style="--i:0"><g class="shape"><polygon points="52,0 26,45 -26,45 -52,0 -26,-45 26,-45" fill="#14284a" stroke="#3987e5"/></g></g>
+        </g>
+        <!-- A proposal: dashed, amber, waiting on you -->
+        <g class="mk-g" data-mark="proposal" transform="translate(806 97)">
+          <circle class="halo" r="70" fill="url(#h-amber)"/>
+          <circle class="burst" r="42" fill="url(#h-amber)" style="--i:1"/>
+          <g class="arr" style="--i:1"><g class="shape"><polygon points="0,-37 37,0 0,37 -37,0" fill="#0f1626" stroke="#ffb600" stroke-dasharray="11 9" stroke-linecap="butt"/></g></g>
+        </g>
+        <!-- A rule, said by you: a diamond with a dot -->
+        <g class="mk-g" data-mark="rule" transform="translate(1517 205)">
+          <circle class="halo" r="72" fill="url(#h-white)"/>
+          <circle class="burst" r="44" fill="url(#h-white)" style="--i:2"/>
+          <g class="arr" style="--i:2"><g class="shape"><polygon points="0,-39 39,0 0,39 -39,0" fill="#0f1626" stroke="#f0efec"/><circle r="8" fill="#f0efec" stroke="none"/></g></g>
+        </g>
+        <!-- Your words: a white ring with a dot -->
+        <g class="mk-g" data-mark="words" transform="translate(1709 562)">
+          <circle class="halo" r="66" fill="url(#h-white)"/>
+          <circle class="burst" r="36" fill="url(#h-white)" style="--i:3"/>
+          <g class="arr" style="--i:3"><g class="shape"><circle r="31.5" fill="#0f1626" stroke="#ffffff"/><circle r="10" fill="#ffffff" stroke="none"/></g></g>
+        </g>
+        <!-- A check that passed -->
+        <g class="mk-g" data-mark="check" transform="translate(1344 886)">
+          <circle class="halo" r="58" fill="url(#h-green)"/>
+          <circle class="burst" r="30" fill="url(#h-green)" style="--i:4"/>
+          <g class="arr" style="--i:4"><g class="shape"><rect x="-25.5" y="-25.5" width="51" height="51" rx="11" fill="#0f1626" stroke="#0ca30c"/><path d="M-11.6 0.6 L-3.3 9.4 L12.2 -9.4" fill="none" stroke="#0ca30c"/></g></g>
+        </g>
+        <!-- A file a session wrote: a plain ring -->
+        <g class="mk-g" data-mark="file" transform="translate(518 864)">
+          <circle class="halo" r="58" fill="url(#h-grey)"/>
+          <circle class="burst" r="30" fill="url(#h-grey)" style="--i:5"/>
+          <g class="arr" style="--i:5"><g class="shape"><circle r="25.5" fill="#0f1626" stroke="#c3c2b7"/></g></g>
+        </g>
+      </svg>
+      <nav class="mark-menu" aria-label="Explore">
+        <ul>
+          <li><a href="get-started/" data-mark="session" data-side="left" style="--x:15%;--y:24%;--i:0;--r:52px;--hit:104px"><svg class="chip-ico" viewBox="-24 -24 48 48" aria-hidden="true"><polygon points="20,0 10,17.3 -10,17.3 -20,0 -10,-17.3 10,-17.3" fill="#14284a" stroke="#3987e5" stroke-width="4.5" stroke-linejoin="round"/></svg><span class="word">SESSION</span><span class="lbl">Get started</span></a></li>
+          <li><a href="#film" data-mark="proposal" data-side="left" style="--x:42%;--y:9%;--i:1;--r:37px;--hit:80px"><svg class="chip-ico" viewBox="-24 -24 48 48" aria-hidden="true"><polygon points="0,-19 19,0 0,19 -19,0" fill="none" stroke="#ffb600" stroke-width="4" stroke-dasharray="6 5"/></svg><span class="word">NEEDS YOUR EYE</span><span class="lbl">Watch the film</span></a></li>
+          <li><a href="starchart/" data-mark="rule" data-side="right" style="--x:79%;--y:19%;--i:2;--r:39px;--hit:84px"><svg class="chip-ico" viewBox="-24 -24 48 48" aria-hidden="true"><polygon points="0,-19 19,0 0,19 -19,0" fill="none" stroke="#f0efec" stroke-width="4" stroke-linejoin="round"/><circle r="4.5" fill="#f0efec"/></svg><span class="word">RULE</span><span class="lbl">Starchart</span></a></li>
+          <li><a href="relate/" data-mark="words" data-side="below" style="--x:89%;--y:52%;--i:3;--r:34px;--hit:76px"><svg class="chip-ico" viewBox="-24 -24 48 48" aria-hidden="true"><circle r="15" fill="none" stroke="#ffffff" stroke-width="4.5"/><circle r="5" fill="#ffffff"/></svg><span class="word">YOUR WORDS</span><span class="lbl">How it uses Relate</span></a></li>
+          <li><a href="explore/?repo=relate" data-mark="check" data-side="right" style="--x:70%;--y:82%;--i:4;--r:28px;--hit:72px"><svg class="chip-ico" viewBox="-24 -24 48 48" aria-hidden="true"><rect x="-17" y="-17" width="34" height="34" rx="7" fill="none" stroke="#0ca30c" stroke-width="4.5"/><path d="M-8 0.5 L-2 6.5 L9 -6.5" fill="none" stroke="#0ca30c" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="word">CHECK</span><span class="lbl">Try it in your browser</span></a></li>
+          <li><a href="architecture/" data-mark="file" data-side="left" style="--x:27%;--y:80%;--i:5;--r:28px;--hit:72px"><svg class="chip-ico" viewBox="-24 -24 48 48" aria-hidden="true"><circle r="16" fill="none" stroke="#c3c2b7" stroke-width="4.5"/></svg><span class="word">FILE</span><span class="lbl">Architecture</span></a></li>
         </ul>
-        <p class="once"><strong>With Constellate, you tell it once.</strong> You say how you work in the chat, as you would
-          to a colleague. The session proposes it, you approve it in your own words, and every later session receives it.</p>
+      </nav>
+    </div>
+    <svg class="logo-phone" aria-hidden="true"><use href="#logo-c"/></svg>
+    <div class="hero-text">
+      <h1 id="hero-title">Constellate</h1>
+      <p class="tagline">The One Harness for your coding agents.</p>
+      <p class="line">Tell it once. Every Claude Code session gets the rules you approved; Relate shows who received what.</p>
+      <p class="actions">
+        <a class="btn primary" href="explore/#loop">Try it in your browser</a>
+        <a class="btn" href="#film"><svg class="tri" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 1.8 L10.4 6 L3 10.2 Z" fill="currentColor"/></svg>Watch the film · 1:59</a>
+      </p>
+      <p class="relate-row"><img src="images/brand/relate/relate-face.svg" width="20" height="15" alt="">Built on Relate by Neo4j · Claude Code on Windows today</p>
+    </div>
+  </section>
+
+  <!-- THE VIDEOS. Each video's YouTube id goes in data-youtube on its .video element: the 11 characters after
+       "watch?v=" (a full address works too). Empty, its poster shows a dashed ring and "On YouTube at submission".
+       With an id, the poster becomes a button that swaps in YouTube's player from youtube-nocookie.com, and only then:
+       nothing is requested from YouTube before the click. -->
+  <section id="film" class="theatre" aria-labelledby="film-title">
+    <span id="videos"></span>
+    <div class="wrap">
+      <div class="hhead rise">
+        <svg class="hmark" viewBox="-17 -17 34 34" aria-hidden="true"><circle class="hb" r="16" fill="url(#h-amber)"/><polygon class="o" pathLength="1" points="0,-13 13,0 0,13 -13,0" stroke="#ffb600" stroke-dasharray="4 3"/></svg>
+        <h2 id="film-title">The film</h2>
+      </div>
+      <p class="lead rise">One sentence, typed once, reaches every agent after it, and Relate shows the path.</p>
+      <div class="video big rise" data-youtube="" data-title="The film" data-length="1 minute 59">
+        <div class="screen">
+          <button class="poster-btn" type="button" disabled aria-label="The film, 1 minute 59: on YouTube at submission">
+            <img src="images/site/film-poster.jpg" width="1280" height="720" loading="lazy" decoding="async" alt="">
+            <span class="playc"><svg viewBox="0 0 26 26" aria-hidden="true"><path d="M5 2 L23 13 L5 24 Z" fill="#f0efec"/></svg></span>
+            <span class="soon">On YouTube at submission</span>
+            <span class="shade"><span class="vt">The film</span><span class="dur">1:59</span></span>
+          </button>
+        </div>
+      </div>
+      <div class="cards2">
+        <div class="video rise" data-youtube="" data-title="Install and first steps">
+          <div class="screen">
+            <button class="poster-btn" type="button" disabled aria-label="Install and first steps: on YouTube at submission">
+              <img src="images/site/install-poster.jpg" width="1280" height="720" loading="lazy" decoding="async" alt="">
+              <span class="playc"><svg viewBox="0 0 26 26" aria-hidden="true"><path d="M5 2 L23 13 L5 24 Z" fill="#f0efec"/></svg></span>
+              <span class="soon">On YouTube at submission</span>
+              <span class="shade"><span class="vt">Install and first steps</span></span>
+            </button>
+          </div>
+        </div>
+        <div class="video rise" data-youtube="" data-title="Walk along with me">
+          <div class="screen">
+            <button class="poster-btn" type="button" disabled aria-label="Walk along with me: on YouTube at submission">
+              <img src="images/site/walk-poster.jpg" width="960" height="540" loading="lazy" decoding="async" alt="">
+              <span class="playc"><svg viewBox="0 0 26 26" aria-hidden="true"><path d="M5 2 L23 13 L5 24 Z" fill="#f0efec"/></svg></span>
+              <span class="soon">On YouTube at submission</span>
+              <span class="shade"><span class="vt">Walk along with me</span></span>
+            </button>
+          </div>
+        </div>
+      </div>
+      <p class="privacy">Nothing loads from YouTube until you press play.</p>
+    </div>
+  </section>
+
+  <section id="once" aria-labelledby="once-title">
+    <div class="wrap">
+      <div class="hhead rise">
+        <svg class="hmark" viewBox="-17 -17 34 34" aria-hidden="true"><circle class="hb" r="16" fill="url(#h-white)"/><polygon class="o" pathLength="1" points="0,-13 13,0 0,13 -13,0" stroke="#f0efec"/><circle r="3" fill="#f0efec"/></svg>
+        <h2 id="once-title">Tell it once</h2>
+      </div>
+      <p class="lead rise">When did you last tell your coding agent to…</p>
+      <ul class="asks">
+        <li class="rise"><p class="q"><span class="x" aria-hidden="true">&#x2715;</span><span>continue?</span></p><p class="a"><span class="v" aria-hidden="true">&#x2713;</span><span><span class="sr-only">With Constellate: </span>The Overseer sends the next step, with the permission you gave once.</span></p></li>
+        <li class="rise"><p class="q"><span class="x" aria-hidden="true">&#x2715;</span><span>apply the practices you like? Again?</span></p><p class="a"><span class="v" aria-hidden="true">&#x2713;</span><span><span class="sr-only">With Constellate: </span>Say them once and approve them; every later session receives them.</span></p></li>
+        <li class="rise"><p class="q"><span class="x" aria-hidden="true">&#x2715;</span><span>show you why it decided that?</span></p><p class="a"><span class="v" aria-hidden="true">&#x2713;</span><span><span class="sr-only">With Constellate: </span>A passing check leads back to the sentence you approved.</span></p></li>
+      </ul>
+      <div class="numbers">
+        <a class="num rise" href="https://github.com/joslat/Constellate/blob/main/docs/articles/tell-it-once-measured.md"><b>4 of 5 <small>vs</small> 0 of 5</b>Fresh sessions that wrote unit and integration tests, with your practices in memory and without. Tests written, not passed; five runs a side.<span class="go">How we measured it</span></a>
+        <a class="num rise" href="explore/?repo=relate"><b>156 commits</b>Relate's own AGENTS.md named <code>relate-core/src/preview.rs</code> for 156 commits after the file left the tree. From Git: what the rules said, not who read them.<span class="go">See it in your browser</span></a>
       </div>
     </div>
   </section>
 
-  <section id="pillars" class="wrap" aria-labelledby="pillars-title">
-    <h2 id="pillars-title">Three pillars, one bridge</h2>
-    <p class="intro">Where Constellate is going, and what works today. Each card gives the aim first, then what works today and what comes next.</p>
-    <div class="grid two">
-      <article class="card pillar">
-        <svg class="icon" viewBox="0 0 30 30" aria-hidden="true"><polygon class="m m-cc" points="27,15 21,25.4 9,25.4 3,15 9,4.6 21,4.6"/></svg>
-        <h3>The One Harness</h3>
-        <p class="say">It runs your agents.</p>
-        <p>One harness that brings the coding-agent harnesses together: it starts your agents, gives each the rules
-          that hold, records what each made and watches over all of them.</p>
-        <dl>
-          <dt>Today</dt><dd>Drives Claude Code: sessions with their roles and models, rules over MCP, what each made and
-            the checks on it, each session's tool calls drawn as it works. Seen live on 6, 7 and 8 December.</dd>
-          <dt>Next</dt><dd>Copilot and Codex live, after the submission.</dd>
-        </dl>
-      </article>
-      <article class="card pillar">
-        <svg class="icon" viewBox="0 0 30 30" aria-hidden="true"><polygon class="m m-ink" points="15,3 27,15 15,27 3,15"/><circle class="dot-ink" cx="15" cy="15" r="2.6"/></svg>
-        <h3>Shared memory, at every level</h3>
-        <p class="say">What you teach one agent, every agent receives.</p>
-        <p>Rules, preferences and practices said in the chat. The session proposes, you approve, and your words are
-          kept as typed: for the workspace, for one task, or for you, in every workspace.</p>
-        <dl>
-          <dt>Today</dt><dd>Kept in Relate: the workspace's items in its ledger, your personal ones in your own Relate
-            store, marked personal wherever they arrive. Approved rules travel with the repository as Markdown.</dd>
-          <dt>Next</dt><dd>Lessons. Memory across harnesses.</dd>
-        </dl>
-      </article>
-      <article class="card pillar">
-        <svg class="icon" viewBox="0 0 30 30" aria-hidden="true"><polygon class="m m-ink" stroke-dasharray="3 2.4" points="28,15 21.5,26.3 8.5,26.3 2,15 8.5,3.7 21.5,3.7"/><polygon class="m m-ink" stroke-dasharray="3 2.4" points="23,15 19,21.9 11,21.9 7,15 11,8.1 19,8.1"/></svg>
-        <h3>The Overseer, on a leash</h3>
-        <p class="say">It keeps them going, with your permission.</p>
-        <p>When a session stops with steps of its plan open, the Overseer sends the next step with your practices and
-          its questions: is it simple, without repetition, one job per part? Where are the tests? It asks; it does not
-          grade the code.</p>
-        <dl>
-          <dt>Today</dt><dd>You give permission once, in Settings, for a workspace or one session, with no limit on messages,
-            and you can take it back. Every message is recorded as sent on your behalf. Seen live on 7 December: seven
-            follow-ups, sent by itself. When a lot are needed it asks you: it stops when three follow-ups in a row bring no
-            new tick, and after every ten, with Continue or Take over (built and tested; live run next).</dd>
-          <dt>Next</dt><dd>Usage and hand-over live; finer permissions.</dd>
-        </dl>
-      </article>
-      <article class="card pillar relate">
-        <svg class="icon" viewBox="0 0 30 30" aria-hidden="true"><line class="m m-relate" x1="3" y1="24" x2="27" y2="6"/><circle class="dot-relate" cx="19" cy="12" r="3"/></svg>
-        <h3>Relate builds the bridges</h3>
-        <p class="say">Every line is a relationship in Relate.</p>
-        <p>Your sentence, the rule made from it, every session that received it, what each made and the check on it:
-          one graph. Change a rule, and one Cypher query shows which sessions received only the old one, and what they
-          made.</p>
-        <dl>
-          <dt>Today</dt><dd>The recorded live run ships as a Relate store: one query answers who received the replaced
-            rule and what they made, and a passing check leads back to the sentence you approved.</dd>
-        </dl>
-      </article>
-    </div>
-    <p class="rule-line">No agent approves anything. A rule's words are the sentence you approved, kept as written, and
-      only you press Approve.</p>
-  </section>
-
-  <section id="seen" class="wrap" aria-labelledby="seen-title">
-    <h2 id="seen-title">Seen live, with real Claude Code</h2>
-    <figure class="shot">
-      <img src="walkthrough/images/01-overview.png" width="1600" height="865" loading="lazy" decoding="async"
-        alt="The Constellate app at the end of a live run: the Timeline with one lane for each of three Claude Code sessions, the items you approved above them and the files they wrote below, with numbered notes for the session, an approved item, your sentences, the files, the Overseer's follow-ups, the deliveries and Relate">
-      <figcaption>The Timeline at the end of a live run with real Claude Code, 7 December 2026: three sessions, the items
-        you approved above them, what they wrote below. The numbered notes are the guide's. From
-        <a href="https://github.com/joslat/Constellate/blob/main/docs/walkthrough/README.md">Walk along with me</a>.</figcaption>
-    </figure>
-  </section>
-
-  <section id="start" class="wrap start" aria-labelledby="start-title">
-    <h2 id="start-title">Start here</h2>
-    <div class="grid four">
-      <article class="card">
-        <h3>Download</h3>
-        <p>Ready-to-run bundles for Windows, macOS and Linux come to the release page with the submission; until then, the install guide runs Constellate from source in a few commands.</p>
-        <p class="note">Windows today: the app's window is verified on Windows only. On a Mac it has not yet opened.</p>
-        <p class="go-row"><a class="go" href="https://github.com/joslat/Constellate/releases">The release page</a></p>
-      </article>
-      <article class="card">
-        <h3>Try it in your browser</h3>
-        <p>Nothing to install, no key. Ask the graph about Relate's own repository or this one's build, or replay the
-          recorded live run step by step.</p>
-        <p class="note">Its Cypher box runs on Relate's WebAssembly build, loaded from a pinned jsDelivr address only
-          when you press Run.</p>
-        <p class="go-row"><a class="go" href="explore/?repo=relate">Open the explorer</a> <a class="go" href="explore/#loop">Replay the run</a></p>
-      </article>
-      <article class="card">
-        <h3>Install guide</h3>
-        <p>Constellate on a clean Windows 11 PC: every step from nothing installed to a passing check, the spending
-          limits, and what to do when a step fails.</p>
-        <p class="go-row"><a class="go" href="https://github.com/joslat/Constellate/blob/main/docs/setup-windows.md">Install guide</a></p>
-      </article>
-      <article class="card">
-        <h3>Walk along with me</h3>
-        <p>From install to the Overseer at work: Claude Code sessions in Constellate build a small web page, "What can I
-          cook?", that keeps its recipes in Relate. The pictures are taken from a live run.</p>
-        <p class="go-row"><a class="go" href="https://github.com/joslat/Constellate/blob/main/docs/walkthrough/README.md">Walk along with me</a></p>
-      </article>
+  <section id="relate" class="relate-band" aria-labelledby="relate-title">
+    <div class="wrap">
+      <div class="hhead rise">
+        <img src="images/brand/relate/relate-face.svg" width="44" height="33" alt="Relate's mark">
+        <h2 id="relate-title">Built on Relate: the path</h2>
+      </div>
+      <p class="lead rise">Relate is the only database, and the way from a passing check back to your sentence is one query.</p>
+      <figure class="path-figure rise">
+        <div class="tile"><svg viewBox="0 0 900 150" role="img" aria-labelledby="path-title">
+          <title id="path-title">Check, CHECKED_AGAINST, Artifact; Session, PRODUCED, Artifact; Session, RECEIVED, Packet; Packet, INCLUDES, Revision; Revision, DERIVED_FROM, your words</title>
+          <defs><marker id="home-rah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 z" fill="#8fe3e8"/></marker></defs>
+          <g stroke-width="2.5" fill="none" marker-end="url(#home-rah)">
+            <path d="M66 62 H150" stroke="#8fe3e8"/><path d="M318 62 H214" stroke="#8fcb62"/><path d="M386 62 H474" stroke="#8fe3e8"/><path d="M530 62 H630" stroke="#8fcb62"/><path d="M690 62 H794" stroke="#8fe3e8"/>
+          </g>
+          <rect x="26" y="44" width="36" height="36" rx="6" fill="#0f1626" stroke="#12ba47" stroke-width="3"/><path d="M35 62.5 L41.5 69 L53 55.5" fill="none" stroke="#f0efec" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+          <circle cx="182" cy="62" r="18" fill="#0f1626" stroke="#c3c2b7" stroke-width="3"/>
+          <polygon points="378,62 366,82.8 342,82.8 330,62 342,41.2 366,41.2" fill="#0f1626" stroke="#d95926" stroke-width="3" stroke-linejoin="round"/>
+          <text x="354" y="67" text-anchor="middle" font-family="JetBrains Mono, Consolas, monospace" font-weight="700" font-size="14" fill="#f0efec">CC</text>
+          <polygon points="482,46 518,46 500,78" fill="#0f1626" stroke="#f0efec" stroke-width="3" stroke-linejoin="round"/>
+          <polygon points="660,38 684,62 660,86 636,62" fill="#0f1626" stroke="#f0efec" stroke-width="3" stroke-linejoin="round"/><circle cx="660" cy="62" r="4.5" fill="#c3c2b7"/>
+          <circle cx="830" cy="62" r="20" fill="#0f1626" stroke="#f0efec" stroke-width="3"/><circle cx="830" cy="62" r="7" fill="#f0efec"/>
+          <g font-family="JetBrains Mono, Consolas, monospace" font-size="12" fill="#8fe3e8" text-anchor="middle">
+            <text x="108" y="30">CHECKED_AGAINST</text><text x="266" y="30" fill="#8fcb62">PRODUCED</text><text x="430" y="30">RECEIVED</text><text x="580" y="30" fill="#8fcb62">INCLUDES</text><text x="742" y="30">DERIVED_FROM</text>
+          </g>
+          <g font-family="Inter, Segoe UI, sans-serif" font-size="14" fill="#c3c2b7" text-anchor="middle">
+            <text x="44" y="118">Check</text><text x="182" y="118">File</text><text x="354" y="118">Session</text><text x="500" y="118">Delivery</text><text x="660" y="118">Rule</text><text x="830" y="118">Your sentence</text>
+          </g>
+        </svg></div>
+      </figure>
+      <pre class="code rise"><code>MATCH (check:Check {passed: true})-[:CHECKED_AGAINST]-&gt;(artifact:Artifact)
+MATCH (session:Session)-[:PRODUCED]-&gt;(artifact)
+MATCH (session)-[:RECEIVED]-&gt;(packet:Packet)-[:INCLUDES]-&gt;(revision:Revision)
+MATCH (revision)-[:DERIVED_FROM]-&gt;(words:Interaction)
+RETURN check.rowCount AS rows, artifact.path AS file, session.role AS session, packet.id AS packet,
+       revision.basis AS basis, words.author AS saidBy, words.text AS words</code></pre>
+      <p class="answer rise">One row: <b>24 rows · ImportBatch.cs · Fixer · user-stated · you</b> · "The importer must save each row and its checkpoint together."</p>
+      <div class="cmd rise">
+        <pre class="code" id="cmd-bash"><code>relate query -d demo/constellate-loop.rl --read-only --markdown &lt; demo/queries/02-path-to-your-words.cypher</code></pre>
+        <button class="copy" type="button" data-copy="cmd-bash">Copy</button>
+        <details><summary>In PowerShell 7</summary><pre class="code"><code>Get-Content -Raw demo/queries/02-path-to-your-words.cypher | relate query -d demo/constellate-loop.rl --read-only --markdown</code></pre></details>
+      </div>
+      <p class="go-row rise"><a class="go" href="explore/#loop">Run it in your browser</a> <a class="go" href="relate/">How Constellate uses Relate</a></p>
     </div>
   </section>
 
-  <section id="videos" class="wrap" aria-labelledby="videos-title">
-    <h2 id="videos-title">Videos</h2>
-    <div class="grid two">
-      <article class="card video" data-state="soon">
-        <div class="screen">
-          <img src="images/brand/logo/constellate-mark-medium.svg" width="56" height="56" alt="">
-          <p class="state">Coming at submission</p>
-        </div>
-        <h3>The film</h3>
-        <p class="meta">Two minutes: tell it once, the One Harness, one memory at every level, the Overseer on a leash,
-          and Relate building the bridges.</p>
-        <!-- THE FILM: paste its YouTube address between the quotes of the href below. Empty, the slot says
-             "Coming at submission"; with an address, the link shows and "Play it here" appears. -->
-        <p><a class="watch go" href="">Watch the film on YouTube</a></p>
-      </article>
-      <article class="card video" data-state="soon">
-        <div class="screen">
-          <img src="images/brand/logo/constellate-mark-medium.svg" width="56" height="56" alt="">
-          <p class="state">Coming at submission</p>
-        </div>
-        <h3>Install and first steps</h3>
-        <p class="meta">The install on Windows and a first session, then the guide's parts in order: the interface,
-          Starchart, Settings and the Overseer.</p>
-        <!-- INSTALL AND FIRST STEPS: paste its YouTube address between the quotes of the href below. -->
-        <p><a class="watch go" href="">Watch install and first steps on YouTube</a></p>
-      </article>
+  <section id="pillars" aria-labelledby="pillars-title">
+    <div class="wrap">
+      <div class="hhead rise">
+        <svg class="hmark" viewBox="-17 -17 34 34" aria-hidden="true"><circle class="hb" r="16" fill="url(#h-blue)"/><polygon class="o" pathLength="1" points="14,0 7,12.1 -7,12.1 -14,0 -7,-12.1 7,-12.1" stroke="#3987e5"/></svg>
+        <h2 id="pillars-title">Three pillars</h2>
+      </div>
+      <p class="lead rise">Where Constellate is going, and how far it has come.</p>
+      <div class="pillars">
+        <article class="card pillar rise">
+          <svg class="icon" viewBox="0 0 96 34" aria-hidden="true">
+            <polygon points="30,17 23.5,28.3 10.5,28.3 4,17 10.5,5.7 23.5,5.7" fill="rgba(217,89,38,.22)" stroke="#d95926" stroke-width="2.2" stroke-linejoin="round"/>
+            <polygon points="62,17 55.5,28.3 42.5,28.3 36,17 42.5,5.7 55.5,5.7" fill="none" stroke="#3987e5" stroke-width="2" stroke-dasharray="3.4 2.6" stroke-linejoin="round"/>
+            <polygon points="94,17 87.5,28.3 74.5,28.3 68,17 74.5,5.7 87.5,5.7" fill="none" stroke="#199e70" stroke-width="2" stroke-dasharray="3.4 2.6" stroke-linejoin="round"/>
+          </svg>
+          <h3>The One Harness</h3>
+          <p class="aim">It runs your agents, gives each the rules that hold, and watches over all of them.</p>
+          <dl><dt>Now</dt><dd>Claude Code sessions, live.</dd><dt>Next</dt><dd>Copilot and Codex.</dd></dl>
+        </article>
+        <article class="card pillar rise">
+          <svg class="icon" viewBox="0 0 96 34" aria-hidden="true">
+            <line x1="24" y1="17" x2="66" y2="17" stroke="#f0efec" stroke-width="2"/>
+            <polygon points="20,4 33,17 20,30 7,17" fill="#0f1626" stroke="#f0efec" stroke-width="2.2" stroke-linejoin="round"/>
+            <circle cx="20" cy="17" r="3" fill="#f0efec"/>
+            <circle cx="72" cy="17" r="11" fill="rgba(255,255,255,.12)"/>
+            <circle cx="72" cy="17" r="8" fill="#0f1626" stroke="#ffffff" stroke-width="2.4"/>
+            <circle cx="72" cy="17" r="2.8" fill="#ffffff"/>
+          </svg>
+          <h3>Shared memory, at every level</h3>
+          <p class="aim">What you teach one agent, every agent receives, kept in your own words.</p>
+          <dl><dt>Now</dt><dd>Workspace, task and personal memory, in Relate.</dd><dt>Next</dt><dd>Lessons; memory across harnesses.</dd></dl>
+        </article>
+        <article class="card pillar rise">
+          <svg class="icon" viewBox="0 0 96 34" aria-hidden="true">
+            <rect x="4" y="5" width="50" height="22" rx="9" fill="rgba(162,139,245,.16)" stroke="#a28bf5" stroke-width="2"/>
+            <line x1="58" y1="16" x2="92" y2="16" stroke="#a28bf5" stroke-width="2" stroke-dasharray="4 3"/>
+            <line x1="14" y1="13" x2="42" y2="13" stroke="#a28bf5" stroke-width="2" stroke-linecap="round"/>
+            <line x1="14" y1="19" x2="34" y2="19" stroke="#a28bf5" stroke-width="2" stroke-linecap="round"/>
+          </svg>
+          <h3>The Overseer, on a leash</h3>
+          <p class="aim">It keeps your sessions going on your plan, and only with your permission.</p>
+          <dl><dt>Now</dt><dd>Plan follow-ups, sent on your behalf.</dd><dt>Next</dt><dd>Usage, hand-over, finer permissions.</dd></dl>
+        </article>
+      </div>
     </div>
   </section>
 
-  <section id="starchart" class="wrap" aria-labelledby="starchart-title">
-    <h2 id="starchart-title">Starchart</h2>
-    <p class="intro">Starchart is the visual language I designed for coding agents at work, something I hadn't seen
-      before. Its rule is short: matter says what, light says who. A dashed mark is not settled; a solid one is
-      recorded.</p>
-    <div class="card">
-      <ul class="legend">
-        <li><svg viewBox="0 0 30 30" aria-hidden="true"><polygon class="m m-cc" points="25,15 20,23.66 10,23.66 5,15 10,6.34 20,6.34"/></svg><span><strong>A session</strong>, in its harness's colour: orange for Claude Code</span></li>
-        <li><svg viewBox="0 0 30 30" aria-hidden="true"><polygon class="m m-ink" points="15,4 26,15 15,26 4,15"/><circle class="dot-ink" cx="15" cy="15" r="2.4"/></svg><span><strong>A rule</strong>, a preference or a practice</span></li>
-        <li><svg viewBox="0 0 30 30" aria-hidden="true"><polygon class="m m-amber" points="15,4 26,15 15,26 4,15"/></svg><span><strong>A proposal</strong>, dashed until you approve it</span></li>
-        <li><svg viewBox="0 0 30 30" aria-hidden="true"><circle class="m m-file" cx="15" cy="15" r="7.5"/></svg><span><strong>A file</strong> a session wrote</span></li>
-        <li><svg viewBox="0 0 30 30" aria-hidden="true"><rect class="m m-green" x="7" y="7" width="16" height="16" rx="4"/><path class="m m-green" d="M10.6 15.2 L13.7 18.3 L19.5 11.8"/></svg><span><strong>A check</strong>, green when it passed</span></li>
-        <li><svg viewBox="0 0 30 30" aria-hidden="true"><circle class="m m-words" cx="15" cy="15" r="8.5"/><circle class="dot-words" cx="15" cy="15" r="3"/></svg><span><strong>Your sentence</strong>, the words you approved</span></li>
-        <li><svg viewBox="0 0 30 30" aria-hidden="true"><line class="m m-relate" x1="3" y1="23" x2="27" y2="7"/><circle class="dot-relate" cx="19" cy="12.3" r="2.6"/></svg><span><strong>A line</strong>: a relationship in Relate</span></li>
+  <section id="guides" aria-labelledby="guides-title">
+    <div class="wrap">
+      <div class="hhead rise">
+        <svg class="hmark" viewBox="-17 -17 34 34" aria-hidden="true"><circle class="hb" r="16" fill="url(#h-green)"/><rect class="o" pathLength="1" x="-12" y="-12" width="24" height="24" rx="5" stroke="#0ca30c"/><path d="M-5.5 0.5 L-1.5 4.5 L6 -4.5" fill="none" stroke="#0ca30c" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <h2 id="guides-title">Guides</h2>
+      </div>
+      <p class="lead rise">How to start, and what every view and every mark means.</p>
+      <ul class="guides">
+        <li class="rise"><a class="guide" href="get-started/#windows"><span class="pic"><img src="images/site/guide-get-started.jpg" width="720" height="450" loading="lazy" decoding="async" alt=""></span><span class="body"><span class="gt"><svg viewBox="-9 -9 18 18" aria-hidden="true"><rect x="-7" y="-7" width="14" height="14" rx="3" fill="none" stroke="#0ca30c" stroke-width="2"/><path d="M-3.3 0.2 L-0.9 2.7 L3.5 -2.7" fill="none" stroke="#0ca30c" stroke-width="2" stroke-linecap="round"/></svg>Get started</span><span class="gd">From a clean Windows PC to the app, open on your own project.</span></span></a></li>
+        <li class="rise"><a class="guide" href="https://github.com/joslat/Constellate/blob/main/docs/walkthrough/README.md"><span class="pic"><img src="images/site/guide-walk.jpg" width="720" height="450" loading="lazy" decoding="async" alt=""></span><span class="body"><span class="gt"><svg viewBox="-9 -9 18 18" aria-hidden="true"><circle r="6.5" fill="none" stroke="#ffffff" stroke-width="2"/><circle r="2.2" fill="#ffffff"/></svg>Walk along with me<span class="ext">↗ GitHub</span></span><span class="gd">From install to the Overseer at work, step by step, with what each step shows.</span></span></a></li>
+        <li class="rise"><a class="guide" href="https://github.com/joslat/Constellate/blob/main/docs/walkthrough/interface.md"><span class="pic"><img src="images/site/guide-interface.jpg" width="720" height="450" loading="lazy" decoding="async" alt=""></span><span class="body"><span class="gt"><svg viewBox="-9 -9 18 18" aria-hidden="true"><polygon points="7.5,0 3.75,6.5 -3.75,6.5 -7.5,0 -3.75,-6.5 3.75,-6.5" fill="rgba(217,89,38,.2)" stroke="#d95926" stroke-width="2" stroke-linejoin="round"/></svg>The interface<span class="ext">↗ GitHub</span></span><span class="gd">Every view, control and state of the app, and the question each one answers.</span></span></a></li>
+        <li class="rise"><a class="guide" href="starchart/"><span class="pic"><img src="images/site/guide-starchart.jpg" width="720" height="450" loading="lazy" decoding="async" alt=""></span><span class="body"><span class="gt"><svg viewBox="-9 -9 18 18" aria-hidden="true"><polygon points="0,-7 7,0 0,7 -7,0" fill="none" stroke="#ffb600" stroke-width="2" stroke-dasharray="3 2.4"/></svg>Starchart</span><span class="gd">The visual language I designed for coding agents: every mark, and what it means.</span></span></a></li>
+        <li class="rise"><a class="guide" href="architecture/"><span class="pic"><img src="images/site/guide-architecture.jpg" width="720" height="450" loading="lazy" decoding="async" alt=""></span><span class="body"><span class="gt"><svg viewBox="-9 -9 18 18" aria-hidden="true"><circle r="6.5" fill="none" stroke="#c3c2b7" stroke-width="2"/></svg>Architecture</span><span class="gd">What Constellate is meant to be: lit where it works, dashed where it comes next.</span></span></a></li>
+        <li class="rise"><a class="guide" href="https://github.com/joslat/Constellate/blob/main/docs/articles/tell-it-once-measured.md"><span class="pic measured"><svg viewBox="0 0 320 200" aria-hidden="true">
+          <text x="18" y="36" class="m-cap">With your four items in memory</text>
+          <g transform="translate(38 72)"><polygon class="s" points="13,0 6.5,11.3 -6.5,11.3 -13,0 -6.5,-11.3 6.5,-11.3"/><line class="l" x1="0" y1="11.3" x2="0" y2="22"/><circle class="f" cx="0" cy="29" r="6.5"/></g>
+          <g transform="translate(80 72)"><polygon class="s" points="13,0 6.5,11.3 -6.5,11.3 -13,0 -6.5,-11.3 6.5,-11.3"/><line class="l" x1="0" y1="11.3" x2="0" y2="22"/><circle class="f" cx="0" cy="29" r="6.5"/></g>
+          <g transform="translate(122 72)"><polygon class="s" points="13,0 6.5,11.3 -6.5,11.3 -13,0 -6.5,-11.3 6.5,-11.3"/><line class="l" x1="0" y1="11.3" x2="0" y2="22"/><circle class="f" cx="0" cy="29" r="6.5"/></g>
+          <g transform="translate(164 72)"><polygon class="s" points="13,0 6.5,11.3 -6.5,11.3 -13,0 -6.5,-11.3 6.5,-11.3"/><line class="l" x1="0" y1="11.3" x2="0" y2="22"/><circle class="f" cx="0" cy="29" r="6.5"/></g>
+          <g transform="translate(206 72)"><polygon class="s" points="13,0 6.5,11.3 -6.5,11.3 -13,0 -6.5,-11.3 6.5,-11.3"/></g>
+          <text x="240" y="78" class="m-num">4 of 5</text>
+          <circle class="f" cx="246" cy="99" r="5"/><text x="257" y="103" class="m-key">tests written</text>
+          <text x="18" y="142" class="m-cap">Without them</text>
+          <g transform="translate(38 172)"><polygon class="s" points="13,0 6.5,11.3 -6.5,11.3 -13,0 -6.5,-11.3 6.5,-11.3"/></g>
+          <g transform="translate(80 172)"><polygon class="s" points="13,0 6.5,11.3 -6.5,11.3 -13,0 -6.5,-11.3 6.5,-11.3"/></g>
+          <g transform="translate(122 172)"><polygon class="s" points="13,0 6.5,11.3 -6.5,11.3 -13,0 -6.5,-11.3 6.5,-11.3"/></g>
+          <g transform="translate(164 172)"><polygon class="s" points="13,0 6.5,11.3 -6.5,11.3 -13,0 -6.5,-11.3 6.5,-11.3"/></g>
+          <g transform="translate(206 172)"><polygon class="s" points="13,0 6.5,11.3 -6.5,11.3 -13,0 -6.5,-11.3 6.5,-11.3"/></g>
+          <text x="240" y="178" class="m-num">0 of 5</text>
+        </svg></span><span class="body"><span class="gt"><svg viewBox="-9 -9 18 18" aria-hidden="true"><polygon points="0,-7 7,0 0,7 -7,0" fill="none" stroke="#f0efec" stroke-width="2"/><circle r="1.8" fill="#f0efec"/></svg>Tell it once, measured<span class="ext">↗ GitHub</span></span><span class="gd">Ten fresh Claude Code sessions, one brief: who wrote tests, with your practices and without.</span></span></a></li>
       </ul>
     </div>
-    <p class="aside">The sky behind this page is drawn in Starchart's shapes. It is decoration, not data: it shows no
-      recorded run. <a href="https://github.com/joslat/Constellate/blob/main/docs/walkthrough/starchart.md">Every mark
-      the app draws, and what it means</a>.</p>
-  </section>
-
-  <section id="relate" class="wrap" aria-labelledby="relate-title">
-    <div class="relate-head">
-      <img src="images/brand/relate/relate-face.svg" width="64" height="52" alt="">
-      <h2 id="relate-title">Built on Relate</h2>
-    </div>
-    <p class="intro">Constellate is built on <a href="https://github.com/relatedb/relate">Relate by Neo4j</a>, and Relate
-      is its only database: the ledger, the memory and the shared mind are Relate stores.</p>
-    <ul class="uses">
-      <li><strong>The workspace ledger</strong>Who was told what: every delivery, file, check, proposal and approval,
-        in one Relate store for each workspace, held open by <code>relate serve</code> and written by one process with
-        fixed Cypher and parameters.</li>
-      <li><strong>Your personal memory</strong>The preferences and practices you keep as personal live in your own
-        Relate store, and reach sessions in every workspace.</li>
-      <li><strong>Stores you can query</strong>The recorded run, this repository's build and the agent rules of three
-        public repositories ship as single-file <code>.rl</code> stores; <code>relate query</code> answers in one
-        line.</li>
-      <li><strong>Relate's MCP server</strong>Point your own agent at a store with
-        <code>relate serve --mcp stdio --read-only</code>, with no code of ours in between.</li>
-      <li><strong>In your browser</strong>The explorer runs Cypher in the page on Relate's WebAssembly build, with no
-        server.</li>
-    </ul>
-    <p class="also"><a href="https://github.com/joslat/Constellate#how-it-uses-relate">How Constellate uses Relate</a>:
-      the storage modes, the graph model and the two path queries, in the README.</p>
-  </section>
-
-  <section id="guides" class="wrap" aria-labelledby="guides-title">
-    <h2 id="guides-title">Guides, and the proof</h2>
-    <ul class="guides">
-      <li><a class="card" href="https://github.com/joslat/Constellate/blob/main/docs/walkthrough/interface.md"><span class="go">The interface</span><span class="d">Every view, control and state of the desktop app, and the question each answers.</span></a></li>
-      <li><a class="card" href="https://github.com/joslat/Constellate/blob/main/docs/walkthrough/starchart.md"><span class="go">Starchart</span><span class="d">Every mark the app draws, where it appears, and what it means.</span></a></li>
-      <li><a class="card" href="architecture/"><span class="go">The architecture</span><span class="d">What Constellate is meant to be and what works today, drawn in Starchart: lit where it works today, dashed where it comes next.</span></a></li>
-      <li><a class="card" href="https://github.com/joslat/Constellate/blob/main/docs/articles/tell-it-once-measured.md"><span class="go">Tell it once: we measured it</span><span class="d">Ten real Claude Code sessions, the same brief. With your four items in memory, 4 of 5 runs wrote unit tests and an integration test; without them, 0 of 5. Tests written, not tests passed; five runs a side is small.</span></a></li>
-      <li><a class="card" href="https://github.com/joslat/Constellate/blob/main/docs/walkthrough/README.md"><span class="go">Walk along with me</span><span class="d">The guide from install to the Overseer at work, step by step, with the commands and what each shows.</span></a></li>
-      <li><a class="card" href="https://github.com/joslat/Constellate"><span class="go">The source on GitHub</span><span class="d">The code, the README for judges, and the Relate stores you can query.</span></a></li>
-    </ul>
-    <p class="also">Also here: <a href="https://github.com/joslat/Constellate/blob/main/docs/vision.md">where it is going, and where it stands</a> ·
-      <a href="https://github.com/joslat/Constellate/blob/main/docs/status.md">what works and what does not</a> ·
-      <a href="explore/">the graph of this repository's own build</a> ·
-      <a href="memory-navigator.html">a read-only preview built from the recorded graph</a> ·
-      <a href="walkthrough.html">the earlier Windows walkthrough</a>.</p>
   </section>
 </main>
 
-<footer class="wrap">
-  <a class="brand" href="./"><img src="images/brand/logo/constellate-mark-medium.svg" width="26" height="26" alt="">Constellate</a>
-  <p>Constellate by Jose Luis Latorre Millas. Starchart designed by him, with help from Claude and other AI models in
-    polishing its visual metaphors.</p>
-  <p>Licensed under the <a href="https://github.com/joslat/Constellate/blob/main/LICENSE">Apache License 2.0</a>. An
-    entry for the <a href="https://relate.devpost.com/">Relate by Neo4j hackathon 2026</a>. Relate and its mark belong to
-    Neo4j; here they name the database Constellate is built on, and the mark is shown unmodified.</p>
-  <p>This page sets no cookies, loads no third-party script and counts no visits; a video's player loads from YouTube
-    only if you press Play it here. The sky behind it is decoration in Starchart's shapes; it pauses with the button at
-    the top and stays still when your system asks for less motion.</p>
+<footer class="end">
+  <div class="wrap">
+    <svg class="logo" aria-hidden="true"><use href="#logo-c"/></svg>
+    <p class="name">Constellate</p>
+    <p class="built"><img src="images/brand/relate/relate-face.svg" width="22" height="17" alt="">Built on Relate by Neo4j</p>
+    <p class="go-try">Go try it. Start saving your time.</p>
+    <p class="pills"><a href="explore/#loop">In your browser</a><a href="#relate">One line with Relate</a><a href="get-started/">Get started</a></p>
+    <ul class="end-links">
+      <li><a href="get-started/">Get started</a></li><li><a href="starchart/">Starchart</a></li><li><a href="architecture/">Architecture</a></li>
+      <li><a href="relate/">Relate</a></li><li><a href="explore/?repo=relate">Explorer</a></li><li><a href="https://github.com/joslat/Constellate">GitHub</a></li>
+      <li><a href="https://relate.devpost.com/">The hackathon</a></li>
+    </ul>
+    <div class="credit">
+      <p>Constellate by Jose Luis Latorre Millas, under the <a href="https://github.com/joslat/Constellate/blob/main/LICENSE">Apache License 2.0</a>, for the Relate by Neo4j hackathon 2026. Starchart designed by him, with help from Claude and other AI models.</p>
+      <p>No cookies, no trackers; videos load from YouTube when you press play. The sky is decoration, not data. Relate and its mark belong to Neo4j.</p>
+    </div>
+  </div>
 </footer>
 </div>
 </body>
