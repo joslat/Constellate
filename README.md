@@ -20,17 +20,30 @@
   <a href="https://github.com/joslat/Constellate/actions/workflows/judge-path.yml"><img src="https://github.com/joslat/Constellate/actions/workflows/judge-path.yml/badge.svg" alt="Judge path: store queries and keyless replay on Windows, Linux and macOS"></a>
 </p>
 
-<p align="center">
-  <b><a href="https://joslat.github.io/Constellate/explore/?repo=relate">Open it in your browser</a></b>, on Relate's own repository. Nothing to install, no key.<br>
-  <a href="https://joslat.github.io/Constellate/explore/#loop">Watch the recorded run replay in your browser</a>,
-  or get a <a href="#first-result-in-30-seconds">first result with one line</a>. The video link is added with the submission.
-</p>
+<table align="center">
+<tr>
+<td align="center" width="25%"><a href="https://joslat.github.io/Constellate/#film"><img src="docs/images/readme/film.jpg" width="170" alt="The film's first seconds: Starchart's marks gathered into the Constellate logo"><br><b>Watch the film</b></a><br><sub>Two minutes</sub></td>
+<td align="center" width="25%"><a href="https://joslat.github.io/Constellate/explore/?repo=relate"><img src="docs/images/readme/explorer.jpg" width="170" alt="The browser explorer on Relate's own repository"><br><b>Try it in your browser</b></a><br><sub>On Relate's own repository, nothing to install. Or <a href="https://joslat.github.io/Constellate/explore/#loop">replay the run</a></sub></td>
+<td align="center" width="25%"><a href="docs/setup-windows.md"><img src="docs/images/readme/install.jpg" width="170" alt="A terminal on a clean Windows PC: Claude Code signed in, then git clone of Constellate"><br><b>Install and set up</b></a><br><sub>A clean Windows PC to a passing check. Or <a href="#setup-and-run">five ways in</a></sub></td>
+<td align="center" width="25%"><a href="docs/walkthrough/README.md"><img src="docs/images/readme/walk.jpg" width="170" alt="The Timeline of a live run with real Claude Code"><br><b>Walk along with me</b></a><br><sub>From install to the Overseer at work</sub></td>
+</tr>
+<tr>
+<td align="center"><a href="docs/walkthrough/interface.md"><img src="docs/images/readme/app.jpg" width="170" alt="The Constellate window: rail, header, Timeline and side panel"><br><b>The app</b></a><br><sub>Every view, control and state</sub></td>
+<td align="center"><a href="docs/walkthrough/starchart.md"><img src="docs/images/readme/starchart.jpg" width="170" alt="Starchart's marks, each with what it means"><br><b>Starchart</b></a><br><sub>What every mark means</sub></td>
+<td align="center"><a href="docs/architecture.md"><img src="docs/images/readme/architecture.jpg" width="170" alt="The architecture: you, the One Harness, Starchart, the Overseer, and Relate below"><br><b>Architecture</b></a><br><sub>What works today, what comes next</sub></td>
+<td align="center"><a href="#how-it-uses-relate"><img src="docs/images/readme/relate.jpg" width="170" alt="Relate's mark among relationships"><br><b>How it uses Relate</b></a><br><sub>The graph model and the queries</sub></td>
+</tr>
+</table>
+
+<p align="center"><sub>The video link is added with the submission. All of it as a site:
+  <a href="https://joslat.github.io/Constellate/">joslat.github.io/Constellate</a></sub></p>
 
 When did you last tell your coding agent to **continue**? To apply **the practices you like**, again? To tell
 you **where it is**? To work **the way you asked**? To show you **why** it decided that?
 
 **With Constellate, you tell it once.** Every agent receives it, the Overseer keeps them on it, only with your
-permission, and Relate shows who received what. What works today, and what comes next, is in the table below.
+permission, and Relate shows who received what. What works today, and what comes next:
+[the table below](#what-constellate-is-meant-to-be-and-where-it-stands-today).
 
 **Asked of Relate's own repository:** two rules of its `AGENTS.md` named `relate-core/src/preview.rs` for 156 commits
 after that file left the tree on 2 December 2026 (the tree now has `preview/mod.rs`). An agent that followed them would look
@@ -43,9 +56,9 @@ from the old one, and what did they write? One Cypher query answers, and a passi
 sentence you approved. [Try it in 30 seconds](#first-result-in-30-seconds).
 
 Two views of one idea. The **desktop app** keeps a ledger while agents work: which session was given which rule,
-and what it made (the recording below). The **browser explorer** asks the same question of plain Git
-history, where no ledger exists: what did the instruction files say when each commit was made? It also replays
-the app's recorded run, step by step, from the times the ledger holds.
+and what it made (the recording below). The **browser explorer** asks the same of plain Git history, where no
+ledger exists: what did the instruction files say when each commit was made? It also replays the app's recorded
+run, step by step.
 
 <p align="center">
   <img src="docs/images/app/replay.gif" width="100%" alt="Ten seconds of the Constellate desktop app replaying a recorded run. Four sessions appear on a line in time order. The first receives an assumed rule and its check fails with 23 rows. The third proposes a new revision of the rule. An approved sentence replaces the rule, and two sessions are marked in amber as having received the replaced one. The fourth session receives the new rule and its check passes with 24 rows. A white line then runs from the passing check through the file, the session and the rule to the approved sentence.">
