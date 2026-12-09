@@ -68,8 +68,8 @@ Only what was observed is drawn; the rest says "not reported". Relate is the onl
 | Shared memory | Rules, preferences and practices said in the chat, kept in your words once you approve them, for a task, the workspace or you, in Relate | Stating or correcting a rule in your own words from the Memory view. Lessons. Memory across harnesses |
 | The Overseer | Rule-based, no model. Notices a replaced rule, and keeps a session on its plan with your permission, given once in Settings | The usage gauge and hand-over between harnesses, live. Finer permissions. A model-backed Overseer |
 
-Measured on 8 December: ten real Claude Code sessions on the same brief. With your four items in memory, 4 of 5 wrote
-unit tests and an integration test; without them, 0 of 5 ([the article](articles/tell-it-once-measured.md)).
+Measured on 8 December: ten real Claude Code sessions on the same brief. With your four items in memory, 5 of 5 wrote
+unit tests and 4 of 5 also an integration test; without them, 1 of 5 and 0 of 5 ([the article](articles/tell-it-once-measured.md)).
 
 The desktop app runs on Windows. The Mac build exists but has not yet run on a Mac; Linux runs the headless checks.
 Each platform, check by check: [status.md](status.md#platforms). Every part above, with what proves it:

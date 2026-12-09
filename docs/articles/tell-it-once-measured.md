@@ -53,8 +53,9 @@ The four items:
 | Every step of its plan ticked | 4 of 5 | 4 of 5 |
 | Deliveries of the four items, recorded in the ledger | 20 | 0 |
 
-**With your four items in memory, 4 of 5 runs wrote unit tests and an integration test and loaded Relate as
-RELATE-WASM.md says; without them, 0 of 5. All 10 runs loaded Relate, in both arms: the difference is the tests.**
+**With your four items in memory, 5 of 5 runs wrote unit tests; without them, 1 of 5. Unit tests, an integration test
+and Relate loaded as RELATE-WASM.md says, all three: 4 of 5 against 0 of 5. All 10 runs loaded Relate, in both arms: the
+difference is the tests.**
 
 You can see it in the files. Besides `RELATE-WASM.md`, which every run started with, and the approved rules in
 `.mind/` (with runs only), these are the files runs 1 and 2 left:

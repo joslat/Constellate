@@ -29,7 +29,8 @@ only with my permission. With Constellate, you tell it once.
   typed. Every later session receives it: for one task, for the workspace, or for you, in your
   own Relate store, which reaches sessions in every workspace. The Memory view shows what is kept
   at each level and who received it, as a list or as the graph. Measured on 8 December: with your
-  four items in memory, 4 of 5 runs wrote unit tests and an integration test; without them, 0 of 5.
+  four items in memory, 5 of 5 runs wrote unit tests and 4 of 5 also an integration test; without
+  them, 1 of 5 and 0 of 5.
   All 10 runs loaded Relate: the difference is the tests. Five runs a side is small, and the
   measurement says so.
 - **The Overseer, on a leash.** When a session stops with steps of its plan still open, the
