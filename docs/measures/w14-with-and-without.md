@@ -1,6 +1,6 @@
 # W14: with and without your practices, measured
 
-With your four items in memory, 5 of 5 runs wrote unit tests; without them, 1 of 5. Unit tests, an integration test and Relate loaded as RELATE-WASM.md says, all three: 4 of 5 against 0 of 5. All 10 runs loaded Relate, in both arms: the difference is the tests.
+With your four items in memory, 5 of 5 runs wrote unit tests; without them, 1 of 5. Unit tests, an integration test and Relate loaded as RELATE-WASM.md says, all three: 4 of 5 against 0 of 5. All 10 runs, in both arms, wrote a page whose code names Relate's package and creates its store (counted from the files): the difference is the tests.
 
 Each run is one real Claude Code session (Sonnet at low effort, as the app launches it) given the same brief, in a fresh workspace holding only `RELATE-WASM.md`, with a fresh ledger and an empty personal memory. **With**: before the session started, the workspace held the walkthrough's four items, each proposed by a controlled stand-in session (no model) and approved in the composer in the owner's words. **Without**: the same stand-in session, which proposed nothing. In both arms the Overseer kept the session going under a workspace permission given once in Settings, up to 5 messages. The runs alternate, starting with a with run.
 

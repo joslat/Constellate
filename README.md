@@ -38,6 +38,13 @@
 <p align="center"><sub>On YouTube: <a href="https://youtu.be/N8Gh-6vIb40">the film</a> (2 min), <a href="https://youtu.be/VALbFQPISd4">the fast track</a> (11 min) and <a href="https://youtu.be/WHOOaZE6PFk">the full walkthrough</a> (20 min). All of it as a site:
   <a href="https://getconstellate.dev/">getconstellate.dev</a></sub></p>
 
+> **For judges, in 30 seconds.** Three ways in, fastest first:
+> 1. **In your browser, nothing to install:** [Relate's own repository in the explorer](https://getconstellate.dev/explore/?repo=relate), or [the recorded run, replayed](https://getconstellate.dev/explore/#loop).
+> 2. **One line, with [Relate](https://github.com/relatedb/relate/releases) installed:** `relate query -d demo/constellate-loop.rl --read-only --markdown < demo/queries/01-stale-work.cypher` in a clone prints who still worked from the replaced rule ([what it prints](#first-result-in-30-seconds)).
+> 3. **The desktop app on Windows:** [download `Constellate-win-x64.zip`](https://github.com/joslat/Constellate/releases/latest), extract it to a plain folder such as `C:\Constellate`, and double-click `Constellate.exe` (SmartScreen: More info, Run anyway). It opens on the recorded run; no account, key or model. macOS and Linux downloads are on the same page.
+>
+> Then [where to look for each criterion](#for-judges).
+
 When did you last tell your coding agent to **continue**? To apply **the practices you like**, again? To tell
 you **where it is**? To work **the way you asked**? To show you **why** it decided that?
 
@@ -136,7 +143,7 @@ Ambitious, and honest about what works today. The full account, with the timelin
 | **Shared memory, at every level** | What you teach one agent, every agent receives: rules, preferences, how you like to work, lessons; for the session, the task, the workspace and you | Say a rule, preference or practice in the chat: the session proposes, you approve, your words are kept as typed, and every later session receives it. Personal items live in your own Relate store and reach every workspace. The Memory view shows each level. Seen live on 7 December: [its memory, as a store](demo/README.md#the-walkthroughs-memory) | Lessons. Memory across harnesses |
 | **The Overseer, on a leash** | Watches every session and does the managing you would do: notices stale rules, keeps the work moving on your plan, makes good use of your subscriptions. It acts only with your permission | When a session stops with plan steps open, it sends the next step with your practices and asks for the tests. You give permission once, in Settings, and can revoke it; every message is recorded as sent on your behalf. Live on 7, 8 and 9 December, each message sent by itself (a script operated the app and gave the permission, on the owner's instruction). On 9 December its message took a stopped session to the end: 19 tests passed, 0 failed ([the message](docs/images/app/overseer-follow-up-9dec.png)) | Usage and hand-over live; finer permissions |
 
-**Measured, on 8 December, five fresh sessions a side:** with your four items in memory, 5 of 5 wrote unit tests; without them, 1 of 5. Unit tests, an integration test and Relate loaded as `RELATE-WASM.md` says, all three: 4 of 5 against 0 of 5. All 10 loaded Relate: the difference is the tests. This counts tests written, not passed. Run under Node afterwards, their unit tests passed; no integration test passed under Node, because they import Relate's browser build from its web address, which Node will not load. Five runs a side is small; [the article](docs/articles/tell-it-once-measured.md), [the full table and its limits](docs/measures/w14-with-and-without.md), and [what each session left](docs/measures/w14-runs/).
+**Measured, on 8 December, five fresh sessions a side:** with your four items in memory, 5 of 5 wrote unit tests; without them, 1 of 5. Unit tests, an integration test and a page that loads Relate as `RELATE-WASM.md` says, all three: 4 of 5 against 0 of 5. All 10 wrote a page whose code names Relate's package and creates its store (counted from the files, not run in a browser): the difference is the tests. This counts tests written, not passed. Run under Node afterwards, their unit tests passed; no integration test passed under Node, because they import Relate's browser build from its web address, which Node will not load. **Why not CLAUDE.md?** It can tell every session the same words, in one repository. It cannot keep a practice of yours for every workspace, show which session was given which version, or find what was written under the old one. Five runs a side is small; [the article](docs/articles/tell-it-once-measured.md), [the full table and its limits](docs/measures/w14-with-and-without.md), and [what each session left](docs/measures/w14-runs/).
 
 Live mode runs on Windows today. The app itself opened on a Mac for the first time on 9 December, on GitHub's macOS
 runner, replaying the recorded run ([macOS](docs/images/app/window-macos-2026-12-09.png),
@@ -472,7 +479,8 @@ of their words, 274 review records and 101 tasks. That is 2,953 nodes and 11,787
   ([`04`](demo/build-queries/04-commits-that-touched-no-code.cypher)).
 - **After a lean-delivery rule.** A rule asking for the smallest adequate implementation and less process entered
   the brief on 29 November. Of the 463 commits made while it stood, 58% changed only documentation; of the 639 before it,
-  50% ([`05`](demo/build-queries/05-share-under-a-rule.cypher)).
+  50% ([`05`](demo/build-queries/05-share-under-a-rule.cypher)). That rise does not hold up: leave out merge commits
+  and the two documentation-heavy days of 4 and 5 December, and the share is 56% both before and under the rule.
 
 Git records commits, not agent sessions. Each commit is linked to the instruction files in the tree of its first
 parent (the stores call that link `MADE_UNDER`), not to anything an agent received. How the stores are built: [`tools/buildgraph/README.md`](tools/buildgraph/README.md).

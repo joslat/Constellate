@@ -31,7 +31,7 @@ only with my permission. With Constellate, you tell it once.
   at each level and who received it, as a list or as the graph. Measured on 8 December: with your
   four items in memory, 5 of 5 runs wrote unit tests and 4 of 5 also an integration test; without
   them, 1 of 5 and 0 of 5.
-  All 10 runs loaded Relate: the difference is the tests. Five runs a side is small, and the
+  All 10 runs wrote a page whose code names Relate's package and creates its store: the difference is the tests. Five runs a side is small, and the
   measurement says so.
 - **The Overseer, on a leash.** When a session stops with steps of its plan still open, the
   Overseer sends the next step, quotes your practices and asks where the tests are. You give it
@@ -67,7 +67,7 @@ that changed. We read our own Git history into the same shape and asked the prod
 questions of it. On 17 November the first harness changed; 233 files were changed only before
 that and never since; 115 are code and tests. 584 of 1,102 commits changed only documentation, which made us change our plan. A
 lean-delivery rule entered the brief on 29 November, and the share of documentation-only
-commits went up after it, from 50% to 58%: the graph shows what was in the brief, not whether
+commits went up after it, from 50% to 58%, a rise that does not hold once merges and the two documentation-heavy days of 4 and 5 December are left out: the graph shows what was in the brief, not whether
 it was followed.
 
 **In other people's repositories.** Agent instructions now live in Git and change; code last
@@ -121,7 +121,7 @@ Avalonia, the MCP SDK for C#, PowerShell, `@relate/relate-wasm`.
 
 **Tools statement.** Relate capabilities: Cypher with path patterns, `relate serve` (Bolt and
 MCP), directory, Markdown and single-file stores, `relate clone`, unique constraints, vector
-search, the WebAssembly build. Third-party: AgentMemory 2.3.1 and AgentEval 1.0.0-rc.2 (the
+search (an index for the optional "Ask the mind" recall), the WebAssembly build. Third-party: AgentMemory 2.3.1 and AgentEval 1.0.0-rc.2 (the
 author's earlier packages, used as published), Avalonia, Skia. AI tools: Claude, Codex and
 GitHub Copilot designed and wrote the entry; Claude Code is also the harness the app drives live.
 Details: `docs/reuse.md`.
