@@ -376,7 +376,8 @@ only with my permission. With Constellate, you tell it once.
   Overseer sends the next step, quotes your practices and asks where the tests are. You give it
   permission once, in Settings, for a workspace or a session, with no limit on messages, revocable,
   each recorded as sent on your behalf. Live on 7, 8 and 9 December: in the walkthrough of 7 December it
-  sent seven follow-ups by itself, and on 9 December it kept a new session going on the build that ships. When a lot are needed it asks you: it stops when three follow-ups in a row bring no new
+  sent seven follow-ups by itself, and on 9 December it kept a new session going on the build that ships (a script
+  operated the app and gave the permission, in the owner's words, while the owner was away). When a lot are needed it asks you: it stops when three follow-ups in a row bring no new
   tick, and after every ten, with Continue or Take over (built and tested on 8 December; live run next).
 - **The ledger underneath.** Change a rule, and one Cypher query shows every session that
   received only the old one, with the files it wrote and their checks. Select a passing check,
@@ -414,7 +415,7 @@ store: each heading of `AGENTS.md` or `CLAUDE.md` is a rule, each change of its 
 revision, each commit linked to the words that stood when it was made. No person is stored.
 An agent then compared the words with each repository's own files, a second agent tried to
 refute every hit, and each survivor is shipped as a quote, a count from a committed query and
-the git command that shows what the tree has. The graph found one with no phrase given: two rules of
+the git command that shows what the tree has. One query finds this with no phrase given: two rules of
 Relate's own `AGENTS.md` name `relate-core/src/preview.rs`, a file that left the tree on 2 December 2026, and
 156 commits were made after that while the rules still named it. The same file lists `lab fs-to-graph`
 among the CLI's commands; the CLI's command words have no `lab`, and its own spec says `lab` is
