@@ -16,8 +16,8 @@
 <meta property="og:image:height" content="720">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" type="image/svg+xml" href="images/brand/logo/constellate-mark-small.svg">
-<link rel="stylesheet" href="assets/site.css?v=20261209d">
-<link rel="stylesheet" href="assets/home.css?v=20261209d">
+<link rel="stylesheet" href="assets/site.css?v=20261209e">
+<link rel="stylesheet" href="assets/home.css?v=20261209e">
 <script>
   // js: the script runs. motion: the system welcomes motion. seen: the entrance already played in this session.
   (function () {
@@ -27,7 +27,7 @@
     addEventListener('load', function () { setTimeout(function () { if (!window.constellateSite) d.classList.remove('motion'); }, 200); });
   })();
 </script>
-<script defer src="assets/site.js?v=20261209d"></script>
+<script defer src="assets/site.js?v=20261209e"></script>
 </head>
 <body class="home">
 <a class="skip" href="#main">Skip to the content</a>
@@ -40,6 +40,7 @@
     <radialGradient id="lg-w"><stop offset="0" stop-color="#ffffff" stop-opacity=".42"/><stop offset="1" stop-color="#ffffff" stop-opacity="0"/></radialGradient>
     <radialGradient id="lg-s"><stop offset="0" stop-color="#3987e5" stop-opacity=".38"/><stop offset="1" stop-color="#3987e5" stop-opacity="0"/></radialGradient>
     <radialGradient id="h-blue"><stop offset="0" stop-color="#3987e5" stop-opacity=".9"/><stop offset="1" stop-color="#3987e5" stop-opacity="0"/></radialGradient>
+    <radialGradient id="h-violet"><stop offset="0" stop-color="#a28bf5" stop-opacity=".85"/><stop offset="1" stop-color="#a28bf5" stop-opacity="0"/></radialGradient>
     <radialGradient id="h-amber"><stop offset="0" stop-color="#ffb600" stop-opacity=".8"/><stop offset="1" stop-color="#ffb600" stop-opacity="0"/></radialGradient>
     <radialGradient id="h-white"><stop offset="0" stop-color="#ffffff" stop-opacity=".8"/><stop offset="1" stop-color="#ffffff" stop-opacity="0"/></radialGradient>
     <radialGradient id="h-grey"><stop offset="0" stop-color="#c3c2b7" stop-opacity=".7"/><stop offset="1" stop-color="#c3c2b7" stop-opacity="0"/></radialGradient>
@@ -254,7 +255,38 @@
       </div>
     </div>
   </section>
-
+  <section id="overseer" aria-labelledby="overseer-title">
+    <div class="wrap">
+      <div class="hhead rise">
+        <svg class="hmark" viewBox="-17 -17 34 34" aria-hidden="true"><circle class="hb" r="16" fill="url(#h-violet)"/><rect class="o" pathLength="1" x="-12" y="-8.5" width="24" height="17" rx="6" stroke="#a28bf5" stroke-dasharray="4 3"/></svg>
+        <h2 id="overseer-title">The Overseer, on a leash</h2>
+      </div>
+      <p class="lead rise">Your sessions stop halfway. The Overseer keeps them going, on your plan and in your words, and only
+        because you said it may.</p>
+      <div class="ov">
+        <ol class="ov-steps">
+          <li class="rise"><svg viewBox="0 0 52 46" aria-hidden="true"><polygon points="44,23 34.5,39.5 15.5,39.5 6,23 15.5,6.5 34.5,6.5" fill="#0f1626" stroke="#d95926" stroke-width="2.6" stroke-linejoin="round"/><text x="25" y="28" text-anchor="middle" font-family="JetBrains Mono, Consolas, monospace" font-weight="700" font-size="12" fill="#f0efec">CC</text></svg>
+            <p><b>A session stops</b> with steps of its plan still open.</p></li>
+          <li class="rise"><svg viewBox="0 0 52 46" aria-hidden="true"><rect x="4" y="9" width="44" height="28" rx="10" fill="rgba(162,139,245,.18)" stroke="#a28bf5" stroke-width="2.4" stroke-dasharray="5 3.5"/><line x1="13" y1="19" x2="39" y2="19" stroke="#a28bf5" stroke-width="2.4" stroke-linecap="round"/><line x1="13" y1="27" x2="31" y2="27" stroke="#a28bf5" stroke-width="2.4" stroke-linecap="round"/></svg>
+            <p><b>The Overseer sends the next step,</b> asks where the tests are, and quotes the practices you approved.</p></li>
+          <li class="rise"><svg viewBox="0 0 52 46" aria-hidden="true"><rect x="10" y="7" width="32" height="32" rx="7" fill="#0f1626" stroke="#0ca30c" stroke-width="2.6"/><path d="M17.5 23.5 L23.5 29.5 L34.5 16.5" fill="none" stroke="#0ca30c" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            <p><b>The session takes it and ticks it.</b> Again and again, until every step of the plan is ticked.</p></li>
+          <li class="rise"><svg viewBox="0 0 52 46" aria-hidden="true"><circle cx="26" cy="23" r="16" fill="rgba(255,182,0,.12)" stroke="#ffb600" stroke-width="2.4"/><line x1="21" y1="16" x2="21" y2="30" stroke="#ffb600" stroke-width="3" stroke-linecap="round"/><line x1="31" y1="16" x2="31" y2="30" stroke="#ffb600" stroke-width="3" stroke-linecap="round"/></svg>
+            <p><b>Three follow-ups with no new tick?</b> It stops and asks you: Continue, or Take over.</p></li>
+        </ol>
+        <figure class="ov-shot rise">
+          <a href="images/app/overseer-follow-up-9dec.png"><img src="images/app/overseer-follow-up-9dec-crop.png" width="440" height="436" loading="lazy" decoding="async"
+            alt="The Overseer's message in the chat, in violet with a dashed border: Overseer, sent on your behalf, under your workspace permission, message 1 for this session. You stopped with step 10 open. Are you done with the plan? Is the code simple, without repetition, one job per part (KISS, DRY, SRP)? Where are the unit and integration tests? Next: step 10. Practices and rules you received: a preference for DRY, KISS and SRP; for this task, one HTML page and plain JavaScript modules; every part gets a unit test, and the whole page an integration test."></a>
+          <figcaption>A real one, from a live run on 9 December: in violet, sent on your behalf.</figcaption>
+        </figure>
+      </div>
+      <p class="ov-leash rise"><svg viewBox="-17 -17 34 34" aria-hidden="true"><circle r="12" fill="#0f1626" stroke="#ffffff" stroke-width="2.6"/><circle r="4.2" fill="#ffffff"/></svg>
+        <span><b>You hold the leash.</b> You give it permission once, in Settings, for a workspace or for one session, and
+          you can take it back. Every message it sends says it was sent on your behalf, and the ledger keeps it.</span></p>
+      <p class="go-row rise"><a class="go" href="https://youtu.be/VALbFQPISd4?t=262">Watch it in the fast track, from 4:22</a>
+        <a class="go" href="https://github.com/joslat/Constellate/blob/main/docs/walkthrough/README.md#11-the-overseer-takes-over">Walk along with me, part 11</a></p>
+    </div>
+  </section>
   <section id="relate" class="relate-band" aria-labelledby="relate-title">
     <div class="wrap">
       <div class="hhead rise">
