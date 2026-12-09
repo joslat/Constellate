@@ -129,11 +129,17 @@ Windows today. The app is built for macOS on both Mac chips, cross-compiled on W
 on a Mac, and its first run is on GitHub's Mac runner once the repository is public. The store queries and the app's
 headless replay check passed on GitHub's macOS and Linux runners on 5 December.
 
-**See it:** [the architecture at a glance](docs/images/architecture/architecture-constellate-3d-today.png) and [in full](docs/architecture.md), designed and built, drawn in Starchart, a visual notation for coding
-agents ([what each mark means](docs/design/agentic-workspace-visual-language.md));
+<p align="center">
+  <a href="docs/architecture.md"><img src="docs/images/architecture/architecture-constellate-3d-today.png" width="100%" alt="What works today: you say it once and approve in your words; on top, the One Harness runs your coding agents (Claude Code today, Codex and Copilot next), Starchart shows every agent at work, and the Overseer keeps them going on a leash; below, Relate holds the knowledge and memory: the shared mind, which every agent receives, and your private mind, carried into every project"></a>
+</p>
+
+**See it:** the architecture above, [in full](docs/architecture.md), with
+[where it is going](docs/images/architecture/architecture-constellate-3d-vision.png). It is drawn in Starchart, a
+visual notation for coding agents ([what each mark means](docs/walkthrough/starchart.md));
 [Walk along with me](docs/walkthrough/README.md), a guide from install to the Overseer at work, with every picture
 taken from a live run; and its two reference guides, [the Constellate interface](docs/walkthrough/interface.md), every
-view, control and state, and [Starchart](docs/walkthrough/starchart.md), every mark and what it means.
+view, control and state, and [Starchart](docs/walkthrough/starchart.md), every mark and what it means. All of it, as
+a site: [joslat.github.io/Constellate](https://joslat.github.io/Constellate/).
 
 ## Use case
 
