@@ -95,9 +95,10 @@ line. Point your own agent at it. Run the recorded replay in the desktop app wit
 Windows, `pwsh demo/live.ps1 -Workspace <your Git folder>` starts the app live on your own
 project with your own Claude Code. The README gives each step, `docs/setup-windows.md` starts
 from a clean PC, and Walk along with me (`docs/walkthrough/README.md`) goes from install to the
-Overseer at work, with every picture taken from a live run. Or let your agent set it up: in a
+Overseer at work, with every picture taken from a live run. Or leave it to your agent: in a
 clone, type `/constellate-setup` in Claude Code or Copilot, or `$constellate-setup` in Codex. It
-checks what you have and asks before it installs, opens or runs anything.
+checks what you have and asks before it installs, opens or runs anything
+(`docs/setup-with-your-agent.md`).
 
 **Challenges.** When the build began, on Relate 1.0.1, Relate had no .NET package, so the app
 talks Bolt to a `relate serve` child process with the Neo4j driver; Relate's own .NET client

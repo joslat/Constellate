@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Get started · Constellate</title>
-<meta name="description" content="Every way into Constellate, from nothing to install to live on your own project with Claude Code: the browser, one line with relate, your own agent, the app replaying a recorded run, and live on Windows.">
+<meta name="description" content="Every way into Constellate, from nothing to install to live on your own project with Claude Code: the browser, one line with relate, your own agent, the app replaying a recorded run, and live on Windows. Or leave the setup to Claude Code, Copilot or Codex.">
 <meta name="color-scheme" content="dark">
 <meta name="theme-color" content="#0f1626">
 <meta property="og:title" content="Get started with Constellate">
@@ -46,10 +46,12 @@
   <div class="wrap page-head">
     <h1>Get started</h1>
     <p class="lede">Five ways in, each needing a little more than the one before. The first needs nothing at all: open it
-      in your browser. The last runs Constellate live on your own project, with your Claude Code.</p>
+      in your browser. The last runs Constellate live on your own project, with your Claude Code. Or leave the setup to
+      your agent.</p>
     <ul class="jump" aria-label="On this page">
       <li><a href="#download">Download</a></li>
       <li><a href="#ways">Five ways in</a></li>
+      <li><a href="#agent">Leave it to your agent</a></li>
       <li><a href="#windows">From source on Windows</a></li>
       <li><a href="#systems">macOS and Linux</a></li>
       <li><a href="#video">The install, on video</a></li>
@@ -91,10 +93,7 @@
   <section id="ways" class="wrap" aria-labelledby="ways-title">
     <h2 id="ways-title">Five ways in</h2>
     <p class="lead-in">From the README's <a href="https://github.com/joslat/Constellate#setup-and-run">Setup and run</a>.
-      Or let your agent set it up: Claude Code, GitHub Copilot and Codex find the repository's
-      <a href="https://github.com/joslat/Constellate/blob/main/.agents/skills/constellate-setup/SKILL.md">setup skill</a>.
-      In a clone, type <code>/constellate-setup</code> (in Codex, <code>$constellate-setup</code>) or ask it to set up
-      Constellate. It checks what you have and asks before it installs, opens or runs anything.</p>
+      Not sure which? <a href="#agent">Leave it to your agent</a>: it asks what you want to see and recommends one.</p>
     <ol class="ways">
       <li class="card">
         <h3>In your browser</h3>
@@ -143,6 +142,44 @@ pwsh <span class="nw">demo/live.ps1</span> <span class="nw">-Workspace</span> <s
         <p class="go-row"><a class="go" href="https://github.com/joslat/Constellate/blob/main/docs/walkthrough/README.md">Walk along with me</a></p>
       </li>
     </ol>
+  </section>
+
+  <section id="agent" class="wrap" aria-labelledby="agent-title">
+    <h2 id="agent-title">Leave it to your agent</h2>
+    <p class="lead-in">Rather not type the steps below? Claude Code, GitHub Copilot and Codex read the repository's
+      <a href="https://github.com/joslat/Constellate/blob/main/.agents/skills/constellate-setup/SKILL.md">setup skill</a>
+      on their own. Your agent checks what this PC has, installs what is missing once you say yes, and runs the way in
+      you choose. It asks before it opens a window or uses a model, and never touches a password or a key.</p>
+    <ol class="steps">
+      <li>
+        <h3>Get the code</h3>
+        <pre class="code line"><code>git clone <span class="nw">https://github.com/joslat/Constellate.git</span>
+cd Constellate</code></pre>
+      </li>
+      <li>
+        <h3>Call the skill in your agent</h3>
+        <div class="table-wrap">
+          <table class="data">
+            <thead><tr><th scope="col">Your agent</th><th scope="col">Type</th><th scope="col">It reads</th></tr></thead>
+            <tbody>
+              <tr><td>Claude Code</td><td><code>/constellate-setup</code></td><td><code>.claude/skills/</code></td></tr>
+              <tr><td>GitHub Copilot, in VS Code or the CLI</td><td><code>/constellate-setup</code></td><td><code>.github/skills/</code></td></tr>
+              <tr><td>Codex</td><td><code>$constellate-setup</code></td><td><code>.agents/skills/</code></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>Or just say <em>set up Constellate</em>. No clone yet? Paste this into any of them:</p>
+        <pre class="code line"><code>Clone https://github.com/joslat/Constellate.git into a folder I choose, then follow .agents/skills/constellate-setup/SKILL.md.</code></pre>
+      </li>
+      <li>
+        <h3>Answer its questions</h3>
+        <p>Which way in you want, and yes or no before each install, window or live run. It ends with a short report:
+          what it checked, installed and ran, and what it did not do.</p>
+      </li>
+    </ol>
+    <p class="section-note">What it asks, what it never does, and what it answered when it was tried:
+      <a href="https://github.com/joslat/Constellate/blob/main/docs/setup-with-your-agent.md">Leave it to your agent</a>.
+      Tried on 9 December 2026 in all three agents on Windows, checks only.</p>
   </section>
 
   <section id="windows" class="wrap" aria-labelledby="windows-title">

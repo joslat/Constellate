@@ -9,7 +9,7 @@ agent, need none of this. On a Mac or Linux: [what runs there today](#on-a-mac-o
 
 Rather have your agent do it? In the clone, ask Claude Code, GitHub Copilot or Codex to set up Constellate. The
 repository's [setup skill](../.agents/skills/constellate-setup/SKILL.md) follows this page, and asks before it installs,
-opens or runs anything.
+opens or runs anything: [Leave it to your agent](setup-with-your-agent.md).
 
 ```mermaid
 flowchart LR

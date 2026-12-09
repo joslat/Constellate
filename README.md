@@ -24,7 +24,7 @@
 <tr>
 <td align="center" width="25%"><a href="https://joslat.github.io/Constellate/#film"><img src="docs/images/readme/film.jpg" width="170" alt="The film's first seconds: Starchart's marks gathered into the Constellate logo"><br><b>Watch the film</b></a><br><sub>Two minutes</sub></td>
 <td align="center" width="25%"><a href="https://joslat.github.io/Constellate/explore/?repo=relate"><img src="docs/images/readme/explorer.jpg" width="170" alt="The browser explorer on Relate's own repository"><br><b>Try it in your browser</b></a><br><sub>On Relate's own repository, nothing to install. Or <a href="https://joslat.github.io/Constellate/explore/#loop">replay the run</a></sub></td>
-<td align="center" width="25%"><a href="docs/setup-windows.md"><img src="docs/images/readme/install.jpg" width="170" alt="A terminal on a clean Windows PC: Claude Code signed in, then git clone of Constellate"><br><b>Install and set up</b></a><br><sub>A clean Windows PC to a passing check. Or <a href="#setup-and-run">five ways in</a></sub></td>
+<td align="center" width="25%"><a href="docs/setup-windows.md"><img src="docs/images/readme/install.jpg" width="170" alt="A terminal on a clean Windows PC: Claude Code signed in, then git clone of Constellate"><br><b>Install and set up</b></a><br><sub>A clean Windows PC to a passing check. Or <a href="docs/setup-with-your-agent.md">leave it to your agent</a></sub></td>
 <td align="center" width="25%"><a href="docs/walkthrough/README.md"><img src="docs/images/readme/walk.jpg" width="170" alt="The Timeline of a live run with real Claude Code"><br><b>Walk along with me</b></a><br><sub>From install to the Overseer at work</sub></td>
 </tr>
 <tr>
@@ -81,7 +81,7 @@ run, step by step.
 | Relate and connected context | [First result in 30 seconds](#first-result-in-30-seconds), then [How it uses Relate](#how-it-uses-relate): the storage modes, the graph model and the two path queries. The live walkthrough's memory, as [a store you can query](demo/README.md#the-walkthroughs-memory) | 2 min |
 | Functionality and completeness | The recording above is the real app replaying a real run; [the same run replays in your browser](https://joslat.github.io/Constellate/explore/#loop). [What works today, and what comes next](#what-works-today-and-what-comes-next) says what is verified, and where | 2 min |
 | Usefulness | [Use case](#use-case), then [What it found](#what-it-found) in three public repositories and in its own build | 2 min |
-| Documentation and reproducibility | [Setup and run](#setup-and-run): the browser, one line, your own agent, the desktop replay. Provider, model and key are there and in [`.env.example`](.env.example). Step by step with pictures: [Walk along with me](docs/walkthrough/README.md) | 1 min |
+| Documentation and reproducibility | [Setup and run](#setup-and-run): the browser, one line, your own agent, the desktop replay. Or [leave it to your agent](docs/setup-with-your-agent.md): Claude Code, Copilot or Codex sets it up with you. Provider, model and key are there and in [`.env.example`](.env.example). Step by step with pictures: [Walk along with me](docs/walkthrough/README.md) | 1 min |
 | Creativity | The product's question, asked of [Relate's own repository](https://joslat.github.io/Constellate/explore/?repo=relate) and of [the three weeks in which coding agents built this entry](https://joslat.github.io/Constellate/explore/) | 1 min |
 
 Every count on this page that comes from a store is read back from it by
@@ -308,13 +308,20 @@ once the first release is published: self-contained, with the pinned Relate bina
 yet been opened on a Mac. Until then, path 4 builds the app from source. On a Mac or Linux, see
 [what runs there today](docs/setup-windows.md#on-a-mac-or-linux).
 
-**Or let your agent set it up.** The repository carries a setup skill for Claude Code, GitHub Copilot and Codex:
-[`constellate-setup`](.agents/skills/constellate-setup/SKILL.md), the same file in `.claude/skills` and
-`.github/skills`. It checks what you have, installs what is missing once you say yes, and runs the way in you choose.
-It asks before anything opens a window or uses a model, and never touches a key or a sign-in. In a clone, type
-`/constellate-setup` in Claude Code or Copilot, `$constellate-setup` in Codex, or just ask it to set up Constellate.
-Without a clone, paste this into any of them: *Clone https://github.com/joslat/Constellate.git into a folder I choose,
-then follow .agents/skills/constellate-setup/SKILL.md.*
+**Leave it to your agent.** Rather not read the five ways below? The repository carries a setup skill,
+[`constellate-setup`](.agents/skills/constellate-setup/SKILL.md), for the agent you already use. It checks what you
+have, installs what is missing once you say yes, and runs the way in you choose. It asks before anything opens a window
+or uses a model, and never touches a key or a sign-in.
+
+| Your agent | In a clone, type | Or say |
+|---|---|---|
+| Claude Code | `/constellate-setup` | *set up Constellate* |
+| GitHub Copilot, in VS Code or the CLI | `/constellate-setup` | *set up Constellate* |
+| Codex | `$constellate-setup` | *set up Constellate* |
+
+No clone yet? Paste this into any of them: *Clone https://github.com/joslat/Constellate.git into a folder I choose,
+then follow .agents/skills/constellate-setup/SKILL.md.* What it asks, what it never does, and what it answered when
+it was tried: [Leave it to your agent](docs/setup-with-your-agent.md).
 
 **1. In your browser.** Open [the explorer](https://joslat.github.io/Constellate/explore/?repo=relate), served from
 [`docs/`](docs) by GitHub Pages. Choose a repository, click a finding, and read the Cypher behind what you see.

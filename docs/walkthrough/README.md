@@ -63,6 +63,10 @@ winget install --id Microsoft.VCRedist.2015+.x64 -e
 winget install --id Anthropic.ClaudeCode -e
 ```
 
+Rather not type them? Clone first, then ask Claude Code, Copilot or Codex to set up Constellate. The repository's setup
+skill checks each tool, installs what is missing once you say yes, and runs the dry run below before anything live:
+[Leave it to your agent](../setup-with-your-agent.md).
+
 Open a new PowerShell 7 window so the new commands are found. Clone into a plain local folder such as `C:\src`, not
 under OneDrive or another synced folder: Windows marks those as links, and the app refuses to run from under a link.
 Every later command runs from the root of the clone.
