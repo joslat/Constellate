@@ -25,8 +25,8 @@ flowchart LR
 
 ## Download and run
 
-The download comes from the [release page](https://github.com/joslat/Constellate/releases/latest) once the first
-release is published; until then, build from source, from [What you need](#what-you-need) on. For Windows it is
+The download comes from the [release page](https://github.com/joslat/Constellate/releases/latest): v0.1.1, published on
+9 December. To build from source instead, start at [What you need](#what-you-need). For Windows it is
 `Constellate-win-x64.zip`: the app, self-contained, with the pinned Relate 1.0.1 binary and the recorded run. There is
 nothing to build. The recorded run needs only the Microsoft Visual C++ runtime, if Windows lacks it
 (`winget install --id Microsoft.VCRedist.2015+.x64 -e`).
@@ -315,7 +315,7 @@ tools, use `winget uninstall` with the same ids.
 
 ## On a Mac or Linux
 
-The app's window has opened only on Windows. What runs elsewhere today:
+Live mode has run only on Windows. What runs elsewhere today:
 
 - **Paths 1 to 3** of [Setup and run](../README.md#setup-and-run). The explorer runs in any browser. The `relate`
   lines run in bash or zsh; `pwsh tools/relate/Get-Relate.ps1` fetches the pinned Relate 1.0.1 for macOS on either
@@ -325,10 +325,11 @@ The app's window has opened only on Windows. What runs elsewhere today:
   passed on GitHub's macOS and Linux runners on 5 and 7 December. It needs PowerShell 7.4 or later and the .NET SDK
   10.0.4xx; Linux x64 also needs glibc 2.39 or newer and ICU
   ([host requirements](reviews/2026-12-03-relate-binary-host-requirements.md)).
-- **The app's window** has not yet opened on a Mac or on Linux. The app is built for both Mac chips, cross-compiled on
-  Windows. The macOS and Linux downloads come with the first release, each with its own `START-HERE.txt`; the macOS
-  one is signed ad hoc on GitHub's Mac runner and not notarised, so in the extracted folder run
-  `xattr -dr com.apple.quarantine .` then `open Constellate.app`.
+- **The app's window** opened on GitHub's macOS and Linux runners on 9 December, replaying the recorded run
+  ([macOS](images/app/window-macos-2026-12-09.png), [Linux](images/app/window-linux-2026-12-09.png)); the Mac bundle,
+  for both chips, opened its window there when launched as Finder launches it. Not yet on a person's own Mac. The macOS
+  and Linux downloads are on the release page, each with its own `START-HERE.txt`; the macOS ones are signed ad hoc and
+  not notarised, so in the extracted folder run `xattr -dr com.apple.quarantine .` then `open Constellate.app`.
 - **Live mode** has run only on Windows.
 
 ## What was verified

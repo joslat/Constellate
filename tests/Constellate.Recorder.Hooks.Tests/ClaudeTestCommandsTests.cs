@@ -193,7 +193,10 @@ public sealed class ClaudeTestCommandsTests
 
             // A launch whose hook command answers anything else (here a program that is not dotnet) gets no Bash, no word about
             // tests, no deny rules for them, no scrub and no token in its MCP configuration; the run reports why.
-            var other = OperatingSystem.IsWindows() ? Path.Combine(Environment.SystemDirectory, "whoami.exe") : "/usr/bin/true";
+            // On Linux, the file itself: Ubuntu 26.04 installs /usr/bin/true as a link into one coreutils binary, and a hook
+            // command whose path passes through a link is refused (standard_cli_launch_invalid) before this test gets to look.
+            var other = OperatingSystem.IsWindows() ? Path.Combine(Environment.SystemDirectory, "whoami.exe")
+                : new FileInfo("/usr/bin/true").ResolveLinkTarget(returnFinalTarget: true)?.FullName ?? "/usr/bin/true";
             var options = Options(root, "guard-down", ruleReadOnly: false, hooks: true, hookCommand: other);
             Assert.True(options.MayRunTests);
             var launch = await StandardCliLaunch.PrepareBriefAsync(options, CancellationToken.None);

@@ -138,9 +138,11 @@ Ambitious, and honest about what works today. The full account, with the timelin
 
 **Measured, on 8 December, five fresh sessions a side:** with your four items in memory, 5 of 5 wrote unit tests; without them, 1 of 5. Unit tests, an integration test and Relate loaded as `RELATE-WASM.md` says, all three: 4 of 5 against 0 of 5. All 10 loaded Relate: the difference is the tests. This counts tests written, not passed. Run under Node afterwards, their unit tests passed; no integration test passed under Node, because they import Relate's browser build from its web address, which Node will not load. Five runs a side is small; [the article](docs/articles/tell-it-once-measured.md), [the full table and its limits](docs/measures/w14-with-and-without.md), and [what each session left](docs/measures/w14-runs/).
 
-Windows today. The app is built for macOS on both Mac chips, cross-compiled on Windows; its window has not yet opened
-on a Mac, and its first run is on GitHub's Mac runner once the repository is public. The store queries and the app's
-headless replay check passed on GitHub's macOS and Linux runners on 5 December.
+Live mode runs on Windows today. The app itself opened on a Mac for the first time on 9 December, on GitHub's macOS
+runner, replaying the recorded run ([macOS](docs/images/app/window-macos-2026-12-09.png),
+[Linux](docs/images/app/window-linux-2026-12-09.png)); the Mac bundle, for both chips, opened its window there when
+launched as Finder launches it. The store queries and the app's headless replay check pass on GitHub's macOS and Linux
+runners.
 
 <p align="center">
   <a href="docs/architecture.md"><img src="docs/images/architecture/architecture-constellate-3d-today.png" width="100%" alt="What works today: you say it once and approve in your words; on top, the One Harness runs your coding agents (Claude Code today, Codex and Copilot next), Starchart shows every agent at work, and the Overseer keeps them going on a leash; below, Relate holds the knowledge and memory: the shared mind, which every agent receives, and your private mind, carried into every project"></a>
@@ -302,10 +304,10 @@ entry to what it recorded and on to the rule. The file is 57 KB. It is small on 
 ## Setup and run
 
 Five ways in. Each needs more than the one before it, starting with nothing. A download with nothing to build, for
-Windows, macOS (both chips) and Linux, comes from the [release page](https://github.com/joslat/Constellate/releases/latest)
-once the first release is published: self-contained, with the pinned Relate binary and the recorded run, and a
-`START-HERE.txt` for each system ([Download and run](docs/setup-windows.md#download-and-run)). The macOS builds have not
-yet been opened on a Mac. Until then, path 4 builds the app from source. On a Mac or Linux, see
+Windows, macOS (both chips) and Linux, is on the [release page](https://github.com/joslat/Constellate/releases/latest):
+self-contained, with the pinned Relate binary and the recorded run, and a `START-HERE.txt` for each system
+([Download and run](docs/setup-windows.md#download-and-run)). Each download's recorded run was checked on the system
+that built it. Live mode needs Windows today; on a Mac or Linux, see
 [what runs there today](docs/setup-windows.md#on-a-mac-or-linux).
 
 **Leave it to your agent.** Rather not read the five ways below? The repository carries a setup skill,
@@ -384,7 +386,9 @@ The first command verifies the recording and prints its report; the second opens
 Relate binary, build the app (the first time takes longer; a build that fails once because another process held a
 file is tried once more) and import the recorded observations into an isolated store. On Windows the verification
 exits 0 and reports 23 rows before the approved rule, 24 rows after, and the exact approved sentence. The first command
-also passed on GitHub's Linux and macOS runners; **the app's window is verified on Windows only.** In the app,
+also passed on GitHub's Linux and macOS runners, where the app's window opened too on 9 December
+([macOS](docs/images/app/window-macos-2026-12-09.png), [Linux](docs/images/app/window-linux-2026-12-09.png)); **live
+mode is verified on Windows only.** In the app,
 Memory, then the scope *Git history*, opens the build store and the three outside stores read-only, with the Cypher
 it ran ([this build](docs/images/app/git-history.png), [Relate's repository](docs/images/app/git-history-relate.png)).
 

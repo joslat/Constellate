@@ -25,8 +25,9 @@ each command, say in one line what it does. After it, say what came back.
   something a sandboxed check did not find, ask the user to run that check in their own terminal.
 - **On a failure, read the message first.** Find it in the table *If something goes wrong* in
   `docs/setup-windows.md`, tell the user what it means, and only then try the fix it gives.
-- **Be honest about systems.** The app's window has opened on Windows only, and live mode has run on Windows only. On
-  macOS and Linux, offer ways 1 to 3 and the check without a window, and say why.
+- **Be honest about systems.** Live mode has run on Windows only. The app's window, replaying the recorded run, has
+  opened on Windows and on GitHub's macOS and Linux runners. On macOS and Linux, offer ways 1 to 4 and say that live
+  mode is Windows-only so far.
 - The rest of `AGENTS.md` (and `CLAUDE.md`, which imports it) is the brief for agents that change Constellate's code.
   Its build rules are not about setting it up.
 
@@ -107,7 +108,9 @@ constellate-loop '<the server JSON>'` (default scope, which keeps it out of the 
 `~/.codex/config.toml`. Then hand them `demo/agent/briefing.md` and a question from `demo/agent/questions.md`.
 `-Store build` does the same for the store of this repository's own history.
 
-**Way 4, the recorded run.** First the check without a window (no model, no key):
+**Way 4, the recorded run.** With nothing to build: the download for their system from
+https://github.com/joslat/Constellate/releases/latest (Windows x64, Linux x64, macOS on Apple silicon or Intel); the
+`START-HERE.txt` inside says how to open it. From the clone instead, first the check without a window (no model, no key):
 
 ```powershell
 pwsh -File ./demo/replay.ps1 -Recording ./demo/recordings/first-live-claude/manifest.json -Verify -Moment Passing

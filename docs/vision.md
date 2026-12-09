@@ -71,7 +71,8 @@ Only what was observed is drawn; the rest says "not reported". Relate is the onl
 Measured on 8 December: ten real Claude Code sessions on the same brief. With your four items in memory, 5 of 5 wrote
 unit tests and 4 of 5 also an integration test; without them, 1 of 5 and 0 of 5 ([the article](articles/tell-it-once-measured.md)).
 
-The desktop app runs on Windows. The Mac build exists but has not yet run on a Mac; Linux runs the headless checks.
+Live mode runs on Windows. The app's window opened on GitHub's macOS and Linux runners on 9 December, replaying the
+recorded run, and the downloads for both Mac chips and Linux are published; live mode on a Mac is next.
 Each platform, check by check: [status.md](status.md#platforms). Every part above, with what proves it:
 [architecture.md](architecture.md#what-is-built-today-and-what-comes-next).
 
@@ -89,4 +90,4 @@ Each platform, check by check: [status.md](status.md#platforms). Every part abov
 | 7 December | A live walkthrough in the app: four items said once in the chat and kept in the owner's words; later sessions received them, and a second workspace the personal ones; the Overseer kept a session on its plan with Keep going, pressed on the owner's standing instruction |
 | 8 December | A fresh install from GitHub to live sessions; a kept chat continued after a restart ([review](reviews/2026-12-08-chat-resume-real.md)); the with-and-without measurement ([article](articles/tell-it-once-measured.md)); the Overseer's cap of five messages removed |
 | This week | The film take on the build that ships; the tutorial and the install recording, cut; the bundles to download |
-| After submission | Copilot and Codex live; a rule that changes twice, live; stating a rule in your own words; a browser version in which your own Claude plays the sessions; the app's first run on a Mac |
+| After submission | Copilot and Codex live; a rule that changes twice, live; stating a rule in your own words; a browser version in which your own Claude plays the sessions; live mode on a Mac |

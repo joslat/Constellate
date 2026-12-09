@@ -61,8 +61,12 @@ Not on the macOS path at all: the Copilot recorder (`Constellate.Recorder.Ahp`) 
 the bundle leaves the Copilot CLI out. The 19 symbolic-link tests in `tests/Constellate.Recorder.Hooks.Tests` were not
 changed and have not run on a Mac.
 
-**Not verified.** Nothing ran on a Mac. Everything above was built for macOS on Windows and its logic tested on
-Windows; the macOS workflow (`.github/workflows/macos-app.yml`) is the first run on a Mac (M2).
+**First run on a Mac, 9 December.** The macOS workflow (`.github/workflows/macos-app.yml`) built, signed ad hoc and
+opened the bundle for both chips on GitHub's runner (`open -n`, as Finder launches it; the Intel one under Rosetta):
+`OK 1100x760` for each, once every file in `Contents/MacOS` was signed (the first run failed there). The app-window
+workflow opened the app from source on macOS and Linux and kept a picture of each
+([macOS](../images/app/window-macos-2026-12-09.png), [Linux](../images/app/window-linux-2026-12-09.png)). Live mode
+has not run on a Mac, and no person has opened it on their own Mac yet.
 
 ## Before M1 (6 December 2026)
 

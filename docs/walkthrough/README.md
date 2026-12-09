@@ -53,8 +53,8 @@ sequenceDiagram
 
 ## 1. Install and set up
 
-The app runs on Windows today. It also builds for macOS, but has not yet run on a Mac
-([Cross-platform](../cross-platform/README.md)). You need the .NET SDK 10.0.4xx, PowerShell 7.4 or later, Git, the
+Live mode runs on Windows today. The app's window has opened on GitHub's macOS and Linux runners, replaying the recorded
+run, but this walkthrough is live, so it needs Windows ([Cross-platform](../cross-platform/README.md)). You need the .NET SDK 10.0.4xx, PowerShell 7.4 or later, Git, the
 Visual C++ runtime that Relate needs, and Claude Code. Type each command in PowerShell 7 (`pwsh`):
 
 ```powershell

@@ -58,26 +58,23 @@
     </ul>
   </div>
 
-  <!-- Once the release workflow has published the downloads (docs/submission.md, "Downloads"): change the two
-       "once published" tags below to <span class="tag now">ready</span>, drop class="next-up" from their two <li>, and
-       drop "once the first release is published" and "Until then, ..." from the first paragraph. -->
   <section id="download" class="wrap" aria-labelledby="download-title">
     <h2 id="download-title">Download</h2>
     <div class="download">
       <div class="card">
         <p><strong>Download and run, with nothing to build</strong>: from the
-          <a href="https://github.com/joslat/Constellate/releases/latest">release page</a>, once the first release is
-          published. Each download is one file: the app, self-contained, with the Relate binary this repository pins and
-          the recorded run. Extract it and open the recorded run, with no account, key or model. Until then, run it from
-          source on Windows: five tools from <code>winget</code>, one <code>git clone</code> and one command,
+          <a href="https://github.com/joslat/Constellate/releases/latest">release page</a>: v0.1.1, published on
+          9 December. Each download is one file: the app, self-contained, with the Relate binary this repository pins and
+          the recorded run. Extract it and open the recorded run, with no account, key or model. Or run it from source on
+          Windows: five tools from <code>winget</code>, one <code>git clone</code> and one command,
           <a href="#windows">below</a>.</p>
         <ul class="sys" aria-label="Systems">
           <li><strong>Windows 11, x64 <span class="tag now">today</span></strong>From source, with the steps below.
             Checked on 8 December 2026 from a fresh clone.</li>
-          <li class="next-up"><strong>Windows x64 download <span class="tag">once published</span></strong><code>Constellate-win-x64.zip</code>:
+          <li><strong>Windows x64 download <span class="tag now">ready</span></strong><code>Constellate-win-x64.zip</code>:
             extract it into a plain local folder and double-click <code>Constellate.exe</code>. The build is not signed, so
             SmartScreen asks once: <em>More info</em>, then <em>Run anyway</em>. Live: <code>Start-Live.cmd</code>.</li>
-          <li class="next-up"><strong>macOS and Linux downloads <span class="tag">once published</span></strong><code>Constellate-osx-arm64.zip</code>
+          <li><strong>macOS and Linux downloads <span class="tag now">ready</span></strong><code>Constellate-osx-arm64.zip</code>
             (Apple silicon) or <code>Constellate-osx-x64.zip</code> (Intel): signed ad hoc, not notarised, so open it the
             first time from Terminal in the extracted folder, <code>xattr -dr com.apple.quarantine .</code> then
             <code>open Constellate.app</code>. <code>Constellate-linux-x64.tar.gz</code>: <code>./constellate</code>.
@@ -255,14 +252,17 @@ pwsh <span class="nw">tools/relate/Get-Relate.ps1</span></code></pre>
   <section id="systems" class="wrap" aria-labelledby="systems-title">
     <h2 id="systems-title">macOS and Linux</h2>
     <div class="card">
-      <p><strong>Windows today, the Mac next.</strong> On a Mac or on Linux today: the explorer, in any browser, and
+      <p><strong>Live on Windows today; the app opens on macOS and Linux.</strong> On a Mac or on Linux today: the
+        downloads above, the explorer, in any browser, and
         Relate's own command line on the committed stores (Relate publishes macOS and Linux builds, and the pin covers
         them). The store queries and the app's headless replay check passed on GitHub's macOS and Linux runners on
         5 December 2026.</p>
       <p>The app is built for both Mac chips, and one platform layer picks the Windows, macOS or Linux behaviour at
-        startup. The release workflow builds the macOS and Linux downloads above and checks each one's recorded run,
-        without a window, on the system that built it (the Intel Mac download only where the runner has Rosetta). It has
-        not run yet, and the app's window has not yet been seen on a Mac or on Linux.</p>
+        startup. On 9 December the release workflow built the macOS and Linux downloads above and checked each one's
+        recorded run, without a window, on the system that built it. The same day the app's window opened on GitHub's
+        macOS and Linux runners, replaying the recorded run (<a href="../images/app/window-macos-2026-12-09.png">macOS</a>,
+        <a href="../images/app/window-linux-2026-12-09.png">Linux</a>), and the Mac bundle, for both chips, opened its
+        window when launched as Finder launches it. Live mode, with Claude Code, has run on Windows only.</p>
     </div>
   </section>
 

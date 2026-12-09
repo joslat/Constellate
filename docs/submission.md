@@ -112,8 +112,7 @@ by every later session, in this workspace and the next. The Overseer keeping the
 leash. The path from a passing check to the exact sentence a person approved. A store a judge can
 open with one command. An entry that says what it does not know.
 
-**What is next.** Copilot and Codex driven live, beside Claude Code. The app's first run on a Mac,
-as soon as there is a Mac to build and test on. Lessons as a kind of memory, and memory across
+**What is next.** Copilot and Codex driven live, beside Claude Code. Live mode on a Mac: the app opens there, on GitHub's runner. Lessons as a kind of memory, and memory across
 harnesses. The Overseer making good use of your subscriptions, with finer permissions.
 Question-shaped tools for agents on top of Relate's MCP server.
 
@@ -137,11 +136,12 @@ https://getconstellate.dev/explore/#loop . The film: https://youtu.be/N8Gh-6vIb4
   to a working demo, a public repository with the topic `relate` until 17 December, and the
   five criteria used above. The owner pastes this text and checks the form's fields.
 - The explorer and repository links above work only once the repository is public (task S0).
-- The desktop app is verified on Windows only. The store queries and the keyless replay pass
+- Live mode is verified on Windows only. The app's window opened on GitHub's macOS and Linux
+  runners on 9 December, replaying the recorded run. The store queries and the keyless replay pass
   on Windows, Linux and macOS runners. The explorer passes its first-visit checks in Chrome,
   in WebKit (Safari's engine) and in Firefox, on Windows; a real Mac and a phone were not tried.
-- A workflow that opens the app on macOS and Linux runners and keeps a screenshot is written
-  and can first run after S0.
+- The workflow that opens the app on macOS and Linux runners and keeps a screenshot ran on
+  9 December: docs/images/app/window-macos-2026-12-09.png and window-linux-2026-12-09.png.
 - The live walkthrough was recorded on 7 December and rehearsed again as a fresh install on
   8 December. The film's take was made on 8 December on the wide screen (W10); its fixes reached
   `main` on 9 December after a full run alone (4,382 passed, 0 failed). The pickup take on that build,
