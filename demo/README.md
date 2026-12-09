@@ -1,38 +1,82 @@
-# Demo
+# The stores you can query
 
-## Inspect the store
+This page is about the two Constellate ledgers in this folder, kept as single-file Relate stores, and the saved queries
+in [`queries/`](queries/) that read them. With only the `relate` binary you can open either one, read-only, and get
+the rows shown below.
 
-`demo/constellate-loop.rl` is the ledger of the recorded loop, as one Relate single-file store. It is made
-by `tools/snapshot/New-LoopSnapshot.ps1` from the public recording `demo/recordings/first-live-claude/manifest.json`.
-The script replays the recording, clones the replay store to a `.rl` file, runs `demo/checkpoint-proof.cypher`
-on the clone and refuses to write the file unless the proof row is exactly right (23 rows before with row 17
-missing, 24 after, approved by `you`, your exact sentence). With only the `relate` binary you can read it.
+| Store | What it is | Size |
+|---|---|---|
+| [`constellate-loop.rl`](constellate-loop.rl) | The recorded loop of 18 November: four Claude Code sessions, a rule replaced, 23 rows before the approved sentence and 24 after | 57,344 bytes; 49 nodes, 66 relationships |
+| [`walkthrough.rl`](walkthrough.rl) | The live walkthrough of 7 December: three sessions build "What can I cook?" | 220 KB; 352 nodes, 187 relationships |
+
+The other stores here are derived from Git and are not ledgers: `constellate-build.rl`, this repository's build
+history ([`tools/buildgraph/README.md`](../tools/buildgraph/README.md)), and three outside repositories' instruction
+history ([`outside/README.md`](outside/README.md)). The folder also holds the launchers `live.ps1` and `replay.ps1`,
+the recordings, and the kit for your own agent in [`agent/`](agent/).
+
+## Before you start
+
+Relate 1.0.1 is pinned in `tools/relate/releases.json`, with the download address and SHA-256 for each system.
+From the repository root, `pwsh tools/relate/Get-Relate.ps1` downloads the right one into `tools/relate/bin/`,
+checks the SHA-256 and prints its path. The upstream project is the one named in `releases.json`:
+<https://github.com/relatedb/relate/releases/tag/v1.0.1>.
+
+Below, `relate` means that binary. The file is named for its system (for example `relate-windows-amd64.exe`), so give
+the shell a name for it first:
+
+```powershell
+Set-Alias relate (pwsh tools/relate/Get-Relate.ps1 | Select-Object -Last 1)
+```
+
+```bash
+RELATE="$(pwsh tools/relate/Get-Relate.ps1 | tail -1 | tr -d '\r')"; relate() { "$RELATE" "$@"; }   # bash, zsh, Git Bash
+```
+
+Always pass `--read-only`. Without it, Relate writes to a `.rl` file when it opens it: plain queries changed the
+file's SHA-256 every time we ran them. With `--read-only` the SHA-256 stayed the same after every query we ran.
+
+Pass `--markdown` (or `--json`) too. When the output is piped, `relate` otherwise prints a compact format for
+agents, not a table.
+
+On Windows, Relate 1.0.1 sometimes did not return to the prompt after printing a correct result. The output is
+complete; press Ctrl+C.
+
+## The recorded loop
+
+`demo/constellate-loop.rl` is the ledger of the recorded loop. `tools/snapshot/New-LoopSnapshot.ps1` makes it from the
+public recording, `demo/recordings/first-live-claude/manifest.json`: it replays the recording, clones the replay store
+to a `.rl` file, runs `demo/checkpoint-proof.cypher` on the clone, and refuses to write the file unless the proof row
+is exactly right (23 rows before with row 17 missing, 24 after, approved by `you`, your exact sentence).
 
 ### What is in it
 
-49 nodes and 66 relationships (counted with `relate`). 22 of the nodes are `SceneEvent`, the recorded event log.
+49 nodes and 66 relationships (counted with `relate`). 22 of the nodes are `SceneEvent`, the recorded event log. Each
+label below carries its node count, and each relationship its count:
 
-| Node label | Count | | Relationship | Count |
-| --- | --- | --- | --- | --- |
-| SceneEvent | 22 | | RECORDS | 22 |
-| Packet | 4 | | INCLUDES | 4 |
-| Session | 4 | | RECEIVED | 4 |
-| Artifact | 3 | | RUN_ON | 4 |
-| LedgerProposal | 3 | | WORKS_ON | 4 |
-| Revision | 3 | | HAS_PROPOSAL | 3 |
-| Check | 2 | | MADE_BY | 3 |
-| Decision | 2 | | PRODUCED | 3 |
-| ConstellateSchema | 1 | | PROPOSED_BY | 3 |
-| Harness | 1 | | PROPOSES | 3 |
-| Interaction | 1 | | CHECKED_AGAINST | 2 |
-| LedgerApproval | 1 | | HAS_DECISION | 2 |
-| Task | 1 | | HEAD | 2 |
-| Workspace | 1 | | SUPERSEDES | 2 |
-| | | | ANSWERS | 1 |
-| | | | APPROVES | 1 |
-| | | | DERIVED_FROM | 1 |
-| | | | HAS_TASK | 1 |
-| | | | SUPPORTED_BY | 1 |
+```mermaid
+flowchart LR
+  Workspace["Workspace · 1"] -->|"HAS_DECISION · 2"| Decision["Decision · 2"]
+  Workspace -->|"HAS_TASK · 1"| Task["Task · 1"]
+  Session["Session · 4"] -->|"WORKS_ON · 4"| Task
+  Session -->|"RUN_ON · 4"| Harness["Harness · 1"]
+  Decision -->|"HEAD · 2"| Revision["Revision · 3"]
+  Revision -->|"SUPERSEDES · 1"| Revision
+  Session -->|"RECEIVED · 4"| Packet["Packet · 4"]
+  Packet -->|"INCLUDES · 4"| Revision
+  Session -->|"PRODUCED · 3"| Artifact["Artifact · 3"]
+  Artifact -->|"SUPERSEDES · 1"| Artifact
+  Check["Check · 2"] -->|"CHECKED_AGAINST · 2"| Artifact
+  Revision -->|"DERIVED_FROM · 1"| Interaction["Interaction · 1"]
+  Revision -->|"PROPOSED_BY · 3"| Session
+  Revision -->|"SUPPORTED_BY · 1"| Check
+  Decision -->|"HAS_PROPOSAL · 3"| LedgerProposal["LedgerProposal · 3"]
+  LedgerProposal -->|"PROPOSES · 3"| Revision
+  LedgerProposal -->|"MADE_BY · 3"| Session
+  LedgerApproval["LedgerApproval · 1"] -->|"APPROVES · 1"| Revision
+  LedgerApproval -->|"ANSWERS · 1"| LedgerProposal
+  SceneEvent["SceneEvent · 22<br/>the event log"] -.->|"RECORDS · 22"| Recorded(["the node each entry recorded"])
+  Schema["ConstellateSchema · 1<br/>no relationship"]
+```
 
 One node has no relationship: `ConstellateSchema`, the version marker of the store. Each of the 22 log entries is
 linked by `RECORDS` to the one node it recorded: a session (8), a packet (4), a file version (3), a proposal (3),
@@ -45,33 +89,6 @@ These links were added on 6 December 2026; the schema is in
 The file is 57,344 bytes. It is small on purpose: Constellate performs well up to about 20,000 entries and is
 meant for short and medium tasks. The store holds no file path of this machine, no e-mail address and no
 machine name.
-
-### Get the relate binary
-
-Relate 1.0.1 is pinned in `tools/relate/releases.json`, with the download address and SHA-256 for each system.
-From the repository root, `pwsh tools/relate/Get-Relate.ps1` downloads the right one into `tools/relate/bin/`,
-checks the SHA-256 and prints its path. The upstream project is the one named in `releases.json`:
-<https://github.com/relatedb/relate/releases/tag/v1.0.1>.
-
-Below, `relate` means that binary. The file is named for its system (for example `relate-windows-amd64.exe`), so give the shell a name for it first:
-
-```powershell
-Set-Alias relate (pwsh tools/relate/Get-Relate.ps1 | Select-Object -Last 1)
-```
-
-```bash
-RELATE="$(pwsh tools/relate/Get-Relate.ps1 | tail -1 | tr -d '\r')"; relate() { "$RELATE" "$@"; }   # bash, zsh, Git Bash
-```
-
-On Windows, Relate 1.0.1 sometimes did not return to the prompt after printing a correct result. The output is complete; press Ctrl+C.
-
-### Open it read-only
-
-Always pass `--read-only`. Without it, Relate writes to a `.rl` file when it opens it: plain queries changed the
-file's SHA-256 every time we ran them. With `--read-only` the SHA-256 stayed the same after every query we ran.
-
-Pass `--markdown` (or `--json`) too. When the output is piped, `relate` otherwise prints a compact format for
-agents, not a table.
 
 ### Five queries
 
@@ -99,9 +116,16 @@ relate query -d demo/constellate-loop.rl --read-only --markdown < demo/queries/0
 relate -d demo/constellate-loop.rl --read-only --markdown "$(cat demo/queries/02-path-to-your-words.cypher)"
 ```
 
-Replace the file name to run the other queries. The PowerShell forms were run on Windows and returned the rows below with exit code 0. The bash
-forms work in bash and zsh on Linux and macOS, and in Git Bash on Windows (the stdin form of query 01, 9 December). The Judge
-path workflow runs the same queries on Linux and macOS runners.
+Replace the file name to run the other queries. What ran:
+
+- The PowerShell forms, on Windows: they returned the rows below with exit code 0.
+- The bash stdin form of query 01, in Git Bash on Windows, on 9 December.
+- The three loop queries with `--json` in PowerShell, on GitHub's Windows, Linux and macOS runners, on 5 December
+  (the Judge path workflow).
+- The root README's bash lines, the same stdin form, on GitHub on 7 December: they passed on Windows and macOS;
+  on Linux they printed their rows, then stopped on "Broken pipe (os error 32)".
+
+No run of the bash argument form on Linux or macOS is recorded.
 
 #### 01-stale-work
 
@@ -116,6 +140,13 @@ old rule and made no file.
 ```
 
 #### 02-path-to-your-words
+
+<a href="../docs/images/app/replay-path.png"><img align="right" width="440" src="../docs/images/app/replay-path.png" alt="The app on the recorded run: the path lit in white from the Fixer's passing check, 24 rows, through its ImportBatch.cs, the Fixer and its delivery to revision 2 and the recorded sentence"></a>
+
+One row: the passing check, the Fixer's file and session, the packet it received, and the words they lead back to.
+The app draws the same five hops when you trace the passing result in the replay (right).
+
+<br clear="right">
 
 ```text
 | rows | file             | session | packet                                    | basis         | saidBy | words                                                          |
@@ -192,12 +223,13 @@ WHERE f.path STARTS WITH 'src/'
 RETURN p
 ```
 
-Checked on 5 December 2026 on Windows with Relate 1.0.1: the server starts and listens on `127.0.0.1:7687`, the
+This was checked on 5 December 2026 on Windows with Relate 1.0.1, up to the point where Chrome asks for its
+local-network permission, which only a person can grant: the server starts and listens on `127.0.0.1:7687`, the
 hosted Browser accepts the address, and the three queries return rows with the command line (33 relationships, one
-path of five hops, 162 paths to 77 files). The last step, the Browser drawing the graph, is not verified: Chrome
-held the connection for its local-network permission, which only a person can grant. On 6 December the store
-gained the links of the event log: the first query now returns 66 relationships with the command line. The server
-was not started again for it.
+path of five hops, 162 paths to 77 files). The drawing itself is not verified. On 6 December the store gained the
+links of the event log, and the first query now returns 66 relationships with the command line; the server was not
+started again for it.
+
 ### Rebuild the file
 
 ```powershell
@@ -215,8 +247,13 @@ keeps its recipes in a Relate graph and queries them with Cypher on Relate's Web
 Relate store, cloned with `relate clone` after the run and checked for personal data (no names, no home folders, no keys).
 Two saved queries read it; their output below is what they return on this file.
 
-What is kept in shared memory, at each level, and who proposed it (the rule and the task item were approved in the app; the
-preference and the practice arrived from personal memory kept in an earlier workspace, so session 1 did not propose them again):
+<a href="../docs/walkthrough/images/13-memory-workspace-list.png"><img src="../docs/walkthrough/images/13-memory-workspace-list.png" alt="Memory at the Workspace scope, as a list, in the walkthrough of 7 December: the project rule and the item for this task, approved here and proposed by Coding 1, and the practice and the preference from personal memory, each given to one session here"></a>
+
+*The same memory in the app ([Walk along with me](../docs/walkthrough/README.md), part 9).*
+
+What is kept in shared memory, at each level, and who proposed it. The rule and the task item were approved in the app;
+the preference and the practice arrived from personal memory kept in an earlier workspace, so session 1 did not propose
+them again:
 
 ```powershell
 Get-Content -Raw demo/queries/06-shared-memory-by-level.cypher | relate query -d demo/walkthrough.rl --read-only --markdown
@@ -231,7 +268,7 @@ Get-Content -Raw demo/queries/06-shared-memory-by-level.cypher | relate query -d
 | "personal"  | "practice"   | "practice-unit-and-integration-tests" | "Every part gets a unit test, and the whole page gets an integration test."                                   | <null>     | <null>        |
 ```
 
-The Overseer's follow-ups: each one was sent by itself, under the permission given once in Settings for this workspace:
+The Overseer's follow-ups, each sent by itself under the permission given once in Settings for this workspace:
 
 ```powershell
 Get-Content -Raw demo/queries/07-the-overseers-follow-ups.cypher | relate query -d demo/walkthrough.rl --read-only --markdown
