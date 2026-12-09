@@ -53,14 +53,14 @@ From the repository root, `pwsh tools/relate/Get-Relate.ps1` downloads the right
 checks the SHA-256 and prints its path. The upstream project is the one named in `releases.json`:
 <https://github.com/relatedb/relate/releases/tag/v1.0.1>.
 
-Below, `relate` means that binary. The file is named for its system (for example `relate-windows-amd64.exe`), so give the shell an alias first:
+Below, `relate` means that binary. The file is named for its system (for example `relate-windows-amd64.exe`), so give the shell a name for it first:
 
 ```powershell
 Set-Alias relate (pwsh tools/relate/Get-Relate.ps1 | Select-Object -Last 1)
 ```
 
 ```bash
-alias relate="$(pwsh tools/relate/Get-Relate.ps1 | tail -1)"
+RELATE="$(pwsh tools/relate/Get-Relate.ps1 | tail -1 | tr -d '\r')"; relate() { "$RELATE" "$@"; }   # bash, zsh, Git Bash
 ```
 
 On Windows, Relate 1.0.1 sometimes did not return to the prompt after printing a correct result. The output is complete; press Ctrl+C.
@@ -100,7 +100,7 @@ relate -d demo/constellate-loop.rl --read-only --markdown "$(cat demo/queries/02
 ```
 
 Replace the file name to run the other queries. The PowerShell forms were run on Windows and returned the rows below with exit code 0. The bash
-forms are for Linux and macOS: in Git Bash on Windows the alias loses the backslashes of the Windows path. The Judge
+forms work in bash and zsh on Linux and macOS, and in Git Bash on Windows (the stdin form of query 01, 9 December). The Judge
 path workflow runs the same queries on Linux and macOS runners.
 
 #### 01-stale-work

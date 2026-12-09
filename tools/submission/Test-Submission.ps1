@@ -241,6 +241,7 @@ $claims = @(
     @('README.md', "$($N.oRelateRust) of the $($N.oRelateRustTree) Rust files in the tree"),
     @('README.md', "among $($N.oRelateStale) files of every kind"),
     @('README.md', "two rules of ``AGENTS.md`` name ``$($N.oRelatePathWritten)``, a file that left the tree on 2 December 2026, and $($N.oRelatePathAfter) commits were made after that while the rules still named it"),
+    @('README.md', "the rule `"Merge bar and review-loop bounds`" has $($N.oRelatePreviewMergeOfRule) revisions"),
     @('docs/submission.md', "name ``relate-core/src/preview.rs``, a file that left the tree on 2 December 2026, and $($N.oRelatePathAfter) commits were made after that while the rules still named it"),
     @('demo/outside/README.md', "$($N.oRelatePathAfter) of the $($N.oRelatePathCommits) commits made while each rule named it were made after the file had left the tree"),
     @('README.md', "`"$($N.oRelateTopRule)`" has had $($N.oRelateTopRevisions) revisions between 6 and 30 November 2026"),
