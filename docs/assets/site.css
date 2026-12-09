@@ -120,11 +120,11 @@ img { max-width: 100%; height: auto; }
     display: none; position: absolute; top: calc(var(--header-h) - 4px); left: 12px; right: 12px; flex-direction: column; align-items: stretch;
     padding: 10px; border-radius: 16px; background: rgba(9, 15, 28, .97); border: 1px solid rgba(255, 255, 255, .12); box-shadow: 0 20px 60px rgba(0, 0, 0, .5);
   }
-  .js .menu-open .top nav { display: flex; }
+  .js.menu-open .top nav { display: flex; }
   .js .top nav ul { flex-direction: column; }
   .js .top nav a { display: block; padding: 12px 14px; font-size: 1rem; border-radius: 10px; }
   .js .sky-toggle { margin: 6px 0 0; min-height: 44px; justify-content: center; }
-  .js .menu-open .top { background: rgba(9, 15, 28, .95); }
+  .js.menu-open .top { background: rgba(9, 15, 28, .95); }
   html:not(.js) .top { height: auto; flex-wrap: wrap; padding-block: 10px; }
   html:not(.js) .top nav ul { flex-wrap: wrap; }
 }
