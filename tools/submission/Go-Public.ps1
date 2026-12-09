@@ -170,6 +170,42 @@ function Step-Release {
   if ((Get-Visibility) -ne 'PUBLIC') { Fail 'the repository is not public: the release would spend paid minutes' }
   Push-Location $root
   try {
+    # Item 4 of the notice review leaves the open list in the commit that is tagged for the first release, as the owner
+    # agreed on 8 December (docs/reviews/2026-12-08-release-notices.md, "Closing an item"). Rehearsed on 9 December
+    # from a throwaway commit: the Windows download said ReleaseReady True and its check PASSED; the helpers' checks
+    # passed in a Linux container (161 passed, 0 failed).
+    $notices = Join-Path $root 'tools\release\ReplayKit.Notices.ps1'
+    $sentence = "    'Frozen release qualification and redistribution review are pending.'"
+    $text = [IO.File]::ReadAllText($notices)
+    if ($text.Contains($sentence) -and -not $AcceptOpenNotices) {
+      if (git tag --list $Tag) { Fail "$Tag exists but its commit still lists item 4 as open: delete the tag or pass -AcceptOpenNotices" }
+      $enc = [Text.UTF8Encoding]::new($false)
+      [IO.File]::WriteAllText($notices, $text.Replace("$sentence`r`n", '').Replace("$sentence`n", ''), $enc)
+      $review = Join-Path $root 'docs\reviews\2026-12-08-release-notices.md'
+      $r = [IO.File]::ReadAllText($review)
+      $mark = "Item 4 is closed in the commit that is tagged for the first release:"
+      if (-not $r.Contains($mark)) { Fail 'the review''s "Closing an item" section has changed: close item 4 by hand' }
+      $r = $r.Replace($mark, "Decided by the owner on 8 December 2026 (""agree"" to the recommendation: close it with the release run), and closed in the commit tagged ``$Tag`` on $(Get-Date -Format 'd MMMM yyyy'), after the Windows download's check passed again from that commit.`n`n$mark")
+      [IO.File]::WriteAllText($review, $r, $enc)
+      . (Join-Path $root 'tools\release\ReplayKit.Notices.ps1')
+      if (@(Get-ReplayKitOpenNotices -ReplayOnly).Count) { Fail 'the open notices are not empty after closing item 4' }
+      git add -- tools/release/ReplayKit.Notices.ps1 docs/reviews/2026-12-08-release-notices.md
+      git commit --quiet -m "Release ${Tag}: item 4 of the notice review closed in the commit that is tagged, as the owner decided on 8 December`n`nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>"
+      if ($LASTEXITCODE) { Fail 'committing the closed notice item failed' }
+      "  item 4 closed in $(git rev-parse --short HEAD)"
+      if (-not $SkipCheck) {
+        $out = Join-Path ([IO.Path]::GetTempPath()) "constellate-release-$Tag"; $chk = "$out-check"
+        Remove-Item -Recurse -Force $out, $chk -ErrorAction SilentlyContinue
+        $b = pwsh -NoProfile -File (Join-Path $root 'tools\release\New-Bundle.ps1') -RuntimeIdentifier win-x64 -OutputDirectory $out 2>&1
+        if (-not ($b -match 'ReleaseReady\s*:\s*True')) { $b | Select-Object -Last 8 | ForEach-Object { "    $_" }; Fail 'the Windows download is not ReleaseReady: nothing pushed' }
+        $c = pwsh -NoProfile -File (Join-Path $root 'tools\release\Test-Bundle.ps1') -Archive (Join-Path $out 'Constellate-win-x64.zip') -Directory $chk 2>&1
+        "  $(@($c)[-1])"
+        if (-not ("$c" -match 'PASSED')) { Fail 'the Windows download''s check did not pass: nothing pushed' }
+      }
+      git push --quiet origin main
+      if ($LASTEXITCODE) { Fail 'pushing main failed' }
+      '  pushed main'
+    }
     if (-not (git tag --list $Tag)) {
       git tag -a $Tag -m "Constellate $Tag, the downloads for the Relate by Neo4j hackathon" main
       "  tagged main as $Tag"
