@@ -7,8 +7,8 @@ The text for the Devpost form. Its numbers are read back from the stores by
 
 **Name.** Constellate
 
-**Tagline.** The One Harness for your coding agents: one memory they all share, and an Overseer on a
-leash, all kept in Relate.
+**Elevator pitch.** Stop repeating yourself to your coding agents. Tell it once how you work: every
+session gets it, an Overseer keeps them going on your say-so, and Relate remembers who was told what.
 
 **Inspiration.** I am a dreamer. This time I dreamed a bit big, and almost didn't make it. Every
 day I told my coding agents the same things: continue. Apply the practices I like, again. Tell me
@@ -126,6 +126,8 @@ author's earlier packages, used as published), Avalonia, Skia. AI tools: Claude,
 GitHub Copilot designed and wrote the entry; Claude Code is also the harness the app drives live.
 Details: `docs/reuse.md`.
 
+**Try it out** (the form's links). https://github.com/joslat/Constellate and https://getconstellate.dev .
+
 **Links.** Repository: https://github.com/joslat/Constellate . Explorer:
 https://getconstellate.dev/explore/?repo=relate . The recorded run, replayed:
 https://getconstellate.dev/explore/#loop . The downloads: https://github.com/joslat/Constellate/releases/latest . The film: https://youtu.be/N8Gh-6vIb40 . Walk along with me: https://youtu.be/VALbFQPISd4 (11 minutes) and https://youtu.be/WHOOaZE6PFk (20 minutes).
@@ -150,8 +152,9 @@ https://getconstellate.dev/explore/#loop . The downloads: https://github.com/jos
   `Switch-Domain.ps1` run S0 and S0b on the owner's go).
 - Downloads: the release workflow (`.github/workflows/release.yml`, started by hand) builds the
   Windows, Linux and both Mac downloads with the pinned Relate and the recorded run. Run it after
-  S0, then add the release link to "Try it" and "Links" above. Only downloads built by that
-  workflow are published.
+  S0; the release link is in "Links" above. Only downloads built by that workflow are published.
+- Changed on Devpost after submitting, on 9 December: the elevator pitch (above), and "Try it out"
+  holds two links, the repository and getconstellate.dev.
 - After S0b, replace the `joslat.github.io/Constellate` addresses above with
   `https://getconstellate.dev`, and check the old address still reaches the site.
 - The desktop app drives Claude Code live today; Copilot and Codex are next. Keep that wording in
