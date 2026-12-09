@@ -425,7 +425,7 @@ Get-Content -Raw demo/outside-queries/01-most-rewritten-rules.cypher | relate qu
 
 It needs PowerShell 7; the importer fetches the pinned Relate binary itself, and the last line uses `relate` as set in
 [path 2 of Setup and run](#setup-and-run). On 9 December the last two lines, run in PowerShell 7 on Windows on a bare
-clone of this repository with `-Since 2026-12-05` added, built a store of 6,830 entries in 7 seconds and answered. A
+clone of this repository with `-Since 2026-12-05` added, built its store in 7 seconds and answered. A
 history above about 20,000 entries is refused; add `-Since yyyy-MM-dd` to take the recent part. Queries 01 to 07 and
 22 in [`demo/outside-queries/`](demo/outside-queries/) run on any such store (03 takes a file as `--param path=...`).
 Queries, outputs, scope and limits: [`demo/outside/README.md`](demo/outside/README.md). Licences:
