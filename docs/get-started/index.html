@@ -51,6 +51,9 @@
     </ul>
   </div>
 
+  <!-- Once the release workflow has published the downloads (docs/submission.md, "Downloads"): change the two
+       "once published" tags below to <span class="tag now">ready</span>, drop class="next-up" from their two <li>, and
+       drop "once the first release is published" and "Until then, ..." from the first paragraph. -->
   <section id="download" class="wrap" aria-labelledby="download-title">
     <h2 id="download-title">Download</h2>
     <div class="download">
@@ -97,19 +100,19 @@
         <p class="needs">Needs: a clone of the repository, and <a href="https://github.com/relatedb/relate/releases">Relate</a>
           (or the pinned binary, below).</p>
         <p>Who received only the rule that was replaced, and what did they make? In bash or zsh:</p>
-        <pre class="code"><code>relate query -d demo/constellate-loop.rl --read-only --markdown &lt; demo/queries/01-stale-work.cypher</code></pre>
+        <pre class="code line"><code>relate query <span class="nw">-d</span> <span class="nw">demo/constellate-loop.rl</span> <span class="nw">--read-only</span> <span class="nw">--markdown</span> &lt; <span class="nw">demo/queries/01-stale-work.cypher</span></code></pre>
         <p>In PowerShell 7, pipe the file in:</p>
-        <pre class="code"><code>Get-Content -Raw demo/queries/01-stale-work.cypher | relate query -d demo/constellate-loop.rl --read-only --markdown</code></pre>
+        <pre class="code line"><code><span class="nw">Get-Content</span> <span class="nw">-Raw</span> <span class="nw">demo/queries/01-stale-work.cypher</span> | relate query <span class="nw">-d</span> <span class="nw">demo/constellate-loop.rl</span> <span class="nw">--read-only</span> <span class="nw">--markdown</span></code></pre>
         <p>No Relate yet? This repository fetches the pinned 1.0.1 binary and checks its SHA-256 (PowerShell 7, on any
           system):</p>
-        <pre class="code"><code>Set-Alias relate (pwsh tools/relate/Get-Relate.ps1 | Select-Object -Last 1)</code></pre>
+        <pre class="code line"><code><span class="nw">Set-Alias</span> relate (pwsh <span class="nw">tools/relate/Get-Relate.ps1</span> | <span class="nw">Select-Object</span> <span class="nw">-Last</span> 1)</code></pre>
         <p class="go-row"><a class="go" href="https://github.com/joslat/Constellate/blob/main/demo/README.md">Every query, with its output</a> <a class="go" href="../relate/">Built on Relate</a></p>
       </li>
       <li class="card">
         <h3>With your own agent</h3>
         <p class="needs">Needs: Relate, and an agent that speaks MCP.</p>
         <p>Point your own agent at a store through Relate's own read-only MCP server, with no code of ours in between:</p>
-        <pre class="code"><code>relate serve --database "$PWD/demo/constellate-loop.rl" --mcp stdio --read-only</code></pre>
+        <pre class="code line"><code>relate serve <span class="nw">--database</span> <span class="nw">"$PWD/demo/constellate-loop.rl"</span> <span class="nw">--mcp</span> stdio <span class="nw">--read-only</span></code></pre>
         <p>Or let <code>pwsh demo/agent/New-McpConfig.ps1</code> write the configuration; the kit has the command for
           Claude Code and questions to ask.</p>
         <p class="go-row"><a class="go" href="https://github.com/joslat/Constellate/tree/main/demo/agent">The agent kit, with a real transcript</a></p>
@@ -119,15 +122,15 @@
         <p class="needs">Needs: the tools <a href="#windows">below</a>, without Claude Code. No key, no model.</p>
         <p>The app opens on a live Claude Code run of 18 November: a rule replaced, a check that fails with 23 rows,
           then passes with 24, and the path from the passing check back to the approved sentence.</p>
-        <pre class="code"><code>pwsh -File ./demo/replay.ps1 -Recording ./demo/recordings/first-live-claude/manifest.json -Moment Passing</code></pre>
+        <pre class="code line"><code>pwsh <span class="nw">-File</span> <span class="nw">./demo/replay.ps1</span> <span class="nw">-Recording</span> <span class="nw">./demo/recordings/first-live-claude/manifest.json</span> <span class="nw">-Moment</span> Passing</code></pre>
       </li>
       <li class="card">
         <h3>Live, with your Claude Code</h3>
         <p class="needs">Needs: the tools <a href="#windows">below</a>, and Claude Code signed in.</p>
         <p>Constellate starts your Claude Code sessions, keeps what you approve in Relate, and lets the Overseer keep
           them going with your permission. On a new, empty workspace, or on your own project:</p>
-        <pre class="code"><code>pwsh demo/live.ps1
-pwsh demo/live.ps1 -Workspace C:\src\my-project</code></pre>
+        <pre class="code line"><code>pwsh <span class="nw">demo/live.ps1</span>
+pwsh <span class="nw">demo/live.ps1</span> <span class="nw">-Workspace</span> <span class="nw">C:\src\my-project</span></code></pre>
         <p class="go-row"><a class="go" href="https://github.com/joslat/Constellate/blob/main/docs/walkthrough/README.md">Walk along with me</a></p>
       </li>
     </ol>
@@ -160,27 +163,38 @@ pwsh demo/live.ps1 -Workspace C:\src\my-project</code></pre>
       <li>
         <h3>Get the code, and the pinned Relate</h3>
         <p>Clone into a plain local folder, for example <code>C:\src</code>, not under OneDrive or another synced folder.</p>
-        <pre class="code"><code>git clone https://github.com/joslat/Constellate.git
+        <pre class="code line"><code>git clone <span class="nw">https://github.com/joslat/Constellate.git</span>
 cd Constellate
-pwsh tools/relate/Get-Relate.ps1</code></pre>
+pwsh <span class="nw">tools/relate/Get-Relate.ps1</span></code></pre>
         <p>The last line downloads Relate 1.0.1 for your system and checks its SHA-256 against the pin.</p>
       </li>
       <li>
         <h3>See the recorded run, with no key</h3>
-        <pre class="code"><code>pwsh -File ./demo/replay.ps1 -Recording ./demo/recordings/first-live-claude/manifest.json -Verify -Moment Passing</code></pre>
+        <pre class="code line"><code>pwsh <span class="nw">-File</span> <span class="nw">./demo/replay.ps1</span> <span class="nw">-Recording</span> <span class="nw">./demo/recordings/first-live-claude/manifest.json</span> <span class="nw">-Verify</span> <span class="nw">-Moment</span> Passing</code></pre>
         <p>No window opens and no model runs: it imports the recorded observations into a fresh store and prints a
           report that ends with the passing check and the approved sentence. Leave out <code>-Verify</code> to open the
           app on it.</p>
+        <figure class="picture narrow">
+          <a href="../images/app/replay-path.png"><img src="../images/app/replay-path.png" width="1108" height="880" loading="lazy" decoding="async"
+            alt="The app on the recorded run: rule import.checkpoint, R1 replaced and R2 the recorded approval; four Claude Code sessions, Importer, Control, Proposer and Fixer; the Importer's ImportBatch.cs failed with 23 rows, the Fixer's passed with 24, and a white line runs from R2 down to the Fixer"></a>
+          <figcaption>What the app shows: the Importer and the Proposer received the replaced rule, in amber; the Fixer
+            received the approved one, and its check passed with 24 rows. A still of the app, 5 December 2026.</figcaption>
+        </figure>
       </li>
       <li>
         <h3>Live, with one line</h3>
-        <pre class="code"><code>pwsh demo/live.ps1</code></pre>
+        <pre class="code line"><code>pwsh <span class="nw">demo/live.ps1</span></code></pre>
         <p>The launcher checks the tools, fetches Relate, builds the app, makes a new, empty Git workspace and opens the
           app on it. <code>pwsh demo/live.ps1 -DryRun</code> shows what it would run, without starting anything.</p>
+        <figure class="picture">
+          <a href="../walkthrough/images/04-empty-workspace.png"><img src="../walkthrough/images/04-empty-workspace.png" width="1600" height="500" loading="lazy" decoding="async"
+            alt="The app on a new workspace before its first session, with four callouts: the views Presence, Workspace, Timeline, Memory and Settings; the side panel's Inspector, Conversation and Memory; Mind host to Relate in the header; and the Start session button"></a>
+          <figcaption>What opens: a new workspace, before its first session. A still from the walkthrough's live take.</figcaption>
+        </figure>
       </li>
       <li>
         <h3>Live, on your own project</h3>
-        <pre class="code"><code>pwsh demo/live.ps1 -Workspace C:\src\my-project</code></pre>
+        <pre class="code line"><code>pwsh <span class="nw">demo/live.ps1</span> <span class="nw">-Workspace</span> <span class="nw">C:\src\my-project</span></code></pre>
         <p>The folder is the top folder of a Git repository, in a plain local folder. Its ledger goes into
           <code>.relate\</code> and the items you approve into <code>.mind\</code>. Press <strong>Start session…</strong>,
           write the brief, choose Sonnet or Haiku, and say in the chat how you like to work.</p>
@@ -195,19 +209,26 @@ pwsh tools/relate/Get-Relate.ps1</code></pre>
   <section id="systems" class="wrap" aria-labelledby="systems-title">
     <h2 id="systems-title">macOS and Linux</h2>
     <div class="card">
-      <p>Constellate runs on Windows today. One platform layer already picks the Windows, macOS or Linux behaviour at
-        startup, and the app is built for both Mac chips. On GitHub's macOS and Linux runners, the store queries and the
-        app's headless replay check passed on 5 December 2026.</p>
-      <p>The release workflow is set to build the macOS and Linux downloads above and to check each one's recorded run,
-        without a window, on the system that built it (the Intel Mac download only where the runner has Rosetta). It has not run yet. The app's window on a Mac and on Linux has not been seen yet. Until then, the
-        explorer runs in any browser, and the store queries of the second way in have also run on GitHub's macOS and
-        Linux runners.</p>
+      <p><strong>Windows today, the Mac next.</strong> On a Mac or on Linux today: the explorer, in any browser, and
+        Relate's own command line on the committed stores (Relate publishes macOS and Linux builds, and the pin covers
+        them). The store queries and the app's headless replay check passed on GitHub's macOS and Linux runners on
+        5 December 2026.</p>
+      <p>The app is built for both Mac chips, and one platform layer picks the Windows, macOS or Linux behaviour at
+        startup. The release workflow builds the macOS and Linux downloads above and checks each one's recorded run,
+        without a window, on the system that built it (the Intel Mac download only where the runner has Rosetta). It has
+        not run yet, and the app's window has not yet been seen on a Mac or on Linux.</p>
     </div>
   </section>
 
   <section id="video" class="wrap" aria-labelledby="video-title">
     <h2 id="video-title">The install, on video</h2>
-    <p class="lead-in">The install and the first steps, on video: on the home page, <a href="../#film">beside the film</a>.</p>
+    <p class="lead-in">From a clean Windows PC to the app, with the film on the home page.</p>
+    <a class="video-link" href="../#film">
+      <img src="../images/site/install-poster.jpg" width="1280" height="720" loading="lazy" decoding="async"
+        alt="A terminal on a clean Windows PC: claude --version, then git clone of Constellate">
+      <span class="ring" aria-hidden="true"><svg viewBox="0 0 26 26"><path d="M5 2 L23 13 L5 24 Z" fill="#f0efec"/></svg></span>
+      <span class="cap">Install and first steps<small>On the home page, beside the film</small></span>
+    </a>
   </section>
 </main>
 

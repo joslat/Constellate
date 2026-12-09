@@ -188,7 +188,7 @@ ORDER BY session</code></pre>
         <span class="answer-label">It answers</span>
         <p>The Importer, whose <code>ImportBatch.cs</code> failed with 23 rows, row 17 missing; and the Proposer, which
           received the same replaced rule and wrote no file.</p>
-        <pre class="code"><code>relate query -d demo/constellate-loop.rl --read-only --markdown &lt; demo/queries/01-stale-work.cypher</code></pre>
+        <pre class="code line"><code>relate query <span class="nw">-d</span> <span class="nw">demo/constellate-loop.rl</span> <span class="nw">--read-only</span> <span class="nw">--markdown</span> &lt; <span class="nw">demo/queries/01-stale-work.cypher</span></code></pre>
         <p class="go-row"><a class="go" href="../explore/#loop">Run it in your browser</a></p>
       </div>
       <div class="card">
@@ -205,7 +205,7 @@ RETURN check.rowCount AS rows, artifact.path AS file,
         <span class="answer-label">It answers</span>
         <p>24 rows, <code>ImportBatch.cs</code>, written by the Fixer, which received the revision made from your words,
           said by <code>you</code>: "The importer must save each row and its checkpoint together."</p>
-        <pre class="code"><code>relate query -d demo/constellate-loop.rl --read-only --markdown &lt; demo/queries/02-path-to-your-words.cypher</code></pre>
+        <pre class="code line"><code>relate query <span class="nw">-d</span> <span class="nw">demo/constellate-loop.rl</span> <span class="nw">--read-only</span> <span class="nw">--markdown</span> &lt; <span class="nw">demo/queries/02-path-to-your-words.cypher</span></code></pre>
         <p class="go-row"><a class="go" href="../explore/#loop">Run it in your browser</a></p>
       </div>
     </div>
@@ -220,7 +220,7 @@ RETURN check.rowCount AS rows, artifact.path AS file,
     <p class="lead-in"><code>demo/walkthrough.rl</code> is the ledger of the live walkthrough of 7 December 2026: real Claude
       Code, three sessions started from the app, building "What can I cook?". It is the workspace's own Relate store,
       cloned after the run and checked for personal data. Ask it what is kept at each level:</p>
-    <pre class="code"><code>Get-Content -Raw demo/queries/06-shared-memory-by-level.cypher | relate query -d demo/walkthrough.rl --read-only --markdown</code></pre>
+    <pre class="code line"><code><span class="nw">Get-Content</span> <span class="nw">-Raw</span> <span class="nw">demo/queries/06-shared-memory-by-level.cypher</span> | relate query <span class="nw">-d</span> <span class="nw">demo/walkthrough.rl</span> <span class="nw">--read-only</span> <span class="nw">--markdown</span></code></pre>
     <div class="table-wrap">
       <table class="data">
         <thead><tr><th scope="col">level</th><th scope="col">kind</th><th scope="col">item</th><th scope="col">words</th><th scope="col">proposedBy</th><th scope="col">approvedByYou</th></tr></thead>

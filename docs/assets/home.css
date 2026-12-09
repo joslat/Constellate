@@ -36,6 +36,11 @@ svg.marks { position: absolute; inset: 0; width: 100%; height: 100%; overflow: v
 .marks .glint { opacity: 0; }
 
 .hero-text { position: relative; z-index: 2; max-width: 760px; padding: 0 20px; margin-top: -2svh; text-align: center; }
+/* Set by site.js when the screen is too small for every line to keep clear of the words. */
+.hero.crowded .hero-text::before {
+  content: ""; position: absolute; z-index: -1; inset: -48px -72px; pointer-events: none;
+  background: radial-gradient(closest-side, rgba(21, 34, 59, .96), rgba(21, 34, 59, .9) 62%, rgba(21, 34, 59, 0));
+}
 .hero h1 { font-size: clamp(64px, 7.5vw, 128px); line-height: .95; letter-spacing: -.04em; font-weight: 700; }
 .hero .tagline { margin: 16px 0 0; font-size: 24px; font-weight: 500; color: var(--text-2); }
 .hero .line { margin: 14px auto 0; max-width: 34em; font-size: 19px; line-height: 1.5; color: var(--text); }
@@ -118,10 +123,15 @@ svg.marks { position: absolute; inset: 0; width: 100%; height: 100%; overflow: v
 .lead { margin: 14px 0 36px; max-width: 40em; color: var(--text-2); font-size: 1.12rem; }
 
 /* ---------------------------------------------------------------------------------------------- the film theatre */
-.theatre { position: relative; background: var(--ground-end); padding-top: 88px; }
+/* Its band has soft edges: the hero's sky goes under it on a feathered edge, not a cut, and it fades into the page. */
+.theatre { position: relative; background: linear-gradient(180deg, var(--ground-end) calc(100% - 72px), rgba(8, 12, 24, 0)); padding-top: 88px; }
 .theatre::before {
   content: ""; position: absolute; inset: 0; pointer-events: none;
   background: radial-gradient(48% 46% at 50% 52%, rgba(57, 135, 229, .12), transparent 70%);
+}
+.theatre::after {
+  content: ""; position: absolute; left: 0; right: 0; bottom: 100%; height: 64px; pointer-events: none;
+  background: linear-gradient(180deg, rgba(8, 12, 24, 0), var(--ground-end));
 }
 .theatre .wrap { position: relative; }
 .theatre .hhead { justify-content: center; }
@@ -151,14 +161,17 @@ svg.marks { position: absolute; inset: 0; width: 100%; height: 100%; overflow: v
 .poster-btn:not(:disabled):hover .playc, .poster-btn:not(:disabled):focus-visible .playc { transform: scale(1.08); box-shadow: inset 0 0 0 1.5px #f0efec, 0 0 24px rgba(143, 227, 232, .35); }
 .poster-btn:disabled .playc { background: rgba(11, 19, 34, .4); box-shadow: none; border: 1.5px dashed rgba(240, 239, 236, .6); }
 .poster-btn:disabled .playc svg { opacity: .5; }
-.soon { position: absolute; left: 50%; top: calc(46% + 54px); transform: translateX(-50%); white-space: nowrap; font: 600 .74rem/1 var(--mono); letter-spacing: .06em; color: var(--text-2); }
+.soon {
+  position: absolute; left: 50%; top: calc(46% + 50px); transform: translateX(-50%); white-space: nowrap; padding: 6px 11px; border-radius: 999px;
+  background: rgba(8, 12, 24, .78); font: 600 .74rem/1 var(--mono); letter-spacing: .06em; color: var(--text-2);
+}
 .poster-btn:not(:disabled) .soon { display: none; }
 .screen iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
 .screen { position: relative; }
 .cards2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; width: min(1040px, 100%); margin: 28px auto 0; }
 .cards2 .playc { width: 60px; height: 60px; margin: -30px 0 0 -30px; }
 .cards2 .playc svg { width: 20px; height: 20px; }
-.cards2 .soon { top: calc(46% + 40px); }
+.cards2 .soon { top: calc(46% + 36px); }
 .cards2 .vt { font-size: 18px; }
 .privacy { margin: 22px auto 0; text-align: center; font-size: .85rem; color: var(--text-3); }
 
@@ -190,7 +203,7 @@ svg.marks { position: absolute; inset: 0; width: 100%; height: 100%; overflow: v
 .answer { margin: 10px 0 0; font-size: .95rem; color: var(--text-2); }
 .answer b { color: var(--text); font-weight: 600; }
 .cmd { position: relative; }
-.cmd pre.code { margin: 0; padding-right: 76px; white-space: pre-wrap; word-break: break-all; }
+.cmd pre.code { margin: 0; padding-right: 76px; }
 .copy {
   position: absolute; top: 8px; right: 8px; min-height: 32px; padding: 4px 12px; border-radius: 8px; cursor: pointer; font: 600 .8rem var(--sans);
   color: var(--text); background: var(--raised); border: 1px solid rgba(255, 255, 255, .18);
@@ -220,7 +233,7 @@ svg.marks { position: absolute; inset: 0; width: 100%; height: 100%; overflow: v
 .guide .pic img, .guide .pic svg { display: block; width: 100%; height: 100%; object-fit: cover; transition: transform .3s ease; }
 .guide .gt { display: flex; align-items: center; gap: 9px; margin: 14px 6px 4px; font-size: 18px; font-weight: 650; }
 .guide .gt svg { width: 16px; height: 16px; flex: none; }
-.guide .gt .ext { margin-left: auto; font: 600 .72rem var(--mono); color: var(--text-3); letter-spacing: .04em; }
+.guide .gt .ext { margin-left: auto; font: 600 .72rem var(--mono); color: var(--text-3); letter-spacing: .04em; white-space: nowrap; }
 .guide .body { display: block; }
 .guide .gd { margin: 0 6px; font-size: 15px; color: var(--text-2); }
 .guide:hover { border-color: rgba(143, 227, 232, .45); }
@@ -256,6 +269,11 @@ svg.marks { position: absolute; inset: 0; width: 100%; height: 100%; overflow: v
 @media (max-width: 1279px) and (min-width: 760px) {
   .hero .line { font-size: 18px; }
 }
+/* A tablet held upright: the words narrower, so that the marks and their lines have room beside them. */
+@media (orientation: portrait) and (min-width: 760px) and (max-width: 1100px) {
+  .hero-text { max-width: 560px; }
+  .hero .line { max-width: 24em; }
+}
 @media (max-height: 820px) and (min-width: 760px) {
   .hero h1 { font-size: clamp(64px, 6vw, 84px); }
   .hero .tagline { margin-top: 10px; font-size: 21px; }
@@ -269,7 +287,8 @@ svg.marks { position: absolute; inset: 0; width: 100%; height: 100%; overflow: v
   .pillars { grid-template-columns: 1fr; }
   .query { grid-template-columns: 1fr; }
 }
-@media (max-width: 759px) {
+/* A phone, or any screen too short for the sky (a phone held sideways): the marks become a list of links. */
+@media (max-width: 759px), (max-height: 520px) {
   .hero { display: flex; flex-direction: column; align-items: stretch; min-height: 0; padding: calc(var(--header-h) + 8px) 16px 40px; }
   .hero-sky { display: contents; }
   .bokeh { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
@@ -299,7 +318,9 @@ svg.marks { position: absolute; inset: 0; width: 100%; height: 100%; overflow: v
   .cards2 { grid-template-columns: 1fr; }
   .playc { width: 56px; height: 56px; margin: -28px 0 0 -28px; }
   .playc svg { width: 18px; height: 18px; }
-  .soon { top: calc(46% + 38px); }
+  .soon { top: calc(46% + 34px); }
+  .shade { height: 55%; background: linear-gradient(180deg, transparent, rgba(8, 12, 24, .94) 70%); padding: 0 16px 14px; }
+  .theatre::after { height: 32px; }
   .asks li { grid-template-columns: 1fr; }
   .numbers { grid-template-columns: 1fr; }
   .guide { flex-direction: row; align-items: flex-start; gap: 12px; padding: 10px; }
@@ -308,6 +329,11 @@ svg.marks { position: absolute; inset: 0; width: 100%; height: 100%; overflow: v
   .guide .gd { margin: 0; font-size: 15px; }
   .guide > span:last-child { min-width: 0; }
   .end { padding-top: 72px; }
+}
+@media (max-height: 520px) and (min-width: 600px) {
+  .mark-menu ul { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .hero-text { max-width: 640px; margin: 0 auto; }
+  .actions .btn { flex: 0 1 auto; }
 }
 @media (max-width: 380px) {
   .mark-menu ul { grid-template-columns: 1fr 1fr; gap: 8px; }

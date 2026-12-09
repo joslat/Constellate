@@ -270,9 +270,9 @@ RETURN check.rowCount AS rows, artifact.path AS file, session.role AS session, p
        revision.basis AS basis, words.author AS saidBy, words.text AS words</code></pre>
       <p class="answer rise">One row: <b>24 rows · ImportBatch.cs · Fixer · user-stated · you</b> · "The importer must save each row and its checkpoint together."</p>
       <div class="cmd rise">
-        <pre class="code" id="cmd-bash"><code>relate query -d demo/constellate-loop.rl --read-only --markdown &lt; demo/queries/02-path-to-your-words.cypher</code></pre>
+        <pre class="code line" id="cmd-bash"><code>relate query <span class="nw">-d</span> <span class="nw">demo/constellate-loop.rl</span> <span class="nw">--read-only</span> <span class="nw">--markdown</span> &lt; <span class="nw">demo/queries/02-path-to-your-words.cypher</span></code></pre>
         <button class="copy" type="button" data-copy="cmd-bash">Copy</button>
-        <details><summary>In PowerShell 7</summary><pre class="code"><code>Get-Content -Raw demo/queries/02-path-to-your-words.cypher | relate query -d demo/constellate-loop.rl --read-only --markdown</code></pre></details>
+        <details><summary>In PowerShell 7</summary><pre class="code line"><code><span class="nw">Get-Content</span> <span class="nw">-Raw</span> <span class="nw">demo/queries/02-path-to-your-words.cypher</span> | relate query <span class="nw">-d</span> <span class="nw">demo/constellate-loop.rl</span> <span class="nw">--read-only</span> <span class="nw">--markdown</span></code></pre></details>
       </div>
       <p class="go-row rise"><a class="go" href="explore/#loop">Run it in your browser</a> <a class="go" href="relate/">How Constellate uses Relate</a></p>
     </div>
