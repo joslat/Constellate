@@ -309,7 +309,8 @@ self-contained, with the pinned Relate binary and the recorded run, and a `START
 ([Download and run](docs/setup-windows.md#download-and-run)). Each download's recorded run was checked on the system
 that built it. Live mode needs Windows today; on a Mac or Linux, see
 [what runs there today](docs/setup-windows.md#on-a-mac-or-linux). **Have a Mac or a Linux PC?** Few people have opened
-those downloads on their own computer yet: if you try one, [tell me how it went](https://github.com/joslat/Constellate/issues/new?template=tried-it.yml), with the run log if you can.
+those downloads on their own computer yet: the [testing guide](docs/beta-testing.md) says what to try in twenty minutes and
+which log to send.
 
 **Leave it to your agent.** Rather not read the five ways below? The repository carries a setup skill,
 [`constellate-setup`](.agents/skills/constellate-setup/SKILL.md), for the agent you already use. It checks what you

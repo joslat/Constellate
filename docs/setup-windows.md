@@ -330,7 +330,8 @@ Live mode has run only on Windows. What runs elsewhere today:
   for both chips, opened its window there when launched as Finder launches it. Not yet on a person's own Mac. The macOS
   and Linux downloads are on the release page, each with its own `START-HERE.txt`; the macOS ones are signed ad hoc and
   not notarised, so in the extracted folder run `xattr -dr com.apple.quarantine .` then `open Constellate.app`. Few
-  people have opened them on their own computer yet: if you do, [tell me how it went](https://github.com/joslat/Constellate/issues/new?template=tried-it.yml), with the run log
+  people have opened them on their own computer yet: [the testing guide](beta-testing.md) says what to try, and the
+  [report form](https://github.com/joslat/Constellate/issues/new?template=tried-it.yml) takes the run log
   (`~/Library/Logs/Constellate` on a Mac, `~/.local/state/constellate/logs` on Linux) if you can.
 - **Live mode** has run only on Windows.
 

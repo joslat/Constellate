@@ -7,7 +7,8 @@ body:
       value: |
         Thank you for trying Constellate. The macOS and Linux downloads were built and checked on GitHub's machines,
         and the app's window opened on GitHub's Mac, but few people have opened them on their own computer yet.
-        A report that says "it worked" is as useful as one that says it did not.
+        A report that says "it worked" is as useful as one that says it did not. What to try, in twenty minutes:
+        [the testing guide](https://github.com/joslat/Constellate/blob/main/docs/beta-testing.md).
   - type: dropdown
     id: download
     attributes:
