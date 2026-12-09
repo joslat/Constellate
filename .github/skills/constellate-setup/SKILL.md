@@ -45,7 +45,7 @@ Ask what the user wants to see, and recommend the lightest way that gives it:
 
 | # | Way | What it shows | Needs |
 |---|---|---|---|
-| 1 | The explorer in a browser: https://joslat.github.io/Constellate/explore/ | The stores, the findings and their Cypher, the recorded loop | A browser. Nothing to install |
+| 1 | The explorer in a browser: https://getconstellate.dev/explore/ | The stores, the findings and their Cypher, the recorded loop | A browser. Nothing to install |
 | 2 | Queries with the `relate` command line | The committed stores, read-only | PowerShell 7 (it fetches Relate), or Relate already installed |
 | 3 | The user's own agent, through Relate's MCP server | Ask questions of the stores in plain words | As way 2 |
 | 4 | The desktop app on the recorded run | The app, no key and no model | .NET 10 SDK 10.0.4xx, PowerShell 7.4+, Git; on Windows the Visual C++ runtime |

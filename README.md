@@ -23,7 +23,7 @@
 <table align="center">
 <tr>
 <td align="center" width="25%"><a href="https://youtu.be/N8Gh-6vIb40"><img src="docs/images/readme/film.jpg" width="170" alt="The film's first seconds: Starchart's marks gathered into the Constellate logo"><br><b>Watch the film</b></a><br><sub>Two minutes</sub></td>
-<td align="center" width="25%"><a href="https://joslat.github.io/Constellate/explore/?repo=relate"><img src="docs/images/readme/explorer.jpg" width="170" alt="The browser explorer on Relate's own repository"><br><b>Try it in your browser</b></a><br><sub>On Relate's own repository, nothing to install. Or <a href="https://joslat.github.io/Constellate/explore/#loop">replay the run</a></sub></td>
+<td align="center" width="25%"><a href="https://getconstellate.dev/explore/?repo=relate"><img src="docs/images/readme/explorer.jpg" width="170" alt="The browser explorer on Relate's own repository"><br><b>Try it in your browser</b></a><br><sub>On Relate's own repository, nothing to install. Or <a href="https://getconstellate.dev/explore/#loop">replay the run</a></sub></td>
 <td align="center" width="25%"><a href="docs/setup-windows.md"><img src="docs/images/readme/install.jpg" width="170" alt="A terminal on a clean Windows PC: Claude Code signed in, then git clone of Constellate"><br><b>Install and set up</b></a><br><sub>A clean Windows PC to a passing check. Or <a href="docs/setup-with-your-agent.md">leave it to your agent</a></sub></td>
 <td align="center" width="25%"><a href="docs/walkthrough/README.md"><img src="docs/images/readme/walk.jpg" width="170" alt="The Timeline of a live run with real Claude Code"><br><b>Walk along with me</b></a><br><sub>From install to the Overseer at work</sub></td>
 </tr>
@@ -36,7 +36,7 @@
 </table>
 
 <p align="center"><sub>On YouTube: <a href="https://youtu.be/N8Gh-6vIb40">the film</a> (2 min), <a href="https://youtu.be/VALbFQPISd4">the fast track</a> (11 min) and <a href="https://youtu.be/WHOOaZE6PFk">the full walkthrough</a> (20 min). All of it as a site:
-  <a href="https://joslat.github.io/Constellate/">joslat.github.io/Constellate</a></sub></p>
+  <a href="https://getconstellate.dev/">getconstellate.dev</a></sub></p>
 
 When did you last tell your coding agent to **continue**? To apply **the practices you like**, again? To tell
 you **where it is**? To work **the way you asked**? To show you **why** it decided that?
@@ -49,7 +49,7 @@ permission, and Relate shows who received what. What works today, and what comes
 after that file left the tree on 2 December 2026 (the tree now has `preview/mod.rs`). An agent that followed them would look
 for a file that no longer existed. We first saw it by reading; [query 22](demo/outside-queries/22-paths-the-tree-no-longer-has.cypher)
 now finds it with no phrase given, by checking every path the rules name against the tree;
-[see it in your browser](https://joslat.github.io/Constellate/explore/?repo=relate).
+[see it in your browser](https://getconstellate.dev/explore/?repo=relate).
 
 **One moment:** you run three Claude Code sessions on one repository and change a rule. Which sessions still work
 from the old one, and what did they write? One Cypher query answers, and a passing check traces back to the
@@ -79,10 +79,10 @@ run, step by step.
 | Criterion | Where to look first | Time |
 |---|---|---|
 | Relate and connected context | [First result in 30 seconds](#first-result-in-30-seconds), then [How it uses Relate](#how-it-uses-relate): the storage modes, the graph model and the two path queries. The live walkthrough's memory, as [a store you can query](demo/README.md#the-walkthroughs-memory) | 2 min |
-| Functionality and completeness | The recording above is the real app replaying a real run; [the same run replays in your browser](https://joslat.github.io/Constellate/explore/#loop). [What works today, and what comes next](#what-works-today-and-what-comes-next) says what is verified, and where | 2 min |
+| Functionality and completeness | The recording above is the real app replaying a real run; [the same run replays in your browser](https://getconstellate.dev/explore/#loop). [What works today, and what comes next](#what-works-today-and-what-comes-next) says what is verified, and where | 2 min |
 | Usefulness | [Use case](#use-case), then [What it found](#what-it-found) in three public repositories and in its own build | 2 min |
 | Documentation and reproducibility | [Setup and run](#setup-and-run): the browser, one line, your own agent, the desktop replay. Or [leave it to your agent](docs/setup-with-your-agent.md): Claude Code, Copilot or Codex sets it up with you. Provider, model and key are there and in [`.env.example`](.env.example). Step by step with pictures: [Walk along with me](docs/walkthrough/README.md) | 1 min |
-| Creativity | The product's question, asked of [Relate's own repository](https://joslat.github.io/Constellate/explore/?repo=relate) and of [the three weeks in which coding agents built this entry](https://joslat.github.io/Constellate/explore/) | 1 min |
+| Creativity | The product's question, asked of [Relate's own repository](https://getconstellate.dev/explore/?repo=relate) and of [the three weeks in which coding agents built this entry](https://getconstellate.dev/explore/) | 1 min |
 
 Every count on this page that comes from a store is read back from it by
 [`tools/submission/Test-Submission.ps1`](tools/submission/Test-Submission.ps1), which fails if the page and the
@@ -152,7 +152,7 @@ visual notation for coding agents ([what each mark means](docs/walkthrough/starc
 [Walk along with me](docs/walkthrough/README.md), a guide from install to the Overseer at work, with every picture
 taken from a live run; and its two reference guides, [the Constellate interface](docs/walkthrough/interface.md), every
 view, control and state, and [Starchart](docs/walkthrough/starchart.md), every mark and what it means. All of it, as
-a site: [joslat.github.io/Constellate](https://joslat.github.io/Constellate/).
+a site: [getconstellate.dev](https://getconstellate.dev/).
 
 ## Use case
 
@@ -323,9 +323,9 @@ No clone yet? Paste this into any of them: *Clone https://github.com/joslat/Cons
 then follow .agents/skills/constellate-setup/SKILL.md.* What it asks, what it never does, and what it answered when
 it was tried: [Leave it to your agent](docs/setup-with-your-agent.md).
 
-**1. In your browser.** Open [the explorer](https://joslat.github.io/Constellate/explore/?repo=relate), served from
+**1. In your browser.** Open [the explorer](https://getconstellate.dev/explore/?repo=relate), served from
 [`docs/`](docs) by GitHub Pages. Choose a repository, click a finding, and read the Cypher behind what you see.
-The second view, [the recorded loop](https://joslat.github.io/Constellate/explore/#loop), replays the app's
+The second view, [the recorded loop](https://getconstellate.dev/explore/#loop), replays the app's
 recorded run: press Play, or one of the three steps, and each mark appears at the time the store recorded for it,
 with the Cypher that asks the store what it held by then. A box at the foot runs Cypher in the page on Relate's WebAssembly build, on
 an in-memory copy of the store you are looking at; for Relate's repository that copy equals the committed store
@@ -422,14 +422,14 @@ relationship. Each count says when files last changed or how often words changed
 them.
 
 <p align="center">
-  <a href="https://joslat.github.io/Constellate/explore/?repo=relate"><img src="docs/images/explore/relate.jpg" width="100%" alt="The explorer on relatedb/relate. Above a horizon, the rules of AGENTS.md and CLAUDE.md as rows of stars, one star for each revision. Below it, files in amber: those last changed while the Toolchain rule still said Rust 1.88. Beside the drawing, the finding in words and the count of files."></a>
+  <a href="https://getconstellate.dev/explore/?repo=relate"><img src="docs/images/explore/relate.jpg" width="100%" alt="The explorer on relatedb/relate. Above a horizon, the rules of AGENTS.md and CLAUDE.md as rows of stars, one star for each revision. Below it, files in amber: those last changed while the Toolchain rule still said Rust 1.88. Beside the drawing, the finding in words and the count of files."></a>
 </p>
 
 | Repository | Held in the store | What the graph shows |
 |---|---|---|
-| [relatedb/relate](https://joslat.github.io/Constellate/explore/?repo=relate) | all 1,163 commits; 22 rules with 67 revisions of their words (15,057 entries) | **1. A path the rules name and the tree no longer has** ([query 22](demo/outside-queries/22-paths-the-tree-no-longer-has.cypher), given no phrase: it checks every path the rules name): two rules of `AGENTS.md` name `relate-core/src/preview.rs`, a file that left the tree on 2 December 2026, and 156 commits were made after that while the rules still named it. We first saw it by reading; the tree now has `preview/mod.rs`.<br>**2. Found by reading, counted by the graph** (query 20): Its `AGENTS.md` lists `lab fs-to-graph` among the CLI's commands; the CLI's command words have no `lab`, and its own spec says `lab` is not a command word. Those words have stood since the first commit, through 1,162 commits. It also says "8 light crates" where the draft smoke job in `ci.yml` names 9 (693 commits). What the tree has is read with git ([every phrase, with the commands](demo/outside/README.md)).<br>**3. A rule that changed** (query 10): When the Toolchain rule went from "MSRV: Rust 1.88" to "MSRV: Rust 1.99, pinned 1.99.1" on 24 November, 537 of the 2,571 Rust files in the tree had last been changed while the old words stood, among 1,452 files of every kind.<br>**4. Rules that change often** (query 01): "Merge bar and review-loop bounds" has had 8 revisions between 6 and 30 November 2026 |
-| [block/goose](https://joslat.github.io/Constellate/explore/?repo=goose) | commits since 1 September 2025 (18,988 entries) | On 9 October 2026 the Test rule of `AGENTS.md` gained a line that disables the system keyring. The Copilot code-review instructions still list `gnome-keyring` among what CI installs, and `ci.yml` no longer installs it, while four other workflows still do (those facts read with git, outside the graph). 370 commits were made while both texts stood. The same Copilot instructions list `cargo test --jobs 2` where `ci.yml` runs `cargo test --locked`; those words have stood through 3,401 commits |
-| [browser-use/browser-use](https://joslat.github.io/Constellate/explore/?repo=browser-use) | commits since 1 September 2025 (19,861 entries) | On 4 November 2026 `CLAUDE.md` was rewritten for version 1.0. 21 of the 148 files in the tree were last changed while the old description stood, 3 of them by the rewrite's own commits that day |
+| [relatedb/relate](https://getconstellate.dev/explore/?repo=relate) | all 1,163 commits; 22 rules with 67 revisions of their words (15,057 entries) | **1. A path the rules name and the tree no longer has** ([query 22](demo/outside-queries/22-paths-the-tree-no-longer-has.cypher), given no phrase: it checks every path the rules name): two rules of `AGENTS.md` name `relate-core/src/preview.rs`, a file that left the tree on 2 December 2026, and 156 commits were made after that while the rules still named it. We first saw it by reading; the tree now has `preview/mod.rs`.<br>**2. Found by reading, counted by the graph** (query 20): Its `AGENTS.md` lists `lab fs-to-graph` among the CLI's commands; the CLI's command words have no `lab`, and its own spec says `lab` is not a command word. Those words have stood since the first commit, through 1,162 commits. It also says "8 light crates" where the draft smoke job in `ci.yml` names 9 (693 commits). What the tree has is read with git ([every phrase, with the commands](demo/outside/README.md)).<br>**3. A rule that changed** (query 10): When the Toolchain rule went from "MSRV: Rust 1.88" to "MSRV: Rust 1.99, pinned 1.99.1" on 24 November, 537 of the 2,571 Rust files in the tree had last been changed while the old words stood, among 1,452 files of every kind.<br>**4. Rules that change often** (query 01): "Merge bar and review-loop bounds" has had 8 revisions between 6 and 30 November 2026 |
+| [block/goose](https://getconstellate.dev/explore/?repo=goose) | commits since 1 September 2025 (18,988 entries) | On 9 October 2026 the Test rule of `AGENTS.md` gained a line that disables the system keyring. The Copilot code-review instructions still list `gnome-keyring` among what CI installs, and `ci.yml` no longer installs it, while four other workflows still do (those facts read with git, outside the graph). 370 commits were made while both texts stood. The same Copilot instructions list `cargo test --jobs 2` where `ci.yml` runs `cargo test --locked`; those words have stood through 3,401 commits |
+| [browser-use/browser-use](https://getconstellate.dev/explore/?repo=browser-use) | commits since 1 September 2025 (19,861 entries) | On 4 November 2026 `CLAUDE.md` was rewritten for version 1.0. 21 of the 148 files in the tree were last changed while the old description stood, 3 of them by the rewrite's own commits that day |
 
 **On your own repository.** The importer reads any local clone with `git` only and runs nothing from it. On
 6 December it built a store from block/goose's commits since 1 November 2026 (8,906 entries) in 11 seconds:

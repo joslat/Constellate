@@ -89,8 +89,8 @@ differently; 370 commits were made while both texts stood. The counts say what t
 files held when files last changed, nothing more.
 
 **Try it.** Open the explorer in a browser, on Relate's own repository:
-https://joslat.github.io/Constellate/explore/?repo=relate . Watch the recorded run replay:
-https://joslat.github.io/Constellate/explore/#loop . Query a shipped store with one `relate`
+https://getconstellate.dev/explore/?repo=relate . Watch the recorded run replay:
+https://getconstellate.dev/explore/#loop . Query a shipped store with one `relate`
 line. Point your own agent at it. Run the recorded replay in the desktop app with no key. On
 Windows, `pwsh demo/live.ps1 -Workspace <your Git folder>` starts the app live on your own
 project with your own Claude Code. The README gives each step, `docs/setup-windows.md` starts
@@ -127,8 +127,8 @@ GitHub Copilot designed and wrote the entry; Claude Code is also the harness the
 Details: `docs/reuse.md`.
 
 **Links.** Repository: https://github.com/joslat/Constellate . Explorer:
-https://joslat.github.io/Constellate/explore/?repo=relate . The recorded run, replayed:
-https://joslat.github.io/Constellate/explore/#loop . The film: https://youtu.be/N8Gh-6vIb40 . Walk along with me: https://youtu.be/VALbFQPISd4 (11 minutes) and https://youtu.be/WHOOaZE6PFk (20 minutes).
+https://getconstellate.dev/explore/?repo=relate . The recorded run, replayed:
+https://getconstellate.dev/explore/#loop . The film: https://youtu.be/N8Gh-6vIb40 . Walk along with me: https://youtu.be/VALbFQPISd4 (11 minutes) and https://youtu.be/WHOOaZE6PFk (20 minutes).
 
 ## Open before submitting
 
