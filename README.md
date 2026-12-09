@@ -303,8 +303,9 @@ entry to what it recorded and on to the rule. The file is 57 KB. It is small on 
 
 Five ways in. Each needs more than the one before it, starting with nothing. A download with nothing to build, for
 Windows, macOS (both chips) and Linux, comes from the [release page](https://github.com/joslat/Constellate/releases/latest)
-once the first release is published ([Download and run](docs/setup-windows.md#download-and-run) says what each holds);
-until then, path 4 builds the app from source. On a Mac or Linux, see
+once the first release is published: self-contained, with the pinned Relate binary and the recorded run, and a
+`START-HERE.txt` for each system ([Download and run](docs/setup-windows.md#download-and-run)). The macOS builds have not
+yet been opened on a Mac. Until then, path 4 builds the app from source. On a Mac or Linux, see
 [what runs there today](docs/setup-windows.md#on-a-mac-or-linux).
 
 **1. In your browser.** Open [the explorer](https://joslat.github.io/Constellate/explore/?repo=relate), served from
@@ -371,12 +372,6 @@ exits 0 and reports 23 rows before the approved rule, 24 rows after, and the exa
 also passed on GitHub's Linux and macOS runners; **the app's window is verified on Windows only.** In the app,
 Memory, then the scope *Git history*, opens the build store and the three outside stores read-only, with the Cypher
 it ran ([this build](docs/images/app/git-history.png), [Relate's repository](docs/images/app/git-history-relate.png)).
-
-Without building: once the first release is published, its
-[release page](https://github.com/joslat/Constellate/releases/latest) has the app for Windows x64, macOS (Apple
-silicon and Intel) and Linux x64, self-contained, with the pinned Relate binary and this recorded run. Each download's
-`START-HERE.txt` gives the steps for its system; for Windows, also
-[Download and run](docs/setup-windows.md#download-and-run). The macOS builds have not yet been opened on a Mac.
 
 **5. Live, with a model (Windows).** From the root of a clone, in PowerShell 7:
 

@@ -293,8 +293,7 @@ Decisions taken under these words:
   `lane/ledger-links`, with an independent check; it reaches `main` only after the full app tests pass alone.
 - **The outside importer** learns which file paths a rule's words name, on `lane/named-paths`, so that a query
   finds a path the tree no longer has with no phrase given.
-- **A simulated jury** (eight judges named "Sim" and a first name, built from the public professional work of
-  the people named as judges) is kept with the video tools on D:, outside this repository, and is used to judge
+- **A simulated jury** (eight simulated readers) is kept with the video tools, outside this repository, and is used to judge
   each round of the film and the README. Its numbers are reported as they come.
 
 ## 6 December 2026, evening: items 1 to 4, the spend, one harness

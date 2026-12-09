@@ -580,9 +580,9 @@ header and rail differ a little from today's.
 | `images/starchart/workspace-proposal-waits.png` | [`docs/images/app/replay-waiting.png`](../images/app/replay-waiting.png), the app on 5 December 2026 replaying the recorded live Claude Code run of 18 November (the checkpoint story, [its provenance](../../demo/recordings/first-live-claude/README.md)); the canvas cropped (1080 × 655 from 135, 235) |
 | `images/starchart/workspace-rule-replaced.png` | [`docs/images/app/replay-impact.png`](../images/app/replay-impact.png), the same; the same crop |
 | `images/starchart/workspace-path.png` | [`docs/images/app/replay-path.png`](../images/app/replay-path.png), the same; cropped below its title (1108 × 590 from 0, 230) |
-| `images/starchart/timeline-proposals.png` | Frame at 64 s of `D:\Constellate\video\sources\live\i1\session.mp4`, the live run of 8 December 2026 with real Claude Code, workspace `what-can-i-cook` (2560 × 1440); the lanes cropped (1888 × 232 from 176, 376), not scaled |
+| `images/starchart/timeline-proposals.png` | Frame at 64 s of the session recording of the live run of 8 December 2026 with real Claude Code, workspace `what-can-i-cook` (2560 × 1440); the lanes cropped (1888 × 232 from 176, 376), not scaled |
 | `images/starchart/memory-graph.png` | Frame at 188 s of the same recording; the graph cropped (1872 × 924 from 184, 406) and scaled to 1600 wide |
-| `images/starchart/read-a-picture.png` | Still `011919` of the 7 December take, `D:\Constellate\video\sources\live\take-8dec-b\shots\011919-finale-open-memory.png` (2546 × 1385); the lanes cropped (2040 × 630 from 125, 325) and scaled to 1600 wide |
+| `images/starchart/read-a-picture.png` | Still `011919` of the 7 December take, `011919-finale-open-memory.png` (2546 × 1385); the lanes cropped (2040 × 630 from 125, 325) and scaled to 1600 wide |
 | `images/legend/*.png` | The walkthrough's legend icons, cut from stills of the 7 December run and enlarged pixel for pixel; [shots.md](shots.md#the-legend) gives each source |
 
 Frames were taken with `ffmpeg -ss <seconds> -i session.mp4 -frames:v 1` and scaled with Lanczos. None shows a user

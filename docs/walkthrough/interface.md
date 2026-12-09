@@ -709,7 +709,7 @@ Every picture is a real still or frame of the app, or of the page it opened; non
 
 | Picture | Source |
 |---|---|
-| `images/interface/fresh-workspace.png` | Frame at 8 s of `D:\Constellate\video\sources\live\i1\session.mp4`, the live run recorded on 8 December 2026 from 11:48 local time, with real Claude Code, in a new workspace `what-can-i-cook` (2560 × 1440); cropped of its capture border and scaled to 1600 wide |
+| `images/interface/fresh-workspace.png` | Frame at 8 s of the session recording of the live run recorded on 8 December 2026 from 11:48 local time, with real Claude Code, in a new workspace `what-can-i-cook` (2560 × 1440); cropped of its capture border and scaled to 1600 wide |
 | `images/interface/start-a-session.png` | Frame at 40 s of the same recording; 256 colours |
 | `images/interface/session-working.png` | Frame at 56 s; 256 colours |
 | `images/interface/session-stopped.png` | Frame at 64 s; 256 colours |

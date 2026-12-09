@@ -59,5 +59,6 @@ What it cannot prove:
   the traffic lights, the Cmd shortcuts and the menu bar are tested headless on Windows only. A live run with Claude
   Code on a Mac needs a key and a model, which the workflow has neither of.
 
-Until M2 runs, nothing has run on a Mac: every statement above about macOS rests on cross-compilation
-(`dotnet build -r osx-arm64` and `-r osx-x64`) and on tests of the macOS rules run on Windows.
+Until M2 runs, the app's window has not opened on a Mac. What has run there: the store queries and the keyless
+replay check, on GitHub's macOS runners on 5 and 7 December. Every statement above about the window rests on
+cross-compilation (`dotnet build -r osx-arm64` and `-r osx-x64`) and on tests of the macOS rules run on Windows.

@@ -8,7 +8,7 @@ the take did not record. The steps the take has no picture of are listed at the 
 
 Recorded live on 7 December 2026, 21:11 to 21:32 local time, with real Claude Code, on the app built from commit
 `3f78f18` (version 1.0.0), in a fresh workspace called `take-8dec-b`. Its files, kept outside the repository in the
-video kit, `D:\Constellate\video\sources\live\take-8dec-b\`:
+video kit, which is kept outside the repository:
 
 - `take.md`, the step log: every Note of `Walkthrough-Take.ps1`, with its time in seconds from the recording's start,
   and what the screen should show. Read its corrections at the end. Two of its "what the screen shows" lines are the
@@ -28,7 +28,7 @@ The ledger of the take is committed as `demo/walkthrough.rl`; queries 05, 06 and
 
 ## How the pictures were made
 
-A script outside the repository (`D:\Constellate-scratch\walk-guide\build.py`) crops each still or frame, scales the
+A script outside the repository (`build.py`) crops each still or frame, scales the
 full-window ones to 1600 pixels wide, and writes one spec per picture for
 [`tools/docs/annotate.mjs`](../../tools/docs/annotate.mjs), which draws the numbered callouts and the band under the
 picture: the caption, the key to the numbers, and the source with its time. Frames come from
@@ -36,7 +36,7 @@ picture: the caption, the key to the numbers, and the source with its time. Fram
 result was looked at before it went into `images/`.
 
 The legend's icons and the pictures of parts 3 and 4 (the `v-` files) were made the same way by two more scripts
-outside the repository, `D:\Constellate-scratch\guide-legend\legend.py` and `views.py`. An icon is a rectangle of a
+outside the repository, `legend.py` and `views.py`. An icon is a rectangle of a
 still, enlarged by a whole number with nearest-neighbour scaling, so that every pixel of the still becomes a square of
 pixels; nothing is redrawn, recoloured or sharpened. The `v-` pictures are crops, scaled with Lanczos, or by a whole
 number with nearest-neighbour (`v-memory.png`), with their callouts drawn by `annotate.mjs`; `v-window.png` is scaled to 1440 wide to stay under 400 KB

@@ -168,6 +168,8 @@ svg.marks { position: absolute; inset: 0; width: 100%; height: 100%; overflow: v
 .poster-btn:not(:disabled) .soon { display: none; }
 .screen iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
 .screen { position: relative; }
+.theatre .walk-title { margin: 64px 0 0; text-align: center; font-size: clamp(24px, 2.4vw, 32px); letter-spacing: -0.02em; color: #f0efec; }
+.theatre .walk-title + .lead { margin-top: 8px; }
 .cards2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; width: min(1040px, 100%); margin: 28px auto 0; }
 .cards2 .playc { width: 60px; height: 60px; margin: -30px 0 0 -30px; }
 .cards2 .playc svg { width: 20px; height: 20px; }
