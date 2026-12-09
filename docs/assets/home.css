@@ -159,6 +159,7 @@ a.poster-btn { text-decoration: none; }
 /* Positioned, so the poster's deep shadow (the poster is positioned too) does not paint over the buttons. */
 .vacts { position: relative; z-index: 1; display: flex; flex-wrap: wrap; gap: 10px 12px; justify-content: center; margin-top: 18px; }
 .vacts .btn { font: inherit; font-weight: 600; cursor: pointer; }
+.vacts .btn[hidden] { display: none; }
 .vacts .btn.primary { background: #f0efec; color: #0f1626; border-color: #f0efec; }
 .vacts .btn.primary:hover, .vacts .btn.primary:focus-visible { background: #ffffff; border-color: #ffffff; }
 .vacts .btn svg { width: 14px; height: 14px; }
@@ -188,7 +189,8 @@ a.poster-btn { text-decoration: none; }
 }
 .poster-btn:not(:disabled) .soon { display: none; }
 .screen iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
-.screen { position: relative; }
+/* The frame keeps its own 16:9 shape: when the player replaces the poster, it must not collapse to no height. */
+.screen { position: relative; aspect-ratio: 16 / 9; border-radius: 16px; overflow: hidden; background: #0b1322; }
 .theatre .walk-title { margin: 64px 0 0; text-align: center; font-size: clamp(24px, 2.4vw, 32px); letter-spacing: -0.02em; color: #f0efec; }
 .theatre .walk-title + .lead { margin-top: 8px; }
 .cards2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; width: min(1040px, 100%); margin: 28px auto 0; }
