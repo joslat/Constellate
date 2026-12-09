@@ -184,15 +184,16 @@ if (!$mac) {
     finally { if (Test-Path -LiteralPath $noticeScratch) { Remove-Item -LiteralPath $noticeScratch -Recurse -Force } }
     Copy-Tracked 'THIRD-PARTY-NOTICES.md' (Join-Path $stage 'notices/THIRD-PARTY-NOTICES.md')
     if ($onMac) {
-        # Every Mach-O in Contents/MacOS, then the bundle, ad hoc, as macos-app.yml signs it. Relate stays in Resources
+        # Every file in Contents/MacOS, then the bundle, ad hoc, as macos-app.yml signs it. Not only the Mach-O files:
+        # codesign refuses to sign a bundle while any file there is unsigned, and the managed .dll files live there too
+        # (on 9 December: "code object is not signed at all, In subcomponent: ...ResponseCaching.dll"). A file that is not
+        # Mach-O keeps its signature in extended attributes, which ditto's zip preserves. Relate stays in Resources
         # unsigned by us: the app checks it against the pinned upstream SHA-256, which a new signature would change.
         $executable = Join-Path $app 'Contents/MacOS/Constellate.App'
         foreach ($file in Get-ChildItem -LiteralPath (Join-Path $app 'Contents/MacOS') -File -Recurse) {
             if ($file.FullName -eq $executable) { continue }
-            if ((& file -b $file.FullName) -match 'Mach-O') {
-                & codesign --force -s - $file.FullName
-                if ($LASTEXITCODE -ne 0) { throw "codesign failed on $($file.Name)." }
-            }
+            & codesign --force -s - $file.FullName
+            if ($LASTEXITCODE -ne 0) { throw "codesign failed on $($file.Name)." }
         }
         & codesign --force -s - $app
         if ($LASTEXITCODE -ne 0) { throw 'codesign failed on Constellate.app.' }

@@ -196,10 +196,12 @@ jobs:
             echo "::notice::No Developer ID secrets: the app is signed ad hoc; a first launch needs the steps in READ ME FIRST."
             OPTS=(--force -s -)
           fi
-          # Every Mach-O in Contents/MacOS first, then the bundle. Relate stays in Contents/Resources unsigned by us: the
+          # Every file in Contents/MacOS first, then the bundle. Not only the Mach-O files: codesign refuses a bundle
+          # while any file there is unsigned, the managed .dll files included (9 December: "code object is not signed
+          # at all, In subcomponent: ...ResponseCaching.dll"). Relate stays in Contents/Resources unsigned by us: the
           # app checks it against the pinned upstream SHA-256, which a new signature would change.
           while IFS= read -r -d '' f; do
-            if file -b "$f" | grep -q 'Mach-O'; then codesign "${OPTS[@]}" "$f"; fi
+            codesign "${OPTS[@]}" "$f"
           done < <(find "$APP/Contents/MacOS" -type f ! -name "$EXECUTABLE" -print0)
           codesign "${OPTS[@]}" "$APP"
           codesign --verify --strict --verbose=2 "$APP" 2>&1 | tee "$EVIDENCE/codesign-verify.txt"
