@@ -46,12 +46,17 @@ What is here
    constellate         the run script
    app/                the app, with the .NET runtime and the libraries it needs
    relate/             Relate 1.0.1 for Linux x64, as released upstream; its SHA-256 is in relate/releases.json
-   stores/             stores derived from Git: this project's build, three outside repositories, and the
-                       recorded loop, with the Cypher queries the README runs on them
+   stores/             six Relate stores, with the Cypher queries the README runs on them: the recorded loop
+                       (queries/01 to 04), the live walkthrough's memory (queries/05 to 07), this project's
+                       build (build-queries/) and three outside repositories (outside-queries/), the last
+                       four read from Git
    notices/            the licences: Constellate (Apache-2.0), Relate, the libraries inside, the outside data
 
-Ask a store yourself:
+Ask a store yourself. Who received only the rule that was replaced, and what did they make? Then which of
+Relate's own agent rules changed most often:
     ./relate/relate-linux-amd64 query -d stores/constellate-loop.rl --read-only --markdown < stores/queries/01-stale-work.cypher
+    ./relate/relate-linux-amd64 query -d stores/outside/relate.rl --read-only --markdown < stores/outside-queries/01-most-rewritten-rules.cypher
+Keep --read-only: without it, Relate 1.0.1 rewrites the store file when it opens it.
 
 Run logs, for a bug report: $XDG_STATE_HOME/constellate/logs, else ~/.local/state/constellate/logs
 Source, guides and issues: https://github.com/joslat/Constellate

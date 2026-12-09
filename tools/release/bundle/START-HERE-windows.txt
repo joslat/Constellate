@@ -9,9 +9,6 @@ First, extract the whole zip into a plain local folder, for example C:\Constella
 synced folder: Windows marks those as links, and the app will not run live from under a link. Extracted to
 C:\Constellate, the app is C:\Constellate\Constellate-win-x64\Constellate.exe.
 
-If the window says the store did not start, Windows lacks the Microsoft Visual C++ runtime that Relate uses:
-winget install --id Microsoft.VCRedist.2015+.x64 -e
-
 
 1. The recorded run. No account, no key, no model.
 
@@ -26,7 +23,8 @@ winget install --id Microsoft.VCRedist.2015+.x64 -e
    sentence a person approved. A replay is read-only: nothing you click approves anything. In Memory, the scope
    "Git history" opens the stores in the stores folder, read-only.
 
-   If the window says that the store did not start: Relate needs the Visual C++ v14 x64 runtime. Install it with
+   If the window says that the store did not start, Windows lacks the Microsoft Visual C++ v14 x64 runtime that
+   Relate needs. Install it with
        winget install --id Microsoft.VCRedist.2015+.x64 -e
    and open Constellate.exe again.
 
@@ -57,12 +55,17 @@ What is here
    Start-Live.cmd      the live launcher; Start-Live.ps1 does the work
    relate\             Relate 1.0.1 for Windows x64, as released upstream; its SHA-256 is in relate\releases.json
    Story\              the recorded run
-   stores\             stores derived from Git: this project's build, three outside repositories, and the
-                       recorded loop, with the Cypher queries the README runs on them
+   stores\             six Relate stores, with the Cypher queries the README runs on them: the recorded loop
+                       (queries\01 to 04), the live walkthrough's memory (queries\05 to 07), this project's
+                       build (build-queries\) and three outside repositories (outside-queries\), the last
+                       four read from Git
    notices\            the licences: Constellate (Apache-2.0), Relate, the libraries inside, the outside data
 
-Ask a store yourself, in PowerShell, in this folder:
+Ask a store yourself, in PowerShell, in this folder. Who received only the rule that was replaced, and what did
+they make? Then which of Relate's own agent rules changed most often:
    Get-Content -Raw .\stores\queries\01-stale-work.cypher | .\relate\relate-windows-amd64.exe query -d .\stores\constellate-loop.rl --read-only --markdown
+   Get-Content -Raw .\stores\outside-queries\01-most-rewritten-rules.cypher | .\relate\relate-windows-amd64.exe query -d .\stores\outside\relate.rl --read-only --markdown
+Keep --read-only: without it, Relate 1.0.1 rewrites the store file when it opens it.
 
 Run logs, for a bug report: %LOCALAPPDATA%\Constellate\logs
 Source, guides and issues: https://github.com/joslat/Constellate

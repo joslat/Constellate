@@ -28,7 +28,10 @@ if (-not (Test-Path -LiteralPath $destination) -or (Get-FileHash -LiteralPath $d
     }
     finally { if (Test-Path -LiteralPath $download) { Remove-Item -LiteralPath $download } }
 }
-if ($Platform -notlike 'win-*') { & chmod '+x' $destination; if ($LASTEXITCODE -ne 0) { throw 'Could not make Relate executable.' } }
+# The executable bit, for a binary of another system fetched here. Windows has no chmod and keeps no such bit: a macOS or
+# Linux binary fetched on Windows (tools/release/New-Bundle.ps1 assembling a macOS download for a layout check) is not set.
+$onWindows = [Runtime.InteropServices.RuntimeInformation]::IsOSPlatform([Runtime.InteropServices.OSPlatform]::Windows)
+if ($Platform -notlike 'win-*' -and -not $onWindows) { & chmod '+x' $destination; if ($LASTEXITCODE -ne 0) { throw 'Could not make Relate executable.' } }
 $env:CONSTELLATE_RELATE_BINARY = $destination
 if ($ExportGitHubEnvironment) {
     if (-not $env:GITHUB_ENV) { throw 'GITHUB_ENV is not defined.' }

@@ -3,12 +3,15 @@ Constellate for macOS, __CHIP__
 
 Constellate is a shared mind for coding agents, kept in a Relate store. This download holds the desktop app,
 Constellate.app, self-contained (no .NET to install for the recorded run), with the pinned Relate 1.0.1 binary
-inside it and a recorded run of four Claude Code sessions. It is for __CHIP__; the other download is for
-__OTHER__. It needs macOS 14 or newer.
+inside it and a recorded run of four Claude Code sessions.
+
+It is for __CHIP__, with macOS 14 or newer.
+The other download is for __OTHER__.
 
 
 The first open. The app is signed ad hoc and not notarised by Apple, so macOS blocks the first plain
-double-click. The reliable way, in Terminal, in this folder:
+double-click. The reliable way is Terminal. Type cd and a space, drag this folder (the one that holds
+START-HERE.txt) onto the Terminal window, press Return, then:
 
     xattr -dr com.apple.quarantine .
     open Constellate.app
@@ -51,13 +54,19 @@ window then says that Relate is unavailable, use the Terminal lines above.
 
 What is here
    Constellate.app     the app; Contents/Resources holds Relate 1.0.1 for macOS as released upstream (its
-                       SHA-256 is checked when the app starts it) and the stores derived from Git
+                       SHA-256 is checked when the app starts it) and, in stores/, six Relate stores with the
+                       Cypher queries the README runs on them: the recorded loop (queries/01 to 04), the live
+                       walkthrough's memory (queries/05 to 07), this project's build (build-queries/) and three
+                       outside repositories (outside-queries/), the last four read from Git
    constellate         the run script
    notices/            the licences: Constellate (Apache-2.0), Relate, the libraries inside, the outside data
 
-Ask a store yourself, in Terminal, in this folder:
+Ask a store yourself, in Terminal, in this folder. Who received only the rule that was replaced, and what did
+they make? Then which of Relate's own agent rules changed most often:
     R=Constellate.app/Contents/Resources
     $R/relate/__RELATE__ query -d $R/stores/constellate-loop.rl --read-only --markdown < $R/stores/queries/01-stale-work.cypher
+    $R/relate/__RELATE__ query -d $R/stores/outside/relate.rl --read-only --markdown < $R/stores/outside-queries/01-most-rewritten-rules.cypher
+Keep --read-only: without it, Relate 1.0.1 rewrites the store file, inside the app, when it opens it.
 
 Run logs, for a bug report: ~/Library/Logs/Constellate
 Source, guides and issues: https://github.com/joslat/Constellate
