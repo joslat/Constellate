@@ -26,6 +26,18 @@ if ($ClaudeAccount) {
     $candidate = $candidates[$revision]
 }
 $kit = Join-Path $repo $candidate.Kit
+if (!$frozen -and ![IO.Path]::Exists($kit)) {
+    # The prepared kit is made on the owner's machine and is not in Git. From a plain clone the root launchers start
+    # live mode from source instead, as README.md ("Setup and run", path 5) and docs/setup-windows.md describe.
+    $live = @{}
+    if ($Workspace) { $live.Workspace = $Workspace }
+    if ($VerifyOnly) { $live.DryRun = $true }
+    if (!$ClaudeAccount -and ![string]::IsNullOrWhiteSpace($env:BITDEER_API_KEY)) { $live.BitdeerModel = 'zai-org/GLM-5.3' }
+    $route = if ($live.BitdeerModel) { 'Bitdeer, zai-org/GLM-5.3' } else { 'your signed-in Claude Code' }
+    Write-Host "No prepared Windows kit in this clone: starting live mode from source with demo/live.ps1 ($route)."
+    & (Join-Path $repo 'demo/live.ps1') @live
+    exit $LASTEXITCODE
+}
 $manifest = Get-VerifiedWindowsWalkthroughManifest $kit $revision $candidate.Manifest
 $app = Get-ReplayKitFile $kit 'app/Constellate.App.exe'
 $appModule = Get-ReplayKitFile $kit 'app/Constellate.App.dll'

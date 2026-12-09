@@ -8,6 +8,12 @@ if (-not $IsWindows) { throw 'The saved-history review uses the verified Windows
 . (Join-Path $PSScriptRoot 'ReplayKit.Common.ps1')
 $checkout = Assert-ReplayKitRealPath ([IO.Path]::GetFullPath((Join-Path $PSScriptRoot '../..')))
 $prepared = Join-Path $checkout '.relate/d9-caption-viewer-e662b83-20261204'
+if (![IO.Path]::Exists($prepared)) {
+    # The viewer and its saved history were prepared on the owner's machine for a participant review and are not in Git.
+    [Console]::Error.WriteLine('This saved-history review needs a viewer prepared on the machine where it was recorded; ' +
+        'a plain clone does not have it. Open Open-Constellate-Replay.cmd for the recorded run instead, or see README.md, "Setup and run".')
+    exit 1
+}
 $binding = Get-ReplayKitFile $prepared 'source-binding.json'
 $bindingHash = (Get-FileHash -LiteralPath $binding).Hash
 if ($bindingHash -cne 'B215DC94E312AE96FFC16D26E3F78B1F87E578367A157EFF60F67A726A000BF7') {
