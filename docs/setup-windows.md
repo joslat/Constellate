@@ -5,14 +5,16 @@ run, then live, with Claude Code writing the code. Every command is typed in Pow
 few minutes, depending on your connection; the live run needs a model and a few minutes of your attention.
 
 Paths 1 to 3 of [Setup and run](../README.md#setup-and-run), the browser, the `relate` command line and your own
-agent, need none of this.
+agent, need none of this. On a Mac or Linux: [what runs there today](#on-a-mac-or-linux).
 
 ```mermaid
 flowchart LR
   subgraph download["From the download"]
+    direction LR
     zip["Constellate-win-x64.zip"] --> exe["Constellate.exe<br/>the recorded run"] --> startlive["Start-Live.cmd<br/>live"]
   end
   subgraph source["From source"]
+    direction LR
     clone["git clone"] --> s1["Step 1<br/>verify, no window"] --> s2["Step 2<br/>the recorded run"] --> s3["Step 3<br/>the live demo"] --> s4["Step 4<br/>your own project"]
   end
 ```
@@ -306,6 +308,24 @@ Constellate installs nothing system-wide. It writes only in these places:
 
 Claude Code keeps its own session files under your profile, as it does when you run it yourself. To remove the
 tools, use `winget uninstall` with the same ids.
+
+## On a Mac or Linux
+
+The app's window has opened only on Windows. What runs elsewhere today:
+
+- **Paths 1 to 3** of [Setup and run](../README.md#setup-and-run). The explorer runs in any browser. The `relate`
+  lines run in bash or zsh; `pwsh tools/relate/Get-Relate.ps1` fetches the pinned Relate 1.0.1 for macOS on either
+  chip and for Linux. The README's bash lines passed on GitHub's macOS runner on 7 December. Path 3's script was run
+  on Windows only; the one `relate serve` command needs no script.
+- **[Step 1](#step-1-verify-the-recorded-run-without-opening-anything)**, the recorded run verified without a window,
+  passed on GitHub's macOS and Linux runners on 5 and 7 December. It needs PowerShell 7.4 or later and the .NET SDK
+  10.0.4xx; Linux x64 also needs glibc 2.39 or newer and ICU
+  ([host requirements](reviews/2026-12-03-relate-binary-host-requirements.md)).
+- **The app's window** has not yet opened on a Mac or on Linux. The app is built for both Mac chips, cross-compiled on
+  Windows. The macOS and Linux downloads come with the first release, each with its own `START-HERE.txt`; the macOS
+  one is signed ad hoc on GitHub's Mac runner and not notarised, so in the extracted folder run
+  `xattr -dr com.apple.quarantine .` then `open Constellate.app`.
+- **Live mode** has run only on Windows.
 
 ## What was verified
 

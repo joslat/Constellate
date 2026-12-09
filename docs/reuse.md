@@ -45,12 +45,12 @@ entry naming its project, source path, licence and changes in the same change.
 ## 18 November: memory foundation package/API consultation (in progress)
 
 The selected published packages are AgentMemory.Neo4j, AgentMemory.Core and transitive
-AgentMemory.Abstractions2.3.1. Root reads their cached NuGet manifests: each declares MIT and
+AgentMemory.Abstractions 2.3.1. Root reads their cached NuGet manifests: each declares MIT and
 repository commit e3af52ecb0d01647474aa562f823787427b895a0. They are package dependencies,
 not reference-project paths. The umbrella package/extraction stack is not selected.
 
 The owner consults the reference README.md, docs/getting-started.md and docs/schema.md read-only,
-plus published2.3.1 XML/API and embedded Cypher metadata for supported durable Message/Conversation
+plus published 2.3.1 XML/API and embedded Cypher metadata for supported durable Message/Conversation
 fields and the public transaction-runner seam. No package assembly is executed during this
 inventory. The fresh adapter borrows Constellate's existing driver; no reference file is copied.
 It uses explicit transactions instead of the reference's driver ownership/automatic retry pattern.
@@ -61,7 +61,7 @@ Repositories/{Neo4jMessageRepository,Neo4jConversationRepository,Neo4jRecordMapp
 Queries/{MessageQueries,ConversationQueries}.cs (all under the ordinary MIT area).
 README.md, docs/getting-started.md, docs/schema.md, LICENSE/LICENSING.md and public model/options/
 service/repository interfaces supplied registration, field and ownership facts. Published package
-XML/embedded queries remain the authority for the pinned2.3.1 API. Constellate's runner/profile/
+XML/embedded queries remain the authority for the pinned 2.3.1 API. Constellate's runner/profile/
 provenance/provider code is fresh. Runtime acceptance is recorded in the memory foundation review.
 No reference project is written to, built, run or has its Git state changed.
 
@@ -84,10 +84,10 @@ verify optional recall anchors and their bounds; this remained read-only source 
 
 ## 16 November: implemented package and protocol use
 
-- Neo4j.Driver6.3.0 and official ModelContextProtocol.AspNetCore2.4.0 are package dependencies;
+- Neo4j.Driver 6.3.0 and official ModelContextProtocol.AspNetCore 2.4.0 are package dependencies;
   Constellate's ledger/dispatcher code is fresh. The fixed checkpoint queries originate in this
   repository's design/lab, not an imported reference implementation.
-- The published AgentMemory.McpHost2.3.1 package (MIT AND Apache-2.0 package licence) is downloaded
+- The published AgentMemory.McpHost 2.3.1 package (MIT AND Apache-2.0 package licence) is downloaded
   unchanged as test infrastructure and executed in isolated helper tests. Coding hook client,
   renderer/config/session normalization and native hook samples were consulted read-only; no
   reference checkout was built/run/copied. Measured compatibility and limits are documented in
@@ -99,15 +99,15 @@ verify optional recall anchors and their bounds; this remained read-only source 
   Avalonia app. No private reference code or asset was copied.
 
 Third-party font asset: JetBrainsMono-Regular.ttf v2.304 was downloaded from official JetBrains
-upstream, with SIL Open Font License1.1 in src/Constellate.App/Assets/Fonts/OFL.txt. The font is
+upstream, with SIL Open Font License 1.1 in src/Constellate.App/Assets/Fonts/OFL.txt. The font is
 embedded unchanged; licence words are retained, with one trailing-space formatting cleanup.
-Avalonia12.1.6 and its Inter font package are NuGet dependencies. No reference-project file is
+Avalonia 12.1.6 and its Inter font package are NuGet dependencies. No reference-project file is
 proposed under Taken, and no project references an external source folder.
 
 ## 16 November: Copilot quota diagnostics
 
-GitHub.Copilot.SDK1.0.31 is used unchanged from NuGet in track F (MIT package licence).
-Its package pins Copilot CLI/runtime1.0.109 and acquires/checksums the native RID archive during
+GitHub.Copilot.SDK 1.0.31 is used unchanged from NuGet in track F (MIT package licence).
+Its package pins Copilot CLI/runtime 1.0.109 and acquires/checksums the native RID archive during
 build. The bundled CLI has its own GitHub Copilot CLI licence; redistribution requires the
 unmodified runtime as part of an application with material additional functionality and retention
 of its licence/notices. Final packaging must retain those runtime and third-party notices; the
@@ -121,7 +121,7 @@ diagnostics and cannot drive gauges; see src/Constellate.Budget/QuotaReader.md.
 
 ## 16 November: AgentEval behavior checks
 
-AgentEval1.0.0-rc.2 is an unchanged NuGet dependency (MIT package licence), including its Core and
+AgentEval 1.0.0-rc.2 is an unchanged NuGet dependency (MIT package licence), including its Core and
 Abstractions packages. The read-only reference consultation inspected the moved Abstractions
 contracts and trace/tool assertion sources to locate the published assertion surface; no file was
 copied or reference checkout built/run. Fresh Constellate adapters assert an observed read_decision
@@ -129,7 +129,7 @@ before an exact artifact version and compare actual control bytes. They do not i
 transport acknowledgement or absence of intermediate edits. See
 src/Constellate.Checks/BehaviorChecks.md. No external project path or second database was added.
 
-The same unchanged GitHub.Copilot.SDK1.0.31 package and pinned CLI1.0.109 now support C's owned
+The same unchanged GitHub.Copilot.SDK 1.0.31 package and pinned CLI 1.0.109 now support C's owned
 empty-session lifecycle. Its sources/DTO documentation informed fresh isolation, observation and
 cleanup code; no SDK source was copied. The separate SDK/CLI licensing and final notice-retention
 requirements above apply to C as well. The first isolated headless probe created/deleted one empty
@@ -169,7 +169,7 @@ network source fetch, external source path or reference-project execution is int
 
 ## Published memory bootstrap recovery audit (25 November 2026)
 
-Read-only consultation of AgentMemory.Neo4j2.3.1, MIT, exact package repository provenance
+Read-only consultation of AgentMemory.Neo4j 2.3.1, MIT, exact package repository provenance
 `e3af52ecb0d01647474aa562f823787427b895a0`: infrastructure SchemaBootstrapper, MigrationRunner,
 Neo4jOptions and registration; base schema/migration and canonical/owner/period backfill queries.
 Both independent reviewers audit the existing configured bootstrap's replay behavior. No source

@@ -301,7 +301,11 @@ entry to what it recorded and on to the rule. The file is 57 KB. It is small on 
 
 ## Setup and run
 
-Five ways in. Each needs more than the one before it, starting with nothing.
+Five ways in. Each needs more than the one before it, starting with nothing. A download with nothing to build, for
+Windows, macOS (both chips) and Linux, comes from the [release page](https://github.com/joslat/Constellate/releases/latest)
+once the first release is published ([Download and run](docs/setup-windows.md#download-and-run) says what each holds);
+until then, path 4 builds the app from source. On a Mac or Linux, see
+[what runs there today](docs/setup-windows.md#on-a-mac-or-linux).
 
 **1. In your browser.** Open [the explorer](https://joslat.github.io/Constellate/explore/?repo=relate), served from
 [`docs/`](docs) by GitHub Pages. Choose a repository, click a finding, and read the Cypher behind what you see.
@@ -380,11 +384,14 @@ pwsh demo/live.ps1 -BitdeerModel zai-org/GLM-5.3     # Bitdeer, with BITDEER_API
 | Bitdeer | Bitdeer, model `zai-org/GLM-5.3`, driven through the Claude Code command line | `$env:BITDEER_API_KEY = Read-Host 'Bitdeer API key' -MaskInput` in the window that starts the app ([`.env.example`](.env.example) names the variable) |
 
 The launcher checks what live mode needs, builds the app, makes a new empty Git workspace and starts the app on
-it. [`docs/setup-windows.md`](docs/setup-windows.md) has every step from a clean Windows 11 PC to a passing check,
-the spending limits and the commands the launcher runs. On 6 December 2026 the launcher's checks, its dry run and
-its startup check (`-VerifyStartup`: the store and the mind host start, no model runs) passed, and the app's window
-opened in live mode through it. Later that day the whole loop ran through it, with four Claude Code sessions, to a passing check ([log](docs/reviews/2026-12-06-live-take.md)); a script pressed the app's buttons. On 7 December the walkthrough in [Walk along with me](docs/walkthrough/README.md) ran through it live: three Claude Code sessions, your practices said once, and the Overseer keeping the sessions going under a workspace permission ([its memory](demo/README.md#the-walkthroughs-memory)); as on 6 December, a script pressed the buttons and typed the owner's words, on the owner's instruction. Paths 1, 2 and 4 use no model, and path 3 uses
-your own agent's. Which route ran when is under [What works today, and what comes next](#what-works-today-and-what-comes-next).
+it; [`docs/setup-windows.md`](docs/setup-windows.md) has every step from a clean Windows 11 PC, the spending limits
+and the commands it runs. Through it the whole loop ran live on 6 December, with four Claude Code sessions, to a
+passing check ([log](docs/reviews/2026-12-06-live-take.md)), and on 7 December the walkthrough of
+[Walk along with me](docs/walkthrough/README.md) ([its memory](demo/README.md#the-walkthroughs-memory)); both times a
+script pressed the buttons and typed the owner's words, on the owner's instruction. Paths 1, 2 and 4 use no model, and
+path 3 uses your own agent's. Which route ran when is under
+[What works today, and what comes next](#what-works-today-and-what-comes-next).
+
 ## What it found
 
 ### In other people's repositories
@@ -467,7 +474,7 @@ parent (the stores call that link `MADE_UNDER`), not to anything an agent receiv
 | Area | Works today, verified | Next, or not yet verified |
 |---|---|---|
 | The loop, live | Three times on Windows, four Claude Code sessions each: 23 of 24 rows before the approved rule, 24 of 24 after. 18 November, Claude Sonnet, no app window: the public recording. 30 November, GLM-5.3, in the app, the owner typing; its evidence is not public. 6 December, signed-in Claude Code, in the app, 119 seconds; a script operated the app on the owner's instruction ([log](docs/reviews/2026-12-06-live-take.md)) | A person at the keyboard on the signed-in Claude Code route |
-| Stores and queries | Every committed store and every query on this page, on Relate 1.0.1 and 1.5.0, on Windows. The three loop queries and the keyless replay check on GitHub's Linux and macOS runners, 5 December ([Judge path](https://github.com/joslat/Constellate/actions/workflows/judge-path.yml)) | The bash lines on a real Mac: the workflow step that runs them first runs when this repository is public |
+| Stores and queries | Every committed store and every query on this page, on Relate 1.0.1 and 1.5.0, on Windows. The three loop queries and the keyless replay check on GitHub's Linux and macOS runners, 5 December, and this page's bash lines on its macOS runner, 7 December ([Judge path](https://github.com/joslat/Constellate/actions/workflows/judge-path.yml)) | The bash lines on Linux: on 7 December they printed their rows, then stopped on a closed pipe; the step was fixed and has not run since |
 | The explorer | Headless Chrome; its first-visit checks in WebKit 27.2 and Firefox 159 on Windows ([the check](docs/explore/test/check-other-browsers.mjs)); fits a 390 px screen | A real Mac or phone |
 | The desktop app | Windows x64: the replay, live mode's startup and window, the Memory view's *Git history* scope. Its 1,049 tests pass (9 December) | Its window on macOS or Linux; Copilot and Codex as harnesses |
 | The Overseer | Rule-based, no model. Plan follow-ups, with no limit on messages: it asks you after three follow-ups that bring no new tick, and after every ten ([query 07](demo/README.md#the-walkthroughs-memory)). The stale-rule check says when a session holds a revision since replaced ([on the public recording](docs/images/app/overseer-guidance.png)); nine headless tests cover its send | Either permission given by a person on film; the stale-rule send in a live run; the model-backed Overseer of the design |
@@ -475,6 +482,7 @@ parent (the stores call that link `MADE_UNDER`), not to anything an agent receiv
 | Size | Built for a task or a week of work: the app limits its stores to about 20,000 entries, its own choice and not a limit of Relate. The build store has 14,740 | Larger histories: two outside repositories hold only commits since 1 September 2025 for that reason |
 
 The full account, with dates and what each check covered: [`docs/status.md`](docs/status.md).
+
 ## Reuse and tools
 
 File-level detail is in [`docs/reuse.md`](docs/reuse.md), and third-party notices in
