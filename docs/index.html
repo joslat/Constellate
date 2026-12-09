@@ -10,7 +10,11 @@
 <meta property="og:title" content="Constellate: the One Harness for your coding agents">
 <meta property="og:description" content="Tell it once. Every agent receives it, the Overseer keeps them on it, only with your permission, and Relate shows who received what.">
 <meta property="og:type" content="website">
-<meta property="og:image" content="images/site/film-poster.jpg">
+<meta property="og:url" content="https://joslat.github.io/Constellate/">
+<meta property="og:image" content="https://joslat.github.io/Constellate/images/site/film-poster.jpg">
+<meta property="og:image:width" content="1280">
+<meta property="og:image:height" content="720">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="icon" type="image/svg+xml" href="images/brand/logo/constellate-mark-small.svg">
 <link rel="stylesheet" href="assets/site.css">
 <link rel="stylesheet" href="assets/home.css">
@@ -270,9 +274,9 @@ RETURN check.rowCount AS rows, artifact.path AS file, session.role AS session, p
        revision.basis AS basis, words.author AS saidBy, words.text AS words</code></pre>
       <p class="answer rise">One row: <b>24 rows · ImportBatch.cs · Fixer · user-stated · you</b> · "The importer must save each row and its checkpoint together."</p>
       <div class="cmd rise">
-        <pre class="code" id="cmd-bash"><code>relate query -d demo/constellate-loop.rl --read-only --markdown &lt; demo/queries/02-path-to-your-words.cypher</code></pre>
+        <pre class="code line" id="cmd-bash"><code>relate query <span class="nw">-d</span> <span class="nw">demo/constellate-loop.rl</span> <span class="nw">--read-only</span> <span class="nw">--markdown</span> &lt; <span class="nw">demo/queries/02-path-to-your-words.cypher</span></code></pre>
         <button class="copy" type="button" data-copy="cmd-bash">Copy</button>
-        <details><summary>In PowerShell 7</summary><pre class="code"><code>Get-Content -Raw demo/queries/02-path-to-your-words.cypher | relate query -d demo/constellate-loop.rl --read-only --markdown</code></pre></details>
+        <details><summary>In PowerShell 7</summary><pre class="code line"><code><span class="nw">Get-Content</span> <span class="nw">-Raw</span> <span class="nw">demo/queries/02-path-to-your-words.cypher</span> | relate query <span class="nw">-d</span> <span class="nw">demo/constellate-loop.rl</span> <span class="nw">--read-only</span> <span class="nw">--markdown</span></code></pre></details>
       </div>
       <p class="go-row rise"><a class="go" href="explore/#loop">Run it in your browser</a> <a class="go" href="relate/">How Constellate uses Relate</a></p>
     </div>

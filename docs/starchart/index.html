@@ -10,6 +10,11 @@
 <meta property="og:title" content="Starchart: a visual language for coding agents at work">
 <meta property="og:description" content="Matter says what, light says who. Every mark Constellate draws, and what it means.">
 <meta property="og:type" content="website">
+<meta property="og:url" content="https://joslat.github.io/Constellate/starchart/">
+<meta property="og:image" content="https://joslat.github.io/Constellate/images/site/guide-starchart.jpg">
+<meta property="og:image:width" content="720">
+<meta property="og:image:height" content="450">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="icon" type="image/svg+xml" href="../images/brand/logo/constellate-mark-small.svg">
 <link rel="stylesheet" href="../assets/site.css">
 <script>document.documentElement.classList.add('js');</script>
@@ -50,6 +55,7 @@
     <ul class="jump" aria-label="On this page">
       <li><a href="#grammar">The grammar</a></li>
       <li><a href="#marks">The marks</a></li>
+      <li><a href="#graph">The Memory graph</a></li>
       <li><a href="#read">Read a picture</a></li>
       <li><a href="#move">See it move</a></li>
       <li><a href="#next">Next, in the design</a></li>
@@ -259,10 +265,10 @@
           <polygon points="176,78 188,90 176,102 164,90" fill="#0f1626" stroke="#ffb600" stroke-width="3" stroke-linejoin="round"/>
         </svg></div>
         <h3>The Overseer's message</h3>
-        <p>The follow-up you would have typed, sent only with your permission, with no limit on messages (it asks you when a
-          lot are needed): violet on your side of the
-          chat, <em>sent on your behalf</em>; on the session's lane, an amber ◆ for each command sent.</p>
-        <p class="seen">In the chat: <img src="../walkthrough/images/legend/chat-overseer.png" width="139" height="30" alt="A violet bubble with a dashed violet line"></p>
+        <p>The follow-up you would have typed, sent only with your permission: violet on your side of the chat,
+          <em>sent on your behalf</em>; on the session's lane, an amber ◆ for each command sent. There is no limit on
+          messages; it stops and asks you when three in a row bring no new tick.</p>
+        <p class="seen">In the chat, on 7 December, when a cap of five still held: <img src="../walkthrough/images/legend/chat-overseer.png" width="139" height="30" alt="A violet bubble with a dashed violet line: Overseer, sent on your behalf, 1 of 5 for this session"></p>
       </li>
       <li class="card">
         <div class="tile"><svg viewBox="0 0 112 112" aria-hidden="true" focusable="false">
@@ -299,21 +305,48 @@
       </li>
       <li class="card">
         <div class="tile"><svg viewBox="0 0 112 112" aria-hidden="true" focusable="false">
-          <path d="M10 52 H84" stroke="#d95926" stroke-width="3" stroke-dasharray="7 5"/>
-          <path d="M92 24 V80" stroke="#7380a2" stroke-width="3"/>
-          <text x="10" y="76" font-family="Inter, Segoe UI, sans-serif" font-size="11" fill="#9299ab">end not reported</text>
+          <path d="M10 48 H84" stroke="#d95926" stroke-width="3" stroke-dasharray="7 5"/>
+          <path d="M92 22 V72" stroke="#7380a2" stroke-width="3"/>
+          <text x="52" y="94" text-anchor="middle" font-family="Inter, Segoe UI, sans-serif" font-size="11" fill="#9299ab">end not reported</text>
         </svg></div>
         <h3>Not reported</h3>
         <p>What was not observed is drawn dashed or said as <em>not reported</em>, and no number is made up. A session
           whose end is not reported runs dashed up to the clock.</p>
         <p class="seen">On the Timeline: <img src="../walkthrough/images/legend/tl-session-open.png" width="112" height="19" alt="An orange dashed line ending at a vertical line"></p>
       </li>
-      <li class="card span2">
+      <li class="card full">
         <div class="tile shot"><img src="../walkthrough/images/legend/hdr-write.png" width="988" height="64" alt="A dot on the arrow into the Relate mark, and the line: Relate, workspace ledger, session Coding 2, tool call recorded"></div>
         <h3>A write, confirmed by Relate</h3>
         <p>In the app's header, each write Relate confirms: a dot runs along the arrow into Relate's mark in the colour
           of who caused it, the mark rings once, and a line names the store and the write. Shown here as the app drew it
           on 7 December.</p>
+      </li>
+      <li class="card full" id="graph">
+        <div class="graph">
+          <figure class="tile graph-shot">
+            <img src="../images/site/starchart-memory-graph.jpg" width="820" height="644" loading="lazy" decoding="async"
+              alt="The Memory graph: four items D, each with its revision R1 current; the task T; recorded words; the session S, Coding 1, in orange, run on Claude Code, which produced PLAN.md; one revision selected, glowing blue, with its relationships in blue">
+          </figure>
+          <div>
+            <h3>In the Memory graph</h3>
+            <p>The same records, as the graph Relate holds. Each kind of node is a circle with a letter, larger with more
+              relationships; each relationship is an arrow from source to target, named in plain words: <em>head</em>,
+              <em>proposed by</em>, <em>derived from</em>. Select a node and it glows, with its relationships, in blue.</p>
+            <ul class="nodes" aria-label="The nodes">
+              <li><img src="../walkthrough/images/legend/g-workspace.png" width="28" height="28" alt=""><b>W</b>the workspace</li>
+              <li><img src="../walkthrough/images/legend/g-task.png" width="28" height="28" alt=""><b>T</b>a task</li>
+              <li><img src="../walkthrough/images/legend/g-decision.png" width="28" height="28" alt=""><b>D</b>an item, by its key</li>
+              <li><img src="../walkthrough/images/legend/g-revision.png" width="28" height="29" alt=""><b>R</b>a revision; amber when replaced or waiting on you</li>
+              <li><img src="../walkthrough/images/legend/g-packet.png" width="28" height="28" alt=""><b>P</b>a packet: what a session was given</li>
+              <li><img src="../walkthrough/images/legend/g-session.png" width="28" height="28" alt=""><b>S</b>a session, in its harness's colour</li>
+              <li><img src="../walkthrough/images/legend/g-harness.png" width="28" height="28" alt=""><b>CC</b>the harness (CP, CX next)</li>
+              <li><img src="../walkthrough/images/legend/g-artifact.png" width="28" height="28" alt=""><b>A</b>a file version</li>
+              <li><span class="glyph" aria-hidden="true"><span class="ok">✓</span><span class="no">×</span></span><b><span class="sr-only">✓ or ×</span></b>a check, passed or failed</li>
+              <li><img src="../walkthrough/images/legend/g-words.png" width="28" height="28" alt=""><b>“</b>recorded words: your sentence</li>
+            </ul>
+            <p class="seen">The memory of the 8 December run, after four approvals: a still of the app, cropped.</p>
+          </div>
+        </div>
       </li>
     </ul>
     <p class="section-note">Also drawn by the app, and not in the live runs pictured here: worktree bands, the hand-over

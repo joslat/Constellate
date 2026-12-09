@@ -98,7 +98,8 @@
     const bokeh = $$('.bokeh i', hero).map((el) => ({ el, d: parseFloat(el.dataset.d) || 6 }));
     const menu = $('.mark-menu', hero);
     let HW = 0, HH = 0, sc = 1, hot = '', hotFocus = false, glintAt = 0, glintLine = null, glintDur = 900, nextGlint = 2600;
-    const wide = () => window.innerWidth >= 760;
+    // The sky with its marks; below 760 px across or 521 px down, home.css shows the marks as a list instead.
+    const wide = () => window.matchMedia('(min-width: 760px) and (min-height: 521px)').matches;
 
     function layout() {
       HW = hero.clientWidth; HH = hero.clientHeight;
@@ -144,7 +145,124 @@
         }
         if (!moved) break;
       }
+      // On a smaller or shorter screen that placement can push a label off the edge or two marks onto each other.
+      // Then the marks are placed again with their labels counted and a clear zone that shrinks until all fits.
+      const tight = wordsBox(box);
+      if (wide() && faults(tight, 0, 0) > 0) {
+        replace(tight);
+        // Still a label cut or two marks on each other: smaller marks.
+        if (faults(tight, 0, 0, false) > 0) { sc = 0.64; for (const n of names) M[n].r = (AT[n][2] / 2) * sc; replace(tight); }
+      }
+      // A line that still runs near the words: the words sit in a pool of the sky's blue (home.css), and the line
+      // fades under it instead of crossing them.
+      hero.classList.toggle('crowded', wide() && uniqueLines().some((ln) => segBoxDist(M[ln.a].sx, M[ln.a].sy, M[ln.b].sx, M[ln.b].sy, tight) < 14));
       for (const n of names) if (M[n].link) M[n].link.style.setProperty('--r', `${Math.round(M[n].r)}px`);
+    }
+
+    // The words' own extent across (not the block's full width), and the block's height down.
+    function wordsBox(box) {
+      const left = hero.getBoundingClientRect().left;
+      let l = Infinity, r = -Infinity;
+      for (const el of text.children) {
+        const range = document.createRange(); range.selectNodeContents(el);
+        const b = range.getBoundingClientRect();
+        if (b.width) { l = Math.min(l, b.left - left); r = Math.max(r, b.right - left); }
+      }
+      return Number.isFinite(l) ? { l: l - 8, t: box.t, r: r + 8, b: box.b } : box;
+    }
+    // A mark and its link's label (with the word shown above it on hover): two boxes at (x, y), and the room both take.
+    function foot(m, x, y) {
+      const lbl = m.link && $('.lbl', m.link), w = lbl ? lbl.offsetWidth : 0, h = lbl ? lbl.offsetHeight : 0, side = m.link ? m.link.dataset.side : '';
+      const mark = { l: x - m.r, r: x + m.r, t: y - m.r, b: y + m.r };
+      const label = side === 'left' ? { l: x - m.r - 14 - w, r: x - m.r - 14, t: y - 26, b: y + h / 2 }
+        : side === 'right' ? { l: x + m.r + 14, r: x + m.r + 14 + w, t: y - 26, b: y + h / 2 }
+        : { l: x - w / 2, r: x + w / 2, t: y + m.r, b: y + m.r + 14 + h };
+      return { l: Math.min(mark.l, label.l), r: Math.max(mark.r, label.r), t: Math.min(mark.t, label.t), b: Math.max(mark.b, label.b), parts: [mark, label] };
+    }
+    const rectGap = (a, b) => Math.hypot(Math.max(b.l - a.r, 0, a.l - b.r), Math.max(b.t - a.b, 0, a.t - b.b));
+    const partsGap = (f, box) => Math.min(...f.parts.map((p) => rectGap(p, box)));
+    const overlap = (a, b, g) => a.l < b.r + g && b.l < a.r + g && a.t < b.b + g && b.t < a.b + g;
+    const partsOverlap = (fa, fb, g) => fa.parts.some((p) => fb.parts.some((q) => overlap(p, q, g)));
+    const uniqueLines = () => lines.filter((ln) => ln.el.classList.contains('ln'));
+    // What is wrong with the placement: a label off the screen, under the header or in the fade at the foot; a mark
+    // or label on the words, or nearer than `clear`; two marks or labels on each other; a line across the words.
+    function faults(box, clear, gap, withLines = true) {
+      let n = 0;
+      const F = names.map((k) => foot(M[k], M[k].sx, M[k].sy));
+      for (const f of F) {
+        if (f.l < 4 || f.r > HW - 4 || f.t < 64 || f.b > HH - 36) n++;
+        if (partsGap(f, box) < Math.max(clear, 1)) n++;
+      }
+      for (let i = 0; i < F.length; i++) for (let j = i + 1; j < F.length; j++) if (partsOverlap(F[i], F[j], gap)) n++;
+      if (withLines) for (const ln of uniqueLines()) if (segBoxDist(M[ln.a].sx, M[ln.a].sy, M[ln.b].sx, M[ln.b].sy, box) < Math.max(clear * 0.4, 12)) n++;
+      return n;
+    }
+    function replace(box) {
+      const B = { l: 12, r: HW - 12, t: 72, b: HH - 48 };
+      const fits = (m, x, y) => { const f = foot(m, x, y); return f.l >= B.l - 0.5 && f.r <= B.r + 0.5 && f.t >= B.t - 0.5 && f.b <= B.b + 0.5; };
+      const fit = (m) => {
+        const f = foot(m, m.sx, m.sy);
+        if (f.l < B.l) m.sx += B.l - f.l; else if (f.r > B.r) m.sx -= f.r - B.r;
+        if (f.t < B.t) m.sy += B.t - f.t; else if (f.b > B.b) m.sy -= f.b - B.b;
+      };
+      // The shortest straight move, across or down, that takes the mark and its label `clear` away from the words.
+      const push = (m, clear) => {
+        const f = foot(m, m.sx, m.sy);
+        const moves = [[box.l - clear - f.r, 0], [box.r + clear - f.l, 0], [0, box.t - clear - f.b], [0, box.b + clear - f.t]];
+        let best = null, bestFit = false, bestD = Infinity;
+        for (const [dx, dy] of moves) {
+          const ok = fits(m, m.sx + dx, m.sy + dy), d = Math.abs(dx) + Math.abs(dy);
+          if ((ok && !bestFit) || (ok === bestFit && d < bestD)) { best = [dx, dy]; bestFit = ok; bestD = d; }
+        }
+        m.sx += best[0]; m.sy += best[1]; fit(m);
+      };
+      // A line too near the words: move one end a step the way that takes the line furthest from them.
+      const ease = (ln, clear) => {
+        let pick = null, far = segBoxDist(M[ln.a].sx, M[ln.a].sy, M[ln.b].sx, M[ln.b].sy, box);
+        for (const end of [ln.a, ln.b]) {
+          const m = M[end];
+          for (const [dx, dy] of [[0, -12], [0, 12], [-12, 0], [12, 0]]) {
+            if (!fits(m, m.sx + dx, m.sy + dy) || partsGap(foot(m, m.sx + dx, m.sy + dy), box) < clear) continue;
+            const o = ln.a === end ? M[ln.b] : M[ln.a];
+            const d = segBoxDist(m.sx + dx, m.sy + dy, o.sx, o.sy, box);
+            if (d > far + 0.5) { far = d; pick = [m, dx, dy]; }
+          }
+        }
+        if (pick) { pick[0].sx += pick[1]; pick[0].sy += pick[2]; }
+        return !!pick;
+      };
+      let best = null, least = Infinity;
+      for (const clear of [96, 80, 64, 52, 40, 30, 22]) {
+        for (const n of names) {
+          const m = M[n];
+          m.sx = AT[n][0] * HW; m.sy = AT[n][1] * HH;
+          if (HW < 1280) m.sx = HW / 2 + (m.sx - HW / 2) * 1.08;
+          fit(m);
+        }
+        for (let k = 0; k < 90; k++) {
+          let moved = false;
+          for (const n of names) if (partsGap(foot(M[n], M[n].sx, M[n].sy), box) < clear - 0.5) { push(M[n], clear); moved = true; }
+          for (const ln of uniqueLines()) {
+            if (segBoxDist(M[ln.a].sx, M[ln.a].sy, M[ln.b].sx, M[ln.b].sy, box) < clear * 0.45 && ease(ln, clear)) moved = true;
+          }
+          // Two marks or labels on each other: apart along the shorter way, half each.
+          for (let i = 0; i < names.length; i++) for (let j = i + 1; j < names.length; j++) {
+            const a = M[names[i]], b = M[names[j]], fa = foot(a, a.sx, a.sy), fb = foot(b, b.sx, b.sy);
+            let p = null, q = null;
+            for (const pa of fa.parts) for (const pb of fb.parts) if (!p && overlap(pa, pb, 14)) { p = pa; q = pb; }
+            if (!p) continue;
+            const ox = Math.min(p.r, q.r) - Math.max(p.l, q.l) + 14, oy = Math.min(p.b, q.b) - Math.max(p.t, q.t) + 14;
+            const sx = Math.sign((q.l + q.r) - (p.l + p.r)) || 1, sy = Math.sign((q.t + q.b) - (p.t + p.b)) || 1;
+            if (ox < oy) { a.sx -= sx * ox / 2; b.sx += sx * ox / 2; } else { a.sy -= sy * oy / 2; b.sy += sy * oy / 2; }
+            fit(a); fit(b); moved = true;
+          }
+          if (!moved) break;
+        }
+        const n = faults(box, clear * 0.9, 6);
+        if (n < least) { least = n; best = names.map((k) => [M[k].sx, M[k].sy]); }
+        if (!n) break;
+      }
+      names.forEach((k, i) => { M[k].sx = best[i][0]; M[k].sy = best[i][1]; });
     }
 
     function segBoxDist(x1, y1, x2, y2, b) {
