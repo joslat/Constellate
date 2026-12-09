@@ -1,0 +1,473 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Memory · Constellate</title>
+<meta name="description" content="Constellate's memory: rules, preferences and practices, kept only when you approve them, in your own words, for a task, a workspace or you. Each view, as the app draws it, and how Relate records which session was given which words.">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#0f1626">
+<meta property="og:title" content="Memory: tell it once, in your words">
+<meta property="og:description" content="Rules, preferences and practices, kept in your words at every level, and the graph Relate holds of who was given what.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://getconstellate.dev/memory/">
+<meta property="og:image" content="https://getconstellate.dev/images/site/memory-page-graph.jpg">
+<meta property="og:image:width" content="1060">
+<meta property="og:image:height" content="530">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/svg+xml" href="../images/brand/logo/constellate-mark-small.svg">
+<link rel="stylesheet" href="../assets/site.css?v=20261209h">
+<script>document.documentElement.classList.add('js');</script>
+<script defer src="../assets/site.js?v=20261209h"></script>
+<style>
+  /* The Memory page: pictures first, a sentence or two each. Marks are Starchart's, in the app's colours. */
+  .mem-figure { margin: 0; }
+  .mem-figure img, .shot { display: block; max-width: 100%; height: auto; border-radius: 10px; border: 1px solid var(--line); background: var(--nc-ground); }
+  .mem-figure > a { display: block; border-radius: 10px; }
+  .mem-figure figcaption, .shot-note { margin-top: 10px; color: var(--text-3); font-size: .9rem; max-width: 62em; }
+  .rels { margin: 16px 0 0; color: var(--text-2); font-size: .95rem; max-width: 60em; }
+  .rels span { display: inline-block; margin: 2px 2px; padding: 0 8px; border-radius: 999px; border: 1px solid var(--line); font: .8rem/1.8 var(--mono); color: var(--text-2); background: var(--nc-ground); }
+  .mark { display: block; width: 44px; height: 44px; flex: none; }
+
+  /* Three kinds */
+  .kinds { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); }
+  .kinds > li { display: flex; flex-direction: column; gap: 8px; }
+  .kinds .head { display: flex; align-items: center; gap: 12px; }
+  .kinds h3 { margin: 0; }
+  .kinds p { margin: 0; color: var(--text-2); }
+  .said { margin: 4px 0 0; padding: 10px 12px; border-left: 2px solid var(--words); border-radius: 0 8px 8px 0; background: var(--nc-ground); color: var(--text); font-size: .95rem; }
+
+  /* Kept only when you approve it */
+  .kept { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); counter-reset: step; }
+  .kept > li { display: flex; flex-direction: column; gap: 10px; counter-increment: step; }
+  .kept .head { display: flex; align-items: center; gap: 12px; }
+  .kept h4 { margin: 0; font-size: 1.05rem; }
+  .kept h4::before { content: counter(step) ". "; color: var(--text-3); }
+  .kept p { margin: 0; color: var(--text-2); font-size: .95rem; }
+  .kept .label { margin: 4px 0 -4px; font: .72rem/1.4 var(--mono); letter-spacing: .06em; text-transform: uppercase; color: var(--text-3); }
+  .kept .shots { margin-top: auto; display: grid; gap: 8px; }
+  .confirm { margin: 12px 0 0; }
+
+  /* The levels, as a ladder */
+  .ladder { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+  .ladder > li {
+    display: grid; grid-template-columns: 52px minmax(0, 1.15fr) minmax(0, 1fr) minmax(0, 1fr); gap: 6px 20px; align-items: start;
+    padding: 14px 16px; border: 1px solid var(--line); border-radius: 12px; background: var(--panel);
+  }
+  .ladder > li.aside { background: transparent; border-color: var(--line-strong); }
+  .ladder .mark { margin-top: 2px; }
+  .ladder h3 { margin: 0 0 2px; font-size: 1.08rem; }
+  .ladder p { margin: 0; color: var(--text-2); font-size: .94rem; }
+  .ladder .k { display: block; font: .7rem/1.5 var(--mono); letter-spacing: .06em; text-transform: uppercase; color: var(--text-3); }
+  .ladder .hexrow { display: inline-flex; gap: 3px; margin-top: 6px; }
+  .ladder .hexrow svg { width: 20px; height: 20px; display: block; }
+  .ladder .hexrow .gap { width: 10px; }
+  @media (max-width: 820px) {
+    .ladder > li { grid-template-columns: 44px minmax(0, 1fr); }
+    .ladder > li > div:nth-child(n+3) { grid-column: 2; }
+  }
+
+  /* The same key */
+  .samekey { display: grid; gap: 16px 28px; margin-top: 18px; }
+  @media (min-width: 900px) { .samekey { grid-template-columns: minmax(0, 1fr) minmax(0, 470px); align-items: start; } }
+  .samekey .tile { padding: 14px; max-width: 560px; }
+  .samekey .tile svg { display: block; width: 100%; height: auto; }
+  .samekey p { color: var(--text-2); margin: 0 0 10px; }
+  .samekey .app-says { margin: 12px 0 0; font-size: .9rem; color: var(--text-3); }
+
+  /* The other views: a picture, and beside it what it shows */
+  .media { --w: 1.75fr; display: grid; gap: 12px 28px; margin-top: 36px; }
+  @media (min-width: 900px) { .media { grid-template-columns: minmax(0, var(--w)) minmax(15em, 1fr); align-items: start; } }
+  .media > a { display: block; border-radius: 10px; justify-self: start; max-width: 100%; }
+  .media h3 { margin: 0 0 8px; }
+  .media p { margin: 0 0 10px; color: var(--text-2); }
+  .media .seen, .shot-note { color: var(--text-3); font-size: .88rem; }
+  img.native { width: auto; max-width: 100%; }
+
+  /* How a session receives it */
+  .tools { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); }
+  .tools .card h3 { font-family: var(--mono); font-size: 1rem; }
+  .tools .card p { color: var(--text-2); }
+  .chain { list-style: none; margin: 18px 0 0; padding: 16px; display: flex; flex-wrap: wrap; align-items: center; gap: 10px 8px;
+    border-radius: 12px; border: 1px solid var(--nc-line); background: var(--nc-ground); }
+  .chain .node { display: inline-flex; align-items: center; gap: 10px; color: var(--text); font-size: .95rem; }
+  .chain .node small { display: block; color: var(--text-3); font-size: .8rem; }
+  .chain .rel { font: .78rem/1.3 var(--mono); color: var(--r-blue); white-space: nowrap; padding: 0 4px; }
+  .chain .rel.g { color: var(--r-green); }
+  .chain .rel::after { content: " \2192"; font-family: var(--sans); font-weight: 700; }
+  @media (max-width: 640px) {
+    .chain { flex-direction: column; align-items: flex-start; }
+    .chain .rel { padding-left: 14px; }
+    .chain .rel::after { content: " \2193"; }
+  }
+  .seen-row { display: grid; gap: 14px 24px; margin-top: 18px; }
+  @media (min-width: 760px) { .seen-row { grid-template-columns: minmax(0, 334px) minmax(0, 1fr); align-items: start; } }
+  .seen-row figure { margin: 0; }
+  .seen-row figcaption { margin-top: 8px; color: var(--text-3); font-size: .88rem; }
+  .points { margin: 0; padding: 0 0 0 1.2em; display: grid; gap: 8px; color: var(--text-2); }
+  .points strong { color: var(--text); }
+  .tl-delivery { display: inline-block; vertical-align: middle; height: 30px; width: auto; border-radius: 4px; border: 1px solid var(--line); background: var(--nc-ground); }
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the content</a>
+<canvas id="dust" aria-hidden="true"></canvas>
+<div class="discs" aria-hidden="true"><i style="--c:#3987e5;--o:.16;left:8%;top:30%;width:90px;height:90px" data-f=".05"></i><i style="--c:#8fe3e8;--o:.12;left:86%;top:22%;width:70px;height:70px" data-f=".08"></i><i style="--c:#c3c2b7;--o:.1;left:72%;top:74%;width:64px;height:64px" data-f=".03"></i><i style="--c:#8fcb62;--o:.12;left:18%;top:82%;width:76px;height:76px" data-f=".1"></i></div>
+
+<div class="page">
+<header class="top">
+  <a class="brand" href="../"><svg viewBox="3 6 50 50" aria-hidden="true"><path d="M44.8 46.8 L24.5 48.5 L14.5 32 L24.5 15.5 L44.8 17.2" fill="none" stroke="#f0efec" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/><rect x="39.6" y="41.6" width="10.4" height="10.4" rx="2.6" fill="#0f1626" stroke="#0ca30c" stroke-width="2.4"/><path d="M42.4 46.9 L44.2 48.8 L47.3 44.9" fill="none" stroke="#0ca30c" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="24.5" cy="48.5" r="4.4" fill="#0f1626" stroke="#c3c2b7" stroke-width="2.4"/><polygon points="23,32 18.75,39.36 10.25,39.36 6,32 10.25,24.64 18.75,24.64" fill="#14284a" stroke="#3987e5" stroke-width="2.6" stroke-linejoin="round"/><polygon points="24.5,9.1 30.9,15.5 24.5,21.9 18.1,15.5" fill="#0f1626" stroke="#f0efec" stroke-width="2.4" stroke-linejoin="round"/><circle cx="24.5" cy="15.5" r="1.7" fill="#f0efec"/><circle cx="44.8" cy="17.2" r="4.8" fill="#0f1626" stroke="#ffffff" stroke-width="2.6"/><circle cx="44.8" cy="17.2" r="1.8" fill="#ffffff"/></svg>Constellate</a>
+  <button class="menu-btn" type="button" aria-expanded="false" aria-controls="site-nav">Menu</button>
+  <nav id="site-nav" aria-label="Site">
+    <ul>
+      <li><a href="../get-started/">Get started</a></li>
+      <li><a href="../starchart/">Starchart</a></li>
+      <li><a href="../memory/" aria-current="page">Memory</a></li>
+      <li><a href="../overseer/">Overseer</a></li>
+      <li><a href="../architecture/">Architecture</a></li>
+      <li><a href="../relate/">Relate</a></li>
+      <li><a href="../explore/?repo=relate">Explorer</a></li>
+      <li><a href="https://github.com/joslat/Constellate">GitHub</a></li>
+    </ul>
+    <button class="sky-toggle" id="sky-toggle" type="button" aria-pressed="false" hidden><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3.5 2v8M8.5 2v8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg><span class="label">Pause</span></button>
+  </nav>
+</header>
+
+<main id="main">
+  <div class="wrap page-head">
+    <p class="eyebrow">Shared memory, at every level</p>
+    <h1>Memory</h1>
+    <p class="tagline">Tell it once, in your words.</p>
+    <p class="lede">A rule, a preference or a practice you state is proposed by the session and kept only when you approve
+      it, <strong>word for word</strong>. Relate holds it as a graph: what is kept, at which level, which session was
+      given which words, and what it made.</p>
+    <ul class="jump" aria-label="On this page">
+      <li><a href="#graph">The graph</a></li>
+      <li><a href="#kinds">Three kinds</a></li>
+      <li><a href="#levels">Four levels</a></li>
+      <li><a href="#views">The other views</a></li>
+      <li><a href="#receive">How a session receives it</a></li>
+      <li><a href="#where">Where it lives</a></li>
+    </ul>
+  </div>
+
+  <section id="graph" class="wrap" aria-labelledby="graph-title">
+    <h2 id="graph-title">The graph</h2>
+    <p class="lead-in">Open Memory and choose Graph: the memory as the graph Relate holds. Every item and its revisions,
+      the packet each session received, what each one made, and the words an item came from. A larger node has more
+      relationships; click one for its card.</p>
+    <figure class="mem-figure">
+      <a href="../images/app/memory-graph.png"><img src="../images/site/memory-page-graph.jpg" width="1060" height="530" loading="lazy" decoding="async"
+        alt="The Memory graph of the recorded run: the workspace Checkpoint Lab, two rules, Importer recovery rule and Summary export format, with their revisions R1 replaced, R1 current and R2 current; four sessions, Importer, Control, Proposer and Fixer, in Claude Code's orange, each with the packet it received; the files they wrote; and the check Passed, 24 rows, with its card open"></a>
+      <figcaption>The recorded run of 18 November, replayed in the app: two rules, one with its first revision replaced;
+        four Claude Code sessions, each with the packet it received; the files they wrote; and the check that passed with
+        24 rows, its card open. A capture of 5 December, cropped.</figcaption>
+    </figure>
+    <ul class="nodes" aria-label="The nodes" style="margin-top:18px">
+      <li><img src="../walkthrough/images/legend/g-workspace.png" width="28" height="28" alt=""><b>W</b>the workspace</li>
+      <li><img src="../walkthrough/images/legend/g-task.png" width="28" height="28" alt=""><b>T</b>a task</li>
+      <li><img src="../walkthrough/images/legend/g-decision.png" width="28" height="28" alt=""><b>D</b>an item, by its key</li>
+      <li><img src="../walkthrough/images/legend/g-revision.png" width="28" height="29" alt=""><b>R</b>a revision: its words at one moment</li>
+      <li><img src="../walkthrough/images/legend/g-packet.png" width="28" height="28" alt=""><b>P</b>a packet: what a session was given</li>
+      <li><img src="../walkthrough/images/legend/g-session.png" width="28" height="28" alt=""><b>S</b>a session, in its harness's colour</li>
+      <li><img src="../walkthrough/images/legend/g-harness.png" width="28" height="28" alt=""><b>CC</b>the harness, Claude Code</li>
+      <li><img src="../walkthrough/images/legend/g-artifact.png" width="28" height="28" alt=""><b>A</b>a file version</li>
+      <li><span class="glyph" aria-hidden="true"><span class="ok">✓</span><span class="no">×</span></span><b><span class="sr-only">✓ or ×</span></b>a check, passed or failed</li>
+      <li><img src="../walkthrough/images/legend/g-words.png" width="28" height="28" alt=""><b>“</b>recorded words: your sentence</li>
+    </ul>
+    <p class="rels">Each arrow is a relationship Relate stores, named in plain words:
+      <span>has task</span><span>has decision</span><span>head</span><span>includes</span><span>received</span><span>works on</span><span>run on</span><span>proposed by</span><span>derived from</span><span>produced</span><span>checked against</span></p>
+    <p class="go-row" style="margin-top:16px"><a class="go" href="../explore/#loop">Replay the recorded run in your browser</a>
+      <a class="go" href="../starchart/#graph">Every mark, in Starchart</a></p>
+  </section>
+
+  <section id="kinds" class="wrap" aria-labelledby="kinds-title">
+    <h2 id="kinds-title">Three kinds of item</h2>
+    <p class="lead-in">Each item is a rule, a preference or a practice, named by its key. Its words are yours.</p>
+    <ul class="kinds">
+      <li class="card">
+        <div class="head"><svg class="mark" viewBox="0 0 44 44" aria-hidden="true" focusable="false"><polygon points="22,6 38,22 22,38 6,22" fill="#0f1626" stroke="#f0efec" stroke-width="2.6" stroke-linejoin="round"/><circle cx="22" cy="22" r="3.8" fill="#c3c2b7"/></svg><h3>Rule</h3></div>
+        <p>A decision about how the project is built: its language, a library, its database.</p>
+        <p class="said">This project is built with Relate: the recipes and ingredients live in a Relate graph, queried with Cypher.</p>
+      </li>
+      <li class="card">
+        <div class="head"><svg class="mark" viewBox="0 0 44 44" aria-hidden="true" focusable="false"><polygon points="22,6 38,22 22,38 6,22" fill="#0f1626" stroke="#f0efec" stroke-width="2.6" stroke-linejoin="round"/><circle cx="22" cy="22" r="3.8" fill="#c3c2b7"/></svg><h3>Preference</h3></div>
+        <p>What you like in the work.</p>
+        <p class="said">I like code that follows DRY, KISS and SRP.</p>
+      </li>
+      <li class="card">
+        <div class="head"><svg class="mark" viewBox="0 0 44 44" aria-hidden="true" focusable="false"><polygon points="22,6 38,22 22,38 6,22" fill="#0f1626" stroke="#f0efec" stroke-width="2.6" stroke-linejoin="round"/><circle cx="22" cy="22" r="3.8" fill="#c3c2b7"/></svg><h3>Practice</h3></div>
+        <p>A way of working.</p>
+        <p class="said">Every part gets a unit test, and the whole page gets an integration test.</p>
+      </li>
+    </ul>
+    <p class="section-note">The three sentences are the owner's, said once in the brief of the live walkthrough of 7 December
+      2026. Lessons, a fourth kind kept with the check or session they were learned from, are designed and not built yet.</p>
+
+    <h3 style="margin-top:40px">Kept only when you approve it</h3>
+    <ol class="kept" aria-label="From proposal to item">
+      <li class="card">
+        <div class="head"><svg class="mark" viewBox="0 0 44 44" aria-hidden="true" focusable="false"><polygon points="22,6 38,22 22,38 6,22" fill="none" stroke="#ffb600" stroke-width="2.6" stroke-dasharray="5 4" stroke-linejoin="round"/></svg><h4>The session proposes</h4></div>
+        <p>You say it in the brief or the chat. The session proposes it with <code>propose_revision</code>, its kind and
+          your words. Not approved: on its lane it is dashed and amber.</p>
+        <div class="shots"><img class="shot" src="../images/site/memory-page-proposal.png" width="310" height="200" loading="lazy" decoding="async"
+          alt="The proposal in the Inspector: task-html-plain-js-no-build, Proposal at the selected time, not approved; For this task: one HTML page and plain JavaScript modules, with no build step; Basis: agent-inferred"></div>
+      </li>
+      <li class="card">
+        <div class="head"><svg class="mark" viewBox="0 0 44 44" aria-hidden="true" focusable="false"><circle cx="22" cy="22" r="13" fill="none" stroke="#f0efec" stroke-width="2.6"/><circle cx="22" cy="22" r="4.6" fill="#f0efec"/></svg><h4>You approve, in your words</h4></div>
+        <p>In the composer, your sentence becomes the item, word for word. No agent and no model can approve: the
+          sessions have no tool that does.</p>
+        <div class="shots"><p class="label">Composer · rule approval for this task</p><img class="shot" src="../images/site/memory-page-sentence.png" width="326" height="62" loading="lazy" decoding="async"
+          alt="The composer's box with the sentence typed: For this task: one HTML page and plain JavaScript modules, with no build step."></div>
+      </li>
+      <li class="card">
+        <div class="head"><svg class="mark" viewBox="0 0 44 44" aria-hidden="true" focusable="false"><polygon points="22,6 38,22 22,38 6,22" fill="#0f1626" stroke="#f0efec" stroke-width="2.6" stroke-linejoin="round"/><circle cx="22" cy="22" r="3.8" fill="#c3c2b7"/></svg><h4>It is kept</h4></div>
+        <p>Approved by you, proposed by the session. Relate confirms the write in the app's header.</p>
+        <div class="shots"><img class="shot" src="../images/site/memory-page-approved.png" width="306" height="208" loading="lazy" decoding="async"
+          alt="The item in the Inspector after the approval: For this task: one HTML page and plain JavaScript modules, with no build step; Approved by you, proposed by Coding 1, 20:12 UTC"></div>
+      </li>
+    </ol>
+    <p class="confirm"><img class="shot native" src="../images/site/memory-page-relate-line.png" width="526" height="34" loading="lazy" decoding="async"
+      alt="The header: Relate's mark, Shared memory, and the line Relate, workspace ledger, revision 1 of task-html-plain-js-no-build approved"></p>
+    <p class="shot-note">One item, from proposal to approval, in the live walkthrough of 7 December 2026: stills of the app,
+      cropped. Last, the header a moment after the approval.</p>
+  </section>
+
+  <section id="levels" class="wrap" aria-labelledby="levels-title">
+    <h2 id="levels-title">Four levels, and which one wins</h2>
+    <p class="lead-in">An item is kept for one task, for the workspace, or for you. A session's own level is its chat, and
+      what it was given and made.</p>
+    <ul class="ladder">
+      <li>
+        <svg class="mark" viewBox="0 0 44 44" aria-hidden="true" focusable="false"><polygon points="39,22 30.5,36.7 13.5,36.7 5,22 13.5,7.3 30.5,7.3" fill="#0f1626" stroke="#d95926" stroke-width="2.6" stroke-linejoin="round"/><text x="22" y="26" text-anchor="middle" font-family="JetBrains Mono, Consolas, monospace" font-weight="700" font-size="11" fill="#f0efec">CC</text></svg>
+        <div><h3>Session</h3><p>Its own chat, and what it received and made. No item is kept for one session only.</p></div>
+        <div><span class="k">Kept in</span><p>The chat: Claude Code, on this computer, when you tick <em>Keep this chat</em>. What it received and made: the workspace ledger.</p></div>
+        <div><span class="k">Given to</span><p>That session.</p></div>
+      </li>
+      <li>
+        <svg class="mark" viewBox="0 0 44 44" aria-hidden="true" focusable="false"><rect x="6" y="14" width="32" height="16" rx="8" fill="none" stroke="#f0efec" stroke-width="2.6"/></svg>
+        <div><h3>Task</h3><p>What you say holds for this task only.</p></div>
+        <div><span class="k">Kept in</span><p>The workspace ledger. Never written to <code>.mind/</code>.</p></div>
+        <div><span class="k">Given to</span><p>The sessions of that task.</p>
+          <span class="hexrow" aria-hidden="true"><svg viewBox="0 0 20 20"><polygon points="18,10 14,16.9 6,16.9 2,10 6,3.1 14,3.1" fill="#0f1626" stroke="#d95926" stroke-width="1.8"/></svg><svg viewBox="0 0 20 20"><polygon points="18,10 14,16.9 6,16.9 2,10 6,3.1 14,3.1" fill="#0f1626" stroke="#d95926" stroke-width="1.8"/></svg></span></div>
+      </li>
+      <li>
+        <svg class="mark" viewBox="0 0 44 44" aria-hidden="true" focusable="false"><circle cx="22" cy="22" r="14" fill="#0f1626" stroke="#c3c2b7" stroke-width="2.4"/><text x="22" y="26.5" text-anchor="middle" font-family="JetBrains Mono, Consolas, monospace" font-weight="700" font-size="12" fill="#f0efec">W</text></svg>
+        <div><h3>Workspace</h3><p>The project's own items.</p></div>
+        <div><span class="k">Kept in</span><p>The workspace ledger, and <code>.mind/</code> in the repository, in Git.</p></div>
+        <div><span class="k">Given to</span><p>Every session in the workspace.</p>
+          <span class="hexrow" aria-hidden="true"><svg viewBox="0 0 20 20"><polygon points="18,10 14,16.9 6,16.9 2,10 6,3.1 14,3.1" fill="#0f1626" stroke="#d95926" stroke-width="1.8"/></svg><svg viewBox="0 0 20 20"><polygon points="18,10 14,16.9 6,16.9 2,10 6,3.1 14,3.1" fill="#0f1626" stroke="#d95926" stroke-width="1.8"/></svg><svg viewBox="0 0 20 20"><polygon points="18,10 14,16.9 6,16.9 2,10 6,3.1 14,3.1" fill="#0f1626" stroke="#d95926" stroke-width="1.8"/></svg><svg viewBox="0 0 20 20"><polygon points="18,10 14,16.9 6,16.9 2,10 6,3.1 14,3.1" fill="#0f1626" stroke="#d95926" stroke-width="1.8"/></svg></span></div>
+      </li>
+      <li>
+        <svg class="mark" viewBox="0 0 44 44" aria-hidden="true" focusable="false"><circle cx="22" cy="22" r="13" fill="none" stroke="#f0efec" stroke-width="2.6"/><circle cx="22" cy="22" r="4.6" fill="#f0efec"/></svg>
+        <div><h3>Personal</h3><p>Your own items: <strong>Keep as a personal rule…</strong> on a workspace item you approved.</p></div>
+        <div><span class="k">Kept in</span><p>Your home store, <code>~/.constellate/home</code>, outside every repository.</p></div>
+        <div><span class="k">Given to</span><p>Sessions in every workspace you open live, as read-only copies, never written to <code>.mind/</code>.</p>
+          <span class="hexrow" aria-hidden="true"><svg viewBox="0 0 20 20"><polygon points="18,10 14,16.9 6,16.9 2,10 6,3.1 14,3.1" fill="#0f1626" stroke="#d95926" stroke-width="1.8"/></svg><svg viewBox="0 0 20 20"><polygon points="18,10 14,16.9 6,16.9 2,10 6,3.1 14,3.1" fill="#0f1626" stroke="#d95926" stroke-width="1.8"/></svg><i class="gap"></i><svg viewBox="0 0 20 20"><polygon points="18,10 14,16.9 6,16.9 2,10 6,3.1 14,3.1" fill="#0f1626" stroke="#d95926" stroke-width="1.8"/></svg><svg viewBox="0 0 20 20"><polygon points="18,10 14,16.9 6,16.9 2,10 6,3.1 14,3.1" fill="#0f1626" stroke="#d95926" stroke-width="1.8"/></svg><i class="gap"></i><svg viewBox="0 0 20 20"><polygon points="18,10 14,16.9 6,16.9 2,10 6,3.1 14,3.1" fill="#0f1626" stroke="#d95926" stroke-width="1.8"/></svg><svg viewBox="0 0 20 20"><polygon points="18,10 14,16.9 6,16.9 2,10 6,3.1 14,3.1" fill="#0f1626" stroke="#d95926" stroke-width="1.8"/></svg></span></div>
+      </li>
+      <li class="aside">
+        <svg class="mark" viewBox="0 0 44 44" aria-hidden="true" focusable="false"><circle cx="22" cy="22" r="14" fill="#0f1626" stroke="#9299ab" stroke-width="2.4"/><text x="22" y="26.5" text-anchor="middle" font-family="JetBrains Mono, Consolas, monospace" font-weight="700" font-size="12" fill="#9299ab">D</text></svg>
+        <div><h3>And Git history, read-only</h3><p>Agent instructions as Git recorded them: this repository's build, and
+          Relate's, goose's and browser-use's.</p></div>
+        <div><span class="k">Kept in</span><p>Single-file Relate stores derived from Git. Not a workspace ledger.</p></div>
+        <div><span class="k">Given to</span><p>No session. Read in the app's replay, with the Cypher it ran.</p></div>
+      </li>
+    </ul>
+
+    <div class="samekey">
+      <div>
+        <h3>The same key at two levels</h3>
+        <p><strong>Local beats general.</strong> When your personal memory and the workspace hold an item with the same
+          key, sessions there are given the workspace's item; a task's own item comes first in the same way, for that
+          task's sessions. The personal card then says <em>Overridden by the workspace's</em> key <em>· not given here</em>.</p>
+        <p>Inside one workspace a key names one item: a task cannot take a workspace's key, or another task's.</p>
+        <div class="tile"><svg viewBox="0 0 440 214" role="img" aria-labelledby="samekey-title">
+          <title id="samekey-title">Your personal item and the workspace's item have the same key. A delivery line runs from the workspace's item to the session; your personal item, greyed, is not given here.</title>
+          <polygon points="52,24 74,46 52,68 30,46" fill="#0f1626" stroke="#9299ab" stroke-width="2.6" stroke-linejoin="round"/><circle cx="52" cy="46" r="3.8" fill="#9299ab"/>
+          <text x="92" y="41" font-family="Inter, Segoe UI, sans-serif" font-size="15" fill="#c3c2b7">Your personal item</text>
+          <text x="92" y="62" font-family="Inter, Segoe UI, sans-serif" font-size="14" fill="#ffb600">not given here</text>
+          <polygon points="52,124 74,146 52,168 30,146" fill="#0f1626" stroke="#f0efec" stroke-width="2.6" stroke-linejoin="round"/><circle cx="52" cy="146" r="3.8" fill="#c3c2b7"/>
+          <path d="M80 146 H350" stroke="#8a97b8" stroke-width="1.8"/>
+          <text x="214" y="137" text-anchor="middle" font-family="JetBrains Mono, Consolas, monospace" font-size="12" fill="#c3c2b7">delivery</text>
+          <text x="30" y="198" font-family="Inter, Segoe UI, sans-serif" font-size="15" fill="#c3c2b7">The workspace's item, same key</text>
+          <polygon points="404,146 393,165 371,165 360,146 371,127 393,127" fill="#0f1626" stroke="#d95926" stroke-width="2.6" stroke-linejoin="round"/>
+          <text x="382" y="150.5" text-anchor="middle" font-family="JetBrains Mono, Consolas, monospace" font-weight="700" font-size="12" fill="#f0efec">CC</text>
+          <text x="382" y="198" text-anchor="middle" font-family="Inter, Segoe UI, sans-serif" font-size="15" fill="#c3c2b7">session</text>
+        </svg></div>
+      </div>
+      <figure class="mem-figure">
+        <img class="native" src="../images/site/memory-page-keep-text.png" width="420" height="84" loading="lazy" decoding="async"
+          alt="It will be kept in the home store at ~\.constellate\home. The home store is outside this workspace's repository. Keeping these words changes nothing in the workspace. Each workspace you open live gets a read-only copy for its sessions; where a workspace item uses the same key, the workspace's item is given instead. The copy is never written to .mind/.">
+        <figcaption>The app says it where you keep an item as personal, in the dialog <strong>Keep as a personal
+          rule</strong> (8 December 2026, shown whole below). At the Personal scope it reads: <em>a workspace item with
+          the same key comes first.</em></figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section id="views" class="wrap" aria-labelledby="views-title">
+    <h2 id="views-title">The other views</h2>
+    <p class="lead-in">Choose a scope, Workspace, Task, Session or Personal, and a layout, List, Graph or Mixed. Select
+      anything and the Inspector shows it.</p>
+    <figure class="mem-figure">
+      <a href="../walkthrough/images/interface/memory-list-keep-personal.png"><img src="../images/site/memory-page-list.jpg" width="1200" height="600" loading="lazy" decoding="async"
+        alt="Memory as a list at the Workspace scope: four cards, a Preference, a Rule and a Practice shared through .mind/, and a Rule kept for one task, each approved by you and proposed by Coding 1; above them Show replaced, Pin rule and Keep as a personal rule…; the dialog Keep as a personal rule is open on the practice"></a>
+      <figcaption><strong>List.</strong> Each item as a card: its kind, its level, its key, who approved and proposed it,
+        and your words. <strong>Show replaced</strong> keeps replaced revisions in the list; <strong>Pin rule</strong>
+        keeps the selected revision in the working store; <strong>Keep as a personal rule…</strong> is open on the
+        practice. After four approvals, 8 December 2026.</figcaption>
+    </figure>
+    <div class="media">
+      <a href="../walkthrough/images/19-memory-mixed.png"><img class="shot" src="../images/site/memory-page-mixed.jpg" width="1100" height="699" loading="lazy" decoding="async"
+        alt="Memory in the Mixed layout: the graph on the left, with the project rule's revision R1 selected and glowing; on the right its records, Workspace, Task, Session, Harness, Revisions, Decisions, Recorded words, and under Selection the revision's words, State approved, Basis user-stated"></a>
+      <div>
+        <h3>Mixed</h3>
+        <p>The graph beside its records, Nodes or Relationships, and the selected one's details: here the project rule's
+          revision, your words, approved, user-stated.</p>
+        <p class="seen">7 December 2026, after the first session. The numbers are the walkthrough's callouts.</p>
+      </div>
+    </div>
+    <div class="media" style="--w:728px">
+      <a href="../walkthrough/images/17-memory-session.png"><img class="shot native" src="../images/site/memory-page-session.png" width="728" height="224" loading="lazy" decoding="async"
+        alt="Memory at the Session scope, as records: the task, Coding 1 Session, Claude Code Harness, Coding 1 delivery Packet twice, PLAN.md Coding 1 File version"></a>
+      <div>
+        <h3>Session, as records</h3>
+        <p>What one session was given and made: Coding 1, its harness, its two packets, and <code>PLAN.md</code>.
+          <strong>Records</strong> lists the graph's records instead of the items; <strong>Rules</strong> switches back.
+          The Task scope does the same for a task.</p>
+        <p class="seen">7 December 2026.</p>
+      </div>
+    </div>
+    <div class="media" style="--w:775px">
+      <a href="../walkthrough/images/15-memory-personal.png"><img class="shot native" src="../images/site/memory-page-personal.png" width="775" height="150" loading="lazy" decoding="async"
+        alt="Memory at the Personal scope: two personal rules, I like code that follows DRY, KISS and SRP, and Every part gets a unit test, and the whole page gets an integration test, each with its promoted revision"></a>
+      <div>
+        <h3>Personal</h3>
+        <p>Your home store: your personal items, each with its promoted revision, and the workspaces it has seen.</p>
+        <p class="seen">7 December 2026.</p>
+      </div>
+    </div>
+    <div class="media">
+      <a href="../images/app/git-history-relate.png"><img class="shot" src="../images/site/memory-page-git.jpg" width="1100" height="642" loading="lazy" decoding="async"
+        alt="Memory at the Git history scope on outside/relate.rl: Agent instructions in Git history, read-only stores derived from Git commits, not the workspace ledger; the graph of Relate's own agent rules and the folders their commits touched, with Show the Cypher"></a>
+      <div>
+        <h3>Git history</h3>
+        <p>In the replay, a fifth scope: agent instructions as Git recorded them, read-only, with the Cypher it ran. Here,
+          Relate's own repository. No session, agent or person is recorded in these stores.</p>
+        <p class="seen">A still of the app, cropped.</p>
+      </div>
+    </div>
+    <div class="media" style="--w:284px">
+      <img class="shot native" src="../images/site/memory-page-inspector.png" width="284" height="580" loading="lazy" decoding="async"
+        alt="The Inspector on the practice testing-unit-and-integration: its words, Practice, approved by you, proposed by Coding 1; The approved sentence; Give to session…; Propose retraction…; Proposed by Session Coding 1; From Relate, Show the Cypher, Run on the store; Observation, Connected ledger, Observed">
+      <div>
+        <h3>The item's card</h3>
+        <p>Select a card or a node, and the Inspector shows the item: its key, its words, its kind, who approved and
+          proposed it, and, under <strong>From Relate</strong>, the Cypher behind what is drawn.</p>
+        <p><strong>Give to session…</strong> sends its exact words to a session as a new turn. <strong>Propose
+          retraction…</strong> opens a form for your reason.</p>
+        <p class="shot-note">The Inspector on the practice, 8 December 2026.</p>
+        <p class="go-row"><a class="go" href="https://github.com/joslat/Constellate/blob/main/docs/walkthrough/README.md#9-the-memory-in-the-list-mixed-and-graph-views">Walk along with me, part 9: the memory</a></p>
+      </div>
+    </div>
+  </section>
+
+  <section id="receive" class="wrap" aria-labelledby="receive-title">
+    <h2 id="receive-title">How a session receives it</h2>
+    <p class="lead-in">Each Claude Code session Constellate starts to work on a task is told, before it changes files, to
+      list what is kept for that task and read what applies. It reaches the memory through tools on this computer, and
+      none of them approves.</p>
+    <div class="tools">
+      <div class="card">
+        <h3>list_decisions</h3>
+        <p>The keys for the task: each item's kind, level and state. No words, and no delivery recorded.</p>
+      </div>
+      <div class="card">
+        <h3>read_decision</h3>
+        <p>One item's current words. The ledger records the delivery.</p>
+      </div>
+    </div>
+    <ul class="chain" aria-label="A delivery, as Relate stores it">
+      <li class="node"><svg class="mark" viewBox="0 0 44 44" aria-hidden="true" focusable="false"><polygon points="39,22 30.5,36.7 13.5,36.7 5,22 13.5,7.3 30.5,7.3" fill="#0f1626" stroke="#d95926" stroke-width="2.6" stroke-linejoin="round"/><text x="22" y="26" text-anchor="middle" font-family="JetBrains Mono, Consolas, monospace" font-weight="700" font-size="11" fill="#f0efec">CC</text></svg><span>Session<small>who was given it</small></span></li>
+      <li class="rel">RECEIVED</li>
+      <li class="node"><svg class="mark" viewBox="0 0 44 44" aria-hidden="true" focusable="false"><polygon points="9,12 35,12 22,34" fill="#0f1626" stroke="#f0efec" stroke-width="2.6" stroke-linejoin="round"/></svg><span>Packet<small>the delivery</small></span></li>
+      <li class="rel g">INCLUDES</li>
+      <li class="node"><svg class="mark" viewBox="0 0 44 44" aria-hidden="true" focusable="false"><polygon points="22,6 38,22 22,38 6,22" fill="#0f1626" stroke="#f0efec" stroke-width="2.6" stroke-linejoin="round"/><circle cx="22" cy="22" r="3.8" fill="#c3c2b7"/></svg><span>Revision<small>the words it was given</small></span></li>
+      <li class="rel">DERIVED_FROM</li>
+      <li class="node"><svg class="mark" viewBox="0 0 44 44" aria-hidden="true" focusable="false"><circle cx="22" cy="22" r="13" fill="none" stroke="#f0efec" stroke-width="2.6"/><circle cx="22" cy="22" r="4.6" fill="#f0efec"/></svg><span>Your sentence<small>for an item you approved</small></span></li>
+    </ul>
+    <p class="shot-note">A delivery, as Relate stores it, in Starchart's marks; the relationships are in Relate's colours.</p>
+    <div class="seen-row">
+      <figure>
+        <img class="shot" src="../images/site/memory-page-calls.png" width="334" height="130" loading="lazy" decoding="async"
+          alt="Tool calls in a session's chat: list_decisions, Read, read_decision, read_decision, each with when it was called and returned">
+        <figcaption>Coding 1's chat, 7 December: <code>list_decisions</code>, a file read, then <code>read_decision</code>
+          twice, for the preference and the practice from personal memory. It proposed only the other two.</figcaption>
+      </figure>
+      <ul class="points">
+        <li>Each delivery is a ▽ on the session's lane in the Timeline: <img class="tl-delivery" src="../walkthrough/images/legend/tl-delivery.png" width="64" height="30" alt="Delivery +3 above a white triangle"> counts four at once.</li>
+        <li><strong>Told nothing about them.</strong> The walkthrough's third session had an instruction that said nothing
+          about rules or practices. It received four: the project rule, the task's item, the preference and the practice.</li>
+        <li><strong>Give to session…</strong> sends an item's exact words as a new turn, recorded as a delivery sent by you.</li>
+        <li>A delivery records that the words were given before the session wrote. It does not prove the model followed them.</li>
+        <li>When a session stops with steps open, <a href="../overseer/">the Overseer</a>'s follow-up quotes the practices,
+          preferences and task items it received, and is sent only with your permission.</li>
+      </ul>
+    </div>
+    <p class="section-note">Measured on 8 December 2026: ten real Claude Code sessions on the same brief, five with four
+items in memory and five with none. With them, 5 of 5 wrote unit tests; without, 1 of 5.</p>
+  </section>
+
+  <section id="where" class="wrap" aria-labelledby="where-title">
+    <h2 id="where-title">Where it lives</h2>
+    <p class="lead-in">In Relate stores, and nowhere else.</p>
+    <ul class="uses-list">
+      <li>
+        <img class="rmark" src="../images/brand/relate/relate-face.svg" width="36" height="27" alt="Relate">
+        <h3>The workspace ledger</h3>
+        <p><code>.relate/</code> in the repository you work on: a Relate directory store, held by <code>relate serve</code>
+          and reached over Bolt on 127.0.0.1. Every item, revision, proposal, approval and delivery.</p>
+        <p class="how">One writer, the mind host, with fixed Cypher and parameters. Not in Git.</p>
+      </li>
+      <li>
+        <img class="rmark" src="../images/brand/relate/relate-face.svg" width="36" height="27" alt="Relate">
+        <h3><code>.mind/</code></h3>
+        <p>The workspace's approved items and your sentences, in Relate's Markdown store format. They travel with
+          <code>git clone</code> and are reviewed in a pull request.</p>
+        <p class="how">Items kept for one task, and copies of your personal items, are never written here.</p>
+      </li>
+      <li>
+        <img class="rmark" src="../images/brand/relate/relate-face.svg" width="36" height="27" alt="Relate">
+        <h3>Your home store</h3>
+        <p><code>~/.constellate/home</code>: a Relate directory store outside every repository, written by the app. Your
+          personal items, and the workspaces it has seen.</p>
+        <p class="how">Not in Git. Each workspace you open live gets a read-only copy in its ledger.</p>
+      </li>
+      <li>
+        <img class="rmark" src="../images/brand/relate/relate-face.svg" width="36" height="27" alt="Relate">
+        <h3>A snapshot you can query</h3>
+        <p><code>demo/walkthrough.rl</code>: the walkthrough's ledger, cloned with <code>relate clone</code> after the run.
+          Ask it what is kept at each level:</p>
+        <pre class="code line"><code>relate query <span class="nw">-d</span> <span class="nw">demo/walkthrough.rl</span> <span class="nw">--read-only</span> <span class="nw">--markdown</span> &lt; <span class="nw">demo/queries/06-shared-memory-by-level.cypher</span></code></pre>
+      </li>
+    </ul>
+    <p class="go-row" style="margin-top:18px"><a class="go" href="../relate/">How Constellate uses Relate</a>
+      <a class="go" href="../relate/#levels">Memory at every level, as a store you can query</a></p>
+  </section>
+</main>
+
+<footer class="site">
+  <div class="wrap">
+    <a class="brand" href="../"><img src="../images/brand/logo/constellate-mark-medium.svg" width="26" height="26" alt="">Constellate</a>
+    <p>Constellate by Jose Luis Latorre Millas. Starchart designed by him, with help from Claude and other AI models in
+      polishing its visual metaphors.</p>
+    <p>Licensed under the <a href="https://github.com/joslat/Constellate/blob/main/LICENSE">Apache License 2.0</a>. An
+      entry for the <a href="https://relate.devpost.com/">Relate by Neo4j hackathon 2026</a>. Relate and its mark belong to
+      Neo4j; here they name the database Constellate is built on, and the mark is shown unmodified.</p>
+    <p>This page sets no cookies, loads no third-party script and counts no visits. The sky behind it is decoration in
+      Starchart's shapes; it pauses with the button at the top and stays still when your system asks for less motion.</p>
+  </div>
+</footer>
+</div>
+</body>
+</html>

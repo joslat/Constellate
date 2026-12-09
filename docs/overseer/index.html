@@ -1,0 +1,662 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Overseer · Constellate</title>
+<meta name="description" content="The Overseer, on a leash: when a coding session stops with steps of its plan open, it sends the follow-up you would have typed, quoting the practices you approved, only under a permission you give. What it does in each case, how it uses your memory, which level wins, and what it never does.">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#0f1626">
+<meta property="og:title" content="The Overseer: it keeps your sessions going, on a leash">
+<meta property="og:description" content="The next step, three questions and your practices, quoted. A fixed template, no model, and only with your permission.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://getconstellate.dev/overseer/">
+<meta property="og:image" content="https://getconstellate.dev/images/app/overseer-follow-up-9dec-crop.png">
+<meta property="og:image:width" content="440">
+<meta property="og:image:height" content="436">
+<meta name="twitter:card" content="summary">
+<link rel="icon" type="image/svg+xml" href="../images/brand/logo/constellate-mark-small.svg">
+<link rel="stylesheet" href="../assets/site.css?v=20261209h">
+<script>document.documentElement.classList.add('js');</script>
+<script defer src="../assets/site.js?v=20261209h"></script>
+<style>
+/* The Overseer page. Its pieces only, in the site's variables and Starchart's colours: violet and dashed for the
+   Overseer, orange for Claude Code, white for you, amber for what needs your eye, red for a failure. */
+.ov-ui { display: inline-block; padding: 1px 9px; border: 1px solid var(--line-strong); border-radius: 6px; background: var(--raised);
+  color: var(--text); font-size: .9em; font-weight: 600; line-height: 1.55; }
+.ov-path { margin: 0 0 8px; font: .74rem/1.5 var(--mono); letter-spacing: .05em; text-transform: uppercase; color: var(--text-3); }
+.ov-tags { margin: 8px 0 0; }
+.ov-tags .tag { margin: 0 6px 0 0; }
+.ov-note { margin: 14px 0 0; max-width: 52em; color: var(--text-3); font-size: .92rem; }
+
+/* In one picture: a cycle of four, then the real message beside it */
+.ov-picture { display: grid; gap: 28px; align-items: start; }
+@media (min-width: 960px) { .ov-picture { grid-template-columns: minmax(0, 1fr) minmax(0, 360px); gap: 36px; } }
+.ov-cycle { list-style: none; margin: 0; padding: 0; display: grid; gap: 44px; grid-template-columns: minmax(0, 1fr); }
+.ov-cycle > li { position: relative; display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.ov-cycle .tile { height: 120px; }
+.ov-cycle .tile svg { width: 100%; height: 112px; }
+.ov-cycle h3 { margin: 0; font-size: 1.05rem; }
+.ov-cycle p { margin: 0; color: var(--text-2); font-size: .95rem; }
+.ov-num { display: inline-grid; place-items: center; width: 24px; height: 24px; margin-right: 8px; border-radius: 50%;
+  border: 1.5px solid var(--line-strong); font: 700 .76rem/1 var(--mono); color: var(--text); vertical-align: 2px; }
+.ov-cycle > li::after { content: "\2193"; position: absolute; left: 0; right: 0; bottom: -44px; height: 44px; display: grid; place-items: center;
+  font: 700 1.3rem/1 var(--sans); color: var(--nc-muted); }
+.ov-cycle > li:last-child::after { content: none; }
+@media (min-width: 700px) {
+  .ov-cycle { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 44px 52px; }
+  .ov-cycle > li:nth-child(3) { grid-column: 2; grid-row: 2; }
+  .ov-cycle > li:nth-child(4) { grid-column: 1; grid-row: 2; }
+  .ov-cycle > li:nth-child(1)::after { content: "\2192"; left: auto; right: -52px; top: 0; bottom: auto; width: 52px; height: 120px; }
+  .ov-cycle > li:nth-child(3)::after { content: "\2190"; left: -52px; right: auto; top: 0; bottom: auto; width: 52px; height: 120px; }
+  .ov-cycle > li:nth-child(4)::after { content: "\2191"; top: -44px; bottom: auto; }
+}
+.ov-again { display: flex; align-items: flex-start; gap: 14px; margin: 26px 0 0; padding: 14px 16px; border: 1.5px dashed var(--nc-violet);
+  border-radius: 12px; background: rgba(162, 139, 245, .07); }
+.ov-again svg { flex: none; width: 34px; height: 34px; margin-top: 2px; }
+.ov-again p { margin: 0; color: var(--text-2); }
+.ov-again strong { color: var(--text); }
+.ov-shot img { display: block; width: 100%; height: auto; border-radius: 10px; border: 1px solid var(--line); background: var(--nc-ground); }
+.ov-shot { margin: 0; }
+@media (min-width: 960px) { .ov-shot { position: sticky; top: calc(var(--header-h) + 16px); } }
+.ov-tl { margin-top: 22px; }
+.ov-shot figcaption { margin-top: 10px; color: var(--text-3); font-size: .9rem; }
+
+/* Its words: the template, with its slots */
+.tpl { margin: 0; font-size: 1.04rem; line-height: 2; color: var(--text-2); max-width: 56em; }
+.slot { padding: 2px 6px; border: 1.5px dashed var(--nc-violet); border-radius: 6px; background: rgba(162, 139, 245, .14); color: var(--text);
+  -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+.slot small { margin-left: 5px; font: 600 .66rem/1 var(--mono); letter-spacing: .05em; text-transform: uppercase; color: var(--nc-violet); white-space: nowrap; }
+.tpl-key { list-style: none; margin: 16px 0 0; padding: 14px 0 0; border-top: 1px solid var(--line); display: flex; flex-wrap: wrap; gap: 8px 22px;
+  font-size: .92rem; color: var(--text-2); }
+.tpl-key li { display: inline-flex; align-items: center; gap: 8px; }
+.tpl-key .sw { width: 30px; height: 16px; border-radius: 4px; flex: none; }
+.tpl-key .sw.fixed { background: var(--raised); border: 1px solid var(--line-strong); }
+.tpl-key .sw.fill { background: rgba(162, 139, 245, .14); border: 1.5px dashed var(--nc-violet); }
+
+/* The leash */
+.ov-leash { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 440px), 1fr)); }
+.ov-leash > li { display: flex; flex-direction: column; gap: 8px; }
+.ov-leash h3 { margin: 0; }
+.ov-leash p { margin: 0; color: var(--text-2); }
+.ov-leash .ui-row { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 10px; }
+.ov-leash .ui-row span.what { color: var(--text-3); font-size: .9rem; }
+.ov-leash figure { margin: 4px 0 0; }
+.ov-leash figure img { display: block; max-width: 100%; height: auto; border-radius: 8px; border: 1px solid var(--line); background: var(--nc-ground); }
+.ov-leash figcaption { margin-top: 6px; color: var(--text-3); font-size: .85rem; }
+/* The line with Take back is wide and short: on a phone it keeps a readable size and scrolls in its own frame. */
+.bar-shot { overflow-x: auto; border-radius: 8px; }
+@media (max-width: 559px) { .ov-leash .bar-shot img { width: 560px; max-width: none; } }
+
+/* When it acts: four places it shows */
+.ov-seen { display: grid; gap: 14px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 460px), 1fr)); }
+.ov-seen > .card { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.ov-seen h3 { margin: 0; }
+.ov-seen p { margin: 0; color: var(--text-2); }
+.ov-bubble { display: grid; gap: 14px; align-items: start; }
+@media (min-width: 560px) { .ov-bubble { grid-template-columns: minmax(0, 260px) minmax(0, 1fr); } }
+.ov-bubble img { display: block; width: 100%; height: auto; border-radius: 8px; }
+.anat { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; font-size: .93rem; color: var(--text-2); }
+.anat b { display: block; color: var(--nc-violet); font-weight: 600; }
+.ov-lines { margin: 0; padding: 12px 14px; border-radius: 8px; border: 1px solid var(--nc-line); background: var(--nc-ground); display: grid; gap: 8px;
+  font: .84rem/1.45 var(--mono); color: var(--nc-text-2); }
+.ov-lines .h { color: var(--nc-muted); letter-spacing: .06em; font-size: .74rem; }
+.ov-lines .o { color: var(--nc-text); }
+.ov-mark { display: flex; align-items: center; gap: 12px; }
+.ov-mark img { flex: none; width: 44px; height: 44px; border-radius: 6px; border: 1px solid var(--line); }
+.ov-wide img { display: block; width: 100%; height: auto; border-radius: 8px; border: 1px solid var(--line); }
+.ov-wide { margin: 0; }
+.ov-wide figcaption { margin-top: 6px; color: var(--text-3); font-size: .85rem; }
+.ov-q td:nth-child(2) { font-family: var(--mono); font-size: .84rem; }
+@media (min-width: 560px) { .ov-q td:first-child, .ov-q td:last-child { white-space: nowrap; } }
+@media (max-width: 559px) { table.data.ov-q th, table.data.ov-q td { padding: 8px 6px; } table.data.ov-q th { letter-spacing: .02em; } }
+
+/* Case by case */
+.ov-cases { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr)); }
+.ov-cases > li { display: grid; grid-template-columns: 52px minmax(0, 1fr); gap: 6px 14px; align-content: start; }
+.ov-cases .ico { grid-row: span 3; width: 52px; height: 52px; display: grid; place-items: center; border-radius: 10px; background: var(--nc-ground); border: 1px solid var(--nc-line); }
+.ov-cases .ico svg { width: 44px; height: 44px; }
+.ov-cases .when { margin: 0; font-weight: 650; color: var(--text); line-height: 1.4; }
+.ov-cases .does { margin: 0; color: var(--text-2); font-size: .95rem; }
+.ov-cases .tag { justify-self: start; margin: 2px 0 0; }
+.ov-cases q { color: var(--text); }
+.ov-cases > li.ov-case-fig { display: block; padding: 0; overflow: hidden; }
+.ov-case-fig figure { margin: 0; }
+.ov-case-fig img { display: block; width: 100%; height: auto; background: var(--nc-ground); border-bottom: 1px solid var(--line); }
+.ov-case-fig figcaption { padding: 10px 14px 14px; color: var(--text-3); font-size: .86rem; }
+
+/* Your memory, quoted */
+.chip-key { list-style: none; margin: 0 0 14px; padding: 0; display: flex; flex-wrap: wrap; gap: 8px 20px; font-size: .9rem; color: var(--text-2); }
+.chip-key li { display: inline-flex; align-items: center; gap: 8px; }
+.chip { display: inline-block; padding: 1px 10px; border-radius: 999px; font-size: .84rem; line-height: 1.6; white-space: nowrap; }
+.chip.q { border: 1.5px solid var(--nc-violet); color: var(--text); background: rgba(162, 139, 245, .14); }
+.chip.n { border: 1.5px dashed color-mix(in srgb, var(--text-2) 55%, transparent); color: var(--text-3); }
+.rungs { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr)); }
+.rungs > li { display: flex; flex-direction: column; gap: 8px; }
+.rungs h3 { margin: 0; font-size: 1.05rem; }
+.rungs p { margin: 0; color: var(--text-2); font-size: .93rem; }
+.rungs .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.rungs .as { margin-top: auto; padding-top: 8px; border-top: 1px solid var(--line); font-size: .88rem; color: var(--text-3); }
+.rungs .as code { display: inline-block; margin-top: 4px; overflow-wrap: normal; }
+.recv { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.recv li { display: grid; grid-template-columns: 26px minmax(0, 1fr); gap: 2px 12px; align-items: start; padding: 10px 12px;
+  border-radius: 10px; border: 1px solid var(--line); background: var(--panel); }
+.recv li.not { border-style: dashed; background: transparent; }
+.recv svg { width: 26px; height: 26px; grid-row: span 2; }
+.recv .w { margin: 0; color: var(--text); }
+.recv li.not .w { color: var(--text-3); }
+.recv .m { margin: 0; display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: center; font-size: .85rem; color: var(--text-3); }
+.ov-example { margin-top: 22px; display: grid; gap: 10px; }
+.ov-example h3 { margin: 0; }
+
+/* Which level wins */
+.ovr { display: grid; gap: 14px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 440px), 1fr)); align-items: start; }
+.ovr .card { display: flex; flex-direction: column; gap: 12px; }
+.ovr h3 { margin: 0; }
+.ovr .row { display: grid; grid-template-columns: 34px minmax(0, 1fr); gap: 2px 12px; align-items: start; }
+.ovr .row svg { width: 34px; height: 34px; grid-row: span 2; }
+.ovr .row b { font-weight: 650; color: var(--text); }
+.ovr .row p { margin: 0; color: var(--text-2); font-size: .93rem; }
+.ovr .row.lose p, .ovr .row.lose b { color: var(--text-3); }
+.ovr ul { margin: 0; padding: 0 0 0 1.1em; display: grid; gap: 8px; color: var(--text-2); font-size: .95rem; }
+.ovr ul strong { color: var(--text); }
+
+/* What it never does */
+.ov-never-next { margin: 16px 0 0; max-width: 56em; color: var(--text-3); font-size: .93rem; }
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the content</a>
+<canvas id="dust" aria-hidden="true"></canvas>
+<div class="discs" aria-hidden="true"><i style="--c:#a28bf5;--o:.14;left:8%;top:30%;width:90px;height:90px" data-f=".05"></i><i style="--c:#8fe3e8;--o:.12;left:86%;top:22%;width:70px;height:70px" data-f=".08"></i><i style="--c:#c3c2b7;--o:.1;left:72%;top:74%;width:64px;height:64px" data-f=".03"></i><i style="--c:#d95926;--o:.1;left:18%;top:82%;width:76px;height:76px" data-f=".1"></i></div>
+
+<div class="page">
+<header class="top">
+  <a class="brand" href="../"><svg viewBox="3 6 50 50" aria-hidden="true"><path d="M44.8 46.8 L24.5 48.5 L14.5 32 L24.5 15.5 L44.8 17.2" fill="none" stroke="#f0efec" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/><rect x="39.6" y="41.6" width="10.4" height="10.4" rx="2.6" fill="#0f1626" stroke="#0ca30c" stroke-width="2.4"/><path d="M42.4 46.9 L44.2 48.8 L47.3 44.9" fill="none" stroke="#0ca30c" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="24.5" cy="48.5" r="4.4" fill="#0f1626" stroke="#c3c2b7" stroke-width="2.4"/><polygon points="23,32 18.75,39.36 10.25,39.36 6,32 10.25,24.64 18.75,24.64" fill="#14284a" stroke="#3987e5" stroke-width="2.6" stroke-linejoin="round"/><polygon points="24.5,9.1 30.9,15.5 24.5,21.9 18.1,15.5" fill="#0f1626" stroke="#f0efec" stroke-width="2.4" stroke-linejoin="round"/><circle cx="24.5" cy="15.5" r="1.7" fill="#f0efec"/><circle cx="44.8" cy="17.2" r="4.8" fill="#0f1626" stroke="#ffffff" stroke-width="2.6"/><circle cx="44.8" cy="17.2" r="1.8" fill="#ffffff"/></svg>Constellate</a>
+  <button class="menu-btn" type="button" aria-expanded="false" aria-controls="site-nav">Menu</button>
+  <nav id="site-nav" aria-label="Site">
+    <ul>
+      <li><a href="../get-started/">Get started</a></li>
+      <li><a href="../starchart/">Starchart</a></li>
+      <li><a href="../memory/">Memory</a></li>
+      <li><a href="../overseer/" aria-current="page">Overseer</a></li>
+      <li><a href="../architecture/">Architecture</a></li>
+      <li><a href="../relate/">Relate</a></li>
+      <li><a href="../explore/?repo=relate">Explorer</a></li>
+      <li><a href="https://github.com/joslat/Constellate">GitHub</a></li>
+    </ul>
+    <button class="sky-toggle" id="sky-toggle" type="button" aria-pressed="false" hidden><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3.5 2v8M8.5 2v8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg><span class="label">Pause</span></button>
+  </nav>
+</header>
+
+<main id="main">
+  <div class="wrap page-head">
+    <p class="eyebrow">On a leash</p>
+    <h1>The Overseer</h1>
+    <p class="tagline">It keeps your sessions going on your plan, because you said it may.</p>
+    <p class="lede">When a Claude Code session that Constellate started stops with steps of its plan still open, the Overseer
+      sends the follow-up you would have typed: the next step, three questions, and the practices you approved, quoted
+      word for word. <strong>It is not a model.</strong> It fills a fixed template from <code>PLAN.md</code> and from the
+      ledger, and it sends only under a permission you give.</p>
+    <ul class="jump" aria-label="On this page">
+      <li><a href="#picture">In one picture</a></li>
+      <li><a href="#words">Its words</a></li>
+      <li><a href="#leash">The leash</a></li>
+      <li><a href="#seen">When it acts</a></li>
+      <li><a href="#cases">Case by case</a></li>
+      <li><a href="#memory">Your memory, quoted</a></li>
+      <li><a href="#wins">Which one wins</a></li>
+      <li><a href="#never">What it never does</a></li>
+    </ul>
+  </div>
+
+  <section id="picture" class="wrap" aria-labelledby="picture-title">
+    <h2 id="picture-title">In one picture</h2>
+    <p class="lead-in">A session stops. The Overseer sends the next step and quotes your practices. The session takes it
+      and ticks it. And again, after each stop, while your permission holds.</p>
+    <div class="ov-picture">
+      <div>
+        <ol class="ov-cycle">
+          <li>
+            <div class="tile"><svg viewBox="0 0 220 112" aria-hidden="true" focusable="false">
+              <polygon points="72,56 60,76.8 36,76.8 24,56 36,35.2 60,35.2" fill="#0f1626" stroke="#d95926" stroke-width="3" stroke-linejoin="round"/>
+              <text x="48" y="61" text-anchor="middle" font-family="JetBrains Mono, Consolas, monospace" font-weight="700" font-size="14" fill="#f0efec">CC</text>
+              <g font-family="JetBrains Mono, Consolas, monospace" font-size="13">
+                <text x="100" y="30" font-size="11" fill="#9299ab">PLAN.md</text>
+                <text x="100" y="52" fill="#f0efec">- [x] 1</text>
+                <text x="100" y="70" fill="#f0efec">- [x] 2</text>
+                <text x="100" y="88" fill="#9299ab">- [ ] 3</text>
+              </g>
+            </svg></div>
+            <h3><span class="ov-num" aria-hidden="true">1</span>A session stops</h3>
+            <p>Its turn ends with steps of <code>PLAN.md</code> still open, as lines that read <code>- [ ]</code>.</p>
+          </li>
+          <li>
+            <div class="tile"><svg viewBox="0 0 220 112" aria-hidden="true" focusable="false">
+              <rect x="10" y="11" width="200" height="90" rx="10" fill="#2e2548" stroke="#a28bf5" stroke-width="1.8" stroke-dasharray="5 4"/>
+              <text x="22" y="31" font-family="Inter, Segoe UI, sans-serif" font-size="11" fill="#a28bf5">Overseer · sent on your behalf</text>
+              <g font-family="Inter, Segoe UI, sans-serif" font-size="12.5" fill="#f0efec">
+                <text x="22" y="52">Next: step 3: …</text>
+                <text x="22" y="70">KISS, DRY, SRP? Tests?</text>
+                <text x="22" y="88" fill="#c3c2b7">- Practice: …</text>
+              </g>
+            </svg></div>
+            <h3><span class="ov-num" aria-hidden="true">2</span>The Overseer drafts</h3>
+            <p>The open steps, the next one's words, three questions, and the practices the session received.</p>
+          </li>
+          <li>
+            <div class="tile"><svg viewBox="0 0 220 112" aria-hidden="true" focusable="false">
+              <circle cx="32" cy="38" r="13" fill="none" stroke="#f0efec" stroke-width="3"/><circle cx="32" cy="38" r="4.5" fill="#f0efec"/>
+              <text x="32" y="70" text-anchor="middle" font-family="JetBrains Mono, Consolas, monospace" font-size="10" fill="#c3c2b7">you</text>
+              <text x="62" y="24" font-family="JetBrains Mono, Consolas, monospace" font-size="10" fill="#a28bf5">your permission</text>
+              <path d="M48 38 C 96 38, 112 86, 146 86" fill="none" stroke="#a28bf5" stroke-width="2" stroke-dasharray="5 4"/>
+              <path d="M96 86 H208" stroke="#d95926" stroke-width="5" stroke-linecap="round"/>
+              <polygon points="160,74 172,86 160,98 148,86" fill="#0f1626" stroke="#ffb600" stroke-width="3" stroke-linejoin="round"/>
+            </svg></div>
+            <h3><span class="ov-num" aria-hidden="true">3</span>Sent on your behalf</h3>
+            <p>Only under your permission. Recorded in the ledger, then sent: an amber ◆ on the session's lane.</p>
+          </li>
+          <li>
+            <div class="tile"><svg viewBox="0 0 220 112" aria-hidden="true" focusable="false">
+              <polygon points="68,40 58,57.3 38,57.3 28,40 38,22.7 58,22.7" fill="#0f1626" stroke="#d95926" stroke-width="3" stroke-linejoin="round"/>
+              <text x="48" y="44.5" text-anchor="middle" font-family="JetBrains Mono, Consolas, monospace" font-weight="700" font-size="12" fill="#f0efec">CC</text>
+              <path d="M48 57.3 V74" stroke="#9299ab" stroke-width="1.5"/>
+              <circle cx="48" cy="84" r="9" fill="none" stroke="#c3c2b7" stroke-width="2.5"/>
+              <text x="62" y="88" font-family="JetBrains Mono, Consolas, monospace" font-size="10.5" fill="#c3c2b7">PLAN.md</text>
+              <g font-family="JetBrains Mono, Consolas, monospace" font-size="13">
+                <text x="130" y="48" fill="#f0efec">- [x] 3</text>
+                <text x="130" y="68" fill="#9299ab">- [ ] 4</text>
+                <text x="130" y="88" fill="#9299ab">- [ ] 5</text>
+              </g>
+            </svg></div>
+            <h3><span class="ov-num" aria-hidden="true">4</span>The session ticks it</h3>
+            <p>It takes the step and ticks it in <code>PLAN.md</code>, as it was told at launch. A tick is what the session
+              wrote; Constellate does not check the work.</p>
+          </li>
+        </ol>
+        <div class="ov-again">
+          <svg viewBox="0 0 34 34" aria-hidden="true" focusable="false"><path d="M27 12 A11 11 0 1 0 28 20" fill="none" stroke="#a28bf5" stroke-width="2.6" stroke-linecap="round"/><path d="M28.5 5.5 L27.3 12.4 L20.6 11" fill="none" stroke="#a28bf5" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <p><strong>Under a standing permission, again after each stop, until every step is ticked.</strong> Then it stops
+            by itself. There is no limit on messages; when three in a row bring no new tick, it stops and asks you.</p>
+        </div>
+        <figure class="ov-wide ov-tl">
+          <a href="../walkthrough/images/30-every-step-ticked.png"><img src="../walkthrough/images/30-every-step-ticked.png" width="1000" height="594" loading="lazy" decoding="async"
+            alt="Coding 2's lane on the Timeline: three amber diamonds, the Overseer's three follow-ups, then the files it wrote, tests among them; the walkthrough's caption: Every step of PLAN.md ticked. The Overseer sent three follow-ups, then stopped by itself."></a>
+          <figcaption>On the Timeline, in the live run of 7 December, with the walkthrough's callouts: three follow-ups, each
+            an amber ◆ on Coding 2's lane, then every step ticked, and it stopped by itself.</figcaption>
+        </figure>
+      </div>
+      <figure class="ov-shot">
+        <a href="../images/app/overseer-follow-up-9dec.png"><img src="../images/app/overseer-follow-up-9dec.png" width="540" height="1190" loading="lazy" decoding="async"
+          alt="The session's chat: its report, node --test gave 18 passed and 0 failed; then the Overseer's violet message with a dashed border, sent on your behalf under your workspace permission, message 1 for this session: You stopped with step 10 open, its questions, the next step and the practices and rules the session received; then the session's tool calls, list_decisions, Read, Edit integration.test.js, Bash, Edit PLAN.md; then its answer: Yes, the plan is done. Both new steps are ticked in PLAN.md."></a>
+        <figcaption>All four, in a live run on 9 December, on the build that ships: the session stops with step 10 open, the
+          Overseer's message 1 for this session, the session's tool calls (it ticks <code>PLAN.md</code>), and its answer.
+          A still of the app's Conversation tab.</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section id="words" class="wrap" aria-labelledby="words-title">
+    <h2 id="words-title">Its words: a fixed template</h2>
+    <p class="lead-in">No model writes the follow-up. Its sentences are fixed in Constellate's contract, and only the
+      slots change. The ledger checks each recorded message against the template, and refuses a quote the session was not
+      given. Here is the follow-up of 7 December, word for word, with its slots marked.</p>
+    <div class="card">
+      <p class="tpl">You stopped with <span class="slot">steps 3, 4 and 5<small>PLAN.md</small></span> open. Are you done
+        with the plan? Is the code simple, without repetition, one job per part (KISS, DRY, SRP)? Where are the unit and
+        integration tests? Next: step <span class="slot">3<small>first open step</small></span>: <span class="slot">UI
+        module and `index.html`: ingredient checkboxes, a recipe list that updates on each tick; plain JS modules, no build
+        step<small>its words, PLAN.md</small></span>.<br>
+        Practices and rules you received:<br>
+        - Personal practice: <span class="slot">Every part gets a unit test, and the whole page gets an integration
+        test.<small>ledger</small></span><br>
+        - Personal preference: <span class="slot">I like code that follows DRY, KISS and SRP.<small>ledger</small></span><br>
+        - For this task, rule: <span class="slot">For this task: one HTML page and plain JavaScript modules, with no build
+        step.<small>ledger</small></span></p>
+      <ul class="tpl-key" aria-label="Key">
+        <li><span class="sw fixed" aria-hidden="true"></span>Fixed words, the same every time</li>
+        <li><span class="sw fill" aria-hidden="true"></span>Filled in from <code>PLAN.md</code> or from the ledger</li>
+      </ul>
+    </div>
+    <p class="ov-note">With no rule among the items the heading reads <em>Practices you received:</em>, and with none
+      current, <em>none current.</em> The label before each item says where it came from (<a href="#memory">below</a>).</p>
+  </section>
+
+  <section id="leash" class="wrap" aria-labelledby="leash-title">
+    <h2 id="leash-title">The leash</h2>
+    <p class="lead-in">It sends only under a permission you give, and you can take it back. A permission for a workspace
+      is an event in that workspace's ledger, in Relate, not a saved choice.</p>
+    <ul class="ov-leash">
+      <li class="card">
+        <p class="ov-path">Settings (⚙ or Ctrl+,) › The Overseer › In this workspace</p>
+        <h3>Once, for the workspace</h3>
+        <div class="ui-row"><span class="ov-ui">Let the Overseer keep sessions going in this workspace</span></div>
+        <p>Every session Constellate starts here: when it stops with plan steps open, the follow-up goes by itself.</p>
+        <figure>
+          <img src="../images/site/overseer-page-settings.png" width="412" height="116" loading="lazy" decoding="async"
+            alt="Settings, The Overseer, In this workspace: Not given here. The Overseer sends only when you press Send or Keep going. And the button: Let the Overseer keep sessions going in this workspace">
+          <figcaption>Before the press, in the live run of 7 December. The amber outline is the walkthrough's pointer.</figcaption>
+        </figure>
+        <p class="ov-tags"><span class="tag now">seen live</span></p>
+      </li>
+      <li class="card">
+        <p class="ov-path">The Inspector, on a session › Overseer · plan</p>
+        <h3>For one session</h3>
+        <div class="ui-row"><span class="ov-ui">Send</span><span class="what">this draft, once</span></div>
+        <div class="ui-row"><span class="ov-ui">Keep going until every step is ticked</span><span class="what">the next draft
+          after each stop</span></div>
+        <p>The card shows the draft, word for word, before anything is sent. <em>Revoke permission</em> ends a Keep going.</p>
+        <p class="ov-tags"><span class="tag now">Keep going: seen live</span><span class="tag">Send: built and tested</span></p>
+      </li>
+      <li class="card">
+        <p class="ov-path">Settings › The Overseer</p>
+        <h3>For every workspace</h3>
+        <div class="ui-row"><span class="ov-ui">For every workspace: let the Overseer keep sessions going</span></div>
+        <p>A switch, off by default, saved on this machine. A workspace that opens with no permission of its own is given
+          one, recorded there as <em>from your general settings</em>. Only you can turn it on, here: no environment
+          variable sets it.</p>
+        <p class="ov-tags"><span class="tag">built and tested</span></p>
+      </li>
+      <li class="card">
+        <p class="ov-path">Under each view's title, while it holds</p>
+        <h3>Take it back</h3>
+        <figure>
+          <div class="bar-shot"><img src="../walkthrough/images/legend/bar-overseer.png" width="828" height="52" loading="lazy" decoding="async"
+            alt="The line under the view's title: Overseer · keeps sessions going in this workspace · given here ·, and the button Take back"></div>
+          <figcaption>The line, as the app drew it on 7 December, enlarged.</figcaption>
+        </figure>
+        <p><em>Take back</em> ends it in this workspace. <em>Stop for this session</em>, on the Inspector's card, ends it
+          for one session.</p>
+        <p class="ov-tags"><span class="tag">built and tested</span></p>
+      </li>
+    </ul>
+    <p class="ov-note">Each follow-up is a turn of that session, on your own Claude Code sign-in. In the live runs of 7 and
+      9 December, a script operated the app and gave the workspace permission, on the owner's instruction.</p>
+  </section>
+
+  <section id="seen" class="wrap" aria-labelledby="seen-title">
+    <h2 id="seen-title">When it acts on your behalf</h2>
+    <p class="lead-in">Every message says who sent it, for whom and under which permission, in four places.</p>
+    <div class="ov-seen">
+      <div class="card">
+        <h3>In the chat: violet, on your side</h3>
+        <div class="ov-bubble">
+          <a href="../images/app/overseer-follow-up-9dec.png"><img src="../images/app/overseer-follow-up-9dec-crop.png" width="440" height="436" loading="lazy" decoding="async"
+            alt="The Overseer's message: a violet bubble with a dashed border, headed Overseer · sent on your behalf · under your workspace permission · message 1 for this session, and under it Claude reported a successful turn"></a>
+          <ol class="anat">
+            <li><b>Overseer</b>who wrote it</li>
+            <li><b>sent on your behalf</b>for whom. After Send or Keep going, the heading ends here</li>
+            <li><b>under your workspace permission</b>the one you gave in Settings</li>
+            <li><b>message 1 for this session</b>its place among those it sent this session by itself. No "of": there
+              is no limit</li>
+          </ol>
+        </div>
+      </div>
+      <div class="card">
+        <h3>In the Inspector</h3>
+        <p>Which permission, and what was recorded of the turn it started.</p>
+        <div class="ov-lines" role="group" aria-label="The Inspector's lines">
+          <span class="h">SESSION COMMANDS</span>
+          <span class="o">Overseer plan follow-up authorized · under your workspace permission, message 1 for this session</span>
+          <span>Claude acknowledged the follow-up</span>
+          <span>Claude reported a successful turn</span>
+        </div>
+        <p>Under Keep going it reads <em>· keep going, message 2</em>; after Send, <em>authorized once</em>.</p>
+      </div>
+      <div class="card">
+        <h3>On the Timeline: an amber ◆</h3>
+        <div class="ov-mark"><img src="../walkthrough/images/legend/tl-command.png" width="110" height="110" loading="lazy" decoding="async"
+          alt="An amber diamond on an orange lane"><p>A command sent to the session, on its lane. Amber marks any command
+          sent; in these runs, the Overseer's follow-ups. Under the lane, a row of amber diamonds for what was recorded
+          of each.</p></div>
+        <p>A click on the ◆, with the Conversation tab open, takes the chat to its message.</p>
+      </div>
+      <div class="card">
+        <h3>In Relate: the ledger keeps each one</h3>
+        <p>Each follow-up is a session command with its permission and the turn's result. Query 07 on that run's own
+          store, <code>demo/walkthrough.rl</code>, returns seven rows; here by session:</p>
+        <div class="table-wrap">
+          <table class="data ov-q">
+            <thead><tr><th scope="col">Session</th><th scope="col">Follow-ups</th><th scope="col">Sent</th><th scope="col">Result</th></tr></thead>
+            <tbody>
+              <tr><td>Coding 2</td><td>71 · 92 · 112</td><td>by itself, under your workspace permission</td><td>turn-succeeded</td></tr>
+              <tr><td>Coding 3</td><td>163 · 188 · 213 · 229</td><td>by itself, under your workspace permission</td><td>turn-succeeded</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="ov-note" style="margin:0">Follow-ups by their place in the ledger; every row's result is
+          <code style="white-space:nowrap">turn-succeeded</code>.</p>
+        <p>The run log keeps a line for each message and each stop, never its words.</p>
+        <p class="go-row"><a class="go" href="https://github.com/joslat/Constellate/blob/main/demo/README.md#the-walkthroughs-memory">Run query 07 yourself</a></p>
+      </div>
+    </div>
+  </section>
+
+  <section id="cases" class="wrap" aria-labelledby="cases-title">
+    <h2 id="cases-title">Case by case</h2>
+    <p class="lead-in">What happens, and what the Overseer does. <span class="tag now">seen live</span> ran with real Claude
+      Code; <span class="tag">built and tested</span> runs in the app's tests and waits for a live run.</p>
+    <ul class="ov-cases">
+      <li class="card">
+        <span class="ico"><svg viewBox="0 0 48 48" aria-hidden="true" focusable="false"><polygon points="40,24 32,37.9 16,37.9 8,24 16,10.1 32,10.1" fill="#0f1626" stroke="#d95926" stroke-width="2.6" stroke-linejoin="round"/><text x="24" y="27.6" text-anchor="middle" font-family="JetBrains Mono, Consolas, monospace" font-weight="700" font-size="10" fill="#f0efec">CC</text></svg></span>
+        <p class="when">A session stops with plan steps open</p>
+        <p class="does">It drafts the follow-up and shows it in the Inspector, on the card OVERSEER · PLAN.</p>
+        <span class="tag now">seen live</span>
+      </li>
+      <li class="card">
+        <span class="ico"><svg viewBox="0 0 48 48" aria-hidden="true" focusable="false"><rect x="5" y="12" width="38" height="24" rx="7" fill="#2e2548" stroke="#a28bf5" stroke-width="1.6" stroke-dasharray="4 3"/><text x="24" y="28.6" text-anchor="middle" font-family="JetBrains Mono, Consolas, monospace" font-weight="700" font-size="13" fill="#a28bf5">1</text></svg></span>
+        <p class="when">You press Send</p>
+        <p class="does">It sends that draft, once.</p>
+        <span class="tag">built and tested</span>
+      </li>
+      <li class="card">
+        <span class="ico"><svg viewBox="0 0 48 48" aria-hidden="true" focusable="false"><rect x="5" y="12" width="38" height="24" rx="7" fill="#2e2548" stroke="#a28bf5" stroke-width="1.6" stroke-dasharray="4 3"/><path d="M29.5 20.5 A6.5 6.5 0 1 0 30 26" fill="none" stroke="#a28bf5" stroke-width="2" stroke-linecap="round"/><path d="M31 16.5 L29.8 20.8 L25.6 19.8" fill="none" stroke="#a28bf5" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+        <p class="when">You press Keep going, or gave the workspace permission</p>
+        <p class="does">After each stop it sends the next draft by itself. No limit on messages.</p>
+        <span class="tag now">seen live</span>
+      </li>
+      <li class="card">
+        <span class="ico"><svg viewBox="0 0 48 48" aria-hidden="true" focusable="false"><g font-family="JetBrains Mono, Consolas, monospace" font-size="9.5" fill="#f0efec"><text x="7" y="15">- [x]</text><text x="7" y="27">- [x]</text><text x="7" y="39">- [x]</text></g></svg></span>
+        <p class="when">Every step in <code>PLAN.md</code> is ticked</p>
+        <p class="does">It stops by itself.</p>
+        <span class="tag now">seen live</span>
+      </li>
+      <li class="card">
+        <span class="ico"><svg viewBox="0 0 48 48" aria-hidden="true" focusable="false"><circle cx="24" cy="24" r="15" fill="rgba(255,182,0,.12)" stroke="#ffb600" stroke-width="2.4"/><path d="M20 17.5 V30.5 M28 17.5 V30.5" stroke="#ffb600" stroke-width="3" stroke-linecap="round"/></svg></span>
+        <p class="when">Three follow-ups in a row bring no new tick, or ten go under one permission</p>
+        <p class="does">It stops and asks you, in the session's chat and under the header: <q>The Overseer sent 3 follow-ups
+          and no step was ticked, so it stopped.</q> <em>Continue</em> is your click, a new permission for that session;
+          <em>Take over</em> opens the chat at its message box.</p>
+        <span class="tag">built and tested</span>
+      </li>
+      <li class="card">
+        <span class="ico"><svg viewBox="0 0 48 48" aria-hidden="true" focusable="false"><path d="M15 15 L33 33 M33 15 L15 33" stroke="#ef443e" stroke-width="3.2" stroke-linecap="round"/></svg></span>
+        <p class="when">A turn fails, or you interrupt it</p>
+        <p class="does">It stops and says so. Nothing more is sent without your permission; Send stays yours.</p>
+        <span class="tag">built and tested</span>
+      </li>
+      <li class="card">
+        <span class="ico"><svg viewBox="0 0 48 48" aria-hidden="true" focusable="false"><rect x="5" y="12" width="38" height="24" rx="7" fill="none" stroke="#9299ab" stroke-width="1.6" stroke-dasharray="4 3"/><path d="M9 40 L39 8" stroke="#9299ab" stroke-width="2" stroke-linecap="round"/></svg></span>
+        <p class="when">The session reviews shared rules only</p>
+        <p class="does">No draft: that session cannot change files.</p>
+        <span class="tag">built and tested</span>
+      </li>
+      <li class="card">
+        <span class="ico"><svg viewBox="0 0 48 48" aria-hidden="true" focusable="false"><polygon points="40,24 32,37.9 16,37.9 8,24 16,10.1 32,10.1" fill="none" stroke="#9299ab" stroke-width="2.2" stroke-dasharray="4 3" stroke-linejoin="round"/></svg></span>
+        <p class="when">The latest <code>PLAN.md</code> came from a session Constellate did not start</p>
+        <p class="does">It never sends that by itself. Send is yours.</p>
+        <span class="tag">built and tested</span>
+      </li>
+      <li class="card">
+        <span class="ico"><svg viewBox="0 0 48 48" aria-hidden="true" focusable="false"><polygon points="24,5 35,16 24,27 13,16" fill="#0f1626" stroke="#f0efec" stroke-width="2.4" stroke-linejoin="round"/><circle cx="24" cy="16" r="3" fill="#c3c2b7"/><polygon points="18,33 30,33 24,43" fill="none" stroke="#f0efec" stroke-width="2" stroke-linejoin="round"/></svg></span>
+        <p class="when">You approve an item after the session started</p>
+        <p class="does">Each coding session is told at launch to look the rules up again before each step, so the item
+          reaches it as a delivery. The next follow-up quotes it, word for word, if it is a kind it quotes
+          (<a href="#memory">below</a>).</p>
+        <span class="tag">built and tested</span>
+      </li>
+      <li class="card">
+        <span class="ico"><svg viewBox="0 0 48 48" aria-hidden="true" focusable="false"><polygon points="13,15 22,24 13,33 4,24" fill="none" stroke="#9299ab" stroke-width="2" stroke-dasharray="3 3" stroke-linejoin="round"/><polygon points="34,15 43,24 34,33 25,24" fill="#0f1626" stroke="#f0efec" stroke-width="2.2" stroke-linejoin="round"/><circle cx="34" cy="24" r="2.6" fill="#c3c2b7"/></svg></span>
+        <p class="when">A session holds an item you have since replaced</p>
+        <p class="does">It says so in the Inspector, <q>An approved rule replaced a delivered revision</q>, with the
+          earlier packet and the approved revision, and offers a suggested reply that you send yourself.</p>
+        <p class="ov-tags"><span class="tag now">notice: seen in the recorded run</span><span class="tag">reply: built and tested</span></p>
+      </li>
+      <li class="card">
+        <span class="ico"><svg viewBox="0 0 48 48" aria-hidden="true" focusable="false"><rect x="4" y="12" width="40" height="24" rx="7" fill="#2e2548" stroke="#a28bf5" stroke-width="1.6" stroke-dasharray="4 3"/><polygon points="24,17 31,24 24,31 17,24" fill="#0f1626" stroke="#f0efec" stroke-width="2" stroke-linejoin="round"/></svg></span>
+        <p class="when">The same, in a session that reviews rules only</p>
+        <p class="does">It offers <em>Allow one Overseer rule check…</em> With your OK, it sends one read-only lookup of
+          the approved rule when the session is ready. You can revoke it while it waits.</p>
+        <span class="tag">built and tested</span>
+      </li>
+      <li class="card ov-case-fig">
+        <figure>
+          <img src="../images/site/overseer-page-guidance.png" width="344" height="380" loading="lazy" decoding="async"
+            alt="The Inspector on the session Importer: Overseer guidance at the selected time, An approved rule replaced a delivered revision. The ledger shows an earlier revision of import.checkpoint delivered to this session. Earlier recorded packet. Approved revision at this time.">
+          <figcaption>A replaced rule, noticed: the Inspector on the recorded run of 18 November, replayed in the app.
+            Importer was given an earlier revision of <code>import.checkpoint</code>; another has been approved
+            since.</figcaption>
+        </figure>
+      </li>
+    </ul>
+  </section>
+
+  <section id="memory" class="wrap" aria-labelledby="memory-title">
+    <h2 id="memory-title">Your memory, quoted</h2>
+    <p class="lead-in">It quotes only what this session received, and only while the revision it received is still the
+      current, approved one. From each level of memory, this:</p>
+    <ul class="chip-key" aria-label="Key">
+      <li><span class="chip q">practice</span>quoted, word for word</li>
+      <li><span class="chip n">rule</span>given to the session, not quoted</li>
+    </ul>
+    <ul class="rungs">
+      <li class="card">
+        <h3>This task</h3>
+        <p>Kept for one task. Only that task's sessions are given it.</p>
+        <p class="chips"><span class="chip q">rule</span><span class="chip q">practice</span><span class="chip q">preference</span></p>
+        <p class="as">Quoted as <code>For this task, rule: …</code></p>
+      </li>
+      <li class="card">
+        <h3>The workspace</h3>
+        <p>Shared through <code>.mind/</code>, in Git if you commit it.</p>
+        <p class="chips"><span class="chip q">practice</span><span class="chip q">preference</span><span class="chip n">rule</span></p>
+        <p class="as">Quoted as <code>Practice: …</code></p>
+      </li>
+      <li class="card">
+        <h3>You, personal</h3>
+        <p>Your own Relate store, read into every workspace as read-only copies.</p>
+        <p class="chips"><span class="chip q">practice</span><span class="chip q">preference</span><span class="chip n">rule</span></p>
+        <p class="as">Quoted as <code>Personal preference: …</code></p>
+      </li>
+      <li class="card">
+        <h3>The session</h3>
+        <p>No items of its own: its kept chat, and what it received and made. What it received is where the Overseer
+          looks.</p>
+        <p class="as">The source of every quote</p>
+      </li>
+    </ul>
+    <div class="ov-example">
+      <h3>In the walkthrough of 7 December</h3>
+      <p class="ov-note" style="margin:0">Coding 2 received four items. The follow-up quoted three.</p>
+      <ul class="recv">
+        <li><svg viewBox="0 0 26 26" aria-hidden="true" focusable="false"><polygon points="13,3 23,13 13,23 3,13" fill="#0f1626" stroke="#f0efec" stroke-width="2.2" stroke-linejoin="round"/><circle cx="13" cy="13" r="2.6" fill="#c3c2b7"/></svg>
+          <p class="w">For this task: one HTML page and plain JavaScript modules, with no build step.</p>
+          <p class="m">this task · rule <span class="chip q">quoted</span></p></li>
+        <li><svg viewBox="0 0 26 26" aria-hidden="true" focusable="false"><polygon points="13,3 23,13 13,23 3,13" fill="#0f1626" stroke="#f0efec" stroke-width="2.2" stroke-linejoin="round"/><circle cx="13" cy="13" r="2.6" fill="#c3c2b7"/></svg>
+          <p class="w">Every part gets a unit test, and the whole page gets an integration test.</p>
+          <p class="m">personal · practice <span class="chip q">quoted</span></p></li>
+        <li><svg viewBox="0 0 26 26" aria-hidden="true" focusable="false"><polygon points="13,3 23,13 13,23 3,13" fill="#0f1626" stroke="#f0efec" stroke-width="2.2" stroke-linejoin="round"/><circle cx="13" cy="13" r="2.6" fill="#c3c2b7"/></svg>
+          <p class="w">I like code that follows DRY, KISS and SRP.</p>
+          <p class="m">personal · preference <span class="chip q">quoted</span></p></li>
+        <li class="not"><svg viewBox="0 0 26 26" aria-hidden="true" focusable="false"><polygon points="13,3 23,13 13,23 3,13" fill="#0f1626" stroke="#9299ab" stroke-width="2.2" stroke-linejoin="round"/><circle cx="13" cy="13" r="2.6" fill="#9299ab"/></svg>
+          <p class="w">This project is built with Relate: the recipes and ingredients live in a Relate graph, queried with Cypher.</p>
+          <p class="m">workspace · rule <span class="chip n">given, not quoted</span></p></li>
+      </ul>
+    </div>
+    <p class="go-row" style="margin-top:18px"><a class="go" href="../memory/">Memory, level by level</a></p>
+  </section>
+
+  <section id="wins" class="wrap" aria-labelledby="wins-title">
+    <h2 id="wins-title">Which one wins</h2>
+    <p class="lead-in">Two kinds of override: for your memory, local beats general; for the permission, the narrowest word
+      wins.</p>
+    <div class="ovr">
+      <div class="card">
+        <h3>Memory: local beats general</h3>
+        <div class="row lose">
+          <svg viewBox="0 0 34 34" aria-hidden="true" focusable="false"><polygon points="17,4 30,17 17,30 4,17" fill="none" stroke="#9299ab" stroke-width="2.2" stroke-dasharray="4 3.5" stroke-linejoin="round"/></svg>
+          <b>Your personal memory · <code>testing.style</code></b>
+          <p><q>Overridden by the workspace's testing.style · not given here</q></p>
+        </div>
+        <div class="row">
+          <svg viewBox="0 0 34 34" aria-hidden="true" focusable="false"><polygon points="17,4 30,17 17,30 4,17" fill="#0f1626" stroke="#f0efec" stroke-width="2.6" stroke-linejoin="round"/><circle cx="17" cy="17" r="3.4" fill="#c3c2b7"/></svg>
+          <b>The workspace, or this session's task · <code>testing.style</code></b>
+          <p>Given to the session: a delivery, ▽ on its lane.</p>
+        </div>
+        <div class="row">
+          <svg viewBox="0 0 34 34" aria-hidden="true" focusable="false"><polygon points="31,17 24,29.1 10,29.1 3,17 10,4.9 24,4.9" fill="#0f1626" stroke="#d95926" stroke-width="2.4" stroke-linejoin="round"/><text x="17" y="20.6" text-anchor="middle" font-family="JetBrains Mono, Consolas, monospace" font-weight="700" font-size="9.5" fill="#f0efec">CC</text></svg>
+          <b>The session</b>
+          <p><span class="chip q">quoted</span> the local item is the one the Overseer quotes.</p>
+        </div>
+        <ul>
+          <li>The workspace and a task never share a key: a workspace key cannot be taken for a task.</li>
+          <li>Within one item, the revision you approved last is the one in force. An earlier one is never quoted
+            again.</li>
+        </ul>
+        <p class="ov-note" style="margin:0">The key <code>testing.style</code> is an example; the quoted line is the Memory
+          view's own words.</p>
+      </div>
+      <div class="card">
+        <h3>Permission: the narrowest word wins</h3>
+        <ul>
+          <li><strong>A session you stopped stays stopped.</strong> <em>Stop for this session</em>, or revoking its Keep
+            going, holds under the workspace permission.</li>
+          <li><strong>A workspace you took it back from stays without it.</strong> The switch for every workspace is
+            applied once, when a workspace opens with no permission of its own, and never after you took it back
+            there.</li>
+          <li><strong>Your word for one session is its own.</strong> A Keep going, or a Continue, is a new permission for
+            that session, with its own count.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section id="never" class="wrap" aria-labelledby="never-title">
+    <h2 id="never-title">What it never does</h2>
+    <ul class="holds">
+      <li><strong>It never approves.</strong> Only you do, in the composer, and your sentence becomes the item, word for
+        word. No agent has a tool that approves.</li>
+      <li><strong>It is not a model.</strong> A fixed template, filled from <code>PLAN.md</code> and the ledger.</li>
+      <li><strong>It never gives itself permission.</strong> A session that posts the Overseer's request itself is refused:
+        the host answers 403.</li>
+      <li><strong>It never answers a permission prompt.</strong> Not even a harness's prompt to use a tool.</li>
+      <li><strong>It never writes to a session Constellate did not start.</strong> The ledger takes session commands for
+        those sessions only.</li>
+      <li><strong>It does not grade the code or tick a step.</strong> It asks. A tick is what a session wrote.</li>
+      <li><strong>It does not start sessions.</strong> Starting the next one is a permission in the design, not
+        built.</li>
+      <li><strong>It never pushes, publishes or deletes.</strong></li>
+    </ul>
+    <p class="ov-never-next">Next, in the design: finer permissions (ask for the checks, answer "shall I go on?", retry
+      once, start the next session, quiet hours), usage budgets and hand-over between subscriptions and harnesses, and an
+      Overseer backed by a model, on the same leash.</p>
+    <p class="go-row" style="margin-top:22px"><a class="go" href="https://youtu.be/VALbFQPISd4?t=262">Watch it in the fast track, from 4:22</a>
+      <a class="go" href="https://github.com/joslat/Constellate/blob/main/docs/walkthrough/README.md#11-the-overseer-takes-over">Walk along with me, part 11</a>
+      <a class="go" href="../starchart/">How Starchart draws it</a></p>
+  </section>
+</main>
+
+<footer class="site">
+  <div class="wrap">
+    <a class="brand" href="../"><img src="../images/brand/logo/constellate-mark-medium.svg" width="26" height="26" alt="">Constellate</a>
+    <p>Constellate by Jose Luis Latorre Millas.</p>
+    <p>Licensed under the <a href="https://github.com/joslat/Constellate/blob/main/LICENSE">Apache License 2.0</a>. An
+      entry for the <a href="https://relate.devpost.com/">Relate by Neo4j hackathon 2026</a>. Relate and its mark belong to
+      Neo4j; here they name the database Constellate is built on.</p>
+    <p>This page sets no cookies, loads no third-party script and counts no visits. The sky behind it is decoration in
+      Starchart's shapes; it pauses with the button at the top and stays still when your system asks for less motion.</p>
+  </div>
+</footer>
+</div>
+</body>
+</html>

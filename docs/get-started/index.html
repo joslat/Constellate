@@ -16,9 +16,9 @@
 <meta property="og:image:height" content="720">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" type="image/svg+xml" href="../images/brand/logo/constellate-mark-small.svg">
-<link rel="stylesheet" href="../assets/site.css?v=20261209g">
+<link rel="stylesheet" href="../assets/site.css?v=20261209h">
 <script>document.documentElement.classList.add('js');</script>
-<script defer src="../assets/site.js?v=20261209g"></script>
+<script defer src="../assets/site.js?v=20261209h"></script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to the content</a>
@@ -32,9 +32,9 @@
   <nav id="site-nav" aria-label="Site">
     <ul>
       <li><a href="../get-started/" aria-current="page">Get started</a></li>
-      <li><a href="../#memory">Memory</a></li>
-      <li><a href="../#overseer">Overseer</a></li>
       <li><a href="../starchart/">Starchart</a></li>
+      <li><a href="../memory/">Memory</a></li>
+      <li><a href="../overseer/">Overseer</a></li>
       <li><a href="../architecture/">Architecture</a></li>
       <li><a href="../relate/">Relate</a></li>
       <li><a href="../explore/?repo=relate">Explorer</a></li>
@@ -47,7 +47,7 @@
 <main id="main">
   <div class="wrap page-head">
     <h1>Get started</h1>
-    <p class="lede">Five ways in, each needing a little more than the one before. The first needs nothing at all: open it
+    <p class="lede">A download with nothing to build, then five ways in from the repository, each needing a little more than the one before. The first needs nothing at all: open it
       in your browser. The last runs Constellate live on your own project, with your Claude Code. Or leave the setup to
       your agent.</p>
     <ul class="jump" aria-label="On this page">
@@ -75,12 +75,14 @@
             Checked on 8 December 2026 from a fresh clone.</li>
           <li><strong>Windows x64 download <span class="tag now">ready</span></strong><code>Constellate-win-x64.zip</code>:
             extract it into a plain local folder and double-click <code>Constellate.exe</code>. The build is not signed, so
-            SmartScreen asks once: <em>More info</em>, then <em>Run anyway</em>. Live: <code>Start-Live.cmd</code>.</li>
+            SmartScreen asks once: <em>More info</em>, then <em>Run anyway</em>. If the window says the store did not start, install
+            the Visual C++ runtime: <code>winget install --id Microsoft.VCRedist.2015+.x64 -e</code>. Live: <code>Start-Live.cmd</code>.</li>
           <li><strong>macOS and Linux downloads <span class="tag now">ready</span></strong><code>Constellate-osx-arm64.zip</code>
             (Apple silicon) or <code>Constellate-osx-x64.zip</code> (Intel): signed ad hoc, not notarised, so open it the
             first time from Terminal in the extracted folder, <code>xattr -dr com.apple.quarantine .</code> then
             <code>open Constellate.app</code>. <code>Constellate-linux-x64.tar.gz</code>: <code>./constellate</code>.
-            Live: <code>./constellate --live</code>.</li>
+            Live mode has not run on a Mac or on Linux yet. To try it anyway: <code>./constellate --live</code> (the
+            <a href="https://github.com/joslat/Constellate/blob/main/docs/beta-testing.md">testing guide</a> says what to look for).</li>
         </ul>
         <p class="help-test"><strong>Have a Mac or a Linux PC? Help test.</strong> The macOS and Linux downloads were built
           and checked on GitHub's machines, and the app's window opened on GitHub's Mac, but few people have opened them
@@ -116,8 +118,10 @@
         <p>In PowerShell 7, pipe the file in:</p>
         <pre class="code line"><code><span class="nw">Get-Content</span> <span class="nw">-Raw</span> <span class="nw">demo/queries/01-stale-work.cypher</span> | relate query <span class="nw">-d</span> <span class="nw">demo/constellate-loop.rl</span> <span class="nw">--read-only</span> <span class="nw">--markdown</span></code></pre>
         <p>No Relate yet? This repository fetches the pinned 1.0.1 binary and checks its SHA-256 (PowerShell 7, on any
-          system):</p>
+          system). In PowerShell:</p>
         <pre class="code line"><code><span class="nw">Set-Alias</span> relate (pwsh <span class="nw">tools/relate/Get-Relate.ps1</span> | <span class="nw">Select-Object</span> <span class="nw">-Last</span> 1)</code></pre>
+        <p>In bash or zsh:</p>
+        <pre class="code line"><code>RELATE="$(pwsh <span class="nw">tools/relate/Get-Relate.ps1</span> | tail -1 | tr -d '\r')"; relate() { "$RELATE" "$@"; }</code></pre>
         <p class="go-row"><a class="go" href="https://github.com/joslat/Constellate/blob/main/demo/README.md">Every query, with its output</a> <a class="go" href="../relate/">Built on Relate</a></p>
       </li>
       <li class="card">
@@ -137,7 +141,7 @@
         <pre class="code line"><code>pwsh <span class="nw">-File</span> <span class="nw">./demo/replay.ps1</span> <span class="nw">-Recording</span> <span class="nw">./demo/recordings/first-live-claude/manifest.json</span> <span class="nw">-Moment</span> Passing</code></pre>
       </li>
       <li class="card">
-        <h3>Live, with your Claude Code</h3>
+        <h3>Live, with your Claude Code (Windows)</h3>
         <p class="needs">Needs: the tools <a href="#windows">below</a>, and Claude Code signed in.</p>
         <p>Constellate starts your Claude Code sessions, keeps what you approve in Relate, and lets the Overseer keep
           them going with your permission. On a new, empty workspace, or on your own project:</p>
@@ -303,7 +307,8 @@ pwsh <span class="nw">tools/relate/Get-Relate.ps1</span></code></pre>
     <p>Licensed under the <a href="https://github.com/joslat/Constellate/blob/main/LICENSE">Apache License 2.0</a>. An
       entry for the <a href="https://relate.devpost.com/">Relate by Neo4j hackathon 2026</a>. Relate and its mark belong to
       Neo4j; here they name the database Constellate is built on, and the mark is shown unmodified.</p>
-    <p>This page sets no cookies, loads no third-party script and counts no visits. The sky behind it is decoration in
+    <p>This page sets no cookies and counts no visits. Nothing loads from another site until you press play on the video,
+      which loads YouTube's player from youtube-nocookie.com. The sky behind it is decoration in
       Starchart's shapes; it pauses with the button at the top and stays still when your system asks for less motion.</p>
   </div>
 </footer>

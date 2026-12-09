@@ -101,7 +101,7 @@ img { max-width: 100%; height: auto; }
 .brand svg { display: block; width: 30px; height: 30px; flex: none; }
 .top nav { margin-left: auto; display: flex; align-items: center; gap: 6px; }
 .top nav ul { list-style: none; margin: 0; padding: 0; display: flex; gap: 2px; }
-.top nav a { display: inline-block; padding: 8px 11px; border-radius: 999px; font-size: .93rem; color: var(--text-2); text-decoration: none; transition: color .2s ease, background-color .2s ease; }
+.top nav a { display: inline-block; white-space: nowrap; padding: 8px 11px; border-radius: 999px; font-size: .93rem; color: var(--text-2); text-decoration: none; transition: color .2s ease, background-color .2s ease; }
 .top nav a:hover { color: var(--text); background: rgba(255, 255, 255, .07); }
 .top nav a[aria-current="page"] { color: var(--text); box-shadow: inset 0 0 0 1px rgba(240, 239, 236, .35); }
 .sky-toggle {
@@ -115,11 +115,12 @@ img { max-width: 100%; height: auto; }
   display: none; margin-left: auto; font: inherit; font-weight: 600; font-size: .92rem; color: var(--text); cursor: pointer;
   min-height: 44px; padding: 6px 16px; border-radius: 999px; border: 1px solid rgba(240, 239, 236, .35); background: rgba(9, 15, 28, .5);
 }
-@media (max-width: 899px) {
+/* The menu folds behind the Menu button below 1024px: its items stay on one line and need the room. */
+@media (max-width: 1023px) {
   .js .menu-btn { display: inline-flex; align-items: center; }
   .js .top nav {
     display: none; position: absolute; top: calc(var(--header-h) - 4px); left: 12px; right: 12px; flex-direction: column; align-items: stretch;
-    padding: 10px; border-radius: 16px; background: rgba(9, 15, 28, .97); border: 1px solid rgba(255, 255, 255, .12); box-shadow: 0 20px 60px rgba(0, 0, 0, .5);
+    padding: 10px; border-radius: 16px; background: #0b1322; border: 1px solid rgba(255, 255, 255, .12); box-shadow: 0 20px 60px rgba(0, 0, 0, .6); z-index: 50;
   }
   .js.menu-open .top nav { display: flex; }
   .js .top nav ul { flex-direction: column; }
@@ -221,7 +222,7 @@ table.data th { font-family: var(--mono); font-size: .74rem; letter-spacing: .06
 table.data td { color: var(--text-2); }
 table.data td:first-child { color: var(--text); }
 table.data code { white-space: nowrap; }
-@media (max-width: 560px) { table.data code { white-space: normal; overflow-wrap: anywhere; } }
+/* On a phone, code in a table stays whole and the table scrolls sideways in its .table-wrap (code broke mid-word). */
 
 /* Get started */
 .ways { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; counter-reset: way; }
@@ -523,6 +524,9 @@ a.poster-btn { text-decoration: none; }
 .path-figure .tile { padding: 12px; overflow-x: auto; place-items: start; }
 .path-figure svg { display: block; width: 100%; min-width: 640px; height: auto; }
 .path-figure figcaption { margin-top: 10px; color: var(--text-3); font-size: .9rem; }
+/* The five-hop path keeps its size and scrolls on a phone; the hint says so there and nowhere else. */
+.swipe-hint { display: none; margin: 8px 0 0; font-size: .85rem; color: var(--text-3); }
+@media (max-width: 700px) { .swipe-hint { display: block; } }
 .queries { display: grid; gap: 14px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 460px), 1fr)); }
 .queries .card { display: flex; flex-direction: column; gap: 4px; }
 .queries .card > p { color: var(--text-2); }

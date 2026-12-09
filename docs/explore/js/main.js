@@ -1027,7 +1027,7 @@ const minutesBetween = (a, b) => Math.round((Date.parse(timeKey(b).slice(0, 23) 
 function setupReplay() {
   fill($('#rp-steps'), LT.steps.filter((s) => s.index >= 0).map((s) => h('button', { type: 'button', 'data-step': s.id, 'aria-pressed': 'false',
     onclick: () => { pauseReplay(); state.loopSelected = null; setLoopIndex(s.index, s.index > state.loopIndex ? 'fast' : 'none'); } }, s.name)));
-  $('#rp-play').addEventListener('click', () => (replay.playing ? pauseReplay(true) : playReplay()));
+  $('#rp-play').addEventListener('click', () => (replay.playing ? pauseReplay(true) : playReplay(true)));
   $('#rp-start').addEventListener('click', () => { pauseReplay(); state.loopSelected = null; setLoopIndex(0, 'none'); });
   $('#rp-end').addEventListener('click', () => { pauseReplay(); state.loopSelected = null; setLoopIndex(LT.last, 'sweep'); });
   const clock = $('#rp-clock');
@@ -1051,14 +1051,16 @@ function setLoopIndex(i, how, say = 'moment') {
   refreshLoop(say);
 }
 
-function playReplay() {
+// byPerson: the Play button was pressed. Only then does the page scroll the sky into view; the replay that starts
+// by itself when the sky is first seen leaves the page where the reader put it.
+function playReplay(byPerson = false) {
   replay.playing = true;
   state.loopSelected = null;
   if (state.loopIndex >= LT.last) setLoopIndex(0, 'play', null);
   else refreshLoop(null);
   announce(`Playing the recording from ${hms(LT.moments[state.loopIndex].at)} UTC.`);
   const sky = $('#loopsky'), box = sky.getBoundingClientRect();
-  if (box.height <= window.innerHeight && (box.top < 0 || box.bottom > window.innerHeight)) sky.scrollIntoView({ block: 'nearest', behavior: still() ? 'auto' : 'smooth' });
+  if (byPerson && box.height <= window.innerHeight && (box.top < 0 || box.bottom > window.innerHeight)) sky.scrollIntoView({ block: 'nearest', behavior: still() ? 'auto' : 'smooth' });
   scheduleReplay();
 }
 function scheduleReplay() {

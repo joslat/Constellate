@@ -166,7 +166,7 @@ svg.marks { position: absolute; inset: 0; width: 100%; height: 100%; overflow: v
 .asks .v { color: #2fd14a; }
 .numbers { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; margin-top: 22px; max-width: 1100px; }
 .num { display: block; padding: 20px 22px; border-radius: 14px; background: var(--panel); border: 1px solid var(--line); text-decoration: none; color: var(--text-2); transition: border-color .3s ease; }
-.num:hover { border-color: rgba(143, 227, 232, .45); }
+a.num:hover { border-color: rgba(143, 227, 232, .45); }
 .num b { display: block; margin-bottom: 6px; font-size: clamp(2rem, 4vw, 2.8rem); line-height: 1.05; letter-spacing: -.03em; color: var(--text); }
 .num b small { font-size: .5em; font-weight: 600; color: var(--text-3); letter-spacing: 0; }
 .num .go { display: block; margin-top: 10px; color: var(--text); }
@@ -195,7 +195,8 @@ svg.marks { position: absolute; inset: 0; width: 100%; height: 100%; overflow: v
 .relate-band .go-row a { text-decoration-color: var(--r-green); }
 
 /* ---------------------------------------------------------------------------------------------- pillars */
-.pillars { display: grid; gap: 16px; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.pillars { display: grid; gap: 16px; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+@media (max-width: 1100px) { .pillars { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 .pillar { display: flex; flex-direction: column; }
 .pillar .icon { width: 96px; height: 34px; margin-bottom: 12px; }
 .pillar h3 { font-size: 1.22rem; }
@@ -350,3 +351,36 @@ svg.marks { position: absolute; inset: 0; width: 100%; height: 100%; overflow: v
 .mem-views b { color: var(--text); }
 @media (max-width: 899px) { .mem-levels { grid-template-columns: repeat(2, minmax(0, 1fr)); } .mem-views { grid-template-columns: minmax(0, 1fr); } }
 @media (max-width: 480px) { .mem-levels { grid-template-columns: minmax(0, 1fr); } }
+
+/* Starchart on the home page: eight marks, one line each, beside the recorded run as Starchart draws it. */
+.sc { display: grid; grid-template-columns: minmax(0, .95fr) minmax(0, 1.05fr); gap: 40px; align-items: center; margin-top: 30px; }
+.sc-marks { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px 22px; }
+.sc-marks li { display: grid; grid-template-columns: 44px minmax(0, 1fr); gap: 12px; align-items: start; }
+.sc-marks svg { display: block; width: 44px; height: 44px; }
+.sc-marks p { margin: 2px 0 0; font-size: .95rem; line-height: 1.45; color: var(--text-2); }
+.sc-marks b { display: block; color: var(--text); font-size: 1rem; }
+.sc-shot { margin: 0; }
+.sc-shot img { display: block; width: 100%; height: auto; border-radius: 14px; border: 1px solid rgba(255, 255, 255, .08); box-shadow: 0 30px 80px rgba(0, 0, 0, .45); }
+.sc-shot figcaption { margin-top: 10px; font-size: .88rem; color: var(--text-3); }
+@media (max-width: 899px) { .sc { grid-template-columns: minmax(0, 1fr); gap: 26px; } }
+@media (max-width: 420px) { .sc-marks { grid-template-columns: minmax(0, 1fr); } }
+
+/* About: the author's other projects, and where to find him. */
+.about-projects { list-style: none; margin: 26px 0 18px; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
+.about-projects .card { display: block; height: 100%; padding: 16px 18px; border-radius: 12px; border: 1px solid var(--line); background: rgba(17, 26, 46, .6); text-decoration: none; color: var(--text-2); font-size: .93rem; line-height: 1.45; transition: border-color .2s ease; }
+.about-projects .card:hover, .about-projects .card:focus-visible { border-color: rgba(143, 227, 232, .45); }
+.about-projects b { display: block; margin-bottom: 6px; color: var(--text); font-size: 1.02rem; }
+.about-projects b::after { content: " \2197"; color: var(--relate, #8fe3e8); font-weight: 400; }
+@media (max-width: 899px) { .about-projects { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 480px) { .about-projects { grid-template-columns: minmax(0, 1fr); } }
+
+/* Three pillars: the introduction that leads to Starchart, Memory and the Overseer, in that order. */
+.pillar-nav { list-style: none; margin: 26px 0 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; counter-reset: pillar; }
+.pillar-nav li { counter-increment: pillar; }
+.pillar-nav a { display: grid; grid-template-columns: 48px minmax(0, 1fr); gap: 14px; align-items: center; height: 100%; padding: 16px 18px;
+  border-radius: 14px; border: 1px solid var(--line); background: rgba(17, 26, 46, .6); color: var(--text-2); text-decoration: none; transition: border-color .2s ease; }
+.pillar-nav a:hover, .pillar-nav a:focus-visible { border-color: rgba(143, 227, 232, .45); }
+.pillar-nav svg { width: 48px; height: 48px; }
+.pillar-nav b { display: block; color: var(--text); font-size: 1.15rem; }
+.pillar-nav b::before { content: counter(pillar) " · "; color: var(--text-3); font-weight: 600; }
+@media (max-width: 760px) { .pillar-nav { grid-template-columns: minmax(0, 1fr); } }

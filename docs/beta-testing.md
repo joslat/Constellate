@@ -100,7 +100,7 @@ sessions use the account Claude Code is signed in with.
 
 - **The report form:** [I tried a download](https://github.com/joslat/Constellate/issues/new?template=tried-it.yml).
   It asks which download, how far it got, the check's output, and takes the log files as attachments.
-- **Or message me on LinkedIn:** Jose Luis Latorre Millas. Tell me what you tried and what happened, and I'll ask for
-  the logs if I need them.
+- **Or message me on LinkedIn:** [Jose Luis Latorre Millas](https://www.linkedin.com/in/joslat/). Tell me what you
+  tried and what happened, and I'll ask for the logs if I need them.
 
 Thank you for your time. Every report is read.

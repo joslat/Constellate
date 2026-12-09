@@ -22,4 +22,4 @@ share a Unix base where they agree.
 | Relate binary | `relate-windows-amd64.exe` | `relate-darwin-arm64` or `relate-darwin-amd64` | `relate-linux-amd64` |
 | Scripts | `pwsh` | `pwsh` (`brew install powershell`) | `pwsh` |
 | Publish | `-r win-x64` | `-r osx-arm64` and `-r osx-x64`, then a `.app` bundle | `-r linux-x64` |
-| Verified | Yes, every release | GitHub's macOS runner (M2), after the repository is public | Store queries and replay check on GitHub's Linux runner; the window not tried |
+| Verified | Yes, every release | GitHub's macOS runner, 9 December: the bundle for both chips opened, and the window from source | Store queries and replay check on GitHub's Linux runner; the window from source, 9 December |

@@ -20,7 +20,7 @@ never tests the system itself. Adding a system, or changing what one system does
 cannot do is said on screen, never done silently less.
 
 Plan tasks: M1 (the layer and the moves, on Windows, cross-compiled for macOS) and M2 (the app on GitHub's macOS
-runner, once the repository is public), in `../submission-plan.json` (`strategy/submission-plan.json`, in the private strategy folder).
+runner: it opened there on 9 December), in `../submission-plan.json` (`strategy/submission-plan.json`, in the private strategy folder).
 
 ## What the macOS workflow proves, and what it cannot
 

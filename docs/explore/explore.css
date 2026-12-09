@@ -221,3 +221,7 @@ footer { color: var(--muted); font-size: .85rem; border-top: 1px solid var(--lin
 }
 @media (pointer: coarse) { button { min-height: 44px; } .linkish { min-height: 0; } }
 @media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto !important; animation: none !important; transition: none !important; } }
+
+/* A way back into the site, beside the crumb; and room above a section reached by its #name. */
+.crumb-nav a { margin-left: .7em; }
+[id] { scroll-margin-top: 24px; }

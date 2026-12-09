@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
-  "sourceFingerprint": "64413fcdbaa131b9fb7f763a5727b8ed1975c239be808e228b04dfff8f6a0b0a",
-  "updatedAt": "2026-12-09T20:16:34.4688507+00:00",
+  "sourceFingerprint": "219a1033dd7e4e6390970d04c29c9001ae5d1ffd3e5a31604bcc36e57630840c",
+  "updatedAt": "2026-12-09T20:46:59.4876935+00:00",
   "timezone": "Europe/Zurich",
   "headline": "The live plan is the submission plan (private). 8 December: the chat you can always talk to is merged; next the fresh-install take",
   "summary": "Work resumed on 5 December and runs daily. On main since then: the One Harness with real Claude Code sessions started from the app; memory said once in the chat and approved by you, at task, workspace and personal level; the Overseer following your plan with a standing permission you give in Settings; Settings, a run log on every system, the chat by author, a Timeline with room, a click that shows the item where you are looking, and a speed pass in review. The live walkthrough ran end to end with real Claude Code on 7 December; its fresh take on the shipped build is next, then the written guide and the tutorial video. On 7 December CI and Judge path were made on-demand to save Actions minutes, and their faults (a stale progress stamp, a leaked exit code, a closed pipe) were fixed. Repository private until Wednesday 9 December; submission Thursday 10 December.",

@@ -27,8 +27,8 @@ approved them; who proposed them is in the proposal, kept in its event log.
 The replay checks and store queries on GitHub are the
 [Judge path](https://github.com/joslat/Constellate/actions/workflows/judge-path.yml) workflow, which checks what this
 page promises on all three systems; its run of 5 December came before the outside stores and the browser replay were
-added. The full suite is the `CI` workflow, under [Tests](#tests). There is no Mac here: the window's first run on a
-Mac waits for GitHub's Mac runner, once the repository is public.
+added. The full suite is the `CI` workflow, under [Tests](#tests). There is no Mac here: the window opened on GitHub's Mac
+runner on 9 December, replaying the recorded run; live mode has not run on a Mac.
 
 The explorer is checked in headless Chrome. On 6 December its first-visit checks also passed in WebKit 27.2, the engine
 of Safari, and in Firefox 159, both on Windows ([the check](explore/test/check-other-browsers.mjs)). At 390 px wide in
@@ -58,8 +58,8 @@ dotnet test Constellate.slnx -c Release
 The full-suite workflow (`CI`) runs only when started by hand since 7 December, to save Actions minutes. Its Linux job
 last ran, and passed, on 5 December, before the repository went private
 ([run](https://github.com/joslat/Constellate/actions/runs/47468992018)). On GitHub's Windows and macOS machines part
-of the suite failed then; fixes for the known failures were merged on 8 December (ad97efb), and those two run again
-once the repository is public. The symbolic-link tests on Windows are next.
+of the suite failed then; fixes for the known failures were merged on 8 December (ad97efb). They ran again on 9 December,
+with the results in the table above. The symbolic-link tests on Windows are next.
 
 ## The Overseer
 

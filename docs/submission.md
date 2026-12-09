@@ -128,14 +128,14 @@ Details: `docs/reuse.md`.
 
 **Links.** Repository: https://github.com/joslat/Constellate . Explorer:
 https://getconstellate.dev/explore/?repo=relate . The recorded run, replayed:
-https://getconstellate.dev/explore/#loop . The film: https://youtu.be/N8Gh-6vIb40 . Walk along with me: https://youtu.be/VALbFQPISd4 (11 minutes) and https://youtu.be/WHOOaZE6PFk (20 minutes).
+https://getconstellate.dev/explore/#loop . The downloads: https://github.com/joslat/Constellate/releases/latest . The film: https://youtu.be/N8Gh-6vIb40 . Walk along with me: https://youtu.be/VALbFQPISd4 (11 minutes) and https://youtu.be/WHOOaZE6PFk (20 minutes).
 
 ## Open before submitting
 
 - The rules page was re-read on 5 December (task R3): a video of at most two minutes or a link
   to a working demo, a public repository with the topic `relate` until 17 December, and the
   five criteria used above. The owner pastes this text and checks the form's fields.
-- The explorer and repository links above work only once the repository is public (task S0).
+- The repository went public on 9 December (task S0); every link above answers logged out.
 - Live mode is verified on Windows only. The app's window opened on GitHub's macOS and Linux
   runners on 9 December, replaying the recorded run. The store queries and the keyless replay pass
   on Windows, Linux and macOS runners. The explorer passes its first-visit checks in Chrome,

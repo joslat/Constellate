@@ -361,4 +361,4 @@ Not yet verified:
 - A truly clean PC, with nothing installed and no .NET packages downloaded. The first build there also downloads
   those packages, which was not timed.
 - A clone inside OneDrive. The launcher's check was run through a junction, which Windows marks the same way.
-- The app's window on macOS and Linux.
+- Live mode on macOS and Linux. The app's window has opened there, on GitHub's runners, replaying the recorded run.
