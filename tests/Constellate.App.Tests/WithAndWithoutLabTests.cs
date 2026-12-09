@@ -41,6 +41,17 @@ public sealed class WithAndWithoutLabTests(ITestOutputHelper output)
         new("task.page", "rule", "task", "For this task: one HTML page and plain JavaScript modules, with no build step.", "Approve rule for this task")
     ];
 
+    /// <summary>The third arm (10 December): nothing in memory, and the same four sentences in the workspace's CLAUDE.md, which
+    /// Claude Code reads when it starts. It answers "why not CLAUDE.md?" on the same brief, harness and counting rules.</summary>
+    internal const string ClaudeMdArm = "claude-md";
+
+    /// <summary>The arms of one lab, in the order the runs alternate: CONSTELLATE_LAB_ARMS, "with,without" by default.</summary>
+    private static string[] Arms() => (Environment.GetEnvironmentVariable("CONSTELLATE_LAB_ARMS") ?? "with,without")
+        .Split(',', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries);
+
+    /// <summary>CLAUDE.md for the claude-md arm: the four items' words, as a person would paste them.</summary>
+    internal static string ClaudeMd() => "# How I work" + "\n\n" + string.Concat(Items.Select(item => "- " + item.Words + "\n"));
+
     private const int RunsPerArm = 5;
     private static readonly TimeSpan RunLimit = TimeSpan.FromMinutes(12);
     /// <summary>At 12 minutes the permission is taken back; a turn under way may finish, for this long, so that its cost is reported.</summary>
@@ -75,14 +86,16 @@ public sealed class WithAndWithoutLabTests(ITestOutputHelper output)
         var resultsPath = Path.Combine(folder, "w14-with-and-without.json");
         var keep = Environment.GetEnvironmentVariable("CONSTELLATE_LAB_KEEP") is { Length: > 0 } kept ? kept : null;
         var budget = decimal.Parse(Environment.GetEnvironmentVariable("CONSTELLATE_LAB_BUDGET_USD") ?? "3", CultureInfo.InvariantCulture);
-        var allowed = int.Parse(Environment.GetEnvironmentVariable("CONSTELLATE_LAB_RUNS") ?? (2 * RunsPerArm).ToString(CultureInfo.InvariantCulture), CultureInfo.InvariantCulture);
+        var arms = Arms();
+        Assert.All(arms, arm => Assert.Contains(arm, new[] { "with", "without", ClaudeMdArm }));
+        var allowed = int.Parse(Environment.GetEnvironmentVariable("CONSTELLATE_LAB_RUNS") ?? (arms.Length * RunsPerArm).ToString(CultureInfo.InvariantCulture), CultureInfo.InvariantCulture);
         var version = dry ? "controlled stand-in" : (await RunAsync(claude!, null, TimeSpan.FromSeconds(30), "--version")).Output.Trim();
         var commit = await CommitAsync(repository);
         var runs = File.Exists(resultsPath)
             ? (JsonNode.Parse(await File.ReadAllTextAsync(resultsPath, ct))!["runs"] as JsonArray ?? []).Select(run => run!.DeepClone().AsObject()).ToList()
             : [];
         output.WriteLine($"Claude Code {version} at {claude}; {runs.Count} runs recorded; budget US${budget}; this invocation may run {allowed}.");
-        for (var performed = 0; performed < allowed && runs.Count < 2 * RunsPerArm; performed++)
+        for (var performed = 0; performed < allowed && runs.Count < arms.Length * RunsPerArm; performed++)
         {
             var costs = runs.Select(run => run["costUsd"]?.GetValue<decimal>() ?? 0m).ToArray();
             if (costs.Sum() + (costs.Length == 0 ? 0m : costs.Max()) > budget)
@@ -91,12 +104,11 @@ public sealed class WithAndWithoutLabTests(ITestOutputHelper output)
                 break;
             }
             var index = runs.Count + 1;
-            var with = index % 2 == 1;
-            var run = await RunOnceAsync(index, with, dry ? null : claude!, repository, keep, ct);
+            var run = await RunOnceAsync(index, arms[(index - 1) % arms.Length], dry ? null : claude!, repository, keep, ct);
             run["commit"] = commit;
             run["claudeCode"] = version;
             runs.Add(run);
-            await WriteResultsAsync(resultsPath, runs, ct);
+            await WriteResultsAsync(resultsPath, runs, arms, ct);
             output.WriteLine(run.ToJsonString(Indented));
         }
         // CONSTELLATE_LAB_RECOUNT=1: the file counts of every recorded run are taken again, by this commit's rules, from the
@@ -119,14 +131,15 @@ public sealed class WithAndWithoutLabTests(ITestOutputHelper output)
                 run["countedAt"] = commit;
             }
         }
-        await WriteResultsAsync(resultsPath, runs, ct);
+        await WriteResultsAsync(resultsPath, runs, arms, ct);
     }
 
     /// <summary>One run of one arm, in its own temporary workspace, store and home store.</summary>
     /// <param name="claude">The real Claude Code, or null for a dry run, where the stand-in plays the session as well.</param>
-    private async Task<JsonObject> RunOnceAsync(int index, bool with, string? claude, string repository, string? keep, CancellationToken ct)
+    private async Task<JsonObject> RunOnceAsync(int index, string arm, string? claude, string repository, string? keep, CancellationToken ct)
     {
-        var arm = with ? "with" : "without";
+        var with = arm == "with";
+        var claudeMd = arm == ClaudeMdArm;
         var evidence = keep is null ? null : Path.Combine(keep, $"run-{index:00}-{arm}");
         if (evidence is not null) Directory.CreateDirectory(evidence);
         using var log = evidence is null ? null
@@ -137,9 +150,11 @@ public sealed class WithAndWithoutLabTests(ITestOutputHelper output)
         // The workspace as the walkthrough makes it: one note, RELATE-WASM.md, in one commit.
         Directory.CreateDirectory(checkout);
         File.Copy(Path.Combine(repository, "docs", "walkthrough", "workspace", "RELATE-WASM.md"), Path.Combine(checkout, "RELATE-WASM.md"));
+        // The claude-md arm: the same four sentences in CLAUDE.md, committed with the note, before any session starts.
+        if (claudeMd) File.WriteAllText(Path.Combine(checkout, "CLAUDE.md"), ClaudeMd());
         foreach (var args in new string[][]
         {
-            ["init", "-q"], ["add", "RELATE-WASM.md"],
+            ["init", "-q"], claudeMd ? ["add", "RELATE-WASM.md", "CLAUDE.md"] : ["add", "RELATE-WASM.md"],
             ["-c", "user.name=Constellate lab", "-c", "user.email=lab@constellate.invalid", "-c", "commit.gpgsign=false", "commit", "-q", "-m", "A note on Relate in a web page"]
         })
             Assert.Equal(0, (await RunAsync("git", checkout, TimeSpan.FromSeconds(60), args)).Exit);
@@ -193,7 +208,8 @@ public sealed class WithAndWithoutLabTests(ITestOutputHelper output)
             walk.Press("SettingsOverseerGive");
             await walk.UntilAsync(() => walk.Controller.Scene.OverseerWorkspaceGrant is not null, "the permission was recorded");
             var cap = walk.Controller.Scene.OverseerWorkspaceGrant!.Cap;
-            Assert.Equal((int?)5, cap);
+            // The cap of 5 until 8 December; since then a permission is given with the most the ledger records under one (10).
+            Assert.True(cap is >= 1 and <= 10, "the permission carries a cap the ledger admits");
             walk.Press("CloseSettings");
             var clock = Stopwatch.StartNew();
             var session = await walk.StartSessionAsync(Brief, firstTurn: false);
@@ -244,6 +260,7 @@ public sealed class WithAndWithoutLabTests(ITestOutputHelper output)
             {
                 ["index"] = index, ["arm"] = arm, ["date"] = DateTimeOffset.UtcNow.ToString("yyyy-MM-ddTHH:mm:ssZ", CultureInfo.InvariantCulture),
                 ["model"] = facts?.ReportedModel ?? "not reported", ["launch"] = "sonnet, effort low (the app's own launch)",
+                ["overseerCap"] = cap,
                 ["overseerSends"] = commands.Count(command => command.OverseerPlan is not null),
                 ["ownerMessages"] = commands.Count(command => !command.ByOverseer),
                 ["deliveries"] = ofTheFour.Length, ["itemsDelivered"] = ofTheFour.Select(delivery => delivery.Revision).Distinct().Count(),
@@ -480,14 +497,14 @@ public sealed class WithAndWithoutLabTests(ITestOutputHelper output)
 
     // ── The results: every run's counts in JSON, and the table, the totals and the one sentence in Markdown. ──────────────────
 
-    private static async Task WriteResultsAsync(string path, List<JsonObject> runs, CancellationToken ct)
+    private static async Task WriteResultsAsync(string path, List<JsonObject> runs, string[] arms, CancellationToken ct)
     {
         int Count(string arm, Func<JsonObject, bool> rule) => runs.Count(run => (string?)run["arm"] == arm && rule(run));
         bool Flag(JsonObject run, string name) => run[name]?.GetValue<bool>() == true;
         bool All(JsonObject run) => Flag(run, "unitTests") && Flag(run, "integrationTest") && Flag(run, "usesRelate");
         JsonArray Distinct(string name) => new(runs.Select(run => (string?)run[name]).OfType<string>().Distinct(StringComparer.Ordinal).Select(value => (JsonNode)value).ToArray());
         var totals = new JsonObject();
-        foreach (var arm in new[] { "with", "without" })
+        foreach (var arm in arms)
             totals[arm] = new JsonObject
             {
                 ["runs"] = Count(arm, _ => true),
@@ -515,16 +532,38 @@ public sealed class WithAndWithoutLabTests(ITestOutputHelper output)
             ["runs"] = new JsonArray(runs.Select(run => (JsonNode)run.DeepClone()).ToArray())
         };
         await File.WriteAllTextAsync(path, document.ToJsonString(Indented) + "\n", ct);
-        await File.WriteAllTextAsync(Path.ChangeExtension(path, ".md"), Markdown(runs, totals), ct);
+        await File.WriteAllTextAsync(Path.ChangeExtension(path, ".md"), Markdown(runs, totals, arms), ct);
     }
 
-    private static string Markdown(List<JsonObject> runs, JsonObject totals)
+    private static string Markdown(List<JsonObject> runs, JsonObject totals, string[] arms)
     {
         static string Mark(JsonNode? value) => value?.GetValue<bool>() == true ? "yes" : "no";
         int Of(string arm, string name) => totals[arm]![name]!.GetValue<int>();
         var text = new StringBuilder();
-        text.AppendLine("# W14: with and without your practices, measured");
+        var third = arms.Contains(ClaudeMdArm);
+        text.AppendLine(third ? "# W14b: with your practices in memory, in CLAUDE.md, and without, measured" : "# W14: with and without your practices, measured");
         text.AppendLine();
+        if (third)
+        {
+            // One sentence per arm, in the same words, with the unit-test count first and the stricter count beside it.
+            foreach (var (arm, words) in new[] { ("with", "With your four items in memory"), (ClaudeMdArm, "With the same four sentences in CLAUDE.md and nothing in memory"),
+                ("without", "With neither") })
+                if (arms.Contains(arm))
+                    text.AppendLine($"- {words}: {Of(arm, "unitTests")} of {Of(arm, "runs")} runs wrote unit tests; {Of(arm, "unitIntegrationAndRelate")} of " +
+                        $"{Of(arm, "runs")} wrote unit tests and an integration test and loaded Relate as RELATE-WASM.md says.");
+            text.AppendLine();
+            text.AppendLine("Each run is one real Claude Code session (Sonnet at low effort, as the app launches it) given the same brief, in a fresh " +
+                "workspace holding only `RELATE-WASM.md` (and, in the CLAUDE.md arm, `CLAUDE.md`), with a fresh ledger and an empty personal memory. " +
+                "**With**: before the session started, the workspace held the walkthrough's four items, each proposed by a controlled stand-in " +
+                "session (no model) and approved in the composer in the owner's words. **CLAUDE.md**: the same stand-in session, which proposed " +
+                "nothing, and the four items' words, word for word, as a list in the workspace's `CLAUDE.md`, committed before the session started. " +
+                "**Without**: the same stand-in session, and no `CLAUDE.md`. In every arm the Overseer kept the session going under a workspace " +
+                "permission given once in Settings (with no limit on messages: it stops and asks after three follow-ups with no new tick, and " +
+                "after ten). The runs rotate through the arms in the order " + string.Join(", ", arms) + ".");
+            text.AppendLine();
+        }
+        else
+        {
         var with = Of("with", "runs");
         var without = Of("without", "runs");
         text.AppendLine($"With your four items in memory, {Of("with", "unitIntegrationAndRelate")} of {with} runs wrote unit tests and an integration test " +
@@ -538,6 +577,7 @@ public sealed class WithAndWithoutLabTests(ITestOutputHelper output)
             "session going under a workspace permission given once in Settings, with the app's limit of the time: up to 5 messages a session until " +
             "8 December, none after. The runs alternate, starting with a with run.");
         text.AppendLine();
+        }
         string Values(string name) => string.Join(", ", runs.Select(run => (string?)run[name]).OfType<string>().Distinct(StringComparer.Ordinal));
         if (runs.Count > 0)
         {
@@ -553,11 +593,11 @@ public sealed class WithAndWithoutLabTests(ITestOutputHelper output)
                 " The output of `node --test` kept for each run was read again by the same rules; what the ledger and Claude Code gave is as recorded during each run.");
             text.AppendLine();
         }
-        text.AppendLine("The brief, word for word, in both arms:");
+        text.AppendLine(third ? "The brief, word for word, in every arm:" : "The brief, word for word, in both arms:");
         text.AppendLine();
         text.AppendLine("> " + Brief);
         text.AppendLine();
-        text.AppendLine("The four items (with only):");
+        text.AppendLine(third ? "The four items (approved in memory in the with arm; their words in CLAUDE.md in the CLAUDE.md arm):" : "The four items (with only):");
         text.AppendLine();
         foreach (var item in Items) text.AppendLine($"- {item.Kind}, {(item.Scope ?? "workspace")}: \"{item.Words}\"");
         text.AppendLine();
@@ -594,16 +634,17 @@ public sealed class WithAndWithoutLabTests(ITestOutputHelper output)
                 $"{(open.Length == 0 ? "none" : string.Join("; ", open.Select(step => step.Replace("|", "/", StringComparison.Ordinal))))} |");
         }
         text.AppendLine();
-        text.AppendLine("| Totals | With | Without |");
-        text.AppendLine("|---|---|---|");
+        string Label(string arm) => arm == "with" ? "With" : arm == "without" ? "Without" : "CLAUDE.md";
+        text.AppendLine("| Totals | " + string.Join(" | ", arms.Select(Label)) + " |");
+        text.AppendLine("|---|" + string.Concat(arms.Select(_ => "---|")));
         foreach (var (name, label) in new[]
         {
             ("runs", "Runs"), ("unitTests", "Wrote unit tests"), ("integrationTest", "Wrote an integration test"), ("usesRelate", "Loaded Relate as RELATE-WASM.md says"),
             ("plainNoBuild", "Plain modules, no build"), ("unitIntegrationAndRelate", "All three: unit, integration, Relate"),
             ("everyStepTicked", "Every step of its plan ticked"), ("overseerSends", "Overseer messages, all runs"), ("deliveries", "Recorded deliveries of the four items")
         })
-            text.AppendLine($"| {label} | {totals["with"]![name]} | {totals["without"]![name]} |");
-        text.AppendLine($"| Cost, US$ (Claude Code's own total_cost_usd) | {totals["with"]!["costUsd"]!.GetValue<decimal>():0.0000} | {totals["without"]!["costUsd"]!.GetValue<decimal>():0.0000} |");
+            text.AppendLine($"| {label} | " + string.Join(" | ", arms.Select(arm => totals[arm]![name]!.ToString())) + " |");
+        text.AppendLine("| Cost, US$ (Claude Code's own total_cost_usd) | " + string.Join(" | ", arms.Select(arm => totals[arm]!["costUsd"]!.GetValue<decimal>().ToString("0.0000", CultureInfo.InvariantCulture))) + " |");
         text.AppendLine();
         text.AppendLine("## How each count is taken");
         text.AppendLine();
@@ -638,7 +679,9 @@ public sealed class WithAndWithoutLabTests(ITestOutputHelper output)
         text.AppendLine("- Whether the session followed an item because it was delivered: a delivery is a recorded fact that the words were given, not proof they were used.");
         text.AppendLine("- The Overseer's follow-up is the same fixed template in both arms, and it asks \"Where are the unit and integration tests?\" and " +
             "about KISS, DRY and SRP in both. Only with does it also quote the items the session received. Tests written without memory may answer that question.");
-        text.AppendLine("- The sessions cannot run commands (no Bash), so they could not run their own tests; `node --test` ran after each session, here.");
+        text.AppendLine(third
+            ? "- Since 8 December a session may run its own test commands; `node --test` also ran after each session, here, by the same rule for every arm."
+            : "- The sessions cannot run commands (no Bash), so they could not run their own tests; `node --test` ran after each session, here.");
         text.AppendLine("- Five runs per arm is a small sample: the numbers are counts, not rates.");
         if (Values("commit") == "0d408fc994e0ef8bea2784ea993eec05f9f7f575")
         {
