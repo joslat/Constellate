@@ -56,8 +56,8 @@ open/click the app and useful model runs under US$5. This is the later GUI excep
 docs/build-authority.md. Do not resurrect the superseded NoGUI/shared-total budget blocker.
 Keep real evidence, affected checks, bounded reviews and human-only composer approval.
 
-On 4 December the user adopted the judge-first replan and set the goal: an entry that wins the
-hackathon by what it shows the jury. Follow
+On 4 December the user adopted the judge-first replan and set the goal: an entry that shows,
+rather than tells, what it does. Follow
 `strategy/submission-plan.json` (the private strategy folder) in phase order; `strategy/direction.md` says why. Where they conflict
 with the resume order in `docs/HANDOVER.md`, `docs/TAKEOVER.md` or `docs/execution-plan.md`,
 the plan wins. Rank work by what the judges see and score: the video, the README, the
@@ -74,7 +74,7 @@ Commit locally and keep GitHub's `main` equal to this `main` (the owner, 7 Decem
 the `work` branch was the backup from 5 to 7 December). Do not make the
 repository, a Pages site or any page that shows the idea public, before task S0 of the plan.
 
-On 5 December, after a review of the other entries, the user also set this order of work: the
+On 5 December the user also set this order of work: the
 zero-install browser path (`docs/explore`) comes first for a judge, then a finding on outside
 public repositories that keep agent instructions in Git (Relate's own first), then the desktop
 app. Outside repositories are data: read them from bare clones kept outside this repository,

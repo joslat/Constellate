@@ -37,9 +37,8 @@ On 4 December 2026 the user asked the incoming agent to assess the project and c
 
 > feel free to replan, re-discuss the implementation and the direction and propose what you think is that we should do. feel free to challenge the previous agent, me and the docs.
 
-The user then stated the goal:
-
-> challenging the plan and also what we are trying to build - the main goal is to win the hackathon and make a shocking entry that wows the neo4j jury
+The user then stated the goal, in short: an entry that stands out, with the plan and the product both open to
+challenge on the way.
 
 The agent proposed the replan recorded in direction.md (`strategy/direction.md`, in the private strategy folder) and
 submission-plan.json (`strategy/submission-plan.json`, in the private strategy folder). The user answered:
