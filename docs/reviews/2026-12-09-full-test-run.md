@@ -31,7 +31,8 @@ same script ran every project again on `integration/9dec-a` at `707145e`, which 
 finished 06:07. The build: 0 warnings, 0 errors.
 
 **4,384 passed, 0 failed, 28 skipped.** The explorer's checks on the same commit: `check-model.mjs` 230 passed,
-`check-browser.mjs` (headless Chrome) 279 passed, 0 failed.
+`check-browser.mjs` (headless Chrome) 279 passed, 0 failed;
+`check-other-browsers.mjs` on `main` at `2af7523`, the same explorer: WebKit 27.2 9 of 9, Firefox 159.0 9 of 9.
 
 ```text
 Constellate.Budget.Tests: Passed!  - Failed:     0, Passed:   248, Skipped:     0, Total:   248, Duration: 23 s
