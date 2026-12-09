@@ -361,11 +361,18 @@ pwsh -File ./demo/replay.ps1 -Recording ./demo/recordings/first-live-claude/mani
 ```
 
 The first command verifies the recording and prints its report; the second opens the app. Both fetch the pinned
-Relate binary and import the recorded observations into an isolated store. On Windows the verification exits 0
-and reports 23 rows before the approved rule, 24 rows after, and the exact approved sentence. The first command
+Relate binary, build the app (the first time takes longer; a build that fails once because another process held a
+file is tried once more) and import the recorded observations into an isolated store. On Windows the verification
+exits 0 and reports 23 rows before the approved rule, 24 rows after, and the exact approved sentence. The first command
 also passed on GitHub's Linux and macOS runners; **the app's window is verified on Windows only.** In the app,
 Memory, then the scope *Git history*, opens the build store and the three outside stores read-only, with the Cypher
 it ran ([this build](docs/images/app/git-history.png), [Relate's repository](docs/images/app/git-history-relate.png)).
+
+Without building: once the first release is published, its
+[release page](https://github.com/joslat/Constellate/releases/latest) has the app for Windows x64, macOS (Apple
+silicon and Intel) and Linux x64, self-contained, with the pinned Relate binary and this recorded run. Each download's
+`START-HERE.txt` gives the steps for its system; for Windows, also
+[Download and run](docs/setup-windows.md#download-and-run). The macOS builds have not yet been opened on a Mac.
 
 **5. Live, with a model (Windows).** From the root of a clone, in PowerShell 7:
 
@@ -413,12 +420,14 @@ them.
 ```powershell
 git clone --bare https://github.com/<owner>/<repository> ../mine.git
 pwsh tools/buildgraph/Build-OutsideGraph.ps1 -Repository ../mine.git -Name mine -Url https://github.com/<owner>/<repository> -Licence <SPDX id> -Destination ../mine.rl
-relate query -d ../mine.rl --read-only --width 150 < demo/outside-queries/01-most-rewritten-rules.cypher
+Get-Content -Raw demo/outside-queries/01-most-rewritten-rules.cypher | relate query -d ../mine.rl --read-only --width 150
 ```
 
-It needs PowerShell 7 and the pinned Relate binary (`pwsh tools/relate/Get-Relate.ps1`). A history above about
-20,000 entries is refused; add `-Since yyyy-MM-dd` to take the recent part. Queries 01 to 07 and 22 in
-[`demo/outside-queries/`](demo/outside-queries/) run on any such store.
+It needs PowerShell 7; the importer fetches the pinned Relate binary itself, and the last line uses `relate` as set in
+[path 2 of Setup and run](#setup-and-run). On 9 December the last two lines, run in PowerShell 7 on Windows on a bare
+clone of this repository with `-Since 2026-12-05` added, built a store of 6,830 entries in 7 seconds and answered. A
+history above about 20,000 entries is refused; add `-Since yyyy-MM-dd` to take the recent part. Queries 01 to 07 and
+22 in [`demo/outside-queries/`](demo/outside-queries/) run on any such store (03 takes a file as `--param path=...`).
 Queries, outputs, scope and limits: [`demo/outside/README.md`](demo/outside/README.md). Licences:
 [`THIRD-PARTY-NOTICES.md`](THIRD-PARTY-NOTICES.md). Relate ships its own Git extension, `git-to-graph` (commits,
 files, people, what changes together); these stores add what it does not hold, the instruction files' words at
@@ -452,7 +461,7 @@ parent (the stores call that link `MADE_UNDER`), not to anything an agent receiv
 | `.relate/store/` in the repository you work on | The live ledger, a Relate directory store | No |
 | `.mind/` in the repository you work on | Approved rules and their sentences, as a Relate Markdown store. This checkout holds none | Yes, there |
 | `demo/constellate-loop.rl` | The single-file Relate store of the recorded run | Yes |
-| `demo/queries/` | Seven Cypher files: 01 to 04 for that store, 05 to 07 for the walkthrough's | Yes |
+| `demo/queries/` | Seven Cypher files: 01 to 05 for that store, 05 to 07 for the walkthrough's | Yes |
 | `demo/constellate-build.rl` | The single-file store of this repository's build, read from Git | Yes |
 | `demo/build-queries/` | The Cypher files for the build store | Yes |
 | `demo/outside/*.rl` | Three single-file stores: the instruction history of relatedb/relate, block/goose and browser-use | Yes |
@@ -467,7 +476,7 @@ parent (the stores call that link `MADE_UNDER`), not to anything an agent receiv
 | Area | Works today, verified | Next, or not yet verified |
 |---|---|---|
 | The loop, live | Three times on Windows, four Claude Code sessions each: 23 of 24 rows before the approved rule, 24 of 24 after. 18 November, Claude Sonnet, no app window: the public recording. 30 November, GLM-5.3, in the app, the owner typing; its evidence is not public. 6 December, signed-in Claude Code, in the app, 119 seconds; a script operated the app on the owner's instruction ([log](docs/reviews/2026-12-06-live-take.md)) | A person at the keyboard on the signed-in Claude Code route |
-| Stores and queries | Every committed store and every query on this page, on Relate 1.0.1 and 1.5.0, on Windows. The three loop queries and the keyless replay check on GitHub's Linux and macOS runners, 5 December ([Judge path](https://github.com/joslat/Constellate/actions/workflows/judge-path.yml)) | The bash lines on a real Mac: the workflow step that runs them first runs when this repository is public |
+| Stores and queries | Every committed store and every query on this page, on Relate 1.0.1 and 1.5.0, on Windows. The three loop queries and the keyless replay check on GitHub's Linux and macOS runners on 5 December, and on all three on 7 December, with this page's bash lines on the Windows and macOS runners ([Judge path](https://github.com/joslat/Constellate/actions/workflows/judge-path.yml)) | One Judge path run with every step passing: on 7 December the numbers check stopped on a leftover exit code and Linux on a closed pipe, both fixed since; the next run is when this repository is public |
 | The explorer | Headless Chrome; its first-visit checks in WebKit 27.2 and Firefox 159 on Windows ([the check](docs/explore/test/check-other-browsers.mjs)); fits a 390 px screen | A real Mac or phone |
 | The desktop app | Windows x64: the replay, live mode's startup and window, the Memory view's *Git history* scope. Its 1,049 tests pass (9 December) | Its window on macOS or Linux; Copilot and Codex as harnesses |
 | The Overseer | Rule-based, no model. Plan follow-ups, with no limit on messages: it asks you after three follow-ups that bring no new tick, and after every ten ([query 07](demo/README.md#the-walkthroughs-memory)). The stale-rule check says when a session holds a revision since replaced ([on the public recording](docs/images/app/overseer-guidance.png)); nine headless tests cover its send | Either permission given by a person on film; the stale-rule send in a live run; the model-backed Overseer of the design |
