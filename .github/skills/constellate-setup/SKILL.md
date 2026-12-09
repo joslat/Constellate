@@ -21,7 +21,8 @@ each command, say in one line what it does. After it, say what came back.
   the user's workspaces. If `git status` shows a tracked file changed, stop and say so.
 - **A check that could not run is "not checked", never "missing".** If your harness's sandbox or permissions refuse a
   check, do not look for another way round it. Report it as not checked, say what stopped it, and give the user the
-  command to run or to allow.
+  command to run or to allow. A sandbox can also hide a tool that is installed: before you suggest installing
+  something a sandboxed check did not find, ask the user to run that check in their own terminal.
 - **On a failure, read the message first.** Find it in the table *If something goes wrong* in
   `docs/setup-windows.md`, tell the user what it means, and only then try the fix it gives.
 - **Be honest about systems.** The app's window has opened on Windows only, and live mode has run on Windows only. On
