@@ -245,6 +245,7 @@ table.data code { white-space: nowrap; }
 .steps p { margin: 4px 0 0; color: var(--text-2); max-width: 52em; }
 .download { display: grid; gap: 14px; }
 .download .card p { color: var(--text-2); }
+.download .card p.help-test { color: var(--text); border-left: 3px solid var(--amber); padding: 8px 12px; background: rgba(255, 182, 0, .06); border-radius: 0 8px 8px 0; }
 .sys { list-style: none; margin: 12px 0 0; padding: 0; display: grid; gap: 8px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); }
 .sys li { padding: 12px 14px; border: 1px solid var(--line); border-radius: 10px; background: var(--panel-solid); color: var(--text-2); font-size: .94rem; }
 .sys li strong { display: block; color: var(--text); }

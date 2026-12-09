@@ -1,0 +1,62 @@
+name: I tried a download
+description: How a download went on your machine, Mac, Linux or Windows. Every report helps, good or bad.
+title: "Tried it: "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you for trying Constellate. The macOS and Linux downloads were built and checked on GitHub's machines,
+        and the app's window opened on GitHub's Mac, but few people have opened them on their own computer yet.
+        A report that says "it worked" is as useful as one that says it did not.
+  - type: dropdown
+    id: download
+    attributes:
+      label: Which download
+      options:
+        - Constellate-osx-arm64.zip (Mac, Apple silicon)
+        - Constellate-osx-x64.zip (Mac, Intel)
+        - Constellate-linux-x64.tar.gz (Linux x64)
+        - Constellate-win-x64.zip (Windows x64)
+        - From source
+    validations:
+      required: true
+  - type: input
+    id: system
+    attributes:
+      label: System and version
+      placeholder: macOS 15.2 on an M2, Ubuntu 24.04, Windows 11 24H2
+    validations:
+      required: true
+  - type: dropdown
+    id: how-far
+    attributes:
+      label: How far did it get?
+      options:
+        - The window opened on the recorded run, and "Trace this result to the recorded sentence" lit the path
+        - The window opened, but something looked wrong (say what below)
+        - The window did not open
+        - I ran only the check without a window
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: What you did and what you saw. A screenshot helps; drag it in.
+  - type: textarea
+    id: verify
+    attributes:
+      label: The check without a window (optional)
+      description: |
+        In the extracted folder, in a terminal. Mac and Linux: `./constellate --verify`.
+        Windows: `.\Constellate.exe --verify-replay --recording .\Story\recordings\first-live-claude\manifest.json --moment Passing`.
+        Paste what it prints.
+      render: json
+  - type: textarea
+    id: log
+    attributes:
+      label: The run log (optional)
+      description: |
+        Drag the newest file in. Mac: `~/Library/Logs/Constellate`. Linux: `~/.local/state/constellate/logs`.
+        Windows: `%LOCALAPPDATA%\Constellate\logs`. It holds no keys, tokens, prompts, chat text or file contents,
+        and your home folder shows as `~`. Read it first if you like: one JSON line per event.
