@@ -12,6 +12,11 @@ artifacts/
 **/.cypherlite/
 *.auth-token
 
+# A key copied from .env.example (BITDEER_API_KEY) stays on this machine
+.env
+.env.*
+!.env.example
+
 # paths that belong to one machine
 *.local.md
 
