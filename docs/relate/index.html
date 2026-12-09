@@ -183,7 +183,7 @@
           <code>SUPERSEDES</code> has any length.</p>
         <pre class="code"><code>MATCH (:Decision {key: 'import.checkpoint'})-[:HEAD]-&gt;(current:Revision)-[:SUPERSEDES*1..]-&gt;(replaced:Revision)
 MATCH (holder:Session)-[:RECEIVED]-&gt;(:Packet)-[:INCLUDES]-&gt;(replaced)
-WHERE NOT EXISTS { (holder)-[:RECEIVED]-&gt;(:Packet)-[:INCLUDES]-&gt;(current) }
+WHERE NOT EXISTS { (holder)-[:RECEIVED]-&gt;(:Packet)-[:INCLUDES]-&gt;(newer:Revision) WHERE (newer)-[:SUPERSEDES*1..]-&gt;(replaced) }
 OPTIONAL MATCH (holder)-[:PRODUCED]-&gt;(artifact:Artifact)
 OPTIONAL MATCH (check:Check)-[:CHECKED_AGAINST]-&gt;(artifact)
 RETURN holder.role AS session, replaced.text AS replacedRule,

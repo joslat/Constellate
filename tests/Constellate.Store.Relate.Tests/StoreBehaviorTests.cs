@@ -522,6 +522,33 @@ public sealed class StoreBehaviorTests(ITestOutputHelper output)
         Assert.Equal(MindStoreError.DataIntegrityError, error.Error);
     }
 
+    /// <summary>
+    /// A session holds a replaced rule when it received a replaced revision and no newer one. With revision 3 the head, a
+    /// session that received revisions 1 and 2 holds revision 2 only; one that received only revision 1 holds it; one that
+    /// received the head holds nothing, whatever it received before.
+    /// </summary>
+    [Fact]
+    public async Task HolderOfTwoReplacedRevisionsIsListedOnceForTheNewer()
+    {
+        await using var fixture = await TestStore.StartAsync(bootstrap: true);
+        await StartSession(fixture);
+        foreach (var session in new[] { "moved-past", "only-first", "has-head" }) await StartSession(fixture, session);
+        async Task<string> Receive(string session) =>
+            Assert.Single((await fixture.Store.ReadDecisionAsync(new("checkpoint-lab", session), "rule", default)).Includes).Id;
+
+        var first = await fixture.Store.ProposeRevisionAsync(new("checkpoint-lab", "live-1"), "rule", "Original assumption", [], default);
+        foreach (var session in new[] { "moved-past", "only-first", "has-head" }) Assert.Equal(first.Id, await Receive(session));
+        await RegisterEvidence(fixture);
+        var second = await Approve(fixture, first.Id, "words-2", "Approved rule 2");
+        Assert.Equal(second.Id, await Receive("moved-past"));
+        var candidate = await fixture.Store.ProposeRevisionAsync(new("checkpoint-lab", "live-1"), "rule", "Replacement", [new("test-check")], default);
+        var third = await Approve(fixture, candidate.Id, "words-3", "Approved rule 3");
+        Assert.Equal(third.Id, await Receive("has-head"));
+
+        var stale = await fixture.Store.FindStaleAsync("rule", default);
+        Assert.Equal([("moved-past", second.Id), ("only-first", first.Id)], stale.Select(holder => (holder.Session, holder.Holds)));
+    }
+
     [Fact]
     public async Task RestartRecoversPendingExportWithoutChangingTheCanonicalApproval()
     {
