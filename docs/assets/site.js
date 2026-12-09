@@ -449,22 +449,35 @@
       return /^[A-Za-z0-9_-]{11}$/.test(id) ? id : '';
     } catch (e) { return ''; }
   }
+  // The poster is a link to YouTube in the page itself, so it works without this script; here it plays in place.
+  // A click with Ctrl, Cmd, Shift or the middle button still opens YouTube, as a link does.
   for (const v of $$('.video[data-youtube]')) {
-    const id = youtubeId(v.dataset.youtube), btn = $('.poster-btn', v);
-    if (!id || !btn) continue;
+    const id = youtubeId(v.dataset.youtube), poster = $('.poster-btn', v), here = $('.play-here', v);
+    if (!id || !poster) continue;
     const title = v.dataset.title || 'The video', length = v.dataset.length;
-    btn.disabled = false;
-    btn.setAttribute('aria-label', `Play ${title}${length ? `, ${length}` : ''}, loads YouTube`);
-    btn.addEventListener('click', () => {
+    if ('disabled' in poster) poster.disabled = false;
+    poster.setAttribute('aria-label', `Play ${title.toLowerCase()} here${length ? `, ${length}` : ''}; loads YouTube`);
+    const play = () => {
+      if (!poster.isConnected) return;
       const f = document.createElement('iframe');
       f.src = `https://www.youtube-nocookie.com/embed/${id}?autoplay=1&rel=0`;
       f.title = title;
       f.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
       f.allowFullscreen = true;
       f.referrerPolicy = 'strict-origin-when-cross-origin';
-      btn.replaceWith(f);
+      poster.replaceWith(f);
+      if (here) here.hidden = true;
       f.focus();
+    };
+    poster.addEventListener('click', (e) => {
+      if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      e.preventDefault();
+      play();
     });
+    if (here) {
+      here.hidden = false;
+      here.addEventListener('click', () => { play(); v.scrollIntoView({ block: 'nearest', behavior: reduce.matches ? 'auto' : 'smooth' }); });
+    }
   }
 
   // ------------------------------------------------------------------------------------------ copy

@@ -171,9 +171,10 @@
   </section>
 
   <!-- THE VIDEOS. Each video's YouTube id goes in data-youtube on its .video element: the 11 characters after
-       "watch?v=" (a full address works too). Empty, its poster shows a dashed ring and no play button works.
-       With an id, the poster becomes a button that swaps in YouTube's player from youtube-nocookie.com, and only then:
-       nothing is requested from YouTube before the click. -->
+       "watch?v=" (a full address works too), and its address in the poster's href and the YouTube button.
+       The poster is a link to YouTube; site.js turns it into a player that plays here, swapping in YouTube's player from
+       youtube-nocookie.com on the click and only then: nothing is requested from YouTube before it. Without the
+       script, the poster opens YouTube. -->
   <section id="film" class="theatre" aria-labelledby="film-title">
     <span id="videos"></span>
     <div class="wrap">
@@ -183,40 +184,52 @@
       </div>
       <p class="lead rise">One sentence, typed once, reaches every agent after it, and Relate shows the path.</p>
       <!-- The hackathon film: its YouTube id (or full address) goes in data-youtube. -->
-      <div class="video big rise" data-youtube="N8Gh-6vIb40" data-title="The film" data-length="1 minute 59">
+      <div class="video big" data-youtube="N8Gh-6vIb40" data-title="The film" data-length="1 minute 59">
         <div class="screen">
-          <button class="poster-btn" type="button" aria-label="Play the film, 1 minute 59, loads YouTube">
+          <a class="poster-btn" href="https://youtu.be/N8Gh-6vIb40" aria-label="The film, 1 minute 59, on YouTube">
             <img src="images/site/film-poster.jpg" width="1280" height="720" loading="lazy" decoding="async" alt="">
             <span class="playc"><svg viewBox="0 0 26 26" aria-hidden="true"><path d="M5 2 L23 13 L5 24 Z" fill="#f0efec"/></svg></span>
+            <span class="here" aria-hidden="true">Play here</span>
             <span class="shade"><span class="vt">The film</span><span class="dur">1:59</span></span>
-          </button>
+          </a>
         </div>
-        <p class="on-yt"><a href="https://youtu.be/N8Gh-6vIb40">Watch the film on YouTube</a></p>
+        <div class="vacts">
+          <button class="btn primary play-here" type="button" hidden><svg viewBox="0 0 26 26" aria-hidden="true"><path d="M5 2 L23 13 L5 24 Z" fill="currentColor"/></svg>Play here</button>
+          <a class="btn yt" href="https://youtu.be/N8Gh-6vIb40">Watch on YouTube</a>
+        </div>
       </div>
       <!-- The walkthroughs. To add a video: set its YouTube id (or full address) in data-youtube. To add another one,
            copy one .video block into this grid; posters are 1280x720 JPGs in images/site/. -->
       <h3 class="walk-title rise">Walk along with me</h3>
       <p class="lead rise">The same live run from a fresh install: in eleven minutes, or every step at its real pace.</p>
       <div class="cards2">
-        <div class="video rise" data-youtube="VALbFQPISd4" data-title="The fast track" data-length="11 minutes 24">
+        <div class="video" data-youtube="VALbFQPISd4" data-title="The fast track" data-length="11 minutes 24">
           <div class="screen">
-            <button class="poster-btn" type="button" aria-label="Play the fast track, 11 minutes 24, loads YouTube">
+            <a class="poster-btn" href="https://youtu.be/VALbFQPISd4" aria-label="The fast track, 11 minutes 24, on YouTube">
               <img src="images/site/fast-track-poster.jpg" width="1280" height="720" loading="lazy" decoding="async" alt="">
               <span class="playc"><svg viewBox="0 0 26 26" aria-hidden="true"><path d="M5 2 L23 13 L5 24 Z" fill="#f0efec"/></svg></span>
+              <span class="here" aria-hidden="true">Play here</span>
               <span class="shade"><span class="vt">The fast track</span><span class="dur">11:24</span></span>
-            </button>
+            </a>
           </div>
-          <p class="on-yt"><a href="https://youtu.be/VALbFQPISd4">Watch it on YouTube</a></p>
+          <div class="vacts">
+            <button class="btn primary play-here" type="button" hidden><svg viewBox="0 0 26 26" aria-hidden="true"><path d="M5 2 L23 13 L5 24 Z" fill="currentColor"/></svg>Play here</button>
+            <a class="btn yt" href="https://youtu.be/VALbFQPISd4">Watch on YouTube</a>
+          </div>
         </div>
-        <div class="video rise" data-youtube="WHOOaZE6PFk" data-title="The full walkthrough" data-length="19 minutes 53">
+        <div class="video" data-youtube="WHOOaZE6PFk" data-title="The full walkthrough" data-length="19 minutes 53">
           <div class="screen">
-            <button class="poster-btn" type="button" aria-label="Play the full walkthrough, 19 minutes 53, loads YouTube">
+            <a class="poster-btn" href="https://youtu.be/WHOOaZE6PFk" aria-label="The full walkthrough, 19 minutes 53, on YouTube">
               <img src="images/site/full-walkthrough-poster.jpg" width="1280" height="720" loading="lazy" decoding="async" alt="">
               <span class="playc"><svg viewBox="0 0 26 26" aria-hidden="true"><path d="M5 2 L23 13 L5 24 Z" fill="#f0efec"/></svg></span>
+              <span class="here" aria-hidden="true">Play here</span>
               <span class="shade"><span class="vt">The full walkthrough</span><span class="dur">19:53</span></span>
-            </button>
+            </a>
           </div>
-          <p class="on-yt"><a href="https://youtu.be/WHOOaZE6PFk">Watch it on YouTube</a></p>
+          <div class="vacts">
+            <button class="btn primary play-here" type="button" hidden><svg viewBox="0 0 26 26" aria-hidden="true"><path d="M5 2 L23 13 L5 24 Z" fill="currentColor"/></svg>Play here</button>
+            <a class="btn yt" href="https://youtu.be/WHOOaZE6PFk">Watch on YouTube</a>
+          </div>
         </div>
       </div>
       <p class="privacy">Nothing loads from YouTube until you press play.</p>
