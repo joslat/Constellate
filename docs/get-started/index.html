@@ -48,7 +48,7 @@
 <main id="main">
   <div class="wrap page-head">
     <h1>Get started</h1>
-    <p class="lede">A download with nothing to build, then five ways in from the repository, each needing a little more than the one before. The first needs nothing at all: open it
+    <p class="lede">A download with nothing to build, then five ways in from the repository. Each needs a little more than the one before. The first needs nothing at all: open it
       in your browser. The last runs Constellate live on your own project, with your Claude Code. Or leave the setup to
       your agent.</p>
     <ul class="jump" aria-label="On this page">
@@ -67,7 +67,7 @@
       <div class="card">
         <p><strong>Download and run, with nothing to build</strong>: from the
           <a href="https://github.com/joslat/Constellate/releases/latest">release page</a>: v0.1.1, published on
-          9 December. Each download is one file: the app, self-contained, with the Relate binary this repository pins and
+          9 December. Each download is one self-contained file: the app, the Relate binary this repository pins and
           the recorded run. Extract it and open the recorded run, with no account, key or model. Or run it from source on
           Windows: five tools from <code>winget</code>, one <code>git clone</code> and one command,
           <a href="#windows">below</a>.</p>
@@ -79,8 +79,8 @@
             SmartScreen asks once: <em>More info</em>, then <em>Run anyway</em>. If the window says the store did not start, install
             the Visual C++ runtime: <code>winget install --id Microsoft.VCRedist.2015+.x64 -e</code>. Live: <code>Start-Live.cmd</code>.</li>
           <li><strong>macOS and Linux downloads <span class="tag now">ready</span></strong><code>Constellate-osx-arm64.zip</code>
-            (Apple silicon) or <code>Constellate-osx-x64.zip</code> (Intel): signed ad hoc, not notarised, so open it the
-            first time from Terminal in the extracted folder, <code>xattr -dr com.apple.quarantine .</code> then
+            (Apple silicon) or <code>Constellate-osx-x64.zip</code> (Intel). They are signed ad hoc, not notarised, so the
+            first time, open the app from Terminal in the extracted folder: <code>xattr -dr com.apple.quarantine .</code> then
             <code>open Constellate.app</code>. <code>Constellate-linux-x64.tar.gz</code>: <code>./constellate</code>.
             Live mode has not run on a Mac or on Linux yet. To try it anyway: <code>./constellate --live</code> (the
             <a href="https://github.com/joslat/Constellate/blob/main/docs/beta-testing.md">testing guide</a> says what to look for).</li>
@@ -137,8 +137,8 @@
       <li class="card">
         <h3>The desktop app, replaying the recorded run</h3>
         <p class="needs">Needs: the tools <a href="#windows">below</a>, without Claude Code. No key, no model.</p>
-        <p>The app opens on a live Claude Code run of 18 November: a rule replaced, a check that fails with 23 rows,
-          then passes with 24, and the path from the passing check back to the approved sentence.</p>
+        <p>The app opens on a live Claude Code run of 18 November. A rule is replaced, a check fails with 23 rows,
+          then passes with 24, and a path leads from the passing check back to the approved sentence.</p>
         <pre class="code line"><code>pwsh <span class="nw">-File</span> <span class="nw">./demo/replay.ps1</span> <span class="nw">-Recording</span> <span class="nw">./demo/recordings/first-live-claude/manifest.json</span> <span class="nw">-Moment</span> Passing</code></pre>
       </li>
       <li class="card">
@@ -232,8 +232,8 @@ pwsh <span class="nw">tools/relate/Get-Relate.ps1</span></code></pre>
         <figure class="picture narrow">
           <a href="../images/app/replay-path.png"><img src="../images/app/replay-path.png" width="1108" height="880" loading="lazy" decoding="async"
             alt="The app on the recorded run: rule import.checkpoint, R1 replaced and R2 the recorded approval; four Claude Code sessions, Importer, Control, Proposer and Fixer; the Importer's ImportBatch.cs failed with 23 rows, the Fixer's passed with 24, and a white line runs from R2 down to the Fixer"></a>
-          <figcaption>What the app shows: the Importer and the Proposer received the replaced rule, in amber; the Fixer
-            received the approved one, and its check passed with 24 rows. A still of the app, 5 December 2026.</figcaption>
+          <figcaption>What the app shows: the Importer and the Proposer got the replaced rule, in amber. The Fixer
+            got the approved one, and its check passed with 24 rows. A still of the app, 5 December 2026.</figcaption>
         </figure>
       </li>
       <li>
@@ -264,8 +264,8 @@ pwsh <span class="nw">tools/relate/Get-Relate.ps1</span></code></pre>
   <section id="systems" class="wrap" aria-labelledby="systems-title">
     <h2 id="systems-title">macOS and Linux</h2>
     <div class="card">
-      <p><strong>Live on Windows today; the app opens on macOS and Linux.</strong> On a Mac or on Linux today: the
-        downloads above, the explorer, in any browser, and
+      <p><strong>Live on Windows today; the app opens on macOS and Linux.</strong> On a Mac or on Linux today you can use the
+        downloads above, the explorer in any browser, and
         Relate's own command line on the committed stores (Relate publishes macOS and Linux builds, and the pin covers
         them). The store queries and the app's headless replay check passed on GitHub's macOS and Linux runners on
         5 December 2026.</p>
@@ -273,8 +273,8 @@ pwsh <span class="nw">tools/relate/Get-Relate.ps1</span></code></pre>
         startup. On 9 December the release workflow built the macOS and Linux downloads above and checked each one's
         recorded run, without a window, on the system that built it. The same day the app's window opened on GitHub's
         macOS and Linux runners, replaying the recorded run (<a href="../images/app/window-macos-2026-12-09.png">macOS</a>,
-        <a href="../images/app/window-linux-2026-12-09.png">Linux</a>), and the Mac bundle, for both chips, opened its
-        window when launched as Finder launches it. Live mode, with Claude Code, has run on Windows only.</p>
+        <a href="../images/app/window-linux-2026-12-09.png">Linux</a>). The Mac bundle, for both chips, also opened its
+        window when started the way Finder starts it. Live mode, with Claude Code, has run on Windows only.</p>
     </div>
   </section>
 

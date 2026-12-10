@@ -1,8 +1,8 @@
 # Help test Constellate on a Mac or Linux
 
 Constellate runs live on Windows today. The Mac and Linux downloads were built and checked on GitHub's machines,
-and the app's window opened on GitHub's Mac, but few people have opened them on their own computer yet. Twenty
-minutes of yours tells me what works, and "it worked" is as useful a report as "it broke". Thank you.
+and the app's window opened on GitHub's Mac. But few people have opened them on their own computer yet. Twenty
+minutes of your time tells me what works, and "it worked" is as useful a report as "it broke". Thank you.
 
 You need a Mac with macOS 14 or newer (Apple silicon or Intel), or Linux x64 with glibc 2.39 or newer, ICU and
 Fontconfig (Ubuntu 24.04 or later, for example). Steps 1 to 4 need no account, no key and no model.

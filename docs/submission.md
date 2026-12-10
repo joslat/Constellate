@@ -26,8 +26,8 @@ only with my permission. With Constellate, you tell it once.
   are next.
 - **Shared memory, at every level.** Say a rule, a preference or a practice in the chat. The
   session proposes it, and it becomes memory only when you approve it; your words are kept as
-  typed. Every later session receives it: for one task, for the workspace, or for you, in your
-  own Relate store, which reaches sessions in every workspace. The Memory view shows what is kept
+  typed. Every later session receives it: for one task, for the workspace, or for you. Personal
+  items live in your own Relate store, which reaches sessions in every workspace. The Memory view shows what is kept
   at each level and who received it, as a list or as the graph. Measured on 8 December: with your
   four items in memory, 5 of 5 runs wrote unit tests and 4 of 5 also an integration test; without
   them, 1 of 5 and 0 of 5.
@@ -35,8 +35,8 @@ only with my permission. With Constellate, you tell it once.
   measurement says so.
 - **The Overseer, on a leash.** When a session stops with steps of its plan still open, the
   Overseer sends the next step, quotes your practices and asks where the tests are. You give it
-  permission once, in Settings, for a workspace or a session, with no limit on messages, revocable,
-  each recorded as sent on your behalf. Live on 7, 8 and 9 December: in the walkthrough of 7 December it
+  permission once, in Settings, for a workspace or a session, with no limit on messages, and you
+  can take it back. Each message is recorded as sent on your behalf. Live on 7, 8 and 9 December: in the walkthrough of 7 December it
   sent seven follow-ups by itself, and on 9 December it kept a new session going on the build that ships (a script
   operated the app and gave the permission, in the owner's words, while the owner was away). When a lot are needed it asks you: it stops when three follow-ups in a row bring no new
   tick, and after every ten, with Continue or Take over (built and tested on 8 December; live run next).
@@ -65,20 +65,20 @@ recipes in a Relate graph, queried with Cypher in the browser.
 **Constellate on Constellate.** Coding agents built this entry in three weeks under rules
 that changed. We read our own Git history into the same shape and asked the product's
 questions of it. On 17 November the first harness changed; 233 files were changed only before
-that and never since; 115 are code and tests. 584 of 1,102 commits changed only documentation, which made us change our plan. A
+that, and never since. 115 of them are code and tests. 584 of 1,102 commits changed only documentation, which made us change our plan. A
 lean-delivery rule entered the brief on 29 November, and the share of documentation-only
 commits went up after it, from 50% to 58%: the graph shows what was in the brief, not whether
 it was followed.
 
-**In other people's repositories.** Agent instructions now live in Git and change; code last
-changed while the old words stood stays in the tree. One script reads any such repository into a Relate
-store: each heading of `AGENTS.md` or `CLAUDE.md` is a rule, each change of its words a
-revision, each commit linked to the words that stood when it was made. No person is stored.
+**In other people's repositories.** Agent instructions now live in Git, and they change. But
+code last changed under the old words stays in the tree. One script reads any repository like
+this into a Relate store. Each heading of `AGENTS.md` or `CLAUDE.md` becomes a rule, each change
+to its words a revision, and each commit is linked to the words in place when it was made. No person is stored.
 An agent then compared the words with each repository's own files, a second agent tried to
 refute every hit, and each survivor is shipped as a quote, a count from a committed query and
-the git command that shows what the tree has. One query finds this with no phrase given: two rules of
-Relate's own `AGENTS.md` name `relate-core/src/preview.rs`, a file that left the tree on 2 December 2026, and
-156 commits were made after that while the rules still named it. The same file lists `lab fs-to-graph`
+the git command that shows what the tree has. One query finds this without being told what to look for: two
+rules of Relate's own `AGENTS.md` name `relate-core/src/preview.rs`, a file that is gone from the tree since
+2 December 2026. 156 commits were made after that while the rules still named it. The same file lists `lab fs-to-graph`
 among the CLI's commands; the CLI's command words have no `lab`, and its own spec says `lab` is
 not a command word. 1,162 commits were made while those words stood. It says 8 light
 crates where the CI file names 9. In block/goose, the Copilot instructions list
@@ -101,10 +101,10 @@ clone, type `/constellate-setup` in Claude Code or Copilot, or `$constellate-set
 checks what you have and asks before it installs, opens or runs anything
 (`docs/setup-with-your-agent.md`).
 
-**Challenges.** When the build began, on Relate 1.0.1, Relate had no .NET package, so the app
-talks Bolt to a `relate serve` child process with the Neo4j driver; Relate's own .NET client
-arrived later in November and the app has not moved to it. Relate 1.0.1 rewrote a `.rl` file when it opened
-it without `--read-only`, which we learned when a check caught it; 1.5.0 no longer does. Recording what a coding agent was given, without claiming what it did with it, set
+**Challenges.** When the build began, on Relate 1.0.1, Relate had no .NET package. So the app
+talks Bolt to a `relate serve` child process with the Neo4j driver. Relate's own .NET client
+arrived later in November, and the app has not moved to it. Relate 1.0.1 rewrote a `.rl` file when it opened
+it without `--read-only`; 1.5.0 no longer does. We learned that when a check caught it. Recording what a coding agent was given, without claiming what it did with it, set
 the wording of every label on screen.
 
 **What we are proud of.** Telling it once: a practice said in one chat, approved, and received

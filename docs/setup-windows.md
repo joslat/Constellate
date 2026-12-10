@@ -4,8 +4,8 @@ This page takes you from a Windows 11 PC with nothing installed to the Constella
 run, then live, with Claude Code writing the code. Every command is typed in PowerShell. Installing the tools takes a
 few minutes, depending on your connection; the live run needs a model and a few minutes of your attention.
 
-Paths 1 to 3 of [Setup and run](../README.md#setup-and-run), the browser, the `relate` command line and your own
-agent, need none of this. On a Mac or Linux: [what runs there today](#on-a-mac-or-linux).
+You need none of this for paths 1 to 3 of [Setup and run](../README.md#setup-and-run): the browser, the `relate`
+command line and your own agent. On a Mac or Linux: [what runs there today](#on-a-mac-or-linux).
 
 Rather have your agent do it? In the clone, ask Claude Code, GitHub Copilot or Codex to set up Constellate. The
 repository's [setup skill](../.agents/skills/constellate-setup/SKILL.md) follows this page, and asks before it installs,
@@ -37,9 +37,9 @@ nothing to build. The recorded run needs only the Microsoft Visual C++ runtime, 
    protected your PC*: click **More info**, then **Run anyway**. The window opens on the recorded run at the moment
    the fix passes, the same window as [step 2](#step-2-open-the-app-on-the-recorded-run). No account, key or
    model. If it says that the store did not start, install the Visual C++ runtime.
-3. To go live, install Claude Code, Git and the .NET 10 SDK from the table below (PowerShell 7 is not needed), sign
+3. To go live, install Claude Code, Git and the .NET 10 SDK from the table below (PowerShell 7 is not needed). Sign
    in to Claude Code (`claude`, then `/login`), and double-click `Start-Live.cmd`. It finds the three tools, says
-   what is missing, and opens the app, which asks for the workspace: a Git folder of yours, or a new, empty one.
+   what is missing, and opens the app. The app asks for the workspace: a Git folder of yours, or a new, empty one.
    `Start-Live.cmd -DryRun` checks and prints the command without starting anything.
 
 `START-HERE.txt` in the zip says the same, with a check that runs without a window and a query on the stores it
@@ -223,8 +223,8 @@ the app on that folder. Its ledger goes into `C:\src\my-project\.relate\` and th
 <a href="walkthrough/images/interface/start-a-session.png"><img align="right" width="420" src="walkthrough/images/interface/start-a-session.png" alt="The form Start a session over the Timeline view: New task, the model Sonnet, Keep this chat ticked, and a task brief"></a>
 
 In the app, **Start session…** on the Workspace or Timeline view opens the form **Start a session** (right, in a live
-run on 8 December): write the task brief, choose Sonnet or Haiku, and click **Start Claude Code**. Say in the chat how
-you like to work; the session proposes it as an item, and you approve it in the composer.
+run on 8 December). Write the task brief, choose Sonnet or Haiku, and click **Start Claude Code**. Say in the chat how
+you like to work. The session proposes it as an item, and you approve it in the composer.
 
 [Walk along with me](walkthrough/README.md) goes through this from part 5 on: the session, what to tell Claude,
 approving, the memory at each level, the Overseer and Settings, replay, and a second project that receives your

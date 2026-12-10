@@ -48,24 +48,24 @@
 When did you last tell your coding agent to **continue**? To apply **the practices you like**, again? To tell
 you **where it is**? To work **the way you asked**? To show you **why** it decided that?
 
-**With Constellate, you tell it once.** Every agent receives it, the Overseer keeps them on it, only with your
-permission, and Relate shows who received what. What works today, and what comes next:
+**With Constellate, you tell it once.** Every agent receives it. The Overseer keeps them on it, but only with your
+permission. Relate shows who received what. What works today, and what comes next:
 [the table below](#what-constellate-is-meant-to-be-and-where-it-stands-today).
 
-**Asked of Relate's own repository:** two rules of its `AGENTS.md` named `relate-core/src/preview.rs` for 156 commits
-after that file left the tree on 2 December 2026 (the tree now has `preview/mod.rs`). An agent that followed them would look
-for a file that no longer existed. We first saw it by reading; [query 22](demo/outside-queries/22-paths-the-tree-no-longer-has.cypher)
-now finds it with no phrase given, by checking every path the rules name against the tree;
-[see it in your browser](https://getconstellate.dev/explore/?repo=relate).
+**Asked of Relate's own repository:** two rules of its `AGENTS.md` still pointed to `relate-core/src/preview.rs` for
+156 commits after that file moved on 2 December 2026 (it is now `preview/mod.rs`). An agent that followed them would
+look for a file that no longer existed. We first saw it by reading. Now [query 22](demo/outside-queries/22-paths-the-tree-no-longer-has.cypher)
+finds it without being told what to look for: it checks every path the rules name against the tree.
+[See it in your browser](https://getconstellate.dev/explore/?repo=relate).
 
 **One moment:** you run three Claude Code sessions on one repository and change a rule. Which sessions still work
-from the old one, and what did they write? One Cypher query answers, and a passing check traces back to the
+from the old rule, and what did they write? One Cypher query tells you, and a passing check leads back to the
 sentence you approved. [Try it in 30 seconds](#first-result-in-30-seconds).
 
-Two views of one idea. The **desktop app** keeps a ledger while agents work: which session was given which rule,
-and what it made (the recording below). The **browser explorer** asks the same of plain Git history, where no
-ledger exists: what did the instruction files say when each commit was made? It also replays the app's recorded
-run, step by step.
+There are two ways to see it. While your agents work, the **desktop app** keeps a ledger of which session got which
+rule and what it made (the recording below). The **browser explorer** asks the same question of plain Git history:
+what did the instruction files say when each commit was made? It can also replay the app's recorded run, step by
+step.
 
 <p align="center">
   <img src="docs/images/app/replay.gif" width="100%" alt="Ten seconds of the Constellate desktop app replaying a recorded run. Four sessions appear on a line in time order. The first receives an assumed rule and its check fails with 23 rows. The third proposes a new revision of the rule. An approved sentence replaces the rule, and two sessions are marked in amber as having received the replaced one. The fourth session receives the new rule and its check passes with 24 rows. A white line then runs from the passing check through the file, the session and the rule to the approved sentence.">
@@ -157,10 +157,10 @@ runners.
 
 **See it:** the architecture above, [in full](docs/architecture.md), with
 [where it is going](docs/images/architecture/architecture-constellate-3d-vision.png). It is drawn in Starchart, a
-visual notation for coding agents ([what each mark means](docs/walkthrough/starchart.md));
-[Walk along with me](docs/walkthrough/README.md), a guide from install to the Overseer at work, with every picture
-taken from a live run; and its two reference guides, [the Constellate interface](docs/walkthrough/interface.md), every
-view, control and state, and [Starchart](docs/walkthrough/starchart.md), every mark and what it means. All of it, as
+visual notation for coding agents ([what each mark means](docs/walkthrough/starchart.md)).
+[Walk along with me](docs/walkthrough/README.md) is a guide from install to the Overseer at work, with every picture
+taken from a live run. Its two reference guides are [the Constellate interface](docs/walkthrough/interface.md) (every
+view, control and state) and [Starchart](docs/walkthrough/starchart.md) (every mark and what it means). All of it, as
 a site: [getconstellate.dev](https://getconstellate.dev/).
 
 ## Use case
@@ -173,7 +173,7 @@ For a developer who runs several coding-agent sessions (Claude Code, Copilot, Co
 
 What this entry shows of that, and what it does not: the one case where a replaced rule meets a failing check is
 a small task with an assumption supplied on purpose, run live three times. The ledger was not running while this
-repository was built, so there is no unplanted case from it; what was found in real work comes from Git history
+repository was built, so there is no case from it that we did not set up. What was found in real work comes from Git history
 ([What it found](#what-it-found)), which records what the instruction files said, not who received them.
 
 Coding agents have memory. What they lack is a record of **who was told what, and where it came from**.
@@ -310,9 +310,9 @@ entry to what it recorded and on to the rule. The file is 57 KB. It is small on 
 
 ## Setup and run
 
-Five ways in. Each needs more than the one before it, starting with nothing. A download with nothing to build, for
-Windows, macOS (both chips) and Linux, is on the [release page](https://github.com/joslat/Constellate/releases/latest):
-self-contained, with the pinned Relate binary and the recorded run, and a `START-HERE.txt` for each system
+Five ways in. Each needs more than the one before it, starting with nothing. A download with nothing to build is on
+the [release page](https://github.com/joslat/Constellate/releases/latest), for Windows, macOS (both chips) and Linux.
+It is self-contained, with the pinned Relate binary and the recorded run, and a `START-HERE.txt` for each system
 ([Download and run](docs/setup-windows.md#download-and-run)). Each download's recorded run was checked on the system
 that built it. Live mode needs Windows today; on a Mac or Linux, see
 [what runs there today](docs/setup-windows.md#on-a-mac-or-linux). **Have a Mac or a Linux PC?** Few people have opened
@@ -337,9 +337,9 @@ it was tried: [Leave it to your agent](docs/setup-with-your-agent.md).
 **1. In your browser.** Open [the explorer](https://getconstellate.dev/explore/?repo=relate), served from
 [`docs/`](docs) by GitHub Pages. Choose a repository, click a finding, and read the Cypher behind what you see.
 The second view, [the recorded loop](https://getconstellate.dev/explore/#loop), replays the app's
-recorded run: press Play, or one of the three steps, and each mark appears at the time the store recorded for it,
-with the Cypher that asks the store what it held by then. A box at the foot runs Cypher in the page on Relate's WebAssembly build, on
-an in-memory copy of the store you are looking at; for Relate's repository that copy equals the committed store
+recorded run. Press Play, or one of the three steps, and each mark appears at the time the store recorded for it,
+with the Cypher that asks the store what it held by then. A box at the bottom runs Cypher in the page, on Relate's WebAssembly build, on
+an in-memory copy of the store you are looking at. For Relate's repository, that copy matches the committed store
 node for node. No install, no login, no key.
 
 **2. One line, with Relate installed** (from [its releases](https://github.com/relatedb/relate/releases)), from the
@@ -414,10 +414,10 @@ pwsh demo/live.ps1 -BitdeerModel zai-org/GLM-5.3     # Bitdeer, with BITDEER_API
 | Bitdeer | Bitdeer, model `zai-org/GLM-5.3`, driven through the Claude Code command line | `$env:BITDEER_API_KEY = Read-Host 'Bitdeer API key' -MaskInput` in the window that starts the app ([`.env.example`](.env.example) names the variable) |
 
 The launcher checks what live mode needs, builds the app, makes a new empty Git workspace and starts the app on
-it; [`docs/setup-windows.md`](docs/setup-windows.md) has every step from a clean Windows 11 PC, the spending limits
-and the commands it runs. Through it the whole loop ran live on 6 December, with four Claude Code sessions, to a
-passing check ([log](docs/reviews/2026-12-06-live-take.md)), and on 7 December the walkthrough of
-[Walk along with me](docs/walkthrough/README.md) ([its memory](demo/README.md#the-walkthroughs-memory)); both times a
+it. [`docs/setup-windows.md`](docs/setup-windows.md) has every step from a clean Windows 11 PC, the spending limits
+and the commands it runs. Through it, the whole loop ran live on 6 December with four Claude Code sessions, to a
+passing check ([log](docs/reviews/2026-12-06-live-take.md)). On 7 December the walkthrough of
+[Walk along with me](docs/walkthrough/README.md) ran through it too ([its memory](demo/README.md#the-walkthroughs-memory)). Both times a
 script pressed the buttons and typed the owner's words, on the owner's instruction. Paths 1, 2 and 4 use no model, and
 path 3 uses your own agent's. Which route ran when is under
 [What works today, and what comes next](#what-works-today-and-what-comes-next).
@@ -427,10 +427,10 @@ path 3 uses your own agent's. Which route ran when is under
 ### In other people's repositories
 
 Instructions for coding agents now live in Git: `AGENTS.md`, `CLAUDE.md`, `.cursorrules`, Copilot's instruction
-file. They change, and code last changed while the old words stood stays in the tree. One script reads any such repository's
-history into a Relate store: each heading of an instruction file is a rule, each change of its words is a
-revision, and each commit is linked to the words that stood when it was made. Below are three public
-repositories, read from Git alone, with no author names or e-mail addresses stored. An entry is a node or a
+file. The instructions change, but code last changed under the old ones stays in the tree. One script reads a
+repository's history into a Relate store. Each heading of an instruction file becomes a rule, each change to its
+words a revision, and each commit is linked to the words in place when it was made. Below are three public
+repositories, read from Git alone. No names or e-mail addresses are stored. An entry is a node or a
 relationship. Each count says when files last changed or how often words changed, and nothing about who read
 them.
 

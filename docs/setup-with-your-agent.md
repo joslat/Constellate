@@ -37,7 +37,7 @@ cd Constellate
 Or just say *set up Constellate*. All three find it from a plain request too. The three files are identical, and
 [`Test-Submission.ps1`](../tools/submission/Test-Submission.ps1) fails if they drift apart.
 
-**3. Answer its questions.** It asks what you want to see, then recommends the lightest of the five ways in that shows
+**3. Answer its questions.** It asks what you want to see, then recommends the simplest of the five ways in that shows
 it. The browser explorer needs nothing at all, and the last way runs the app live on your own project with your Claude
 Code. Before it installs a tool, opens a window or starts a live run, it asks you.
 
