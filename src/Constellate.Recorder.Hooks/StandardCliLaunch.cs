@@ -329,10 +329,16 @@ public sealed class StandardCliLaunch
         return start;
     }
 
+    // USER, LOGNAME and TMPDIR are what macOS needs to find a user's own things: Claude Code keeps its sign-in in the login
+    // Keychain there, not in a file, and with HOME and PATH alone it reports "Not logged in" (the first live run on a Mac,
+    // 11 December 2026: env -i HOME PATH claude auth status -> loggedIn false; with USER added -> true). None of the three is a secret.
+    internal static readonly string[] OsEnvironmentNames =
+        ["PATH", "SystemRoot", "WINDIR", "TEMP", "TMP", "TMPDIR", "USERPROFILE", "HOME", "USER", "LOGNAME", "APPDATA", "LOCALAPPDATA", "PROGRAMDATA", "CODEX_HOME"];
+
     private static void OsEnvironment(ProcessStartInfo start)
     {
         start.Environment.Clear();
-        foreach (var name in new[] { "PATH", "SystemRoot", "WINDIR", "TEMP", "TMP", "USERPROFILE", "HOME", "APPDATA", "LOCALAPPDATA", "PROGRAMDATA", "CODEX_HOME" })
+        foreach (var name in OsEnvironmentNames)
             if (Environment.GetEnvironmentVariable(name) is { } value) start.Environment[name] = value;
     }
 

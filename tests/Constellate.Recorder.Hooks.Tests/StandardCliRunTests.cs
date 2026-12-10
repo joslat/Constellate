@@ -48,9 +48,21 @@ public sealed class StandardCliRunTests
             Assert.DoesNotContain(args, value => value.StartsWith("model_provider", StringComparison.Ordinal) ||
                 value.StartsWith("openai_base_url", StringComparison.Ordinal) || value.StartsWith("chatgpt_base_url", StringComparison.Ordinal));
             Assert.DoesNotContain(args, value => value is "--profile" or "--provider" or "--api-key" or "--base-url" or "--local" or "--oss");
-            Assert.All(start.Environment.Keys, name => Assert.Contains(name, new[] { "PATH", "SystemRoot", "WINDIR", "TEMP", "TMP", "USERPROFILE", "HOME", "APPDATA", "LOCALAPPDATA", "PROGRAMDATA", "CODEX_HOME", StandardCliLaunch.ConnectionVariable, StandardCliLaunch.TokenVariable }, StringComparer.OrdinalIgnoreCase));
+            Assert.All(start.Environment.Keys, name => Assert.Contains(name, StandardCliLaunch.OsEnvironmentNames.Append(StandardCliLaunch.ConnectionVariable).Append(StandardCliLaunch.TokenVariable), StringComparer.OrdinalIgnoreCase));
         }
         if (!OperatingSystem.IsWindows()) Assert.Equal(UnixFileMode.UserRead | UnixFileMode.UserWrite | UnixFileMode.UserExecute, File.GetUnixFileMode(launch.Directory));
+    }
+
+    [Fact]
+    public async Task LaunchKeepsTheNamesMacOsNeedsToFindTheUsersSignIn()
+    {
+        // Claude Code on macOS finds its sign-in in the login Keychain by user name: without USER it reports "Not logged in".
+        var launch = await PrepareAsync(StandardCliHarness.ClaudeCode, "fail");
+        var start = launch.StartInfo();
+        foreach (var name in new[] { "USER", "LOGNAME", "TMPDIR" })
+            if (Environment.GetEnvironmentVariable(name) is { } value) Assert.Equal(value, start.Environment[name]);
+        Assert.Contains("USER", StandardCliLaunch.OsEnvironmentNames);
+        Assert.DoesNotContain(StandardCliLaunch.OsEnvironmentNames, name => name.Contains("KEY", StringComparison.OrdinalIgnoreCase) || name.Contains("TOKEN", StringComparison.OrdinalIgnoreCase));
     }
 
     [Theory]
