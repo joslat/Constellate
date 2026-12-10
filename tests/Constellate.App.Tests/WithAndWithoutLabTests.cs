@@ -45,6 +45,12 @@ public sealed class WithAndWithoutLabTests(ITestOutputHelper output)
     /// Claude Code reads when it starts. It answers "why not CLAUDE.md?" on the same brief, harness and counting rules.</summary>
     internal const string ClaudeMdArm = "claude-md";
 
+    /// <summary>The fair CLAUDE.md arm (10 December): Constellate's launch isolates a session from project files
+    /// (--setting-sources ""), so the claude-md arm never saw CLAUDE.md. This arm runs plain Claude Code, outside Constellate,
+    /// as a developer would: claude -p with the brief, Sonnet at low effort, project settings only (so the workspace's CLAUDE.md
+    /// is read and no user-level file is), file tools and Bash allowed. No ledger, no Overseer: counted by the same file rules.</summary>
+    internal const string PlainClaudeMdArm = "plain-claude-md";
+
     /// <summary>The arms of one lab, in the order the runs alternate: CONSTELLATE_LAB_ARMS, "with,without" by default.</summary>
     private static string[] Arms() => (Environment.GetEnvironmentVariable("CONSTELLATE_LAB_ARMS") ?? "with,without")
         .Split(',', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries);
@@ -87,7 +93,7 @@ public sealed class WithAndWithoutLabTests(ITestOutputHelper output)
         var keep = Environment.GetEnvironmentVariable("CONSTELLATE_LAB_KEEP") is { Length: > 0 } kept ? kept : null;
         var budget = decimal.Parse(Environment.GetEnvironmentVariable("CONSTELLATE_LAB_BUDGET_USD") ?? "3", CultureInfo.InvariantCulture);
         var arms = Arms();
-        Assert.All(arms, arm => Assert.Contains(arm, new[] { "with", "without", ClaudeMdArm }));
+        Assert.All(arms, arm => Assert.Contains(arm, new[] { "with", "without", ClaudeMdArm, PlainClaudeMdArm }));
         var allowed = int.Parse(Environment.GetEnvironmentVariable("CONSTELLATE_LAB_RUNS") ?? (arms.Length * RunsPerArm).ToString(CultureInfo.InvariantCulture), CultureInfo.InvariantCulture);
         var version = dry ? "controlled stand-in" : (await RunAsync(claude!, null, TimeSpan.FromSeconds(30), "--version")).Output.Trim();
         var commit = await CommitAsync(repository);
@@ -138,6 +144,7 @@ public sealed class WithAndWithoutLabTests(ITestOutputHelper output)
     /// <param name="claude">The real Claude Code, or null for a dry run, where the stand-in plays the session as well.</param>
     private async Task<JsonObject> RunOnceAsync(int index, string arm, string? claude, string repository, string? keep, CancellationToken ct)
     {
+        if (arm == PlainClaudeMdArm) return await RunPlainAsync(index, arm, claude, repository, keep, ct);
         var with = arm == "with";
         var claudeMd = arm == ClaudeMdArm;
         var evidence = keep is null ? null : Path.Combine(keep, $"run-{index:00}-{arm}");
@@ -292,6 +299,69 @@ public sealed class WithAndWithoutLabTests(ITestOutputHelper output)
         finally
         {
             if (walk is not null) await walk.DisposeAsync();
+        }
+    }
+
+    /// <summary>One run of the plain arm: a fresh workspace with RELATE-WASM.md and CLAUDE.md in one commit, then claude -p with
+    /// the brief, at most 12 minutes, then the same counts and node --test as every other arm.</summary>
+    private async Task<JsonObject> RunPlainAsync(int index, string arm, string? claude, string repository, string? keep, CancellationToken ct)
+    {
+        Assert.True(claude is not null, "The plain arm runs the real Claude Code; it has no dry run.");
+        var evidence = keep is null ? null : Path.Combine(keep, $"run-{index:00}-{arm}");
+        if (evidence is not null) Directory.CreateDirectory(evidence);
+        var root = Path.Combine(Path.GetTempPath(), "cl-plain-" + Guid.NewGuid().ToString("N")[..8]);
+        var checkout = Path.Combine(root, "what-can-i-cook");
+        Directory.CreateDirectory(checkout);
+        try
+        {
+            File.Copy(Path.Combine(repository, "docs", "walkthrough", "workspace", "RELATE-WASM.md"), Path.Combine(checkout, "RELATE-WASM.md"));
+            File.WriteAllText(Path.Combine(checkout, "CLAUDE.md"), ClaudeMd());
+            foreach (var args in new string[][]
+            {
+                ["init", "-q"], ["add", "RELATE-WASM.md", "CLAUDE.md"],
+                ["-c", "user.name=Constellate lab", "-c", "user.email=lab@constellate.invalid", "-c", "commit.gpgsign=false", "commit", "-q", "-m", "A note on Relate in a web page"]
+            })
+                Assert.Equal(0, (await RunAsync("git", checkout, TimeSpan.FromSeconds(60), args)).Exit);
+            var clock = Stopwatch.StartNew();
+            var ran = await RunAsync(claude!, checkout, RunLimit, "-p", Brief, "--model", "sonnet", "--effort", "low", "--setting-sources", "project",
+                "--tools", "Read,Write,Edit,Bash", "--allowedTools", "Read,Write,Edit,Bash", "--output-format", "json");
+            var seconds = Math.Round(clock.Elapsed.TotalSeconds);
+            // The JSON result is the last line that parses; stderr may come first.
+            JsonNode? result = null;
+            foreach (var line in ran.Output.Split('\n').Select(line => line.Trim()).Where(line => line.StartsWith('{')).Reverse())
+                try { result = JsonNode.Parse(line); break; } catch (JsonException) { }
+            var model = result?["modelUsage"] is JsonObject usage && usage.Count > 0 ? string.Join(", ", usage.Select(entry => entry.Key)) : "not reported";
+            var counted = FileCounts(checkout);
+            var tests = counted["testFiles"]!.AsArray().Select(file => (string)file!).ToArray();
+            var node = await RunAsync("node", checkout, NodeLimit, "--test", "--test-reporter=tap");
+            var nodeCounts = NodeCounts(node.Output, tests.Select(file => Read(checkout, file)), node.TimedOut);
+            var run = new JsonObject
+            {
+                ["index"] = index, ["arm"] = arm, ["date"] = DateTimeOffset.UtcNow.ToString("yyyy-MM-ddTHH:mm:ssZ", CultureInfo.InvariantCulture),
+                ["model"] = model, ["launch"] = "claude -p, sonnet, effort low, --setting-sources project (outside Constellate)",
+                ["overseerCap"] = null, ["overseerSends"] = 0, ["ownerMessages"] = 0, ["deliveries"] = 0, ["itemsDelivered"] = 0,
+                ["deliveredKeys"] = new JsonArray(), ["otherDeliveries"] = 0,
+                ["turns"] = result?["num_turns"]?.GetValue<int>(),
+                ["costUsd"] = result?["total_cost_usd"] is { } cost ? JsonValue.Create(Math.Round(cost.GetValue<decimal>(), 6)) : null,
+                ["costComplete"] = result?["total_cost_usd"] is not null,
+                ["seconds"] = seconds, ["graceSeconds"] = null,
+                ["stop"] = ran.TimedOut ? "12 minutes" : result?["is_error"]?.GetValue<bool>() == true ? "claude -p ended with an error" : "claude -p finished",
+                ["nodeTest"] = new JsonObject { ["exit"] = node.TimedOut ? null : node.Exit },
+            };
+            foreach (var (name, value) in counted) run[name] = value?.DeepClone();
+            foreach (var (name, value) in nodeCounts) run["nodeTest"]![name] = value?.DeepClone();
+            if (evidence is not null)
+            {
+                Copy(checkout, Path.Combine(evidence, "workspace"));
+                await File.WriteAllTextAsync(Path.Combine(evidence, "node-test.txt"), node.Output, ct);
+                await File.WriteAllTextAsync(Path.Combine(evidence, "claude-output.txt"), ran.Output, ct);
+                await File.WriteAllTextAsync(Path.Combine(evidence, "run.json"), run.ToJsonString(Indented), ct);
+            }
+            return run;
+        }
+        finally
+        {
+            try { Directory.Delete(root, recursive: true); } catch (IOException) { } catch (UnauthorizedAccessException) { }
         }
     }
 
@@ -540,13 +610,14 @@ public sealed class WithAndWithoutLabTests(ITestOutputHelper output)
         static string Mark(JsonNode? value) => value?.GetValue<bool>() == true ? "yes" : "no";
         int Of(string arm, string name) => totals[arm]![name]!.GetValue<int>();
         var text = new StringBuilder();
-        var third = arms.Contains(ClaudeMdArm);
+        var third = arms.Any(arm => arm is not "with" and not "without");
         text.AppendLine(third ? "# W14b: with your practices in memory, in CLAUDE.md, and without, measured" : "# W14: with and without your practices, measured");
         text.AppendLine();
         if (third)
         {
             // One sentence per arm, in the same words, with the unit-test count first and the stricter count beside it.
             foreach (var (arm, words) in new[] { ("with", "With your four items in memory"), (ClaudeMdArm, "With the same four sentences in CLAUDE.md and nothing in memory"),
+                (PlainClaudeMdArm, "Plain Claude Code, outside Constellate, with the same four sentences in CLAUDE.md"),
                 ("without", "With neither") })
                 if (arms.Contains(arm))
                     text.AppendLine($"- {words}: {Of(arm, "unitTests")} of {Of(arm, "runs")} runs wrote unit tests; {Of(arm, "unitIntegrationAndRelate")} of " +
@@ -634,7 +705,7 @@ public sealed class WithAndWithoutLabTests(ITestOutputHelper output)
                 $"{(open.Length == 0 ? "none" : string.Join("; ", open.Select(step => step.Replace("|", "/", StringComparison.Ordinal))))} |");
         }
         text.AppendLine();
-        string Label(string arm) => arm == "with" ? "With" : arm == "without" ? "Without" : "CLAUDE.md";
+        string Label(string arm) => arm == "with" ? "With" : arm == "without" ? "Without" : arm == PlainClaudeMdArm ? "Plain + CLAUDE.md" : "CLAUDE.md";
         text.AppendLine("| Totals | " + string.Join(" | ", arms.Select(Label)) + " |");
         text.AppendLine("|---|" + string.Concat(arms.Select(_ => "---|")));
         foreach (var (name, label) in new[]
