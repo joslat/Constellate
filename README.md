@@ -36,7 +36,7 @@
 </table>
 
 <p align="center"><sub>On YouTube: <a href="https://youtu.be/N8Gh-6vIb40">the film</a> (2 min), <a href="https://youtu.be/VALbFQPISd4">the fast track</a> (11 min) and <a href="https://youtu.be/WHOOaZE6PFk">the full walkthrough</a> (20 min). All of it as a site:
-  <a href="https://getconstellate.dev/">getconstellate.dev</a></sub></p>
+  <a href="https://getconstellate.dev/">getconstellate.dev</a>. The paper: <a href="https://zenodo.org/records/25028883">on Zenodo</a></sub></p>
 
 > **For judges, in 30 seconds.** Three ways in, fastest first:
 > 1. **In your browser, nothing to install:** [Relate's own repository in the explorer](https://getconstellate.dev/explore/?repo=relate), or [the recorded run, replayed](https://getconstellate.dev/explore/#loop).
@@ -483,6 +483,23 @@ of their words, 274 review records and 101 tasks. That is 2,953 nodes and 11,787
 
 Git records commits, not agent sessions. Each commit is linked to the instruction files in the tree of its first
 parent (the stores call that link `MADE_UNDER`), not to anything an agent received. How the stores are built: [`tools/buildgraph/README.md`](tools/buildgraph/README.md).
+
+## Papers
+
+Six preprints on Zenodo describe Constellate's parts in depth.
+
+- [Constellate: Recording Which Approved Rule Each Coding-Agent Session Was Given](https://zenodo.org/records/25028883): the system,
+  and one query from a passing check back to the approved words.
+- [Starchart: A Visual Notation for What Coding Agents Were Given, What They Made, and Where Each Rule Came From](https://zenodo.org/records/25055271):
+  the visual language, checked against notation theory, with a user study planned.
+- [Who Was Told What? A Delivery Ledger for Changing Rules in Coding-Agent Work](https://zenodo.org/records/25055470): words issued,
+  arrived, in context, followed: four claims kept apart.
+- [Delivered Is Not Used: An Epistemic Contract for Observing Coding Agents](https://zenodo.org/records/25055381): seven rules for tools
+  that watch agents, such as "unknown is not zero".
+- [How Long Do Instructions for Coding Agents Stay Wrong? A Pre-Analysis Plan for Command, Toolchain and Path Drift over Full History](https://zenodo.org/records/25046072):
+  a study plan over 400 to 800 repositories.
+- [Agents Building the System That Governs Agents: An Experience Report on 1,102 Commits Under Explicit, Changing Instructions](https://zenodo.org/records/25055331):
+  three weeks and 1,102 commits under a brief that kept changing.
 
 ## Where the data lives
 

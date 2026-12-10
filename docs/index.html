@@ -16,8 +16,8 @@
 <meta property="og:image:height" content="720">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" type="image/svg+xml" href="images/brand/logo/constellate-mark-small.svg">
-<link rel="stylesheet" href="assets/site.css?v=20261209h">
-<link rel="stylesheet" href="assets/home.css?v=20261209h">
+<link rel="stylesheet" href="assets/site.css?v=20261210a">
+<link rel="stylesheet" href="assets/home.css?v=20261210a">
 <script>
   // js: the script runs. motion: the system welcomes motion. seen: the entrance already played in this session.
   (function () {
@@ -27,7 +27,7 @@
     addEventListener('load', function () { setTimeout(function () { if (!window.constellateSite) d.classList.remove('motion'); }, 200); });
   })();
 </script>
-<script defer src="assets/site.js?v=20261209h"></script>
+<script defer src="assets/site.js?v=20261210a"></script>
 </head>
 <body class="home">
 <a class="skip" href="#main">Skip to the content</a>
@@ -169,6 +169,7 @@
       <p class="actions">
         <a class="btn primary" href="explore/#loop">Try it in your browser</a>
         <a class="btn" href="#film"><svg class="tri" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 1.8 L10.4 6 L3 10.2 Z" fill="currentColor"/></svg>Watch the film · 1:59</a>
+        <a class="btn" href="https://zenodo.org/records/25028883">Read the paper</a>
       </p>
       <p class="relate-row"><img src="images/brand/relate/relate-face.svg" width="20" height="15" alt="">Built on Relate by Neo4j</p>
     </div>
@@ -298,7 +299,8 @@
           <figcaption>The recorded run, in Starchart: amber shows who still held the replaced rule; white runs from the passing check back to your sentence.</figcaption>
         </figure>
       </div>
-      <p class="go-row rise"><a class="go" href="starchart/">Every mark, and how to read a picture</a> <a class="go" href="explore/#loop">See it replay in your browser</a></p>
+      <p class="go-row rise"><a class="go" href="starchart/">Every mark, and how to read a picture</a> <a class="go" href="explore/#loop">See it replay in your browser</a>
+        <a class="go" href="https://zenodo.org/records/25055271">Read the Starchart paper</a></p>
     </div>
   </section>
   <section id="memory" aria-labelledby="memory-title">
@@ -412,7 +414,8 @@ RETURN check.rowCount AS rows, artifact.path AS file, session.role AS session, p
         <button class="copy" type="button" data-copy="cmd-bash">Copy</button>
         <details><summary>In PowerShell 7</summary><pre class="code line"><code><span class="nw">Get-Content</span> <span class="nw">-Raw</span> <span class="nw">demo/queries/02-path-to-your-words.cypher</span> | relate query <span class="nw">-d</span> <span class="nw">demo/constellate-loop.rl</span> <span class="nw">--read-only</span> <span class="nw">--markdown</span></code></pre></details>
       </div>
-      <p class="go-row rise"><a class="go" href="explore/#loop">Run it in your browser</a> <a class="go" href="relate/">How Constellate uses Relate</a></p>
+      <p class="go-row rise"><a class="go" href="explore/#loop">Run it in your browser</a> <a class="go" href="relate/">How Constellate uses Relate</a>
+        <a class="go" href="https://zenodo.org/records/25055470">The paper: who was told what</a></p>
     </div>
   </section>
 
@@ -485,6 +488,23 @@ RETURN check.rowCount AS rows, artifact.path AS file, session.role AS session, p
         <li class="rise"><a class="guide" href="https://github.com/joslat/Constellate/blob/main/docs/walkthrough/interface.md"><span class="pic"><img src="images/site/guide-interface.jpg" width="720" height="450" loading="lazy" decoding="async" alt=""></span><span class="body"><span class="gt"><svg viewBox="-9 -9 18 18" aria-hidden="true"><polygon points="7.5,0 3.75,6.5 -3.75,6.5 -7.5,0 -3.75,-6.5 3.75,-6.5" fill="rgba(217,89,38,.2)" stroke="#d95926" stroke-width="2" stroke-linejoin="round"/></svg>The interface<span class="ext">↗ GitHub</span></span><span class="gd">Every view, control and state of the app, and the question each one answers.</span></span></a></li>
         <li class="rise"><a class="guide" href="starchart/"><span class="pic"><img src="images/site/guide-starchart.jpg" width="720" height="450" loading="lazy" decoding="async" alt=""></span><span class="body"><span class="gt"><svg viewBox="-9 -9 18 18" aria-hidden="true"><polygon points="0,-7 7,0 0,7 -7,0" fill="none" stroke="#ffb600" stroke-width="2" stroke-dasharray="3 2.4"/></svg>Starchart</span><span class="gd">The visual language I designed for coding agents: every mark, and what it means.</span></span></a></li>
         <li class="rise"><a class="guide" href="architecture/"><span class="pic"><img src="images/site/guide-architecture.jpg" width="720" height="450" loading="lazy" decoding="async" alt=""></span><span class="body"><span class="gt"><svg viewBox="-9 -9 18 18" aria-hidden="true"><circle r="6.5" fill="none" stroke="#c3c2b7" stroke-width="2"/></svg>Architecture</span><span class="gd">What Constellate is meant to be: lit where it works, dashed where it comes next.</span></span></a></li>
+      </ul>
+    </div>
+  </section>
+  <section id="papers" aria-labelledby="papers-title">
+    <div class="wrap">
+      <div class="hhead rise">
+        <svg class="hmark" viewBox="-17 -17 34 34" aria-hidden="true"><circle class="hb" r="16" fill="url(#h-white)"/><circle class="o" pathLength="1" r="11" stroke="#f0efec"/><path d="M-5 -3 H5 M-5 1 H5 M-5 5 H2" stroke="#f0efec" stroke-width="1.8" stroke-linecap="round"/></svg>
+        <h2 id="papers-title">Papers</h2>
+      </div>
+      <p class="lead rise">Six preprints describe Constellate's parts in depth, all open on Zenodo.</p>
+      <ul class="about-projects papers">
+        <li class="rise"><a class="card" href="https://zenodo.org/records/25028883"><b>Constellate</b><span>Which approved words each session got, and one query from a passing check back to them.</span></a></li>
+        <li class="rise"><a class="card" href="https://zenodo.org/records/25055271"><b>Starchart</b><span>The visual language, checked against notation theory, with a user study planned.</span></a></li>
+        <li class="rise"><a class="card" href="https://zenodo.org/records/25055470"><b>Who Was Told What?</b><span>The delivery ledger. Words issued, arrived, in context, followed: four claims kept apart.</span></a></li>
+        <li class="rise"><a class="card" href="https://zenodo.org/records/25055381"><b>Delivered Is Not Used</b><span>Seven rules for tools that watch agents, such as &ldquo;unknown is not zero&rdquo;.</span></a></li>
+        <li class="rise"><a class="card" href="https://zenodo.org/records/25046072"><b>How Long Do Instructions for Coding Agents Stay Wrong?</b><span>A study plan over 400 to 800 repositories.</span></a></li>
+        <li class="rise"><a class="card" href="https://zenodo.org/records/25055331"><b>Agents Building the System That Governs Agents</b><span>Three weeks and 1,102 commits under a brief that kept changing.</span></a></li>
       </ul>
     </div>
   </section>

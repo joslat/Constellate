@@ -25,3 +25,16 @@ keywords:
   - visual language
   - provenance
   - Claude Code
+preferred-citation:
+  type: article
+  status: preprint
+  title: "Constellate: Recording Which Approved Rule Each Coding-Agent Session Was Given"
+  authors:
+    - family-names: "Latorre Millas"
+      given-names: "Jose Luis"
+  doi: "10.5281/zenodo.25028883"
+  url: "https://zenodo.org/records/25028883"
+  publisher:
+    name: "Zenodo"
+  year: 2026
+  month: 12

@@ -116,6 +116,8 @@ open with one command. An entry that says what it does not know.
 harnesses. The Overseer making good use of your subscriptions, with finer permissions.
 Question-shaped tools for agents on top of Relate's MCP server.
 
+**Papers.** Six preprints on Zenodo go deeper: [the system](https://zenodo.org/records/25028883), [Starchart](https://zenodo.org/records/25055271), [the delivery ledger](https://zenodo.org/records/25055470), [an epistemic contract for observing agents](https://zenodo.org/records/25055381), [a study plan on how long agent instructions stay wrong](https://zenodo.org/records/25046072), and [an experience report on building this entry](https://zenodo.org/records/25055331).
+
 **Built with.** Relate by Neo4j (1.0.1 for the app and the stores, 1.5.0 in the browser), Cypher, the Neo4j driver for .NET, .NET 10, C#,
 Avalonia, the MCP SDK for C#, PowerShell, `@relate/relate-wasm`.
 
