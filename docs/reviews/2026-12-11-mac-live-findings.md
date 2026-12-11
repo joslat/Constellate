@@ -71,3 +71,5 @@ a stopped server's port number to another test's server at once, which made "not
 the Mac. It now checks that the port no longer serves the workspace's page. That class passed 4 of 4 on both systems at
 the last commit, and so did the whole app project on the Mac. One more Mac failure, in the Memory search tests, came from a
 stale build in the Mac's main checkout: the same commit passes in a clean folder.
+
+Later the same day, two Timeline click tests failed now and then in full Mac runs, never alone ([#11](https://github.com/joslat/Constellate/issues/11)). They clicked at a mark's place taken before the marks had settled. They now click where two frames agree, and the whole app project then passed twice in a row on the Mac (1,065 passed, 0 failed).
