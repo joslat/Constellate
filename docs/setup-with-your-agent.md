@@ -100,7 +100,7 @@ A personal copy does not update itself. Copy it again after you pull.
   by a plain request, reported the tools and installed nothing. The full run through an agent (fetch Relate, build,
   verify the recorded run) was not done. The commands it runs are the ones in [Setup and run](../README.md#setup-and-run),
   and those are checked.
-- **Systems:** the app's window and live mode are tested on Windows; on a Mac, live mode has run once. On a Mac or
+- **Systems:** the app's window and live mode are tested on Windows, and since 11 December live mode on one Mac. On a Mac or
   Linux the skill offers the browser, the `relate` command line, your own agent and the check without a window, and
   says why. On a Mac it points to the testing guide for live mode.
 - **Sandboxes:** an agent's sandbox can hide a tool that is installed. In one Codex run, PowerShell and Claude Code

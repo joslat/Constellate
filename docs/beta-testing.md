@@ -1,8 +1,8 @@
 # Help test Constellate on a Mac or Linux
 
-Constellate runs live on Windows today. The Mac and Linux downloads were built and checked on GitHub's machines.
-On 10 and 11 December the Mac download also ran on a rented Mac mini with macOS 27. The recorded run worked, and so
-did one live session, after a fix that ships in v0.1.2. But few people have opened the downloads on their own
+Constellate runs live on Windows and on a Mac. The Mac and Linux downloads were built and checked on GitHub's machines,
+and on 10 and 11 December the Mac download ran on a rented Mac mini with macOS 27, live with real Claude Code sessions
+([what ran](reviews/2026-12-11-mac-live-findings.md)). But few people have opened the downloads on their own
 computer yet. Twenty
 minutes of your time tells me what works, and "it worked" is as useful a report as "it broke". Thank you.
 
@@ -111,7 +111,7 @@ A crash report and the system log can name your Mac's user and other programs. R
 
 ## 6. Live mode (optional)
 
-Only if you use Claude Code. Live mode has run on one Mac so far, so how far it gets on yours is the news. It needs
+Only if you use Claude Code. Live mode has run on one Mac so far, end to end with real Claude Code sessions, so how far it gets on yours is the news. It needs
 Claude Code signed in, Git and the .NET 10 SDK.
 
 On a Mac, sign Claude Code in from the Mac's own Terminal (`claude`, then `/login`), and start live mode there too.
