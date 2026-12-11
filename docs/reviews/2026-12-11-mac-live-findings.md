@@ -1,7 +1,7 @@
 # What a day of live testing on the Mac found
 
 11 December 2026, on the rented Mac mini (Apple M6, macOS 27.2.1), driven from the owner's Windows PC over VNC and SSH, with
-the v0.1.2 download and real Claude Code sessions. Six problems were found, each filed, fixed on `fix/canvas-file-names`
+the v0.1.2 download and real Claude Code sessions. Seven problems were found, each filed, fixed on `fix/canvas-file-names`
 and merged into `main` together.
 
 ## What was tested live
@@ -43,6 +43,7 @@ stopped the app and Relate in order (#8). That pass found #9 and #10.
 | [#8](https://github.com/joslat/Constellate/issues/8) | Quitting the Terminal that started `./constellate --live` killed Relate before the app could stop it, so the app's own stop found its store gone | The hang-up reaches every process of the terminal's group, Relate's included | On a Mac and on Linux the app starts Relate through `/usr/bin/nohup`, so Relate ignores the hang-up and the app stops it in order; checked live: the run log says Relate was "stopped by its owner" |
 | [#9](https://github.com/joslat/Constellate/issues/9) | A Python session could not run its tests, so its plan's last step stayed open and the Overseer stopped with no progress | A session may run only listed test commands, and the list named `python` and `pytest`; a Mac with Apple's Command Line Tools has `python3` and no pytest | The list adds `python3 -m pytest`, `python -m unittest` and `python3 -m unittest`, with the same limits; checked live with a build of the fix: the session ran `python3 -m unittest` as the approved rule says, 9 passed, and ticked the step |
 | [#10](https://github.com/joslat/Constellate/issues/10) | In a live workspace the Workspace view drew the sessions and their files but no rule and no delivery line, though the Timeline, Memory and the Inspector showed the approved rule and both sessions that read it | The canvas drew one rule, and its key was the recorded run's, `import.checkpoint` | It draws the recorded run's rule whenever the ledger holds it (the recorded run is unchanged), otherwise the rule selected, else the one changed most recently, with a caption from its record; checked live: `tests.python`, "R1 said by you", with lines to the two sessions that read it. Their two captions first fell one over the other; a caption now never covers one already placed |
+| [#12](https://github.com/joslat/Constellate/issues/12) | Under a live workspace's name the header said "Task goal not reported" beside the task's brief, and after a rule changed it said "0 sessions received an earlier revision" without counting that rule | The header's line was written for the recorded run: it read only the run's declared goal and counted only the run's rule | It counts the sessions holding an earlier revision of the rule that changed, and names the open task's brief (or the latest session's) when no goal is declared; found on a fresh user's first workspace with v0.1.5 |
 
 ## Review
 
