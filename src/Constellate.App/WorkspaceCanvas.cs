@@ -14,6 +14,9 @@ public sealed partial class WorkspaceCanvas(ReplayController controller, Action?
     private readonly List<string> _ruleCaptions = [];
     private readonly List<string> _checkCaptions = [];
     internal IReadOnlyList<string> VisibleCheckCaptions => _checkCaptions;
+    private readonly List<string> _fileLabels = [];
+    /// <summary>The file names drawn under the sessions, one for each session that wrote files (issue 5).</summary>
+    internal IReadOnlyList<string> VisibleFileLabels => _fileLabels;
     // Scene-space geometry of the last frame, so tests can check that lines keep clear of words.
     private readonly List<Rect> _ruleWords = [];
     private readonly List<(Point Start, Point Bend, Point End, Rect Caption)> _deliveryLines = [];
@@ -71,7 +74,7 @@ public sealed partial class WorkspaceCanvas(ReplayController controller, Action?
     {
         context.FillRectangle(Night.Ground, new Rect(Bounds.Size));
         _targets.Clear();
-        _ruleCaptions.Clear(); _checkCaptions.Clear(); _ruleWords.Clear(); _deliveryLines.Clear();
+        _ruleCaptions.Clear(); _checkCaptions.Clear(); _fileLabels.Clear(); _ruleWords.Clear(); _deliveryLines.Clear();
         _trayBounds.Clear();
         _workLabels.Clear(); _workingSessions.Clear(); _callTicks = 0;
         if (Bounds.Width <= 0 || Bounds.Height <= 0) return;
@@ -268,7 +271,13 @@ public sealed partial class WorkspaceCanvas(ReplayController controller, Action?
                 Target(new Rect(x - 75, snapshotY - 4, 195, snapshotTargetBottom - snapshotY + 4), session.Id, observation: SceneKind.SessionStarted);
             }
 
-            foreach (var artifact in scene.Artifacts.Values.Where(file => file.Session == session.Id))
+            // Every file of a session sits at the same place, so one is named there: the one selected anywhere in the window, else the
+            // latest; the others are counted beside it. Names drawn one over another made one unreadable word (issue 5). In recorded
+            // order, so the latest file's ring and target are the top ones.
+            var files = scene.Artifacts.Values.Where(file => file.Session == session.Id).OrderBy(file => file.ObservationSequence).ToArray();
+            var named = files.LastOrDefault(file => controller.LedgerSelection == file.Id || selectedPath.Contains(file.Id) || _hoveredNode == file.Id) ??
+                files.LastOrDefault();
+            foreach (var artifact in files)
             {
                 var pathBrush = (selectedPath.Contains(artifact.Id) || _hoveredNode == artifact.Id) ? SelectionBrush : stale.Contains(session.Id) ? Night.Amber : Night.Secondary;
                 using (FadeMark(context, artifact.Id, x, 427 + trailOffset, 13, pathBrush))
@@ -279,11 +288,15 @@ public sealed partial class WorkspaceCanvas(ReplayController controller, Action?
                     Line(context, new Point(x, trailStart), new Point(x, 419 + trailOffset), pathBrush, highlighted ? 2 : 1, reveal: reveal);
                     context.DrawEllipse(Night.Ground, new Pen(pathBrush, 1.5), new Point(x, 427 + trailOffset), 8, 8);
                     MarkOutline(context, artifact.Id, x, 427 + trailOffset, 12);
-                    var file = NodeLabel(artifact.Id);
-                    var fileText = LargerLabel(file, 10, primaryLabelScale, Night.Secondary, 180, mono: true)
-                        ?? FormatText(file, 10, Night.Secondary, mono: true, width: 180, singleLine: true);
-                    using (RevealLabel(context, reveal, 1))
-                        context.DrawText(fileText, new(x + 17, 419 + trailOffset));
+                    if (artifact == named)
+                    {
+                        var file = NodeLabel(artifact.Id) + (files.Length > 1 ? " +" + (files.Length - 1).ToString(System.Globalization.CultureInfo.InvariantCulture) : "");
+                        _fileLabels.Add(file);
+                        var fileText = LargerLabel(file, 10, primaryLabelScale, Night.Secondary, 180, mono: true)
+                            ?? FormatText(file, 10, Night.Secondary, mono: true, width: 180, singleLine: true);
+                        using (RevealLabel(context, reveal, 1))
+                            context.DrawText(fileText, new(x + 17, 419 + trailOffset));
+                    }
                 }
                 Target(new Rect(x - 12, artifactTargetTop, 210, 443 + trailOffset - artifactTargetTop), artifact.Id, observation: SceneKind.FileWritten);
                 foreach (var check in scene.Checks.Values.Where(check => check.Artifact == artifact.Id))
