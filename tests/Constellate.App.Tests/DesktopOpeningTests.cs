@@ -256,6 +256,31 @@ public sealed class DesktopOpeningTests
         Assert.False(opening.Cancellation.IsCancellationRequested);
     }
 
+    /// <summary>Issue 6: a folder named with --workspace that is not a Git repository's root says so, as the chooser does.</summary>
+    [AvaloniaFact]
+    public async Task AWorkspaceThatIsNotAGitRepositorySaysWhatToDo()
+    {
+        var ct = TestContext.Current.CancellationToken;
+        using var opening = new DesktopOpening(live: true, ct, closeWithWindow: true);
+        var shell = opening.CreateWindow(_ => throw new InvalidOperationException("A failed startup must not present a workspace."));
+        var status = Named<TextBlock>(shell, "OpeningStatus");
+        var settled = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        status.PropertyChanged += (_, change) =>
+        {
+            if (change.Property == TextBlock.TextProperty) settled.TrySetResult();
+        };
+        shell.Show();
+        try
+        {
+            await opening.WaitForOpenAsync().WaitAsync(ct);
+            opening.CompleteLiveFailure(new LiveWorkspaceStartupException(LiveWorkspaceStage.Store, LiveStoreOperation.WorkspaceStorage,
+                LiveStartupFailure.NotARepository));
+            await settled.Task.WaitAsync(TimeSpan.FromSeconds(5), ct);
+            Assert.Equal("Workspace unavailable. " + GitCheck.NotARepository, status.Text);
+        }
+        finally { shell.Close(); opening.FinishDesktop(1, TextWriter.Null); }
+    }
+
     [AvaloniaFact]
     public async Task AWorkspaceThatDidNotOpenBecauseGitDidNotAnswerSaysWhatToDo()
     {

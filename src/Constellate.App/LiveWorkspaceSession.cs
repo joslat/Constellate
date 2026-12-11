@@ -11,7 +11,7 @@ namespace Constellate.App;
 
 public enum LiveWorkspaceStage { Store, Host, CodingCreation, Recording, Preparation, Ledger }
 public enum LiveStoreOperation { NotReported, WorkspaceStorage, SourceBinding, RelateStart, StoreOpen, MindState, PinnedSourceBinding, SourceCapture, Reconcile, ExportRecovery }
-public enum LiveStartupFailure { NotReported, Cancelled, Timeout, InvalidData, AccessDenied, Io, InvalidOperation, Driver, Other, GitUnavailable }
+public enum LiveStartupFailure { NotReported, Cancelled, Timeout, InvalidData, AccessDenied, Io, InvalidOperation, Driver, Other, GitUnavailable, NotARepository }
 
 public sealed class LiveWorkspaceStartupException(LiveWorkspaceStage stage,
     LiveStoreOperation operation, LiveStartupFailure failure)
@@ -168,8 +168,13 @@ public sealed partial class LiveWorkspaceSession : IAsyncDisposable
             var cancelled = error is OperationCanceledException && ct.IsCancellationRequested;
             var gitMissing = !cancelled && await GitCheck.SurelyMissingAsync(ct).ConfigureAwait(false);
             if (gitMissing) RunLog.Warn("workspace", "git-unavailable", "Git did not answer: live mode needs it.");
+            // A folder named with --workspace that is not a Git repository's root: said as the chooser says it (issue 6).
+            var notRepository = !cancelled && !gitMissing && options.WorkspacePath is { } chosen && !Path.Exists(Path.Combine(chosen, ".git"));
+            if (notRepository) RunLog.Warn("workspace", "not-a-repository", "The selected folder is not the root of a Git repository.", ("folder", folder));
             Exception reported = cancelled ? error : gitMissing
                 ? new LiveWorkspaceStartupException(LiveWorkspaceStage.Store, LiveStoreOperation.WorkspaceStorage, LiveStartupFailure.GitUnavailable)
+                : notRepository
+                ? new LiveWorkspaceStartupException(LiveWorkspaceStage.Store, LiveStoreOperation.WorkspaceStorage, LiveStartupFailure.NotARepository)
                 : LiveWorkspaceStartupException.Create(LiveWorkspaceStage.Store, LiveStoreOperation.WorkspaceStorage, error);
             reported.Data["LiveRunDirectory"] = run;
             throw reported;

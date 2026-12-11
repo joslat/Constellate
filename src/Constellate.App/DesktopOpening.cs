@@ -47,6 +47,7 @@ internal sealed partial class DesktopOpening(bool live, CancellationToken ct, bo
             _ => "The startup stage was not reported."
         };
         if (error.Failure == LiveStartupFailure.GitUnavailable) detail = GitCheck.WhatToDo;
+        if (error.Failure == LiveStartupFailure.NotARepository) detail = GitCheck.NotARepository;
         if (error.Data["LiveCleanupConfirmed"] is false) detail += " Cleanup could not be confirmed.";
         CompletePreparation("Workspace unavailable. " + detail);
     }

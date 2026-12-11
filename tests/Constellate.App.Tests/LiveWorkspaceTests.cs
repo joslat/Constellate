@@ -25,6 +25,24 @@ public sealed class LiveWorkspaceTests(ITestOutputHelper output)
         Assert.DoesNotContain(privateValue, failure.ToString(), StringComparison.Ordinal);
     }
 
+    /// <summary>Issue 6: an empty folder named with --workspace fails as "not a Git repository", not as an unexplained storage failure.</summary>
+    [Fact]
+    public async Task AFolderThatIsNotAGitRepositoryFailsAsSuchNotAsAStorageFailure()
+    {
+        var ct = TestContext.Current.CancellationToken;
+        using var paths = new Paths(shortPath: true);
+        var empty = Path.Combine(paths.Root, "not-a-repository");
+        Directory.CreateDirectory(empty);
+        var options = paths.Options with
+        {
+            WorkspacePath = empty, Harness = HarnessId.ClaudeCode, ClaudeExecutablePath = ControlledOwnedClaudeChild.Executable
+        };
+        var failure = await Assert.ThrowsAsync<LiveWorkspaceStartupException>(() => LiveWorkspaceSession.OpenAsync(options, _ => { },
+            inputs => new ClaudeWorkflowTests.ControlledClaude(inputs), ct));
+        Assert.Equal((LiveWorkspaceStage.Store, LiveStartupFailure.NotARepository), (failure.Stage, failure.Failure));
+        Assert.False(Path.Exists(Path.Combine(empty, ".git")));
+    }
+
     [Fact]
     public void UnclassifiedStartupErrorRemainsOtherWithoutExposingAnInnerException()
     {

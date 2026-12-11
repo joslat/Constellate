@@ -223,6 +223,7 @@ public static class Program
         {
             errors.WriteLine(error.Message);
             if (error.Failure == LiveStartupFailure.GitUnavailable) errors.WriteLine(GitCheck.WhatToDo);
+            if (error.Failure == LiveStartupFailure.NotARepository) errors.WriteLine(GitCheck.NotARepository);
             if (error.Data["LiveCleanupConfirmed"] is false)
                 errors.WriteLine("Owned workspace cleanup was not fully confirmed.");
             completeLiveFailure?.Invoke(error);
