@@ -152,6 +152,12 @@ public sealed partial class TimelineCanvas(ReplayController controller, Func<Tim
     private (string Id, ReplaySelectionKind Kind, SceneKind? ObservationKind)? keyboardTarget;
     public IReadOnlyList<string> VisibleNodeIds => targets.Select(item => item.Id).Distinct(StringComparer.Ordinal).ToArray();
     public Point? PositionOf(string id) => targets.Where(item => item.Id == id).Select(item => (Point?)item.Bounds.Center).FirstOrDefault();
+
+    /// <summary>The hit area of the first target with this id, or null (for tests: issue 11).</summary>
+    internal Rect? BoundsOf(string id) => targets.Where(item => item.Id == id).Select(item => (Rect?)item.Bounds).FirstOrDefault();
+
+    /// <summary>What a click at this point selects: the target's id, or null (for tests: issue 11).</summary>
+    internal string? IdAt(Point point) => TargetAt(point)?.Id;
     internal Rect? CaptionBounds(string id) => captions.Where(item => item.Id == id).Select(item => (Rect?)item.Bounds).FirstOrDefault();
 
     protected override AutomationPeer OnCreateAutomationPeer() => new ControlAutomationPeer(this);

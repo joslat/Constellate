@@ -155,7 +155,7 @@ public sealed class MemorySearchTests(ITestOutputHelper output)
             controller.SetView(ReplayView.Timeline); Settle();
             var timeline = window.GetLogicalDescendants().OfType<TimelineCanvas>().Single();
             using (var frame = window.CaptureRenderedFrame()) Assert.NotNull(frame);
-            var point = SettledPosition(timeline, source.InteractionId);
+            var point = ClickablePoint(timeline, source.InteractionId);
             var onWindow = timeline.TranslatePoint(point, window)!.Value;
             window.MouseMove(onWindow); window.MouseDown(onWindow, MouseButton.Left); window.MouseUp(onWindow, MouseButton.Left); Settle();
             Assert.Equal(ReplaySelectionKind.RecordedTurn, controller.SelectionKind);
@@ -438,19 +438,29 @@ public sealed class MemorySearchTests(ITestOutputHelper output)
     private static IEnumerable<T> Named<T>(Window window, string name) where T : Control => window.GetLogicalDescendants().OfType<T>().Where(c => c.Name == name);
     private static T Find<T>(Window window, string name) where T : Control => Assert.Single(Named<T>(window, name));
     private static void Click(Window window, string name) { Find<Button>(window, name).RaiseEvent(new RoutedEventArgs(Button.ClickEvent)); Settle(); }
-    // The mark's place once two settled frames agree (issue 11). Under a full run's load a later layout or render pass can
-    // still move the marks after the first settle, and a click at the older place lands on a neighbouring mark.
-    private static Point SettledPosition(TimelineCanvas timeline, string id)
+    // Where a click selects the item (issue 11). Its centre can sit under another mark: a point mark wins over the span or
+    // row it overlaps, and whether one does depends on the Timeline's scale, which differs from run to run. So the place is
+    // the first in the item's own hit area, centre first, where the Timeline itself resolves a click to this item, once two
+    // settled frames agree on it.
+    private static Point ClickablePoint(TimelineCanvas timeline, string id)
     {
         Point? last = null;
-        for (var i = 0; i < 20; i++)
+        for (var attempt = 0; attempt < 20; attempt++)
         {
             Settle();
-            var now = timeline.PositionOf(id);
-            if (now is not null && now == last) return now.Value;
-            last = now;
+            Point? found = null;
+            if (timeline.BoundsOf(id) is { } area)
+                foreach (var y in new[] { 0.5, 0.3, 0.7, 0.15, 0.85 })
+                    foreach (var x in new[] { 0.5, 0.3, 0.7, 0.15, 0.85, 0.05, 0.95 })
+                    {
+                        var point = new Point(area.X + area.Width * x, area.Y + area.Height * y);
+                        if (timeline.IdAt(point) == id) { found = point; goto Found; }
+                    }
+            Found:
+            if (found is not null && found == last) return found.Value;
+            last = found;
         }
-        Assert.True(last.HasValue, id + " is not on the Timeline.");
+        Assert.True(last.HasValue, "No place in " + id + "'s own area selects it: another mark covers all of it.");
         return last!.Value;
     }
 
