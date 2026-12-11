@@ -65,6 +65,19 @@ public sealed class StandardCliRunTests
         Assert.DoesNotContain(StandardCliLaunch.OsEnvironmentNames, name => name.Contains("KEY", StringComparison.OrdinalIgnoreCase) || name.Contains("TOKEN", StringComparison.OrdinalIgnoreCase));
     }
 
+    [Fact]
+    public async Task LaunchKeepsWhereDotnetIsSoADotnetProgramTheSessionRunsStarts()
+    {
+        // With .NET in ~/.dotnet (dotnet-install.sh; GitHub's macOS and Linux runners) a .NET program finds it only through DOTNET_ROOT.
+        var launch = await PrepareAsync(StandardCliHarness.ClaudeCode, "fail");
+        var start = launch.StartInfo();
+        foreach (var name in new[] { "DOTNET_ROOT", "DOTNET_ROOT_X64" })
+        {
+            Assert.Contains(name, StandardCliLaunch.OsEnvironmentNames);
+            if (Environment.GetEnvironmentVariable(name) is { } value) Assert.Equal(value, start.Environment[name]);
+        }
+    }
+
     [Theory]
     [InlineData("qualification.rule")]
     [InlineData("qualification.\"café\"\\boundary")]
