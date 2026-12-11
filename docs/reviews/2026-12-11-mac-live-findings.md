@@ -1,7 +1,7 @@
 # What a day of live testing on the Mac found
 
 11 December 2026, on the rented Mac mini (Apple M6, macOS 27.2.1), driven from the owner's Windows PC over VNC and SSH, with
-the v0.1.2 download and real Claude Code sessions. Four problems were found, each filed, fixed on `fix/canvas-file-names`
+the v0.1.2 download and real Claude Code sessions. Five problems were found, each filed, fixed on `fix/canvas-file-names`
 and merged into `main` together.
 
 ## What was tested live
@@ -25,6 +25,14 @@ All with the v0.1.2 download unless said otherwise:
 - **Views.** Presence, Settings, the Workspace canvas, the Timeline, Memory (list and graph) and the recorded run all
   displayed correctly. So did the zero-install explorer in Safari, both views.
 
+In the afternoon the v0.1.3 download got the same pass. The recorded run, view by view: Workspace, Timeline, Memory (list
+and fitted graph), Presence, Settings and a session's chat. `--workspace` on an empty folder (#6 and #7). A new workspace
+from the chooser. A session that wrote four files and a four-step plan. The Overseer, given the workspace's permission in
+Settings, sent three follow-ups by itself and stopped with "no progress", asking to continue or take over; its
+follow-ups quoted the owner's personal practices from another workspace. A rule proposed after *Take over*, approved in
+the owner's words, and read and quoted by the next session, which also kept to the owner's DRY preference. A hang-up
+stopped the app and Relate in order (#8). That pass found #9.
+
 ## What it found
 
 | Issue | What happened | Cause | Fix |
@@ -33,6 +41,7 @@ All with the v0.1.2 download unless said otherwise:
 | [#6](https://github.com/joslat/Constellate/issues/6) | `--workspace` with an empty folder stopped with "Live workspace startup was not verified at Store" | Git's refusal surfaced as an unexplained storage failure | For `--workspace` only, when Git refused a readable folder with no `.git`: "--workspace needs a folder of a local Git repository…" in the console and the window |
 | [#7](https://github.com/joslat/Constellate/issues/7) | That message pushed the opening window's Close button out of view | A fixed 500 × 220 window, the message at heading size | A failure is set as body text and the window grows to hold it; the scrolling variant keeps its size |
 | [#8](https://github.com/joslat/Constellate/issues/8) | Quitting the Terminal that started `./constellate --live` killed Relate before the app could stop it, so the app's own stop found its store gone | The hang-up reaches every process of the terminal's group, Relate's included | On a Mac and on Linux the app starts Relate through `/usr/bin/nohup`, so Relate ignores the hang-up and the app stops it in order; checked live: the run log says Relate was "stopped by its owner" |
+| [#9](https://github.com/joslat/Constellate/issues/9) | A Python session could not run its tests, so its plan's last step stayed open and the Overseer stopped with no progress | A session may run only listed test commands, and the list named `python` and `pytest`; a Mac with Apple's Command Line Tools has `python3` and no pytest | The list adds `python3 -m pytest`, `python -m unittest` and `python3 -m unittest`, with the same limits; checked live with a build of the fix: the session ran `python3 -m unittest` as the approved rule says, 9 passed, and ticked the step |
 
 ## Review
 
