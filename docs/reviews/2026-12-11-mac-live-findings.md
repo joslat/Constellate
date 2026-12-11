@@ -1,7 +1,7 @@
 # What a day of live testing on the Mac found
 
 11 December 2026, on the rented Mac mini (Apple M6, macOS 27.2.1), driven from the owner's Windows PC over VNC and SSH, with
-the v0.1.2 download and real Claude Code sessions. Three problems were found, each filed, fixed on `fix/canvas-file-names`
+the v0.1.2 download and real Claude Code sessions. Four problems were found, each filed, fixed on `fix/canvas-file-names`
 and merged into `main` together.
 
 ## What was tested live
@@ -32,6 +32,7 @@ All with the v0.1.2 download unless said otherwise:
 | [#5](https://github.com/joslat/Constellate/issues/5) | On the Workspace canvas, a session that wrote several files showed one unreadable word (`notes-tweetxtxt`) | Every file of a session is drawn at one point, each with its name | One name: the file selected, hovered or on the keyboard, else the latest; the session's other files (not versions) counted as `+N` |
 | [#6](https://github.com/joslat/Constellate/issues/6) | `--workspace` with an empty folder stopped with "Live workspace startup was not verified at Store" | Git's refusal surfaced as an unexplained storage failure | For `--workspace` only, when Git refused a readable folder with no `.git`: "--workspace needs a folder of a local Git repository…" in the console and the window |
 | [#7](https://github.com/joslat/Constellate/issues/7) | That message pushed the opening window's Close button out of view | A fixed 500 × 220 window, the message at heading size | A failure is set as body text and the window grows to hold it; the scrolling variant keeps its size |
+| [#8](https://github.com/joslat/Constellate/issues/8) | Quitting the Terminal that started `./constellate --live` killed Relate before the app could stop it, so the app's own stop found its store gone | The hang-up reaches every process of the terminal's group, Relate's included | On a Mac and on Linux the app starts Relate through `/usr/bin/nohup`, so Relate ignores the hang-up and the app stops it in order; checked live: the run log says Relate was "stopped by its owner" |
 
 ## Review
 
