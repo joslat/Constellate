@@ -155,10 +155,28 @@ public sealed class MemorySearchTests(ITestOutputHelper output)
             controller.SetView(ReplayView.Timeline); Settle();
             var timeline = window.GetLogicalDescendants().OfType<TimelineCanvas>().Single();
             using (var frame = window.CaptureRenderedFrame()) Assert.NotNull(frame);
-            var point = ClickablePoint(timeline, source.InteractionId);
+            var point = ClickablePoint(timeline, source.InteractionId, ReplaySelectionKind.RecordedTurn);
             var onWindow = timeline.TranslatePoint(point, window)!.Value;
+            // Issue 11: in a full Mac run this click has ended on a ledger item. Each selection change after it is recorded with
+            // the app code that made it, so a failure says what replaced the turn.
+            var history = new List<string>();
+            var seen = (controller.Selection, controller.SelectionKind);
+            void Record(object? sender, EventArgs args)
+            {
+                var now = (controller.Selection, controller.SelectionKind);
+                if (now == seen) return;
+                seen = now;
+                var frames = Environment.StackTrace.Split('\n').Select(line => line.Trim())
+                    .Where(line => line.StartsWith("at Constellate.App.", StringComparison.Ordinal) && !line.StartsWith("at Constellate.App.Tests", StringComparison.Ordinal))
+                    .Take(8);
+                history.Add(now.SelectionKind + " " + now.Selection + " <- " + string.Join(" <- ", frames));
+            }
+            var before = timeline.TargetsAt(point);
+            controller.Changed += Record;
             window.MouseMove(onWindow); window.MouseDown(onWindow, MouseButton.Left); window.MouseUp(onWindow, MouseButton.Left); Settle();
-            Assert.Equal(ReplaySelectionKind.RecordedTurn, controller.SelectionKind);
+            controller.Changed -= Record;
+            Assert.True(controller.SelectionKind == ReplaySelectionKind.RecordedTurn, "After the click the selection is " + controller.SelectionKind + " " +
+                controller.Selection + ". Targets at the point before the click: " + before + "; after: " + timeline.TargetsAt(point) + ". Changes: " + string.Join(" || ", history));
             Assert.Null(controller.ComposerTarget); Assert.False(controller.CanCompose);
             foreach (var tab in Enum.GetValues<InspectorTab>()) { controller.SetTab(tab); Assert.False(controller.CanCompose); }
             controller.Seek(14); Assert.Null(controller.SelectedRecordedTurn); Assert.False(controller.CanCompose);
@@ -438,11 +456,11 @@ public sealed class MemorySearchTests(ITestOutputHelper output)
     private static IEnumerable<T> Named<T>(Window window, string name) where T : Control => window.GetLogicalDescendants().OfType<T>().Where(c => c.Name == name);
     private static T Find<T>(Window window, string name) where T : Control => Assert.Single(Named<T>(window, name));
     private static void Click(Window window, string name) { Find<Button>(window, name).RaiseEvent(new RoutedEventArgs(Button.ClickEvent)); Settle(); }
-    // Where a click selects the item (issue 11). Its centre can sit under another mark: a point mark wins over the span or
-    // row it overlaps, and whether one does depends on the Timeline's scale, which differs from run to run. So the place is
-    // the first in the item's own hit area, centre first, where the Timeline itself resolves a click to this item, once two
-    // settled frames agree on it.
-    private static Point ClickablePoint(TimelineCanvas timeline, string id)
+    // Where a click selects the item as this kind (issue 11). Here the turn shares its id with a colliding pending proposal,
+    // which the Timeline draws as an area in its rule lane; where that area reaches over the turn's mark, a click there selects
+    // the proposal, by the same id. So the place is the first in the turn's own hit area, centre first, where the Timeline
+    // resolves a click to this id and this kind, once two settled frames agree on it.
+    private static Point ClickablePoint(TimelineCanvas timeline, string id, ReplaySelectionKind kind)
     {
         Point? last = null;
         for (var attempt = 0; attempt < 20; attempt++)
@@ -454,7 +472,7 @@ public sealed class MemorySearchTests(ITestOutputHelper output)
                     foreach (var x in new[] { 0.5, 0.3, 0.7, 0.15, 0.85, 0.05, 0.95 })
                     {
                         var point = new Point(area.X + area.Width * x, area.Y + area.Height * y);
-                        if (timeline.IdAt(point) == id) { found = point; goto Found; }
+                        if (timeline.SelectionAt(point) == (id, kind)) { found = point; goto Found; }
                     }
             Found:
             if (found is not null && found == last) return found.Value;
