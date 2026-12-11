@@ -44,3 +44,20 @@ An agent that had not written the fixes read them. It found:
 - the window test did not prove growth, and the scrolling variant could grow off the screen.
 
 All were fixed before the merge.
+
+## Tests
+
+Every test project, on both systems, with 0 failures:
+
+| | Windows (this PC) | The rented Mac |
+|---|---|---|
+| Budget, Checks, Contracts, Memory, Mind, Mind.Host, Recorder.Ahp | passed (248, 31, 490, 59, 6, 491, 591) | passed (the same counts) |
+| Recorder.Hooks | 1,054 passed, 19 skipped | 1,073 passed |
+| Store.Relate | 375 passed in the full run; the one that timed out (Git took over its minute while the PC was busy) passed alone, with its class: 25 of 25 | 376 passed |
+| App | 1,067 passed, 9 skipped | 1,062 passed, 14 skipped, at the last commit |
+
+The full runs were at `d3bf8a3`. After that only the page-serving test changed: in a full run the operating system can give
+a stopped server's port number to another test's server at once, which made "nothing answers on the port" fail twice on
+the Mac. It now checks that the port no longer serves the workspace's page. That class passed 4 of 4 on both systems at
+the last commit, and so did the whole app project on the Mac. One more Mac failure, in the Memory search tests, came from a
+stale build in the Mac's main checkout: the same commit passes in a clean folder.
