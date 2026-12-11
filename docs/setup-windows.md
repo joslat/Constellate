@@ -315,7 +315,7 @@ tools, use `winget uninstall` with the same ids.
 
 ## On a Mac or Linux
 
-Live mode is tested on Windows. On a Mac it has run once, on 11 December 2026, with a fix that ships in v0.1.2. What
+Live mode is tested on Windows and, since 11 December 2026, on a Mac; not yet on Linux. What
 runs elsewhere today:
 
 - **Paths 1 to 3** of [Setup and run](../README.md#setup-and-run). The explorer runs in any browser. The `relate`
@@ -335,8 +335,10 @@ runs elsewhere today:
   people have opened them on their own computer yet: [the testing guide](beta-testing.md) says what to try, and the
   [report form](https://github.com/joslat/Constellate/issues/new?template=tried-it.yml) takes the run log
   (`~/Library/Logs/Constellate` on a Mac, `~/.local/state/constellate/logs` on Linux) if you can.
-- **Live mode** ran one session on that rented Mac on 11 December, with a fix that ships in v0.1.2. Sign Claude Code in from the
-  Mac's own Terminal first ([the testing guide](beta-testing.md#6-live-mode-optional) says why). Not yet on Linux.
+- **Live mode** ran on that rented Mac on 11 December with the v0.1.2 download and real Claude Code sessions: a new
+  workspace, the Overseer keeping a session going, a rule approved and followed by the next session, and a chat resumed
+  after a restart ([what ran](reviews/2026-12-11-mac-live-findings.md)). Start it with `./constellate --live` in the
+  download's folder. Sign Claude Code in from the Mac's own Terminal first ([the testing guide](beta-testing.md#6-live-mode-optional) says why). Not yet on Linux.
 
 ## What was verified
 

@@ -71,8 +71,9 @@ Only what was observed is drawn; the rest says "not reported". Relate is the onl
 Measured on 8 December: ten real Claude Code sessions on the same brief. With your four items in memory, 5 of 5 wrote
 unit tests and 4 of 5 also an integration test; without them, 1 of 5 and 0 of 5 ([the article](articles/tell-it-once-measured.md)).
 
-Live mode runs on Windows. The app's window opened on GitHub's macOS and Linux runners on 9 December, replaying the
-recorded run, and the downloads for both Mac chips and Linux are published; live mode on a Mac is next.
+Live mode runs on Windows and, since 11 December, on a Mac. The app's window opened on GitHub's macOS and Linux runners
+on 9 December, replaying the recorded run, and the downloads for both Mac chips and Linux are published; live mode on
+Linux is next.
 Each platform, check by check: [status.md](status.md#platforms). Every part above, with what proves it:
 [architecture.md](architecture.md#what-is-built-today-and-what-comes-next).
 

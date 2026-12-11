@@ -145,9 +145,10 @@ Ambitious, and honest about what works today. The full account, with the timelin
 
 **Measured, on 8 December, five fresh sessions a side:** with your four items in memory, 5 of 5 wrote unit tests; without them, 1 of 5. Unit tests, an integration test and Relate loaded as `RELATE-WASM.md` says, all three: 4 of 5 against 0 of 5. All 10 loaded Relate: the difference is the tests. This counts tests written, not passed. Run under Node afterwards, their unit tests passed; no integration test passed under Node, because they import Relate's browser build from its web address, which Node will not load. Five runs a side is small; [the article](docs/articles/tell-it-once-measured.md), [the full table and its limits](docs/measures/w14-with-and-without.md), and [what each session left](docs/measures/w14-runs/).
 
-Live mode runs on Windows today. On 10 and 11 December the Mac download ran on a rented Mac mini with macOS 27. The
-recorded run and its check passed. Live mode needed a fix, which ships in v0.1.2; with it, one Claude Code session
-listed the rules and wrote a file ([what ran](docs/status.md#platforms)). The app's window also opened on GitHub's
+Live mode runs on Windows and on a Mac. On 10 and 11 December the Mac download ran on a rented Mac mini with macOS 27:
+the recorded run and its check, and live mode with real Claude Code sessions, from a new workspace through the Overseer
+to a rule approved and followed by the next session, and a chat resumed after a restart
+([what ran](docs/reviews/2026-12-11-mac-live-findings.md)). The app's window also opened on GitHub's
 macOS and Linux runners on 9 December, replaying the recorded run ([macOS](docs/images/app/window-macos-2026-12-09.png),
 [Linux](docs/images/app/window-linux-2026-12-09.png)). The store queries and the app's headless replay check pass on
 GitHub's macOS and Linux runners.
@@ -315,7 +316,7 @@ Five ways in. Each needs more than the one before it, starting with nothing. A d
 the [release page](https://github.com/joslat/Constellate/releases/latest), for Windows, macOS (both chips) and Linux.
 It is self-contained, with the pinned Relate binary and the recorded run, and a `START-HERE.txt` for each system
 ([Download and run](docs/setup-windows.md#download-and-run)). Each download's recorded run was checked on the system
-that built it. Live mode is tested on Windows; on a Mac it has run once, on 11 December, with a fix that ships in v0.1.2. On a Mac or
+that built it. Live mode is tested on Windows and, since 11 December, on a Mac; not yet on Linux. On a Mac or
 Linux, see [what runs there today](docs/setup-windows.md#on-a-mac-or-linux). **Have a Mac or a Linux PC?** Few people have opened
 those downloads on their own computer yet: the [testing guide](docs/beta-testing.md) says what to try in twenty minutes and
 which log to send.
@@ -398,7 +399,7 @@ file is tried once more) and import the recorded observations into an isolated s
 exits 0 and reports 23 rows before the approved rule, 24 rows after, and the exact approved sentence. The first command
 also passed on GitHub's Linux and macOS runners, where the app's window opened too on 9 December
 ([macOS](docs/images/app/window-macos-2026-12-09.png), [Linux](docs/images/app/window-linux-2026-12-09.png)); **live
-mode is verified on Windows only.** In the app,
+mode is verified on Windows and on a rented Mac (11 December), not on Linux.** In the app,
 Memory, then the scope *Git history*, opens the build store and the three outside stores read-only, with the Cypher
 it ran ([this build](docs/images/app/git-history.png), [Relate's repository](docs/images/app/git-history-relate.png)).
 
@@ -525,10 +526,10 @@ Six preprints on Zenodo describe Constellate's parts in depth.
 |---|---|---|
 | The loop, live | Three times on Windows, four Claude Code sessions each: 23 of 24 rows before the approved rule, 24 of 24 after. 18 November, Claude Sonnet, no app window: the public recording. 30 November, GLM-5.3, in the app, the owner typing; its evidence is not public. 6 December, signed-in Claude Code, in the app, 119 seconds; a script operated the app on the owner's instruction ([log](docs/reviews/2026-12-06-live-take.md)) | A person at the keyboard on the signed-in Claude Code route |
 | Stores and queries | Every committed store and every query on this page, on Relate 1.0.1 and 1.5.0, on Windows. The three loop queries and the keyless replay check on GitHub's Linux and macOS runners on 5 December, and on all three on 7 December, with this page's bash lines on the Windows and macOS runners ([Judge path](https://github.com/joslat/Constellate/actions/workflows/judge-path.yml)) | On 9 December every step passed on Windows, Linux and macOS (run 48379432509) |
-| The explorer | Headless Chrome; its first-visit checks in WebKit 27.2 and Firefox 159 on Windows ([the check](docs/explore/test/check-other-browsers.mjs)); fits a 390 px screen | A real Mac or phone |
-| The desktop app | Windows x64: the replay, live mode's startup and window, the Memory view's *Git history* scope. Its 1,049 tests pass (9 December) | Live mode on macOS and Linux (the window opened there on 9 December); Copilot and Codex as harnesses |
+| The explorer | Headless Chrome; its first-visit checks in WebKit 27.2 and Firefox 159 on Windows ([the check](docs/explore/test/check-other-browsers.mjs)); fits a 390 px screen; both views in Safari on a real Mac, 11 December | A phone |
+| The desktop app | Windows x64: the replay, live mode's startup and window, the Memory view's *Git history* scope. Its 1,049 tests pass (9 December). macOS on Apple silicon, 11 December, on a rented Mac mini: the download's replay, and live mode with real Claude Code sessions, from a new workspace through the Overseer to a rule approved and followed, and a chat resumed after a restart ([what ran](docs/reviews/2026-12-11-mac-live-findings.md)) | Live mode on Linux (the window opened there on 9 December); the Intel Mac download on a real Mac; Copilot and Codex as harnesses |
 | The Overseer | Rule-based, no model. Plan follow-ups, with no limit on messages: it asks you after three follow-ups that bring no new tick, and after every ten ([query 07](demo/README.md#the-walkthroughs-memory)). The stale-rule check says when a session holds a revision since replaced ([on the public recording](docs/images/app/overseer-guidance.png)); nine headless tests cover its send | Either permission given by a person on film; the stale-rule send in a live run; the model-backed Overseer of the design |
-| Tests | 9 December, the whole solution on Windows, each project run alone: 4,384 passed, 0 failed, 28 skipped, the app's 1,049 among them ([each project's line](docs/reviews/2026-12-09-full-test-run.md)). The whole suite passed on GitHub's Linux runner on 5 December ([run](https://github.com/joslat/Constellate/actions/runs/47468992018)) | On 9 December: Windows passed everything that ran (4,098) before the step's time limit; on macOS the live-workspace tests fail, live mode being Windows-only ([status](docs/status.md)) |
+| Tests | 9 December, the whole solution on Windows, each project run alone: 4,384 passed, 0 failed, 28 skipped, the app's 1,049 among them ([each project's line](docs/reviews/2026-12-09-full-test-run.md)). The whole suite passed on GitHub's Linux runner on 5 December ([run](https://github.com/joslat/Constellate/actions/runs/47468992018)). On the rented Mac, 11 December, every project: 0 failed (the app's 1,058 passed, 14 skipped; [record](docs/reviews/2026-12-11-timeline-mark-and-mac-tests.md#tests)) | On 9 December: Windows passed everything that ran (4,098) before the step's time limit; on GitHub's macOS runner the live-workspace tests failed, for a missing `DOTNET_ROOT`, fixed on 11 December ([status](docs/status.md)) |
 | Size | Built for a task or a week of work: the app limits its stores to about 20,000 entries, its own choice and not a limit of Relate. The build store has 14,740 | Larger histories: two outside repositories hold only commits since 1 September 2025 for that reason |
 
 The full account, with dates and what each check covered: [`docs/status.md`](docs/status.md).

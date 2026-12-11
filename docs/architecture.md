@@ -41,8 +41,8 @@ The flat picture in Relate's colours, with Relate's mark on each part Relate pow
 ### You
 
 You work in one desktop app: the Workspace, Timeline, Memory and Presence views, with an Inspector and a Conversation
-beside them. Live mode runs on Windows; the app's window has also opened on GitHub's macOS and Linux runners, replaying the
-recorded run. You start sessions and type to them,
+beside them. Live mode runs on Windows and, since 11 December, on a Mac; the app's window has also opened on GitHub's macOS and
+Linux runners, replaying the recorded run. You start sessions and type to them,
 approve rules in the composer, where your sentence becomes the rule word for word and no agent has a tool that
 approves, and give the Overseer its leash: once in Settings for the workspace, or for one session.
 

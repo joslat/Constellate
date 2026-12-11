@@ -25,10 +25,10 @@ each command, say in one line what it does. After it, say what came back.
   something a sandboxed check did not find, ask the user to run that check in their own terminal.
 - **On a failure, read the message first.** Find it in the table *If something goes wrong* in
   `docs/setup-windows.md`, tell the user what it means, and only then try the fix it gives.
-- **Be honest about systems.** Live mode is tested on Windows. On a Mac it has run once (11 December 2026, with a fix
-  that ships in v0.1.2); on Linux, never. The app's window, replaying the recorded run, has opened on Windows, on a
-  rented Mac and on GitHub's macOS and Linux runners. On macOS and Linux, offer ways 1 to 4. If someone on a Mac wants
-  live mode, point to step 6 of `docs/beta-testing.md` and say it has barely been tried there.
+- **Be honest about systems.** Live mode is tested on Windows and, since 11 December 2026, on one Mac (a rented Mac
+  mini, macOS 27, with real Claude Code sessions); on Linux, never. The app's window, replaying the recorded run, has
+  opened on Windows, on that Mac and on GitHub's macOS and Linux runners. On Linux, offer ways 1 to 4. On a Mac, offer
+  ways 1 to 4, and for live mode point to step 6 of `docs/beta-testing.md`: it has run on one Mac so far.
 - The rest of `AGENTS.md` (and `CLAUDE.md`, which imports it) is the brief for agents that change Constellate's code.
   Its build rules are not about setting it up.
 

@@ -22,7 +22,7 @@ approved them; who proposed them is in the proposal, kept in its event log.
 | | The app's window | Headless replay check | Store queries | Full test suite |
 |---|---|---|---|---|
 | Windows | Verified, live and replay | Verified | Verified, on Relate 1.0.1 and 1.5.0 | Passed on this PC, 9 December; on GitHub, 9 December: 4,098 passed, 0 failed, then the step's 45-minute limit stopped it before the store's 375 tests |
-| macOS | A rented Mac mini (Apple M6, macOS 27.2.1), 10 and 11 December: the v0.1.1 download opened on the recorded run. Live mode opened a workspace, but its sessions said "Not logged in". With a fix (it ships in v0.1.2), one session listed the rules and wrote a file. On 11 December the v0.1.2 download passed its check and ran live there, and a session whose file recording was stopped on purpose was marked on the Timeline ([the live check](reviews/2026-12-11-timeline-mark-and-mac-tests.md#the-live-check-on-the-mac)). On GitHub's runner, 9 December: the recorded run, from source, and the bundle for both chips through `open -n` ([picture](images/app/window-macos-2026-12-09.png)) | Passed on GitHub, 5 and 7 December; on the rented Mac, 10 December | Passed on GitHub, 5 December; the README's bash lines, 7 December | On the rented Mac, 11 December: every project passed, with 0 failures (the app's 1,058, 14 skipped), once 10 app tests written for Windows' keyboard and window were fixed ([#4](https://github.com/joslat/Constellate/issues/4), [review](reviews/2026-12-11-timeline-mark-and-mac-tests.md#tests)). On GitHub, 9 December: the app's live-workspace tests failed (26 failed before the step's 45-minute limit); the cause was `DOTNET_ROOT`, and the 8 named in that run pass on the Mac with the fix |
+| macOS | A rented Mac mini (Apple M6, macOS 27.2.1), 10 and 11 December: the v0.1.1 download opened on the recorded run. Live mode opened a workspace, but its sessions said "Not logged in". With a fix (it ships in v0.1.2), one session listed the rules and wrote a file. On 11 December the v0.1.2 download passed its check and ran live there with real Claude Code sessions: a new workspace, the Overseer keeping a session going, a rule approved and followed by the next session, a chat resumed after a restart, and a session whose file recording was stopped on purpose marked on the Timeline ([what ran](reviews/2026-12-11-mac-live-findings.md), [the live check](reviews/2026-12-11-timeline-mark-and-mac-tests.md#the-live-check-on-the-mac)). On GitHub's runner, 9 December: the recorded run, from source, and the bundle for both chips through `open -n` ([picture](images/app/window-macos-2026-12-09.png)) | Passed on GitHub, 5 and 7 December; on the rented Mac, 10 December | Passed on GitHub, 5 December; the README's bash lines, 7 December | On the rented Mac, 11 December: every project passed, with 0 failures (the app's 1,058, 14 skipped), once 10 app tests written for Windows' keyboard and window were fixed ([#4](https://github.com/joslat/Constellate/issues/4), [review](reviews/2026-12-11-timeline-mark-and-mac-tests.md#tests)). On GitHub, 9 December: the app's live-workspace tests failed (26 failed before the step's 45-minute limit); the cause was `DOTNET_ROOT`, and the 8 named in that run pass on the Mac with the fix |
 | Linux | Opened on GitHub's runner, 9 December: the recorded run, from source ([picture](images/app/window-linux-2026-12-09.png)); not live | Passed on GitHub, 5 and 7 December | Passed on GitHub, 5 December; the README's bash lines printed their rows, then stopped on "Broken pipe" (7 December) | On GitHub, 9 December: 4,512 passed, 1 failed (a test that used /usr/bin/true, a link on Ubuntu 26.04; fixed since) |
 
 The replay checks and store queries on GitHub are the
@@ -32,13 +32,15 @@ added. The full suite is the `CI` workflow, under [Tests](#tests). There is no M
 rented Mac mini ran the macOS download: the recorded run, `./constellate --verify`, and live mode. Live mode's sessions
 said "Not logged in". Claude Code on a Mac keeps its sign-in in the login Keychain and finds it by the user's name,
 which the app did not pass on. With that fixed (it ships in v0.1.2), one live session listed the rules through
-Constellate and wrote a file. The tester's report on the recorded run is
+Constellate and wrote a file; on 11 December the v0.1.2 download ran live there end to end
+([what ran](reviews/2026-12-11-mac-live-findings.md)). The tester's report on the recorded run is
 [issue 1](https://github.com/joslat/Constellate/issues/1); what was found and fixed is in
 [the review of 11 December](reviews/2026-12-11-first-mac-run.md).
 
 The explorer is checked in headless Chrome. On 6 December its first-visit checks also passed in WebKit 27.2, the engine
 of Safari, and in Firefox 159, both on Windows ([the check](explore/test/check-other-browsers.mjs)). At 390 px wide in
-headless Chrome the pages fit without sideways scrolling. A real Mac and a phone were not tried.
+headless Chrome the pages fit without sideways scrolling. On 11 December both views also worked in Safari on the rented Mac. A phone
+was not tried.
 
 ## Tests
 
