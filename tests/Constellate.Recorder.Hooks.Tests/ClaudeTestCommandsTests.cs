@@ -20,11 +20,13 @@ public sealed class ClaudeTestCommandsTests
 
     // The product's lists and words, copied from its source: a change to any of them must fail a test here.
     private static readonly string[] Rules =
-        ["Bash(npm test:*)", "Bash(node --test:*)", "Bash(dotnet test:*)", "Bash(pytest:*)", "Bash(python -m pytest:*)"];
-    private const string Sentence = "You may run the project's tests with npm test, node --test, dotnet test, pytest or python -m pytest, " +
+        ["Bash(npm test:*)", "Bash(node --test:*)", "Bash(dotnet test:*)", "Bash(pytest:*)", "Bash(python -m pytest:*)",
+         "Bash(python3 -m pytest:*)", "Bash(python -m unittest:*)", "Bash(python3 -m unittest:*)"];
+    private const string Sentence = "You may run the project's tests with npm test, node --test, dotnet test, pytest, python -m pytest, " +
+        "python3 -m pytest, python -m unittest or python3 -m unittest, " +
         "alone or followed by plain file or folder names (no options, quotes or other commands), and report each run's pass and fail counts in your reply.";
-    private const string Refusal = "Refused: this session may run only the project's tests: npm test, node --test, dotnet test, pytest or " +
-        "python -m pytest, alone or followed by plain file or folder names inside the project, with no options, quotes or other commands.";
+    private const string Refusal = "Refused: this session may run only the project's tests: npm test, node --test, dotnet test, pytest, " +
+        "python -m pytest, python3 -m pytest, python -m unittest or python3 -m unittest, alone or followed by plain file or folder names inside the project, with no options, quotes or other commands.";
     private static readonly string[] Readers =
     [
         "grep", "cat", "find", "ls", "git", "head", "tail", "type", "more", "less", "sed", "awk", "echo", "printf", "printenv",
@@ -48,7 +50,13 @@ public sealed class ClaudeTestCommandsTests
         "Bash(pytest -*)", "Bash(pytest * -*)", "Bash(pytest *..*)",
         "Bash(pytest /*)", "Bash(pytest * /*)", "Bash(pytest ~*)", "Bash(pytest * ~*)",
         "Bash(python -m pytest -*)", "Bash(python -m pytest * -*)", "Bash(python -m pytest *..*)",
-        "Bash(python -m pytest /*)", "Bash(python -m pytest * /*)", "Bash(python -m pytest ~*)", "Bash(python -m pytest * ~*)"
+        "Bash(python -m pytest /*)", "Bash(python -m pytest * /*)", "Bash(python -m pytest ~*)", "Bash(python -m pytest * ~*)",
+        "Bash(python3 -m pytest -*)", "Bash(python3 -m pytest * -*)", "Bash(python3 -m pytest *..*)",
+        "Bash(python3 -m pytest /*)", "Bash(python3 -m pytest * /*)", "Bash(python3 -m pytest ~*)", "Bash(python3 -m pytest * ~*)",
+        "Bash(python -m unittest -*)", "Bash(python -m unittest * -*)", "Bash(python -m unittest *..*)",
+        "Bash(python -m unittest /*)", "Bash(python -m unittest * /*)", "Bash(python -m unittest ~*)", "Bash(python -m unittest * ~*)",
+        "Bash(python3 -m unittest -*)", "Bash(python3 -m unittest * -*)", "Bash(python3 -m unittest *..*)",
+        "Bash(python3 -m unittest /*)", "Bash(python3 -m unittest * /*)", "Bash(python3 -m unittest ~*)", "Bash(python3 -m unittest * ~*)"
     ];
     private const string Scrub = "CLAUDE_CODE_SUBPROCESS_ENV_SCRUB";
 
@@ -259,6 +267,21 @@ public sealed class ClaudeTestCommandsTests
     [InlineData("dotnet test Constellate.sln", 0)]
     [InlineData("pytest tests/test_import.py", 0)]
     [InlineData("python -m pytest tests", 0)]
+    // A Mac has python3 and no pytest (issue 9): unittest, from Python's standard library, and python3.
+    [InlineData("python3 -m pytest", 0)]
+    [InlineData("python -m unittest", 0)]
+    [InlineData("python3 -m unittest", 0)]
+    [InlineData("python3 -m unittest tests", 0)]
+    [InlineData("python3 -m unittest tests.TestTip.test_split", 0)]
+    [InlineData("python3 -m unittest discover", 0)]
+    [InlineData("python3 -m unittest -v", 2)]
+    [InlineData("python3 -m unittest discover -s tests", 2)]
+    [InlineData("python3 -m unittest ../outside", 2)]
+    [InlineData("python3 -m unittest /tmp/x", 2)]
+    [InlineData("python3 -m unittest tests && ls", 2)]
+    [InlineData("python3 -c print", 2)]
+    [InlineData("python3 -m http.server", 2)]
+    [InlineData("python3 -m unittestx", 2)]
     // No "=" (the second independent check, 8 December): Git Bash rewrites x=/d/... into x=D:/..., a path outside the checkout.
     [InlineData("pytest name=value", 2)]
     [InlineData("node --test x=/d/outside.test.js", 2)]
@@ -374,8 +397,9 @@ public sealed class ClaudeTestCommandsTests
     [InlineData("node --testx", 2)]
     [InlineData("dotnet test2", 2)]
     [InlineData("pytestx", 2)]
-    [InlineData("python3 -m pytest", 2)]
+    [InlineData("python3 -m pytestx", 2)]
     [InlineData("python -m pytestx", 2)]
+    [InlineData("python -m unittestx", 2)]
     [InlineData("npx jest", 2)]
     [InlineData("", 2)]
     public async Task TheGuardAdmitsOnlyATestCommandAloneOrWithPlainNames(string command, int exit)

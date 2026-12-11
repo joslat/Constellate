@@ -43,6 +43,7 @@ public sealed class ChatMemoryTests(ITestOutputHelper output)
         Assert.Equal(new[]
         {
             "Read", "Write", "Edit", "Bash(npm test:*)", "Bash(node --test:*)", "Bash(dotnet test:*)", "Bash(pytest:*)", "Bash(python -m pytest:*)",
+            "Bash(python3 -m pytest:*)", "Bash(python -m unittest:*)", "Bash(python3 -m unittest:*)",
             "mcp__constellate__list_decisions", "mcp__constellate__read_evidence", "mcp__constellate__propose_revision", "mcp__constellate__read_decision"
         }, launch.SkipWhile(arg => arg != "--allowedTools").Skip(1).TakeWhile(arg => !arg.StartsWith("--", StringComparison.Ordinal)));
         // Bash is offered for the project's tests only (8 December): never as a bare rule, which would allow every command.
