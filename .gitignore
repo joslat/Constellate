@@ -25,7 +25,7 @@ artifacts/
 .DS_Store
 Thumbs.db
 
-# Private strategy: plans, jury rounds, the film's planning, next-entry ideas (its own private repository)
+# Private strategy: plans, the film's planning, next-entry ideas (its own private repository)
 /strategy/
 
 # Claude Code's local state (worktrees, settings.local.json); only the shared setup skill is tracked

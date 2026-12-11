@@ -121,7 +121,7 @@ Replace the file name to run the other queries. What ran:
 - The PowerShell forms, on Windows: they returned the rows below with exit code 0.
 - The bash stdin form of query 01, in Git Bash on Windows, on 9 December.
 - The three loop queries with `--json` in PowerShell, on GitHub's Windows, Linux and macOS runners, on 5 December
-  (the Judge path workflow).
+  (the Keyless checks workflow).
 - The root README's bash lines, the same stdin form, on GitHub on 7 December: they passed on Windows and macOS;
   on Linux they printed their rows, then stopped on "Broken pipe (os error 32)".
 

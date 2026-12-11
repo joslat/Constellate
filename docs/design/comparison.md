@@ -2,24 +2,11 @@
 
 12 November 2026
 
-A combination wins, built on Constellate. AgentMind Workspace, the second proposal, is the more careful document and Constellate is the stronger entry, so this design keeps its own spine and takes nine things from the other.
+This design is built on Constellate. AgentMind Workspace, the second proposal, is the more careful document, so this design keeps its own spine and takes nine things from the other.
 
 The second proposal is `AgentMind_Workspace_Research_and_Design_Proposal.docx` in your Relate folder: 37 sections and two figures, written with Codex and revised on 12 November 2026. I read all of it.
 
-## Verdict
-
-Constellate is stronger on four of the six judging criteria, AgentMind Workspace on one, and one is even. The combination is stronger than either on all six.
-
-| Criterion | Stronger | Why | What the combination adds |
-| --- | --- | --- | --- |
-| Creativity | Constellate | One mind shared by agents from different vendors, drawn as a living picture. The second proposal is a careful companion app in a neutral style | Nothing needed |
-| Usefulness | Even | Theirs shows a VS Code user what every session is doing without changing the agents. Ours stops agents repeating and contradicting each other across harnesses | Their query for who still holds an old decision |
-| Completeness | AgentMind Workspace | One host, a written acceptance test and explicit deferrals. Ours has more parts, protected by the 27 November gate | Their acceptance sentence, version manifest and coverage table |
-| Clarity | Constellate | Seven video beats, each with a visible payoff. Theirs is exact but quiet on screen | Their labels: unknown, said done, checked |
-| Connected context | Constellate | Agents read and write the graph, and multi-hop answers play on screen. Theirs stores what it observes and runs one strong query | That query, now in demo beat four |
-| Agentic capability | Constellate | Memory tools the agents call, an overseer with a permission ladder, stop hooks that continue a turn. In theirs a person delivers context by hand in the first release | Their verify step for the overseer |
-
-The calls in the second column are my judgement, not a forecast of the judging.
+## The two proposals
 
 ### Why not the second proposal as it stands
 
@@ -135,7 +122,7 @@ The scripts are in the `lab/` folder saved beside this document.
 | --- | --- |
 | The Agent Host Protocol as the only first connection | It covers one vendor's window and rests the first gate on an unproven transport. It is a second route and never the first |
 | Relate as a separate server process by default | Embedded is the point of Relate and of this hackathon. The server is the fallback, behind one interface |
-| Context delivered only by a person's message | Agents that recall for themselves earn two criteria. A person can still send context as an act |
+| Context delivered only by a person's message | Agents that recall for themselves are what the shared mind is for. A person can still send context as an act |
 | Uniform node size and neutral fills | Here size and brightness carry data, and the picture is the entry's signature. Reduced-motion mode and the Evidence lens give the quiet version on request |
 | Five state axes on screen at once | Eight marks read faster. The axes move into the inspector, where each state explains itself |
 | Unity for a headset | StereoKit keeps a spatial renderer in C#. Neither belongs to this month |

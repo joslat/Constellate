@@ -26,7 +26,7 @@ approved them; who proposed them is in the proposal, kept in its event log.
 | Linux | Opened on GitHub's runner, 9 December: the recorded run, from source ([picture](images/app/window-linux-2026-12-09.png)); not live | Passed on GitHub, 5 and 7 December | Passed on GitHub, 5 December; the README's bash lines printed their rows, then stopped on "Broken pipe" (7 December) | On GitHub, 9 December: 4,512 passed, 1 failed (a test that used /usr/bin/true, a link on Ubuntu 26.04; fixed since) |
 
 The replay checks and store queries on GitHub are the
-[Judge path](https://github.com/joslat/Constellate/actions/workflows/judge-path.yml) workflow, which checks what this
+[Keyless checks](https://github.com/joslat/Constellate/actions/workflows/keyless-checks.yml) workflow, which checks what this
 page promises on all three systems; its run of 5 December came before the outside stores and the browser replay were
 added. The full suite is the `CI` workflow, under [Tests](#tests). There is no Mac here. On 10 and 11 December a
 rented Mac mini ran the macOS download: the recorded run, `./constellate --verify`, and live mode. Live mode's sessions

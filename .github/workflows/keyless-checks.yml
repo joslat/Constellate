@@ -1,6 +1,6 @@
-name: Judge path
+name: Keyless checks
 
-# The two checks a judge can repeat without a key or a model:
+# The two checks anyone can repeat without a key or a model:
 # 1. query the committed store with the three demo queries;
 # 2. replay the recorded Claude Code run and verify it.
 # GitHub-hosted runners are free for a public repository.

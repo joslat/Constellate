@@ -1,6 +1,6 @@
 # Every image in the docs, and where it is used
 
-Generated on 5 December 2026 from the tracked files: 98 images. The files stay where they are; this list and
+Generated on 5 December 2026 from the tracked files: 97 images. The files stay where they are; this list and
 [gallery.html](gallery.html) are the one place to find them. "Used in" lists the Markdown and HTML files that name the file
 (dated review records and track briefs are not searched). An image with nothing under "Used in" is not shown anywhere.
 
@@ -15,7 +15,6 @@ Generated on 5 December 2026 from the tracked files: 98 images. The files stay w
 | [graph-02-storyboard.png](../../../docs/figures/graph-02-storyboard.png) | 1344×958 143 KB | `docs/design/graph-visual-language.md` |
 | [graph-03-playback-stages.png](../../../docs/figures/graph-03-playback-stages.png) | 1344×762 144 KB | `docs/design/graph-visual-language.md` |
 | [graph-04-strata.png](../../../docs/figures/graph-04-strata.png) | 1344×738 99 KB | `docs/design/graph-visual-language.md` |
-| [proposal-01-my-scoring-against-the-rubric.png](../../../docs/figures/proposal-01-my-scoring-against-the-rubric.png) | 1344×830 147 KB | `docs/design/proposal.md` |
 | [proposal-02-architecture.png](../../../docs/figures/proposal-02-architecture.png) | 1344×1070 139 KB | `docs/design/proposal.md` |
 | [proposal-03-stack.png](../../../docs/figures/proposal-03-stack.png) | 1344×702 105 KB | `docs/design/proposal.md` |
 | [proposal-04-plan.png](../../../docs/figures/proposal-04-plan.png) | 1344×766 92 KB | `docs/design/proposal.md` |

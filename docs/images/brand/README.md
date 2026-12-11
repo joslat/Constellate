@@ -39,7 +39,7 @@ the logo, the prompts, and the opening animation. Open [gallery.html](gallery.ht
 
 ## Only the logos are copied
 
-The docs hold 98 images, about 21 MB. Copying them all here would put a second 21 MB into the repository and leave two
+The docs hold 97 images, about 21 MB. Copying them all here would put a second 21 MB into the repository and leave two
 copies to keep in step. So this package copies the logos and marks, and lists everything else in
 [inventory.md](inventory.md) with a link to the one file; [gallery.html](gallery.html) shows them all. Eight images are
 used by no page; the inventory marks them.

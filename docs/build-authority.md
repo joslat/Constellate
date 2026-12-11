@@ -94,12 +94,10 @@ and asked for glow, moving particles and hover explanations in the constellation
 
 ## 5 December: the field, and the change of priority
 
-A separate agent read the Devpost gallery and the public entry repositories on 5 December 2026
-(200 projects in the gallery, 324 plausible entry repositories, three prizes) and scored the
-field on the official criteria. Its reading: the strongest entries open in a browser tab, report
-a finding on real public data, and make a variable-length path the thing that changes the
-answer; this entry, finished as planned, sits below them. The agent proposed five changes and
-asked three questions. The user answered:
+On 5 December 2026 a separate agent read the Devpost gallery and the public entry repositories,
+and proposed five changes: open in a browser tab, report a finding on real public data, and make
+a variable-length path the thing that changes the answer, among them. It asked three questions.
+The user answered:
 
 > Yes yes and yes
 
@@ -292,8 +290,6 @@ Decisions taken under these words:
   `lane/ledger-links`, with an independent check; it reaches `main` only after the full app tests pass alone.
 - **The outside importer** learns which file paths a rule's words name, on `lane/named-paths`, so that a query
   finds a path the tree no longer has with no phrase given.
-- **A simulated jury** (eight simulated readers) is kept with the video tools, outside this repository, and is used to judge
-  each round of the film and the README. Its numbers are reported as they come.
 
 ## 6 December 2026, evening: items 1 to 4, the spend, one harness
 

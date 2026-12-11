@@ -2,8 +2,8 @@
 
 12 November 2026 · Jose Luis Latorre
 
-25 November update: the current weighted judging rubric below supersedes the original
-six-angle, equal-weight idea screening. Earlier comparison tables remain dated research.
+25 November update: the weighted judging rubric below is the official one, as revised on
+24 November.
 Current implementation/harness scope follows execution-plan.md and the approved RC profile.
 
 ## Recommendation
@@ -96,100 +96,18 @@ Submissions close on 11 December at 6 PM Pacific, which is 03:00 in Zürich on 1
 
 A community-favourite award runs on public votes alongside judging; no prize is listed for it.
 
-### Judges
-
-All eight judges are Neo4j staff, listed on the [Devpost overview](https://relate.devpost.com/).
-
-| Judge | Title |
-| --- | --- |
-| [Michael Hunger](https://relate.devpost.com/) | VP Product Innovation |
-| [Andreas Kollegger](https://relate.devpost.com/) | Director, Developer Advocacy |
-| [William Lyon](https://relate.devpost.com/) | Senior Product Manager, AI Innovation |
-| [Oskar Hane](https://relate.devpost.com/) | Senior Software Engineer |
-| [Yaru Lin](https://relate.devpost.com/) | Lead Product Manager |
-| [Kate Smith](https://relate.devpost.com/) | Developer Marketing Manager, AI Capabilities |
-| [Jennifer Reif](https://relate.devpost.com/) | Senior Developer Advocate |
-| [Stephen Chin](https://relate.devpost.com/) | VP, Developer Relations |
-
 ### Where the official sources disagree
 
 | Topic | Devpost overview | Rules page | Safe reading |
 | --- | --- | --- | --- |
 | Existing work | A project can be new or extend something you already have | Projects must start on or after 11 November; earlier own code may be reused if disclosed; only contest-period work is judged | New repository, new code; AgentEval and AgentMemory used as disclosed dependencies |
-| Criteria | Shows creativity only | Five criteria, equal weight | Build for all six, including the announcement's agentic one |
+| Criteria | Shows creativity only | Five criteria, weighted since 24 November (above) | Build for all five, and keep the announcement's agentic angle |
 | Video length | 1 to 2 minutes | A bracketed placeholder of up to 3 minutes | Cut for 2 minutes |
 | Judging method | Community favourite is separate from judges' scores | Panel, or panel plus community votes, still to be confirmed | Assume the panel decides the three prizes |
 
 The rules page still carries unfilled placeholders, including the repository topic tag. Re-read it before submitting.
 
 One more gap sits outside the table. The announcement's requirement list accepts working code or the prompts used with Relate, while the rules page says prompt-only entries are not considered. This entry ships working code, so it is covered either way.
-
-### What Neo4j's last agent hackathon rewarded
-
-Neo4j judged its Aura Agent Hackathon in June 2026: 40 entries, scored on Graph Matters, Useful Agent, Shows Thinking, Interesting Idea and Presentation. It was a different product with a different scorecard, so read it as a hint about taste and not as a rule. The [organiser's write-up](https://neo4j.com/?p=424170) calls Graph Matters the most important criterion and the one that separated the field: whether the graph drives the reasoning or only stores the data.
-
-| Place | Entry | What the graph did |
-| --- | --- | --- |
-| First | ConspiracyGraph Agent | Linked claims, narrative frames, publishers and fact-checks to show how misinformation spreads and is challenged; 1,282 nodes and 2,436 relationships |
-| Second | RegulatoryRisk GraphAgent | Linked regulations, obligations, policies and processes for banks, and traced contagion paths between counterparties |
-| Third | Korca Triage Agent | Routed support tickets by skills, workload and team relationships; reported top-1 routing accuracy rising from 72% to 93.4% |
-
-Three things carry over to this entry:
-
-- **The traversal leads.** All three winners modelled a problem that is relational by nature. The demo script opens on the lit path for that reason, and if the video has to be cut, the path back to your sentence at 1:20 is the last beat to lose. A striking view over data that a table could hold would have lost on the criterion that mattered most there.
-- **A measured number helps.** Third place reported a before-and-after figure. Use AgentEval to measure what this entry claims, which is coordination and traceability: for example, how often a fresh chat works from the current rule, with the shared mind and without it. Report the number whichever way it falls, and keep to the rule in the risks table about solve rates.
-- **A small graph is enough.** First place had about 1,300 nodes. The store only has to be large enough to make the headline query interesting.
-
-Sources: [write-up, 7 July 2026](https://neo4j.com/?p=424170); [timeline and scorecard](https://community.neo4j.com/t/aura-agent-hackathon-timeline-judging-process/79366); [final count of entries](https://community.neo4j.com/t/the-final-40-aura-agent-hackathon-builders/79459).
-
-## The strongest entries, ranked
-
-Ten candidate entries, ranked by how they would score for you against the judging criteria. The rubric and the scores follow the table.
-
-| # | Entry | What it is | Why it could win | Main risk |
-| --- | --- | --- | --- | --- |
-| 1 | **Constellate**: shared mind and observatory | One Relate store per workspace that Copilot, Claude Code and Codex share, with a live visual control surface | Matches an official example idea and two starting points at once; the strongest demo | Scope |
-| 2 | **Relate Lens**: visual debugger | Opens any Relate store, shows the graph forming, replays queries hop by hop beside their PROFILE plan | Makes Relate itself look good; useful to every Relate user | Reads as another graph viewer; weak on agents |
-| 3 | **AgentMemory on Relate**, with Relate.NET | A .NET binding and a zero-server backend for your memory engine, one file per user or project | Fills a real gap, since Relate has no .NET surface; credible and complete | Looks like a port of an existing project; modest demo |
-| 4 | **Mind in Git**: memory as code | Agent memory as a Markdown folder in the repository; agents propose, pull requests accept | Uses the Markdown store the idea list itself runs on; new, and easy to adopt | Quiet on screen without a visual layer |
-| 5 | **Trace a bug** for .NET | Roslyn code graph, tests, commits and sessions; an agent walks from a failing test to a cause | An official example idea; easy to explain | Crowded: expect many code-graph entries |
-| 6 | **Trace warehouse with verdicts** | Agent spans and AgentEval results in one graph; a path query finds the step that poisoned an answer | Plays to your evaluation work | Already on the idea list, so less original |
-| 7 | **Memory time machine** | Scrub through what an agent believed at any moment, with bitemporal facts and tool-call provenance | Striking to watch; extends three cookbook recipes | Narrow audience |
-| 8 | **Sandbox and merge** | Each session forks the mind into memory, works there, and proposes a graph diff to merge | Shows Relate's throwaway stores and a diff view | Combines two listed ideas; merge rules are hard |
-| 9 | **ampack on Relate** | Signed, portable memory packs as single `.rl` files with gated admission | Original, and tied to your paper | Abstract; hard to show in two minutes |
-| 10 | **Ontology-steered agents** | An ontology document becomes the graph type that polices agent writes | Uses Neo4j's newest spec | Preview-gated, and the spec still moves |
-
-### How each idea is scored
-
-Each criterion gets one question, three anchors and one piece of evidence. Score an idea alone against the anchors before comparing it with the others.
-
-| Criterion | Question | Scores 1 | Scores 3 | Scores 5 | Evidence to check |
-| --- | --- | --- | --- | --- | --- |
-| Creativity | Would the people who wrote the idea list say they had not thought of it? | Repeats a cookbook recipe or a listed idea | A listed idea with a new angle or domain | A use or combination found nowhere in the list or cookbook | The nearest neighbour in the idea list and the cookbook |
-| Usefulness | Who has this problem this month, and would they install the fix? | A demo with no user | A real problem for a narrow group | A problem many developers have today, with a clear before and after | The named user, and what they do today instead |
-| Completeness | Can a stranger clone it and reach the main result from the README alone? | Needs help, keys or missing parts | Runs, with setup effort or gaps | One command, no keys, sample data and store included | A dry run of the README on a clean machine |
-| Clarity | Is the point obvious in the first 15 seconds of the video and the first screen of the README? | Needs explaining | Clear after reading | Visible at a glance; the visuals carry the argument | The video shown muted to someone new |
-| Connected context | Does the result depend on relationships and on Relate's own features? | A key-value or vector store would do | A graph model with one-hop lookups | Multi-hop queries, search with traversal, and Relate features doing visible work | Hops in the headline query; Relate features used |
-| Agentic | Do agents act by themselves and change course because of the graph? | A person runs the queries | One agent reads the graph as a tool | Several agents read and write it, and their behaviour visibly changes | The moment an agent decides differently because of the graph |
-
-The method has four steps:
-
-1. Score each idea 1 to 5 on each criterion against the anchors.
-2. The original 12 November screening added six equal-weight scores, maximum 30. The current weighted official rubric above governs submission priorities.
-3. Read Completeness as the risk score. It measures what you can finish in four weeks, not what the idea deserves.
-4. Break ties by Clarity, because a two-minute video is most of what a judge sees.
-
-### All ten against the criteria
-
-![my scoring against the rubric · 10 ideas, 6 criteria · 12 November 2026](../figures/proposal-01-my-scoring-against-the-rubric.png)
-
-*my scoring against the rubric · 10 ideas, 6 criteria · 12 November 2026*
-
-Read a row for an idea's profile and a column for who wins a criterion. Constellate's one soft score is Completeness, which is why the plan proves one loop first.
-
-The recommendation fuses entries 1 to 4. Entry 3 is the foundation, entry 2 is the engine, entry 4 is how the mind is shared, and entry 1 is the story. Entries 5 to 7 appear inside it as data and views: the code graph, the trail of tool calls, and the time scrubber.
-
-The idea list already names a file viewer, a diff view, an animated timelapse, a trace warehouse, a crew org chart and an agent handoff object. That shows appetite for this area. It also sets the bar: a plain viewer or a plain trace store will not read as new.
 
 ## The recommended entry in detail
 

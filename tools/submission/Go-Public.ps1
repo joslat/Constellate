@@ -11,7 +11,7 @@
     pwsh tools/submission/Go-Public.ps1                                     # the plan and the state, nothing changes
     pwsh tools/submission/Go-Public.ps1 -Go -Step preflight                 # the local checks only
     pwsh tools/submission/Go-Public.ps1 -Go -Step visibility,pages          # public, then Pages from main:/docs
-    pwsh tools/submission/Go-Public.ps1 -Go -Step workflows                 # Judge path and CI on 3 systems, macOS app, app window
+    pwsh tools/submission/Go-Public.ps1 -Go -Step workflows                 # Keyless checks and CI on 3 systems, macOS app, app window
     pwsh tools/submission/Go-Public.ps1 -Go -Step watch                     # waits for those runs and prints how they ended
     pwsh tools/submission/Go-Public.ps1 -Go -Step release -Tag v0.1.0       # tags main and starts the release workflow
     pwsh tools/submission/Go-Public.ps1 -Go -Step online,stranger           # the numbers check online, then logged-out requests
@@ -36,7 +36,7 @@ $site = "https://$owner.github.io/$name/"
 $order = 'preflight', 'visibility', 'pages', 'workflows', 'watch', 'release', 'online', 'stranger'
 # The hand-started workflows S0, M2 and S5 need, with the inputs each takes.
 $workflows = @(
-  @{ File = 'judge-path.yml'; Inputs = @('system=all'); Why = 'S0: the judge path on Linux, Windows and macOS' },
+  @{ File = 'keyless-checks.yml'; Inputs = @('system=all'); Why = 'S0: the keyless checks on Linux, Windows and macOS' },
   @{ File = 'ci.yml'; Inputs = @('system=all'); Why = 'S0: every test project on three systems' },
   @{ File = 'macos-app.yml'; Inputs = @(); Why = 'M2: the desktop app built, tested and bundled on macOS' },
   @{ File = 'app-window.yml'; Inputs = @(); Why = 'S5: a picture of the app''s window on macOS and Linux' }
@@ -60,7 +60,7 @@ function Show-State {
   "  Pages        $(if ($p) { "on: $($p.source.branch):$($p.source.path), $($p.status), $($p.html_url)$(if ($p.cname) { ", custom domain $($p.cname)" })" } else { 'off' })"
   foreach ($w in $workflows + @(@{ File = 'release.yml' })) {
     $r = Gh run list --repo $Repo --workflow $w.File --limit 1 --json status,conclusion,createdAt,headSha --jq '.[0] | "\(.status) \(.conclusion) \(.createdAt) \(.headSha[0:7])"'
-    "  {0,-15} last run: {1}" -f $w.File, $(if ($r.Ok -and $r.Text.Trim()) { $r.Text.Trim() } else { 'none' })
+    "  {0,-18} last run: {1}" -f $w.File, $(if ($r.Ok -and $r.Text.Trim()) { $r.Text.Trim() } else { 'none' })
   }
   $t = git -C $root tag --list $Tag
   "  tag          $Tag $(if ($t) { 'exists here' } else { 'not made yet' })"
@@ -152,11 +152,11 @@ function Step-Watch {
     do {
       $r = Gh run list --repo $Repo --workflow $f --limit 1 --json databaseId,status,conclusion,url
       $run = if ($r.Ok -and $r.Text.Trim() -ne '[]') { ($r.Text | ConvertFrom-Json)[0] } else { $null }
-      if (-not $run) { "  {0,-15} no run" -f $f; break }
+      if (-not $run) { "  {0,-18} no run" -f $f; break }
       if ($run.status -ne 'completed') { Start-Sleep 30 }
     } while ($run.status -ne 'completed' -and (Get-Date) -lt $until)
     if (-not $run) { continue }
-    "  {0,-15} {1} {2}  {3}" -f $f, $run.status, $run.conclusion, $run.url
+    "  {0,-18} {1} {2}  {3}" -f $f, $run.status, $run.conclusion, $run.url
     if ($run.status -eq 'completed' -and $run.conclusion -ne 'success') {
       $bad++
       (Gh run view $run.databaseId --repo $Repo --log-failed).Text -split "`n" | Select-Object -Last 15 | ForEach-Object { "      $_" }

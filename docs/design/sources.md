@@ -9,9 +9,6 @@ Every page and repository below was opened on 12 November 2026. Where a finding 
 - [Official rules](https://relate.devpost.com/rules)
 - [Resources page](https://relate.devpost.com/resources)
 - [relate-ideas](https://github.com/jexp/relate-ideas), the idea list linked from the resources page; cloned and opened as a Relate store
-- [What 40 AI Agents Revealed About the Future of Graph Intelligence](https://neo4j.com/?p=424170), Neo4j blog, 7 July 2026: the write-up of the Aura Agent Hackathon
-- [Aura Agent Hackathon timeline and judging process](https://community.neo4j.com/t/aura-agent-hackathon-timeline-judging-process/79366), Neo4j community
-- [The final 40, Aura Agent Hackathon builders](https://community.neo4j.com/t/the-final-40-aura-agent-hackathon-builders/79459), Neo4j community
 
 ## Relate
 
