@@ -97,7 +97,8 @@ to do when a step fails.
 
 Constellate starts Claude Code with your own sign-in and holds no key of its own. `claude --version` answers with a
 version and `(Claude Code)`, for example `2.1.337 (Claude Code)`. Sign in once: run `claude`, type `/login` and follow
-it. The app does not check the sign-in for you. With no Claude account, the [setup page](../setup-windows.md) has a
+it. `Start-Live.cmd` and `./constellate --live` check the sign-in before they open the app. On a Mac, sign in from the
+Mac's own Terminal: over SSH, Claude Code shows as signed out. With no Claude account, the [setup page](../setup-windows.md) has a
 second route, through Bitdeer, with a key.
 
 Each session runs Claude Code with the model you pick, Sonnet or Haiku, at low effort and without your own Claude Code
@@ -106,7 +107,8 @@ also run the project's tests and nothing else: `npm test`, `node --test`, `dotne
 `python -m pytest`, alone or followed by plain file or folder names inside the project. Tests run with your rights,
 and there is no sandbox on Windows; step 4 of the [setup page](../setup-windows.md) says what the guard refuses and
 what it does not protect. My sessions of 7 December came before this. They had no shell, wrote tests they could not
-run, and said so.
+run, and said so. Tests need their own tools: a clean Mac has no Node.js, so install it first if your sessions write
+JavaScript tests.
 
 ## 2. The legend: every mark, first
 
