@@ -78,7 +78,7 @@ internal sealed partial class DesktopOpening
             {
                 // A folder is read with Git: when Git itself does not answer, the chooser says so instead (GitCheck).
                 feedback.Text = createNew ? "Choose an existing local parent folder and an unused workspace name."
-                    : await GitCheck.AnswersAsync() ? "Choose the root folder of a local Git repository." : GitCheck.WhatToDo;
+                    : await GitCheck.SurelyMissingAsync(cancellation) ? GitCheck.WhatToDo : "Choose the root folder of a local Git repository.";
             }
             finally
             {

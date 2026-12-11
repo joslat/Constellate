@@ -39,4 +39,21 @@ public sealed class GitCheckTests
         else if (OperatingSystem.IsWindows()) Assert.Contains("https://git-scm.com", GitCheck.WhatToDo);
         else Assert.Contains("package manager", GitCheck.WhatToDo);
     }
+
+    [Fact]
+    public async Task OnlyAGitThatSurelyDidNotAnswerCountsAsMissing()
+    {
+        Assert.False(await GitCheck.SurelyMissingAsync(CancellationToken.None));
+        Assert.True(await GitCheck.SurelyMissingAsync(CancellationToken.None, "constellate-no-such-git-" + Guid.NewGuid().ToString("N")));
+    }
+
+    [Fact]
+    public async Task ACheckStoppedByClosingTheWindowSaysNothingAboutGitAndThrowsNothing()
+    {
+        using var closed = new CancellationTokenSource();
+        await closed.CancelAsync();
+        Assert.False(await GitCheck.SurelyMissingAsync(closed.Token, "constellate-no-such-git-" + Guid.NewGuid().ToString("N")));
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(() =>
+            GitCheck.AnswersAsync("git", ["hash-object", "--stdin"], GitCheck.Limit, closed.Token));
+    }
 }

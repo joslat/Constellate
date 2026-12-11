@@ -51,15 +51,23 @@ case "${1:-}" in
     dotnet --list-sdks 2>/dev/null | grep -q '^10\.' || missing "Live mode needs the .NET 10 SDK; $dotnet lists none. See https://dot.net/download."
     claude=$(real claude) || { [ -x "$HOME/.local/bin/claude" ] && claude=$(real "$HOME/.local/bin/claude"); } ||
       missing "Claude Code (the claude command) was not found. Install it, run claude once and sign in with /login, then start again."
-    # Asked with the names the app gives a session (StandardCliLaunch.OsEnvironmentNames), so the answer is the session's own:
-    # on macOS Claude Code finds its sign-in in the login Keychain, by user name.
-    signin=$(within 30 env -i PATH="$PATH" HOME="$HOME" USER="${USER:-}" LOGNAME="${LOGNAME:-}" TMPDIR="${TMPDIR:-/tmp}" \
-      "$claude" auth status | tr -d ' \n') || signin=""
+    # A model route (--claude-bitdeer-model) brings its own key, so there is no sign-in to check.
+    signin=""
+    for argument in "$@"; do case "$argument" in --claude-bitdeer-model*) signin=route ;; esac; done
+    # Asked with only the names the app gives a session (StandardCliLaunch.OsEnvironmentNames, less the Windows ones), each only
+    # if it is set, so the answer is the session's own: on macOS Claude Code finds its sign-in in the login Keychain, by user name.
+    if [ -z "$signin" ]; then
+      signin=$(within 30 env -i ${PATH+"PATH=$PATH"} ${HOME+"HOME=$HOME"} ${USER+"USER=$USER"} ${LOGNAME+"LOGNAME=$LOGNAME"} \
+        ${TMPDIR+"TMPDIR=$TMPDIR"} ${TEMP+"TEMP=$TEMP"} ${TMP+"TMP=$TMP"} ${CODEX_HOME+"CODEX_HOME=$CODEX_HOME"} \
+        ${DOTNET_ROOT+"DOTNET_ROOT=$DOTNET_ROOT"} ${DOTNET_ROOT_X64+"DOTNET_ROOT_X64=$DOTNET_ROOT_X64"} "$claude" auth status |
+        tr -d ' \n') || signin=""
+    fi
     case "$signin" in
+      route) echo "Starting Constellate with $claude, on the model route you named." ;;
       *'"loggedIn":true'*) echo "Starting Constellate with $claude (signed in)." ;;
       *'"loggedIn":false'*)
         if [ "$where" = "this Mac" ] && [ -n "${SSH_CONNECTION:-}" ]; then
-          missing "Claude Code is not signed in for this login. Over SSH a Mac keeps the sign-in out of reach (it is in the login Keychain): start Constellate from the Mac's own Terminal. If it is not signed in there either, run claude, then /login."
+          missing "Claude Code shows as signed out over SSH: a Mac keeps the sign-in in the login Keychain. Start Constellate from the Mac's own Terminal."
         fi
         missing "Claude Code is not signed in on $where: run claude, then /login, and start again." ;;
       *) echo "Starting Constellate with $claude (its sign-in could not be checked: if a session says Not logged in, run claude, then /login)." ;;

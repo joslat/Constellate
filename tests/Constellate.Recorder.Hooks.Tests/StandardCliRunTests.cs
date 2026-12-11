@@ -48,7 +48,10 @@ public sealed class StandardCliRunTests
             Assert.DoesNotContain(args, value => value.StartsWith("model_provider", StringComparison.Ordinal) ||
                 value.StartsWith("openai_base_url", StringComparison.Ordinal) || value.StartsWith("chatgpt_base_url", StringComparison.Ordinal));
             Assert.DoesNotContain(args, value => value is "--profile" or "--provider" or "--api-key" or "--base-url" or "--local" or "--oss");
-            Assert.All(start.Environment.Keys, name => Assert.Contains(name, StandardCliLaunch.OsEnvironmentNames.Append(StandardCliLaunch.ConnectionVariable).Append(StandardCliLaunch.TokenVariable), StringComparer.OrdinalIgnoreCase));
+            // Pinned here, not read from the product: a name added to the launch's list must be added here too, on purpose.
+            Assert.All(start.Environment.Keys, name => Assert.Contains(name, new[] { "PATH", "SystemRoot", "WINDIR", "TEMP", "TMP", "TMPDIR",
+                "USERPROFILE", "HOME", "USER", "LOGNAME", "APPDATA", "LOCALAPPDATA", "PROGRAMDATA", "CODEX_HOME", "DOTNET_ROOT", "DOTNET_ROOT_X64",
+                StandardCliLaunch.ConnectionVariable, StandardCliLaunch.TokenVariable }, StringComparer.OrdinalIgnoreCase));
         }
         if (!OperatingSystem.IsWindows()) Assert.Equal(UnixFileMode.UserRead | UnixFileMode.UserWrite | UnixFileMode.UserExecute, File.GetUnixFileMode(launch.Directory));
     }

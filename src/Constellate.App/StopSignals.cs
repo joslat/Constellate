@@ -17,7 +17,7 @@ internal sealed class StopSignals : IDisposable
 
     /// <summary>The signals handled here: none on Windows, where closing a console or logging off reaches the app another way.</summary>
     internal static IReadOnlyList<PosixSignal> Signals { get; } =
-        OperatingSystem.IsWindows() ? [] : [PosixSignal.SIGTERM, PosixSignal.SIGHUP];
+        Platform.Current.Kind == SystemKind.Windows ? [] : [PosixSignal.SIGTERM, PosixSignal.SIGHUP];
 
     /// <param name="register">False in tests: <see cref="Handle"/> is then called directly.</param>
     internal StopSignals(CancellationTokenSource cancellation, bool register = true)

@@ -55,10 +55,17 @@ function Find-Claude {
 }
 
 # True or false from Claude Code's own "auth status" (only its loggedIn field is read), or $null when it gave no answer in 30 s.
+# Asked with only the names the app gives a session (StandardCliLaunch.OsEnvironmentNames), so the answer is the session's own.
 function Test-SignedIn([string]$Claude) {
     $start = New-Object System.Diagnostics.ProcessStartInfo $Claude, 'auth status'
     $start.UseShellExecute = $false; $start.CreateNoWindow = $true
     $start.RedirectStandardOutput = $true; $start.RedirectStandardError = $true
+    $start.EnvironmentVariables.Clear()
+    foreach ($name in 'PATH', 'SystemRoot', 'WINDIR', 'TEMP', 'TMP', 'TMPDIR', 'USERPROFILE', 'HOME', 'USER', 'LOGNAME', 'APPDATA',
+            'LOCALAPPDATA', 'PROGRAMDATA', 'CODEX_HOME', 'DOTNET_ROOT', 'DOTNET_ROOT_X64') {
+        $value = [Environment]::GetEnvironmentVariable($name)
+        if ($null -ne $value) { $start.EnvironmentVariables[$name] = $value }
+    }
     try { $process = [System.Diagnostics.Process]::Start($start) } catch { return $null }
     $output = $process.StandardOutput.ReadToEndAsync(); $null = $process.StandardError.ReadToEndAsync()
     if (-not $process.WaitForExit(30000)) { try { $process.Kill() } catch { }; return $null }

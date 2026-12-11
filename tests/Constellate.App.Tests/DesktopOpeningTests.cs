@@ -256,6 +256,31 @@ public sealed class DesktopOpeningTests
         Assert.False(opening.Cancellation.IsCancellationRequested);
     }
 
+    [AvaloniaFact]
+    public async Task AWorkspaceThatDidNotOpenBecauseGitDidNotAnswerSaysWhatToDo()
+    {
+        var ct = TestContext.Current.CancellationToken;
+        using var opening = new DesktopOpening(live: true, ct, closeWithWindow: true);
+        var shell = opening.CreateWindow(_ => throw new InvalidOperationException("A failed startup must not present a workspace."));
+        var status = Named<TextBlock>(shell, "OpeningStatus");
+        var settled = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        status.PropertyChanged += (_, change) =>
+        {
+            if (change.Property == TextBlock.TextProperty) settled.TrySetResult();
+        };
+        shell.Show();
+        try
+        {
+            await opening.WaitForOpenAsync().WaitAsync(ct);
+            opening.CompleteLiveFailure(new LiveWorkspaceStartupException(LiveWorkspaceStage.Store, LiveStoreOperation.WorkspaceStorage,
+                LiveStartupFailure.GitUnavailable));
+            await settled.Task.WaitAsync(TimeSpan.FromSeconds(5), ct);
+            Assert.Equal("Workspace unavailable. " + GitCheck.WhatToDo, status.Text);
+            Assert.Equal("Close", Named<Button>(shell, "OpeningAction").Content);
+        }
+        finally { shell.Close(); opening.FinishDesktop(1, TextWriter.Null); }
+    }
+
     [Fact]
     public async Task FailedDesktopInitializationReleasesTheUnopenedStartGate()
     {

@@ -165,9 +165,10 @@ public sealed partial class LiveWorkspaceSession : IAsyncDisposable
             RunLog.Error("workspace", "open-failed", "The workspace's storage did not open.", error, ("folder", folder),
                 ("stage", LiveWorkspaceStage.Store), ("operation", LiveStoreOperation.WorkspaceStorage), ("ms", RunLog.Since(opening)));
             // A workspace needs Git: when Git does not answer, the window says so instead of a storage failure (GitCheck).
-            var gitAnswers = error is OperationCanceledException && ct.IsCancellationRequested || await GitCheck.AnswersAsync().ConfigureAwait(false);
-            if (!gitAnswers) RunLog.Warn("workspace", "git-unavailable", "Git did not answer: live mode needs it.");
-            Exception reported = error is OperationCanceledException && ct.IsCancellationRequested ? error : !gitAnswers
+            var cancelled = error is OperationCanceledException && ct.IsCancellationRequested;
+            var gitMissing = !cancelled && await GitCheck.SurelyMissingAsync(ct).ConfigureAwait(false);
+            if (gitMissing) RunLog.Warn("workspace", "git-unavailable", "Git did not answer: live mode needs it.");
+            Exception reported = cancelled ? error : gitMissing
                 ? new LiveWorkspaceStartupException(LiveWorkspaceStage.Store, LiveStoreOperation.WorkspaceStorage, LiveStartupFailure.GitUnavailable)
                 : LiveWorkspaceStartupException.Create(LiveWorkspaceStage.Store, LiveStoreOperation.WorkspaceStorage, error);
             reported.Data["LiveRunDirectory"] = run;
