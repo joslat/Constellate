@@ -1,6 +1,7 @@
 # What works and what does not, in detail
 
-As of 9 December 2026. The README has the short table; this page keeps the full account.
+As of 9 December 2026; the macOS parts as of 11 December. The README has the short table; this page keeps the full
+account.
 
 ## The loop, live
 
@@ -21,14 +22,17 @@ approved them; who proposed them is in the proposal, kept in its event log.
 | | The app's window | Headless replay check | Store queries | Full test suite |
 |---|---|---|---|---|
 | Windows | Verified, live and replay | Verified | Verified, on Relate 1.0.1 and 1.5.0 | Passed on this PC, 9 December; on GitHub, 9 December: 4,098 passed, 0 failed, then the step's 45-minute limit stopped it before the store's 375 tests |
-| macOS | Opened on GitHub's runner, 9 December: the recorded run, from source, and the bundle for both chips through `open -n` ([picture](images/app/window-macos-2026-12-09.png)); not live | Passed on GitHub, 5 and 7 December | Passed on GitHub, 5 December; the README's bash lines, 7 December | On GitHub, 9 December: the app's live-workspace tests fail on macOS (26 failed before the step's 45-minute limit; live mode is Windows-only) |
+| macOS | On a rented Mac mini (Apple M6, macOS 27.2.1), 11 December: the v0.1.1 download opened from Terminal on the recorded run. Live mode opened a workspace, but every session said "Not logged in"; with the fix in v0.1.2, one session read the rules and wrote a file. On GitHub's runner, 9 December: the recorded run, from source, and the bundle for both chips through `open -n` ([picture](images/app/window-macos-2026-12-09.png)) | Passed on GitHub, 5 and 7 December; on the rented Mac, 11 December | Passed on GitHub, 5 December; the README's bash lines, 7 December | On GitHub, 9 December: the app's live-workspace tests fail on macOS (26 failed before the step's 45-minute limit; live mode is Windows-only) |
 | Linux | Opened on GitHub's runner, 9 December: the recorded run, from source ([picture](images/app/window-linux-2026-12-09.png)); not live | Passed on GitHub, 5 and 7 December | Passed on GitHub, 5 December; the README's bash lines printed their rows, then stopped on "Broken pipe" (7 December) | On GitHub, 9 December: 4,512 passed, 1 failed (a test that used /usr/bin/true, a link on Ubuntu 26.04; fixed since) |
 
 The replay checks and store queries on GitHub are the
 [Judge path](https://github.com/joslat/Constellate/actions/workflows/judge-path.yml) workflow, which checks what this
 page promises on all three systems; its run of 5 December came before the outside stores and the browser replay were
-added. The full suite is the `CI` workflow, under [Tests](#tests). There is no Mac here: the window opened on GitHub's Mac
-runner on 9 December, replaying the recorded run; live mode has not run on a Mac.
+added. The full suite is the `CI` workflow, under [Tests](#tests). There is no Mac here. On 11 December a rented Mac
+mini ran the macOS download for a day: the recorded run, `./constellate --verify`, and live mode. Live mode's sessions
+said "Not logged in": Claude Code on a Mac keeps its sign-in in the login Keychain and finds it by the user's name,
+which the app did not pass on. With that fixed (v0.1.2), one live session read the rules through Constellate and wrote
+a file. The report is [issue 1](https://github.com/joslat/Constellate/issues/1).
 
 The explorer is checked in headless Chrome. On 6 December its first-visit checks also passed in WebKit 27.2, the engine
 of Safari, and in Firefox 159, both on Windows ([the check](explore/test/check-other-browsers.mjs)). At 390 px wide in

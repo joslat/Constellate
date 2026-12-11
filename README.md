@@ -145,11 +145,12 @@ Ambitious, and honest about what works today. The full account, with the timelin
 
 **Measured, on 8 December, five fresh sessions a side:** with your four items in memory, 5 of 5 wrote unit tests; without them, 1 of 5. Unit tests, an integration test and Relate loaded as `RELATE-WASM.md` says, all three: 4 of 5 against 0 of 5. All 10 loaded Relate: the difference is the tests. This counts tests written, not passed. Run under Node afterwards, their unit tests passed; no integration test passed under Node, because they import Relate's browser build from its web address, which Node will not load. Five runs a side is small; [the article](docs/articles/tell-it-once-measured.md), [the full table and its limits](docs/measures/w14-with-and-without.md), and [what each session left](docs/measures/w14-runs/).
 
-Live mode runs on Windows today. The app itself opened on a Mac for the first time on 9 December, on GitHub's macOS
-runner, replaying the recorded run ([macOS](docs/images/app/window-macos-2026-12-09.png),
-[Linux](docs/images/app/window-linux-2026-12-09.png)); the Mac bundle, for both chips, opened its window there when
-launched as Finder launches it. The store queries and the app's headless replay check pass on GitHub's macOS and Linux
-runners.
+Live mode runs on Windows today. On 11 December it also ran on a real Mac, a rented Mac mini with macOS 27: the download
+opened, the recorded run and its check passed, and one live Claude Code session read the rules and wrote a file, with
+the fix in v0.1.2 ([what ran, and the fix](docs/status.md#platforms)). The app's window also opened on GitHub's macOS
+and Linux runners on 9 December, replaying the recorded run ([macOS](docs/images/app/window-macos-2026-12-09.png),
+[Linux](docs/images/app/window-linux-2026-12-09.png)). The store queries and the app's headless replay check pass on
+GitHub's macOS and Linux runners.
 
 <p align="center">
   <a href="docs/architecture.md"><img src="docs/images/architecture/architecture-constellate-3d-today.png" width="100%" alt="What works today: you say it once and approve in your words; on top, the One Harness runs your coding agents (Claude Code today, Codex and Copilot next), Starchart shows every agent at work, and the Overseer keeps them going on a leash; below, Relate holds the knowledge and memory: the shared mind, which every agent receives, and your private mind, carried into every project"></a>
