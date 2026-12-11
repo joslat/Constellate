@@ -85,7 +85,7 @@ Each platform, check by check: [status.md](status.md#platforms). Every part abov
 | 17 November | Claude Code chosen as the first harness for the live loop |
 | 18 November | The loop ran live with four Claude Code sessions, without the app's window: the public recording and the committed store |
 | 30 November | The loop ran live in the desktop app, with the owner typing the sentence |
-| 4 December | The plan reordered around what the jury sees |
+| 4 December | The plan reordered around what a first-time visitor sees and can run |
 | 5 December | The browser explorer; this repository's build history as a graph; three public repositories read from Git |
 | 6 December | The loop live in the app again, filmed; the graph finds a file that a rule in Relate's own `AGENTS.md` still names; chat resume and the personal mind built; the query behind each drawn path shown in the Inspector |
 | 7 December | A live walkthrough in the app: four items said once in the chat and kept in the owner's words; later sessions received them, and a second workspace the personal ones; the Overseer kept a session on its plan with Keep going, pressed on the owner's standing instruction |
