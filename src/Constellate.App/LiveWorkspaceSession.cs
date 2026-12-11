@@ -11,7 +11,7 @@ namespace Constellate.App;
 
 public enum LiveWorkspaceStage { Store, Host, CodingCreation, Recording, Preparation, Ledger }
 public enum LiveStoreOperation { NotReported, WorkspaceStorage, SourceBinding, RelateStart, StoreOpen, MindState, PinnedSourceBinding, SourceCapture, Reconcile, ExportRecovery }
-public enum LiveStartupFailure { NotReported, Cancelled, Timeout, InvalidData, AccessDenied, Io, InvalidOperation, Driver, Other }
+public enum LiveStartupFailure { NotReported, Cancelled, Timeout, InvalidData, AccessDenied, Io, InvalidOperation, Driver, Other, GitUnavailable }
 
 public sealed class LiveWorkspaceStartupException(LiveWorkspaceStage stage,
     LiveStoreOperation operation, LiveStartupFailure failure)
@@ -164,8 +164,12 @@ public sealed partial class LiveWorkspaceSession : IAsyncDisposable
         {
             RunLog.Error("workspace", "open-failed", "The workspace's storage did not open.", error, ("folder", folder),
                 ("stage", LiveWorkspaceStage.Store), ("operation", LiveStoreOperation.WorkspaceStorage), ("ms", RunLog.Since(opening)));
-            Exception reported = error is OperationCanceledException && ct.IsCancellationRequested ? error :
-                LiveWorkspaceStartupException.Create(LiveWorkspaceStage.Store, LiveStoreOperation.WorkspaceStorage, error);
+            // A workspace needs Git: when Git does not answer, the window says so instead of a storage failure (GitCheck).
+            var gitAnswers = error is OperationCanceledException && ct.IsCancellationRequested || await GitCheck.AnswersAsync().ConfigureAwait(false);
+            if (!gitAnswers) RunLog.Warn("workspace", "git-unavailable", "Git did not answer: live mode needs it.");
+            Exception reported = error is OperationCanceledException && ct.IsCancellationRequested ? error : !gitAnswers
+                ? new LiveWorkspaceStartupException(LiveWorkspaceStage.Store, LiveStoreOperation.WorkspaceStorage, LiveStartupFailure.GitUnavailable)
+                : LiveWorkspaceStartupException.Create(LiveWorkspaceStage.Store, LiveStoreOperation.WorkspaceStorage, error);
             reported.Data["LiveRunDirectory"] = run;
             throw reported;
         }

@@ -222,6 +222,7 @@ public static class Program
         catch (LiveWorkspaceStartupException error) when (live is null)
         {
             errors.WriteLine(error.Message);
+            if (error.Failure == LiveStartupFailure.GitUnavailable) errors.WriteLine(GitCheck.WhatToDo);
             if (error.Data["LiveCleanupConfirmed"] is false)
                 errors.WriteLine("Owned workspace cleanup was not fully confirmed.");
             completeLiveFailure?.Invoke(error);

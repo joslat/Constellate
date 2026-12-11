@@ -46,6 +46,7 @@ internal sealed partial class DesktopOpening(bool live, CancellationToken ct, bo
             LiveWorkspaceStage.Ledger => "The live workspace connection could not be verified.",
             _ => "The startup stage was not reported."
         };
+        if (error.Failure == LiveStartupFailure.GitUnavailable) detail = GitCheck.WhatToDo;
         if (error.Data["LiveCleanupConfirmed"] is false) detail += " Cleanup could not be confirmed.";
         CompletePreparation("Workspace unavailable. " + detail);
     }

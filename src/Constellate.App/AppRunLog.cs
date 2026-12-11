@@ -83,6 +83,14 @@ internal static class AppRunLog
                 ("searchFolders", platform.SearchFolders().Count), ("git", platform.FindTool("git") ?? "not found"),
                 ("claude", platform.FindTool("claude") ?? "not found"), ("node", platform.FindTool("node") ?? "not found"),
                 ("dotnetTool", platform.FindTool("dotnet") ?? "not found"), ("logFolder", File.Folder));
+            // "git" above is where Git was found, not whether it works: on a Mac without Apple's Command Line Tools /usr/bin/git is
+            // a stub. Live mode needs Git, so a live run asks Git itself (GitCheck); the recorded run does not need it and does not ask.
+            if (mode == "live")
+            {
+                var answers = GitCheck.AnswersAsync().GetAwaiter().GetResult();
+                RunLog.Write(answers ? RunLogLevel.Info : RunLogLevel.Warn, "app", "start.git",
+                    answers ? "Git answered." : "Git did not answer: live mode needs it.", null, ("answers", answers));
+            }
             var named = Environment.GetEnvironmentVariables().Keys.OfType<string>()
                 .Where(name => name.StartsWith("CONSTELLATE_", StringComparison.OrdinalIgnoreCase)).Order(StringComparer.Ordinal).ToArray();
             var entries = named.Select(name => (name, (object?)(Switches.Contains(name, StringComparer.OrdinalIgnoreCase) ? environment(name) : "set")))
