@@ -125,14 +125,16 @@ public sealed class PageServingTests(ITestOutputHelper output)
             Assert.Equal(403, (await RequestAsync(port, "GET /index.html HTTP/1.1", extra: "Sec-Fetch-Site: cross-site\r\n")).Status);
             Assert.Equal(200, (await RequestAsync(port, "GET /index.html HTTP/1.1", extra: "Sec-Fetch-Site: same-origin\r\n")).Status);
             Assert.Contains("Cross-Origin-Resource-Policy: same-origin", (await RequestAsync(port, "GET /index.html HTTP/1.1")).Head, StringComparison.Ordinal);
-            // Only 127.0.0.1: the same port is not open on the IPv6 loopback.
-            if (Socket.OSSupportsIPv6)
-                await Assert.ThrowsAnyAsync<SocketException>(() => ConnectAsync(IPAddress.IPv6Loopback, port));
+            // Only 127.0.0.1: the socket is bound to the IPv4 loopback alone, so it never answers on the IPv6 loopback or
+            // another address. (Connecting to [::1] on the same port number proves nothing: in a full test run another
+            // process may hold that number on IPv6, as it did once on a Mac.)
+            Assert.Equal(IPAddress.Loopback, server.Endpoint.Address);
+            Assert.Equal(AddressFamily.InterNetwork, server.Endpoint.AddressFamily);
 
             // Stopped, the port is closed.
             server.Dispose();
             await server.Stopped.WaitAsync(TimeSpan.FromSeconds(5), TestContext.Current.CancellationToken);
-            await Assert.ThrowsAnyAsync<SocketException>(() => ConnectAsync(IPAddress.Loopback, port));
+            await AssertNoLongerServedAsync(port);
         }
     }
 
@@ -243,14 +245,14 @@ public sealed class PageServingTests(ITestOutputHelper output)
             Assert.Equal(Path.GetFullPath(other), moved.Root);
             Assert.Equal(moved.Address("index.html")!.AbsoluteUri, opened[^1]);
             await server.Stopped.WaitAsync(TimeSpan.FromSeconds(5), TestContext.Current.CancellationToken);
-            await Assert.ThrowsAnyAsync<SocketException>(() => ConnectAsync(IPAddress.Loopback, port));
+            await AssertNoLongerServedAsync(port);
             port = moved.Endpoint.Port;
         }
         finally { window.Close(); }
 
         // The server stops with its window.
         Assert.Null(window.PageServer);
-        await Assert.ThrowsAnyAsync<SocketException>(() => ConnectAsync(IPAddress.Loopback, port));
+        await AssertNoLongerServedAsync(port);
     }
 
     /// <summary>
@@ -422,10 +424,25 @@ public sealed class PageServingTests(ITestOutputHelper output)
         return (int.Parse(head.Split(' ')[1], System.Globalization.CultureInfo.InvariantCulture), head, bytes[(split + 4)..]);
     }
 
-    private static async Task ConnectAsync(IPAddress address, int port)
+    // A stopped server no longer serves the page. The port is usually closed; but in a full test run many tests open
+    // servers, and the operating system may already have given the number to another one (seen on a Mac), so whatever
+    // answers there now must not be this server with this workspace's page.
+    private static async Task AssertNoLongerServedAsync(int port)
     {
-        using var client = new TcpClient(address.AddressFamily);
-        await client.ConnectAsync(address, port, TestContext.Current.CancellationToken).AsTask().WaitAsync(TimeSpan.FromSeconds(10));
+        var ct = TestContext.Current.CancellationToken;
+        byte[] answer;
+        try
+        {
+            using var client = new TcpClient(AddressFamily.InterNetwork);
+            await client.ConnectAsync(IPAddress.Loopback, port, ct).AsTask().WaitAsync(TimeSpan.FromSeconds(10), ct);
+            var stream = client.GetStream();
+            await stream.WriteAsync(Encoding.ASCII.GetBytes("GET /index.html HTTP/1.1\r\nHost: 127.0.0.1:" + port + "\r\n\r\n"), ct);
+            using var received = new MemoryStream();
+            await stream.CopyToAsync(received, ct).WaitAsync(TimeSpan.FromSeconds(10), ct);
+            answer = received.ToArray();
+        }
+        catch (Exception error) when (error is SocketException or IOException or TimeoutException) { return; }
+        Assert.DoesNotContain("What can I cook?", Encoding.UTF8.GetString(answer), StringComparison.Ordinal);
     }
 
     private static string Write(string root, string relative, string content)

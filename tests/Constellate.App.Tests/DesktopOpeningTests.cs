@@ -1,3 +1,4 @@
+using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Headless;
 using Avalonia.Headless.XUnit;
@@ -254,6 +255,69 @@ public sealed class DesktopOpeningTests
         }
         finally { shell.Close(); opening.FinishDesktop(1, TextWriter.Null); }
         Assert.False(opening.Cancellation.IsCancellationRequested);
+    }
+
+    /// <summary>Issue 6: a folder named with --workspace that is not a Git repository's root says so, as the chooser does.</summary>
+    [AvaloniaFact]
+    public async Task AWorkspaceThatIsNotAGitRepositorySaysWhatToDo()
+    {
+        var ct = TestContext.Current.CancellationToken;
+        using var opening = new DesktopOpening(live: true, ct, closeWithWindow: true);
+        var shell = opening.CreateWindow(_ => throw new InvalidOperationException("A failed startup must not present a workspace."));
+        var status = Named<TextBlock>(shell, "OpeningStatus");
+        var settled = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        status.PropertyChanged += (_, change) =>
+        {
+            if (change.Property == TextBlock.TextProperty) settled.TrySetResult();
+        };
+        shell.Show();
+        try
+        {
+            await opening.WaitForOpenAsync().WaitAsync(ct);
+            opening.CompleteLiveFailure(new LiveWorkspaceStartupException(LiveWorkspaceStage.Store, LiveStoreOperation.WorkspaceStorage,
+                LiveStartupFailure.NotARepository));
+            await settled.Task.WaitAsync(TimeSpan.FromSeconds(5), ct);
+            Assert.Equal("Workspace unavailable. " + GitCheck.NotARepository, status.Text);
+            // Issue 7: the long message does not push the Close button out of the window.
+            Dispatcher.UIThread.RunJobs(); AvaloniaHeadlessPlatform.ForceRenderTimerTick(); Dispatcher.UIThread.RunJobs();
+            var close = Named<Button>(shell, "OpeningAction");
+            Assert.Equal("Close", close.Content);
+            var bottom = close.TranslatePoint(new Point(0, close.Bounds.Height), shell)!.Value.Y;
+            Assert.True(bottom <= shell.ClientSize.Height, $"Close ends at {bottom}, the window at {shell.ClientSize.Height}.");
+        }
+        finally { shell.Close(); opening.FinishDesktop(1, TextWriter.Null); }
+    }
+
+    /// <summary>Issue 7: a failure longer than the window had room for grows the window, so its Close button stays in view.</summary>
+    [AvaloniaFact]
+    public async Task AFailureLongerThanTheWindowGrowsItSoItsCloseButtonStaysInView()
+    {
+        var ct = TestContext.Current.CancellationToken;
+        using var opening = new DesktopOpening(live: true, ct, closeWithWindow: true);
+        var shell = opening.CreateWindow(_ => throw new InvalidOperationException("A failed startup must not present a workspace."));
+        var status = Named<TextBlock>(shell, "OpeningStatus");
+        var settled = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        status.PropertyChanged += (_, change) =>
+        {
+            if (change.Property == TextBlock.TextProperty) settled.TrySetResult();
+        };
+        shell.Show();
+        try
+        {
+            await opening.WaitForOpenAsync().WaitAsync(ct);
+            var before = shell.ClientSize.Height;
+            var reason = "Workspace unavailable. " + string.Join(" ",
+                Enumerable.Repeat("This sentence makes the reason long enough to need more room than the window had.", 4));
+            opening.CompletePreparation(reason);
+            await settled.Task.WaitAsync(TimeSpan.FromSeconds(5), ct);
+            Dispatcher.UIThread.RunJobs(); AvaloniaHeadlessPlatform.ForceRenderTimerTick(); Dispatcher.UIThread.RunJobs();
+            Assert.Equal(reason, status.Text);
+            Assert.True(shell.ClientSize.Height > before, $"The window stayed {before} high for a reason that needs more.");
+            var close = Named<Button>(shell, "OpeningAction");
+            var bottom = close.TranslatePoint(new Point(0, close.Bounds.Height), shell)!.Value.Y;
+            Assert.True(bottom <= shell.ClientSize.Height, $"Close ends at {bottom}, the window at {shell.ClientSize.Height}.");
+        }
+        finally { shell.Close(); opening.FinishDesktop(1, TextWriter.Null); }
     }
 
     [AvaloniaFact]

@@ -32,6 +32,8 @@ public sealed class RelateProcess : IAsyncDisposable
         BoltAddress = address;
     }
 
+    private const string NoHangUp = "/usr/bin/nohup";
+
     public static async Task<RelateProcess> StartAsync(RelateProcessOptions options, CancellationToken ct = default)
     {
         ct.ThrowIfCancellationRequested();
@@ -44,11 +46,17 @@ public sealed class RelateProcess : IAsyncDisposable
         var password = Convert.ToHexString(RandomNumberGenerator.GetBytes(32));
         RunLog.Redact(password);
         var started = Stopwatch.GetTimestamp();
-        var start = new ProcessStartInfo(Path.GetFullPath(options.BinaryPath))
+        // On a Mac and on Linux, Relate ignores a terminal's hang-up (issue 8). Closing the Terminal that started Constellate hangs up
+        // every process it started, and Relate died at once, before the app, which handles the hang-up, could stop it. nohup only
+        // sets that and starts Relate in its place (same process); output goes to the app's pipes, as before.
+        var binary = Path.GetFullPath(options.BinaryPath);
+        var ignoreHangUp = Platform.Current.Kind != SystemKind.Windows && File.Exists(NoHangUp);
+        var start = new ProcessStartInfo(ignoreHangUp ? NoHangUp : binary)
         {
             UseShellExecute = false, CreateNoWindow = true,
             RedirectStandardError = true, RedirectStandardOutput = true
         };
+        if (ignoreHangUp) start.ArgumentList.Add(binary);
         foreach (var argument in new[] { "serve", "--database", Path.GetFullPath(options.DatabaseDirectory), "--bolt", port.ToString(System.Globalization.CultureInfo.InvariantCulture) })
             start.ArgumentList.Add(argument);
         start.Environment["RELATE_AUTH"] = "constellate:" + password;
