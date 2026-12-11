@@ -125,9 +125,11 @@ public sealed class PageServingTests(ITestOutputHelper output)
             Assert.Equal(403, (await RequestAsync(port, "GET /index.html HTTP/1.1", extra: "Sec-Fetch-Site: cross-site\r\n")).Status);
             Assert.Equal(200, (await RequestAsync(port, "GET /index.html HTTP/1.1", extra: "Sec-Fetch-Site: same-origin\r\n")).Status);
             Assert.Contains("Cross-Origin-Resource-Policy: same-origin", (await RequestAsync(port, "GET /index.html HTTP/1.1")).Head, StringComparison.Ordinal);
-            // Only 127.0.0.1: the same port is not open on the IPv6 loopback.
-            if (Socket.OSSupportsIPv6)
-                await Assert.ThrowsAnyAsync<SocketException>(() => ConnectAsync(IPAddress.IPv6Loopback, port));
+            // Only 127.0.0.1: the socket is bound to the IPv4 loopback alone, so it never answers on the IPv6 loopback or
+            // another address. (Connecting to [::1] on the same port number proves nothing: in a full test run another
+            // process may hold that number on IPv6, as it did once on a Mac.)
+            Assert.Equal(IPAddress.Loopback, server.Endpoint.Address);
+            Assert.Equal(AddressFamily.InterNetwork, server.Endpoint.AddressFamily);
 
             // Stopped, the port is closed.
             server.Dispose();
