@@ -47,5 +47,24 @@ In the owner's main checkout, 10 host tests failed in a first Windows run, nine 
 checkout's `.relate` subfolders link to D: since the disk move of 11 December, and those tests rightly refuse a link in a
 path. In a worktree without the links, the same tests passed, 71 of 71.
 
-Not run here: the live check of the stop's mark on the Mac with a real Claude Code session, which follows the v0.1.2
-release.
+## The live check on the Mac
+
+On the rented Mac, 11 December, with real Claude Code sessions in the walkthrough's workspace (`~/walk2`). It ran first
+on a build of `ec36512d` (the same code as v0.1.2), then on the v0.1.2 download:
+
+- **A previous timeline.** Opening the workspace recorded the stop that Coding 3's hook had marked on 10 December. The run
+  log said `capture` / `failed-earlier`, at 00:34:39.949 UTC, stage `hook`; 1 found, 1 recorded. Coding 3's Inspector
+  says when the recording stopped and that the process's later files are not in the ledger.
+- **A stop in a live session.** Coding 5 wrote three files, all recorded. Then its run's `boundaries` folder was made
+  read-only and the session was asked for a fourth file. The hook's record of why: `boundary-write`,
+  `UnauthorizedAccessException`, `pre`, `Write`, call 7. The run log said `capture` / `failed` 65 ms later, and the window
+  showed the line under the header. The Timeline drew ⊘ in Coding 5's lane. Clicking it took the chat to the stop's own
+  line, between the `list_decisions` call and the `Write` whose hook failed. The write itself still happened.
+- **A stop signal on a live window.** `kill -TERM` closed the window, ended the session's process, stopped the host and
+  Relate ("stopped by its owner"), and ended the app with 130. No process was left.
+- **The v0.1.2 download.** Its SHA-256 matched `SHA256SUMS.txt`, and `./constellate --verify` passed. In live mode on the
+  same workspace, the launcher said "(signed in)". The earlier stops were found and none was recorded again (2 found,
+  0 recorded).
+
+Not checked live: the Overseer's stop, since that session had no PLAN.md. `OverseerPlanTests` covers it with the real
+hook refusing a call mid-run, on Windows and on the Mac.
