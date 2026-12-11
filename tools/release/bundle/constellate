@@ -19,18 +19,51 @@ real() {
   if command -v realpath >/dev/null 2>&1; then realpath "$found"; else readlink -f "$found"; fi
 }
 missing() { echo "constellate: $1" >&2; exit 1; }
+# Runs a command for at most $1 seconds, its output to stdout; one that does not finish in time is stopped and fails.
+within() {
+  limit=$1; shift
+  "$@" 2>/dev/null </dev/null &
+  pid=$!
+  # The watchdog ends by itself as soon as the command does, so the shell has no stopped job to report.
+  ( steps=$((limit * 5))
+    while [ "$steps" -gt 0 ] && kill -0 "$pid" 2>/dev/null; do sleep 0.2; steps=$((steps - 1)); done
+    [ "$steps" -gt 0 ] || kill "$pid" 2>/dev/null ) >/dev/null 2>&1 &
+  watchdog=$!
+  if wait "$pid" 2>/dev/null; then status=0; else status=$?; fi
+  wait "$watchdog" 2>/dev/null || true
+  return "$status"
+}
+if [ "$(uname -s)" = Darwin ]; then where="this Mac"; else where="this computer"; fi
 
 case "${1:-}" in
   --verify)
     exec "$app" --verify-replay --recording "$base/Story/recordings/first-live-claude/manifest.json" --moment Passing ;;
   --live)
     shift
-    real git >/dev/null || missing "Live mode needs Git. Install it with your package manager, then start again."
+    # Git counts only if it answers: on a Mac without Apple's Command Line Tools, /usr/bin/git is a stub that only offers to install them.
+    if ! command -v git >/dev/null 2>&1 || ! within 10 git --version >/dev/null; then
+      if [ "$where" = "this Mac" ]; then
+        missing "Live mode needs Git, and Git did not answer. On a Mac it comes with Apple's Command Line Tools: run xcode-select --install (or accept the offer macOS just showed), then start again."
+      fi
+      missing "Live mode needs Git, and Git did not answer. Install it with your package manager, then start again."
+    fi
     dotnet=$(real dotnet) || missing "Live mode needs the .NET 10 SDK (the dotnet command): the app builds the code the sessions write and starts its tool server with dotnet. See https://dot.net/download."
     dotnet --list-sdks 2>/dev/null | grep -q '^10\.' || missing "Live mode needs the .NET 10 SDK; $dotnet lists none. See https://dot.net/download."
     claude=$(real claude) || { [ -x "$HOME/.local/bin/claude" ] && claude=$(real "$HOME/.local/bin/claude"); } ||
       missing "Claude Code (the claude command) was not found. Install it, run claude once and sign in with /login, then start again."
-    echo "Starting Constellate with $claude (sign in first: claude, then /login; not checked here)."
+    # Asked with the names the app gives a session (StandardCliLaunch.OsEnvironmentNames), so the answer is the session's own:
+    # on macOS Claude Code finds its sign-in in the login Keychain, by user name.
+    signin=$(within 30 env -i PATH="$PATH" HOME="$HOME" USER="${USER:-}" LOGNAME="${LOGNAME:-}" TMPDIR="${TMPDIR:-/tmp}" \
+      "$claude" auth status | tr -d ' \n') || signin=""
+    case "$signin" in
+      *'"loggedIn":true'*) echo "Starting Constellate with $claude (signed in)." ;;
+      *'"loggedIn":false'*)
+        if [ "$where" = "this Mac" ] && [ -n "${SSH_CONNECTION:-}" ]; then
+          missing "Claude Code is not signed in for this login. Over SSH a Mac keeps the sign-in out of reach (it is in the login Keychain): start Constellate from the Mac's own Terminal. If it is not signed in there either, run claude, then /login."
+        fi
+        missing "Claude Code is not signed in on $where: run claude, then /login, and start again." ;;
+      *) echo "Starting Constellate with $claude (its sign-in could not be checked: if a session says Not logged in, run claude, then /login)." ;;
+    esac
     echo "Choose a workspace: a Git folder of yours, or a new, empty one. Close the window to stop."
     exec "$app" --live --dotnet "$dotnet" --harness claude-code --claude-executable "$claude" "$@" ;;
   *)

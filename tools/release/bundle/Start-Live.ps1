@@ -54,6 +54,20 @@ function Find-Claude {
     $null
 }
 
+# True or false from Claude Code's own "auth status" (only its loggedIn field is read), or $null when it gave no answer in 30 s.
+function Test-SignedIn([string]$Claude) {
+    $start = New-Object System.Diagnostics.ProcessStartInfo $Claude, 'auth status'
+    $start.UseShellExecute = $false; $start.CreateNoWindow = $true
+    $start.RedirectStandardOutput = $true; $start.RedirectStandardError = $true
+    try { $process = [System.Diagnostics.Process]::Start($start) } catch { return $null }
+    $output = $process.StandardOutput.ReadToEndAsync(); $null = $process.StandardError.ReadToEndAsync()
+    if (-not $process.WaitForExit(30000)) { try { $process.Kill() } catch { }; return $null }
+    $text = $output.Result -replace '\s', ''
+    if ($text -match '"loggedIn":true') { return $true }
+    if ($text -match '"loggedIn":false') { return $false }
+    $null
+}
+
 Write-Host 'Constellate live: checking what it needs.'
 if (-not (Test-Path -LiteralPath $app -PathType Leaf)) { Stop-Live "Constellate.exe is not beside this script in $here. Extract the whole zip and start again." }
 if ($redirected = Get-RedirectedPart $here) {
@@ -84,7 +98,11 @@ if ($ClaudeExecutable) {
     if (-not $claude) { Stop-Live "Claude Code (claude.exe) was not found. $claudeInstall" }
 }
 if ([IO.Path]::GetExtension($claude) -ine '.exe') { Stop-Live "The app needs the native claude.exe, not $claude. Pass its path: Start-Live.cmd -ClaudeExecutable C:\path\to\claude.exe" }
-Write-Host "  Claude Code  $claude  (sign in first: claude, then /login; not checked here)"
+switch (Test-SignedIn $claude) {
+    $true { Write-Host "  Claude Code  $claude  (signed in)" }
+    $false { Stop-Live 'Claude Code is not signed in on this computer: run claude, then /login, and start again.' }
+    default { Write-Host "  Claude Code  $claude  (its sign-in could not be checked: if a session says Not logged in, run claude, then /login)" }
+}
 
 Write-Host ''
 if ($DryRun) {
