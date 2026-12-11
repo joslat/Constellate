@@ -2,6 +2,13 @@
   <PropertyGroup>
     <OutputType>Exe</OutputType>
   </PropertyGroup>
+  <!-- A solution build builds this project twice, at once: as itself (for its tests) and, for the app, with
+       CopilotSkipCliDownload=true. Two builds that write the same obj and bin folders fail at random (CS2012 on
+       Constellate.Budget.pdb, issue 3), so the app's build of it keeps its own folders. -->
+  <PropertyGroup Condition="'$(CopilotSkipCliDownload)' == 'true'">
+    <IntermediateOutputPath>obj\$(Configuration)\without-cli\</IntermediateOutputPath>
+    <OutputPath>bin\$(Configuration)\without-cli\</OutputPath>
+  </PropertyGroup>
   <ItemGroup>
     <!-- The run log's writer half only (docs/cross-platform/diagnostics.md): the quota runtime's token is registered so no line holds it. -->
     <Compile Include="../Shared/Diagnostics/RunLog.cs" Link="Shared/Diagnostics/RunLog.cs" />
