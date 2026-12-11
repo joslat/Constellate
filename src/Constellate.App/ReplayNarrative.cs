@@ -16,7 +16,7 @@ public sealed record ReplayNarrative(string Summary, string ControlSummary, stri
             ? "Select the passing check to light the recorded path back to " + words + "."
             : "A unique recorded path to " + words + " is unavailable for this check.";
         string summary;
-        if (scene.PendingProposals.Any()) summary = scene.Goal ?? "Task goal not reported";
+        if (scene.PendingProposals.Any()) summary = Goal(scene);
         else if (passed is not null)
         {
             var approved = path.Count > 0 ? scene.Rules.GetValueOrDefault(path[4]) : null;
@@ -29,13 +29,15 @@ public sealed record ReplayNarrative(string Summary, string ControlSummary, stri
         }
         else if (scene.Rules.Values.Any(rule => rule.WordsId is not null))
         {
-            var stale = scene.StaleHolders("import.checkpoint").Count(session => filter is null || session.Harness == filter);
             var changed = scene.Rules.Values.Where(rule => rule.WordsId is not null).OrderBy(rule => rule.At).LastOrDefault();
+            // The sessions holding an earlier revision of the rule that changed (issue 12: this counted the recorded run's rule
+            // only, so a live workspace always read 0).
+            var stale = changed is null ? 0 : scene.StaleHolders(changed.Key).Count(session => filter is null || session.Harness == filter);
             summary = (packagedRecording ? "The recorded sentence changed the rule"
                 : ReplayLabels.OwnerSentenceTitle(changed is null ? null : scene.Words.GetValueOrDefault(changed.WordsId!)) + " changed the rule") +
                 $" · {stale} session{(stale == 1 ? "" : "s")} received an earlier revision";
         }
-        else summary = scene.Goal ?? "Task goal not reported";
+        else summary = Goal(scene);
 
         var controls = scene.Deliveries.Where(delivery => scene.Rules.GetValueOrDefault(delivery.Revision)?.Key == "summary.format" &&
             HarnessPresentation.IncludesSession(scene, filter, delivery.Session)).ToArray();
@@ -53,6 +55,20 @@ public sealed record ReplayNarrative(string Summary, string ControlSummary, stri
 
     /// <summary>The Control line without its caveat, for the Essential footer. The full line is <see cref="ControlSummary"/>.</summary>
     public string ControlHeadline { get; init; } = ControlSummary;
+
+    /// <summary>
+    /// The task's goal as recorded: the recorded run's declared goal; otherwise the brief the owner wrote for the open task, or
+    /// else for the task of the latest session (issue 12: a live task's goal is its brief, kept apart from the recorded run's).
+    /// </summary>
+    private static string Goal(ReplayScene scene)
+    {
+        if (scene.Goal is { } declared) return declared;
+        var task = scene.OpenTask ?? scene.Sessions.Values.Where(session => session.Task is { } id && scene.TaskBriefs.ContainsKey(id))
+            .OrderBy(session => session.Started).LastOrDefault()?.Task;
+        if (task is null || !scene.TaskBriefs.TryGetValue(task, out var brief) || string.IsNullOrWhiteSpace(brief)) return "Task goal not reported";
+        var line = brief.Trim().Split('\n')[0].Trim();
+        return line.Length <= 140 ? line : line[..139].TrimEnd() + "…";
+    }
 }
 
 public static class ReplayTime

@@ -68,6 +68,27 @@ public sealed class ContinueTaskTests
         Assert.Empty(document.At(4).TaskContinuations);
     }
 
+    [Fact]
+    public void TheWorkspaceHeaderNamesTheOpenTasksBriefWhenNoOtherGoalIsRecorded()
+    {
+        // Issue 12: a live task's goal is the brief the owner wrote; the header read only the recorded run's declared goal and
+        // said "Task goal not reported" beside it.
+        // A declared goal, as the recorded run's bootstrap has one, still wins.
+        Assert.Equal("Recover the rows", ReplayNarrative.For(ReplayDocument.FromRecordedEvents(Ledger()).At(9)).Summary);
+        // A live workspace's bootstrap records the workspace only.
+        var ledger = Ledger();
+        ledger[0] = ledger[0] with
+        {
+            Event = ledger[0].Event with { Payload = JsonSerializer.SerializeToElement(new { Workspace = new { id = Workspace, name = "Cooking" } }) }
+        };
+        var document = ReplayDocument.FromRecordedEvents(ledger);
+        Assert.Equal("Task goal not reported", ReplayNarrative.For(document.At(2)).Summary);
+        // The open task's brief, its first line.
+        Assert.Equal("Build the cooking page.", ReplayNarrative.For(document.At(9)).Summary);
+        // With no task open, the brief of the latest session's task.
+        Assert.Equal("Write the shopping list page.", ReplayNarrative.For(document.At(11)).Summary);
+    }
+
     [AvaloniaFact]
     public void ASessionsOwnInstructionIsShownBesideItsTasksBriefInTheInspectorAndTheConversation()
     {
