@@ -152,6 +152,17 @@ public sealed partial class TimelineCanvas(ReplayController controller, Func<Tim
     private (string Id, ReplaySelectionKind Kind, SceneKind? ObservationKind)? keyboardTarget;
     public IReadOnlyList<string> VisibleNodeIds => targets.Select(item => item.Id).Distinct(StringComparer.Ordinal).ToArray();
     public Point? PositionOf(string id) => targets.Where(item => item.Id == id).Select(item => (Point?)item.Bounds.Center).FirstOrDefault();
+
+    /// <summary>The hit area of the first target with this id, or null (for tests: issue 11).</summary>
+    internal Rect? BoundsOf(string id) => targets.Where(item => item.Id == id).Select(item => (Rect?)item.Bounds).FirstOrDefault();
+
+    /// <summary>What a click at this point selects: the target's id and kind, or null (for tests: issue 11). The kind matters:
+    /// two targets can share an id, as a recorded turn and a colliding pending proposal do in a test.</summary>
+    internal (string Id, ReplaySelectionKind Kind)? SelectionAt(Point point) => TargetAt(point) is { } target ? (target.Id, target.Kind) : null;
+
+    /// <summary>Every target under the point, in paint order, for a test's failure message (issue 11).</summary>
+    internal string TargetsAt(Point point) => string.Join(" | ", targets.Select((item, index) => (item, index)).Where(pair => pair.item.Bounds.Contains(point))
+        .Select(pair => pair.index + ":" + pair.item.Id + ":" + pair.item.Kind + ":" + (pair.item.IsMarker ? "marker" : "area") + ":" + pair.item.Bounds));
     internal Rect? CaptionBounds(string id) => captions.Where(item => item.Id == id).Select(item => (Rect?)item.Bounds).FirstOrDefault();
 
     protected override AutomationPeer OnCreateAutomationPeer() => new ControlAutomationPeer(this);

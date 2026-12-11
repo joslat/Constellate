@@ -201,7 +201,7 @@ public sealed class RecordedViewsTests
             // Scrolled to first, as a person would: where the legend above wraps onto more lines (a Mac's text, issue 4), the mark sits
             // below the Timeline's visible part, and a click at its place lands on what is shown there instead.
             timeline.BringIntoView(new Rect(point.Value, new Size(1, 1)).Inflate(12));
-            ClickAt(window, timeline.TranslatePoint(SettledPosition(timeline, "ctx-import-02"), window)!.Value);
+            TimelineClick.On(window, timeline, "ctx-import-02", ReplaySelectionKind.LedgerItem, Settle);
             Assert.Equal("ctx-import-02", controller.Selection);
             var scene = controller.Scene;
             Click(window, Find<Button>(window, "MemoryViewButton"));
@@ -880,22 +880,6 @@ public sealed class RecordedViewsTests
     }
     private static void ClickAt(Window window, Point point)
     { window.MouseDown(point, MouseButton.Left, RawInputModifiers.None); window.MouseUp(point, MouseButton.Left, RawInputModifiers.None); Settle(); }
-    // The mark's place once two settled frames agree (issue 11). Under a full run's load a later layout or render pass can
-    // still move the marks after the first settle, and a click at the older place lands on a neighbouring mark.
-    private static Point SettledPosition(TimelineCanvas timeline, string id)
-    {
-        Point? last = null;
-        for (var i = 0; i < 20; i++)
-        {
-            Settle();
-            var now = timeline.PositionOf(id);
-            if (now is not null && now == last) return now.Value;
-            last = now;
-        }
-        Assert.True(last.HasValue, id + " is not on the Timeline.");
-        return last!.Value;
-    }
-
     private static void Settle()
     { for (var i = 0; i < 3; i++) { Dispatcher.UIThread.RunJobs(); AvaloniaHeadlessPlatform.ForceRenderTimerTick(); } }
 }

@@ -155,10 +155,25 @@ public sealed class MemorySearchTests(ITestOutputHelper output)
             controller.SetView(ReplayView.Timeline); Settle();
             var timeline = window.GetLogicalDescendants().OfType<TimelineCanvas>().Single();
             using (var frame = window.CaptureRenderedFrame()) Assert.NotNull(frame);
-            var point = SettledPosition(timeline, source.InteractionId);
-            var onWindow = timeline.TranslatePoint(point, window)!.Value;
-            window.MouseMove(onWindow); window.MouseDown(onWindow, MouseButton.Left); window.MouseUp(onWindow, MouseButton.Left); Settle();
-            Assert.Equal(ReplaySelectionKind.RecordedTurn, controller.SelectionKind);
+            // Issue 11: in a full Mac run this click has ended on a ledger item. Each selection change after it is recorded with
+            // the app code that made it, so a failure says what replaced the turn.
+            var history = new List<string>();
+            var seen = (controller.Selection, controller.SelectionKind);
+            void Record(object? sender, EventArgs args)
+            {
+                var now = (controller.Selection, controller.SelectionKind);
+                if (now == seen) return;
+                seen = now;
+                var frames = Environment.StackTrace.Split('\n').Select(line => line.Trim())
+                    .Where(line => line.StartsWith("at Constellate.App.", StringComparison.Ordinal) && !line.StartsWith("at Constellate.App.Tests", StringComparison.Ordinal))
+                    .Take(8);
+                history.Add(now.SelectionKind + " " + now.Selection + " <- " + string.Join(" <- ", frames));
+            }
+            controller.Changed += Record;
+            TimelineClick.On(window, timeline, source.InteractionId, ReplaySelectionKind.RecordedTurn, Settle);
+            controller.Changed -= Record;
+            Assert.True(controller.SelectionKind == ReplaySelectionKind.RecordedTurn, "After the click the selection is " + controller.SelectionKind + " " +
+                controller.Selection + ". Changes: " + string.Join(" || ", history));
             Assert.Null(controller.ComposerTarget); Assert.False(controller.CanCompose);
             foreach (var tab in Enum.GetValues<InspectorTab>()) { controller.SetTab(tab); Assert.False(controller.CanCompose); }
             controller.Seek(14); Assert.Null(controller.SelectedRecordedTurn); Assert.False(controller.CanCompose);
@@ -438,22 +453,6 @@ public sealed class MemorySearchTests(ITestOutputHelper output)
     private static IEnumerable<T> Named<T>(Window window, string name) where T : Control => window.GetLogicalDescendants().OfType<T>().Where(c => c.Name == name);
     private static T Find<T>(Window window, string name) where T : Control => Assert.Single(Named<T>(window, name));
     private static void Click(Window window, string name) { Find<Button>(window, name).RaiseEvent(new RoutedEventArgs(Button.ClickEvent)); Settle(); }
-    // The mark's place once two settled frames agree (issue 11). Under a full run's load a later layout or render pass can
-    // still move the marks after the first settle, and a click at the older place lands on a neighbouring mark.
-    private static Point SettledPosition(TimelineCanvas timeline, string id)
-    {
-        Point? last = null;
-        for (var i = 0; i < 20; i++)
-        {
-            Settle();
-            var now = timeline.PositionOf(id);
-            if (now is not null && now == last) return now.Value;
-            last = now;
-        }
-        Assert.True(last.HasValue, id + " is not on the Timeline.");
-        return last!.Value;
-    }
-
     private static void Settle() { Dispatcher.UIThread.RunJobs(); AvaloniaHeadlessPlatform.ForceRenderTimerTick(); }
     private static void Save(Window window, string name)
     {
