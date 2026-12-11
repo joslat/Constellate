@@ -187,9 +187,6 @@ public sealed class RecordedViewsTests
     [AvaloniaFact]
     public void NativeNavigationAndTimelineMarkersKeepTheSharedClockScopeAndSelection()
     {
-        // Windows' window rules on every system (issue 4): the title bar's safe area moves the stage on a Mac, and this test clicks
-        // at positions laid out with Windows' rules.
-        using var windows = WindowPlatform.UseForTests(WindowPlatform.For(Constellate.Shared.SystemKind.Windows));
         var controller = new ReplayController(ReplayTests.Story());
         controller.ShowMoment(StoryMoment.Passing);
         var window = App.CreateWindow(controller);
@@ -201,6 +198,10 @@ public sealed class RecordedViewsTests
             var timeline = Find<TimelineCanvas>(window, "TimelineCanvas");
             var point = timeline.PositionOf("ctx-import-02");
             Assert.NotNull(point);
+            // Scrolled to first, as a person would: where the legend above wraps onto more lines (a Mac's text, issue 4), the mark sits
+            // below the Timeline's visible part, and a click at its place lands on what is shown there instead.
+            timeline.BringIntoView(new Rect(point.Value, new Size(1, 1)).Inflate(12));
+            Settle();
             ClickAt(window, timeline.TranslatePoint(point.Value, window)!.Value);
             Assert.Equal("ctx-import-02", controller.Selection);
             var scene = controller.Scene;
