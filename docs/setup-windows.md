@@ -240,7 +240,7 @@ with **Review shared rules only** gets no shell.
 
 | Allowed | Refused, without asking |
 |---|---|
-| `npm test`, `node --test`, `dotnet test`, `pytest`, `python -m pytest`, alone | Every other command |
+| `npm test`, `node --test`, `dotnet test`, `pytest`, `python -m pytest`, `python3 -m pytest`, `python -m unittest`, `python3 -m unittest`, alone | Every other command |
 | The same, followed by plain file or folder names inside the project, such as `node --test test/sum.test.js` | A test command joined to anything: `npm test && ls`, `npm test \| tail`, `npm test > out.txt` |
 | A name is letters, digits and `_ . / -`; it may not start with `-` or `/` and may not contain `..` | Any option: `--import`, `--require`, `-e`, `--test-reporter-destination`, `pytest -q`, `dotnet test --filter` |
 | | Quotes, variables, wildcards, and paths outside the project |

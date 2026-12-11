@@ -5,8 +5,8 @@ namespace Constellate.Recorder.Hooks;
 /// <summary>
 /// The commands a coding session the app starts may run with Claude Code's Bash tool: the project's tests, and nothing else. The
 /// owner, 8 December 2026: "of course a session should be able to run its tests and report back".
-/// <para>What is allowed (<see cref="Admits"/>): exactly <c>npm test</c>, <c>node --test</c>, <c>dotnet test</c>, <c>pytest</c> or
-/// <c>python -m pytest</c>, alone or followed by plain relative file or folder names, one space or tab apart. A name is letters,
+/// <para>What is allowed (<see cref="Admits"/>): exactly <c>npm test</c>, <c>node --test</c>, <c>dotnet test</c>, <c>pytest</c>,
+/// <c>python -m pytest</c>, <c>python3 -m pytest</c>, <c>python -m unittest</c> or <c>python3 -m unittest</c>, alone or followed by plain relative file or folder names, one space or tab apart. A name is letters,
 /// digits and <c>_ . / -</c> only; it does not start with <c>-</c> (no options at all), does not start with <c>/</c> and holds no
 /// <c>..</c>. Everything else is refused: another command, one of these joined to another (<c>&amp;&amp;</c>, <c>;</c>, <c>|</c>,
 /// <c>&gt;</c>, <c>$(…)</c>), quotes, variables, and every option, so no <c>--import</c>, <c>--require</c>, <c>--eval</c> or
@@ -43,9 +43,11 @@ internal static class ClaudeTestCommands
     /// and the W14 measurement's Node projects, whose sessions wrote <c>node:test</c> files; runs 7 and 8 left "run the tests" open,
     /// and run 8's note says there was no shell (docs/measures/w14-with-and-without.md); a project that runs its tests another way
     /// names them in its <c>test</c> script. <c>dotnet test</c>: .NET projects, this repository's own. <c>pytest</c> and <c>python -m pytest</c>:
-    /// Python.
+    /// Python. <c>python3</c> and <c>unittest</c> (issue 9, 11 December): a Mac with Apple's Command Line Tools has <c>python3</c>, no
+    /// <c>python</c> and no pytest, so a Python session there could run no tests; <c>unittest</c> is in Python's standard library.
     /// </summary>
-    internal static readonly IReadOnlyList<string> Commands = ["npm test", "node --test", "dotnet test", "pytest", "python -m pytest"];
+    internal static readonly IReadOnlyList<string> Commands =
+        ["npm test", "node --test", "dotnet test", "pytest", "python -m pytest", "python3 -m pytest", "python -m unittest", "python3 -m unittest"];
 
     /// <summary>Claude Code's allow rules for <see cref="Commands"/>, in the same order.</summary>
     internal static IReadOnlyList<string> AllowRules { get; } = Commands.Select(command => "Bash(" + command + ":*)").ToArray();
