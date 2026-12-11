@@ -24,6 +24,8 @@ public sealed class ComfortTests
     [AvaloniaFact]
     public async Task SettingsSlideInAndOutAndComeAndGoAtOnceWithLessMotion()
     {
+        // Windows' window rules on every system (issue 4): this test presses Ctrl and names Windows' shortcuts; a Mac uses Cmd.
+        using var windows = WindowPlatform.UseForTests(WindowPlatform.For(Constellate.Shared.SystemKind.Windows));
         var window = Open(new ReplayController(ReplayTests.Story()));
         try
         {

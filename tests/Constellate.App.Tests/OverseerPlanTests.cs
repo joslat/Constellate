@@ -252,7 +252,9 @@ public sealed class OverseerPlanTests(ITestOutputHelper output)
         var marker = Path.Combine(run, "file-capture", "capture.failed");
         Assert.False(File.Exists(marker));
         await File.WriteAllTextAsync(marker, "unconfirmed", TestContext.Current.CancellationToken);
-        var marked = session.Started.UtcDateTime.AddSeconds(1);
+        // Marked just before the session wrote its plan, as the recorded write says: a fast machine writes it within a second.
+        var planned = work.Controller.Document.ProjectedEvents.First(item => item.Kind == SceneKind.FileWritten && item.Session == session.Id).At;
+        var marked = planned.UtcDateTime.AddMilliseconds(-1);
         File.SetLastWriteTimeUtc(marker, marked);
 
         await work.ReopenAsync();

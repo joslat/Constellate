@@ -99,6 +99,8 @@ public sealed class KeyboardContinuityTests
     [InlineData("latest")]
     public void ReplacedOrDisabledActionKeepsKeyboardNavigationAndWindowShortcuts(string route)
     {
+        // Windows' window rules on every system (issue 4): this test presses Ctrl and names Windows' shortcuts; a Mac uses Cmd.
+        using var windows = WindowPlatform.UseForTests(WindowPlatform.For(Constellate.Shared.SystemKind.Windows));
         var controller = new ReplayController(ReplayTests.Story());
         controller.ShowMoment(route is "latest" or "inspector-compact" ? StoryMoment.Waiting : StoryMoment.Passing);
         if (route == "story") controller.Select("ImportBatch.cs@2");

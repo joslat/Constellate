@@ -102,6 +102,9 @@ public sealed class WindowChromeTests
     [InlineData(1440d)]
     public void IntegratedScopeSuppressesOnlyFrameworkTitleAndRetainsAccessibleCaptionControls(double width)
     {
+        // Windows' window rules on every system (issue 4): this test checks the window buttons Constellate draws itself, at the
+        // right of the title bar, as on Windows and Linux; a Mac keeps its own buttons at the left.
+        using var windows = WindowPlatform.UseForTests(WindowPlatform.For(Constellate.Shared.SystemKind.Windows));
         var window = App.CreateWindow(new ReplayController(ReplayTests.Story()));
         window.Width = width;
         window.Show();

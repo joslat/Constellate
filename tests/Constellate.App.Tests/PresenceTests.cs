@@ -157,6 +157,8 @@ public sealed class PresenceTests
     [AvaloniaFact]
     public void CardsNeverSelectCollidingLedgerIdsAndOpenRestoresExactSelectionClockAndReadOnlyHistory()
     {
+        // Windows' window rules on every system (issue 4): this test presses Ctrl and names Windows' shortcuts; a Mac uses Cmd.
+        using var windows = WindowPlatform.UseForTests(WindowPlatform.For(Constellate.Shared.SystemKind.Windows));
         var events = ReplayTests.Story().Events.Take(14).ToArray();
         var candidate = events[^1]; var payload = System.Text.Json.Nodes.JsonNode.Parse(candidate.Payload.GetRawText())!;
         payload["Revision"]!["id"] = "Codex";
