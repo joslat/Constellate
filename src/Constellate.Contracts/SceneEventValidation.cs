@@ -76,6 +76,7 @@ public static partial class SceneEventValidation
             return RuleRetraction(observed);
         if (observed.Kind == SceneKind.OverseerPermissionChanged || payload.TryGetProperty("overseerPermissionProtocol", out _))
             return OverseerPermission(observed);
+        if (observed.Kind == SceneKind.FileCaptureStopped) return CaptureStop(observed);
         if (observed.Kind == SceneKind.PersonalItemOverlaid || payload.TryGetProperty("personalOverlayProtocol", out _))
             return PersonalOverlay(observed);
         if (observed.Kind == SceneKind.RuleRetentionChanged || payload.TryGetProperty("ruleRetentionProtocol", out _))

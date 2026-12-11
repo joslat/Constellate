@@ -399,7 +399,7 @@ The selected row is a decision that Claude Code recorded and Codex later read. T
 
 ## Honest states
 
-Never draw more than was observed. That rule is the second proposal's, and these ten situations are where a calm screen could be read as good news.
+Never draw more than was observed. That rule is the second proposal's, and these eleven situations are where a calm screen could be read as good news.
 
 | # | The situation | What is drawn | What must not be drawn |
 | --- | --- | --- | --- |
@@ -413,6 +413,7 @@ Never draw more than was observed. That rule is the second proposal's, and these
 | 8 | A decision was corrected after it was given | The new item supersedes the old; earlier holders are marked for review | Their work marked wrong, or the old context shown as withdrawn |
 | 9 | The reply to an act never came | Unknown, until the next event settles it | Failed, or a silent retry |
 | 10 | An event arrived late | Filed at its own time, with a late mark | A fresh animation |
+| 11 | A session's file recording stopped | ⊘ in its lane where it stopped; the Inspector and the chat say when and why | Its later files as never written, or its plan as unticked |
 
 ![honest marks · 6 pairs, observed on the left](../figures/workspace-09-honest-marks.png)
 

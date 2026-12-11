@@ -34,6 +34,9 @@ internal static class ConversationTarget
                 ? In(scene, first.Id, (SceneKind.TaskCreated, id)) : null;
         if (observation is null or SceneKind.CheckRecorded && scene.Checks.TryGetValue(id, out var check))
             return scene.Artifacts.GetValueOrDefault(check.Artifact) is { } checkedFile ? In(scene, checkedFile.Session, (SceneKind.CheckRecorded, check.Id)) : null;
+        // Where a session's file recording stopped: the stop's own row, named by its source.
+        if (observation == SceneKind.FileCaptureStopped && scene.CaptureStops.FirstOrDefault(stop => stop.Source == command) is { } stopped)
+            return In(scene, stopped.Session, (SceneKind.FileCaptureStopped, stopped.Source));
         if (observation is null or SceneKind.SessionStarted && scene.Sessions.TryGetValue(id, out var opened))
             return opened.Task is { } task && scene.TaskBriefs.ContainsKey(task) ? In(scene, opened.Id, (SceneKind.TaskCreated, task)) : (opened.Id, null);
         if (observation is null or SceneKind.FileWritten && scene.Artifacts.TryGetValue(id, out var file))

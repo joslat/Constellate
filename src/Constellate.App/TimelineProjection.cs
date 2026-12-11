@@ -2,7 +2,7 @@ using Constellate.Contracts;
 
 namespace Constellate.App;
 
-public enum TimelineMarkKind { Words, Delivery, Artifact, Check, Proposal, Task, TaskFinished, SessionEndRequest, TaskArchived, TaskRestored, SessionCommand, ToolCall }
+public enum TimelineMarkKind { Words, Delivery, Artifact, Check, Proposal, Task, TaskFinished, SessionEndRequest, TaskArchived, TaskRestored, SessionCommand, ToolCall, CaptureStopped }
 public enum TimelineLaneKind { Words, Session, Unattributed }
 public sealed record TimelineLane(string Id, string Label, string? Role, DateTimeOffset? Started, DateTimeOffset? Ended,
     TimelineLaneKind Kind, string? SessionId = null, string? Author = null);
@@ -65,6 +65,11 @@ public sealed record TimelineProjection(IReadOnlyList<TimelineLane> Lanes, IRead
                 marks.Add(new(observedCommand.Session, SessionLane(observedCommand.Session), TimelineMarkKind.SessionCommand, fact.At,
                     SessionCommandPresentation.Fact(fact, observedCommand.Revision is not null, observedCommand.ByOverseer), [])
                     { ObservationSource = fact.Source, IsCommandFact = true });
+        // Where a session's file recording stopped (issue 2): one mark in its lane, at the time the stop was observed.
+        foreach (var stop in scene.CaptureStops)
+            if (scene.Sessions.TryGetValue(stop.Session, out var stoppedSession) && (filter is null || stoppedSession.Harness == filter))
+                marks.Add(new(stop.Session, SessionLane(stop.Session), TimelineMarkKind.CaptureStopped, stop.Stop.At,
+                    "File recording stopped: " + stop.Stop.Why, []) { ObservationSource = stop.Source });
         // One small bead per recorded tool call, in its session's lane: from the call to its own return, hollow while open.
         foreach (var call in (toolCalls ?? scene.ToolCalls).Calls)
             if (scene.Sessions.ContainsKey(call.Session))

@@ -66,10 +66,12 @@ public sealed class ClaudeBriefSession
     /// </summary>
     public ClaudeFileCaptureStop? FileCaptureStopped => Volatile.Read(ref fileCaptureStopped);
 
-    internal void ReportFileCaptureStopped(ClaudeFileCaptureStop stop)
+    /// <returns>True the first time, when it is said; false when this process's stop was already said.</returns>
+    internal bool ReportFileCaptureStopped(ClaudeFileCaptureStop stop)
     {
-        if (Interlocked.CompareExchange(ref fileCaptureStopped, stop, null) is not null) return;
+        if (Interlocked.CompareExchange(ref fileCaptureStopped, stop, null) is not null) return false;
         ActivityChanged?.Invoke();
+        return true;
     }
 
     /// <summary>How many turns of this process reported their result, for the run log's turn count.</summary>

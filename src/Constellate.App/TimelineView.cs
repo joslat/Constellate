@@ -95,7 +95,9 @@ public sealed class TimelineView : Grid
             (model.Marks.Any(mark => mark.Kind == TimelineMarkKind.TaskArchived) ? "A task archived   " : "") +
             (model.Marks.Any(mark => mark.Kind == TimelineMarkKind.TaskRestored) ? "R task restored   " : "") +
             // A diamond is a rule change: here, a proposal, drawn dashed. A delivery has its own mark.
-            "▽ delivery   ○ file observation   □ check   ◎ " + (controller.Document.RecordingContext is null ? "your sentence" : "recorded sentence") +
+            "▽ delivery   ○ file observation   " +
+            (model.Marks.Any(mark => mark.Kind == TimelineMarkKind.CaptureStopped) ? "⊘ file recording stopped   " : "") +
+            "□ check   ◎ " + (controller.Document.RecordingContext is null ? "your sentence" : "recorded sentence") +
             "   ● other captured words   ◇ proposal (dashed)" +
             (model.Marks.Any(mark => mark.Kind == TimelineMarkKind.ToolCall)
                 ? "   ▬ tool call, to its return · hollow while open · dashed: return not reported · bracket: a burst, with its count" : "");
@@ -318,19 +320,23 @@ public sealed partial class TimelineCanvas(ReplayController controller, Func<Tim
                 var x = X(mark.At.Value);
                 var markerY = IsFact(mark) ? band.FactsY : y + 10;
                 var replaced = mark.Kind == TimelineMarkKind.Delivery && mark.Revisions.Any(id => controller.Scene.Rules.GetValueOrDefault(id)?.State == "superseded");
-                var brush = mark.Kind is TimelineMarkKind.Proposal or TimelineMarkKind.SessionCommand || replaced ? Night.Amber
+                var brush = mark.Kind is TimelineMarkKind.Proposal or TimelineMarkKind.SessionCommand or TimelineMarkKind.CaptureStopped || replaced ? Night.Amber
                     : mark.Passed is { } passed ? passed ? Night.Green : Night.Red : Night.Text;
                 var glyph = new ObservationGlyph(mark, new(x, markerY), brush);
                 paintedObservations[ObservationKey(mark)] = glyph;
                 var appearance = AppearanceOf(mark);
                 InteractionVisuals.ArrivalGlow(context, glyph.Position, 9, appearance);
                 using (context.PushOpacity(appearance)) DrawObservation(context, glyph);
-                if (mark.Kind == TimelineMarkKind.SessionCommand ? hovered == mark.ObservationSource
+                if (mark.Kind is TimelineMarkKind.SessionCommand or TimelineMarkKind.CaptureStopped ? hovered == mark.ObservationSource
                     : controller.LedgerSelection == mark.Id || hovered == mark.Id)
                     InteractionVisuals.Outline(context, new Rect(x - 10, markerY - 10, 20, 20), controller.LedgerSelection == mark.Id);
                 if (mark.Kind == TimelineMarkKind.SessionCommand)
                     targets.Add(new(new Rect(x - 10, markerY - 10, 20, 20), mark.Id, ReplaySelectionKind.LedgerItem,
                         IsMarker: true, Observation: mark.ObservationSource, Description: mark.Label));
+                // A stop selects its session, with the stop as the observation, so the chat goes to the stop's own row.
+                else if (mark.Kind == TimelineMarkKind.CaptureStopped)
+                    targets.Add(new(new Rect(x - 10, markerY - 10, 20, 20), mark.Id, ReplaySelectionKind.LedgerItem,
+                        IsMarker: true, Observation: mark.ObservationSource, Description: mark.Label, ObservationKind: SceneKind.FileCaptureStopped));
                 else Target(x, markerY, mark.Id, observation: ConversationObservation(mark.Kind));
             }
             foreach (var caption in band.Captions) Caption(context, lane.Id, caption);
@@ -801,6 +807,13 @@ public sealed partial class TimelineCanvas(ReplayController controller, Func<Tim
             Text(context, mark.Kind == TimelineMarkKind.TaskArchived ? "A" : "R", point.X - 3, point.Y - 7, brush, 10, 12);
         }
         else if (mark.Kind == TimelineMarkKind.Artifact) context.DrawEllipse(Night.Ground, new Pen(Night.Secondary, 1.5), point, 6, 6);
+        else if (mark.Kind == TimelineMarkKind.CaptureStopped)
+        {
+            // A file observation's ring, struck through: from here, this process's files are not observed.
+            var pen = new Pen(brush, 1.5);
+            context.DrawEllipse(Night.Ground, pen, point, 6, 6);
+            context.DrawLine(pen, new(point.X - 4.2, point.Y + 4.2), new(point.X + 4.2, point.Y - 4.2));
+        }
         else if (mark.Kind == TimelineMarkKind.Check)
         {
             context.DrawRectangle(Night.Ground, new Pen(brush, 1.5), new Rect(point.X - 6, point.Y - 6, 12, 12), 2, 2);

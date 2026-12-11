@@ -41,6 +41,8 @@ public sealed class WorkspaceTaskSession : IDisposable
             // A tool call and its return, as recorded native frames only: they never project and never deliver.
             SceneKind.ToolCalled or SceneKind.ToolReturned => projected || !observation.Payload.TryGetProperty("Cli", out _),
             SceneKind.FileWritten => source.RuleReadOnly || !projected || !IsCapturedFile(observation),
+            // That the process's file recording stopped (issue 2), under the identity its run folder gives it.
+            SceneKind.FileCaptureStopped => source.RuleReadOnly || !projected || !FileCaptureStopEvent.IsIdentity(observation.SourceId),
             SceneKind.SessionCommandObserved => !projected,
             SceneKind.TurnEnded => !projected || !IsCapturedReply(observation) || Volatile.Read(ref confirmedInitialization) is null,
             // What Claude Code wrote while it worked, one text block at a time, under the recorder's own identity for it.

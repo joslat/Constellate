@@ -149,6 +149,10 @@ public sealed partial class RelateMindStore
                 else await RequireWorkspace(tx);
                 await CaptureWordsAsync(tx, p.GetProperty("Interaction"));
                 break;
+            case SceneKind.FileCaptureStopped:
+                // That the session's file recording stopped (issue 2): the event itself, in order, linked to its session.
+                await RequireSession(tx, e.Session!, e.Harness);
+                break;
             case SceneKind.InterimWordsObserved:
                 // What the session's agent wrote while it worked, as written, said by that session; never a rule's words.
                 await RequireSession(tx, e.Session!, e.Harness);

@@ -695,7 +695,8 @@ public sealed partial class MainWindow : Window
         else if (observation is null && scene.PersonalRevisions.TryGetValue(id, out var personalCopy)) RenderPersonalCopy(personalCopy);
         else if (observation is null && scene.TaskBriefs.TryGetValue(id, out var brief)) RenderTaskRequest(id, brief);
         else if (observation is null or SceneKind.CheckRecorded && scene.Checks.TryGetValue(id, out var check)) RenderCheck(check);
-        else if (observation is null or SceneKind.SessionStarted && scene.Sessions.TryGetValue(id, out var session)) RenderSession(session);
+        else if (observation is null or SceneKind.SessionStarted or SceneKind.FileCaptureStopped && scene.Sessions.TryGetValue(id, out var session))
+            RenderSession(session);
         else if (observation is null && scene.Handovers.TryGetValue(id, out var handover))
         {
             DetailTitle("Observed hand-over");
@@ -871,8 +872,11 @@ public sealed partial class MainWindow : Window
         Detail(HarnessPresentation.Name(session.Harness));
         Detail("Started " + ReplayTime.Format(session.Started));
         FullDetail("Ended: " + ReplayTime.Format(session.Ended));
-        if (!_controller.IsReplay && !BrowsingArchive && _workspace?.FileCaptureStopped(session.Id) is { } captureStop)
-            Detail(CaptureStoppedLine(session.Name, captureStop), name: "SessionCaptureStopped");
+        // The running process's stop, said at once; and each stop the ledger holds for the session's earlier processes (issue 2).
+        var liveStop = !_controller.IsReplay && !BrowsingArchive ? _workspace?.FileCaptureStopped(session.Id) : null;
+        if (liveStop is not null) Detail(CaptureStoppedLine(session.Name, liveStop), name: "SessionCaptureStopped");
+        foreach (var recorded in _controller.Scene.CaptureStops.Where(stop => stop.Session == session.Id && stop.Stop.At != liveStop?.At))
+            Detail(RecordedCaptureStopLine(recorded.Stop), name: "SessionRecordedCaptureStop");
         if (session.Task is { } task && _controller.Scene.TaskBriefs.TryGetValue(task, out var brief))
         {
             FullDetail("Task id: " + task);

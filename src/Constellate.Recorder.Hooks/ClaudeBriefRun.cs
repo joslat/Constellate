@@ -185,6 +185,7 @@ public static class ClaudeBriefRun
         var observationToken = observationDeadline?.Token ?? runToken;
         await using var files = launch.FileCapture is { } plan ? new ClaudeFileCapture(binding, plan, sink, runToken, proofToken: runToken) : null;
         var fileCalls = new HashSet<string>(StringComparer.Ordinal);
+        var captureStopRecorded = false;
         // Recorded calls without a recorded return, by call identity, with the tool's name when it was reported.
         var toolCalls = new Dictionary<string, string?>(StringComparer.Ordinal);
         // Text blocks of the active turn's latest message that may yet be its result. The next frame of the turn, or its result
@@ -528,7 +529,15 @@ public static class ClaudeBriefRun
                     await capture.ReturnedAsync(session, id, ordinal, received).ConfigureAwait(false);
             }
             // Said at once, not when the process ends: the window and the Overseer must know that files are no longer recorded.
-            if (capture.Stopped is { } stopped) interaction?.ReportFileCaptureStopped(stopped);
+            // Recorded once, as the session's observation, so the Timeline marks where recording stopped, also on reopen. A record
+            // that fails changes nothing else: the window still says it, and when the hook left its marker, a reopen of the workspace
+            // records it from the run folder. A recorder stop leaves no marker, so only this record says it.
+            if (capture.Stopped is { } stopped && (interaction?.ReportFileCaptureStopped(stopped) ?? true) && !captureStopRecorded)
+            {
+                captureStopRecorded = true;
+                try { await sink(stopped.Observation(run, binding.Workspace, binding.Session!), observationToken).ConfigureAwait(false); }
+                catch (Exception error) when (error is not OutOfMemoryException && !observationToken.IsCancellationRequested) { }
+            }
         }
 
         Task<RecordedEvent> RecordFrameAsync(Dictionary<string, object?> cli, long ordinal, DateTimeOffset received) => sink(new(0,
