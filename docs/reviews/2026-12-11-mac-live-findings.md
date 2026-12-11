@@ -74,3 +74,5 @@ the last commit, and so did the whole app project on the Mac. One more Mac failu
 stale build in the Mac's main checkout: the same commit passes in a clean folder.
 
 Later the same day, two Timeline click tests failed now and then in full Mac runs, never alone ([#11](https://github.com/joslat/Constellate/issues/11)). They clicked at a mark's place taken before the marks had settled. They now click where two frames agree, and the whole app project then passed twice in a row on the Mac (1,065 passed, 0 failed).
+
+The repository was frozen that evening with release v0.1.7, the same app as v0.1.6. That last day GitHub's macOS runner, slower than the rented Mac, ran the whole suite three times on the #11 fixes. The four timing tests fixed for #11 passed there. Two other timing tests did not, and are kept for after the freeze ([#13](https://github.com/joslat/Constellate/issues/13)).

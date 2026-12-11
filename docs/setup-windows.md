@@ -25,7 +25,7 @@ flowchart LR
 
 ## Download and run
 
-The download comes from the [release page](https://github.com/joslat/Constellate/releases/latest): v0.1.6, published on
+The download comes from the [release page](https://github.com/joslat/Constellate/releases/latest): v0.1.7, published on
 11 December. To build from source instead, start at [What you need](#what-you-need). For Windows it is
 `Constellate-win-x64.zip`: the app, self-contained, with the pinned Relate 1.0.1 binary and the recorded run. There is
 nothing to build. The recorded run needs only the Microsoft Visual C++ runtime, if Windows lacks it
