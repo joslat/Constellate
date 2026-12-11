@@ -436,10 +436,7 @@ public sealed class PageServingTests(ITestOutputHelper output)
             using var client = new TcpClient(AddressFamily.InterNetwork);
             await client.ConnectAsync(IPAddress.Loopback, port, ct).AsTask().WaitAsync(TimeSpan.FromSeconds(10), ct);
             var stream = client.GetStream();
-            await stream.WriteAsync(Encoding.ASCII.GetBytes("GET /index.html HTTP/1.1
-Host: 127.0.0.1:" + port + "
-
-"), ct);
+            await stream.WriteAsync(Encoding.ASCII.GetBytes("GET /index.html HTTP/1.1\r\nHost: 127.0.0.1:" + port + "\r\n\r\n"), ct);
             using var received = new MemoryStream();
             await stream.CopyToAsync(received, ct).WaitAsync(TimeSpan.FromSeconds(10), ct);
             answer = received.ToArray();
