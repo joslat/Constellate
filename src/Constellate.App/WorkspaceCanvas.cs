@@ -170,7 +170,7 @@ public sealed partial class WorkspaceCanvas(ReplayController controller, Action?
             // when the detail level changes.
             var fullCaption = FullDetails ? deliveryCaption : FormatText(delivery.Packet, 10, Night.Muted, true, width: 170, singleLine: true);
             var at = CaptionPlace(start, end, ruleY + RuleWordsDepth, new Size(Math.Max(captionSize.Width, fullCaption.Width), Math.Max(captionSize.Height, fullCaption.Height)),
-                planned.Where((_, other) => other != index).Select(other => (other.Start, other.End)));
+                planned.Where((_, other) => other != index).Select(other => (other.Start, other.End)), _deliveryLines.Select(line => line.Caption).ToArray());
             var path = RuleLine(context, start, end, ruleY + RuleWordsDepth, brush, highlight ? 2 : 1, isStale, reveal, at);
             // The caption sits beside its line, never on it, and its halo lights when the line's tip gets there.
             HaloAlongLine(context, reveal, path.CaptionFraction, path.Anchor, 11, brush);
@@ -513,8 +513,12 @@ public sealed partial class WorkspaceCanvas(ReplayController controller, Action?
     }
 
     /// <summary>Where along its second leg a delivery's caption goes: the middle, unless another delivery line runs
-    /// through the caption there, then the nearest place along the leg where no line does.</summary>
-    internal static double CaptionPlace(Point start, Point end, double clearY, Size caption, IEnumerable<(Point Start, Point End)> others)
+    /// through the caption there, then the nearest place along the leg where no line does. A caption never covers one
+    /// already placed (issue 10: two deliveries of one revision fan out from one point, and every place crossed the other
+    /// line, so both captions fell back to the middle, one over the other); where no place is clear of both, the nearest
+    /// place clear of the captions wins.</summary>
+    internal static double CaptionPlace(Point start, Point end, double clearY, Size caption, IEnumerable<(Point Start, Point End)> others,
+        IReadOnlyList<Rect>? placed = null)
     {
         var legs = new List<(Point From, Point To)>();
         foreach (var other in others)
@@ -522,16 +526,19 @@ public sealed partial class WorkspaceCanvas(ReplayController controller, Action?
             var bend = PlanRuleLine(other.Start, other.End, clearY).Bend;
             legs.Add((other.Start, bend)); legs.Add((bend, other.End));
         }
+        double? apart = null;
         foreach (var at in (ReadOnlySpan<double>)[0.5, 0.4, 0.6, 0.3, 0.7, 0.2, 0.8])
         {
             var path = PlanRuleLine(start, end, clearY, at);
             var area = new Rect(path.Caption, caption);
+            if (placed is not null && placed.Any(other => other.Inflate(2).Intersects(area))) continue;
+            apart ??= at;
             if (SegmentCrosses(start, path.Bend, area) || SegmentCrosses(path.Bend, end, area)) continue;
             var clear = true;
             foreach (var leg in legs) if (SegmentCrosses(leg.From, leg.To, area)) { clear = false; break; }
             if (clear) return at;
         }
-        return 0.5;
+        return apart ?? 0.5;
     }
 
     /// <summary>Whether the segment from <paramref name="a"/> to <paramref name="b"/> passes through the area (Liang-Barsky clipping).</summary>
