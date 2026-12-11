@@ -1,3 +1,4 @@
+using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Headless;
 using Avalonia.Headless.XUnit;
@@ -277,6 +278,12 @@ public sealed class DesktopOpeningTests
                 LiveStartupFailure.NotARepository));
             await settled.Task.WaitAsync(TimeSpan.FromSeconds(5), ct);
             Assert.Equal("Workspace unavailable. " + GitCheck.NotARepository, status.Text);
+            // Issue 7: the long message does not push the Close button out of the window.
+            Dispatcher.UIThread.RunJobs(); AvaloniaHeadlessPlatform.ForceRenderTimerTick(); Dispatcher.UIThread.RunJobs();
+            var close = Named<Button>(shell, "OpeningAction");
+            Assert.Equal("Close", close.Content);
+            var bottom = close.TranslatePoint(new Point(0, close.Bounds.Height), shell)!.Value.Y;
+            Assert.True(bottom <= shell.ClientSize.Height, $"Close ends at {bottom}, the window at {shell.ClientSize.Height}.");
         }
         finally { shell.Close(); opening.FinishDesktop(1, TextWriter.Null); }
     }

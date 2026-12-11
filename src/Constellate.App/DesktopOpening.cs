@@ -153,6 +153,10 @@ internal sealed partial class DesktopOpening(bool live, CancellationToken ct, bo
             failed = true;
             status.Text = failureMessage ?? (live ? "Workspace unavailable" : "Recording unavailable");
             action.Content = "Close";
+            // A failure says what to do in a sentence or two (issue 7): it is set as body text, not as a heading, and the window grows
+            // to hold it, so the Close button below it stays in view.
+            if (status.Text.Length > 40) { status.FontSize = 16; status.FontWeight = FontWeight.Normal; }
+            shell.SizeToContent = SizeToContent.Height;
         }
     }
 
