@@ -66,8 +66,8 @@ public sealed partial class WorkspaceCanvas
             .Concat(scene.Deliveries.Where(delivery => sessionIds.Contains(delivery.Session)).Select(delivery => (delivery.Packet, (string?)delivery.Revision)))
             .Concat(scene.Runs.Groups.Where(group => sessionIds.Contains(group.RootSession)).Select(group => (group.Id, (string?)null)))
             .ToHashSet();
-        if (visible)
-            marks.UnionWith(scene.Rules.Values.Where(rule => rule.Key == "import.checkpoint").Select(rule => (rule.Id, (string?)rule.State)));
+        if (visible && FocusRuleKey(scene, controller.LedgerSelection) is { } drawnRule)
+            marks.UnionWith(scene.Rules.Values.Where(rule => rule.Key == drawnRule).Select(rule => (rule.Id, (string?)rule.State)));
         // Play and live arrivals move; a seek, a History moment or a fresh window draws the still frame.
         if (sameScope && visible && animate && !ReducedMotion && _markScene?.Seq != scene.Seq)
         {

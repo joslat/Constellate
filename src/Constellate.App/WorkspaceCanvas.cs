@@ -50,6 +50,24 @@ public sealed partial class WorkspaceCanvas(ReplayController controller, Action?
     // Captions continue a line ("R2  said by you"): only the first letter is lowered, so a session's role keeps its case.
     private static string LowerFirst(string text) => text.Length == 0 ? text : char.ToLowerInvariant(text[0]) + text[1..];
     internal IReadOnlyList<string> VisibleRuleCaptions => _ruleCaptions.AsReadOnly();
+
+    /// <summary>The key of the rule the last frame drew, or null when it drew none.</summary>
+    internal string? DrawnRuleKey { get; private set; }
+
+    /// <summary>The recorded run's rule: drawn whenever the ledger holds it, so the recorded run reads as it always has.</summary>
+    internal const string RecordedRunRule = "import.checkpoint";
+
+    /// <summary>
+    /// The one rule the canvas draws (issue 10). The recorded run's rule whenever the ledger holds it. Otherwise the rule
+    /// selected anywhere in the window, else the rule whose latest revision is the most recent. Before, only the recorded run's
+    /// rule was ever drawn, so a live workspace showed its sessions and no rule.
+    /// </summary>
+    internal static string? FocusRuleKey(ReplayScene scene, string? selection)
+    {
+        if (scene.Rules.Values.Any(rule => rule.Key == RecordedRunRule)) return RecordedRunRule;
+        if (selection is not null && scene.Rules.TryGetValue(selection, out var selected)) return selected.Key;
+        return scene.Rules.Values.OrderBy(rule => rule.At ?? DateTimeOffset.MinValue).LastOrDefault()?.Key;
+    }
     public Point? PositionOf(string id) => _targets.Where(target => target.Id == id).Select(target =>
         (Point?)target.Bounds.Center.Transform(SceneToCanvas)).FirstOrDefault();
     public string? PathGuidance => controller.LedgerSelection is not null && controller.Scene.Trace(controller.LedgerSelection).Count > 0
@@ -84,7 +102,9 @@ public sealed partial class WorkspaceCanvas(ReplayController controller, Action?
         // Leave the scene coordinates and secondary metadata at their original scale.
         var primaryLabelScale = Math.Clamp(.82 / transform.M11, 1, 1.6);
         var scene = controller.Scene;
-        var rules = scene.Rules.Values.Where(rule => rule.Key == "import.checkpoint").ToArray();
+        var ruleKey = FocusRuleKey(scene, controller.LedgerSelection);
+        DrawnRuleKey = null;
+        var rules = ruleKey is null ? [] : scene.Rules.Values.Where(rule => rule.Key == ruleKey).ToArray();
         var sessions = scene.Sessions.Values.Where(IsActiveSession).OrderBy(session => session.Started).ToArray();
         if (rules.Length == 0 && sessions.Length == 0)
         {
@@ -92,16 +112,17 @@ public sealed partial class WorkspaceCanvas(ReplayController controller, Action?
                 : "No active session observations at this clock position.", 70, 110, 14, Night.Muted);
             return;
         }
-        var head = scene.Heads.GetValueOrDefault("import.checkpoint") is { } headId ? scene.Rules.GetValueOrDefault(headId) : null;
-        var current = scene.PendingProposals.LastOrDefault(rule => rule.Key == "import.checkpoint") ?? head ?? rules.LastOrDefault();
+        var head = ruleKey is not null && scene.Heads.GetValueOrDefault(ruleKey) is { } headId ? scene.Rules.GetValueOrDefault(headId) : null;
+        var current = scene.PendingProposals.LastOrDefault(rule => rule.Key == ruleKey) ?? head ?? rules.LastOrDefault();
         var previous = current?.Id != head?.Id ? head : current is null ? null : scene.Predecessors(current.Id)
             .Select(id => scene.Rules.GetValueOrDefault(id)).FirstOrDefault(rule => rule is not null) ?? current;
         var selectedPath = controller.LedgerSelection is not null && scene.Checks.ContainsKey(controller.LedgerSelection)
             ? scene.Trace(controller.LedgerSelection).ToHashSet(StringComparer.Ordinal) : [];
-        var stale = scene.StaleHolders("import.checkpoint").Select(session => session.Id).ToHashSet(StringComparer.Ordinal);
+        var stale = ruleKey is null ? new HashSet<string>(StringComparer.Ordinal)
+            : scene.StaleHolders(ruleKey).Select(session => session.Id).ToHashSet(StringComparer.Ordinal);
         const double ruleY = 105;
         if (rules.Length > 0)
-        { Text(context, "RULE", 72, 28, 11, Night.Muted); Text(context, "import.checkpoint", 154, 28, 12, Night.Text, true); }
+        { Text(context, "RULE", 72, 28, 11, Night.Muted); Text(context, ruleKey!, 154, 28, 12, Night.Text, true); DrawnRuleKey = ruleKey; }
         else Text(context, "OBSERVED SESSIONS", 72, 28, 11, Night.Muted);
 
         var positions = SessionPositions(context, sessions);
@@ -128,7 +149,7 @@ public sealed partial class WorkspaceCanvas(ReplayController controller, Action?
         var planned = new List<(DeliveryNode Delivery, Point Start, Point End)>();
         foreach (var delivery in scene.Deliveries)
         {
-            if (!positions.TryGetValue(delivery.Session, out var position) || !scene.Rules.TryGetValue(delivery.Revision, out var given) || given.Key != "import.checkpoint") continue;
+            if (!positions.TryGetValue(delivery.Session, out var position) || !scene.Rules.TryGetValue(delivery.Revision, out var given) || given.Key != ruleKey) continue;
             if (delivery.Revision != previous?.Id && delivery.Revision != current?.Id) continue;
             var ruleX = delivery.Revision == previous?.Id ? 160 : 570;
             planned.Add((delivery, new Point(ruleX, ruleY + 14), new Point(position.X, position.Y - 24)));
@@ -165,8 +186,11 @@ public sealed partial class WorkspaceCanvas(ReplayController controller, Action?
             var previousBrush = RuleBrush(previous, previous.State == "superseded");
             using var fade = FadeMark(context, previous.Id, 160, ruleY, 21, previousBrush, previous.State);
             Rule(context, previous, previousBrush, 160, ruleY, false);
+            // The recorded run's first revision is an assumption; any other rule's says what its record says (issue 10).
             var caption = previous.ImportedOrigins is { Count: > 0 } ? "Imported history · source claim" :
-                previous.State == "superseded" ? "R1  replaced" : "R1  an assumption";
+                previous.State == "superseded" ? "R1  replaced" : ruleKey == RecordedRunRule ? "R1  an assumption"
+                : "R1  " + LowerFirst(MemoryProjection.Basis(previous, controller.Document.RecordingContext is not null)) + ", " +
+                  (previous.At is { } firstAt ? ReplayTime.Short(firstAt) : "time not reported");
             _ruleCaptions.Add(caption); Text(context, caption, 184, ruleY - 17, 13, Night.Secondary);
             RuleWords(context, previous.Text ?? "Wording not reported", 184, ruleY + 5, Night.Muted);
             if (previous.State == "superseded") Line(context, new Point(184, ruleY - 6), new Point(201, ruleY - 6), Night.Strong);
@@ -178,9 +202,11 @@ public sealed partial class WorkspaceCanvas(ReplayController controller, Action?
             var reveal = LineReveal(current.Id, current.State);
             Rule(context, current, currentBrush, 570, ruleY, selectedPath.Contains(current.Id));
             var packagedRecording = controller.Document.RecordingContext is not null;
+            // A first revision that is still a proposal has no R1 beside it.
+            var number = previous is null ? "R1  " : "R2  ";
             var caption = current.ImportedOrigins is { Count: > 0 } ? "Imported history · source claim"
-                : current.State == "proposed" ? packagedRecording ? "R2  recorded proposal" : "R2  proposed · waits on you"
-                : "R2  " + LowerFirst(MemoryProjection.Basis(current, packagedRecording)) + ", " + (current.At is { } at ? ReplayTime.Short(at) : "time not reported");
+                : current.State == "proposed" ? packagedRecording ? number + "recorded proposal" : number + "proposed · waits on you"
+                : number + LowerFirst(MemoryProjection.Basis(current, packagedRecording)) + ", " + (current.At is { } at ? ReplayTime.Short(at) : "time not reported");
             _ruleCaptions.Add(caption); Text(context, caption, 594, ruleY - 17, 13, Night.Text);
             RuleWords(context, current.Text ?? "Proposal wording not reported", 594, ruleY + 5, Night.Secondary);
             if (current.State == "proposed" && current.Proposer is not null && positions.TryGetValue(current.Proposer, out var proposerX))

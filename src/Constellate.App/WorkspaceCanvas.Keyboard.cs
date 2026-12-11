@@ -28,7 +28,7 @@ public sealed partial class WorkspaceCanvas
     internal void RefreshKeyboardAccess()
     {
         var scene = controller.Scene;
-        var marks = scene.Rules.Values.Any(rule => rule.Key == "import.checkpoint") || scene.Sessions.Values.Any(IsActiveSession);
+        var marks = FocusRuleKey(scene, controller.LedgerSelection) is not null || scene.Sessions.Values.Any(IsActiveSession);
         Focusable = marks;
         if (!marks) _keyboardTarget = null;
         AutomationProperties.SetName(this, AccessibleName);
