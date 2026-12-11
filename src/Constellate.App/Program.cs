@@ -75,6 +75,8 @@ public static class Program
             try { cancellation.Cancel(); } catch (AggregateException) { /* The retained operation still owns its cancellation and close. */ }
         };
         Console.CancelKeyPress += cancel;
+        // SIGTERM and SIGHUP take the same path as Ctrl+C on macOS and Linux (StopSignals).
+        using var stopSignals = new StopSignals(cancellation);
         try
         {
             if (launch.Mode == AppLaunchMode.RunLiveCohort)
