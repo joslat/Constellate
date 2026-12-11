@@ -41,7 +41,8 @@ public enum SceneKind
     PersonalItemOverlaid,
     TaskContinued,
     InterimWordsObserved,
-    OverseerPermissionChanged
+    OverseerPermissionChanged,
+    FileCaptureStopped
 }
 
 [JsonConverter(typeof(StrictStringEnumConverter<HarnessId>))]

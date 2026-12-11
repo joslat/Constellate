@@ -1,5 +1,6 @@
 using System.Text.Json;
 using System.Text.RegularExpressions;
+using Constellate.Contracts;
 
 namespace Constellate.Recorder.Hooks;
 
@@ -65,4 +66,40 @@ public sealed record ClaudeFileCaptureStop(DateTimeOffset At, string Stage, stri
         _ when TimedOut => "the file hook ran out of time",
         _ => "the file hook could not record a change"
     };
+
+    /// <summary>
+    /// The stop as its session's observation, so the ledger keeps it and the Timeline marks it (issue 2), under the identity of the
+    /// run whose recording stopped. Fixed words only: a stage outside the contract's is said as "hook", and an exception name, phase,
+    /// tool or ordinal the contract does not take is left out.
+    /// </summary>
+    public SceneEvent Observation(string run, string workspace, string session) => new(0, FileCaptureStopEvent.Identity(run), At,
+        workspace, session, HarnessId.ClaudeCode, SceneKind.FileCaptureStopped, Observed.Observed, Payload());
+
+    private JsonElement Payload()
+    {
+        var capture = new Dictionary<string, object>
+        {
+            ["stage"] = FileCaptureStopEvent.Stages.Contains(Stage) ? Stage : "hook",
+            ["timedOut"] = TimedOut
+        };
+        if (FileCaptureStopEvent.IsExceptionName(Exception)) capture["exception"] = Exception!;
+        if (Phase is "pre" or "post") capture["phase"] = Phase;
+        if (Tool is "Write" or "Edit") capture["tool"] = Tool;
+        if (Ordinal is >= 1 and <= 1_000_000) capture["ordinal"] = Ordinal.Value;
+        return JsonSerializer.SerializeToElement(new { Capture = capture });
+    }
+
+    /// <summary>A recorded stop's words back, from an applied <see cref="SceneKind.FileCaptureStopped"/> payload; null otherwise.</summary>
+    public static ClaudeFileCaptureStop? From(JsonElement payload, DateTimeOffset at)
+    {
+        if (payload.ValueKind != JsonValueKind.Object || !payload.TryGetProperty("Capture", out var capture) ||
+            capture.ValueKind != JsonValueKind.Object || Text(capture, "stage") is not { } stage ||
+            !capture.TryGetProperty("timedOut", out var timedOut) || timedOut.ValueKind is not (JsonValueKind.True or JsonValueKind.False))
+            return null;
+        return new(at, stage, Text(capture, "exception"), timedOut.GetBoolean(), Text(capture, "phase"), Text(capture, "tool"),
+            capture.TryGetProperty("ordinal", out var ordinal) && ordinal.TryGetInt64(out var number) ? number : null);
+    }
+
+    private static string? Text(JsonElement value, string name) =>
+        value.TryGetProperty(name, out var item) && item.ValueKind == JsonValueKind.String ? item.GetString() : null;
 }

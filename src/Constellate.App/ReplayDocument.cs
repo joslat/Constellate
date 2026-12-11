@@ -1,6 +1,7 @@
 using System.Text.Json;
 using System.Collections.ObjectModel;
 using Constellate.Contracts;
+using Constellate.Recorder.Hooks;
 
 namespace Constellate.App;
 
@@ -216,6 +217,9 @@ internal sealed record TaskContinuation(string Task, string Instruction, DateTim
 internal sealed record TaskArchiveState(bool Archived, string Source, DateTimeOffset At);
 /// <summary>One text block an agent wrote while it worked on a turn, as written, in recorded order (see InterimWordsEvent).</summary>
 internal sealed record InterimWordsNode(string Id, string Session, string Author, string Text, DateTimeOffset At, long Sequence);
+/// <summary>That one process run of a session stopped recording its files, and why, as the session recorded it (issue 2): files
+/// that process wrote after <see cref="ClaudeFileCaptureStop.At"/> are not in the ledger.</summary>
+internal sealed record CaptureStopNode(string Source, string Session, ClaudeFileCaptureStop Stop, long Sequence);
 public sealed record DeliveryNode(string Packet, string Session, string Revision, string Basis, DateTimeOffset At)
 {
     internal Guid? OverseerCommand { get; init; }
@@ -326,6 +330,9 @@ public sealed class ReplayScene(string workspace)
     /// <summary>What each session's agent wrote while it worked, in recorded order. Not words of the Timeline's words lane:
     /// those are the turns' final replies and your sentences.</summary>
     internal List<InterimWordsNode> InterimWords { get; } = [];
+    /// <summary>Where each session's file recording stopped, one per process run, in recorded order (issue 2). A recording made
+    /// before 11 December has none, unless the workspace was reopened with this version while its run folders were still there.</summary>
+    internal List<CaptureStopNode> CaptureStops { get; } = [];
     public ObservedRunProjection Runs { get; internal set; } = ObservedRunProjection.Empty;
     public WorktreeProjection Worktrees { get; internal set; } = WorktreeProjection.Empty;
     /// <summary>Recorded tool calls by session: the tool's name, its call id and the facts of its frames, never arguments or output.
@@ -713,6 +720,9 @@ public sealed class ReplayScene(string workspace)
             case SceneKind.InterimWordsObserved when item.Session is { } speaker:
                 var said = ReadWords(p.GetProperty("Interaction"));
                 InterimWords.Add(new(said.Id, speaker, said.Author, said.Text, said.At, item.Seq));
+                break;
+            case SceneKind.FileCaptureStopped when item.Session is { } stoppedSession && ClaudeFileCaptureStop.From(p, item.At) is { } captureStop:
+                CaptureStops.Add(new(item.SourceId, stoppedSession, captureStop, item.Seq));
                 break;
         }
     }

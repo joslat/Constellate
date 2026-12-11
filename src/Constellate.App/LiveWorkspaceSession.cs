@@ -300,6 +300,8 @@ public sealed partial class LiveWorkspaceSession : IAsyncDisposable
             if (!session.Status.Ready) throw new IOException("Coding readiness was not confirmed.");
             // The workspace is open. Recording it in the home store runs beside the window and cannot fail the opening.
             session.StartHomeRegistration();
+            // So do the file recording stops that earlier processes left in their run folders (issue 2).
+            session.StartEarlierCaptureStops();
             RunLog.Info("workspace", "opened", "The workspace is open.", ("folder", folder), ("harness", session.Harness),
                 ("briefs", session.SupportsBriefs), ("ms", RunLog.Since(opening)));
             return session;

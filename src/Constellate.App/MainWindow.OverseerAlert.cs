@@ -87,6 +87,11 @@ public sealed partial class MainWindow
         "File recording stopped for " + (name ?? "a session") + " at " + ReplayTime.Format(stop.At, seconds: true) + ": " + stop.Why +
         ". Files written after this are not in the ledger.";
 
+    /// <summary>A stop the ledger holds: said of the process that was running then, since a resumed chat records its files again.</summary>
+    internal static string RecordedCaptureStopLine(ClaudeFileCaptureStop stop) =>
+        "File recording stopped at " + ReplayTime.Format(stop.At, seconds: true) + ": " + stop.Why +
+        ". Files the process wrote after this are not in the ledger.";
+
     /// <summary>The alert above the message box of the Conversation, for the session it shows.</summary>
     private StackPanel BuildConversationAlert()
     {

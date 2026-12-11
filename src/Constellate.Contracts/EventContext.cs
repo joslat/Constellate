@@ -90,7 +90,7 @@ public sealed record EventContext(
                 => EventCapabilities.Worktrees,
             SceneKind.RunStarted or SceneKind.RunMemberStarted or SceneKind.RunMemberEnded or SceneKind.RunEnded
                 when NormalizedHow == Observed.Observed && MatchesRun(observed) => EventCapabilities.Runs,
-            SceneKind.FileWritten => EventCapabilities.Files,
+            SceneKind.FileWritten or SceneKind.FileCaptureStopped => EventCapabilities.Files,
             SceneKind.CheckRecorded => EventCapabilities.Checks,
             SceneKind.InputNeeded => EventCapabilities.Proposals,
             SceneKind.TurnEnded or SceneKind.InterimWordsObserved => EventCapabilities.Words,

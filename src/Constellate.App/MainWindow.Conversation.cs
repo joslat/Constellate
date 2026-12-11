@@ -230,6 +230,18 @@ public sealed partial class MainWindow
         foreach (var file in scene.Artifacts.Values.Where(file => file.Session == session.Id))
             lines.Add((file.ObservationSequence, (SceneKind.FileWritten, file.Id), LinkSignature(file.Path, file.Id),
                 () => SystemRow(Link(file.Path, file.Id, SceneKind.FileWritten))));
+        // Where recording stopped (issue 2), in its recorded place, in the warning colour; it opens the session in the Inspector.
+        foreach (var stop in scene.CaptureStops.Where(stop => stop.Session == session.Id))
+        {
+            var said = RecordedCaptureStopLine(stop.Stop);
+            lines.Add((stop.Sequence, (SceneKind.FileCaptureStopped, stop.Source), LinkSignature(said, stop.Source), () =>
+            {
+                var row = SystemRow(Link(said, session.Id, SceneKind.FileCaptureStopped));
+                row.Name = "ConversationCaptureStop";
+                row.Foreground = Night.Amber;
+                return row;
+            }));
+        }
         // Each recorded tool call folded to one line, in the order the calls were made, as far as this window knows its process runs.
         foreach (var call in _controller.ToolCalls.For(session.Id))
             lines.Add((call.CalledSequence, (SceneKind.ToolCalled, call.Id), Signature("tool", call.State.ToString(), ToolCallPresentation.Line(call),

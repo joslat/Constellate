@@ -208,6 +208,69 @@ public sealed class OverseerPlanTests(ITestOutputHelper output)
         Assert.NotNull(work.Named("OverseerPlanCaptureStopped"));
         // The plan the session wrote in the failed turn is not in the ledger: only the first one is.
         Assert.Single(Versions(controller));
+
+        // The ledger keeps the stop (11 December): one event of the session, why in fixed words, marked in the session's lane on the
+        // Timeline. The Inspector says it once, as the running process's stop.
+        await work.UntilAsync(() => controller.Scene.CaptureStops.Count == 1, "the stop was recorded");
+        var recorded = Assert.Single(controller.Scene.CaptureStops);
+        Assert.Equal((session.Id, "validate", false), (recorded.Session, recorded.Stop.Stage, recorded.Stop.TimedOut));
+        var mark = Assert.Single(TimelineProjection.Create(controller.Document, controller.Scene).Marks, item => item.Kind == TimelineMarkKind.CaptureStopped);
+        Assert.Equal(("session:" + session.Id, recorded.Source, recorded.Stop.At), (mark.Lane, mark.ObservationSource, mark.At));
+        Assert.Null(work.Named("SessionRecordedCaptureStop"));
+
+        // Reopened: the mark is still there, from the ledger, said of the process that was running then, and the run folder's
+        // marker of the same stop adds no second one.
+        await work.ReopenAsync();
+        await work.Owner.EarlierCaptureStopsRead;
+        await work.Owner.RefreshAsync();
+        var kept = Assert.Single(work.Controller.Scene.CaptureStops);
+        Assert.Equal((recorded.Source, recorded.Stop), (kept.Source, kept.Stop));
+        Assert.Single(TimelineProjection.Create(work.Controller.Document, work.Controller.Scene).Marks, item => item.Kind == TimelineMarkKind.CaptureStopped);
+        work.Inspect(work.Controller.Scene.Sessions[session.Id]);
+        Assert.Null(work.Named("SessionCaptureStopped"));
+        Assert.Equal(MainWindow.RecordedCaptureStopLine(kept.Stop), work.Named("SessionRecordedCaptureStop"));
+    }
+
+    /// <summary>
+    /// A previous timeline (11 December; the owner: "make it so it can work with a previous timeline"): a process whose recording
+    /// stopped before the ledger had a kind for it left only the hook's marker in its run folder. Reopened with this version, the
+    /// workspace records that stop at the time the hook marked it, once, and the Timeline and the Inspector show it.
+    /// </summary>
+    [AvaloniaFact]
+    public async Task AStopAnEarlierVersionLeftInItsRunFolderIsMarkedOnceWhenTheWorkspaceIsReopened()
+    {
+        await using var work = await PlanWork.OpenAsync(output, control =>
+        {
+            control.Writes(1, ("PLAN.md", Steps(false, false, false)));
+            control.Hold(2);
+        });
+        var session = await work.StartSessionAsync(Brief);
+        await work.EndAsync(session);
+        Assert.Empty(work.Controller.Scene.CaptureStops);
+        // What the hook of a version before 11 December left: the marker, with nothing of why.
+        var run = Assert.Single(Directory.GetDirectories(Path.Combine(work.Owner.RunDirectory, "owned-briefs"), "standard-cli-*"));
+        var marker = Path.Combine(run, "file-capture", "capture.failed");
+        Assert.False(File.Exists(marker));
+        await File.WriteAllTextAsync(marker, "unconfirmed", TestContext.Current.CancellationToken);
+        var marked = session.Started.UtcDateTime.AddSeconds(1);
+        File.SetLastWriteTimeUtc(marker, marked);
+
+        await work.ReopenAsync();
+        await work.Owner.EarlierCaptureStopsRead;
+        await work.UntilAsync(() => work.Controller.Scene.CaptureStops.Count == 1, "the earlier stop is in the ledger");
+        var stop = Assert.Single(work.Controller.Scene.CaptureStops);
+        Assert.Equal((session.Id, "hook", new DateTimeOffset(marked, TimeSpan.Zero)), (stop.Session, stop.Stop.Stage, stop.Stop.At));
+        var mark = Assert.Single(TimelineProjection.Create(work.Controller.Document, work.Controller.Scene).Marks, item => item.Kind == TimelineMarkKind.CaptureStopped);
+        Assert.Equal("session:" + session.Id, mark.Lane);
+        work.Inspect(work.Controller.Scene.Sessions[session.Id]);
+        Assert.Equal("File recording stopped at " + ReplayTime.Format(stop.Stop.At, seconds: true) +
+            ": the file hook could not record a change. Files the process wrote after this are not in the ledger.", work.Named("SessionRecordedCaptureStop"));
+
+        // Once: opened again, the marker is found again and adds nothing.
+        await work.ReopenAsync();
+        await work.Owner.EarlierCaptureStopsRead;
+        await work.Owner.RefreshAsync();
+        Assert.Single(work.Controller.Scene.CaptureStops);
     }
 
     /// <summary>

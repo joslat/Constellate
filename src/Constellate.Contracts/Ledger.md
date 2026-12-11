@@ -140,6 +140,7 @@ node that exists. The event's kind selects the statement; the id is a parameter.
 | InputAnswered approval | the LedgerApproval |
 | TurnEnded words-only | the Interaction |
 | InterimWordsObserved | the Interaction |
+| FileCaptureStopped | the envelope Session |
 | RuleRetentionChanged | the Revision |
 
 Every other applied kind stays unlinked: a bootstrap SettingsChanged and a FileWritten of several
@@ -374,6 +375,7 @@ Check and Artifact properties remain nullable where observations are absent.
 | InputAnswered composer delivery | Packet id reference, Revision id reference, basis = sent by you | none | internal composer/replay: separate packet delivery, no second approval |
 | TurnEnded words-only | Interaction | none | trusted composer/recorder: record words, never HEAD/approval/delivery |
 | InterimWordsObserved | Interaction whose id is the event's SourceId and whose author is not `you`; Interaction.at equals envelope At; envelope Session and a harness required | none | a recorder with Words for the session (today the owned Claude Code process observer), or explicit applied recorded replay: Interaction `{interim:true}` that the envelope Session SAID; never a rule's words, HEAD, approval, delivery or memory source |
+| FileCaptureStopped | Capture {stage, timedOut}; envelope Session, harness ClaudeCode, observed, source `claude-capture-stop:<sha256 of the run folder name>` | Capture exception (a type name), phase (pre or post), tool (Write or Edit), ordinal (1 to 1,000,000) | a recorder with Files for the session (the owned Claude Code process observer, or the owner reopening the workspace) or explicit applied recorded replay: the session must exist; nothing but the event and its RECORDS link to the session |
 
 An owned workspace can explicitly record a file digest check against one
 recorded `Artifact` version. Its closed `Check` object contains `id`, `passed`,
@@ -740,6 +742,32 @@ The store keeps each as `(:Session)-[:SAID]->(:Interaction {interim:true})` with
 link. It is never a rule's words: no revision derives from it, the shared mind does not export it, the
 memory index does not read it and the Timeline's words lane does not draw it. The Conversation shows the
 words in recorded order between the tool-call rows, captioned "Claude Code · while working".
+### File recording stops
+
+Added on 11 December 2026 at the owner's word, for issue 2 ("I would add it ... but make it so it can work with a previous
+timeline"); see [the decision record](../../docs/contract-decisions-capture-stop.md). A Claude Code process's file hook fails
+closed: once it refuses a call, the process records no more file versions. Until then the window said so only while the
+process ran, and the ledger kept nothing of it, so a reopened workspace or a replay could not show where recording stopped.
+
+`FileCaptureStopped` records that one process run's file recording stopped, once per run, said by its session, observed, by
+Claude Code. Its source is `claude-capture-stop:` and the 64 lowercase hex digits of the SHA-256 of the run's private folder
+name (`standard-cli-<32 hex>`), made only by `FileCaptureStopEvent.Identity`, so the live record and a later reopen name the
+same stop and a retry returns the first receipt. Envelope At is when the stop was observed: the time in the hook's record when
+it wrote one, else the time the hook wrote its `capture.failed` marker. The payload is one closed object, `Capture`, in fixed
+words only: `stage` (a stage of the hook: config, read-input, validate, lock, read-boundaries, limit-boundaries,
+limit-versions, limit-paths, snapshot, limit-bytes, boundary-write; `hook` when the hook did not say where; `recorder` when
+the recorder could take no more), `timedOut`, and optionally `exception` (a .NET type name, never its message), `phase`,
+`tool` and `ordinal`. No path, file content, input or message can be held. It projects with the `Files` capability, as a
+file version does.
+
+Two writers. The owned process records it as soon as it sees the stop. When a workspace is reopened, the owner reads each
+earlier run folder of the workspace that is still on this machine, and records the stop of a run whose hook left
+`capture.failed` and whose stop the ledger does not hold yet: a run from before this change, or one whose own record did not
+arrive. A run folder that is gone leaves nothing, and nothing is inferred for it. The store keeps only the event, in order,
+with RECORDS to the session; it is not a file, a check or a rule. The Timeline marks it in the session's lane (⊘, in the
+warning colour), the Inspector and the Conversation say when and why, of the process that was running then. Ledgers made
+before this change hold none and read as before.
+
 ## The Overseer's standing permission (7 December)
 
 Added on 7 December 2026 under the owner's delegated authority; see

@@ -29,6 +29,7 @@ public sealed partial class RelateMindStore
         {
             case SceneKind.SessionStarted:
             case SceneKind.SessionEnded:
+            case SceneKind.FileCaptureStopped:
                 await Link(RecordsSession, e.Session!);
                 break;
             case SceneKind.ToolReturned:
