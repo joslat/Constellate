@@ -155,8 +155,6 @@ public sealed class MemorySearchTests(ITestOutputHelper output)
             controller.SetView(ReplayView.Timeline); Settle();
             var timeline = window.GetLogicalDescendants().OfType<TimelineCanvas>().Single();
             using (var frame = window.CaptureRenderedFrame()) Assert.NotNull(frame);
-            var point = ClickablePoint(timeline, source.InteractionId, ReplaySelectionKind.RecordedTurn);
-            var onWindow = timeline.TranslatePoint(point, window)!.Value;
             // Issue 11: in a full Mac run this click has ended on a ledger item. Each selection change after it is recorded with
             // the app code that made it, so a failure says what replaced the turn.
             var history = new List<string>();
@@ -171,12 +169,11 @@ public sealed class MemorySearchTests(ITestOutputHelper output)
                     .Take(8);
                 history.Add(now.SelectionKind + " " + now.Selection + " <- " + string.Join(" <- ", frames));
             }
-            var before = timeline.TargetsAt(point);
             controller.Changed += Record;
-            window.MouseMove(onWindow); window.MouseDown(onWindow, MouseButton.Left); window.MouseUp(onWindow, MouseButton.Left); Settle();
+            TimelineClick.On(window, timeline, source.InteractionId, ReplaySelectionKind.RecordedTurn, Settle);
             controller.Changed -= Record;
             Assert.True(controller.SelectionKind == ReplaySelectionKind.RecordedTurn, "After the click the selection is " + controller.SelectionKind + " " +
-                controller.Selection + ". Targets at the point before the click: " + before + "; after: " + timeline.TargetsAt(point) + ". Changes: " + string.Join(" || ", history));
+                controller.Selection + ". Changes: " + string.Join(" || ", history));
             Assert.Null(controller.ComposerTarget); Assert.False(controller.CanCompose);
             foreach (var tab in Enum.GetValues<InspectorTab>()) { controller.SetTab(tab); Assert.False(controller.CanCompose); }
             controller.Seek(14); Assert.Null(controller.SelectedRecordedTurn); Assert.False(controller.CanCompose);
@@ -456,32 +453,6 @@ public sealed class MemorySearchTests(ITestOutputHelper output)
     private static IEnumerable<T> Named<T>(Window window, string name) where T : Control => window.GetLogicalDescendants().OfType<T>().Where(c => c.Name == name);
     private static T Find<T>(Window window, string name) where T : Control => Assert.Single(Named<T>(window, name));
     private static void Click(Window window, string name) { Find<Button>(window, name).RaiseEvent(new RoutedEventArgs(Button.ClickEvent)); Settle(); }
-    // Where a click selects the item as this kind (issue 11). Here the turn shares its id with a colliding pending proposal,
-    // which the Timeline draws as an area in its rule lane; where that area reaches over the turn's mark, a click there selects
-    // the proposal, by the same id. So the place is the first in the turn's own hit area, centre first, where the Timeline
-    // resolves a click to this id and this kind, once two settled frames agree on it.
-    private static Point ClickablePoint(TimelineCanvas timeline, string id, ReplaySelectionKind kind)
-    {
-        Point? last = null;
-        for (var attempt = 0; attempt < 20; attempt++)
-        {
-            Settle();
-            Point? found = null;
-            if (timeline.BoundsOf(id) is { } area)
-                foreach (var y in new[] { 0.5, 0.3, 0.7, 0.15, 0.85 })
-                    foreach (var x in new[] { 0.5, 0.3, 0.7, 0.15, 0.85, 0.05, 0.95 })
-                    {
-                        var point = new Point(area.X + area.Width * x, area.Y + area.Height * y);
-                        if (timeline.SelectionAt(point) == (id, kind)) { found = point; goto Found; }
-                    }
-            Found:
-            if (found is not null && found == last) return found.Value;
-            last = found;
-        }
-        Assert.True(last.HasValue, "No place in " + id + "'s own area selects it: another mark covers all of it.");
-        return last!.Value;
-    }
-
     private static void Settle() { Dispatcher.UIThread.RunJobs(); AvaloniaHeadlessPlatform.ForceRenderTimerTick(); }
     private static void Save(Window window, string name)
     {

@@ -205,7 +205,10 @@ public sealed partial class HandoffHostTests
             Assert.False(disposal.IsCompleted);
             await Assert.ThrowsAsync<ObjectDisposedException>(() => f.Service.ObserveFileAsync(attempt, FileFact()));
             release.TrySetResult();
-            await Assert.ThrowsAnyAsync<OperationCanceledException>(() => original);
+            // No late success. Disposal marks the service closed at once and cancels its operations a moment later, so the original
+            // fails as cancelled or, on a slow machine (GitHub's macOS runner), as disposed; either way nothing late is saved.
+            var failure = await Record.ExceptionAsync(() => original);
+            Assert.True(failure is OperationCanceledException or ObjectDisposedException, "The original ended with " + (failure?.GetType().Name ?? "success") + ".");
             await disposal.WaitAsync(TimeSpan.FromSeconds(30));
             Assert.Single(f.Ledger.Events, saved => saved.Event.Kind == SceneKind.FileWritten);
         }

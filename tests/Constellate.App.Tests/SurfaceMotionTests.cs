@@ -283,8 +283,8 @@ public sealed class SurfaceMotionTests
             Assert.True(result.IsVisible && result.IsEnabled);
             Assert.NotNull(result.Transitions);
             controller.Step(-1); Settle();
-            Assert.True(result.IsVisible);
-            Assert.False(result.IsEnabled || result.IsHitTestVisible);
+            // Fading out, or already faded where the machine is slow (seen on GitHub's macOS runner): never clickable on the way.
+            Assert.False(result.IsVisible && (result.IsEnabled || result.IsHitTestVisible));
 
             controller.Seek(13); Settle();
             Assert.False(result.IsVisible);
