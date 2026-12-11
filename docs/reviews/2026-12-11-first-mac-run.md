@@ -48,6 +48,30 @@ On the branch `fix/macos-live`.
   Windows PowerShell 5.1.
 - **Windows**: see [the full run](#the-full-windows-run).
 
+### The full Windows run
+
+Every test project, one after another, on the owner's PC, on `3b11f50` (before the review's changes), 11 December
+01:08 to 02:39. Another project's tests ran on the same PC at the time, and each project took 2 to 5 minutes longer
+than on 9 December.
+
+```text
+Constellate.Budget.Tests:         Passed: 248, Failed: 0
+Constellate.Checks.Tests:         Passed: 31, Failed: 0
+Constellate.Contracts.Tests:      Passed: 486, Failed: 0
+Constellate.Memory.Tests:         Passed: 59, Failed: 0
+Constellate.Mind.Host.Tests:      Passed: 491, Failed: 0
+Constellate.Mind.Tests:           Passed: 6, Failed: 0
+Constellate.Recorder.Ahp.Tests:   Passed: 591, Failed: 0
+Constellate.Recorder.Hooks.Tests: Passed: 1046, Failed: 4, Skipped: 19
+Constellate.Store.Relate.Tests:   Passed: 374, Failed: 1
+Constellate.App.Tests:            Passed: 1055, Failed: 3, Skipped: 9
+```
+
+Of the 8 that failed, one was this change's own (the platform-layer rule, fixed by the review's changes). The other
+7 timed out or were not confirmed in time, and none failed on the Mac. On the final commit, each was run again with
+the tests the review's changes touch and the tests that read these docs: the hooks tests (483 passed, 5 skipped),
+the store's publisher tests (25 passed), the handover tests (23 passed) and 124 app tests (2 skipped). None failed.
+
 ## Review
 
 An agent that did not write the change read the diff and the evidence. Its points, all taken:
