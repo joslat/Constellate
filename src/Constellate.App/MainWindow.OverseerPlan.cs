@@ -171,13 +171,19 @@ public sealed partial class MainWindow
                 Detail("The latest PLAN.md was written by a session Constellate did not start. Read its step before you send it.",
                     name: "OverseerPlanOutside");
             Detail(draft.Prompt, name: "OverseerPlanDraft");
+            if (workspace.FileCaptureStopped(session.Id) is not null)
+                Detail("File recording stopped for this session, so this draft may be built on an older PLAN.md than the one on disk. " +
+                    "Read the plan before you send it.", name: "OverseerPlanCaptureStopped");
             AddControl("Send", "OverseerPlanSend", () => SendOverseerPlan(workspace, session, standing: false));
             if (alert is not null && stop.Failure is null && !plan.WrittenOutside)
             {
-                // The Overseer stopped and asks you (8 December): Continue is your new permission for this session.
-                AddControl("Continue", "OverseerPlanContinue", () => ContinueOverseer(session.Id));
+                // The Overseer stopped and asks you (8 December): Continue is your new permission for this session. Not when the
+                // session's file recording stopped: the Overseer could not see the plan any better after a Continue (issue 2).
+                var blind = alert.Reason == CaptureStopped;
+                if (!blind) AddControl("Continue", "OverseerPlanContinue", () => ContinueOverseer(session.Id));
                 AddControl("Take over", "OverseerPlanTakeOver", () => TakeOverFromOverseer(session.Id));
-                Detail("Send sends this message once. Continue lets the Overseer keep this session going again, as Keep going does; " +
+                Detail(blind ? "Send sends this message once. Take over leaves the next message to you."
+                    : "Send sends this message once. Continue lets the Overseer keep this session going again, as Keep going does; " +
                     "Take over leaves the next message to you.");
             }
             else if (stop.Failure is null && !plan.WrittenOutside && !sentByItself)

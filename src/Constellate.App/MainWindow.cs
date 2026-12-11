@@ -871,6 +871,8 @@ public sealed partial class MainWindow : Window
         Detail(HarnessPresentation.Name(session.Harness));
         Detail("Started " + ReplayTime.Format(session.Started));
         FullDetail("Ended: " + ReplayTime.Format(session.Ended));
+        if (!_controller.IsReplay && !BrowsingArchive && _workspace?.FileCaptureStopped(session.Id) is { } captureStop)
+            Detail(CaptureStoppedLine(session.Name, captureStop), name: "SessionCaptureStopped");
         if (session.Task is { } task && _controller.Scene.TaskBriefs.TryGetValue(task, out var brief))
         {
             FullDetail("Task id: " + task);
