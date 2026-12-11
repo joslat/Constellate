@@ -315,7 +315,7 @@ tools, use `winget uninstall` with the same ids.
 
 ## On a Mac or Linux
 
-Live mode has run only on Windows. What runs elsewhere today:
+Live mode is tested on Windows. On a Mac it has run once, on 11 December 2026, with v0.1.2. What runs elsewhere today:
 
 - **Paths 1 to 3** of [Setup and run](../README.md#setup-and-run). The explorer runs in any browser. The `relate`
   lines run in bash or zsh; `pwsh tools/relate/Get-Relate.ps1` fetches the pinned Relate 1.0.1 for macOS on either
@@ -327,13 +327,15 @@ Live mode has run only on Windows. What runs elsewhere today:
   ([host requirements](reviews/2026-12-03-relate-binary-host-requirements.md)).
 - **The app's window** opened on GitHub's macOS and Linux runners on 9 December, replaying the recorded run
   ([macOS](images/app/window-macos-2026-12-09.png), [Linux](images/app/window-linux-2026-12-09.png)); the Mac bundle,
-  for both chips, opened its window there when launched as Finder launches it. Not yet on a person's own Mac. The macOS
+  for both chips, opened its window there when launched as Finder launches it. On 11 December the macOS download also
+  opened on a real Mac, a rented Mac mini with macOS 27. The macOS
   and Linux downloads are on the release page, each with its own `START-HERE.txt`; the macOS ones are signed ad hoc and
   not notarised, so in the extracted folder run `xattr -dr com.apple.quarantine .` then `open Constellate.app`. Few
   people have opened them on their own computer yet: [the testing guide](beta-testing.md) says what to try, and the
   [report form](https://github.com/joslat/Constellate/issues/new?template=tried-it.yml) takes the run log
   (`~/Library/Logs/Constellate` on a Mac, `~/.local/state/constellate/logs` on Linux) if you can.
-- **Live mode** has run only on Windows.
+- **Live mode** ran one session on that rented Mac on 11 December, with the fix in v0.1.2. Sign Claude Code in from the
+  Mac's own Terminal first ([the testing guide](beta-testing.md#6-live-mode-optional) says why). Not yet on Linux.
 
 ## What was verified
 

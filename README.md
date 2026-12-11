@@ -315,8 +315,8 @@ Five ways in. Each needs more than the one before it, starting with nothing. A d
 the [release page](https://github.com/joslat/Constellate/releases/latest), for Windows, macOS (both chips) and Linux.
 It is self-contained, with the pinned Relate binary and the recorded run, and a `START-HERE.txt` for each system
 ([Download and run](docs/setup-windows.md#download-and-run)). Each download's recorded run was checked on the system
-that built it. Live mode needs Windows today; on a Mac or Linux, see
-[what runs there today](docs/setup-windows.md#on-a-mac-or-linux). **Have a Mac or a Linux PC?** Few people have opened
+that built it. Live mode is tested on Windows; on a Mac it has run once, on 11 December, with v0.1.2. On a Mac or
+Linux, see [what runs there today](docs/setup-windows.md#on-a-mac-or-linux). **Have a Mac or a Linux PC?** Few people have opened
 those downloads on their own computer yet: the [testing guide](docs/beta-testing.md) says what to try in twenty minutes and
 which log to send.
 
