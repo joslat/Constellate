@@ -48,9 +48,37 @@ public sealed class StandardCliRunTests
             Assert.DoesNotContain(args, value => value.StartsWith("model_provider", StringComparison.Ordinal) ||
                 value.StartsWith("openai_base_url", StringComparison.Ordinal) || value.StartsWith("chatgpt_base_url", StringComparison.Ordinal));
             Assert.DoesNotContain(args, value => value is "--profile" or "--provider" or "--api-key" or "--base-url" or "--local" or "--oss");
-            Assert.All(start.Environment.Keys, name => Assert.Contains(name, new[] { "PATH", "SystemRoot", "WINDIR", "TEMP", "TMP", "USERPROFILE", "HOME", "APPDATA", "LOCALAPPDATA", "PROGRAMDATA", "CODEX_HOME", StandardCliLaunch.ConnectionVariable, StandardCliLaunch.TokenVariable }, StringComparer.OrdinalIgnoreCase));
+            // Pinned here, not read from the product: a name added to the launch's list must be added here too, on purpose.
+            Assert.All(start.Environment.Keys, name => Assert.Contains(name, new[] { "PATH", "SystemRoot", "WINDIR", "TEMP", "TMP", "TMPDIR",
+                "USERPROFILE", "HOME", "USER", "LOGNAME", "APPDATA", "LOCALAPPDATA", "PROGRAMDATA", "CODEX_HOME", "DOTNET_ROOT", "DOTNET_ROOT_X64",
+                StandardCliLaunch.ConnectionVariable, StandardCliLaunch.TokenVariable }, StringComparer.OrdinalIgnoreCase));
         }
         if (!OperatingSystem.IsWindows()) Assert.Equal(UnixFileMode.UserRead | UnixFileMode.UserWrite | UnixFileMode.UserExecute, File.GetUnixFileMode(launch.Directory));
+    }
+
+    [Fact]
+    public async Task LaunchKeepsTheNamesMacOsNeedsToFindTheUsersSignIn()
+    {
+        // Claude Code on macOS finds its sign-in in the login Keychain by user name: without USER it reports "Not logged in".
+        var launch = await PrepareAsync(StandardCliHarness.ClaudeCode, "fail");
+        var start = launch.StartInfo();
+        foreach (var name in new[] { "USER", "LOGNAME", "TMPDIR" })
+            if (Environment.GetEnvironmentVariable(name) is { } value) Assert.Equal(value, start.Environment[name]);
+        Assert.Contains("USER", StandardCliLaunch.OsEnvironmentNames);
+        Assert.DoesNotContain(StandardCliLaunch.OsEnvironmentNames, name => name.Contains("KEY", StringComparison.OrdinalIgnoreCase) || name.Contains("TOKEN", StringComparison.OrdinalIgnoreCase));
+    }
+
+    [Fact]
+    public async Task LaunchKeepsWhereDotnetIsSoADotnetProgramTheSessionRunsStarts()
+    {
+        // With .NET in ~/.dotnet (dotnet-install.sh; GitHub's macOS and Linux runners) a .NET program finds it only through DOTNET_ROOT.
+        var launch = await PrepareAsync(StandardCliHarness.ClaudeCode, "fail");
+        var start = launch.StartInfo();
+        foreach (var name in new[] { "DOTNET_ROOT", "DOTNET_ROOT_X64" })
+        {
+            Assert.Contains(name, StandardCliLaunch.OsEnvironmentNames);
+            if (Environment.GetEnvironmentVariable(name) is { } value) Assert.Equal(value, start.Environment[name]);
+        }
     }
 
     [Theory]

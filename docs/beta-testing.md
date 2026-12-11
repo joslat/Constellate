@@ -1,7 +1,9 @@
 # Help test Constellate on a Mac or Linux
 
-Constellate runs live on Windows today. The Mac and Linux downloads were built and checked on GitHub's machines,
-and the app's window opened on GitHub's Mac. But few people have opened them on their own computer yet. Twenty
+Constellate runs live on Windows today. The Mac and Linux downloads were built and checked on GitHub's machines.
+On 10 and 11 December the Mac download also ran on a rented Mac mini with macOS 27. The recorded run worked, and so
+did one live session, after a fix that ships in v0.1.2. But few people have opened the downloads on their own
+computer yet. Twenty
 minutes of your time tells me what works, and "it worked" is as useful a report as "it broke". Thank you.
 
 You need a Mac with macOS 14 or newer (Apple silicon or Intel), or Linux x64 with glibc 2.39 or newer, ICU and
@@ -19,16 +21,39 @@ From the [release page](https://github.com/joslat/Constellate/releases/latest), 
 
 `SHA256SUMS.txt` beside them holds each file's checksum.
 
+Safari unzips a download by itself and deletes the zip, so there is nothing left to check. To check the file,
+download it in Terminal instead and check it before you unzip it (for an Intel Mac, use `osx-x64`):
+
+```bash
+curl -LO https://github.com/joslat/Constellate/releases/latest/download/Constellate-osx-arm64.zip
+curl -LO https://github.com/joslat/Constellate/releases/latest/download/SHA256SUMS.txt
+grep Constellate-osx-arm64.zip SHA256SUMS.txt | shasum -a 256 -c
+```
+
+It should print `Constellate-osx-arm64.zip: OK`. Or, in Safari's settings, under General, turn off
+**Open "safe" files after downloading** before you download.
+
 ## 2. Open it
 
-**On a Mac.** Double-click the zip to unzip it. The app is signed ad hoc and not notarised by Apple, so macOS blocks
-a plain double-click the first time. In Terminal, type `cd` and a space, drag the unzipped folder onto the window,
-press Return, then:
+**On a Mac.** Unzip the download if Safari has not done it already. The app is signed ad hoc and not notarised by
+Apple, so macOS blocks a plain double-click the first time. In Terminal, type `cd` and a space, drag the unzipped
+folder onto the window, press Return, then:
 
 ```bash
 xattr -dr com.apple.quarantine .
 open Constellate.app
 ```
+
+macOS may ask once if Terminal can open files in your Downloads folder: allow it. This way needs no password.
+
+Without Terminal, on macOS 15 and later:
+
+1. Double-click **Constellate.app** and click **Done** on the warning.
+2. Open **System Settings > Privacy & Security** and click **Open Anyway**.
+3. Click **Open Anyway** again in the next dialog.
+4. Enter an administrator's password.
+
+On 10 December this way was followed up to the password, not further.
 
 **On Linux:**
 
@@ -86,15 +111,19 @@ A crash report and the system log can name your Mac's user and other programs. R
 
 ## 6. Live mode (optional)
 
-Only if you use Claude Code. Live mode has never run on a Mac, so how far it gets is the news. It also needs Claude
-Code signed in (`claude`, then `/login`), Git and the .NET 10 SDK. In the folder:
+Only if you use Claude Code. Live mode has run on one Mac so far, so how far it gets on yours is the news. It needs
+Claude Code signed in, Git and the .NET 10 SDK.
+
+On a Mac, sign Claude Code in from the Mac's own Terminal (`claude`, then `/login`), and start live mode there too.
+Claude Code keeps the sign-in in your login Keychain, so over SSH it shows as signed out. Git comes with Apple's
+Command Line Tools: if Git is missing, run `xcode-select --install`. In the folder:
 
 ```bash
 ./constellate --live
 ```
 
-It says what is missing, or opens the app and asks for a workspace: a Git folder of yours, or a new, empty one. The
-sessions use the account Claude Code is signed in with.
+It checks Git, .NET and that Claude Code is signed in, and says what is missing. Or it opens the app and asks for a
+workspace: a Git folder of yours, or a new, empty one. The sessions use the account Claude Code is signed in with.
 
 ## 7. Send it
 

@@ -76,8 +76,9 @@ internal sealed partial class DesktopOpening
             catch (OperationCanceledException) when (cancellation.IsCancellationRequested) { }
             catch (Exception error) when (error is not OutOfMemoryException)
             {
+                // A folder is read with Git: when Git itself does not answer, the chooser says so instead (GitCheck).
                 feedback.Text = createNew ? "Choose an existing local parent folder and an unused workspace name."
-                    : "Choose the root folder of a local Git repository.";
+                    : await GitCheck.SurelyMissingAsync(cancellation) ? GitCheck.WhatToDo : "Choose the root folder of a local Git repository.";
             }
             finally
             {

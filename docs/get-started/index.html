@@ -82,12 +82,14 @@
             (Apple silicon) or <code>Constellate-osx-x64.zip</code> (Intel). They are signed ad hoc, not notarised, so the
             first time, open the app from Terminal in the extracted folder: <code>xattr -dr com.apple.quarantine .</code> then
             <code>open Constellate.app</code>. <code>Constellate-linux-x64.tar.gz</code>: <code>./constellate</code>.
-            Live mode has not run on a Mac or on Linux yet. To try it anyway: <code>./constellate --live</code> (the
+            Live mode ran on a Mac for the first time on 11 December 2026: one session on a rented Mac mini, with a fix
+            that ships in v0.1.2. It has not run on Linux yet. To try it, sign Claude Code in from the Mac's own Terminal
+            (<code>claude</code>, then <code>/login</code>), then run <code>./constellate --live</code> there (the
             <a href="https://github.com/joslat/Constellate/blob/main/docs/beta-testing.md">testing guide</a> says what to look for).</li>
         </ul>
         <p class="help-test"><strong>Have a Mac or a Linux PC? Help test.</strong> The macOS and Linux downloads were built
-          and checked on GitHub's machines, and the app's window opened on GitHub's Mac, but few people have opened them
-          on their own computer yet. If you have twenty minutes, the <a href="https://github.com/joslat/Constellate/blob/main/docs/beta-testing.md">testing guide</a> says what to try, and the <a href="https://github.com/joslat/Constellate/issues/new?template=tried-it.yml">report form</a> takes the run log
+          and checked on GitHub's machines, and the macOS one on a rented Mac, but few people have opened them on their
+          own computer yet. If you have twenty minutes, the <a href="https://github.com/joslat/Constellate/blob/main/docs/beta-testing.md">testing guide</a> says what to try, and the <a href="https://github.com/joslat/Constellate/issues/new?template=tried-it.yml">report form</a> takes the run log
           (<code>~/Library/Logs/Constellate</code> on a Mac, <code>~/.local/state/constellate/logs</code> on Linux). It
           holds no keys, prompts or file contents, and your home folder shows as <code>~</code>.</p>
         <p>Going live also needs Claude Code signed in, Git and the .NET 10 SDK. <code>START-HERE.txt</code> in each

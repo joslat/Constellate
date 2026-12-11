@@ -38,8 +38,9 @@ window, Fontconfig (libfontconfig1 on Ubuntu and Debian).
 
     ./constellate --live
 
-   It finds the three tools, says what is missing, and opens Constellate, which asks for the workspace: a Git
-   folder of yours, or a new, empty one. The sessions run on the account Claude Code is signed in with.
+   It finds the three tools, checks that Claude Code is signed in, says what is missing, and opens Constellate,
+   which asks for the workspace: a Git folder of yours, or a new, empty one. The sessions run on the account
+   Claude Code is signed in with.
 
 
 What is here

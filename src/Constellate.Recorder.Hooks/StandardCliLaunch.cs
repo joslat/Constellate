@@ -329,10 +329,21 @@ public sealed class StandardCliLaunch
         return start;
     }
 
+    // USER, LOGNAME and TMPDIR are what macOS needs to find a user's own things: Claude Code keeps its sign-in in the login
+    // Keychain there, not in a file, and with HOME and PATH alone it reports "Not logged in" (the first live run on a Mac,
+    // 11 December 2026: env -i HOME PATH claude auth status -> loggedIn false; with USER added -> true). None of the three is a secret.
+    // DOTNET_ROOT and DOTNET_ROOT_X64 say where .NET is when it is not in the system's own folder: installed with dotnet-install.sh
+    // into ~/.dotnet, as on that Mac and on GitHub's macOS and Linux runners. Without them a built .NET program the session runs
+    // stops with "You must install .NET to run this application." (exit 131): the tests' stand-in Claude Code is one, which is why
+    // the live-workspace tests failed on macOS in CI with "Live workspace cleanup was not fully confirmed."
+    internal static readonly string[] OsEnvironmentNames =
+        ["PATH", "SystemRoot", "WINDIR", "TEMP", "TMP", "TMPDIR", "USERPROFILE", "HOME", "USER", "LOGNAME", "APPDATA", "LOCALAPPDATA", "PROGRAMDATA", "CODEX_HOME",
+            "DOTNET_ROOT", "DOTNET_ROOT_X64"];
+
     private static void OsEnvironment(ProcessStartInfo start)
     {
         start.Environment.Clear();
-        foreach (var name in new[] { "PATH", "SystemRoot", "WINDIR", "TEMP", "TMP", "USERPROFILE", "HOME", "APPDATA", "LOCALAPPDATA", "PROGRAMDATA", "CODEX_HOME" })
+        foreach (var name in OsEnvironmentNames)
             if (Environment.GetEnvironmentVariable(name) is { } value) start.Environment[name] = value;
     }
 

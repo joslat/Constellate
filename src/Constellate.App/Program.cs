@@ -75,6 +75,8 @@ public static class Program
             try { cancellation.Cancel(); } catch (AggregateException) { /* The retained operation still owns its cancellation and close. */ }
         };
         Console.CancelKeyPress += cancel;
+        // SIGTERM and SIGHUP take the same path as Ctrl+C on macOS and Linux (StopSignals).
+        using var stopSignals = new StopSignals(cancellation);
         try
         {
             if (launch.Mode == AppLaunchMode.RunLiveCohort)
@@ -220,6 +222,7 @@ public static class Program
         catch (LiveWorkspaceStartupException error) when (live is null)
         {
             errors.WriteLine(error.Message);
+            if (error.Failure == LiveStartupFailure.GitUnavailable) errors.WriteLine(GitCheck.WhatToDo);
             if (error.Data["LiveCleanupConfirmed"] is false)
                 errors.WriteLine("Owned workspace cleanup was not fully confirmed.");
             completeLiveFailure?.Invoke(error);

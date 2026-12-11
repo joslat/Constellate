@@ -44,8 +44,9 @@ C:\Constellate, the app is C:\Constellate\Constellate-win-x64\Constellate.exe.
    Open a new window after installing, so that the new commands are found.
 
    Double-click Start-Live.cmd. Windows asks once whether to run it, because it came from the internet. It finds
-   the three tools, says what is missing, and opens Constellate, which asks for the workspace: a Git folder of
-   yours, or a new, empty one. The sessions run on the account Claude Code is signed in with.
+   the three tools, checks that Claude Code is signed in, says what is missing, and opens Constellate, which asks
+   for the workspace: a Git folder of yours, or a new, empty one. The sessions run on the account Claude Code is
+   signed in with.
 
    What to click, step by step: https://github.com/joslat/Constellate/blob/main/docs/setup-windows.md
 

@@ -16,10 +16,16 @@ START-HERE.txt) onto the Terminal window, press Return, then:
     xattr -dr com.apple.quarantine .
     open Constellate.app
 
+macOS may ask once if Terminal can open files in your Downloads folder: allow it. This way needs no password.
+
 Without Terminal: on macOS 14, right-click (or Control-click) Constellate.app, choose Open, then Open in the
-dialog. On macOS 15 and later, double-click it, click Done on the warning, then in System Settings > Privacy &
-Security click "Open Anyway" and confirm. This way was not tried with the Relate binary inside the app; if the
-window then says that Relate is unavailable, use the Terminal lines above.
+dialog. On macOS 15 and later:
+  1. Double-click Constellate.app and click Done on the warning.
+  2. Open System Settings > Privacy & Security and click "Open Anyway".
+  3. Click "Open Anyway" again in the next dialog.
+  4. Enter an administrator's password.
+On 10 December 2026 this way was followed on macOS 27 up to the password, not further. If the window then says
+that Relate is unavailable, use the Terminal lines above.
 
 
 1. The recorded run. No account, no key, no model.
@@ -42,14 +48,20 @@ window then says that Relate is unavailable, use the Terminal lines above.
 
 2. Live, with your own Claude Code.
 
-   Live mode also needs Claude Code installed and signed in (run claude, then /login), Git, and the .NET 10 SDK,
-   because the app starts Claude Code sessions in a Git workspace, builds the code they write, and starts its
-   tool server with dotnet. In Terminal, in this folder:
+   Live mode also needs Claude Code installed and signed in, Git, and the .NET 10 SDK, because the app starts
+   Claude Code sessions in a Git workspace, builds the code they write, and starts its tool server with dotnet.
+
+   Sign Claude Code in from the Mac's own Terminal: run claude, then /login. Claude Code keeps the sign-in in
+   your login Keychain, so over SSH it shows as signed out. Start live mode from the Mac's own Terminal too.
+   Git comes with Apple's Command Line Tools: if Git is missing, run xcode-select --install.
+
+   In Terminal, in this folder:
 
     ./constellate --live
 
-   It finds the three tools, says what is missing, and opens Constellate, which asks for the workspace: a Git
-   folder of yours, or a new, empty one. The sessions run on the account Claude Code is signed in with.
+   It checks the three tools and that Claude Code is signed in, says what is missing, and opens Constellate,
+   which asks for the workspace: a Git folder of yours, or a new, empty one. The sessions run on the account
+   Claude Code is signed in with.
 
 
 What is here
