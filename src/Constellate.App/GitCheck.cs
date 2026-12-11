@@ -13,11 +13,11 @@ internal static class GitCheck
 {
     internal static readonly TimeSpan Limit = TimeSpan.FromSeconds(10);
 
-    /// <summary>What to do when Git does not answer, for this system.</summary>
-    /// <summary>What to do when --workspace names a folder that is not a Git repository's root (issue 6): the chooser's own words.</summary>
-    internal const string NotARepository = "--workspace needs the root folder of a local Git repository. For a new project, start " +
-        "Constellate without --workspace and choose Create workspace.";
+    /// <summary>What to do when --workspace names a folder that is in no Git repository (issue 6), as the chooser says it.</summary>
+    internal const string NotARepository = "--workspace needs a folder of a local Git repository, and this one is not in one. For a new " +
+        "project, start Constellate without --workspace and choose Create workspace.";
 
+    /// <summary>What to do when Git does not answer, for this system.</summary>
     internal static string WhatToDo => Platform.Current.Kind switch
     {
         SystemKind.MacOS => "Live mode needs Git, and Git did not answer. On a Mac it comes with Apple's Command Line Tools: " +

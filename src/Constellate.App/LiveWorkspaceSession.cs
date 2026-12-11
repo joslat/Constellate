@@ -125,6 +125,13 @@ public sealed partial class LiveWorkspaceSession : IAsyncDisposable
         LoadKeptChats();
     }
 
+    /// <summary>The folder can be read and has no .git entry, a folder or a worktree's file; false when it cannot be read.</summary>
+    private static bool HoldsNoGit(string folder)
+    {
+        try { return !Directory.EnumerateFileSystemEntries(folder, ".git").Any(); }
+        catch (Exception error) when (error is IOException or UnauthorizedAccessException or System.Security.SecurityException) { return false; }
+    }
+
     public static Task<LiveWorkspaceSession> OpenAsync(LiveWorkspaceOptions options, Action<Action> dispatch, CancellationToken ct = default)
         => OpenAsync(options, dispatch, CreateCodingOwner, ct);
 
@@ -168,8 +175,11 @@ public sealed partial class LiveWorkspaceSession : IAsyncDisposable
             var cancelled = error is OperationCanceledException && ct.IsCancellationRequested;
             var gitMissing = !cancelled && await GitCheck.SurelyMissingAsync(ct).ConfigureAwait(false);
             if (gitMissing) RunLog.Warn("workspace", "git-unavailable", "Git did not answer: live mode needs it.");
-            // A folder named with --workspace that is not a Git repository's root: said as the chooser says it (issue 6).
-            var notRepository = !cancelled && !gitMissing && options.WorkspacePath is { } chosen && !Path.Exists(Path.Combine(chosen, ".git"));
+            // A folder named with --workspace that is in no Git repository: said as the chooser says it (issue 6). Only Git's own refusal
+            // (the discovery's Conflict), only for --workspace (the chooser checks its own choice), and only when the folder can be
+            // read and holds no .git: a folder that cannot be read, or a failure for another reason, keeps the general message.
+            var notRepository = !cancelled && !gitMissing && options.DesktopSelection is null && options.WorkspacePath is { } chosen &&
+                error is MindStoreException { Error: MindStoreError.Conflict } && HoldsNoGit(chosen);
             if (notRepository) RunLog.Warn("workspace", "not-a-repository", "The selected folder is not the root of a Git repository.", ("folder", folder));
             Exception reported = cancelled ? error : gitMissing
                 ? new LiveWorkspaceStartupException(LiveWorkspaceStage.Store, LiveStoreOperation.WorkspaceStorage, LiveStartupFailure.GitUnavailable)

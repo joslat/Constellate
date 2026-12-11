@@ -271,12 +271,13 @@ public sealed partial class WorkspaceCanvas(ReplayController controller, Action?
                 Target(new Rect(x - 75, snapshotY - 4, 195, snapshotTargetBottom - snapshotY + 4), session.Id, observation: SceneKind.SessionStarted);
             }
 
-            // Every file of a session sits at the same place, so one is named there: the one selected anywhere in the window, else the
-            // latest; the others are counted beside it. Names drawn one over another made one unreadable word (issue 5). In recorded
-            // order, so the latest file's ring and target are the top ones.
+            // Every file of a session sits at the same place, so one is named there: the one selected anywhere in the window, hovered
+            // or on the keyboard, else the latest; the session's other files (not their versions) are counted beside it. Names drawn one
+            // over another made one unreadable word (issue 5). In recorded order, so the latest file's ring and target are the top ones.
             var files = scene.Artifacts.Values.Where(file => file.Session == session.Id).OrderBy(file => file.ObservationSequence).ToArray();
-            var named = files.LastOrDefault(file => controller.LedgerSelection == file.Id || selectedPath.Contains(file.Id) || _hoveredNode == file.Id) ??
-                files.LastOrDefault();
+            var named = files.LastOrDefault(file => controller.LedgerSelection == file.Id || selectedPath.Contains(file.Id) || _hoveredNode == file.Id ||
+                IsFocused && _keyboardTarget?.Id == file.Id) ?? files.LastOrDefault();
+            var otherFiles = files.Select(file => file.Path).Distinct(StringComparer.Ordinal).Count() - 1;
             foreach (var artifact in files)
             {
                 var pathBrush = (selectedPath.Contains(artifact.Id) || _hoveredNode == artifact.Id) ? SelectionBrush : stale.Contains(session.Id) ? Night.Amber : Night.Secondary;
@@ -290,7 +291,7 @@ public sealed partial class WorkspaceCanvas(ReplayController controller, Action?
                     MarkOutline(context, artifact.Id, x, 427 + trailOffset, 12);
                     if (artifact == named)
                     {
-                        var file = NodeLabel(artifact.Id) + (files.Length > 1 ? " +" + (files.Length - 1).ToString(System.Globalization.CultureInfo.InvariantCulture) : "");
+                        var file = NodeLabel(artifact.Id) + (otherFiles > 0 ? " +" + otherFiles.ToString(System.Globalization.CultureInfo.InvariantCulture) : "");
                         _fileLabels.Add(file);
                         var fileText = LargerLabel(file, 10, primaryLabelScale, Night.Secondary, 180, mono: true)
                             ?? FormatText(file, 10, Night.Secondary, mono: true, width: 180, singleLine: true);
