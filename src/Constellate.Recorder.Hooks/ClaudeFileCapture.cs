@@ -47,7 +47,11 @@ internal sealed class ClaudeFileCapture : IAsyncDisposable
     private int enteredOperations;
     private bool unavailable;
     private string? lastFailure;
+    private ClaudeFileCaptureStop? stop;
     private bool disposed;
+
+    /// <summary>When and why this session's file recording stopped, once it has; null while it records (issue 2).</summary>
+    internal ClaudeFileCaptureStop? Stopped { get { lock (sync) return stop; } }
 
     internal ClaudeFileCapture(StandardCliBinding binding, ClaudeFileCapturePlan plan, ClaudeEventSink observe,
         CancellationToken runToken, Func<CancellationToken, Task>? requireContext = null,
@@ -66,7 +70,12 @@ internal sealed class ClaudeFileCapture : IAsyncDisposable
         lock (sync)
         {
             enteredOperations++;
-            if (disposed || calls.ContainsKey(id) || calls.Count >= ClaudeFileCaptureFiles.MaxVersions) { unavailable = true; return; }
+            if (disposed || calls.ContainsKey(id) || calls.Count >= ClaudeFileCaptureFiles.MaxVersions)
+            {
+                unavailable = true;
+                if (!disposed) stop ??= new(DateTimeOffset.UtcNow, calls.ContainsKey(id) ? "recorder:call" : "limit-versions", null, false, "pre", tool, null);
+                return;
+            }
             calls.Add(id, new(session, id, tool, input, ordinal));
         }
     }
@@ -77,7 +86,11 @@ internal sealed class ClaudeFileCapture : IAsyncDisposable
         {
             if (!calls.TryGetValue(id, out call)) return;
             if (disposed || call.Session != session || call.Returned != 0 || ordinal <= call.Started)
-            { call.Failed = unavailable = true; return; }
+            {
+                call.Failed = unavailable = true;
+                if (!disposed) stop ??= new(DateTimeOffset.UtcNow, "recorder:return", null, false, "post", call.Tool, null);
+                return;
+            }
             call.Returned = ordinal;
         }
         var phase = "capture-read";
@@ -129,7 +142,20 @@ internal sealed class ClaudeFileCapture : IAsyncDisposable
             ConfirmVersion(proof, saved);
         }
         catch (Exception error) when (error is not OutOfMemoryException)
-        { lock (sync) { call.Failed = true; unavailable = true; lastFailure ??= phase + ":" + error.GetType().Name + (recorder.LastFailure is null ? "" : ":" + recorder.LastFailure); } }
+        {
+            // The hook's own reason when it stopped the recording (capture.failure.json), else where the recorder refused.
+            var hook = runToken.IsCancellationRequested ? null
+                : await ClaudeFileCaptureFailure.ReadAsync(plan.Configuration.Directory, CancellationToken.None).ConfigureAwait(false);
+            var stopped = hook is not null
+                ? new ClaudeFileCaptureStop(hook.At, hook.Stage, hook.Exception, hook.TimedOut, hook.Phase, hook.Tool, hook.Ordinal)
+                : new ClaudeFileCaptureStop(DateTimeOffset.UtcNow, "recorder:" + phase, error.GetType().Name, false, null, call.Tool, null);
+            lock (sync)
+            {
+                call.Failed = true; unavailable = true;
+                lastFailure ??= phase + ":" + error.GetType().Name + (recorder.LastFailure is null ? "" : ":" + recorder.LastFailure);
+                if (!disposed && !runToken.IsCancellationRequested) stop ??= stopped;
+            }
+        }
     }
     private async Task<IReadOnlyList<ClaudeFileBoundaryRow>> ReadCaptureAsync(CancellationToken ct, bool preHostPublication = false)
     {
