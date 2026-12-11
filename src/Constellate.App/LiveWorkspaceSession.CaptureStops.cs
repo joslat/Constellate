@@ -14,8 +14,18 @@ public sealed partial class LiveWorkspaceSession
 {
     private Task? earlierCaptureStops;
 
-    /// <summary>Completes when the earlier runs' stops have been read and recorded, or could not be; for tests.</summary>
+    /// <summary>Completes when the earlier runs' stops have been read and recorded, or could not be. It never faults.</summary>
     internal Task EarlierCaptureStopsRead => earlierCaptureStops ?? Task.CompletedTask;
+
+    /// <summary>
+    /// Before a kept chat's session is opened again, to continue or end it: the reading of earlier stops opens task sessions under
+    /// their owner names while it records, and the same session cannot be opened twice.
+    /// </summary>
+    private async Task AwaitEarlierCaptureStopsAsync()
+    {
+        try { await EarlierCaptureStopsRead.ConfigureAwait(false); }
+        catch (Exception error) when (error is not OutOfMemoryException) { }
+    }
 
     /// <summary>Begins beside the window and never fails the opening; the ledger's reader shows what it records.</summary>
     private void StartEarlierCaptureStops()

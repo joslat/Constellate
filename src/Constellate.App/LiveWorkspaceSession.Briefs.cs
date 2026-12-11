@@ -364,6 +364,7 @@ public sealed partial class LiveWorkspaceSession
             if (!await storage.MatchesAsync(selection, token).ConfigureAwait(false))
                 throw new InvalidDataException("The selected workspace identity changed before launch.");
             // A continued chat gets a fresh credential on its own ledger session. No task is saved and no session is created.
+            if (request is null) await AwaitEarlierCaptureStopsAsync().ConfigureAwait(false);
             opened = request is not null
                 ? await host!.OpenTaskSessionAsync(request.Task, token, ruleReadOnly: ruleReadOnly).ConfigureAwait(false)
                 : host!.ReopenTaskSession(task, resume!.Session, ruleReadOnly);

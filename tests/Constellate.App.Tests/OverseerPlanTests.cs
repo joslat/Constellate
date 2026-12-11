@@ -265,6 +265,18 @@ public sealed class OverseerPlanTests(ITestOutputHelper output)
         work.Inspect(work.Controller.Scene.Sessions[session.Id]);
         Assert.Equal("File recording stopped at " + ReplayTime.Format(stop.Stop.At, seconds: true) +
             ": the file hook could not record a change. Files the process wrote after this are not in the ledger.", work.Named("SessionRecordedCaptureStop"));
+        // Filed late, at its own time: the clock does not go back to it, and the chat shows it where it happened, before the plan
+        // the session wrote after it, not at the bottom.
+        Assert.True(work.Controller.Scene.At >= work.Controller.Scene.Sessions[session.Id].Ended);
+        // A click on the Timeline's mark, with the Conversation showing, goes to the stop's own row.
+        Assert.Equal(((string, (SceneKind, string)?)?)(session.Id, (SceneKind.FileCaptureStopped, stop.Source)),
+            ConversationTarget.Find(work.Controller, session.Id, ReplaySelectionKind.LedgerItem, SceneKind.FileCaptureStopped, stop.Source));
+        work.Controller.OpenConversationAt(session.Id, (SceneKind.FileCaptureStopped, stop.Source));
+        Settle();
+        var stopRow = work.Window.GetLogicalDescendants().OfType<Button>().Single(row => row.Classes.Contains(MainWindow.CaptureStopRowClass));
+        var rows = Assert.IsAssignableFrom<Panel>(stopRow.Parent).Children.ToList();
+        var planRow = rows.OfType<Button>().First(row => row.Content is TextBlock { Text: "PLAN.md" });
+        Assert.True(rows.IndexOf(stopRow) < rows.IndexOf(planRow), "the stop's row comes before the plan written after it");
 
         // Once: opened again, the marker is found again and adds nothing.
         await work.ReopenAsync();

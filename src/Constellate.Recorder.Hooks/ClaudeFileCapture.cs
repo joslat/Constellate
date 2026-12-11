@@ -147,15 +147,11 @@ internal sealed class ClaudeFileCapture : IAsyncDisposable
         {
             // A stop for the rest of the process only when the hook refused (capture.failed), with its own reason when it wrote one,
             // or when the recorder can take no more. Anything else refused this one change only.
+            // The hook's stop is read as a reopen reads it (ClaudeFileCaptureStops), so the live record and a reopen name the same stop.
             ClaudeFileCaptureStop? stopped = null;
             if (!runToken.IsCancellationRequested)
-            {
-                var hookStopped = Path.Exists(Path.Combine(plan.Configuration.Directory, "capture.failed"));
-                if (hookStopped && await ClaudeFileCaptureFailure.ReadAsync(plan.Configuration.Directory, CancellationToken.None).ConfigureAwait(false) is { } hook)
-                    stopped = new(hook.At, hook.Stage, hook.Exception, hook.TimedOut, hook.Phase, hook.Tool, hook.Ordinal);
-                else if (hookStopped || recorder.Unavailable)
-                    stopped = new(DateTimeOffset.UtcNow, hookStopped ? "hook" : "recorder", error.GetType().Name, false, null, call.Tool, null);
-            }
+                stopped = await ClaudeFileCaptureStops.FromCaptureFolderAsync(plan.Configuration.Directory, CancellationToken.None).ConfigureAwait(false) ??
+                    (recorder.Unavailable ? new(DateTimeOffset.UtcNow, "recorder", error.GetType().Name, false, null, call.Tool, null) : null);
             lock (sync)
             {
                 call.Failed = true; unavailable = true;

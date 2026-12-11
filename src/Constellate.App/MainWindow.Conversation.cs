@@ -230,22 +230,28 @@ public sealed partial class MainWindow
         foreach (var file in scene.Artifacts.Values.Where(file => file.Session == session.Id))
             lines.Add((file.ObservationSequence, (SceneKind.FileWritten, file.Id), LinkSignature(file.Path, file.Id),
                 () => SystemRow(Link(file.Path, file.Id, SceneKind.FileWritten))));
-        // Where recording stopped (issue 2), in its recorded place, in the warning colour; it opens the session in the Inspector.
-        foreach (var stop in scene.CaptureStops.Where(stop => stop.Session == session.Id))
-        {
-            var said = RecordedCaptureStopLine(stop.Stop);
-            lines.Add((stop.Sequence, (SceneKind.FileCaptureStopped, stop.Source), LinkSignature(said, stop.Source), () =>
-            {
-                var row = SystemRow(Link(said, session.Id, SceneKind.FileCaptureStopped));
-                row.Name = "ConversationCaptureStop";
-                row.Foreground = Night.Amber;
-                return row;
-            }));
-        }
         // Each recorded tool call folded to one line, in the order the calls were made, as far as this window knows its process runs.
         foreach (var call in _controller.ToolCalls.For(session.Id))
             lines.Add((call.CalledSequence, (SceneKind.ToolCalled, call.Id), Signature("tool", call.State.ToString(), ToolCallPresentation.Line(call),
                 ToolCallPresentation.Tip(call), (ownsSession && !_controller.IsReplay).ToString()), () => ToolCallRow(call, ownsSession)));
+        // Where recording stopped (issue 2), in the warning colour; it opens the session in the Inspector. It is placed by its time:
+        // after the last of the session's own events at or before it, so a stop recorded late, on reopen, is not read as a later
+        // process's. Added after the tool calls, so it follows a row placed at the same event.
+        foreach (var stop in scene.CaptureStops.Where(stop => stop.Session == session.Id))
+        {
+            var said = RecordedCaptureStopLine(stop.Stop);
+            var place = _controller.Document.ProjectedEvents.TakeWhile(item => item.Seq <= scene.Seq)
+                .Where(item => item.Session == session.Id && item.Seq < stop.Sequence && item.At <= stop.Stop.At)
+                .Select(item => item.Seq).DefaultIfEmpty(stop.Sequence).Max();
+            lines.Add((place, (SceneKind.FileCaptureStopped, stop.Source), LinkSignature(said, stop.Source), () =>
+            {
+                var row = SystemRow(Link(said, session.Id, SceneKind.FileCaptureStopped));
+                // A class, not a name: the row is styled once it is made, and a styled element's name cannot be set.
+                row.Classes.Add(CaptureStopRowClass);
+                row.Foreground = Night.Amber;
+                return row;
+            }));
+        }
         // Added last, so that it follows every row the ledger had recorded when Claude Code was started again.
         if (!_controller.IsReplay && _workspace is { } resumeOwner)
             foreach (var after in resumeOwner.ChatContinuations(session.Id))
@@ -417,6 +423,9 @@ public sealed partial class MainWindow
             catch (Exception error) when (error is not OutOfMemoryException) { }
         }
     }
+
+    /// <summary>The class of the chat's row where a session's file recording stopped (issue 2).</summary>
+    internal const string CaptureStopRowClass = "chat-capture-stop";
 
     /// <summary>A row that is not words (a file, a check), centred between the bubbles and quieter than them.</summary>
     private static Button SystemRow(Button row)

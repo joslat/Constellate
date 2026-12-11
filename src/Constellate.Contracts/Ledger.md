@@ -753,7 +753,8 @@ process ran, and the ledger kept nothing of it, so a reopened workspace or a rep
 Claude Code. Its source is `claude-capture-stop:` and the 64 lowercase hex digits of the SHA-256 of the run's private folder
 name (`standard-cli-<32 hex>`), made only by `FileCaptureStopEvent.Identity`, so the live record and a later reopen name the
 same stop and a retry returns the first receipt. Envelope At is when the stop was observed: the time in the hook's record when
-it wrote one, else the time the hook wrote its `capture.failed` marker. The payload is one closed object, `Capture`, in fixed
+it wrote one, else the time the hook wrote its `capture.failed` marker (with the stage `hook` and nothing else of why), read
+the same way by both writers; for a recorder stop, which leaves no marker, the time the process saw it. The payload is one closed object, `Capture`, in fixed
 words only: `stage` (a stage of the hook: config, read-input, validate, lock, read-boundaries, limit-boundaries,
 limit-versions, limit-paths, snapshot, limit-bytes, boundary-write; `hook` when the hook did not say where; `recorder` when
 the recorder could take no more), `timedOut`, and optionally `exception` (a .NET type name, never its message), `phase`,
@@ -762,8 +763,12 @@ file version does.
 
 Two writers. The owned process records it as soon as it sees the stop. When a workspace is reopened, the owner reads each
 earlier run folder of the workspace that is still on this machine, and records the stop of a run whose hook left
-`capture.failed` and whose stop the ledger does not hold yet: a run from before this change, or one whose own record did not
-arrive. A run folder that is gone leaves nothing, and nothing is inferred for it. The store keeps only the event, in order,
+`capture.failed` and whose stop the ledger does not hold yet: a run from before this change, one whose own record did not
+arrive, or one whose hook failed while its process was being stopped, which the process itself does not count. A recorder
+stop leaves no marker, so only the process records it. A run folder that is gone leaves nothing, and nothing is inferred for
+it. A stop recorded on reopen is filed late, at its own time: the Timeline places it there, the Conversation places it after
+the session's last event at or before that time, and the clock does not go back for it. A continued or ended chat waits until
+the reading is done, since both open the same session. The store keeps only the event, in order,
 with RECORDS to the session; it is not a file, a check or a rule. The Timeline marks it in the session's lane (⊘, in the
 warning colour), the Inspector and the Conversation say when and why, of the process that was running then. Ledgers made
 before this change hold none and read as before.

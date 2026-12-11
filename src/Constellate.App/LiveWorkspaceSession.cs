@@ -392,6 +392,8 @@ public sealed partial class LiveWorkspaceSession : IAsyncDisposable
             try { await originalPersonal.ConfigureAwait(false); }
             catch (OperationCanceledException) { }
             catch (Exception error) when (error is not OutOfMemoryException) { /* The window showed the home store's own failure. */ }
+        // The reading of earlier runs' file recording stops (issue 2) writes through the host: it ends before the host closes.
+        await AwaitEarlierCaptureStopsAsync().ConfigureAwait(false);
         if (latestBrief is not null)
             try { await latestBrief.ConfigureAwait(false); }
             catch (OperationCanceledException) { }

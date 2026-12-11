@@ -530,7 +530,8 @@ public static class ClaudeBriefRun
             }
             // Said at once, not when the process ends: the window and the Overseer must know that files are no longer recorded.
             // Recorded once, as the session's observation, so the Timeline marks where recording stopped, also on reopen. A record
-            // that fails changes nothing else: the window still says it, and a reopen of the workspace finds it in the run folder.
+            // that fails changes nothing else: the window still says it, and when the hook left its marker, a reopen of the workspace
+            // records it from the run folder. A recorder stop leaves no marker, so only this record says it.
             if (capture.Stopped is { } stopped && (interaction?.ReportFileCaptureStopped(stopped) ?? true) && !captureStopRecorded)
             {
                 captureStopRecorded = true;

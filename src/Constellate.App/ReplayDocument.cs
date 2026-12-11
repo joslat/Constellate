@@ -521,7 +521,8 @@ public sealed class ReplayScene(string workspace)
     internal void Apply(SceneEvent item, bool project)
     {
         Seq = item.Seq;
-        At = item.At;
+        // A file recording stop recorded when a workspace is reopened is filed at its own, older time; the clock does not go back.
+        At = item.Kind == SceneKind.FileCaptureStopped && At is { } now && item.At < now ? now : item.At;
         _bases.Add(item.How);
         if (!project || !SceneEventValidation.ValidatePayload(item)) return;
         var p = item.Payload;

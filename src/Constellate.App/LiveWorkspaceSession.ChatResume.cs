@@ -143,6 +143,7 @@ public sealed partial class LiveWorkspaceSession
     {
         using var cancellation = CancellationTokenSource.CreateLinkedTokenSource(ct, baselineLifetime.Token);
         if (attempt is not null) await host!.WorkspaceTasks.SaveLifecycleAsync(attempt, cancellation.Token).ConfigureAwait(false);
+        await AwaitEarlierCaptureStopsAsync().ConfigureAwait(false);
         using var scope = host!.ReopenTaskSession(record.Task, record.Session, record.RuleReadOnly);
         // The observation the launcher made when that process exited, recorded now that the owner has ended the chat.
         await scope.RecordAsync(new(0, "task-run:" + record.Session + ":" + SceneKind.SessionEnded, record.LastExitAt!.Value, Workspace,

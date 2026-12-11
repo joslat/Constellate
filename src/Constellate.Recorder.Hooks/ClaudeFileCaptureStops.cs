@@ -59,14 +59,27 @@ public static class ClaudeFileCaptureStops
             var name = Path.GetFileName(run);
             if (manifest.Version != 1 || manifest.Workspace != workspace || manifest.Run != name ||
                 !ClaudeFileCaptureFiles.Same(manifest.Directory, run) || !IsSession(manifest.Session)) return null;
-            // Why, when the hook said it (from 11 December); else only that it stopped, at the time the hook marked it.
-            var stop = await ClaudeFileCaptureFailure.ReadAsync(capture, ct).ConfigureAwait(false) is { } hook
-                ? new ClaudeFileCaptureStop(hook.At, hook.Stage, hook.Exception, hook.TimedOut, hook.Phase, hook.Tool, hook.Ordinal)
-                : new ClaudeFileCaptureStop(new DateTimeOffset(File.GetLastWriteTimeUtc(failed), TimeSpan.Zero), "hook", null, false, null, null, null);
-            return new(manifest.Session, name, stop);
+            return await FromCaptureFolderAsync(capture, ct).ConfigureAwait(false) is { } stop ? new(manifest.Session, name, stop) : null;
         }
         catch (Exception error) when (error is IOException or UnauthorizedAccessException or InvalidDataException or
             System.Text.Json.JsonException or ArgumentException or NotSupportedException) { return null; }
+    }
+
+    /// <summary>
+    /// The stop the hook marked in a capture folder, read the same way by the live process and by a reopen, so both name the same
+    /// stop: why, when the hook said it (since 11 December); else only that it stopped, at the time the hook wrote its marker.
+    /// Null when the hook marked nothing. Never throws for the folder's state.
+    /// </summary>
+    internal static async Task<ClaudeFileCaptureStop?> FromCaptureFolderAsync(string capture, CancellationToken ct)
+    {
+        var failed = Path.Combine(capture, "capture.failed");
+        if (!File.Exists(failed)) return null;
+        if (await ClaudeFileCaptureFailure.ReadAsync(capture, ct).ConfigureAwait(false) is { } hook)
+            return new(hook.At, hook.Stage, hook.Exception, hook.TimedOut, hook.Phase, hook.Tool, hook.Ordinal);
+        DateTimeOffset marked;
+        try { marked = new DateTimeOffset(File.GetLastWriteTimeUtc(failed), TimeSpan.Zero); }
+        catch (Exception error) when (error is IOException or UnauthorizedAccessException) { marked = DateTimeOffset.UtcNow; }
+        return new(marked, "hook", null, false, null, null, null);
     }
 
     private static bool IsSession(string? value) =>
