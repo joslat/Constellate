@@ -141,7 +141,7 @@ public sealed class SessionLabelPresentationTests
             Assert.Equal(MainWindow.ShowSummaryLabel, connections.Content);
             Settle(); var canvas = window.GetLogicalDescendants().OfType<WorkspaceCanvas>().Single();
             Assert.True(canvas.IsEffectivelyVisible);
-            var anchor = canvas.PositionOf("chat-4"); var height = canvas.ContentHeight; var before = LabelDigest(window, canvas);
+            var anchor = canvas.PositionOf("chat-4"); var height = canvas.ContentHeight; var before = SettledLabelDigest(window, canvas);
             foreach (var (kind, payload) in new[] {
                 (SceneKind.RunStarted, JsonSerializer.SerializeToElement(new { runProtocol = "observed-subagents-v1", Run = new { id = "long-role-group", origin = "derived-session-group" } })),
                 (SceneKind.RunMemberStarted, JsonSerializer.SerializeToElement(new { runProtocol = "observed-subagents-v1", Run = new { id = "long-role-group" }, Member = new { id = "long-role-child" } })) })
@@ -149,7 +149,7 @@ public sealed class SessionLabelPresentationTests
                     At = records[^1].Event.At.AddSeconds(1), Payload = payload }));
             controller.Receive(ReplayDocument.FromRecordedEvents(records)); controller.Seek(controller.Document.LastSequence); Settle();
             Assert.Equal(anchor, canvas.PositionOf("chat-4")); Assert.Equal(height, canvas.ContentHeight);
-            Assert.Equal(before, LabelDigest(window, canvas)); // The tray and association cannot erase role, clock or snapshot glyphs.
+            Assert.Equal(before, SettledLabelDigest(window, canvas)); // The tray and association cannot erase role, clock or snapshot glyphs.
             Assert.Equal(role, controller.Scene.Sessions["chat-4"].Role);
             Assert.Contains("long-role-child", canvas.VisibleNodeIds);
             Click(canvas.PositionOf("chat-4")!.Value); Assert.Equal("chat-4", controller.Selection);
@@ -218,6 +218,23 @@ public sealed class SessionLabelPresentationTests
 
     private static RecordedEvent Record(SceneEvent item) => new(item, new("receipt-" + item.Seq, item.Workspace, item.SourceId, item.Seq),
         new(ProjectionDisposition.Applied, ExportStatus.NotApplicable, false));
+
+    /// <summary>
+    /// The label's digest once the drawing has settled: the same in two frames in a row. On a Mac the first frames after the window
+    /// opens still differ from run to run (issue 4), so a single frame taken then is not the label's picture.
+    /// </summary>
+    private static string SettledLabelDigest(Window window, WorkspaceCanvas canvas)
+    {
+        var last = LabelDigest(window, canvas);
+        for (var frame = 0; frame < 80; frame++)
+        {
+            Settle(); Thread.Sleep(25);
+            var next = LabelDigest(window, canvas);
+            if (next == last) return next;
+            last = next;
+        }
+        return last;
+    }
 
     private static string LabelDigest(Window window, WorkspaceCanvas canvas)
     {
