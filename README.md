@@ -145,10 +145,10 @@ Ambitious, and honest about what works today. The full account, with the timelin
 
 **Measured, on 8 December, five fresh sessions a side:** with your four items in memory, 5 of 5 wrote unit tests; without them, 1 of 5. Unit tests, an integration test and Relate loaded as `RELATE-WASM.md` says, all three: 4 of 5 against 0 of 5. All 10 loaded Relate: the difference is the tests. This counts tests written, not passed. Run under Node afterwards, their unit tests passed; no integration test passed under Node, because they import Relate's browser build from its web address, which Node will not load. Five runs a side is small; [the article](docs/articles/tell-it-once-measured.md), [the full table and its limits](docs/measures/w14-with-and-without.md), and [what each session left](docs/measures/w14-runs/).
 
-Live mode runs on Windows today. On 11 December it also ran on a real Mac, a rented Mac mini with macOS 27: the download
-opened, the recorded run and its check passed, and one live Claude Code session read the rules and wrote a file, with
-the fix in v0.1.2 ([what ran, and the fix](docs/status.md#platforms)). The app's window also opened on GitHub's macOS
-and Linux runners on 9 December, replaying the recorded run ([macOS](docs/images/app/window-macos-2026-12-09.png),
+Live mode runs on Windows today. On 10 and 11 December the Mac download ran on a rented Mac mini with macOS 27. The
+recorded run and its check passed. Live mode needed a fix, which ships in v0.1.2; with it, one Claude Code session
+listed the rules and wrote a file ([what ran](docs/status.md#platforms)). The app's window also opened on GitHub's
+macOS and Linux runners on 9 December, replaying the recorded run ([macOS](docs/images/app/window-macos-2026-12-09.png),
 [Linux](docs/images/app/window-linux-2026-12-09.png)). The store queries and the app's headless replay check pass on
 GitHub's macOS and Linux runners.
 
@@ -315,7 +315,7 @@ Five ways in. Each needs more than the one before it, starting with nothing. A d
 the [release page](https://github.com/joslat/Constellate/releases/latest), for Windows, macOS (both chips) and Linux.
 It is self-contained, with the pinned Relate binary and the recorded run, and a `START-HERE.txt` for each system
 ([Download and run](docs/setup-windows.md#download-and-run)). Each download's recorded run was checked on the system
-that built it. Live mode is tested on Windows; on a Mac it has run once, on 11 December, with v0.1.2. On a Mac or
+that built it. Live mode is tested on Windows; on a Mac it has run once, on 11 December, with a fix that ships in v0.1.2. On a Mac or
 Linux, see [what runs there today](docs/setup-windows.md#on-a-mac-or-linux). **Have a Mac or a Linux PC?** Few people have opened
 those downloads on their own computer yet: the [testing guide](docs/beta-testing.md) says what to try in twenty minutes and
 which log to send.

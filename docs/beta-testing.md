@@ -1,8 +1,9 @@
 # Help test Constellate on a Mac or Linux
 
 Constellate runs live on Windows today. The Mac and Linux downloads were built and checked on GitHub's machines.
-On 11 December they also ran on one real Mac, a rented Mac mini with macOS 27: the recorded run worked, and so did
-one live session, after a fix that is in v0.1.2. But few people have opened them on their own computer yet. Twenty
+On 10 and 11 December the Mac download also ran on a rented Mac mini with macOS 27. The recorded run worked, and so
+did one live session, after a fix that ships in v0.1.2. But few people have opened the downloads on their own
+computer yet. Twenty
 minutes of your time tells me what works, and "it worked" is as useful a report as "it broke". Thank you.
 
 You need a Mac with macOS 14 or newer (Apple silicon or Intel), or Linux x64 with glibc 2.39 or newer, ICU and
@@ -51,6 +52,8 @@ Without Terminal, on macOS 15 and later:
 2. Open **System Settings > Privacy & Security** and click **Open Anyway**.
 3. Click **Open Anyway** again in the next dialog.
 4. Enter an administrator's password.
+
+On 10 December this way was followed up to the password, not further.
 
 **On Linux:**
 

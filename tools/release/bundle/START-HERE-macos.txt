@@ -24,7 +24,7 @@ dialog. On macOS 15 and later:
   2. Open System Settings > Privacy & Security and click "Open Anyway".
   3. Click "Open Anyway" again in the next dialog.
   4. Enter an administrator's password.
-On 11 December 2026 this way was followed on macOS 27 up to the password, not further. If the window then says
+On 10 December 2026 this way was followed on macOS 27 up to the password, not further. If the window then says
 that Relate is unavailable, use the Terminal lines above.
 
 
