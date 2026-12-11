@@ -155,7 +155,7 @@ public sealed class MemorySearchTests(ITestOutputHelper output)
             controller.SetView(ReplayView.Timeline); Settle();
             var timeline = window.GetLogicalDescendants().OfType<TimelineCanvas>().Single();
             using (var frame = window.CaptureRenderedFrame()) Assert.NotNull(frame);
-            var point = timeline.PositionOf(source.InteractionId)!.Value;
+            var point = SettledPosition(timeline, source.InteractionId);
             var onWindow = timeline.TranslatePoint(point, window)!.Value;
             window.MouseMove(onWindow); window.MouseDown(onWindow, MouseButton.Left); window.MouseUp(onWindow, MouseButton.Left); Settle();
             Assert.Equal(ReplaySelectionKind.RecordedTurn, controller.SelectionKind);
@@ -438,6 +438,22 @@ public sealed class MemorySearchTests(ITestOutputHelper output)
     private static IEnumerable<T> Named<T>(Window window, string name) where T : Control => window.GetLogicalDescendants().OfType<T>().Where(c => c.Name == name);
     private static T Find<T>(Window window, string name) where T : Control => Assert.Single(Named<T>(window, name));
     private static void Click(Window window, string name) { Find<Button>(window, name).RaiseEvent(new RoutedEventArgs(Button.ClickEvent)); Settle(); }
+    // The mark's place once two settled frames agree (issue 11). Under a full run's load a later layout or render pass can
+    // still move the marks after the first settle, and a click at the older place lands on a neighbouring mark.
+    private static Point SettledPosition(TimelineCanvas timeline, string id)
+    {
+        Point? last = null;
+        for (var i = 0; i < 20; i++)
+        {
+            Settle();
+            var now = timeline.PositionOf(id);
+            if (now is not null && now == last) return now.Value;
+            last = now;
+        }
+        Assert.True(last.HasValue, id + " is not on the Timeline.");
+        return last!.Value;
+    }
+
     private static void Settle() { Dispatcher.UIThread.RunJobs(); AvaloniaHeadlessPlatform.ForceRenderTimerTick(); }
     private static void Save(Window window, string name)
     {
