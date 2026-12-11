@@ -5,6 +5,7 @@ using Avalonia.Input;
 using Avalonia.Layout;
 using Avalonia.Media;
 using Constellate.Contracts;
+using Constellate.Recorder.Hooks;
 
 namespace Constellate.App;
 
@@ -23,6 +24,12 @@ public sealed partial class MainWindow
     internal const int NoProgressFollowUps = 3;
     internal const string NoProgress = "no progress";
     internal const string ManyFollowUps = "many follow-ups";
+    /// <summary>
+    /// The session's file recording stopped (issue 2, 11 December 2026): its PLAN.md as recorded may be older than the one on
+    /// disk, so the Overseer cannot see the plan and does not send. Continue cannot change that; Take over can.
+    /// </summary>
+    internal const string CaptureStopped = "file recording stopped";
+    internal const string CaptureStoppedText = "The Overseer stopped: file recording stopped for this session, so it can't see the plan.";
 
     /// <summary>
     /// What an Overseer permission does when it asks, in the window's words, for the follow-ups it carries before it asks: a
@@ -53,6 +60,9 @@ public sealed partial class MainWindow
     private readonly Button _overseerAlertContinue = new() { Name = "OverseerAlertContinue", Content = "Continue", FontSize = 11, Padding = new Thickness(8,2), MinHeight = 24 };
     private readonly Button _overseerAlertTakeOver = new() { Name = "OverseerAlertTakeOver", Content = "Take over", FontSize = 11, Padding = new Thickness(8,2), MinHeight = 24 };
     private readonly StackPanel _overseerAlertRow = new() { Name = "OverseerAlertRow", Orientation = Orientation.Horizontal, Spacing = 6, IsVisible = false };
+    // The line under the header that says a session's file recording stopped (issue 2), with or without the Overseer.
+    private readonly TextBlock _captureStoppedLine = new() { Name = "CaptureStoppedLine", FontSize = 11, Foreground = Night.Amber,
+        TextWrapping = TextWrapping.Wrap, IsVisible = false };
     private readonly TextBlock _conversationAlertText = new() { Name = "ConversationOverseerAlert", FontSize = 12, Foreground = Night.Amber, TextWrapping = TextWrapping.Wrap };
     private readonly Button _conversationAlertContinue = new() { Name = "ConversationOverseerContinue", Content = "Continue" };
     private readonly Button _conversationAlertTakeOver = new() { Name = "ConversationOverseerTakeOver", Content = "Take over" };
@@ -69,7 +79,13 @@ public sealed partial class MainWindow
         _overseerAlertContinue.Click += (_, _) => { if (_overseerAlertSession is { } id) ContinueOverseer(id); };
         _overseerAlertTakeOver.Click += (_, _) => { if (_overseerAlertSession is { } id) TakeOverFromOverseer(id); };
         header.Children.Add(_overseerAlertRow);
+        header.Children.Add(_captureStoppedLine);
     }
+
+    /// <summary>What the window says when a session's file recording stopped, with its name, the time and why (issue 2).</summary>
+    internal static string CaptureStoppedLine(string? name, ClaudeFileCaptureStop stop) =>
+        "File recording stopped for " + (name ?? "a session") + " at " + ReplayTime.Format(stop.At, seconds: true) + ": " + stop.Why +
+        ". Files written after this are not in the ledger.";
 
     /// <summary>The alert above the message box of the Conversation, for the session it shows.</summary>
     private StackPanel BuildConversationAlert()
@@ -88,6 +104,8 @@ public sealed partial class MainWindow
     /// </summary>
     private (string Reason, string Text)? OverseerHold(string session, Guid permission, WorkPlan plan, int sent, int cap)
     {
+        // Never "no step was ticked" when the ticks could not be seen (issue 2).
+        if (_workspace?.FileCaptureStopped(session) is not null) return (CaptureStopped, CaptureStoppedText);
         var withoutTick = FollowUpsWithoutTick(session, permission, plan);
         if (withoutTick >= NoProgressFollowUps)
             return (NoProgress, "The Overseer sent " + withoutTick + " follow-ups and no step was ticked, so it stopped.");
@@ -157,12 +175,20 @@ public sealed partial class MainWindow
         var shown = live ? _overseerAlerts.Values.LastOrDefault(alert => alert.Shown && scene.Sessions.ContainsKey(alert.Session)) : null;
         _overseerAlertSession = shown?.Session;
         _overseerAlertRow.IsVisible = shown is not null;
+        _overseerAlertContinue.IsVisible = shown?.Reason != CaptureStopped;
+        // The newest stopped recording of a session still open in this live workspace.
+        var stopped = live ? scene.Sessions.Values.Where(item => item.Ended is null)
+            .Select(item => (Session: item, Stop: _workspace!.FileCaptureStopped(item.Id))).Where(item => item.Stop is not null)
+            .OrderBy(item => item.Stop!.At).LastOrDefault() : default;
+        _captureStoppedLine.IsVisible = stopped.Stop is not null;
+        if (stopped.Stop is not null) _captureStoppedLine.Text = CaptureStoppedLine(stopped.Session.Name, stopped.Stop);
         if (shown is not null)
             _overseerAlertText.Text = (scene.Sessions[shown.Session].Name ?? "A session") + ": " + shown.Text;
         var enabled = _sessionCommandAction.IsCompleted;
         _overseerAlertContinue.IsEnabled = enabled;
         var chat = live && _conversationSession is { } id && _overseerAlerts.GetValueOrDefault(id) is { Shown: true } here ? here : null;
         _conversationAlertRow.IsVisible = chat is not null;
+        _conversationAlertContinue.IsVisible = chat?.Reason != CaptureStopped;
         if (chat is not null) _conversationAlertText.Text = chat.Text;
         _conversationAlertContinue.IsEnabled = enabled;
     }

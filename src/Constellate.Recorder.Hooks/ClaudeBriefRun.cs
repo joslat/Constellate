@@ -527,6 +527,8 @@ public static class ClaudeBriefRun
                     (!block.TryGetProperty("is_error", out var error) || error.ValueKind == JsonValueKind.False))
                     await capture.ReturnedAsync(session, id, ordinal, received).ConfigureAwait(false);
             }
+            // Said at once, not when the process ends: the window and the Overseer must know that files are no longer recorded.
+            if (capture.Stopped is { } stopped) interaction?.ReportFileCaptureStopped(stopped);
         }
 
         Task<RecordedEvent> RecordFrameAsync(Dictionary<string, object?> cli, long ordinal, DateTimeOffset received) => sink(new(0,

@@ -169,6 +169,48 @@ public sealed class OverseerPlanTests(ITestOutputHelper output)
     }
 
     /// <summary>
+    /// Issue 2 (the rented Mac, 11 December 2026): the session ticks a step in a turn whose file recording stopped, so the tick
+    /// never reaches the ledger. The Overseer must not draft from the older plan, nor say that no step was ticked.
+    /// </summary>
+    [AvaloniaFact]
+    public async Task WhenFileRecordingStopsTheOverseerStopsAndSaysSoNeverThatNoStepWasTicked()
+    {
+        await using var work = await PlanWork.OpenAsync(output, control =>
+        {
+            control.Writes(1, ("PLAN.md", Steps(false, false, false)));
+            control.FailHook(2);
+            control.Writes(2, ("PLAN.md", Steps(true, false, false)));
+            control.Hold(5);
+        });
+        var controller = work.Controller;
+        var session = await work.StartSessionAsync(Brief);
+        work.Inspect(session);
+        await work.UntilAsync(() => work.Named("OverseerPlanDraft") is not null, "the Overseer drafted a follow-up");
+        Assert.Null(work.Named("SessionCaptureStopped"));
+        work.Press("OverseerPlanKeepGoing");
+        await work.TurnAsync(1, "the first standing message's turn ended");
+        await work.UntilAsync(() => work.Named("OverseerPlanNotice") is not null, "keep going stopped");
+        Assert.Equal(MainWindow.CaptureStoppedText, work.Named("OverseerPlanNotice"));
+        await work.QuietAsync();
+        // One follow-up, then nothing more: the tick it asked for was made, but could not be seen.
+        Assert.Single(Commands(controller));
+        Assert.DoesNotContain(NoProgress, work.OverseerRows());
+        // The header, the Inspector and the chat say that recording stopped, when and why; Continue is not offered, Take over is.
+        var line = work.Named("CaptureStoppedLine");
+        Assert.NotNull(line);
+        Assert.StartsWith("File recording stopped for " + session.Name + " at ", line);
+        Assert.EndsWith(": the file hook could not record a change. Files written after this are not in the ledger.", line);
+        Assert.Equal(line, work.Named("SessionCaptureStopped"));
+        Assert.Equal(session.Name + ": " + MainWindow.CaptureStoppedText, work.Named("OverseerAlertLine"));
+        Assert.False(Find<Button>(work.Window, "OverseerAlertContinue").IsVisible);
+        Assert.True(Find<Button>(work.Window, "OverseerAlertTakeOver").IsVisible);
+        Assert.Equal(new[] { "Send", "Take over" }, work.OverseerRows().SkipWhile(row => row != "Send").Take(2));
+        Assert.NotNull(work.Named("OverseerPlanCaptureStopped"));
+        // The plan the session wrote in the failed turn is not in the ledger: only the first one is.
+        Assert.Single(Versions(controller));
+    }
+
+    /// <summary>
     /// No limit on messages (8 December): Keep going stops only when follow-ups bring no new tick. The session never ticks a step,
     /// so after three follow-ups the Overseer stops and asks, with Continue and Take over; Continue is a new permission of the
     /// owner's, with its own count. The owner revokes it while its message works, and the session cannot give one to itself.
@@ -396,6 +438,8 @@ public sealed class OverseerPlanTests(ITestOutputHelper output)
                 JsonSerializer.Serialize(files.Select(file => new { path = file.Path, content = file.Content })), new UTF8Encoding(false));
 
         internal void Hold(int turn) => File.WriteAllText(Path.Combine(folder, ControlledOwnedClaudeChild.HoldFile(turn)), "");
+
+        internal void FailHook(int turn) => File.WriteAllText(Path.Combine(folder, ControlledOwnedClaudeChild.FailHookFile(turn)), "");
 
         internal void Fail(int turn) => File.WriteAllText(Path.Combine(folder, ControlledOwnedClaudeChild.FailFile(turn)), "");
     }

@@ -58,6 +58,20 @@ public sealed class ClaudeBriefSession
 
     public event Action? ActivityChanged;
 
+    private ClaudeFileCaptureStop? fileCaptureStopped;
+
+    /// <summary>
+    /// When and why this process's file recording stopped, once it has (issue 2): files it writes from then on are not in the
+    /// ledger, so its PLAN.md as recorded may be older than the one on disk. Said with <see cref="ActivityChanged"/>.
+    /// </summary>
+    public ClaudeFileCaptureStop? FileCaptureStopped => Volatile.Read(ref fileCaptureStopped);
+
+    internal void ReportFileCaptureStopped(ClaudeFileCaptureStop stop)
+    {
+        if (Interlocked.CompareExchange(ref fileCaptureStopped, stop, null) is not null) return;
+        ActivityChanged?.Invoke();
+    }
+
     /// <summary>How many turns of this process reported their result, for the run log's turn count.</summary>
     public int TurnsEnded => Volatile.Read(ref turnsEnded);
 

@@ -140,14 +140,19 @@ public sealed partial class MainWindow
         var toolbar = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8, Children = { send, cancel } };
         var label = Label(workspace.PresenceFacts.Checkout, 11, Night.Secondary);
         label.TextWrapping = TextWrapping.Wrap;
-        var pane = new StackPanel { Spacing = 9, Margin = new Thickness(26), Children =
+        var pane = new StackPanel { Spacing = 9, Margin = new Thickness(26, 26, 26, 9), Children =
         {
             Label("Start a session", 22), Label("Claude Code · " + workspace.ConfiguredWorkspaceName, 14), label,
             Label("Where the session goes", 12), continueTask, newTask, placeNote,
-            Label("Model", 12), model, ruleReview, keepChat, keepChatNote, briefLabel, input, status, releaseNote, toolbar
+            Label("Model", 12), model, ruleReview, keepChat, keepChatNote, briefLabel, input, status, releaseNote
         } };
+        // Send and Cancel stay in sight below what scrolls: on a 1920 x 1080 Mac screen at scale 1 they were cut off at the bottom
+        // edge (11 December 2026). FitDialog keeps the form within the screen.
+        toolbar.Margin = new Thickness(26, 9, 26, 22);
+        DockPanel.SetDock(toolbar, Dock.Bottom);
         var dialog = new Window { Name = "OwnedSessionForm", Title = "Start a session", Width = 540, Height = 700,
-            CanResize = false, WindowStartupLocation = WindowStartupLocation.CenterOwner, Content = new ScrollViewer { Content = pane } };
+            CanResize = false, WindowStartupLocation = WindowStartupLocation.CenterOwner,
+            Content = new DockPanel { LastChildFill = true, Children = { toolbar, new ScrollViewer { Content = pane } } } };
         OwnedBriefRequest? submitted = null;
         // Words typed here are the owner's new draft, given to no session yet.
         input.TextChanged += (_, _) => { _briefDraft = input.Text; _briefDraftFor = null; ShowRelease(); };

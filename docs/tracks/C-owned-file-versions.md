@@ -110,6 +110,11 @@ The proposed limits are 1 MiB per version, 16 distinct paths and 64 versions per
 the existing native frame/call limits. Review exact limits before implementation. Limits are
 not performance thresholds and do not authorize widening any existing default.
 
+On 11 December 2026 a real session on a Mac wrote its 17th file and its recording stopped (issue 2). The owner raised the
+limits of an owned session's capture to 256 distinct paths and 128 versions per run; 1 MiB per version and 192 MiB per run
+stay. Hand-over runs keep 16 paths and 64 versions (`HandoffService`). Each hook call reads every earlier boundary, so
+versions cost time: one full read at 256 boundaries took about 3 s on a busy Windows PC and 0.1 s on a Mac.
+
 
 ## Host intent admission, exit and recovery
 

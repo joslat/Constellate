@@ -8,12 +8,13 @@ namespace Constellate.Recorder.Hooks.Tests;
 public sealed class ClaudeFileCaptureLimitTests(ITestOutputHelper output)
 {
     [Theory]
-    [InlineData("calls", 64, 16, false)]
-    [InlineData("paths", 16, 16, false)]
-    [InlineData("boundaries", 128, 16, true)]
+    [InlineData("calls", ClaudeFileCaptureFiles.MaxVersions, 16, false)]
+    // Every version a new path: all are kept up to the version limit, which comes before the path limit.
+    [InlineData("paths", ClaudeFileCaptureFiles.MaxVersions, ClaudeFileCaptureFiles.MaxVersions, false)]
+    [InlineData("boundaries", ClaudeFileCaptureFiles.MaxBoundaries, 16, true)]
     public async Task ExactRetriesAtCapacityPreserveOriginalsAndRejectTheNextEntry(string edge, int rows, int paths, bool complete)
     {
-        using var deadline = new CancellationTokenSource(TimeSpan.FromMinutes(1)); var ct = deadline.Token;
+        using var deadline = new CancellationTokenSource(TimeSpan.FromMinutes(5)); var ct = deadline.Token;
         var config = await CreateFixtureAsync(ct);
         await SeedAsync(config, rows, paths, complete, false, ct);
         var before = await ClaudeFileCaptureFiles.ReadRowsAsync(config, ct);
@@ -29,14 +30,27 @@ public sealed class ClaudeFileCaptureLimitTests(ITestOutputHelper output)
         Assert.Equal(newer, await File.ReadAllBytesAsync(working, ct));
         var extra = before[0].Value with { Call = "extra-call", Path = edge == "paths" ? "file-extra.txt" : before[0].Value.Path,
             Input = JsonSerializer.SerializeToElement(new { file_path = edge == "paths" ? "file-extra.txt" : before[0].Value.Path, content = "extra" }) };
-        await Assert.ThrowsAsync<InvalidDataException>(() => ClaudeFileHook.CaptureAsync(config, "pre", Hook(config, extra), ct));
+        var progress = new ClaudeFileHookProgress { Phase = "pre" };
+        var refused = await Assert.ThrowsAsync<InvalidDataException>(() => ClaudeFileHook.CaptureAsync(config, "pre", Hook(config, extra), ct, progress));
+        // Each limit names itself, and the record of why holds fixed words only (issue 2).
+        Assert.Equal(edge == "boundaries" ? "limit-boundaries" : "limit-versions", progress.Stage);
+        await ClaudeFileHook.RecordFailureAsync(config, progress, refused, timedOut: false);
+        Assert.True(File.Exists(Path.Combine(config.Directory, "capture.failed")));
+        var record = await ClaudeFileCaptureFailure.ReadAsync(config.Directory, ct);
+        Assert.NotNull(record);
+        Assert.Equal((progress.Stage, "InvalidDataException", false, "pre", "Write", (long?)(rows + 1)),
+            (record.Stage, record.Exception, record.TimedOut, record.Phase, record.Tool, record.Ordinal));
+        var written = await File.ReadAllTextAsync(Path.Combine(config.Directory, ClaudeFileCaptureFailure.FileName), ct);
+        Assert.DoesNotContain("file-", written); Assert.DoesNotContain("content", written);
+        Assert.DoesNotContain(config.Checkout, written); Assert.DoesNotContain(JsonSerializer.Serialize(config.Checkout).Trim('"'), written);
+        Assert.DoesNotContain("checkout", written, StringComparison.OrdinalIgnoreCase);
         var afterFailure = await ClaudeFileCaptureFiles.ReadRowsAsync(config, ct);
         ClaudeFileCaptureFiles.RequirePrefix(before, afterFailure);
         Assert.Equal(before.Count, afterFailure.Count);
         Assert.Equal(newer, await File.ReadAllBytesAsync(working, ct));
         if (complete)
         {
-            var extraJson = Path.Combine(config.Directory, "boundaries", "00000129.json");
+            var extraJson = Path.Combine(config.Directory, "boundaries", (ClaudeFileCaptureFiles.MaxBoundaries + 1).ToString("D8") + ".json");
             await ClaudeSubagentHookFiles.WriteNewAsync(extraJson, "{}"u8.ToArray(), ct);
             await Assert.ThrowsAsync<InvalidDataException>(() => ClaudeFileCaptureFiles.ReadRowsAsync(config, ct));
         }
@@ -112,6 +126,46 @@ public sealed class ClaudeFileCaptureLimitTests(ITestOutputHelper output)
                 File.Delete(path);
             }
         }
+    }
+
+    [Fact]
+    public async Task OnlyARecordTheHookWritesIsReadAndTheFirstFailureIsKept()
+    {
+        using var deadline = new CancellationTokenSource(TimeSpan.FromMinutes(1)); var ct = deadline.Token;
+        var config = await CreateFixtureAsync(ct);
+        Assert.Null(await ClaudeFileCaptureFailure.ReadAsync(config.Directory, ct));
+        var first = new ClaudeFileHookProgress { Stage = "limit-paths", Phase = "pre", Tool = "Write", Ordinal = 33 };
+        await ClaudeFileHook.RecordFailureAsync(config, first, new InvalidDataException("a message that is never written"), timedOut: false);
+        await ClaudeFileHook.RecordFailureAsync(config, new ClaudeFileHookProgress { Stage = "lock" }, new TimeoutException(), timedOut: true);
+        var kept = await ClaudeFileCaptureFailure.ReadAsync(config.Directory, ct);
+        Assert.Equal(("limit-paths", "InvalidDataException", 33L), (kept!.Stage, kept.Exception, kept.Ordinal));
+        Assert.DoesNotContain("never written", await File.ReadAllTextAsync(Path.Combine(config.Directory, ClaudeFileCaptureFailure.FileName), ct));
+        var path = Path.Combine(config.Directory, ClaudeFileCaptureFailure.FileName);
+        foreach (var tampered in new[]
+        {
+            "{\"Version\":1,\"At\":\"2026-12-11T00:34:39Z\",\"Stage\":\"somewhere\",\"Exception\":\"X\",\"TimedOut\":false,\"Phase\":null,\"Tool\":null,\"Ordinal\":null}",
+            "{\"Version\":1,\"At\":\"2026-12-11T00:34:39Z\",\"Stage\":\"lock\",\"Exception\":\"has spaces in it\",\"TimedOut\":false,\"Phase\":null,\"Tool\":null,\"Ordinal\":null}",
+            "{\"Version\":1,\"At\":\"2026-12-11T00:34:39Z\",\"Stage\":\"lock\",\"Exception\":\"X\",\"TimedOut\":false,\"Phase\":null,\"Tool\":null,\"Ordinal\":null,\"Path\":\"src/a.js\"}",
+            "{\"Version\":1,\"At\":\"2026-12-11T00:34:39Z\",\"Stage\":\"lock\",\"Exception\":null,\"TimedOut\":false,\"Phase\":null,\"Tool\":null,\"Ordinal\":null}",
+            "not json", new string('x', 4096)
+        })
+        {
+            File.Delete(path);
+            await ClaudeSubagentHookFiles.WriteNewAsync(path, System.Text.Encoding.UTF8.GetBytes(tampered), ct);
+            Assert.Null(await ClaudeFileCaptureFailure.ReadAsync(config.Directory, ct));
+        }
+    }
+
+    [Fact]
+    public void WhyIsSaidInPlainWordsForEachLimit()
+    {
+        ClaudeFileCaptureStop Stop(string stage, bool timedOut = false) => new(DateTimeOffset.UnixEpoch, stage, "X", timedOut, "pre", "Write", 1);
+        Assert.Equal("the session wrote more files than recording keeps (" + ClaudeFileCaptureFiles.MaxPaths + ")", Stop("limit-paths").Why);
+        Assert.Equal("the session saved files more often than recording keeps (" + ClaudeFileCaptureFiles.MaxVersions + " times)", Stop("limit-versions").Why);
+        Assert.Equal("the session's files grew larger than recording keeps", Stop("limit-bytes").Why);
+        Assert.Equal("the file hook ran out of time", Stop("lock", timedOut: true).Why);
+        Assert.Equal("the file hook could not record a change", Stop("snapshot").Why);
+        Assert.Equal("the recorder could not keep a change", Stop("recorder").Why);
     }
 
     private static async Task<ClaudeFileHookConfiguration> CreateFixtureAsync(CancellationToken ct = default)

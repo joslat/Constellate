@@ -94,7 +94,23 @@ public sealed partial class LiveWorkspaceSession
     private string? releasedBrief;
     // Why each owned process of this run of the app ended, by session: the last one.
     private readonly Dictionary<string, OwnedProcessEnd> processEnds = new(StringComparer.Ordinal);
+    // When and why the file recording of an owned session's current process stopped (issue 2): from then on its files, PLAN.md
+    // included, are not in the ledger. The first stop is kept until a new process starts for the session; the run log keeps them all.
+    private readonly Dictionary<string, ClaudeFileCaptureStop> captureStops = new(StringComparer.Ordinal);
     internal event Action? OwnedBriefActivityChanged;
+
+    /// <summary>When and why this session's file recording stopped in this run of the app, or null.</summary>
+    internal ClaudeFileCaptureStop? FileCaptureStopped(string session) { lock (sync) return captureStops.GetValueOrDefault(session); }
+
+    private void NoteFileCaptureStopped(string session, ClaudeBriefSession interaction)
+    {
+        if (interaction.FileCaptureStopped is not { } stop) return;
+        lock (sync) if (!captureStops.TryAdd(session, stop)) return;
+        // Fixed words only, as the hook wrote them: never a path, the input or an error's message.
+        RunLog.Warn("capture", "failed", "File recording stopped for a session: files it writes from now on are not in the ledger.",
+            ("session", session), ("at", stop.At), ("stage", stop.Stage), ("exception", stop.Exception), ("timedOut", stop.TimedOut),
+            ("phase", stop.Phase), ("tool", stop.Tool), ("ordinal", stop.Ordinal));
+    }
 
     internal bool SupportsBriefs => briefExecutable is not null;
 
@@ -386,7 +402,14 @@ public sealed partial class LiveWorkspaceSession
                 EndRequested = () => stop.IsCancellationRequested
             }
         };
-        interaction.ActivityChanged += OnOwnedBriefActivityChanged;
+        // A new process for this session records its files afresh: a stop of an earlier process no longer holds (issue 2).
+        lock (sync) captureStops.Remove(session);
+        void OnActivity()
+        {
+            NoteFileCaptureStopped(session, interaction);
+            OnOwnedBriefActivityChanged();
+        }
+        interaction.ActivityChanged += OnActivity;
         // The session's identity, harness, model and shape only: never the brief, a message or a reply.
         var began = System.Diagnostics.Stopwatch.GetTimestamp();
         RunLog.Info("session", "started", resume is null ? "A Claude Code session is starting." : "A kept chat is continuing.",
@@ -413,7 +436,7 @@ public sealed partial class LiveWorkspaceSession
                 LogUnanswered(session, command, overseer, null, recorded: false, exitObserved: false);
             throw;
         }
-        finally { interaction.ActivityChanged -= OnOwnedBriefActivityChanged; }
+        finally { interaction.ActivityChanged -= OnActivity; }
         RunLog.Write(facts.ProcessOutcome == StandardCliOutcome.Completed || facts.ExitCode == 0 ? RunLogLevel.Info : RunLogLevel.Warn,
             "session", "ended", "A Claude Code session's process ended.", null, ("session", session), ("harness", HarnessId.ClaudeCode),
             ("outcome", facts.ProcessOutcome), ("exitCode", facts.ExitCode), ("turns", interaction.TurnsEnded),

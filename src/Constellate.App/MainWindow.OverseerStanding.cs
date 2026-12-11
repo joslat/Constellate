@@ -250,6 +250,13 @@ public sealed partial class MainWindow
             var sent = SentUnderGrant(session.Id, grant.Source);
             var counted = SentByOverseer(session.Id);
             var cap = CapOf(grant);
+            // Before the plan is read: with the session's file recording stopped, the recorded plan may be older (issue 2).
+            if (_workspace?.FileCaptureStopped(session.Id) is not null)
+            {
+                run.Ended = CaptureStoppedText;
+                RaiseOverseerAlert(session.Id, (CaptureStopped, CaptureStoppedText), "workspace", counted, cap);
+                continue;
+            }
             if (plan is null)
             {
                 // No plan yet is not an end: a later turn may write one. A recorded plan that cannot be read leaves nothing to quote.
@@ -360,7 +367,8 @@ public sealed partial class MainWindow
         var scene = _controller.Scene;
         if (WorkspaceGrantInForce() is not { } grant)
         {
-            if (offerGrant)
+            // Not on the card of a session whose file recording stopped: the Overseer could not see its plan (issue 2).
+            if (offerGrant && _workspace?.FileCaptureStopped(session.Id) is null)
             {
                 AddControl(WorkspacePermission, "OverseerPlanGiveWorkspace", () => ChangeOverseerPermission(workspace =>
                     workspace.GiveOverseerPermissionAsync(OverseerFollowUpsBeforeAsking, _windowLifetime.Token)));

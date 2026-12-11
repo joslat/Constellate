@@ -139,6 +139,11 @@ internal static class ControlledOwnedClaudeChild
     /// file on disk is replaced with "new", with the same frames and hooks under the tool name Edit.
     /// </summary>
     internal static string WritesFile(int turn) => "writes-turn-" + turn;
+    /// <summary>
+    /// With <see cref="WritesFile"/>: that turn's first PreToolUse hook is given another working folder than the checkout, so the
+    /// product's own file hook refuses it (stage "validate") and stops the session's file recording, as a real refusal does.
+    /// </summary>
+    internal static string FailHookFile(int turn) => "fail-hook-turn-" + turn;
 
     internal static bool IsLaunch(string[] args) => Follows(args, "--output-format", "stream-json") &&
         Follows(args, "--input-format", "stream-json") && args.Contains("--replay-user-messages") && args.Contains("--mcp-config");
@@ -259,6 +264,7 @@ internal static class ControlledOwnedClaudeChild
                     using var writes = JsonDocument.Parse(await File.ReadAllTextAsync(Path.Combine(control, WritesFile(turn))));
                     using var settings = JsonDocument.Parse(await File.ReadAllTextAsync(args[Array.IndexOf(args, "--settings") + 1]));
                     var index = 0;
+                    var failHook = File.Exists(Path.Combine(control, FailHookFile(turn)));
                     foreach (var write in writes.RootElement.EnumerateArray())
                     {
                         var call = "controlled-write-" + turn + "-" + ++index;
@@ -270,7 +276,8 @@ internal static class ControlledOwnedClaudeChild
                             ? new { file_path = path, old_string = old.GetString()!, new_string = write.GetProperty("new").GetString()! }
                             : new { file_path = path, content = write.GetProperty("content").GetString()! };
                         Emit(new { type = "assistant", session_id = native, message = new { content = new[] { new { type = "tool_use", id = call, name, input = tool } } } });
-                        await HookAsync(settings.RootElement, "PreToolUse", native, call, tool, name);
+                        await HookAsync(settings.RootElement, "PreToolUse", native, call, tool, name,
+                            index == 1 && failHook ? Path.GetTempPath() : null);
                         Directory.CreateDirectory(Path.GetDirectoryName(full)!);
                         var content = edit
                             ? (await File.ReadAllTextAsync(full)).Replace(old.GetString()!, write.GetProperty("new").GetString()!, StringComparison.Ordinal)
@@ -355,7 +362,8 @@ internal static class ControlledOwnedClaudeChild
     }
 
     /// <summary>Runs one file hook exactly as the product configured it for Claude Code, with Claude Code's hook input.</summary>
-    private static async Task HookAsync(JsonElement settings, string hook, string native, string call, object input, string tool = "Write")
+    private static async Task HookAsync(JsonElement settings, string hook, string native, string call, object input, string tool = "Write",
+        string? cwd = null)
     {
         var handler = settings.GetProperty("hooks").GetProperty(hook)[0].GetProperty("hooks")[0];
         var start = new System.Diagnostics.ProcessStartInfo(handler.GetProperty("command").GetString()!)
@@ -366,7 +374,7 @@ internal static class ControlledOwnedClaudeChild
         using var child = System.Diagnostics.Process.Start(start)!;
         await child.StandardInput.BaseStream.WriteAsync(JsonSerializer.SerializeToUtf8Bytes(new
         {
-            hook_event_name = hook, session_id = native, tool_use_id = call, tool_name = tool, cwd = Environment.CurrentDirectory,
+            hook_event_name = hook, session_id = native, tool_use_id = call, tool_name = tool, cwd = cwd ?? Environment.CurrentDirectory,
             tool_input = input
         }));
         child.StandardInput.Close();
