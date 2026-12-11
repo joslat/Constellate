@@ -27,8 +27,10 @@ internal sealed class ClaudeFileCapture : IAsyncDisposable
         internal bool Confirmed;
         internal bool Failed;
     }
+    // The boundaries a proof was made from, by name and digest only: a proof is kept for each version, and keeping every row's
+    // bytes in each one grew with the square of the session's writes (the review of issue 2).
     private sealed record Proof(Call Call, ClaudeFileBoundary Pre, ClaudeFileBoundary Post,
-        IReadOnlyList<ClaudeFileBoundaryRow> Rows);
+        IReadOnlyList<(string Name, string Digest)> Prefix);
     private readonly StandardCliBinding binding;
     private readonly ClaudeFileCapturePlan plan;
     private readonly ClaudeEventSink observe;
@@ -50,7 +52,11 @@ internal sealed class ClaudeFileCapture : IAsyncDisposable
     private ClaudeFileCaptureStop? stop;
     private bool disposed;
 
-    /// <summary>When and why this session's file recording stopped, once it has; null while it records (issue 2).</summary>
+    /// <summary>
+    /// When and why this process's file recording stopped for the rest of it, once it has; null while it records (issue 2). Only
+    /// what stops every later version counts: the hook's refusal (capture.failed), the recorder becoming unavailable, or the
+    /// version limit. A single change refused on its own, with later ones still recorded, is not a stop.
+    /// </summary>
     internal ClaudeFileCaptureStop? Stopped { get { lock (sync) return stop; } }
 
     internal ClaudeFileCapture(StandardCliBinding binding, ClaudeFileCapturePlan plan, ClaudeEventSink observe,
@@ -73,7 +79,7 @@ internal sealed class ClaudeFileCapture : IAsyncDisposable
             if (disposed || calls.ContainsKey(id) || calls.Count >= ClaudeFileCaptureFiles.MaxVersions)
             {
                 unavailable = true;
-                if (!disposed) stop ??= new(DateTimeOffset.UtcNow, calls.ContainsKey(id) ? "recorder:call" : "limit-versions", null, false, "pre", tool, null);
+                if (!disposed && !calls.ContainsKey(id)) stop ??= new(DateTimeOffset.UtcNow, "limit-versions", null, false, "pre", tool, null);
                 return;
             }
             calls.Add(id, new(session, id, tool, input, ordinal));
@@ -86,11 +92,7 @@ internal sealed class ClaudeFileCapture : IAsyncDisposable
         {
             if (!calls.TryGetValue(id, out call)) return;
             if (disposed || call.Session != session || call.Returned != 0 || ordinal <= call.Started)
-            {
-                call.Failed = unavailable = true;
-                if (!disposed) stop ??= new(DateTimeOffset.UtcNow, "recorder:return", null, false, "post", call.Tool, null);
-                return;
-            }
+            { call.Failed = unavailable = true; return; }
             call.Returned = ordinal;
         }
         var phase = "capture-read";
@@ -114,7 +116,7 @@ internal sealed class ClaudeFileCapture : IAsyncDisposable
             var postBytes = await SnapshotAsync(post, runToken);
             var preBytes = pre.Exists ? await SnapshotAsync(pre, runToken) : null;
             phase = "semantics"; RequireSemantics(call, preBytes, postBytes);
-            var proof = new Proof(call, pre, post, rows);
+            var proof = new Proof(call, pre, post, rows.Select(row => (row.Name, row.Digest)).ToArray());
             await RequireProofAsync(proof, runToken);
             phase = "canonical-correlation";
             if (requireContext is not null) await requireContext(runToken);
@@ -143,17 +145,22 @@ internal sealed class ClaudeFileCapture : IAsyncDisposable
         }
         catch (Exception error) when (error is not OutOfMemoryException)
         {
-            // The hook's own reason when it stopped the recording (capture.failure.json), else where the recorder refused.
-            var hook = runToken.IsCancellationRequested ? null
-                : await ClaudeFileCaptureFailure.ReadAsync(plan.Configuration.Directory, CancellationToken.None).ConfigureAwait(false);
-            var stopped = hook is not null
-                ? new ClaudeFileCaptureStop(hook.At, hook.Stage, hook.Exception, hook.TimedOut, hook.Phase, hook.Tool, hook.Ordinal)
-                : new ClaudeFileCaptureStop(DateTimeOffset.UtcNow, "recorder:" + phase, error.GetType().Name, false, null, call.Tool, null);
+            // A stop for the rest of the process only when the hook refused (capture.failed), with its own reason when it wrote one,
+            // or when the recorder can take no more. Anything else refused this one change only.
+            ClaudeFileCaptureStop? stopped = null;
+            if (!runToken.IsCancellationRequested)
+            {
+                var hookStopped = Path.Exists(Path.Combine(plan.Configuration.Directory, "capture.failed"));
+                if (hookStopped && await ClaudeFileCaptureFailure.ReadAsync(plan.Configuration.Directory, CancellationToken.None).ConfigureAwait(false) is { } hook)
+                    stopped = new(hook.At, hook.Stage, hook.Exception, hook.TimedOut, hook.Phase, hook.Tool, hook.Ordinal);
+                else if (hookStopped || recorder.Unavailable)
+                    stopped = new(DateTimeOffset.UtcNow, hookStopped ? "hook" : "recorder", error.GetType().Name, false, null, call.Tool, null);
+            }
             lock (sync)
             {
                 call.Failed = true; unavailable = true;
                 lastFailure ??= phase + ":" + error.GetType().Name + (recorder.LastFailure is null ? "" : ":" + recorder.LastFailure);
-                if (!disposed && !runToken.IsCancellationRequested) stop ??= stopped;
+                if (!disposed && stopped is not null) stop ??= stopped;
             }
         }
     }
@@ -176,7 +183,7 @@ internal sealed class ClaudeFileCapture : IAsyncDisposable
     private async Task RequireProofAsync(Proof proof, CancellationToken ct, bool preHostPublication = false)
     {
         var after = await ReadCaptureAsync(ct, preHostPublication);
-        ClaudeFileCaptureFiles.RequirePrefix(proof.Rows, after);
+        ClaudeFileCaptureFiles.RequirePrefix(proof.Prefix, after);
         // Snapshot digests are checked by ReadRowsAsync, including retained older boundaries.
     }
     private async Task<byte[]> SnapshotAsync(ClaudeFileBoundary row, CancellationToken ct)

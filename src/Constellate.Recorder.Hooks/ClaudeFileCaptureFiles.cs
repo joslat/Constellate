@@ -18,8 +18,11 @@ internal static class ClaudeFileCaptureFiles
     internal const int MaxVersionBytes = 1_048_576;
     // Per session. 16 paths and 64 versions were the track's first proposal (docs/tracks/C-owned-file-versions.md): on the
     // rented Mac, 11 December 2026, a real session wrote its 17th file and file recording stopped for the rest of it. The owner
-    // chose 256 and 512; a version stays at most 1 MiB and a session's capture at most 192 MiB.
-    internal const int MaxVersions = 512;
+    // chose 256 paths and 128 versions. Paths cost nothing; versions do, because each hook call reads every earlier boundary:
+    // one full read at 256 boundaries took about 3 s on a busy Windows PC (an access-list check per file) and 0.1 s on a Mac.
+    // A version stays at most 1 MiB and a session's capture at most 192 MiB. Every new path takes a version, so a session reaches
+    // the version limit before this path limit: in practice, 128 files.
+    internal const int MaxVersions = 128;
     internal const int MaxPaths = 256;
     internal const int MaxBoundaries = MaxVersions * 2;
     internal const long MaxCaptureBytes = 192L * 1024 * 1024;
@@ -163,5 +166,13 @@ internal static class ClaudeFileCaptureFiles
         if (after.Count < before.Count) throw Invalid();
         for (var i = 0; i < before.Count; i++)
             if (before[i].Name != after[i].Name || !before[i].Bytes.AsSpan().SequenceEqual(after[i].Bytes)) throw Invalid();
+    }
+
+    /// <summary>The same check against names and SHA-256 digests only, for what is kept between reads.</summary>
+    internal static void RequirePrefix(IReadOnlyList<(string Name, string Digest)> before, IReadOnlyList<ClaudeFileBoundaryRow> after)
+    {
+        if (after.Count < before.Count) throw Invalid();
+        for (var i = 0; i < before.Count; i++)
+            if (before[i].Name != after[i].Name || before[i].Digest != after[i].Digest) throw Invalid();
     }
 }

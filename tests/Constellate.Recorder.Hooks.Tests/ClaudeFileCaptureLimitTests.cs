@@ -9,11 +9,12 @@ public sealed class ClaudeFileCaptureLimitTests(ITestOutputHelper output)
 {
     [Theory]
     [InlineData("calls", ClaudeFileCaptureFiles.MaxVersions, 16, false)]
-    [InlineData("paths", ClaudeFileCaptureFiles.MaxPaths, ClaudeFileCaptureFiles.MaxPaths, false)]
+    // Every version a new path: all are kept up to the version limit, which comes before the path limit.
+    [InlineData("paths", ClaudeFileCaptureFiles.MaxVersions, ClaudeFileCaptureFiles.MaxVersions, false)]
     [InlineData("boundaries", ClaudeFileCaptureFiles.MaxBoundaries, 16, true)]
     public async Task ExactRetriesAtCapacityPreserveOriginalsAndRejectTheNextEntry(string edge, int rows, int paths, bool complete)
     {
-        using var deadline = new CancellationTokenSource(TimeSpan.FromMinutes(1)); var ct = deadline.Token;
+        using var deadline = new CancellationTokenSource(TimeSpan.FromMinutes(5)); var ct = deadline.Token;
         var config = await CreateFixtureAsync(ct);
         await SeedAsync(config, rows, paths, complete, false, ct);
         var before = await ClaudeFileCaptureFiles.ReadRowsAsync(config, ct);
@@ -32,7 +33,7 @@ public sealed class ClaudeFileCaptureLimitTests(ITestOutputHelper output)
         var progress = new ClaudeFileHookProgress { Phase = "pre" };
         var refused = await Assert.ThrowsAsync<InvalidDataException>(() => ClaudeFileHook.CaptureAsync(config, "pre", Hook(config, extra), ct, progress));
         // Each limit names itself, and the record of why holds fixed words only (issue 2).
-        Assert.Equal(edge switch { "calls" => "limit-versions", "paths" => "limit-paths", _ => "limit-boundaries" }, progress.Stage);
+        Assert.Equal(edge == "boundaries" ? "limit-boundaries" : "limit-versions", progress.Stage);
         await ClaudeFileHook.RecordFailureAsync(config, progress, refused, timedOut: false);
         Assert.True(File.Exists(Path.Combine(config.Directory, "capture.failed")));
         var record = await ClaudeFileCaptureFailure.ReadAsync(config.Directory, ct);
@@ -40,7 +41,9 @@ public sealed class ClaudeFileCaptureLimitTests(ITestOutputHelper output)
         Assert.Equal((progress.Stage, "InvalidDataException", false, "pre", "Write", (long?)(rows + 1)),
             (record.Stage, record.Exception, record.TimedOut, record.Phase, record.Tool, record.Ordinal));
         var written = await File.ReadAllTextAsync(Path.Combine(config.Directory, ClaudeFileCaptureFailure.FileName), ct);
-        Assert.DoesNotContain("file-", written); Assert.DoesNotContain("content", written); Assert.DoesNotContain(config.Checkout, written);
+        Assert.DoesNotContain("file-", written); Assert.DoesNotContain("content", written);
+        Assert.DoesNotContain(config.Checkout, written); Assert.DoesNotContain(JsonSerializer.Serialize(config.Checkout).Trim('"'), written);
+        Assert.DoesNotContain("checkout", written, StringComparison.OrdinalIgnoreCase);
         var afterFailure = await ClaudeFileCaptureFiles.ReadRowsAsync(config, ct);
         ClaudeFileCaptureFiles.RequirePrefix(before, afterFailure);
         Assert.Equal(before.Count, afterFailure.Count);
@@ -143,6 +146,7 @@ public sealed class ClaudeFileCaptureLimitTests(ITestOutputHelper output)
             "{\"Version\":1,\"At\":\"2026-12-11T00:34:39Z\",\"Stage\":\"somewhere\",\"Exception\":\"X\",\"TimedOut\":false,\"Phase\":null,\"Tool\":null,\"Ordinal\":null}",
             "{\"Version\":1,\"At\":\"2026-12-11T00:34:39Z\",\"Stage\":\"lock\",\"Exception\":\"has spaces in it\",\"TimedOut\":false,\"Phase\":null,\"Tool\":null,\"Ordinal\":null}",
             "{\"Version\":1,\"At\":\"2026-12-11T00:34:39Z\",\"Stage\":\"lock\",\"Exception\":\"X\",\"TimedOut\":false,\"Phase\":null,\"Tool\":null,\"Ordinal\":null,\"Path\":\"src/a.js\"}",
+            "{\"Version\":1,\"At\":\"2026-12-11T00:34:39Z\",\"Stage\":\"lock\",\"Exception\":null,\"TimedOut\":false,\"Phase\":null,\"Tool\":null,\"Ordinal\":null}",
             "not json", new string('x', 4096)
         })
         {
@@ -156,11 +160,12 @@ public sealed class ClaudeFileCaptureLimitTests(ITestOutputHelper output)
     public void WhyIsSaidInPlainWordsForEachLimit()
     {
         ClaudeFileCaptureStop Stop(string stage, bool timedOut = false) => new(DateTimeOffset.UnixEpoch, stage, "X", timedOut, "pre", "Write", 1);
-        Assert.Equal("the session wrote more different files than recording keeps", Stop("limit-paths").Why);
-        Assert.Equal("the session wrote more file versions than recording keeps", Stop("limit-versions").Why);
-        Assert.Equal("the session wrote more bytes than recording keeps", Stop("limit-bytes").Why);
+        Assert.Equal("the session wrote more files than recording keeps (" + ClaudeFileCaptureFiles.MaxPaths + ")", Stop("limit-paths").Why);
+        Assert.Equal("the session saved files more often than recording keeps (" + ClaudeFileCaptureFiles.MaxVersions + " times)", Stop("limit-versions").Why);
+        Assert.Equal("the session's files grew larger than recording keeps", Stop("limit-bytes").Why);
         Assert.Equal("the file hook ran out of time", Stop("lock", timedOut: true).Why);
-        Assert.Equal("the file hook could not record a change (snapshot)", Stop("snapshot").Why);
+        Assert.Equal("the file hook could not record a change", Stop("snapshot").Why);
+        Assert.Equal("the recorder could not keep a change", Stop("recorder").Why);
     }
 
     private static async Task<ClaudeFileHookConfiguration> CreateFixtureAsync(CancellationToken ct = default)

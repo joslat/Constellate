@@ -169,15 +169,12 @@ public sealed class OverseerPlanTests(ITestOutputHelper output)
     }
 
     /// <summary>
-    /// No limit on messages (8 December): Keep going stops only when follow-ups bring no new tick. The session never ticks a step,
-    /// so after three follow-ups the Overseer stops and asks, with Continue and Take over; Continue is a new permission of the
-    /// owner's, with its own count. The owner revokes it while its message works, and the session cannot give one to itself.
+    /// Issue 2 (the rented Mac, 11 December 2026): the session ticks a step in a turn whose file recording stopped, so the tick
+    /// never reaches the ledger. The Overseer must not draft from the older plan, nor say that no step was ticked.
     /// </summary>
     [AvaloniaFact]
     public async Task WhenFileRecordingStopsTheOverseerStopsAndSaysSoNeverThatNoStepWasTicked()
     {
-        // Issue 2 (the rented Mac, 11 December 2026): the session ticks a step in a turn whose file recording stopped, so the
-        // tick never reaches the ledger. The Overseer must not draft from the older plan, nor say that no step was ticked.
         await using var work = await PlanWork.OpenAsync(output, control =>
         {
             control.Writes(1, ("PLAN.md", Steps(false, false, false)));
@@ -202,7 +199,7 @@ public sealed class OverseerPlanTests(ITestOutputHelper output)
         var line = work.Named("CaptureStoppedLine");
         Assert.NotNull(line);
         Assert.StartsWith("File recording stopped for " + session.Name + " at ", line);
-        Assert.EndsWith(": the file hook could not record a change (validate). Files written after this are not in the ledger.", line);
+        Assert.EndsWith(": the file hook could not record a change. Files written after this are not in the ledger.", line);
         Assert.Equal(line, work.Named("SessionCaptureStopped"));
         Assert.Equal(session.Name + ": " + MainWindow.CaptureStoppedText, work.Named("OverseerAlertLine"));
         Assert.False(Find<Button>(work.Window, "OverseerAlertContinue").IsVisible);
@@ -213,6 +210,11 @@ public sealed class OverseerPlanTests(ITestOutputHelper output)
         Assert.Single(Versions(controller));
     }
 
+    /// <summary>
+    /// No limit on messages (8 December): Keep going stops only when follow-ups bring no new tick. The session never ticks a step,
+    /// so after three follow-ups the Overseer stops and asks, with Continue and Take over; Continue is a new permission of the
+    /// owner's, with its own count. The owner revokes it while its message works, and the session cannot give one to itself.
+    /// </summary>
     [AvaloniaFact]
     public async Task KeepGoingStopsAndAsksAfterThreeFollowUpsWithNoTickContinueIsANewPermissionAndTheSessionCannotGiveItToItself()
     {

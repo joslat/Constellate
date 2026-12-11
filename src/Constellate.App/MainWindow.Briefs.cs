@@ -147,18 +147,12 @@ public sealed partial class MainWindow
             Label("Model", 12), model, ruleReview, keepChat, keepChatNote, briefLabel, input, status, releaseNote
         } };
         // Send and Cancel stay in sight below what scrolls: on a 1920 x 1080 Mac screen at scale 1 they were cut off at the bottom
-        // edge (11 December 2026). The form is no taller than the screen's working area.
+        // edge (11 December 2026). FitDialog keeps the form within the screen.
         toolbar.Margin = new Thickness(26, 9, 26, 22);
         DockPanel.SetDock(toolbar, Dock.Bottom);
         var dialog = new Window { Name = "OwnedSessionForm", Title = "Start a session", Width = 540, Height = 700,
             CanResize = false, WindowStartupLocation = WindowStartupLocation.CenterOwner,
             Content = new DockPanel { LastChildFill = true, Children = { toolbar, new ScrollViewer { Content = pane } } } };
-        dialog.Opened += (_, _) =>
-        {
-            if (dialog.Screens.ScreenFromWindow(dialog) is not { } screen || screen.Scaling <= 0) return;
-            var fits = screen.WorkingArea.Height / screen.Scaling - 40;
-            if (fits >= 320 && dialog.Height > fits) dialog.Height = fits;
-        };
         OwnedBriefRequest? submitted = null;
         // Words typed here are the owner's new draft, given to no session yet.
         input.TextChanged += (_, _) => { _briefDraft = input.Text; _briefDraftFor = null; ShowRelease(); };

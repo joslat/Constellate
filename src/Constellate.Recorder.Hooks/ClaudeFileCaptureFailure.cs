@@ -38,30 +38,31 @@ internal sealed record ClaudeFileCaptureFailure(int Version, DateTimeOffset At, 
         {
             var bytes = await ClaudeFileCaptureFiles.ReadPrivateAsync(path, MaxBytes, ct).ConfigureAwait(false);
             var record = JsonSerializer.Deserialize<ClaudeFileCaptureFailure>(bytes, ClaudeFileCaptureFiles.Json);
-            return record is { Version: 1 } && Stages.Contains(record.Stage) && TypeName.IsMatch(record.Exception) &&
+            return record is { Version: 1, Stage: { } stage, Exception: { } type } && Stages.Contains(stage) && TypeName.IsMatch(type) &&
                 record.Phase is null or "pre" or "post" && record.Tool is null or "Write" or "Edit" &&
                 record.Ordinal is null or (>= 1 and <= ClaudeFileCaptureFiles.MaxBoundaries + 1) ? record : null;
         }
-        catch (Exception error) when (error is IOException or UnauthorizedAccessException or JsonException or InvalidDataException) { return null; }
+        catch (Exception error) when (error is IOException or UnauthorizedAccessException or JsonException or InvalidDataException or
+            ArgumentException or NotSupportedException) { return null; }
     }
 }
 
 /// <summary>
-/// A session's file recording stopped: from then on, files it writes are not in the ledger (fail closed). <see cref="Stage"/> is
-/// the hook's stage (<see cref="ClaudeFileCaptureFailure.Stages"/>) when the hook said why, else where the recorder refused, such as
-/// "recorder:semantics". Fixed words only.
+/// A process's file recording stopped: from then on, files it writes are not in the ledger (fail closed). <see cref="Stage"/> is
+/// the hook's stage (<see cref="ClaudeFileCaptureFailure.Stages"/>) when the hook said why, "hook" when it did not, or "recorder"
+/// when the recorder can take no more. Fixed words only.
 /// </summary>
 public sealed record ClaudeFileCaptureStop(DateTimeOffset At, string Stage, string? Exception, bool TimedOut, string? Phase, string? Tool,
     long? Ordinal)
 {
-    /// <summary>The stage in a few plain words, for the window.</summary>
+    /// <summary>The stage in a few plain words, for the window. The stage itself is for the run log.</summary>
     public string Why => Stage switch
     {
-        "limit-paths" => "the session wrote more different files than recording keeps",
-        "limit-versions" => "the session wrote more file versions than recording keeps",
-        "limit-boundaries" => "the session wrote more file versions than recording keeps",
-        "limit-bytes" => "the session wrote more bytes than recording keeps",
+        "limit-paths" => "the session wrote more files than recording keeps (" + ClaudeFileCaptureFiles.MaxPaths + ")",
+        "limit-versions" or "limit-boundaries" => "the session saved files more often than recording keeps (" + ClaudeFileCaptureFiles.MaxVersions + " times)",
+        "limit-bytes" => "the session's files grew larger than recording keeps",
+        "recorder" => "the recorder could not keep a change",
         _ when TimedOut => "the file hook ran out of time",
-        _ => "the file hook could not record a change (" + Stage + ")"
+        _ => "the file hook could not record a change"
     };
 }

@@ -29,7 +29,7 @@ public sealed partial class MainWindow
     /// disk, so the Overseer cannot see the plan and does not send. Continue cannot change that; Take over can.
     /// </summary>
     internal const string CaptureStopped = "file recording stopped";
-    internal const string CaptureStoppedText = "File recording stopped for this session, so the Overseer can't see its plan; it stopped.";
+    internal const string CaptureStoppedText = "The Overseer stopped: file recording stopped for this session, so it can't see the plan.";
 
     /// <summary>
     /// What an Overseer permission does when it asks, in the window's words, for the follow-ups it carries before it asks: a

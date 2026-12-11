@@ -186,7 +186,7 @@ public sealed partial class MainWindow
                     : "Send sends this message once. Continue lets the Overseer keep this session going again, as Keep going does; " +
                     "Take over leaves the next message to you.");
             }
-            else if (stop.Failure is null && !plan.WrittenOutside && !sentByItself)
+            else if (stop.Failure is null && !plan.WrittenOutside && !sentByItself && workspace.FileCaptureStopped(session.Id) is null)
             {
                 AddControl(KeepGoing, "OverseerPlanKeepGoing", () =>
                 {

@@ -94,8 +94,8 @@ public sealed partial class LiveWorkspaceSession
     private string? releasedBrief;
     // Why each owned process of this run of the app ended, by session: the last one.
     private readonly Dictionary<string, OwnedProcessEnd> processEnds = new(StringComparer.Ordinal);
-    // When and why an owned session's file recording stopped in this run of the app (issue 2): from then on its files, PLAN.md
-    // included, are not in the ledger. The first stop of each session is kept.
+    // When and why the file recording of an owned session's current process stopped (issue 2): from then on its files, PLAN.md
+    // included, are not in the ledger. The first stop is kept until a new process starts for the session; the run log keeps them all.
     private readonly Dictionary<string, ClaudeFileCaptureStop> captureStops = new(StringComparer.Ordinal);
     internal event Action? OwnedBriefActivityChanged;
 
@@ -402,6 +402,8 @@ public sealed partial class LiveWorkspaceSession
                 EndRequested = () => stop.IsCancellationRequested
             }
         };
+        // A new process for this session records its files afresh: a stop of an earlier process no longer holds (issue 2).
+        lock (sync) captureStops.Remove(session);
         void OnActivity()
         {
             NoteFileCaptureStopped(session, interaction);
