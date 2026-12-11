@@ -16,8 +16,11 @@ internal sealed record ClaudeFileBoundaryRow(ClaudeFileBoundary Value, string Na
 internal static class ClaudeFileCaptureFiles
 {
     internal const int MaxVersionBytes = 1_048_576;
-    internal const int MaxVersions = 64;
-    internal const int MaxPaths = 16;
+    // Per session. 16 paths and 64 versions were the track's first proposal (docs/tracks/C-owned-file-versions.md): on the
+    // rented Mac, 11 December 2026, a real session wrote its 17th file and file recording stopped for the rest of it. The owner
+    // chose 256 and 512; a version stays at most 1 MiB and a session's capture at most 192 MiB.
+    internal const int MaxVersions = 512;
+    internal const int MaxPaths = 256;
     internal const int MaxBoundaries = MaxVersions * 2;
     internal const long MaxCaptureBytes = 192L * 1024 * 1024;
     internal static readonly JsonSerializerOptions Json = new() { UnmappedMemberHandling = JsonUnmappedMemberHandling.Disallow };
